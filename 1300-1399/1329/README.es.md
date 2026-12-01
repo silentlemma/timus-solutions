@@ -23,6 +23,12 @@ N, luego N líneas con un hito y su padre, luego L y L líneas con A y B.
 
 Una respuesta por línea.
 
+## Evaluación
+
+Comparación de tokens (`judging: tokens`): exactamente L respuestas
+0, 1 o 2 en orden de consulta. Se imprime una por línea; los espacios
+entre tokens no importan. Los dos ID son distintos y pertenecen al árbol.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -83,8 +89,13 @@ Detalles a tener en cuenta:
 - los hitos con el mismo padre o de ramas vecinas no son antecesores
   entre sí (prueba 05).
 
-Las respuestas se compararon con subir por los padres en 300 árboles
-aleatorios de hasta 12 hitos.
+Un oráculo independiente construye profundidades y saltos binarios
+con recorrido en anchura; las consultas igualan profundidades y
+comparan vértices sin intervalos DFS ni marcas de salida. Subir toda
+la cadena de padres lo contrasta en 300 árboles pequeños con semilla
+fija mediante el main real Python. Se verifican también todas las
+consultas guardadas/generadas, incluida la cadena de 40000 y el máximo
+de consultas sobre un árbol pequeño.
 
 ## Soluciones optimizadas
 
@@ -92,9 +103,32 @@ Los nuevos fuentes C++, Go y Rust mantienen intervalos DFS con cinco campos de 1
 
 El envío aceptado en Rust 1.75 x64 tarda 0.062 s frente a 0.046 s de la base y usa 2 116 KB frente a 5376 KB.
 
-Las implementaciones base aceptadas [1329_dfs.java](1329_dfs.java), [1329_dfs.py](1329_dfs.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Los [criterios](../../RATING_CRITERIA.md) guardados admiten Java
+base con puestos de tiempo/memoria 1/23. Python usa la regla de grupo
+pequeño, no puestos ordinarios: ocho rivales en Python 3.12, tercera
+referencia #11126587, límites `0.19665 s / 30373.80 KB`. La base
+exacta #11284996 `0.156 s / 17292 KB` cumple ambos; se elimina su
+asterisco obsoleto y se reutilizan bases útiles sin copias. Go y Rust
+no tienen rivales actuales: el fallback guardado compara versiones
+antiguas del mismo lenguaje; sus puestos corresponden a esa muestra
+pequeña, sin mezclar otro lenguaje.
 
 ## Notas por lenguaje
+
+Sea U=40001 el rango reservado de ID, N los vértices, L las consultas,
+I los bytes de entrada retenidos y B los búferes acotados. Todas las
+bases inicializan U entradas: tiempo total `O(U+N+L)`, frente al
+núcleo DFS/consultas `O(N+L)`. Hijos, tiempos y pila de eventos ocupan
+`O(U+N)`, incluso en cadena o estrella. C++ y Java guardan salida
+`O(L)`; Go sencillo la transmite: `O(U+N+L+B)` y `O(U+N+B)`,
+respectivamente. Python/Rust sencillos retienen entrada y salida:
+`O(I+U+N+L+B)`. Las aristas temporales Java añaden `O(N)`, ya incluido.
+
+C++/Go rápidos necesitan `O(U+B)` y Rust `O(I+U+B)`, sin pila de
+eventos ni lista de consultas. Cinco campos de 16 bits por entrada
+dan 400010 bytes de datos; búferes y entorno van aparte. Las entradas
+no superan 39999 y las salidas 40000: ambos tiempos y todos los ID
+quedan por debajo del centinela 65535.
 
 Estas notas describen las implementaciones sencillas.
 
@@ -107,11 +141,11 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1329_dfs.cpp](1329_dfs.cpp) | G++ 13.2 x64 | dfs | O(N + L) | AC | 0.078 s | 2064 KB | 11284994 |
-| [1329_dfs.go](1329_dfs.go) | Go 1.14 x64 | dfs | O(N + L) | AC | 0.031 s | 5948 KB | 11284995 |
-| [1329_dfs.java](1329_dfs.java) | Java 1.8 | dfs | O(N + L) | AC | 0.140 s | 2420 KB | 11284997 |
-| [1329_dfs.py](1329_dfs.py) \* | Python 3.12 x64 | dfs | O(N + L) | AC | 0.156 s | 17292 KB | 11284996 |
-| [1329_dfs.rs](1329_dfs.rs) | Rust 1.75 x64 | dfs | O(N + L) | AC | 0.046 s | 5376 KB | 11284998 |
+| [1329_dfs.cpp](1329_dfs.cpp) | G++ 13.2 x64 | dfs | O(U + N + L) | AC | 0.078 s | 2064 KB | 11284994 |
+| [1329_dfs.go](1329_dfs.go) | Go 1.14 x64 | dfs | O(U + N + L) | AC | 0.031 s | 5948 KB | 11284995 |
+| [1329_dfs.java](1329_dfs.java) | Java 1.8 | dfs | O(U + N + L) | AC | 0.140 s | 2420 KB | 11284997 |
+| [1329_dfs.py](1329_dfs.py) | Python 3.12 x64 | dfs | O(U + N + L) | AC | 0.156 s | 17292 KB | 11284996 |
+| [1329_dfs.rs](1329_dfs.rs) | Rust 1.75 x64 | dfs | O(U + N + L) | AC | 0.046 s | 5376 KB | 11284998 |
 
 ### Optimizadas
 
@@ -120,5 +154,3 @@ Estas notas describen las implementaciones sencillas.
 | [1329_dfs_optimized.cpp](1329_dfs_optimized.cpp) | G++ 13.2 x64 | dfs | O(U + N + L) | AC | 0.015 s | 468 KB | 11315161 |
 | [1329_dfs_optimized.go](1329_dfs_optimized.go) | Go 1.14 x64 | dfs | O(U + N + L) | AC | 0.031 s | 692 KB | 11315171 |
 | [1329_dfs_optimized.rs](1329_dfs_optimized.rs) | Rust 1.75 x64 | dfs | O(U + N + L) | AC | 0.062 s | 2116 KB | 11315177 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

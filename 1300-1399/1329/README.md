@@ -24,6 +24,12 @@ with A and B.
 
 One answer per line.
 
+## Checking
+
+Token comparison (`judging: tokens`): exactly L answers, each 0, 1 or
+2, in query order. The files print one per line; whitespace between
+tokens is ignored. Queries concern distinct IDs belonging to the tree.
+
 ## Examples
 
 ### Example 1
@@ -82,8 +88,12 @@ Pitfalls:
 - a chain of 40 000 (test gen2);
 - siblings and cousins are not ancestors of each other (test 05).
 
-The answers were compared with walking up the parents on 300 random
-trees of up to 12 milestones.
+An independent oracle builds depths and binary ancestor jumps by a
+breadth-first walk; queries equalize depths and compare vertices,
+without DFS intervals or exit markers. Full parent-chain walking
+cross-checks it on 300 seeded small trees through actual Python main.
+All stored/generated queries are checked too, including the 40000-node
+chain and maximum-query tiny tree.
 
 ## Optimized solutions
 
@@ -91,9 +101,33 @@ The new C++, Go and Rust sources keep DFS entry/exit intervals but store five 16
 
 The accepted Rust 1.75 x64 run takes 0.062 s versus 0.046 s for the base and uses 2 116 KB versus 5376 KB.
 
-The accepted base implementations [1329_dfs.java](1329_dfs.java), [1329_dfs.py](1329_dfs.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The cached [criteria](../../RATING_CRITERIA.md) admit Java's base
+at time/memory rank 1/23. Python uses the small-cohort override,
+not ordinary ranks: eight rivals on Python 3.12, selected third
+reference #11126587, limits `0.19665 s / 30373.80 KB`. Its exact base
+#11284996 `0.156 s / 17292 KB` passes both, so the obsolete Python
+star is removed. Reuse these meaningful bases without duplicate files.
+Go and Rust have no current-version rivals; the recorded fallback
+compares their own language's older compilers, not another language.
+Their displayed ranks are based on that sparse fallback sample.
 
 ## Language notes
+
+Let U=40001 be the allocated ID range, N the actual vertices, L the
+queries, I retained input bytes and B bounded I/O storage. Every simple
+version initializes U entries too, so its total time is `O(U+N+L)`;
+the DFS/query kernel alone is `O(N+L)`. Children, entry/exit arrays and
+the event stack use `O(U+N)` space, including a chain or star.
+C++ and Java also retain `O(L)` output; simple Go streams answers.
+Their bounds are `O(U+N+L+B)` and `O(U+N+B)` respectively. Simple
+Python/Rust retain full input and output: `O(I+U+N+L+B)`. Java's
+temporary edge arrays also cost `O(N)`, covered above.
+
+Fast C++/Go need `O(U+B)` space; fast Rust retains input as well for
+`O(I+U+B)`. They use no event stack or saved list of queries. Five
+16-bit fields per slot take 400010 payload bytes; buffer/runtime
+overhead is separate. Entry times are at most 39999, exits at most
+40000; both and all IDs fit below the sentinel 65535.
 
 These notes describe the simple implementations.
 
@@ -106,11 +140,11 @@ These notes describe the simple implementations.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1329_dfs.cpp](1329_dfs.cpp) | G++ 13.2 x64 | dfs | O(N + L) | AC | 0.078 s | 2064 KB | 11284994 |
-| [1329_dfs.go](1329_dfs.go) | Go 1.14 x64 | dfs | O(N + L) | AC | 0.031 s | 5948 KB | 11284995 |
-| [1329_dfs.java](1329_dfs.java) | Java 1.8 | dfs | O(N + L) | AC | 0.140 s | 2420 KB | 11284997 |
-| [1329_dfs.py](1329_dfs.py) \* | Python 3.12 x64 | dfs | O(N + L) | AC | 0.156 s | 17292 KB | 11284996 |
-| [1329_dfs.rs](1329_dfs.rs) | Rust 1.75 x64 | dfs | O(N + L) | AC | 0.046 s | 5376 KB | 11284998 |
+| [1329_dfs.cpp](1329_dfs.cpp) | G++ 13.2 x64 | dfs | O(U + N + L) | AC | 0.078 s | 2064 KB | 11284994 |
+| [1329_dfs.go](1329_dfs.go) | Go 1.14 x64 | dfs | O(U + N + L) | AC | 0.031 s | 5948 KB | 11284995 |
+| [1329_dfs.java](1329_dfs.java) | Java 1.8 | dfs | O(U + N + L) | AC | 0.140 s | 2420 KB | 11284997 |
+| [1329_dfs.py](1329_dfs.py) | Python 3.12 x64 | dfs | O(U + N + L) | AC | 0.156 s | 17292 KB | 11284996 |
+| [1329_dfs.rs](1329_dfs.rs) | Rust 1.75 x64 | dfs | O(U + N + L) | AC | 0.046 s | 5376 KB | 11284998 |
 
 ### Optimized
 
@@ -119,5 +153,3 @@ These notes describe the simple implementations.
 | [1329_dfs_optimized.cpp](1329_dfs_optimized.cpp) | G++ 13.2 x64 | dfs | O(U + N + L) | AC | 0.015 s | 468 KB | 11315161 |
 | [1329_dfs_optimized.go](1329_dfs_optimized.go) | Go 1.14 x64 | dfs | O(U + N + L) | AC | 0.031 s | 692 KB | 11315171 |
 | [1329_dfs_optimized.rs](1329_dfs_optimized.rs) | Rust 1.75 x64 | dfs | O(U + N + L) | AC | 0.062 s | 2116 KB | 11315177 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
