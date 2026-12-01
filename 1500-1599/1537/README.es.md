@@ -8,18 +8,13 @@ Problema original de Sergey Pupyrev, del Octavo Campeonato Personal Abierto de l
 
 ## Tarea
 
-El primer ent aprende dos palabras. Cada ent que ha aprendido w
-palabras se las enseña a un ent viejo y a uno joven que aún no hablan;
-después los elfos enseñan al viejo una palabra más, con lo que termina
-con w + 1, y al joven w más, con lo que termina con 2w. Esto sigue sin
-fin. Hay que contar los ents que saben exactamente K palabras, módulo P
-(K ≤ 10⁷, P ≤ 10⁹).
+La raíz de un árbol infinito tiene etiqueta 2. Cada nodo w tiene dos hijos distintos con etiquetas w + 1 y 2w. Cuente los nodos con etiqueta K módulo P, con 1 ≤ K ≤ 10⁷ y 1 ≤ P ≤ 10⁹. Etiquetas iguales no fusionan nodos.
 
-Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
+Límite de tiempo: 1 segundo. Memoria: 64 MB.
 
 ## Entrada
 
-K y P.
+Dos enteros positivos K y P: 1 ≤ K ≤ 10⁷, 1 ≤ P ≤ 10⁹.
 
 ## Salida
 
@@ -27,7 +22,7 @@ El número de ents que saben exactamente K palabras, módulo P.
 
 ## Evaluación
 
-Se compara la salida completa, incluidos espacios y saltos de línea.
+Las pruebas comparan la salida completa quitando solo blancos finales. Emita un entero; los blancos iniciales, el texto interno y los tokens adicionales son significativos.
 
 ## Ejemplos
 
@@ -36,13 +31,13 @@ Se compara la salida completa, incluidos espacios y saltos de línea.
 Entrada:
 
 ```
-4 10
+12 7
 ```
 
 Salida:
 
 ```
-2
+3
 ```
 
 ## Solución
@@ -71,7 +66,7 @@ Detalles a tener en cuenta:
   enteros de tamaño fijo, aunque la suma de dos restos cabe en 32 bits
   (pruebas 06, 07);
 - g(m) es la mitad de B(2m): para K = 4 la respuesta es 2, pero B(4) = 4
-  (prueba 01);
+  (prueba 10);
 - Python se ejecuta con PyPy: K = 10⁷ tarda unos 0,8 s con CPython y
   unos 0,17 s con PyPy.
 
@@ -101,13 +96,11 @@ answer = g(T) mod P
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1537_dp_optimized.go`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+Los sencillos guardan un prefijo DP anterior; Go y Rust optimizados reutilizan un anillo de residuos de 32 bits, recorriendo todos los estados hasta floor(K/2). Python optimizado suma algebraicamente el tramo final y guarda un prefijo compacto. Cada suma de dos residuos es como máximo 1,999,999,998; el acumulador final de Python puede ser mayor y usa enteros arbitrarios. Todos conservan tiempo y almacenamiento numérico O(K) bajo estas cotas. El Python sencillo fue aceptado con PyPy y el optimizado con CPython: los tiempos corresponden a runtimes distintos.
 
-`1537_dp_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Go no tiene rivales elegibles en su compilador actual exacto, así que la auditoría recurre a un resultado Go antiguo. Rust también usa versiones anteriores de su familia. Son comparaciones numéricas explícitas, no admisiones por ahorrar 30% de memoria ni puestos inventados sin rivales. Los pares de la tabla siguen ligados a sus fuentes Accepted exactas.
 
 ## Soluciones
 

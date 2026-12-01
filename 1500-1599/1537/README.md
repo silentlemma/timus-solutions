@@ -8,17 +8,13 @@ Original problem by Sergey Pupyrev, from the Eighth Ural State University Open P
 
 ## Task
 
-The first ent learns two words. Every ent who has learned w words teaches
-them to one old and one young ent who cannot speak yet; then the elves
-teach the old one one more word, so it ends with w + 1 words, and the
-young one w more, so it ends with 2w. This goes on forever. Count the
-ents who know exactly K words, modulo P (K ≤ 10⁷, P ≤ 10⁹).
+Start an infinite rooted tree with label 2. A node labeled w has two distinct children labeled w + 1 and 2w. Count all nodes labeled K, modulo P, where 1 ≤ K ≤ 10⁷ and 1 ≤ P ≤ 10⁹. Even if the child labels coincide, both nodes are counted.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-K and P.
+Two positive integers K and P, with 1 ≤ K ≤ 10⁷ and 1 ≤ P ≤ 10⁹.
 
 ## Output
 
@@ -26,7 +22,7 @@ The number of ents who know exactly K words, modulo P.
 
 ## Checking
 
-Compare the complete output exactly, including spaces and line breaks.
+Repository tests compare the complete output after stripping trailing whitespace only. Print one integer. Leading whitespace, changed internal text and extra tokens remain significant.
 
 ## Examples
 
@@ -35,13 +31,13 @@ Compare the complete output exactly, including spaces and line breaks.
 Input:
 
 ```
-4 10
+12 7
 ```
 
 Output:
 
 ```
-2
+3
 ```
 
 ## Solution
@@ -69,7 +65,7 @@ Pitfalls:
 - reduce each sum modulo P: the exact counts grow beyond fixed-width
   integers, although each sum of two residues fits 32 bits (tests 06, 07);
 - g(m) is half of B(2m): for K = 4, the answer is 2, while B(4) = 4
-  (test 01);
+  (test 10);
 - Python runs under PyPy: K = 10⁷ takes about 0.8 s with CPython and
   about 0.17 s with PyPy.
 
@@ -99,13 +95,11 @@ answer = g(T) mod P
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1537_dp_optimized.go`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+The simple versions keep an earlier DP prefix; Go and Rust optimized versions reuse a ring of 32-bit residues while visiting all states through floor(K/2). The distinct Python optimization sums the final range algebraically and uses a packed prefix. Each two-residue recurrence addition is at most 1,999,999,998; Python’s final-range accumulator can be larger and uses arbitrary-precision integers. All versions retain O(K) time and O(K) numeric storage under the stated bounds. The simple Python Accepted used PyPy, whereas the distinct optimized Python Accepted used CPython; their recorded times compare different runtimes.
 
-`1537_dp_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Go has no eligible rival on its exact current compiler, so the audit uses an older Go result. Rust likewise uses older versions of the same family. These fallbacks are explicit numerical comparisons, not admissions based on a 30% memory gain or invented peerless ranks. The unchanged table pairs remain attached to their own exact Accepted sources.
 
 ## Solutions
 
