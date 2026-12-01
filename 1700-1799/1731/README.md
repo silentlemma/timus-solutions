@@ -8,6 +8,8 @@ Original problem by Eugene Kurpilyansky (prepared by Sofia Tekhazheva), from the
 
 ## Task
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 Choose the masses of n boxes of the first kind of dill and m boxes of
 the second kind, all distinct positive integers up to 10⁹, such that
 there is no way to give two neighbours one box of each kind with equal
@@ -26,6 +28,8 @@ second kind on the next. Any fitting masses are accepted.
 
 The repository uses a semantic checker and accepts any output satisfying these conditions. The repository checker requires exactly two lines with n and m integer masses. All n+m masses must be distinct and in [1,10^9], and all n*m pair sums must be distinct. A construction always exists, so a failure message is not accepted.
 
+Outer whitespace and blank lines are stripped before checking the two rows; internal extra rows or missing/extra values fail. The checker recomputes feasibility from the input and does not read the expected-output file. Alternative valid constructions and row permutations are allowed.
+
 ## Examples
 
 ### Example 1
@@ -33,14 +37,14 @@ The repository uses a semantic checker and accepts any output satisfying these c
 Input:
 
 ```
-2 3
+3 4
 ```
 
 Output:
 
 ```
-1 2
-5 10 12
+1 2 3
+4 7 10 13
 ```
 
 ## Solution
@@ -55,7 +59,9 @@ tells both i and j, the way a number tells its last digit and the rest
 in base n. All masses are distinct, and the largest is below 3000.
 `O(n + m)`.
 
-For the example this gives 1 2 and 3 5 7, with sums 4, 6, 8, 5, 7, 9.
+The masses are at most n·m+1≤2501, so decimal conversions have bounded width. All implementations take O(n+m) time, which is optimal for writing n+m values. Both C++ versions stream the answer with O(1) auxiliary state. Go and simple Rust retain two collections of numeric strings and joined lines; both Java versions build a StringBuilder, and both Python versions join each row: peak output storage O(n+m). If I denotes physical input bytes, simple Rust and optimized Go/Python also retain O(I) input; the simple Python line reader also has O(I) peak input storage. These versions therefore have O(I+n+m) total auxiliary storage, not constant. Optimized Rust streams through C getchar/putchar with a fixed 20-byte digit scratch array and O(1) state. Library startup/buffers are separate from these algorithmic bounds.
+
+For our example, the construction prints 1 2 3 and 4 7 10 13. The gift sums occupy four disjoint intervals: 5..7, 8..10, 11..13 and 14..16.
 
 Pitfalls:
 
@@ -70,19 +76,16 @@ all sums differ.
 
 The optimized C++ solution reads n and m with `scanf` instead of
 `std::cin`, so the program does not pull in `iostream` at all; the
-masses are printed the same way: {1731_constructive_optimized.cpp}.
+masses are printed the same way: [1731_constructive_optimized.cpp](1731_constructive_optimized.cpp).
 
 The optimized Java solution reads n and m digit by digit straight from
 `System.in` instead of creating a `Scanner`, whose setup costs more than
 the rest of the program; the output is built the same way:
-{1731_constructive_optimized.java}.
+[1731_constructive_optimized.java](1731_constructive_optimized.java).
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The following are historical paired Accepted measurements, not a separate admission rule or proof that every variant is reliably faster. All simple sources remain. Go changes from 0.046 s/1104 KB (#11289416) to 0.031 s/972 KB (#11328592): displayed time −32.61%, memory −11.96%. The one-tick time difference alone does not establish repeatable acceleration; it does not contradict the arithmetic percentage. Rust also differs by one tick. The Python pair uses different interpreters (CPython 3.12 versus PyPy 3.10), so its 416→208 KB decrease and 0.093→0.125 s increase cannot isolate the effect of os._exit. C++ has equal time and 67.02% lower memory; Java has the paired 45.61% time/76.20% memory changes below. Current ranking is evaluated independently under the shared criteria.
 
 - `1731_constructive_optimized.cpp`: time reduction +0.00%; memory
   reduction +67.02%; base: `1731_constructive.cpp`.
@@ -104,17 +107,17 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 `1731_constructive_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
+The Go source still retains both []string collections and joined rows; reusing its byte output buffer does not make it constant-space streaming.
+
 Accepted #11328592 (Go 1.14 x64): **0.031 s / 972 KB**. Archived comparison: `1731_constructive.go` (Go 1.14 x64) — 0.046 s / 1104 KB (#11289416).
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) for every family: top 10 OR top 15% for the applicable metrics; our memory below 1024 KB means time alone. With 1–10 rivals on the exact compiler, the sparse reference rule replaces ordinary ranks. Rival times below 0.015 s are excluded, not rounded up. A one-tick time allowance is combined with the relative limit by taking the larger limit. No first-place-only or 30%-improvement admission rule applies. A meaningful qualifying base needs no duplicate source.
 
-`1731_constructive_optimized.py`: time place 24/40, memory place 1/40 in this comparable sample.
+In the cached current-compiler cohorts, C++ has 109 rivals and both sources are time place 1/110 with memory below 1024 KB. Java has 85 rivals: the simple 0.171 s/1580 KB misses both targets (time 82/86, memory 42/86), while the distinct compact 0.093 s/376 KB passes on time alone at 2/86. CPython/PyPy has 39 current rivals: the simple CPython source passes time at 9/40; the compact PyPy source misses at 24/40 despite memory place 1/40, so its existing star stays. Do not use that memory rank to override the time-only policy.
 
-`1731_constructive_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Go has one exact Go 1.14 rival, #9161930 (0.031 s/1020 KB). Its effective limits are 0.046 s and 1173 KB. The base 0.046 s/1104 KB passes both; compact 0.031 s/972 KB uses time alone and passes. Rust has no current-compiler rivals, but one Rust 1.25 result is available after same-family fallback: both current sources qualify by ordinary time rank 2/2. Do not call this peerless or admit it solely for improvement. All Accepted IDs, paired measurements and source bytes remain unchanged; teaching versions and all distinct implementations are retained.
 
 ## Solutions
 
