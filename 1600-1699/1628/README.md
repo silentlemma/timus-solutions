@@ -13,6 +13,8 @@ week. Some k cells are painted black (the bad days), the rest are white.
 A segment is a 1 × l or l × 1 rectangle of cells. Count the white
 streaks: the white segments maximal by inclusion.
 
+Time limit: 1 second. Memory limit: 64 MB.
+
 ## Input
 
 The first line holds m, n and k (1 ≤ m, n ≤ 30000, 0 ≤ k ≤ 60000).
@@ -23,6 +25,10 @@ the cells are distinct.
 
 The number of white streaks.
 
+## Checking
+
+Local `judging: tokens` compares whitespace-separated output tokens as strings. Print one decimal integer, the number of maximal white segments. Leading/trailing whitespace is ignored; another value, extra/missing tokens or a different integer spelling such as leading zeros is rejected. Singletons count once only when no white neighbour extends them in either direction. There is no custom witness checker or floating tolerance.
+
 ## Examples
 
 ### Example 1
@@ -30,17 +36,16 @@ The number of white streaks.
 Input:
 
 ```
-3 5 4
-1 1
-1 5
-2 2
-3 3
+3 4 3
+1 2
+2 4
+3 1
 ```
 
 Output:
 
 ```
-8
+6
 ```
 
 ### Example 2
@@ -48,15 +53,15 @@ Output:
 Input:
 
 ```
-5 1 2
-2 1
-3 1
+1 7 2
+1 2
+1 6
 ```
 
 Output:
 
 ```
-2
+3
 ```
 
 ## Solution
@@ -72,7 +77,7 @@ So the rows count their runs of length at least 2 plus their single
 cells closed above and below, and the columns count only their runs of
 length at least 2. Each row and column sorts its own black cells, and a
 set checks neighbours: C++ uses an ordered set, the others hash sets.
-C++: `O(m + n + (m + k) log(k + 1))`; others: `O(m + n + k log k)`.
+C++ uses O(m+n+(m+k)log(k+1)) time with ordered membership. For the hash-based teaching files the usual bound is expected/amortized O(m+n+k log(k+1)), assuming ordinary hash behaviour and O(t log(t+1)) sorting of t coordinates; this is not an unconditional worst-case guarantee. The k+1 form includes k=0. Hash collisions can add a conservative O((m+k)k) term. The Java 8 primitive-sort qualification is described in Language notes.
 
 Pitfalls:
 
@@ -102,7 +107,7 @@ and a single white cell is checked above and below by binary search for
 the keys of its neighbours in the row array. The keys stay below
 `30000 · 30002 + 30001 < 2³¹`, since m, n ≤ 30000, so they fit in `int`.
 The numbers are parsed by hand from a 4 KB buffer refilled with `fread`:
-{1628_implementation_optimized.cpp}.
+[1628_implementation_optimized.cpp](1628_implementation_optimized.cpp).
 
 The optimized Go solution keeps two flat slices of keys instead of a
 slice per row and per column and a hash set of cells: `x · (n + 2) + y`
@@ -111,7 +116,7 @@ After sorting, one pass over each slice walks all rows or all columns,
 and a single white cell is checked above and below by binary search for
 the keys of its neighbours in the row slice. The numbers are parsed by
 hand from a 4 KB buffer instead of `fmt.Fscan`:
-{1628_implementation_optimized.go}.
+[1628_implementation_optimized.go](1628_implementation_optimized.go).
 
 The optimized Java solution keeps two flat `int` arrays of keys instead
 of an array per row and per column and a `HashSet` of `Long` keys:
@@ -121,7 +126,7 @@ or all columns, and a single white cell is checked above and below by
 binary search for the keys of its neighbours in the row array. The keys
 stay below `30000 · 30002 + 30001 < 2³¹`, since m, n ≤ 30000, so they
 fit in `int`. The numbers are parsed by hand from 4 KB blocks of the
-input: {1628_implementation_optimized.java}.
+input: [1628_implementation_optimized.java](1628_implementation_optimized.java).
 
 The optimized Python solution keeps two flat lists of integer keys
 instead of a list per row and per column and a set of coordinate tuples:
@@ -130,7 +135,7 @@ column by column. After sorting, one pass over each list walks all rows
 or all columns, and a single white cell is checked above and below with
 `bisect_left` for the keys of its neighbours in the row list. The input
 is read in 4 KB chunks instead of all at once:
-{1628_implementation_optimized.py}.
+[1628_implementation_optimized.py](1628_implementation_optimized.py).
 
 The optimized Rust solution keeps two flat vectors of `i32` keys instead
 of a vector per row and per column and a hash set of cells:
@@ -141,7 +146,7 @@ by binary search for the keys of its neighbours in the row vector. The
 keys stay below `30000 · 30002 + 30001 < 2³¹`, since m, n ≤ 30000, so
 they fit in `i32`. The numbers are parsed by hand from a 4 KB buffer
 instead of reading the whole input into a `String`:
-{1628_implementation_optimized.rs}.
+[1628_implementation_optimized.rs](1628_implementation_optimized.rs).
 
 ### Measured gains
 
@@ -165,6 +170,16 @@ asterisk concerns the rating target only.
 - `1628_implementation_optimized.rs`: time reduction +0.00%; memory
   reduction +92.97%; base: `1628_implementation.rs`.
 
+## Language notes
+
+Every teaching version stores black cells, row/column containers and their coordinate lists: O(m+n+k) numeric/container storage, not O(mn). C++/Rust append row/column sentinels; Go also needs the outer slice headers even for empty rows. Java additionally keeps xs/ys, row/column counts, boxed Long set entries and one array object per row/column. Python’s defaultdict reads rows[x]/cols[y] during the full scan, creating empty lists for all m+n indices even when k=0; its whole split input adds O(I) bytes/tokens, where I is raw text length. Teaching Rust also retains O(I) input. Temporary sorting storage and allocation overhead are included in these bounds; no complete grid is allocated.
+
+The flat ordered variants keep two k-key arrays/lists and bounded 4096-byte refills instead of m+n containers: O(k) numeric/sort storage plus the fixed input chunk. Row keys x(n+2)+y and column keys y(m+2)+x are unique and preserve both scan orders; even the maximum computed sentinel key stays below 2^31. Scans visit O(m+n+k) gaps and perform at most O(m+k) singleton-neighbour lookups. With O(k log(k+1)) sorting, binary membership gives O(m+n+(m+k)log(k+1)) time. Hashing Python retains both sorted lists plus a full-integer-key set: still O(k) space and expected O(m+n+k log(k+1)) time, with no worst-case constant hash lookup claim. In its older notation M=m,N=n,K=k.
+
+Java 8 [Arrays.sort documentation](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html) describes dual-pivot quicksort for int arrays, rather than promising an unconditional O(k log k) bound. We label its ordered row typical and use the conservative sorting upper bound O(k²) when considering worst cases; combined with binary lookups that is O(m+n+k²+(m+k)log(k+1)). This is a conservative analysis, not a reproduced slow judge case. The other stated hash bounds also explicitly assume their average/amortized cost model.
+
+The current cached audit qualifies ordered C++/Go/Java/Rust and hashing PyPy #11326710; the separate lower-memory CPython ordered version remains marked because its time misses the threshold. Go/Java/Rust teaching versions also qualify; all teaching files are retained. Apply the shared [rating criteria](../../RATING_CRITERIA.md), with time only when memory is strictly below 1024 KB. Archived 2026-11-20 PyPy places 3/82 by time and 2/82 by memory remain historical observations. The measured reduction percentages are paired Accepted observations, not a separate 30% admission rule. All eleven sources, meaningful comments and compiler/Accepted/time/memory pairs are unchanged. There are at most m+n+2 k≤180000 candidate gaps, so the final count fits a signed 32-bit integer.
+
 ## Solutions
 
 ### Simple
@@ -172,10 +187,10 @@ asterisk concerns the rating target only.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1628_implementation.cpp](1628_implementation.cpp) | G++ 13.2 x64 | implementation | O(m + n + (m + k) log(k + 1)) | AC | 0.109 s | 6528 KB | 11288406 |
-| [1628_implementation.go](1628_implementation.go) | Go 1.14 x64 | implementation | O(m + n + k log k) | AC | 0.125 s | 13204 KB | 11288407 |
-| [1628_implementation.java](1628_implementation.java) | Java 1.8 | implementation | O(m + n + k log k) | AC | 0.109 s | 10240 KB | 11288409 |
-| [1628_implementation.py](1628_implementation.py) | Python 3.12 x64 | implementation | O(m + n + k log k) | AC | 0.218 s | 25760 KB | 11288408 |
-| [1628_implementation.rs](1628_implementation.rs) | Rust 1.75 x64 | implementation | O(m + n + k log k) | AC | 0.031 s | 9440 KB | 11304016 |
+| [1628_implementation.go](1628_implementation.go) | Go 1.14 x64 | implementation | Expected O(m+n+k log(k+1)) | AC | 0.125 s | 13204 KB | 11288407 |
+| [1628_implementation.java](1628_implementation.java) | Java 1.8 | implementation | Expected O(m+n+k log(k+1)) | AC | 0.109 s | 10240 KB | 11288409 |
+| [1628_implementation.py](1628_implementation.py) | Python 3.12 x64 | implementation | Expected O(m+n+k log(k+1)) | AC | 0.218 s | 25760 KB | 11288408 |
+| [1628_implementation.rs](1628_implementation.rs) | Rust 1.75 x64 | implementation | Expected O(m+n+k log(k+1)) | AC | 0.031 s | 9440 KB | 11304016 |
 
 ### Optimized
 
@@ -183,8 +198,8 @@ asterisk concerns the rating target only.
 |---|---|---|---|---|---|---|---|
 | [1628_implementation_optimized.cpp](1628_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(m + n + (m + k) log(k + 1)) | AC | 0.015 s | 604 KB | 11307222 |
 | [1628_implementation_optimized.go](1628_implementation_optimized.go) | Go 1.14 x64 | implementation | O(m + n + (m + k) log(k + 1)) | AC | 0.046 s | 1988 KB | 11307224 |
-| [1628_implementation_optimized.java](1628_implementation_optimized.java) | Java 1.8 | implementation | O(m + n + (m + k) log(k + 1)) | AC | 0.125 s | 1364 KB | 11307223 |
-| [1628_hashing_implementation.py](1628_hashing_implementation.py) | PyPy 3.10 x64 | hashing, implementation | Expected O(K log K+M+N) time; O(K) space | AC | 0.171 s | 12384 KB | 11326710 |
+| [1628_implementation_optimized.java](1628_implementation_optimized.java) | Java 1.8 | implementation | Typical O(m+n+(m+k) log(k+1)) | AC | 0.125 s | 1364 KB | 11307223 |
+| [1628_hashing_implementation.py](1628_hashing_implementation.py) | PyPy 3.10 x64 | hashing, implementation | Expected O(k log(k+1)+m+n) time; O(k) space | AC | 0.171 s | 12384 KB | 11326710 |
 | [1628_implementation_optimized.py](1628_implementation_optimized.py) \* | Python 3.12 x64 | implementation | O(m + n + (m + k) log(k + 1)) | AC | 0.234 s | 6352 KB | 11307226 |
 | [1628_implementation_optimized.rs](1628_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(m + n + (m + k) log(k + 1)) | AC | 0.031 s | 664 KB | 11307225 |
 
