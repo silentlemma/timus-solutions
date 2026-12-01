@@ -20,7 +20,11 @@ N and M, then M candidate numbers from 1 to N.
 
 ## Output
 
-N lines with the percentages.
+Print exactly N lines in candidate-number order: line i is 100·votes[i]/M for candidate i, i=1..N, rounded to two fractional digits and followed immediately by `%`. Candidates with no votes still have `0.00%`. Round each share independently; printed values need not sum to exactly 100%.
+
+## Checking
+
+`tests/tests.json` uses `exact`: the runner strips trailing whitespace from the whole expected/actual output and compares the remainder verbatim. Internal line breaks, candidate order, two fractional digits and `%` matter; it is not a float-tolerance checker. Programs round the exact binary64 value of 100·count/M to two decimals with ties to even, including the documented halfway tests.
 
 ## Examples
 
@@ -29,21 +33,23 @@ N lines with the percentages.
 Input:
 
 ```
-3 6
+4 7
 1
-2
 3
-2
+3
+4
+3
 1
-1
+3
 ```
 
 Output:
 
 ```
-50.00%
-33.33%
-16.67%
+28.57%
+0.00%
+57.14%
+14.29%
 ```
 
 ## Solution
@@ -57,8 +63,9 @@ Pitfalls:
 - a share can end exactly in a half of the last printed digit, such as
   1/32 = 3.125% (tests 04, 05). These solutions round such ties to even,
   as `printf` in C does: 3.12%;
-- printing one line at a time is slow in some languages for N = 10 000:
-  collect the output first.
+- Use buffered output at N=10000. Simple C++ uses stdio and Go a buffered writer; Java/Python/Rust collect the output. The fast Python and Rust versions stream through buffering, so building the whole output string is not required.
+
+Let I be input bytes, L output characters and D distinct vote counts among candidates. Simple C++/Go store N+1 counters and bounded I/O buffers B: O(N+B). Simple Java stores counters and its StringBuilder, O(N+L+B); Python stores split whole input, counters and joined output, O(I+M+N+L); Rust stores input, counters and output String, O(I+N+L). Fast Python keeps counters plus D cached formatted lines and only the current input line of J bytes: O(N+D+J+B), no full input/output string. Fast Rust has N+1 u16 counters plus bounded locked input and 1024-byte output buffer, O(N+B). Fast C++ reserves full arrays for W=10000 regardless of N:10001 u16 counters,10001×9 formatted bytes and 10001 lengths, plus two 16384-byte I/O buffers, O(W+B). Static initialization also adds O(W) there; the common O(N+M) table summarizes counting/output work. All outputs have bounded length per candidate, L=O(N); parsing adds linear consumed-byte work.
 
 ## Optimized solutions
 

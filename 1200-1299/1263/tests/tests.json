@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1263_implementation.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three candidates, shares rounded both ways" },
+    { "name": "01", "example": true, "note": "own four candidates: counts2,0,4,1 in candidate-number order" },
     { "name": "02", "note": "one candidate, one voter" },
     { "name": "03", "note": "candidates with no votes print 0.00%" },
     { "name": "04", "note": "the smallest and largest vote shares both round down at exact halfway ties" },

@@ -20,7 +20,11 @@ N y M, luego M números de candidatura del 1 al N.
 
 ## Salida
 
-N líneas con los porcentajes.
+Exactamente N líneas por número de candidato: línea i para candidato i, i=1..N, con 100·votes[i]/M redondeado a dos decimales y `%` inmediatamente después. Sin votos también `0.00%`. Cada cuota se redondea aparte; suma impresa no necesita ser 100%.
+
+## Evaluación
+
+`tests/tests.json` usa `exact`: elimina blancos finales del conjunto de salida esperada/real y compara literalmente el resto. Importan saltos internos, orden, dos decimales y `%`, sin tolerancia numérica. Programas redondean el valor binary64 exacto de 100·count/M a dos cifras con mitad a par, incluidos casos límite indicados.
 
 ## Ejemplos
 
@@ -29,21 +33,23 @@ N líneas con los porcentajes.
 Entrada:
 
 ```
-3 6
+4 7
 1
-2
 3
-2
+3
+4
+3
 1
-1
+3
 ```
 
 Salida:
 
 ```
-50.00%
-33.33%
-16.67%
+28.57%
+0.00%
+57.14%
+14.29%
 ```
 
 ## Solución
@@ -58,8 +64,9 @@ Detalles a tener en cuenta:
 - una parte puede terminar justo en la mitad de la última cifra
   impresa, como 1/32 = 3.125% (pruebas 04, 05). Estas soluciones
   redondean esos empates al par, como `printf` en C: 3.12%;
-- imprimir línea a línea es lento en algunos lenguajes con N = 10 000:
-  conviene juntar la salida primero.
+- N=10000 requiere salida con búfer. C++ sencillo usa stdio, Go writer con búfer; Java/Python/Rust acumulan salida. Python/Rust rápidos escriben mediante búfer sin necesitar toda cadena de salida.
+
+I bytes de entrada, L caracteres de salida, D cantidades distintas de votos. C++/Go sencillos: N+1 contadores y búferes acotadosB, O(N+B). Java contadores/StringBuilder O(N+L+B); Python entrada dividida completa/contadores/salida unida O(I+M+N+L); Rust entrada/contadores/String de salida O(I+N+L). Python rápido contadores, D líneas cacheadas y línea actual J bytes: O(N+D+J+B), sin entrada/salida completas. Rust rápidoN+1 u16, stdin bloqueado acotado y salida 1024 bytes: O(N+B). C++ rápido reservaW=10000 fijo:10001 u 16,10001×9 bytes formateados,10001 longitudes, más dos búferes 16384, O(W+B). Inicialización estática añadeO(W); tablaO(N+M) resume conteo/salida. Línea por candidato acotada, L=O(N); lectura lineal en bytes consumidos.
 
 ## Soluciones optimizadas
 
