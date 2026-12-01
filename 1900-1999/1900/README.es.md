@@ -21,27 +21,25 @@ la siguiente línea contiene w(i,i+1),…,w(i,n), entre 0 y 100 cada uno.
 
 ## Salida
 
-Imprime el total máximo y luego k índices de tramos en orden creciente.
-El tramo i une i con i+1. Se acepta cualquier selección óptima.
+Primera línea con peso máximo cubierto, segunda con k índices crecientes. Tramo i une i e i+1. Cualquier selección óptima es válida.
 
 ## Evaluación
 
-Se verifican cantidad, rango y orden estricto de los índices, se recalcula
-la cobertura y se compara con el óptimo. Los índices pueden diferir de
-los de la respuesta guardada.
+El comprobador convierte tokens a enteros y exige exactamente k+1 valores: objetivo y k tramos distintos, estrictamente crecientes en 1..n−1. Compara el objetivo con el PRIMER token de la referencia y recalcula cobertura. No calcula un óptimo propio: hay que verificar independientemente el objetivo esperado. Admite otras selecciones óptimas, blancos diferentes y representaciones enteras con ceros iniciales. La presentación solicitada sigue siendo dos líneas.
 
 ## Ejemplos
 
 ```
-4 1
-5 0 6
-5 3
-5
+5 2
+2 4 0 3
+5 1 6
+2 7
+4
 ```
 
 ```
-14
-3
+30
+2 4
 ```
 
 ## Solución
@@ -79,7 +77,7 @@ mantiene un candidato óptimo. Por tanto, la selección reconstruida es óptima.
 
 Tiempo `O(n² + kn log n)`, espacio `O(n² + kn)`=`O(n²)`, pues k < n.
 El total no supera 12,475,000; bastan enteros con signo de 32 bits y se
-usa 10⁹ como infinito. En el ejemplo, el tramo 3 cubre 6+3+5=14 pasajeros.
+usa 10⁹ como infinito. En el ejemplo propio se eligen 2 y 4. Solo quedan sin cubrir (1,2) y (3,4), de peso 2 cada uno; el total es 34 y la cobertura 34−4=30. Un viaje que cruza ambos tramos sigue contando una sola vez.
 
 Trampas:
 
@@ -95,15 +93,19 @@ Go y CPython conservan DP Monge con divide y vencerás. Guardar solo intervalos 
 
 El envío aceptado en Python 3.12 x64 tarda 0.343 s frente a 0.250 s de la base y usa 1 508 KB frente a 10272 KB.
 
-Las implementaciones base aceptadas [1900_dp.cpp](1900_dp.cpp), [1900_dp.java](1900_dp.java), [1900_dp.rs](1900_dp.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Las bases existentes C++, Java y Rust cubren las versiones rápidas sin copias idénticas, pero sus motivos difieren: C++/Java pasan ranking ordinario top diez/top 15%; Rust usa comparación escasa de compilador exacto explicada abajo. Rust sí pasa, pero no por puesto ordinario. Toda esta memoria supera 1024 KB y se comparan ambas métricas. Se conservan bases significativas junto a variantes más rápidas o ligeras.
 
 ## Notas por lenguaje
 
-Estas notas describen las implementaciones sencillas.
+Las cinco bases Monge comparten recurrencia y comparación estricta para el primer corte empatado. El C++ docente separado enumera cada corte. La recursión por capa tiene profundidad O(log n), sin recorrido de árbol de profundidad n.
 
-Las cinco versiones usan la misma recurrencia y el primer óptimo en los
-empates. Python guarda costes y padres en arreglos compactos; Java usa
-entrada con búfer. La profundidad recursiva es `O(log n)`.
+Sea L los bytes de entrada. Datos del algoritmo O(n²+kn), pero Go básico retiene ReadAll, Python tokens completos/pesos y Rust todo String: total conservador O(L+n²+kn). Con números de ancho habitual acotado, L=O(n²). C++/Java leen por flujo a las matrices. Python básico usa array i con signo para costes y h para padres; compacto I/H, pero ambas filas DP son listas ordinarias de enteros Python. Go compacto usa uint32 para costes/filas y uint16 para padres. Los 501,000 bytes de coste y hasta 125,000 de padres son cargas útiles de arreglos, no memoria de proceso. Go compacto lee decimal con búfer de 4096 bytes, Python bloques de 16384 preservando acumulador activo en límites/EOF. D=n−k≥1, corte≤499, sumas finitas≤12,475,000 e incluso INF+suma cabe en 32 bits con signo. Dos filas D y kD padres conservan rangos y reconstrucción.
+
+La [política común](../../RATING_CRITERIA.md) usa top diez/top 15% para todas las familias; con 1–10 rivales exactos lo sustituye comparación con referencia. Excluye tiempos ajenos bajo 0.015 s antes del recuento. Memoria propia estrictamente bajo 1024 KB implicaría solo tiempo, pero ninguna fila lo cumple: se comparan ambas. Sin primer puesto separado del lenguaje ni dispensa por mejora del 30%. Empates comparten puesto y tolerancia temporal es la mayor entre 15% y tick mostrado prescrito.
+
+Caché completa C++: 44 actuales, base y docente tiempo 1/45, memoria 2/45, pasan ranking ordinario. Java tiene 11, ambas métricas 1/12 pasan. Rust tiene UN rival exacto Rust 1.75: #11116909 a 0.312 s / 5696 KB permite 0.35880 s / 6550.40 KB; nuestro #11291212 a 0.031 s / 4996 KB pasa ambas. Los 1/2 descriptivos no sustituyen esa regla. Go tiene un exacto #9230557 a 0.171 s / 9192 KB: límites 0.19665 s / 10570.80 KB, base 0.046 s / 10088 KB y compacto 0.046 s / 1580 KB pasan. Python no tiene actuales y pasa explícitamente a cinco antiguos (tres Python 3.8, dos PyPy 3.8); ambas fuentes tienen 1/6 en ambas métricas por ranking familiar ordinario, sin inventar grupo exacto CPython 3.12. Instantáneas y pares de métricas/IDs Accepted guardados no son nuevos envíos ni consulta en vivo. Python compacto muestra más tiempo (0.343 frente a 0.250 s) pero menos memoria; Go empata tiempo. Se conserva ese compromiso real.
+
+La validación independiente maximiza viajes recién cubiertos: tras tramo anterior p, q añade exactamente p<i≤q, j>q. Usa estos beneficios en DP cuadrático de todos los predecesores, sin poda Monge ni costes internos perdidos. Para matrices pequeñas enumera además todos los subconjuntos de k tramos y cuenta cada viaje directamente una vez. Así se comprueban objetivo y selección sin confiar circularmente en el comprobador/referencia.
 
 ## Soluciones
 

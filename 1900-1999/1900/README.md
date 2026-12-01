@@ -21,27 +21,25 @@ the next line contains w(i,i+1),…,w(i,n), each between 0 and 100.
 
 ## Output
 
-Print the maximum weight, then k increasing span indices. Span i joins
-stations i and i+1. Any optimal selection is accepted.
+Print the maximum covered weight on the first line and k increasing span indices on the second. Span i joins stations i and i+1. Any optimal selection is accepted.
 
 ## Checking
 
-The checker verifies k distinct increasing indices in range, recomputes
-the covered weight, and compares it with the optimal objective. Different
-optimal selections are allowed.
+The repository checker parses output tokens as integers and requires exactly k+1 values: the objective and k distinct, strictly increasing spans in 1..n−1. It compares the objective with the FIRST token of the supplied expected answer and independently recomputes the weight covered by the chosen spans. It does not calculate an optimum itself; the expected objective must be validated independently. Alternative optimal selections and whitespace layouts are accepted, including numeric spellings such as leading zeros. The requested presentation remains two lines.
 
 ## Examples
 
 ```
-4 1
-5 0 6
-5 3
-5
+5 2
+2 4 0 3
+5 1 6
+2 7
+4
 ```
 
 ```
-14
-3
+30
+2 4
 ```
 
 ## Solution
@@ -84,7 +82,7 @@ Time: `O(n² + kn log n)`. Space: `O(n² + kn)`, hence `O(n²)` since k < n.
 All weights and DP values fit signed 32-bit integers: the total is at
 most 100·500·499/2 = 12,475,000. Infinity is 10⁹.
 
-The sample selects span 3: its trips have total 6+3+5=14.
+The own example selects spans 2 and 4. Only trips (1,2) and (3,4), each of weight 2, remain uncovered; the total weight is 34, so coverage is 34−4=30. Trips crossing both selected spans are still counted once.
 
 Pitfalls:
 
@@ -100,15 +98,19 @@ Go and CPython retain the same Monge divide-and-conquer partition DP. Store only
 
 The accepted Python 3.12 x64 run takes 0.343 s versus 0.250 s for the base and uses 1 508 KB versus 10272 KB.
 
-The accepted base implementations [1900_dp.cpp](1900_dp.cpp), [1900_dp.java](1900_dp.java), [1900_dp.rs](1900_dp.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The existing C++, Java and Rust base sources cover the fast requirement without identical copies. Their admission grounds differ: C++ and Java meet ordinary top-ten/top-15% ranking, while Rust uses the exact-compiler small-cohort comparison described below. Passing Rust is correct, but ordinary rank is not its admission test. All these memories exceed 1024 KB, so both metrics are checked. A meaningful simple source remains even when another implementation is faster or lighter.
 
 ## Language notes
 
-These notes describe the simple implementations.
+The five base Monge implementations use the same recurrence and strict-less update for leftmost ties. The separate teaching C++ enumerates every split instead. Recursion depth of the divide-and-conquer layer is O(log n); no depth-n tree traversal is used.
 
-All five versions use the same optimized recurrence and leftmost ties.
-Python stores costs and parents in packed integer arrays; Java uses
-buffered input. Recursion depth is logarithmic in n.
+Let L be input bytes. Algorithm storage is O(n²+kn), but base Go retains ReadAll bytes, base Python retains split input tokens plus weights, and Rust retains the full input String. Their conservative total space is O(L+n²+kn); ordinary bounded numeric input has L=O(n²). C++/Java stream into the matrices. Python's base uses signed array i costs and h parents; compact costs use array I and parents H, while its two DP rows are ordinary Python integer lists. Go compact uses uint32 costs/rows and uint16 parents. The 501,000-byte cost and at-most-125,000-byte parent figures are array payloads, not whole-process memory. Compact Go reads with a 4096-byte buffered decimal parser; compact Python streams 16384-byte blocks and preserves an active numeric accumulator across reads/EOF. D=n−k is at least 1, cuts are at most 499, all finite totals ≤12,475,000, and even INF+total fits signed 32 bits. Two D-entry rows and kD parents do not alter the valid split ranges or reconstruction.
+
+The [shared policy](../../RATING_CRITERIA.md) uses the same top ten or top 15% rule for all families, with a replacement reference comparison for 1–10 exact-compiler rivals. Exclude foreign times below 0.015 s before counting. Our memory strictly below 1024 KB would mean time-only; none of these rows has that exemption, so compare both metrics. There is no first-place-only language rule or 30% improvement waiver. Ties share a place, and the reference time allowance is the larger of 15% or the prescribed displayed tick.
+
+In the saved complete cohorts, C++ has 44 current rivals: base and direct teaching times 1/45, memory 2/45, so both pass ordinary rank. Java has 11: time and memory 1/12 pass. Rust has ONE exact Rust 1.75 rival, #11116909 at 0.312 s / 5696 KB. Its allowed pair is 0.35880 s / 6550.40 KB, and our #11291212 at 0.031 s / 4996 KB passes both; the descriptive 1/2 ranks are not a substitute for this override. Go likewise has one exact rival #9230557 at 0.171 s / 9192 KB, allowing 0.19665 s / 10570.80 KB: both base 0.046 s / 10088 KB and compact 0.046 s / 1580 KB pass. Python has no current rivals and explicitly falls back to five old entries (three Python 3.8, two PyPy 3.8); both sources rank 1/6 in time and memory under ordinary family ranking, not an invented exact CPython 3.12 group. All snapshots and Accepted metric/ID pairs remain saved evidence, not new submissions or live ranks. Compact Python is slower in the displayed run (0.343 versus 0.250 s) but uses less memory; compact Go ties the base time. Preserve both tradeoffs honestly.
+
+Independent verification maximizes newly covered trips: after the previous chosen span p, a new span q first covers exactly origins p<i≤q with destinations j>q. A full quadratic predecessor DP uses these gains without Monge pruning or within-group missed costs. On small matrices its optimum is additionally checked by enumerating every k-span subset and directly counting each trip once. This validates objective and reconstructed selections independently of the repository checker/reference.
 
 ## Solutions
 

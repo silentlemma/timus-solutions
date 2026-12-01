@@ -4,7 +4,7 @@
   "cases": [
     {
       "name": "01",
-      "note": "statement sample",
+      "note": "own five-station two-cut optimum; long trips counted once",
       "example": true
     },
     {
@@ -74,6 +74,10 @@
       "name": "adjacent",
       "generator": "8 8",
       "note": "only neighboring trips on maximal input"
+    },
+    {
+      "name": "09",
+      "note": "decimal leading-zero first count crosses16384/4096-byte numeric-input boundaries; n2k1weight100"
     }
   ]
 }
