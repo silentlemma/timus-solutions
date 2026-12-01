@@ -13,6 +13,8 @@ one after another clockwise. Student i would like to speak aᵢ-th.
 Choose who speaks first so that as many students as possible speak
 exactly at the turn they want. Any best choice is accepted.
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 ## Input
 
 n (2 ≤ n ≤ 10⁵), then a₁, …, aₙ (1 ≤ aᵢ ≤ n).
@@ -23,7 +25,7 @@ The number of the student who starts.
 
 ## Checking
 
-Accept any starting student attaining the maximum number of satisfied wishes; a unique smallest-index choice is not required.
+The actual constructive checker requires one digit-only nonnegative integer token in 1..n. It recomputes every start score and accepts the chosen start exactly when its score is maximum. Any tied optimum passes, including a larger label; leading zeroes and whitespace are allowed, signs/fractions/extra or missing tokens fail. The expected-output file is ignored. Inputs contain exactly n wishes; a unique smallest label is not required.
 
 ## Examples
 
@@ -32,14 +34,14 @@ Accept any starting student attaining the maximum number of satisfied wishes; a 
 Input:
 
 ```
-4
-4 1 2 3
+5
+3 4 3 4 2
 ```
 
 Output:
 
 ```
-2
+4
 ```
 
 ### Example 2
@@ -47,62 +49,43 @@ Output:
 Input:
 
 ```
-3
-1 1 1
+6
+6 1 2 6 1 2
 ```
 
 Output:
 
 ```
-3
+5
 ```
 
 ## Solution
 
-If student k starts, student i speaks at turn ((i − k) mod n) + 1. So
-student i is pleased by exactly one start, k = ((i − aᵢ) mod n) + 1.
-Count these votes over all students and print a start with the most
-votes. `O(n)`.
+If student k starts, student i speaks at turn ((i−k) mod n)+1. Solving for the start that gives the desired turn aᵢ yields exactly one vote, k=((i−aᵢ) mod n)+1. Each satisfied wish corresponds to exactly one such vote and conversely, so counting votes and selecting a maximum is optimal. Reading n wishes is necessary: O(n) time and O(n) counters, without sorting starts or trying every rotation.
 
-In the first example all four students vote for start 2: for instance
-student 1 wants to be fourth, and 2, 3, 4, 1 puts them fourth.
+The bases use n+1 counters indexed 1..n. C++/Go/Java normalize a possibly negative remainder twice; Rust uses rem_euclid on signed differences; Python's modulo is already nonnegative. C++ vector<int> and Java int[] are signed counters, Go []int uses native integers, Python uses a list of integer objects, and Rust base infers signed counters from vec![0; …]. Python and Rust additionally retain whole physical input, O(L), with Python tokens and a preference-token slice; the other bases read wishes incrementally. Go Scanner uses ScanWords, so its token bound applies to each at-most-six-digit number, not the full long line.
 
-Pitfalls:
+All counters are at most n≤100000, so signed 32 or unsigned 32 is sufficient; 16-bit counters are not. Indices need only values up to 2 n−1 before wrapping, safely within ordinary integer types. Output is one label of at most six digits plus newline. In our unique-winner example start 4 gets three votes and start 1 gets two. In the second, starts 2 and 5 get three each; output 5 is valid although all stored implementations select the smallest tied label 2.
 
-- i − aᵢ may be negative, and in C++, Go and Java the remainder then
-  is negative too;
-- several starts may tie, as in the second example, where any of the
-  three is accepted.
-
-The checker counts the votes itself and accepts any start with the
-most. It agrees with a direct count over every start on 300 small
-classes, and the answers agree with an independent accepted
-implementation on large ones.
+Independent tests explicitly walk the speaking order for every possible start on small classes. Larger fixtures use a doubled-circle predecessor lookup followed by sorting/grouping, cross-checked against the direct oracle on small inputs. The maximum fixture gives all 100000 votes to start 100000, checking counter width, negative index correction and the final label.
 
 ## Optimized solutions
 
-Keep the vote count for each possible starting student. The index difference lies strictly between the negative and positive class size, so one conditional addition replaces general remainder operations. Buffered input avoids retaining all preferences; packed unsigned 32-bit counters fit because each count is at most the class size. The implementation selects the first greatest count, although the statement accepts any optimal starting student.
+Distinguish the three compact implementations. C++ keeps n SIGNED int counters, reads through a 4096-byte fread buffer, and computes zero-based start=i−(want−1). Since 1−n≤start≤n−1, adding n only when negative normalizes it without modulo. #11308385 is 0.015 s /520 KB versus base #11308931 at 0.078 s /568 KB (displayed changes −80.8% time, −8.5% memory).
 
-- `1794_implementation_optimized.cpp`: 0.015 s / 520 KB; base `1794_implementation.cpp`: 0.078 s / 568 KB; relative change: time -80.8%, memory -8.5%.
-- `1794_implementation_optimized.py`: 0.187 s / 912 KB; base `1794_implementation.py`: 0.125 s / 8004 KB; relative change: time +49.6%, memory -88.6%.
+Python also applies one conditional addition but stores counters in array('I'), packed unsigned C integers (four bytes on the judge platform), not a list or C++ vector<int>. Its generator reads 8192-byte blocks, carrying a number across block boundaries and yielding the final number at EOF; preferences are not retained. It then chooses the first maximum. #11309462 is 0.187 s /912 KB versus base #11308935 at 0.125 s /8004 KB: slower with much lower memory (+49.6% time, −88.6% memory). It remains an Accepted alternative with a rating star; the simple Python supplies fast coverage.
 
-`1794_implementation_optimized.rs`. Each requested position votes for one cyclic starting offset, computed as (index+N+1-wanted) mod N. Read votes directly into a u32 counter array and scan once for the maximum; update only on a strict improvement to keep the smallest tied offset. O(N) time and O(N) counters, without a retained input string or a separate list of requests. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
-
-Compared with `1794_implementation.rs`: time 0.031 s → 0.062 s; memory 2124 KB → 452 KB.
+Rust uses n explicit `u32` counters and C getchar/putchar, but DOES use modulo: (index+n+1−want)% n, whose unsigned numerator lies in 1..2 n−1, so no underflow. It scans using strict improvement to retain the smallest tied start. No whole input String or preference list is retained. #11325113 is 0.062 s /452 KB versus base #11308936 at 0.031 s /2124 KB: slower with less memory. All variants take O(n) time and O(n) counters; fixed I/O storage differs. All teaching files and substantive comments remain.
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+Use shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% for every family, time alone below 1024 KB; 1–10 exact-compiler peers use the prescribed sparse reference and larger relative/one-tick time allowance. Foreign times below 0.015 s are excluded. Empty samples alone prove neither a rank nor fast coverage, and there is no separate first-place/30% improvement rule.
 
-- C++: preferred teaching base `1794_implementation.cpp`; covering source `1794_implementation_optimized.cpp`; time/memory places 1/8, other-author entries 96/96.
+Cached C++ has 96 peers: optimized time 1/97 passes, teaching base 42/97 fails, with memories ignored. Java has 40 peers and its single teaching source time 2/41 passes (792 KB); no duplicate optimized file is needed. Go has TWO exact peers, second #9273559 at 0.078 s /3224 KB: limits 0.093 s /3707.60 KB admit the single teaching source 0.031 s /2400 KB in BOTH metrics. This is sparse numeric evidence, not an empty 1/1 sample.
 
-- Go: preferred teaching base `1794_implementation.go`; covering source `1794_implementation.go`; time/memory places 1/1, other-author entries 0/0.
+CPython has TEN exact peers, not all 18 current-family entries (10 CPython, 8 PyPy). Third reference #11168575 at 0.14 s /12656 KB gives time cap max(relative 0.1610, tick 0.156)=0.1610 s and memory cap 14554.40 KB. The base 0.125 s /8004 KB passes BOTH and supplies fast Python coverage. The packed alternative 0.187 s /912 KB fails its time cap and keeps its star even though memory is ignored below 1024 KB; it is not the covering source.
 
-- Java: preferred teaching base `1794_implementation.java`; covering source `1794_implementation.java`; time/memory places 1/1, other-author entries 3/3.
-
-- Python/PyPy: preferred teaching base `1794_implementation.py`; covering source `1794_implementation_optimized.py`; time/memory places 13/1, other-author entries 13/13.
-
-- Rust: preferred teaching base `1794_implementation.rs`; covering source `1794_implementation.rs`; time/memory places 1/1, other-author entries 0/0.
+Rust has no current peer, but same-language fallback contains three entries: Rust 1.25, 1.45, 1.58. Base time 1/4 and memory 3/4 pass both rank metrics; compact time 4/4 passes time alone at 452 KB. Sparse exact-compiler comparison does not apply to that older-compiler fallback. These cached numeric observations replace the old empty-sample assertions, without changing any Accepted pair.
 
 ## Solutions
 

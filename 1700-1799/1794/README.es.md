@@ -14,6 +14,8 @@ quiere hablar en el turno aᵢ. Elegir quién habla primero para que el
 mayor número posible de estudiantes hable justo en el turno que quiere.
 Se acepta cualquier mejor elección.
 
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
+
 ## Entrada
 
 n (2 ≤ n ≤ 10⁵), luego a₁, …, aₙ (1 ≤ aᵢ ≤ n).
@@ -24,7 +26,7 @@ El número del estudiante que empieza.
 
 ## Evaluación
 
-Se acepta cualquier estudiante inicial que maximice los deseos cumplidos; no se exige el menor índice.
+El verificador real exige un token entero no negativo de solo dígitos en 1..n. Recalcula puntuaciones de todos los inicios y acepta el elegido si alcanza el máximo. Cualquier empate óptimo pasa, incluso la etiqueta mayor; permite ceros iniciales y espacios, rechaza signos/fracciones/tokens extra o ausentes. Ignora el archivo esperado. Hay exactamente n deseos, no se exige el menor índice único.
 
 ## Ejemplos
 
@@ -33,14 +35,14 @@ Se acepta cualquier estudiante inicial que maximice los deseos cumplidos; no se 
 Entrada:
 
 ```
-4
-4 1 2 3
+5
+3 4 3 4 2
 ```
 
 Salida:
 
 ```
-2
+4
 ```
 
 ### Ejemplo 2
@@ -48,63 +50,43 @@ Salida:
 Entrada:
 
 ```
-3
-1 1 1
+6
+6 1 2 6 1 2
 ```
 
 Salida:
 
 ```
-3
+5
 ```
 
 ## Solución
 
-Si empieza el estudiante k, el estudiante i habla en el turno
-((i − k) mod n) + 1. Así que al estudiante i le conviene exactamente un
-inicio, k = ((i − aᵢ) mod n) + 1. Se cuentan esos votos de todos los
-estudiantes y se imprime un inicio con más votos. `O(n)`.
+Si empieza k, el estudiante i habla en ((i−k) mod n)+1. Resolver para turno aᵢ da un único voto k=((i−aᵢ) mod n)+1. Un deseo satisfecho corresponde exactamente a su voto y viceversa; contar y elegir máximo es óptimo. Leer n deseos es necesario: O(n) tiempo y O(n) contadores, sin ordenar inicios o probar todas las rotaciones.
 
-En el primer ejemplo los cuatro estudiantes votan por el inicio 2: por
-ejemplo, el estudiante 1 quiere ser cuarto, y 2, 3, 4, 1 lo pone
-cuarto.
+Las bases usan n+1 contadores 1..n. C++/Go/Java normalizan dos veces un resto posiblemente negativo; Rust usa rem_euclid sobre diferencias con signo; Python ya da módulo no negativo. C++ vector<int> y Java int[] son con signo, Go []int son enteros nativos, Python lista de objetos int y Rust base infiere contadores con signo de vec![0; …]. Python/Rust retienen entrada física O(L); Python añade tokens y segmento de preferencias, las otras bases leen incrementalmente. Go Scanner usa ScanWords: el límite es por número de hasta seis cifras, no por toda la línea larga.
 
-Trampas:
+Cada contador≤n≤100000: 32 bits con o sin signo bastan, 16 bits no. Índices previos a normalizar llegan como máximo a 2 n−1 y caben en tipos ordinarios. Salida hasta seis cifras y salto. Primer ejemplo propio: inicio 4 recibe tres votos e inicio 1 dos. Segundo: 2 y 5 reciben tres cada uno; salida 5 es válida aunque todas fuentes eligen menor empate 2.
 
-- i − aᵢ puede ser negativo, y en C++, Go y Java el resto también lo es
-  entonces;
-- varios inicios pueden empatar, como en el segundo ejemplo, donde se
-  acepta cualquiera de los tres.
-
-El verificador cuenta los votos por sí mismo y acepta cualquier inicio
-con el máximo. Coincide con un recuento directo sobre todos los inicios
-en 300 clases pequeñas, y las respuestas coinciden con una
-implementación aceptada independiente en las grandes.
+Pruebas independientes recorren explícitamente turnos para cada inicio en clases pequeñas. Las grandes usan predecesores en círculo duplicado y ordenación/agrupación, cruzado con oráculo directo en pequeñas. El máximo da 100000 votos al inicio 100000 y comprueba anchura del contador, corrección negativa y etiqueta final.
 
 ## Soluciones optimizadas
 
-Se mantiene el número de votos por inicio. La diferencia está estrictamente entre el tamaño negativo y positivo de la clase, por lo que basta una suma condicional. La entrada con búfer evita retener preferencias; los contadores sin signo de 32 bits bastan porque cada uno no supera el tamaño de la clase. Se elige el primer máximo, aunque el enunciado acepta cualquier inicio óptimo.
+Distinguir tres compactas. C++ usa n contadores int CON SIGNO, búfer fread 4096 bytes y start=i−(want−1) con índice cero. Por 1−n≤start≤n−1 basta añadir n si negativo, sin módulo. #11308385, 0.015 s /520 KB, frente a #11308931, 0.078 s /568 KB (tiempo−80.8%, memoria−8.5%).
 
-- `1794_implementation_optimized.cpp`: 0.015 s / 520 KB; base `1794_implementation.cpp`: 0.078 s / 568 KB; cambio respecto a la base: tiempo -80.8%, memoria -8.5%.
-- `1794_implementation_optimized.py`: 0.187 s / 912 KB; base `1794_implementation.py`: 0.125 s / 8004 KB; cambio respecto a la base: tiempo +49.6%, memoria -88.6%.
+Python también suma condicionalmente, pero almacena array('I'), enteros C sin signo empaquetados (cuatro bytes en plataforma del juez), no lista ni vector<int>. Su generador lee bloques 8192 bytes, conserva dígitos entre bloques y emite el último número en EOF; no retiene preferencias. Elige primer máximo. #11309462, 0.187 s /912 KB, frente a #11308935, 0.125 s /8004 KB: más lenta, mucha menos memoria (tiempo+49.6%, memoria−88.6%). Se conserva alternativa Accepted con estrella; Python sencillo cubre rapidez.
 
-`1794_implementation_optimized.rs`. Cada posición solicitada vota por un inicio cíclico, (index+N+1-wanted) mod N. Cuenta directamente al leer en un arreglo u32 y recorre una vez el máximo; solo actualiza con mejora estricta para conservar el menor inicio en empates. O(N) tiempo y O(N) contadores, sin cadena completa de entrada ni lista adicional de solicitudes. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a `1794_implementation.rs`: tiempo 0.031 s → 0.062 s; memoria 2124 KB → 452 KB.
+Rust usa n `u32` explícitos y getchar/putchar de C, pero SÍ módulo: (index+n+1−want)% n, numerador sin signo en 1..2 n−1, sin desbordamiento inferior. Solo mejora estricta conserva menor empate, sin String completo/lista de deseos. #11325113, 0.062 s /452 KB, frente a #11308936, 0.031 s /2124 KB: más lento con menos memoria. Todos O(n) tiempo/contadores, distinta E/S fija. Fuentes docentes y comentarios sustantivos conservados.
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Aplicar [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% para toda familia, solo tiempo bajo 1024 KB; 1–10 rivales exactos usan referencia escasa y mayor límite relativo/de un tick. Excluir tiempos ajenos bajo 0.015 s. Una muestra vacía no prueba puesto o cobertura rápida, sin meta separada de primer puesto/mejora 30%.
 
-- C++: base didáctica preferida `1794_implementation.cpp`; versión que cubre `1794_implementation_optimized.cpp`; puestos tiempo/memoria 1/8, registros de otros autores 96/96.
+Caché C++96 rivales: optimizada 1/97 pasa, docente 42/97 falla, memoria ignorada. Java 40: única fuente docente 2/41 pasa (792 KB), sin duplicado optimizado. Go tiene DOS exactos, segundo #9273559, 0.078 s /3224 KB, límites 0.093 s /3707.60 KB admiten base única 0.031 s /2400 KB en AMBAS. Es evidencia numérica escasa, no muestra vacía 1/1.
 
-- Go: base didáctica preferida `1794_implementation.go`; versión que cubre `1794_implementation.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+CPython tiene DIEZ exactos, no los 18 de familia(10 CPython, 8 PyPy). Tercero #11168575, 0.14 s /12656 KB, límite max(relativo 0.1610, tick 0.156)=0.1610 s y 14554.40 KB. Base 0.125 s /8004 KB pasa AMBAS y cubre rapidez Python. Alternativa empaquetada 0.187 s /912 KB falla tiempo y conserva estrella aunque bajo 1024 KB ignore memoria; no es la cobertura rápida.
 
-- Java: base didáctica preferida `1794_implementation.java`; versión que cubre `1794_implementation.java`; puestos tiempo/memoria 1/1, registros de otros autores 3/3.
-
-- Python/PyPy: base didáctica preferida `1794_implementation.py`; versión que cubre `1794_implementation_optimized.py`; puestos tiempo/memoria 13/1, registros de otros autores 13/13.
-
-- Rust: base didáctica preferida `1794_implementation.rs`; versión que cubre `1794_implementation.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+Rust no tiene actual, pero ampliación da tres Rust 1.25, 1.45, 1.58. Base tiempo 1/4 y memoria 3/4 pasan ambas por puesto; compacta 4/4 pasa solo tiempo con 452 KB. La referencia escasa exacta no aplica a ampliación histórica. Estas observaciones numéricas en caché sustituyen viejas muestras vacías sin cambiar pares Accepted.
 
 ## Soluciones
 
