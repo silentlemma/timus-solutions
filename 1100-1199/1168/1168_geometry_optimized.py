@@ -1,7 +1,7 @@
+from fractions import Fraction
 from math import isqrt
 import sys
 
-EPS = 1e-6
 SKY = 10**6
 RADIUS_INDEX = 3
 SQUARED_CROSS_TERM = 4
@@ -64,8 +64,10 @@ def main():
     heights = [int(next(fields)) for _ in range(rows * columns)]
     stations = []
     for _ in range(count):
-        i, j, radius = int(next(fields)) - 1, int(next(fields)) - 1, float(next(fields))
-        stations.append((i, j, heights[i * columns + j], int(radius * radius + EPS)))
+        i, j, radius = int(next(fields)) - 1, int(next(fields)) - 1, Fraction(next(fields).decode())
+        stations.append(
+            (i, j, heights[i * columns + j], radius.numerator**2 // radius.denominator**2)
+        )
     print(placements(rows, columns, heights, stations))
 
 

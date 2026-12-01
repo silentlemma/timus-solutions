@@ -4,13 +4,13 @@ import (
 	"bufio"
 	"fmt"
 	"math"
+	"math/big"
 	"os"
 )
 
 const (
-	// eps: R is a real number; all other lengths are integers, so a squared
+	// R is a real number; all other lengths are integers, so a squared
 	// distance is an integer and only the integer part of R*R matters
-	eps = 1e-6
 	// sky is above every altitude a station allows: 32000 plus 100000
 	sky = 1000000
 )
@@ -26,6 +26,17 @@ func isqrt(v int64) int64 {
 	return s
 }
 
+// Squared distances are integral; floor the exact decimal square without expanding it.
+func squaredRadius(token string) int64 {
+	var radius big.Rat
+	if _, ok := radius.SetString(token); !ok {
+		panic("invalid radius")
+	}
+	radius.Mul(&radius, &radius)
+	var whole big.Int
+	return whole.Quo(radius.Num(), radius.Denom()).Int64()
+}
+
 func main() {
 	in := bufio.NewReader(os.Stdin)
 	var m, n, k int
@@ -38,13 +49,13 @@ func main() {
 	z, reach := make([]int64, k), make([]int64, k)
 	taken := make([]bool, m*n)
 	for t := 0; t < k; t++ {
-		var r float64
+		var r string
 		fmt.Fscan(in, &si[t], &sj[t], &r)
 		si[t]--
 		sj[t]--
 		c := si[t]*int64(n) + sj[t]
 		z[t] = h[c]
-		reach[t] = int64(r*r + eps)
+		reach[t] = squaredRadius(r)
 		taken[c] = true
 	}
 	var total int64

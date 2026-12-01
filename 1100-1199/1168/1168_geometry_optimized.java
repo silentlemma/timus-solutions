@@ -1,8 +1,14 @@
 import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 
 public class Main {
-    private static final double EPS = 1e-6;
+    // Exact decimal multiplication prevents rounding a radius across a lattice boundary.
+    static long squaredRadius(String token) {
+        BigDecimal radius = new BigDecimal(token);
+        return radius.multiply(radius).toBigInteger().longValueExact();
+    }
+
     private static final int SKY = 1000000;
     private static final int DECIMAL = 10;
 
@@ -25,12 +31,12 @@ public class Main {
             return value;
         }
 
-        double radius(StringBuilder token) throws IOException {
+        long radius(StringBuilder token) throws IOException {
             token.setLength(0);
             for (int c = first(); c > ' '; c = stream.read()) {
                 token.append((char)c);
             }
-            return Double.parseDouble(token.toString());
+            return squaredRadius(token.toString());
         }
     }
 
@@ -132,10 +138,10 @@ public class Main {
         StringBuilder token = new StringBuilder();
         for (int i = 0; i < count; i++) {
             int row = input.integer() - 1, col = input.integer() - 1;
-            double radius = input.radius(token);
+            long radius = input.radius(token);
             int cell = row * cols + col;
             occupied[cell] = true;
-            stations[i] = new Station(row, col, heights[cell], (long)(radius * radius + EPS));
+            stations[i] = new Station(row, col, heights[cell], radius);
         }
         System.out.println(placements(rows, cols, heights, occupied, stations));
     }

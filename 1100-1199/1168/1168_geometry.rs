@@ -2,7 +2,6 @@ use std::io::{self, Read};
 
 // R is a real number; all other lengths are integers, so a squared distance
 // is an integer and only the integer part of R*R matters
-const EPS: f64 = 1e-6;
 // above every altitude a station allows: 32000 plus 100000
 const SKY: i64 = 1_000_000;
 
@@ -15,6 +14,44 @@ fn isqrt(v: i64) -> i64 {
         s += 1;
     }
     s
+}
+
+// Square the decimal digits exactly; a tolerance could admit points outside the sphere.
+fn squared_radius(token: &str) -> i64 {
+    let (mantissa, exponent) = token
+        .split_once(['e', 'E'])
+        .map_or((token, 0), |(m, e)| (m, e.parse::<i32>().unwrap()));
+    let fractional = mantissa.find('.').map_or(0, |p| mantissa.len() - p - 1);
+    let mut scale = fractional as i32 - exponent;
+    let mut digits: Vec<u32> = mantissa
+        .bytes()
+        .filter(u8::is_ascii_digit)
+        .map(|c| u32::from(c - b'0'))
+        .collect();
+    let first = digits.iter().position(|&d| d != 0).unwrap_or(digits.len());
+    digits.drain(..first);
+    if digits.is_empty() || scale >= digits.len() as i32 {
+        return 0;
+    }
+    if scale < 0 {
+        digits.resize(digits.len() + (-scale) as usize, 0);
+        scale = 0;
+    }
+    digits.reverse();
+    let mut product = vec![0u32; 2 * digits.len()];
+    for (i, &a) in digits.iter().enumerate() {
+        let mut carry = 0;
+        for (j, &b) in digits.iter().enumerate() {
+            let value = product[i + j] + a * b + carry;
+            product[i + j] = value % 10;
+            carry = value / 10;
+        }
+        product[i + digits.len()] += carry;
+    }
+    product[(2 * scale) as usize..]
+        .iter()
+        .rev()
+        .fold(0i64, |value, &digit| value * 10 + i64::from(digit))
 }
 
 fn main() {
@@ -31,10 +68,10 @@ fn main() {
     for _ in 0..k {
         let i: i64 = next().parse::<i64>().unwrap() - 1;
         let j: i64 = next().parse::<i64>().unwrap() - 1;
-        let r: f64 = next().parse().unwrap();
+        let reach = squared_radius(next());
         let c = i as usize * n + j as usize;
         taken[c] = true;
-        stations.push((i, j, h[c], (r * r + EPS) as i64));
+        stations.push((i, j, h[c], reach));
     }
     let mut total: i64 = 0;
     for i in 0..m {

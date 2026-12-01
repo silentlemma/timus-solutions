@@ -8,20 +8,29 @@
 
 ## 任务
 
-地图是 `M×N`（`M, N ≤ 50`）的网格，每格是 0 到 32000 的整数高度。`K ≤ 1000`
-个电台位于不同格子的中心、与格子同高，每个电台有不超过 100000 的实数广播半径
-`R`。接收器可以放在任何没有电台的格子中心，高度为格子高度或再高整数米。统计
-所有摆放方式（格子和高度），使得到每个电台的三维距离都不超过其半径。
+地图 M 行 N 列，1<=M,N<=50，每格为边长一米的正方形，地面
+整数高度 0..32000 米。1<=K<=min(MN-1,1000) 个电台位于不同
+格子中心，与地面同高，实数半径 0<=R<=100000 米。接收器可
+放在空闲格子中心、不低于地面的任意整数高度。统计到每台
+三维距离均不超过其半径的格子/高度对，等号也算。
 
 时间限制：1 秒。内存限制：64 MB。
 
 ## 输入
 
-`M`、`N` 和 `K`，然后是 `M` 行高度，然后是 `K` 行，每行是电台的行、列和半径。
+整数 M、N、K，随后 M 行各 N 个整数高度。K 行电台各为 i j R，
+一基行号 1<=i<=M、列号 1<=j<=N。格子不同，边长一米，电台
+高度为对应地面值。范围见任务；K<=MN-1 保证至少一个空格。
 
 ## 输出
 
 摆放方式的数目。
+
+## 评测方式
+
+按 tests.json 精确比较空白分隔的唯一整数词元，参考为
+1168_geometry.cpp。保留精确十进制半径边界。自制 2×3 样例
+独立枚举得八种摆放；修正的 2×1 最大半径情况得 100000 种。
 
 ## 样例
 
@@ -30,38 +39,50 @@
 输入：
 
 ```
-5 5 3
-1 2 3 4 5
-6 7 8 9 10
-1 2 3 4 5
-6 7 8 9 10
-5 4 3 2 1
-1 1 4.3
-5 5 4.3
-5 1 4.3
+2 3 2
+0 1 0
+2 0 1
+1 1 2.5
+2 3 2.5
 ```
 
 输出：
 
 ```
-4
+8
 ```
+
+## 已接受提交更新
+
+更新的文件：[1168_geometry.cpp](1168_geometry.cpp), [1168_geometry.go](1168_geometry.go), [1168_geometry.java](1168_geometry.java), [1168_geometry.py](1168_geometry.py), [1168_geometry.rs](1168_geometry.rs), [1168_geometry_optimized.go](1168_geometry_optimized.go), [1168_geometry_optimized.java](1168_geometry_optimized.java), [1168_geometry_optimized.py](1168_geometry_optimized.py)。解答表列出了与当前源文件完全对应的新 Accepted 结果。这些文件此前的比较测量和排名属于旧源文件版本，作为历史数据保留。后续源码绑定缓存在下方说明，与此次更新的历史记录分开。
 
 ## 解法
 
 除半径外的坐标都是整数，所以摆放点到电台距离的平方是整数，条件
-`距离² ≤ R²` 只取决于 `⌊R²⌋`。浮点步骤是对每个电台求 `⌊R² + ε⌋`，以及
-除 Python 外的平方根估算；其余运算都是整数运算。
+`距离² ≤ R²` 只取决于 `⌊R²⌋`。精确解析十进制半径，再对其精确平方向下取整，
+不加可能扩大球体的 epsilon。除 Python 外，仅平方根的初始估计使用浮点数，
+随后用整数修正。D 位十进制半径的转换需要 O(D²) 时间和 O(D) 临时空间；
+下述几何计数不变。
 
 对于到高度为 `z` 的电台的水平距离平方为 `d` 的格子，高度为 `a` 的接收器能收到
 信号当且仅当 `(a − z)² ≤ ⌊R²⌋ − d`，即 `a` 落在 `[z − s, z + s]` 中，其中
 `s = ⌊√(⌊R²⌋ − d)⌋`；若 `⌊R²⌋ < d` 则永远收不到。对所有电台求这些区间的交，
-下端从格子本身的高度开始，再加上剩下的整数高度个数。`O(M·N·K)`，至多 150 万步。
+下端从格子本身的高度开始，再加上剩下的整数高度个数。`O(M·N·K)`，至多 250 万步。
+
+完整代价设 I 为输入字节，D_i 为半径 i 精确表示的展开十进制
+精度（含指数影响），D=max D_i。保守时间 O(I+sum(D_i²)+MNK)，
+先解析再做几何扫描。Python 剪枝前排序 K 项需 O(K log K)，
+在合法地图中已被 MNK 支配；Java/Go 用 O(K) 找最小项。地形、
+占用、基站与行带共 O(MN+K) 字，不是 O(MNK)。精确解析另用
+O(D) 临时位，完整读取器保留至多 I 字节，总上界
+O(MN+K+D+I)。优化 Go 固定预留三个 2500 项地形/基站/行带
+数组、4096 字节读取器及当前半径 token，小地图也不缩小。
+不存储逐高度表。
 
 注意事项：
 
 - 接收器不能低于所在格子，所以下界从格子高度开始，而不是 0；
-- 距离恰好等于半径也算，所以求 `⌊R²⌋` 时加一个很小的容差；
+- 距离恰好等于半径也算；精确的十进制平方保留等号，而不扩大球体；
 - 有电台的格子不能放，即使所有电台都覆盖它。
 
 答案已在 150 张小型随机地图上与用精确分数表示半径、逐个高度直接计数的结果比对，
@@ -71,6 +92,18 @@
 
 - C++、Go、Java 和 Rust 先用浮点开方求整数平方根，必要时再修正一步；Python 用
   `math.isqrt`。
+
+统一[排名标准](../../RATING_CRITERIA.md)区分数值准入与定性
+审查。源码绑定缓存确认简单 C++/Rust、简单 CPython、优化
+Java；简单 Go/Java 虽未达指标仍教学保留。优化 Python 时间
+通过，但 1616 KB 超过小样本内存上限 1522.60 KB，单独标记；
+1296 KB 的 CPython 基础版通过。992 KB 的优化 Java 只计时间。
+
+Go 即使扩大编译器范围仍无合格对手，数值状态未知，不是
+已测失败。已有独立保存的模型辅助审查，含实际验证与人工
+裁决，将未变的优化 Go 对照 Accepted C++ 予以算法批准，
+不代表数值名次。按未知结果政策保留
+Go 原标记。
 
 ## 优化解法
 
@@ -88,22 +121,26 @@ Go 使用固定大小的数组存储地形和电台数据，并复用各行的�
 
 ## 解答
 
+已按当前文档中的约束和检查规则，逐项对照 `1168_geometry.cpp` 重新验证 `1168_geometry_optimized.go` 的既有定性批准。两份 Accepted 源码的哈希均未变，候选与参考均通过仓库当前测试。更新后的题意绑定保存在私有复核记录中。这是该源码的定性证据，不赋予数值名次，也不批准所有不同实现。
+
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1168_geometry.cpp](1168_geometry.cpp) | G++ 13.2 x64 | geometry | O(M·N·K) | AC | 0.015 s | 244 KB | 11321897 |
-| [1168_geometry.go](1168_geometry.go) | Go 1.14 x64 | geometry | O(M·N·K) | AC | 0.046 s | 1172 KB | 11322196 |
-| [1168_geometry.java](1168_geometry.java) | Java 1.8 | geometry | O(M·N·K) | AC | 0.125 s | 1208 KB | 11322197 |
-| [1168_geometry.py](1168_geometry.py) | Python 3.12 x64 | geometry | O(M·N·K) | AC | 0.781 s | 1076 KB | 11322198 |
-| [1168_geometry.rs](1168_geometry.rs) | Rust 1.75 x64 | geometry | O(M·N·K) | AC | 0.031 s | 280 KB | 11321898 |
+| [1168_geometry.cpp](1168_geometry.cpp) | G++ 13.2 x64 | geometry | O(I+sum(D_i²)+MNK) | AC | 0.015 s | 428 KB | 11330214 |
+| [1168_geometry.go](1168_geometry.go) | Go 1.14 x64 | geometry | O(I+sum(D_i²)+MNK) | AC | 0.078 s | 1552 KB | 11330215 |
+| [1168_geometry.java](1168_geometry.java) | Java 1.8 | geometry | O(I+sum(D_i²)+MNK) | AC | 0.171 s | 1472 KB | 11330216 |
+| [1168_geometry.py](1168_geometry.py) | Python 3.12 x64 | geometry | O(I+sum(D_i²)+MNK) | AC | 0.765 s | 1296 KB | 11330217 |
+| [1168_geometry.rs](1168_geometry.rs) | Rust 1.75 x64 | geometry | O(I+sum(D_i²)+MNK) | AC | 0.015 s | 260 KB | 11330218 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1168_geometry_optimized.py](1168_geometry_optimized.py) | Python 3.12 x64 | geometry | O(M·N·K) | AC | 0.437 s | 1452 KB | 11318011 |
-| [1168_geometry_optimized.java](1168_geometry_optimized.java) | Java 1.8 | geometry | O(M·N·K) | AC | 0.093 s | 732 KB | 11318028 |
-| [1168_geometry_optimized.go](1168_geometry_optimized.go) \* | Go 1.14 x64 | geometry | O(M·N·K) | AC | 0.015 s | 392 KB | 11321943 |
+| [1168_geometry_optimized.py](1168_geometry_optimized.py) \* | Python 3.12 x64 | geometry | O(I+sum(D_i²)+MNK) | AC | 0.515 s | 1616 KB | 11330221 |
+| [1168_geometry_optimized.java](1168_geometry_optimized.java) | Java 1.8 | geometry | O(I+sum(D_i²)+MNK) | AC | 0.109 s | 992 KB | 11330220 |
+| [1168_geometry_optimized.go](1168_geometry_optimized.go) \* | Go 1.14 x64 | geometry | O(I+sum(D_i²)+MNK) | AC | 0.031 s | 1376 KB | 11330219 |
 
-\* 带星号的解法尚未达到目标排名，仍可优化。
+\* 优化 Python 在缓存小样本比较中有已知内存超限，Accepted
+指标对不变。优化 Go 数值目标未知，有单独定性审查，并非
+已证排名失败；1376 KB 时若出现数值参考，应比较两项指标。

@@ -2,17 +2,16 @@ package main
 
 import (
 	"math"
+	"math/big"
 	"math/bits"
 	"strconv"
 	"syscall"
 )
 
 const (
-	eps         = 1e-6
 	sky         = 1000000
 	decimal     = 10
 	crossTerm   = 4
-	floatBits   = 64
 	maxSide     = 50
 	maxCells    = maxSide * maxSide
 	inputSize   = 4096
@@ -67,13 +66,12 @@ func (r *reader) number() int {
 	return value
 }
 
-func (r *reader) radius() float64 {
+func (r *reader) radius() int64 {
 	r.token = r.token[:0]
 	for c := r.first(); c > ' '; c = r.next() {
 		r.token = append(r.token, c)
 	}
-	value, _ := strconv.ParseFloat(string(r.token), floatBits)
-	return value
+	return squaredRadius(string(r.token))
 }
 
 func square(value int64) int64 {
@@ -154,6 +152,17 @@ func placements(rows, cols int, heights []int16, stations []station) int64 {
 	return total
 }
 
+// Squared distances are integral; floor the exact decimal square without expanding it.
+func squaredRadius(token string) int64 {
+	var radius big.Rat
+	if _, ok := radius.SetString(token); !ok {
+		panic("invalid radius")
+	}
+	radius.Mul(&radius, &radius)
+	var whole big.Int
+	return whole.Quo(radius.Num(), radius.Denom()).Int64()
+}
+
 func main() {
 	var input reader
 	rows, cols, count := input.number(), input.number(), input.number()
@@ -166,7 +175,7 @@ func main() {
 		row, col := input.number()-1, input.number()-1
 		radius := input.radius()
 		cell := row*cols + col
-		stations[index] = station{int16(row), int16(col), heights[cell], int64(radius*radius + eps)}
+		stations[index] = station{int16(row), int16(col), heights[cell], radius}
 		// The station retains its altitude and the cell marks itself as occupied.
 		heights[cell] = stationCell
 	}

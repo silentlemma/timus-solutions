@@ -1,12 +1,18 @@
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.math.BigDecimal;
 import java.util.StringTokenizer;
 
 public class Main {
+    // Exact decimal multiplication prevents rounding a radius across a lattice boundary.
+    static long squaredRadius(String token) {
+        BigDecimal radius = new BigDecimal(token);
+        return radius.multiply(radius).toBigInteger().longValueExact();
+    }
+
     // R is a real number; all other lengths are integers, so a squared
     // distance is an integer and only the integer part of R*R matters
-    static final double EPS = 1e-6;
     // above every altitude a station allows: 32000 plus 100000
     static final long SKY = 1000000;
 
@@ -40,9 +46,9 @@ public class Main {
         for (int t = 0; t < k; t++) {
             si[t] = Integer.parseInt(in.nextToken()) - 1;
             sj[t] = Integer.parseInt(in.nextToken()) - 1;
-            double r = Double.parseDouble(in.nextToken());
+            long r = squaredRadius(in.nextToken());
             z[t] = h[si[t] * n + sj[t]];
-            reach[t] = (long)(r * r + EPS);
+            reach[t] = r;
             taken[si[t] * n + sj[t]] = true;
         }
         long total = 0;

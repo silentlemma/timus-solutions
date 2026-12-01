@@ -1,9 +1,9 @@
+from fractions import Fraction
 import sys
 from math import isqrt
 
 # R is a real number; all other lengths are integers, so a squared distance
 # is an integer and only the integer part of R*R matters
-EPS = 1e-6
 # above every altitude a station allows: 32000 plus 100000
 SKY = 10**6
 
@@ -15,8 +15,8 @@ def main():
     stations = []
     taken = set()
     for _ in range(k):
-        i, j, r = int(next(data)) - 1, int(next(data)) - 1, float(next(data))
-        stations.append((i, j, h[i * n + j], int(r * r + EPS)))
+        i, j, r = int(next(data)) - 1, int(next(data)) - 1, Fraction(next(data).decode())
+        stations.append((i, j, h[i * n + j], r.numerator**2 // r.denominator**2))
         taken.add(i * n + j)
     total = 0
     for i in range(m):
