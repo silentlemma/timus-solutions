@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 const teamSize = 3
@@ -36,14 +37,19 @@ func countTeams(total, specialCount, firstSpecial int) int {
 	return answer
 }
 
+func number(input *bufio.Reader) int {
+	var token string
+	fmt.Fscan(input, &token)
+	value, _ := strconv.Atoi(token)
+	return value
+}
+
 func main() {
 	input := bufio.NewReader(os.Stdin)
-	var total, specialCount int
-	fmt.Fscan(input, &total, &specialCount)
+	total, specialCount := number(input), number(input)
 	firstSpecial := 0
 	for i := 0; i < specialCount; i++ {
-		var identifier int
-		fmt.Fscan(input, &identifier)
+		identifier := number(input)
 		if identifier == 1 {
 			firstSpecial = 1
 		}

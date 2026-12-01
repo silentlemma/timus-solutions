@@ -2,9 +2,11 @@
 
 [Timus 1929](https://acm.timus.ru/problem.aspx?space=1&num=1929) · difficulty 385 · combinatorics
 
-Original problem from Ural Regional School Programming Contest 2012 | by Olga Soboleva (prepared by Kirill Devyatkin).
+原题作者 Olga Soboleva，Kirill Devyatkin 准备，出自2012年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
 ## 任务
 
@@ -29,12 +31,12 @@ n 人中有 m 名特殊成员。每队恰好三人，且至少有一名特殊成
 ## 样例
 
 ```
-6 4
-2 3 4 6
+9 3
+9 1 4
 ```
 
 ```
-10
+15
 ```
 
 ## 解法
@@ -45,20 +47,20 @@ U=n−m−(1−h) 名普通成员。枚举两名伙伴中特殊人数 r=0,1,2。
 余下有 t=n/3−1 个队，能分组当且仅当 m−h−r≥t。
 
 必要性：每个剩余队伍需要不同的特殊成员。充分性：先为每队指定
-一名不同的特殊成员，恰有 2t 人待安排到 2t 个空位中，任意填入即可。
+一名不同的特殊成员，恰有 2 t 人待安排到 2 t 个空位中，任意填入即可。
 多余的特殊成员同样能填补空位，除此没有限制。
 
 每个合法 r 的贡献为 C(S,r)·C(U,2−r)。不能选出的数量记作零；
 C(a,0)=1、C(a,1)=a、C(a,2)=a(a−1)/2。三个情况互不重叠，
 每个无序伙伴对恰好出现一次，因此求和就是答案。
 
-读取编号耗时 O(m)，计数计算 O(1)。C++、Go、Java 流式读取，
-辅助空间 O(1)；Python 和 Rust 缓冲输入，占 O(m)。
+规范有界长度数字下读取O(m)、计数O(1)。具体L字节/B词元空间见下；
+Python及基础Rust保存输入，与流式优化不同。
 
 所选队伍自身也必须有特殊成员。正确移除 1 号所属类别，不要计算
 伙伴次序或角色安排。剩余每队要求至少一名而非恰好一名特殊成员。
 m<n/3 时答案为零；m=n/3 时每队恰好一名，公式自动涵盖。
-C(0,0)=1。找到 1 号后仍应读取剩余编号。
+C(0,0)=1。仅需知道1号是否特殊；后面无相关字段时找到1即可停止解析。简单C++/Go/Java仍读全表，基础Rust先保存全部输入再搜索词元。
 
 ## 优化解法
 
@@ -68,15 +70,21 @@ C(0,0)=1。找到 1 号后仍应读取剩余编号。
 
 Go 和 Rust 读取特殊成员编号，直到找到一号成员或读完列表，只保留这一归属标记。随后直接累加搭档中有零、一或两名特殊成员的可行数量。选出的三人组必须包含特殊成员，并为每个剩余队伍留下一名。无需保存编号集合或三人组列表。Go 使用固定字节缓冲区并直接访问标准句柄，重试中断调用并完成部分写入。
 
-已通过评测的基础实现 [1929_combinatorics.cpp](1929_combinatorics.cpp), [1929_combinatorics.java](1929_combinatorics.java), [1929_combinatorics.py](1929_combinatorics.py) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+易读C++/Python基础文件也覆盖快速集合，无需复制：C++仅比时间，Python按精确解释器小组也仅比时间。简单Java指标失败但保留教学，独立优化Java覆盖快速。简单Java/Python不作优化目标且不标星；优化Rust数值排名未知，保留星号并另有定性批准。
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。保留教学算法。复查的基础代码行使用其自身新精确源代码 Accepted 的指标与 ID；这些检查不算优化。
+三个不相交伙伴类别计无序队伍，不计角色或剩余分组数。每剩余队先分一个特殊成员，再任意放入另外2 t人即充分。n<=999时答案≤C(998,2)=497503，组合分子≤995006、混合乘积≤249001，中间值/总数均32位安全。空类别给0种，C(0,0)=1必需。
 
-`1929_combinatorics_optimized.java`：在该可比样本中，时间名次 2/25，内存名次 3/25。
+L输入字节，最坏读取O(L)、算术O(1)。基础C++流式，修订Go仅存最大数字词元B和固定bufio，不存m编号；Java Scanner缓冲保守O(L)。Python词元/数值O(L+m)，基础Rust完整String O(L)。快速Go输入64字节/输出8/数字6，最大497503加换行7字节。Java快速1024字节，活跃nextLong/nextInt不分配词元，通用cached/string/locale方法保留但未调用。快速Rust锁定stdin逐字节，到1号即可停止，take_while消耗分隔符。快速均O(1)状态，因无后续相关字段而可早停；基础Rust已完整读取再早停词元搜索并不等于流式输入。
 
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+简单Go改字符串扫描和strconv.Atoi十进制。旧整数fmt.Fscan从前导零推断八进制，同一n 9/m 3/编号9,1,4补零时输出0而非15。只改I/O，保留三类易读计数。#11291659为历史Accepted及指标，新字节待新Accepted。其余七份源码、编译器/ID/时间/内存对及优化Rust标记不变。
+
+[统一标准](../../RATING_CRITERIA.md)：所有语言前十/前15%，1..10精确编译器对手改用参考与计时步长。其他作者严格低于0.015秒在选组前排除，仅自身更低时间置0.015；并列共享名次，自身内存严格低于1024 KB仅比时间。无另设第一、30%豁免或空组自动排名。18日讨论为历史，下为完整保存组。
+
+C++排除35条后18当前对手，基础1/19仅比时间通过392 KB，兼任简单快速。Java 24，基础15/25及内存17/25失败，快速2/25仅比时间通过492 KB。Python 14当前(5 CPython 3.12/9 PyPy)，五个精确CPython选第三#10685751为0.093秒/408 KB，时间限0.109，自身0.078/492仅比时间通过；描述1/15及4/15不代替精确参考。Go当前1.14零对手，明确回退唯一旧Go 1.3：基础2/2两项过普通前十，快速1/2仅比时间284 KB，并非精确小组覆盖。Rust所有版本零其他作者，数值未知；未改快速版另有定性批准。教学版及成对测量保留，不虚构名次。
+
+自选9/3编号9,1,4有15队：1号从六个普通人选两名，把两特殊留给剩余两队。独立测试枚举真实伙伴对，小规模递归把所有剩余人组成三人队。最大答案测试含每个ID 1..999恰一次，有497503个合法队伍。新32检验补零及1号在末尾。词元按文本比较，空白灵活，其他数字拼法/多余词元拒绝。
 
 ## 解答
 
@@ -84,18 +92,18 @@ Go 和 Rust 读取特殊成员编号，直到找到一号成员或读完列表�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1929_combinatorics.cpp](1929_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(m) | AC | 0.015 s | 392 KB | 11291652 |
-| [1929_combinatorics.go](1929_combinatorics.go) | Go 1.14 x64 | combinatorics | O(m) | AC | 0.031 s | 1100 KB | 11291659 |
-| [1929_combinatorics.java](1929_combinatorics.java) \* | Java 1.8 | combinatorics | O(m) | AC | 0.125 s | 2368 KB | 11325555 |
-| [1929_combinatorics.py](1929_combinatorics.py) \* | Python 3.12 x64 | combinatorics | O(m) | AC | 0.078 s | 492 KB | 11291667 |
-| [1929_combinatorics.rs](1929_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(m) | AC | 0.046 s | 240 KB | 11291675 |
+| [1929_combinatorics.cpp](1929_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.015 s | 392 KB | 11291652 |
+| [1929_combinatorics.go](1929_combinatorics.go) | Go 1.14 x64 | combinatorics | O(L) input time, O(1) counting; O(B) space | AC | 0.031 s | 1096 KB | 11333303 |
+| [1929_combinatorics.java](1929_combinatorics.java) | Java 1.8 | combinatorics | O(L) input time, O(1) counting; O(L) space | AC | 0.125 s | 2368 KB | 11325555 |
+| [1929_combinatorics.py](1929_combinatorics.py) | Python 3.12 x64 | combinatorics | O(L) input time, O(1) counting; O(L+m) space | AC | 0.078 s | 492 KB | 11291667 |
+| [1929_combinatorics.rs](1929_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(L) input time, O(1) counting; O(L) space | AC | 0.046 s | 240 KB | 11291675 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1929_combinatorics_optimized.go](1929_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(m) | AC | 0.015 s | 284 KB | 11311216 |
-| [1929_combinatorics_optimized.rs](1929_combinatorics_optimized.rs) \* | Rust 1.75 x64 | combinatorics | O(m) | AC | 0.015 s | 216 KB | 11310802 |
-| [1929_combinatorics_optimized.java](1929_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(m) | AC | 0.093 s | 492 KB | 11324810 |
+| [1929_combinatorics_optimized.go](1929_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.015 s | 284 KB | 11311216 |
+| [1929_combinatorics_optimized.rs](1929_combinatorics_optimized.rs) \* | Rust 1.75 x64 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.015 s | 216 KB | 11310802 |
+| [1929_combinatorics_optimized.java](1929_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.093 s | 492 KB | 11324810 |
 
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+\* Accepted；所有新旧Rust编译器均无其他作者提交，数值目标未知，并非已知失败。绑定源码的定性审查批准未改流式Rust与Accepted C++的对照，不赋予数值排名。

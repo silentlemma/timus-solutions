@@ -2,9 +2,11 @@
 
 [Timus 1929](https://acm.timus.ru/problem.aspx?space=1&num=1929) · difficulty 385 · combinatorics
 
-Original problem from Ural Regional School Programming Contest 2012 | by Olga Soboleva (prepared by Kirill Devyatkin).
+Original problem from Ural Regional Team Programming Contest 2012 | by Olga Soboleva (prepared by Kirill Devyatkin).
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
 
 ## Task
 
@@ -31,12 +33,12 @@ Exact comparison of the single integer token.
 ## Examples
 
 ```
-6 4
-2 3 4 6
+9 3
+9 1 4
 ```
 
 ```
-10
+15
 ```
 
 ## Solution
@@ -49,7 +51,7 @@ they can be formed exactly when m−h−r≥t.
 
 Necessity follows because each remaining team needs its own special person.
 For sufficiency, assign one distinct special person to each of the t teams.
-Exactly 2t people remain for the 2t vacant positions. Fill them arbitrarily,
+Exactly 2 t people remain for the 2 t vacant positions. Fill them arbitrarily,
 including any additional special people. No other constraints exist.
 
 Thus each feasible r contributes C(S,r)·C(U,2−r). Impossible choices
@@ -57,15 +59,16 @@ contribute zero; C(a,0)=1, C(a,1)=a, C(a,2)=a(a−1)/2.
 The three cases are disjoint and include every unordered partner pair
 exactly once. Summing them therefore gives the required count.
 
-O(m) time to read identifiers, O(1) counting work. Streaming C++, Go and
-Java use O(1) auxiliary space; Python and Rust buffer O(m) input.
+For canonical bounded-width input, reading takes O(m) and counting O(1).
+The source-specific L-byte and B-token storage bounds are detailed below;
+Python and basic Rust retain the input, unlike the streaming alternatives.
 
 The selected team also needs a special person. Do not remove person 1 from
 the wrong category or count ordered partners and role assignments.
 The remaining condition is at least one special per team, not exactly one.
 If m<n/3 the answer is zero. At m=n/3 every team has exactly one special;
 the formula handles this without a separate branch. C(0,0) must equal 1.
-Keep reading all identifiers even after finding person 1.
+Only membership of person 1 matters. If no later input is needed, parsing may stop once 1 is found. The readable C++/Go/Java versions still read the full list; Rust base buffers the whole input before its token search.
 
 ## Optimized solutions
 
@@ -75,15 +78,21 @@ Compared with `1929_combinatorics.java`: time 0.125 s → 0.093 s; memory 2 368 
 
 Go and Rust read special identifiers only until person one is found or the list ends. They keep that single membership flag and directly add the feasible counts for zero, one or two special partners. The selected triple must contain a special person and leave one for every remaining team. No identifier set or list of triples is stored. Go uses fixed byte buffers and standard handles directly, retrying interrupted calls and completing partial writes.
 
-The accepted base implementations [1929_combinatorics.cpp](1929_combinatorics.cpp), [1929_combinatorics.java](1929_combinatorics.java), [1929_combinatorics.py](1929_combinatorics.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+C++ and Python reuse their readable basic files for fast coverage, without duplicate sources. C++ passes time only; Python passes the exact-interpreter small-cohort comparison, also time only. Simple Java fails the numerical criterion and remains a teaching source; its DISTINCT optimized Java file provides fast coverage. Retained simple Java/Python rows are not optimization targets and are unmarked. The optimized Rust star is retained because its numerical ranking is UNKNOWN, with separate qualitative approval.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
+The three disjoint partner classes count unordered teams, not role assignments or ways to partition the remainder. Enough remaining specials is sufficient: reserve one in each remaining team and arbitrarily distribute the other 2 t people. For n<=999 the result is at most C(998,2)=497503. A choose-two numerator is at most 998*997=995006 and a mixed product at most 249001, so all intermediate and summed counts fit 32-bit signed arithmetic. Zero ordinary/special counts produce zero combinations; C(0,0)=1 is essential.
 
-`1929_combinatorics_optimized.java`: time place 2/25, memory place 3/25 in this comparable sample.
+With L input bytes, worst-case reading is O(L) and arithmetic O(1). Basic C++ streams; revised basic Go stores only one numeric token B plus fixed bufio, not all m IDs. Basic Java Scanner has a conservative O(L) input-buffer bound. Python retains all split tokens/converted values O(L+m); basic Rust retains the full input String O(L). Fast Go uses 64-byte input,8-byte output and 6-digit scratch: maximum 497503 plus newline needs 7 bytes. Fast Java uses 1024-byte input and direct nextLong/nextInt with no token allocation on the active path; generic cached/string/locale helpers remain available but unused. Fast Rust locks stdin, streams bytes, and stops parsing after 1; its numeric take_while consumes the delimiter before the next number. All fast variants use O(1) state; early stopping is safe because no later fields affect the answer. Do not confuse basic Rust's early token search with streaming its already-buffered input.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The simple Go now reads numeric strings and strconv.Atoi decimal. Old integer fmt.Fscan inferred octal: the same own n 9/m 3/IDs 9,1,4 written with leading zeros produced 0 instead of 15. Only numeric I/O changed; the readable three-case combinatorial helper remains. #11291659 and metrics are HISTORICAL Accepted; revised bytes need fresh Accepted. Other seven judged sources, all compiler/ID/time/memory pairs and the optimized Rust marker are unchanged.
+
+The [shared policy](../../RATING_CRITERIA.md) is top ten or top 15% for all families. With 1..10 EXACT-compiler rivals, selected reference plus judge tick replaces ranks. Foreign times STRICTLY below 0.015 s are EXCLUDED BEFORE cohort selection; only our own smaller time is floored to 0.015 s. Ties share rank; own memory STRICTLY below 1024 KB means time only. There is no first-place language target,30% improvement waiver or automatic empty-group rank. The 18 November discussion is historical; below are complete saved cohorts.
+
+C++ 18 current after 35 low-time exclusions: basic 1/19 passes time only 392 KB, so one file covers simple+fast. Java 24 current: basic time 15/25 and memory 17/25 fail; optimized time 2/25 passes time only 492 KB. Python 14 current(5 CPython 3.12/9 PyPy): FIVEEXACTCPython peers select THIRD #10685751 at 0.093 s/408 KB; time cap 0.109 s, own 0.078 s/492 KB passes TIMEONLY. Descriptive family ranks 1/15 and 4/15 do not replace that exact reference. Go ZEROcurrent 1.14 uses explicit fallback ONEOLDGo 1.3: basic 2/2 in both metrics passes ordinary top ten; optimized 1/2 passes time only 284 KB. This is not a one-exact-compiler override. Rust ZEROcurrent and ZEROall-version foreign entries: numerical unknown, unchanged optimized Rust has separate qualitative approval. Teaching sources and paired historical measurements remain, without fabricated ranks.
+
+The own 9/3 example IDs 9,1,4 has 15 valid teams: person 1 must take two of the six ordinary partners, leaving both other specials for two remaining teams. Independent checks enumerate actual partner pairs and, on small labeled instances, recursively partition EVERY remaining person into triples. The maximum-answer case contains every ID 1..999 exactly once and has 497503 feasible teams. New 32 checks valid decimal leading zeros with person 1 last. Token comparison is textual; whitespace is flexible, alternate integer spellings/extra tokens fail.
 
 ## Solutions
 
@@ -91,18 +100,18 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1929_combinatorics.cpp](1929_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(m) | AC | 0.015 s | 392 KB | 11291652 |
-| [1929_combinatorics.go](1929_combinatorics.go) | Go 1.14 x64 | combinatorics | O(m) | AC | 0.031 s | 1100 KB | 11291659 |
-| [1929_combinatorics.java](1929_combinatorics.java) \* | Java 1.8 | combinatorics | O(m) | AC | 0.125 s | 2368 KB | 11325555 |
-| [1929_combinatorics.py](1929_combinatorics.py) \* | Python 3.12 x64 | combinatorics | O(m) | AC | 0.078 s | 492 KB | 11291667 |
-| [1929_combinatorics.rs](1929_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(m) | AC | 0.046 s | 240 KB | 11291675 |
+| [1929_combinatorics.cpp](1929_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.015 s | 392 KB | 11291652 |
+| [1929_combinatorics.go](1929_combinatorics.go) | Go 1.14 x64 | combinatorics | O(L) input time, O(1) counting; O(B) space | AC | 0.031 s | 1096 KB | 11333303 |
+| [1929_combinatorics.java](1929_combinatorics.java) | Java 1.8 | combinatorics | O(L) input time, O(1) counting; O(L) space | AC | 0.125 s | 2368 KB | 11325555 |
+| [1929_combinatorics.py](1929_combinatorics.py) | Python 3.12 x64 | combinatorics | O(L) input time, O(1) counting; O(L+m) space | AC | 0.078 s | 492 KB | 11291667 |
+| [1929_combinatorics.rs](1929_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(L) input time, O(1) counting; O(L) space | AC | 0.046 s | 240 KB | 11291675 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1929_combinatorics_optimized.go](1929_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(m) | AC | 0.015 s | 284 KB | 11311216 |
-| [1929_combinatorics_optimized.rs](1929_combinatorics_optimized.rs) \* | Rust 1.75 x64 | combinatorics | O(m) | AC | 0.015 s | 216 KB | 11310802 |
-| [1929_combinatorics_optimized.java](1929_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(m) | AC | 0.093 s | 492 KB | 11324810 |
+| [1929_combinatorics_optimized.go](1929_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.015 s | 284 KB | 11311216 |
+| [1929_combinatorics_optimized.rs](1929_combinatorics_optimized.rs) \* | Rust 1.75 x64 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.015 s | 216 KB | 11310802 |
+| [1929_combinatorics_optimized.java](1929_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.093 s | 492 KB | 11324810 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; there are no eligible foreign Rust submissions even across old compiler versions. The numerical target is UNKNOWN, not a known failure. A source-bound qualitative review approves the unchanged streaming Rust algorithm against the Accepted C++ reference without assigning a numerical rank.

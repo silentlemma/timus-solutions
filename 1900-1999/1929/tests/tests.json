@@ -4,7 +4,7 @@
   "cases": [
     {
       "name": "01",
-      "note": "statement example",
+      "note": "own exact special-count threshold with distinguished person special and arbitrary ID order",
       "example": true
     },
     {
@@ -126,6 +126,10 @@
     {
       "name": "31",
       "note": "maximum answer"
+    },
+    {
+      "name": "32",
+      "note": "decimal padded9; distinguished ID last; numeric count crosses64/1024/4096byte refills"
     }
   ]
 }
