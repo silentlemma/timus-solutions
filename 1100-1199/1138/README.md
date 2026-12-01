@@ -93,7 +93,20 @@ does not imply a better rank in both metrics.
 
 ## Language notes
 
-Saved snapshots: 1–2 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
+The entries below are historical snapshots from 1–2 November 2026,
+including the then-empty Go/Rust samples, not current admission rules.
+The current exact-source audit confirms covering C++/Rust by ordinary
+time ranks, Go by both small-cohort metrics, Python gcd by its
+time-only small-cohort reference, and optimized Java by ordinary time
+rank. All but Go are below 1 MiB. The earlier Java gcd source still
+fails and retains its star; teaching rows remain unstarred. Empty
+historical samples and memory gains do not grant numeric admission.
+
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 - C++: preferred teaching base `1138_bruteforce_dp.cpp`; covering source `1138_dp.cpp`; time/memory places 1/2, other-author entries 64/64.
 

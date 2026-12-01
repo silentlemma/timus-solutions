@@ -47,8 +47,8 @@ Salida:
 
 Sea `jobs[a]` la mayor cantidad de trabajos desde `s` hasta el salario `a`.
 Una subida a `b>a` es válida si `100(b−a)` es divisible por `a`. Las cuatro
-versiones didácticas nativas prueban cada salario entero mayor y actualizan
-`jobs[b]=max(jobs[b],jobs[a]+1)`. Solo se inicializa `jobs[s]=1`. Los salarios
+versiones didácticas nativas prueban cada salario entero mayor y, solo
+si `100*(b-a) % a == 0`, actualizan `jobs[b]=max(jobs[b],jobs[a]+1)`. Solo se inicializa `jobs[s]=1`. Los salarios
 crecen estrictamente: el orden ascendente es topológico y la inducción
 demuestra la DP del camino máximo. Tiempo `O(n²)`, espacio `O(n)`.
 
@@ -89,7 +89,20 @@ ahorrar memoria no implica cumplir ambas metas de clasificación.
 
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Lo siguiente son instantáneas históricas del 1–2 de noviembre de 2026,
+con muestras Go/Rust entonces vacías, no reglas actuales. La auditoría
+exacta actual confirma C++/Rust de cobertura por puestos temporales
+ordinarios, Go por ambas métricas pequeñas, Python gcd por referencia
+pequeña solo temporal y Java optimizado por puesto temporal ordinario.
+Todos salvo Go están bajo 1 MiB. El Java gcd anterior falla y conserva
+asterisco; las bases didácticas no se marcan. Muestras históricas vacías
+o ganancias de memoria no conceden admisión numérica.
+
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 - C++: base didáctica preferida `1138_bruteforce_dp.cpp`; fuente que cubre `1138_dp.cpp`; puestos tiempo/memoria 1/2, registros de otros autores 64/64.
 
