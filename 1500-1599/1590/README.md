@@ -20,7 +20,7 @@ The number of distinct substrings.
 
 ## Checking
 
-The output integer is compared as a whitespace-separated token.
+Repository tests compare the complete output after stripping trailing whitespace only. Print one decimal integer count. Leading whitespace, changed internal spacing and extra tokens remain significant; this is exact text comparison, not arbitrary whitespace-separated token matching.
 
 ## Examples
 
@@ -64,7 +64,7 @@ Clones copy transitions and inherit the old suffix link.
 
 ## Optimized solutions
 
-`1590_strings_optimized.py`. Keep the suffix automaton, exact clone redirection and sum len(v)−len(link(v)). For N<=5000, at most 2N+1 states fit 16-bit indices. Store the fixed alphabet’s 26 transitions per state in one dense unsigned-16-bit array, with zero for missing transitions; lengths and signed suffix links use separate 16-bit arrays. Cloning copies exactly 26 transitions. The transition table is at most 520052 bytes; this is not total process memory. Time/space O(26N) for the fixed alphabet. The run uses 1120 KB versus the prior optimized 1084 KB, while time improves; retain all suffix-sorting and readable automaton versions.
+`1590_strings_optimized.py`. Keep the suffix automaton, exact clone redirection and sum len(v)−len(link(v)). For N<=5000, at most 2 N+1 states fit 16-bit indices. Store the fixed alphabet’s 26 transitions per state in one dense unsigned-16-bit array, with zero for missing transitions; lengths and signed suffix links use separate 16-bit arrays. Cloning copies exactly 26 transitions. The transition table is at most 520052 bytes; this is not total process memory. Time/space O(26 N) for the fixed alphabet. The run uses 1120 KB versus the prior optimized 1084 KB, while time improves; retain all suffix-sorting and readable automaton versions.
 
 Exact-source CPython 3.12 Accepted #11326686: 0.093 s / 1120 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 4/64, memory rank 1/64. At least 1024 KB: both strict metrics are required and pass.
 
@@ -82,17 +82,11 @@ The preferred teaching algorithm sorts suffixes and subtracts adjacent longest c
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-- C++: preferred teaching base `1590_sorting_strings.cpp`; covering source `1590_sorting_strings_optimized.cpp`; time/memory places 43/1, other-author entries 119/119.
+Historical 1–2 November 2026 comparison: compact C++ was recorded at time place 43 and memory place 1 among 119 other-author entries. This does not make it the current covering source. Earlier Go/Java places and empty Rust samples are historical context, not current first-place requirements or proof of formal coverage. Missing rivals do not establish a numerical rank. The separately saved 20 November Python snapshot remains 4/64 by time and 1/64 by memory for exact CPython #11326686, as already recorded above.
 
-- Go: preferred teaching base `1590_sorting_strings.go`; covering source `1590_sorting_strings.go`; time/memory places 1/1, other-author entries 2/2.
-
-- Java: preferred teaching base `1590_sorting_strings.java`; covering source `1590_strings.java`; time/memory places 1/1, other-author entries 2/2.
-
-- Python/PyPy: Exact-source CPython 3.12 Accepted #11326686: 0.093 s / 1120 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 4/64, memory rank 1/64. At least 1024 KB: both strict metrics are required and pass.
-
-- Rust: preferred teaching base `1590_sorting_strings.rs`; covering source `1590_sorting_strings.rs`; time/memory places 1/1, other-author entries 0/0.
+Current C++ coverage uses the preferred teaching suffix sorter 1590_sorting_strings.cpp: exact Accepted #11308193, 0.015 s / 508 KB, assessed by time alone. The distinct compact sorter #11309286 at 0.031 s / 152 KB misses the current time target and keeps its existing star; retain both files. Go uses its exact suffix-sorting base #11308194. Java uses a qualifying suffix automaton, including #11287997 or compact #11308188; copied-suffix teaching Java remains for clarity. Python uses the dense compact automaton #11326686 at 0.093 s / 1120 KB, requiring both metrics; the older #11287994 automaton retains its star. Rust has qualifying exact suffix-sorting and automaton versions. Each retained implementation keeps its own Accepted pair; no identical optimized copy is needed.
 
 ## Solutions
 

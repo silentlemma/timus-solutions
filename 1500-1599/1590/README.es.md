@@ -20,7 +20,7 @@ El número de subcadenas distintas.
 
 ## Evaluación
 
-Se compara el entero de salida como token separado por espacios en blanco.
+Las pruebas comparan toda la salida quitando solo blancos finales. Emita un conteo entero decimal. Blancos iniciales, espaciado interno cambiado y tokens extra siguen significativos: comparación textual exacta, no tokens separados por blancos arbitrarios.
 
 ## Ejemplos
 
@@ -63,7 +63,7 @@ Los clones copian transiciones y heredan el enlace de sufijo anterior.
 
 ## Soluciones optimizadas
 
-`1590_strings_optimized.py`. Mantiene autómata de sufijos, redirección exacta de clones y suma len(v)−len(link(v)). N<=5000 da hasta 2N+1 estados con índices de 16 bits. Las 26 transiciones van en un arreglo denso unsigned16, cero ausente; longitudes/enlaces signed16 separados. Clonar copia 26 entradas. La tabla ocupa hasta 520052 bytes, no memoria total del proceso. O(26N) tiempo/espacio con alfabeto fijo. Usa 1120 KB frente a 1084 KB antes, pero mejora tiempo; conserva ordenación de sufijos y autómatas legibles.
+`1590_strings_optimized.py`. Mantiene autómata de sufijos, redirección exacta de clones y suma len(v)−len(link(v)). N<=5000 da hasta 2 N+1 estados con índices de 16 bits. Las 26 transiciones van en un arreglo denso unsigned 16, cero ausente; longitudes/enlaces signed 16 separados. Clonar copia 26 entradas. La tabla ocupa hasta 520052 bytes, no memoria total del proceso. O(26 N) tiempo/espacio con alfabeto fijo. Usa 1120 KB frente a 1084 KB antes, pero mejora tiempo; conserva ordenación de sufijos y autómatas legibles.
 
 Accepted exacto CPython 3.12 #11326686: 0.093 s / 1120 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 4/64, memoria 1/64. Desde 1024 KB se exigen ambos criterios estrictos; pasan ambos.
 
@@ -81,17 +81,11 @@ El algoritmo didáctico preferido ordena sufijos y resta sus prefijos comunes ad
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-- C++: base didáctica preferida `1590_sorting_strings.cpp`; versión que cubre `1590_sorting_strings_optimized.cpp`; puestos tiempo/memoria 43/1, registros de otros autores 119/119.
+Comparación histórica del 1–2 de noviembre de 2026: C++ compacto figuraba en puesto temporal 43 y de memoria 1 entre 119 envíos ajenos; eso no lo convierte en cobertura actual. Antiguos puestos Go/Java y muestra Rust vacía son contexto, sin primer puesto vigente ni prueba de cobertura formal. Sin rivales no hay puesto numérico. La instantánea Python separada del 20 de noviembre sigue en 4/64 tiempo y 1/64 memoria para CPython exacto #11326686, como arriba.
 
-- Go: base didáctica preferida `1590_sorting_strings.go`; versión que cubre `1590_sorting_strings.go`; puestos tiempo/memoria 1/1, registros de otros autores 2/2.
-
-- Java: base didáctica preferida `1590_sorting_strings.java`; versión que cubre `1590_strings.java`; puestos tiempo/memoria 1/1, registros de otros autores 2/2.
-
-- Python/PyPy: Accepted exacto CPython 3.12 #11326686: 0.093 s / 1120 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 4/64, memoria 1/64. Desde 1024 KB se exigen ambos criterios estrictos; pasan ambos.
-
-- Rust: base didáctica preferida `1590_sorting_strings.rs`; versión que cubre `1590_sorting_strings.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+La cobertura actual C++ usa el sorter docente preferido 1590_sorting_strings.cpp: Accepted exacto #11308193, 0.015 s / 508 KB, solo tiempo. El sorter compacto distinto #11309286 con 0.031 s / 152 KB incumple tiempo y conserva estrella; se retienen ambos. Go usa base de sufijos exacta #11308194. Java usa autómata que cumple, #11287997 o compacto #11308188, conservando el docente de sufijos copiados. Python usa autómata compacto denso #11326686, 0.093 s / 1120 KB, ambas métricas; el antiguo #11287994 conserva estrella. Rust tiene versiones exactas de sufijos y autómatas que cumplen. Cada implementación conserva su propio par Accepted; no hace falta copia optimizada idéntica.
 
 ## Soluciones
 
