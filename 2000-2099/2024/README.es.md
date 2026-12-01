@@ -2,7 +2,7 @@
 
 [Timus 2024](https://acm.timus.ru/problem.aspx?space=1&num=2024) · dificultad 339 · sorting, combinatorics
 
-Problema original de Nikita Sivukhin, del Concurso Regional Escolar de Programación de los Urales 2014.
+Problema original de Nikita Sivukhin, del Concurso Regional de Programación por Equipos de los Urales 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -36,21 +36,21 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-abcde
+qxyqxz
 1
 ```
 
 ```
-1 5
+2 2
 ```
 
 ```
-ababac
+zzxyxzy
 2
 ```
 
 ```
-5 1
+5 2
 ```
 
 ## Solución
@@ -89,10 +89,7 @@ aplica `ways = ways * (t-i+1) / i` para `i = 1..q`. Cada resultado es
 amplios, sin factoriales: el máximo final es `C(26,13) = 10400600`, pero
 `26!` no cabe en 64 bits.
 
-En el primer ejemplo las cinco frecuencias son uno: se puede elegir un
-objeto de cinco maneras. En el segundo las frecuencias son 3, 2 y 1; los
-grupos de tamaños 3 y 2 dan tamaño 5 y están determinados de forma
-única.
+El primer ejemplo tiene frecuencias q=2, x=2, y=1, z=1. Con un color se toma el grupo completo q o x, de tamaño 2, por lo que hay dos subconjuntos óptimos. El segundo tiene z=3, x=2, y=2: todos los objetos z son obligatorios y el segundo grupo puede ser x o y, tamaño 5 de dos maneras.
 
 Para un alfabeto de tamaño `σ`, el tiempo es `O(n + σ log σ)` y las
 frecuencias ocupan `O(σ)`. Aquí `σ = 26`, así que el tiempo es `O(n)`.
@@ -115,7 +112,7 @@ Trampas:
 
 C++ y Rust cuentan las frecuencias mientras leen la palabra, sin guardarla. Ordenan los 26 contadores y buscan el tramo igual al umbral. La misma recurrencia multiplicativa del binomial cuenta las selecciones entre los colores empatados. El producto intermedio no supera 26·C(26, 13) y cabe en 32 bits.
 
-Las implementaciones base aceptadas [2024_sorting_combinatorics.go](2024_sorting_combinatorics.go), [2024_sorting_combinatorics.java](2024_sorting_combinatorics.java), [2024_sorting_combinatorics.py](2024_sorting_combinatorics.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Java reutiliza el sencillo apto [2024_sorting_combinatorics.java](2024_sorting_combinatorics.java), #11328363 (0.093 s / 1224 KB), con puestos guardados tiempo 1/61 y memoria 4/61: ambas métricas cumplen la regla ordinaria compartida. Go usa [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go), #11329328 (0.015 s / 1468 KB). Su único rival del Go 1.14 exacto #10788003 (0.015 s / 1540 KB) da límites obligatorios 0.031 s y 1771.00 KB, ambos cumplidos. Go sencillo #11292833 (0.046 s / 1772 KB) excede ambos y permanece didáctico. Python usa [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py), #11328620 (0.078 s / 876 KB). Seis rivales del CPython 3.12 exacto seleccionan el tercero #11152194 (0.078 s / 1068 KB), límite temporal 0.093 s. Nuestra memoria bajo 1024 KB se exime; Python sencillo #11292836 (0.109 s / 776 KB) excede el tiempo. Los puestos de familia no sustituyen estas comparaciones obligatorias de muestra pequeña. Se conservan todas las bases significativas, sin duplicar fuentes aptos.
 
 ### Nuevas versiones aceptadas
 
@@ -165,4 +162,4 @@ lineal.
 | [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py) | Python 3.12 x64 | sorting, combinatorics | O(n) | AC | 0.078 s | 876 KB | 11328620 |
 | [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go) | Go 1.14 x64 | combinatorics, parsing | O(n) | AC | 0.015 s | 1468 KB | 11329328 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Accepted. La tabla guardada completa de Rust no tiene rivales elegibles ni tras recurrir a todas las versiones: clasificación numérica desconocida, no fallo medido. Se aplica la aprobación cualitativa existente al optimizado #11310463 frente a C++ #11310461, con fuentes y condición inglesa vinculadas sin cambios. Es la revisión por lotes asistida por modelo con adjudicación manual de observaciones o respuestas inválidas, no una nueva prueba individual independiente. Se conserva el marcador desconocido existente; la aprobación no inventa un puesto numérico.

@@ -2,7 +2,7 @@
 
 [Timus 2024](https://acm.timus.ru/problem.aspx?space=1&num=2024) · difficulty 339 · sorting, combinatorics
 
-Original problem by Nikita Sivukhin, from the Ural Regional School Programming Contest 2014.
+Original problem by Nikita Sivukhin, from the Ural Regional Team Programming Contest 2014.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -37,21 +37,21 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-abcde
+qxyqxz
 1
 ```
 
 ```
-1 5
+2 2
 ```
 
 ```
-ababac
+zzxyxzy
 2
 ```
 
 ```
-5 1
+5 2
 ```
 
 ## Solution
@@ -91,9 +91,7 @@ division is exact because the intermediate result is `C(t,i)`. Use wide
 integer multiplication, not factorials: the final maximum is `C(26,13) =
 10400600`, but `26!` does not fit in 64 bits.
 
-In the first example, all five frequencies are one, so one object can be
-selected in five ways. In the second, the frequencies are 3, 2 and 1:
-the groups of sizes 3 and 2 give size 5 and are uniquely determined.
+The first example has frequencies q=2, x=2, y=1, z=1. With one color, either the whole q group or the whole x group gives size 2, so there are two optimal subsets. The second has z=3, x=2, y=2: all z objects are mandatory and either x or y supplies the second group, giving size 5 in two ways.
 
 For alphabet size `σ`, time is `O(n + σ log σ)` and frequency storage is
 `O(σ)`. Here `σ = 26`, so time is `O(n)`. The submitted programs buffer
@@ -116,7 +114,7 @@ Pitfalls:
 
 C++ and Rust count frequencies while reading the word, so the word itself need not be stored. Sort the 26 counters and find the range equal to the cutoff. The same multiplicative binomial recurrence counts how many colors can be chosen from this tied range. Its largest intermediate product is at most 26·C(26, 13), which fits in 32 bits.
 
-The accepted base implementations [2024_sorting_combinatorics.go](2024_sorting_combinatorics.go), [2024_sorting_combinatorics.java](2024_sorting_combinatorics.java), [2024_sorting_combinatorics.py](2024_sorting_combinatorics.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Java reuses its qualifying simple [2024_sorting_combinatorics.java](2024_sorting_combinatorics.java), #11328363 (0.093 s / 1224 KB), with saved ranks 1/61 in time and 4/61 in memory; both metrics meet the ordinary shared rule. Go uses [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go), #11329328 (0.015 s / 1468 KB). Its one exact Go 1.14 rival #10788003 (0.015 s / 1540 KB) gives mandatory caps 0.031 s and 1771.00 KB: both pass. Simple Go #11292833 (0.046 s / 1772 KB) exceeds both caps and remains a teaching version. Python uses [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py), #11328620 (0.078 s / 876 KB). Six exact CPython 3.12 rivals select the third, #11152194 (0.078 s / 1068 KB), giving time cap 0.093 s. Our memory below 1024 KB is waived; simple Python #11292836 (0.109 s / 776 KB) misses the time cap. Displayed family ranks are not an alternative to these small-cohort comparisons. All meaningful simple versions remain; qualifying files need no duplicate.
 
 ### Accepted source update
 
@@ -166,4 +164,4 @@ linear scan.
 | [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py) | Python 3.12 x64 | sorting, combinatorics | O(n) | AC | 0.078 s | 876 KB | 11328620 |
 | [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go) | Go 1.14 x64 | combinatorics, parsing | O(n) | AC | 0.015 s | 1468 KB | 11329328 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Accepted. Rust has a complete saved language table with no eligible rivals even after compiler fallback, so its numerical ranking is unknown, not a measured failure. The existing qualitative approval applies to optimized #11310463 against C++ #11310461, with unchanged source and English-statement bindings. It is a recorded model-assisted batch review with manual adjudication of flagged or invalid outputs, not a new independent individual proof. Keep the existing unknown-rating marker; the approval does not invent a numerical rank.

@@ -2,7 +2,7 @@
 
 [Timus 2024](https://acm.timus.ru/problem.aspx?space=1&num=2024) · 难度 339 · sorting, combinatorics
 
-原题作者 Nikita Sivukhin，出自 2014 年乌拉尔地区中学生程序设计竞赛。
+原题作者 Nikita Sivukhin，出自 2014 年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
@@ -30,21 +30,21 @@
 ## 样例
 
 ```
-abcde
+qxyqxz
 1
 ```
 
 ```
-1 5
+2 2
 ```
 
 ```
-ababac
+zzxyxzy
 2
 ```
 
 ```
-5 1
+5 2
 ```
 
 ## 解法
@@ -70,8 +70,7 @@ ababac
 `ways = ways * (t-i+1) / i`。每步结果都是 `C(t,i)`，所以整除没有误差。
 乘法使用宽整数，不能先算阶乘：最终答案至多 `C(26,13) = 10400600`，但 `26!` 超出 64 位。
 
-第一个样例的五个频数均为一，选一个对象有五种方案。第二个样例的频数是 3、2、1，
-选择大小为 3 和 2 的两个组得到 5，且选择唯一。
+第一个样例频数为 q=2、x=2、y=1、z=1，限一种颜色时选择完整 q 组或 x 组，大小为 2，共两种最优子集。第二个 z=3、x=2、y=2，所有 z 对象必选，再选 x 或 y 组，大小为 5，共两种。
 
 设字母表大小为 `σ`，时间为 `O(n + σ log σ)`，频数空间为 `O(σ)`。
 本题 `σ = 26`，所以时间为 `O(n)`。程序缓存输入字符串，总额外空间为 `O(n + σ)`，
@@ -89,7 +88,7 @@ ababac
 
 C++ 和 Rust 边读单词边统计频次，无需保存单词。排序 26 个计数器，找到频次等于分界值的区间。仍用乘法递推计算在并列颜色中选择的方案数。中间乘积不超过 26·C(26, 13)，可用 32 位整数保存。
 
-已通过评测的基础实现 [2024_sorting_combinatorics.go](2024_sorting_combinatorics.go), [2024_sorting_combinatorics.java](2024_sorting_combinatorics.java), [2024_sorting_combinatorics.py](2024_sorting_combinatorics.py) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+Java 复用达标简单 [2024_sorting_combinatorics.java](2024_sorting_combinatorics.java) #11328363（0.093 秒／1224 KB），保存时间排名 1/61、内存 4/61，两项满足通常统一规则。Go 使用 [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go) #11329328（0.015 秒／1468 KB）。精确 Go 1.14 唯一对手 #10788003（0.015 秒／1540 KB）给出强制上限 0.031 秒、1771.00 KB，两项满足。简单 Go #11292833（0.046 秒／1772 KB）两项超限，保留教学版。Python 使用 [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py) #11328620（0.078 秒／876 KB）。精确 CPython 3.12 有六个对手，选第三个 #11152194（0.078 秒／1068 KB），时间上限 0.093 秒。自身内存小于 1024 KB 豁免，简单 Python #11292836（0.109 秒／776 KB）时间超限。语言族排名不能替代强制小样本比较。所有有意义的简单版保留，达标源码不复制。
 
 ### 新的已通过版本
 
@@ -136,4 +135,4 @@ CPython 使用相同的线性扫描。
 | [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py) | Python 3.12 x64 | sorting, combinatorics | O(n) | AC | 0.078 s | 876 KB | 11328620 |
 | [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go) | Go 1.14 x64 | combinatorics, parsing | O(n) | AC | 0.015 s | 1468 KB | 11329328 |
 
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
+\* 已接受。Rust 保存的完整语言排名表即使回退到所有编译器版本也无合格对手，数值排名未知，并非实测失败。现有定性批准适用于优化 #11310463 相对 C++ #11310461，候选／参考源码与英文条件绑定未变。它是记录中的模型辅助批量审查，人工处理有标记或无效回答，不新声称独立逐份人工证明。保留原未知排名标记；定性批准不虚构数值名次。

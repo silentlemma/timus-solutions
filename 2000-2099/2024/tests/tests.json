@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "2024_sorting_combinatorics.cpp",
   "cases": [
-    { "name": "001", "note": "choosing one of five equally frequent colors in the first example", "example": true },
-    { "name": "002", "note": "a unique pair of largest groups in the second example", "example": true },
+    { "name": "001", "note": "own one-color example: q and x each occur twice, so two complete groups attain size2", "example": true },
+    { "name": "002", "note": "own positive cutoff tie: all three z objects are mandatory, choose the two x or the two y objects for size5", "example": true },
     { "name": "003", "note": "choosing a single object from the full alphabet" },
     { "name": "004", "note": "counting unordered pairs when every color occurs once" },
     { "name": "005", "note": "three distinct singleton colors contribute to each optimal subset" },
