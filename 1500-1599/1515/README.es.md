@@ -25,7 +25,7 @@ El menor valor que ningún conjunto de billetes suma.
 
 ## Evaluación
 
-Se comparan enteros exactos. Las fuentes nuevas tienen pruebas completas de destino y Accepted propio; las bases publicadas conservan su propio Accepted, sin sustituir medidas del archivo antiguo.
+Las pruebas comparan texto exacto, ignorando solo blancos finales. Emita como un entero la menor suma positiva imposible; blancos iniciales y tokens adicionales son significativos. Cada fila mantiene su propio Accepted de fuente exacta y medidas emparejadas.
 
 ## Ejemplos
 
@@ -34,14 +34,14 @@ Se comparan enteros exactos. Las fuentes nuevas tienen pruebas completas de dest
 Entrada:
 
 ```
-5
-1 2 4 9 100
+6
+1 2 5 6 9 20
 ```
 
 Salida:
 
 ```
-8
+4
 ```
 
 ## Solución
@@ -81,17 +81,15 @@ Frente a `1515_greedy.rs`: tiempo 0.015 s → 0.031 s; memoria 220 KB → 64 KB.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1515_greedy_parsing_optimized.go`. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
+`1515_greedy_parsing_optimized.go` mantiene el barrido voraz, pero fastScan llama primero a ioutil.ReadAll y retiene los I bytes de entrada. Salir al primer hueco detiene la conversión, no la lectura inicial ni su asignación. Hay O(1) estado numérico, O(I) entrada retenida y un búfer de salida acotado: O(N) espacio con escritura ordinaria de ancho acotado. Incluso una salida temprana lee O(I). Especializar tipos cambia constantes, no la prueba voraz.
 
 Accepted #11328888 (Go 1.14 x64): **0.015 s / 936 KB**. Comparación archivada: `1515_greedy.go` (Go 1.14 x64) — 0.031 s / 1072 KB (#11307979).
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1515_greedy_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La comparación Rust guardada recurre a un rival Rust 1.25 al no haber otro autor en Rust 1.75. El sencillo ocupa 1/2 por tiempo y el optimizado 2/2; ambos usan menos de 1024 KB y cumplen el criterio de puestos tras recurrir a versiones antiguas. No es una excepción por mejora. Las muestras elegidas de Python y Go también cumplen sus reglas actuales; los porcentajes anteriores son comparaciones históricas.
 
 ## Soluciones
 

@@ -25,7 +25,7 @@ The smallest value that no set of banknotes adds up to.
 
 ## Checking
 
-Exact integer tokens. New sources keep their own full target-runtime tests and Accepted; previously published bases keep their original own Accepted rather than older archive measurements.
+Repository tests use exact text comparison, ignoring trailing whitespace only. Output the smallest missing positive sum as one integer; leading whitespace and extra tokens are significant. Each table entry keeps its own exact-source Accepted and paired measurements.
 
 ## Examples
 
@@ -34,14 +34,14 @@ Exact integer tokens. New sources keep their own full target-runtime tests and A
 Input:
 
 ```
-5
-1 2 4 9 100
+6
+1 2 5 6 9 20
 ```
 
 Output:
 
 ```
-8
+4
 ```
 
 ## Solution
@@ -80,17 +80,15 @@ Compared with `1515_greedy.rs`: time 0.015 s → 0.031 s; memory 220 KB → 64 K
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1515_greedy_parsing_optimized.go`. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
+`1515_greedy_parsing_optimized.go` keeps the same greedy scan but fastScan first calls ioutil.ReadAll and retains all I input bytes. Breaking at the first gap stops numeric conversion, not the initial read or its allocation. The algorithm has O(1) numeric state plus O(I) retained input and a bounded output buffer; under ordinary bounded-width input this is O(N) storage. Time includes O(I) reading even for an early gap. Type-specific parsing/output changes constants, not the greedy proof.
 
 Accepted #11328888 (Go 1.14 x64): **0.015 s / 936 KB**. Archived comparison: `1515_greedy.go` (Go 1.14 x64) — 0.031 s / 1072 KB (#11307979).
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1515_greedy_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The current cached Rust comparison falls back to one Rust 1.25 rival because no other-author Rust 1.75 run exists. The simple source has time rank 1/2 and the optimized source 2/2; both use less than 1024 KB and satisfy the rank fallback. This is not an improvement-only exemption. The selected Python and Go compiler cohorts also satisfy their applicable current rules; earlier percentage gains above are historical comparisons.
 
 ## Solutions
 
