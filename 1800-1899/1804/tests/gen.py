@@ -5,6 +5,7 @@ Mode 2: 200 low-scoring first games with scores 0..3.
 Mode 3: 199 random one-goal margins with scores 10..28.
 Mode 4: 200 random games with two-digit scores and margins of at least two,
         reaching the maximum input byte length allowed by the sentence format.
+Mode 5: 200 maximal-output games, without a final newline in generated input.
 """
 
 import random
@@ -17,6 +18,10 @@ FEW = 3
 
 def main():
     seed, mode = (int(v) for v in sys.argv[1:3])
+    if mode == 5:
+        line = "The Machinegunners played home game, scored 0 goals, and conceded 30 goals."
+        sys.stdout.write(str(TESTS) + "\n" + "\n".join([line] * TESTS))
+        return
     rng = random.Random(seed)
     if mode in (3, 4):
         count = TESTS - 1 if mode == 3 else TESTS

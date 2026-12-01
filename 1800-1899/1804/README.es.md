@@ -16,6 +16,8 @@ goles que las Ametralladoras deben marcar en el segundo para tener
 alguna opción de pasar, y el mayor que aún deja una opción a las
 rivales.
 
+Tiempo límite:0.5 segundos. Memoria límite:64MB.
+
 ## Entrada
 
 t (1 ≤ t ≤ 200), luego t líneas de la forma "The Machinegunners played
@@ -26,6 +28,10 @@ o away, 0 ≤ x, y ≤ 30.
 
 Para cada línea, los dos números.
 
+## Evaluación
+
+Comparación literal de tokens separados por espacios: exactamente dos por partido de entrada y en su orden, sin cabecera de cantidad. Espacios/saltos pueden variar, signos/ceros iniciales no se normalizan. Igualdad total y fuera permite AMBOS resultados por sorteo.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -34,55 +40,46 @@ Entrada:
 
 ```
 2
-The Machinegunners played home game, scored 28 goals, and conceded 0 goals.
-The Machinegunners played home game, scored 1 goals, and conceded 1 goals.
+The Machinegunners played away game, scored 4 goals, and conceded 7 goals.
+The Machinegunners played home game, scored 4 goals, and conceded 7 goals.
 ```
 
 Salida:
 
 ```
-0 1
-1 29
+3 30
+4 30
 ```
 
 ## Solución
 
-Se prueban todos los resultados del segundo partido, g goles de las
-Ametralladoras y o de las rivales, 31 × 31 pares. Se comparan los pares
-(total, goles fuera) de ambos equipos. Las Ametralladoras pueden pasar
-si el suyo es al menos el de las rivales y pueden quedar fuera si es
-como mucho, así que un empate completo permite ambas cosas. El primer g
-que puede pasar y el último g que puede fallar son las respuestas. Los
-goles fuera son la g de las Ametralladoras y la y de las rivales si el
-primer partido fue en casa, y si no, x y o. `O(t)`, con 961 pares cada
-uno.
+Las cinco bases enumeran todo(g,o) del segundo partido en0..30. Comparar primero totalesx+g,y+o; solo empatados, goles fuera:g frente y si primero en casa, x frente o si fuera. Ganar primer criterio distinto permite avanzar, perder permite eliminarse, igualdad completa ambas. Menor g con alguna clasificación y mayor g con alguna eliminación son las respuestas; pares lexicográficos del fuente son equivalentes con igualdad en ambas comparaciones.
 
-En la primera línea, tras 28:0 en casa, incluso 0:28 fuera es un
-empate completo, así que 0 goles dejan una opción. Con 1 gol, 1:30
-todavía pierde, pero con 2 goles el peor caso, 2:30, gana por goles
-fuera.
+Ejemplo propio primer4:7 en ambos campos. Si fuera, segundo3:0 empata7:7 y cuatro goles fuera vencen cero, mínimo3. Si en casa, pierde fuera3:7, necesita4. En ambos segundo30:30 todavía pierde por déficit previo: respuestas3 30 y4 30.
 
-Trampas:
+Con límite generalG, aritmética O(t(G+1)²), estado por casoO(1); G=30 fijo da filasO(t). Leer entradaO(I), frase máxima77bytes con salto, entrada total≤15404bytes para t=200. Nuestros30 contra0 siempre permiten avanzar, nuestros0 contra30 permiten eliminación, incluyendo sorteo al empatar. No se imprime−1, límites0..30, totales0..60.
 
-- un empate en ambos criterios va a la moneda, así que cuenta como
-  opción de pasar y como opción de fallar;
-- de qué equipo salen del segundo partido los goles fuera depende de
-  dónde se jugó el primero;
-- los goles de un partido no pasan de 30.
+EspacioI/O: basesC++/Go una línea acotada y salida transmitida,O(1) respecto t. AmbosJava leen líneas pero guardan StringBuilderO(t). Python base conserva entrada/líneas más salidaO(t),O(I+t); compacto por línea pero salida/JoinO(t). Rust base String entrada/salidaO(I+t). C++compacto256bytes por línea; Go/Rust compactos256entrada y2048salida fijos. Cada respuesta≤6bytes con dos separadores,200≤1200<2048; estado aritmético constante y arreglos no crecen.
 
-Las respuestas coinciden con una implementación aceptada independiente
-en 600 primeros partidos aleatorios y en todos los resultados extremos
-y ajustados en ambos campos.
+Pruebas independientes cruzan fórmulas cerradas de umbral con decisiones separadas total/fuera/sorteo en TODOS1922primeros estados y961segundos por cada uno. Diez lotes legales cubren todos los primeros estados en cada programa completo, además de máximo salida/EOF.
 
 ## Soluciones optimizadas
 
-La implementación rápida conserva la comparación lexicográfica de goles totales y goles fuera de casa, pero solo prueba los extremos del rival. Fijados nuestros goles g, aumentar los del rival nunca mejora nuestra situación. Por tanto, existe una posibilidad de avanzar exactamente si existe contra 0 goles, y una posibilidad de quedar eliminado exactamente si existe contra 30. Se recorren nuestros 31 resultados y se conservan el primero que permite avanzar y el último que permite perder. El empate completo permite ambos desenlaces por la moneda. Son 62 comparaciones por caso en lugar de hasta 961 parejas; con el límite de goles fijo, el tiempo sigue siendo O(t).
+Para g fijo subir o no mejora posición: empeora total y fuera no lo rescata al empatar. Algún o clasificante existe exactamente si o=0 funciona; algún eliminante exactamente si o=30. Compactos recorren31g,dos comparaciones,62por caso en vez31×31pares, empate sigue admitiendo ambos. O(t(G+1)) conG variable,O(t) con30, espacio aritmético constante.
 
-El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 44 KB frente a 268 KB.
+C++compacto fgets/sscanf con línea256bytes y patrón fijo. Java/Python compactos por línea usan campos3,6,10 para lugar/marcados/recibidos; bases reúnen palabras numéricas. home/away tienen4letras. Go compacto lee tokens/números por manejadores nativos estándar con recarga256; Rust CRT/POSIX read/write y entrada C. Búfer acotado contiene salida completa y bucles completan escrituras parciales. Fuentes/comentarios sustantivos sin cambios.
+
+Rust actual docente#11328308:0.031s/268KB, compacto#11314666:0.031s/44KB. Tiempos mostrados IGUALES, no0.015frente0.031; usa menos memoria. Otros pares de tablas siguen ligados a sus propios bytesAccepted. Menos comparaciones no prueba por sí solo una reducción reproducible del tiempo del juez.
 
 ## Notas por lenguaje
 
-Los cinco archivos base siguen enumerando todos los resultados del segundo partido. Los rápidos conservan las reglas de comparación y solo prueban los dos extremos del rival. Java y Python analizan la frase fija línea por línea. Go usa manejadores estándar y Rust E/S acotada del C runtime con entrada C. Sus búferes de 2048 bytes contienen las 200 respuestas, cada una con dos números entre 0 y 30 y separadores.
+[Criterios comunes](../../RATING_CRITERIA.md): primeros10 O15%, solo tiempo bajo1024KB, referencia prescrita/mayor margen relativo-de un tick para1–10exactos; excluir tiempos ajenos bajo0.015s. Datos de caché.
+
+C++24actuales, ambos tiempo1/25 pasan bajo1024KB. Go sin actual, un Go1.3 histórico: base tiempo1/2,memoria2/2 y compacto1/2,1/2 pasan puestos ordinarios, no regla escasa EXACTA en ampliación antigua. Java17rivales: base tiempo10/18 pero memoria14/18 falla; compacto2/18,9/18 pasan AMBAS.
+
+CPython NUEVE exactos de17familia(8PyPy), tercero#11125340,0.078s/936KB da max(0.08970,0.093)=0.093s. Base0.14s/552KB falla tiempo, compacto0.078s/420KB pasa solo tiempo, bases conservadas.
+
+Rust sin rivales incluso tras ampliación del lenguaje, puesto numérico DESCONOCIDO. Compactos Rust/C++ sin cambios tienen Accepted exactos; revisión individual registra equivalencia, todos los datos acotados, búferes/salida y cierra cobertura cualitativa separada, no primer puesto/pase numérico. Estrella histórica conservada con explicación: desconocimiento y aprobación cualitativa no cambian marcas automáticamente.
 
 ## Soluciones
 
@@ -106,4 +103,4 @@ Los cinco archivos base siguen enumerando todos los resultados del segundo parti
 | [1804_implementation_optimized.py](1804_implementation_optimized.py) | Python 3.12 x64 | implementation | O(t) | AC | 0.078 s | 420 KB | 11314659 |
 | [1804_implementation_optimized.rs](1804_implementation_optimized.rs) \* | Rust 1.75 x64 | implementation | O(t) | AC | 0.031 s | 44 KB | 11314666 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted; marcador histórico conservado: no hay rivales Rust comparables, el puesto numérico es desconocido. Una revisión individual separada cierra cobertura cualitativa.
