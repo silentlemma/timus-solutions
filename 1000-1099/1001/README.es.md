@@ -29,7 +29,11 @@ cifras después del punto decimal.
 ## Evaluación
 
 Cada raíz cuadrada debe imprimirse con al menos cuatro cifras después del
-punto decimal.
+punto decimal. Las pruebas locales comparan los tokens numéricos en orden,
+exigen la misma cantidad y `abs(actual - expected) <= 1e-4 * max(1, abs(expected))`.
+Se rechazan valores no finitos y se ignoran los espacios en blanco. Esta es
+la regla local `float:1e-4`; el enunciado original fija la precisión de salida
+sin indicar una tolerancia absoluta o relativa explícita.
 
 ## Ejemplos
 
@@ -70,8 +74,15 @@ Salida:
 ## Solución
 
 Leer todos los números hasta el final de la entrada en un arreglo, luego
-recorrerlo al revés e imprimir `sqrt(Ai)` con cuatro decimales. Tiempo y
-memoria `O(n)`.
+recorrerlo al revés e imprimir `sqrt(Ai)` con cuatro decimales. Hay `O(n)`
+operaciones numéricas, la cota temporal de las tablas. Si `L` es la longitud
+de la entrada incluidos los separadores, el tiempo total es `O(L + n)`:
+también hay que recorrer las secuencias largas de espacios. C++ y Go
+sencillos almacenan `O(n)` números; las versiones que guardan texto o líneas
+completas pueden usar espacio `O(L + n)`. Las versiones optimizadas conservan
+el texto y escriben la salida como flujo; C++, Go, Java y Rust reservan
+`B = 256 * 1024` bytes incluso para entradas cortas (espacio `O(B)`), mientras
+que Python optimizado usa `O(L)` para la entrada y un bloque acotado de salida.
 
 La raíz en doble precisión es suficientemente exacta: al convertir un valor de
 hasta `10^18` a double el error relativo es como mucho `2^-53`, así que la raíz

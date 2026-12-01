@@ -29,7 +29,11 @@ after the decimal point.
 ## Checking
 
 Each square root must be printed with at least four digits after the decimal
-point.
+point. The local tests compare numeric tokens in order, requiring the same
+number of tokens and `abs(actual - expected) <= 1e-4 * max(1, abs(expected))`.
+Non-finite values are rejected; whitespace is ignored. This describes the
+repository's `float:1e-4` checker; the original statement specifies the output
+precision without an explicit absolute or relative tolerance.
 
 ## Examples
 
@@ -70,7 +74,15 @@ Output:
 ## Solution
 
 Read all numbers up to the end of the input into an array, then walk it
-backwards and print `sqrt(Ai)` with four decimals. Time and memory are `O(n)`.
+backwards and print `sqrt(Ai)` with four decimals. There are `O(n)` numerical
+operations, which is the time bound shown in the tables. If `L` is the input
+length including separators, the full running time is `O(L + n)`: long runs
+of whitespace must also be scanned. Simple C++ and Go store `O(n)` numbers;
+versions retaining input text or whole lines can use `O(L + n)` space.
+Optimized versions retain the input text and stream the output; C++, Go,
+Java and Rust reserve a buffer of `B = 256 * 1024` bytes even for short
+input (`O(B)` storage), while optimized Python uses `O(L)` input storage
+plus a bounded output block.
 
 A double-precision `sqrt` is accurate enough: converting a value up to `10^18`
 to a double loses at most a relative `2^-53`, so the root (at most `10^9`) is
