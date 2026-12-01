@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "2069_greedy.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a middle horizontal street improves on both one-turn routes" },
-    { "name": "02", "example": true, "note": "the best vertical popularity is below both outer horizontal popularities" },
+    { "name": "01", "example": true, "note": "own three-by-three grid, middle horizontal beats both one-turn routes" },
+    { "name": "02", "example": true, "note": "own four-by-four grid, interior vertical route capped at bottom popularity sixteen" },
     { "name": "03", "note": "the smallest grid, all ones" },
     { "name": "04", "note": "down the left street, then along the bottom one" },
     { "name": "05", "note": "along the top, down a middle street, along the bottom" },
