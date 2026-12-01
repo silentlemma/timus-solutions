@@ -23,10 +23,16 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 `K`, luego `K` líneas con `rᵢ` y `bᵢ`, y al final `T`, `S1` y `S2`.
 
+K cuenta autobuses existentes sin el nuevo. Sus IDs son 1..K por
+orden de entrada. La última línea cumple 1 <= T,S1,S2 <= 2000,
+T != S1 y T != S2; S1 puede ser igual a S2.
+
 ## Salida
 
-El número de cambios `M` y `M` números de autobús en orden, o
-`IMPOSSIBLE`.
+Sin solución imprime IMPOSSIBLE. En otro caso imprime el mínimo
+número positivo M de intercambios en la primera línea, seguido de
+exactamente M líneas, un ID de autobús por línea en orden de intercambio.
+Se acepta cualquier secuencia mínima.
 
 ## Evaluación
 
@@ -67,6 +73,13 @@ agrupan por ruta y cada grupo se gasta entero la primera vez que aparece
 su ruta. La búsqueda se detiene en la primera placa que muestra `T`, y
 los predecesores guardados dan los autobuses en orden. `O(K)` esperado
 con tablas hash; `O(K log K)` en C++.
+
+Las bases con mapas guardan O(K) entradas de autobuses/grupos, visitas,
+padres, cola y camino reconstruido. Texto completo retenido añade sus
+bytes. Para los vectores compactos se define R=2000, límite permitido
+de etiqueta de ruta. Inicializar cabeceras/padres y recorrer autobuses
+cuesta O(K+R) tiempo y palabras, incluida reconstrucción. Capacidades
+fijas Go/Rust reservan para los máximos admitidos.
 
 Por qué los cambios de placa no estropean esto: tras un cambio, el
 autobús `j` tiene la placa que antes tenía el conductor nuevo. Cambiar

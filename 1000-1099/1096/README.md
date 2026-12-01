@@ -22,9 +22,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 `K`, then `K` lines with `rᵢ` and `bᵢ`, then `T`, `S1` and `S2`.
 
+K counts existing buses, excluding the new one. Existing buses have
+IDs 1..K in input order. The last line satisfies
+1 <= T,S1,S2 <= 2000, T != S1 and T != S2; S1 may equal S2.
+
 ## Output
 
-The number of swaps `M` and `M` bus numbers in order, or `IMPOSSIBLE`.
+Print IMPOSSIBLE if no sequence exists. Otherwise print the minimum
+positive swap count M on the first line, then exactly M lines containing
+one bus ID each in swap order. Any shortest sequence is accepted.
 
 ## Checking
 
@@ -64,6 +70,13 @@ is reached once, so the buses are grouped by route and every group is
 used up the first time one of its routes is shown. The search stops at
 the first plate showing `T`, and the remembered predecessors give the
 buses in order. Expected `O(K)` with hash maps; `O(K log K)` in C++.
+
+The map-based bases store O(K) bus/group entries, visited states,
+predecessors, queue and recovered path; retained full input/output text
+adds its own byte length. For compact array versions define R=2000,
+the allowed route-label bound. Initializing route heads/predecessors
+and scanning buses takes O(K+R) time, with O(K+R) words including
+reconstruction. Fixed Go/Rust capacities reserve for the allowed maxima.
 
 Why the swapped plates do not spoil this: after a swap, bus `j` holds the
 plate the new driver had before. Swapping with `j` again would only bring
