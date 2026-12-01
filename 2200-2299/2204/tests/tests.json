@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "2204_dp_two_pointers.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own point exams leave three trips always free and cancel one of the two later point trips" },
     { "name": "02", "note": "one exam and one trip after both options" },
     { "name": "03", "note": "one trip covers both options" },
     { "name": "04", "note": "trips touch the inclusive endpoints of opposite options" },
