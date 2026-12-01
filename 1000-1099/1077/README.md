@@ -17,7 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N` and `M`, then `M` lines with the two cities of a road.
+`N` and `M`, then `M` lines with the two cities of a road. City labels are the integers 1 through N.
 
 ## Output
 
@@ -71,6 +71,14 @@ are exactly `M − (N − C)` such roads. A breadth-first forest keeps the
 paths short. To list a cycle, lift the deeper end to the depth of the
 other, then lift both until they meet. `O(N + M + total output)`.
 
+The bases store O(N+M) graph/forest words. If Q vertex entries are
+printed across all tours, retained Go tour arrays add O(Q) words;
+C++/Java/Python/Rust accumulate output of P bytes and add O(P) storage.
+Temporary paths and BFS queues use O(N). Retained input text adds I
+bytes where read in full. Matrix alternatives use O(N^2+N) algorithmic
+space and stream tours through bounded writers, without retaining all
+tours. Their fixed-capacity arrays reserve for the allowed maximum N.
+
 Pitfalls:
 
 - the graph may be disconnected or have isolated cities, so the forest is
@@ -88,7 +96,12 @@ Go and Rust store roads in a byte matrix, marking forest edges during breadth-fi
 
 The accepted Go 1.14 x64 run takes 0.031 s versus 0.015 s for the base and uses 984 KB versus 2400 KB.
 
-The accepted base implementations [1077_bfs.cpp](1077_bfs.cpp), [1077_bfs.java](1077_bfs.java), [1077_bfs.py](1077_bfs.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The cached audit confirms all retained bases under the shared
+[rating criteria](../../RATING_CRITERIA.md): C++/Rust below 1 MiB compare
+time only, Go/Java pass both ordinary ranks, and Python passes both
+exact-compiler small-cohort reference metrics. The distinct optimized
+Go/Rust sources below 1 MiB qualify by time. Reuse qualifying bases
+without duplicate files and keep teaching rows unstarred.
 
 ## Language notes
 
@@ -108,7 +121,7 @@ These notes describe the simple implementations.
 | [1077_bfs.cpp](1077_bfs.cpp) | G++ 13.2 x64 | bfs | O(N + M + output) | AC | 0.015 s | 304 KB | 11278981 |
 | [1077_bfs.go](1077_bfs.go) | Go 1.14 x64 | bfs | O(N + M + output) | AC | 0.015 s | 2400 KB | 11278982 |
 | [1077_bfs.java](1077_bfs.java) | Java 1.8 | bfs | O(N + M + output) | AC | 0.140 s | 2716 KB | 11278984 |
-| [1077_bfs.py](1077_bfs.py) \* | Python 3.12 x64 | bfs | O(N + M + output) | AC | 0.109 s | 2524 KB | 11278983 |
+| [1077_bfs.py](1077_bfs.py) | Python 3.12 x64 | bfs | O(N + M + output) | AC | 0.109 s | 2524 KB | 11278983 |
 | [1077_bfs.rs](1077_bfs.rs) | Rust 1.75 x64 | bfs | O(N + M + output) | AC | 0.031 s | 804 KB | 11278986 |
 
 ### Optimized
@@ -117,5 +130,3 @@ These notes describe the simple implementations.
 |---|---|---|---|---|---|---|---|
 | [1077_bfs_optimized.go](1077_bfs_optimized.go) | Go 1.14 x64 | bfs | O(N² + output) | AC | 0.031 s | 984 KB | 11310535 |
 | [1077_bfs_optimized.rs](1077_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(N² + output) | AC | 0.015 s | 228 KB | 11310559 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

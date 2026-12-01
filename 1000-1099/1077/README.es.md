@@ -18,7 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y `M`, y luego `M` líneas con las dos ciudades de una carretera.
+`N` y `M`, y luego `M` líneas con las dos ciudades de una carretera. Las ciudades se numeran del 1 al N, ambos incluidos.
 
 ## Salida
 
@@ -76,6 +76,14 @@ un ciclo se sube el extremo más profundo hasta la profundidad del otro y
 luego se suben ambos hasta que se encuentran.
 `O(N + M + tamaño de la salida)`.
 
+Las bases guardan O(N+M) palabras de grafo/bosque. Con Q apariciones
+de vértices en los recorridos, Go añade O(Q) palabras para sus vectores
+de recorridos; C++/Java/Python/Rust acumulan P bytes de salida y añaden
+O(P). Caminos temporales y colas BFS usan O(N). Entrada completa retenida
+añade I bytes. Las variantes matriciales usan O(N^2+N) espacio algorítmico
+y emiten con búfer acotado sin guardar todos los recorridos. Sus vectores
+fijos reservan para el N máximo permitido.
+
 Detalles a tener en cuenta:
 
 - el grafo puede ser no conexo o tener ciudades aisladas, así que el
@@ -93,7 +101,12 @@ Go y Rust guardan las carreteras en una matriz de bytes y marcan las aristas del
 
 El envío aceptado en Go 1.14 x64 tarda 0.031 s frente a 0.015 s de la base y usa 984 KB frente a 2400 KB.
 
-Las implementaciones base aceptadas [1077_bfs.cpp](1077_bfs.cpp), [1077_bfs.java](1077_bfs.java), [1077_bfs.py](1077_bfs.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché confirma todas las bases con los
+[criterios compartidos](../../RATING_CRITERIA.md): C++/Rust bajo 1 MiB
+solo comparan tiempo, Go/Java pasan ambos puestos ordinarios y Python
+ambas métricas de referencia pequeña del compilador exacto. Los fuentes
+Go/Rust optimizados bajo 1 MiB cumplen por tiempo. Se reutilizan las
+bases sin copias iguales y se conservan las filas didácticas sin asterisco.
 
 ## Notas por lenguaje
 
@@ -113,7 +126,7 @@ Estas notas describen las implementaciones sencillas.
 | [1077_bfs.cpp](1077_bfs.cpp) | G++ 13.2 x64 | bfs | O(N + M + output) | AC | 0.015 s | 304 KB | 11278981 |
 | [1077_bfs.go](1077_bfs.go) | Go 1.14 x64 | bfs | O(N + M + output) | AC | 0.015 s | 2400 KB | 11278982 |
 | [1077_bfs.java](1077_bfs.java) | Java 1.8 | bfs | O(N + M + output) | AC | 0.140 s | 2716 KB | 11278984 |
-| [1077_bfs.py](1077_bfs.py) \* | Python 3.12 x64 | bfs | O(N + M + output) | AC | 0.109 s | 2524 KB | 11278983 |
+| [1077_bfs.py](1077_bfs.py) | Python 3.12 x64 | bfs | O(N + M + output) | AC | 0.109 s | 2524 KB | 11278983 |
 | [1077_bfs.rs](1077_bfs.rs) | Rust 1.75 x64 | bfs | O(N + M + output) | AC | 0.031 s | 804 KB | 11278986 |
 
 ### Optimizadas
@@ -122,5 +135,3 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1077_bfs_optimized.go](1077_bfs_optimized.go) | Go 1.14 x64 | bfs | O(N² + output) | AC | 0.031 s | 984 KB | 11310535 |
 | [1077_bfs_optimized.rs](1077_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(N² + output) | AC | 0.015 s | 228 KB | 11310559 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
