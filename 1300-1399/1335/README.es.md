@@ -78,16 +78,19 @@ Detalles a tener en cuenta:
 
 `1335_math_optimized.java`. Conserva A=N², B=N²+N+1, C=N²+1. Calcula una vez N² en int: N<=30000 limita la salida máxima a 900030001. Búferes de entrada/salida de 1024 bytes y arreglo de dígitos evitan concatenación e impresión long general. Conserva la identidad modular y prueba de valores distintos; aritmética acotada y espacio O(1). Todos los N=2..30000 se comprobaron con identidad independiente de 64 bits.
 
-Accepted exacto Java 1.8 #11327452: 0.093 s / 356 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/41, memoria 1/41. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11307311 era 0.109 s / 360 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Java #11327452 registra `0.093 s / 356 KB`, puesto temporal 4/41:
+cumple el criterio común de sólo tiempo bajo 1024 KB y no lleva
+asterisco. #11307311 `0.109 s / 360 KB` es otro par histórico.
+Se conservan las fuentes didácticas.
 
 - `1335_math_optimized.java`: 0.093 s / 356 KB; base didáctica conservada `1335_math.java`: 0.125 s / 1612 KB.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las comparaciones emparejadas describen cambios observados, no una
+regla separada de admisión por mejora del 30%. Cada par procede de
+un solo Accepted; una reducción negativa significa mayor coste.
+Se conservan las bases útiles.
 
 `1335_math_optimized.py`. Conserva A=N², B=N²+N+1, C=N²+1 y calcula N² una vez. Módulo C los dos primeros son -1 y N, así que A²+B² es divisible por C; para N>=2 son distintos y pertenecen al intervalo. Aritmética acotada y espacio O(1). Reutiliza el cuadrado calculado y emite los tres enteros en una llamada. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
@@ -107,13 +110,20 @@ Accepted #11328885 (Go 1.14 x64): **0.015 s / 908 KB**. Comparación archivada: 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Se aplican los [criterios comunes](../../RATING_CRITERIA.md), sin
+primer puesto separado ni admisión sólo por mejora. Se excluyen
+tiempos rivales inferiores a 0.015 s; los empates comparten puesto.
+El grupo pequeño de versión exacta sustituye puestos por referencia,
+con tolerancia temporal del 15%/un tick.
 
-`1335_math_optimized.py`: puesto de tiempo 18/26 y de memoria 1/26 en esta muestra comparable.
-
-`1335_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+PyPy #11324910 `0.125 s / 168 KB` tiene tiempo 18/26: supera diez
+y ceil(0.15·26)=4, por lo que conserva el asterisco pese a memoria
+1/26. CPython base cumple la tercera referencia entre diez rivales
+exactos, límite temporal 0.093 s. Go rápido usa 908 KB y cumple
+sólo por tiempo: dos rivales exactos, segunda referencia 0.031 s.
+Rust recurre al fallback documentado de versiones antiguas del mismo
+lenguaje con un rival; ambas versiones cumplen puestos temporales.
+Hay un rival Rust elegible: la mejora medida no es su única admisión.
 
 ## Soluciones
 

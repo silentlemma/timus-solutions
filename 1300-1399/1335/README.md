@@ -79,16 +79,18 @@ Pitfalls:
 
 `1335_math_optimized.java`. Keep the triple A=N², B=N²+N+1, C=N²+1. Compute N² once in int: N<=30000 bounds the largest output by 900030001. Reusable 1024-byte input/output buffers and a digit array avoid string concatenation and general long printing. The modular identity and distinctness proof remain; O(1) bounded arithmetic and space. Every valid N from 2 through 30000 was checked against the independent 64-bit identity.
 
-Exact-source Java 1.8 Accepted #11327452: 0.093 s / 356 KB. Saved 2026-11-20 compiler-cohort comparison: time 4/41, memory 1/41. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11307311 was 0.109 s / 360 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Java #11327452 is `0.093 s / 356 KB`, time rank 4/41: it passes
+the shared time-only criterion below 1024 KB and has no asterisk.
+The earlier #11307311 `0.109 s / 360 KB` is a separate historical pair.
+Teaching sources remain unchanged.
 
 - `1335_math_optimized.java`: 0.093 s / 356 KB; retained teaching base `1335_math.java`: 0.125 s / 1612 KB.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The paired comparisons below describe observed changes, not a separate
+30% admission rule. Preserve both measurements from each Accepted;
+a negative reduction means increased cost. Meaningful bases remain.
 
 `1335_math_optimized.py`. Keep the construction A=N², B=N²+N+1, C=N²+1 and compute N² once. Modulo C the first two values are -1 and N, so A²+B² is divisible by C; the three values are distinct and in the allowed interval for N>=2. Bounded arithmetic and storage O(1). Reuse the one computed square and print all three integers in one call. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
@@ -108,13 +110,19 @@ Accepted #11328885 (Go 1.14 x64): **0.015 s / 908 KB**. Archived comparison: `13
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [criteria](../../RATING_CRITERIA.md), with no separate
+first-place target or improvement-only admission. Exclude rivals faster
+than 0.015 s; ties share ranks. The exact-version small-cohort rule
+replaces rank, with its 15%/one-tick time tolerance.
 
-`1335_math_optimized.py`: time place 18/26, memory place 1/26 in this comparable sample.
-
-`1335_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+PyPy #11324910 `0.125 s / 168 KB` has time rank 18/26, beyond both
+ten and ceil(0.15·26)=4: its star remains, despite memory rank 1/26.
+The base CPython passes its third reference among ten exact-version
+rivals, time limit 0.093 s. Optimized Go has two exact rivals, second
+reference limit 0.031 s, and passes time only at 908 KB. Rust uses a
+documented same-language older-compiler fallback with one rival; both
+Rust versions pass time-only ranks. There is an eligible Rust rival;
+admission is not based merely on measured improvement.
 
 ## Solutions
 
