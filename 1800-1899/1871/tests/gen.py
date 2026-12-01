@@ -23,7 +23,7 @@ def make_names(rng, n, low, high):
     names = set()
     while len(names) < n:
         names.add("".join(rng.choice(string.ascii_letters) for _ in range(rng.randint(low, high))))
-    out = list(names)
+    out = sorted(names)
     rng.shuffle(out)
     return out
 
