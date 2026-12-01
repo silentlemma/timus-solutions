@@ -12,9 +12,11 @@ Para cada una de t consultas, dada la suma s₁ de las cifras de un entero
 positivo y la suma s₂ de sus cuadrados, hay que imprimir el menor entero
 así, o `No solution` si no hay ninguno de a lo sumo 100 cifras.
 
+Límite de tiempo: 2 segundos. Límite de memoria: 64 MB.
+
 ## Entrada
 
-t (a lo sumo 10000) y luego t pares s₁ s₂ (1 ≤ s₁, s₂ ≤ 10000).
+La primera línea da t consultas, a lo sumo 10000. Cada una de las t líneas siguientes contiene enteros s₁ y s₂, 1≤s₁,s₂≤10000. Se busca entero positivo de hasta K=100 cifras decimales.
 
 ## Salida
 
@@ -22,7 +24,7 @@ El menor número de cada consulta, o `No solution`.
 
 ## Evaluación
 
-Se comparan los tokens; los espacios adicionales no importan.
+El repositorio usa `judging: tokens`: menor número decimal exacto o dos tokens `No solution` con caja exacta, por consulta en orden. Ignora blancos/filas; rechaza ceros iniciales, otra respuesta válida pero no mínima, caja errónea, tokens extra/ausentes. Minimiza primero longitud y luego lexicografía. La muestra publicada queda en 09; la nueva distingue 144 de 225 de igual longitud. El oráculo pequeño enumera multiplicidades no nulas y minimiza (longitud,cadena ordenada), sin reutilizar DP. gen 4 usa realmente modo 2; reproducirlo da sumas de una cifra y números originales largos: la antigua nota concreta es cierta, sin exigir mezcla forzada.
 
 ## Ejemplos
 
@@ -31,20 +33,22 @@ Se comparan los tokens; los espacios adicionales no importan.
 Entrada:
 
 ```
-4
-9 81
-12 9
-6 10
-7 9
+5
+9 33
+4 8
+2 3
+3 5
+8 16
 ```
 
 Salida:
 
 ```
-9
+144
+22
 No solution
-1122
-111112
+12
+2222
 ```
 
 ## Solución
@@ -72,14 +76,19 @@ Detalles a tener en cuenta:
 - s₁ = 900 con s₂ = 8100 son cien nueves, una cifra más ya es demasiado
   larga (prueba 02).
 
-Las respuestas coinciden con una implementación aceptada independiente
-en 80 000 consultas.
+La validación local enumera directamente multiplicidades para sumas pequeñas y usa cotas demostradas de cifras iguales/longitud; compara programas completos con mínimos exactos. Es evidencia de corrección, no nuevo rendimiento del juez.
+
+Python didáctico `1658_dp.py` usa bitsets de alcance por longitud exacta, no rectángulo de mínimos en bytes. Bit s₂ de reach[k][s₁] indica exactamente k cifras 1..9; inicial reach[0][0]=1. Para última cifra d desplaza reach[k−1][s₁−d] por d² y OR al destino. Capa previa completa prueba invariante. Busca primer k de 1..K alcanzable y reconstruye con menor cifra que deja residual alcanzable con una posición menos. Reordenar no cambia sumas: mínimo no decreciente, sin retroceder búsqueda de cifra.
+
+Sean D=9,S₁=9 K,S₂=81 K,T consultas,I bytes entrada,B salida. R₀=Σ(k=0..K)(9 k+1) bitsets didácticos, W₀ máximo de bloques internos de entero grande de ancho fijo. Desplazar/OR o consultar por desplazamiento no cuesta O(1), sino O(W₀) peor caso. Preproceso O(DR₀W₀), consultas O(T(K+D)W₀), más O(I+B). Retiene O(R₀W₀) bloques más registros/cadenas de entrada/consulta/salida. Aquí R₀=45551 y bits≤8101: no tabla explícita de bytes K·S₁·S₂. Didácticos compilados usan rectángulo byte: O(D·S₁·S₂+TK) tiempo,O(S₁·S₂) bytes de tabla más E/S.
 
 ## Soluciones optimizadas
 
-La DP de momentos de dígitos conserva solo estados compatibles con cotas y paridad, evitando una tabla rectangular de sumas imposibles. Las cotas de dígitos equilibrados y de cuadrados máximos determinan las filas comprimidas. Los valores siguen indicando el mínimo número de dígitos y se reconstruye por transiciones válidas. Python agrupa transiciones mediante desplazamientos y OR exactos, sin flotantes. La normalización elimina relleno nulo sin perder estados, y no introduce tablas de respuestas.
+Las alternativas byte C++/Go/Java/Rust comprimen por b=(s₂−s₁)/2; paridad necesaria pues d²≡d mod 2. Equilibrar K posiciones (permitiendo relleno cero para cotas) minimiza cuadrados; llenar nueves y resto maximiza. Guardan intervalo entero entre cotas, con huecos interiores imposibles en centinela K+1=101. Es franja acotada, no lista solo de alcanzables. Predecesor tiene menor s₁, e intersecar intervalos trasladados conserva todo cambio válido; quitar ceros vuelve al problema no nulo. C casillas byte: O(DC+TK), más almacenamiento de cotas/offsets/E/S.
 
-C cuenta estados comprimidos viables, T consultas y K la cota de longitud; el factor 9 corresponde a dígitos no nulos.
+`1658_bitmask_dp.py` indexa longitud exacta k y extra=s₁−k, con b y bitset normalizado. Mínimo b de fila se alcanza equilibrando incrementos y se guarda en lower[k][extra]; se resta de posiciones. Desplazamiento previous_lower+d(d−1)/2−current_lower no negativo: mínimo equilibrado actual no supera cualquier predecesor válido más cifra. No pierde bits factibles. Busca desde cotas enteras exactas ceil(s₁/9),ceil(s₁²/s₂), luego reconstruye voraz por prueba desplazada. Reutiliza caché en consultas repetidas.
+
+R=Σ(k=0..K)(8 k+1)=40501 bitsets, W máxima longitud en bloques internos de entero grande de desplazamientos/OR/pruebas. Peor preproceso O(DRW), consultas O(T(K+D)W), más O(I+B). Espacio O(RW+R+TK+I+B) incluye cotas, caché/cadenas y entrada/salida retenida. O(9 C+TK) de casillas byte no describe este Python: exactitud no hace constantes los desplazamientos anchos. No hay tabla precalculada de respuestas. Con D=9, bits normalizados≤8K+1=801: incrementos x∈[0,8] de media μ tienen diferencia entre máximos/mínimos de Σx²≤k·μ·(8−μ)≤16k, y b=(Σx²+extra)/2. Se alcanza con k=100, extra=400. Para bloque interno de w bits, W≤ceil(801/w), frente a W₀≤ceil(8101/w) didáctico.
 
 - `1658_dp_optimized.cpp`: 0.046 s / 3292 KB; base `1658_dp.cpp`: 0.125 s / 9572 KB; cambio respecto a la base: tiempo -63.2%, memoria -65.6%.
 - `1658_dp_optimized.go`: 0.062 s / 4488 KB; base `1658_dp.go`: 0.203 s / 12960 KB; cambio respecto a la base: tiempo -69.5%, memoria -65.4%.
@@ -89,7 +98,13 @@ C cuenta estados comprimidos viables, T consultas y K la cota de longitud; el fa
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Todas las familias usan [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni mejora 30%. Cada ejecución listada≥1024 KB, por eso aquí cuentan ambas métricas. C++ cubre con alternativa comprimida; otras familias tienen bases y alternativas admitidas. C++ didáctico se conserva por claridad/corrección pese al fallo numérico. Go tiene referencia exacta única #10214999 a 0,281 s / 23468 KB, límites 0,32315 s / 26988,20 KB; pasan ambos pares. Rust escoge segundo de dos rivales exactos #10810491 a 0,218 s / 14912 KB, límites 0,25070 s / 17148,80 KB; ambos pasan. No se admite por muestra vacía. El informe antiguo de abajo conserva mediciones y mapas históricos, no política actual.
+
+Didácticos compilados usan un byte por celda; Java interpreta 255 sin signo antes de sumar, comprimido usa 101 positivo. Python didáctico guarda bitsets por longitud, normalizado añade cotas inferiores y caché. Python/Rust retienen entrada o tokens; varias versiones acumulan salida completa, además de celdas/bloques DP. Bases útiles, diez fuentes, comentarios y pares Accepted/compilador/tiempo/memoria intactos.
+
+### Muestra histórica: 1–2 de noviembre de 2026
+
+Informe antiguo usaba diez primeros/15% en ambas para C++ y primer puesto para otras familias, llamando cobertura formal a muestras vacías. Reglas obsoletas: se conservan mediciones y fuentes entonces indicadas solo como historia.
 
 - C++: base didáctica preferida `1658_dp.cpp`; versión que cubre `1658_dp_optimized.cpp`; puestos tiempo/memoria 5/3, registros de otros autores 87/87.
 
@@ -112,7 +127,7 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 | [1658_dp.cpp](1658_dp.cpp) | G++ 13.2 x64 | dp | O(S₁ · S₂ · 9) | AC | 0.125 s | 9572 KB | 11308834 |
 | [1658_dp.go](1658_dp.go) | Go 1.14 x64 | dp | O(S₁ · S₂ · 9) | AC | 0.203 s | 12960 KB | 11288594 |
 | [1658_dp.java](1658_dp.java) | Java 1.8 | dp | O(S₁ · S₂ · 9) | AC | 0.265 s | 14280 KB | 11308836 |
-| [1658_dp.py](1658_dp.py) | Python 3.12 x64 | dp | O(K · S₁ · S₂ · 9) | AC | 1.578 s | 23432 KB | 11288595 |
+| [1658_dp.py](1658_dp.py) | Python 3.12 x64 | dp | O(9 R0 W0 + T(K+9)W0 + I+B) limb ops; O(R0 W0+TK+I+B) space | AC | 1.578 s | 23432 KB | 11288595 |
 | [1658_dp.rs](1658_dp.rs) | Rust 1.75 x64 | dp | O(S₁ · S₂ · 9) | AC | 0.156 s | 9532 KB | 11308837 |
 
 ### Optimizadas
@@ -122,5 +137,5 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 | [1658_dp_optimized.cpp](1658_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(9C+TK) | AC | 0.046 s | 3292 KB | 11308098 |
 | [1658_dp_optimized.go](1658_dp_optimized.go) | Go 1.14 x64 | dp | O(9C+TK) | AC | 0.062 s | 4488 KB | 11308100 |
 | [1658_dp_optimized.java](1658_dp_optimized.java) | Java 1.8 | dp | O(9C+TK) | AC | 0.156 s | 9148 KB | 11308105 |
-| [1658_bitmask_dp.py](1658_bitmask_dp.py) | Python 3.12 x64 | bitmask, dp | O(9C+TK) | AC | 1.031 s | 12680 KB | 11308153 |
+| [1658_bitmask_dp.py](1658_bitmask_dp.py) | Python 3.12 x64 | bitmask, dp | O(9 R W + T(K+9)W + I+B) limb ops; O(RW+R+TK+I+B) space | AC | 1.031 s | 12680 KB | 11308153 |
 | [1658_dp_optimized.rs](1658_dp_optimized.rs) | Rust 1.75 x64 | dp | O(9C+TK) | AC | 0.031 s | 2800 KB | 11308108 |
