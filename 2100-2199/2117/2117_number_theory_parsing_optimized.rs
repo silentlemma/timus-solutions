@@ -15,20 +15,61 @@ fn isqrt(x: u64) -> u64 {
 // the first twelve prime bases are deterministic throughout the input range.
 const PRIME_BASES: [u64; 12] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
 
-fn multiply_mod(a: u64, b: u64, modulus: u64) -> u64 {
-    (u128::from(a) * u128::from(b) % u128::from(modulus)) as u64
+struct Montgomery {
+    modulus: u64,
+    inverse: u64,
+    one: u64,
 }
 
-fn power_mod(mut a: u64, mut exponent: u64, modulus: u64) -> u64 {
-    let mut answer = 1;
-    while exponent != 0 {
-        if exponent & 1 != 0 {
-            answer = multiply_mod(answer, a, modulus);
+impl Montgomery {
+    fn new(modulus: u64) -> Self {
+        let mut inverse = 1_u64;
+        for _ in 0..6 {
+            inverse = inverse.wrapping_mul(2_u64.wrapping_sub(modulus.wrapping_mul(inverse)));
         }
-        a = multiply_mod(a, a, modulus);
-        exponent >>= 1;
+        Self {
+            modulus,
+            inverse: inverse.wrapping_neg(),
+            one: ((1_u128 << 64) % u128::from(modulus)) as u64,
+        }
     }
-    answer
+
+    fn encode(&self, value: u64) -> u64 {
+        ((u128::from(value) << 64) % u128::from(self.modulus)) as u64
+    }
+
+    fn multiply(&self, a: u64, b: u64) -> u64 {
+        let product = u128::from(a) * u128::from(b);
+        let correction = (product as u64).wrapping_mul(self.inverse);
+        // The odd modulus is below 10^18 < 2^60, so this sum fits u128.
+        let reduced = ((product + u128::from(correction) * u128::from(self.modulus)) >> 64) as u64;
+        if reduced >= self.modulus {
+            reduced - self.modulus
+        } else {
+            reduced
+        }
+    }
+
+    fn add(&self, a: u64, b: u64) -> u64 {
+        let value = a + b;
+        if value >= self.modulus {
+            value - self.modulus
+        } else {
+            value
+        }
+    }
+
+    fn power(&self, mut a: u64, mut exponent: u64) -> u64 {
+        let mut answer = self.one;
+        while exponent != 0 {
+            if exponent & 1 != 0 {
+                answer = self.multiply(answer, a);
+            }
+            a = self.multiply(a, a);
+            exponent >>= 1;
+        }
+        answer
+    }
 }
 
 fn is_prime(n: u64) -> bool {
@@ -40,16 +81,17 @@ fn is_prime(n: u64) -> bool {
             return n == p;
         }
     }
+    let arithmetic = Montgomery::new(n);
     let shifts = (n - 1).trailing_zeros();
     let odd = (n - 1) >> shifts;
     'bases: for base in PRIME_BASES {
-        let mut value = power_mod(base, odd, n);
-        if value == 1 || value == n - 1 {
+        let mut value = arithmetic.power(arithmetic.encode(base), odd);
+        if value == arithmetic.one || value == n - arithmetic.one {
             continue;
         }
         for _ in 1..shifts {
-            value = multiply_mod(value, value, n);
-            if value == n - 1 {
+            value = arithmetic.multiply(value, value);
+            if value == n - arithmetic.one {
                 continue 'bases;
             }
         }
@@ -70,10 +112,12 @@ fn gcd(mut a: u64, mut b: u64) -> u64 {
 fn rho_factor(n: u64) -> u64 {
     const GCD_BATCH: usize = 64;
     const MAX_SPAN: usize = 262_144;
+    let arithmetic = Montgomery::new(n);
     let mut constant = 1_u64;
     loop {
-        let step = |value| (multiply_mod(value, value, n) + constant) % n;
-        let (mut y, mut span, mut divisor) = (2_u64, 1_usize, 1_u64);
+        let encoded_constant = arithmetic.encode(constant);
+        let step = |value| arithmetic.add(arithmetic.multiply(value, value), encoded_constant);
+        let (mut y, mut span, mut divisor) = (arithmetic.encode(2), 1_usize, 1_u64);
         let (mut x, mut saved) = (0, 0);
         while divisor == 1 && span <= MAX_SPAN {
             x = y;
@@ -83,10 +127,11 @@ fn rho_factor(n: u64) -> u64 {
             let mut offset = 0;
             while offset < span && divisor == 1 {
                 saved = y;
-                let mut product = 1;
+                let mut product = arithmetic.one;
                 for _ in 0..GCD_BATCH.min(span - offset) {
                     y = step(y);
-                    product = multiply_mod(product, x.abs_diff(y), n);
+                    // Multiplication by the Montgomery unit preserves gcd with odd n.
+                    product = arithmetic.multiply(product, x.abs_diff(y));
                 }
                 divisor = gcd(product, n);
                 offset += GCD_BATCH;
@@ -242,6 +287,7 @@ impl NativeNumbers {
     fn refill(&mut self) -> bool {
         loop {
             // SAFETY: the live writable array is passed with its exact bounded length.
+            // SAFETY: the live writable array is passed with its bounded exact size.
             let count = unsafe {
                 #[cfg(windows)]
                 {
@@ -312,8 +358,6 @@ impl Iterator for NativeNumbers {
         }
     }
 }
-
-// SAFETY: the live writable array is passed with its bounded exact size.
 
 struct NativeOutput {
     data: [u8; NATIVE_OUTPUT_BYTES],

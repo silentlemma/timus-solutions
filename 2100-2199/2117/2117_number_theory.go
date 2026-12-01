@@ -37,8 +37,9 @@ func main() {
 			c /= d
 		}
 	}
-	// what is left has only prime factors above the bound, at most two of them,
-	// so it holds a square factor only when it is a square itself
+	// After exhausting the cap, remaining prime factors exceed it.
+	// An earlier square-root stop leaves 1 or a prime instead.
+	// In both cases, only a residual square contributes its integer root.
 	if r := isqrt(c); c > 1 && r*r == c {
 		root *= r
 	}
