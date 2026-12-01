@@ -74,7 +74,13 @@ downwards so that each weight is used at most once. Only sums up to
 **Bitset (dp, bitmask).** The same table fits in one integer whose bit `s` is
 `reach[s]`: adding a weight `x` is `reach |= reach << x`. In Python, with its
 arbitrary-precision integers, this runs on whole machine words at a time and is
-much faster than a loop over `s`.
+much faster than a loop over `s`. Let `S = total` and let `b` be the number
+of bits per internal big-integer digit, rather than assuming 64. A shift
+and OR scan `O(ceil(S / b))` such digits, giving `O(n·ceil(S/b))` digit
+operations overall. The source retains bits up to the full sum `S` and
+masks to `S / 2` only at the end. Its auxiliary storage is
+`O(n + ceil(S/b))` internal digits/words, including weights and temporary
+big integers. The boolean DP uses `O(n·S)` time and `O(n + S)` words.
 
 Pitfalls:
 
@@ -100,8 +106,10 @@ is no better than one already seen. The walk stops early when the
 difference reaches `total mod 2`, which no split can beat. `O(n·2^(n/2))`
 time and a few kilobytes of memory instead of a table of `total / 2`
 entries. Go and Java also parse the input by hand from a small buffer.
-With the same time, Go needs 920 KB instead of 2000 KB, Java 472 KB
-instead of 1388 KB and Rust 244 KB instead of 1144 KB.
+Go's recorded time is 0.046 s versus 0.062 s, and memory is 920 KB versus
+2000 KB. That time difference is about one judge tick and does not establish
+a reliable speedup. Java's displayed time stays 0.109 s and Rust's 0.031 s;
+their memory falls from 1388 KB to 472 KB and from 1144 KB to 244 KB.
 
 ## Language notes
 
@@ -122,7 +130,7 @@ Sort the subset sums of both halves and sweep them in opposite directions to fin
 | [1005_dp.go](1005_dp.go) | Go 1.14 x64 | dp | O(n·S) | AC | 0.062 s | 2000 KB | 11277623 |
 | [1005_dp.java](1005_dp.java) | Java 1.8 | dp | O(n·S) | AC | 0.109 s | 1388 KB | 11303450 |
 | [1005_dp.rs](1005_dp.rs) | Rust 1.75 x64 | dp | O(n·S) | AC | 0.031 s | 1144 KB | 11277646 |
-| [1005_dp_bitmask.py](1005_dp_bitmask.py) | Python 3.12 x64 | dp, bitmask | O(n·S/64) | AC | 0.093 s | 920 KB | 11277630 |
+| [1005_dp_bitmask.py](1005_dp_bitmask.py) | Python 3.12 x64 | dp, bitmask | O(n·ceil(S/b)) | AC | 0.093 s | 920 KB | 11277630 |
 
 ### Optimized
 

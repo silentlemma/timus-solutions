@@ -75,7 +75,13 @@ alcanzable con `s ≤ total / 2`.
 **Bitset (dp, bitmask).** La misma tabla cabe en un único entero cuyo bit `s`
 es `reach[s]`: agregar un peso `x` es `reach |= reach << x`. En Python, con sus
 enteros de precisión arbitraria, esto trabaja con palabras de máquina enteras
-a la vez y es mucho más rápido que un bucle sobre `s`.
+a la vez y es mucho más rápido que un bucle sobre `s`. Sea `S = total` y
+`b` el número de bits por dígito interno del entero grande, sin suponer 64.
+El desplazamiento y OR recorren `O(ceil(S / b))` dígitos: en total hay
+`O(n·ceil(S/b))` operaciones sobre dígitos. La fuente conserva bits hasta
+la suma completa `S` y solo al final enmascara hasta `S / 2`. El espacio
+auxiliar es `O(n + ceil(S/b))` dígitos/palabras, incluidos pesos y enteros
+temporales. La DP booleana usa tiempo `O(n·S)` y `O(n + S)` palabras.
 
 Detalles a tener en cuenta:
 
@@ -102,8 +108,10 @@ mejor que uno ya visto. El recorrido termina antes cuando la diferencia
 llega a `total mod 2`, que ninguna división puede mejorar. Tiempo
 `O(n·2^(n/2))` y unos pocos kilobytes de memoria en lugar de una tabla de
 `total / 2` entradas. Go y Java además analizan la entrada a mano desde un
-búfer pequeño. Con el mismo tiempo, Go usa 920 KB en lugar de 2000 KB,
-Java 472 KB en lugar de 1388 KB y Rust 244 KB en lugar de 1144 KB.
+búfer pequeño. Go registra 0.046 s frente a 0.062 s y 920 KB frente a
+2000 KB. La diferencia temporal es aproximadamente un tick del juez y no
+demuestra una aceleración estable. Java mantiene 0.109 s y Rust 0.031 s;
+su memoria baja de 1388 KB a 472 KB y de 1144 KB a 244 KB, respectivamente.
 
 ## Notas por lenguaje
 
@@ -124,7 +132,7 @@ Ordenar las sumas de subconjuntos de ambas mitades y recorrerlas en sentidos opu
 | [1005_dp.go](1005_dp.go) | Go 1.14 x64 | dp | O(n·S) | AC | 0.062 s | 2000 KB | 11277623 |
 | [1005_dp.java](1005_dp.java) | Java 1.8 | dp | O(n·S) | AC | 0.109 s | 1388 KB | 11303450 |
 | [1005_dp.rs](1005_dp.rs) | Rust 1.75 x64 | dp | O(n·S) | AC | 0.031 s | 1144 KB | 11277646 |
-| [1005_dp_bitmask.py](1005_dp_bitmask.py) | Python 3.12 x64 | dp, bitmask | O(n·S/64) | AC | 0.093 s | 920 KB | 11277630 |
+| [1005_dp_bitmask.py](1005_dp_bitmask.py) | Python 3.12 x64 | dp, bitmask | O(n·ceil(S/b)) | AC | 0.093 s | 920 KB | 11277630 |
 
 ### Optimizadas
 
