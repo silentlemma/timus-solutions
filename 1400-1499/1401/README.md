@@ -24,6 +24,10 @@ n, then the row x and the column y of the removed cell,
 
 2ⁿ lines of 2ⁿ numbers. Any tiling is accepted.
 
+## Checking
+
+The semantic checker reads exactly 4ⁿ integer tokens in row-major order, ignoring whitespace. Only the removed cell is 0; each label 1..(4ⁿ−1)/3 occurs exactly three times and its cells form an L in a 2×2 square. Label permutations and other valid tilings are accepted. A tiling always exists, so −1 is rejected.
+
 ## Examples
 
 ### Example 1
@@ -32,16 +36,16 @@ Input:
 
 ```
 2
-1 1
+2 3
 ```
 
 Output:
 
 ```
-0 1 3 3
-1 1 4 3
-2 4 4 5
-2 2 5 5
+2 2 3 3
+2 1 0 3
+4 1 1 5
+4 4 5 5
 ```
 
 ## Solution
@@ -69,11 +73,11 @@ an L inside a 2 × 2 square.
 
 `1401_constructive_optimized.py`. Keep the recursive tromino tiling and array("I") rows, whose 4-byte cells hold labels up to 87381 for n<=9. A dedicated side==2 case writes the three cells directly while preserving the real or inherited hole. Larger squares recurse in reverse quadrant order, retaining the teaching stack version's piece labels. Board work/storage is O(4^n), recursion depth O(n), and output retains at most one decimal row. Flush before os._exit(0) inside main. This run is faster than the previous optimized run but uses more memory; report each run as its own time/memory pair.
 
-Exact-source Python 3.12 x64 Accepted #11327426: 0.218 s / 2004 KB. Saved 2026-11-20 compiler-cohort comparison: time 19/157, memory 2/157. At 1024 KB or above strict admission requires both time and memory: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11307190 (Python 3.12 x64) was 0.312 s / 1744 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Python 3.12 x64 Accepted #11327426: 0.218 s / 2004 KB. Saved 2026-11-20 compiler-cohort comparison: time 19/157, memory 2/157. At 1024 KB or above strict admission requires both time and memory: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. Both current ranks pass the top-15% cutoff 24, so the unstarred row is correct; there is no separate first-place target. The previously documented optimized run #11307190 (Python 3.12 x64) was 0.312 s / 1744 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
 - `1401_constructive_optimized.py`: 0.218 s / 2004 KB; retained teaching base `1401_constructive.py`: 0.375 s / 10628 KB.
 
-The C++ revision retains recursive tiling and reverse quadrant order, so tile labels remain unchanged. It splits each label into a low 16-bit cell and a high 8-bit cell instead of storing a 32-bit int. The maximum label is 87381, so 24 bits suffice; the 512 × 512 board uses 768 KiB. A fixed 16 KB numeric output buffer replaces printf per cell. Time and board storage remain O(4^n), with O(n) recursion depth.
+The C++ revision retains recursive tiling and reverse quadrant order, so tile labels remain unchanged. It splits each label into a low 16-bit cell and a high 8-bit cell instead of storing a 32-bit int. The maximum label is 87381, so 24 bits suffice; the 512 × 512 board uses 768 KiB. A fixed 16 KB numeric output buffer replaces construction of the full decimal output string and the base’s single fputs call with bounded chunk output. Time and board storage remain O(4^n), with O(n) recursion depth.
 
 Exact-source Accepted (G++ 13.2 x64, #11326640: 0.031 s / 888 KB); teaching base `1401_constructive.cpp`: 0.031 s / 3760 KB. The previous optimized measurement was 0.093 s / 1128 KB. In the saved 20 November 2026 comparison, time place is 53/427, memory place 2/427; below 1 MiB the policy evaluates the time rank only.
 
@@ -99,10 +103,7 @@ whole board into a `String` of up to about 1.5 MB:
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The paired measurements below describe historical observed changes, not an improvement-based admission rule. Retained base sources remain useful. Negative reduction denotes increased cost; current qualification follows the shared criteria in Language notes.
 
 - `1401_constructive_optimized.cpp`: time reduction +0.00%; memory reduction +76.38%; base: `1401_constructive.cpp`.
 
@@ -114,6 +115,12 @@ asterisk concerns the rating target only.
 
 - `1401_constructive_optimized.rs`: time reduction -48.39%; memory
   reduction +72.59%; base: `1401_constructive.rs`.
+
+## Language notes
+
+The simple versions store 4ⁿ board cells plus a live O(n) explicit DFS stack. With n≤9 and labels≤87381, the label width is bounded: full decimal output retained by C++/Java/Python/Rust is also O(4ⁿ) characters. Simple Go streams through a bounded bufio.Writer. Total board/output auxiliary space is O(4ⁿ), with retained input bytes additionally applicable to read-all parsers. The simple C++ appends to one string and calls fputs once; its optimized 16 KiB buffer emits chunks. Optimized Java and Python retain a decimal row, Rust writes through BufWriter, and optimized C++/Java/Python recurse at most O(n) levels.
+
+Shared [criteria](../../RATING_CRITERIA.md) exclude memory only strictly below 1024 KB; exactly 1024 KB requires both. Exclude rivals below 0.015 s and floor only our time. Python optimized #11327426, 0.218 s / 2004 KB, passes both ranks 19/157 and 2/157 under the percentile cutoff24; the older #11307190 pair remains historical. C++ fast at888KB passes time53/427 under cutoff65. Go has seven exact rivals with third-reference limits0.12535s/6509KB, passed by both versions. Java fast passes both ranks6/583 and1/583. Rust fast0.046s/1172KB passes one exact rival's limits0.062s/1527.20KB; its simple base fails memory. Meaningful simple versions and all paired measurements remain.
 
 ## Solutions
 

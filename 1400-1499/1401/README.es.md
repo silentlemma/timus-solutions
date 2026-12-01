@@ -25,6 +25,10 @@ quitada, con 1 ≤ x, y ≤ 2ⁿ; la casilla superior izquierda es (1, 1).
 
 2ⁿ líneas de 2ⁿ números. Se acepta cualquier recubrimiento.
 
+## Comprobación
+
+El verificador semántico lee exactamente 4ⁿ tokens enteros por orden de filas, ignorando espacio. Sólo el hueco lleva0; cada etiqueta1..(4ⁿ−1)/3 aparece tres veces formando una L en un cuadrado2×2. Acepta permutar etiquetas y otros recubrimientos válidos. Siempre hay solución, por lo que rechaza−1.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -33,16 +37,16 @@ Entrada:
 
 ```
 2
-1 1
+2 3
 ```
 
 Salida:
 
 ```
-0 1 3 3
-1 1 4 3
-2 4 4 5
-2 2 5 5
+2 2 3 3
+2 1 0 3
+4 1 1 5
+4 4 5 5
 ```
 
 ## Solución
@@ -70,11 +74,11 @@ una L dentro de un cuadrado de 2 × 2.
 
 `1401_constructive_optimized.py`. Conserva el recubrimiento recursivo con trominós y filas array("I"): celdas de 4 bytes permiten etiquetas hasta 87381 para n<=9. El caso side==2 escribe tres celdas directamente respetando el hueco real o heredado. Recorre los cuadrantes en orden inverso para mantener las etiquetas de la pila didáctica. Trabajo y tablero O(4^n), profundidad O(n) y como máximo una fila decimal de salida retenida. Vacía antes de os._exit(0) dentro de main. Este registro es más rápido que el optimizado anterior pero usa más memoria; cada ejecución conserva su propio par tiempo/memoria.
 
-Accepted exacto Python 3.12 x64 #11327426: 0.218 s / 2004 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 19/157, memoria 2/157. Con 1024 KB o más la admisión estricta exige tiempo y memoria: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11307190 (Python 3.12 x64) era 0.312 s / 1744 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Python 3.12 x64 #11327426: 0.218 s / 2004 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 19/157, memoria 2/157. Con 1024 KB o más la admisión estricta exige tiempo y memoria: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Ambas métricas actuales cumplen el corte del15% de24; la fila sin asterisco es correcta, sin objetivo separado de primer puesto. El registro optimizado documentado antes #11307190 (Python 3.12 x64) era 0.312 s / 1744 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
 - `1401_constructive_optimized.py`: 0.218 s / 2004 KB; base didáctica conservada `1401_constructive.py`: 0.375 s / 10628 KB.
 
-La revisión C++ mantiene el recubrimiento recursivo y el orden inverso de cuadrantes, conservando las etiquetas. Divide cada etiqueta en una celda baja de 16 bits y otra alta de 8, en vez de un int de 32 bits. El máximo 87381 cabe en 24 bits; el tablero de 512 × 512 ocupa 768 KiB. Un búfer numérico de 16 KB sustituye printf por celda. Tiempo y almacenamiento siguen siendo O(4^n), con profundidad O(n).
+La revisión C++ mantiene el recubrimiento recursivo y el orden inverso de cuadrantes, conservando las etiquetas. Divide cada etiqueta en una celda baja de 16 bits y otra alta de 8, en vez de un int de 32 bits. El máximo 87381 cabe en 24 bits; el tablero de 512 × 512 ocupa 768 KiB. Un búfer numérico de 16 KB emite bloques acotados en vez de construir toda la cadena decimal y hacer una sola llamada fputs como la base. Tiempo y almacenamiento siguen siendo O(4^n), con profundidad O(n).
 
 Accepted del fuente exacto (G++ 13.2 x64, #11326640: 0.031 s / 888 KB); base didáctica `1401_constructive.cpp`: 0.031 s / 3760 KB. La medición optimizada anterior era 0.093 s / 1128 KB. En la comparación guardada del 20 de noviembre de 2026, el puesto de tiempo es 53/427 y de memoria 2/427; por debajo de 1 MiB la regla evalúa solo el puesto de tiempo.
 
@@ -102,10 +106,7 @@ todo el tablero en un `String` de hasta 1.5 MB aproximadamente:
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las medidas emparejadas siguientes describen cambios históricos observados, sin regla de admisión por mejora. Las bases siguen siendo útiles. Reducción negativa significa mayor coste; la admisión actual sigue los criterios comunes en las notas por lenguaje.
 
 - `1401_constructive_optimized.cpp`: reducción de tiempo +0.00%; reducción de memoria +76.38%; base: `1401_constructive.cpp`.
 
@@ -117,6 +118,12 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 - `1401_constructive_optimized.rs`: reducción de tiempo -48.39%;
   reducción de memoria +72.59%; base: `1401_constructive.rs`.
+
+## Notas por lenguaje
+
+Las bases conservan4ⁿ celdas y una pila DFS explícita viva O(n). Con n≤9 y etiquetas≤87381, su anchura es acotada: la salida decimal completa retenida por C++/Java/Python/Rust también ocupa O(4ⁿ) caracteres. Go sencillo transmite mediante bufio.Writer acotado. Espacio auxiliar de tablero/salida O(4ⁿ), más bytes de entrada en lectores completos. C++ sencillo construye una cadena y llama fputs una vez; rápido emite bloques con16KiB. Java/Python rápidos guardan una fila decimal y Rust escribe por BufWriter; C++/Java/Python recursivos usan O(n) niveles.
+
+Los [criterios comunes](../../RATING_CRITERIA.md) excluyen memoria sólo estrictamente bajo1024KB; exactamente1024KB exige ambas. Se excluyen rivales bajo0.015s y sólo nuestro tiempo usa suelo. Python rápido#11327426,0.218s/2004KB, cumple ambas19/157 y2/157 bajo corte24; el par#11307190 es histórico. C++ rápido888KB cumple tiempo53/427 bajo corte65. Go tiene siete rivales exactos, tercera referencia0.12535s/6509KB cumplida por ambas versiones. Java rápido cumple ambas6/583 y1/583. Rust rápido0.046s/1172KB cumple límites0.062s/1527.20KB de un rival exacto; la base incumple memoria. Se conservan bases útiles y todas las medidas emparejadas.
 
 ## Soluciones
 
