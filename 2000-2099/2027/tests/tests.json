@@ -2,9 +2,9 @@
   "judging": "tokens",
   "reference": "2027_simulation.cpp",
   "cases": [
-    { "name": "001", "example": true, "note": "transfers units through memory to add two inputs" },
-    { "name": "002", "example": true, "note": "prints zero before entering an endless arrow loop" },
-    { "name": "003", "example": true, "note": "repeats the only input on a second read before halting" },
+    { "name": "001", "example": true, "note": "own signed Q swaps and cleared-output increment: -4,7,1 then halt" },
+    { "name": "002", "example": true, "note": "own negative output prefix before a four-arrow cycle reaches the tick limit" },
+    { "name": "003", "example": true, "note": "own third exhausted read repeats -3, then increments and prints -2" },
     { "name": "004", "note": "upward movement leaves the top edge of a single cell" },
     { "name": "005", "note": "downward movement leaves the bottom edge of a single cell" },
     { "name": "006", "note": "leftward movement leaves the left edge of a single cell" },

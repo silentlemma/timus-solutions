@@ -2,7 +2,7 @@
 
 [Timus 2027](https://acm.timus.ru/problem.aspx?space=1&num=2027) · dificultad 541 · simulation
 
-Problema original de Kirill Borozdin, del Concurso Regional Escolar de Programación de los Urales 2014.
+Problema original de Kirill Borozdin, del Concurso Regional de Programación por Equipos de los Urales 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -55,42 +55,41 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-4 6
-?A?v>v
->..>@A
--...A!
-^A.+<#
+1 10
+?Q?Q!Q!+!#
 2
-2
-3
+-4
+7
 ```
 
 ```
-5
-```
-
-```
-2 4
-?!>v
-##^<
+-4
+7
 1
-0
 ```
 
 ```
-0
+2 5
+?!>>v
+#..^<
+1
+-2
+```
+
+```
+-2
 TIME LIMIT EXCEEDED
 ```
 
 ```
-1 4
-??!#
+1 6
+???+!#
 1
-1
+-3
 ```
 
 ```
-1
+-2
 ```
 
 ## Solución
@@ -124,10 +123,7 @@ error; `#` termina antes de moverse. Después del millonésimo paso
 completo solo queda el límite temporal. Por tanto, toda la salida y el
 error final son exactos.
 
-El primer ejemplo transfiere unidades mediante `A` y produce 5. El
-segundo imprime cero, limpia el registro y entra en un ciclo sin parada,
-por lo que añade el límite. El tercero lee dos veces su único número: la
-segunda lectura repite 1, que se imprime antes de terminar.
+El primer ejemplo intercambia con Q: imprime -4, recupera Q e imprime 7, y luego incrementa el registro ya borrado e imprime 1. El segundo imprime -2 y entra en el ciclo de cuatro flechas hasta agotar los pasos. El tercero pide tres veces su única entrada, repite -3 al agotarse, incrementa e imprime -2 antes de parar.
 
 Para `S ≤ 1000000` pasos y `B` caracteres de salida, el tiempo es `O(HW
 + N + S + B)`. Con búferes, el espacio es `O(HW + N + B)`; los registros
@@ -158,19 +154,17 @@ El intérprete didáctico en Python guarda la rejilla de caracteres y usa match 
 
 Frente a `2027_simulation.java`: tiempo 0.156 s → 0.14 s; memoria 21 392 KB → 552 KB.
 
-C++, Go y Rust conservan la semántica, pero compilan una vez la rejilla H×W a opcodes de un byte con marco cero y cuatro desplazamientos lineales. Cada paso empieza dentro de la rejilla y un movimiento solo puede alcanzar el marco circundante. El marco tiene el código cero reservado. Comprobar el destino detecta una salida antes del próximo paso. Solo leen un valor al ejecutar ?; agotados, repiten el último valor de entrada, independiente del acumulador o intercambios. Salida por búferes fijos (Rust usa caracteres C), sin guardar toda la entrada o respuesta. Cada instrucción comprueba primero desbordamiento, luego mueve y comprueba inmediatamente la salida del tablero. Esos errores preceden TIME LIMIT EXCEEDED incluso en el paso1,000,000; # termina antes de mover y el paso1,000,001 no se ejecuta. Para T≤1,000,000, tiempo O(HW+T), espacio O(HW) más búferes y26 registros fijos, sin depender de las cantidades de entrada/salida. Se conservan intérpretes sencillos; Java/Python reutilizan bases admitidas.
+C++, Go y Rust conservan la semántica, pero compilan una vez la rejilla H×W a opcodes de un byte con marco cero y cuatro desplazamientos lineales. Cada paso empieza dentro de la rejilla y un movimiento solo puede alcanzar el marco circundante. El marco tiene el código cero reservado. Comprobar el destino detecta una salida antes del próximo paso. Solo leen un valor al ejecutar ?; agotados, repiten el último valor de entrada, independiente del acumulador o intercambios. Salida por búferes fijos (Rust usa caracteres C), sin guardar toda la entrada o respuesta. Cada instrucción comprueba primero desbordamiento, luego mueve y comprueba inmediatamente la salida del tablero. Esos errores preceden TIME LIMIT EXCEEDED incluso en el paso1,000,000; # termina antes de mover y el paso1,000,001 no se ejecuta. Para T≤1,000,000, tiempo O(HW+T), espacio O(HW) más búferes y26 registros fijos, sin depender de las cantidades de entrada/salida. Se conservan intérpretes sencillos; Las versiones aptas de Java y Python se identifican por separado abajo; Java sencillo se conserva para enseñanza.
 
 El envío aceptado en Rust 1.75 x64 tarda 0.078 s frente a 0.031 s de la base y usa 72 KB frente a 6264 KB.
 
-Las implementaciones base aceptadas [2027_simulation.java](2027_simulation.java), [2027_simulation.py](2027_simulation.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Java queda cubierto por [2027_simulation_optimized.java](2027_simulation_optimized.java), Accepted #11325034 (0.140 s / 552 KB): tiempo guardado 4/34 cumple la regla ordinaria y la memoria bajo 1024 KB queda exenta. La base #11325568 (0.156 s / 21392 KB) tiene tiempo 9/34 pero memoria 32/34, por lo que no cubre el conjunto rápido; se conserva como versión didáctica sin marcador de optimización. Ambos Python cumplen sin duplicados: #11298005 mide 0.875 s / 21712 KB y #11315921, 0.937 s / 20624 KB. Cuatro rivales exactos de CPython 3.12 seleccionan el tercero, #11122179 (1.421 s / 39176 KB), con límites obligatorios de 1.63415 s y 45052.40 KB. Se comparan ambas métricas. Los puestos ordinarios de la familia no sustituyen esta comparación exacta.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Conserva los algoritmos didácticos. Las filas básicas revalidadas usan sus nuevas métricas e IDs de Accepted de fuente exacta; estas pruebas no cuentan como optimizaciones.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
 
-`2027_simulation_optimized.java`: puesto de tiempo 4/34 y de memoria 2/34 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Las tablas se obtuvieron en fechas distintas: C++/Go/Python el 9 de noviembre de 2026, Java el 18 y Rust el 23. C++ usa 27 rivales de compiladores actuales. Go no tiene rivales actuales y recurre explícitamente al único Go 1.3 con clasificación ordinaria, sin inventar una referencia exacta. Rust no tiene rivales elegibles en ninguna versión: su clasificación numérica es desconocida, no un fallo medido. La aprobación previa asistida por modelo, con adjudicación manual de respuestas señaladas o inválidas, se aplica al Rust sencillo #11298006 frente a C++ #11315741; no cambiaron las vinculaciones de candidato, referencia y condiciones inglesas. No es una nueva prueba individual independiente ni aprobación de Rust optimizado #11315747. Conserva su marcador previo de clasificación desconocida y todas las versiones sencillas significativas.
 
 ## Soluciones
 
@@ -180,8 +174,8 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [2027_simulation.cpp](2027_simulation.cpp) | G++ 13.2 x64 | simulation | O(HW + N + S + B) | AC | 0.031 s | 8132 KB | 11293002 |
 | [2027_simulation.go](2027_simulation.go) | Go 1.14 x64 | simulation | O(HW + N + S + B) | AC | 0.093 s | 11016 KB | 11298002 |
-| [2027_simulation.java](2027_simulation.java) \* | Java 1.8 | simulation | O(HW + N + S + B) | AC | 0.156 s | 21392 KB | 11325568 |
-| [2027_simulation.py](2027_simulation.py) \* | Python 3.12 x64 | simulation | O(HW + N + S + B) | AC | 0.875 s | 21712 KB | 11298005 |
+| [2027_simulation.java](2027_simulation.java) | Java 1.8 | simulation | O(HW + N + S + B) | AC | 0.156 s | 21392 KB | 11325568 |
+| [2027_simulation.py](2027_simulation.py) | Python 3.12 x64 | simulation | O(HW + N + S + B) | AC | 0.875 s | 21712 KB | 11298005 |
 | [2027_simulation.rs](2027_simulation.rs) | Rust 1.75 x64 | simulation | O(HW + N + S + B) | AC | 0.031 s | 6264 KB | 11298006 |
 | [2027_implementation.py](2027_implementation.py) | Python 3.12 x64 | implementation | O(HW + N + T + B) | AC | 0.937 s | 20624 KB | 11315921 |
 
@@ -194,4 +188,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [2027_simulation_optimized.rs](2027_simulation_optimized.rs) \* | Rust 1.75 x64 | simulation | O(HW + T) | AC | 0.078 s | 72 KB | 11315747 |
 | [2027_simulation_optimized.java](2027_simulation_optimized.java) | Java 1.8 | simulation | O(HW+T) | AC | 0.14 s | 552 KB | 11325034 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted. Solo Rust optimizado conserva su marcador previo: no hay rivales elegibles para establecer un puesto numérico. La aprobación cualitativa registrada corresponde al Rust sencillo distinto. Java sencillo no es objetivo de optimización y ambos Python cumplen su comparación obligatoria de muestra pequeña.
