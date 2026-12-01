@@ -194,6 +194,7 @@ impl Iterator for NativeNumbers {
 }
 
 const NATIVE_OUTPUT_BYTES: usize = 256;
+const MAX_U64_DECIMAL_DIGITS: usize = 20;
 
 struct NativeOutput {
     data: [u8; NATIVE_OUTPUT_BYTES],
@@ -222,7 +223,7 @@ impl NativeOutput {
         }
     }
     fn unsigned(&mut self, mut value: u64) {
-        let mut digits = [0_u8; 20];
+        let mut digits = [0_u8; MAX_U64_DECIMAL_DIGITS];
         let mut first = digits.len();
         loop {
             first -= 1;
