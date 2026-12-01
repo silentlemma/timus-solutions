@@ -70,7 +70,7 @@ do not supply a corresponding arbitrary-precision integer type.
 
 Compared with `1385_math.go`: time 0.031 s → 0.015 s; memory 1116 KB → 280 KB.
 
-`1385_math_optimized.rs`. Keep the proved divisibility count Σ(10^N/d-10^(N-1)) over d=1..9 dividing 10^N, but compute its coefficient using only 10^min(N,3). The admissible d stabilize at 1,2,4,5,8 from N=3, so this yields 14,155 or 1575 and then exactly N-3 zero bytes when needed. These values are derived by the small divisor loop, not stored answers. Both variants emit the zero suffix directly instead of constructing Repeat/repeat strings or a concatenated answer. The output has N+1 digits: O(N) time, O(1) auxiliary state plus bounded I/O, no arbitrary-precision integer or N-sized buffer. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
+`1385_math_optimized.rs`. Keep the proved divisibility count Σ(10^N/d-10^(N-1)) over d=1..9 dividing 10^N, but compute its coefficient using only 10^min(N,3). The admissible d stabilize at 1,2,4,5,8 from N=3, so this yields 14,155 or 1575 and then exactly N-3 zero bytes when needed. These values are derived by the small divisor loop, not stored answers. The optimized Rust variant emits the zero suffix directly. Its retained simple Rust counterpart constructs the suffix with `"0".repeat(n - SHORT)`, using O(N) string storage. The output has N+1 digits: O(N) time, O(1) auxiliary state plus bounded I/O, no arbitrary-precision integer or N-sized buffer. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 Compared with `1385_math.rs`: time 0.015 s → 0.015 s; memory 224 KB → 56 KB.
 
@@ -85,11 +85,7 @@ digits and needs `O(N)` time. The original formula versions build the
 result string, using `O(N)` space; new C++/Java emit bounded zero blocks,
 using `O(1)` auxiliary storage with respect to N.
 
-Compare Python's retained formula with the direct big-integer teaching
-version: the measured memory saving is 35.5%, with the same 0.078 s time.
-New Java is slower than its big-integer base but saves memory; both facts
-are recorded. A formula implementation below the ranking goal still
-qualifies by its actual memory reduction and is marked with a star.
+Historical paired measurements below compare Python's retained formula with its direct big-integer teaching version: 35.5% less memory at the same 0.078 s. The new Java run is slower than its big-integer base but uses less memory. These observations do not form an improvement-based admission rule; current qualification is described below.
 
 - `1385_math.py`: 0.078 s / 392 KB; base `1385_math_number_theory.py`: 0.078 s / 608 KB; relative change: time -0.0%, memory -35.5%.
 - `1385_math_optimized.cpp`: 0.015 s / 120 KB; base `1385_math.cpp`: 0.015 s / 372 KB; relative change: time -0.0%, memory -67.7%.
@@ -97,13 +93,9 @@ qualifies by its actual memory reduction and is marked with a star.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use shared [criteria](../../RATING_CRITERIA.md), without separate first-place or 30% improvement admission. Only memory strictly below 1024 KB excludes memory; exactly 1024 KB requires both. Exclude rivals below 0.015 s and floor only our own time. C++ base/fast time 1/40 passes. Go has three eligible older-compiler rivals in the same-language fallback: all listed versions qualify; fast time 1/4 passes below 1024 KB. This is a numerical pass, not admission for an empty sample or a memory gain. Java fast time 2/29 passes; its two retained bases fail memory at ranks 11/29 and 12/29. Python has eight exact CPython rivals: the third reference gives a 0.093 s limit, passed by both 0.078 s sources below 1024 KB.
 
-`1385_math_optimized.go`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-`1385_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has no eligible rival records, so its numerical rating remains unknown and the optimized row keeps its star. The existing source-bound model-assisted batch review applies to `1385_math_optimized.rs`; its recorded scope is batch exception adjudication, not an independent individual manual proof. The candidate, C++ reference and bound statement are unchanged; the approval is preserved, not renewed. Meaningful simple sources and all paired measurements remain.
 
 ## Solutions
 
@@ -134,4 +126,4 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1385_math_optimized.go](1385_math_optimized.go) | Go 1.14 x64 | math | O(N) time; O(1) space | AC | 0.015 s | 280 KB | 11328274 |
 | [1385_math_optimized.rs](1385_math_optimized.rs) \* | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 56 KB | 11325098 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; numerical rating is unknown because there are no eligible rivals. The existing bound qualitative review applies to the optimized Rust source; no numerical rank is claimed.

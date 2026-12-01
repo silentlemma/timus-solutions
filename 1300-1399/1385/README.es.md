@@ -69,7 +69,7 @@ no tienen un tipo equivalente de precisión arbitraria.
 
 Frente a `1385_math.go`: tiempo 0.031 s → 0.015 s; memoria 1116 KB → 280 KB.
 
-`1385_math_optimized.rs`. Conserva Σ(10^N/d-10^(N-1)) para d=1..9 que dividen10^N, calculando el coeficiente solo con10^min(N,3). Desde N=3 los d son1,2,4,5,8: obtiene14,155 o1575 y emite N-3 ceros cuando procede. Los valores derivan del pequeño bucle, no son respuestas guardadas. Ambas versiones escriben el sufijo directamente, sin Repeat/repeat ni concatenar toda la respuesta. Hay N+1 dígitos: tiempo O(N), estado auxiliar O(1) y E/S acotada, sin entero arbitrario ni búfer de tamaño N. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
+`1385_math_optimized.rs`. Conserva Σ(10^N/d-10^(N-1)) para d=1..9 que dividen10^N, calculando el coeficiente solo con10^min(N,3). Desde N=3 los d son1,2,4,5,8: obtiene14,155 o1575 y emite N-3 ceros cuando procede. Los valores derivan del pequeño bucle, no son respuestas guardadas. Rust optimizado escribe el sufijo cero directamente; Rust sencillo conservado crea `"0".repeat(n - SHORT)`, con O(N) espacio de cadena. Hay N+1 dígitos: tiempo O(N), estado auxiliar O(1) y E/S acotada, sin entero arbitrario ni búfer de tamaño N. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 Frente a `1385_math.rs`: tiempo 0.015 s → 0.015 s; memoria 224 KB → 56 KB.
 
@@ -83,10 +83,7 @@ dígitos y `O(N)` tiempo de salida. Las fórmulas previas construyen la cadena
 completa, `O(N)` espacio; C++/Java nuevos emiten bloques acotados de ceros,
 con `O(1)` espacio auxiliar respecto a N.
 
-La fórmula Python conservada ahorra 35,5% memoria contra la base didáctica
-de enteros grandes, con el mismo tiempo 0,078 s. El Java nuevo es más lento
-que su base grande pero ahorra memoria: se indican ambos efectos. No llegar
-al objetivo de ranking no invalida una reducción real; se marca con estrella.
+Las medidas históricas emparejadas siguientes comparan la fórmula Python con la base didáctica de enteros grandes: 35.5% menos memoria y el mismo tiempo 0.078 s. El nuevo Java es más lento que su base de enteros grandes pero consume menos memoria. Estas observaciones no forman una regla de admisión por mejora; la cualificación actual se describe abajo.
 
 - `1385_math.py`: 0.078 s / 392 KB; base `1385_math_number_theory.py`: 0.078 s / 608 KB; cambio respecto a la base: tiempo -0.0%, memoria -35.5%.
 - `1385_math_optimized.cpp`: 0.015 s / 120 KB; base `1385_math.cpp`: 0.015 s / 372 KB; cambio respecto a la base: tiempo -0.0%, memoria -67.7%.
@@ -94,13 +91,9 @@ al objetivo de ranking no invalida una reducción real; se marca con estrella.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni admisión por mejora del 30%. Sólo memoria estrictamente bajo 1024 KB se excluye; exactamente 1024 KB requiere ambas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo. C++ base/rápido cumple tiempo 1/40. Go tiene tres rivales antiguos elegibles del mismo lenguaje: todas las versiones cumplen; la rápida bajo 1024 KB cumple tiempo 1/4. Es un pase numérico, no admisión por muestra vacía o mejora de memoria. Java rápido cumple tiempo 2/29; sus dos bases conservadas incumplen memoria 11/29 y 12/29. Python tiene ocho rivales CPython exactos: tercera referencia da límite 0.093 s, cumplido por ambas fuentes de 0.078 s bajo 1024 KB.
 
-`1385_math_optimized.go`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-`1385_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rust no tiene registros rivales elegibles, su clasificación numérica sigue desconocida y conserva el asterisco optimizado. La revisión por lote asistida por modelo y ligada a las fuentes se aplica a `1385_math_optimized.rs`; su alcance registrado es adjudicación de excepciones del lote, no una prueba manual individual independiente. Candidato, referencia C++ y enunciado ligado no cambian: se conserva la aprobación, no se renueva. Se conservan bases útiles y todas las medidas emparejadas.
 
 ## Soluciones
 
@@ -131,4 +124,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1385_math_optimized.go](1385_math_optimized.go) | Go 1.14 x64 | math | O(N) time; O(1) space | AC | 0.015 s | 280 KB | 11328274 |
 | [1385_math_optimized.rs](1385_math_optimized.rs) \* | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 56 KB | 11325098 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted; clasificación numérica desconocida por falta de rivales elegibles. La revisión cualitativa ligada existente se aplica al Rust optimizado; no se afirma puesto numérico.
