@@ -19,7 +19,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-A, B and C, then the two points as x y.
+The first line contains integers A, B and C. The second and third lines contain the two distinct points as x y, with exactly two digits after each decimal point. Both points lie on the described net.
 
 ## Output
 
@@ -36,15 +36,15 @@ Repository tests compare numeric tokens with |actual-reference| <= 0.000001·max
 Input:
 
 ```
-2 2 2
-3.00 3.00
-5.00 5.00
+3 4 2
+3.00 8.00
+3.00 2.00
 ```
 
 Output:
 
 ```
-1.4142135623730950
+2.0000000000000000
 ```
 
 ## Solution
@@ -78,13 +78,15 @@ Pitfalls:
 
 `1489_geometry_optimized.java`. Java keeps the same integer folding of the six net faces into three-dimensional coordinates. It parses signed coordinates directly into hundredths, padding zero or one fractional digit to two, without token strings, UTF-8 conversion or Long.parseLong. Dimensions and folded coordinates are scaled by 100; the squared distance is at most 3*10^10 and is exact in long. Only the final sqrt and division by 100 use double, then direct fixed-twelve-decimal output replaces general formatting. The extra output error is well below the 1e-6 tolerance. Input uses 1024 bytes and output 64 bytes; time and auxiliary space O(1). Teaching geometry and the original fold cases are preserved.
 
-Exact-source Java 1.8 Accepted #11327529: 0.109 s / 384 KB. Saved 2026-11-20 compiler-cohort comparison: time 4/22, memory 1/22. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11324809 was 0.125 s / 1068 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327529: 0.109 s / 384 KB. The saved 2026-11-20 compiler-cohort comparison was time 4/22 and memory 1/22; these are historical snapshot ranks. The current shared policy uses only time below 1024 KB and the optimized Java source qualifies; there is no separate first-place language target or Java asterisk. The earlier optimized run #11324809 was 0.125 s / 1068 KB, a separate historical pair rather than this source's current measurement. The simple Java source remains available for teaching.
 
 - `1489_geometry_optimized.java`: 0.109 s / 384 KB; retained teaching base `1489_geometry.java`: 0.125 s / 1892 KB.
 
 The Go version reads the coordinates directly as integer hundredths and applies the same face formulas. Face selection and the squared distance stay exact. Only the square root uses floating point. The result is rounded to eight decimal places in a fixed buffer. syscall.Read and syscall.Write use standard handles, retry interrupted calls and complete partial writes.
 
-The accepted base implementations [1489_geometry.cpp](1489_geometry.cpp), [1489_geometry.java](1489_geometry.java), [1489_geometry.py](1489_geometry.py), [1489_geometry.rs](1489_geometry.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+## Language notes
+
+The current source-bound audit confirms that the simple C++, Python and Rust implementations already cover their fast-language positions without duplicate files. Simple Java does not meet the current performance criterion; optimized Java supplies that coverage while the teaching version remains. Go has no eligible peer comparison, so neither a numerical rank nor ordinary rank-based qualification is claimed: the exact optimized Go source has a separate qualitative approval against the C++ reference in the private review ledger. Its unchanged fold cases and hundredths arithmetic match that reference, and its star denotes an unknown numerical comparison. Current admission and markers follow the shared [rating criteria](../../RATING_CRITERIA.md), including the time-only rule below 1024 KB.
 
 ### Accepted source update
 
@@ -114,4 +116,4 @@ Accepted #11328558 (Python 3.12 x64): **0.078 s / 896 KB**. Archived comparison:
 | [1489_geometry_optimized.java](1489_geometry_optimized.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 384 KB | 11327529 |
 | [1489_geometry_optimized.py](1489_geometry_optimized.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.078 s | 896 KB | 11328558 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Accepted; Go has no eligible numerical peer comparison. Its source-specific qualitative approval is described above; this marker does not assert a measured performance failure.

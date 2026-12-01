@@ -2,7 +2,7 @@
   "judging": "float:0.000001",
   "reference": "1489_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the straight-line distance between centres of adjacent side faces" },
+    { "name": "01", "example": true, "note": "own unequal box: vertically aligned interior points on floor and lid are two units apart" },
     { "name": "02", "note": "two points of the net that are glued into one" },
     { "name": "03", "note": "the centres of opposite faces of the largest cube" },
     { "name": "04", "note": "the outer edges of the two side flaps" },

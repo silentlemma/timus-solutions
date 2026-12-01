@@ -19,7 +19,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-A, B y C, y luego los dos puntos como x y.
+La primera línea contiene los enteros A, B y C. La segunda y la tercera contienen los dos puntos distintos como x y, con exactamente dos cifras tras cada punto decimal. Ambos están en el desarrollo descrito.
 
 ## Salida
 
@@ -36,15 +36,15 @@ Las pruebas del repositorio comparan tokens numéricos con |resultado-referencia
 Entrada:
 
 ```
-2 2 2
-3.00 3.00
-5.00 5.00
+3 4 2
+3.00 8.00
+3.00 2.00
 ```
 
 Salida:
 
 ```
-1.4142135623730950
+2.0000000000000000
 ```
 
 ## Solución
@@ -80,13 +80,15 @@ Detalles a tener en cuenta:
 
 `1489_geometry_optimized.java`. Java mantiene el plegado entero de las seis caras de la red a coordenadas tridimensionales. Analiza coordenadas con signo directamente en centésimas, completando cero o una cifra fraccionaria hasta dos, sin cadenas, UTF-8 ni Long.parseLong. Dimensiones y coordenadas se escalan por 100; la distancia al cuadrado no supera 3*10^10 y es exacta en long. Solo la raíz final y división por 100 usan double; después emite doce decimales directamente, sin formato general. El error añadido queda muy por debajo de 1e-6. Entrada de 1024 bytes y salida de 64: tiempo y espacio auxiliar O(1). Conserva la geometría didáctica y los casos de plegado.
 
-Accepted exacto Java 1.8 #11327529: 0.109 s / 384 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/22, memoria 1/22. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11324809 era 0.125 s / 1068 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted del código Java exacto #11327529 (Java 1.8): 0.109 s / 384 KB. La comparación guardada del grupo de compiladores del 2026-11-20 dio tiempo 4/22 y memoria 1/22; son puestos de una instantánea histórica. La política común actual solo compara tiempo por debajo de 1024 KB y esta versión Java optimizada cumple; no hay otra meta lingüística de primer puesto ni asterisco Java. El envío optimizado anterior #11324809 dio 0.125 s / 1068 KB, un par histórico separado, no las mediciones actuales de este código. Se conserva Java sencillo para enseñanza.
 
 - `1489_geometry_optimized.java`: 0.109 s / 384 KB; base didáctica conservada `1489_geometry.java`: 0.125 s / 1892 KB.
 
 La versión Go lee las coordenadas directamente como centésimas enteras y aplica las mismas fórmulas de las caras. La elección de la cara y la distancia al cuadrado son exactas. Solo la raíz cuadrada usa coma flotante. Se redondea el resultado a ocho decimales en un búfer fijo. syscall.Read y syscall.Write usan los descriptores estándar, repiten llamadas interrumpidas y completan escrituras parciales.
 
-Las implementaciones base aceptadas [1489_geometry.cpp](1489_geometry.cpp), [1489_geometry.java](1489_geometry.java), [1489_geometry.py](1489_geometry.py), [1489_geometry.rs](1489_geometry.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+## Notas por lenguaje
+
+La auditoría actual del código exacto confirma que las versiones sencillas C++, Python y Rust ya cubren sus posiciones rápidas sin duplicar archivos. Java sencillo no cumple el umbral actual; Java optimizado aporta esa cobertura y se conserva la versión docente. Go no tiene comparación con rivales elegibles, así que no se afirma un puesto numérico ni admisión ordinaria por ranking: su código optimizado exacto tiene aprobación cualitativa separada frente a C++ en el registro privado. Sus casos de plegado y aritmética en centésimas no han cambiado y coinciden con la referencia; el asterisco indica comparación numérica desconocida. La admisión y las marcas siguen los [criterios comunes](../../RATING_CRITERIA.md), incluida la comparación solo de tiempo por debajo de 1024 KB.
 
 ### Nuevas versiones aceptadas
 
@@ -116,4 +118,4 @@ Accepted #11328558 (Python 3.12 x64): **0.078 s / 896 KB**. Comparación archiva
 | [1489_geometry_optimized.java](1489_geometry_optimized.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 384 KB | 11327529 |
 | [1489_geometry_optimized.py](1489_geometry_optimized.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.078 s | 896 KB | 11328558 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Accepted; Go no tiene comparación numérica con rivales elegibles. Su aprobación cualitativa específica se explica arriba; la marca no afirma un fallo de rendimiento medido.
