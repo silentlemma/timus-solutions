@@ -2,7 +2,7 @@
 
 [Timus 1788](https://acm.timus.ru/problem.aspx?space=1&num=1788) · dificultad 162 · greedy
 
-Problema original de Sofia Tekhazheva (preparado por Denis Dublennykh), del Concurso Regional Escolar de Programación de los Urales 2010.
+Problema original de Sofia Tekhazheva (preparado por Denis Dublennykh), del Concurso Regional por Equipos de Programación de los Urales 2010.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -15,10 +15,11 @@ se disgusta en bⱼ·k, donde k es el número de chicos que sí acompañan a
 una chica. Las chicas y chicos en pareja no se disgustan. Hallar el
 menor disgusto total.
 
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
+
 ## Entrada
 
-n y m (1 ≤ n, m ≤ 100), luego g₁, …, gₙ, luego b₁, …, bₘ, todos de 1 a
-1000.
+Primera línea: enteros n, m (1≤n, m≤100). Segunda: exactamente n enteros g₁..gₙ. Tercera: exactamente m enteros b₁..bₘ. Cada coeficiente es un entero positivo entre 1 y 1000.
 
 ## Salida
 
@@ -26,7 +27,7 @@ El menor disgusto total.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan exactamente los tokens de salida; los espacios entre tokens no son significativos.
+Exactamente un token entero no negativo canónico: el mínimo total único. Se ignoran espacios; valores/escrituras incorrectos, fracciones y tokens extra o ausentes fallan. Sin tolerancia numérica.
 
 ## Ejemplos
 
@@ -35,80 +36,40 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-2 4
-1 100
-10 8 6 4
+3 5
+2 80 1
+10 8 12 9 11
 ```
 
 Salida:
 
 ```
-19
+41
 ```
 
 ## Solución
 
-Se fija el número de parejas k. Entonces conviene mantener secas a las
-k chicas con mayor gᵢ y que acompañen los k chicos con mayor bⱼ, ya que
-cada persona sola cuesta su propio valor (multiplicado por k en los
-chicos). Así el total es la suma de los n − k menores gᵢ más k por la
-suma de los m − k menores bⱼ. Se ordenan ambas listas y se prueba cada
-k de 0 a min(n, m). `O((n + m)²)`.
+Fijar k parejas, 0≤k≤min(n, m). Si se protege una chica de menor g mientras otra de mayor g se moja, intercambiarlas no aumenta coste. Igual conviene elegir un chico de mayor b, pues cada chico no emparejado paga k·b. Seleccionar los k mayores coeficientes de cada grupo. Con k=0 la selección de chicos no importa y su coste es cero. Cualquier biyección entre grupos elegidos cuesta igual; no se imprime el emparejamiento.
 
-En el ejemplo sin parejas el coste es 101, y con dos parejas los chicos
-con 6 y 4 dan 2·10 = 20. Una pareja, con la chica que se disgustaría en
-100, deja a la chica con 1 y a los chicos con 8, 6 y 4 en 1·18, 19 en
-total.
+Ordenar ambos grupos. Para cada k sumar los n−k menores g y k veces la suma de los m−k menores b, minimizando. Las bases y C++/Java optimizados recorren de nuevo los prefijos: ordenación más O(min(n, m)·(n+m)) sumas, acotado por O((n+m)²). Arreglos retenidos O(n+m); Python añade segmentos temporales y enteros/tokens, Rust base retiene String completo, con O(I) entrada física adicional. No hay cantidad cuadrática de elementos vivos simultáneos.
 
-Trampas:
+Cada candidato es como máximo 1000·(100−k)·(k+1)≤2550000, alcanzado con n=m=100, coeficientes 1000 y k=49 o 50. El óptimo es como máximo 99000: con n≤99 elegir k=0; con n=100 elegir k=m y dejar como máximo 99 chicas. Se alcanza con 100 chicas de g=1000 y un chico. Ambos límites caben en 32 bits con signo; los tipos mayores C++/Rust también son seguros.
 
-- el coste de los chicos crece con k, así que más parejas no siempre es
-  mejor;
-- también hay que probar k = 0: entonces ningún chico se disgusta;
-- los totales intermedios pueden alcanzar 2.550.000 (prueba 06, k = 49 o
-  50), incluso cuando la respuesta es cero; la mayor respuesta óptima
-  posible es 99.000. Ambos valores caben en enteros de 32 bits.
-
-Las respuestas coinciden con una implementación aceptada independiente
-en 150 grupos aleatorios: grupos cualesquiera, pequeños, y chicas
-sensibles con chicos tranquilos.
+El ejemplo propio sin ordenar tiene costes 83, 41, 55, 51 para k=0, 1, 2, 3: una pareja es óptima, no el máximo. Las comprobaciones independientes enumeran emparejamientos parciales reales en grupos pequeños y usan programación dinámica de selección sin ordenar en grupos mayores, sin asumir la conclusión voraz.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ lee e imprime con `scanf` y `printf` en
-lugar de `iostream`, cuyo entorno de ejecución sobra para a lo sumo 202
-números; la ordenación y las sumas son las mismas:
-{1788_greedy_optimized.cpp}.
+Se conservan las cinco bases y comentarios. C++ mantiene ordenación y sumas repetidas con scanf/printf: Accepted #11307198, 0.015 s /172 KB, frente a #11304222, 0.015 s /404 KB (57.43% menos memoria). Java conserva las sumas y usa analizador recargable de 4096 bytes en vez de Scanner: #11307199, 0.093 s /396 KB, frente a #11304227, 0.125 s /1852 KB (25.60% menos tiempo, 78.62% menos memoria). Son descripciones de medidas, no condiciones de admisión.
 
-La solución optimizada en Java lee la entrada en bloques de 4 KB y
-analiza los números a mano en lugar de usar `Scanner`, cuya maquinaria
-de expresiones regulares tarda en cargarse y ocupa memoria; la
-ordenación y las sumas son las mismas: {1788_greedy_optimized.java}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1788_greedy_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +57.43%; base: `1788_greedy.cpp`.
-
-- `1788_greedy_optimized.java`: reducción de tiempo +25.60%; reducción
-  de memoria +78.62%; base: `1788_greedy.java`.
-
-`1788_greedy_optimized.rs`. Mantiene la misma elección voraz de las k chicas y chicos más sensibles. Tras ordenar, conserva sumas de prefijos sin pareja: al aumentar k quita de cada suma solo el mayor valor restante. Evalúa girls_sum+k*boys_sum en O(1) por k, incluido cero, sin volver a sumar secciones. Tiempo total O(n log n+m log m), espacio O(n+m). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1788_greedy.rs`: tiempo 0.046 s → 0.046 s; memoria 232 KB → 72 KB.
+Rust conserva grupos ordenados y mantiene ambas sumas sin pareja. Inicia k=0 y best=sum(g); para k=1..min(n, m), resta girls[n−k] y boys[m−k], evaluando left_girls+k·left_boys. Elimina exactamente el siguiente coeficiente mayor y cubre todo k con O(1) por candidato. Total O(n log n+m log m+n+m) tiempo y O(n+m) arreglos. getchar/putchar de C y temporal decimal de 20 bytes evitan String completo de entrada/salida formateada. Accepted exacto #11325110, 0.046 s /72 KB, frente a #11304233, 0.046 s /232 KB; igual tiempo mostrado no prueba aceleración. Se admite por puesto numérico, no por porcentaje de memoria.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Aplicar los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% para toda familia, solo tiempo bajo 1024 KB; con 1–10 rivales exactos, referencia escasa y mayor tolerancia relativa/de un tick. Los tiempos ajenos bajo 0.015 s se EXCLUYEN, no se elevan a 0.015. No hay meta separada de primer puesto o mejora 30%.
 
-`1788_greedy_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+Caché C++: 62 rivales, ambas tiempo 1/63 pasan. Java: 44, optimizada 2/45 pasa; base falla tiempo 31/45 y memoria 34/45. Python: 25 rivales actuales de familia(13 CPython, 12 PyPy), su única fuente legible 9/26 pasa los diez primeros, sin duplicado optimizado. Go tiene UN rival exacto #9221298, 0.031 s /1060 KB; límites efectivos 0.046 s /1219 KB admiten 0.031 s /1100 KB en AMBAS métricas, aunque memoria 2/2.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rust no tiene rival actual, pero ampliar al mismo lenguaje da tres: Rust 1.25, 1.45, 1.58. Ambas fuentes actuales tiempo 4/4 pasan por puesto, ignorando memoria bajo 1024 KB. La referencia relativa exacta escasa no corresponde a esa ampliación histórica. Admisión numérica, no desconocida ni excepción manual; no exige porcentaje de memoria o primer puesto. Los puestos son de caché, conservando cada par de ID/tiempo/memoria Accepted.
 
 ## Soluciones
 

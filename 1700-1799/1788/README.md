@@ -2,7 +2,7 @@
 
 [Timus 1788](https://acm.timus.ru/problem.aspx?space=1&num=1788) · difficulty 162 · greedy
 
-Original problem by Sofia Tekhazheva (prepared by Denis Dublennykh), from the Ural Regional School Programming Contest 2010.
+Original problem by Sofia Tekhazheva (prepared by Denis Dublennykh), from the Ural Regional Team Programming Contest 2010.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -14,10 +14,11 @@ gets wet is upset by gᵢ. A boy who walks nobody is upset by bⱼ·k, where
 k is the number of boys who do walk a girl. Paired girls and boys are
 not upset. Find the smallest total upset.
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 ## Input
 
-n and m (1 ≤ n, m ≤ 100), then g₁, …, gₙ, then b₁, …, bₘ, all from 1
-to 1000.
+The first line contains integers n, m (1≤n, m≤100). The second contains exactly n integers g₁..gₙ, the third exactly m integers b₁..bₘ. Every coefficient is a positive integer from 1 through 1000.
 
 ## Output
 
@@ -25,7 +26,7 @@ The smallest total upset.
 
 ## Checking
 
-Repository tests compare the output tokens exactly; whitespace between tokens is insignificant.
+Exactly one canonical nonnegative integer token: the unique minimum total. Whitespace is ignored; wrong values/spellings, fractions and extra/missing tokens fail. No numerical tolerance applies.
 
 ## Examples
 
@@ -34,78 +35,40 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-2 4
-1 100
-10 8 6 4
+3 5
+2 80 1
+10 8 12 9 11
 ```
 
 Output:
 
 ```
-19
+41
 ```
 
 ## Solution
 
-Fix the number of pairs k. Then it is best to keep dry the k girls with
-the largest gᵢ, and to let the k boys with the largest bⱼ do the
-walking, since everyone left alone costs their own value (times k for
-the boys). So the total is the sum of the n − k smallest gᵢ plus k
-times the sum of the m − k smallest bⱼ. Sort both lists and try every
-k from 0 to min(n, m). `O((n + m)²)`.
+Fix k pairs, 0≤k≤min(n, m). If a smaller-g girl is sheltered while a larger-g girl is wet, swapping them cannot increase cost. The same exchange shelters a boy with larger b instead of one with smaller b, since every unpaired boy pays k·b. Thus shelter the k largest coefficients in each group. At k=0 the choice of boys is immaterial and their cost is zero. Any bijection between the selected groups gives the same cost; no particular matching must be printed.
 
-In the example no pairs cost 101, and two pairs leave the boys with 6
-and 4 at 2·10 = 20. One pair, with the girl who would be upset by 100,
-leaves the girl with 1 and the boys with 8, 6 and 4 at 1·18, 19 in all.
+Sort both groups ascending. For each k, add the n−k smallest g values and k times the sum of the m−k smallest b values, then minimize. The bases and optimized C++/Java rescan these prefixes: sorting plus O(min(n, m)·(n+m)) summation, bounded by O((n+m)²). Retained arrays use O(n+m); Python also creates temporary slices and retains integer/token input, and Rust base retains its whole input String, adding O(I) physical input. Rescanning does not allocate a quadratic number of simultaneously live elements.
 
-Pitfalls:
+Every candidate is at most 1000·(100−k)·(k+1)≤2550000, attained at n=m=100, all coefficients 1000 and k=49 or 50. The optimum is at most 99000: if n≤99 choose k=0; if n=100 choose k=m and leave at most 99 girls. It is attained with 100 girls of coefficient 1000 and one boy. Both bounds fit signed 32; larger C++/Rust integer types are also safe.
 
-- the boys' cost grows with k, so more pairs are not always better;
-- k = 0 must be tried too: then no boy is upset at all;
-- intermediate totals can reach 2,550,000 (test 06, k = 49 or 50), even
-  when the answer is zero; the largest possible optimal answer is 99,000.
-  Both fit in 32-bit integers.
-
-The answers agree with an independent accepted implementation on 150
-random groups: any groups, small ones, and sensitive girls with calm
-boys.
+Our unsorted example has costs 83, 41, 55, 51 for k=0, 1, 2, 3. One pair is best, not the maximum number of pairs. Independent checks enumerate actual partial matchings in small groups and use an unsorted subset-choice dynamic program for larger groups, rather than assuming the greedy exchange conclusion.
 
 ## Optimized solutions
 
-The optimized C++ solution reads and prints with `scanf` and `printf`
-instead of `iostream`, whose runtime is not needed for at most 202
-numbers; the sorting and the sums are the same:
-{1788_greedy_optimized.cpp}.
+All five teaching sources and their comments remain. C++ keeps sorting and repeated prefix sums but uses scanf/printf: Accepted #11307198 is 0.015 s /172 KB versus #11304222 at 0.015 s /404 KB (57.43% less memory). Java keeps those sums and uses a 4096-byte refill parser instead of Scanner: #11307199 is 0.093 s /396 KB versus #11304227 at 0.125 s /1852 KB (25.60% less time, 78.62% less memory). These percentages describe measurements, not admission conditions.
 
-The optimized Java solution reads the input in 4 KB blocks and parses
-the numbers by hand instead of `Scanner`, whose regular-expression
-machinery costs time and memory to load; the sorting and the sums are
-the same: {1788_greedy_optimized.java}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1788_greedy_optimized.cpp`: time reduction +0.00%; memory reduction
-  +57.43%; base: `1788_greedy.cpp`.
-
-- `1788_greedy_optimized.java`: time reduction +25.60%; memory reduction
-  +78.62%; base: `1788_greedy.java`.
-
-`1788_greedy_optimized.rs`. Keep the same greedy choice of the k most sensitive girls and boys. After sorting, maintain sums of the unpaired prefixes: increasing k removes just one largest remaining value from each sum. Evaluate girls_sum+k*boys_sum in O(1) per k, including k=0, rather than resumming two slices. Total time O(n log n+m log m), storage O(n+m). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1788_greedy.rs`: time 0.046 s → 0.046 s; memory 232 KB → 72 KB.
+Rust retains the same sorted groups but maintains both unpaired sums. Initially k=0 and best=sum(g). For k=1..min(n, m), subtract girls[n−k] and boys[m−k], then evaluate left_girls+k·left_boys. This removes exactly the next largest coefficient and covers every valid k with O(1) work per candidate. Total O(n log n+m log m+n+m) time, O(n+m) arrays. C getchar/putchar and 20-byte decimal scratch avoid retaining a decoded input String or constructing formatted output. Exact Accepted #11325110 is 0.046 s /72 KB versus base #11304233 at 0.046 s /232 KB; equal displayed time is not proof of acceleration. Numeric ranking, not percentage memory saving, admits it.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% for every family; time alone below 1024 KB. For 1–10 exact-compiler foreign submissions, use the prescribed sparse reference and the larger relative/one-tick time allowance. Foreign times below 0.015 s are EXCLUDED, not raised to 0.015. No separate first-place or 30% improvement admission remains.
 
-`1788_greedy_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+Cached C++ has 62 peers, both versions time 1/63 pass. Java has 44: optimized time 2/45 passes, teaching base time 31/45 and memory 34/45 fail. Python has 25 current-family peers(13 CPython, 12 PyPy): its single readable source time 9/26 passes top 10, so no duplicate optimized file is required. Go has ONE exact peer #9221298 at 0.031 s /1060 KB; effective limits 0.046 s /1219 KB admit 0.031 s /1100 KB in BOTH metrics, even with memory rank 2/2.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has no current-compiler foreign result, but fallback across the same language has three entries: Rust 1.25, 1.45, 1.58. Both current sources time 4/4 pass the rank rule, with memory ignored below 1024 KB. Sparse exact-compiler relative comparison does not apply to that historical fallback. Admission is numeric, not unknown or a manual exception; neither a memory-reduction threshold nor first place is needed. All ranks are cached observations, while Accepted IDs/time/memory stay paired.
 
 ## Solutions
 
