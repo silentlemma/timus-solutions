@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "2081_greedy.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example; any consistent answer is accepted" },
+    { "name": "01", "example": true, "note": "own three identical readings of 11:11; non-greedy valid answer accepted" },
     { "name": "02", "note": "a dark dial: any time fits" },
     { "name": "03", "note": "a full reading of 20:41, which 28:49 fits as well, then two dark ones" },
     { "name": "gen1", "generator": "1 1", "note": "a few readings, half the segments lost" },

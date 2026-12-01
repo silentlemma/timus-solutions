@@ -28,7 +28,7 @@ class Bad(Exception):
 def check(source, expected, output):
     lines = open(source).read().split()
     n = int(lines[0])
-    got = open(output).read().split()
+    got = open(output).read().splitlines()
     if len(got) != n:
         raise Bad("expected %d times" % n)
     previous = SECONDS * SECONDS
