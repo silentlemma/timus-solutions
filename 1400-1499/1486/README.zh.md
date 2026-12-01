@@ -20,7 +20,11 @@ N 和 M，然后是 N 行，每行 M 个字母。
 
 ## 输出
 
-K，然后是两个左上角的行号和列号；或者只输出 0。任意一对都可以。
+K，然后是两个左上角的行号和列号；或者只输出 0。坐标从 1 开始，矩阵左上格为 (1, 1)。任意合法的最大匹配对都可以。
+
+## 检查
+
+仓库检查器要求 K 等于参考答案中的最大边长。K = 0 时只接受这一个整数；否则必须恰有五个整数：K 和两个不同的、从 1 开始编号的左上角。两个 K×K 正方形必须完全位于矩阵内并逐字母相等。任意合法的最大匹配对都可接受，无须使用参考答案的坐标。
 
 ## 样例
 
@@ -29,20 +33,18 @@ K，然后是两个左上角的行号和列号；或者只输出 0。任意一�
 输入:
 
 ```
-5 10
-ljkfghdfas
-isdfjksiye
-pgljkijlgp
-eyisdafdsi
-lnpglkfkjl
+3 5
+abcab
+defde
+abcab
 ```
 
 输出:
 
 ```
-3
+2
 1 1
-3 3
+1 4
 ```
 
 ## 解法
@@ -55,6 +57,14 @@ lnpglkfkjl
 为 K 的窗口的哈希；再用另一个底数沿每一列对这些行哈希做第二次滚动哈希。相同的正
 方形哈希相同。将哈希排序后，对键相同的候选逐字母比较。这不会误认不同的正方形，
 但哈希冲突可能掩盖一对相同的正方形。无冲突时，`O(NM log(NM) log min(N, M))`。
+
+令 P = NM、L = min(N, M)，单次检查的候选数 Q = (N-K+1)(M-K+1)。C++、简单 Go、Java 和 Rust 的滚动哈希实现使用 O(P) 个辅助机器字。在通常的 O(Q log(Q+1)) 排序成本且没有冲突导致的失败比较时，总时间为 O(P log(P+1) log(L+1))。这是有条件的实用估计，并非确定性的最坏情况保证。
+
+C++、简单 Go 和 Rust 对每个大小最多检查 Q 对相邻键，每次直接比较最多读取 K² 个格子。Java 对每个要检查的不同重复键重新扫描整个 Q 键数组；若检查 D 个这样的键，会在哈希、排序及 O(QK²) 的直接校验外增加 O(DQ) 工作。这些成本以及 Java 原始类型排序可能出现的平方成本，都落在保守的最坏时间 O(P² log(L+1)) 内。逐字母检查排除误报，但固定模数哈希的冲突仍可能隐藏真实匹配对，如上所述。
+
+优化 Go 使用精确的四角类别、O(P) 个辅助字和 O(log(L+1)) 次细化/搜索。在期望 O(1) 次探测的假设下，时间为 O(P log(L+1))；固定的确定性混合函数不能保证该探测界。线性探测聚簇时每个候选可能需要 O(P) 次探测，最坏时间为 O(P² log(L+1))，但相等判断仍精确。
+
+Python 同样使用精确类别，但先为二乘二块初始化含 B = 2^20 项的直接表，并对部分匹配对调用 `extend`。令 E 为这些调用复制和比较字符的总工作量。在期望常数次探测下时间为 O(B + P log(L+1) + E)，保守的确定性上界为 O(B + P² log(L+1) + E)。最多 O(log(L+1)) 次扩展，每次字符工作不超过 O(L² log(L+1))，故 E = O(L² log²(L+1)) 是安全上界。辅助空间 O(B + P) 包含矩阵、新旧标签、活动位置和表；扩展的临时切片最多占 O(L) 字节。去除单例类别和提前扩展通常减少实际工作，但不消除这些项。
 
 注意事项：
 
@@ -83,14 +93,14 @@ G++ 13.2 x64 №11321843 · Java 1.8 №11321844 · PyPy 3.10 x64 №11322025 ·
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1486_hashing.cpp](1486_hashing.cpp) | G++ 13.2 x64 | hashing | O(NM log(NM) log min(N, M)) | AC | 0.234 s | 7908 KB | 11321843 |
-| [1486_hashing.go](1486_hashing.go) | Go 1.14 x64 | hashing | O(NM log(NM) log min(N, M)) | AC | 0.734 s | 27468 KB | 11322053 |
-| [1486_hashing.java](1486_hashing.java) | Java 1.8 | hashing | O(NM log(NM) log min(N, M)) | AC | 0.656 s | 17868 KB | 11321844 |
-| [1486_hashing.py](1486_hashing.py) | PyPy 3.10 x64 | hashing | O(NM log min(N, M)) | AC | 0.421 s | 20876 KB | 11322025 |
-| [1486_hashing.rs](1486_hashing.rs) | Rust 1.75 x64 | hashing | O(NM log(NM) log min(N, M)) | AC | 0.156 s | 7960 KB | 11321847 |
+| [1486_hashing.cpp](1486_hashing.cpp) | G++ 13.2 x64 | hashing | O(P log(P+1) log(L+1)) typical; O(P² log(L+1)) worst | AC | 0.234 s | 7908 KB | 11321843 |
+| [1486_hashing.go](1486_hashing.go) | Go 1.14 x64 | hashing | O(P log(P+1) log(L+1)) typical; O(P² log(L+1)) worst | AC | 0.734 s | 27468 KB | 11322053 |
+| [1486_hashing.java](1486_hashing.java) | Java 1.8 | hashing | O(P log(P+1) log(L+1)) typical; O(P² log(L+1)) worst | AC | 0.656 s | 17868 KB | 11321844 |
+| [1486_hashing.py](1486_hashing.py) | PyPy 3.10 x64 | hashing | O(B + P log(L+1) + E) expected; see bounds | AC | 0.421 s | 20876 KB | 11322025 |
+| [1486_hashing.rs](1486_hashing.rs) | Rust 1.75 x64 | hashing | O(P log(P+1) log(L+1)) typical; O(P² log(L+1)) worst | AC | 0.156 s | 7960 KB | 11321847 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1486_hashing_optimized.go](1486_hashing_optimized.go) | Go 1.14 x64 | hashing | O(NM log min(N, M)) expected | AC | 0.062 s | 6296 KB | 11317159 |
+| [1486_hashing_optimized.go](1486_hashing_optimized.go) | Go 1.14 x64 | hashing | O(P log(L+1)) expected; O(P² log(L+1)) worst | AC | 0.062 s | 6296 KB | 11317159 |

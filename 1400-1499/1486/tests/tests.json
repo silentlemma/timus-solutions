@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1486_hashing.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own three-by-five grid: repeated two-by-two blocks, no repeated three-by-three blocks" },
     { "name": "02", "note": "a single cell: no pair" },
     { "name": "03", "note": "two different letters: no pair" },
     { "name": "04", "note": "one row with a repeated letter" },
