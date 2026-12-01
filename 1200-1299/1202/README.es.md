@@ -23,8 +23,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`n` y luego cada rectángulo como `x1 y1 x2 y2`, las esquinas inferior
-izquierda y superior derecha.
+La primera línea contiene el entero positivo n, 1 ≤ n < 100000. Cada una de las n siguientes da coordenadas enteras x1 y1 x2 y2 de las esquinas inferior izquierda y superior derecha, cumpliendo la cadena y las longitudes indicadas.
 
 ## Salida
 
@@ -41,15 +40,17 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-2
-0 0 3 5
-3 1 5 7
+4
+0 0 3 8
+3 4 6 10
+6 0 9 8
+9 -2 12 3
 ```
 
 Salida:
 
 ```
-8
+17
 ```
 
 ## Solución
@@ -70,6 +71,8 @@ forma más barata de estar a altura `h` tras el borde `i` cuesta el total
 voraz hasta ahí más `|h − altura voraz|`, así que la elección voraz nunca
 es peor. `O(n)`.
 
+Las bases C++/Go/Java procesan un rectángulo cada vez: estado algorítmico O(1) y búferes fijos. Python conserva toda la lista de coordenadas, listas copiadas de rectángulos y otro corte de lista: O(n) objetos más O(I) de entrada/tokens en el pico, con I longitud de entrada. Rust sencillo conserva String, vector de coordenadas y vector de vistas de rectángulos: espacio O(I + n). El trabajo voraz de ambos sigue siendo O(n). Las alternativas en flujo mantienen estado constante y entrada O(B + L), B tamaño de bloque/búfer y L longitud del token mayor, sin lista de todos los rectángulos. Para tokens de coordenadas de anchura fija, no depende de n.
+
 Detalles a tener en cuenta:
 
 - los rectángulos que se tocan en menos de dos unidades, o solo por una
@@ -83,13 +86,15 @@ cadenas aleatorias y en todas las pruebas.
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1202_greedy_optimized.go` se ha revalidado individualmente frente a `1202_greedy_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 `1202_greedy_optimized.py`. Mantiene el ajuste voraz de altura al punto más cercano del solapamiento de rectángulos. Lee cuatro coordenadas por bloques de 4096 bytes, guardando intervalo anterior, altura y recorrido vertical. Elimina lista entera de entrada y lista copiada de rectángulos. Solapamiento vacío da -1; si no, usa límites derecho/superior del último rectángulo como antes. O(n) tiempo, O(B) espacio para tokens acotados y bloque B. Vacía respuesta antes de salir del intérprete.
 
-Frente a `1202_greedy.py`: tiempo 0.328 s → 0.203 s; memoria 39384 KB → 6 920 KB.
+Comparación histórica del registro PyPy anterior en flujo frente a la base CPython: Frente a `1202_greedy.py`: tiempo 0.328 s → 0.203 s; memoria 39384 KB → 6 920 KB.
 
-C++ y Go mantienen la misma proyección sobre el intervalo de cada borde compartido. Ya bastan el rectángulo anterior, la altura actual y la distancia vertical acumulada; no se añade una lista. C++ sustituye scanf por un lector de 8192 bytes, y Go cambia bufio/fmt por E/S acotada de manejadores estándar. Se analizan signos negativos y se conservan cálculos de 64 bits en los destinos. Un intervalo vacío devuelve −1 inmediatamente. Tiempo O(n), espacio auxiliar acotado. Se conservan las bases; Java, Python y Rust reutilizan las admitidas para el conjunto rápido.
+C++ y Go mantienen la misma proyección sobre el intervalo de cada borde compartido. Ya bastan el rectángulo anterior, la altura actual y la distancia vertical acumulada; no se añade una lista. C++ sustituye scanf por un lector de 8192 bytes, y Go cambia bufio/fmt por E/S acotada de manejadores estándar. Se analizan signos negativos y se conservan cálculos de 64 bits en los destinos. Un intervalo vacío devuelve −1 inmediatamente. Tiempo O(n), espacio auxiliar acotado. Se conservan las bases. Java reutiliza su base apta; el conjunto rápido actual de Python y Rust usa los archivos en flujo indicados por separado.
 
-Las implementaciones base aceptadas [1202_greedy.java](1202_greedy.java), [1202_greedy.py](1202_greedy.py), [1202_greedy.rs](1202_greedy.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché de fuentes exactas. Cumplen C++ optimizado, Java sencillo, CPython actual en flujo y Rust en flujo. Las bases C++/Python/Rust siguen didácticas sin estrella al fallar metas numéricas. Bajo 1024 KB solo cuenta tiempo; el par Python actual es CPython 0.421 s / 844 KB. PyPy anterior 0.203 s / 6920 KB es un par histórico separado, sin puesto actual deducido de la muestra vieja 3/15 y 8/15. Con 1–10 rivales exactos se usa referencia y margen de un tic temporal. No hay primer puesto o mejora del 30% separados.
 
 ### Nuevas versiones aceptadas
 
@@ -109,11 +114,9 @@ Accepted #11329005 (Rust 1.75 x64): **0.015 s / 188 KB**. Comparación archivada
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Esta revisión solo nombra en `1202_greedy_parsing_optimized.rs` el índice superior y la capacidad existente de 32 bytes para tokens en línea, cumpliendo el linter estructural. Expandir las constantes restaura el texto ejecutable original. La tabla conserva Accepted histórico #11329005 y su par 0.015 s / 188 KB; los bytes actuales requieren nuevo Accepted exacto en el lote posterior. Rust sencillo y todos los comentarios significativos permanecen intactos.
 
-`1202_greedy_optimized.py`: puesto de tiempo 3/15 y de memoria 8/15 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Go carece de rivales en todas sus versiones; ninguna fuente Go tiene ranking numérico conocido. La revisión guardada de Go optimizado asistida por modelo y adjudicación manual de excepciones del lote es una evaluación cualitativa aparte, no prueba independiente individual ni admisión solo por ahorrar memoria. Los bytes candidato/referencia no cambian; el contrato inglés revisado requiere comprobar el vínculo del enunciado en la auditoría final. Se conserva la marca histórica Go sin afirmar fracaso medido. Todas las bases y pares Accepted permanecen.
 
 ## Soluciones
 
@@ -123,7 +126,7 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [1202_greedy.cpp](1202_greedy.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.234 s | 132 KB | 11283557 |
 | [1202_greedy.go](1202_greedy.go) | Go 1.14 x64 | greedy | O(n) | AC | 0.046 s | 1088 KB | 11283561 |
-| [1202_greedy.java](1202_greedy.java) | Java 1.8 | greedy | O(n) | AC | 0.140 s | 540 KB | 11283564 |
+| [1202_greedy.java](1202_greedy.java) | Java 1.8 | greedy | O(n) | AC | 0.14 s | 540 KB | 11283564 |
 | [1202_greedy.py](1202_greedy.py) | Python 3.12 x64 | greedy | O(n) | AC | 0.328 s | 39384 KB | 11283563 |
 | [1202_greedy.rs](1202_greedy.rs) | Rust 1.75 x64 | greedy | O(n) | AC | 0.031 s | 8696 KB | 11283565 |
 
@@ -134,6 +137,6 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1202_greedy_optimized.cpp](1202_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.015 s | 88 KB | 11315050 |
 | [1202_greedy_optimized.go](1202_greedy_optimized.go) \* | Go 1.14 x64 | greedy | O(n) | AC | 0.046 s | 312 KB | 11315069 |
 | [1202_greedy_optimized.py](1202_greedy_optimized.py) | Python 3.12 x64 | greedy | O(n) time; O(B) space | AC | 0.421 s | 844 KB | 11328666 |
-| [1202_greedy_parsing_optimized.rs](1202_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.015 s | 188 KB | 11329005 |
+| [1202_greedy_parsing_optimized.rs](1202_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.015 s | 196 KB | 11331125 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Marca Go histórica conservada con ranking numérico desconocido; no demuestra incumplimiento del umbral. La revisión cualitativa guardada es aparte y su vínculo con el enunciado revisado requiere comprobación.

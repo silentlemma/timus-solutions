@@ -8,10 +8,12 @@ import random
 import sys
 
 SIDE = 100
+MAX_RECTANGLES = 99999
 
 
 def main():
     seed, n, mode = (int(x) for x in sys.argv[1:4])
+    assert 1 <= n <= MAX_RECTANGLES
     if mode == 5:
         print(n)
         for i in range(n):

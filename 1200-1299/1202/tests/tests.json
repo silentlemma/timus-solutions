@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1202_greedy.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "one step up into the crossing, then up to the goal" },
+    { "name": "01", "example": true, "note": "own four-rectangle chain forces an upward then downward detour" },
     { "name": "02", "note": "a single smallest rectangle: start and goal coincide" },
     { "name": "03", "note": "a single large rectangle" },
     { "name": "04", "note": "rectangles touching only at a corner, no way through" },
@@ -19,6 +19,6 @@
     { "name": "11", "note": "seeded small chain forces a vertical detour beyond the endpoint Manhattan distance" },
     { "name": "12", "note": "seeded chain finishes below zero but must climb after its final crossing" },
     { "name": "13", "note": "seeded chain is cut in the middle even though subsequent crossings reopen" },
-    { "name": "14", "generator": "1202 100000 5", "note": "exactly 100000 maximum-size rectangles force the largest downward drift" }
+    { "name": "14", "generator": "1202 99999 5", "note": "largest legal chain of 99999 maximum-size rectangles forces downward drift" }
   ]
 }

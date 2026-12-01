@@ -1,6 +1,8 @@
 use std::io;
 
 const FIELDS: usize = 4;
+const TOP_COORDINATE_INDEX: usize = 3;
+const INLINE_TOKEN_BYTES: usize = 32;
 
 fn main() {
     let input = TokenInput::new();
@@ -20,7 +22,7 @@ fn main() {
         }
         let (lo, hi) = (
             previous[1].max(current[1]) + 1,
-            previous[3].min(current[3]) - 1,
+            previous[TOP_COORDINATE_INDEX].min(current[TOP_COORDINATE_INDEX]) - 1,
         );
         if lo > hi {
             println!("-1");
@@ -34,7 +36,7 @@ fn main() {
     }
     println!(
         "{}",
-        previous[2] - 2 + vertical + (previous[3] - 1 - y).abs()
+        previous[2] - 2 + vertical + (previous[TOP_COORDINATE_INDEX] - 1 - y).abs()
     );
 }
 
@@ -125,7 +127,7 @@ impl TokenInput {
 }
 
 struct InputWord {
-    inline: [u8; 32],
+    inline: [u8; INLINE_TOKEN_BYTES],
     length: usize,
     spill: Vec<u8>,
 }
@@ -177,7 +179,7 @@ impl Iterator for TokenInput {
             first = self.byte()?;
         }
         let mut word = InputWord {
-            inline: [0; 32],
+            inline: [0; INLINE_TOKEN_BYTES],
             length: 0,
             spill: Vec::new(),
         };

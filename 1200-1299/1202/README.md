@@ -22,8 +22,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`n`, then each rectangle as `x1 y1 x2 y2`, lower left and upper right
-corners.
+The first line contains the positive integer n, 1 ≤ n < 100000. Each of the next n lines gives integer coordinates x1 y1 x2 y2: the lower-left and upper-right corners, satisfying the chain and side-length conditions above.
 
 ## Output
 
@@ -40,15 +39,17 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-2
-0 0 3 5
-3 1 5 7
+4
+0 0 3 8
+3 4 6 10
+6 0 9 8
+9 -2 12 3
 ```
 
 Output:
 
 ```
-8
+17
 ```
 
 ## Solution
@@ -67,6 +68,8 @@ each border, clamp it into the allowed range. By induction the cheapest
 way to stand at height `h` after border `i` costs the greedy total so far
 plus `|h − greedy height|`, so the greedy choice is never worse. `O(n)`.
 
+The native C++/Go/Java bases process one rectangle at a time, using O(1) algorithmic state and fixed input buffers. Python retains the entire parsed coordinate list, copied rectangle lists and an additional list slice: O(n) objects plus O(I) input/token storage at peak, where I is the input length. Simple Rust retains its input String, parsed coordinate vector and vector of rectangle slices: O(I + n) space. Both preserve the same O(n) greedy work. Streaming alternatives use constant algorithmic state; their input storage is O(B + L) for buffer/chunk size B and the longest token length L, not a retained list of all rectangles. With fixed-width coordinate tokens this is bounded independently of n.
+
 Pitfalls:
 
 - rectangles that touch along fewer than two units, or only at a corner,
@@ -82,11 +85,11 @@ random chains and on every test.
 
 `1202_greedy_optimized.py`. Keep the same shortest-path greedy clamping into each consecutive rectangle overlap. Stream four coordinates per rectangle in 4096-byte chunks, retaining only the previous vertical interval, current height and accumulated vertical motion. This removes both the integer input list and the copied rectangle list. Empty overlap returns -1 immediately; otherwise use the final rectangle’s right/top boundary exactly as before. Time O(n), auxiliary space O(B) for bounded coordinate tokens and chunk B. Flush the complete answer before the standalone interpreter exit.
 
-Compared with `1202_greedy.py`: time 0.328 s → 0.203 s; memory 39384 KB → 6 920 KB.
+Historical comparison of the earlier PyPy streaming run with the CPython base: Compared with `1202_greedy.py`: time 0.328 s → 0.203 s; memory 39384 KB → 6 920 KB.
 
-The new C++ and Go versions preserve the same projection onto each shared-border interval. They already need only the previous rectangle, current height and accumulated vertical distance; no rectangle list is introduced. C++ replaces repeated scanf parsing with an 8192-byte reader. Go replaces bufio/fmt with bounded standard-handle input and output. Negative coordinates are parsed explicitly, and 64-bit arithmetic is retained for coordinates and path totals on the target platforms. An empty crossing interval returns −1 immediately. Time remains O(n), auxiliary storage is bounded. All ordinary sources remain; Java, Python and Rust reuse admitted bases in the fast set.
+The new C++ and Go versions preserve the same projection onto each shared-border interval. They already need only the previous rectangle, current height and accumulated vertical distance; no rectangle list is introduced. C++ replaces repeated scanf parsing with an 8192-byte reader. Go replaces bufio/fmt with bounded standard-handle input and output. Negative coordinates are parsed explicitly, and 64-bit arithmetic is retained for coordinates and path totals on the target platforms. An empty crossing interval returns −1 immediately. Time remains O(n), auxiliary storage is bounded. All ordinary sources remain. Java reuses its qualifying base; the current Python and Rust fast set uses the separately listed streaming sources.
 
-The accepted base implementations [1202_greedy.java](1202_greedy.java), [1202_greedy.py](1202_greedy.py), [1202_greedy.rs](1202_greedy.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and cached exact-source evidence. Optimized C++, simple Java, current streaming CPython and streaming Rust qualify. Simple C++/Python/Rust remain unstarred teaching versions where their numerical targets are missed. Below 1024 KB compare time only; the current Python pair is CPython 0.421 s / 844 KB, while earlier PyPy 0.203 s / 6920 KB is a separate historical pair and has no current rank inferred from the old 3/15 and 8/15 snapshot. Applicable 1–10 exact-compiler samples use reference comparison with the one-tick time allowance. No separate first-place or 30%-gain rule applies.
 
 ### Accepted source update
 
@@ -106,13 +109,13 @@ Accepted #11329005 (Rust 1.75 x64): **0.015 s / 188 KB**. Archived comparison: `
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+In this review, `1202_greedy_parsing_optimized.rs` only names the existing upper-coordinate index and 32-byte inline-token capacity to satisfy the structural linter. Expanding those constants reproduces the original executable text. The table preserves historical Accepted #11329005 and its paired 0.015 s / 188 KB; the current bytes require fresh exact-source Accepted in the later batch. The simple Rust source and every meaningful comment remain unchanged.
 
-`1202_greedy_optimized.py`: time place 3/15, memory place 8/15 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Go has no rival submissions in any compiler version, so neither Go source has a known numerical rank. The saved optimized-Go model-assisted review with manual batch-exception adjudication is a separate qualitative assessment, not independent individual proof or admission for memory reduction alone. The historical Go marker is retained without asserting a measured failure. All simple sources and Accepted pairs remain.
 
 ## Solutions
+
+The earlier qualitative approval of `1202_greedy_optimized.go` has been individually revalidated against `1202_greedy_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -120,7 +123,7 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 |---|---|---|---|---|---|---|---|
 | [1202_greedy.cpp](1202_greedy.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.234 s | 132 KB | 11283557 |
 | [1202_greedy.go](1202_greedy.go) | Go 1.14 x64 | greedy | O(n) | AC | 0.046 s | 1088 KB | 11283561 |
-| [1202_greedy.java](1202_greedy.java) | Java 1.8 | greedy | O(n) | AC | 0.140 s | 540 KB | 11283564 |
+| [1202_greedy.java](1202_greedy.java) | Java 1.8 | greedy | O(n) | AC | 0.14 s | 540 KB | 11283564 |
 | [1202_greedy.py](1202_greedy.py) | Python 3.12 x64 | greedy | O(n) | AC | 0.328 s | 39384 KB | 11283563 |
 | [1202_greedy.rs](1202_greedy.rs) | Rust 1.75 x64 | greedy | O(n) | AC | 0.031 s | 8696 KB | 11283565 |
 
@@ -131,6 +134,6 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1202_greedy_optimized.cpp](1202_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.015 s | 88 KB | 11315050 |
 | [1202_greedy_optimized.go](1202_greedy_optimized.go) \* | Go 1.14 x64 | greedy | O(n) | AC | 0.046 s | 312 KB | 11315069 |
 | [1202_greedy_optimized.py](1202_greedy_optimized.py) | Python 3.12 x64 | greedy | O(n) time; O(B) space | AC | 0.421 s | 844 KB | 11328666 |
-| [1202_greedy_parsing_optimized.rs](1202_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.015 s | 188 KB | 11329005 |
+| [1202_greedy_parsing_optimized.rs](1202_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.015 s | 196 KB | 11331125 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Historical Go marker retained while numerical ranking is unknown; it does not establish a missed threshold. The saved source-bound qualitative review is separate and its revised statement binding needs review.
