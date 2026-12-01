@@ -79,12 +79,9 @@ a `BigInteger`: {1402_combinatorics_optimized.java}.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The paired reductions below are historical observations, not an admission rule. For C++, the raw Accepted times 0.015 s and 0.001 s give a 93.33% reduction; after the policy's 0.015 s floor, both compare as 0.015 s and the normalized reduction is zero. Preserve both raw measurements. Negative reduction means increased cost; simple sources remain unchanged.
 
-- `1402_combinatorics_optimized.cpp`: time reduction +0.00%; memory
+- `1402_combinatorics_optimized.cpp`: time reduction +93.33%; memory
   reduction +48.94%; base: `1402_combinatorics.cpp`.
 
 - `1402_combinatorics_optimized.java`: time reduction +0.00%; memory
@@ -92,13 +89,11 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The shared [criteria](../../RATING_CRITERIA.md) apply to every language. Memory is ignored only strictly below 1024 KB; exactly 1024 KB requires both metrics. Rival times below 0.015 s are excluded, while only our times receive that floor. Ordinary cohorts use top ten or top 15%, sharing ties and rounding the percentile cutoff up; small exact-compiler cohorts use the reference and jitter rule.
 
-`1402_combinatorics_optimized.py`: time place 62/71, memory place 1/71 in this comparable sample.
+Frozen cached comparisons: both C++ versions pass time rank 1/47. Java optimized uses 444 KB and passes time 20/162 (cutoff 25); the simple version fails memory rank 76/162. Go has three exact rivals: the third reference gives limits 0.046 s / 1338.60 KB, passed by its simple 0.031 s / 1176 KB version. Python simple passes time 8/71; optimized PyPy time 62/71 fails, despite memory rank 1/71, so its star remains and the family is covered by the simple source. Rust has no current-compiler rival but two eligible Rust 1.25 results: the same-language fallback gives time rank 3/3 to both versions, which pass top ten. This is ranking evidence, not an improvement exception or a qualitative manual approval.
 
-`1402_combinatorics_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+All variants use O(N) bounded-width arithmetic and O(1) integer slots under N≤21; 21·21! < 10²² bounds the result. C++ uses unsigned 128-bit arithmetic, Rust u128, Java BigInteger, Go math/big and Python exact integers. The simple C++ builds a decimal string, while its optimized buffer holds 22 digits plus a terminator. Java replaces Scanner with direct byte input; optimized Python flushes before os._exit(0), and optimized Rust uses C-runtime I/O. These implementation changes do not change the recurrence or asymptotic bounds.
 
 ## Solutions
 

@@ -82,12 +82,9 @@ no pasan de veinte; la suma sigue siendo un `BigInteger`:
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las reducciones emparejadas siguientes son observaciones históricas, no una regla de admisión. Los tiempos Accepted originales de C++, 0.015 s y 0.001 s, dan una reducción del 93.33%; con el suelo de 0.015 s de la política ambos se comparan como 0.015 s y la reducción normalizada es cero. Se conservan ambas medidas originales. Una reducción negativa significa mayor coste; las bases no cambian.
 
-- `1402_combinatorics_optimized.cpp`: reducción de tiempo +0.00%;
+- `1402_combinatorics_optimized.cpp`: reducción de tiempo +93.33%;
   reducción de memoria +48.94%; base: `1402_combinatorics.cpp`.
 
 - `1402_combinatorics_optimized.java`: reducción de tiempo +0.00%;
@@ -95,13 +92,11 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Los [criterios comunes](../../RATING_CRITERIA.md) se aplican a todos los lenguajes. Se ignora memoria sólo estrictamente bajo 1024 KB; exactamente 1024 KB exige ambas métricas. Se excluyen tiempos rivales menores de 0.015 s y sólo nuestros tiempos usan ese suelo. Las cohortes normales exigen los diez primeros o el 15%, con empates y corte porcentual redondeado hacia arriba; las cohortes pequeñas del mismo compilador usan referencia y tolerancia de fluctuación.
 
-`1402_combinatorics_optimized.py`: puesto de tiempo 62/71 y de memoria 1/71 en esta muestra comparable.
+Comparaciones guardadas: ambas versiones C++ cumplen tiempo 1/47. Java optimizada usa 444 KB y cumple tiempo 20/162 (corte 25); la base incumple memoria 76/162. Go tiene tres rivales exactos: la tercera referencia da límites 0.046 s / 1338.60 KB, cumplidos por la base 0.031 s / 1176 KB. Python sencilla cumple tiempo 8/71; PyPy optimizada incumple tiempo 62/71 pese a memoria 1/71, por lo que mantiene el asterisco y la base cubre el lenguaje. Rust no tiene rivales del compilador actual pero sí dos resultados elegibles Rust 1.25: la comparación alternativa del mismo lenguaje da tiempo 3/3 a ambas y cumple los diez primeros. Es evidencia de clasificación, no una excepción por mejora ni una aprobación manual cualitativa.
 
-`1402_combinatorics_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Con N≤21, todas las variantes usan O(N) operaciones aritméticas de anchura acotada y O(1) enteros; 21·21! < 10²² acota el resultado. C++ usa enteros sin signo de 128 bits, Rust u128, Java BigInteger, Go math/big y Python enteros exactos. C++ sencillo construye una cadena decimal; el búfer optimizado aloja 22 cifras y el terminador. Java cambia Scanner por lectura directa de bytes; Python optimizada vacía antes de os._exit(0), y Rust optimizado usa E/S del entorno C. No cambia la recurrencia ni la complejidad asintótica.
 
 ## Soluciones
 
