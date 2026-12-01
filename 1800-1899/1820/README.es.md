@@ -12,6 +12,8 @@ Hay que freír ambos lados de n filetes, un minuto por lado, en una
 sartén que admite como mucho k filetes a la vez. Hallar el menor número
 de minutos.
 
+Límite de tiempo: 0.5 segundos. Límite de memoria: 64 MB.
+
 ## Entrada
 
 n y k (1 ≤ n, k ≤ 1000).
@@ -31,7 +33,7 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-3 2
+4 3
 ```
 
 Salida:
@@ -42,46 +44,35 @@ Salida:
 
 ## Solución
 
-Hay 2n lados y cada minuto se fríen como mucho k, así que hacen falta
-al menos ⌈2n/k⌉ minutos; y los dos lados de un filete no pueden
-freírse en el mismo minuto, así que al menos 2. La respuesta es
-max(2, ⌈2n/k⌉), y se alcanza: se listan los lados como cara 1, …,
-cara n, dorso 1, …, dorso n y cada minuto se fríen los k siguientes.
-Con n ≥ k los dos lados de un filete distan n en la lista y nunca
-coinciden en un minuto; con n < k ambos lados caben en dos minutos de
-todos modos. `O(1)`.
+Hay 2n caras y se fríen como máximo k por minuto, así que hacen falta al menos⌈2n/k⌉minutos. Las dos caras de un filete deben ocupar minutos distintos: al menos dos. Ambas cotas son alcanzables:
 
-En el ejemplo: caras 1 y 2, luego dorso 1 con cara 3, luego dorsos 2
-y 3: tres minutos.
+- Si n<k, freír los n frentes en el minuto 1 y los n dorsos en el minuto 2. No dividir aquí la lista combinada en grupos de k: podría poner ambas caras de un filete en el mismo minuto.
+- Si n≥k, listar frentes 1…n seguidos de dorsos 1…n y tomar grupos consecutivos de hasta k caras. Las dos caras de un filete distan n posiciones, al menos k, y nunca comparten grupo; el dorso va después del frente. Son exactamente⌈2n/k⌉minutos, ya al menos dos. n=k da dos grupos completos.
 
-Trampas:
+La respuesta es max(2,⌈2n/k⌉), con techo entero(2n+k−1)/k. No se usa coma flotante ni se almacena la planificación: los programas solo imprimen el número.
 
-- freír tandas completas de k filetes durante dos minutos desperdicia
-  la sartén: 3 filetes en una sartén para 2 tardan 3 minutos, no 4;
-- con k ≥ 2n la cota ⌈2n/k⌉ vale 1, pero un filete sigue necesitando
-  dos minutos.
+En el ejemplo propio n=4, k=3: frentes 1,2,3; luego frente 4 y dorsos 1,2; finalmente dorsos 3,4. Tres minutos alcanzan la cota; freír tandas completas por separado requeriría cuatro.
+
+Precauciones: n=2, k=3 pondría frente 1 y dorso 1 en el primer grupo combinado, por lo que se necesita el caso explícito de dos minutos. Aun con capacidad≥2n las caras no pueden freírse simultáneamente. Para 1≤n, k≤1000 el numerador 2n+k−1≤2999 y la respuesta 2..2000 caben en todos los tipos enteros usados. Aritmética O(1), lectura de Ibytes O(I); Rust y ambos Python retienen toda la entrada, O(I), los demás leen incrementalmente. Las tablas usan O(1) para el dominio fijo acotado.
 
 ## Soluciones optimizadas
 
-`1820_math_optimized.py`. Python conserva max(2,ceil(2N/K)). Si N<=K, dos minutos son necesarios y suficientes; si no, el techo ya es al menos tres y calcula (2*N+K-1)//K sin max. Las dos caras siguen necesitando minutos distintos. Entrada binaria, una escritura directa y salida dentro de main sustituyen print/flush y limpieza normal. No introduce tablas ni otro algoritmo de planificación. Tiempo y estado auxiliar O(1) en los límites indicados; conserva las bases.
+Todos conservan la misma cota matemática; las versiones optimizadas cambian lectura, salida o cierre del intérprete. Se conservan las bases.
 
-Accepted exacto Python 3.12 x64 #11327556: 0.078 s / 736 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 22/591, memoria 583/591. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11324829 (PyPy 3.10 x64) era 0.125 s / 216 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+- Python usa cooking_time(n, k):2 si n≤k, en otro caso(2n+k−1)//k. Lee bytes con open(0), hace una escritura os.write y después os._exit(0); la escritura ya ocurrió y no usa print con búfer. CPython 3.12 Accepted 11327556:0.078 s/736 KB, básico 11290246:0.093 s/348 KB. Un solo tic no demuestra aceleración reproducible; la memoria aumenta.
+- Java usa minutes(n, k)=max(2,(2n+k−1)/k), arreglo de entrada 256 bytes, salida 128 ytemporal decimal 20, en vez de Scanner/formato general. Respuesta más salto de línea: máximo cinco bytes. Accepted 11327469:0.109 s/400 KB, básico 11290247:0.140 s/1608 KB.
+- C++ sustituye scanf/printf por conversiones getchar/putchar y un temporal de 20dígitos; calcula el mismo techo con enteros de 64 bits con signo. Accepted 11325061:0.015 s/72 KB frente al básico 11303517:0.031 s/124 KB.
+- Go sustituye fmt por os.File portable, arreglos de 4096 bytes para entrada/salida, temporal de 20dígitos e `int64`. Accepted 11328310:0.031 s/824 KB frente al básico 11290244:0.046 s/1076 KB. El bucle de escritura vacía el búfer completo.
 
-- `1820_math_optimized.py`: 0.078 s / 736 KB; base didáctica conservada `1820_math.py`: 0.093 s / 348 KB.
+Cada par tiempo/memoria sigue ligado a su fuente Accepted intacto; no se trasladan veredictos nuevos ni mínimos históricos a otro archivo.
 
-`1820_math_optimized.java`. Java conserva max(2,ceil(2N/K)), calculado exactamente como max(2,(2*N+K-1)/K). Cada filete necesita dos minutos distintos y la sartén procesa como máximo K de las 2N caras por minuto. Se conservan la justificación matemática y la base didáctica. Búferes fijos de bytes y salida decimal directa sustituyen las llamadas por carácter y el formato general. En los límites indicados, tiempo y espacio auxiliar O(1).
+## Notas por lenguaje
 
-Accepted exacto Java 1.8 #11327469: 0.109 s / 400 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 53/779, memoria 1/779. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303779 era 0.125 s / 348 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Se aplican los [criterios de clasificación](../../RATING_CRITERIA.md) comunes, sin una meta separada de primer puesto. Bajo 1024 KB solo cuenta el tiempo; en otro caso ambas métricas. Rigen los diez primeros o 15%superior y la regla de referencia/tic para pocas entradas del compilador exacto. Los marcadores no cambian.
 
-- `1820_math_optimized.java`: 0.109 s / 400 KB; base didáctica conservada `1820_math.java`: 0.14 s / 1608 KB.
+En caché, Python compacto tiene tiempo 22/591y memoria 583/591;736 KB excluyen memoria y pasa por tiempo. Java compacto tiene tiempo 53/779y memoria 1/779;400 KB también excluyen memoria y 53está en el 15%superior. No necesitan asterisco por no ser primeros. C++ compacto tiene tiempo 1/494 yGo compacto 6/12, ambos bajo 1024 KB. Rust conserva un único básico: dos rivales exactosRust 1.75 dan segunda referencia 11189088 de 0.031 s, con límite de un tic 0.046 s; nuestros 0.031 s/228 KB pasan por tiempo. No hace falta duplicarlo con optimized. Las bases más lentas de otros lenguajes se conservan por claridad.
 
-`1820_math_optimized.cpp`. Conserva max(2,ceil(2N/K)): cada filete necesita dos minutos distintos y caben como máximo K de las 2N caras por minuto. La conversión explícita de bytes de C sustituye el formato entero, usando intermedios de 64 bits con signo para redondear hacia arriba exactamente. Tiempo y estado auxiliar O(1).
-
-Frente a `1820_math.cpp`: tiempo 0.031 s → 0.015 s; memoria 124 KB → 72 KB.
-
-`1820_math_optimized.go`. Mantiene la misma cota y construcción de cocción. Flujos portátiles de bytes os.File y búferes acotados sustituyen fmt; calcula el techo con int64. Solo retiene las dos entradas y la respuesta, con O(1) tiempo y almacenamiento auxiliar fijo.
-
-Frente a `1820_math.go`: tiempo 0.046 s → 0.031 s; memoria 1076 KB → 824 KB.
+Ambos Python leen toda la entrada aunque solo hay dos valores; Rust conserva String y valores analizados. Java básico usa Scanner; C++/Go/Java compactos usan búferes fijos. Las pruebas locales, incluso con la salida inmediata Python interceptada, no miden tiempo del juez.
 
 ## Soluciones
 

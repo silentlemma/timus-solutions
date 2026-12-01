@@ -12,6 +12,8 @@ A cook must fry both sides of n steaks, one minute per side, on a pan
 that holds at most k steaks at a time. Find the least number of
 minutes.
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 ## Input
 
 n and k (1 ≤ n, k ≤ 1000).
@@ -31,7 +33,7 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-3 2
+4 3
 ```
 
 Output:
@@ -42,45 +44,35 @@ Output:
 
 ## Solution
 
-There are 2n sides and each minute fries at most k of them, so at
-least ⌈2n/k⌉ minutes are needed; and a steak cannot have both sides
-fried in the same minute, so at least 2. The answer is
-max(2, ⌈2n/k⌉), and it is reachable: list the sides as front 1, …,
-front n, back 1, …, back n and fry the next k of them each minute. For
-n ≥ k the two sides of a steak are n apart in the list and never share
-a minute; for n < k both sides fit in two minutes anyway. `O(1)`.
+There are 2n sides and at most k can be fried in one minute, so at least ⌈2n/k⌉ minutes are needed. The two sides of any one steak must use different minutes, so at least two minutes are needed. These lower bounds are simultaneously attainable:
 
-In the example: fronts 1 and 2, then back 1 with front 3, then backs 2
-and 3: three minutes.
+- If n<k, fry all n fronts in minute 1 and all n backs in minute 2. Do not group the combined front/back list into k-sized chunks in this case: that could put both sides of a steak in one minute.
+- If n≥k, list fronts 1…n followed by backs 1…n, and fry consecutive groups of at most k sides. Matching sides are n positions apart, at least k, so they cannot belong to the same group. Each back comes after its front. The schedule takes exactly ⌈2n/k⌉ minutes, which is already at least two. Equality n=k also gives two full groups.
 
-Pitfalls:
+Thus the answer is max(2,⌈2n/k⌉). Compute the ceiling with integer division (2n+k−1)/k; no floating point or schedule storage is needed. The actual programs only print the count.
 
-- frying whole batches of k steaks for two minutes each wastes the
-  pan: 3 steaks on a pan for 2 take 3 minutes, not 4;
-- when k ≥ 2n the bound ⌈2n/k⌉ is 1, but a steak still needs two
-  minutes.
+In the own example n=4, k=3, fry fronts 1,2,3; then front 4 and backs 1,2; then backs 3,4. This takes three minutes, matching the lower bound; frying complete batches separately would take four.
+
+Pitfalls: for n=2, k=3 the unqualified combined list puts front 1 and back 1 into its first group, so use the explicit two-minute branch. A capacity at least 2n still cannot cook both sides simultaneously. With 1≤n, k≤1000 the numerator 2n+k−1≤2999 and the answer is between 2 and 2000, safely within every integer type used. Arithmetic needs O(1) time/state. Scanning I input bytes costs O(I); Rust and both Python versions retain the input and use O(I) input storage, while other versions read incrementally. Tables use O(1) for the fixed bounded input domain.
 
 ## Optimized solutions
 
-`1820_math_optimized.py`. Python keeps max(2,ceil(2N/K)). If N<=K, two minutes suffice and are necessary; otherwise the ceiling is already at least three, so compute (2*N+K-1)//K directly without max. Both sides of a steak still require different minutes. Use binary integer input and one raw output write, then exit inside main instead of print/flush and normal interpreter cleanup. No table or changed scheduling algorithm is introduced. Time and auxiliary state are O(1) under the bounded input domain; teaching sources remain.
+All versions use the same mathematical bound; the distinct optimized programs change parsing, output or runtime shutdown. Preserve the teaching sources.
 
-Exact-source Python 3.12 x64 Accepted #11327556: 0.078 s / 736 KB. Saved 2026-11-20 compiler-cohort comparison: time 22/591, memory 583/591. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11324829 (PyPy 3.10 x64) was 0.125 s / 216 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+- Python uses cooking_time(n, k): return 2 for n≤k, otherwise integer ceiling (2n+k−1)//k. It reads raw binary input with open(0), writes the encoded answer once with os.write, then calls os._exit(0). The raw write precedes exit; buffered print is not used. Selected exact-source CPython 3.12 Accepted#11327556 is 0.078 s/736 KB; teaching#11290246 is 0.093 s/348 KB. These paired observations do not prove a reproducible one-tick acceleration, and memory increases.
+- Java uses minutes(n, k)=max(2,(2n+k−1)/k), a 256-byte refill array,128-byte output array and 20-byte decimal scratch, instead of Scanner/general output. The answer needs at most five bytes including newline. Selected Accepted#11327469 is 0.109 s/400 KB; teaching#11290247 is 0.140 s/1608 KB.
+- C++ replaces scanf/printf conversions with getchar/putchar parsing/formatting and a 20-digit scratch array. It computes the same ceiling in signed 64-bit variables. Selected Accepted#11325061 is 0.015 s/72 KB versus teaching#11303517 at 0.031 s/124 KB.
+- Go replaces fmt with portable os.File reads/writes,4096-byte input/output arrays, a 20-digit scratch array and `int64` arithmetic. Selected Accepted#11328310 is 0.031 s/824 KB versus teaching#11290244 at 0.046 s/1076 KB. The output loop completes the buffered write.
 
-- `1820_math_optimized.py`: 0.078 s / 736 KB; retained teaching base `1820_math.py`: 0.093 s / 348 KB.
+Each time/memory pair belongs to its own unchanged Accepted source. No new verdict or historical best measurement is transferred to another file.
 
-`1820_math_optimized.java`. Java keeps max(2,ceil(2N/K)), evaluated exactly as max(2,(2*N+K-1)/K). Every steak requires two different minutes, and the pan handles at most K of the 2N sides per minute. The existing mathematical argument and teaching solution are unchanged. Fixed byte buffers and raw decimal output replace per-character stream calls and general formatting. Under the stated bounded inputs, time and auxiliary space stay O(1).
+## Language notes
 
-Exact-source Java 1.8 Accepted #11327469: 0.109 s / 400 KB. Saved 2026-11-20 compiler-cohort comparison: time 53/779, memory 1/779. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303779 was 0.125 s / 348 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Use the shared [rating criteria](../../RATING_CRITERIA.md), with no separate first-place requirement. Compare only time below 1024 KB, and both metrics otherwise; ordinary top 10 or top 15% and the prescribed sparse exact-compiler reference/tick rule apply. Current row markers remain unchanged.
 
-- `1820_math_optimized.java`: 0.109 s / 400 KB; retained teaching base `1820_math.java`: 0.14 s / 1608 KB.
+In the cached snapshot, compact Python has time 22/591 and memory 583/591, but 736 KB excludes memory: it passes by time. Compact Java has time 53/779 and memory 1/779;400 KB again means time only, and 53 is within the top 15%. Neither requires an asterisk for failing to rank first. Compact C++ is time 1/494 below 1024 KB, compact Go time 6/12 below 1024 KB. Rust has one retained simple source: with two exact Rust 1.75 rivals the second reference#11189088 at 0.031 s gives the one-tick allowance 0.046 s; our 0.031 s/228 KB passes time alone. No duplicate Rust optimized file is needed. Slower teaching versions in the other languages remain for clarity.
 
-`1820_math_optimized.cpp`. Retain max(2,ceil(2N/K)): a steak needs two distinct minutes and at most K of the 2N sides fit per minute. Explicit C byte conversion replaces formatted integer scanning/printing; signed 64-bit intermediates compute the ceiling exactly. Time and auxiliary state remain O(1).
-
-Compared with `1820_math.cpp`: time 0.031 s → 0.015 s; memory 124 KB → 72 KB.
-
-`1820_math_optimized.go`. Keep the same frying bound and construction. Portable os.File byte streams and bounded input/output buffers replace fmt scanning and printing; the ceiling uses int64 arithmetic. Only the two inputs and the answer are retained, so the algorithm uses O(1) time and fixed auxiliary storage.
-
-Compared with `1820_math.go`: time 0.046 s → 0.031 s; memory 1076 KB → 824 KB.
+Both Python sources read the complete input, even though only two values matter. Rust stores a String plus parsed values; teaching Java uses Scanner. Compact C++/Go/Java use fixed parsing/output storage. Local correctness tests, including intercepted Python exit tests, are not judge-time evidence.
 
 ## Solutions
 
