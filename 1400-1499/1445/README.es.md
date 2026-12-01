@@ -26,6 +26,10 @@ N y luego los tamaños de los grupos.
 
 El mejor y el peor número de regalos preparados.
 
+## Evaluación
+
+Se compara exactamente toda la salida tras quitar sólo espacio en blanco final. Imprimir los conteos mejor y peor como dos enteros decimales separados por un espacio; espacios iniciales o tokens extra fallan.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -70,7 +74,11 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Go y Java leen una vez el tamaño de cada grupo y solo guardan la suma y el máximo. Escriben las dos respuestas sin formato genérico.
+La aprobación cualitativa anterior de `1445_math_optimized.go` se ha revalidado individualmente frente a `1445_math.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
+Las bases Go y Java ya calculan suma/máximo y la misma fórmula. Go cambia fmt.Scan por ScanWords sobre lector syscall y acumulación de dígitos; salida mediante strconv.AppendInt en arreglo fijo y escritura syscall. Java cambia Scanner por análisis de dígitos BufferedInputStream e imprime los dos enteros por separado, evitando concatenar la cadena de respuesta. Cambia E/S, no el algoritmo matemático.
+
+Todas usan tiempo aritmético O(N). C++/Go/Java por flujo usan espacio algorítmico auxiliar O(1) y búferes acotados. Python/Rust sencillos retienen O(N) tamaños y I bytes de entrada. Python optimizado elimina la lista de enteros pero conserva tokens separados: espacio O(N+I), no constante. Salida de tamaño constante.
 
 Go lee una vez los tamaños de los grupos y calcula ambos límites con su suma y su máximo. Go 1.14 x64, envío 11322860. Tiempo 0,031 → 0,015 s, memoria 1080 → 424 KB.
 
@@ -83,6 +91,10 @@ Python convierte cada tamaño y actualiza la suma y el máximo en el momento, si
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11321765 · Go 1.14 x64 №11322086 · Rust 1.75 x64 №11321769 · Java 1.8 №11322087 · Python 3.12 x64 №11322088.
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md), ignorando memoria sólo estrictamente bajo 1024 KB. Go optimizado no tiene rivales elegibles: estrella significa ranking numérico desconocido, no fallo medido. Bytes de candidato/referencia intactos, sin renovar aprobación ni editar el registro privado.
 
 ## Soluciones
 
@@ -104,4 +116,4 @@ G++ 13.2 x64 №11321765 · Go 1.14 x64 №11322086 · Rust 1.75 x64 №11321769
 | [1445_math_optimized.java](1445_math_optimized.java) | Java 1.8 | math | O(N) | AC | 0.125 s | 376 KB | 11317352 |
 | [1445_math_optimized.py](1445_math_optimized.py) | Python 3.12 x64 | math | O(N) | AC | 0.093 s | 344 KB | 11317966 |
 
-\* Las soluciones marcadas aún pueden mejorar en la clasificación objetivo.
+\* Accepted; el ranking numérico sigue siendo desconocido por falta de rivales elegibles. La evaluación cualitativa separada del fuente concreto se describe arriba.

@@ -25,6 +25,10 @@ N, then the sizes of the companies.
 
 The best and the worst number of prepared gifts.
 
+## Checking
+
+Tests compare the complete output exactly after removing trailing whitespace only. Print the best and worst prepared-gift counts as two decimal integers separated by one space; leading whitespace or extra tokens do not pass.
+
 ## Examples
 
 ### Example 1
@@ -68,7 +72,9 @@ Pitfalls:
 
 ## Optimized solutions
 
-Go and Java read each company size once and keep only the total and the largest size. They write both answers without general-purpose formatting.
+The total/maximum scan and gift formula are already present in the simple Go and Java versions. Go replaces fmt.Scan with ScanWords over a syscall-backed reader and direct decimal accumulation; output uses strconv.AppendInt into a fixed array and syscall writes. Java replaces Scanner with BufferedInputStream digit parsing and prints the two integers separately, avoiding construction of the concatenated answer string. These are I/O changes, not a new mathematical algorithm.
+
+All versions take O(N) arithmetic time. C++/Go/Java scans use O(1) auxiliary algorithm storage plus bounded I/O buffers. Simple Python and Rust retain O(N) parsed sizes and I input bytes; optimized Python drops the integer list but still retains split input tokens, so its storage is O(N+I), not constant. The output has constant size.
 
 Go reads the groups once and computes both limits from their sum and maximum size. Go 1.14 x64, submission 11322860. Time 0.031 → 0.015 s, memory 1080 → 424 KB.
 
@@ -82,7 +88,13 @@ Python converts each size and updates the total and maximum as it goes, without 
 
 G++ 13.2 x64 №11321765 · Go 1.14 x64 №11322086 · Rust 1.75 x64 №11321769 · Java 1.8 №11322087 · Python 3.12 x64 №11322088.
 
+## Language notes
+
+The shared [criteria](../../RATING_CRITERIA.md) apply; memory is ignored only strictly below 1024 KB. Optimized Go has no eligible peer ranking, so its star means unknown numeric qualification rather than measured failure.
+
 ## Solutions
+
+The earlier qualitative approval of `1445_math_optimized.go` has been individually revalidated against `1445_math.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -102,4 +114,4 @@ G++ 13.2 x64 №11321765 · Go 1.14 x64 №11322086 · Rust 1.75 x64 №11321769
 | [1445_math_optimized.java](1445_math_optimized.java) | Java 1.8 | math | O(N) | AC | 0.125 s | 376 KB | 11317352 |
 | [1445_math_optimized.py](1445_math_optimized.py) | Python 3.12 x64 | math | O(N) | AC | 0.093 s | 344 KB | 11317966 |
 
-\* The marked solutions can improve their target rankings.
+\* Accepted; optimized Go has unknown numeric ranking and earlier statement review pending revalidation.
