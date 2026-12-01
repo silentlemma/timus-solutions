@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "2046_implementation.cpp",
   "cases": [
-    { "name": "001", "example": true, "note": "official example" },
+    { "name": "001", "example": true, "note": "own six-course schedule: exact ten-column fits, two wrapped cells, fully empty second lesson and padded neighbors" },
     { "name": "002", "note": "a single ten-letter word fills the first cell without right padding" },
     { "name": "003", "note": "two words including their separator fit exactly in ten columns" },
     { "name": "004", "note": "an eleven-character two-word name must wrap despite ten letters in total" },

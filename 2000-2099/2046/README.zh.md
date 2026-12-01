@@ -20,47 +20,41 @@
 
 ## 评测方式
 
-输出逐字符精确比较，只有最后的换行可以不同。
+本地 exact 模式先忽略完整输出末尾的所有空白字符，再逐字符精确比较其余内容。内部填充空格、换行及边界位置仍然重要，并非词元比较。程序输出带最后换行的标准表格。
 
 ## 样例
 
 ```
-9
-Physics
-Thursday 3
-Maths
-Tuesday 1
-Chemistry
+6
+Stone Music
 Thursday 1
-Physical education
-Saturday 2
-Astronomy
-Saturday 4
-Urban geography
+Copper Garden
 Tuesday 4
-History
+Orbit
 Saturday 1
-Modeling
-Thursday 2
-Biology
+Linear Art
+Tuesday 1
+Quiet Maps
+Saturday 3
+Ink
 Thursday 4
 ```
 
 ```
 +----------+----------+----------+
-|Maths     |Chemistry |History   |
+|Linear Art|Stone     |Orbit     |
+|          |Music     |          |
 +----------+----------+----------+
-|          |Modeling  |Physical  |
-|          |          |education |
+|          |          |          |
 +----------+----------+----------+
-|          |Physics   |          |
+|          |          |Quiet Maps|
 +----------+----------+----------+
-|Urban     |Biology   |Astronomy |
-|geography |          |          |
+|Copper    |Ink       |          |
+|Garden    |          |          |
 +----------+----------+----------+
 ```
 
-第一行三个名称都只占一行。第二行的 `Physical education` 放不进十列，需要 `Physical` 和 `education` 两行，因此整个课次行变成两行，星期二空单元格和 `Modeling` 的第二行补空格。`Urban geography` 同理使最后一个课次行占两行。课程仍位于指定星期和课次。
+第一课次 Linear Art 恰好占十字符，Stone Music 换成两行，Orbit 一行。完全空的第二课次仍保留一行内容。Quiet Maps 正好放入第三课次星期六格。第四课次 Copper Garden 在 Ink 旁换行；所有较短及缺失邻格补空格至同一高度。
 
 ## 解法
 
@@ -76,7 +70,7 @@ Thursday 4
 
 C++、Go 保持贪心换行，但直接写入定长字符格：四节、三天、至多五行、宽十，仅 600 个填空格字符。每行高度从一开始，随换行增加；每个词只复制一次到最终位置。复用 35 字节输出行及边框。单词与填充空格共用格数组。整行读取课程名，保留大小写、空行和所有右侧空格。输入 L 字节、输出 B 字节时，时间 O(L+B)。表格和行缓冲区大小固定。C++ 逐名读取、逐行输出。Go 通过标准句柄将输入读入 1024 字节缓冲区，收集至多 875 字节结果后写出。Java、Python 和 Rust 复用达标基础版。
 
-已通过评测的基础实现 [2046_implementation.java](2046_implementation.java), [2046_implementation.py](2046_implementation.py), [2046_implementation.rs](2046_implementation.rs) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+简单 Java、Python、Rust 已满足快速位置，无需复制。三者内存均小于 1024 KB，仅比较时间。Java #11328370（0.093 秒／524 KB）时间 4/35。Python #11293472（0.078 秒／536 KB）有八个精确 CPython 3.12 对手，第三个 #11073117（0.078 秒／732 KB）给出强制时间上限 0.093 秒。Rust #11293480（0.015 秒／232 KB）有一个精确 Rust 1.75 对手 #11025015（0.031 秒／136 KB），上限 0.046 秒。两者满足规定的参考及刻度比较，不能用语言族名次替代；删除过时星号。C++ 基础／优化时间均为 1/30，内存 436/112 KB 豁免。Go 无当前对手，明确回退到两个 Go 1.3 提交：基础（0.031 秒／1112 KB）时间 3/3、内存 1/3，均满足通常前十；优化（0.015 秒／276 KB）时间 1/3、内存豁免。旧 Go 对手不会形成精确 Go 1.14 参考。七个 Accepted 行均满足统一[排名标准](../../RATING_CRITERIA.md)。
 
 ## 各语言说明
 
@@ -91,8 +85,8 @@ C++、Go 保持贪心换行，但直接写入定长字符格：四节、三天�
 | [2046_implementation.cpp](2046_implementation.cpp) | G++ 13.2 x64 | implementation | O(L+WCH) | AC | 0.015 s | 436 KB | 11293468 |
 | [2046_implementation.go](2046_implementation.go) | Go 1.14 x64 | implementation | O(L+WCH) | AC | 0.031 s | 1112 KB | 11293471 |
 | [2046_implementation.java](2046_implementation.java) | Java 1.8 | implementation | O(L+WCH) | AC | 0.093 s | 524 KB | 11328370 |
-| [2046_implementation.py](2046_implementation.py) \* | Python 3.12 x64 | implementation | O(L+WCH) | AC | 0.078 s | 536 KB | 11293472 |
-| [2046_implementation.rs](2046_implementation.rs) \* | Rust 1.75 x64 | implementation | O(L+WCH) | AC | 0.015 s | 232 KB | 11293480 |
+| [2046_implementation.py](2046_implementation.py) | Python 3.12 x64 | implementation | O(L+WCH) | AC | 0.078 s | 536 KB | 11293472 |
+| [2046_implementation.rs](2046_implementation.rs) | Rust 1.75 x64 | implementation | O(L+WCH) | AC | 0.015 s | 232 KB | 11293480 |
 
 ### 优化版本
 
@@ -100,5 +94,3 @@ C++、Go 保持贪心换行，但直接写入定长字符格：四节、三天�
 |---|---|---|---|---|---|---|---|
 | [2046_implementation_optimized.cpp](2046_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(L+B) | AC | 0.015 s | 112 KB | 11315447 |
 | [2046_implementation_optimized.go](2046_implementation_optimized.go) | Go 1.14 x64 | implementation | O(L+B) | AC | 0.015 s | 276 KB | 11315843 |
-
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。

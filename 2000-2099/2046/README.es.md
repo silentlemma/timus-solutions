@@ -38,53 +38,41 @@ líneas, como máximo 25.
 
 ## Evaluación
 
-La salida se compara exactamente, carácter a carácter; solo puede
-diferir el último salto de línea.
+El modo exact local ignora todos los caracteres de espacio en blanco al final de la salida completa y compara exactamente los demás. El relleno interno, los saltos y los bordes siguen siendo significativos; no es comparación por tokens. Los programas emiten la tabla canónica con salto final.
 
 ## Ejemplos
 
 ```
-9
-Physics
-Thursday 3
-Maths
-Tuesday 1
-Chemistry
+6
+Stone Music
 Thursday 1
-Physical education
-Saturday 2
-Astronomy
-Saturday 4
-Urban geography
+Copper Garden
 Tuesday 4
-History
+Orbit
 Saturday 1
-Modeling
-Thursday 2
-Biology
+Linear Art
+Tuesday 1
+Quiet Maps
+Saturday 3
+Ink
 Thursday 4
 ```
 
 ```
 +----------+----------+----------+
-|Maths     |Chemistry |History   |
+|Linear Art|Stone     |Orbit     |
+|          |Music     |          |
 +----------+----------+----------+
-|          |Modeling  |Physical  |
-|          |          |education |
+|          |          |          |
 +----------+----------+----------+
-|          |Physics   |          |
+|          |          |Quiet Maps|
 +----------+----------+----------+
-|Urban     |Biology   |Astronomy |
-|geography |          |          |
+|Copper    |Ink       |          |
+|Garden    |          |          |
 +----------+----------+----------+
 ```
 
-Los tres nombres de la primera fila ocupan una línea. En la segunda,
-`Physical education` no cabe en diez columnas y se divide en `Physical`
-y `education`. Toda esa fila pasa a dos líneas; el martes vacío y la
-segunda línea de `Modeling` se rellenan con espacios. `Urban geography`
-produce igualmente la segunda línea de la última fila. Cada curso
-conserva su día y clase.
+En la primera clase, Linear Art ocupa exactamente diez caracteres, Stone Music necesita dos líneas y Orbit una. La segunda clase, completamente vacía, conserva una línea de contenido. Quiet Maps cabe en el sábado de la tercera clase. Copper Garden se ajusta en la cuarta junto a Ink; las celdas vecinas más cortas o ausentes se rellenan hasta la misma altura.
 
 ## Solución
 
@@ -120,7 +108,7 @@ Aquí `L≤648` y la salida tiene como máximo 875 bytes.
 
 C++ y Go conservan el ajuste voraz, dibujando en celdas fijas: cuatro clases, tres días, cinco líneas como máximo y ancho diez requieren 600 caracteres. Alturas desde uno, cada palabra copiada una vez a su lugar final; se reutilizan línea y borde de 35 bytes. Las palabras y el relleno comparten el arreglo de celdas. Leer nombres enteros y conservar mayúsculas, filas vacías y espacios finales. Con L bytes de entrada y B de salida, el tiempo es O(L+B). La cuadrícula y el búfer de línea tienen tamaño fijo. C++ lee un nombre y escribe una línea cada vez. Go lee del manejador estándar en un búfer de 1024 bytes y reúne hasta 875 bytes de salida antes de escribirlos. Java, Python y Rust reutilizan sus bases admitidas.
 
-Las implementaciones base aceptadas [2046_implementation.java](2046_implementation.java), [2046_implementation.py](2046_implementation.py), [2046_implementation.rs](2046_implementation.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Las bases Java, Python y Rust ya cubren sus posiciones rápidas sin copias. Las tres usan menos de 1024 KB y solo requieren tiempo. Java #11328370 (0.093 s / 524 KB) tiene tiempo 4/35. Python #11293472 (0.078 s / 536 KB) tiene ocho rivales exactos CPython 3.12: el tercero #11073117 (0.078 s / 732 KB) fija el límite obligatorio 0.093 s. Rust #11293480 (0.015 s / 232 KB) tiene un rival exacto Rust 1.75 #11025015 (0.031 s / 136 KB), límite 0.046 s. Ambos cumplen las comparaciones prescritas de referencia/tick; los puestos de familia no las sustituyen. Se eliminan sus asteriscos obsoletos. C++ base/optimizado tienen tiempo 1/30, memorias 436/112 KB exentas. Go carece de rivales actuales y recurre explícitamente a dos envíos Go 1.3: base (0.031 s / 1112 KB), tiempo 3/3 y memoria 1/3, cumple ambas comprobaciones ordinarias de diez primeros; optimizado (0.015 s / 276 KB), tiempo 1/3, tiene memoria exenta. Los rivales antiguos no crean referencia exacta Go 1.14. Las siete filas Accepted cumplen los [criterios compartidos](../../RATING_CRITERIA.md).
 
 ## Notas por lenguaje
 
@@ -135,8 +123,8 @@ Go original usa scanner; C++/Go nuevos leen nombres completos y celdas fijas. Co
 | [2046_implementation.cpp](2046_implementation.cpp) | G++ 13.2 x64 | implementation | O(L+WCH) | AC | 0.015 s | 436 KB | 11293468 |
 | [2046_implementation.go](2046_implementation.go) | Go 1.14 x64 | implementation | O(L+WCH) | AC | 0.031 s | 1112 KB | 11293471 |
 | [2046_implementation.java](2046_implementation.java) | Java 1.8 | implementation | O(L+WCH) | AC | 0.093 s | 524 KB | 11328370 |
-| [2046_implementation.py](2046_implementation.py) \* | Python 3.12 x64 | implementation | O(L+WCH) | AC | 0.078 s | 536 KB | 11293472 |
-| [2046_implementation.rs](2046_implementation.rs) \* | Rust 1.75 x64 | implementation | O(L+WCH) | AC | 0.015 s | 232 KB | 11293480 |
+| [2046_implementation.py](2046_implementation.py) | Python 3.12 x64 | implementation | O(L+WCH) | AC | 0.078 s | 536 KB | 11293472 |
+| [2046_implementation.rs](2046_implementation.rs) | Rust 1.75 x64 | implementation | O(L+WCH) | AC | 0.015 s | 232 KB | 11293480 |
 
 ### Optimizadas
 
@@ -144,5 +132,3 @@ Go original usa scanner; C++/Go nuevos leen nombres completos y celdas fijas. Co
 |---|---|---|---|---|---|---|---|
 | [2046_implementation_optimized.cpp](2046_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(L+B) | AC | 0.015 s | 112 KB | 11315447 |
 | [2046_implementation_optimized.go](2046_implementation_optimized.go) | Go 1.14 x64 | implementation | O(L+B) | AC | 0.015 s | 276 KB | 11315843 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
