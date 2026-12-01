@@ -16,13 +16,19 @@ segundo más, para ponerla en una pata derecha descalza o, si todas las
 derechas están calzadas, para tirarla. Luego se calzan las patas
 derechas de la misma forma. ¿Cuántos segundos tarda en el peor caso?
 
+Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
+
 ## Entrada
 
-a y b (40 ≤ a, b ≤ 100).
+Una línea con enteros a y b (40≤a,b≤100), cantidades disponibles de zapatillas izquierdas y derechas.
 
 ## Salida
 
 El número de segundos en el peor caso.
+
+## Evaluación
+
+El manifiesto usa tokens: compara literalmente los tokens separados por blancos. Se requiere un entero; blancos extremos o finales de línea pueden variar, pero no son equivalentes un token extra, cero inicial, signo más o sufijo decimal. Una exploración independiente de estados reconstruye el peor coste y un orden realizable para cada una de 61²=3721 entradas, y valida las respuestas fijas y generadas contra ese modelo, no contra otra copia de la fórmula.
 
 ## Ejemplos
 
@@ -31,32 +37,27 @@ El número de segundos en el peor caso.
 Entrada:
 
 ```
-40 40
+42 40
 ```
 
 Salida:
 
 ```
-120
+123
 ```
-
-## Actualización de envíos aceptados
-
-Archivos actualizados: [1876_parsing_optimized.rs](1876_parsing_optimized.rs). Las tablas de soluciones muestran los nuevos Accepted correspondientes exactamente al código fuente de estos archivos. Las mediciones y posiciones comparativas anteriores pertenecen a versiones previas y se conservan como datos históricos. La auditoría en caché confirma implementaciones que cumplen los criterios en todos los lenguajes disponibles. Se conservan las versiones didácticas por su claridad; si un mismo archivo cubre también la versión rápida, debe cumplir el criterio de rendimiento.
 
 ## Solución
 
 Supongamos que salen k zapatillas derechas mientras se calzan las patas
-izquierdas; la fase izquierda cuesta 40 + 2k segundos. Si k ≥ 40, todas
+izquierdas; la fase izquierda cuesta 40 + 2 k segundos. Si k ≥ 40, todas
 las patas derechas ya están calzadas y la fase derecha queda vacía. El
-peor caso así saca primero las b derechas: 2b + 40 segundos. Si k < 40,
+peor caso así saca primero las b derechas: 2 b + 40 segundos. Si k < 40,
 la fase derecha puede sacar primero las a − 40 izquierdas sobrantes, a
 dos segundos cada una, y después las 40 − k derechas que faltan. El
-total es 2a + k, máximo con k = 39: 2a + 39. La respuesta es
-max(2b + 40, 2a + 39). `O(1)`.
+total es 2 a + k, máximo con k = 39: 2 a + 39. La respuesta es
+max(2 b + 40, 2 a + 39). `O(1)`.
 
-Con 40 zapatillas de cada tipo ambos caminos dan como mucho 120
-segundos.
+Nuestro a=42,b=40 da max(120,123)=123. Un peor orden:39 derechas,40 izquierdas,2 izquierdas sobrantes y la última derecha,78+40+4+1=123 segundos.
 
 Trampas:
 
@@ -67,29 +68,25 @@ Trampas:
   izquierda no pasa nada más;
 - con a = 41 y b = 40 ya gana el segundo caso: 121 frente a 120.
 
-La fórmula coincide con una búsqueda sobre todos los órdenes de sacar
-zapatillas para todas las entradas, y con una implementación aceptada
-independiente.
+La validación independiente usa un grafo acíclico de cantidades ya sacadas, no permutaciones factoriales de zapatillas individuales. Una arista toma izquierda o derecha por un segundo, más otro si es el lado incorrecto para la fase actual; se detiene cuando ambos grupos de 40 patas están calzados. Caminos más largos y secuencias reconstruidas cubren cada entrada, considerando todo patrón distinguible izquierda/derecha sin afirmar que se enumeró cada permutación.
+
+La fórmula, dos valores acotados y salida 120..240 requieren O(1) estado aritmético. Contando I bytes, el análisis tarda O(I), como indican las tablas. Python básico guarda una línea, Python compacto lee/divide toda la entrada binaria y Rust básico conserva String y vector de dos números: O(I) de entrada. Java Scanner tiene cota segura O(I) de búfer. C++/Go usan conversión acotada, Java compacto lee System.in byte a byte y Rust compacto usa 4096 bytes de entrada y 64 de salida fijos: espacio auxiliar O(1) para los dos enteros. Ninguna solución enumera órdenes en ejecución.
 
 ## Soluciones optimizadas
 
-`1876_math_optimized.py`. Conserva max(2*b+40, 2*a+39). Lee ambos enteros desde entrada binaria dentro de main, sin input() ni cambiar la fórmula. Estado aritmético O(1); leer y dividir L bytes cuesta O(L) tiempo/espacio. Conserva la fórmula didáctica.
+Python compacto conserva max(2*b+40,2*a+39), pero main usa sys.stdin.buffer.read().split() en lugar de input(). Sigue reteniendo O(I) entrada y termina normalmente, sin os._exit ni tabla. Accepted exacto 11302133 es 0.078 s/404 KB; base 11291001 es 0.093 s/376 KB, por lo que el par elegido es más rápido pero algo mayor. Rankings históricos no son nuevo envío ni garantía portátil.
 
-Reutiliza el fuente histórico exacto CPython 3.12 Accepted #11302133: 0.078 s / 404 KB. En el grupo comparable guardado el 2026-11-20: tiempo 1/114, memoria 48/114. Bajo 1024 KB, admisión estricta solo por tiempo, superada. El asterisco sigue la meta separada del lenguaje. Son medidas emparejadas de este fuente, no nuevo envío ni garantía portátil. Usa finalización normal del intérprete.
+Java sustituye Scanner por análisis directo byte a byte de System.in, manteniendo fórmula y println:0.140 s/1600 KB→0.109 s/412 KB. Rust nativo llama al entorno C de la plataforma, conserva números parciales entre recargas de 4096 bytes y emite dígitos desde 64 bytes en pila. Su iterador general admite signos/EOF, pero aquí solo se dan positivos 40..100. La salida tiene hasta tres dígitos y salto. Unix reintenta Interrupted y termina escrituras parciales; Windows configura descriptores 0/1 binarios.
 
-- `1876_math_optimized.py`: 0.078 s / 404 KB; base didáctica conservada `1876_math.py` (Python 3.12 x64): 0.093 s / 376 KB. Ambas medidas de la base quedan explícitas aunque una aumente.
+El Accepted actual exacto Rust 11330237 es 0.031 s/48 KB, igual a la tabla. El fuente anterior 11329209 con 0.031 s/44 KB es solo histórico, no se atribuye a los bytes actuales. Rust básico conservado 11303803 es 0.046 s/232 KB. Los ocho fuentes y comentarios sustanciales no cambian.
 
-La solución optimizada en Java analiza los números byte a byte desde
-`System.in` en lugar de usar `Scanner`: 0.109 s en lugar de 0.140 s y
-412 KB en lugar de 1600 KB.
+## Notas por lenguaje
 
-### Nuevas versiones aceptadas
+Todas las versiones usan la misma fórmula constante probada; solo cambian análisis, búferes y formato. C++, Go y Rust básicos ya cumplen y cubren familias sin copias idénticas. Java/Python básicos quedan didácticos y los compactos distintos aportan cobertura. Existe una única [meta de clasificación](../../RATING_CRITERIA.md), no una meta lingüística separada para marcadores: top 10 O top 15%, solo tiempo estrictamente bajo 1024 KB;1–10 exactos usan referencia primera/segunda/tercera indicada,15% y al menos un tick mostrado. Se excluyen tiempos ajenos inferiores a 0.015 s antes de elegir cohorte, declarando fallback antiguo si procede.
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+Caché C++ tiene 203 actuales: tiempo 1/204 a 128 KB pasa. Go dos exactos, segundo 10413440 a 0.031 s/1048 KB da 0.046 s/1205.20 KB; base 0.031 s/1076 KB pasa ambas, no hace falta copia Go. Java 287 actuales: base tiempo 182/288 memoria 132/288 falla, compacto tiempo 19/288 a 412 KB pasa top 15% solo tiempo.
 
-`1876_parsing_optimized.rs`. Los dos recuentos se convierten directamente desde entrada nativa acotada, conservando el máximo exacto de los dos peores casos. La salida decimal usa un pequeño búfer en pila. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
-
-Accepted #11329209 (Rust 1.75 x64): **0.031 s / 44 KB**. Comparación archivada: `1876_math.rs` (Rust 1.75 x64) — 0.046 s / 232 KB (#11303803).
+Python tiene 78 CPython exactos entre 113 rivales familiares actuales. Regla ordinaria: base tiempo 27/114 falla top 10/15%, compacto tiempo 1/114 a 404 KB pasa; memoria 48/114 no cuenta bajo 1024 KB, sin meta separada de primera memoria. Rust tiene un exacto 10673886 a 0.031 s/224 KB, límite por tick 0.046 s; base 0.046 s/232 KB y compacto 0.031 s/48 KB pasan solo tiempo. Compilador/Accepted/tiempo/memoria pertenecen a cada fuente, las cohortes guardadas no se presentan como nuevo corte calendario.
 
 ## Soluciones
 
@@ -97,16 +94,16 @@ Accepted #11329209 (Rust 1.75 x64): **0.031 s / 44 KB**. Comparación archivada:
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1876_math.cpp](1876_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 128 KB | 11303802 |
-| [1876_math.go](1876_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1076 KB | 11290999 |
-| [1876_math.java](1876_math.java) | Java 1.8 | math | O(1) | AC | 0.140 s | 1600 KB | 11291002 |
-| [1876_math.py](1876_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 376 KB | 11291001 |
-| [1876_math.rs](1876_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 232 KB | 11303803 |
+| [1876_math.cpp](1876_math.cpp) | G++ 13.2 x64 | math | O(I) | AC | 0.015 s | 128 KB | 11303802 |
+| [1876_math.go](1876_math.go) | Go 1.14 x64 | math | O(I) | AC | 0.031 s | 1076 KB | 11290999 |
+| [1876_math.java](1876_math.java) | Java 1.8 | math | O(I) | AC | 0.140 s | 1600 KB | 11291002 |
+| [1876_math.py](1876_math.py) | Python 3.12 x64 | math | O(I) | AC | 0.093 s | 376 KB | 11291001 |
+| [1876_math.rs](1876_math.rs) | Rust 1.75 x64 | math | O(I) | AC | 0.046 s | 232 KB | 11303803 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1876_math_optimized.java](1876_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 412 KB | 11303781 |
-| [1876_math_optimized.py](1876_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 404 KB | 11302133 |
-| [1876_parsing_optimized.rs](1876_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(1) | AC | 0.031 s | 48 KB | 11330237 |
+| [1876_math_optimized.java](1876_math_optimized.java) | Java 1.8 | math | O(I) | AC | 0.109 s | 412 KB | 11303781 |
+| [1876_math_optimized.py](1876_math_optimized.py) | Python 3.12 x64 | math | O(I) | AC | 0.078 s | 404 KB | 11302133 |
+| [1876_parsing_optimized.rs](1876_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(I) | AC | 0.031 s | 48 KB | 11330237 |
