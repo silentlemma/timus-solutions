@@ -87,6 +87,14 @@ tiene grado como mucho `k`. Una expresión postfija con `m` operandos tiene
 exactamente `m − 1` operaciones binarias, así que hacen falta al menos
 `(2N + 1) + 2N = 4N + 1` elementos. `O(N)`.
 
+Sea Q la longitud del texto emitido, incluidos índices decimales de
+coeficientes. Java/Python/Rust simples guardan la expresión: O(Q) espacio.
+Python añade O(N) referencias a tokens y Rust, O(I) bytes de entrada.
+C++/Go emiten en flujo con búferes acotados, estado del bucle y cifras
+temporales. El O(N) anterior cuenta tokens postfijos; serializar texto
+requiere O(Q) trabajo. En general Q=O(N log(N+1)); aquí cada índice
+tiene como máximo cuatro cifras.
+
 Detalles a tener en cuenta:
 
 - el coeficiente `ai` se escribe como el número `i`, no como `ai`;

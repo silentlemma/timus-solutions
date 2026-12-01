@@ -86,6 +86,14 @@ A postfix expression with `m` operands has exactly `m − 1` binary
 operations, so at least `(2N + 1) + 2N = 4N + 1` elements are needed.
 `O(N)`.
 
+Let Q be the emitted text length, including decimal coefficient indices.
+Simple Java/Python/Rust retain the expression and need O(Q) output space;
+Python also has O(N) token references, and Rust keeps O(I) input bytes.
+C++ and Go emit incrementally through bounded buffers, retaining only
+loop state and temporary decimal digits. The O(N) work above counts
+postfix tokens; serializing their decimal text requires O(Q) work. In
+general Q=O(N log(N+1)); here each index has at most four digits.
+
 Pitfalls:
 
 - the coefficient `ai` is written as the number `i`, not as `ai`;
