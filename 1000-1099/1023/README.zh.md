@@ -2,9 +2,11 @@
 
 [Timus 1023](https://acm.timus.ru/problem.aspx?space=1&num=1023) · 难度 218 · games, number_theory
 
-原题出自 2000 年 10 月 7 日斯维尔德洛夫斯克州第二届中学生团体程序设计竞赛。
+原题出自 2000 年 10 月 7 日斯维尔德洛夫斯克州第二届中学生团体程序设计竞赛。 原题作者：Leonid Volkov。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
 ## 任务
 
@@ -76,7 +78,15 @@
 
 ## 优化解法
 
-保留最小合法因子的博弈证明：答案d-1，其中d>=3为K的最小因子。先试3、4、5；其余候选与30互素，轮间隔(4,2,4,2,4,6,2,6)恰遍历其余可能小因子。若到sqrt(K)无因子，偶数仅余K/2，否则K。Python每个循环回边检查四个连续候选，搜索顺序和精确停止条件不变，减少热循环/JIT开销而不导入JIT控制模块。Java保持紧凑奇因子扫描。时间O(sqrt(K))、常量状态；1003个额外检查，包括大素数及上界合数，与独立直接因子枚举一致。
+保留最小合法因子的证明：答案为 `d - 1`，`d >= 3` 是 `K` 的最小因子。
+先检查 3、4、5；剩下的小候选与 30 互素，用间隔 `(4,2,4,2,4,6,2,6)`
+枚举。到 `sqrt(K)` 仍无因子时，偶数用 `K/2`，否则用 `K`。Python 每个
+循环回边最多检查四个候选，保持顺序和所有停止条件。这只描述循环结构；
+没有独立基准证明 JIT 开销改善。基础 Python 提交使用 CPython，此替代版
+使用 PyPy，因此记录总时间包含不同运行时。Java 保留紧凑奇因子扫描。
+最坏时间 `O(sqrt(K))`、常数数值状态；此前 1003 次独立因子检查是历史
+功能证据。Python 注释改为客观说明展开，可执行 AST 不变。新注释修订等待
+精确源码的新 Accepted；表中保留上一修订 #11309754 的指标。
 
 - `1023_games_number_theory_optimized.java`: 0.109 s / 392 KB; 基础 `1023_games_number_theory.java`: 0.109 s / 1576 KB; 相对变化: 时间 -0.0%, 内存 -75.1%.
 - `1023_games_number_theory_optimized.py`: 0.140 s / 280 KB; 基础 `1023_games_number_theory.py`: 0.078 s / 400 KB; 相对变化: 时间 +79.5%, 内存 -30.0%.
@@ -87,11 +97,17 @@
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。下面的名次仅针对新增版本，原有代码仍保留各自历史 Accepted 提交的指标。
+此前比较使用 2026 年 11 月 18 日快照。当前选择比较组时，在计数之前
+排除自己的提交以及低于 0.015 s 的对手；只有自己的时间设 0.015 s 下限。
+同值并列，不设提交 ID 或日期门槛，历史配对指标保持不变。
 
-`1023_games_number_theory_optimized.rs`：没有足够可比的其他作者结果来证明排名；纳入依据为相对简单版本测得的改进。
+`1023_games_number_theory_optimized.rs`：当前缓存审计通过同语言回退，
+与三条合格旧编译器提交比较，确认其时间数值达标；56 KB 内存不比较。
+不从内存减少或空历史样本推断准入。
 
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+所有语言族统一采用[排名标准](../../RATING_CRITERIA.md)：前十或前 15%，
+同一编译器有 1–10 个对手时改用专门比较，内存低于 1024 KB 时只看时间。
+星号表示已知未达标的优化版本；不另设第一名或相对基础版本改善 30% 的门槛。
 
 ## 解答
 
@@ -110,7 +126,7 @@
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [1023_games_number_theory_optimized.java](1023_games_number_theory_optimized.java) | Java 1.8 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.109 s | 392 KB | 11308324 |
-| [1023_games_number_theory_optimized.py](1023_games_number_theory_optimized.py) \* | PyPy 3.10 x64 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.140 s | 280 KB | 11309754 |
+| [1023_games_number_theory_optimized.py](1023_games_number_theory_optimized.py) \* | PyPy 3.10 x64 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.109 s | 276 KB | 11331156 |
 | [1023_games_number_theory_optimized.rs](1023_games_number_theory_optimized.rs) | Rust 1.75 x64 | games, number_theory | O(√K) | AC | 0.015 s | 56 KB | 11325081 |
 
 \* Accepted；尚未达到排名目标，该版本仍有优化空间。

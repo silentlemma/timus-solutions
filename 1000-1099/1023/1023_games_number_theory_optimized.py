@@ -18,7 +18,7 @@ else:
     divisor = FIRST_WHEEL_DIVISOR
     gap = 0
     answer = (buttons // 2 if buttons % 2 == 0 else buttons) - 1
-    # Four wheel checks per backedge avoid a hot tiny loop and its JIT cache.
+    # Check up to four consecutive wheel candidates per loop backedge.
     while divisor * divisor <= buttons:
         if divisor * divisor > buttons:
             break

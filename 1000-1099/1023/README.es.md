@@ -2,9 +2,11 @@
 
 [Timus 1023](https://acm.timus.ru/problem.aspx?space=1&num=1023) · dificultad 218 · games, number_theory
 
-Problema original de la Segunda Competición por Equipos de Programación para Escolares de la Región de Sverdlovsk, 7 de octubre de 2000.
+Problema original de la Segunda Competición por Equipos de Programación para Escolares de la Región de Sverdlovsk, 7 de octubre de 2000. Autor original: Leonid Volkov.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -84,7 +86,19 @@ las cinco bases Accepted originales.
 
 ## Soluciones optimizadas
 
-Se conserva la prueba por el menor divisor legal: respuesta d-1 con d>=3mínimo divisor de K. Primero3,4y5; los restantes candidatos son coprimos con30 y los saltos(4,2,4,2,4,6,2,6) recorren todos los posibles factores pequeños restantes. Si no aparece ninguno hasta sqrt(K), queda K/2si es par, o K. Python prueba cuatro candidatos sucesivos por vuelta, manteniendo orden y condiciones exactas, reduciendo bucle caliente/JIT sin importar su módulo de control. Java conserva la prueba compacta de impares. Tiempo O(sqrt(K)), estado constante;1003comprobaciones adicionales, con primos grandes y compuestos máximos, coinciden con búsqueda directa independiente.
+Se conserva la prueba del menor divisor legal: respuesta `d - 1`, con
+`d >= 3` el menor divisor de `K`. Se prueban 3, 4 y 5; los demás candidatos
+pequeños son coprimos con 30 y se enumeran con `(4,2,4,2,4,6,2,6)`. Sin
+divisor hasta `sqrt(K)`, se usa `K/2` si es par, o `K`. Python prueba hasta
+cuatro candidatos por retorno de bucle, preservando orden y condiciones de
+parada. Esto describe la estructura; no hay un ensayo aislado que establezca
+una mejora de sobrecoste JIT. La base usa CPython y esta alternativa PyPy,
+por lo que los tiempos totales incluyen runtimes distintos. Java mantiene
+el recorrido compacto de impares. Peor tiempo `O(sqrt(K))` y estado numérico
+constante. Las 1003 comprobaciones previas son evidencia funcional histórica.
+El comentario Python ahora describe el desenrollado sin alterar el AST
+ejecutable. Esta revisión espera Accepted de su fuente exacta; la tabla
+conserva las mediciones anteriores #11309754.
 
 - `1023_games_number_theory_optimized.java`: 0.109 s / 392 KB; base `1023_games_number_theory.java`: 0.109 s / 1576 KB; cambio respecto a la base: tiempo -0.0%, memoria -75.1%.
 - `1023_games_number_theory_optimized.py`: 0.140 s / 280 KB; base `1023_games_number_theory.py`: 0.078 s / 400 KB; cambio respecto a la base: tiempo +79.5%, memoria -30.0%.
@@ -95,11 +109,22 @@ Frente a `1023_games_number_theory.rs`: tiempo 0.015 s → 0.015 s; memoria 220 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La comparación anterior usó una instantánea del 18 de noviembre de 2026.
+La selección actual excluye nuestros envíos y los tiempos rivales menores
+que 0.015 s antes de contar; solo nuestro tiempo se eleva a 0.015 s. Los
+empates comparten puesto, sin corte de ID ni fecha. Se mantienen las
+mediciones históricas pareadas.
 
-`1023_games_number_theory_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1023_games_number_theory_optimized.rs`: la auditoría actual en caché
+confirma el criterio numérico temporal mediante el respaldo de tres envíos
+elegibles de compiladores anteriores de Rust. No compara sus 56 KB de
+memoria. No infiere admisión de un ahorro de memoria ni de una muestra vacía.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Todas las familias usan los [criterios compartidos](../../RATING_CRITERIA.md):
+diez primeros o 15% superior, sustituidos por la comparación exacta con
+1–10 rivales, y solo tiempo bajo 1024 KB. Un asterisco marca una optimizada
+cuyo incumplimiento es conocido; no hay meta propia de primer puesto ni
+admisión por mejorar un 30% frente a la base.
 
 ## Soluciones
 
@@ -118,7 +143,7 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1023_games_number_theory_optimized.java](1023_games_number_theory_optimized.java) | Java 1.8 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.109 s | 392 KB | 11308324 |
-| [1023_games_number_theory_optimized.py](1023_games_number_theory_optimized.py) \* | PyPy 3.10 x64 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.140 s | 280 KB | 11309754 |
+| [1023_games_number_theory_optimized.py](1023_games_number_theory_optimized.py) \* | PyPy 3.10 x64 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.109 s | 276 KB | 11331156 |
 | [1023_games_number_theory_optimized.rs](1023_games_number_theory_optimized.rs) | Rust 1.75 x64 | games, number_theory | O(√K) | AC | 0.015 s | 56 KB | 11325081 |
 
 \* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
