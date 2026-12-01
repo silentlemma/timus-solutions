@@ -6,6 +6,8 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 一个物体在时刻 s 进入线段，另有 n 个物体从另一端反向经过线段，
@@ -14,7 +16,7 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 
 ## 输入
 
-首先给出 n、t、s，其中 1 ≤ n ≤ 100、1 ≤ t ≤ 100、360 ≤ s ≤ 1200。
+第一行给出整数 n、t、s，其中 1 ≤ n ≤ 100、1 ≤ t ≤ 100、360 ≤ s ≤ 1200。
 接着给出 n 个严格递增的整数进入时刻：s−t < s₁ < … < sₙ < s+t。
 所有限制同时满足，因此输入中的 n 和 t 也必须能容纳这些不同的整数。
 
@@ -31,13 +33,15 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 ## 样例
 
 ```
-2 60 600
-600 630
+4 9 517
+509 516 517 525
 ```
 
 ```
-630.000000
-645.000000
+517.500000
+521.000000
+521.500000
+525.500000
 ```
 
 ## 解法
@@ -60,7 +64,7 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 这种格式完全精确，也不受小数点地区设置影响。不能只做整数除法丢掉余数。
 分子小于 2600，用 32 位整数即可。
 
-示例得到 `(600+600+60)/2=630` 和 `(600+630+60)/2=645`。
+自编样例的进入时刻 509、516、517、525 对应相遇 517.5、521、521.5、525.5。允许的进入窗口严格位于 508 与 526 之间，覆盖两种奇偶性及 s 前/同刻/之后进入。
 
 时间 `O(n)`，每次计算只需 `O(1)` 状态。
 保存输入词元或输出缓冲的实现，总空间为 `O(n)`。
@@ -69,11 +73,11 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 
 优化的 C++ 解法用 `scanf` 读入、用 `printf` 输出，而不是 `std::cin` 和
 `std::cout`，因此程序不需要 `iostream` 及其分配的内存；输出不变：
-{1902_math_optimized.cpp}。
+[1902_math_optimized.cpp](1902_math_optimized.cpp)。
 
 ### 实测改进
 
-每个优化版本均已获 Accepted，且相对同语言的基础版本，时间或内存至少降低 30%。基础源代码均保留。负的降低比例表示开销增加。星号只表示尚未达到排名目标。
+以下 Accepted 对记录实测取舍，并非准入规则。C++ 显示时间相同而内存更低。紧凑 Rust 内存更少，但显示时间更高；简单 Rust 保留。基础版已达标时无需同样的优化副本。
 
 - `1902_math_optimized.cpp`: 时间降低 +0.00%; 内存降低 +71.30%; 基础版本: `1902_math.cpp`.
 
@@ -83,13 +87,13 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 
 ## 各语言说明
 
-在 2026-10-31 的排名快照中，下列基础实现已达到时间和内存目标。保留现有基础解法文件；这些语言无需额外实现即可满足排名目标。
+L 为输入字节数，各版时间 O(L+n)，每次相遇的算术状态 O(1)。C++/Go 流式读取并逐个打印，对通常的有界长度数字，总工作空间 O(1)。Go 先读字符串，再由 strconv.Atoi 明确按十进制解析；fmt.Fscan 直接读整数会把开头零视为八进制前缀。此小改动保留简单公式。Python/Rust 留存完整输入记号/String，保守总空间 O(L+n)；Java 流式输入但积累 O(n) 输出文本。紧凑 Rust 用 C getchar/putchar 和固定数字状态，无完整输入/输出列表。精确 .0/.5 与六位小数同样有效。分子范围 721..2599，无溢出或舍入。只读 n 个进入时刻；t 是时长。 对 Go，B 为最长数字记号字节数；若补零长度不受限，临时字符串及扫描缓冲占 O(B)，通常数字写法的 B 为常数。Go 表行给出一般界。
 
-- [1902_math.rs](1902_math.rs).
+[统一标准](../../RATING_CRITERIA.md) 为语言组前十/前 15%，精确编译器 1–10 对手则用所选参考比较。先排除其他作者低于 0.015 秒的结果。本方严格不足 1024 KB 只比时间，否则两项。无 30% 改进豁免或独立第一名目标。
 
-五种实现均输出整数商和由奇偶性决定的小数后缀。使用缓冲输入输出即可。
-Python 面向 CPython 3.12。应读取恰好 n 个进入时刻；t 是持续时间，
-不是绝对时刻。
+C++ 完整保存组有 80 当前对手，两版时间 1/81。Java 96 个，10/97；Python 48 条当前记录（30 CPython 3.12、18 PyPy 3.10），5/49。以上内存低于 1024 KB，只比时间即通过。Rust 无当前对手，明确回退两条 Rust 1.25：基础 1/3、紧凑 3/3 按普通前十时间通过。Go 有两条精确 Go 1.14，选第二条 #10802635，0.031 秒 / 1020 KB，限值 0.046 秒（一个评测时钟步）及 1173 KB。历史 #11291222 的 0.031 秒 / 1104 KB 两项通过；描述性 1/3 排名不替代参考测试。
+
+Go 表行保留历史 Accepted 对。十进制输入修订已本地验证，但精确字节仍待新 Accepted，不能将旧指标移用。其他六份源码与全部编译器/编号/时间/内存配对未改。这些是保存的组数据，不声称实时排名。
 
 ## 解答
 
@@ -97,15 +101,15 @@ Python 面向 CPython 3.12。应读取恰好 n 个进入时刻；t 是持续时�
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1902_math.cpp](1902_math.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.015 s | 432 KB | 11304061 |
-| [1902_math.go](1902_math.go) | Go 1.14 x64 | math | O(n) | AC | 0.031 s | 1104 KB | 11291222 |
-| [1902_math.java](1902_math.java) | Java 1.8 | math | O(n) | AC | 0.109 s | 444 KB | 11304348 |
-| [1902_math.py](1902_math.py) | Python 3.12 x64 | math | O(n) | AC | 0.078 s | 336 KB | 11291224 |
-| [1902_math.rs](1902_math.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.015 s | 228 KB | 11291229 |
+| [1902_math.cpp](1902_math.cpp) | G++ 13.2 x64 | math | O(L+n) time; O(1) space | AC | 0.015 s | 432 KB | 11304061 |
+| [1902_math.go](1902_math.go) | Go 1.14 x64 | math | O(L+n) time; O(B) space | AC | 0.015 s | 1108 KB | 11333027 |
+| [1902_math.java](1902_math.java) | Java 1.8 | math | O(L+n) time; O(n) space | AC | 0.109 s | 444 KB | 11304348 |
+| [1902_math.py](1902_math.py) | Python 3.12 x64 | math | O(L+n) time/space | AC | 0.078 s | 336 KB | 11291224 |
+| [1902_math.rs](1902_math.rs) | Rust 1.75 x64 | math | O(L+n) time/space | AC | 0.015 s | 228 KB | 11291229 |
 
 ### 优化版本
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1902_math_optimized.cpp](1902_math_optimized.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.015 s | 124 KB | 11304349 |
-| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.046 s | 56 KB | 11324873 |
+| [1902_math_optimized.cpp](1902_math_optimized.cpp) | G++ 13.2 x64 | math | O(L+n) time; O(1) space | AC | 0.015 s | 124 KB | 11304349 |
+| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.046 s | 56 KB | 11324873 |

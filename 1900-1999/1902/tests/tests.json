@@ -5,7 +5,7 @@
     {
       "name": "01",
       "example": true,
-      "note": "the statement example"
+      "note": "own four encounters: both half/integer times and strict window endpoints"
     },
     {
       "name": "02",
@@ -57,6 +57,10 @@
       "name": "minimum_full_duration",
       "generator": "7 7",
       "note": "one hundred entries with the smallest trip duration that allows them"
+    },
+    {
+      "name": "06",
+      "note": "decimal leading-zero count crosses4096-byte input boundary; zero-padded duration contains9"
     }
   ]
 }
