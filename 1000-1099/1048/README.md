@@ -45,16 +45,16 @@ Input:
 
 ```
 4
-0 4
-4 2
-6 8
-3 7
+0 3
+5 4
+6 1
+8 7
 ```
 
 Output:
 
 ```
-4750
+3985
 ```
 
 ### Example 2
@@ -109,22 +109,25 @@ ASCII digits from a locked input stream after reading `N`. Both write
 the completed byte buffer directly, without converting either million-
 digit operand to a single integer.
 
-Python's exact-source Accepted is 0.593 s / 1392 KB versus the base's
-0.406 s / 10360 KB: 86.6% less memory, but 46.1% more recorded time.
-Rust is 0.046 s / 1144 KB versus 0.015 s / 10248 KB: 88.8% less memory,
-but higher recorded time. Both qualify by memory, not by speed.
-The simpler, faster recorded bases remain available.
+Python's paired Accepted: 0.593 s / 1392 KB versus base 0.406 s /
+10360 KB, 86.6% less memory and 46.1% more recorded time. Rust: 0.046 s /
+1144 KB versus 0.015 s / 10248 KB, 88.8% less memory and higher time.
+These are measured tradeoffs; admission requires time and memory together.
+The simpler sources remain available.
 
 ## Language notes
 
-Snapshot: 2 November 2026. Original C++ has time place 1 and memory
-place 5 against 234 filtered other-author entries; Java is first in
-both against six. Go's filtered sample is empty, so its formal coverage
-is not competitive proof. Optimized Rust is first in both against one
-entry. Optimized Python has places 7 and 1 against eight entries and
-keeps a star: the agreed profile requires C++ top 15% or first 10 places
-in both metrics, and first in both for the other language families.
-The Python memory gain still satisfies admission independently of ranking.
+Historical snapshot, 2 November 2026: C++ time/memory places 1/5
+against 234 entries; Java 1/1 against six; optimized Rust 1/1 against one;
+optimized Python 7/1 against eight. The old Go sample was empty, giving
+no numerical rank or automatic qualification. These places and former
+first-place language targets do not determine current markers.
+
+Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md).
+The cached audit confirms C++/Java by ordinary ranks and Go/Python/Rust
+by exact-compiler small-cohort references. All these measurements are at
+least 1024 KB, so both metrics apply. Optimized Python and Rust pass and
+are unstarred; memory reduction alone is not the admission gate.
 
 ## Solutions
 

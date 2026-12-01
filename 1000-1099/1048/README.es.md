@@ -45,16 +45,16 @@ Entrada:
 
 ```
 4
-0 4
-4 2
-6 8
-3 7
+0 3
+5 4
+6 1
+8 7
 ```
 
 Salida:
 
 ```
-4750
+3985
 ```
 
 ### Ejemplo 2
@@ -107,23 +107,25 @@ Python lee las líneas de parejas indicadas; Rust filtra dígitos ASCII
 del flujo bloqueado después de `N`. Ambos escriben el búfer terminado
 directamente, sin convertir cada millón de cifras en un gran entero.
 
-Python exacto Accepted: 0,593 s / 1392 KB frente a 0,406 s / 10360 KB,
-86,6% menos memoria pero 46,1% más tiempo registrado. Rust: 0,046 s /
-1144 KB frente a 0,015 s / 10248 KB, 88,8% menos memoria y también
-mayor tiempo registrado. Se admiten por memoria, no por velocidad.
-Las bases legibles con menor tiempo registrado se mantienen.
+Accepted pareados: Python 0.593 s / 1392 KB frente a la base
+0.406 s / 10360 KB: 86.6% menos memoria y 46.1% más tiempo registrado.
+Rust: 0.046 s / 1144 KB frente a 0.015 s / 10248 KB: 88.8% menos memoria
+y más tiempo. Son compromisos medidos; la admisión exige tiempo y memoria.
+Se conservan los fuentes simples.
 
 ## Notas por lenguaje
 
-Instantánea del 2 de noviembre de 2026: C++ original tiene puestos
-1 en tiempo y 5 en memoria frente a 234 registros filtrados de otros
-autores; Java es primero en ambas frente a seis. La muestra Go está
-vacía: su cobertura formal no demuestra superioridad competitiva.
-Rust optimizado es primero en ambas frente a un registro. Python
-optimizado tiene puestos 7 y 1 frente a ocho y conserva asterisco:
-el perfil acordado exige C++ entre el 15% superior o los primeros 10
-puestos en ambas métricas, y primero en ambas para las demás familias.
-El ahorro de memoria Python satisface la admisión al margen de la clasificación.
+Instantánea histórica del 2 de noviembre de 2026: C++ tiempo/memoria
+1/5 entre 234 entradas; Java 1/1 entre seis; Rust optimizado 1/1 entre una;
+Python optimizado 7/1 entre ocho. Go tenía muestra vacía, sin puesto
+numérico ni cumplimiento automático. Esos puestos y las antiguas metas
+de primer puesto por lenguaje no determinan los asteriscos actuales.
+
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md).
+La caché confirma C++/Java por puestos y Go/Python/Rust por referencias
+pequeñas del compilador exacto. Todas estas mediciones son de al menos
+1024 KB: se comparan ambas métricas. Python y Rust optimizados cumplen
+sin asterisco; ahorrar memoria por sí solo no es la regla.
 
 ## Soluciones
 
