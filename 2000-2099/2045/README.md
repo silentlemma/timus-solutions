@@ -38,20 +38,20 @@ only when no word exists. Any valid words are accepted.
 ## Examples
 
 ```
-4
+7
 ```
 
 ```
 1 : NO
 2 : NO
-3 : abca
-4 : bbca
+3 : xyzxyzx
+4 : wxyzxyz
+5 : wwxyzxy
+6 : wwwxyzx
+7 : wwwwxyz
 ```
 
-A four-letter word cannot have only one or two different palindromes. In
-`abca` the only ones are the letters `a,b,c`. In `bbca` they are
-`b,c,a,bb`. These are example choices; the programs may print other
-valid words.
+A seven-letter word needs at least three distinct palindromes, so the first two targets are impossible. The periodic xyz tail has only its three single-letter palindromes. The successive w prefixes contribute zero through four further distinct strings; their letter never occurs in the tail, giving counts three through seven. Other valid words are accepted.
 
 ## Solution
 
@@ -109,7 +109,7 @@ Pitfalls:
 
 ## Optimized solutions
 
-New C++, Go and Rust emit the identical accepted construction from reusable a-run and periodic bcd buffers, instead of allocating a prefix, tail substring and combined word each row. C++ writes the two slices directly through C stdio; Go/Rust collect bounded 8192-byte output blocks and flush before a row no longer fits. A row is at most n+16 bytes, including its label, so the buffers cover n≤2000 safely. Small n and impossible targets keep the same rules. No palindrome-generation logic changes: the original proof still applies. Time O(n²), already required by output size, and O(n) bounded storage without per-word allocation. All ordinary sources remain; Python reuses its admitted base.
+New C++, Go and Rust emit the identical accepted construction from reusable a-run and periodic bcd buffers, instead of allocating a prefix, tail substring and combined word each row. C++ writes the two slices directly through C stdio; Go/Rust collect bounded 8192-byte output blocks and flush before a row no longer fits. A row is at most n+16 bytes, including its label, so the buffers cover n≤2000 safely. Small n and impossible targets keep the same rules. No palindrome-generation logic changes: the original proof still applies. Time O(n²), already required by output size, and O(n) bounded storage without per-word allocation. All ordinary sources remain. Python is covered by 2045_constructive_parsing_optimized.py #11329239 (0.078 s / 900 KB); retain the simple #11293460 (0.203 s / 692 KB) for teaching. Two exact CPython 3.12 rivals select the second #10930513 (0.078 s / 788 KB), with time cap 0.093 s including the displayed tick allowance. Memory is waived for both files; the base fails this cap and the optimized file passes. Family ranks do not replace this mandatory comparison.
 
 The accepted Go 1.14 x64 run takes 0.078 s versus 0.046 s for the base and uses 348 KB versus 5888 KB.
 
@@ -133,7 +133,7 @@ Java fills one character array per row. Buffered output avoids
 per-character writes; no port retains the quadratic complete answer in
 memory. CPython 3.12 is selected.
 
-Prebuild the repeated suffix and a buffer of prefix letters. Write slices of these buffers directly for each row. Accepted submission 11324212 took 0.140 s and used 668 KB. The simple version took 0.156 s and used 5140 KB.
+For optimized Java, prebuild the periodic suffix and prefix-letter buffer and write their slices. Its exact-source Accepted #11324212 is 0.140 s / 668 KB. The current simple Java #11329308 is 0.171 s / 5116 KB, matching the table: time 9/19 and memory 10/19 qualify by top ten; optimized Java has time 7/19 with memory waived. Earlier prose quoted 0.156 s / 5140 KB for a historical simple run; that older pair is not the current source-bound result and is not used for admission.
 
 ## Solutions
 
@@ -157,6 +157,6 @@ Prebuild the repeated suffix and a buffer of prefix letters. Write slices of the
 | [2045_constructive_optimized.java](2045_constructive_optimized.java) | Java 1.8 | constructive | O(n^2) | AC | 0.140 s | 668 KB | 11324212 |
 | [2045_constructive_parsing_optimized.py](2045_constructive_parsing_optimized.py) | Python 3.12 x64 | constructive, parsing | O(n^2) | AC | 0.078 s | 900 KB | 11329239 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Accepted. The preserved Go/Rust markers indicate an unresolved numerical comparison: complete cached tables have no eligible rivals, even after the same-language compiler fallback. This is unknown numerical status, not a demonstrated performance failure. The language positions have existing source-bound qualitative approvals: simple Go #11293458 and optimized Rust #11315328, both compared with C++ #11315321 through model-assisted review with manual batch adjudication. This does not assign a numerical rank or claim a previous independent proof of each source. No marker is added or removed merely because the numerical rank is unknown.
 
 **Current measurements.** The solution tables record the exact preserved sources and their latest Accepted runs. Earlier performance comparisons describe historical runs; current admission follows the shared [rating criteria](../../RATING_CRITERIA.md).

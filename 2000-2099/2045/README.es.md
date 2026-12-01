@@ -39,19 +39,20 @@ palabra válida.
 ## Ejemplos
 
 ```
-4
+7
 ```
 
 ```
 1 : NO
 2 : NO
-3 : abca
-4 : bbca
+3 : xyzxyzx
+4 : wxyzxyz
+5 : wwxyzxy
+6 : wwwxyzx
+7 : wwwwxyz
 ```
 
-Una palabra de longitud cuatro no puede tener solo uno o dos palíndromos
-distintos. `abca` contiene únicamente `a,b,c`; `bbca` contiene
-`b,c,a,bb`. Los programas pueden imprimir otras palabras válidas.
+Una palabra de siete letras necesita al menos tres palíndromos distintos, por lo que los dos primeros objetivos son imposibles. La cola periódica xyz solo aporta sus tres letras individuales. Los prefijos crecientes de w añaden de cero a cuatro cadenas diferentes; w no aparece en la cola, dando entre tres y siete palíndromos. También se aceptan otras palabras válidas.
 
 ## Solución
 
@@ -110,7 +111,7 @@ Trampas:
 
 ## Soluciones optimizadas
 
-C++, Go y Rust emiten la misma construcción Accepted con búferes reutilizados de a y bcd periódico, sin asignar prefijo, subcadena y palabra combinada por fila. C++ escribe dos segmentos por C stdio; Go/Rust agrupan8192 bytes y vacían antes de que no quepa otra fila. Cada fila con etiqueta ocupa hasta n+16 bytes: n≤2000 cabe con seguridad. Los casos pequeños e imposibles no cambian y sigue vigente la prueba original. Tiempo O(n²), necesario por salida, y espacio O(n) sin asignación por palabra. Se conservan bases; Python reutiliza su versión base admitida.
+C++, Go y Rust emiten la misma construcción Accepted con búferes reutilizados de a y bcd periódico, sin asignar prefijo, subcadena y palabra combinada por fila. C++ escribe dos segmentos por C stdio; Go/Rust agrupan8192 bytes y vacían antes de que no quepa otra fila. Cada fila con etiqueta ocupa hasta n+16 bytes: n≤2000 cabe con seguridad. Los casos pequeños e imposibles no cambian y sigue vigente la prueba original. Tiempo O(n²), necesario por salida, y espacio O(n) sin asignación por palabra. Se conservan las bases. Python queda cubierto por 2045_constructive_parsing_optimized.py #11329239 (0.078 s / 900 KB); la base #11293460 (0.203 s / 692 KB) sigue como didáctica. Dos rivales exactos CPython 3.12 seleccionan el segundo #10930513 (0.078 s / 788 KB), con límite temporal 0.093 s incluido el margen de tick mostrado. Memoria exenta en ambos archivos: la base incumple y el optimizado cumple. Los puestos de familia no sustituyen esta comparación obligatoria.
 
 El envío aceptado en Go 1.14 x64 tarda 0.078 s frente a 0.046 s de la base y usa 348 KB frente a 5888 KB.
 
@@ -134,7 +135,7 @@ el inicio de la cola. Java rellena un arreglo de caracteres por línea.
 La salida con búfer evita escribir carácter por carácter y ningún puerto
 guarda la respuesta cuadrática completa. Se selecciona CPython 3.12.
 
-Preparar el sufijo repetido y un búfer de letras para el prefijo. Escribir directamente las porciones necesarias en cada fila. El envío aceptado 11324212 tardó 0.140 s y usó 668 KB. La versión sencilla tardó 0.156 s y usó 5140 KB.
+Java optimizado prepara el sufijo periódico y el búfer de letras de prefijo, escribiendo sus segmentos. Accepted del código exacto #11324212 es 0.140 s / 668 KB. Java sencillo actual #11329308 es 0.171 s / 5116 KB, como en la tabla: tiempo 9/19 y memoria 10/19 cumplen diez primeros; optimizado tiene tiempo 7/19 con memoria exenta. El texto anterior citaba 0.156 s / 5140 KB para una ejecución sencilla histórica; esa pareja antigua no es el resultado vinculado a la fuente actual ni se usa para admisión.
 
 ## Soluciones
 
@@ -158,6 +159,6 @@ Preparar el sufijo repetido y un búfer de letras para el prefijo. Escribir dire
 | [2045_constructive_optimized.java](2045_constructive_optimized.java) | Java 1.8 | constructive | O(n^2) | AC | 0.140 s | 668 KB | 11324212 |
 | [2045_constructive_parsing_optimized.py](2045_constructive_parsing_optimized.py) | Python 3.12 x64 | constructive, parsing | O(n^2) | AC | 0.078 s | 900 KB | 11329239 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Accepted. Los marcadores Go/Rust conservados indican una comparación numérica sin referencia: las tablas completas en caché no contienen rivales elegibles, incluso tras recurrir a todas las versiones del mismo lenguaje. Es estado numérico desconocido, no un fallo de rendimiento demostrado. Las posiciones tienen aprobaciones cualitativas existentes vinculadas a fuentes: Go sencillo #11293458 y Rust optimizado #11315328, ambos comparados con C++ #11315321 mediante revisión asistida por modelo y adjudicación manual del lote. No se asigna puesto numérico ni se afirma una prueba independiente previa por fuente. No se añade ni elimina marcador solo por desconocerse el puesto.
 
 **Mediciones actuales.** Las tablas registran las últimas ejecuciones Accepted del código exacto conservado. Las comparaciones anteriores describen ejecuciones históricas; la admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md).
