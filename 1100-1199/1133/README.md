@@ -110,16 +110,30 @@ Java Accepted uses 536 KB versus 828 KB, 35.3% less; 0.093 s versus
 PyPy 3.10: 256 KB versus the CPython base's 436 KB, 41.3% less, but
 0.140 s versus 0.078 s, 79.5% more recorded time. The comparison is within
 the agreed Python language family and includes the interpreter change;
-it does not isolate the shortcut's effect. Both versions qualify by
-judge-reported memory. Keep the clearer direct versions for learning.
+it does not isolate the shortcut's effect. These are measured memory reductions, not admission criteria. Both
+use less than 1 MiB, so only time is compared: optimized Java passes
+the current ordinary rank target, while the PyPy shortcut fails it
+and retains its star. The direct CPython base passes and already
+covers the Python family. Keep the clearer direct versions for learning.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1133_number_theory_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1133_number_theory_optimized.rs`: the current exact-source audit has
+eligible rivals and confirms ordinary time-rank admission at 52 KB.
+Its lower memory is a paired measurement, not an improvement-based
+exemption. The retained 220 KB Rust base also passes by time only.
+Both Go algorithms pass both applicable small-cohort metrics.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
