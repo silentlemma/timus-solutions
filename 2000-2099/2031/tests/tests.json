@@ -5,13 +5,11 @@
   "cases": [
     {
       "name": "001",
-      "note": "entire official domain: n=2; any valid rotated interval accepted",
-      "example": true
+      "note": "complete numeric domain n=2; own rotated8..9 interval, no longer a documentation example"
     },
     {
       "name": "002",
-      "note": "entire official domain: n=99; any valid rotated interval accepted",
-      "example": true
+      "note": "complete numeric domain n=99; impossible, no longer a documentation example"
     },
     {
       "name": "003",
@@ -19,7 +17,8 @@
     },
     {
       "name": "004",
-      "note": "entire official domain: n=3; any valid rotated interval accepted"
+      "note": "own documentation example n=3:16 06 68 rotates to89 90 91",
+      "example": true
     },
     {
       "name": "005",
@@ -27,7 +26,8 @@
     },
     {
       "name": "006",
-      "note": "entire official domain: n=5; any valid rotated interval accepted"
+      "note": "own documentation example n=5: longer than every readable run",
+      "example": true
     },
     {
       "name": "007",

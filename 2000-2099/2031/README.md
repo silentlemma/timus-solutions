@@ -2,7 +2,7 @@
 
 [Timus 2031](https://acm.timus.ru/problem.aspx?space=1&num=2031) · difficulty 88 · bruteforce
 
-Original problem by Nikita Sivukhin, from the Ural Regional School Programming Contest 2014.
+Original problem by Nikita Sivukhin, from the Ural Regional Team Programming Contest 2014.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -38,15 +38,15 @@ is accepted.
 ## Examples
 
 ```
-2
+3
 ```
 
 ```
-11 01
+16 06 68
 ```
 
 ```
-99
+5
 ```
 
 ```
@@ -63,6 +63,10 @@ upside down: for each number its units digit turned first and its tens
 digit turned second, so the turned row reads the run in increasing
 order. If no run is long enough, the answer is `Glupenky Pierre`.
 `O(100 + n)`.
+
+A constructed answer occupies O(n) characters, in addition to O(1) scan state and the fixed digit map. Every legal successful row has n≤4, so the fixed two-digit domain bounds both the work and output storage; an impossible request returns a constant-size message. Input storage for the specified single integer is also bounded.
+
+The first example rotates 16 06 68 into 89 90 91. The second asks for five labels, exceeding the maximum readable run length four. The tests retain each input n=1..99 exactly once, including 2 and 99 as ordinary numeric-domain regressions; they are no longer the documentation examples.
 
 The readable numbers are 1, 6, 8, 9, 10, 11, 16, 18, 19, 60, 61, 66, 68,
 69, 80, 81, 86, 88, 89, 90, 91, 96, 98, 99; the longest runs, 8–11 and
@@ -98,13 +102,9 @@ Accepted #11328623 (Go 1.14 x64): **0.015 s / 944 KB**. Archived comparison: `20
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule.
 
-`2031_bruteforce_optimized.py`: time place 44/46, memory place 3/46 in this comparable sample.
-
-`2031_bruteforce_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The distinct PyPy #11325493 (0.140 s / 232 KB) has saved time rank 44/46 and memory rank 3/46. Memory is waived below 1024 KB, but time misses both top ten and top-15% limit 7, so its sole marker remains. CPython base #11303666 (0.078 s / 420 KB), time 2/46, already covers Python without a duplicate. These measurements use different interpreters and are not a controlled speed comparison. Both Rust files have time rank 1/4 under explicit same-language fallback: there are no current-version rivals, but three eligible rivals remain on Rust 1.25 and 1.9 after excluding older sub-0.015 s results. Their memories 204 and 56 KB are waived; both qualify by time, rather than by a separate improvement rule. Go has two exact-version rivals: choose the second #10787695 (0.015 s / 1152 KB), giving mandatory time cap 0.031 s and, for the 1152 KB base, memory cap 1324.80 KB. The 944 KB optimized Go compares time only. Java base time 15/258 satisfies the top-15% limit 39 with memory waived. All meaningful simple and distinct optimized files remain.
 
 ## Solutions
 

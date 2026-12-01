@@ -2,7 +2,7 @@
 
 [Timus 2031](https://acm.timus.ru/problem.aspx?space=1&num=2031) · dificultad 88 · bruteforce
 
-Problema original de Nikita Sivukhin, del Concurso Regional Escolar de Programación de los Urales 2014.
+Problema original de Nikita Sivukhin, del Concurso Regional de Programación por Equipos de los Urales 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -38,15 +38,15 @@ fila válida.
 ## Ejemplos
 
 ```
-2
+3
 ```
 
 ```
-11 01
+16 06 68
 ```
 
 ```
-99
+5
 ```
 
 ```
@@ -63,6 +63,10 @@ imprimen r, r − 1, …, r − n + 1 al revés: de cada número, primero la
 cifra de las unidades girada y luego la de las decenas girada, así que
 la fila girada lee la racha en orden creciente. Si ninguna racha es lo
 bastante larga, la respuesta es `Glupenky Pierre`. `O(100 + n)`.
+
+La respuesta construida ocupa O(n) caracteres, además del estado de recorrido O(1) y el mapa fijo de cifras. Una fila legal posible tiene n≤4, por lo que el dominio fijo de dos cifras acota tanto el trabajo como el almacenamiento de salida; la imposibilidad devuelve un mensaje de longitud constante. El único entero de entrada especificado también ocupa espacio acotado.
+
+El primer ejemplo gira 16 06 68 hasta 89 90 91. El segundo pide cinco etiquetas, más que la racha máxima de cuatro. Las pruebas conservan cada n=1..99 exactamente una vez, incluidos 2 y 99 como regresiones ordinarias del dominio numérico completo; ya no son ejemplos de documentación.
 
 Los números legibles son 1, 6, 8, 9, 10, 11, 16, 18, 19, 60, 61, 66, 68,
 69, 80, 81, 86, 88, 89, 90, 91, 96, 98, 99; las rachas más largas, 8–11
@@ -98,13 +102,9 @@ Accepted #11328623 (Go 1.14 x64): **0.015 s / 944 KB**. Comparación archivada: 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
 
-`2031_bruteforce_optimized.py`: puesto de tiempo 44/46 y de memoria 3/46 en esta muestra comparable.
-
-`2031_bruteforce_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+El PyPy distinto #11325493 (0.140 s / 232 KB) tiene tiempo guardado 44/46 y memoria 3/46. La memoria bajo 1024 KB queda exenta, pero el tiempo incumple diez primeros y el límite del 15% superior, 7, por lo que conserva el único marcador. La base CPython #11303666 (0.078 s / 420 KB), tiempo 2/46, ya cubre Python sin copia. Son mediciones de intérpretes distintos, no una comparación controlada de velocidad. Ambos Rust tienen tiempo 1/4 con recurso explícito a todas las versiones del lenguaje: no hay rivales actuales, pero quedan tres elegibles en Rust 1.25 y 1.9 tras excluir resultados antiguos inferiores a 0.015 s. Sus memorias de 204 y 56 KB quedan exentas; cumplen por tiempo, no por otra regla de mejora. Go tiene dos rivales de versión exacta: se elige el segundo #10787695 (0.015 s / 1152 KB), con límite temporal obligatorio de 0.031 s y memoria de 1324.80 KB para la base de 1152 KB. Go optimizado de 944 KB solo compara tiempo. Java base, tiempo 15/258, cumple el límite del 15% superior, 39, con memoria exenta. Se conservan todas las versiones sencillas significativas y las optimizadas distintas.
 
 ## Soluciones
 
