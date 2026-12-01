@@ -18,7 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego las N posiciones.
+Entero N y luego N posiciones enteras P[i], con 1<=N<=1000 y 0<=P[i]<=1000000.
 
 ## Salida
 
@@ -76,13 +76,9 @@ mismo tiempo.
 
 ## Notas por lenguaje
 
-La comparación de Rust usa la muestra del 18 de noviembre de 2026. Ambas muestras consideran otros autores en los compiladores actuales y asignan el mismo puesto a los empates.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% en muestras normales, sustituidos por referencia/fluctuación/tick con 1–10 rivales del compilador exacto. Memoria se ignora sólo estrictamente bajo 1024 KB. Rivales menores de 0.015 s se excluyen; sólo nuestro tiempo usa suelo. No hay admisión aparte por primer puesto ni mejora del 30%.
 
-`1457_math_optimized.py`. En la muestra del 18 de noviembre de 2026, el envío de CPython ocupa el puesto 3/71 en tiempo y el 23/71 en memoria. Con un consumo de 432 KB, el puesto en tiempo basta para la admisión estricta. El asterisco señala la meta independiente de alcanzar el primer puesto en ambas métricas.
-
-`1457_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+CPython optimizado tiene tiempo 3/71 y memoria 23/71; 432 KB hace suficiente tiempo. Base 0.078 s tiene tiempo 14/71 y no cumple. Rust no tiene rival actual elegible, pero la alternativa registrada del mismo lenguaje incluye un Rust 1.25 tras excluir dos filas menores de 0.015 s. Rust sencillo cumple tiempo 1/2 y optimizado 2/2, ambos ignoran memoria bajo 1024 KB. La admisión Rust procede del ranking alternativo, no muestra vacía ni mejora de memoria. Se conservan medidas históricas emparejadas anteriores.
 
 ## Soluciones
 

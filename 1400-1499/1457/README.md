@@ -18,7 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then the N positions.
+Integer N, then N integer positions P[i], with 1<=N<=1000 and 0<=P[i]<=1000000.
 
 ## Output
 
@@ -76,13 +76,9 @@ the same time.
 
 ## Language notes
 
-The Rust comparison below uses the 18 November 2026 snapshot. Both comparisons use other authors on current judge compilers and count ties at the same rank.
+The shared [criteria](../../RATING_CRITERIA.md) govern the current rating target: top ten or top 15% for ordinary samples, replaced by the selected-reference/jitter/tick rule for 1–10 exact-compiler rivals. Memory is ignored only strictly below 1024 KB. Rival results below 0.015 s are excluded; only our time is floored. There is no separate first-place or 30%-improvement admission rule.
 
-`1457_math_optimized.py`. The CPython run ranked 3/71 by time and 23/71 by memory in the 18 November 2026 comparison. Its 432 KB footprint makes the time rank sufficient for strict admission. The asterisk marks the separate goal of first place in both metrics.
-
-`1457_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+In the saved sample, optimized CPython ranks 3/71 by time and 23/71 by memory; 432 KB makes time sufficient. The base at 0.078 s ranks 14/71 by time and does not qualify. Rust has no eligible current-compiler rival, but the recorded same-language fallback includes one Rust 1.25 result after excluding two faster-than-0.015 rows. Simple Rust passes time 1/2; optimized Rust passes time 2/2. Both ignore memory below 1024 KB. Thus Rust admission is established by the recorded fallback ranking, not by an empty sample or memory improvement. Historical paired runs above remain unchanged.
 
 ## Solutions
 
