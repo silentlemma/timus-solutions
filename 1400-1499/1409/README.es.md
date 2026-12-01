@@ -23,6 +23,10 @@ Los números de latas derribadas por Harry y por Larry.
 
 Los números de latas no derribadas por Harry y por Larry.
 
+## Comprobación
+
+Se comparan exactamente dos tokens de salida en orden, ignorando los separadores blancos: el recuento de Larry menos uno y luego el de Harry menos uno. Los tokens adicionales o escritos de otra forma fallan.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -53,9 +57,7 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ lee y escribe con `scanf` y `printf` en
-lugar de `iostream`, que necesita menos memoria: 124 KB en lugar de
-400 KB, con el mismo tiempo.
+C++ optimizado usa scanf/printf en vez de iostream. Los Accepted emparejados originales son 0.015 s / 400 KB para la base y 0.001 s / 124 KB para #11303605; los tiempos no son iguales. Con el suelo aplicado a nuestros tiempos ambos se comparan como 0.015 s. Se distinguen las medidas registradas de la normalización de clasificación.
 
 La solución optimizada en Java analiza los dos números byte a byte desde
 `System.in` en lugar de usar `Scanner`: 336 KB en lugar de 1560 KB, con
@@ -64,6 +66,14 @@ el mismo tiempo.
 Leer ambos recuentos con un búfer pequeño y añadir los dos resultados directamente a los bytes de salida. El envío aceptado 11303745 tardó 0.015 s y usó 912 KB. La versión sencilla tardó 0.031 s y usó 1080 KB.
 
 Leer los dos recuentos y restar uno a cada uno antes de imprimirlos en el orden requerido. El envío aceptado 11324298 tardó 0.093 s y usó 248 KB. La versión sencilla tardó 0.046 s y usó 360 KB. El tiempo registrado es mayor que el de la versión sencilla.
+
+## Notas por lenguaje
+
+El archivo Python separado hace las mismas dos restas y llamadas input()/print() que la base. Ejecuta a nivel de módulo en vez de main() y su Accepted usa PyPy 3.10, mientras la base se midió con CPython 3.12. No hay algoritmo matemático nuevo ni mejora asintótica; 0.093 s / 248 KB y 0.046 s / 360 KB son pares observados en entornos distintos. Se conserva el comentario explicativo y main() de la base.
+
+Trabajo y estado aritméticos O(1). Go optimizado usa un lector de 64 bytes y salida en bytes sin fmt; Java analiza bytes directamente en vez de Scanner. Lectores de líneas/flujos completos pueden guardar además I bytes de entrada, especialmente Python/Rust, sin cambiar la cota aritmética constante.
+
+Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB, excluyen rivales menores de 0.015 s y sólo aplican suelo a nuestro tiempo. Cumplen los puestos de tiempo guardados: C++ 1/684, Go optimizado 1/35, Java optimizada 159/1827 (corte del 15%: 275), Python sencilla 1/973. PyPy optimizada 791/973 incumple, conserva asterisco y la base cubre Python. Rust cumple el límite de tiempo 0.031 s de la tercera referencia entre ocho rivales exactos. Las observaciones históricas emparejadas no son otra regla de admisión por mejora.
 
 ## Soluciones
 
