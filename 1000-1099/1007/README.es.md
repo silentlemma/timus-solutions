@@ -105,6 +105,11 @@ distintas nunca dan la misma palabra recibida, así que cualquier posición que
 deje el peso correcto da la palabra enviada. Cada palabra se procesa en
 `O(N)`, toda la entrada en `O(longitud total)`.
 
+Sea `S` la longitud total de entrada. C++ sencillo acumula toda la salida;
+Java, Python y Rust conservan toda la entrada y/o salida, con espacio
+auxiliar `O(S + N)`. Go sencillo procesa una palabra cada vez, usando
+`O(N)` de trabajo más búferes de escáner y E/S de tamaño fijo.
+
 Detalles a tener en cuenta:
 
 - las palabras están separadas por espacios en blanco arbitrarios: lee tokens,
@@ -118,11 +123,16 @@ Detalles a tener en cuenta:
 
 Las versiones en C++, Go y Rust reutilizan un búfer para leer cada palabra y corregirla en el sitio. Se calcula una sola vez el residuo de la suma de control módulo N + 1. Al probar posiciones de derecha a izquierda, pasar por un uno cambia el residuo ajustado en una unidad, con vuelta al alcanzar el límite del módulo. Así basta comparar y sumar o restar uno. Una vez elegida la corrección, el sufijo se desplaza como máximo una vez. El tiempo es lineal en la longitud total de la entrada y la memoria de trabajo es O(N).
 
-Las bases aceptadas conservadas [1007_math.go](1007_math.go), [1007_math.py](1007_math.py), [1007_math.rs](1007_math.rs) también cumplen la admisión estricta del conjunto rápido en la comparación guardada: diez primeros puestos o 15% superior en las métricas requeridas. Se reutilizan sin copias idénticas. Java utiliza el fuente optimizado separado de arriba y conserva el didáctico. Un asterisco indica el objetivo de clasificación propio del lenguaje.
+La auditoría en caché confirma la base Go mediante la comparación con un
+rival del compilador exacto; las bases Python y Rust cumplen por las reglas
+ordinarias de clasificación. Cubren sus lenguajes sin copias idénticas. C++
+y Java usan sus versiones optimizadas distintas y conservan las didácticas.
+Se aplican los [criterios compartidos](../../RATING_CRITERIA.md), sin metas
+independientes por lenguaje.
 
 `1007_math_optimized.java`. Conserva la misma reparación mediante suma de comprobación. Reutiliza un arreglo de bytes para la palabra y búferes fijos de entrada y salida de 4096 bytes; aplica inserciones y borrados al emitir la palabra corregida, sin subcadenas, concatenaciones ni copias UTF-8 por palabra. El tiempo sigue siendo lineal en la longitud total y el espacio O(n) para la palabra más los búferes fijos. Se conservan las versiones simples.
 
-Accepted del fuente exacto #11326588: 0.078 s / 352 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 1/57, de memoria 1/57. El asterisco sigue indicando el objetivo de clasificación propio del lenguaje.
+Accepted del fuente exacto #11326588: 0.078 s / 352 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 1/57, de memoria 1/57.
 
 Frente a `1007_math.java`: tiempo 0.109 s → 0.078 s; memoria 13200 KB → 352 KB.
 
@@ -142,8 +152,8 @@ CPython.
 |---|---|---|---|---|---|---|---|
 | [1007_math.cpp](1007_math.cpp) | G++ 13.2 x64 | math | O(total length) | AC | 0.015 s | 2420 KB | 11277687 |
 | [1007_math.go](1007_math.go) | Go 1.14 x64 | math | O(total length) | AC | 0.015 s | 3336 KB | 11277693 |
-| [1007_math.java](1007_math.java) \* | Java 1.8 | math | O(total length) | AC | 0.109 s | 13200 KB | 11277697 |
-| [1007_math.py](1007_math.py) \* | Python 3.12 x64 | math | O(total length) | AC | 0.281 s | 4516 KB | 11277696 |
+| [1007_math.java](1007_math.java) | Java 1.8 | math | O(total length) | AC | 0.109 s | 13200 KB | 11277697 |
+| [1007_math.py](1007_math.py) | Python 3.12 x64 | math | O(total length) | AC | 0.281 s | 4516 KB | 11277696 |
 | [1007_math.rs](1007_math.rs) | Rust 1.75 x64 | math | O(total length) | AC | 0.015 s | 3104 KB | 11277700 |
 
 ### Optimizadas
@@ -154,5 +164,3 @@ CPython.
 | [1007_math_optimized.go](1007_math_optimized.go) | Go 1.14 x64 | math | O(total length) | AC | 0.001 s | 916 KB | 11310405 |
 | [1007_math_optimized.rs](1007_math_optimized.rs) | Rust 1.75 x64 | math | O(total length) | AC | 0.015 s | 192 KB | 11310406 |
 | [1007_math_optimized.java](1007_math_optimized.java) | Java 1.8 | math | O(total length) | AC | 0.078 s | 352 KB | 11326588 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

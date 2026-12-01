@@ -105,6 +105,11 @@ These are Varshamov–Tenengolts codes, which correct one deletion or insertion
 received word, so any position that makes the weight right gives the sent
 word. Each word is handled in `O(N)`, the whole input in `O(total length)`.
 
+Let `S` be the total input length. The simple C++ version accumulates
+all output; Java, Python and Rust retain complete input and/or output.
+Their auxiliary storage is `O(S + N)`. Simple Go processes one word at a
+time and uses `O(N)` working storage plus fixed-size scanner/I/O buffers.
+
 Pitfalls:
 
 - words are separated by arbitrary whitespace, so read tokens, not lines;
@@ -117,11 +122,16 @@ Pitfalls:
 
 The C++, Go and Rust variants reuse one buffer for successive words and correct each word in place. Compute the checksum modulo N + 1 once. While testing positions from right to left, crossing a one changes the adjusted remainder by one, with wraparound at N + 1. This replaces repeated divisions with a comparison and an increment or decrement. After the correction is found, shift the affected suffix at most once. Time is linear in total input length and working memory is O(N).
 
-The retained accepted base implementations [1007_math.go](1007_math.go), [1007_math.py](1007_math.py), [1007_math.rs](1007_math.rs) also meet strict fast-set admission in the saved comparison: top ten or top 15% for the required metrics. They are reused without identical copies. Java uses the separate optimized source above; its teaching source remains. A star marks the separate language rating target.
+The cached audit verifies the retained Go base through the one-rival
+exact-compiler comparison; Python and Rust bases qualify by the ordinary
+ranking rules. They already cover their language positions without duplicate
+files. C++ and Java use their distinct optimized versions; their readable
+teaching sources remain. All use the shared
+[rating criteria](../../RATING_CRITERIA.md), with no separate language target.
 
 `1007_math_optimized.java`. Keep the same checksum repair. Reuse one received-word byte array and fixed 4096-byte input/output buffers; insertions and deletions are applied while emitting the repaired word, without substrings, concatenation or per-word UTF-8 copies. Work remains linear in total received length, with O(n) word storage plus fixed buffers. The simple implementations remain.
 
-Exact-source Accepted #11326588: 0.078 s / 352 KB. In the saved Java 1.8 sample of 2026-11-20: time rank 1/57, memory rank 1/57. The asterisk still denotes the separate language rating target.
+Exact-source Accepted #11326588: 0.078 s / 352 KB. In the saved Java 1.8 sample of 2026-11-20: time rank 1/57, memory rank 1/57.
 
 Compared with `1007_math.java`: time 0.109 s → 0.078 s; memory 13200 KB → 352 KB.
 
@@ -140,8 +150,8 @@ the work per word is two `O(N)` passes, fast enough for CPython.
 |---|---|---|---|---|---|---|---|
 | [1007_math.cpp](1007_math.cpp) | G++ 13.2 x64 | math | O(total length) | AC | 0.015 s | 2420 KB | 11277687 |
 | [1007_math.go](1007_math.go) | Go 1.14 x64 | math | O(total length) | AC | 0.015 s | 3336 KB | 11277693 |
-| [1007_math.java](1007_math.java) \* | Java 1.8 | math | O(total length) | AC | 0.109 s | 13200 KB | 11277697 |
-| [1007_math.py](1007_math.py) \* | Python 3.12 x64 | math | O(total length) | AC | 0.281 s | 4516 KB | 11277696 |
+| [1007_math.java](1007_math.java) | Java 1.8 | math | O(total length) | AC | 0.109 s | 13200 KB | 11277697 |
+| [1007_math.py](1007_math.py) | Python 3.12 x64 | math | O(total length) | AC | 0.281 s | 4516 KB | 11277696 |
 | [1007_math.rs](1007_math.rs) | Rust 1.75 x64 | math | O(total length) | AC | 0.015 s | 3104 KB | 11277700 |
 
 ### Optimized
@@ -152,5 +162,3 @@ the work per word is two `O(N)` passes, fast enough for CPython.
 | [1007_math_optimized.go](1007_math_optimized.go) | Go 1.14 x64 | math | O(total length) | AC | 0.001 s | 916 KB | 11310405 |
 | [1007_math_optimized.rs](1007_math_optimized.rs) | Rust 1.75 x64 | math | O(total length) | AC | 0.015 s | 192 KB | 11310406 |
 | [1007_math_optimized.java](1007_math_optimized.java) | Java 1.8 | math | O(total length) | AC | 0.078 s | 352 KB | 11326588 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
