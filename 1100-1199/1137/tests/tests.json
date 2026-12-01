@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1137_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three routes from the statement" },
+    { "name": "01", "example": true, "note": "own three intersecting cycles with a repeated stop and high ID; nine directed segments" },
     { "name": "02", "note": "one route between two stops" },
     { "name": "03", "note": "one route crossing itself" },
     { "name": "04", "note": "two routes sharing one stop" },

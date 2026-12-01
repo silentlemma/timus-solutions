@@ -18,8 +18,9 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`n`, then `n` lines: the number of stops `m` of a route and its `m + 1`
-stops, the last equal to the first.
+Integers 1<=n<=100 and, for each route, 2<=m<=200. Each of the n
+route lines gives m followed by m+1 integer stop IDs in [1,1000],
+with the last equal to the first. E=Σm<=20000.
 
 ## Output
 
@@ -40,15 +41,15 @@ Input:
 
 ```
 3
-6 1 2 5 7 5 2 1
-4 1 4 7 4 1
-5 2 3 6 5 4 2
+4 12 35 48 35 12
+3 35 71 90 35
+2 48 999 48
 ```
 
 Output:
 
 ```
-15 1 2 5 7 5 2 1 4 7 4 2 3 6 5 4 1
+9 12 35 71 90 35 48 999 48 35 12
 ```
 
 ## Solution
@@ -67,6 +68,18 @@ stop and append it to the circuit. The circuit comes out reversed. A
 pointer per stop to its next unused segment makes the whole walk
 `O(E)` for `E ≤ 20000` segments.
 
+Let S=1000 be the stop-ID capacity and E the segment count. Simple
+adjacencies/pointers use O(S+E) words; active walk and reversed circuit
+each need at most E+1 stops, so auxiliary graph space is O(S+E).
+Full-input Python/Rust add I input bytes (Python also split tokens);
+retained output text adds B bytes. Fixed-width IDs make B=O(E).
+Optimized Go uses O(S+E) words with one shared walk/circuit array.
+Optimized Python/Rust allocate for M=20000 segments even on small
+inputs: O(S+M) 16-bit cells, not constant graph storage independent
+of capacities. Python additionally retains tokens for one physical
+input line and bounded output chunks. No version needs recursive
+call depth proportional to E.
+
 Pitfalls:
 
 - a simple walk that follows segments until it gets stuck may close a
@@ -84,7 +97,13 @@ sets of routes.
 
 Go, Python and Rust use 16-bit stop numbers and share one array between the active walk and the finished circuit. The stack grows from the front. Each pop frees a slot and puts the stop at the back, so the circuit ends up in forward order. The two portions cannot overlap because together they hold at most one stop per used segment plus the start. Python and Rust also store adjacency in flat arrays of 16-bit destination and next-edge indices.
 
-The accepted base implementations [1137_graphs.cpp](1137_graphs.cpp), [1137_graphs.java](1137_graphs.java) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The exact-source cache confirms reused C++ by time only at 468 KB,
+and Java by both ordinary time/memory ranks at 2104 KB. Go base and
+optimized, and Rust base, also pass both ordinary metrics. Simple
+Python fails its target but remains a teaching source; optimized
+Python/Rust pass by time only below 1 MiB. Shared
+[rating criteria](../../RATING_CRITERIA.md) apply, without duplicate
+optimized copies or target stars on teaching sources.
 
 ## Language notes
 

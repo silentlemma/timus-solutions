@@ -19,8 +19,9 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`n` y luego `n` líneas: el número de paradas `m` de una ruta y sus `m + 1`
-paradas, la última igual a la primera.
+Enteros 1<=n<=100 y, para cada ruta, 2<=m<=200. Cada una de las n
+líneas da m y m+1 IDs enteros de paradas en [1,1000], con último
+igual al primero. E=Σm<=20000 segmentos.
 
 ## Salida
 
@@ -41,15 +42,15 @@ Entrada:
 
 ```
 3
-6 1 2 5 7 5 2 1
-4 1 4 7 4 1
-5 2 3 6 5 4 2
+4 12 35 48 35 12
+3 35 71 90 35
+2 48 999 48
 ```
 
 Salida:
 
 ```
-15 1 2 5 7 5 2 1 4 7 4 2 3 6 5 4 1
+9 12 35 71 90 35 48 999 48 35 12
 ```
 
 ## Solución
@@ -67,6 +68,17 @@ arriba: si aún tiene un tramo de salida sin usar, se toma el siguiente y
 se apila su final; si no, se desapila la parada y se añade al circuito.
 El circuito sale al revés. Un puntero por parada al siguiente tramo sin
 usar hace que todo el recorrido sea `O(E)` para `E ≤ 20000` tramos.
+
+Sea S=1000 la capacidad de IDs y E los segmentos. Adyacencias/punteros
+simples usan O(S+E) palabras; pila activa y circuito invertido guardan
+hasta E+1 paradas cada uno: espacio de grafo O(S+E). Python/Rust
+añaden I bytes de entrada completa, Python también tokens split; texto
+retenido de salida añade B bytes, B=O(E) con IDs acotados. Go optimizado
+usa O(S+E) palabras y un arreglo compartido de pila/circuito. Python/Rust
+optimizados reservan M=20000 segmentos aun con entradas pequeñas:
+O(S+M) celdas de 16 bits, no espacio de grafo constante independiente
+de capacidades. Python añade tokens de una línea física y bloques
+acotados de salida. Ningún caso requiere recursión de profundidad E.
 
 Detalles a tener en cuenta:
 
@@ -86,7 +98,12 @@ en 150 conjuntos aleatorios de rutas.
 
 Go, Python y Rust usan números de parada de 16 bits y comparten un vector entre el recorrido activo y el circuito terminado. La pila crece desde el frente. Al extraer una parada se libera una celda y se coloca la parada al final, de modo que el circuito queda en orden directo. Ambas partes guardan como máximo una parada por tramo usado más la inicial. Python y Rust también guardan la adyacencia en vectores planos de destinos y aristas siguientes de 16 bits.
 
-Las implementaciones base aceptadas [1137_graphs.cpp](1137_graphs.cpp), [1137_graphs.java](1137_graphs.java) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché exacta confirma C++ reutilizado solo por tiempo con 468 KB
+y Java por ambos puestos ordinarios con 2104 KB. Go base/optimizado
+y Rust base cumplen ambas métricas ordinarias. Python simple falla
+la meta y sigue didáctico; Python/Rust optimizados cumplen solo tiempo
+bajo 1 MiB. Rigen los [criterios compartidos](../../RATING_CRITERIA.md),
+sin copias idénticas ni asteriscos de objetivos en fuentes didácticos.
 
 ## Notas por lenguaje
 
