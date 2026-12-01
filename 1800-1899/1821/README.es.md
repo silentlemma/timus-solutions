@@ -14,6 +14,8 @@ mejor tiempo entre los que ya han llegado. Dados los esquiadores en
 orden de salida con sus tiempos de carrera, listar a todos los que
 aparecieron en el marcador.
 
+Límite de tiempo: 0.5 segundos. Límite de memoria: 64 MB.
+
 ## Entrada
 
 n (1 ≤ n ≤ 100), luego n líneas: un apellido no vacío (hasta 20 letras
@@ -37,22 +39,20 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-6
-Zaitseva 21:38.2
-Hauswald 21:21.0
-Boulygina 22:04.4
-Henkel 22:06.1
-Wilhelm 21:11.1
-Jonsson 22:05.8
+4
+Zulu 10:00.0
+Maple 09:20.0
+Oak 09:10.0
+Ash 08:55.0
 ```
 
 Salida:
 
 ```
 3
-Hauswald
-Wilhelm
-Zaitseva
+Ash
+Maple
+Oak
 ```
 
 ## Solución
@@ -63,10 +63,7 @@ momento de llegada y se reproduce la carrera: uno entra en el marcador
 cuando su tiempo mejora todos los ya registrados. Se ordenan los
 apellidos reunidos y se imprimen. `O(n log n)`.
 
-En el ejemplo las llegadas van en el orden Zaitseva (12982), Hauswald
-(13110), Boulygina (13844), Wilhelm (13911), Henkel (14161), Jonsson
-(14758) en décimas; el mejor tiempo baja con Zaitseva, Hauswald y
-Wilhelm.
+En el ejemplo propio Maple llega en 5900 décimas, Zulu en 6000, Oak en 6100 y Ash en 6250. Maple, Oak y Ash mejoran sucesivamente el tiempo de carrera a 5600, 5500 y 5350; Zulu no lidera. Se imprimen Ash, Maple y Oak en orden alfabético.
 
 Trampas:
 

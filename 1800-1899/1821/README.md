@@ -13,6 +13,8 @@ apart. A board shows the skier with the best time among those who have
 already finished. Given the skiers in start order with their race
 times, list everyone who appeared on the board.
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 ## Input
 
 n (1 ≤ n ≤ 100), then n lines: a nonempty surname (up to 20 English
@@ -36,22 +38,20 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-6
-Zaitseva 21:38.2
-Hauswald 21:21.0
-Boulygina 22:04.4
-Henkel 22:06.1
-Wilhelm 21:11.1
-Jonsson 22:05.8
+4
+Zulu 10:00.0
+Maple 09:20.0
+Oak 09:10.0
+Ash 08:55.0
 ```
 
 Output:
 
 ```
 3
-Hauswald
-Wilhelm
-Zaitseva
+Ash
+Maple
+Oak
 ```
 
 ## Solution
@@ -62,10 +62,7 @@ moment and replay: a skier goes on the board when the race time beats
 every time finished so far. Sort the collected surnames and print
 them. `O(n log n)`.
 
-In the example the finishes come in the order Zaitseva (12982),
-Hauswald (13110), Boulygina (13844), Wilhelm (13911), Henkel (14161),
-Jonsson (14758) in tenths; the best time drops at Zaitseva, Hauswald
-and Wilhelm.
+In the own example, Maple finishes at 5900 tenths, Zulu at 6000, Oak at 6100 and Ash at 6250. Maple, Oak and Ash successively set best race times of 5600, 5500 and 5350; Zulu does not lead. Print Ash, Maple and Oak in alphabetical order.
 
 Pitfalls:
 
