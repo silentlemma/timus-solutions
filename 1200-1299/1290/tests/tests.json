@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1290_sorting.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three numbers come back sorted downwards" },
+    { "name": "01", "example": true, "note": "own example: conjugating two layers preserves duplicate sevens" },
     { "name": "02", "note": "an empty array prints nothing" },
     { "name": "03", "note": "a single number" },
     { "name": "04", "note": "all numbers equal" },

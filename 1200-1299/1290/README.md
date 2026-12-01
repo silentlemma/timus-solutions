@@ -15,7 +15,7 @@ The printed numbers are read back as a new array and the same step is
 applied once more; the second list is the result. Produce that result
 quickly.
 
-For 4 1 6 the first list is 3 2 2 2 1 1 and the second is 6 4 1.
+For 7 2 7 4 the first list is 4 4 3 3 2 2 2 and the second is 7 7 4 2.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
@@ -38,18 +38,20 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-3
 4
-1
-6
+7
+2
+7
+4
 ```
 
 Output:
 
 ```
-6
+7
+7
 4
-1
+2
 ```
 
 ## Solution
@@ -63,26 +65,41 @@ second time gives back the rows, from the longest to the shortest.
 So the function simply sorts the array in descending order. The values
 are at most 25 000, so a counting sort is enough: count each value,
 then print the values from 25 000 down to 1, each as many times as it
-occurred. `O(N + 25 000)`.
+occurred. Set `M = 25000`, let `I` and `Z` be input and output bytes,
+and `B` fixed I/O buffers. Counting and emission take `O(N+M)` time
+for the bounded five-digit values, or `O(I+N+M+Z)` including byte work.
+Simple C++ and Go use `O(M+B)` auxiliary space without retaining the
+whole input or output. Java builds the output, using `O(M+Z+B)`.
+Simple Python retains input tokens and an answer list/string:
+`O(M+I+N+Z+B)`. Simple Rust retains input but streams output, so uses
+`O(M+I+B)`. Under the specified format, the last three are `O(M+N+B)`.
 
 Pitfalls:
 
 - with N = 0 the output is empty (test 02);
 - equal numbers all come back (tests 04 and 06).
 
-The equivalence was checked against a direct simulation of the two
-steps on 200 random arrays.
+A direct simulation of both steps verifies the equivalence on all
+1365 arrays of length 0–5 over values 1–4 and 200 seeded small arrays.
+All stored/generated outputs are independently checked by comparison
+sorting, including every multiplicity and the empty result.
 
 ## Optimized solutions
 
-The optimized solutions (C++, Python) keep the same counters, but as
-16-bit numbers, since a value occurs at most 25 000 times, and print
-each value's line once formatted and then repeated as many times as the
-value occurs. C++ parses the numbers by hand from 8 KB blocks instead of
-`scanf`; Python reads 4 KB blocks through a generator instead of
-splitting the whole input, and keeps the counters in an `array("H")`.
-C++: 156 KB instead of 280 KB, with the same time; Python: 0.078 s
-instead of 0.109 s and 880 KB instead of 4732 KB.
+Optimized C++ and Python use 16-bit counters, safe because each
+frequency is at most `N ≤ 25000`. C++ parses 8 KB blocks instead of
+`scanf`, formats one value’s line into an 8-byte array, then writes
+it as often as needed: `O(M+B)` storage. Python reads 4 KB chunks,
+keeps one unfinished token and counters in `array("H")`, then writes
+a repeated line string for each value. That temporary can contain
+`F` lines, where `F` is the maximum frequency, giving `O(M+B+F)`
+peak auxiliary space, up to `O(M+B+N)`. It does not store all output
+at once, but the output temporary is not bounded by the input chunk.
+
+Recorded paired C++ receipts are base #11284563: `0.031 s / 280 KB`,
+optimized #11303588: `0.015 s / 156 KB`. Both use the same
+`O(N+M)` counting-sort algorithm. Python’s paired receipts remain
+`0.109 s / 4732 KB` and `0.078 s / 880 KB`.
 
 `1290_sorting_optimized.rs`. Keep counting sort, but use one fixed array of M+1 u16 counters, M=25000, rather than usize counters and a retained input String. A frequency is at most N<=25000, so u16 is sufficient. Descend through all M values and emit each occurrence, including the empty N=0 case. Time O(N+M), explicit counter storage 50002 bytes plus constant state. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
@@ -90,11 +107,23 @@ Compared with `1290_sorting.rs`: time 0.015 s → 0.015 s; memory 724 KB → 100
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to every
+language: ordinary top ten or top 15% for required metrics, replaced
+by the exact-compiler reference rule for 1–10 eligible rival submissions.
+Below 1024 KB only time is required. Rival times below `0.015 s` are
+excluded; only our own time uses that floor. There is no separate
+first-place or 30%-improvement rule and no ID/date cutoff.
 
-`1290_sorting_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The saved audit admits both Rust versions by ordinary time ranking,
+including optimized Rust #11324858 (`0.015 s / 100 KB`); the old
+no-reference/improvement explanation is superseded. Optimized C++ and
+Python also pass ordinary time ranking. Java passes ordinary ranking
+on both metrics; Go passes the sparse exact-compiler comparison on both.
+Base C++ and Python remain meaningful teaching versions despite missing
+their required comparisons. Earlier 18 November 2026 discussion is
+historical, and every exact source and paired Accepted measurement
+remains unchanged. Rust’s fixed `u16` counters occupy 50002 bytes
+plus bounded CRT I/O and numeric scratch storage: `O(M+B)` auxiliary space.
 
 ## Solutions
 
