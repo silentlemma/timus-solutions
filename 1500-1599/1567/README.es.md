@@ -39,6 +39,10 @@ El eslogan en una línea.
 
 El número de pulsaciones.
 
+## Evaluación
+
+Las pruebas comparan toda la salida quitando solo blancos finales. Emita un entero de precio; blancos iniciales, texto interno y tokens extra son significativos. Los espacios del eslogan cuestan una pulsación y no deben recortarse, aparte del tratamiento de blancos de salida.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -46,13 +50,13 @@ El número de pulsaciones.
 Entrada:
 
 ```
-pokupaite gvozdi tolko v kompanii gvozdederov i tovarischi!
+az, !  cab
 ```
 
 Salida:
 
 ```
-114
+17
 ```
 
 ## Solución
@@ -68,9 +72,11 @@ Detalles a tener en cuenta:
   uno, también cuando hay dos espacios juntos (prueba 05);
 - leer palabra a palabra pierde los espacios.
 
+Con L caracteres, sumar cuesta O(L); grupos fijos o mapas de256entradas ocupan O(1) y el acumulador no supera3000. Quienes leen la línea retienen O(L)entrada. C++ y Go optimizados procesan bytes con búferes fijos, mientras Rust optimizado lee todo en Vec, O(I). Python optimizado conserva línea, resultado bytes.translate O(L) y mapa fijo de256bytes. El estado numérico constante se distingue de entrada y temporales; todos conservan trabajo matemático lineal.
+
 ## Soluciones optimizadas
 
-`1567_implementation_optimized.py`. Genera al inicio un mapa de 256 bytes desde los grupos del teclado: posición implica pulsaciones. Una pasada nativa bytes.translate convierte la línea a pesos y sum los agrega, sin repetidos conteos completos. CR/LF valen cero; conserva pesos de letras, puntuación y espacio. Mapa derivado de reglas, no tabla de respuestas. O(L+256) tiempo/espacio con temporal O(L); vacía antes de salir. Conserva la base por carácter.
+`1567_implementation_optimized.py` deriva un mapa de256bytes de los grupos. El sencillo ya crea un diccionario y suma una consulta por carácter; no cuenta toda la línea repetidamente. El distinto usa bytes.translate y sum integrado en vez de consultas Python por carácter, conservando un temporal O(L). CR/LF pesan cero. Vacía salida antes de terminar directamente; mapa y salida no cambian trabajo O(L). Se conservan los pares Accepted siguientes.
 
 Accepted exacto CPython 3.12 #11327006: 0.046 s / 604 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 1/167, memoria 129/167. Por debajo de 1024 KB, admisión estricta solo por tiempo.
 
@@ -86,7 +92,7 @@ lugar de 376 KB, con el mismo tiempo.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1567_implementation_optimized.rs`. Se conserva la misma recurrencia matemática. Se leen los números desde bytes y se escribe directamente la respuesta numérica de tamaño acotado, evitando el formato numérico general. Se mantiene la implementación más sencilla.
+`1567_implementation_optimized.rs` lee bytes del eslogan, crea256costes y suma hasta el primer LF, conservando espacios. No hay entrada numérica ni recurrencia. Frente a buscar cadenas de teclas por carácter en Rust sencillo, cada byte usa una consulta indexada. Retiene todo el Vec y emite manualmente un entero acotado; un ayudante genérico de salida no cambia la tarea.
 
 Accepted #11328570 (Rust 1.75 x64): **0.015 s / 216 KB**. Comparación archivada: `1567_implementation.rs` (Rust 1.75 x64) — 0.031 s / 224 KB (#11287750).
 
@@ -94,9 +100,15 @@ Accepted #11328570 (Rust 1.75 x64): **0.015 s / 216 KB**. Comparación archivada
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1567_implementation_parsing_optimized.go`. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
+`1567_implementation_parsing_optimized.go` también crea el mapa y lee bytes con256bytes rellenables hasta LF o EOF. No analiza entrada numérica; solo convierte a decimal la respuesta no negativa acotada. Búferes y mapa fijos limitan memoria auxiliar.
 
 Accepted #11328868 (Go 1.14 x64): **0.015 s / 804 KB**. Comparación archivada: `1567_implementation.go` (Go 1.14 x64) — 0.015 s / 1048 KB (#11287743).
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+
+C++ y Java tienen cobertura sencilla sin cambios que cumple; Rust sencillo también y se conserva el byte distinto. Go y Python usan sus variantes de bytes que cumplen. Los docentes separados se mantienen aunque sus métricas no alcancen el objetivo rápido. Todos aplican posición en tecla, incluidos z=2, !=3 y espacio=1; difieren en almacenamiento, consulta y salida. Cada medición sigue ligada a sus propios bytes Accepted.
 
 ## Soluciones
 

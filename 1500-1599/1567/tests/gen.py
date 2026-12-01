@@ -1,6 +1,6 @@
 """One test from a seed and a mode: a slogan of up to 1000 characters.
-Mode 1 mixes words and punctuation, mode 2 is all z and !, the dearest
-characters, mode 3 is short."""
+Mode 1 mixes words and punctuation; mode 2 mixes z (two presses) and !
+(three presses); mode 3 is short."""
 
 import random
 import string

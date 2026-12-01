@@ -39,6 +39,10 @@ The slogan on one line.
 
 The number of presses.
 
+## Checking
+
+Repository tests compare the complete output after stripping trailing whitespace only. Print one integer price; leading whitespace, changed internal text and extra tokens remain significant. Spaces in the input slogan cost a press and must not be trimmed; this is independent of output whitespace handling.
+
 ## Examples
 
 ### Example 1
@@ -46,13 +50,13 @@ The number of presses.
 Input:
 
 ```
-pokupaite gvozdi tolko v kompanii gvozdederov i tovarischi!
+az, !  cab
 ```
 
 Output:
 
 ```
-114
+17
 ```
 
 ## Solution
@@ -68,9 +72,11 @@ Pitfalls:
   also when two spaces stand together (test 05);
 - reading word by word loses the spaces.
 
+For L slogan characters, summation is O(L); fixed key groups or256-entry maps use O(1) storage and the accumulator is bounded by3000. Sources that read the line retain O(L) input. Optimized C++ and Go stream bytes through fixed buffers, whereas optimized Rust reads the entire input Vec, O(I). Optimized Python retains its line and the O(L) bytes.translate result plus a fixed256-byte map. Thus constant numeric state is distinct from total input/temporary storage; no implementation changes the linear mathematical work.
+
 ## Optimized solutions
 
-`1567_implementation_optimized.py`. Derive a 256-byte weight map at startup from the keypad groups in the statement: position in a group is the number of presses. One native bytes.translate pass maps the line to press counts, then native sum adds them, replacing repeated full-line counts. CR/LF map to zero; the allowed letters, punctuation and space retain their exact weights. This is a rule-derived character map, not a precomputed answer table. O(L+256) time/space with an O(L) translated temporary; flush before direct exit. The readable per-character source remains.
+`1567_implementation_optimized.py` derives a256-byte weight map from the keypad groups. The simple source already builds a dictionary and sums one lookup per character; it does not count the whole line repeatedly. The distinct source replaces Python-level character lookups with bytes.translate and builtin sum, retaining an O(L) translated temporary. CR/LF have zero weight. It flushes before direct exit; neither the map nor the exit wrapper changes O(L) mathematical work. The existing paired Accepted measurements below remain unchanged.
 
 Exact-source CPython 3.12 Accepted #11327006: 0.046 s / 604 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 1/167, memory rank 129/167. Below 1024 KB, strict admission uses time only.
 
@@ -86,7 +92,7 @@ same time.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1567_implementation_optimized.rs`. Keep the same mathematical recurrence. Read numeric tokens from bytes and write the bounded numeric answer directly, avoiding general-purpose numeric output formatting. The clearer archived implementation remains alongside it.
+`1567_implementation_optimized.rs` reads the raw slogan bytes, builds a256-entry cost array and sums up to the first LF, preserving spaces. There is no numeric input and no recurrence. Unlike the simple Rust scan of key strings per character, each allowed byte gets one indexed lookup. It retains the whole input Vec and manually emits the single bounded integer answer; generic output helpers do not imply a different task.
 
 Accepted #11328570 (Rust 1.75 x64): **0.015 s / 216 KB**. Archived comparison: `1567_implementation.rs` (Rust 1.75 x64) — 0.031 s / 224 KB (#11287750).
 
@@ -94,9 +100,15 @@ Accepted #11328570 (Rust 1.75 x64): **0.015 s / 216 KB**. Archived comparison: `
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1567_implementation_parsing_optimized.go`. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
+`1567_implementation_parsing_optimized.go` also builds the byte-cost map and reads slogan bytes through a refillable256-byte buffer until LF or EOF. It parses no numeric input; only the bounded nonnegative answer is converted to decimal. Fixed buffers and the map keep auxiliary storage bounded.
 
 Accepted #11328868 (Go 1.14 x64): **0.015 s / 804 KB**. Archived comparison: `1567_implementation.go` (Go 1.14 x64) — 0.015 s / 1048 KB (#11287743).
+
+## Language notes
+
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+
+C++ and Java have qualifying unchanged simple coverage; Rust simple also qualifies and its distinct byte implementation remains. Go and Python use their qualifying byte-oriented variants. Separate teaching sources are preserved even when their own recorded metric misses the fast target. All versions implement the same key-position rule, including z=2, !=3 and space=1; they differ in line storage, lookup and output overhead. Each measurement remains bound to its own exact Accepted bytes.
 
 ## Solutions
 
