@@ -21,7 +21,17 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Output
 
-The number of pairs, then lines `X + Y = N`.
+First line: the number of distinct pairs. Then one line per pair
+in increasing X order, exactly X + Y = N, with one ASCII space
+on each side of + and =. X has no leading zero; Y is padded to
+exactly digits(X)−1 digits, even when zero.
+
+## Checking
+
+The repository uses lines comparison: line order and tokens must
+match the reference, while whitespace separators are normalized.
+This alone does not enforce exactly one space. The required pair
+format above still applies; the programs emit those literal spaces.
 
 ## Examples
 
@@ -30,18 +40,16 @@ The number of pairs, then lines `X + Y = N`.
 Input:
 
 ```
-302
+100
 ```
 
 Output:
 
 ```
-5
-251 + 51 = 302
-275 + 27 = 302
-276 + 26 = 302
-281 + 21 = 302
-301 + 01 = 302
+3
+91 + 9 = 100
+95 + 5 = 100
+100 + 00 = 100
 ```
 
 ## Solution
@@ -79,7 +87,19 @@ Go and Rust keep the same two carry cases per decimal place. N≤10⁹ has at mo
 
 The accepted Rust 1.75 x64 run takes 0.046 s versus 0.015 s for the base and uses 60 KB versus 236 KB.
 
-The accepted base implementations [1189_math.cpp](1189_math.cpp), [1189_math.java](1189_math.java), [1189_math.py](1189_math.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The source-bound cache confirms C++/Java/Python bases and both
+Python revisions. Below 1024 KB only time applies; Java at 1872 KB
+passes both metrics. Rust base/optimized pass known same-language
+fallback against two Rust 1.58 rivals. Go has no rival in any
+compiler version, so its numerical ranking is unknown. The saved
+optimized-Go model-assisted review with manual adjudication of
+batch exceptions is separate from numerical rank and does not
+claim an independent proof of every source. Output/Checking
+clarification changes its statement binding, to renew in the
+final audit. Retain the historical Go marker without calling it
+a known failure. All simple sources and raw Accepted pairs remain;
+qualifying bases need no copies. Use the shared
+[rating criteria](../../RATING_CRITERIA.md).
 
 ### Accepted source update
 
@@ -97,6 +117,8 @@ These notes describe the simple implementations.
   zero padding.
 
 ## Solutions
+
+The earlier qualitative approval of `1189_math_optimized.go` has been individually revalidated against `1189_math.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -116,4 +138,4 @@ These notes describe the simple implementations.
 | [1189_math_optimized.go](1189_math_optimized.go) \* | Go 1.14 x64 | math | O((log N)²) | AC | 0.015 s | 312 KB | 11315840 |
 | [1189_math_optimized.py](1189_math_optimized.py) | Python 3.12 x64 | math | O((log N)^2) | AC | 0.078 s | 736 KB | 11328517 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Historical Go marker retained with unknown numerical rating; it does not prove failure.

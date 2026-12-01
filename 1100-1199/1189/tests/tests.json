@@ -2,7 +2,7 @@
   "judging": "lines",
   "reference": "1189_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "five pairs for 302, one with a leading zero" },
+    { "name": "01", "example": true, "note": "own N100 example: three pairs including a two-digit all-zero Y" },
     { "name": "02", "note": "the smallest N: 10 + 0" },
     { "name": "03", "note": "deleting the trailing zero from 10" },
     { "name": "04", "note": "deduplicating the pair obtained by deleting either digit of 11" },

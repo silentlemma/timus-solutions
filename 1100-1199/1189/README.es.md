@@ -21,7 +21,17 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Salida
 
-El número de pares y luego líneas `X + Y = N`.
+Primera línea: número de pares distintos. Luego un par por línea,
+en X creciente, exactamente X + Y = N, con un espacio ASCII a
+cada lado de + y =. X sin cero inicial; Y se rellena con ceros
+hasta exactamente digits(X)−1 cifras, incluso cuando vale cero.
+
+## Evaluación
+
+El repositorio compara lines: orden y tokens coinciden con la
+referencia, normalizando separadores blancos. Esto solo no exige
+un único espacio. Sigue vigente el formato de arriba; los
+programas emiten esos espacios literalmente.
 
 ## Ejemplos
 
@@ -30,18 +40,16 @@ El número de pares y luego líneas `X + Y = N`.
 Entrada:
 
 ```
-302
+100
 ```
 
 Salida:
 
 ```
-5
-251 + 51 = 302
-275 + 27 = 302
-276 + 26 = 302
-281 + 21 = 302
-301 + 01 = 302
+3
+91 + 9 = 100
+95 + 5 = 100
+100 + 00 = 100
 ```
 
 ## Solución
@@ -74,11 +82,23 @@ solución escrita aparte en todas las pruebas.
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1189_math_optimized.go` se ha revalidado individualmente frente a `1189_math.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 Go y Rust conservan dos acarreos por posición decimal. N≤10⁹ tiene hasta diez posiciones y veinte candidatos: inserción ordenada en arreglo fijo elimina duplicados sin map/BTreeSet. División entera obtiene el ancho y Y se imprime con exactamente digits(X)−1 cifras, incluidos ceros iniciales. En Go el conteo y hasta veinte pares caben en 1024 bytes porque cada línea de un par ocupa a lo sumo 36 bytes. Go usa directamente los manejadores estándar, lee en un bloque fijo y escribe los dígitos en el búfer. Rust usa entrada C y E/S de caracteres bufferizada por CRT, arreglos de dígitos sin formatos. Tiempo O((log N)²), espacio O(log N). Se conservan bases; C++/Java/Python reutilizan las admitidas.
 
 El envío aceptado en Rust 1.75 x64 tarda 0.046 s frente a 0.015 s de la base y usa 60 KB frente a 236 KB.
 
-Las implementaciones base aceptadas [1189_math.cpp](1189_math.cpp), [1189_math.java](1189_math.java), [1189_math.py](1189_math.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché ligada a fuentes confirma bases C++/Java/Python y ambas
+versiones Python. Bajo 1024 KB solo tiempo; Java 1872 KB cumple ambas.
+Rust básico/optimizado cumple recurso conocido a dos rivales
+Rust 1.58 del mismo lenguaje. Go no tiene rivales de ninguna
+versión: puesto desconocido. Su revisión optimizada asistida por
+modelo con adjudicación manual de excepciones del lote es aparte
+del puesto, sin afirmar prueba independiente de cada fuente.
+Output/Checking ampliados cambian el vínculo, a renovar en la
+auditoría final. Marca Go histórica sin afirmar fracaso conocido.
+Bases y pares Accepted crudos conservados; bases aptas sin copias.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md).
 
 ### Nuevas versiones aceptadas
 
@@ -115,4 +135,4 @@ Estas notas describen las implementaciones sencillas.
 | [1189_math_optimized.go](1189_math_optimized.go) \* | Go 1.14 x64 | math | O((log N)²) | AC | 0.015 s | 312 KB | 11315840 |
 | [1189_math_optimized.py](1189_math_optimized.py) | Python 3.12 x64 | math | O((log N)^2) | AC | 0.078 s | 736 KB | 11328517 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Marca Go histórica conservada con puesto desconocido; no demuestra fracaso. Revisión cualitativa y renovación del vínculo son comprobaciones aparte.
