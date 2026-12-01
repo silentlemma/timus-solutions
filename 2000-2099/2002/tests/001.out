@@ -1,6 +1,14 @@
 success: new user added
+success: user logged in
+fail: incorrect password
+fail: user already exists
+fail: already logged in
+success: user logged out
+fail: no such user
+fail: already logged out
 fail: incorrect password
 success: user logged in
 fail: no such user
+success: new user added
+success: user logged in
 success: user logged out
-fail: already logged out

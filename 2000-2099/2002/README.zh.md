@@ -2,7 +2,7 @@
 
 [Timus 2002](https://acm.timus.ru/problem.aspx?space=1&num=2002) · 难度 72 · implementation
 
-原题作者 Kirill Borozdin，出自 2013 年乌拉尔地区中学生程序设计竞赛。
+原题作者 Kirill Borozdin，出自 2013 年乌拉尔地区团队程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
@@ -37,30 +37,47 @@
 ## 样例
 
 ```
-6
-register vasya 12345
-login vasya 1234
-login vasya 12345
-login anakin C-3PO
-logout vasya
-logout vasya
+14
+register Orbit p!7
+login Orbit p!7
+login Orbit wrong
+register Orbit new
+login Orbit p!7
+logout Orbit
+login orbit p!7
+logout Orbit
+login Orbit new
+login Orbit p!7
+logout missing
+register logout login
+login logout login
+logout logout
 ```
 
 ```
 success: new user added
+success: user logged in
+fail: incorrect password
+fail: user already exists
+fail: already logged in
+success: user logged out
+fail: no such user
+fail: already logged out
 fail: incorrect password
 success: user logged in
 fail: no such user
+success: new user added
+success: user logged in
 success: user logged out
-fail: already logged out
 ```
 
-注册保存 `12345`，但不自动登录。错误密码不改变状态；正确登录成功，未知名字失败；第一次退出成功，再退出报告已退出。
+自建样例先以 p!7 注册 Orbit 并登录。在线时输入错误密码仍先报密码错误；用 new 重复注册既不换密码，也不改变会话。退出后，小写 orbit 是另一不存在的名字，重复退出失败。被拒绝的替换密码仍不正确，p!7 仍可登录。最后注册名为 logout、密码为 login 的账户并登录、退出。十四条请求覆盖十种抽象状态／密码转移及全部八种答复字符串。
 
 ## 解法
 
-用哈希表把名字映射到密码和在线标志。对每个请求查找名字，并从上到下检查表中的
-条件；第一个成立的条件给出回复和唯一的改动。名字长度 L ≤ 30 时为 `O(n·L)`。
+哈希表将名字映射到密码与在线标志。每条请求查找名字，从上到下检查答复表，第一个满足条件决定回复及唯一状态变化。令 L≤30 同时限制名字、密码长度。假设哈希查询的平均成本为常数，n 条请求的期望处理时间为 O(nL)，并非无条件最坏界。跨这些实现可保守取碰撞密集时 O(n²L)，不声称对每个运行时均为紧界。读取与输出再加 O(I+O)，I、O 为输入／输出字节数。
+
+五份简单代码除至多 n 个账户外，还保存命令历史与答复，共 O(nL) 逻辑数据，含 O(n) 条固定大小答复。普通 Rust 还保留整个输入 String；Java、Python 建历史时读取整个当前请求行。在常规有界行格式下 I=O(nL)，因此空间为 O(nL)。任意大量空白可再带来至多 O(I) 输入／行存储。
 
 注意事项：
 
@@ -71,9 +88,9 @@ fail: already logged out
 
 ## 优化解法
 
-`2002_implementation_optimized.py`. Python 保留账户字典与错误优先级，登录时先查密码，再查是否已在线。至多 100 个请求一次拆成字节记号，失败命令也消耗全部应有参数。保存字节用户名、密码、在线标志和答复列表，最后一次拼接、一次写入。与流式 Java/Rust 不同，此版有意保留输入输出：哈希及读写期望 O(I+O)，空间 O(I+O+A)，A 为账户数据。在 main 内退出以跳过这些局部数据的清理。固定答复是题目规范，不是答案表。保留教学版本。
+`2002_implementation_optimized.py` 保留字典、精确字节凭据与错误优先级。一次拆分输入，失败命令也消费全部参数；收集答复后一次拼接、一次写入。期望时间 O(I+O)，账户数据 A 下空间 O(I+O+A)，与流式 Java／Rust 不同，刻意保留输入输出。账户字典和答复列表属于 respond，返回拼接字节时便释放。之后 main 中的 os._exit(0) 跳过保留输入词元的清理及解释器收尾，不会跳过已经结束的 respond 局部数据清理。固定消息来自规范，不是本题答案表。教学版保留。
 
-精确源代码 Python 3.12 x64 Accepted #11327495：0.078 s / 848 KB。2026-11-20 保存的编译器组比较：时间 5/69、内存 66/69。低于 1024 KB 时严格收录只看时间：前十或前 15%，相同指标共享名次，百分比名额向上取整。单独语言目标要求两项第一，故保留星号。此前记录的优化运行 #11324845（PyPy 3.10 x64）为 0.109 s / 252 KB，是独立历史指标对，并非本源代码的当前测量。保留教学版不变。
+精确源代码 Python 3.12 x64 Accepted #11327495：0.078 s / 848 KB。2026 年 11 月 20 日保存的编译器组比较给出时间排名 5/69、内存 66/69。自身内存小于 1024 KB 而免比较，只要求时间：第 5 名通过统一规则，该行无星号正确。早期 PyPy 3.10 x64 的 #11324845（0.109 s / 252 KB）是独立历史指标对，不是本源代码的当前测量。教学版不变。
 
 - `2002_implementation_optimized.py`: 0.078 s / 848 KB; 保留教学基础版 `2002_implementation.py`: 0.093 s / 576 KB.
 
@@ -94,13 +111,11 @@ fail: already logged out
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。下面的名次仅针对新增版本，原有代码仍保留各自历史 Accepted 提交的指标。
+五份简单实现保留命令与答复：C++ 字符串向量、Go 字符串切片、Java String[] 列表、Python 请求列表、Rust 自有字符串与完整输入 String。优化 C++ 以 scanf 读入 31 字节词元数组并用 puts 回复；Go 使用 1 KB 输入／输出缓冲及 30 字节词元数组；Java 使用固定 1 KB 缓冲和账户对象；Rust 以本机 getchar 读字节，仅存已注册账户字节向量并通过 putchar 输出。这四份代码不保存请求历史。Python 批处理及退出时实际对象生命周期见上文。长度至多 30 的 ASCII 33–126 凭据适合固定词元数组，大小写仍有区别。
 
-`2002_implementation_optimized.java`：在该可比样本中，时间名次 26/249，内存名次 29/249。
+早期说明引用 2026 年 11 月 18 日快照。保存的 Java 源文件 #11325028（0.109 秒／640 KB）时间排名 26/249、内存 29/249。自身内存小于 1024 KB，只要求时间；第 26 名在前 15% 向上取整的界限 38 内。内存排名仅供描述，与上文 Python 的 66/69 一样。
 
-`2002_implementation_optimized.py`：在该可比样本中，时间名次 47/69，内存名次 2/69。
-
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+五个语言族均使用统一[排名标准](../../RATING_CRITERIA.md)，包括自身内存小于 1024 KB 时仅比较时间，以及精确编译器有 1–10 个对手时规定的参考结果和计时刻度容差。在选比较组前排除快于 0.015 秒的对手，仅将自身更快时间归一为 0.015 秒。没有独立第一名目标或 30% 改进规则。独立简单版本须正确，并在仅优化版覆盖快速集合时仍保留。
 
 ## 解答
 
@@ -108,18 +123,18 @@ fail: already logged out
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [2002_implementation.cpp](2002_implementation.cpp) | G++ 13.2 x64 | implementation | O(n L) | AC | 0.015 s | 516 KB | 11292443 |
-| [2002_implementation.go](2002_implementation.go) | Go 1.14 x64 | implementation | O(n L) | AC | 0.046 s | 1124 KB | 11292444 |
-| [2002_implementation.java](2002_implementation.java) | Java 1.8 | implementation | O(n L) | AC | 0.140 s | 664 KB | 11303527 |
-| [2002_implementation.py](2002_implementation.py) | Python 3.12 x64 | implementation | O(n L) | AC | 0.093 s | 576 KB | 11292445 |
-| [2002_implementation.rs](2002_implementation.rs) | Rust 1.75 x64 | implementation | O(n L) | AC | 0.046 s | 460 KB | 11292448 |
+| [2002_implementation.cpp](2002_implementation.cpp) | G++ 13.2 x64 | implementation | O(n L) expected | AC | 0.015 s | 516 KB | 11292443 |
+| [2002_implementation.go](2002_implementation.go) | Go 1.14 x64 | implementation | O(n L) expected | AC | 0.046 s | 1124 KB | 11292444 |
+| [2002_implementation.java](2002_implementation.java) | Java 1.8 | implementation | O(n L) expected | AC | 0.140 s | 664 KB | 11303527 |
+| [2002_implementation.py](2002_implementation.py) | Python 3.12 x64 | implementation | O(n L) expected | AC | 0.093 s | 576 KB | 11292445 |
+| [2002_implementation.rs](2002_implementation.rs) | Rust 1.75 x64 | implementation | O(n L) expected | AC | 0.046 s | 460 KB | 11292448 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [2002_implementation_optimized.cpp](2002_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n L) | AC | 0.015 s | 212 KB | 11303656 |
-| [2002_implementation_optimized.go](2002_implementation_optimized.go) | Go 1.14 x64 | implementation | O(n L) | AC | 0.015 s | 936 KB | 11303790 |
+| [2002_implementation_optimized.cpp](2002_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n L) expected | AC | 0.015 s | 212 KB | 11303656 |
+| [2002_implementation_optimized.go](2002_implementation_optimized.go) | Go 1.14 x64 | implementation | O(n L) expected | AC | 0.015 s | 936 KB | 11303790 |
 | [2002_implementation_optimized.java](2002_implementation_optimized.java) | Java 1.8 | implementation | O(n) expected | AC | 0.109 s | 640 KB | 11325028 |
 | [2002_implementation_optimized.py](2002_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + O) expected time; O(I + O + A) storage | AC | 0.078 s | 848 KB | 11327495 |
 | [2002_implementation_optimized.rs](2002_implementation_optimized.rs) | Rust 1.75 x64 | implementation | Expected O(I+O) time; O(A+T) space | AC | 0.015 s | 280 KB | 11325537 |

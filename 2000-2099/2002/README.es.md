@@ -2,7 +2,7 @@
 
 [Timus 2002](https://acm.timus.ru/problem.aspx?space=1&num=2002) · dificultad 72 · implementation
 
-Problema original de Kirill Borozdin, del Concurso Regional Escolar de Programación de los Urales 2013.
+Problema original de Kirill Borozdin; Concurso Regional por Equipos de Programación de los Urales 2013.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -49,35 +49,47 @@ espacios y las líneas vacías finales; los demás blancos deben coincidir.
 ## Ejemplos
 
 ```
-6
-register vasya 12345
-login vasya 1234
-login vasya 12345
-login anakin C-3PO
-logout vasya
-logout vasya
+14
+register Orbit p!7
+login Orbit p!7
+login Orbit wrong
+register Orbit new
+login Orbit p!7
+logout Orbit
+login orbit p!7
+logout Orbit
+login Orbit new
+login Orbit p!7
+logout missing
+register logout login
+login logout login
+logout logout
 ```
 
 ```
 success: new user added
+success: user logged in
+fail: incorrect password
+fail: user already exists
+fail: already logged in
+success: user logged out
+fail: no such user
+fail: already logged out
 fail: incorrect password
 success: user logged in
 fail: no such user
+success: new user added
+success: user logged in
 success: user logged out
-fail: already logged out
 ```
 
-Registrar guarda `12345` y deja la cuenta desconectada. La contraseña
-errónea no cambia nada; la correcta permite entrar. Un nombre
-desconocido falla, la primera salida funciona y la siguiente informa que
-ya se salió.
+El ejemplo propio registra Orbit con p!7 e inicia sesión. Una contraseña errónea tiene prioridad incluso conectado; repetir el registro con new no cambia contraseña ni sesión. Tras salir, orbit en minúsculas es otro nombre ausente y salir de nuevo falla. La contraseña de reemplazo rechazada sigue sin funcionar y p!7 permite entrar. Finalmente se registra una cuenta llamada literalmente logout con contraseña login, se entra y se sale. Las catorce solicitudes cubren las diez transiciones abstractas de estado/credenciales y las ocho respuestas.
 
 ## Solución
 
-Se guarda una tabla hash del nombre a su contraseña y una marca de
-conectado. Para cada petición se busca el nombre y se comprueban las
-condiciones de la tabla de arriba abajo; la primera que se cumple da la
-respuesta y el único cambio. `O(n·L)` para nombres de longitud L ≤ 30.
+Una tabla hash asocia cada nombre a contraseña y estado conectado. Para cada solicitud se busca el nombre y se prueba la tabla de respuestas de arriba abajo; la primera condición válida determina respuesta y único cambio. Sea L≤30 la longitud máxima de nombre o contraseña. Con consulta hash de coste medio constante, procesar n solicitudes cuesta O(nL) esperado, no un peor caso incondicional. Una cota conservadora entre estas implementaciones con muchas colisiones es O(n²L), sin exigir que sea ajustada en todos los entornos. Leer y escribir añade O(I+O), con I/O bytes de entrada/salida.
+
+Las cinco bases conservan historial y respuestas además de hasta n cuentas: O(nL) datos lógicos, incluidas O(n) respuestas de tamaño fijo. Rust ordinario también retiene toda la String de entrada; Java y Python leen la línea actual completa al construir historiales. Con formato normal de líneas acotadas I=O(nL), el espacio es O(nL). Un relleno arbitrario de espacios puede añadir hasta O(I) almacenamiento de entrada/línea.
 
 Detalles a tener en cuenta:
 
@@ -91,9 +103,9 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`2002_implementation_optimized.py`. Python conserva el diccionario y la prioridad de errores: comprueba contraseña antes de la sesión ya activa. Tokeniza una vez como bytes hasta 100 solicitudes y consume todos los argumentos incluso al fallar. Guarda nombres, contraseñas, estado y lista de respuestas; une y escribe una sola vez. Retiene deliberadamente entrada y salida, a diferencia de Java/Rust en flujo: trabajo hash y E/S esperado O(I+O), espacio O(I+O+A) para datos de cuentas A. Sale dentro de main antes de destruir esos locales. Los mensajes fijos vienen del enunciado, no de una tabla de soluciones. Mantiene las bases.
+`2002_implementation_optimized.py` conserva diccionario, credenciales byte exactas y prioridad de errores. Divide la entrada una vez y consume todos los argumentos incluso al fallar; reúne respuestas, une y escribe una sola vez. Tiempo esperado O(I+O), espacio O(I+O+A) con datos de cuentas A, reteniendo entrada/salida en lugar del flujo Java/Rust. El diccionario y la lista de respuestas pertenecen a respond y se liberan cuando devuelve los bytes unidos. El posterior os._exit(0) dentro de main omite limpieza de tokens retenidos y cierre del intérprete, no los locales ya finalizados de respond. Los mensajes fijos proceden de la especificación, no de una tabla de respuestas del problema. Se conservan las bases.
 
-Accepted exacto Python 3.12 x64 #11327495: 0.078 s / 848 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 5/69, memoria 66/69. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11324845 (PyPy 3.10 x64) era 0.109 s / 252 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Python 3.12 x64 #11327495: 0.078 s / 848 KB. La comparación del compilador guardada el 20 de noviembre de 2026 da tiempo 5/69 y memoria 66/69. La memoria menor de 1024 KB se exime, así que solo se exige tiempo: el puesto 5 cumple la regla compartida y la fila correctamente no tiene asterisco. El anterior #11324845 en PyPy 3.10 x64 (0.109 s / 252 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases didácticas.
 
 - `2002_implementation_optimized.py`: 0.078 s / 848 KB; base didáctica conservada `2002_implementation.py`: 0.093 s / 576 KB.
 
@@ -117,11 +129,11 @@ lugar de 0.046 s y 936 KB en lugar de 1124 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las cinco bases guardan órdenes y respuestas: vectores de cadenas C++, slices Go, listas String[] Java, listas de solicitudes Python y cadenas propias Rust junto a toda la String de entrada. C++ optimizado usa scanf con arreglos de 31 bytes y responde con puts; Go usa búferes de E/S de 1 KB y un token de 30 bytes; Java búferes fijos de 1 KB y objetos por cuenta; Rust lee bytes nativos con getchar, guarda vectores byte de cuentas registradas y escribe con putchar. Esos cuatro no retienen historial. La representación por lotes Python y vida real de sus locales al salir se describen arriba. Credenciales ASCII 33–126 de hasta 30 caracteres caben en los arreglos fijos y distinguen mayúsculas.
 
-`2002_implementation_optimized.java`: puesto de tiempo 26/249 y de memoria 29/249 en esta muestra comparable.
+Las notas anteriores citaron la instantánea del 18 de noviembre de 2026. El fuente Java guardado #11325028 (0.109 s / 640 KB) tiene puesto temporal 26/249 y de memoria 29/249. Bajo 1024 KB solo se exige tiempo; el puesto 26 está dentro del 15% superior, cuyo corte redondeado arriba es 38. La memoria es descriptiva, como el 66/69 Python anterior.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md), con tiempo solo por debajo de 1024 KB y referencia/tolerancia de ticks prescritas para 1–10 rivales del compilador exacto. Antes de seleccionar el grupo se excluyen rivales más rápidos que 0.015 s; solo nuestros tiempos menores se normalizan a 0.015 s. No hay meta separada de primer puesto ni regla de mejora del 30%. Las versiones sencillas distintas necesitan corrección y se conservan aunque solo la optimizada cubra el conjunto rápido.
 
 ## Soluciones
 
@@ -129,18 +141,18 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [2002_implementation.cpp](2002_implementation.cpp) | G++ 13.2 x64 | implementation | O(n L) | AC | 0.015 s | 516 KB | 11292443 |
-| [2002_implementation.go](2002_implementation.go) | Go 1.14 x64 | implementation | O(n L) | AC | 0.046 s | 1124 KB | 11292444 |
-| [2002_implementation.java](2002_implementation.java) | Java 1.8 | implementation | O(n L) | AC | 0.140 s | 664 KB | 11303527 |
-| [2002_implementation.py](2002_implementation.py) | Python 3.12 x64 | implementation | O(n L) | AC | 0.093 s | 576 KB | 11292445 |
-| [2002_implementation.rs](2002_implementation.rs) | Rust 1.75 x64 | implementation | O(n L) | AC | 0.046 s | 460 KB | 11292448 |
+| [2002_implementation.cpp](2002_implementation.cpp) | G++ 13.2 x64 | implementation | O(n L) expected | AC | 0.015 s | 516 KB | 11292443 |
+| [2002_implementation.go](2002_implementation.go) | Go 1.14 x64 | implementation | O(n L) expected | AC | 0.046 s | 1124 KB | 11292444 |
+| [2002_implementation.java](2002_implementation.java) | Java 1.8 | implementation | O(n L) expected | AC | 0.140 s | 664 KB | 11303527 |
+| [2002_implementation.py](2002_implementation.py) | Python 3.12 x64 | implementation | O(n L) expected | AC | 0.093 s | 576 KB | 11292445 |
+| [2002_implementation.rs](2002_implementation.rs) | Rust 1.75 x64 | implementation | O(n L) expected | AC | 0.046 s | 460 KB | 11292448 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [2002_implementation_optimized.cpp](2002_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n L) | AC | 0.015 s | 212 KB | 11303656 |
-| [2002_implementation_optimized.go](2002_implementation_optimized.go) | Go 1.14 x64 | implementation | O(n L) | AC | 0.015 s | 936 KB | 11303790 |
+| [2002_implementation_optimized.cpp](2002_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n L) expected | AC | 0.015 s | 212 KB | 11303656 |
+| [2002_implementation_optimized.go](2002_implementation_optimized.go) | Go 1.14 x64 | implementation | O(n L) expected | AC | 0.015 s | 936 KB | 11303790 |
 | [2002_implementation_optimized.java](2002_implementation_optimized.java) | Java 1.8 | implementation | O(n) expected | AC | 0.109 s | 640 KB | 11325028 |
 | [2002_implementation_optimized.py](2002_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + O) expected time; O(I + O + A) storage | AC | 0.078 s | 848 KB | 11327495 |
 | [2002_implementation_optimized.rs](2002_implementation_optimized.rs) | Rust 1.75 x64 | implementation | Expected O(I+O) time; O(A+T) space | AC | 0.015 s | 280 KB | 11325537 |

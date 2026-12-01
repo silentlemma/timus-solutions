@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "2002_implementation.cpp",
   "cases": [
-    { "name": "001", "note": "sample sequence with a wrong password, an unknown user and repeated logout", "example": true },
+    { "name": "001", "note": "own fourteen-command example covers every abstract account transition, online password-error priority, failed replacement and command-word credentials", "example": true },
     { "name": "002", "note": "registration of a single account in an empty registry" },
     { "name": "003", "note": "separate registrations for uppercase and lowercase names" },
     { "name": "004", "note": "duplicate lowercase registration after adding a distinct uppercase account" },

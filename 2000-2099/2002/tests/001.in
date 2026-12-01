@@ -1,7 +1,15 @@
-6
-register vasya 12345
-login vasya 1234
-login vasya 12345
-login anakin C-3PO
-logout vasya
-logout vasya
+14
+register Orbit p!7
+login Orbit p!7
+login Orbit wrong
+register Orbit new
+login Orbit p!7
+logout Orbit
+login orbit p!7
+logout Orbit
+login Orbit new
+login Orbit p!7
+logout missing
+register logout login
+login logout login
+logout logout
