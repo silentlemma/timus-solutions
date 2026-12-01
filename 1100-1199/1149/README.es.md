@@ -22,6 +22,13 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 La expresión `S_N`.
 
+## Evaluación
+
+Las pruebas comparan tokens exactamente (`tests/tests.json`). La
+expresión debe igualar la referencia como un token: espacios externos
+irrelevantes, pero espacios internos separan tokens y fallan. No se
+evalúan numéricamente los senos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -48,6 +55,16 @@ el número `N − i + 1` y un paréntesis de cierre tras cada parte menos la
 última. La salida tiene unos `4·N²` caracteres, 165 mil para `N = 200`,
 construidos en una sola cadena. `O(N²)`.
 
+Sea D el número de caracteres emitidos. Las cinco bases guardan toda
+la respuesta: O(D+N) caracteres/elementos, incluidas partes y cadena
+unida de Python; un seno temporal tiene O(N) caracteres con N<=200.
+Rust añade I bytes de entrada y Python su línea. Python optimizado
+emite piezas, pero retiene prefijo creciente y fragmento actual: O(N)
+caracteres, no O(1). C++ optimizado emite con estado numérico/stdio
+fijo; Java usa búfer fijo de 4096 bytes y recursión decimal de hasta
+tres niveles. Trabajo de salida O(D); O(N²) de tablas usa ancho de
+hasta tres cifras. Sin acotar ancho, D=Theta(N² log(N+1)).
+
 Detalles a tener en cuenta:
 
 - el signo tras `k` depende de `k`, no de la profundidad del seno;
@@ -66,13 +83,13 @@ lugar de `iostream` e imprime la expresión por partes en lugar de
 construirla en un `std::string`, así que la respuesta larga nunca está
 entera en memoria: 128 KB en lugar de 768 KB.
 
-La solución optimizada en Java escribe la expresión directamente en un
-búfer de bytes de 4 KB en lugar de construir cadenas, y analiza el
-número byte a byte en lugar de usar `Scanner`: 0.046 s en lugar de
-0.125 s y 372 KB en lugar de 4356 KB. La solución optimizada en Python
-escribe las piezas a medida que las construye y forma cada seno
-prolongando la parte inicial del anterior: 384 KB en lugar de 780 KB,
-con el mismo tiempo.
+Java optimizado escribe al búfer de 4096 bytes y parsea byte a byte
+en vez de Scanner: base 0.125 s / 4356 KB frente a optimizado
+0.046 s / 372 KB. Python optimizado emite piezas prolongando el
+prefijo del seno anterior: base 0.046 s / 780 KB frente a
+0.062 s / 384 KB, un tick registrado más, no tiempo igual. Ambos
+Python cumplen puesto temporal ordinario bajo 1 MiB; reducir memoria
+en el par no es regla independiente de admisión.
 
 ## Notas por lenguaje
 

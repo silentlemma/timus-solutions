@@ -23,6 +23,13 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 The expression `S_N`.
 
+## Checking
+
+Repository tests compare tokens exactly (`tests/tests.json`). The
+expression must match the reference as one token; leading/trailing
+whitespace is ignored, but spaces inside the expression split the
+token and fail. There is no numeric evaluation of the sines.
+
 ## Examples
 
 ### Example 1
@@ -49,6 +56,17 @@ brackets; then for `i` from 1 to `N` it has `Aᵢ`, a plus, the number
 output has about `4·N²` characters, 165 thousand for `N = 200`, built in
 one string. `O(N²)`.
 
+Let D be the number of output characters. All five simple versions
+retain the complete answer: O(D+N) auxiliary character/list storage,
+including Python parts and the joined string; a temporary sine has
+O(N) characters under N<=200. Rust also retains its I input bytes,
+Python its input line. Optimized Python emits fragments but still
+keeps the growing sine prefix and current fragment, O(N) characters,
+not O(1). Optimized C++ streams with fixed numeric/stdio state; Java
+uses a fixed 4096-byte buffer and digit recursion of at most three
+levels. Output work is O(D); table O(N²) uses the at-most-three-digit
+argument width. With unbounded decimal widths D=Theta(N² log(N+1)).
+
 Pitfalls:
 
 - the sign after `k` depends on `k`, not on the depth of the sine;
@@ -67,12 +85,13 @@ instead of `iostream` and prints the expression piece by piece instead
 of building it in a `std::string`, so the long answer is never held in
 memory: 128 KB instead of 768 KB.
 
-The optimized Java solution writes the expression straight into a 4 KB
-byte buffer instead of building strings, and parses the number byte by
-byte instead of using `Scanner`: 0.046 s instead of 0.125 s and 372 KB
-instead of 4356 KB. The optimized Python solution writes the pieces as
-they are made and builds each sine by extending the opening part of the
-previous one: 384 KB instead of 780 KB, with the same time.
+Optimized Java writes directly to a 4096-byte buffer and parses the
+input bytewise instead of Scanner: base 0.125 s / 4356 KB versus
+0.046 s / 372 KB. Optimized Python emits each fragment while extending
+the previous sine prefix: base 0.046 s / 780 KB versus
+0.062 s / 384 KB, one recorded tick more, not equal time. Both Python
+sources pass the current ordinary time-rank criterion below 1 MiB;
+paired memory reduction is not an independent admission rule.
 
 ## Language notes
 
