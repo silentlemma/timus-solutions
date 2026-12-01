@@ -136,7 +136,9 @@ Pitfalls:
 
 ## Language notes
 
-C++, Go, Python and Rust use standard binary heaps. Java stores
+C++, Python and Rust use standard-library binary heaps. Simple Go uses
+container/heap; optimized Go implements its own sift-up and sift-down
+operations over a slice of states and reuses its storage between checks. Java stores
 adjacency links and a binary heap in primitive arrays, reusing them
 between checks. Costs are computed once per road for each test. Python
 uses a bracket-width stopping test to avoid unnecessary bisections. All

@@ -138,7 +138,10 @@ Trampas:
 
 ## Notas por lenguaje
 
-C++, Go, Python y Rust usan montículos binarios estándar. Java almacena
+C++, Python y Rust usan montículos binarios de la biblioteca estándar.
+Go sencillo usa container/heap; Go optimizado implementa sus propias
+operaciones de subida y bajada sobre un slice de estados y reutiliza su
+almacenamiento entre comprobaciones. Java almacena
 la adyacencia y el montículo en arreglos primitivos reutilizados entre
 pruebas. Cada coste de carretera se calcula una vez por prueba. Python
 detiene bisecciones innecesarias según el ancho del intervalo. Todas las
