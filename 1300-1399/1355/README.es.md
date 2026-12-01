@@ -94,11 +94,9 @@ La versión didáctica conserva la división por prueba. La versión rápida en 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni admisión por mejora del 30%. Sólo memoria estrictamente menor que 1024 KB excluye comparación de memoria; exactamente 1024 KB requiere ambas métricas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo. Las comparaciones históricas conservan medidas emparejadas de sus propias revisiones, sin mezclarlas con recibos actuales.
 
-`1355_number_theory_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rust tiene un rival elegible antiguo del mismo lenguaje en el fallback: base y rápido cumplen tiempo 1/2, sin muestra vacía ni admisión por mejora. Go también usa dos rivales antiguos: base cumple tiempo/memoria 1/3 y 2/3; rápido cumple tiempo 3/3 bajo 1024 KB. C++ cumple tiempo 1/62 y Java 3/45. Python tiene cuatro rivales CPython exactos: la tercera referencia da límite temporal 0.30475 s, cumplido por base 0.109 s / 392 KB y math actual #11330230, 0.062 s / 616 KB. La comparación previa math 0.062 s / 584 KB es histórica. Se conservan fuentes sencillas, sin duplicar una base ya válida como archivo rápido idéntico.
 
 ## Soluciones
 

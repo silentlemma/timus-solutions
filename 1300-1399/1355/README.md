@@ -92,11 +92,9 @@ Trial division remains the teaching version. The faster Python source computes t
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [criteria](../../RATING_CRITERIA.md), without separate first-place or 30% improvement admission. Only memory strictly below 1024 KB excludes memory comparison; exactly 1024 KB requires both metrics. Exclude rival times below 0.015 s and floor only our own time. Historical comparisons retain paired measurements from their own revisions, not mixed with current receipts.
 
-`1355_number_theory_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has one eligible older-compiler rival in the same-language fallback, so both base and optimized time ranks 1/2 pass; admission is not based on an empty sample or measured improvement. Go likewise falls back to two older-compiler rivals: base time/memory ranks 1/3 and 2/3 pass, optimized time 3/3 passes below 1024 KB. C++ time 1/62 and Java 3/45 pass. Python has four exact CPython rivals: the third reference gives a 0.30475 s time limit, passed by both base 0.109 s / 392 KB and current math #11330230, 0.062 s / 616 KB. The earlier 0.062 s / 584 KB math comparison is historical. Simple sources remain; no duplicate optimized copy is required for an already qualifying base.
 
 ## Solutions
 
