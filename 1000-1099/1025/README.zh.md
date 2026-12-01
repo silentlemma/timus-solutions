@@ -2,9 +2,11 @@
 
 [Timus 1025](https://acm.timus.ru/problem.aspx?space=1&num=1025) · 难度 67 · greedy, sorting
 
-原题出自 2000 年 10 月 7 日斯维尔德洛夫斯克州第二届中学生团体程序设计竞赛。
+原题出自 2000 年 10 月 7 日斯维尔德洛夫斯克州第二届中学生团体程序设计竞赛。 原题作者：Leonid Volkov。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
 ## 任务
 
@@ -75,13 +77,13 @@
 
 `1025_greedy_sorting_optimized.py`. Python 仍排序组规模并选最小的 floor(K/2)+1 组。每组大小为奇数，因此支持者数为 (sum(selected_sizes)+needed)//2：一次 C 层 sum 和一次除法替代逐组除法的 Python 生成器。读取二进制整数记号，一次写入答案，并在 main 内退出以跳过局部数据清理。时间 O(K log K)，排序数据 O(K)，处理时还保留已读输入。这仍是相同的多数贪心；保留易读的逐组费用基础版。
 
-精确源代码 Python 3.12 x64 Accepted #11327542：0.062 s / 648 KB。2026-11-20 保存的编译器组比较：时间 66/551、内存 502/551。低于 1024 KB 时严格收录只看时间：前十或前 15%，相同指标共享名次，百分比名额向上取整。单独语言目标要求两项第一，故保留星号。此前记录的优化运行 #11324842（PyPy 3.10 x64）为 0.109 s / 212 KB，是独立历史指标对，并非本源代码的当前测量。保留教学版不变。
+精确源代码 Python 3.12 x64 Accepted #11327542：0.062 s / 648 KB。2026-11-20 保存的编译器组比较：时间 66/551、内存 502/551。低于 1024 KB 时严格收录只看时间：前十或前 15%，相同指标共享名次，百分比名额向上取整。按统一排名标准，此已达标行无需星号。此前记录的优化运行 #11324842（PyPy 3.10 x64）为 0.109 s / 212 KB，是独立历史指标对，并非本源代码的当前测量。保留教学版不变。
 
 - `1025_greedy_sorting_optimized.py`: 0.062 s / 648 KB; 保留教学基础版 `1025_greedy_sorting.py`: 0.093 s / 372 KB.
 
 `1025_greedy_sorting_optimized.java`. Java 保留最小多数贪心：赢得最小的 floor(K/2)+1 组，每组需要 floor(size/2)+1 位支持者。题目 K<=101，因此将每个读入规模插入 int 数组的有序位置，避免加载 Arrays.sort。这有意将 O(K log K) 排序换成有界的 O(K^2) 比较以减少库启动开销，并非渐近改进。1024 字节输入缓冲区及直接十进制输出避免 Scanner 和数字字符串。辅助存储 O(K)，保留更简洁的库排序教学版。
 
-精确源代码 Java 1.8 Accepted #11327343：0.093 s / 320 KB。2026-11-20 保存的编译器组比较：时间 108/770、内存 4/770。低于 1024 KB 时严格收录只看时间：前十或前 15%，相同指标共享名次，百分比名额向上取整。单独语言目标要求两项第一，故保留星号。此前记录的优化运行 #11303704 为 0.125 s / 384 KB，是独立历史指标对，并非本源代码的当前测量。保留教学版不变。
+精确源代码 Java 1.8 Accepted #11327343：0.093 s / 320 KB。2026-11-20 保存的编译器组比较：时间 108/770、内存 4/770。低于 1024 KB 时严格收录只看时间：前十或前 15%，相同指标共享名次，百分比名额向上取整。按统一排名标准，此已达标行无需星号。此前记录的优化运行 #11303704 为 0.125 s / 384 KB，是独立历史指标对，并非本源代码的当前测量。保留教学版不变。
 
 - `1025_greedy_sorting_optimized.java`: 0.093 s / 320 KB; 保留教学基础版 `1025_greedy_sorting.java`: 0.109 s / 1724 KB.
 
@@ -93,13 +95,25 @@
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-`1025_greedy_sorting_optimized.rs`. 保留相同的数学递推，按字节读取数字并直接输出有界长度的数值答案，避免通用数字格式化。原先更直观的实现仍然保留。
+`1025_greedy_sorting_optimized.rs`。仍贪心选最小的多数分组，但使用
+`select_nth_unstable(K / 2)` 划分大小，并不完整排序。直到该位置的前缀中
+任何大小都不超过被排除的大小，因此累计支持成本仍是最小值，前缀内部顺序
+不影响结果。[Rust 1.75 API 源码](https://raw.githubusercontent.com/rust-lang/rust/1.75.0/library/core/src/slice/mod.rs) 保证选择为线性时间。选择加求和
+需要 `O(K)` 工作；完整字节输入另需 `O(I)` 处理与存储，`I` 为输入长度。
+大小向量占 `O(K)` 空间。按字节解析数字并直接输出有界答案，保留使用
+库排序的教学版本。
+
+当前 Rust 修订还将未变的输出缓冲大小命名为常量。代回常量即可精确恢复
+先前源码。表中指标属于上一 Accepted #11328488；修改后的精确源码等待
+下一大批提交中的 Accepted。
 
 Accepted #11328488 (Rust 1.75 x64): **0.001 s / 204 KB**. 历史对照: `1025_greedy_sorting.rs` (Rust 1.75 x64) — 0.031 s / 220 KB (#11278307).
 
 ## 各语言说明
 
-各语言都是同样的排序与求和。
+所有版本共享贪心选择，但实现不同：教学版本和 Python 用库排序；优化
+Go、Java 用有界插入排序；优化 Rust 按最后所需的分组划分，并累加前缀，
+不完整排序。
 
 ## 题解代码
 
@@ -120,4 +134,4 @@ Accepted #11328488 (Rust 1.75 x64): **0.001 s / 204 KB**. 历史对照: `1025_gr
 | [1025_greedy_sorting_optimized.java](1025_greedy_sorting_optimized.java) | Java 1.8 | greedy, sorting | O(K²) time; O(K) auxiliary space | AC | 0.093 s | 320 KB | 11327343 |
 | [1025_greedy_sorting_optimized.go](1025_greedy_sorting_optimized.go) | Go 1.14 x64 | greedy, sorting | O(K²) | AC | 0.015 s | 796 KB | 11328361 |
 | [1025_greedy_sorting_optimized.py](1025_greedy_sorting_optimized.py) | Python 3.12 x64 | greedy, sorting | O(K log K) time; O(K + I) storage | AC | 0.062 s | 648 KB | 11327542 |
-| [1025_greedy_sorting_optimized.rs](1025_greedy_sorting_optimized.rs) | Rust 1.75 x64 | greedy, sorting | O(K log K) | AC | 0.001 s | 204 KB | 11328488 |
+| [1025_greedy_sorting_optimized.rs](1025_greedy_sorting_optimized.rs) | Rust 1.75 x64 | greedy, sorting | O(K) selection + O(I) input; O(K+I) storage | AC | 0.015 s | 208 KB | 11331095 |

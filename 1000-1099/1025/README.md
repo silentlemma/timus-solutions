@@ -2,9 +2,11 @@
 
 [Timus 1025](https://acm.timus.ru/problem.aspx?space=1&num=1025) · difficulty 67 · greedy, sorting
 
-Original problem from the Second Team Programming Contest for Schoolchildren of the Sverdlovsk Region, October 7, 2000.
+Original problem from the Second Team Programming Contest for Schoolchildren of the Sverdlovsk Region, October 7, 2000. Original author: Leonid Volkov.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
 
 ## Task
 
@@ -82,13 +84,13 @@ Pitfalls:
 
 `1025_greedy_sorting_optimized.py`. Python keeps sorting the group sizes and choosing the smallest floor(K/2)+1. Every group size is odd, so the supporter count is (sum(selected_sizes)+needed)//2: one C-level sum and one division replace a Python generator with a division per group. Read binary integer tokens, write the answer once, and exit inside main before local data teardown. Time O(K log K); sorted data O(K), with the read input also retained during processing. This is the same majority greedy, not a different optimization problem. The clear per-group-cost base remains.
 
-Exact-source Python 3.12 x64 Accepted #11327542: 0.062 s / 648 KB. Saved 2026-11-20 compiler-cohort comparison: time 66/551, memory 502/551. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11324842 (PyPy 3.10 x64) was 0.109 s / 212 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Python 3.12 x64 Accepted #11327542: 0.062 s / 648 KB. Saved 2026-11-20 compiler-cohort comparison: time 66/551, memory 502/551. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. This qualifying row is unstarred under the shared rating criteria. The previously documented optimized run #11324842 (PyPy 3.10 x64) was 0.109 s / 212 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
 - `1025_greedy_sorting_optimized.py`: 0.062 s / 648 KB; retained teaching base `1025_greedy_sorting.py`: 0.093 s / 372 KB.
 
 `1025_greedy_sorting_optimized.java`. Java keeps the same smallest-majority greedy: win the smallest floor(K/2)+1 groups, paying floor(size/2)+1 supporters for each. For the given K<=101, insert each input size into its sorted position in an int array rather than loading Arrays.sort. This deliberately trades O(K log K) sorting for bounded O(K^2) comparisons to reduce library startup overhead; it is not an asymptotic improvement. A 1024-byte input buffer and direct decimal output avoid Scanner and number strings. Auxiliary storage O(K); the simpler library-sort teaching source remains available.
 
-Exact-source Java 1.8 Accepted #11327343: 0.093 s / 320 KB. Saved 2026-11-20 compiler-cohort comparison: time 108/770, memory 4/770. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303704 was 0.125 s / 384 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327343: 0.093 s / 320 KB. Saved 2026-11-20 compiler-cohort comparison: time 108/770, memory 4/770. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. This qualifying row is unstarred under the shared rating criteria. The previously documented optimized run #11303704 was 0.125 s / 384 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
 - `1025_greedy_sorting_optimized.java`: 0.093 s / 320 KB; retained teaching base `1025_greedy_sorting.java`: 0.109 s / 1724 KB.
 
@@ -100,13 +102,30 @@ Compared with `1025_greedy_sorting.go`: time 0.031 s → 0.015 s; memory 1076 KB
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1025_greedy_sorting_optimized.rs`. Keep the same mathematical recurrence. Read numeric tokens from bytes and write the bounded numeric answer directly, avoiding general-purpose numeric output formatting. The clearer archived implementation remains alongside it.
+`1025_greedy_sorting_optimized.rs`. Keep the same majority-of-smallest-groups
+choice, but partition sizes with `select_nth_unstable(K / 2)` instead of
+sorting the whole vector. Every size in the prefix through that index is
+no larger than any omitted size; summing its supporter costs therefore
+gives the same minimum, regardless of order inside the prefix. The
+[Rust 1.75 API source](https://raw.githubusercontent.com/rust-lang/rust/1.75.0/library/core/src/slice/mod.rs) guarantees linear selection time.
+Selection and summation take `O(K)` work; whole-byte input adds `O(I)`
+processing and storage, with `I` the input length. The size vector uses
+`O(K)` space. Numeric tokens are parsed from bytes and the bounded answer
+is emitted directly. Keep the library-sort teaching version.
+
+The current Rust revision additionally names its unchanged output-buffer
+capacity. Substituting the constant recovers the previous source exactly.
+Its table measurements refer to the preceding Accepted #11328488; the
+revised exact source awaits Accepted in the next large submission batch.
 
 Accepted #11328488 (Rust 1.75 x64): **0.001 s / 204 KB**. Archived comparison: `1025_greedy_sorting.rs` (Rust 1.75 x64) — 0.031 s / 220 KB (#11278307).
 
 ## Language notes
 
-The same sort and sum everywhere.
+The greedy choice is shared, with different implementations: teaching
+sources and Python use library sorting; optimized Go and Java use bounded
+insertion sort; optimized Rust partitions at the last needed group and
+sums that prefix without fully sorting it.
 
 ## Solutions
 
@@ -127,4 +146,4 @@ The same sort and sum everywhere.
 | [1025_greedy_sorting_optimized.java](1025_greedy_sorting_optimized.java) | Java 1.8 | greedy, sorting | O(K²) time; O(K) auxiliary space | AC | 0.093 s | 320 KB | 11327343 |
 | [1025_greedy_sorting_optimized.go](1025_greedy_sorting_optimized.go) | Go 1.14 x64 | greedy, sorting | O(K²) | AC | 0.015 s | 796 KB | 11328361 |
 | [1025_greedy_sorting_optimized.py](1025_greedy_sorting_optimized.py) | Python 3.12 x64 | greedy, sorting | O(K log K) time; O(K + I) storage | AC | 0.062 s | 648 KB | 11327542 |
-| [1025_greedy_sorting_optimized.rs](1025_greedy_sorting_optimized.rs) | Rust 1.75 x64 | greedy, sorting | O(K log K) | AC | 0.001 s | 204 KB | 11328488 |
+| [1025_greedy_sorting_optimized.rs](1025_greedy_sorting_optimized.rs) | Rust 1.75 x64 | greedy, sorting | O(K) selection + O(I) input; O(K+I) storage | AC | 0.015 s | 208 KB | 11331095 |

@@ -1,5 +1,7 @@
 use std::io::{self, Read, Write};
 
+const OUTPUT_CAPACITY: usize = 64;
+
 struct Input<'a> {
     data: &'a [u8],
     position: usize,
@@ -26,7 +28,7 @@ impl<'a> Input<'a> {
 
 // At most two bounded integers fit in the stack buffer, including signs and separators.
 fn emit(values: &[i64]) {
-    let mut buffer = [0_u8; 64];
+    let mut buffer = [0_u8; OUTPUT_CAPACITY];
     let mut position = buffer.len();
     for (index, &value) in values.iter().enumerate().rev() {
         position -= 1;
