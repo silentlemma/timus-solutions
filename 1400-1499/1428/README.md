@@ -63,9 +63,9 @@ Pitfalls:
 
 ## Optimized solutions
 
-The Go alternative uses exactly the same powers of two, X=2^((C−1)/A), Y=2^((C−1)/B), Z=2. Each exponent lies between zero and 31, so uint64 shifts are sufficient. Read the three bounded integers through the standard input handle. Convert each result to decimal digits and store the three lines in a 64-byte output buffer. Time and space are O(1). All 1537 valid input triples are checked by exact integer exponentiation. The other four families reuse admitted base versions.
+The Go alternative uses X=2^((C−1)/A), Y=2^((C−1)/B), Z=2. Exponents are 0..31, so uint64 shifts suffice. It reads three bounded integers through the standard input handle and emits three decimal lines in a 64-byte buffer, O(1) time/space. The earlier exhaustive 1537-triple exact-power check is historical evidence, not a new run. Current source coverage is specified below.
 
-The accepted base implementations [1428_math.cpp](1428_math.cpp), [1428_math.java](1428_math.java), [1428_math.py](1428_math.py), [1428_math.rs](1428_math.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The fast set reuses simple C++ and Python and uses the separate Go, Java and Rust alternatives. Simple Java and Rust remain for teaching, not as separate optimization targets; they do not meet the current time thresholds. Python’s old simple-row star is stale because its sparse time criterion passes. No identical source copies are needed.
 
 `1428_math_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
 
@@ -76,7 +76,13 @@ Compared with `1428_math.java`: time 0.156 s → 0.109 s; memory 1600 KB → 472
 
 This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
 
-Accepted #11329514 (Rust 1.75 x64): **0.015 s / 84 KB**.
+Historical preceding-source Accepted #11329514 (Rust 1.75 x64): **0.015 s / 84 KB**. Current exact-source Accepted #11330231 (Rust 1.75 x64): **0.031 s / 80 KB**, matching the table; these are separate source/run pairs.
+
+## Language notes
+
+All versions use the same bounded power-of-two identity; exponents≤31 and outputs≤2^31 make arithmetic state O(1) under the stated limits. Java replaces Scanner with bounded FastInput; Go uses direct handles and a fixed decimal buffer. Rust’s separate source uses matching C integer scanning/printing and explicit flush before termination, with platform CRT linkage; the ordinary Rust source remains readable.
+
+Shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB. Cached C++ passes time 1/31; Python 0.093 s / 408 KB passes the third of four exact rivals’ time limit 0.109 s. Optimized Java passes time 4/15 at 472 KB; simple time 15/15 fails. Rust’s single exact rival sets time limit 0.031 s: current optimized #11330231 at 0.031 s / 80 KB passes, simple 0.046 s fails. Go has no current-compiler rival and uses one eligible Go 1.3 result as same-language fallback; both versions pass. Exclude rival times below 0.015 s and floor only our time. No first-place or improvement exception is used; teaching rows have no optimization-target stars.
 
 ## Solutions
 
@@ -86,9 +92,9 @@ Accepted #11329514 (Rust 1.75 x64): **0.015 s / 84 KB**.
 |---|---|---|---|---|---|---|---|
 | [1428_math.cpp](1428_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 128 KB | 11286190 |
 | [1428_math.go](1428_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1064 KB | 11286191 |
-| [1428_math.java](1428_math.java) \* | Java 1.8 | math | O(1) | AC | 0.156 s | 1600 KB | 11286193 |
-| [1428_math.py](1428_math.py) \* | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 408 KB | 11286192 |
-| [1428_math.rs](1428_math.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 208 KB | 11286194 |
+| [1428_math.java](1428_math.java) | Java 1.8 | math | O(1) | AC | 0.156 s | 1600 KB | 11286193 |
+| [1428_math.py](1428_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 408 KB | 11286192 |
+| [1428_math.rs](1428_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 208 KB | 11286194 |
 
 ### Optimized
 
@@ -97,5 +103,3 @@ Accepted #11329514 (Rust 1.75 x64): **0.015 s / 84 KB**.
 | [1428_math_optimized.go](1428_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 320 KB | 11315833 |
 | [1428_math_optimized.java](1428_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 472 KB | 11324977 |
 | [1428_math_parsing_optimized.rs](1428_math_parsing_optimized.rs) | Rust 1.75 x64 | math, parsing | O(1) time and space | AC | 0.031 s | 80 KB | 11330231 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

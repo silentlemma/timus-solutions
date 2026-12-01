@@ -63,9 +63,9 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Go conserva X=2^((C−1)/A), Y=2^((C−1)/B), Z=2. Los exponentes van de cero a 31 y caben en desplazamientos uint64. Lee los tres enteros por el descriptor de entrada estándar y escribe los dígitos decimales en un búfer de 64 bytes. Tiempo y espacio O(1). Los 1537 triples válidos se comprueban con potencias enteras exactas. Los otros cuatro lenguajes reutilizan las bases admitidas.
+Go alternativo usa X=2^((C−1)/A), Y=2^((C−1)/B), Z=2. Exponentes 0..31 caben en desplazamientos uint64. Lee tres enteros acotados por el descriptor estándar y emite tres líneas decimales en 64 bytes, tiempo/espacio O(1). La comprobación exhaustiva previa de 1537 triples por potencias exactas es evidencia histórica, no una ejecución nueva; la cobertura actual se indica abajo.
 
-Las implementaciones base aceptadas [1428_math.cpp](1428_math.cpp), [1428_math.java](1428_math.java), [1428_math.py](1428_math.py), [1428_math.rs](1428_math.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+El conjunto rápido reutiliza las bases C++ y Python y usa alternativas separadas Go, Java y Rust. Java/Rust sencillos se conservan para enseñanza, no como objetivos separados; incumplen los umbrales actuales de tiempo. El viejo asterisco Python es obsoleto porque cumple su criterio de tiempo para muestra pequeña. No se duplican fuentes idénticos.
 
 `1428_math_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
 
@@ -76,7 +76,13 @@ Frente a `1428_math.java`: tiempo 0.156 s → 0.109 s; memoria 1600 KB → 472 K
 
 Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
 
-Accepted #11329514 (Rust 1.75 x64): **0.015 s / 84 KB**.
+Accepted histórico del fuente anterior #11329514 (Rust 1.75 x64): **0.015 s / 84 KB**. Accepted actual del fuente exacto #11330231 (Rust 1.75 x64): **0.031 s / 80 KB**, como en la tabla; son pares fuente/ejecución distintos.
+
+## Notas por lenguaje
+
+Todas usan la misma identidad acotada de potencias de dos; exponentes≤31 y salidas≤2^31 dan estado aritmético O(1) bajo estos límites. Java sustituye Scanner por FastInput acotado; Go usa descriptores directos y búfer decimal fijo. Rust separado usa lectura/impresión C de tipos enteros concordantes, vaciado explícito antes de terminar y enlace CRT por plataforma; se conserva Rust ordinario para lectura.
+
+Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB. C++ cumple tiempo 1/31; Python 0.093 s / 408 KB cumple tiempo 0.109 s de la tercera referencia entre cuatro rivales exactos. Java optimizada cumple tiempo 4/15 con 472 KB; base 15/15 no. El único rival Rust fija tiempo 0.031 s: optimizada actual #11330231, 0.031 s / 80 KB, cumple; base 0.046 s no. Go sin rivales actuales usa un resultado Go 1.3 elegible como alternativa del mismo lenguaje y ambas versiones cumplen. Se excluyen rivales menores de 0.015 s y sólo nuestros tiempos usan suelo; no hay excepción de primer puesto ni mejora, y las filas didácticas no llevan estrellas de objetivo de optimización.
 
 ## Soluciones
 
@@ -86,9 +92,9 @@ Accepted #11329514 (Rust 1.75 x64): **0.015 s / 84 KB**.
 |---|---|---|---|---|---|---|---|
 | [1428_math.cpp](1428_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 128 KB | 11286190 |
 | [1428_math.go](1428_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1064 KB | 11286191 |
-| [1428_math.java](1428_math.java) \* | Java 1.8 | math | O(1) | AC | 0.156 s | 1600 KB | 11286193 |
-| [1428_math.py](1428_math.py) \* | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 408 KB | 11286192 |
-| [1428_math.rs](1428_math.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 208 KB | 11286194 |
+| [1428_math.java](1428_math.java) | Java 1.8 | math | O(1) | AC | 0.156 s | 1600 KB | 11286193 |
+| [1428_math.py](1428_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 408 KB | 11286192 |
+| [1428_math.rs](1428_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 208 KB | 11286194 |
 
 ### Optimizadas
 
@@ -97,5 +103,3 @@ Accepted #11329514 (Rust 1.75 x64): **0.015 s / 84 KB**.
 | [1428_math_optimized.go](1428_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 320 KB | 11315833 |
 | [1428_math_optimized.java](1428_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 472 KB | 11324977 |
 | [1428_math_parsing_optimized.rs](1428_math_parsing_optimized.rs) | Rust 1.75 x64 | math, parsing | O(1) time and space | AC | 0.031 s | 80 KB | 11330231 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
