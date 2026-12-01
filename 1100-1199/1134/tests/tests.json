@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1134_greedy.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "four readings, too many twos for the cards 2 and 3" },
+    { "name": "01", "example": true, "note": "0 and 1 force cards 1 and 2; two readings of 2 then compete for card 3" },
     { "name": "02", "note": "one card read as 0" },
     { "name": "03", "note": "0 read twice: only card 1 shows it" },
     { "name": "04", "note": "1 read twice: cards 1 and 2 both show it" },

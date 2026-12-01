@@ -8,8 +8,8 @@ Problema original del cuarto de final de la región central de Rusia, Rybinsk, 1
 
 ## Tarea
 
-Hay `n ≤ 1000` cartas; la carta `k` muestra `k − 1` por un lado y `k` por
-el otro. Un niño tomó `m ≤ n` cartas distintas en algún orden y leyó un
+Hay `2 ≤ n ≤ 1000` cartas; la carta `k` muestra `k − 1` por un lado y `k` por
+el otro. Un niño tomó `1 ≤ m ≤ n` cartas distintas en algún orden y leyó un
 lado de cada una. Dados los `m` números leídos, decide si pudieron salir
 de alguna elección de cartas y lados.
 
@@ -17,7 +17,9 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`n` y `m`, y luego los `m` números, cada uno de `0` a `n`.
+Enteros n,m con 2 <= n <= 1000 y 1 <= m <= n, seguidos de m enteros
+en [0,n]. La primera línea contiene n,m; la segunda, las lecturas
+en su orden original.
 
 ## Salida
 
@@ -78,11 +80,24 @@ Se conserva la asignación voraz de la menor carta posible. Un contador de bytes
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1134_greedy_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1134_greedy_optimized.rs`: la caché actual de fuentes exactos tiene
+rivales elegibles y confirma puesto temporal ordinario bajo 1 MiB.
+Menor memoria es una medida, no exención por mejora. Las cinco bases
+cumplen: Go compara ambas métricas pequeñas, Python la referencia
+temporal pequeña y C++/Java/Rust puestos temporales ordinarios.
+El PyPy separado falla su referencia temporal y conserva asterisco.
+Se reutiliza CPython apto; las didácticas quedan sin asteriscos.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 

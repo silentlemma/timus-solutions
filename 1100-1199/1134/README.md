@@ -8,8 +8,8 @@ Original problem from the Central Russia regional quarterfinal, Rybinsk, October
 
 ## Task
 
-There are `n ≤ 1000` cards; card `k` shows `k − 1` on one side and `k` on
-the other. A child took `m ≤ n` different cards in some order and read
+There are `2 ≤ n ≤ 1000` cards; card `k` shows `k − 1` on one side and `k` on
+the other. A child took `1 ≤ m ≤ n` different cards in some order and read
 one side of each. Given the `m` numbers read, decide whether they could
 have come from some choice of cards and sides.
 
@@ -17,7 +17,9 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`n` and `m`, then the `m` numbers, each from `0` to `n`.
+Integers n and m with 2 <= n <= 1000 and 1 <= m <= n, followed by
+m integers in [0,n]. The first line contains n,m; the second the
+readings in their original order.
 
 ## Output
 
@@ -77,11 +79,25 @@ The lower-card-first greedy assignment is unchanged. A byte count for each card 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1134_greedy_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1134_greedy_optimized.rs`: the current exact-source cache has eligible
+rivals and confirms ordinary time-rank admission below 1 MiB; lower
+memory is a measurement, not an improvement-based exemption. All
+five simple sources qualify (Go compares both small-cohort metrics;
+Python uses the small-cohort time reference; C++/Java/Rust use ordinary
+time ranks). The separate PyPy version fails its time reference and
+retains its optimized star. Reuse the qualifying CPython base; keep
+teaching versions unstarred.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
