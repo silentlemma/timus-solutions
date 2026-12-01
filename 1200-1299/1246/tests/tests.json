@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1246_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a unit square run clockwise" },
+    { "name": "01", "example": true, "note": "own clockwise triangle with negative coordinates" },
     { "name": "02", "note": "a triangle run counterclockwise" },
     { "name": "03", "note": "the largest square, counterclockwise" },
     { "name": "04", "note": "a notch and a vertex in the middle of a side" },
