@@ -18,7 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The three capacities, one per line.
+Three integer capacities a, b, c, each from 0 through 255 inclusive, one per line.
 
 ## Output
 
@@ -58,6 +58,8 @@ V=a+b+c+1 and S be the number of reached states. Including flag
 initialization, time is `O(P)` on average, or `O(P + S log V)` in C++
 with its ordered set.
 
+Auxiliary space of the simple search is O(P+S+V): visited flags, queued states and distinct volumes. Implementations reading the complete input also retain its I bytes. This is algorithmic storage, not the judge memory measurement.
+
 Pitfalls:
 
 - zero litres does not count (tests 01, 03);
@@ -71,15 +73,15 @@ Pitfalls:
 
 Compared with `1437_bfs.java`: time 0.156 s → 0.109 s; memory 20420 KB → 4 004 KB.
 
-C++ and Go keep every original fill/pour transition but store visited states only on the boundary of the capacity box. Each move fills a can, empties its donor, or fills its receiver. Choose the first empty/full can as a canonical face and encode the two other amounts; edges and corners therefore get only one visited bit. With U=256, six U² faces need 49152 bytes of bitmap. A 24-bit amount triple fits uint32; the fixed queue has at most six U² entries (1572864 bytes). A 766-byte flag array replaces the volume set. All seven subset sums are checked, zero excluded; no petrol is discarded during search. For S reached states, time O(U²+S), space O(U²), including fixed-array initialization. All simple implementations remain; Java, Python and Rust reuse admitted bases.
+C++ and Go keep every original fill/pour transition but store visited states only on the boundary of the capacity box. Each move fills a can, empties its donor, or fills its receiver. Choose the first empty/full can as a canonical face and encode the two other amounts; edges and corners therefore get only one visited bit. With U=256, six U² faces need 49152 bytes of bitmap. A 24-bit amount triple fits uint32; the fixed queue has at most six U² entries (1572864 bytes). A 766-byte flag array replaces the volume set. All seven subset sums are checked, zero excluded; no petrol is discarded during search. For S reached states, time O(U²+S), space O(U²), including fixed-array initialization. All simple implementations remain available.
 
-The accepted base implementations [1437_bfs.java](1437_bfs.java), [1437_bfs.py](1437_bfs.py), [1437_bfs.rs](1437_bfs.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The five distinct optimized sources in the table below cover the fast set. The simple Java, Python and Rust versions remain teaching implementations; their historical Accepted runs do not meet the current required metrics. Simple Go also qualifies in its recorded older-compiler fallback, but is not duplicated.
 
 ### Accepted source update
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1437_bfs_optimized.py`. Every noninitial state after filling or pouring has an empty or full vessel. Encode only the six boundary planes in a byte visited array, rather than the entire volume cube; keep the same BFS moves. The state bound becomes O(ab + ac + bc). The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
+`1437_bfs_optimized.py`. Preserve the fill/pour BFS and encode only the six boundary planes in a byte visited array. Let Q=(a+1)(b+1)+(a+1)(c+1)+(b+1)(c+1). The array has 2Q entries; canonical face selection avoids duplicate visits, so S<=2Q. Including initialization, the queue of S encoded states and V volume flags, time and auxiliary space are O(Q+S+V). The +1 terms cover zero capacities, including the all-zero input. The program flushes both output streams before os._exit(0); this changes shutdown, not the search. The simple source is retained.
 
 Accepted #11328684 (Python 3.12 x64): **0.281 s / 2860 KB**. Archived comparison: `1437_bfs.py` (Python 3.12 x64) — 0.406 s / 17212 KB (#11286238).
 
@@ -89,11 +91,9 @@ Accepted #11328552 (Rust 1.75 x64): **0.015 s / 3092 KB**. Archived comparison: 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The shared [criteria](../../RATING_CRITERIA.md) apply. Exclude rival times below 0.015 s, floor only our time, and ignore memory only strictly below 1024 KB. Ordinary cohorts use top ten or top 15%; exact-compiler cohorts of 1–10 rivals instead use the selected reference, 15% margin and timer-tick allowance. There is no separate first-place or 30%-improvement admission rule.
 
-`1437_bfs_optimized.java`: time place 2/17, memory place 2/17 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Saved comparisons select all five optimized sources. C++ passes time 1/44, ignoring memory at 332 KB. Go uses the recorded Go 1.3 fallback because no current-compiler rival exists; optimized time/memory are 1/2 and 1/2. Java optimized passes both at 2/17, whereas simple Java fails memory 14/17. CPython optimized 0.281 s / 2860 KB meets limits 0.2875 s / 11044.60 KB; simple 0.406 s / 17212 KB fails both. Rust optimized 0.015 s / 3092 KB meets limits 0.046 s / 3942.20 KB; simple 0.062 s fails time. These limits use paired measurements from each selected rival, and all table metrics retain their exact-source Accepted evidence.
 
 ## Solutions
 
@@ -114,5 +114,5 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1437_bfs_optimized.cpp](1437_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(U² + S) | AC | 0.015 s | 332 KB | 11315367 |
 | [1437_bfs_optimized.go](1437_bfs_optimized.go) | Go 1.14 x64 | bfs | O(U² + S) | AC | 0.015 s | 1140 KB | 11315371 |
 | [1437_bfs_optimized.java](1437_bfs_optimized.java) | Java 1.8 | bfs | O(S) time; O(S/64+B+C) space | AC | 0.109 s | 4004 KB | 11325435 |
-| [1437_bfs_optimized.py](1437_bfs_optimized.py) | Python 3.12 x64 | bfs | O(ab + ac + bc) boundary states | AC | 0.281 s | 2860 KB | 11328684 |
+| [1437_bfs_optimized.py](1437_bfs_optimized.py) | Python 3.12 x64 | bfs | O(Q+S+V) time and space | AC | 0.281 s | 2860 KB | 11328684 |
 | [1437_bfs_optimized.rs](1437_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(P) | AC | 0.015 s | 3092 KB | 11328552 |

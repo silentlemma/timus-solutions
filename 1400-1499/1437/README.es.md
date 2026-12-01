@@ -19,7 +19,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Las tres capacidades, una por línea.
+Tres capacidades enteras a, b, c, entre 0 y 255 inclusive, una por línea.
 
 ## Salida
 
@@ -59,6 +59,8 @@ Para capacidades a, b, c, sean P=(a+1)(b+1)(c+1), V=a+b+c+1 y S el número
 de estados alcanzados. Incluida la inicialización de marcas, el tiempo
 medio es `O(P)`, o `O(P + S log V)` en C++ con su conjunto ordenado.
 
+El espacio auxiliar de la búsqueda sencilla es O(P+S+V): marcas, estados en cola y volúmenes distintos. Las versiones que leen toda la entrada retienen además sus I bytes. Es almacenamiento algorítmico, no la memoria medida por el juez.
+
 Detalles a tener en cuenta:
 
 - cero litros no cuentan (pruebas 01, 03);
@@ -72,15 +74,15 @@ Detalles a tener en cuenta:
 
 Frente a `1437_bfs.java`: tiempo 0.156 s → 0.109 s; memoria 20420 KB → 4 004 KB.
 
-C++ y Go conservan todos los llenados y trasvases, guardando visitas solo en la superficie de la caja de capacidades. Cada paso deja un recipiente vacío o lleno. Elegir el primero como cara canónica y codificar las otras dos cantidades evita duplicar aristas y esquinas. Con U=256, seis caras U² requieren 49152 bytes de mapa de bits. Cada triple ocupa 24 bits en uint32; la cola tiene como máximo seis U² entradas (1572864 bytes). Un arreglo de 766 marcas sustituye el conjunto de volúmenes. Se comprueban las siete sumas no vacías, excluyendo cero y sin desechar gasolina durante la búsqueda. Para S estados, tiempo O(U²+S) y espacio O(U²), incluida inicialización. Se conservan bases; Java, Python y Rust reutilizan las admitidas.
+C++ y Go conservan todos los llenados y trasvases, guardando visitas solo en la superficie de la caja de capacidades. Cada paso deja un recipiente vacío o lleno. Elegir el primero como cara canónica y codificar las otras dos cantidades evita duplicar aristas y esquinas. Con U=256, seis caras U² requieren 49152 bytes de mapa de bits. Cada triple ocupa 24 bits en uint32; la cola tiene como máximo seis U² entradas (1572864 bytes). Un arreglo de 766 marcas sustituye el conjunto de volúmenes. Se comprueban las siete sumas no vacías, excluyendo cero y sin desechar gasolina durante la búsqueda. Para S estados, tiempo O(U²+S) y espacio O(U²), incluida inicialización. Se conservan todas las implementaciones sencillas.
 
-Las implementaciones base aceptadas [1437_bfs.java](1437_bfs.java), [1437_bfs.py](1437_bfs.py), [1437_bfs.rs](1437_bfs.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Los cinco fuentes optimizados distintos de la tabla cubren el conjunto rápido. Java, Python y Rust sencillos siguen como versiones didácticas; sus Accepted históricos no cumplen las métricas actuales requeridas. Go sencillo también cumple en la comparación registrada con compilador antiguo, sin duplicarlo.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1437_bfs_optimized.py`. Tras llenar o verter, cada estado no inicial tiene un recipiente vacío o lleno. Se codifican solo los seis planos frontera en bytes, en vez del cubo completo, manteniendo los movimientos BFS. El límite de estados pasa a O(ab + ac + bc). El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
+`1437_bfs_optimized.py`. Conserva el BFS de llenados/trasvases y codifica sólo seis caras frontera en un arreglo de bytes. Sea Q=(a+1)(b+1)+(a+1)(c+1)+(b+1)(c+1). El arreglo contiene 2Q elementos; la cara canónica evita visitas duplicadas, por lo que S<=2Q. Incluyendo inicialización, cola de S estados codificados y V marcas de volumen, tiempo y espacio auxiliar son O(Q+S+V). Los términos +1 cubren capacidades cero, incluso tres ceros. Se vacían ambos flujos antes de os._exit(0), cambiando sólo el cierre del proceso, no la búsqueda. Se conserva el fuente sencillo.
 
 Accepted #11328684 (Python 3.12 x64): **0.281 s / 2860 KB**. Comparación archivada: `1437_bfs.py` (Python 3.12 x64) — 0.406 s / 17212 KB (#11286238).
 
@@ -90,11 +92,9 @@ Accepted #11328552 (Rust 1.75 x64): **0.015 s / 3092 KB**. Comparación archivad
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md). Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo; memoria se ignora sólo estrictamente bajo 1024 KB. Cohortes normales usan los diez primeros o el 15%; con 1–10 rivales del compilador exacto se usa la referencia elegida, margen del 15% y tolerancia de un tick. No hay admisión separada por primer puesto ni mejora del 30%.
 
-`1437_bfs_optimized.java`: puesto de tiempo 2/17 y de memoria 2/17 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La comparación guardada selecciona los cinco fuentes optimizados. C++ cumple tiempo 1/44, ignorando memoria de 332 KB. Go usa la alternativa registrada Go 1.3 por falta de rivales actuales; tiempo/memoria optimizados son 1/2 y 1/2. Java optimizado cumple ambos en 2/17; Java sencillo falla memoria 14/17. CPython optimizado 0.281 s / 2860 KB cumple límites 0.2875 s / 11044.60 KB; sencillo 0.406 s / 17212 KB falla ambos. Rust optimizado 0.015 s / 3092 KB cumple 0.046 s / 3942.20 KB; sencillo 0.062 s falla tiempo. Los límites toman medidas emparejadas de cada rival seleccionado; las métricas de las tablas mantienen evidencia Accepted del fuente exacto.
 
 ## Soluciones
 
@@ -115,5 +115,5 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1437_bfs_optimized.cpp](1437_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(U² + S) | AC | 0.015 s | 332 KB | 11315367 |
 | [1437_bfs_optimized.go](1437_bfs_optimized.go) | Go 1.14 x64 | bfs | O(U² + S) | AC | 0.015 s | 1140 KB | 11315371 |
 | [1437_bfs_optimized.java](1437_bfs_optimized.java) | Java 1.8 | bfs | O(S) time; O(S/64+B+C) space | AC | 0.109 s | 4004 KB | 11325435 |
-| [1437_bfs_optimized.py](1437_bfs_optimized.py) | Python 3.12 x64 | bfs | O(ab + ac + bc) boundary states | AC | 0.281 s | 2860 KB | 11328684 |
+| [1437_bfs_optimized.py](1437_bfs_optimized.py) | Python 3.12 x64 | bfs | O(Q+S+V) time and space | AC | 0.281 s | 2860 KB | 11328684 |
 | [1437_bfs_optimized.rs](1437_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(P) | AC | 0.015 s | 3092 KB | 11328552 |
