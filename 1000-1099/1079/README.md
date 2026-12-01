@@ -52,6 +52,12 @@ to 99 999 fills the whole table, and a running maximum
 `best[i] = max(best[i − 1], aᵢ)` answers every query at once. `O(N)` for
 the table, `O(1)` per query.
 
+Let Nmax be the largest supported index. Teaching DP keeps O(Nmax)
+terms and prefix maxima; packed DP still uses O(Nmax) cells, despite
+keeping only half the terms. Number-theory Java/Python instead store
+O(log Nmax) Fibonacci coefficients (19 here) and O(1) arithmetic-word
+state per query. Retained input and answer text are additional.
+
 This is Stern's diatomic sequence. Some records are Fibonacci numbers,
 reached at integer indices `n = (2^k ± 1)/3`; the largest value up to 99 999 is 2584,
 so 32-bit integers are plenty.
@@ -69,7 +75,7 @@ recursion and a plain scan for every query.
 
 `1079_number_theory.java`. Replace the prefix-sized DP by a binary-prefix search in Stern’s sequence. Track neighboring values (a,b): a zero bit maps to (a,a+b), a one bit to (a+b,b). At each smaller-prefix branch, precomputed Fibonacci coefficients bound the maximum over all remaining bits; include the exact final prefix. The 17-bit input bound needs only nineteen Fibonacci entries, not a table of answers. O(log N) arithmetic per query, O(log Nmax) small fixed precomputation and bounded 4096-byte I/O buffers. Preserve the old DP algorithms.
 
-Exact-source Java 1.8 Accepted #11327743: 0.093 s / 408 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 17/298; 1/298. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. An asterisk remains for the separate first-place-in-both language target. The preserved previous variant has its own paired receipt #11304027 (Java 1.8): 0.109 s / 728 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327743: 0.093 s / 408 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 17/298; 1/298. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. The current cached audit confirms time-only admission and the unstarred Java number-theory row; there is no separate first-place target. The preserved previous variant has its own paired receipt #11304027 (Java 1.8): 0.109 s / 728 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
 
 - `1079_number_theory.java`: 0.093 s / 408 KB; retained teaching base `1079_dp.java` (Java 1.8): 0.125 s / 2364 KB.
 
@@ -112,10 +118,11 @@ and stores the terms and the running maxima as `u16` instead of `u32`;
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The figures below are measured changes against retained bases, not
+an independent 30% admission rule. Current admission follows the shared
+[rating criteria](../../RATING_CRITERIA.md), with time only below 1 MiB
+and no separate first-place language target. Earlier run pairs and
+measured gains remain historical evidence; teaching sources are retained.
 
 - `1079_dp_optimized.cpp`: time reduction -106.67%; memory reduction
   +56.67%; base: `1079_dp.cpp`.
@@ -134,7 +141,10 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-- All languages build both tables before reading the queries.
+- Teaching and packed DP versions build their two arrays before reading
+  queries. The separate number-theory Java/Python sources prepare only
+  Fibonacci coefficients, then walk each query's binary prefix; they
+  never construct the two prefix-sized DP tables.
 
 ## Solutions
 

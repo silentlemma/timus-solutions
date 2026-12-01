@@ -53,6 +53,12 @@ Cada término solo usa términos de índice menor, así que una pasada de 2 a
 `best[i] = max(best[i − 1], aᵢ)` responde todas las consultas de una vez.
 `O(N)` para la tabla, `O(1)` por consulta.
 
+Sea Nmax el índice máximo admitido. El DP didáctico guarda O(Nmax)
+términos y máximos prefijos; el compacto aún usa O(Nmax) celdas aunque
+retenga la mitad de términos. Java/Python por teoría de números usan
+O(log Nmax) coeficientes Fibonacci (19 aquí) y O(1) palabras aritméticas
+por consulta. Texto de entrada y respuestas retenidos se cuentan aparte.
+
 Es la sucesión diatómica de Stern. Algunos récords son números de Fibonacci,
 alcanzados en los índices enteros `n = (2^k ± 1)/3`; el mayor valor hasta 99 999 es
 2584, así que los enteros de 32 bits sobran.
@@ -71,7 +77,7 @@ recursión memorizada y un recorrido simple para cada consulta.
 
 `1079_number_theory.java`. Sustituye DP del prefijo por búsqueda binaria de prefijos de Stern. Vecinos (a,b) pasan a (a,a+b) con cero o (a+b,b) con uno. Coeficientes Fibonacci dan máximo de bits libres en cada prefijo menor; incluye prefijo exacto final. Límite de 17 bits requiere diecinueve Fibonacci, sin tabla de respuestas. O(log N) operaciones por consulta, O(log Nmax) precomputación pequeña y búferes de 4096 bytes; conserva DP anteriores.
 
-Fuente exacto: Java 1.8 Accepted #11327743: 0.093 s / 408 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 17/298; 1/298. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11304027 (Java 1.8): 0.109 s / 728 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Fuente exacto: Java 1.8 Accepted #11327743: 0.093 s / 408 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 17/298; 1/298. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. La caché actual confirma admisión temporal y la fila Java por teoría de números sin asterisco; no hay meta separada de primer puesto. La variante anterior conservada tiene su par propio #11304027 (Java 1.8): 0.109 s / 728 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
 - `1079_number_theory.java`: 0.093 s / 408 KB; base didáctica conservada `1079_dp.java` (Java 1.8): 0.125 s / 2364 KB.
 
@@ -115,10 +121,11 @@ y almacena los términos y los máximos acumulados como `u16` en lugar de
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las cifras siguientes son cambios medidos frente a bases conservadas,
+no una admisión independiente por mejorar 30%. Hoy rigen los
+[criterios compartidos](../../RATING_CRITERIA.md), solo tiempo bajo
+1 MiB y sin meta separada de primer puesto. Los pares y ganancias de
+ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
 
 - `1079_dp_optimized.cpp`: reducción de tiempo -106.67%; reducción de
   memoria +56.67%; base: `1079_dp.cpp`.
@@ -137,8 +144,10 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-- Todos los lenguajes construyen ambas tablas antes de leer las
-  consultas.
+- Los DP didácticos y compactos crean sus dos vectores antes de leer
+  consultas. Java/Python separados de teoría de números solo preparan
+  coeficientes Fibonacci y recorren el prefijo binario de cada consulta,
+  sin construir las dos tablas DP de tamaño prefijo.
 
 ## Soluciones
 
