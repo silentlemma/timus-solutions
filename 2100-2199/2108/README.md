@@ -16,12 +16,15 @@ is wanted. The limits are 0.9 seconds and 64 MB.
 
 ## Input
 
-n and m, 1 ≤ n ≤ 1000, 0 ≤ m ≤ 4000, then m lines with the sets A and B
-as strings of n zeros and ones, and the owned set in the same format.
+The first line contains integers n,m,1 ≤ n ≤ 1000,0 ≤ m ≤ 4000. The next m lines each contain two sets A,B separated by a space; the final line is the initial set. Every set is a string of EXACTLY n zeroes/ones. Figure i, numbered 1..n from LEFT to RIGHT, is present iff character i is 1;0 means absent. Empty sets are all-zero strings, not omitted fields. The output is the union of initially owned and newly obtained figures, not just the purchases.
 
 ## Output
 
 The final set in the same format.
+
+## Checking
+
+Local judging is exact: run_tests.same compares COMPLETE actual and expected strings after rstrip(). Only whole-output trailing whitespace is ignored. Leading whitespace, internal spaces, reversed character order, extra output and omitted leading zeroes remain significant. Print exactly n bits in the input position order; no numerical tolerance.
 
 ## Examples
 
@@ -30,18 +33,20 @@ The final set in the same format.
 Input:
 
 ```
-6 4
-111000 101000
-110000 111000
-010000 100000
-000010 000001
-010100
+7 6
+0000000 0010000
+0010000 0000100
+1000100 0101000
+0000010 0000001
+0000001 0000010
+0101000 0000000
+1000000
 ```
 
 Output:
 
 ```
-111100
+1111100
 ```
 
 ## Solution
@@ -53,12 +58,9 @@ wishes: a wish whose A is inside the owned set adds B. A pass that adds
 nothing ends the process, and every other pass adds at least one figure,
 so there are at most n + 1 passes.
 
-The sets are bitsets of 64-bit words: "A inside the owned set" is
-A AND NOT owned = 0, and adding B is an OR, both n / 64 word operations.
-The total work is O(n · m · n / 64), about 6 · 10⁷ word operations.
+Let Q=ceil(n/64). Each native set test/union takes up to Q word operations, not n/64 without rounding. With I input bytes, a complete conservative bound for repeated-pass C++/Go/Java/Rust is O(I+n+(n+1)*m*Q), including m=0 reading/output. Each productive pass gains a figure; one final pass terminates. Simple C++/Go/Rust skip fired wishes, whereas simple Java may recheck enabled ones; the same bound covers both. Packed storage plus flags/rows/output is O(m*Q+m+n); simple Go/Rust additionally retain O(I) full input. C++ keeps one text token, Java a fixed 65536-byte reader. These bounds describe the simple native versions, not the Python segment tree.
 
-In the example the owned figures 2 and 4 enable the third wish, which
-adds 1; then the second wish adds 3, and the result is 111100.
+In the own example initial figure 1 and the empty prerequisite activate figure 3, then 3 activates 5. Having 1 and 5 activates 2 and 4. The cycle 6→7→6 has no seed and stays absent; the last wish has an empty result. The least final set is figures 1..5:1111100.
 
 ## Optimized solutions
 
@@ -72,7 +74,9 @@ The new C++, Go and Rust versions transpose prerequisite sets into packed bitset
 
 The accepted Go 1.14 x64 run takes 0.125 s versus 0.062 s for the base and uses 1 284 KB versus 18712 KB.
 
-Retained accepted teaching sources [2108_bitmask.java](2108_bitmask.java), [2108_bitmask.py](2108_bitmask.py) also meet the strict top-ten or top-15% criterion on the required metrics in the saved comparison. The current exact paired measurements are in the table, including the formatting-only revisions. Their algorithms are unchanged and no identical optimized copies are added. The asterisk denotes the separate language rating target.
+Shared [rating criteria](../../RATING_CRITERIA.md): ordinary top 10 OR top 15%, ties share a rank and the percent cutoff rounds up. With 1–10 EXACT-compiler rivals, reference 1/2/3 plus 15% and at least one timer tick REPLACES ranks. Our memory<1024 KB waives memory; otherwise both must pass. Every row here is≥1024 KB, so BOTH apply. Exclude our author and foreign times below 0.015 s BEFORE cohort selection; floor only our own faster times. No separate first-place goal,30%-improvement rule or ID/date cutoff. Python has 2 EXACT CPython 3.12 rivals: SECOND#10672334 at 0.546 s/25792 KB gives caps 0.62790 s/29660.80 KB. Its unchanged exact-source 0.187 s/17428 KB passes BOTH, so its stale simple-row star and unused footer are removed. Java base time 1/21,memory 1/21 qualifies. Neither needs an identical optimized copy. C++ optimized time 5/46,memory 3/46 qualifies while teaching base time 3/46,memory 25/46 fails memory. Go EXACT 2 SECOND#10234302 at 0.140 s/19256 KB gives caps 0.1610 s/22144.40 KB; base 0.062 s/18712 KB and fast 0.125 s/1284 KB pass BOTH. Rust has ZERO exact/current 1.75 rivals but TWO older 1.25/1.45 rivals: explicit all-version fallback uses ORDINARY ranks, not a sparse override. Base time 1/3,memory 3/3 and fast 1/3,1/3 pass BOTH top 10. No qualitative ledger is needed.
+
+For fast graph variants define R=ceil(m/64). Logical packed matrices use n*R+m*Q words, plus O(n+m) counters/queue. Rust allocates these dimensions dynamically. C++/Go reserve MAXIMUM arrays even on small inputs: their two matrices always occupy 1016000 bytes at capacities 1000/4000, not the smaller logical expression. C++ input buffer is 65536 bytes; Go/Rust 8192. Missing counters≤1000 and queued figure indices≤999 fit uint 16/u 16; each new figure is enqueued once and each rule fires once, including empty prerequisites after input. Initialization, input, dependency scanning, gains and output together cost O(I+n*m+n+m), valid when m=0 and across partial final words. High padding bits remain zero. These are algorithm/storage bounds, not a repeatable-speedup claim from individual Accepted runs.
 
 ## Language notes
 
@@ -87,12 +91,16 @@ set of wishes not yet enabled. Every round fires all newly enabled wishes
 and clears the tree leaves of the newly owned figures. Each wish fires
 at most once and each figure's leaf is cleared at most once.
 
+For canonical input, use the following digit-operation derivation; add actual input bytes I for arbitrary whitespace.
+
 Let w be the number of bits per Python integer digit, N = ceil(n / w),
 M = ceil(m / w), and L = 1 + ceil(log2 n). For m > 0, the time is
 O(nm + (nL + m)M + nN): reading and transposing cost O(nm), tree updates
 and readiness checks cost O(nLM), enumerating enabled wishes costs
 O(mM), and enumerating new figures costs O(nN). OR-ing the result sets
 costs O(mN), already covered by O(nm). For m = 0, the time is O(n).
+
+With the Python digit definitions below, total time for m>0 is O(I+n+(n*L+m)*M+n*N); storage is O(I+n*M+m*N+n+m) digits/objects/bytes, including whole input tokens, transposed text, needs columns, the OR tree and result masks. With m=0 it returns the original n-character set after O(I+n) work and storage. The maximum of Python integer sizes must be counted: per-set-bit operations can scan many digits, so the existing empty-results warning remains valid.
 
 Pitfall (test 15, empty results): a wish that adds nothing still has to
 be processed. Iterating set bits is not constant time per bit in Python:
@@ -107,18 +115,16 @@ O(n^2 m / 64) bound therefore does not describe the Python solution.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2108_bitmask.cpp](2108_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(n^2 m / 64) | AC | 0.046 s | 1808 KB | 11294887 |
-| [2108_bitmask.go](2108_bitmask.go) | Go 1.14 x64 | bitmask | O(n^2 m / 64) | AC | 0.062 s | 18712 KB | 11294892 |
-| [2108_bitmask.java](2108_bitmask.java) | Java 1.8 | bitmask | O(n^2 m / 64) | AC | 0.234 s | 1792 KB | 11294899 |
-| [2108_bitmask.py](2108_bitmask.py) \* | Python 3.12 x64 | bitmask | O(nm + (nL + m)M + nN) | AC | 0.187 s | 17428 KB | 11327499 |
-| [2108_bitmask.rs](2108_bitmask.rs) | Rust 1.75 x64 | bitmask | O(n^2 m / 64) | AC | 0.062 s | 9312 KB | 11294901 |
+| [2108_bitmask.cpp](2108_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(I+n+(n+1)*m*Q) time; O(m*Q+m+n) space | AC | 0.046 s | 1808 KB | 11294887 |
+| [2108_bitmask.go](2108_bitmask.go) | Go 1.14 x64 | bitmask | O(I+n+(n+1)*m*Q) time; O(I+m*Q+m+n) space | AC | 0.062 s | 18712 KB | 11294892 |
+| [2108_bitmask.java](2108_bitmask.java) | Java 1.8 | bitmask | O(I+n+(n+1)*m*Q) time; O(m*Q+m+n) space | AC | 0.234 s | 1792 KB | 11294899 |
+| [2108_bitmask.py](2108_bitmask.py) | Python 3.12 x64 | bitmask | m=0: O(I+n); else O(I+n+(n*L+m)*M+n*N) time; O(I+n*M+m*N+n+m) space | AC | 0.187 s | 17428 KB | 11327499 |
+| [2108_bitmask.rs](2108_bitmask.rs) | Rust 1.75 x64 | bitmask | O(I+n+(n+1)*m*Q) time; O(I+m*Q+m+n) space | AC | 0.062 s | 9312 KB | 11294901 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2108_graphs_bitmask.cpp](2108_graphs_bitmask.cpp) | G++ 13.2 x64 | graphs, bitmask | O(nm + n + m) | AC | 0.062 s | 1140 KB | 11326657 |
-| [2108_graphs_bitmask.go](2108_graphs_bitmask.go) | Go 1.14 x64 | graphs, bitmask | O(nm + n + m) | AC | 0.125 s | 1284 KB | 11315237 |
-| [2108_graphs_bitmask.rs](2108_graphs_bitmask.rs) | Rust 1.75 x64 | graphs, bitmask | O(nm + n + m) | AC | 0.046 s | 1072 KB | 11315242 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [2108_graphs_bitmask.cpp](2108_graphs_bitmask.cpp) | G++ 13.2 x64 | graphs, bitmask | O(I+n*m+n+m) time; fixed maximum arrays | AC | 0.062 s | 1140 KB | 11326657 |
+| [2108_graphs_bitmask.go](2108_graphs_bitmask.go) | Go 1.14 x64 | graphs, bitmask | O(I+n*m+n+m) time; fixed maximum arrays | AC | 0.125 s | 1284 KB | 11315237 |
+| [2108_graphs_bitmask.rs](2108_graphs_bitmask.rs) | Rust 1.75 x64 | graphs, bitmask | O(I+n*m+n+m) time; O(n*R+m*Q+n+m) space | AC | 0.046 s | 1072 KB | 11315242 |

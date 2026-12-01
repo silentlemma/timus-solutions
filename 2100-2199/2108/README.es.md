@@ -17,13 +17,15 @@ segundos y 64 MB.
 
 ## Entrada
 
-n y m, 1 ≤ n ≤ 1000, 0 ≤ m ≤ 4000, luego m líneas con los conjuntos A y
-B como cadenas de n ceros y unos, y el conjunto obtenido con el mismo
-formato.
+Primera línea enteros n,m,1 ≤ n ≤ 1000,0 ≤ m ≤ 4000. Siguientes m líneas: dos conjuntos A,B separados por espacio; última línea conjunto inicial. Cada conjunto tiene EXACTAMENTE n caracteres 0/1. Figuras numeradas 1..n de IZQUIERDA a DERECHA: carácter i=1 equivale a pertenencia,0 ausencia. Vacío es cadena de ceros, no campo omitido. Salida incluye figuras iniciales y compradas, no solo compras.
 
 ## Salida
 
 El conjunto final con el mismo formato.
+
+## Evaluación
+
+Comparación local exacta: run_tests.same compara textos COMPLETOS tras rstrip(). Solo ignora blanco al final de toda salida. Espacios iniciales/interiores, orden inverso, salida extra y ceros iniciales omitidos importan. Imprimir exactamente n bits en orden de entrada, sin tolerancia numérica.
 
 ## Ejemplos
 
@@ -32,18 +34,20 @@ El conjunto final con el mismo formato.
 Entrada:
 
 ```
-6 4
-111000 101000
-110000 111000
-010000 100000
-000010 000001
-010100
+7 6
+0000000 0010000
+0010000 0000100
+1000100 0101000
+0000010 0000001
+0000001 0000010
+0101000 0000000
+1000000
 ```
 
 Salida:
 
 ```
-111100
+1111100
 ```
 
 ## Solución
@@ -56,13 +60,9 @@ dentro del conjunto obtenido añade B. Una pasada que no añade nada
 termina el proceso, y cualquier otra añade al menos una figura, así que
 hay a lo sumo n + 1 pasadas.
 
-Los conjuntos son bitsets de palabras de 64 bits: "A dentro del conjunto
-obtenido" es A AND NOT owned = 0, y añadir B es un OR, ambas n / 64
-operaciones de palabra. El trabajo total es O(n · m · n / 64), unas
-6 · 10⁷ operaciones de palabra.
+Sea Q=ceil(n/64). Prueba/unión toma hasta Q operaciones de palabra, no n/64 sin redondear. Con I bytes, pasadas C++/Go/Java/Rust tienen cota total O(I+n+(n+1)*m*Q), incluida lectura/salida con m=0. Cada pasada productiva añade figura y hay una final. C++/Go/Rust sencillos saltan reglas disparadas; Java puede repetir habilitadas, misma cota. Bitsets/marcas/filas/salida ocupan O(m*Q+m+n); Go/Rust sencillos además O(I) entrada completa. C++ guarda un token; Java lector fijo 65536 bytes. Esto no describe árbol Python.
 
-En el ejemplo las figuras obtenidas 2 y 4 activan el tercer deseo, que
-añade 1; luego el segundo deseo añade 3, y el resultado es 111100.
+Ejemplo propio:figura inicial 1 y premisa vacía dan 3;3 da 5;tener 1 y 5 da 2 y 4. Ciclo 6→7→6 sin semilla no se activa; última regla tiene resultado vacío. Mínimo final 1..5:1111100.
 
 ## Soluciones optimizadas
 
@@ -76,7 +76,9 @@ C++, Go y Rust transponen las premisas en bitsets de reglas por figura y guardan
 
 El envío aceptado en Go 1.14 x64 tarda 0.125 s frente a 0.062 s de la base y usa 1 284 KB frente a 18712 KB.
 
-Los fuentes didácticos Accepted conservados [2108_bitmask.java](2108_bitmask.java), [2108_bitmask.py](2108_bitmask.py) cumplen diez primeros o 15% superior en las métricas exigidas de la comparación guardada. La tabla contiene sus pares actuales exactos, incluidas revisiones solo de formato. Algoritmos intactos y sin copias optimizadas idénticas; el asterisco indica la meta propia del lenguaje.
+[Criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% ordinario, empates comparten puesto y porcentaje redondea arriba.1–10 rivales del compilador EXACTO SUSTITUYEN puestos por referencia 1/2/3,margen 15% y mínimo un tic. Nuestra memoria<1024 KB exime memoria; si no, ambas. Todas filas aquí≥1024 KB, AMBAS. Excluir autor propio y tiempos externos bajo 0.015 s ANTES de cohorte; elevar solo propios menores. Sin primer puesto separado, mejora 30% ni corteID/fecha. Python tiene 2 rivales EXACTOS CPython 3.12:SEGUNDO#10672334 a 0.546 s/25792 KB da topes 0.62790 s/29660.80 KB; fuente exacta intacta 0.187 s/17428 KB pasa AMBAS,se elimina estrella simple y pie inútil. Java base tiempo 1/21,memoria 1/21 cumple; sin copias idénticas optimizadas. C++ rápido 5/46,3/46 cumple,base 3/46,25/46 falla memoria y queda didáctica. Go EXACTOS 2:SEGUNDO#10234302 a 0.140 s/19256 KB fija 0.1610 s/22144.40 KB;base 0.062 s/18712 KB y rápido 0.125 s/1284 KB pasan AMBAS. Rust sin rivales exactos/actuales 1.75 pero DOS antiguos 1.25/1.45:fallback explícito todas versiones usa puestos ORDINARIOS,no excepción escasa exacta. Base 1/3 tiempo,3/3 memoria y rápida 1/3,1/3 pasan AMBAS top 10; sin aprobación cualitativa.
+
+Para gráficos rápidos R=ceil(m/64),matrices lógicas n*R+m*Q palabras más O(n+m)contadores/cola. Rust asigna dimensiones reales;C++/Go reservan arrays MÁXIMOS aun entrada pequeña:dos matrices siempre 1016000 bytes,capacidades 1000/4000,no menor expresión lógica. Entrada C++65536 bytes/GoRust 8192. Faltantes≤1000/índices≤999 caben uint 16/u 16;cada figura entra una vez/regla dispara una vez,incluidas vacías tras lectura. Inicialización/entrada/dependencias/uniones/salida suman O(I+n*m+n+m),también m=0/palabras finales parciales,bits altos de relleno cero. Cotas algorítmicas/almacenamiento,no promesa de aceleración repetible por una medición.
 
 ## Notas por lenguaje
 
@@ -93,6 +95,8 @@ deseos recién activados y pone a cero las hojas de las figuras recién
 obtenidas. Cada deseo se cumple como máximo una vez y la hoja de cada
 figura se pone a cero como máximo una vez.
 
+Derivación de dígitos siguiente para entrada canónica; añadir bytes reales I con blanco arbitrario.
+
 Sea w el número de bits por dígito de un entero de Python,
 N = ceil(n / w), M = ceil(m / w) y L = 1 + ceil(log2 n). Para m > 0,
 el tiempo es O(nm + (nL + m)M + nN): leer y trasponer cuesta O(nm),
@@ -100,6 +104,8 @@ actualizar el árbol y comprobar la activación cuesta O(nLM), enumerar
 los deseos activados cuesta O(mM) y enumerar las figuras nuevas cuesta
 O(nN). Unir los resultados cuesta O(mN), ya incluido en O(nm).
 Para m = 0, el tiempo es O(n).
+
+Con definiciones de dígitos Python siguientes, tiempo total m>0 es O(I+n+(n*L+m)*M+n*N); espacio O(I+n*M+m*N+n+m) dígitos/objetos/bytes,incluye tokens completos,texto transpuesto,columnas needs,árbol OR,máscaras. m=0 devuelve cadena inicial con O(I+n) tiempo/espacio. Contar ancho de enteros grandes: operaciones por bit pueden recorrer muchos dígitos; advertencia de resultados vacíos se conserva.
 
 Trampa (prueba 15, resultados vacíos): un deseo que no añade nada aún
 debe procesarse. Enumerar bits activos en Python no cuesta tiempo
@@ -115,18 +121,16 @@ repetidas no describe la solución en Python.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2108_bitmask.cpp](2108_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(n^2 m / 64) | AC | 0.046 s | 1808 KB | 11294887 |
-| [2108_bitmask.go](2108_bitmask.go) | Go 1.14 x64 | bitmask | O(n^2 m / 64) | AC | 0.062 s | 18712 KB | 11294892 |
-| [2108_bitmask.java](2108_bitmask.java) | Java 1.8 | bitmask | O(n^2 m / 64) | AC | 0.234 s | 1792 KB | 11294899 |
-| [2108_bitmask.py](2108_bitmask.py) \* | Python 3.12 x64 | bitmask | O(nm + (nL + m)M + nN) | AC | 0.187 s | 17428 KB | 11327499 |
-| [2108_bitmask.rs](2108_bitmask.rs) | Rust 1.75 x64 | bitmask | O(n^2 m / 64) | AC | 0.062 s | 9312 KB | 11294901 |
+| [2108_bitmask.cpp](2108_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(I+n+(n+1)*m*Q) time; O(m*Q+m+n) space | AC | 0.046 s | 1808 KB | 11294887 |
+| [2108_bitmask.go](2108_bitmask.go) | Go 1.14 x64 | bitmask | O(I+n+(n+1)*m*Q) time; O(I+m*Q+m+n) space | AC | 0.062 s | 18712 KB | 11294892 |
+| [2108_bitmask.java](2108_bitmask.java) | Java 1.8 | bitmask | O(I+n+(n+1)*m*Q) time; O(m*Q+m+n) space | AC | 0.234 s | 1792 KB | 11294899 |
+| [2108_bitmask.py](2108_bitmask.py) | Python 3.12 x64 | bitmask | m=0: O(I+n); else O(I+n+(n*L+m)*M+n*N) time; O(I+n*M+m*N+n+m) space | AC | 0.187 s | 17428 KB | 11327499 |
+| [2108_bitmask.rs](2108_bitmask.rs) | Rust 1.75 x64 | bitmask | O(I+n+(n+1)*m*Q) time; O(I+m*Q+m+n) space | AC | 0.062 s | 9312 KB | 11294901 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2108_graphs_bitmask.cpp](2108_graphs_bitmask.cpp) | G++ 13.2 x64 | graphs, bitmask | O(nm + n + m) | AC | 0.062 s | 1140 KB | 11326657 |
-| [2108_graphs_bitmask.go](2108_graphs_bitmask.go) | Go 1.14 x64 | graphs, bitmask | O(nm + n + m) | AC | 0.125 s | 1284 KB | 11315237 |
-| [2108_graphs_bitmask.rs](2108_graphs_bitmask.rs) | Rust 1.75 x64 | graphs, bitmask | O(nm + n + m) | AC | 0.046 s | 1072 KB | 11315242 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [2108_graphs_bitmask.cpp](2108_graphs_bitmask.cpp) | G++ 13.2 x64 | graphs, bitmask | O(I+n*m+n+m) time; fixed maximum arrays | AC | 0.062 s | 1140 KB | 11326657 |
+| [2108_graphs_bitmask.go](2108_graphs_bitmask.go) | Go 1.14 x64 | graphs, bitmask | O(I+n*m+n+m) time; fixed maximum arrays | AC | 0.125 s | 1284 KB | 11315237 |
+| [2108_graphs_bitmask.rs](2108_graphs_bitmask.rs) | Rust 1.75 x64 | graphs, bitmask | O(I+n*m+n+m) time; O(n*R+m*Q+n+m) space | AC | 0.046 s | 1072 KB | 11315242 |
