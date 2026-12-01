@@ -34,13 +34,13 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-3 1
+7 3
 ```
 
 Output:
 
 ```
-6
+28
 ```
 
 ## Solution
@@ -57,31 +57,25 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1264_math_optimized.java`. Keep the direct product N*(M+1), including either zero boundary. N,M<=40000 bound the result by 1600040000, so int arithmetic is exact. Fixed 256-byte input and 128-byte output buffers plus reusable digits reduce input/formatting overhead. O(1) arithmetic and auxiliary space; no array simulation or changed counting algorithm, and the simple source is preserved.
+`1264_math_optimized.java`. Keep the direct product N*(M+1), including either zero boundary. N, M<=40000 bound the result by 1600040000, so int arithmetic is exact. Fixed 256-byte input and 128-byte output buffers plus reusable digits reduce input/formatting overhead. O(1) arithmetic and auxiliary space; no array simulation or changed counting algorithm, and the simple source is preserved.
 
-Exact-source Java 1.8 Accepted #11327465: 0.093 s / 340 KB. Saved 2026-11-20 compiler-cohort comparison: time 42/1224, memory 11/1224. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303732 was 0.14 s / 296 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327465 remains 0.093 s / 340 KB. The saved 2026-11-20 cohort recorded time 42/1224, memory 11/1224. Below 1024 KB only time is required; the shared top-ten/top-15% rule admits it without any separate first-place asterisk. Earlier #11303732 was a distinct historical pair 0.14 s / 296 KB. All teaching files and paired measurements remain unchanged.
 
 - `1264_math_optimized.java`: 0.093 s / 340 KB; retained teaching base `1264_math.java`: 0.109 s / 1552 KB.
 
-`1264_math_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327022 measures 0.046 s / 596 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 1/597, memory rank 524/597. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11324828, 0.109 s / 208 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
+`1264_math_optimized.py` is reused byte for byte. Selected exact-source CPython 3.12 #11327022 is 0.046 s / 596 KB; saved 2026-11-20 time 1/597, memory 524/597. It qualifies by time only below 1024 KB. Against teaching CPython #11284180,0.093 s / 320 KB, observed time decreases 50.5% while memory increases 86.25%. The identical file’s older PyPy 3.10 #11324828 is the separate pair 0.109 s / 208 KB, not the selected table row. Do not attach PyPy memory to the CPython time or require a separate language first place.
 
-`1264_math_optimized.go`. Keep the direct count N*(M+1), including zero elements and the value zero among the M+1 possibilities. No array simulation is introduced. With N,M<=40000 the product is at most 1600040000; Go retains int64 arithmetic and Python uses exact integers. Byte-number input and direct output reduce runtime overhead, while time and auxiliary state remain O(1). Portable os.Stdin.Read/os.Stdout.Write and direct integer conversion use fixed 4096-byte input and output buffers. Partial writes are handled before reusing the output buffer. The original simple Accepted source is preserved.
+`1264_math_optimized.go`. Keep the direct count N*(M+1), including zero elements and the value zero among the M+1 possibilities. No array simulation is introduced. With N, M<=40000 the product is at most 1600040000; Go retains int64 arithmetic and Python uses exact integers. Byte-number input and direct output reduce runtime overhead, while time and auxiliary state remain O(1). Portable os.Stdin.Read/os.Stdout.Write and direct integer conversion use fixed 4096-byte input and output buffers. Partial writes are handled before reusing the output buffer. The original simple Accepted source is preserved.
 
 Compared with `1264_math.go`: time 0.031 s → 0.031 s; memory 1060 KB → 820 KB.
 
-`1264_math_optimized.py`. Keep the direct count N*(M+1), including zero elements and the value zero among the M+1 possibilities. No array simulation is introduced. With N,M<=40000 the product is at most 1600040000; Go retains int64 arithmetic and Python uses exact integers. Byte-number input and direct output reduce runtime overhead, while time and auxiliary state remain O(1). The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
+`1264_math_optimized.py` computes the same direct product N*(M+1), with no simulated array. It calls open(0,"rb", buffering=0).read().split(), converts the two byte tokens with int, and uses ordinary print at module scope. It flushes stdout and calls os._exit(0). There is no custom decimal-output buffer or special arithmetic algorithm. Arithmetic is O(1) for bounded inputs; reading/tokenizing uses O(I) peak input storage and linear byte work, not constant total storage for arbitrary whitespace. Exit only changes shutdown; these measurements do not isolate its causal effect or guarantee a portable gain. Simple Python remains available.
 
-Compared with `1264_math.py`: time 0.093 s → 0.109 s; memory 320 KB → 208 KB.
+Historical teaching CPython / optimized PyPy comparison (different interpreters): Compared with `1264_math.py`: time 0.093 s → 0.109 s; memory 320 KB → 208 KB.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
-
-`1264_math_optimized.go`: time place 1/16, memory place 1/16 in this comparable sample.
-
-Earlier PyPy comparison: `1264_math_optimized.py`: time place 539/597, memory place 1/597 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current source-bound saved audit: base C++ qualifies by ordinary time and base Rust by the sparse exact-compiler time reference. Base Go 1060 KB, Java 1552 KB and Python 320 KB miss required comparisons but remain meaningful teaching sources. All three fast files qualify by ordinary time; their memory 820/340/596 KB is below 1024 KB. The shared [rating criteria](../../RATING_CRITERIA.md) apply to every family: top ten or top 15% ordinarily, prescribed sparse first/second/third reference with 15% or a judge tick, and time only below 1024 KB. No separate first-place target or 30%-gain admission rule applies. Historical 18 November ranks for older snapshots: Go 1/16 time and 1/16 memory; PyPy 539/597 time and 1/597 memory. Those old ranks are not substituted for current exact-source evidence.
 
 ## Solutions
 

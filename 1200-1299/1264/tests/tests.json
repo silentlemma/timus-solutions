@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1264_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the six lines of the statement" },
+    { "name": "01", "example": true, "note": "own seven elements and four possible values:28lines" },
     { "name": "02", "note": "an empty array: no lines at all" },
     { "name": "03", "note": "an empty array with many values" },
     { "name": "04", "note": "only the value 0: one line per element" },
