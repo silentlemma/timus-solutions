@@ -38,13 +38,13 @@ written in base 3 with digits 0 and 1 only.
 Input:
 
 ```
-5
+20
 ```
 
 Output:
 
 ```
-9 4
+30 10
 ```
 
 ## Solution
@@ -73,11 +73,13 @@ Pitfalls:
 Every N from 1 to 3000 and the two largest were run through the
 checker.
 
+The O(log N) bound counts arithmetic operations on bounded machine words, including the fallback scan for a missing bill. Only a constant number of counters is kept: O(1) words, with no stored ternary-digit array. For N≤10⁷ there are at most 16 balanced-ternary positions; payment, tip and the loop powers fit 64 bits. In an unbounded-integer model those counters each need O(log N) bits; division, multiplication and decimal conversion cannot be counted as constant-time bit operations. Input storage is separate: both Rust files retain the complete input String, O(I) for I bytes; Python retains its input line during parsing. Native stream readers use bounded storage; fast Go uses fixed64-byte input,32-byte output and20-digit scratch, Java FastInput 1024 bytes. Reading consumed input adds linear byte work.
+
 ## Optimized solutions
 
 Go scans the balanced ternary digits using only the remaining amount, current power, payment and tip. A digit one adds a bill to the payment. A digit two adds that bill to the tip and carries one to the next digit. Remember the lowest unused bill so that a zero tip can be made positive by adding the same unused bill to both sums. Fixed byte buffers handle input and decimal output without a general-purpose scanner or number formatter. Go accesses the standard input and output handles directly.
 
-The accepted base implementations [1261_number_theory.cpp](1261_number_theory.cpp), [1261_number_theory.java](1261_number_theory.java), [1261_number_theory.py](1261_number_theory.py), [1261_number_theory.rs](1261_number_theory.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The source-bound saved audit and shared [rating criteria](../../RATING_CRITERIA.md) qualify base C++/Python by ordinary time and base Go 1068 KB by both ordinary metrics; fast Go 308 KB needs only time. Base Java 0.125 s / 1612 KB and base Rust 0.046 s / 232 KB miss their required comparisons but remain teaching sources. Fast Java 0.109 s / 472 KB passes ordinary time; fast Rust 0.015 s / 228 KB passes the sparse exact-compiler time reference. Below1024 KB only time is compared. Reuse qualifying base files without identical copies; there is no blanket claim that all four non-Go bases qualify.
 
 `1261_number_theory_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
 

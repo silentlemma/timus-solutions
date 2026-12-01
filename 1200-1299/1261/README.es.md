@@ -39,13 +39,13 @@ límite, y ambos escritos en base 3 solo con los dígitos 0 y 1.
 Entrada:
 
 ```
-5
+20
 ```
 
 Salida:
 
 ```
-9 4
+30 10
 ```
 
 ## Solución
@@ -73,11 +73,13 @@ Detalles a tener en cuenta:
 
 Todos los N de 1 a 3000 y los dos mayores se pasaron por el evaluador.
 
+O(log N) cuenta operaciones aritméticas de palabra acotada, incluido buscar billete ausente. Solo contadores constantes: O(1) palabras, sin array de dígitos ternarios. N≤10⁷ tiene máximo16 posiciones equilibradas; pago, propina y potencias caben64 bits. Con enteros ilimitados cada contador necesita O(log N) bits; división, multiplicación y conversión decimal no cuestan tiempo constante por bits. Entrada separada: ambos Rust retienen String completo, O(I) para I bytes; Python su línea al convertir. Lectores nativos por flujo acotados; Go rápido entrada64/salida32/temporal20dígitos, Java FastInput 1024bytes. Consumir entrada añade trabajo lineal.
+
 ## Soluciones optimizadas
 
 Go recorre los dígitos ternarios equilibrados conservando solo el importe restante, la potencia actual, el pago y la propina. Un uno añade el billete al pago. Un dos lo añade a la propina y lleva uno a la siguiente cifra. Recuerda el menor billete sin usar para añadirlo a ambas sumas cuando la propina sea cero. La entrada y la salida decimal usan búferes fijos de bytes, sin un analizador ni un formateador numérico general. Go accede directamente a los descriptores de entrada y salida estándar.
 
-Las implementaciones base aceptadas [1261_number_theory.cpp](1261_number_theory.cpp), [1261_number_theory.java](1261_number_theory.java), [1261_number_theory.py](1261_number_theory.py), [1261_number_theory.rs](1261_number_theory.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Caché ligada a fuente y [criterios comunes](../../RATING_CRITERIA.md): C++/Python base pasan tiempo ordinario; Go 1068 KB ambas métricas ordinarias, rápido308 KB solo tiempo. Java base0.125 s / 1612 KB y Rust base0.046 s / 232 KB fallan comparaciones exigidas pero quedan docentes. Java rápido0.109 s / 472 KB pasa tiempo ordinario; Rust rápido0.015 s / 228 KB referencia escasa exacta de tiempo. Bajo1024 KB solo tiempo. Reutilizar bases aptas sin copias idénticas; no afirmar que las otras cuatro bases no-Go todas califican.
 
 `1261_number_theory_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
 

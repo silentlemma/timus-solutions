@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1261_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "balanced ternary gives both sums at once" },
+    { "name": "01", "example": true, "note": "own N20: payment30 and tip10 use distinct powers separately" },
     { "name": "02", "note": "the smallest N: no tip from balanced ternary" },
     { "name": "03", "note": "the largest N" },
     { "name": "04", "note": "a power of 3" },
