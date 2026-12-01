@@ -25,6 +25,11 @@ m y n.
 
 La longitud de la ruta más corta.
 
+## Comprobación
+
+Comparación por tokens (`judging: tokens` en `tests/tests.json`). La respuesta
+es un entero; los espacios alrededor no afectan la comparación.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -32,7 +37,7 @@ La longitud de la ruta más corta.
 Entrada:
 
 ```
-6 12
+8 14
 ```
 
 Salida:
@@ -59,9 +64,8 @@ esa suma siempre se alcanza, así que
 
 respuesta = |Δfila| + |Δizquierda| + |Δderecha|.
 
-En el ejemplo, la casilla 6 es (3, 1, 2) y la 12 es (4, 2, 3), así que
-la respuesta es 1 + 1 + 1 = 3. La fila sale de una raíz cuadrada entera
-exacta. `O(1)`.
+En nuestro ejemplo, la celda 8 es (3, 2, 1) y la 14 es (4, 3, 2),
+así que la respuesta es 1 + 1 + 1 = 3.
 
 Detalles a tener en cuenta:
 
@@ -73,15 +77,50 @@ Detalles a tener en cuenta:
   justo en k², y una raíz que falle por uno pone la casilla en otra
   fila.
 
-La fórmula se comparó con una búsqueda en anchura sobre un tablero de
-30 filas, para todos los pares con inicio menor que 120 y destino menor
-que 625.
+Un grafo independiente por aristas de 60 filas físicas se comprueba
+con BFS para los 74256 pares 1≤inicio<120 y 1≤destino<625. Las pruebas
+completas también tienen rutas arista a arista que alcanzan la cota
+inferior de franjas; las filas se hallan por búsqueda binaria entera,
+independientemente de la raíz del fuente.
 
 ## Soluciones optimizadas
 
-C++, Go y Rust obtienen la fila con la raíz cuadrada del número de celda y la corrigen comparando cuadrados enteros. La posición en la fila da directamente tres coordenadas de franjas. La respuesta suma sus diferencias absolutas. Para celdas de hasta 10⁹, los cuadrados enteros necesarios son exactamente representables en doble precisión. Rust usa búferes fijos de bytes para la entrada y la salida decimal mediante la biblioteca de ejecución de C. Go transfiere los búferes fijos de bytes directamente mediante los descriptores estándar.
+Todas las versiones usan la misma fórmula de tres franjas. Python
+sencillo usa `isqrt(n-1)+1`; las bases nativas empiezan por sqrt(n-1)
+y corrigen arriba/abajo con cuadrados enteros. Ninguna construye ni
+busca en el tablero infinito.
 
-En la instantánea de comparación anterior, las implementaciones base [1302_math.java](1302_math.java), [1302_math.py](1302_math.py) cumplían la regla de inclusión del 15% superior o de las diez primeras posiciones en ambas métricas. Sus mediciones se conservan en la tabla de versiones sencillas.
+C++ rápido cambia scanf por análisis decimal getchar, usa int y
+std::array<int,3> en vez de arrays long long y halla ceil(sqrt(cell))
+con una comparación. Pares Accepted: #11284779 `0.015 s / 132 KB`,
+#11310791 `0.015 s / 80 KB`. Go rápido cambia fmt por syscall.Read/Write,
+búferes fijos de 64 bytes de entrada/16 de salida, reintentos y escrituras
+parciales; corrige la fila una vez. Base #11284783 `0.015 s / 1068 KB`,
+rápido #11311228 `0.015 s / 292 KB`.
+
+Rust rápido sustituye String/Vec de entrada y formato std::io por entrada
+del entorno C, búferes de 64/16 bytes, conversión decimal manual y coordenadas
+en tupla, con i32 frente a arrays i64. Base #11284793 `0.015 s / 224 KB`,
+rápido #11311243 `0.015 s / 56 KB`. `1302_math_optimized.java` cambia
+Scanner por BufferedReader/StringTokenizer, calcula filas y diferencias
+en int sin reservar dos long[], y usa sqrt(index-1) con corrección
+entera. Base #11284790 `0.109 s / 1576 KB`, rápido #11324218
+`0.093 s / 504 KB`.
+
+Hasta 10⁹ los cuadrados necesarios caben en 32 bits con signo y son exactos
+en double. Las variantes nativas rápidas preservan fronteras de fila.
+Aritmética O(1) bajo límites fijos; lectura lineal en bytes. Rust sencillo
+retiene entrada; los búferes nativos rápidos son acotados. Se conservan
+bases y comentarios útiles; no se afirma otro algoritmo.
+
+La auditoría guardada ligada al fuente admite Python sencillo #11284786
+`0.078 s / 504 KB` bajo límite `0.14375 s` de dos rivales del compilador.
+Java sencillo tiene tiempo 8/16 y memoria 12/16: falla memoria requerida,
+pero sigue didáctico. Java rápido cumple tiempo 3/16 con menos de 1024 KB.
+La admisión general de bases anterior es histórica y obsoleta; las filas
+didácticas no llevan objetivos de optimización. Ambos C++, Go y Rust
+cumplen sus comparaciones guardadas. Los [criterios](../../RATING_CRITERIA.md)
+ignoran memoria bajo 1024 KB; bytes y pares Accepted quedan intactos.
 
 ## Notas por lenguaje
 
@@ -100,8 +139,8 @@ Calcular las tres coordenadas de las franjas con enteros y sumar directamente su
 |---|---|---|---|---|---|---|---|
 | [1302_math.cpp](1302_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 132 KB | 11284779 |
 | [1302_math.go](1302_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1068 KB | 11284783 |
-| [1302_math.java](1302_math.java) \* | Java 1.8 | math | O(1) | AC | 0.109 s | 1576 KB | 11284790 |
-| [1302_math.py](1302_math.py) \* | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 504 KB | 11284786 |
+| [1302_math.java](1302_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 1576 KB | 11284790 |
+| [1302_math.py](1302_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 504 KB | 11284786 |
 | [1302_math.rs](1302_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 224 KB | 11284793 |
 
 ### Optimizadas
@@ -112,5 +151,3 @@ Calcular las tres coordenadas de las franjas con enteros y sumar directamente su
 | [1302_math_optimized.go](1302_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 292 KB | 11311228 |
 | [1302_math_optimized.rs](1302_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 56 KB | 11311243 |
 | [1302_math_optimized.java](1302_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 504 KB | 11324218 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

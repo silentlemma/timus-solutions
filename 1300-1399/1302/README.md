@@ -25,6 +25,11 @@ m and n.
 
 The length of the shortest route.
 
+## Checking
+
+Token comparison (`judging: tokens` in `tests/tests.json`). The answer is
+one integer; whitespace around it does not affect comparison.
+
 ## Examples
 
 ### Example 1
@@ -32,7 +37,7 @@ The length of the shortest route.
 Input:
 
 ```
-6 12
+8 14
 ```
 
 Output:
@@ -59,9 +64,8 @@ reached, so
 
 answer = |Δrow| + |Δleft| + |Δright|.
 
-For the example, cell 6 is (3, 1, 2) and cell 12 is (4, 2, 3), so the
-answer is 1 + 1 + 1 = 3. The row comes from an exact integer square
-root. `O(1)`.
+In our example, cell 8 is (3, 2, 1) and cell 14 is (4, 3, 2), so
+the answer is 1 + 1 + 1 = 3.
 
 Pitfalls:
 
@@ -73,14 +77,57 @@ Pitfalls:
   exactly at k², and a root that is one off puts a cell in the wrong
   row.
 
-The formula was compared with a breadth-first search over a board of
-30 rows, for every pair of a start below 120 and a target below 625.
+An independent edge-neighbor graph on 60 physical rows is searched
+for all 74256 start/target pairs with 1≤start<120 and 1≤target<625.
+Full-size fixture answers also have actual edge-by-edge routes whose
+length reaches the strip-crossing lower bound; rows are located by
+integer binary search, independently of the source root calculation.
 
 ## Optimized solutions
 
-C++, Go and Rust obtain the row from the square root of the cell number and correct it with an integer square comparison. The position within the row gives three strip coordinates directly. The answer is the sum of their absolute differences. For cell numbers up to 10⁹, all relevant integer squares are exactly representable in double precision. Rust uses fixed byte buffers for input and decimal output through the C runtime. Go transfers fixed byte buffers directly through the standard handles.
+All versions use the same three-strip distance formula. The simple
+Python version uses `isqrt(n-1)+1`; the simple native versions start
+from `sqrt(n-1)` and correct up/down using integer squares. None builds
+the infinite board or searches it.
 
-In the earlier comparison snapshot, the base implementations [1302_math.java](1302_math.java), [1302_math.py](1302_math.py) met the top-15% or top-ten admission rule on both metrics. Their measured results are kept in the Simple table.
+Optimized C++ replaces scanf with a getchar decimal parser, uses int
+and a fixed std::array<int,3> instead of long long output arrays, and
+computes ceil(sqrt(cell)) with one square comparison. Its paired receipts
+are #11284779 `0.015 s / 132 KB` and #11310791 `0.015 s / 80 KB`.
+Optimized Go replaces fmt input/output with syscall.Read/Write and fixed
+64-byte input/16-byte output buffers, retrying interruptions and short
+writes; its row arithmetic uses the same one-comparison ceil root.
+Base #11284783 is `0.015 s / 1068 KB`, fast #11311228 `0.015 s / 292 KB`.
+
+Optimized Rust replaces the base full-input String/value Vec and std::io
+formatting with a C-runtime entry, fixed 64-byte input/16-byte output
+buffers, manual decimal conversion and direct tuple coordinates. It
+uses i32 arithmetic instead of the base i64 arrays: base #11284793
+`0.015 s / 224 KB`, fast #11311243 `0.015 s / 56 KB`.
+`1302_math_optimized.java` replaces Scanner with BufferedReader and
+StringTokenizer. It computes the two rows and the three differences
+directly using int locals instead of allocating two long[] coordinate
+arrays. Row lookup uses sqrt(index-1) with an integer correction. Base
+#11284790 is `0.109 s / 1576 KB`, fast #11324218 `0.093 s / 504 KB`.
+
+For cell numbers up to 10⁹, required integer squares fit signed 32-bit
+arithmetic and are exactly representable in double. The native fast
+variants therefore retain exact row boundaries under these bounds.
+Arithmetic time/state are O(1) at the specified fixed numeric limit;
+reading still takes time proportional to input bytes. Simple Rust
+retains input, whereas fast native buffers are bounded. All simple
+files and meaningful comments remain; no new algorithm is claimed.
+
+The saved source-bound audit admits simple Python #11284786
+`0.078 s / 504 KB` by the two-rival same-compiler time limit `0.14375 s`.
+Simple Java has time rank 8/16 but memory rank 12/16 and does not meet
+the required memory comparison. It remains a teaching implementation;
+optimized Java passes ordinary time rank 3/16 with memory below 1024 KB.
+The old blanket base-admission sentence is historical and superseded.
+Teaching rows carry no optimization-target stars. Both C++, both Go
+and both Rust versions also pass their saved required comparisons.
+The shared [criteria](../../RATING_CRITERIA.md) ignore memory below
+1024 KB; all source bytes and paired Accepted measurements are unchanged.
 
 ## Language notes
 
@@ -99,8 +146,8 @@ Compute the three strip coordinates with bounded integer arithmetic and add thei
 |---|---|---|---|---|---|---|---|
 | [1302_math.cpp](1302_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 132 KB | 11284779 |
 | [1302_math.go](1302_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1068 KB | 11284783 |
-| [1302_math.java](1302_math.java) \* | Java 1.8 | math | O(1) | AC | 0.109 s | 1576 KB | 11284790 |
-| [1302_math.py](1302_math.py) \* | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 504 KB | 11284786 |
+| [1302_math.java](1302_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 1576 KB | 11284790 |
+| [1302_math.py](1302_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 504 KB | 11284786 |
 | [1302_math.rs](1302_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 224 KB | 11284793 |
 
 ### Optimized
@@ -111,5 +158,3 @@ Compute the three strip coordinates with bounded integer arithmetic and add thei
 | [1302_math_optimized.go](1302_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 292 KB | 11311228 |
 | [1302_math_optimized.rs](1302_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 56 KB | 11311243 |
 | [1302_math_optimized.java](1302_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 504 KB | 11324218 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

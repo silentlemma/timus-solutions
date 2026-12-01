@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1302_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "one row down and one strip over each way" },
+    { "name": "01", "example": true, "note": "own example: cells eight and fourteen differ by one in all three strips" },
     { "name": "02", "note": "the same cell: 0" },
     { "name": "03", "note": "cells 1 and 2 touch only at a corner: 2 steps" },
     { "name": "04", "note": "the top cell and cell 10^9" },
