@@ -13,13 +13,15 @@ table ranks them by their own time. Only the order of finishing is
 known. For each skier find the best and the worst place they could
 take.
 
+Time limit: 1.5 seconds. Memory limit: 64 MB.
+
 ## Input
 
-n (1 ≤ n ≤ 2000), then the skiers in the order they finished.
+The first line contains integer n, 1≤n≤2000. Skiers are numbered 1..n in starting order. The second line is a permutation of 1..n giving their finishing order.
 
 ## Output
 
-For each skier i, the best and the worst possible place.
+Print n lines in starting-number order. Line i contains the smallest and largest possible rank of skier i, separated by a space. Each bound is considered separately; all skiers need not attain their bounds in one physical race.
 
 ## Examples
 
@@ -28,19 +30,17 @@ For each skier i, the best and the worst possible place.
 Input:
 
 ```
-6
-3 5 1 4 2 6
+4
+2 4 1 3
 ```
 
 Output:
 
 ```
-3 6
-4 6
-1 4
-2 5
+3 4
 1 3
-1 6
+2 4
+1 2
 ```
 
 ## Solution
@@ -79,6 +79,8 @@ permits every rank; reverse order fixes each rank.
 
 ## Checking
 
+The repository uses `judging: tokens`: exactly `2n` integer tokens, the best/worst pair for each skier in starting order. Whitespace layout is ignored, so the local runner does not enforce the n lines requested above. Integer spelling must match: extra/missing tokens, swapped bounds/rows, leading zeros or decimal-point notation fail. Historical verification of the earlier formatter refresh follows; its 13-input suite size is not the size of the expanded current suite.
+
 Compare the two integer tokens for each skier in start order.
 The rank formulas were checked using 10078 exact physical race-time
 constructions: best and worst for every target in all permutations
@@ -99,19 +101,9 @@ Compared with `1645_fenwick.rs`: time 0.046 s → 0.046 s; memory 268 KB → 76 
 
 ## Language notes
 
-The same Fenwick algorithm remains in all five languages. C++ and
-Rust received only exact formatter output, each independently rejudged;
-the table uses those new Accepted measurements. Original bytes are kept
-in the local revision backup. Go, Java and Python remain byte-identical
-to their Accepted archive versions. Formatting is not called an
-optimization and no duplicate optimized file is created.
+All five languages retain the same Fenwick invariant. C++/Go keep position/tree arrays and stream output with stdio or bufio; Java has two int arrays and a StringBuilder for the output. Python retains split input tokens, boxed position/tree lists and output lines; teaching Rust retains the full input String, parsed usize vector, two arrays and output String. Storage is O(n) words plus input O(I) and any retained output B. The Rust alternative reads through C getchar directly into two u32 vectors, `8(n+1)` bytes of element payload, then emits each pair with C putchar and a 20-byte digit array. Its counts/positions≤2000 fit u32; no parsed input vector or full output String remains, though C buffers still exist. Total work can be stated as O(I+n·log(n+1)+B), covering the n=1 case.
 
-The saved 2 November 2026 snapshot meets the agreed rating goal for every
-current language base. C++ uses top 15% or the first ten places in both
-metrics; other families require first in both. An empty filtered sample
-offers formal coverage, not a proof of superiority. Separate simpler
-pair-scan teaching candidates are still awaiting judge confirmation and
-are not included as Accepted here.
+The earlier C++/Rust formatter refresh had its own Accepted results; formatting alone is not called an algorithmic optimization. The saved 2 November 2026 policy snapshot and then-discussed simpler pair-scan candidates are historical, not evidence of current first places or active pending submissions. The current cached audit confirms qualifying bases for all five families, plus the distinct optimized Rust. No identical fast copies are needed. Use the shared [rating criteria](../../RATING_CRITERIA.md): the same policy for every family, time only strictly below 1024 KB and the documented small-cohort/reference/tick rules. Neither first place in every metric nor an empty competitor sample supplies a separate admission rule. All six source files, meaningful comments and paired Accepted/compiler/time/memory measurements remain unchanged.
 
 ## Solutions
 

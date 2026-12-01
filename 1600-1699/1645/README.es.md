@@ -13,13 +13,15 @@ y la clasificación final los ordena por su propio tiempo. Solo se conoce
 el orden de llegada. Para cada esquiador hay que hallar el mejor y el
 peor puesto que puede ocupar.
 
+Límite de tiempo: 1,5 segundos. Límite de memoria: 64 MB.
+
 ## Entrada
 
-n (1 ≤ n ≤ 2000) y luego los esquiadores en el orden de llegada.
+La primera línea contiene el entero n, 1≤n≤2000. Los esquiadores se numeran 1..n por orden de salida. La segunda es una permutación de 1..n con el orden de llegada.
 
 ## Salida
 
-Para cada esquiador i, el mejor y el peor puesto posibles.
+Imprime n líneas por número de salida. La i contiene el menor y mayor puesto posibles del esquiador i, separados por espacio. Cada cota se considera aparte; no se exige que todos alcancen sus extremos en una misma carrera.
 
 ## Ejemplos
 
@@ -28,19 +30,17 @@ Para cada esquiador i, el mejor y el peor puesto posibles.
 Entrada:
 
 ```
-6
-3 5 1 4 2 6
+4
+2 4 1 3
 ```
 
 Salida:
 
 ```
-3 6
-4 6
-1 4
-2 5
+3 4
 1 3
-1 6
+2 4
+1 2
 ```
 
 ## Solución
@@ -76,6 +76,8 @@ en orden de salida permite todos los puestos; el orden inverso los fija.
 
 ## Evaluación
 
+El repositorio usa `judging: tokens`: exactamente `2n` tokens enteros, cada par mejor/peor por orden de salida. Ignora blancos, sin imponer las n líneas indicadas. Debe coincidir la escritura entera; rechaza tokens extra/ausentes, cotas/filas intercambiadas, ceros iniciales y punto decimal. Sigue la validación histórica del anterior formateo: sus 13 entradas no son el tamaño de la batería actual ampliada.
+
 Se comparan dos tokens enteros por esquiador en orden de salida.
 Las fórmulas se validaron con 10078 construcciones exactas de tiempos:
 ambas cotas de cada objetivo en todas las permutaciones hasta seis personas,
@@ -96,18 +98,9 @@ Frente a `1645_fenwick.rs`: tiempo 0.046 s → 0.046 s; memoria 268 KB → 76 KB
 
 ## Notas por lenguaje
 
-Se conserva el mismo algoritmo Fenwick en los cinco lenguajes. C++ y
-Rust solo cambian por la salida exacta del formateador, cada uno con nuevo
-Accepted y sus propias mediciones. Los bytes originales se guardan en la
-copia local de la revisión. Go, Java y Python coinciden byte por byte con
-el archivo Accepted. No se llama optimización al formato ni se crean duplicados.
+Las cinco familias usan el mismo invariante Fenwick. C++/Go guardan posición/árbol y emiten en flujo mediante stdio/bufio; Java tiene dos arreglos int y StringBuilder de salida. Python guarda tokens, listas de objetos y líneas de respuesta; Rust didáctico retiene String de entrada, vector usize, dos arreglos y String de salida. Espacio O(n) palabras más O(I) entrada y salida B retenida. Rust alternativo lee con C getchar directamente a dos vectores u32, `8(n+1)` bytes de elementos; emite pares con C putchar y veinte bytes de dígitos. Contadores/posiciones≤2000 caben en u32, sin vector analizado ni String de salida entero, aunque persisten búferes C. Trabajo total O(I+n·log(n+1)+B), incluido n=1.
 
-La instantánea guardada del 2 de noviembre de 2026 cumple la meta acordada
-para todas las bases actuales: C++ en el 15% superior o los primeros diez
-puestos de ambas métricas; otras familias, primero en ambas. Una muestra
-filtrada vacía solo ofrece cobertura formal, no superioridad. Los candidatos
-didácticos más sencillos por parejas siguen pendientes del juez y no se
-incluyen como Accepted.
+La revisión anterior de formato C++/Rust tiene sus propios Accepted; formatear no se llama optimización algorítmica. La muestra del 2 de noviembre de 2026 y los candidatos sencillos por parejas discutidos entonces son históricos, sin probar primeros puestos actuales ni envíos pendientes activos. La caché actual admite las bases de las cinco familias y el Rust optimizado distinto. No hace falta duplicar fuentes rápidas. Rigen los [criterios comunes](../../RATING_CRITERIA.md): solo tiempo estrictamente bajo 1024 KB y reglas de muestra pequeña/referencia/tick. Ni primer puesto en todas las métricas ni muestra vacía dan otra admisión. Las seis fuentes, comentarios útiles y pares Accepted/compilador/tiempo/memoria siguen intactos.
 
 ## Soluciones
 
