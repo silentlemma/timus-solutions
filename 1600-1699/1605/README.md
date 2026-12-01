@@ -10,17 +10,21 @@ Original problem by Alexander Ipatov, from the Ninth Ural State University Open 
 
 x₀ = 0, x₁ = 1 and xₙ = (xₙ₋₁ + xₙ₋₂)/2. For 2 ≤ n ≤ 100000, how many
 sixes does the decimal expansion of xₙ start with after the point? For
-example, x₁₀ = 0.666015625 starts with three.
+example, x₆ = 0.65625 starts with one.
 
 Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-n.
+One integer n, 2 ≤ n ≤ 100000.
 
 ## Output
 
 The number of leading sixes.
+
+## Checking
+
+The local tests use `judging: exact`: actual and expected output are compared as text after removing trailing whitespace with `rstrip()`. Leading spaces, extra tokens, leading zeros or a different number are rejected; trailing spaces/newlines are ignored. Print the integer count, including 0 when the first fractional digit is not 6. No floating-point tolerance or alternative witness is involved.
 
 ## Examples
 
@@ -29,13 +33,13 @@ The number of leading sixes.
 Input:
 
 ```
-10
+6
 ```
 
 Output:
 
 ```
-3
+1
 ```
 
 ## Solution
@@ -79,7 +83,15 @@ G++ 13.2 x64 №11321853 · Go 1.14 x64 №11322280 · Java 1.8 №11322281 · P
 
 Go uses a fixed-point approximation of the logarithm that preserves the floor over the full input range. It reuses the input buffer to write the answer. Go 1.14 x64, submission 11322854. Time 0.031 → 0.031 s, memory 1060 → 284 KB.
 
-Rust reads the decimal as a scaled integer and uses integer arithmetic for the final floor. Rust 1.75 x64, submission 11323310. Time 0.015 → 0.031 s, memory 244 → 48 KB.
+Rust reads the ordinary integer n digit by digit into a u64 through a 64-byte C-runtime buffer. It clears the lowest bit to obtain m, multiplies by the stored constant 301029995663, and divides by 1000000000000. The input contains no scaled decimal; the fixed-point scale belongs only to the logarithm constant. Its C entry point and a six-byte output array avoid Rust standard I/O setup. Rust 1.75 x64, submission 11323310. Time 0.015 → 0.031 s, memory 244 → 48 KB.
+
+## Language notes
+
+All five teaching versions use the same closed form and floating-point log 10; C++, Go, Python and Rust already meet the current cached rating criteria. The separate teaching Java version is retained for clarity; its optimized integer version supplies qualifying Java coverage. All four optimized files qualify. Apply the shared policy in every language, using only time when measured memory is strictly below 1024 KB; teaching Go at 1060 KB still uses both metrics. The paired times and memory values above are Accepted observations, not a claim that lower memory always gives faster execution.
+
+Java reads ASCII digits with System.in.read(), Go uses syscall.Read with a 16-byte array reused for output, Python reads fd 0 as bytes, and Rust uses the C calls described above. All parse the integer n. Each optimized file evaluates `(n & ~1) * 301029995663 / 1000000000000` with integer division (language-specific bit-clear syntax). The largest product is 30102999566300000, safely below the signed 64-bit limit, and the largest answer is 30102, which fits five decimal digits.
+
+The arithmetic takes O(1) time and auxiliary space for the stated bounds and fixed-width values. Counting raw text of length I, parsing takes O(I) time; the Python files and teaching Rust retain O(I) input, while the optimized Go/Rust buffers and Java digit loop use fixed storage. The constant-time table entries describe the mathematical computation, not an unbounded input stream. The floor was independently checked against exact powers of two for all 50000 allowed even exponents and against exact recurrence fractions for 2 ≤ n < 200. All nine source files and their Accepted receipt bindings are unchanged.
 
 ## Solutions
 

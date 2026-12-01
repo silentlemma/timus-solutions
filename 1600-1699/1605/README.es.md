@@ -10,17 +10,21 @@ Problema original de Alexander Ipatov, del IX Campeonato Abierto Individual de l
 
 x₀ = 0, x₁ = 1 y xₙ = (xₙ₋₁ + xₙ₋₂)/2. Para 2 ≤ n ≤ 100000, ¿con cuántos
 seises empieza la expansión decimal de xₙ tras la coma? Por ejemplo,
-x₁₀ = 0.666015625 empieza con tres.
+x₆ = 0.65625 empieza con uno.
 
 Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-n.
+Un entero n, 2 ≤ n ≤ 100000.
 
 ## Salida
 
 El número de seises iniciales.
+
+## Comprobación
+
+Las pruebas locales usan `judging: exact`: comparan los textos real y esperado tras quitar los blancos finales con `rstrip()`. Se rechazan espacios iniciales, tokens extra, ceros iniciales u otro número; se ignoran espacios y saltos finales. Se imprime el recuento entero, incluido 0 cuando la primera cifra fraccionaria no es 6. No se usa tolerancia de coma flotante ni un testigo alternativo.
 
 ## Ejemplos
 
@@ -29,13 +33,13 @@ El número de seises iniciales.
 Entrada:
 
 ```
-10
+6
 ```
 
 Salida:
 
 ```
-3
+1
 ```
 
 ## Solución
@@ -80,7 +84,15 @@ G++ 13.2 x64 №11321853 · Go 1.14 x64 №11322280 · Java 1.8 №11322281 · P
 
 Go usa una aproximación del logaritmo en punto fijo que conserva el redondeo hacia abajo en todo el rango de entrada. Reutiliza el búfer de entrada para escribir la respuesta. Go 1.14 x64, envío 11322854. Tiempo 0,031 → 0,031 s, memoria 1060 → 284 KB.
 
-Rust lee el decimal como entero escalado y usa aritmética entera para el redondeo hacia abajo. Rust 1.75 x64, envío 11323310. Tiempo 0,015 → 0,031 s, memoria 244 → 48 KB.
+Rust lee el entero ordinario n cifra a cifra en un u64 mediante un búfer de 64 bytes del runtime de C. Borra el bit inferior para obtener m, multiplica por la constante almacenada 301029995663 y divide entre 1000000000000. La entrada no contiene un decimal escalado: la escala de punto fijo pertenece solo a la constante del logaritmo. La entrada de C y un array de salida de seis bytes evitan inicializar la E/S estándar de Rust. Rust 1.75 x64, envío 11323310. Tiempo 0,015 → 0,031 s, memoria 244 → 48 KB.
+
+## Notas de lenguaje
+
+Las cinco versiones didácticas usan la misma fórmula cerrada y log 10 en coma flotante; C++, Go, Python y Rust ya cumplen los criterios actuales según la caché. La versión didáctica de Java se conserva por claridad; su variante entera aporta la cobertura válida de Java. Los cuatro archivos optimizados cumplen. Se aplica la política común a todos los lenguajes: con memoria medida estrictamente menor que 1024 KB solo cuenta el tiempo; Go didáctico usa 1060 KB y compara ambas métricas. Los pares de tiempo y memoria anteriores son observaciones Accepted, no una garantía de que menos memoria implique mayor velocidad.
+
+Java lee cifras ASCII con System.in.read(); Go usa syscall.Read y un array de 16 bytes reutilizado para salida; Python lee bytes de fd 0; Rust emplea las llamadas de C descritas arriba. Todos analizan el entero n. Cada archivo optimizado calcula `(n & ~1) * 301029995663 / 1000000000000` mediante división entera y la sintaxis de borrado de bit de su lenguaje. El producto máximo 30102999566300000 cabe en un entero con signo de 64 bits, y la respuesta máxima 30102 tiene cinco cifras.
+
+La aritmética tarda O(1) y usa espacio auxiliar O(1) con los límites dados y valores de tamaño fijo. Para texto de longitud I, la lectura tarda O(I); Python y Rust didáctico conservan O(I) entrada, mientras que los búferes de Go/Rust optimizados y el bucle de lectura de Java usan espacio fijo. O(1) en las tablas describe el cálculo matemático, no un flujo de entrada ilimitado. Se verificó el suelo de forma independiente con potencias exactas de dos para los 50000 exponentes pares válidos y con fracciones exactas de la recurrencia para 2 ≤ n < 200. Los nueve archivos fuente y sus vínculos con Accepted se conservan.
 
 ## Soluciones
 
