@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1204_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "small products and a large one" },
+    { "name": "01", "example": true, "note": "own products 14, 65 and 143 checked by exhaustive residues" },
     { "name": "02", "note": "two times five" },
     { "name": "03", "note": "two times a huge prime, and two primes just above 31600" },
     { "name": "big1", "generator": "1 1000 1", "note": "one thousand random products" },
