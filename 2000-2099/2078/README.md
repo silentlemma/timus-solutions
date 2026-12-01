@@ -28,7 +28,9 @@ The least and the greatest score.
 
 ## Checking
 
-Compare the exact answer tokens; whitespace formatting is immaterial.
+The local exact comparator removes trailing whitespace from the COMPLETE actual and expected outputs with rstrip(), then compares them exactly. It does not tokenize integers: leading whitespace, extra internal spaces, tabs or a line break between the two answers remain significant. Print the least score, one space, then the greatest score.
+
+The check counts below are retained HISTORICAL reports for earlier runs, interpreter choices and source revisions. They are not revalidated here as evidence for the current source bytes; in particular the old PyPy entry is not the selected CPython receipt.
 
 - `2078_dp_simulation.go` (Go 1.14 x64): 14 repository cases; 14 additional source-bound comparisons.
 
@@ -45,13 +47,13 @@ Compare the exact answer tokens; whitespace formatting is immaterial.
 Input:
 
 ```
-10 2 4 8 3 8 1 9 8 7
+0 0 0 0 0 0 0 0 10 17
 ```
 
 Output:
 
 ```
-60 62
+27 44
 ```
 
 ### Example 2
@@ -59,13 +61,13 @@ Output:
 Input:
 
 ```
-2 4 6 8 10 10 8 6 4 2
+0 0 0 0 0 0 0 10 10 25
 ```
 
 Output:
 
 ```
-60 86
+55 85
 ```
 
 ## Solution
@@ -89,10 +91,7 @@ whose bonus is x + y, or a spare (r, 10 − r) with bonus x. The answer is
 the extreme over the pairs of the first frame; there are at most 121
 pairs, so the work is O(1).
 
-In the first example the first frame is a strike or a spare, followed by
-a frame of 2 pins: as a strike it adds both rolls of that frame (2
-points), as a spare it adds nothing if that frame starts with 0, hence
-60 and 62.
+In own example 1 the first eight frames are empty. Frame 9 as spare(0,10) and last(0,10,7) give 27; frame 9 as strike(10) and last(10,7,0) give 44. In own example 2 the first seven are empty and the last frame totals 25, forcing its first two rolls to 10,10. Spares(0,10),(0,10) in frames 8,9 give 55; two strikes give 85. These are the minimum and maximum values, not just two possible scores.
 
 ## Optimized solutions
 

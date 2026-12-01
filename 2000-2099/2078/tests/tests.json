@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "2078_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "an opening ten with no later strike or spare" },
-    { "name": "02", "example": true, "note": "matching rising and falling totals around two consecutive tens" },
+    { "name": "01", "example": true, "note": "own eight empty frames then ten and seventeen, extrema27and44" },
+    { "name": "02", "example": true, "note": "own seven empty frames then two tens and last total25, extrema55and85" },
     { "name": "03", "note": "maximum frame totals give a minimum of 130 and a maximum of 300" },
     { "name": "04", "note": "no pins at all" },
     { "name": "05", "note": "nine tens and an empty last frame" },

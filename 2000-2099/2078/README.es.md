@@ -28,7 +28,9 @@ El menor y el mayor marcador.
 
 ## Evaluación
 
-Se comparan los tokens exactos; los espacios no afectan.
+El comparador local exact aplica rstrip() a las salidas COMPLETAS real y esperada y luego compara exactamente. No separa enteros en tokens: espacios iniciales, espacios internos extra, tabuladores o salto entre respuestas siguen siendo significativos. Escribir mínimo, un espacio y máximo.
+
+Los recuentos siguientes son informes HISTÓRICOS de ejecuciones, intérpretes y revisiones anteriores. No se revalidan aquí como evidencia de los bytes actuales; en particular la entrada PyPy antigua no es el envío CPython seleccionado.
 
 - `2078_dp_simulation.go` (Go 1.14 x64): 14 pruebas del repositorio; 14 comparaciones adicionales de fuente exacta.
 
@@ -45,13 +47,13 @@ Se comparan los tokens exactos; los espacios no afectan.
 Entrada:
 
 ```
-10 2 4 8 3 8 1 9 8 7
+0 0 0 0 0 0 0 0 10 17
 ```
 
 Salida:
 
 ```
-60 62
+27 44
 ```
 
 ### Ejemplo 2
@@ -59,13 +61,13 @@ Salida:
 Entrada:
 
 ```
-2 4 6 8 10 10 8 6 4 2
+0 0 0 0 0 0 0 10 10 25
 ```
 
 Salida:
 
 ```
-60 86
+55 85
 ```
 
 ## Solución
@@ -90,10 +92,7 @@ bono x + y, o un semipleno (r, 10 − r) con bono x. La respuesta es el
 extremo sobre los pares del primer cuadro; hay a lo sumo 121 pares, así
 que el trabajo es O(1).
 
-En el primer ejemplo el primer cuadro es un pleno o un semipleno,
-seguido de un cuadro de 2 bolos: como pleno suma los dos lanzamientos de
-ese cuadro (2 puntos), como semipleno no suma nada si ese cuadro empieza
-con 0; de ahí 60 y 62.
+En el ejemplo propio 1 los primeros ocho cuadros están vacíos. Semipleno(0,10) en el 9 y final(0,10,7) dan 27; pleno(10) en el 9 y final(10,7,0) dan 44. En el ejemplo 2 los primeros siete están vacíos; total final 25 obliga a primeras tiradas 10,10. Semiplenos(0,10),(0,10) en 8,9 dan 55, dos plenos 85. Son mínimo y máximo, no solo dos puntuaciones posibles.
 
 ## Soluciones optimizadas
 
