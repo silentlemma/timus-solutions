@@ -23,7 +23,10 @@ def sees(p, a, b):
 
 
 def cells(path):
-    v = list(map(int, open(path).read().split()))
+    try:
+        v = list(map(int, open(path).read().split()))
+    except ValueError as error:
+        raise Bad("expected integer coordinates") from error
     if len(v) != 2 * COUNT:
         raise Bad("expected %d coordinates" % (2 * COUNT))
     return [(v[2 * i], v[2 * i + 1]) for i in range(COUNT)]
