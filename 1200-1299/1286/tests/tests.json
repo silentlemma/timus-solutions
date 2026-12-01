@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1286_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "steps 4 and 6 reach every even point" },
-    { "name": "02", "example": true, "note": "an odd target is out of reach" },
+    { "name": "01", "example": true, "note": "own example: signed start reaches the target in two symmetric jumps" },
+    { "name": "02", "example": true, "note": "own example: gcd divisibility holds but normalized coordinate parity differs" },
     { "name": "03", "note": "no steps at all, already there" },
     { "name": "04", "note": "no steps at all, elsewhere" },
     { "name": "05", "note": "one step zero: moves along the axes by 3" },

@@ -21,6 +21,11 @@ p 和 q，然后 x 和 y，然后 x1 和 y1。
 
 `YES` 或 `NO`。
 
+## 检查
+
+与 `tests.json` 一致，只允许一个区分大小写的 `YES` 或 `NO` 记号表示可达性。
+忽略周围空白，不接受额外记号。
+
 ## 样例
 
 ### 样例 1
@@ -28,9 +33,9 @@ p 和 q，然后 x 和 y，然后 x1 和 y1。
 输入：
 
 ```
-4 6
-0 0
-10 10
+6 10
+-3 5
+13 21
 ```
 
 输出：
@@ -44,9 +49,9 @@ YES
 输入：
 
 ```
-4 6
-0 0
-9 9
+6 10
+-3 5
+13 23
 ```
 
 输出：
@@ -65,7 +70,15 @@ NO
   再用 (2, 0)、(0, 2) 的倍数平移可得 (1, 1)，因此所有这样的点都可达；
 - 否则不妨设 a 奇 b 偶：跳 (a, b) 同样平移可得 (1, 0)，跳 (b, a) 可得 (0, 1)，任何点都可达。
 
-若 p = q = 0，飞船根本不能移动。`O(log max(|p|, |q|))`。
+若 p = q = 0，飞船根本不能移动。令 `U = max(2, |p|, |q|)`，`I` 为输入
+字节数，`B` 为固定输入输出缓冲区。最大公约数和判定需要 `O(log U)` 次
+算术操作，加解析为 `O(I+log U)`，零步长时也有效。这是机器字算术操作的
+上界，不是无界 Python 整数的位复杂度。输入范围内，步长、最大 4·10⁹ 的位移
+和最大 8·10⁹ 的和均可放入有符号 64 位整数。简单 Java 和 Rust 的递归
+最大公约数需要 `O(log U)` 个栈帧。Rust 还保留全部输入，占
+`O(I+B+log U)` 空间；Java 占 `O(B+log U)`。简单 Python 的文本及记号
+峰值空间为 `O(I+B)`；C++ 和 Go 使用有界缓冲区及常数个机器字。六个有界
+输入整数使这些存储量都有固定上限。
 
 注意事项：
 
@@ -74,7 +87,8 @@ NO
 - 位移可达 4 · 10⁹，超出 32 位（测试 08、09）；
 - 在类 C 语言中负奇数对 2 取余为 −1，所以奇偶性要用 `% 2 != 0` 判断。
 
-对 0 到 4 的所有步长以及距起点 8 以内的所有目标，与大棋盘上的广度优先搜索比较过。
+独立的整数格基证明所有测试答案。另与广度优先搜索核对 `0..4` 的每个步长对及
+双坐标均在 `[-8,8]` 内的每个目标，包括边界。
 
 ## 各语言说明
 
@@ -83,7 +97,17 @@ NO
 
 ## 优化解法
 
-优化版本用模两倍最大公约数的余数判断奇偶性，坐标和步长均保留原单位。
+优化 Go、Java 和 Python 使用模两倍最大公约数的余数表示归一化奇偶条件，
+坐标保留原单位。Go 使用 64 字节补充缓冲区和直接 `syscall` 读写；Java
+通过 `BufferedInputStream` 解析带符号数字，替代 `Scanner`，并将最大公约数
+改为迭代形式。Python 从描述符 0 读取并切分二进制输入，替代解码文本，
+但仍完整读取输入，峰值空间为 `O(I+B)`。这些改动减少转换开销，不改变数学判定。
+
+Rust 则比较绝对步长末尾零位的数量，判断归一化后的两步长是否均为奇数。
+其二进制最大公约数使用 `u32`，足以容纳 |p|,|q| ≤ 2·10⁹；位移及其和
+仍使用 `i64`。C 入口及按平台选择的 C 读写调用使用 128 字节补充缓冲区，
+只保存六个已解析值，不保留解码输入字符串。Go 和 Rust 以显式平台输入输出
+替代高级流的便利。优化原生版本仅需常数个算术机器字和固定缓冲区，没有递归栈。
 
 Python 3.12 x64（提交 11318499）的运行时间从 0.109 秒变为 0.078 秒，内存从 400 KB 变为 436 KB。
 
@@ -97,25 +121,34 @@ Go 1.14 x64（提交 11322469）的运行时间从 0.015 秒变为 0.015 秒，�
 
 Rust 用二进制最大公约数检查整除，并比较因子 2 的次数以判断两个归一化步长是否均为奇数。 Rust 1.75 x64（提交 11323306）的运行时间从 0.015 秒变为 0.015 秒，内存从 208 KB 变为 52 KB。
 
+保存的审计按普通时间排名接纳 C++ 和优化 Python；优化 Java 及两个 Rust
+按同一编译器小样本参考规则比较时间，所有这些提交的内存都低于 1024 KB。
+简单 Java 和 Python 未通过所需比较，但保留为教学版本。Go 没有数值
+参考；其未修改的优化源文件具有旧的模型辅助定性批准。新增检查章节改变
+了该审查的英文题意哈希，需要后续显式核实绑定，不能自动续用。保留 Go
+标记；数值排名未知不等于失败。所有源文件哈希和同次 Accepted 测量配对不变。
+
 ## 解答
+
+已按当前文档中的约束和检查规则，逐项对照 `1286_number_theory.cpp` 重新验证 `1286_number_theory_optimized.go` 的既有定性批准。两份 Accepted 源码的哈希均未变，候选与参考均通过仓库当前测试。更新后的题意绑定保存在私有复核记录中。这是该源码的定性证据，不赋予数值名次，也不批准所有不同实现。
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1286_number_theory.cpp](1286_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 112 KB | 11322401 |
-| [1286_number_theory.go](1286_number_theory.go) | Go 1.14 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 1068 KB | 11322465 |
-| [1286_number_theory.java](1286_number_theory.java) | Java 1.8 | number_theory | O(log max(abs p, abs q)) | AC | 0.093 s | 1560 KB | 11322466 |
-| [1286_number_theory.py](1286_number_theory.py) | Python 3.12 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.109 s | 400 KB | 11322467 |
-| [1286_number_theory.rs](1286_number_theory.rs) | Rust 1.75 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 208 KB | 11322468 |
+| [1286_number_theory.cpp](1286_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(I + log U) | AC | 0.015 s | 112 KB | 11322401 |
+| [1286_number_theory.go](1286_number_theory.go) | Go 1.14 x64 | number_theory | O(I + log U) | AC | 0.015 s | 1068 KB | 11322465 |
+| [1286_number_theory.java](1286_number_theory.java) | Java 1.8 | number_theory | O(I + log U) | AC | 0.093 s | 1560 KB | 11322466 |
+| [1286_number_theory.py](1286_number_theory.py) | Python 3.12 x64 | number_theory | O(I + log U) | AC | 0.109 s | 400 KB | 11322467 |
+| [1286_number_theory.rs](1286_number_theory.rs) | Rust 1.75 x64 | number_theory | O(I + log U) | AC | 0.015 s | 208 KB | 11322468 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1286_number_theory_optimized.py](1286_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.078 s | 436 KB | 11318499 |
-| [1286_number_theory_optimized.java](1286_number_theory_optimized.java) | Java 1.8 | number_theory | O(log max(abs p, abs q)) | AC | 0.093 s | 360 KB | 11322444 |
-| [1286_number_theory_optimized.go](1286_number_theory_optimized.go) \* | Go 1.14 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 304 KB | 11322469 |
-| [1286_number_theory_optimized.rs](1286_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 52 KB | 11323306 |
+| [1286_number_theory_optimized.py](1286_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(I + log U) | AC | 0.078 s | 436 KB | 11318499 |
+| [1286_number_theory_optimized.java](1286_number_theory_optimized.java) | Java 1.8 | number_theory | O(I + log U) | AC | 0.093 s | 360 KB | 11322444 |
+| [1286_number_theory_optimized.go](1286_number_theory_optimized.go) \* | Go 1.14 x64 | number_theory | O(I + log U) | AC | 0.015 s | 304 KB | 11322469 |
+| [1286_number_theory_optimized.rs](1286_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(I + log U) | AC | 0.015 s | 52 KB | 11323306 |
 
-\* 带星号的版本仍有提升排名的空间。
+\* Go 已获 Accepted，但没有数值排名参考。

@@ -22,6 +22,12 @@ p and q, then x and y, then x1 and y1.
 
 `YES` or `NO`.
 
+## Checking
+
+As in `tests.json`, output exactly one case-sensitive `YES` or `NO`
+token according to reachability. Surrounding whitespace is ignored;
+extra tokens do not match.
+
 ## Examples
 
 ### Example 1
@@ -29,9 +35,9 @@ p and q, then x and y, then x1 and y1.
 Input:
 
 ```
-4 6
-0 0
-10 10
+6 10
+-3 5
+13 21
 ```
 
 Output:
@@ -45,9 +51,9 @@ YES
 Input:
 
 ```
-4 6
-0 0
-9 9
+6 10
+-3 5
+13 23
 ```
 
 Output:
@@ -71,7 +77,18 @@ to (2a, 0), and likewise (2b, 0) is reachable, so by Bézout (2, 0) and
   way gives (1, 0), the jump (b, a) gives (0, 1), and every point is
   reachable.
 
-When p = q = 0 the ship cannot move at all. `O(log max(|p|, |q|))`.
+When p = q = 0 the ship cannot move at all. Set
+`U = max(2, |p|, |q|)` and let `I` count input bytes and `B` fixed
+I/O buffers. The gcd/divisibility algorithm takes `O(log U)` arithmetic
+operations, or `O(I + log U)` including parsing; the bound stays valid
+for zero steps. This is a word-arithmetic bound, not a bit-complexity
+claim for unbounded Python integers. Under the stated input limits,
+steps, offsets up to 4·10⁹, and sums up to 8·10⁹ all fit signed 64 bits.
+Simple Java and Rust use `O(log U)` recursive gcd frames. Simple Rust
+also retains the input, for `O(I+B+log U)` space; Java uses
+`O(B+log U)`. Simple Python uses `O(I+B)` peak text/token storage, while
+C++ and Go use bounded buffers and a constant number of arithmetic
+words. With six bounded input integers, these bounds have fixed limits.
 
 Pitfalls:
 
@@ -82,8 +99,9 @@ Pitfalls:
 - in C-like languages the remainder of a negative odd number is −1, so
   oddness is tested with `% 2 != 0`.
 
-The answers were compared with a breadth-first search on a large board
-for all steps from 0 to 4 and all targets within 8 of the start.
+An independent integer-lattice basis certifies all test answers. It is
+also checked against breadth-first search for every step pair in `0..4`
+and every target with both coordinates in `[-8,8]`, including the boundary.
 
 ## Language notes
 
@@ -92,7 +110,23 @@ for all steps from 0 to 4 and all targets within 8 of the start.
 
 ## Optimized solutions
 
-The optimized versions test parity using remainders modulo twice the gcd. The coordinates and steps stay in their original units.
+Optimized Go, Java and Python express the normalized parity condition
+using remainders modulo twice the gcd, keeping original coordinate
+units. Go uses a 64-byte refill buffer and direct `syscall` reads/writes;
+Java parses signed bytes through `BufferedInputStream` instead of
+`Scanner`, and makes gcd iterative. Python reads/splits binary input
+from descriptor 0 instead of decoded text; it still reads the complete
+input, so peak storage is `O(I+B)`. These changes reduce conversion
+overhead rather than changing the mathematical test.
+
+Rust instead compares trailing-zero counts of the absolute steps to
+detect whether both normalized steps are odd. Its binary gcd uses
+`u32` values (safe for |p|,|q| ≤ 2·10⁹), while offsets and sums remain
+`i64`. It uses a C entry point and platform-specific C read/write calls
+with a 128-byte refill buffer, keeping six parsed values without a
+decoded input string. Go and Rust trade high-level stream convenience
+for explicit platform I/O. The optimized native versions use constant
+arithmetic storage plus fixed buffers, with no recursive gcd stack.
 
 Python 3.12 x64, submission 11318499. Time 0.109 → 0.078 s, memory 400 → 436 KB.
 
@@ -106,25 +140,39 @@ Go 1.14 x64, submission 11322469. Time 0.015 → 0.015 s, memory 1068 → 304 KB
 
 Rust uses binary GCD for divisibility and compares powers of two to decide whether both normalized steps are odd. Rust 1.75 x64, submission 11323306. Time 0.015 → 0.015 s, memory 208 → 52 KB.
 
+The saved audit admits C++ and optimized Python by ordinary time
+ranking, and optimized Java plus both Rust versions by the sparse
+exact-compiler time comparison; all these receipts use less than
+1024 KB. Simple Java and Python remain teaching versions despite
+missing their required comparisons. Go has no numerical reference;
+a prior model-assisted qualitative approval exists for its unchanged
+optimized source. Adding Checking changes that approval’s English
+statement hash, so its binding needs explicit follow-up rather than
+automatic renewal. The existing Go marker is retained; unknown
+numerical ranking is distinct from failure. All exact source hashes
+and paired Accepted measurements are unchanged.
+
 ## Solutions
+
+The earlier qualitative approval of `1286_number_theory_optimized.go` has been individually revalidated against `1286_number_theory.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
-| [1286_number_theory.cpp](1286_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 112 KB | 11322401 |
-| [1286_number_theory.go](1286_number_theory.go) | Go 1.14 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 1068 KB | 11322465 |
-| [1286_number_theory.java](1286_number_theory.java) | Java 1.8 | number_theory | O(log max(abs p, abs q)) | AC | 0.093 s | 1560 KB | 11322466 |
-| [1286_number_theory.py](1286_number_theory.py) | Python 3.12 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.109 s | 400 KB | 11322467 |
-| [1286_number_theory.rs](1286_number_theory.rs) | Rust 1.75 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 208 KB | 11322468 |
+| [1286_number_theory.cpp](1286_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(I + log U) | AC | 0.015 s | 112 KB | 11322401 |
+| [1286_number_theory.go](1286_number_theory.go) | Go 1.14 x64 | number_theory | O(I + log U) | AC | 0.015 s | 1068 KB | 11322465 |
+| [1286_number_theory.java](1286_number_theory.java) | Java 1.8 | number_theory | O(I + log U) | AC | 0.093 s | 1560 KB | 11322466 |
+| [1286_number_theory.py](1286_number_theory.py) | Python 3.12 x64 | number_theory | O(I + log U) | AC | 0.109 s | 400 KB | 11322467 |
+| [1286_number_theory.rs](1286_number_theory.rs) | Rust 1.75 x64 | number_theory | O(I + log U) | AC | 0.015 s | 208 KB | 11322468 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
-| [1286_number_theory_optimized.py](1286_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.078 s | 436 KB | 11318499 |
-| [1286_number_theory_optimized.java](1286_number_theory_optimized.java) | Java 1.8 | number_theory | O(log max(abs p, abs q)) | AC | 0.093 s | 360 KB | 11322444 |
-| [1286_number_theory_optimized.go](1286_number_theory_optimized.go) \* | Go 1.14 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 304 KB | 11322469 |
-| [1286_number_theory_optimized.rs](1286_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(log max(abs p, abs q)) | AC | 0.015 s | 52 KB | 11323306 |
+| [1286_number_theory_optimized.py](1286_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(I + log U) | AC | 0.078 s | 436 KB | 11318499 |
+| [1286_number_theory_optimized.java](1286_number_theory_optimized.java) | Java 1.8 | number_theory | O(I + log U) | AC | 0.093 s | 360 KB | 11322444 |
+| [1286_number_theory_optimized.go](1286_number_theory_optimized.go) \* | Go 1.14 x64 | number_theory | O(I + log U) | AC | 0.015 s | 304 KB | 11322469 |
+| [1286_number_theory_optimized.rs](1286_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(I + log U) | AC | 0.015 s | 52 KB | 11323306 |
 
-\* The marked versions have room to improve in the ratings.
+\* Go is Accepted; no numerical ranking reference is available. Its prior qualitative review requires the statement-binding follow-up described above; this marker does not assert a measured failure.
