@@ -58,6 +58,8 @@ Se busca la posición de cada etiqueta en la tabla y se camina hasta
 ella: ir de la posición p a la q cuesta |p − q| pasos. Se suman estas
 distancias, empezando en la posición 0. `O(n)`.
 
+El recorrido cuesta O(n) tiempo y el acumulador de distancia solo necesita O(1) estado. El diccionario fijo de 27 etiquetas y los nombres de hasta siete letras son datos de tamaño constante. Los dos C++, Go, los dos Java y 2023_implementation_optimized.rs procesan la entrada incrementalmente y usan O(1) espacio auxiliar, incluidos sus búferes acotados. Ambos Python retienen toda la entrada y sus tokens; 2023_implementation.rs retiene un String de entrada y 2023_implementation_parsing_optimized.rs un Vec de bytes. Estos cuatro usan O(n) espacio auxiliar porque las longitudes de las etiquetas están acotadas. Recorrer byte a byte una entrada retenida no vuelve constante su almacenamiento.
+
 En el ejemplo las posiciones son 0 → 0 → 2 → 0 → 1, y los pasos
 0 + 2 + 2 + 1 = 5.
 
@@ -77,9 +79,7 @@ entrada empieza la etiqueta siguiente. C++: 100 KB en lugar de 400 KB,
 con el mismo tiempo; Java: 0.078 s en lugar de 0.140 s y 344 KB en lugar
 de 1964 KB.
 
-La solución optimizada en Rust recorre la entrada byte a byte buscando
-mayúsculas, como las de C++ y Java, en lugar de leer los nombres y
-buscarlos en una tabla: 232 KB en lugar de 424 KB, con el mismo tiempo.
+Rust optimizado con entrada ordinaria #11303793 midió 0.031 s / 232 KB, frente a Rust sencillo #11303360 con 0.046 s / 424 KB. Reconoce mayúsculas en el flujo de bytes en vez de retener nombres y un mapa. Son observaciones Accepted emparejadas: 192 KB menos de memoria medida y un tick mostrado menos de tiempo; ejecuciones individuales no establecen una aceleración algorítmica repetible. Ambos siguen con tiempo O(n). La versión separada con entrada C #11328981 tiene su propia medida 0.015 s / 176 KB y retiene toda la entrada: su búfer O(n) no debe confundirse con el archivo que procesa un flujo.
 
 ### Nuevas versiones aceptadas
 

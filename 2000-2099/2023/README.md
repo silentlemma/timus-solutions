@@ -59,6 +59,8 @@ Look up the position of every label in the table and walk there: going
 from position p to position q takes |p − q| steps. Add up these
 distances, starting at position 0. `O(n)`.
 
+The scan takes O(n) time. The distance accumulator itself needs O(1) state. The fixed 27-label dictionary and names of at most seven letters are constant-size data: both C++ files, Go, both Java files and 2023_implementation_optimized.rs process input incrementally and use O(1) auxiliary space, including their bounded input buffers. Both Python files retain the whole input and split tokens; 2023_implementation.rs retains an input String, and 2023_implementation_parsing_optimized.rs retains a byte Vec. These four implementations therefore use O(n) auxiliary space, since label lengths are bounded. Scanning that retained input byte by byte does not make its storage constant.
+
 In the example the positions are 0 → 0 → 2 → 0 → 1, and the steps are
 0 + 2 + 2 + 1 = 5.
 
@@ -78,9 +80,7 @@ the input starts the next label. C++: 100 KB instead of 400 KB, with the
 same time; Java: 0.078 s instead of 0.140 s and 344 KB instead of
 1964 KB.
 
-The optimized Rust solution scans the input byte by byte for capitals,
-as the C++ and Java ones do, instead of reading the names and looking
-them up in a table: 232 KB instead of 424 KB, with the same time.
+The ordinary-entry optimized Rust file #11303793 measured 0.031 s / 232 KB, compared with the simple Rust file #11303360 at 0.046 s / 424 KB. It recognizes capitals while streaming bytes instead of retaining names and a lookup map. These are paired Accepted observations: 192 KB less measured memory, and one displayed timer tick less time; individual runs do not establish a repeatable algorithmic speedup. Both still take O(n) time. The separate C-entry version #11328981 below has its own 0.015 s / 176 KB measurement and retains the whole input, so its O(n) buffer must not be confused with the streaming file.
 
 ### Accepted source update
 
