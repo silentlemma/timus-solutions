@@ -22,6 +22,10 @@ N.
 
 N mod 7.
 
+## Evaluación
+
+`tests/tests.json` usa `tokens`: exactamente un token decimal igual a N mod 7 en 0..6. Se ignoran blancos/saltos alrededor; fallan tokens extra u otra escritura como 03. Se cubren ambos lados del límite unsigned 64 y el máximo 10^50.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -29,13 +33,13 @@ N mod 7.
 Entrada:
 
 ```
-123456123456
+10000000000000000000
 ```
 
 Salida:
 
 ```
-1
+3
 ```
 
 ## Solución
@@ -47,13 +51,13 @@ resto de su prefijo se obtiene cifra a cifra:
 
 Detalles a tener en cuenta:
 
-- ya 20 cifras desbordan un entero de 64 bits (prueba gen4).
+- Veinte cifras siempre exceden signed 64, pero algunas caben en unsigned 64:10000000000000000000 y18446744073709551615 sí, 18446744073709551616 no. Ningún tipo de 64 bits cubre todo el dominio. El máximo 10^50 tiene 51 cifras; se necesita una cadena o un recorrido con resto acotado.
+
+D es el número de cifras e I los bytes de entrada. C++/Go/Java sencillos guardan la cadena O(D); Java crea además un array de D caracteres. Rust sencillo retiene toda la entrada O(I). Python sencillo lee la línea y construye un entero de O(D) bits antes del módulo; todo N legal cabe en 167 bits, por lo que la conversión se usa solo en este dominio, sin afirmar tiempo lineal para precisión arbitraria. La recurrencia explícita cuesta O(D) y estado aritmético O(1). C++ rápido usa getchar en flujo y Go un reader fijo de 128 bytes; Python rápido aún guarda la línea O(D), Rust rápido un Vec de toda la entrada O(I). Estas dos últimas versiones no reducen la entrada a espacio constante.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ pliega las cifras a medida que las lee con
-`getchar`, sin guardar el número como cadena, y escribe la respuesta de
-una cifra como un byte: 84 KB en lugar de 380 KB, con el mismo tiempo.
+C++ optimizado procesa cifras desde getchar y emite cifra más salto con putchar sin guardar el número. Par Accepted: 0.001 s / 84 KB frente a 0.015 s / 380 KB de la base. Los tiempos brutos difieren; solo empatan al aplicar el suelo común 0.015 s. Se conservan pares brutos sin prometer aceleración portable inferior a un tick.
 
 La solución optimizada en Go lee las cifras byte a byte desde un lector
 con búfer de 128 bytes en lugar de leer el número como cadena con
@@ -64,16 +68,13 @@ en lugar de 0.046 s y 912 KB en lugar de 1060 KB.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1243_math_optimized.rs`. Se conserva la misma recurrencia matemática. Se leen los números desde bytes y se escribe directamente la respuesta numérica de tamaño acotado, evitando el formato numérico general. Se mantiene la implementación más sencilla.
+`1243_math_optimized.rs` mantiene la recurrencia, lee toda la entrada en Vec<u8>, filtra dígitos ASCII y escribe directamente los dos bytes de respuesta. Evita formato numérico general, pero aún guarda toda la entrada. Se conserva Rust sencillo basado en String.
 
 Accepted #11328705 (Rust 1.75 x64): **0.031 s / 192 KB**. Comparación archivada: `1243_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11283909).
 
 ## Notas por lenguaje
 
-- Los enteros de Python guardan N exactamente, así que basta
-  `int(N) % 7`; los demás lenguajes van plegando las cifras.
-
-Actualizar el resto dígito a dígito mediante la regla de Horner, conservando solo el resto módulo siete. El envío aceptado 11324264 tardó 0.062 s y usó 316 KB. La versión sencilla tardó 0.046 s y usó 328 KB. El tiempo registrado es mayor que el de la versión sencilla.
+Solo [1243_math.py](1243_math.py) sencillo convierte todo con int(N)%7. El distinto [1243_math_optimized.py](1243_math_optimized.py) recorre la línea retenida con Horner sin construir el entero grande. Accepted#11324264:0.062 s / 316 KB frente a 0.046 s / 328 KB de la base; el tiempo registrado es mayor. La caché exacta admite ambos solo por tiempo bajo 1024 KB mediante clasificación ordinaria (el segundo pasa top 15%). Ambos C++ y Java sencillo pasan por tiempo; ambos Rust usan su referencia exacta escasa. Go sencillo 1060 KB falla métricas exigidas y queda docente; Go rápido 912 KB pasa solo tiempo frente a su referencia escasa. Rigen los [criterios compartidos](../../RATING_CRITERIA.md), sin duplicar archivos ni regla separada de mejora.
 
 ## Soluciones
 
