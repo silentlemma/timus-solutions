@@ -106,7 +106,7 @@ Trampas:
 
 `2021_sorting_greedy.java`. El mismo orden voraz de puntuaciones extremas usa siete cubetas enlazadas. Guarda solo vectores next-ID y cabezas por puntuación, acumulando totales. Equipo de total menor desciende y el mayor asciende; empate ambos ascienden. Insertar en cabeza invierte IDs de igual puntuación, permitido pues no cambia puntuaciones ni certeza. O(N+7) tiempo/espacio más I/O de 1024 bytes, sin offsets prefijos, ordenación con objetos ni matriz/cadena completa. Nombre sorting_greedy; conserva alternativa estable con prefijos y base de ordenación. Certeza estricta |difference|>6*remaining.
 
-Fuente exacto: Java 1.8 Accepted #11327334: 0.093 s / 524 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 2/47; 1/47. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11325033 (Java 1.8): 0.14 s / 496 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Fuente exacto: Java 1.8 Accepted #11327334: 0.093 s / 524 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 2/47; 1/47. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Cumple la meta compartida de solo tiempo, por lo que esta fila Java voraz no tiene marcador. La variante anterior conservada tiene su par propio #11325033 (Java 1.8): 0.14 s / 496 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
 - `2021_sorting_greedy.java`: 0.093 s / 524 KB; base didáctica conservada `2021_sorting.java` (Java 1.8): 0.14 s / 2824 KB.
 
@@ -114,17 +114,15 @@ Fuente exacto: Java 1.8 Accepted #11327334: 0.093 s / 524 KB. Puestos guardados 
 
 Frente a `2021_sorting.java`: tiempo 0.14 s → 0.14 s; memoria 2 824 KB → 496 KB.
 
-C++, Go y Rust sustituyen la comparación por S=7 cubetas de puntuación. Una lista enlazada por puntuación guarda un siguiente de 16 bits por participante. Según los totales finales, el ganador recorre cubetas crecientes y el perdedor decrecientes; con empate ambos crecientes. Cada equipo mantiene un cursor y extrae un ID por ronda: cada cubeta y participante se visita una vez, tiempo y espacio O(n+S). Sigue vigente la prueba de minimizar prefijos; el orden entre empates es libre. Go/Rust reservan 10000 bytes de salida, suficientes para 1000 filas de dos IDs de hasta cuatro cifras. Se conservan las bases; Java/Python reutilizan las admitidas.
+C++, Go y Rust sustituyen la comparación por S=7 cubetas de puntuación. Una lista enlazada por puntuación guarda un siguiente de 16 bits por participante. Según los totales finales, el ganador recorre cubetas crecientes y el perdedor decrecientes; con empate ambos crecientes. Cada equipo mantiene un cursor y extrae un ID por ronda: cada cubeta y participante se visita una vez, tiempo y espacio O(n+S). Sigue vigente la prueba de minimizar prefijos; el orden entre empates es libre. Go/Rust reservan 10000 bytes de salida, suficientes para 1000 filas de dos IDs de hasta cuatro cifras. Java/Python usan los archivos aptos indicados a continuación, sin fuentes duplicados.
 
-Las implementaciones base aceptadas [2021_sorting.java](2021_sorting.java), [2021_sorting.py](2021_sorting.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Java queda cubierto por [2021_sorting_greedy.java](2021_sorting_greedy.java), Accepted #11327334 (0.093 s / 524 KB), puesto temporal guardado 2/47; memoria bajo 1024 KB exenta. El sencillo [2021_sorting.java](2021_sorting.java), #11325567 (0.140 s / 2824 KB), tiene tiempo 22/47 y memoria 33/47 y no cubre el conjunto rápido. Se conserva como versión didáctica sin marcador de optimización. La alternativa de conteo estable #11325033 (0.140 s / 496 KB) tampoco cumple el tiempo, puesto 22/47, y conserva su marcador. Python reutiliza [2021_sorting.py](2021_sorting.py), #11292714 (0.093 s / 764 KB), sin copia: dos rivales del CPython 3.12 exacto seleccionan el segundo #11298391 (0.125 s / 852 KB), límite temporal obligatorio 0.14375 s, memoria exenta. Su puesto de familia 1/9 no sustituye esa comparación. C++ base tiempo 1/27 también cumple.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Conserva los algoritmos didácticos. Las filas básicas revalidadas usan sus nuevas métricas e IDs de Accepted de fuente exacta; estas pruebas no cuentan como optimizaciones.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%. La discusión antigua usaba la instantánea del 18 de noviembre de 2026 sin corte por ID o fecha; se conservan separadas las parejas históricas Accepted identificadas. Las bases retienen sus propios IDs y medidas vinculadas a fuentes.
 
-`2021_sorting_prefix_sums.java`: puesto de tiempo 22/47 y de memoria 1/47 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Go y Rust tienen tablas de lenguaje guardadas completas sin rivales elegibles, incluso tras recurrir a todas las versiones del compilador. Su resultado numérico es desconocido, no un fallo medido. Se aplican las aprobaciones cualitativas existentes a las cubetas enlazadas #11315209 y #11315222 frente a C++ #11315199; no cambiaron fuentes candidatas/de referencia ni condición inglesa vinculada. Son las revisiones por lotes asistidas por modelo con adjudicación manual de observaciones o respuestas inválidas, no nuevas pruebas individuales independientes. Se conservan sus marcadores de clasificación desconocida y todas las bases significativas.
 
 ## Soluciones
 
@@ -134,7 +132,7 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [2021_sorting.cpp](2021_sorting.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 472 KB | 11292703 |
 | [2021_sorting.go](2021_sorting.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.015 s | 1252 KB | 11292708 |
-| [2021_sorting.java](2021_sorting.java) \* | Java 1.8 | sorting | O(n log n) | AC | 0.14 s | 2824 KB | 11325567 |
+| [2021_sorting.java](2021_sorting.java) | Java 1.8 | sorting | O(n log n) | AC | 0.14 s | 2824 KB | 11325567 |
 | [2021_sorting.py](2021_sorting.py) | Python 3.12 x64 | sorting | O(n log n) | AC | 0.093 s | 764 KB | 11292714 |
 | [2021_sorting.rs](2021_sorting.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.015 s | 340 KB | 11292728 |
 
@@ -148,4 +146,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [2021_sorting_prefix_sums.java](2021_sorting_prefix_sums.java) \* | Java 1.8 | sorting, prefix_sums | O(n+7) | AC | 0.14 s | 496 KB | 11325033 |
 | [2021_sorting_greedy.java](2021_sorting_greedy.java) | Java 1.8 | sorting, greedy | O(N+7) time and storage + bounded I/O | AC | 0.093 s | 524 KB | 11327334 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted. Java de conteo estable tiene tiempo conocido 22/47, fuera de diez primeros y del límite del 15% superior, 8; memoria496 KB exenta. Go/Rust carecen de rivales elegibles: clasificación numérica desconocida, pero aprobaciones cualitativas registradas aplicables. Son casos distintos; Java sencillo no es objetivo de optimización.

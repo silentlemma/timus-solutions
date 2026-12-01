@@ -107,7 +107,7 @@ Pitfalls:
 
 `2021_sorting_greedy.java`. The same extremal-score greedy ordering now uses seven linked buckets. Store only next-ID arrays and one head per score for each team, while accumulating totals. Emit the lower-total team in descending score order and the higher-total team ascending; on a draw both ascend. Within an equal score, IDs are reversed by head insertion, which is allowed because scores and every certainty round are unchanged. O(N+7) time, O(N+7) storage plus 1024-byte I/O, without prefix-offset arrays, boxed sorting or a complete answer matrix/string. Name the variant sorting_greedy; retain the stable prefix-sum counting-order alternative and teaching sorting source. Strict certainty remains |difference|>6*remaining.
 
-Exact-source Java 1.8 Accepted #11327334: 0.093 s / 524 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 2/47; 1/47. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. An asterisk remains for the separate first-place-in-both language target. The preserved previous variant has its own paired receipt #11325033 (Java 1.8): 0.14 s / 496 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327334: 0.093 s / 524 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 2/47; 1/47. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. The shared time-only target is met, so this greedy Java row has no marker. The preserved previous variant has its own paired receipt #11325033 (Java 1.8): 0.14 s / 496 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
 
 - `2021_sorting_greedy.java`: 0.093 s / 524 KB; retained teaching base `2021_sorting.java` (Java 1.8): 0.14 s / 2824 KB.
 
@@ -115,17 +115,15 @@ Exact-source Java 1.8 Accepted #11327334: 0.093 s / 524 KB. Saved 2026-11-20 com
 
 Compared with `2021_sorting.java`: time 0.14 s → 0.14 s; memory 2 824 KB → 496 KB.
 
-The new C++, Go and Rust sources replace comparison sorting with S=7 score buckets. Prepending original IDs to a linked list per score uses one 16-bit next pointer per participant. Compare final totals, enumerate the winner’s buckets increasingly and the loser’s decreasingly; for a draw enumerate both increasingly. Maintain a bucket cursor per team and pop one ID per round, so each participant and bucket is visited once: O(n+S) time and O(n+S) storage. The original prefix-minimization proof still applies; within equal scores any ID order is valid. Go/Rust use bounded output buffers of 10000 bytes, enough for 1000 rows of two at-most-four-digit IDs. All simple files remain; Java/Python reuse their admitted bases.
+The new C++, Go and Rust sources replace comparison sorting with S=7 score buckets. Prepending original IDs to a linked list per score uses one 16-bit next pointer per participant. Compare final totals, enumerate the winner’s buckets increasingly and the loser’s decreasingly; for a draw enumerate both increasingly. Maintain a bucket cursor per team and pop one ID per round, so each participant and bucket is visited once: O(n+S) time and O(n+S) storage. The original prefix-minimization proof still applies; within equal scores any ID order is valid. Go/Rust use bounded output buffers of 10000 bytes, enough for 1000 rows of two at-most-four-digit IDs. Java/Python use the qualifying files identified below, with no duplicate sources.
 
-The accepted base implementations [2021_sorting.java](2021_sorting.java), [2021_sorting.py](2021_sorting.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Java is covered by [2021_sorting_greedy.java](2021_sorting_greedy.java), Accepted #11327334 (0.093 s / 524 KB), at saved time rank 2/47; memory is waived below 1024 KB. The simple [2021_sorting.java](2021_sorting.java), #11325567 (0.140 s / 2824 KB), has time rank 22/47 and memory rank 33/47 and does not qualify for the fast set. It remains an unmarked teaching implementation. The distinct stable counting alternative #11325033 (0.140 s / 496 KB) also misses the time target at 22/47, so its optimized marker remains. Python reuses [2021_sorting.py](2021_sorting.py), #11292714 (0.093 s / 764 KB), without a copy: two exact CPython 3.12 rivals select the second, #11298391 (0.125 s / 852 KB), with mandatory time cap 0.14375 s; memory is waived. Its family rank 1/9 does not replace that comparison. C++ base time rank 1/27 also qualifies.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule. The earlier discussion used the 18 November 2026 snapshot without a submission-ID or date cutoff; named paired Accepted measurements remain separate. Teaching rows keep their own source-bound IDs and measurements.
 
-`2021_sorting_prefix_sums.java`: time place 22/47, memory place 1/47 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Go and Rust have complete saved language tables with no eligible rivals, even after compiler fallback. Their numerical result is unknown, not a measured failure. Existing qualitative approvals apply to the linked-bucket files #11315209 and #11315222 against C++ #11315199, with all candidate/reference source and English-statement bindings unchanged. These are the recorded model-assisted batch reviews with manual adjudication of flagged or invalid outputs, not newly claimed independent individual proofs. Keep their existing unknown-rating markers. All meaningful simple versions remain.
 
 ## Solutions
 
@@ -135,7 +133,7 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 |---|---|---|---|---|---|---|---|
 | [2021_sorting.cpp](2021_sorting.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 472 KB | 11292703 |
 | [2021_sorting.go](2021_sorting.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.015 s | 1252 KB | 11292708 |
-| [2021_sorting.java](2021_sorting.java) \* | Java 1.8 | sorting | O(n log n) | AC | 0.14 s | 2824 KB | 11325567 |
+| [2021_sorting.java](2021_sorting.java) | Java 1.8 | sorting | O(n log n) | AC | 0.14 s | 2824 KB | 11325567 |
 | [2021_sorting.py](2021_sorting.py) | Python 3.12 x64 | sorting | O(n log n) | AC | 0.093 s | 764 KB | 11292714 |
 | [2021_sorting.rs](2021_sorting.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.015 s | 340 KB | 11292728 |
 
@@ -149,4 +147,4 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [2021_sorting_prefix_sums.java](2021_sorting_prefix_sums.java) \* | Java 1.8 | sorting, prefix_sums | O(n+7) | AC | 0.14 s | 496 KB | 11325033 |
 | [2021_sorting_greedy.java](2021_sorting_greedy.java) | Java 1.8 | sorting, greedy | O(N+7) time and storage + bounded I/O | AC | 0.093 s | 524 KB | 11327334 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted. The stable-counting Java variant has known time rank 22/47, outside top ten and the top-15% limit 8; its 496 KB memory is waived. Go/Rust have no eligible rivals, so their numerical ranking remains unknown while their recorded qualitative approvals apply. These cases are distinct; the simple Java row is not an optimization target.
