@@ -20,6 +20,8 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 `N M` on one line.
 
+N and M are positive integers.
+
 ## Output
 
 The least amount of fuel, rounded up.
@@ -55,11 +57,19 @@ stretches `M, M/3, M/5, …` until they reach the start; if `k` loads are
 needed and the stretches before the last one cover `s` km, the fuel is
 `(k − 1)·M + (N − s)·(2k − 1)`. With `5M ≥ N`, the exact maximum is
 `k = 3092`: for `H_j = Σ_{i=1}^j 1/(2i − 1)`, we have
-`H_3091 < 5 ≤ H_3092`. There are `O(k)` iterations, but big-integer
-arithmetic takes `O(kB)` time and `O(B)` auxiliary space, where `B` is
-the maximum big-integer length in machine words. Under the input bounds,
-the other operand in each multiplication, division or gcd fits in one
-machine word, so each operation takes `O(B)` word operations.
+`H_3091 < 5 ≤ H_3092`.
+
+Let B be the maximum big-integer length in machine words. Native
+teaching C++/Go/Java/Rust explicitly update their rational numerator
+and denominator using bounded word factors/divisors, giving O(kB)
+time and O(B) live arithmetic storage. Python instead uses Fraction;
+its large numerator/denominator operations are not single-word work.
+Here each added term has denominator at most 6183, so Fraction
+cross-cancellation gcds keep a bounded operand. The final ceiling
+divides two multiword integers, but its quotient is at most 3092*M
+<2^27, one CPython 30-bit limb, so long division is O(B). Thus this
+CPython implementation also has the stated O(kB) upper bound, for
+these reasons rather than a universal one-word-operand assertion.
 
 Pitfalls:
 
@@ -93,11 +103,24 @@ Here k is the number of fuel stages. Exact-arithmetic steps are not constant-cos
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+The 1-2 November 2026 places below are historical, not current
+admission. The source-bound cache confirms all five optimized sources;
+Go at 1044 KB passes both metrics against its small exact-compiler
+reference. The 3364-KB Go base does not qualify. Optimized C++/Java/
+Python/Rust compare time only below 1 MiB; Rust simple also qualifies.
+Empty historical cohorts are not numerical evidence.
+
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 - C++: preferred teaching base `1113_math.cpp`; covering source `1113_math_optimized.cpp`; time/memory places 1/4, other-author entries 25/25.
 
-- Go: preferred teaching base `1113_math.go`; covering source `1113_math.go`; time/memory places 1/1, other-author entries 0/0.
+- Go: teaching base `1113_math.go`; current qualifying source
+  `1113_math_optimized.go`, by both small-cohort metrics. The old
+  empty-sample 1/1 places were not evidence for base admission.
 
 - Java: preferred teaching base `1113_math.java`; covering source `1113_math_optimized.java`; time/memory places 1/1, other-author entries 2/2.
 

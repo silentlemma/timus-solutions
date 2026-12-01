@@ -21,6 +21,8 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 `N M` en una línea.
 
+N y M son enteros positivos.
+
 ## Salida
 
 La menor cantidad de combustible, redondeada hacia arriba.
@@ -57,12 +59,18 @@ más. Así que se suman tramos `M, M/3, M/5, …` hasta llegar a la salida;
 si hacen falta `k` cargas y los tramos anteriores al último cubren `s`
 km, el combustible es `(k − 1)·M + (N − s)·(2k − 1)`. Con `5M ≥ N`, el
 máximo exacto es `k = 3092`: para `H_j = Σ_{i=1}^j 1/(2i − 1)` se cumple
-`H_3091 < 5 ≤ H_3092`. Hay `O(k)` iteraciones, pero la aritmética de
-enteros grandes requiere tiempo `O(kB)` y espacio auxiliar `O(B)`, donde
-`B` es la longitud máxima de un entero grande en palabras de máquina.
-Con estos límites, el otro operando de cada multiplicación, división o
-gcd cabe en una palabra de máquina, por lo que cada operación requiere
-`O(B)` operaciones sobre palabras.
+`H_3091 < 5 ≤ H_3092`.
+
+Sea B la longitud máxima en palabras de un entero grande. Las bases
+C++/Go/Java/Rust actualizan explícitamente numerador/denominador con
+factores/divisores acotados: O(kB) tiempo y O(B) memoria aritmética viva.
+Python usa Fraction; operar con numeradores/denominadores grandes no
+es trabajo de una palabra. Aquí cada término añadido tiene denominador
+a lo sumo 6183, por lo que la cancelación gcd retiene un operando
+acotado. El techo final divide dos enteros multiword, pero el cociente
+es como máximo 3092*M<2^27, un limb CPython de 30 bits: división O(B).
+Por estas razones esa versión CPython también cumple la cota O(kB),
+sin afirmar que todo segundo operando cabe en una palabra.
 
 Detalles a tener en cuenta:
 
@@ -97,11 +105,24 @@ k es el número de etapas. Un paso aritmético exacto no tiene coste binario con
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Los puestos siguientes del 1–2 de noviembre de 2026 son históricos,
+no admisión actual. La caché del fuente confirma las cinco optimizadas.
+Go con 1044 KB cumple ambas métricas de la referencia pequeña del
+compilador exacto; la base con 3364 KB falla. C++/Java/Python/Rust
+optimizados bajo 1 MiB solo comparan tiempo; Rust simple también cumple.
+Las cohortes históricas vacías no prueban admisión numérica.
+
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 - C++: base didáctica preferida `1113_math.cpp`; versión que cubre `1113_math_optimized.cpp`; puestos tiempo/memoria 1/4, registros de otros autores 25/25.
 
-- Go: base didáctica preferida `1113_math.go`; versión que cubre `1113_math.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+- Go: base didáctica `1113_math.go`; fuente actual que cubre el objetivo
+  `1113_math_optimized.go`, por ambas métricas de muestra pequeña. Los
+  antiguos puestos 1/1 con muestra vacía no probaban admisión de la base.
 
 - Java: base didáctica preferida `1113_math.java`; versión que cubre `1113_math_optimized.java`; puestos tiempo/memoria 1/1, registros de otros autores 2/2.
 
