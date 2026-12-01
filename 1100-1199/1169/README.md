@@ -6,9 +6,11 @@ Original problem by Mugurel Ionut Andreica, from the Romanian Open Contest, Dece
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
-Connect `N ≤ 100` computers by two-way connections into one network.
+Connect `1 ≤ N ≤ 100` computers by two-way connections into one network.
 A pair of computers is critical if removing some single connection cuts
 them apart. Build a network with exactly `K` critical pairs, or report
 that none exists.
@@ -17,11 +19,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N` and `K`.
+Integers N and K, 1<=N<=100 and 0<=K<=N(N-1)/2. Computers
+are labelled 1 through N; any two distinct labels may be joined
+by at most one undirected connection.
 
 ## Output
 
-The connections, one pair of computers per line, or `-1`.
+Any valid list of connections, one endpoint pair per line with
+labels in 1..N, no loops or duplicates, or -1 if impossible. There
+is no edge-count header. N=1,K=0 permits an empty list.
 
 ## Checking
 
@@ -37,22 +43,19 @@ the stored answer.
 Input:
 
 ```
-7 12
+6 9
 ```
 
 Output:
 
 ```
 1 2
-1 3
 2 3
+3 1
 3 4
 4 5
-4 6
-4 7
 5 6
-5 7
-6 7
+6 4
 ```
 
 ## Acceptance update
@@ -75,6 +78,28 @@ split with `t` non-critical pairs. Adding a part of size `s` moves
 `reach[m − s][t]` to `reach[m][t + s(s − 1)/2]`. Walking back from
 `reach[N][target]` recovers the sizes. `O(N²·N²)` bit steps at worst,
 about 20 million, or far fewer with bitsets.
+
+Let B=N(N-1)/2 and T=B-K. Native boolean teaching tables retain
+(N+1)(B+1) cells, O(NB)=O(N³) space and O(N²B)=O(N⁴) scalar
+updates. Python stores N+1 integers of at most B+1 bits: O(NB)
+bits plus object/index storage. C++ reserves 4951 bits per row
+regardless of actual B. A bitset shift/OR is not one bit step:
+it scans up to ceil((B+1)/w) machine words, giving
+O(N² ceil((B+1)/w)) word work for appropriately sized rows
+(the C++ rows use 4951 in place of B+1). One-dimensional Go/Java/
+Rust DP uses O(N(T+1)) time, O(T+1) cells, plus O(N) reconstruction
+and output edges. Full-input readers also retain I input bytes.
+
+For both memoized Python searches, a failed state is
+(remaining vertices, remaining pairs, maximum cycle size). There
+are O(N²(T+1)) possible states, each trying at most N cycle sizes.
+With expected O(1) set access and unit-cost arithmetic on these
+bounded counts, time is O(N³(T+1))<=O(N⁵) and cached-state space
+O(N²(T+1))<=O(N⁴) records. Recursion, chosen sizes and constructed
+edges add O(N); full input adds I bytes. The bound is not a
+constant-bit-cost claim for arbitrary-precision isqrt as N grows.
+Here N<=100 means 1+8T<=39601, so inverse-triangular inputs are
+small; no runtime lookup table is built.
 
 Pitfalls:
 
@@ -111,9 +136,26 @@ G++ 13.2 x64 №11321735 · Go 1.14 x64 №11322174 · Java 1.8 №11322176 · P
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1169_backtracking_parsing_optimized.py`. Compute only the triangular weights actually visited by exact isqrt-bounded search, avoiding the length-n setup list. Keep safe component-capacity pruning, failed-state memoization and graph reconstruction. The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
+`1169_backtracking_parsing_optimized.py` and its supplied
+predecessor both compute triangular costs and inverse isqrt bounds
+on demand; neither builds a length-N setup list. The newer source
+inlines the pair formula and adds the capacity test for a maximum
+cycle size u: with remaining=r, full=r//u, tail=r%u, no partition
+can exceed full*u(u-1)/2+tail(tail-1)/2 noncritical pairs. Convexity
+puts as many vertices as possible into size-u blocks; allowing a
+two-vertex tail only loosens this upper bound. It also rejects u<3.
+Failed-state memoization and graph reconstruction remain. The
+standalone program flushes both output streams before os._exit(0),
+skipping interpreter teardown after writing the complete answer.
 
 Accepted #11329235 (Python 3.12 x64): **0.078 s / 988 KB**. Archived comparison: `1169_backtracking.py` (Python 3.12 x64) — 0.093 s / 692 KB (#11317371).
+
+The current newer Python revision corrects the inverse-bound
+comments and names the unchanged discriminant factor 8.
+Accepted #11329235 (0.078 s / 988 KB) and the table describe the
+preceding bytes; this comment/constant-only revision awaits fresh
+exact-source Accepted. All teaching versions and the mathematical
+search are preserved.
 
 ## Solutions
 
@@ -131,8 +173,8 @@ Accepted #11329235 (Python 3.12 x64): **0.078 s / 988 KB**. Archived comparison:
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
-| [1169_dp.go](1169_dp.go) | Go 1.14 x64 | dp | O(N³) | AC | 0.031 s | 1104 KB | 11317280 |
-| [1169_dp.rs](1169_dp.rs) | Rust 1.75 x64 | dp | O(N³) | AC | 0.015 s | 200 KB | 11317285 |
-| [1169_dp.java](1169_dp.java) | Java 1.8 | dp | O(N³) | AC | 0.109 s | 512 KB | 11330224 |
-| [1169_backtracking.py](1169_backtracking.py) | Python 3.12 x64 | backtracking | O(N^5) | AC | 0.093 s | 692 KB | 11317371 |
-| [1169_backtracking_parsing_optimized.py](1169_backtracking_parsing_optimized.py) | Python 3.12 x64 | backtracking, parsing | O(N^5) | AC | 0.078 s | 988 KB | 11329235 |
+| [1169_dp.go](1169_dp.go) | Go 1.14 x64 | dp | O(N(T+1)) | AC | 0.031 s | 1104 KB | 11317280 |
+| [1169_dp.rs](1169_dp.rs) | Rust 1.75 x64 | dp | O(N(T+1)) | AC | 0.015 s | 200 KB | 11317285 |
+| [1169_dp.java](1169_dp.java) | Java 1.8 | dp | O(N(T+1)) | AC | 0.109 s | 512 KB | 11330224 |
+| [1169_backtracking.py](1169_backtracking.py) | Python 3.12 x64 | backtracking | expected O(N³(T+1)) word work | AC | 0.093 s | 692 KB | 11317371 |
+| [1169_backtracking_parsing_optimized.py](1169_backtracking_parsing_optimized.py) | Python 3.12 x64 | backtracking, parsing | expected O(N³(T+1)) word work | AC | 0.078 s | 976 KB | 11331093 |

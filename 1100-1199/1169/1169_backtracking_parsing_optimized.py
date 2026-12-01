@@ -3,6 +3,7 @@ from os import _exit as _finish_process
 import sys as _finish_sys
 
 SMALLEST_CYCLE = 3
+TRIANGULAR_DISCRIMINANT_FACTOR = 8
 
 
 def pairs(size):
@@ -10,8 +11,8 @@ def pairs(size):
 
 
 def cycles(vertices, target):
-    # Build inverse triangular bounds at runtime for constant-time recursive bounds.
-    # Compute each inverse bound with exact isqrt instead of retaining a lookup table.
+    # Compute inverse triangular bounds on demand with exact isqrt.
+    # For N<=100 its discriminant is at most 39601; no lookup table is retained.
     failed = set()
     chosen = []
 
@@ -20,7 +21,9 @@ def cycles(vertices, target):
             return True
         if weight > remaining * (remaining - 1) // 2:
             return False
-        upper = min(remaining, largest, (1 + isqrt(1 + 8 * weight)) // 2)
+        upper = min(
+            remaining, largest, (1 + isqrt(1 + TRIANGULAR_DISCRIMINANT_FACTOR * weight)) // 2
+        )
         if upper < SMALLEST_CYCLE:
             return False
         full, tail = divmod(remaining, upper)

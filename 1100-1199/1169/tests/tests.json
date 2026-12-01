@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1169_constructive.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a triangle and a block of four joined by a bridge" },
+    { "name": "01", "example": true, "note": "own example: two triangles joined by one bridge yield nine critical pairs" },
     { "name": "02", "note": "a single computer and no connections" },
     { "name": "03", "note": "two computers always form a critical pair" },
     { "name": "04", "note": "two computers, one connection" },

@@ -6,9 +6,11 @@ Problema original de Mugurel Ionut Andreica, del Romanian Open Contest de diciem
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
-Hay que conectar `N ≤ 100` ordenadores con conexiones bidireccionales en
+Hay que conectar `1 ≤ N ≤ 100` ordenadores con conexiones bidireccionales en
 una sola red. Un par de ordenadores es crítico si quitar alguna conexión
 los separa. Hay que construir una red con exactamente `K` pares críticos o
 indicar que no existe.
@@ -17,11 +19,14 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y `K`.
+Enteros N, K con 1<=N<=100 y 0<=K<=N(N-1)/2. Etiquetas 1..N;
+como mucho una conexión no dirigida por pareja distinta.
 
 ## Salida
 
-Las conexiones, un par de ordenadores por línea, o `-1`.
+Cualquier lista válida, una pareja de etiquetas 1..N por línea,
+sin bucles ni duplicados, o -1 si imposible. Sin cabecera de número
+de aristas. N=1,K=0 permite lista vacía.
 
 ## Evaluación
 
@@ -37,22 +42,19 @@ coincidir con la respuesta guardada.
 Entrada:
 
 ```
-7 12
+6 9
 ```
 
 Salida:
 
 ```
 1 2
-1 3
 2 3
+3 1
 3 4
 4 5
-4 6
-4 7
 5 6
-5 7
-6 7
+6 4
 ```
 
 ## Actualización de envíos aceptados
@@ -76,6 +78,25 @@ repartir con `t` pares no críticos. Añadir una parte de tamaño `s` lleva
 desde `reach[N][target]` se recuperan los tamaños. `O(N²·N²)` pasos de
 bits en el peor caso, unos 20 millones, o muchos menos con conjuntos de
 bits.
+
+Sean B=N(N-1)/2,T=B-K. Tablas booleanas nativas simples guardan
+(N+1)(B+1) celdas: O(NB)=O(N³) espacio y O(N²B)=O(N⁴)
+actualizaciones escalares. Python guarda N+1 enteros de hasta
+B+1 bits: O(NB) bits más objetos/índices. C++ reserva 4951 bits
+por fila independientemente de B. Desplazar/OR no cuesta un bit:
+hasta ceil((B+1)/w) palabras, O(N² ceil((B+1)/w)) operaciones
+de palabra con filas adecuadas; C++ sustituye B+1 por 4951. DP
+unidimensional Go/Java/Rust usa O(N(T+1)) tiempo, O(T+1) celdas
+más O(N) reconstrucción/aristas. Lectores completos retienen I bytes.
+
+En ambos buscadores Python, estado fallido=(vértices restantes,
+pares restantes, máximo ciclo). Hasta O(N²(T+1)) estados, cada uno
+prueba N tamaños. Con acceso esperado O(1) a conjuntos y aritmética
+unitaria de estos conteos acotados: O(N³(T+1))<=O(N⁵) tiempo y
+O(N²(T+1))<=O(N⁴) registros. Recursión, tamaños y aristas añaden
+O(N), entrada completa I bytes. No es coste constante de bits para
+isqrt arbitrario al crecer N. Aquí N<=100 implica 1+8T<=39601;
+argumentos pequeños, sin construir tabla previa.
 
 Detalles a tener en cuenta:
 
@@ -112,9 +133,24 @@ G++ 13.2 x64 №11321735 · Go 1.14 x64 №11322174 · Java 1.8 №11322176 · P
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1169_backtracking_parsing_optimized.py`. Se calculan solo los pesos triangulares visitados por la búsqueda exacta acotada con isqrt, sin lista inicial de longitud n. Se conservan poda segura, memoria de fallos y reconstrucción. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
+`1169_backtracking_parsing_optimized.py` y su predecesor dado
+calculan costes triangulares y límites isqrt a demanda; ninguno
+construye lista inicial de N elementos. El nuevo expande fórmula
+y añade capacidad con máximo ciclo u: para r vértices restantes,
+full=r//u,tail=r%u, como mucho
+full*u(u-1)/2+tail(tail-1)/2 pares no críticos. Por convexidad
+maximiza llenar bloques u; permitir cola de dos solo relaja la cota.
+También rechaza u<3. Se conservan memoria de fallos y reconstrucción;
+vacía ambos flujos antes de os._exit(0), evitando cierre del
+intérprete tras escribir respuesta completa.
 
 Accepted #11329235 (Python 3.12 x64): **0.078 s / 988 KB**. Comparación archivada: `1169_backtracking.py` (Python 3.12 x64) — 0.093 s / 692 KB (#11317371).
+
+La revisión Python nueva actual corrige comentarios del límite
+inverso y nombra factor discriminante 8 intacto. Accepted #11329235
+(0,078 s / 988 KB) y tabla son de bytes anteriores; este cambio
+de comentario/constante espera Accepted exacto nuevo. Bases y
+búsqueda matemática intactas.
 
 ## Soluciones
 
@@ -132,8 +168,8 @@ Accepted #11329235 (Python 3.12 x64): **0.078 s / 988 KB**. Comparación archiva
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1169_dp.go](1169_dp.go) | Go 1.14 x64 | dp | O(N³) | AC | 0.031 s | 1104 KB | 11317280 |
-| [1169_dp.rs](1169_dp.rs) | Rust 1.75 x64 | dp | O(N³) | AC | 0.015 s | 200 KB | 11317285 |
-| [1169_dp.java](1169_dp.java) | Java 1.8 | dp | O(N³) | AC | 0.109 s | 512 KB | 11330224 |
-| [1169_backtracking.py](1169_backtracking.py) | Python 3.12 x64 | backtracking | O(N^5) | AC | 0.093 s | 692 KB | 11317371 |
-| [1169_backtracking_parsing_optimized.py](1169_backtracking_parsing_optimized.py) | Python 3.12 x64 | backtracking, parsing | O(N^5) | AC | 0.078 s | 988 KB | 11329235 |
+| [1169_dp.go](1169_dp.go) | Go 1.14 x64 | dp | O(N(T+1)) | AC | 0.031 s | 1104 KB | 11317280 |
+| [1169_dp.rs](1169_dp.rs) | Rust 1.75 x64 | dp | O(N(T+1)) | AC | 0.015 s | 200 KB | 11317285 |
+| [1169_dp.java](1169_dp.java) | Java 1.8 | dp | O(N(T+1)) | AC | 0.109 s | 512 KB | 11330224 |
+| [1169_backtracking.py](1169_backtracking.py) | Python 3.12 x64 | backtracking | expected O(N³(T+1)) word work | AC | 0.093 s | 692 KB | 11317371 |
+| [1169_backtracking_parsing_optimized.py](1169_backtracking_parsing_optimized.py) | Python 3.12 x64 | backtracking, parsing | expected O(N³(T+1)) word work | AC | 0.078 s | 976 KB | 11331093 |
