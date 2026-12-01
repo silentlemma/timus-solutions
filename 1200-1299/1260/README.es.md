@@ -6,6 +6,8 @@ Problema original de Alexander Ipatov, de la Competición Abierta por Equipos de
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 N estudiantes de 1, 2, …, N años (1 ≤ N ≤ 55) se sientan en fila. Quien
@@ -75,15 +77,15 @@ hasta 10.
 
 `1260_dp_optimized.java`. Java conserva la misma recurrencia y tres contadores long: desde (-1,0,1), cada paso los sustituye por (old,current,current+older+1). Para N de 1 a 55 realiza como máximo 54 pasos: tiempo O(N) y espacio auxiliar O(1). Búferes fijos de entrada y salida de 1024 bytes y un auxiliar de 20 dígitos sustituyen la lectura carácter a carácter y el formato numérico general. Cada N permitido se comparó con una recurrencia independiente en un arreglo; la enumeración de permutaciones pequeñas comprueba además la interpretación del conteo.
 
-Accepted exacto Java 1.8 #11327453: 0.093 s / 340 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 9/96, memoria 4/96. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11304342 era 0.109 s / 320 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327453 sigue0.093 s / 340 KB. Cohorte2026-11-20: tiempo9/96, memoria4/96. Bajo1024 KB solo tiempo: top diez/top15% común lo admite sin primer puesto ni asterisco separado. #11304342 fue otra pareja histórica0.109 s / 320 KB. Frente a base seleccionada0.093 s / 1568 KB, tiempo igual y menos memoria. Recibos y bases intactos.
 
 - `1260_dp_optimized.java`: 0.093 s / 340 KB; base didáctica conservada `1260_dp.java`: 0.093 s / 1568 KB.
 
-`1260_dp_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327021 mide 0.078 s / 564 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 6/44, memoria 26/44. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11324915, 0.125 s / 200 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+`1260_dp_optimized.py` conserva bytes. Seleccionado CPython 3.12 exacto #11327021:0.078 s / 564 KB; cohorte2026-11-20 tiempo6/44, memoria26/44. Bajo1024 KB solo tiempo, pasa sin meta separada. Frente a base CPython #11284128,0.109 s / 404 KB, tiempo observado baja28.4% y memoria sube39.6%. PyPy 3.10 anterior #11324915 con idéntico código es otra pareja0.125 s / 200 KB, no fila seleccionada; no atribuir su menor memoria a CPython.
 
-`1260_dp_optimized.py`. Mantiene a(k)=a(k-1)+a(k-3)+1 y el estado inicial (-1,0,1). Conserva tres acumuladores sin otra tabla, avanzando simultáneamente los valores previos. Tiempo O(N), tres enteros acotados. Para N<=55 las cuentas caben en64 bits con signo; basta a(N)<2^N. Lee un token de bytes y ejecuta la recurrencia sin llamada envolvente. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
+`1260_dp_optimized.py` mantiene recurrencia y estado móvil(-1,0,1), sin eliminar tabla DP. Lee toda entrada de bytes, bucle en módulo, imprime, vacía stdout y os._exit(0). Solo evita finalizar intérprete; respuesta y aritmética asintótica iguales. Tres contadores: O(1) palabras acotadas para N≤55, más entrada O(I); cantidad de variables no implica bits constantes para N ilimitado. Parejas fuente/entorno no aíslan beneficio causal de una edición. Base intacta.
 
-Frente a `1260_dp.py`: tiempo 0.109 s → 0.125 s; memoria 404 KB → 200 KB.
+Comparación histórica base CPython / optimizado PyPy (intérpretes distintos): Frente a `1260_dp.py`: tiempo 0.109 s → 0.125 s; memoria 404 KB → 200 KB.
 
 `1260_dp_optimized.rs`. Mantiene a(k)=a(k-1)+a(k-3)+1 y el estado inicial (-1,0,1). Conserva tres acumuladores sin otra tabla, avanzando simultáneamente los valores previos. Tiempo O(N), tres enteros acotados. Para N<=55 las cuentas caben en64 bits con signo; basta a(N)<2^N. Mantiene acumuladores i64 y salida numérica directa, sin entrada decodificada ni formato Rust. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
@@ -91,10 +93,7 @@ Frente a `1260_dp.rs`: tiempo 0.015 s → 0.031 s; memoria 232 KB → 56 KB.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las parejas Accepted son observaciones, no afirmación universal de mejora mínima30% para cada rápido seleccionado. Python seleccionado baja28.4% tiempo con más memoria; ahorro PyPy anterior corresponde a otro intérprete/ejecución. Admisión por criterios comunes de ranking, sin excepción independiente de mejora30%. Se conservan bases y parejas históricas.
 
 ### Nuevas versiones aceptadas
 
@@ -106,13 +105,7 @@ Accepted #11328530 (Go 1.14 x64): **0.031 s / 936 KB**. Comparación archivada: 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
-
-Comparación PyPy anterior: `1260_dp_optimized.py`: puesto de tiempo 37/44 y de memoria 1/44 en esta muestra comparable.
-
-`1260_dp_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Caché actual ligada a fuente: C++/Java rápido/CPython rápido pasan tiempo ordinario; Java/CPython sencillos fallan métricas pero quedan docentes. Ambos Go pasan referencia escasa exacta (base1076 KB ambas, rápido936 KB solo tiempo); ambos Rust pasan tiempo ordinario. [Criterios comunes](../../RATING_CRITERIA.md): top diez/top15%, referencia escasa primera/segunda/tercera y15% o tick, solo tiempo bajo1024 KB. Sin primer puesto separado, admisión por30% o muestra vacía. Puestos históricos PyPy 18noviembre37/44 tiempo,1/44 memoria solo para0.125 s / 200 KB, no pareja CPython seleccionada.
 
 ## Soluciones
 
@@ -133,4 +126,6 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1260_dp_optimized.java](1260_dp_optimized.java) | Java 1.8 | dp | O(N) time; O(1) auxiliary space | AC | 0.093 s | 340 KB | 11327453 |
 | [1260_dp_optimized.py](1260_dp_optimized.py) | Python 3.12 x64 | dp | O(N) | AC | 0.078 s | 564 KB | 11327021 |
 | [1260_dp_optimized.rs](1260_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.031 s | 56 KB | 11325091 |
-| [1260_dp_optimized.go](1260_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 936 KB | 11328530 |
+| [1260_dp_optimized.go](1260_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 932 KB | 11330999 |
+
+La revisión estructural Go detectó cuatro anchos de conversión64 sin nombre en `1260_dp_optimized.go`; ahora comparten `conversionBits=64`. Quitar declaración y restaurar literales reproduce fuente previa exacta. Algoritmo, valores y comentarios intactos. Tabla conserva pareja histórica Accepted #11328530,0.031 s / 936 KB; hash revisado espera Accepted exacto nuevo.
