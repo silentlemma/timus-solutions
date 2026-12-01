@@ -64,6 +64,12 @@ Las bases pequeñas se prueban primero, así que la primera coincidencia ahí
 es la respuesta; si no, la respuesta es el menor de los dos candidatos del
 último rango. `O(√x · log x)`.
 
+Las bases con vectores de cifras almacenan O(log x) cifras a la vez.
+Los comparadores optimizados de derecha a izquierda usan O(1) palabras
+aritméticas sin vectores; divisores y cocientes también usan estado
+constante. La entrada conservada completa se cuenta aparte. Se emplea
+el modelo de palabras para los enteros acotados de este problema.
+
 Detalles a tener en cuenta:
 
 - la respuesta puede ser enorme, por ejemplo 465379 para `932318 1560`,
@@ -80,8 +86,11 @@ para pares grandes aleatorios.
 
 ## Notas por lenguaje
 
-- C++ y Java calculan `b · b` en 64 bits en la condición del bucle; Go y
-  Rust usan enteros de 64 bits en todo el programa.
+- C++/Java didácticos amplían el cuadrado del bucle a 64 bits; Java
+  optimizado usa int y Go usa int nativo. En la frontera b <= 1001,
+  luego b*b <= 1002001 cabe en 32 bits con signo. Rust usa u64 y Python
+  enteros sin límite. Son diferencias de implementación, no un
+  requisito algorítmico de multiplicar en 64 bits.
 - Python comprueba la subsecuencia con el modismo `d in it` sobre un solo
   iterador, que avanza por las cifras de `x`.
 

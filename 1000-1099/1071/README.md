@@ -63,6 +63,12 @@ The small bases are tried first, so the first match there is the answer;
 otherwise the answer is the smaller of the two candidates from the last
 range. `O(√x · log x)`.
 
+The digit-array teaching versions store O(log x) digits at a time.
+The optimized right-to-left matchers keep only O(1) arithmetic words
+and use no digit arrays; divisor and quotient searches need constant
+state. Include retained input text separately where read in full.
+These storage bounds use the bounded-integer word model for this task.
+
 Pitfalls:
 
 - the answer can be huge, for example 465379 for `932318 1560`, so a
@@ -79,8 +85,11 @@ large pairs.
 
 ## Language notes
 
-- C++ and Java compute `b · b` in 64 bits in the loop condition; Go and
-  Rust use 64-bit integers throughout.
+- Teaching C++/Java widen the loop square to 64 bits; optimized Java
+  uses int and Go uses native int. At the tested boundary b is at most
+  1001, so b*b <= 1002001 is safe in signed 32 bits. Rust uses u64.
+  Python has unbounded integers. These are implementation distinctions,
+  not an algorithmic requirement for 64-bit multiplication.
 - Python checks the subsequence with the `d in it` idiom on one iterator,
   which moves forward through the digits of `x`.
 
