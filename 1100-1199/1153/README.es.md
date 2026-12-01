@@ -74,7 +74,14 @@ Las respuestas se comprobaron en todas las pruebas calculando de vuelta
 
 Ambas versiones invierten la misma identidad 8S + 1 = (2N + 1)² mediante la raíz cuadrada entera exacta. Go usa vectores decimales fijos y baja las cifras por parejas. Para el prefijo de raíz r, elige la mayor cifra x cuyo (20r + x)x no supera el resto, resta esa contribución y añade x a la raíz. Después resta uno y divide por dos. Usa O(L²) tiempo y O(L) espacio, sin enteros grandes generales ni cadenas temporales. Python parte de una potencia de dos superior a la raíz y aplica pasos enteros de Newton mientras disminuyan. Con L cifras de entrada, O(L² log(L+1)) es una cota conservadora con división cuadrática.
 
-Las implementaciones base aceptadas [1153_math.cpp](1153_math.cpp), [1153_math.java](1153_math.java), [1153_math.rs](1153_math.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché exacta confirma C++/Python simples por puestos temporales
+ordinarios y Rust por referencia temporal pequeña, todos bajo 1 MiB.
+Java simple falla la meta; su fuente separado de entrada optimizada
+con 736 KB cumple tiempo y cubre el lenguaje. Go base compara ambas
+métricas pequeñas; las dos alternativas Go de arreglos fijos cumplen
+solo tiempo bajo 1 MiB. Se guardan las bases y se reutilizan las
+aptas sin copias idénticas según los
+[criterios compartidos](../../RATING_CRITERIA.md).
 
 `1153_math_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado. Para esta implementación Java se usa la misma cota conservadora que en la variante Python de Newton existente: O(L² log(L+1)) con división cuadrática de enteros grandes, donde L es la longitud decimal de entrada. Comenzar por encima de la raíz da O(log(L+1)) pasos de Newton, cada uno con división de números de O(L) cifras. Se aclara la complejidad tanto del código sencillo Java sin modificar como de la nueva variante que cambia solo la entrada.
 
@@ -84,7 +91,15 @@ Frente a `1153_math.java`: tiempo 0.140 s → 0.125 s; memoria 1676 KB → 736 K
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1153_math_implementation_optimized.rs`. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
+`1153_math_implementation_optimized.rs`. Además de entrada C y vaciado
+explícito de stdout Rust, cambia la elección del dígito raíz: búsqueda
+binaria de x en [0,10), en vez de probar desde 9 hacia abajo. Su
+contribución 20r*x+x²=(20r+x)x crece para x>=0: la comparación con
+el resto es monótona; se elige el mayor dígito válido y se resta.
+Se conservan vectores decimales, resta de uno/división por dos,
+String completo de entrada y salida formateada. Base decimal fija:
+O(L²) tiempo y O(L) espacio aritmético sin cambio. El par medido
+no aísla efecto de entrada del cambio de búsqueda; se guarda la base.
 
 Accepted #11328983 (Rust 1.75 x64): **0.031 s / 356 KB**. Comparación archivada: `1153_math.rs` (Rust 1.75 x64) — 0.046 s / 456 KB (#11280829).
 

@@ -73,7 +73,14 @@ with Python integers.
 
 Both versions invert the same identity 8S + 1 = (2N + 1)² with an exact integer square root. Go uses fixed decimal arrays and brings down pairs of digits. For the root prefix r, it chooses the largest digit x with (20r + x)x at most the remainder, subtracts that contribution and appends x. It then subtracts one and halves the root. This takes O(L²) time and O(L) space, without general-purpose big integers or temporary strings. Python starts above the root at a power of two and applies integer Newton steps until they stop decreasing. With L input digits, O(L² log(L+1)) is a conservative bound using quadratic division.
 
-The accepted base implementations [1153_math.cpp](1153_math.cpp), [1153_math.java](1153_math.java), [1153_math.rs](1153_math.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The exact-source cache confirms simple C++/Python by ordinary time
+ranks and Rust by its small-cohort time reference, all below 1 MiB.
+Simple Java misses the target; its separate 736 KB input-optimized
+source qualifies by time and covers the language. Go base compares
+both small-cohort metrics; the two fixed-array Go alternatives pass
+the time-only reference below 1 MiB. Retain all teaching sources and
+reuse qualifying bases without identical copies under the shared
+[rating criteria](../../RATING_CRITERIA.md).
 
 `1153_math_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer. For this Java implementation, use the same conservative bound as the existing Python Newton variant: O(L² log(L+1)) with quadratic big-integer division, where L is the decimal input length. Starting above the square root gives O(log(L+1)) Newton steps; each divides numbers of O(L) digits. This clarifies the complexity for both the unchanged simple Java code and the new input-only variant.
 
@@ -83,7 +90,16 @@ Compared with `1153_math.java`: time 0.140 s → 0.125 s; memory 1676 KB → 736
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1153_math_implementation_optimized.rs`. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
+`1153_math_implementation_optimized.rs`. Besides the C entry and
+explicit Rust stdout flush, this version changes root-digit selection:
+search x in [0,10) by binary search instead of trying 9 downwards.
+The candidate contribution 20r*x+x² equals (20r+x)x and increases with
+x>=0, so the remainder comparison is monotone; choose the largest
+feasible digit and subtract its contribution. Decimal vector arithmetic,
+subtract-one/halve conversion, full input String and formatted output
+remain. The fixed digit base leaves O(L²) time and O(L) arithmetic
+storage unchanged. The paired receipt does not isolate the entry
+change from the digit-search change; the simple source is preserved.
 
 Accepted #11328983 (Rust 1.75 x64): **0.031 s / 356 KB**. Archived comparison: `1153_math.rs` (Rust 1.75 x64) — 0.046 s / 456 KB (#11280829).
 
