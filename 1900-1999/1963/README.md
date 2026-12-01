@@ -108,7 +108,12 @@ the four possible reversed cyclic permutations make the test complete.
 
 The Rust alternative keeps the same four possible reflection permutations and exact integer tests. At most eight boundary points can be produced, so a fixed eight-point array and a short linear duplicate check replace BTreeSet. The two complementary edge endpoints are indexed directly instead of allocating a Vec. Midpoints remain doubled integers; concave outlines, zero-length candidate directions and coincident boundary points keep the same handling. Time and space are O(1), with no dynamic geometry collections. A C entry point and getchar/putchar also replace whole-input String parsing and formatted output. All simple sources remain; the other four families reuse their admitted implementations.
 
-The accepted base implementations [1963_geometry.cpp](1963_geometry.cpp), [1963_geometry.go](1963_geometry.go), [1963_geometry.java](1963_geometry.java), [1963_geometry.py](1963_geometry.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The accepted bases [1963_geometry.cpp](1963_geometry.cpp), [1963_geometry.go](1963_geometry.go), [1963_geometry.java](1963_geometry.java), [1963_geometry.py](1963_geometry.py) also cover the fast set without duplicate files. Their saved admission bases under the [shared criteria](../../RATING_CRITERIA.md) differ:
+
+- C++ uses 396 KB, so only its shared time rank 1/25 is required; it passes the ordinary top-ten rule.
+- Simple Go uses 1100 KB, so both metrics count. Two exact Go 1.14 x64 rivals select the second reference, #10728445 (0.015 s, 968 KB). Its limits are 0.031 s, including the minimum one-tick allowance, and 1113.20 KB. Our paired 0.031 s and 1100 KB passes both, including equality at the time boundary. The distinct optimized Go file uses 804 KB and requires time only.
+- Java uses 1612 KB: time 10/13 and memory 9/13 both satisfy the ordinary top-ten rule.
+- Python uses 652 KB and requires time only. Among four exact Python 3.12 x64 rivals, the third reference #11183089 is 0.093 s; its effective limit is 0.109 s with the minimum one-tick allowance. Our 0.078 s passes. The reference's 1024 KB does not change our own memory exemption.
 
 ### Accepted source update
 
@@ -141,4 +146,4 @@ C++, Go, Java and Rust use 64-bit cross and dot products. Python uses exact inte
 | [1963_geometry_optimized.rs](1963_geometry_optimized.rs) \* | Rust 1.75 x64 | geometry | O(1) | AC | 0.015 s | 44 KB | 11315825 |
 | [1963_parsing_optimized.go](1963_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.015 s | 804 KB | 11329115 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Rust is Accepted, but its numeric rating is unknown because there are no rival Rust submissions, including older compilers. The existing source-bound qualitative approval of the optimized Rust file closes the language position under the [shared criteria](../../RATING_CRITERIA.md). The retained star means that the numeric comparison is missing, not that a numerical failure was measured.

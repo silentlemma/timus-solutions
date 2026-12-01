@@ -106,7 +106,12 @@ flotantes ni epsilon; las cuatro permutaciones inversas completan la lista.
 
 Rust conserva las cuatro permutaciones de reflexión y pruebas enteras exactas. Hay como máximo ocho puntos de borde: un arreglo fijo y una búsqueda lineal corta sustituyen BTreeSet. Los extremos de la arista complementaria se indexan sin asignar Vec. Los puntos medios siguen duplicados como enteros; se conservan concavidades, direcciones nulas y puntos repetidos. Tiempo y espacio O(1), sin colecciones geométricas dinámicas. Una entrada C y getchar/putchar sustituyen también el String completo y la salida formateada. Se conservan las versiones sencillas; las otras cuatro familias reutilizan las admitidas.
 
-Las implementaciones base aceptadas [1963_geometry.cpp](1963_geometry.cpp), [1963_geometry.go](1963_geometry.go), [1963_geometry.java](1963_geometry.java), [1963_geometry.py](1963_geometry.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Las bases aceptadas [1963_geometry.cpp](1963_geometry.cpp), [1963_geometry.go](1963_geometry.go), [1963_geometry.java](1963_geometry.java), [1963_geometry.py](1963_geometry.py) también cubren el conjunto rápido sin duplicar archivos. Sus bases de admisión guardadas según los [criterios comunes](../../RATING_CRITERIA.md) son diferentes:
+
+- C++ usa 396 KB, por lo que solo se exige su puesto temporal compartido 1/25, dentro de los diez primeros habituales.
+- Go sencillo usa 1100 KB y exige ambas métricas. Dos envíos ajenos en Go 1.14 x64 exacto seleccionan la segunda referencia, #10728445 (0,015 s, 968 KB). Sus límites son 0,031 s, incluido el margen mínimo de un tick, y 1113,20 KB. Nuestro par de 0,031 s y 1100 KB cumple ambos, incluida la igualdad en el límite temporal. El Go optimizado distinto usa 804 KB y solo exige tiempo.
+- Java usa 1612 KB: tiempo 10/13 y memoria 9/13 cumplen ambos la regla habitual de los diez primeros.
+- Python usa 652 KB y solo exige tiempo. Entre cuatro envíos ajenos en Python 3.12 x64 exacto, la tercera referencia #11183089 tarda 0,093 s; el límite efectivo con el margen mínimo de un tick es 0,109 s. Nuestro tiempo de 0,078 s cumple. Los 1024 KB de la referencia no cambian la exención determinada por nuestra memoria.
 
 ### Nuevas versiones aceptadas
 
@@ -139,4 +144,4 @@ C++, Go, Java y Rust calculan productos cruzados y escalares con 64 bits. Python
 | [1963_geometry_optimized.rs](1963_geometry_optimized.rs) \* | Rust 1.75 x64 | geometry | O(1) | AC | 0.015 s | 44 KB | 11315825 |
 | [1963_parsing_optimized.go](1963_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.015 s | 804 KB | 11329115 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Rust está aceptado, pero su clasificación numérica es desconocida porque no hay envíos ajenos en Rust, tampoco con compiladores antiguos. La aprobación cualitativa existente, vinculada al fuente Rust optimizado, cubre la posición del lenguaje según los [criterios comunes](../../RATING_CRITERIA.md). El asterisco conservado indica la comparación numérica ausente, no un incumplimiento numérico medido.
