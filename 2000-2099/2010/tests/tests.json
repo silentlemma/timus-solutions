@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2010_math.cpp",
   "cases": [
-    { "name": "001", "note": "published example with six legal knight jumps from the second rank", "example": true },
+    { "name": "001", "note": "own nine-square-side board from the left edge: four knight jumps and unequal bishop rays", "example": true },
     { "name": "002", "note": "single square leaves every piece without an attacked destination" },
     { "name": "003", "note": "lower left corner of the smallest board with any attacks" },
     { "name": "004", "note": "upper left square on a two by two board excludes all knight jumps" },

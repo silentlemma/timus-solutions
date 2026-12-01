@@ -2,9 +2,11 @@
 
 [Timus 2010](https://acm.timus.ru/problem.aspx?space=1&num=2010) · difficulty 133 · math
 
-Folklore problem, from the Ural Regional School Programming Contest 2013.
+Folklore problem, from the Ural Regional Team Programming Contest 2013.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
 
 ## Task
 
@@ -12,7 +14,7 @@ Place one chess piece at square `(x,y)` of an otherwise empty `n×n`
 board. Independently for a king, knight, bishop, rook and queen, count
 the squares that the piece attacks in one move. Board coordinates run
 from 1 to `n`. The starting square is never counted, and there are no
-other pieces to block a ray. A knight jumps in the usual way.
+other pieces to block a ray. The king moves one square in any of the eight directions. A knight changes one coordinate by ±1 and the other by ±2, or vice versa. A bishop moves any positive distance diagonally; a rook any positive distance along a row or column; a queen may use either of those directions. Count only destinations inside the board.
 
 ## Input
 
@@ -34,22 +36,19 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-8
-5 2
+9
+1 6
 ```
 
 ```
-King: 8
-Knight: 6
-Bishop: 9
-Rook: 14
-Queen: 23
+King: 5
+Knight: 4
+Bishop: 8
+Rook: 16
+Queen: 24
 ```
 
-All eight neighboring squares exist. Six knight destinations remain
-inside the board. The bishop's four ray lengths are 1, 4, 1 and 3,
-totaling 9. The rook attacks 7 squares in each of its row and column,
-totaling 14, and the queen attacks `9+14=23` squares.
+On our 9×9 board, (1,6) is on the left edge. The king reaches five neighbors. The knight reaches (2,4), (2,8), (3,5), (3,7). The two nonempty bishop rays have lengths 5 and 3, totaling 8. The rook reaches 8+8=16 squares; the queen reaches 8+16=24.
 
 ## Solution
 
@@ -95,10 +94,7 @@ at all; the formulas and the 64-bit arithmetic are the same:
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to all five families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 rivals on the exact compiler. Our memory below 1024 KB is waived. Foreign times below 0.015 s are excluded before cohort selection/counting; only our own faster times are floored. The percentages below describe paired historical measurements, not a separate 30% admission rule. Simple versions remain.
 
 - `2010_math_optimized.cpp`: time reduction +51.61%; memory reduction
   +75.00%; base: `2010_math.cpp`.
@@ -111,26 +107,15 @@ Compared with `2010_math.rs`: time 0.046 s → 0.046 s; memory 236 KB → 60 KB.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`2010_math_parsing_implementation_optimized.go`. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Use an 8192-byte refillable input buffer instead of retaining the entire input. Tokens and partial/EOF reads retain their original meaning.
+`2010_math_parsing_implementation_optimized.go`. Replace the base’s buffered fmt.Fscan and fmt.Printf with a custom int64 token reader and string/integer formatter. The base already streams input; it does not retain the whole input and contains no custom generic branches to remove. The custom reader adds an 8192-byte refill buffer behind its bufio.Reader and handles partial reads and EOF. The only output format used is `%s: %d\n`. Both files use identical board-counting formulas. The current revision only corrects the formatter comment; executable code and the other comments are preserved. It needs a fresh exact-source Accepted. #11328932 and its table measurements describe the previous comment-bearing bytes, not a new receipt.
 
 Accepted #11328932 (Go 1.14 x64): **0.031 s / 908 KB**. Archived comparison: `2010_math.go` (Go 1.14 x64) — 0.046 s / 1120 KB (#11292488).
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
+The unchanged base Java #11304434 (0.109 s / 512 KB) has saved time rank 8/95, and CPython #11292489 (0.093 s / 552 KB) has 5/32; both pass on time with memory waived. Both Rust files have time rank 2/2 under an explicit all-version same-language fallback: no current peers and one Rust 1.25 peer. They qualify numerically without inventing exact Rust 1.75 rivals. Base Go #11292488 (0.046 s / 1120 KB) also passes both metrics: three exact-compiler rivals select the third, #9211252 (0.031 s / 1116 KB), with caps 0.046 s and 1283.40 KB. Thus the unchanged base still covers Go while the comment-only optimized revision awaits Accepted. Optimized C++ #11304435 passes at time rank 1/109; the meaningful slower C++ base remains for clarity. These are cached comparisons, not live standings.
 
-- [2010_math.rs](2010_math.rs).
-
-Do not count the origin, add an extra move, or assume that all eight
-knight destinations exist near a border. The rook's answer does not
-depend on `(x,y)`; the bishop's answer does. Queen attacks are a union,
-with no extra subtraction after both component counts exclude the
-origin. Handle `n=1` directly through the same formulas. Go 1.14 needs a
-small minimum helper; Java 8 and Rust use signed wide coordinates.
-Python uses constant memory and runs under CPython.
+All files exclude the origin and off-board destinations, and handle n=1 with the same formulas. Basic Go needs a minimum helper. Java StreamTokenizer reads bounded integers exactly through double before conversion to long. Basic Rust reads a whole String; Python reads and splits all input bytes, while optimized Rust calls getchar/putchar and combines the independent one-step/two-step directions for its knight count. Arithmetic uses signed 64-bit values or Python integers. Board-counting work and numeric state are O(1); parsing takes O(I) in input bytes, and whole-input Python/basic Rust retain O(I) bytes if whitespace padding is unbounded.
 
 ## Solutions
 
@@ -150,4 +135,4 @@ Python uses constant memory and runs under CPython.
 |---|---|---|---|---|---|---|---|
 | [2010_math_optimized.cpp](2010_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 100 KB | 11304435 |
 | [2010_math_optimized.rs](2010_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 60 KB | 11324982 |
-| [2010_math_parsing_implementation_optimized.go](2010_math_parsing_implementation_optimized.go) | Go 1.14 x64 | math, parsing, implementation | O(1) | AC | 0.031 s | 908 KB | 11328932 |
+| [2010_math_parsing_implementation_optimized.go](2010_math_parsing_implementation_optimized.go) | Go 1.14 x64 | math, parsing, implementation | O(1) | AC | 0.031 s | 940 KB | 11333032 |

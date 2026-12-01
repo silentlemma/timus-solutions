@@ -126,7 +126,7 @@ func fastScan(reader io.Reader, targets ...interface{}) (int, error) {
 
 var fastFormatBuffer = make([]byte, 0, 64)
 
-// Only the fixed integer, character, string and decimal formats used here are needed.
+// The output here uses only string and decimal-integer conversions (%s and %d).
 func fastFormatted(writer io.Writer, format string, values ...interface{}) (int, error) {
 	buffer := fastFormatBuffer[:0]
 	argument := 0
