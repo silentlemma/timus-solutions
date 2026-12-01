@@ -39,7 +39,7 @@ número de vértice.
 
 ## Evaluación
 
-Las salidas se comparan como secuencias de tokens enteros.
+El repositorio compara exactamente cadenas de tokens separadas por blancos, sin convertir a enteros. Por eso 01 difiere de 1, igual que +1 de 1. Espacios y saltos entre tokens no afectan a la comparación; la presentación solicitada sigue siendo un salario por línea.
 
 ## Ejemplos
 
@@ -48,22 +48,27 @@ Las salidas se comparan como secuencias de tokens enteros.
 Entrada:
 
 ```
-4 3 1
-0 10
-0 10
-1 10
-employee 2 15 1
-employee 3 5 1
-department 0 10 1
+5 6 3
+0 2
+0 9
+1 4
+2 1
+employee 3 4 10
+department 1 4 2
+department 0 5 1
+employee 2 10 99
+department 2 7 3
+employee 0 5 2
 ```
 
 Salida:
 
 ```
-2
-11
-12
-11
+6
+5
+13
+7
+5
 ```
 
 ## Solución
@@ -113,10 +118,7 @@ creciente de índice. Tanto la inicialización como la recuperación
 final son lineales, así que el tiempo total es `O(n + q log n)` y
 los árboles usan `O(n)` de memoria.
 
-En el ejemplo, el salario del empleado 2 pasa de 10 a 11. El del
-empleado 3 sigue siendo 10 porque 10 no es menor que 5. La suma de
-todo el árbol es ahora 32 y la media es 8, menor que 10. La última
-operación suma 1 a todos los salarios: quedan 2, 11, 12 y 11.
+En el ejemplo propio, la igualdad deja intacto al empleado 3. Departamento 1 cambia 2 y 4 por 4 y 6. La raíz tiene suma 23 y media 4.6: se añade 1 a todos. Empleado 2 ahora iguala el umbral 10 y no cambia. Departamento 2 tiene media 6, menor que 7, y sus salarios quedan 13 y 5. La última operación deja la raíz en 6; salida por ID original: 6, 5, 13, 7, 5.
 
 Trampas:
 
@@ -135,13 +137,15 @@ Las cinco implementaciones con árboles de Fenwick usan la fórmula de suma de i
 
 ## Notas por lenguaje
 
-Usar entrada y salida con búfer. En los lenguajes con enteros de ancho
-fijo, las entradas de Fenwick necesitan 64 bits; los índices del árbol
-pueden seguir siendo enteros ordinarios.
+El O(n) anterior describe los árboles y arreglos de trabajo, no todo el almacenamiento de entrada por lenguaje. Sea I los bytes de entrada. Go retiene el slice completo de ioutil.ReadAll; el iterador Python retiene la lista completa de tokens split; Rust conserva todo el String de entrada. Espacio total O(I+n), o O(n+q) si longitudes de tokens y separadores están acotadas. Los del de Python reducen constantes, no eliminan asintóticamente la entrada. Java lee mediante BufferedInputStream y construye O(n) texto de salida. Ambos C++ usan streams y comandos de longitud limitada. Java/C++ usan por tanto O(n) almacenamiento de algoritmo y E/S con los límites numéricos dados. Go escribe con bufio, Python une cadenas, Rust construye String; la salida es O(n) porque los dígitos salariales están acotados.
 
-Las respuestas coinciden con una simulación por fuerza bruta en 160
-casos aleatorios pequeños y con una implementación aceptada
-independiente en 37 casos generados.
+Con lectura incluida, Fenwick tarda O(I+n+q log n). Construcción e inversión lineales son operaciones reales de los fuentes, no n consultas puntuales. El C++ docente por bloques tarda O(I+n+q√n). Se conserva como otro algoritmo claro aunque sus 0.203 s / 1600 KB no cumplan el objetivo temporal rápido. Se preservan código y comentarios, sin reemplazarlo por una copia optimizada.
+
+Salarios, sumas y diferencias ponderadas de ancho fijo son enteros con signo de 64 bits; Python usa precisión arbitraria. Cota salarial conservadora: (q+1)·10⁹ ≤ 50,001,000,000,000; suma ≤ 2,500,050,000,000,000,000. La suma de valores absolutos de diferencias ponderadas iniciales y ambos cambios de frontera por petición no supera 6,249,975,000,000,000,000 < 2⁶³−1. Se compara suma exacta con y·size, nunca división redondeada. Las diferencias pueden ser negativas aunque los salarios no. Padre anterior al hijo permite reserva iterativa de intervalos; ningún programa recorre recursivamente una cadena de 50 000 nodos.
+
+La verificación independiente usa DFS iterativo por listas de hijos y segment tree con incrementos diferidos, no reserva de intervalos ni doble Fenwick. En árboles pequeños se contrasta con simulación literal siguiendo antecesores. Incluye todos los árboles con padre anterior y n ≤ 4, salarios 0/1/2 y todas las parejas ordenadas de cuatro operaciones representativas sobre raíz/hoja; además umbrales activos aleatorios, igualdad, medias fraccionarias, IDs intercalados, sumas de 64 bits, n/q máximos, límites de búfer y ceros decimales iniciales.
+
+Los [criterios comunes](../../RATING_CRITERIA.md) comparan aquí ambas métricas: toda memoria indicada es al menos 1024 KB. En cachés completas guardadas, C++ Fenwick tiene tiempo 2/44 y memoria 1/44, Java 2/16 y 1/16: pasan top diez. Go tiene un rival exacto #10947868 a 0.281 s / 17892 KB; límites 0.32315 s / 20575.80 KB, nuestro 0.046 s / 11840 KB pasa. Rust tiene dos exactos: segundo #11121983 a 0.203 s / 6900 KB permite 0.23345 s / 7935 KB; nuestro 0.046 s / 7924 KB pasa ambas métricas. CPython no tiene rival exacto; la familia actual contiene dos PyPy 3.10. El ranking familiar ordinario da 3/3 en cada métrica a nuestro CPython, pasando top diez. Es comparación explícita entre intérpretes distintos, no regla escasa exacta ni rival CPython inventado. Son posiciones guardadas, no consultas nuevas. Bytes de los seis fuentes y pares de métricas/IDs Accepted intactos.
 
 ## Soluciones
 
@@ -149,14 +153,14 @@ independiente en 37 casos generados.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1890_sqrt_decomposition.cpp](1890_sqrt_decomposition.cpp) | G++ 13.2 x64 | sqrt_decomposition | O(N + Q√N) | AC | 0.203 s | 1600 KB | 11315962 |
+| [1890_sqrt_decomposition.cpp](1890_sqrt_decomposition.cpp) | G++ 13.2 x64 | sqrt_decomposition | O(I + n + q sqrt(n)) time; O(n) space | AC | 0.203 s | 1600 KB | 11315962 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1890_fenwick.cpp](1890_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(n + q log n) | AC | 0.062 s | 2728 KB | 11291127 |
-| [1890_fenwick.go](1890_fenwick.go) | Go 1.14 x64 | fenwick | O(n + q log n) | AC | 0.046 s | 11840 KB | 11291128 |
-| [1890_fenwick.java](1890_fenwick.java) | Java 1.8 | fenwick | O(n + q log n) | AC | 0.187 s | 6316 KB | 11291133 |
-| [1890_fenwick.py](1890_fenwick.py) | Python 3.12 x64 | fenwick | O(n + q log n) | AC | 0.843 s | 29672 KB | 11291131 |
-| [1890_fenwick.rs](1890_fenwick.rs) | Rust 1.75 x64 | fenwick | O(n + q log n) | AC | 0.046 s | 7924 KB | 11291135 |
+| [1890_fenwick.cpp](1890_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(I + n + q log n) time; O(n) total space | AC | 0.062 s | 2728 KB | 11291127 |
+| [1890_fenwick.go](1890_fenwick.go) | Go 1.14 x64 | fenwick | O(I + n + q log n) time; O(I + n) total space | AC | 0.046 s | 11840 KB | 11291128 |
+| [1890_fenwick.java](1890_fenwick.java) | Java 1.8 | fenwick | O(I + n + q log n) time; O(n) total space | AC | 0.187 s | 6316 KB | 11291133 |
+| [1890_fenwick.py](1890_fenwick.py) | Python 3.12 x64 | fenwick | O(I + n + q log n) time; O(I + n) total space | AC | 0.843 s | 29672 KB | 11291131 |
+| [1890_fenwick.rs](1890_fenwick.rs) | Rust 1.75 x64 | fenwick | O(I + n + q log n) time; O(I + n) total space | AC | 0.046 s | 7924 KB | 11291135 |
