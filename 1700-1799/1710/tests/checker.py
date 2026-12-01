@@ -4,6 +4,8 @@ congruent to the given one, not degenerate, coordinates within 1000."""
 
 import math
 import sys
+import tempfile
+from pathlib import Path
 
 EPS = 1e-6
 LIMIT = 1000
@@ -38,6 +40,8 @@ def check(source, expected, output):
     if len(got) != 1 + 2 * POINTS:
         raise Bad("expected three points after NO")
     v = [float(x) for x in got[1:]]
+    if not all(math.isfinite(x) for x in v):
+        raise Bad("coordinates must be finite")
     if any(abs(x) > LIMIT + EPS for x in v):
         raise Bad("a coordinate is beyond 1000")
     a2, b2, c2 = (v[0], v[1]), (v[2], v[3]), (v[4], v[5])
@@ -52,7 +56,56 @@ def check(source, expected, output):
         raise Bad("the triangle is congruent to the given one")
 
 
+def self_test():
+    """Reject non-finite coordinates before any geometric comparison."""
+    good = "NO 0 0 3 4 2 0"
+    values = good.split()[1:]
+    cases = [(good, True), ("NO 0 0 -4 3 0 2", True)]
+    for index in range(2 * POINTS):
+        changed = values.copy()
+        changed[index] = "nan"
+        cases.append(("NO " + " ".join(changed), False))
+    for invalid in ("nan", "NaN", "inf", "-inf", "Infinity", "-Infinity", "1e309"):
+        cases.append(("NO " + " ".join([invalid] * (2 * POINTS)), False))
+    cases.extend(
+        [
+            ("NO 0 0 3 4 4 0", False),
+            ("NO 0 0 3 4 0 0", False),
+            ("NO 0 0 3 4 1001 0", False),
+            (good + " 0", False),
+            ("YES", False),
+        ]
+    )
+    groups = [
+        ("0 0\n3 4\n4 0\n", "NO\n", cases),
+        (
+            "0 0\n-3 2\n5 0\n",
+            "YES\n",
+            [("YES", True), ("  YES \n\n", True), ("YES nan", False), (good, False)],
+        ),
+    ]
+    checked = 0
+    with tempfile.TemporaryDirectory() as directory:
+        paths = [Path(directory) / name for name in ("input", "expected", "output")]
+        for source, expected, outputs in groups:
+            paths[0].write_text(source, encoding="utf-8")
+            paths[1].write_text(expected, encoding="utf-8")
+            for output, accepted in outputs:
+                paths[2].write_text(output, encoding="utf-8")
+                try:
+                    check(*map(str, paths))
+                    actual = True
+                except (Bad, ValueError):
+                    actual = False
+                assert actual == accepted, repr(output)
+                checked += 1
+    print("%d checker regression cases passed" % checked)
+
+
 def main():
+    if sys.argv[1:] == ["--self-test"]:
+        self_test()
+        return
     try:
         check(*sys.argv[1:4])
     except Bad as e:

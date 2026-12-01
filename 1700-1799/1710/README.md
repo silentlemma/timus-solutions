@@ -8,6 +8,8 @@ Original problem by Alexander Ipatov (prepared by Vladimir Yakovlev), from the T
 
 ## Task
 
+Time limit: 1 second. Memory limit: 64 MB.
+
 Boris claims that two triangles are congruent when AB, BC and the
 angle at A agree, that is two sides and the angle opposite one of
 them. Given a triangle ABC, print YES if every triangle that agrees
@@ -25,6 +27,10 @@ YES, or NO and the three points of a counterexample with the greatest
 precision. Its coordinates must stay within 1000, and it must not be
 degenerate. Any counterexample is accepted.
 
+## Checking
+
+The manifest uses `judging: checker`. YES must match the reference verdict and be the only token. NO needs exactly six finite coordinate tokens after the verdict. The checker enforces |coordinate|≤1000+10⁻⁶, absolute errors≤10⁻⁶ for both required side lengths and the angle at A (in radians), doubled area≥10⁻⁶ and a third-side difference≥10⁻⁶. It accepts different positions, rotations and reflections; the reference contributes only its YES/NO token, not independently recomputed feasibility. NaN and infinities are rejected before geometric tests. Run `python tests/checker.py --self-test` for permanent protocol regressions. Separate independent checks use exact rational circle/line roots and validate generated triangles; these tolerances are local checker rules, not additional tolerances stated by the original problem. Both examples are our own.
+
 ## Examples
 
 ### Example 1
@@ -33,8 +39,8 @@ Input:
 
 ```
 0 0
--1 4
-4 0
+-3 2
+5 0
 ```
 
 Output:
@@ -49,17 +55,17 @@ Input:
 
 ```
 0 0
-4 3
-6 0
+3 4
+4 0
 ```
 
 Output:
 
 ```
 NO
-0.0000000000 0.0000000000
--3.0000000000 4.0000000000
-0.0000000000 2.0000000000
+0 0
+3 4
+2 0
 ```
 
 ## Solution
@@ -67,7 +73,7 @@ NO
 Keep A and B and the direction of the ray from A towards C. Any
 agreeing triangle can be moved to this position, with C₂ on that ray
 at the distance |BC| from B. A point at distance t along the ray is
-there when t² − 2t·(AB·u) + |AB|² − |BC|² = 0, with u the unit vector
+there when t² − 2 t·(AB·u) + |AB|² − |BC|² = 0, with u the unit vector
 along AC. One root is |AC|. The other is t′ = 2(AB·AC)/|AC| − |AC|,
 since the roots add up to 2(AB·u).
 
@@ -87,11 +93,7 @@ Pitfalls:
 - Java must print with a fixed locale, as some locales print a
   decimal comma.
 
-A checker accepts any counterexample. It checks the two sides and the
-angle at A, a different third side, a nonzero area and the bound
-of 1000. The verdicts match an independent accepted implementation on
-900 random triangles, except for the touching ones, where it prints C
-again.
+The exact geometric decision is independent of floating-point output.
 
 ## Optimized solutions
 
@@ -108,6 +110,14 @@ Java 1.8, submission 11321999. Time 0.125 → 0.093 s, memory 1780 → 480 KB.
 G++ 13.2 x64, submission 11322000. Time 0.031 → 0.015 s, memory 124 → 124 KB.
 
 Rust computes coordinates from integer numerators and denominators and formats the results into a fixed buffer. Rust 1.75 x64, submission 11323313. Time 0.046 → 0.046 s, memory 260 → 60 KB.
+
+## Language notes
+
+All decisions use integer dot products and squared lengths; decimal output alone is rounded. Coordinate differences≤200 give |dot|≤80000, squared≤80000, |other|≤240000, and |dx·other|≤48000000, safe for the optimized C++/Java 32-bit arithmetic. The alternate distance is less than 2|AB|≤400√2, so each coordinate has absolute value below 100+400√2<666, within 1000. Geometric time and working storage are O(1); whole-input parsers take O(I) reading time; read-all Python/Rust retain O(I) physical input bytes, and fixed-size output remains O(1).
+
+Teaching Java uses Scanner and Locale.US formatting; optimized Java uses an integer buffered parser and locale-independent double append. Optimized C++/Python print A/B as integers, then 12 decimal digits for C₂. Optimized Rust reads in 128-byte chunks and formats rational coordinates to 12 digits using `i128` for scaled division: multiplying the numerator by 10¹² need not fit i64. Its 96-byte output buffer exceeds the below 60-byte worst-case answer here. No algorithm change is implied by the lower Accepted memory.
+
+Under [current criteria](../../RATING_CRITERIA.md), optimized C++ passes time rank 1/31 while teaching C++ rank 25/31 does not need a performance pass. Go 0.031 s /1084 KB passes both limits 0.046 s /1573.20 KB against the sole exact rival #11185285 (0.031 s /1368 KB). Java teaching passes both top 10 ranks 9/13 and 10/13; optimized 480 KB uses time only, rank 2/13. CPython has 7 exact rivals: third #11150446 (0.078 s /1016 KB) gives time limit 0.093 s. Teaching 0.078 s /456 KB covers Python; the distinct optimized 0.109 s /436 KB misses it and retains its asterisk. Both Rust files below 1024 KB pass time rank 2/2 using the recorded same-language Rust 1.45 fallback; no Rust 1.75 rivals exist, so the exact-version small-cohort rule is inapplicable. Measurement pairs and retained simple versions remain unchanged.
 
 ## Solutions
 
