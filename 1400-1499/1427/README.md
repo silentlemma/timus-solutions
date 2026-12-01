@@ -18,7 +18,7 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-N and M, then the text on its own line.
+Line 1 contains N and M, 1≤N≤M≤10000. Line 2 contains the text, of length 1≤L≤100000, followed by a line ending. Leading and trailing spaces are meaningful and must be preserved.
 
 ## Output
 
@@ -75,7 +75,7 @@ Compared with `1427_greedy.py`: time 0.093 s → 0.14 s; memory 4392 KB → 1 85
 
 C++ and Go extend the current message while reading the text. Keep its length and whether every character so far is a letter or space. Once the next character would exceed the applicable limit, finish the current message and use that character to start the next. This implements the same longest-message rule in O(L) time with O(1) extra space.
 
-The retained accepted base implementations [1427_greedy.go](1427_greedy.go), [1427_greedy.java](1427_greedy.java), [1427_greedy.rs](1427_greedy.rs) also meet strict fast-set admission in the saved comparison: top ten or top 15% for the required metrics. They are reused without identical copies; the other teaching sources remain. An asterisk denotes the separate language rating target.
+The current fast set reuses simple Java and selects optimized C++, Go, Python and Rust. Simple Go/Rust remain for teaching but fail their required memory limits; they are not qualifying fast sources. No identical copies are needed. The shared criteria, not separate language-first-place targets, determine qualification.
 
 ### Accepted source update
 
@@ -89,17 +89,15 @@ Accepted #11329094 (Go 1.14 x64): **0.015 s / 1668 KB**. Archived comparison: `1
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1427_greedy_implementation_parsing_optimized.rs`. Store bounded suffix-run lengths in 32 bits instead of machine-sized integers. Line-sensitive input and the original matching algorithm are retained. Use native bounded input and complete native output writes, with binary Windows descriptors and a C entry. Numeric-only input is converted directly from bytes into signed integers without token allocation; line-sensitive input retains complete lines.
+`1427_greedy_implementation_parsing_optimized.rs` keeps the suffix-run greedy. Run lengths use u32, while the two header values are parsed into usize (unsigned), not signed integers. Native reads use a bounded refill buffer, but native_read_all and the UTF-8 String retain the complete input; the suffix array is also O(L). Line-sensitive handling preserves the whole text and meaningful spaces. Binary Windows descriptors, the C entry and complete native output writes retain the original stream behavior.
 
 Accepted #11329172 (Rust 1.75 x64): **0.015 s / 708 KB**. Archived comparison: `1427_greedy.rs` (Rust 1.75 x64) — 0.031 s / 1252 KB (#11286189).
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+All simple versions retain the complete text and an L+1 suffix-run array: O(L) auxiliary storage. Go’s simple reader also has a fixed 1 MiB buffer; Java/C++ arrays use int, simple Go/Rust machine-width entries, and Python integer references. Optimized C++ and the streaming Go file retain only bounded buffers/state, O(1). Optimized Python retains O(L) text but no suffix array. The later Go/Rust revisions still retain O(L) text and u32 runs; bounded native reads do not make their total storage constant. On the allowed ASCII domain Python isalpha agrees with the letter/space classification.
 
-`1427_greedy_optimized.py`: time place 4/11, memory place 5/11 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB. Rival times below 0.015 s are excluded; only our time is floored. C++ optimized passes time 1/67; simple time 42/67 fails. Java simple passes both ranks 1/28 and 10/28. Go’s one exact rival gives limits 0.031 s / 2277 KB: simple 3196 KB fails, streaming 912 KB passes time-only, and later 1668 KB passes both. Python optimized PyPy passes six-exact-rival third-reference limits 0.1610 s / 2359.80 KB; simple CPython fails its separate 878.60 KB memory limit. Rust optimized 708 KB passes time-only limit 0.031 s; simple 1252 KB fails memory 892.40 KB. There is no first-place or 30%-improvement exception; historical pairs remain observations.
 
 ## Solutions
 

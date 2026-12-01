@@ -18,7 +18,7 @@ Límite de tiempo: 0.5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y M, luego el texto en su propia línea.
+Línea 1: N y M con 1≤N≤M≤10000. Línea 2: texto de longitud 1≤L≤100000 y salto final. Los espacios iniciales y finales son significativos y se conservan.
 
 ## Salida
 
@@ -75,7 +75,7 @@ Frente a `1427_greedy.py`: tiempo 0.093 s → 0.14 s; memoria 4392 KB → 1 852 
 
 C++ y Go amplían el mensaje actual mientras leen el texto. Guardan su longitud y si todos sus caracteres son letras o espacios. Si el carácter siguiente excedería el límite aplicable, cierran el mensaje y usan ese carácter para empezar otro. Es la misma regla voraz y usa tiempo O(L) y espacio adicional O(1).
 
-Las bases aceptadas conservadas [1427_greedy.go](1427_greedy.go), [1427_greedy.java](1427_greedy.java), [1427_greedy.rs](1427_greedy.rs) cumplen la admisión estricta en la comparación guardada: diez primeros puestos o 15% superior en los indicadores requeridos. Se reutilizan sin copias idénticas y se conservan los otros fuentes didácticos. Un asterisco indica el objetivo de clasificación propio del lenguaje.
+El conjunto rápido actual reutiliza Java sencilla y usa C++, Go, Python y Rust optimizados. Go/Rust sencillos se conservan para enseñanza, pero incumplen los límites de memoria requeridos y no se presentan como fuentes rápidas válidas. No se duplican fuentes idénticos; se aplican criterios comunes, no primeros puestos separados por lenguaje.
 
 ### Nuevas versiones aceptadas
 
@@ -89,17 +89,15 @@ Accepted #11329094 (Go 1.14 x64): **0.015 s / 1668 KB**. Comparación archivada:
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1427_greedy_implementation_parsing_optimized.rs`. Las longitudes acotadas de rachas de sufijo usan 32 bits en vez del tamaño de máquina. Se conservan la entrada por líneas y el algoritmo de comparación. Se usan lecturas nativas acotadas y escrituras nativas completas, descriptores binarios de Windows y entrada C. Los números se convierten directamente desde bytes a enteros con signo sin reservar tokens; las entradas sensibles a líneas conservan líneas completas.
+`1427_greedy_implementation_parsing_optimized.rs` conserva el voraz con longitudes de rachas sufijas u32. Los dos valores del encabezado se convierten a usize sin signo, no a enteros con signo. Lectura nativa usa un búfer acotado con relleno, pero native_read_all y String UTF-8 conservan toda la entrada y el arreglo sufijo también ocupa O(L). El manejo por líneas preserva texto y espacios significativos. Descriptores binarios Windows, entrada C y escrituras nativas completas mantienen la semántica del flujo.
 
 Accepted #11329172 (Rust 1.75 x64): **0.015 s / 708 KB**. Comparación archivada: `1427_greedy.rs` (Rust 1.75 x64) — 0.031 s / 1252 KB (#11286189).
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Todas las bases retienen texto completo y un arreglo de rachas L+1, espacio auxiliar O(L). Go sencillo añade un búfer fijo de 1 MiB; Java/C++ usan int, Go/Rust sencillos enteros de máquina y Python referencias a enteros. C++ optimizado y Go de flujo conservan sólo búferes/estado acotados O(1). Python optimizada conserva texto O(L), sin arreglo sufijo. Go/Rust posteriores aún guardan texto y rachas u32 O(L); lectura nativa acotada no implica espacio total constante. En el dominio ASCII permitido, isalpha de Python coincide con clasificar letras/espacios.
 
-`1427_greedy_optimized.py`: puesto de tiempo 4/11 y de memoria 5/11 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB. Se excluyen rivales menores de 0.015 s y sólo nuestros tiempos usan suelo. C++ optimizado cumple tiempo 1/67; base 42/67 no. Java sencilla cumple ambas 1/28 y 10/28. El único rival Go da 0.031 s / 2277 KB: base 3196 KB incumple, flujo 912 KB cumple sólo tiempo y versión posterior 1668 KB ambas. PyPy optimizada cumple tercera referencia entre seis rivales exactos, 0.1610 s / 2359.80 KB; CPython sencilla incumple su límite de memoria 878.60 KB. Rust optimizado de 708 KB cumple sólo tiempo 0.031 s; base de 1252 KB incumple memoria 892.40 KB. No hay excepción de primer puesto ni mejora del 30%; los pares históricos son observaciones.
 
 ## Soluciones
 
