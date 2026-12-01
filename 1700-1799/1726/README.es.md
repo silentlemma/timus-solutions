@@ -6,7 +6,11 @@ Problema original de Denis Dublennykh, del Concurso Regional de Programación po
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
+
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
 
 Los n miembros de un comité viven en cruces de calles de una ciudad en
 cuadrícula y se visitan caminando por las calles por caminos más
@@ -15,13 +19,16 @@ distancia media recorrida, redondeada hacia abajo.
 
 ## Entrada
 
-n (2 ≤ n ≤ 10⁵) en la primera línea y luego n líneas con las
-coordenadas x e y (1 ≤ x, y ≤ 10⁶).
+Primera línea entero n, 2≤n≤100000. Siguen n líneas con dos coordenadas enteras x,y, 1≤x,y≤1000000. Índices son miembros distintos, no necesariamente casas distintas: x, y y pares completos pueden repetirse.
 
 ## Salida
 
 La distancia media entre las casas de dos miembros, redondeada hacia
 abajo.
+
+## Comprobación
+
+Manifiesto compara tokens exactos: un entero decimal no negativo, piso de la media, sin tolerancia flotante. Ignora blancos extremos y salto final; extra tokens, más, cero inicial o fracción decimal fallan. Sumar ambas coordenadas antes de dividir entre n(n−1)/2. Pares de miembros distintos; visitas ordenadas duplican numerador y denominador, misma media.
 
 ## Ejemplos
 
@@ -30,16 +37,17 @@ abajo.
 Entrada:
 
 ```
-3
-10 10
-20 20
-10 20
+4
+1 1
+1 1
+4 1
+1 5
 ```
 
 Salida:
 
 ```
-13
+3
 ```
 
 ## Solución
@@ -52,8 +60,7 @@ que lleva un total acumulado. Con y igual. La media sobre los
 n(n − 1)/2 pares es esa suma dividida entre el número de pares,
 redondeada hacia abajo. `O(n log n)`.
 
-En el ejemplo las distancias son 20, 10 y 10, así que la media es
-40/3, que redondeada hacia abajo da 13.
+Ejemplo propio: seis distancias0,3,4,3,4,7, total21, floor(21/6)=3. Dos miembros comparten casa; coordenadas ordenadas no decrecen, sin necesidad de ser estrictas.
 
 Trampas:
 
@@ -62,9 +69,11 @@ Trampas:
   64 bits;
 - comparar todos los pares cuesta unos 5·10⁹ pasos, demasiados.
 
-Las medias coinciden con una suma sobre todos los pares en 300 mapas
-pequeños aleatorios, y con una implementación aceptada independiente en
-las pruebas grandes.
+Con duplicados i·a[i]−prefijo sigue no negativo, puede ser cero. Máxima suma exacta2·floor(n²/4)·999999≤4999995000000000 cabe en64bits con signo; n(n−1)/2≤4999950000 requiere64bits antes de multiplicar. Coordenadas32bits, media≤1999998. Términos ponderados Python pueden ser negativos, pero enteros arbitrarios cancelan correctamente.
+
+Todas retienen O(n) coordenadas. Bases C++/Go/Rust dos arrays64bits~16n bytes más pila; Python tokens completos, dos listas enteras y copia ordenada. Rust retiene String completo, O(I+n) con I bytes físicos; Python igual con objetos y O(n) referencias temporales de sort. Java dos long arrays; sort primitivo Java8 dual-pivot típico O(n log n), peor conservador O(n²), posible trabajo O(n) al fusionar runs detectados. Tabla Java distingue ambos. Otras tablas O(n log n) incluyen sort, parsing añade O(I), sin predecir RSS.
+
+C++ compacto fija dos arrays100000int,800000bytes incluso n=2,más4096entrada/pila. Go conserva dos int64 arrays16n y reader65536; ahorro no procede de ancho menor. Rust compactos dos vectores32bits8n+4096entrada,nativo256salida. Python dos array('i')8n en entorno fijado, pero sorted(array) crea lista enteros boxed y trabajo sort, extra O(n). readlines65536 es sugerencia, retorna líneas completas sin límite duro de bytes; hay lote de líneas/tokens/enteros y slices temporales, liberado antes de ordenar. map(mul)/sum iteran en C de CPython pero operan objetos enteros, no vectorización de enteros máquina.
 
 ## Soluciones optimizadas
 
@@ -96,10 +105,7 @@ coordenadas como `u32`, que basta porque no pasan de 10⁶, en lugar de
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Nueve fuentes solo corrigen comentario de orden estricto a no estricto, tokens ejecutables/AST Python iguales. Sus IDs/pares de tabla pertenecen a bytes Accepted anteriores, no nueva aceptación de archivos editados; nueve esperan reenvío exacto. Solo1726_sorting_optimized.py queda byte-idéntico con evidencia Accepted actual. Ganancias siguientes comparan Accepted históricos, no regla independiente30%.
 
 - `1726_sorting_optimized.cpp`: reducción de tiempo +91.23%; reducción
   de memoria +49.43%; base: `1726_sorting.cpp`.
@@ -113,13 +119,17 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 - `1726_sorting_optimized.rs`: reducción de tiempo +0.00%; reducción de
   memoria +79.09%; base: `1726_sorting.rs`.
 
-### Nuevas versiones aceptadas
+### Fuentes Accepted históricas
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+Los pares de tabla siguen siendo históricos hasta recibir nuevo Accepted exacto de cada archivo editado.
 
-`1726_parsing_optimized.rs`. Las coordenadas acotadas usan 32 bits y las sumas de distancias conservan 64 bits. No cambia la fórmula sobre coordenadas ordenadas. Se usan lecturas nativas acotadas y escrituras nativas completas, descriptores binarios de Windows y entrada C. Los números se convierten directamente desde bytes a enteros con signo sin reservar tokens; las entradas sensibles a líneas conservan líneas completas. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
+`1726_parsing_optimized.rs`. Las coordenadas acotadas usan 32 bits y las sumas de distancias conservan 64 bits. No cambia la fórmula sobre coordenadas ordenadas. Se usan lecturas nativas acotadas y escrituras nativas completas, descriptores binarios de Windows y entrada C. NativeNumbers omite blancos ASCII, ignora límites de línea y produce enteros desde bloques acotados, sin conservar líneas completas. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
 
 Accepted #11329215 (Rust 1.75 x64): **0.015 s / 860 KB**. Comparación archivada: `1726_sorting.rs` (Rust 1.75 x64) — 0.031 s / 4744 KB (#11304064).
+
+## Notas de los lenguajes
+
+[Criterios comunes](../../RATING_CRITERIA.md). Corte numérico histórico:C++ rápido888KB solo tiempo1/404 cumple; base ambas190/404tiempo242/404memoria falla. Go6exactos tercero#10890816(.093s/6172KB), límites.109s/7097.80KB:base.156s falla tiempo,rápido.046s/2740KB ambas cumple. Java2092KB ambas3/502tiempo11/502memoria(top15%) cumple. Pythonrápido6100KB ambas8/139tiempo1/139memoria cumple;base20644KB memoria106/139 falla. Rust1exacto#11182377(.015s/5552KB),límites.031s/6384.80KB:base.031s/4744KB ambas cumple;compacto992KB/.031s y nativo860KB/.015s solo tiempo cumplen. Son Accepted anteriores; tras comentariosC++/Go/Java/Rust esperan recibos nuevos. Pythonrápido intacto aún cubre familia. Todas bases quedan,no asignar medidas antiguas a bytes nuevos.
 
 ## Soluciones
 
@@ -127,18 +137,20 @@ Accepted #11329215 (Rust 1.75 x64): **0.015 s / 860 KB**. Comparación archivada
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1726_sorting.cpp](1726_sorting.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.171 s | 1756 KB | 11304062 |
-| [1726_sorting.go](1726_sorting.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.156 s | 4404 KB | 11304355 |
-| [1726_sorting.java](1726_sorting.java) | Java 1.8 | sorting | O(n log n) | AC | 0.125 s | 2092 KB | 11304357 |
-| [1726_sorting.py](1726_sorting.py) | Python 3.12 x64 | sorting | O(n log n) | AC | 0.187 s | 20644 KB | 11304063 |
-| [1726_sorting.rs](1726_sorting.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.031 s | 4744 KB | 11304064 |
+| [1726_sorting.cpp](1726_sorting.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.125 s | 1748 KB | 11333867 |
+| [1726_sorting.go](1726_sorting.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.156 s | 4444 KB | 11333029 |
+| [1726_sorting.java](1726_sorting.java) | Java 1.8 | sorting | O(n log n) typical; O(n²) worst | AC | 0.156 s | 2092 KB | 11333870 |
+| [1726_sorting.py](1726_sorting.py) | Python 3.12 x64 | sorting | O(n log n) | AC | 0.187 s | 20984 KB | 11333476 |
+| [1726_sorting.rs](1726_sorting.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.015 s | 4724 KB | 11333944 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1726_sorting_optimized.cpp](1726_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 888 KB | 11304358 |
-| [1726_sorting_optimized.go](1726_sorting_optimized.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.046 s | 2740 KB | 11304362 |
+| [1726_sorting_optimized.cpp](1726_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.031 s | 876 KB | 11333868 |
+| [1726_sorting_optimized.go](1726_sorting_optimized.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.046 s | 2724 KB | 11333030 |
 | [1726_sorting_optimized.py](1726_sorting_optimized.py) | Python 3.12 x64 | sorting | O(n log n) | AC | 0.187 s | 6100 KB | 11304360 |
-| [1726_sorting_optimized.rs](1726_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.031 s | 992 KB | 11304361 |
-| [1726_parsing_optimized.rs](1726_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(n log n) | AC | 0.015 s | 860 KB | 11329215 |
+| [1726_sorting_optimized.rs](1726_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.015 s | 984 KB | 11333946 |
+| [1726_parsing_optimized.rs](1726_parsing_optimized.rs) \* | Rust 1.75 x64 | parsing | O(n log n) | AC | 0.046 s | 872 KB | 11334005 |
+
+\* Esta versión obtuvo Accepted, pero aún no alcanza el objetivo de clasificación actual y puede mejorarse.

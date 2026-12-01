@@ -3,7 +3,7 @@
 #include <vector>
 
 // the sum of |a_i - a_j| over all pairs: in sorted order the i-th value
-// is larger than the i values before it
+// is at least each of the i values before it; equal coordinates are allowed
 long long pairSum(std::vector<long long> &a) {
     std::sort(a.begin(), a.end());
     long long total = 0, before = 0;

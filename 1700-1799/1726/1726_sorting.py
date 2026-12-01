@@ -3,7 +3,7 @@ import sys
 
 def pair_sum(values):
     # the sum of |a_i - a_j| over all pairs: in sorted order the i-th value
-    # is larger than the i values before it
+    # is at least each of the i values before it; equal coordinates are allowed
     total = before = 0
     for i, v in enumerate(sorted(values)):
         total += v * i - before

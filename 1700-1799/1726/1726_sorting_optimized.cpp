@@ -30,7 +30,7 @@ int readInt() {
 }
 
 // the sum of |a_i - a_j| over all pairs: in sorted order the i-th value
-// is larger than the i values before it
+// is at least each of the i values before it; equal coordinates are allowed
 long long pairSum(int *values, int size) {
     std::sort(values, values + size);
     long long total = 0, before = 0;

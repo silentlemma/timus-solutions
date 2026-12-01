@@ -39,7 +39,7 @@ impl<R: Read> Input<R> {
 }
 
 // the sum of |a_i - a_j| over all pairs: in sorted order the i-th value
-// is larger than the i values before it
+// is at least each of the i values before it; equal coordinates are allowed
 fn pair_sum(values: &mut [u32]) -> u64 {
     values.sort_unstable();
     let (mut total, mut before) = (0, 0);

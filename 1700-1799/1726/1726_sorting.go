@@ -8,7 +8,7 @@ import (
 )
 
 // the sum of |a_i - a_j| over all pairs: in sorted order the i-th value
-// is larger than the i values before it
+// is at least each of the i values before it; equal coordinates are allowed
 func pairSum(a []int64) int64 {
 	sort.Slice(a, func(i, j int) bool { return a[i] < a[j] })
 	var total, before int64

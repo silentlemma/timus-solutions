@@ -6,7 +6,7 @@ import java.util.Arrays;
 
 public class Main {
     // the sum of |a_i - a_j| over all pairs: in sorted order the i-th value
-    // is larger than the i values before it
+    // is at least each of the i values before it; equal coordinates are allowed
     static long pairSum(long[] a) {
         Arrays.sort(a);
         long total = 0, before = 0;

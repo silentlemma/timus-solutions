@@ -1,7 +1,7 @@
 use std::io::{self, Read};
 
 // the sum of |a_i - a_j| over all pairs: in sorted order the i-th value
-// is larger than the i values before it
+// is at least each of the i values before it; equal coordinates are allowed
 fn pair_sum(a: &mut [i64]) -> i64 {
     a.sort_unstable();
     let (mut total, mut before) = (0i64, 0i64);
