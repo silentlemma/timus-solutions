@@ -38,7 +38,9 @@ coma y uno después. No añada puntuación.
 
 ## Evaluación
 
-La salida se compara carácter por carácter, salvo el salto final opcional.
+El modo exact del repositorio compara texto decodificado mediante output.rstrip() == expected.rstrip(): quita todo espacio en blanco únicamente al final de la salida completa. Cada carácter restante debe coincidir, incluidos espacios internos, comas, mayúsculas y saltos de línea. No es comparación por tokens.
+
+Registros históricos de validación (conservados, sin repetir ejecuciones en esta edición documental):
 
 - `1993_parsing_optimized.cpp` (G++ 13.2 x64): 102 pruebas del repositorio; 112 comparaciones adicionales de fuente exacta.
 
@@ -121,11 +123,11 @@ Se conserva la prueba del análisis por roles. C++/Go compactos guardan interval
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La instantánea del 18 de noviembre de 2026 pertenece a las comparaciones históricas anteriores. La admisión actual usa los [criterios comunes](../../RATING_CRITERIA.md) y la auditoría guardada, sin corte por identificador ni fecha. Se excluyen resultados ajenos inferiores a 0.015 s antes de seleccionar grupos; se mantiene exactamente 0.015 s y solo se aplica ese suelo a nuestro tiempo. Se comparan compiladores actuales de la misma familia de lenguaje y se recurre a versiones antiguas solo cuando no hay rivales actuales. Se conservan los pares históricos de tiempo y memoria.
 
-`1993_parsing_optimized.java`: puesto de tiempo 2/65 y de memoria 5/65 en esta muestra comparable.
+`1993_parsing_optimized.java`: la auditoría guardada registra puesto 2/65 en tiempo y 5/65 en memoria. Con memoria propia de 528 KB solo se exige tiempo: el puesto 2 cumple las reglas habituales compartidas de los diez primeros/el 15% superior; el puesto de memoria es descriptivo. El PyPy conservado aún no cumple la meta numérica temporal con 21/21 y mantiene su asterisco, mientras que el CPython sencillo admitido ya cubre la familia Python.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Todas las familias de lenguajes usan la misma política. La admisión habitual exige puestos compartidos entre los diez primeros o dentro del 15% superior en todas las métricas exigidas. Con memoria propia inferior a 1024 KB solo se exige tiempo; desde 1024 KB se exigen tiempo y memoria. Si hay 1–10 envíos ajenos en el compilador exacto, se sustituye la admisión por puesto por una referencia en posición min(3, número de rivales), ordenada por tiempo y luego memoria: se permite un 15% de regresión, con al menos un tick mostrado de margen temporal. Ni mejorar nuestra base un 30% ni una meta separada de primer puesto son reglas de admisión. Sin comparador, el resultado es desconocido y requiere evidencia cualitativa vinculada al fuente, no un puesto inventado. Se conservan los asteriscos existentes y los pares de Accepted.
 
 ## Soluciones
 

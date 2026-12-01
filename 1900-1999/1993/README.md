@@ -40,7 +40,9 @@ no space before the comma and one after it. Do not add punctuation.
 
 ## Checking
 
-Output is compared character by character, allowing only the final line ending to differ.
+The repository exact mode compares decoded output text after removing all whitespace only at the very end of the complete output, using output.rstrip() == expected.rstrip(). Every remaining character must match, including internal spaces, commas, capitalization and newlines. This is not token comparison.
+
+Historical validation records (preserved, not rerun for this documentation edit):
 
 - `1993_parsing_optimized.cpp` (G++ 13.2 x64): 102 repository cases; 112 additional source-bound comparisons.
 
@@ -124,11 +126,11 @@ Retain the same role-based parsing proof. Compact C++/Go keep spans in one bound
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 snapshot belongs to the historical comparisons above. Current admission uses the [shared rating criteria](../../RATING_CRITERIA.md) and the saved audit, without a submission-ID or date cutoff. Exclude other authors' times below 0.015 s before selecting cohorts; keep exactly 0.015 s and floor only our own time. Compare current compiler versions of the same language family, falling back to older versions only when the current cohort has no rivals. Historical time/memory pairs remain unchanged.
 
-`1993_parsing_optimized.java`: time place 2/65, memory place 5/65 in this comparable sample.
+`1993_parsing_optimized.java`: the saved audit records time rank 2/65 and memory rank 5/65. With our memory at 528 KB, only time is required, so rank 2 passes the shared ordinary top-ten/top-15% rules; memory rank is descriptive. The retained PyPy variant still misses the numerical time target at 21/21 and keeps its asterisk, while the admitted simple CPython source already covers the Python family.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+All language families use the same policy. Ordinary admission requires either shared ranks at most ten or ranks within the top 15% for every required metric. Our memory below 1024 KB makes time the only required metric; at 1024 KB or more, both time and memory count. When there are 1–10 rivals on the exact compiler, replace rank admission with reference position min(3, rival count), sorted by time then memory: allow 15% regression, with at least one displayed timer tick for time. A 30% improvement over our own base and a separate first-place target are not admission rules. A missing comparator is unknown and needs source-bound qualitative evidence rather than an invented rank. Existing asterisks and Accepted measurement pairs are preserved.
 
 ## Solutions
 
