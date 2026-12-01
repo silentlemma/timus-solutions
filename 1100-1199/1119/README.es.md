@@ -22,6 +22,9 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 `N M`, luego `K` y luego `K` líneas `x y` con las manzanas que se pueden
 cruzar.
 
+K es entero, 0<=K<=100. Cada x,y es entero y designa una manzana:
+1<=x<=N, 1<=y<=M. Se permite K=0.
+
 ## Salida
 
 La menor longitud en metros, redondeada.
@@ -61,6 +64,13 @@ larga. Se ordenan las manzanas y se halla la cadena más larga con la
 programación dinámica cuadrática de la subsecuencia creciente más larga;
 con `L` diagonales la longitud es `100·(N + M − 2L) + 100√2·L`. `O(K²)`.
 
+Las bases guardan O(K) pares y longitudes de cadena; memoria temporal
+o pila de ordenación cabe en O(K). Python añade conjunto sin duplicados
+y lista ordenada. Python/Rust retienen I bytes de entrada; Python
+añade tokens, así que se cuenta O(I). No hay tabla N×M de la cuadrícula.
+C++ optimizado reserva arreglos de 100 elementos para el máximo
+permitido; Java compacto aún retiene O(K) enteros y valores DP.
+
 Detalles a tener en cuenta:
 
 - dos manzanas en la misma fila o columna no pueden usarse ambas: la
@@ -81,8 +91,9 @@ La solución optimizada en C++ guarda las manzanas y las longitudes de las
 cadenas en arreglos fijos de 100 elementos en lugar de `vector`s e imprime
 la longitud con `printf("%.0f")` sin `std::round`: la longitud nunca está
 exactamente a mitad de camino entre dos enteros, ya que `100√2·L` es
-irracional para `L > 0`. El algoritmo es el mismo; la solución ocupa
-148 KB en lugar de 212 KB, con el mismo tiempo.
+irracional para `L > 0`.
+El algoritmo no cambia; C++ optimizado mide 0.015 s / 148 KB
+frente a 0.031 s / 212 KB de la base.
 
 La solución optimizada en Java lee la entrada en bloques de 1 KB y la
 analiza a mano en lugar de usar `Scanner`, y guarda cada casilla como un

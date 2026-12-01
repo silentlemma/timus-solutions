@@ -21,6 +21,9 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 `N M`, then `K`, then `K` lines `x y` with the blocks that can be crossed.
 
+K is an integer with 0<=K<=100. Each listed x,y is integral and
+identifies a grid block: 1<=x<=N, 1<=y<=M; K=0 is allowed.
+
 ## Output
 
 The shortest length in metres, rounded.
@@ -58,6 +61,13 @@ best walk uses the longest chain. Sort the blocks and find the longest
 chain with the quadratic DP of the longest increasing subsequence; with
 `L` diagonals the length is `100·(N + M − 2L) + 100√2·L`. `O(K²)`.
 
+The bases store O(K) block pairs and chain lengths; sort scratch or
+stack stays within O(K). Python additionally constructs a deduplication
+set/sorted list. Python/Rust retain I input bytes (Python also split
+tokens), so their total includes O(I). There is no N-by-M grid table.
+Optimized C++ reserves fixed 100-element arrays for the supported
+maximum; packed Java still retains O(K) integers and DP values.
+
 Pitfalls:
 
 - two blocks in the same row or column cannot both be used: the chain
@@ -75,9 +85,9 @@ diagonal, on every test and 60 random grids.
 The optimized C++ solution keeps the blocks and the chain lengths in fixed
 arrays of 100 elements instead of `vector`s and prints the length with
 `printf("%.0f")` without `std::round`: the length is never exactly halfway
-between two integers, since `100√2·L` is irrational for `L > 0`. The
-algorithm is the same; the solution takes 148 KB instead of 212 KB, with
-the same time.
+between two integers, since `100√2·L` is irrational for `L > 0`.
+The algorithm is unchanged; the actual optimized C++ pair is
+0.015 s / 148 KB versus 0.031 s / 212 KB for the base.
 
 The optimized Java solution reads the input in 1 KB blocks and parses it
 by hand instead of using `Scanner`, and stores each block as one number
