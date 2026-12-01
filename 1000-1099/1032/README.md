@@ -78,6 +78,12 @@ Walk through the numbers keeping the prefix sum modulo `N` and the first
 position where each remainder appeared (remainder 0 at position 0). The
 first repeated remainder gives the block. `O(N)`.
 
+The simple implementations retain `O(N)` values and first-seen remainders,
+including any copied witness or accumulated output. Python and Rust also
+read the complete input, adding `O(I)` storage for input preparation, where
+`I` is its byte length. Streaming input does not remove the `O(N)` values
+needed to print the witness.
+
 So the answer 0 is never needed.
 
 Pitfalls:
@@ -91,11 +97,17 @@ Pitfalls:
 
 `1032_prefix_sums_optimized.py`. Python keeps the first repeated prefix remainder modulo N. Store both first positions and read values in unsigned-short arrays; N<=10000, values<=15000 and the offset positions fit 16 bits. Zero marks unseen, and the empty prefix is pre-recorded. Equal remainders identify a contiguous witness whose sum is divisible by N. Print its length and values in chunks of at most 512, limiting temporary joined strings instead of building one complete witness string. Flush stdout before exiting inside main with both arrays still live. Time O(N), storage O(N) plus a bounded output chunk. The teaching solution remains unchanged.
 
-Exact-source Python 3.12 x64 Accepted #11327433: 0.078 s / 820 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/51, memory 1/51. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. Both metrics rank first, so the separate language target also passes; no asterisk. The previously documented optimized run #11310314 (Python 3.12 x64) was 0.109 s / 1068 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Python 3.12 x64 Accepted #11327433: 0.078 s / 820 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/51, memory 1/51. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. These are recorded places; current admission follows the shared criteria, with no separate first-place language target. The previously documented optimized run #11310314 (Python 3.12 x64) was 0.109 s / 1068 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
 - `1032_prefix_sums_optimized.py`: 0.078 s / 820 KB; retained teaching base `1032_prefix_sums.py`: 0.093 s / 2608 KB.
 
-The accepted base implementations [1032_prefix_sums.cpp](1032_prefix_sums.cpp), [1032_prefix_sums.go](1032_prefix_sums.go), [1032_prefix_sums.java](1032_prefix_sums.java), [1032_prefix_sums.rs](1032_prefix_sums.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The current cached audit qualifies the C++, Go and Rust bases, so their
+files can be reused. Java and Python use their distinct optimized sources
+for the fast set; their teaching bases remain available. Under the shared
+[rating criteria](../../RATING_CRITERIA.md), C++ uses time rank; Go uses
+the exact-compiler small-cohort reference on time and memory. Rust uses
+the exact-compiler small-cohort reference on time only. Optimized Java
+and Python are below 1 MiB and qualify by time rank alone.
 
 `1032_prefix_sums_optimized.java`. Java updates the prefix residue as values arrive. Zero means unseen in the first-position array; real positions are offset by one, with the empty prefix recorded initially. On the first repeated residue, output the intervening saved values directly through a bounded buffer. Equal residues make that segment sum divisible by N. This removes the array fill and the complete output builder while retaining O(N) time and O(N) storage.
 

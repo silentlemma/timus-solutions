@@ -78,6 +78,12 @@ Se recorren los números manteniendo la suma prefija módulo `N` y la primera
 posición en que apareció cada resto (el resto 0 en la posición 0). El primer
 resto repetido da el bloque. `O(N)`.
 
+Las bases guardan `O(N)` valores y primeras posiciones de restos,
+incluidas copias del testigo o salida acumulada. Python y Rust también
+leen toda la entrada, añadiendo `O(I)` para prepararla, siendo `I` su
+longitud en bytes. Leer en flujo no elimina los `O(N)` valores necesarios
+para imprimir el testigo.
+
 Así que la respuesta 0 nunca hace falta.
 
 Detalles a tener en cuenta:
@@ -91,11 +97,17 @@ Detalles a tener en cuenta:
 
 `1032_prefix_sums_optimized.py`. Python conserva el primer resto prefijo repetido módulo N. Guarda posiciones iniciales y valores en arreglos unsigned-short: N<=10000, valores<=15000 y posiciones desplazadas caben en 16 bits. Cero significa no visto y registra antes el prefijo vacío. Restos iguales dan un bloque contiguo cuya suma es divisible por N. Imprime longitud y valores en bloques de hasta 512, sin construir toda la cadena del testigo. Vacía stdout antes de salir dentro de main con ambos arreglos vivos. Tiempo O(N), espacio O(N) más bloque de salida acotado. La base didáctica no cambia.
 
-Accepted exacto Python 3.12 x64 #11327433: 0.078 s / 820 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/51, memoria 1/51. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Ambas métricas son primeras; cumple también la meta propia del lenguaje, sin asterisco. El registro optimizado documentado antes #11310314 (Python 3.12 x64) era 0.109 s / 1068 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Python 3.12 x64 #11327433: 0.078 s / 820 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/51, memoria 1/51. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Son puestos registrados; la admisión actual usa los criterios compartidos, sin meta separada de primer puesto por lenguaje. El registro optimizado documentado antes #11310314 (Python 3.12 x64) era 0.109 s / 1068 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
 - `1032_prefix_sums_optimized.py`: 0.078 s / 820 KB; base didáctica conservada `1032_prefix_sums.py`: 0.093 s / 2608 KB.
 
-Las implementaciones base aceptadas [1032_prefix_sums.cpp](1032_prefix_sums.cpp), [1032_prefix_sums.go](1032_prefix_sums.go), [1032_prefix_sums.java](1032_prefix_sums.java), [1032_prefix_sums.rs](1032_prefix_sums.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La auditoría actual en caché confirma las bases C++, Go y Rust, cuyos
+archivos se reutilizan. Java y Python cubren el conjunto rápido con fuentes
+optimizados distintos; conservan las bases didácticas. Según los
+[criterios compartidos](../../RATING_CRITERIA.md), C++ usa puesto de tiempo;
+Go compara tiempo y memoria con la referencia de muestra pequeña del
+compilador exacto, y Rust solo tiempo con esa referencia. Java y Python
+optimizados, inferiores a 1 MiB, cumplen por puesto de tiempo.
 
 `1032_prefix_sums_optimized.java`. Java actualiza el residuo del prefijo conforme llegan los valores. En el arreglo de primeras posiciones, cero significa no visto; las posiciones reales se guardan desplazadas en uno, y el prefijo vacío se registra al comienzo. Al repetirse un residuo, imprime directamente los valores intermedios guardados con un búfer acotado. La igualdad de residuos hace que la suma del segmento sea divisible por N. Se eliminan el relleno del arreglo y el constructor de toda la salida, manteniendo O(N) tiempo y espacio.
 
