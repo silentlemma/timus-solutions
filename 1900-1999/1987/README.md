@@ -37,22 +37,32 @@ Outputs are compared token by token.
 Input:
 
 ```
-3
-2 10
-2 3
-5 7
-11
+6
+3 22
+3 8
+5 8
+11 19
+13 16
+25 29
+18
 1
-2
 3
 4
 5
-6
-7
+8
 8
 9
-10
 11
+13
+16
+17
+19
+20
+22
+23
+25
+29
+30
 ```
 
 Output:
@@ -61,13 +71,20 @@ Output:
 -1
 2
 2
-1
 3
 3
 3
 1
+4
+5
+5
+4
+4
 1
 1
+-1
+6
+6
 -1
 ```
 
@@ -100,10 +117,7 @@ among all intervals, not only among an arbitrary subset. Distinct nested
 intervals have strictly different lengths, making the shortest covering
 choice unique.
 
-For the example, points 2 and 3 belong to interval 2. Point 4 is outside
-that inner interval but inside interval 1. Points 5–7 belong to interval
-3, while 8–10 return interval 1. Points 1 and 11 are uncovered. These
-are exactly the eleven output lines.
+In the own example, points 3 and 4 select interval 2. Point 5 and both queries at 8 select interval 3, including its shared right endpoint. Point 9 and points 20, 22 fall back to interval 1. Points 11, 17, 19 select interval 4, while 13 and 16 select interval 5. Points 25 and 29 select the separate interval 6. Points 1, 23 and 30 are uncovered. These give the eighteen output lines.
 
 Each interval is pushed at most once and popped at most once across both
 cleanup loops. The interval pointer only advances, so total time is

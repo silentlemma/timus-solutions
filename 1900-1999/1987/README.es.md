@@ -36,22 +36,32 @@ Las salidas se comparan token a token.
 Entrada:
 
 ```
-3
-2 10
-2 3
-5 7
-11
+6
+3 22
+3 8
+5 8
+11 19
+13 16
+25 29
+18
 1
-2
 3
 4
 5
-6
-7
+8
 8
 9
-10
 11
+13
+16
+17
+19
+20
+22
+23
+25
+29
+30
 ```
 
 Salida:
@@ -60,13 +70,20 @@ Salida:
 -1
 2
 2
-1
 3
 3
 3
 1
+4
+5
+5
+4
+4
 1
 1
+-1
+6
+6
 -1
 ```
 
@@ -96,10 +113,7 @@ cubren el punto permanecen en la cadena, así que la cima es óptima entre
 todos. Intervalos anidados distintos tienen longitudes estrictamente
 diferentes y la respuesta más corta es única.
 
-En el ejemplo, los puntos 2 y 3 corresponden al intervalo 2; el punto 4
-vuelve al exterior 1. Los puntos 5–7 corresponden al intervalo 3 y 8–10
-vuelven al 1. Los puntos 1 y 11 no están cubiertos. Esto produce las
-once líneas indicadas.
+En el ejemplo propio, los puntos 3 y 4 seleccionan el intervalo 2. El punto 5 y las dos consultas en 8 seleccionan el 3, incluido su extremo derecho compartido. El punto 9 y los puntos 20, 22 vuelven al 1. Los puntos 11, 17, 19 seleccionan el 4, mientras que 13 y 16 seleccionan el 5. Los puntos 25 y 29 seleccionan el intervalo separado 6. Los puntos 1, 23 y 30 quedan descubiertos. Esto produce las dieciocho líneas de salida.
 
 Cada intervalo entra una vez como máximo y sale una vez como máximo
 entre ambos bucles de limpieza. El puntero solo avanza: tiempo total
