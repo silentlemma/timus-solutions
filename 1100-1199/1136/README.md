@@ -72,6 +72,14 @@ order is then a recursive walk: right wing, left wing, chairman.
 Each insertion walks down from the root. On a chain of 3000 members that
 is up to 3000 steps, about 4.5 million in all: `O(N^2)`, still fast.
 
+The simple sources store the N input values and three N-entry tree
+arrays. Their recursive output walk uses O(H) call frames, H<=N, so
+auxiliary algorithmic storage is O(N), not constant. Retained answer
+values/text add O(N) at the five-digit value bound; Python/Rust also
+retain I input bytes (Python split tokens/copies included). Optimized
+versions keep O(N) child arrays and explicit stack state instead of
+recursive calls; retained input/output bytes remain additional storage.
+
 Pitfalls:
 
 - the tree can be a chain 3000 deep, and so is the recursion of the walk;
@@ -105,7 +113,13 @@ explicit stack produces without recursion. The children are indexed by
 the position in the input; Go also parses the input by hand. C++ needs
 188 KB instead of 348 KB and Go 1052 KB instead of 2200 KB, both with
 the same time; Python needs 0.078 s instead of 0.500 s and 1028 KB
-instead of 1508 KB. Java and Rust have only the simple solutions.
+instead of 1508 KB. Java reuses its qualifying simple source without an identical copy.
+Rust also has the separate O(N) monotone-stack reconstruction
+`1136_dfs_trees.rs` described above; its O(N²) insertion source
+`1136_trees.rs` remains the teaching version. All nine source-bound
+cache entries qualify under the shared [rating criteria](../../RATING_CRITERIA.md);
+Go/Python compare both small-cohort metrics, the others time only
+below 1 MiB.
 
 ## Language notes
 

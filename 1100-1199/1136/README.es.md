@@ -73,6 +73,14 @@ recorrido recursivo: ala derecha, ala izquierda, presidente.
 Cada inserción baja desde la raíz. En una cadena de 3000 miembros son
 hasta 3000 pasos, unos 4,5 millones en total: `O(N^2)`, aún rápido.
 
+Las bases guardan N valores y tres arreglos de árbol de N entradas.
+El recorrido recursivo usa O(H) marcos, H<=N: espacio algorítmico
+auxiliar O(N), no constante. Valores/texto retenidos de respuesta
+añaden O(N) con la cota de cinco cifras; Python/Rust guardan también
+I bytes de entrada (tokens/copias split en Python). Las optimizadas
+usan O(N) arreglos de hijos y pila explícita en vez de llamadas;
+bytes retenidos de entrada/salida se cuentan aparte.
+
 Detalles a tener en cuenta:
 
 - el árbol puede ser una cadena de profundidad 3000, y la recursión del
@@ -107,8 +115,12 @@ que una segunda pila explícita produce sin recursión. Los hijos se indexan
 por la posición en la entrada; Go además analiza la entrada a mano. C++
 ocupa 188 KB en lugar de 348 KB y Go 1052 KB en lugar de 2200 KB, ambos
 con el mismo tiempo; Python tarda 0.078 s en lugar de 0.500 s y ocupa
-1028 KB en lugar de 1508 KB. Java y Rust solo tienen las soluciones
-sencillas.
+1028 KB en lugar de 1508 KB. Java reutiliza su fuente simple apto sin copia idéntica. Rust también
+tiene la reconstrucción lineal por pila monótona `1136_dfs_trees.rs`
+explicada arriba; la inserción O(N²) `1136_trees.rs` sigue didáctica.
+Los nueve fuentes exactos de caché cumplen los
+[criterios compartidos](../../RATING_CRITERIA.md): Go/Python comparan
+ambas métricas pequeñas, los demás solo tiempo bajo 1 MiB.
 
 ## Notas por lenguaje
 
