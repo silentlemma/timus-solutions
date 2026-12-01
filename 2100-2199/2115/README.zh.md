@@ -24,13 +24,7 @@
 
 ## 评测方式
 
-检查必需判定，或执行所给不同的从 1 开始的位置交换，验证任一方向单调；
-允许不同正确交换。五份选定程序各在目标环境通过 15 个仓库输入及 100 个额外输入。
-重读全部 500 份额外输出和退出码，用独立排序目标检查器验证，不用逆序边界规则。
-所选精确 Python 另在主机运行 10876 次：长度 1..8 的全部 9840 个
-`{0,1,10⁹}` 数组、1000 随机、重复端点和长度 99999/100000 构造，含长单行、
-多行词和 EOF。这些主机次数不计为原生运行。五份快速源码和三份格式化修订各有
-对应精确字节的 Accepted。
+自定义checker按空白切分大小写敏感词元。`Nothing to do here`／`No hope`必须与所需判定词元一致；`Yes`恰好3词元：Yes和两个不同的十进制1..n编号。执行交换并检查完整序列任一方向单调。编号可反序，任意正确交换均可，样例只是一种。输入及应有判定另行验证，不盲信参考交换。
 
 ## 样例
 
@@ -39,8 +33,8 @@
 输入：
 
 ```
-3
-150 160 170
+5
+9 9 4 1 1
 ```
 
 输出：
@@ -54,8 +48,8 @@ Nothing to do here
 输入：
 
 ```
-4
-140 160 150 170
+6
+0 3 1 3 4 9
 ```
 
 输出：
@@ -70,11 +64,9 @@ Yes
 基础版排序副本得到不递减目标，再反转得到不递增目标。若原数组等于任一目标，
 无需操作。否则逐个目标找不同位置：一次交换只改两处，故必须恰有两个差异 i,j，且
 `a[i]=target[j]`、`a[j]=target[i]`。这也充分，因为其余位置已相同。尝试两目标
-即完备。时间 `O(n log n)`，数组 `O(n)`，另计保留的输入。
+即完备。
 
-五份排序算法都保留。Go、Python 字节不变；C++、Java、Rust 只采用仓库格式器
-的精确输出，各有新的独立 Accepted。格式化前字节保存在本地发布备份；表中指标
-属于实际源码字节。
+设I为输入字节，C++／Go／Python／Rust排序时间O(I+n*log(n+1))，数组O(n)加保留输入。Java8原始long[]用双轴快排，保守最坏界O(I+n²)，不能统一保证O(n log n)；平衡情形O(n log n)。[Java8说明](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-long:A-)不承诺普遍最坏界；也检查固定OpenJDK8u504字节码，long[]递归划分无heap/depth回退。目标、可能归并缓冲、递归空间均被O(n)覆盖。此限制不影响线性Java。
 
 ## 优化解法
 
@@ -96,23 +88,15 @@ Go、Rust 还保留全部输入，Python split 可暂留整行词；必须计入
 称整个程序常数空间。C++ 用字节缓冲加一个 32 位向量，Java 一个 int 数组，
 Python `array('i')` 代替装箱整数列表。不构建排序或反转目标。
 
-相对当前同语言 Accepted 排序基础版：C++ 时间 0.109→0.015 s（少 86.2%），
-内存 2532→520 KB（少 79.5%）。Go 时间 0.140→0.046 s（少 67.1%），
-内存 5696→4052 KB 只少 28.9%，故按时间准入。Java 内存 3644→848 KB
-少 76.7%。Rust 内存 3504→2140 KB 少 38.9%；0.062→0.046 s 仅一个
-计时单位，不作加速证据。Python 内存 15740→8564 KB 少 45.6%，但时间
-0.140→0.203 s 反而多 45.0%；按内存准入，保留未达排名目标的星号。
+当前成对Accepted不变：C++0.109→0.015s／2532→520KB；Go0.140→0.046s／5696→4052KB；Java0.140→0.125s／3644→848KB；Rust0.062→0.046s／3504→2140KB；Python0.140→0.203s／15740→8564KB。这是速度／内存取舍实测，不按改善30%或任一改善项准入。线性Python实测更慢，单独内存下降不够当前统一标准。
+
+[统一标准](../../RATING_CRITERIA.md)：普通top10或top15%，同值同名次、百分比向上。精确编译器1–10外部对手改用第1／2／3参考、15%且至少一刻度替代排名。我方内存<1024KB免比内存，否则两项；选群体前排除自己及外部<0.015s，仅抬我方更小值。无另行第一名、改善30%或ID／日期条件。线性C++520KB仅时间1/74，Java848KB仅时间1/25。Go有1位精确1.14对手#10538001，0.093s/7724KB，门限0.109s/8882.60KB。线性0.046s/4052KB两项通过；排序0.140s/5696KB时间失败。确有可比较对手。
 
 ## 各语言说明
 
-线性方法是不同算法，命名 `two_pointers`，与简单 `sorting` 并存。C++、
-Python 选择更强的009批次 Accepted 修订，先前002同名候选只留在本地快照、
-报告中，不建公开重复文件。
+`sorting`与线性`two_pointers`是不同算法，均保留。上面端点必要充分证明覆盖双方向及等值段；验证整个数组，失败交换恢复。0..10⁹及负向值适合有符号32位；Java StreamTokenizer输入≤10⁹在double中精确，先转long。线性C++／Java缓冲4096字节；Go／Rust全输入O(I+n)；Python用array('i')但可临时保留整行split，O(W+n)，W最长行字节。基础Python／Rust也全输入O(I+n)，排序C++／Go／Java保留O(n)数组及有界读入。线性全时间O(I+n)，额外扫描状态O(1)不代表总空间常数。自编例9,9,4,1,1已非递增；0,3,1,3,4,9交换2↔3得0,1,3,3,4,9。
 
-C++、Java、Go、Rust 达当前目标；Go、Rust 无符合条件的其他作者，只有形式
-覆盖，不证明竞争优势。CPython 3.12 在样本中内存第一、时间第17，保留星号。
-有新格式化 Accepted 的原生基础版，比较均用新指标，绝不把旧指标贴到新字节。
-覆盖完整范围，含 n=1、全相等、零及 10⁹。
+Rust当前1.75无对手，但旧1.25／1.45／1.58共5位。明确所有版本回退用普通名次，非精确稀疏门限：线性时间3/6、内存2/6两项过；排序5/6、5/6也过。当前Python族31对手，其中13个精确CPython3.12：线性时间25/32失败、内存1/32通过，星号保留。排序Python时间3/32、内存5/32两项过，复用它覆盖快速集合而不复制。C++排序43/74时间、42/74内存仍作教学；Java排序1/25、2/25两项过。无需定性批准。十个文件均有已核实Accepted，字节及成对指标不变。
 
 ## 解答
 
@@ -120,20 +104,20 @@ C++、Java、Go、Rust 达当前目标；Go、Rust 无符合条件的其他作�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2115_sorting.cpp](2115_sorting.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.109 s | 2532 KB | 11308132 |
-| [2115_sorting.go](2115_sorting.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.140 s | 5696 KB | 11294785 |
-| [2115_sorting.java](2115_sorting.java) | Java 1.8 | sorting | O(n log n) | AC | 0.140 s | 3644 KB | 11308139 |
-| [2115_sorting.py](2115_sorting.py) | Python 3.12 x64 | sorting | O(n log n) | AC | 0.140 s | 15740 KB | 11294788 |
-| [2115_sorting.rs](2115_sorting.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.062 s | 3504 KB | 11308149 |
+| [2115_sorting.cpp](2115_sorting.cpp) | G++ 13.2 x64 | sorting | O(I+n*log(n+1)) | AC | 0.109 s | 2532 KB | 11308132 |
+| [2115_sorting.go](2115_sorting.go) | Go 1.14 x64 | sorting | O(I+n*log(n+1)) | AC | 0.140 s | 5696 KB | 11294785 |
+| [2115_sorting.java](2115_sorting.java) | Java 1.8 | sorting | O(I+n²) | AC | 0.140 s | 3644 KB | 11308139 |
+| [2115_sorting.py](2115_sorting.py) | Python 3.12 x64 | sorting | O(I+n*log(n+1)) | AC | 0.140 s | 15740 KB | 11294788 |
+| [2115_sorting.rs](2115_sorting.rs) | Rust 1.75 x64 | sorting | O(I+n*log(n+1)) | AC | 0.062 s | 3504 KB | 11308149 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2115_two_pointers.cpp](2115_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(n) | AC | 0.015 s | 520 KB | 11308152 |
-| [2115_two_pointers.go](2115_two_pointers.go) | Go 1.14 x64 | two_pointers | O(n) | AC | 0.046 s | 4052 KB | 11307992 |
-| [2115_two_pointers.java](2115_two_pointers.java) | Java 1.8 | two_pointers | O(n) | AC | 0.125 s | 848 KB | 11307994 |
-| [2115_two_pointers.py](2115_two_pointers.py) \* | Python 3.12 x64 | two_pointers | O(n) | AC | 0.203 s | 8564 KB | 11308151 |
-| [2115_two_pointers.rs](2115_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(n) | AC | 0.046 s | 2140 KB | 11307999 |
+| [2115_two_pointers.cpp](2115_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(I+n) | AC | 0.015 s | 520 KB | 11308152 |
+| [2115_two_pointers.go](2115_two_pointers.go) | Go 1.14 x64 | two_pointers | O(I+n) | AC | 0.046 s | 4052 KB | 11307992 |
+| [2115_two_pointers.java](2115_two_pointers.java) | Java 1.8 | two_pointers | O(I+n) | AC | 0.125 s | 848 KB | 11307994 |
+| [2115_two_pointers.py](2115_two_pointers.py) \* | Python 3.12 x64 | two_pointers | O(I+n) | AC | 0.203 s | 8564 KB | 11308151 |
+| [2115_two_pointers.rs](2115_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(I+n) | AC | 0.046 s | 2140 KB | 11307999 |
 
 \* 已接受；尚未达到排名目标，此版本仍可继续优化。

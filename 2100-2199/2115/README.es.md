@@ -26,17 +26,7 @@ Si no existe, imprime `No hope`.
 
 ## Evaluación
 
-Se comprueba el veredicto obligatorio, o se aplica el intercambio de
-dos posiciones distintas desde 1 y se verifica cualquiera de los órdenes.
-Distintos intercambios válidos se aceptan. Cada programa elegido pasó 15
-entradas del repositorio y 100 extra en su entorno objetivo. Se releyeron
-las 500 salidas extra y códigos con un checker independiente de objetivos
-ordenados, sin la regla de fronteras de inversión. El Python exacto
-seleccionado ejecutó además 10876 entradas anfitrionas: todos los 9840
-arrays de longitudes 1..8 sobre `{0,1,10⁹}`, 1000 aleatorios, extremos
-duplicados y casos de 99999/100000, con línea larga, tokens multilínea y
-EOF. No son ejecuciones nativas. Las cinco fuentes rápidas y tres revisiones
-de formato tienen Accepted de sus bytes exactos.
+Checker propio divide por blanco en tokens sensibles a mayúsculas. Para `Nothing to do here`/`No hope` exige secuencia del veredicto requerido. Para `Yes`,exactamente 3 tokens:Yes y dos índices decimales distintos 1..n. Aplica intercambio y comprueba TODO el orden creciente o decreciente. Índices invertidos y otra solución válida aceptados;ejemplo solo muestra una. Se validan entradas/veredictos independientemente,no se confía sin más en intercambio de referencia.
 
 ## Ejemplos
 
@@ -45,8 +35,8 @@ de formato tienen Accepted de sus bytes exactos.
 Entrada:
 
 ```
-3
-150 160 170
+5
+9 9 4 1 1
 ```
 
 Salida:
@@ -60,8 +50,8 @@ Nothing to do here
 Entrada:
 
 ```
-4
-140 160 150 170
+6
+0 3 1 3 4 9
 ```
 
 Salida:
@@ -78,13 +68,9 @@ su inversa es el no creciente. Coincidir con uno implica no cambiar nada.
 Si no, se enumeran diferencias con cada objetivo. Un intercambio solo
 cambia dos posiciones: deben ser exactamente i,j y cumplir
 `a[i]=target[j]`, `a[j]=target[i]`. También es suficiente, pues el resto
-ya coincide. Probar ambos objetivos es completo. Tiempo `O(n log n)`,
-arrays `O(n)` más la entrada retenida.
+ya coincide. Probar ambos objetivos es completo.
 
-Se conservan las cinco ordenaciones. Go y Python quedan idénticos;
-C++, Java y Rust solo reciben la salida exacta del formateador, cada uno
-con nuevo Accepted propio. Los bytes anteriores quedan en copias locales
-de publicación. Cada métrica corresponde a los bytes reales.
+Sea I bytes,C++/Go/Python/Rust con sorting toman O(I+n*log(n+1)),O(n)arrays más entrada retenida. Java 8 long[] primitivo usa quicksort doble pivote:cota conservadora peor O(I+n²),sin prometer universal O(n log n);caso equilibrado O(n log n). [Nota Java 8](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-long:A-) no garantiza universal peor caso. Bytecode OpenJDK 8 u 504 fijado también revisado:long[] divide recursivamente sin fallback heap/profundidad. Arrays,workspace posible de mezcla y pila cubiertos por O(n). No afecta Java lineal.
 
 ## Soluciones optimizadas
 
@@ -115,27 +101,15 @@ Ese espacio cuenta, no es constante. C++ usa búfer de bytes y un vector
 de 32 bits; Java un int[]; Python `array('i')` en vez de enteros objeto.
 No se construyen objetivos ordenados o invertidos.
 
-Frente a las bases Accepted actuales: C++ 0,109→0,015 s (86,2% menos)
-y 2532→520 KB (79,5% menos). Go 0,140→0,046 s (67,1% menos); memoria
-5696→4052 KB solo baja 28,9%, así que se admite por tiempo. Java baja
-3644→848 KB (76,7%). Rust baja 3504→2140 KB (38,9%); 0,062→0,046 s
-es una unidad del reloj, sin usarla como prueba de aceleración. Python
-baja 15740→8564 KB (45,6%), pero sube 0,140→0,203 s (45,0% peor).
-Se admite por memoria y conserva el asterisco de ranking pendiente.
+Pares Accepted actuales intactos:C++0.109→0.015 s/2532→520 KB;Go 0.140→0.046 s/5696→4052 KB;Java 0.140→0.125 s/3644→848 KB;Rust 0.062→0.046 s/3504→2140 KB;Python 0.140→0.203 s/15740→8564 KB. Son observaciones de compromiso,no admisión por mejorar 30%ni por cualquier métrica mejorada. Python lineal es más lento aquí;reducir memoria sola NO cumple criterio común.
+
+[Criterios comunes](../../RATING_CRITERIA.md):top 10 Otop 15% ordinario,empates comparten puesto,porcentaje arriba.1–10 rivales EXACTOS SUSTITUYEN puestos por referencia 1/2/3,15% y mínimo tic. Nuestra memoria<1024 KB exime memoria,si no AMBAS. Excluir autor/externos<0.015 s ANTES de cohorte;elevar solo propios menores. Sin primer puesto/mejora 30%/IDfecha separados. C++lineal 520 KBsolo tiempo 1/74,Java 848 KBsolo tiempo 1/25. Go UNrival exacto 1.14#10538001 a 0.093 s/7724 KB da 0.109 s/8882.60 KB. Lineal 0.046 s/4052 KBpasa AMBAS,sorting 0.140 s/5696 KBfalla tiempo. Hay comparación real,no ausencia formal de rivales.
 
 ## Notas por lenguaje
 
-Es otro algoritmo lineal: se llama `two_pointers` junto al sencillo
-`sorting`. Se eligen las revisiones Accepted más fuertes C++ y Python de
-009; las anteriores de 002 con los mismos nombres propuestos solo quedan
-en instantáneas e informes locales, sin duplicados públicos.
+Son algoritmos distintos:`sorting` y `two_pointers` lineal quedan juntos. Prueba de extremos necesaria/suficiente arriba cubre ambos sentidos/rachas iguales;validar array ENTERO y restaurar intento fallido. Alturas 0..10⁹y sus negaciones caben 32 bits con signo;Java StreamTokenizer≤10⁹exacto double ANTES de long. C++/Java lineales buffers 4096 bytes;Go/Rust guardan toda entrada O(I+n);Python array('i') puede retener split de línea completa O(W+n),Wmáximos bytes por línea. Bases Python/Rust también O(I+n),C++/Go/Java sorting O(n)arrays con entrada acotada. Lineales tiempo O(I+n),estado de búsqueda O(1)NOespacio total constante. Ejemplos propios 9,9,4,1,1 ya decreciente;0,3,1,3,4,9 se arregla 2↔3 en 0,1,3,3,4,9.
 
-C++, Java, Go y Rust cumplen el perfil actual; Go y Rust no tienen otros
-autores elegibles: cobertura formal, no superioridad demostrada. CPython
-3.12 es primero en memoria y 17.º en tiempo, con asterisco. Las comparaciones
-nativas usan bases recién aceptadas tras formato cuando corresponde,
-sin atribuir métricas antiguas a bytes nuevos. Se cubre todo el dominio,
-incluidos n=1, todos iguales, cero y 10⁹.
+Rust sin actuales 1.75 pero CINCO antiguos 1.25/1.45/1.58:fallback explícito todas versiones usa puestos ordinarios,no topes escasos exactos. Lineal 3/6 tiempo,2/6 memoria pasa AMBAS;sorting 5/6,5/6 también. Familia Python actual 31 rivales,incluidos 13 exactosCPython 3.12:lineal tiempo 25/32 FALLA,memoria 1/32 pasa,conserva estrella. Sorting Python 3/32 tiempo,5/32 memoria pasa AMBAS y cubre rápida sin duplicación. C++sorting 43/74 tiempo 42/74 memoria queda didáctica.Java sorting 1/25,2/25 pasa AMBAS.Sin aprobación cualitativa.Los diez fuentes tienen Accepted verificado,sin cambios de bytes ni pares métricos.
 
 ## Soluciones
 
@@ -143,20 +117,20 @@ incluidos n=1, todos iguales, cero y 10⁹.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2115_sorting.cpp](2115_sorting.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.109 s | 2532 KB | 11308132 |
-| [2115_sorting.go](2115_sorting.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.140 s | 5696 KB | 11294785 |
-| [2115_sorting.java](2115_sorting.java) | Java 1.8 | sorting | O(n log n) | AC | 0.140 s | 3644 KB | 11308139 |
-| [2115_sorting.py](2115_sorting.py) | Python 3.12 x64 | sorting | O(n log n) | AC | 0.140 s | 15740 KB | 11294788 |
-| [2115_sorting.rs](2115_sorting.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.062 s | 3504 KB | 11308149 |
+| [2115_sorting.cpp](2115_sorting.cpp) | G++ 13.2 x64 | sorting | O(I+n*log(n+1)) | AC | 0.109 s | 2532 KB | 11308132 |
+| [2115_sorting.go](2115_sorting.go) | Go 1.14 x64 | sorting | O(I+n*log(n+1)) | AC | 0.140 s | 5696 KB | 11294785 |
+| [2115_sorting.java](2115_sorting.java) | Java 1.8 | sorting | O(I+n²) | AC | 0.140 s | 3644 KB | 11308139 |
+| [2115_sorting.py](2115_sorting.py) | Python 3.12 x64 | sorting | O(I+n*log(n+1)) | AC | 0.140 s | 15740 KB | 11294788 |
+| [2115_sorting.rs](2115_sorting.rs) | Rust 1.75 x64 | sorting | O(I+n*log(n+1)) | AC | 0.062 s | 3504 KB | 11308149 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2115_two_pointers.cpp](2115_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(n) | AC | 0.015 s | 520 KB | 11308152 |
-| [2115_two_pointers.go](2115_two_pointers.go) | Go 1.14 x64 | two_pointers | O(n) | AC | 0.046 s | 4052 KB | 11307992 |
-| [2115_two_pointers.java](2115_two_pointers.java) | Java 1.8 | two_pointers | O(n) | AC | 0.125 s | 848 KB | 11307994 |
-| [2115_two_pointers.py](2115_two_pointers.py) \* | Python 3.12 x64 | two_pointers | O(n) | AC | 0.203 s | 8564 KB | 11308151 |
-| [2115_two_pointers.rs](2115_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(n) | AC | 0.046 s | 2140 KB | 11307999 |
+| [2115_two_pointers.cpp](2115_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(I+n) | AC | 0.015 s | 520 KB | 11308152 |
+| [2115_two_pointers.go](2115_two_pointers.go) | Go 1.14 x64 | two_pointers | O(I+n) | AC | 0.046 s | 4052 KB | 11307992 |
+| [2115_two_pointers.java](2115_two_pointers.java) | Java 1.8 | two_pointers | O(I+n) | AC | 0.125 s | 848 KB | 11307994 |
+| [2115_two_pointers.py](2115_two_pointers.py) \* | Python 3.12 x64 | two_pointers | O(I+n) | AC | 0.203 s | 8564 KB | 11308151 |
+| [2115_two_pointers.rs](2115_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(I+n) | AC | 0.046 s | 2140 KB | 11307999 |
 
 \* Aceptada; aún no cumple el objetivo de clasificación. Puede optimizarse más.
