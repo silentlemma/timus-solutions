@@ -2,7 +2,7 @@
 
 Mode 1: a short strip whose length is a power of two. Mode 2: the longest
 strip of length 2^18 at random. Mode 3: a long strip of mostly one colour.
-Mode 4: the longest strip, 5 * 10^5, which folds only twice.
+Mode 4: the longest strip, 5 * 10^5, which folds five times.
 Mode 5: a random strip of length 3 * 2^17, ending at odd length after 17 folds.
 """
 

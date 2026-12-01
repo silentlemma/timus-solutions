@@ -19,7 +19,7 @@ empate. ¿Quién gana con juego óptimo? Los límites son 2 segundos y
 
 ## Entrada
 
-n ≤ 5·10⁵ y después las dos caras como cadenas de A y B.
+Primera línea: entero n,1 ≤ n ≤ 500000. Las dos líneas siguientes tienen exactamente n letras mayúsculas A/B cada una. Posiciones verticalmente correspondientes son caras opuestas de la MISMA casilla; la segunda fila no está invertida inicialmente.
 
 ## Salida
 
@@ -27,7 +27,7 @@ n ≤ 5·10⁵ y después las dos caras como cadenas de A y B.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el espacio en blanco final. Conserva los espacios significativos, los saltos de línea, las mayúsculas y la puntuación.
+Comparación local exacta: run_tests.same compara textos COMPLETOS real y esperado tras rstrip(). Solo ignora espacio blanco al final de toda la salida. Mayúsculas, espacios iniciales/interiores y salida extra importan. Imprimir Alice, Bob o Draw. Tira inicial impar incluso uniforme empata: solo se comprueba victoria DESPUÉS de un pliegue legal.
 
 ## Ejemplos
 
@@ -37,8 +37,8 @@ Entrada:
 
 ```
 4
-BBAA
-BABB
+BBAB
+BBBA
 ```
 
 Salida:
@@ -52,9 +52,9 @@ Bob
 Entrada:
 
 ```
-3
-AAA
-BBB
+5
+ABABA
+BABAB
 ```
 
 Salida:
@@ -68,9 +68,9 @@ Draw
 Entrada:
 
 ```
-2
-AA
-BB
+6
+AAAAAA
+BABABB
 ```
 
 Salida:
@@ -96,8 +96,9 @@ más favorable a su bando, parando en cuanto una jugada gana. El
 nivel k tiene a lo sumo 2ᵏ tiras de longitud n / 2ᵏ, así que el trabajo
 es O(n log n).
 
-En el primer ejemplo los dos dobleces de Alice dejan tiras que Bob dobla
-en B/B, así que gana Bob.
+Primer ejemplo propio: elegir arriba produce BB/BA, abajo AB/BB. Bob puede elegir la cara uniforme BB en ambos y ganar. Segundo: longitud 5 impide primer pliegue, Draw. Tercero: Alice elige cara uniforme A y vence tras primer pliegue con longitud 3.
+
+Sea d el exponente de 2 en n, máximo número de pliegues legales; n≤500000 implica d≤18, máximo 19 estados con raíz. Con I bytes de entrada, bases y C++/Go/Rust por tramos toman O(I+n*(1+d)), por tanto O(I+n*log(n)); copias/escaneos suman O(n) por nivel. Longitudes copiadas en una ruta forman suma geométrica: espacio auxiliar base O(n), no O(n*log(n)); Python/Rust sencillo además retienen O(I) entrada completa. Tramos guardan caras O(n) y pila O(d). Java rápida construye dos prefijos, O(n) nodos con prueba uniforme O(1): O(I+n) tiempo y O(n) espacio. Cota de peor caso; cortes tempranos reducen visitas. Modo 4 generador:n=500000=15625*2^5 permite CINCO pliegues, no dos.
 
 ## Soluciones optimizadas
 
@@ -109,15 +110,15 @@ C++, Go y Rust representan cada cara mediante un tramo de la tira original y un 
 
 El envío aceptado en Rust 1.75 x64 tarda 0.046 s frente a 0.015 s de la base y usa 1 152 KB frente a 2132 KB.
 
-Las implementaciones base aceptadas [2104_games.java](2104_games.java), [2104_games.py](2104_games.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Cobertura actual distingue didácticos de aprobados. Java usa 2104_games_optimized.java:tiempo 5/27 y memoria 1/27 cumplen top 10; base tiempo 5/27 pero memoria 24/27 falla, se quita estrella didáctica. Python tiene 4 rivales EXACTOS CPython 3.12:TERCERO#10587512 a 0.671 s/47528 KB da topes 0.77165 s/54657.20 KB; archivo único sencillo/rápido 0.265 s/3968 KB pasa AMBAS sin estrella ni copia. C++ rápido tiempo 1/46 y memoria 2/46 pasa; base tiempo 23/46 y memoria 12/46 falla. Go tiene 2 rivales EXACTOS:SEGUNDO#10537351 a 0.906 s/5832 KB da topes 1.04190 s/6706.80 KB; rápido 0.015 s/1896 KB pasa AMBAS, base 0.046 s/8076 KB falla memoria pese tiempo 1/3. Rust tiene CERO rivales incluso con todas las versiones: rango numérico DESCONOCIDO. Su base intacta se cubre por revisión individual frente al C++ rápido Accepted intacto; Rust rápido distinto conserva marcador previo de rango desconocido, no fallo medido.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Conserva los algoritmos didácticos. Las filas básicas revalidadas usan sus nuevas métricas e IDs de Accepted de fuente exacta; estas pruebas no cuentan como optimizaciones.
+[Criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% ordinario, empates comparten puesto y porcentaje redondea arriba.1–10 rivales del compilador EXACTO SUSTITUYEN puestos por referencia 1/2/3,margen 15% y mínimo un tic. Nuestra memoria<1024 KB exime memoria; si no, ambas. Aquí todas las filas usan al menos 1024 KB, por tanto AMBAS. Excluir autor propio y tiempos externos bajo 0.015 s ANTES de cohorte; elevar solo nuestros inferiores al mínimo. Sin primer puesto separado, alternativa de mejora 30% ni corteID/fecha. Conservar pares Accepted y bases significativas. Input/Checking completos nuevos requieren renovar revisión individual Rust; rango numérico sigue desconocido.
+
+Java rápida llama nextInt y read directamente; sus helpers genéricos token/line/output no usados no guardan todas las filas. Prefijos O(n), rangos orientados y búfer 1024 bytes. C++ string_view, Go tramos de un array 2*n bytes y Rust de un vector 2*n conservan orientación sin copiar ramas. Go io.ReadFull/Rust read_exact consumen caracteres contiguos de fila; EOF tras último carácter válido. Comparación Java siguiente histórica conserva pares originales:
 
 `2104_games_optimized.java`: puesto de tiempo 5/27 y de memoria 1/27 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
 
 ## Soluciones
 
@@ -125,19 +126,19 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2104_games.cpp](2104_games.cpp) | G++ 13.2 x64 | games | O(n log n) | AC | 0.046 s | 3812 KB | 11325592 |
-| [2104_games.go](2104_games.go) | Go 1.14 x64 | games | O(n log n) | AC | 0.046 s | 8076 KB | 11294757 |
-| [2104_games.java](2104_games.java) \* | Java 1.8 | games | O(n log n) | AC | 0.125 s | 14904 KB | 11325571 |
-| [2104_games.py](2104_games.py) \* | Python 3.12 x64 | games | O(n log n) | AC | 0.265 s | 3968 KB | 11294760 |
-| [2104_games.rs](2104_games.rs) | Rust 1.75 x64 | games | O(n log n) | AC | 0.015 s | 2132 KB | 11294764 |
+| [2104_games.cpp](2104_games.cpp) | G++ 13.2 x64 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.046 s | 3812 KB | 11325592 |
+| [2104_games.go](2104_games.go) | Go 1.14 x64 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.046 s | 8076 KB | 11294757 |
+| [2104_games.java](2104_games.java) | Java 1.8 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.125 s | 14904 KB | 11325571 |
+| [2104_games.py](2104_games.py) | Python 3.12 x64 | games | O(I+n*(1+d)) time; O(I+n) space | AC | 0.265 s | 3968 KB | 11294760 |
+| [2104_games.rs](2104_games.rs) | Rust 1.75 x64 | games | O(I+n*(1+d)) time; O(I+n) space | AC | 0.015 s | 2132 KB | 11294764 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2104_games_optimized.cpp](2104_games_optimized.cpp) | G++ 13.2 x64 | games | O(n log n) | AC | 0.015 s | 1424 KB | 11310425 |
-| [2104_games_optimized.go](2104_games_optimized.go) | Go 1.14 x64 | games | O(n log n) | AC | 0.015 s | 1896 KB | 11310428 |
-| [2104_games_optimized.rs](2104_games_optimized.rs) \* | Rust 1.75 x64 | games | O(n log n) | AC | 0.046 s | 1152 KB | 11310427 |
-| [2104_games_optimized.java](2104_games_optimized.java) | Java 1.8 | games | O(n) | AC | 0.125 s | 5032 KB | 11325036 |
+| [2104_games_optimized.cpp](2104_games_optimized.cpp) | G++ 13.2 x64 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.015 s | 1424 KB | 11310425 |
+| [2104_games_optimized.go](2104_games_optimized.go) | Go 1.14 x64 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.015 s | 1896 KB | 11310428 |
+| [2104_games_optimized.rs](2104_games_optimized.rs) \* | Rust 1.75 x64 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.046 s | 1152 KB | 11310427 |
+| [2104_games_optimized.java](2104_games_optimized.java) | Java 1.8 | games | O(I+n) time; O(n) space | AC | 0.125 s | 5032 KB | 11325036 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Rust optimizado sin rivales elegibles tiene rango numérico desconocido. Marcador previo conservado; base Rust tiene aprobación cualitativa individual separada. No es un fallo medido de clasificación.
