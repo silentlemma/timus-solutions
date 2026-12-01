@@ -32,15 +32,15 @@ Las salidas se comparan token a token.
 Entrada:
 
 ```
-1
 2
-3
+4
+7
 ```
 
 Salida:
 
 ```
--5
+-26
 ```
 
 ## Solución
@@ -56,7 +56,7 @@ número tanto como sea posible es lo mejor, y b + c supera a b × c solo
 cuando uno de ellos es 0 o 1. Comprobar las 176 851 entradas confirma la
 fórmula, pero la búsqueda directa no necesita ninguna demostración.
 
-En el ejemplo 1 − 2 × 3 = −5.
+En el ejemplo propio 2-4*7=-26, frente a 2-4-7=-9; gana el candidato con producto.
 
 ## Soluciones optimizadas
 
@@ -72,17 +72,17 @@ Frente a `2066_bruteforce.py`: tiempo 0.078 s → 0.14 s; memoria 532 KB → 208
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`2066_math_implementation_optimized.rs`. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
+`2066_math_implementation_optimized.rs`. En lugar de enumerar seis órdenes y nueve pares de operadores como Rust sencillo, devuelve min(a-b-c,a-b*c) para la entrada no negativa ya ordenada. Sin producto, restar ambos mayores es mínimo. Restar un producto se minimiza con a-b*c: cambiar el primer a por b aumenta (b-a)(1+c), y análogamente para c. Un producto no negativo menos un operando es al menos -c, mientras a-b-c<=-c; las expresiones con términos no negativos tampoco mejoran ambos candidatos. Así se cubren todos los signos. Conserva read_to_end y todos los I bytes; convierte directamente dígitos de slices prestados, frente a String/análisis general/Vec numérico de la base. Formatea un solo resultado firmado en 64 bytes de pila y usa write_all bloqueado, frente a println. Con #![no_main], la entrada C invoca el solucionador, vacía Rust stdout y devuelve 0. Aritmética O(1); lectura y retención de texto arbitrario O(I), aunque tres números canónicos tienen tamaño acotado. Las parejas .046 s/224 KB y .031 s/152 KB siguen separadas. Un tick no aísla los efectos de fórmula, I/O o entrada ni prueba aceleración causal.
 
 Accepted #11328943 (Rust 1.75 x64): **0.031 s / 152 KB**. Comparación archivada: `2066_bruteforce.rs` (Rust 1.75 x64) — 0.046 s / 224 KB (#11303808).
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La comparación del 18 de noviembre de 2026 es histórica, sin corte ID/fecha. Los [criterios comunes](../../RATING_CRITERIA.md) actuales exigen diez primeros O 15% superior en todas las métricas requeridas y familias. Bajo 1024 KB solo tiempo; desde 1024 KB ambas. Con 1–10 rivales del compilador exacto se sustituyen puestos por referencia min(3,count), margen 15% y al menos un tick mostrado para tiempo; se toma el mayor límite, no su suma. Se excluyen tiempos AJENOS inferiores a 0.015 s antes del grupo; solo NUESTRO tiempo se limita inferiormente a 0.015 s. Compiladores actuales primero; si hace falta se registra recurso al mismo lenguaje histórico. Primer puesto separado y mejoras 30% ya no son admisión. Se conservan parejas históricas.
 
 `2066_math.py`: puesto de tiempo 330/341 y de memoria 3/341 en esta muestra comparable.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Cobertura guardada actual: C++176 KB cumple tiempo 1/636. Go 1080 KB cumple TOP DIEZ con tiempo 5/17 y memoria 10/17, no 15%. Java optimizado 400 KB cumple tiempo 7/849; la base didáctica falla. CPython base 532 KB cumple tiempo 5/341; PyPy math 208 KB falla tiempo 330/341 y conserva su marcador pese a memoria 3/341. Cuatro rivales EXACTOS Rust 1.75 eligen el TERCERO #11187906 (.031 s/472 KB), límite efectivo.046 s: un tick supera el relativo.03565. Ambos Rust usan menos de 1024 KB y cumplen solo por tiempo este reemplazo; puestos ordinarios 4/5 y 3/5 no son admisión alternativa. Se reutilizan bases adecuadas sin copias y se conservan todas las sencillas.
 
 ## Soluciones
 

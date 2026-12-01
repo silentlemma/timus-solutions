@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2066_bruteforce.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own sorted2,4,7 example: subtracting the product gives minus26" },
     { "name": "02", "note": "all zeros" },
     { "name": "03", "note": "a one: adding beats multiplying" },
     { "name": "04", "note": "all ones" },
