@@ -24,6 +24,10 @@ N y K.
 
 Los números de los soldados en el orden en que salen.
 
+## Evaluación
+
+Las pruebas comparan toda la salida quitando solo blancos finales. Emita N etiquetas en el único orden de eliminación, en una línea separadas por un espacio. Los blancos iniciales, cambios de espaciado interno y tokens adicionales son significativos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -31,13 +35,13 @@ Los números de los soldados en el orden en que salen.
 Entrada:
 
 ```
-5 3
+8 5
 ```
 
 Salida:
 
 ```
-3 1 5 2 4
+5 2 8 7 1 4 6 3
 ```
 
 ## Solución
@@ -58,11 +62,13 @@ Detalles a tener en cuenta:
 - con K = 1 los soldados salen en orden (prueba 03, gen5);
 - con K = N empieza el último soldado (prueba 04, gen4).
 
+Todos mantienen O(N) contadores Fenwick, sin eliminación cuadrática de listas. Sea L la salida decimal completa, O(N log N) caracteres, e I la entrada. C++, Java y Rust sencillos retienen un constructor de L caracteres; Python sencillo guarda N índices retirados y crea la salida final L. Usan O(N + L) almacenamiento más O(I) entrada donde se retenga. Go sencillo ya usa bufio.Writer acotado, sin guardar todo el orden. Los nativos optimizados emiten con búferes fijos (C++ también reserva el árbol máximo); Python optimizado retiene hasta B = 1024 cadenas, O(B log N) caracteres, junto al árbol O(N). Rust y Python retienen O(I) entrada; los otros búferes son acotados. El S indefinido de la tabla Python se sustituye por B.
+
 ## Soluciones optimizadas
 
-`1521_fenwick_optimized.py`. Mantiene selección de rango Fenwick y borrado en el mismo descenso binario: decrementa los intervalos que contienen al soldado elegido. Inicializa con i & -i y conserva el rango del círculo decreciente. Usa lista Python en vez de array compacto y vacía cada 1024 eliminaciones. O(N log N) tiempo, O(N) espacio más salida acotada; conserva la base Fenwick directa.
+`1521_fenwick_optimized.py` usa una lista Python, igual que el docente actual. Frente a esa base inicializa i & -i directamente, fusiona selección y retirada en un descenso binario y vacía lotes de hasta B = 1024 resultados en vez de guardar todo el orden. El docente actual también usa una lista, no un arreglo compacto sustituido. Tiempo O(N log N), árbol O(N) entradas y O(B log N) caracteres de salida. Se conserva la versión sencilla de dos recorridos.
 
-Accepted exacto PyPy 3.10 #11326706: 0.218 s / 6620 KB. Comparación guardada 2026-11-20 de compiladores actuales: tiempo 9/54, memoria 5/54. Ambas métricas exigidas pasan diez primeros o 15% superior, redondeando el corte porcentual hacia arriba. El asterisco sigue la meta separada Python de primer puesto en ambas.
+Accepted exacto PyPy 3.10 #11326706: 0.218 s / 6620 KB. La comparación guardada de la familia actual da tiempo 9/54 y memoria 5/54: ambos cumplen los diez primeros comunes, por lo que la fila sin marca es correcta. No existe otra exigencia de primer puesto para Python. Las medidas históricas siguientes siguen emparejadas con sus ejecuciones.
 
 El envío optimizado documentado antes #11304372 (Python 3.12 x64) registró 0.609 s / 1344 KB. El actual PyPy 3.10 registra menor tiempo y mayor memoria. Son medidas emparejadas de ejecuciones distintas; la comparación incluye elección de intérprete y variabilidad del juez.
 
@@ -109,10 +115,7 @@ hacer una segunda pasada. Los contadores son `u32` en lugar de `usize`;
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Son comparaciones históricas de mediciones emparejadas, no otra regla de admisión. Se conservan las bases. Una reducción negativa indica mayor coste; un solo tick no demuestra aceleración computacional. La admisión actual sigue los criterios comunes siguientes.
 
 - `1521_fenwick_optimized.cpp`: reducción de tiempo -48.39%; reducción
   de memoria +75.84%; base: `1521_fenwick.cpp`.
@@ -125,6 +128,12 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 - `1521_fenwick_optimized.rs`: reducción de tiempo +0.00%; reducción de
   memoria +74.68%; base: `1521_fenwick.rs`.
+
+## Notas por lenguaje
+
+La recurrencia de rango es común; todos los optimizados fusionan retirada y selección. Go usa int32 en vez de int nativo, Rust u32 en vez de usize; Java usa int en ambos y emite por BufferedOutputStream de 4 KB. Ambos Python usan listas: distinguen al optimizado actual los lotes y descenso fusionado, no sustituir el tipo del árbol docente.
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
 ## Soluciones
 
@@ -145,5 +154,5 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 | [1521_fenwick_optimized.cpp](1521_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(N log N) | AC | 0.046 s | 516 KB | 11304369 |
 | [1521_fenwick_optimized.go](1521_fenwick_optimized.go) | Go 1.14 x64 | fenwick | O(N log N) | AC | 0.046 s | 1320 KB | 11304370 |
 | [1521_fenwick_optimized.java](1521_fenwick_optimized.java) | Java 1.8 | fenwick | O(N log N) | AC | 0.125 s | 860 KB | 11304371 |
-| [1521_fenwick_optimized.py](1521_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(N log N) time; O(N+S) space | AC | 0.218 s | 6620 KB | 11326706 |
+| [1521_fenwick_optimized.py](1521_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(N log N) time; O(N) counts + O(B log N) output; B=1024 | AC | 0.218 s | 6620 KB | 11326706 |
 | [1521_fenwick_optimized.rs](1521_fenwick_optimized.rs) | Rust 1.75 x64 | fenwick | O(N log N) | AC | 0.031 s | 636 KB | 11304373 |

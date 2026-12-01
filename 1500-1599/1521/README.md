@@ -23,6 +23,10 @@ N and K.
 
 The numbers of the soldiers in the order they leave.
 
+## Checking
+
+Repository tests compare the complete output after stripping trailing whitespace only. Print all N labels in the unique elimination order on one line, separated by one space. Leading spaces, changed internal spacing or extra tokens are significant.
+
 ## Examples
 
 ### Example 1
@@ -30,13 +34,13 @@ The numbers of the soldiers in the order they leave.
 Input:
 
 ```
-5 3
+8 5
 ```
 
 Output:
 
 ```
-3 1 5 2 4
+5 2 8 7 1 4 6 3
 ```
 
 ## Solution
@@ -56,11 +60,13 @@ Pitfalls:
 - K = 1 sends the soldiers out in order (test 03, gen5);
 - K = N starts from the last soldier (test 04, gen4).
 
+All versions keep a Fenwick tree with O(N) counts; no quadratic elimination list is used. Let L be the complete decimal output length, O(N log N) characters, and I the input length. Simple C++, Java and Rust retain an L-character output builder; simple Python keeps N removed indices and creates the L-character final output. These use O(N + L) auxiliary storage, plus any retained O(I) input. Simple Go already writes through a bounded bufio.Writer, so it does not keep the full order. Optimized native output is streamed through fixed buffers (C++ also reserves a fixed maximum-size tree); optimized Python retains at most B = 1024 strings, or O(B log N) characters, beside its O(N) tree. Rust and Python retain O(I) input; other input buffers are bounded. The unused S in the previous Python table bound is replaced by the defined batch size B.
+
 ## Optimized solutions
 
-`1521_fenwick_optimized.py`. Keep Fenwick rank selection with removal during the same binary-lifting descent: decrement precisely the intervals containing the selected soldier. Initialize each count as i & -i and retain the shrinking-circle rank update. Use a Python list of counts instead of a packed array, and flush output every 1024 eliminations rather than retaining the whole order. Work O(N log N), storage O(N) plus a bounded output batch. The straightforward Fenwick teaching source remains.
+`1521_fenwick_optimized.py` uses a Python list, as does the current teaching Python source. Relative to that base it initializes counts directly as i & -i, combines rank selection and removal in one binary-lifting descent, and flushes at most B = 1024 formatted eliminations per batch instead of keeping the entire order. Neither current Python file replaces a packed teaching array. Time O(N log N); tree O(N) entries plus O(B log N) output characters. The simple two-pass version remains.
 
-Exact-source PyPy 3.10 Accepted #11326706: 0.218 s / 6620 KB. Saved current-compiler comparison, 2026-11-20: time rank 9/54, memory rank 5/54. Both required metrics pass the strict top-ten or top-15% rule, with percentage cutoffs rounded up. The asterisk tracks Python's separate first-place target in both metrics.
+Exact-source PyPy 3.10 Accepted #11326706: 0.218 s / 6620 KB. Saved current-family comparison: time rank 9/54 and memory rank 5/54. Both meet the common top-ten route, so the existing unmarked row is correct. There is no separate Python first-place requirement. Historical interpreter measurements below remain paired with their own runs.
 
 The previously documented optimized run #11304372 (Python 3.12 x64) recorded 0.609 s / 1344 KB. The current PyPy 3.10 run has lower recorded time and higher memory. These are separate paired judge measurements; interpreter choice and judge variability are part of the comparison.
 
@@ -107,10 +113,7 @@ are at most N ≤ 100000, instead of `usize`, and the numbers go through a
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+These are historical paired-run comparisons, not a separate admission rule. The base sources are retained. A negative reduction means increased cost; one timer tick alone does not establish a computational speedup. Current admission uses the shared rating criteria below.
 
 - `1521_fenwick_optimized.cpp`: time reduction -48.39%; memory reduction
   +75.84%; base: `1521_fenwick.cpp`.
@@ -123,6 +126,12 @@ asterisk concerns the rating target only.
 
 - `1521_fenwick_optimized.rs`: time reduction +0.00%; memory reduction
   +74.68%; base: `1521_fenwick.rs`.
+
+## Language notes
+
+The rank recurrence is common to every language; all optimized versions fuse removal into selection. Go stores int32 counts instead of native int, Rust u32 instead of usize; Java uses int in both versions and streams through a 4 KB BufferedOutputStream. Both Python files use lists: batching and fused descent, not replacing the teaching tree type, distinguish the current optimized file.
+
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
 ## Solutions
 
@@ -143,5 +152,5 @@ asterisk concerns the rating target only.
 | [1521_fenwick_optimized.cpp](1521_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(N log N) | AC | 0.046 s | 516 KB | 11304369 |
 | [1521_fenwick_optimized.go](1521_fenwick_optimized.go) | Go 1.14 x64 | fenwick | O(N log N) | AC | 0.046 s | 1320 KB | 11304370 |
 | [1521_fenwick_optimized.java](1521_fenwick_optimized.java) | Java 1.8 | fenwick | O(N log N) | AC | 0.125 s | 860 KB | 11304371 |
-| [1521_fenwick_optimized.py](1521_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(N log N) time; O(N+S) space | AC | 0.218 s | 6620 KB | 11326706 |
+| [1521_fenwick_optimized.py](1521_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(N log N) time; O(N) counts + O(B log N) output; B=1024 | AC | 0.218 s | 6620 KB | 11326706 |
 | [1521_fenwick_optimized.rs](1521_fenwick_optimized.rs) | Rust 1.75 x64 | fenwick | O(N log N) | AC | 0.031 s | 636 KB | 11304373 |
