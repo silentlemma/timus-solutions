@@ -7,12 +7,15 @@ import (
 	"strconv"
 )
 
+const numericBitSize = 64
+const initialOutputCapacity = 64
+
 func main() {
 	var n int64
 	fastScan(os.Stdin, &n)
-	fastPrint( // each number of dots v sits on n + 2 ends: on the tiles v-w for every w,
-		// and twice on the double v-v; so the dots add up to (n + 2) * (0 + ... + n)
-		os.Stdout, true, true, (n+2)*n*(n+1)/2)
+	// Value v appears once on each of the n non-double tiles v-w (w != v),
+	// and twice on v-v, so the total is (n + 2) * (0 + ... + n).
+	fastPrint(os.Stdout, true, true, (n+2)*n*(n+1)/2)
 }
 
 var fastInputData []byte
@@ -48,11 +51,11 @@ func fastScan(reader io.Reader, targets ...interface{}) (int, error) {
 		case *int:
 			*value, err = strconv.Atoi(word)
 		case *int64:
-			*value, err = strconv.ParseInt(word, 10, 64)
+			*value, err = strconv.ParseInt(word, 10, numericBitSize)
 		case *uint64:
-			*value, err = strconv.ParseUint(word, 10, 64)
+			*value, err = strconv.ParseUint(word, 10, numericBitSize)
 		case *float64:
-			*value, err = strconv.ParseFloat(word, 64)
+			*value, err = strconv.ParseFloat(word, numericBitSize)
 		default:
 			panic("unsupported input type")
 		}
@@ -63,7 +66,7 @@ func fastScan(reader io.Reader, targets ...interface{}) (int, error) {
 	return len(targets), nil
 }
 
-var fastOutputBuffer = make([]byte, 0, 64)
+var fastOutputBuffer = make([]byte, 0, initialOutputCapacity)
 
 // Reuse one output buffer; io.Writer cannot retain it after Write returns.
 func fastPrint(writer io.Writer, spaced, newline bool, values ...interface{}) (int, error) {
@@ -84,7 +87,7 @@ func fastPrint(writer io.Writer, spaced, newline bool, values ...interface{}) (i
 		case uint64:
 			buffer = strconv.AppendUint(buffer, value, 10)
 		case float64:
-			buffer = strconv.AppendFloat(buffer, value, 'g', -1, 64)
+			buffer = strconv.AppendFloat(buffer, value, 'g', -1, numericBitSize)
 		case bool:
 			buffer = strconv.AppendBool(buffer, value)
 		default:

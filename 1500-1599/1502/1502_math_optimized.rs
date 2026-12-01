@@ -1,5 +1,7 @@
 use std::io::{self, Read, Write};
 
+const OUTPUT_BUFFER_BYTES: usize = 64;
+
 struct Input<'a> {
     data: &'a [u8],
     position: usize,
@@ -26,7 +28,7 @@ impl<'a> Input<'a> {
 
 // At most two bounded integers fit in the stack buffer, including signs and separators.
 fn emit(values: &[i64]) {
-    let mut buffer = [0_u8; 64];
+    let mut buffer = [0_u8; OUTPUT_BUFFER_BYTES];
     let mut position = buffer.len();
     for (index, &value) in values.iter().enumerate().rev() {
         position -= 1;
@@ -60,7 +62,7 @@ fn main() {
         position: 0,
     };
     let n = input.number() as i64;
-    // each number of dots v sits on n + 2 ends: on the tiles v-w for every w,
-    // and twice on the double v-v; so the dots add up to (n + 2) * (0 + ... + n)
+    // Value v appears once on each of the n non-double tiles v-w (w != v),
+    // and twice on v-v, so the total is (n + 2) * (0 + ... + n).
     emit(&[(n + 2) * n * (n + 1) / 2]);
 }

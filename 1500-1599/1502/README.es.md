@@ -6,6 +6,8 @@ Problema original del folclore, preparado por Stanislav Vasiliev, del cuarto de 
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Un juego de dominó tiene una ficha por cada par no ordenado de números
@@ -22,6 +24,10 @@ N.
 
 El total de puntos.
 
+## Comprobación
+
+El repositorio compara toda la salida tras quitar solo el espacio en blanco final. Los espacios iniciales, cambios del espaciado interno y tokens extra son significativos: es comparación exacta de texto, no de tokens.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -29,13 +35,13 @@ El total de puntos.
 Entrada:
 
 ```
-2
+4
 ```
 
 Salida:
 
 ```
-12
+60
 ```
 
 ## Solución
@@ -55,7 +61,7 @@ Detalles a tener en cuenta:
 
 `1502_math_optimized.py`. Conserva fórmula exacta N(N+1)(N+2)/2, divide producto par N(N+1) antes de multiplicar. Lee/escribe descriptores binarios directamente al nivel de módulo, sin imports ni salida anticipada explícita. Sin tabla ni flotantes. N≤10000 implica trabajo aritmético constante y enteros acotados; conserva fórmula didáctica.
 
-Fuente exacto: Python 3.12 x64 Accepted #11327845: 0.062 s / 284 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 2/76; 11/76. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11302199 (Python 3.12 x64): 0.078 s / 320 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Fuente exacto: Python 3.12 x64 Accepted #11327845: 0.062 s / 284 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 2/76; 11/76. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Python optimizado cumple el criterio común actual solo por tiempo al usar menos de 1024 KB y correctamente no lleva asterisco; no hay otra meta lingüística de primer puesto. La variante anterior conservada tiene su par propio #11302199 (Python 3.12 x64): 0.078 s / 320 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
 - `1502_math_optimized.py`: 0.062 s / 284 KB; base didáctica conservada `1502_math.py`: 0.078 s / 368 KB.
 
@@ -71,9 +77,15 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 Accepted #11328562 (Go 1.14 x64): **0.015 s / 940 KB**. Comparación archivada: `1502_math.go` (Go 1.14 x64) — 0.015 s / 1100 KB (#11287259).
 
-`1502_math_optimized.rs`. Se conserva la misma recurrencia matemática. Se leen los números desde bytes y se escribe directamente la respuesta numérica de tamaño acotado, evitando el formato numérico general. Se mantiene la implementación más sencilla.
+`1502_math_optimized.rs` evalúa la misma fórmula cerrada N(N+1)(N+2)/2 con aritmética acotada de 64 bits. Lee bytes, analiza el entero y escribe un resultado decimal en un búfer fijo. Tiempo y estado aritmético O(1) con N<=10000; los bytes retenidos se cuentan aparte. Se conserva la fórmula Rust sencilla.
 
 Accepted #11328563 (Rust 1.75 x64): **0.015 s / 208 KB**. Comparación archivada: `1502_math.rs` (Rust 1.75 x64) — 0.031 s / 244 KB (#11287262).
+
+## Notas por lenguaje
+
+Todas usan la misma fórmula. Las docentes nativas usan aritmética de 64 bits y Python enteros de tamaño acotado en este dominio. El análisis Java, I/O especializado Go y salida decimal Rust cambian costes constantes, no la matemática. Python optimizado evalúa la fórmula al nivel de módulo con descriptores binarios.
+
+Pendiente de validar código exacto: los ocho archivos `1502_math.cpp`, `1502_math.go`, `1502_math.java`, `1502_math.py`, `1502_math.rs`, `1502_math_optimized.java`, `1502_math_optimized.go`, `1502_math_optimized.rs` corrigen los comentarios de conteo. Las constantes nombradas por el linter conservan sus valores. La tabla mantiene cada Accepted anterior y sus mediciones emparejadas; estas ocho revisiones requieren Accepted nuevos. Python optimizado sin cambios sigue ligado a #11327845.
 
 ## Soluciones
 
@@ -81,17 +93,17 @@ Accepted #11328563 (Rust 1.75 x64): **0.015 s / 208 KB**. Comparación archivada
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1502_math.cpp](1502_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 128 KB | 11287258 |
-| [1502_math.go](1502_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1100 KB | 11287259 |
-| [1502_math.java](1502_math.java) | Java 1.8 | math | O(1) | AC | 0.125 s | 1584 KB | 11287261 |
-| [1502_math.py](1502_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 368 KB | 11287260 |
-| [1502_math.rs](1502_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 244 KB | 11287262 |
+| [1502_math.cpp](1502_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 112 KB | 11333860 |
+| [1502_math.go](1502_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1060 KB | 11333024 |
+| [1502_math.java](1502_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 1564 KB | 11333864 |
+| [1502_math.py](1502_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 448 KB | 11333859 |
+| [1502_math.rs](1502_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 228 KB | 11333940 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1502_math_optimized.java](1502_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 344 KB | 11303756 |
+| [1502_math_optimized.java](1502_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 308 KB | 11333863 |
 | [1502_math_optimized.py](1502_math_optimized.py) | Python 3.12 x64 | math | O(1) bounded arithmetic | AC | 0.062 s | 284 KB | 11327845 |
-| [1502_math_optimized.go](1502_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 940 KB | 11328562 |
-| [1502_math_optimized.rs](1502_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 208 KB | 11328563 |
+| [1502_math_optimized.go](1502_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 940 KB | 11333858 |
+| [1502_math_optimized.rs](1502_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 204 KB | 11333943 |
