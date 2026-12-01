@@ -26,6 +26,10 @@ The `N` totals in position order, separated by spaces.
 
 ## Checking
 
+The repository compares the complete output after removing trailing whitespace only. Leading whitespace, changed internal spacing and extra tokens are significant; this is exact-text comparison rather than token comparison.
+
+Historical validation evidence (not rerun by this documentation edit):
+
 The actual packed Python candidate passed 812 inputs: 800 small
 legal instances checked by directly adding each gift to every recipient,
 plus 12 boundary/maximal instances with independently known totals.
@@ -134,7 +138,9 @@ Measured changes against the original same-language base:
 
 ## Language notes
 
-The established comparison profile requires top 15% or the first 10 places in both time and memory for C++; Go, Java, Python/PyPy and Rust require first place in both. Ties share a place, and empty samples are recorded separately.
+Current admission and rating markers follow the shared [rating criteria](../../RATING_CRITERIA.md) for every language family: top ten or top 15% in the applicable cohort, comparing only time when our memory is below 1024 KB. For one to ten same-compiler peers the specified robust-reference, relative and timer-tick rules replace rank; an empty eligible cohort proves no numerical rank. Current-compiler selection, same-language fallback and separate qualitative review follow that policy, not the old filters below. Every current measurement requires its own exact-source Accepted. The following old snapshot numbers are historical observations, not current qualification claims.
+
+Historical comparison profile, now superseded: the November 2026 snapshot used top 15% or top ten in both time and memory for C++, and first place in both for the other families. Ties shared a place. Its empty-sample labels were bookkeeping only and prove no competitive performance. Read the saved ranks below under that historical profile.
 
 Snapshot of 2 November 2026 (time place / memory place; filtered other-author entries):
 

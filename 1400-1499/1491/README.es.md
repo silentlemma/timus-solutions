@@ -25,6 +25,10 @@ Los `N` totales en orden de posición, separados por espacios.
 
 ## Evaluación
 
+El repositorio compara toda la salida tras quitar solo el espacio en blanco final. Los espacios iniciales, cambios del espaciado interno y tokens extra son significativos: es comparación exacta de texto, no de tokens.
+
+Evidencia de validación histórica (no repetida por esta edición documental):
+
 El Python compacto real pasó 812 entradas: 800 pequeñas válidas
 frente a sumar directamente cada regalo a cada receptor, más 12 casos
 de frontera o máximos con totales conocidos independientemente.
@@ -133,7 +137,9 @@ Cambios medidos frente a la base del mismo lenguaje:
 
 ## Notas por lenguaje
 
-El perfil establecido exige para C++ estar entre el 15% superior o los primeros 10 puestos en tiempo y memoria; para Go, Java, Python/PyPy y Rust exige primero en ambas métricas. Los empates comparten puesto y las muestras vacías se registran aparte.
+La admisión y las marcas actuales siguen los [criterios comunes](../../RATING_CRITERIA.md) para todas las familias: diez primeros o 15% superior del grupo aplicable, comparando solo tiempo cuando nuestra memoria es inferior a 1024 KB. Con uno a diez rivales del mismo compilador, las reglas especificadas de referencia robusta, tolerancia relativa y tick sustituyen al puesto; un grupo elegible vacío no demuestra un rango numérico. La elección de compiladores actuales, el respaldo en el mismo lenguaje y la revisión cualitativa separada siguen esa política, no los filtros antiguos de abajo. Cada medición actual exige Accepted del código exacto. Los números antiguos siguientes son observaciones históricas, no afirmaciones de admisión actual.
+
+Perfil histórico ya sustituido: la instantánea de noviembre de 2026 exigía para C++ el 15% superior o los diez primeros en tiempo y memoria, y para las demás familias el primer puesto en ambas métricas. Los empates compartían puesto. Las etiquetas de muestras vacías eran solo contabilidad y no demostraban rendimiento competitivo. Los puestos guardados de abajo pertenecen a ese perfil histórico.
 
 Instantánea del 2 de noviembre de 2026 (puesto temporal / de memoria; registros filtrados de otros autores):
 
