@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1309_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "fifty steps" },
+    { "name": "01", "example": true, "note": "own example: seventy-three recurrence steps" },
     { "name": "02", "note": "zero input returns the initial value" },
     { "name": "03", "note": "one step from 0" },
     { "name": "04", "note": "the first n where a truncating % would give a negative value" },
