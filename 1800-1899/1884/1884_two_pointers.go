@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 const (
@@ -36,17 +37,27 @@ func earliestStart(near, far []int) int {
 	return wait
 }
 
+func readDecimal(reader *bufio.Reader) (int, error) {
+	var token string
+	if _, err := fmt.Fscan(reader, &token); err != nil {
+		return 0, err
+	}
+	return strconv.Atoi(token)
+}
+
 func main() {
 	input := bufio.NewReader(os.Stdin)
 	var starts [2][maxCars]int
 	var counts [2]int
 	for lane := range starts {
-		if _, err := fmt.Fscan(input, &counts[lane]); err != nil {
+		count, err := readDecimal(input)
+		if err != nil {
 			return
 		}
+		counts[lane] = count
 		for i := 0; i < counts[lane]; i++ {
-			var distance int
-			if _, err := fmt.Fscan(input, &distance); err != nil {
+			distance, err := readDecimal(input)
+			if err != nil {
 				return
 			}
 			starts[lane][i] = perMetre*distance - (lane+1)*laneTime

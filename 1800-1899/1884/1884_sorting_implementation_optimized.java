@@ -25,7 +25,7 @@ public class Main {
                 int enter = lane * LANE;
                 int left = METRE * d - enter - LANE;
                 int right = METRE * (d + CAR) - enter;
-                // Signed left endpoints sort in the high word;
+                // Signed left endpoints sort in the high word.
                 // the low word stores the right endpoint.
                 more[blocked.length + i] = ((long)left << 32) | (right & LOW_WORD_MASK);
             }
