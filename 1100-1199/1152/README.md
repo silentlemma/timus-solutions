@@ -24,6 +24,13 @@ Time limit: 2 seconds. Memory limit: 64 MB.
 
 The least total damage.
 
+## Checking
+
+Repository tests compare one integer damage total exactly using
+`judging: tokens` in `tests/tests.json`; whitespace is insignificant.
+Only the minimum total is printed, not a shot sequence, so there is
+no arbitrary-strategy checker.
+
 ## Examples
 
 ### Example 1
@@ -74,19 +81,33 @@ on 120 random inputs with up to 13 balconies and on every test with 20.
 
 ## Optimized solutions
 
+The four optimized O(S·N) bounds assume expected amortized O(1)
+hash lookup/insertion, including resizing. They are not unconditional
+worst-case guarantees: each of S states tries N shots and computes
+its living sum once. C++ unordered_map, Go map and Python dict use
+hash lookup; Java uses a deterministic mixed hash with linear probing
+and doubles at half occupancy. Geometric growth controls array sizes
+and amortized allocation, but does not prove constant probe lengths
+for all keys. A conservative collision-heavy bound is O(S²N). Each
+optimized memo and its traversal use O(S+N) words including recursion.
+C++/Java now allocate only sparse tables growing with S; no 2^N
+initialization term belongs in their optimized rows. The hash-based
+simple Python bound likewise assumes ordinary constant-time lookup;
+dense native simple arrays keep their explicit initialization cost.
+
 The optimized C++ solution caches for each state the damage still to
 come plus the monsters alive in it, so the living sum is computed once
 per state instead of once per transition, `O(S·N)` time in all; the
 answer is the value of the full circle minus all monsters. The cache is
 an `unordered_map` that holds only the reachable states instead of an
-array of all `2^N` masks: {1152_bitmask_optimized.cpp}.
+array of all `2^N` masks: [1152_bitmask_optimized.cpp](1152_bitmask_optimized.cpp).
 
 The optimized Go solution caches for each state the damage still to come
 plus the monsters alive in it, so the living sum is computed once per
 state instead of once per transition, `O(S·N)` time in all; the answer
 is the value of the full circle minus all monsters. The cache is a `map`
 that holds only the reachable states instead of a slice of all `2^N`
-masks: {1152_bitmask_optimized.go}.
+masks: [1152_bitmask_optimized.go](1152_bitmask_optimized.go).
 
 The optimized Java solution caches for each state the damage still to
 come plus the monsters alive in it, so the living sum is computed once
@@ -95,14 +116,14 @@ answer is the value of the full circle minus all monsters. Instead of an
 array of all `2^N` masks the cache is a hash table with open addressing
 in two `int` arrays that doubles as it fills, so it holds only the
 reachable states and boxes no keys; the input is read with
-`StreamTokenizer` instead of `Scanner`: {1152_bitmask_optimized.java}.
+`StreamTokenizer` instead of `Scanner`: [1152_bitmask_optimized.java](1152_bitmask_optimized.java).
 
 The optimized Python solution keeps the reachable states in a plain
 dictionary instead of `lru_cache` and caches for each state the damage
 still to come plus the monsters alive in it, so the living sum is
 computed once per state instead of once per transition, `O(S·N)` time in
 all; the answer is the value of the full circle minus all monsters:
-{1152_bitmask_optimized.py}.
+[1152_bitmask_optimized.py](1152_bitmask_optimized.py).
 
 ### Measured gains
 
@@ -139,14 +160,14 @@ asterisk concerns the rating target only.
 | [1152_bitmask.cpp](1152_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(2^N + S·N²) | AC | 0.015 s | 3868 KB | 11280481 |
 | [1152_bitmask.go](1152_bitmask.go) | Go 1.14 x64 | bitmask | O(2^N + S·N²) | AC | 0.031 s | 10052 KB | 11280557 |
 | [1152_bitmask.java](1152_bitmask.java) | Java 1.8 | bitmask | O(2^N + S·N²) | AC | 0.125 s | 5356 KB | 11280628 |
-| [1152_bitmask.py](1152_bitmask.py) | Python 3.12 x64 | bitmask | O(S·N²) | AC | 0.625 s | 2420 KB | 11280596 |
+| [1152_bitmask.py](1152_bitmask.py) | Python 3.12 x64 | bitmask | O(S·N²) expected | AC | 0.625 s | 2420 KB | 11280596 |
 | [1152_bitmask.rs](1152_bitmask.rs) | Rust 1.75 x64 | bitmask | O(2^N + S·N²) | AC | 0.001 s | 1592 KB | 11280672 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1152_bitmask_optimized.cpp](1152_bitmask_optimized.cpp) | G++ 13.2 x64 | bitmask | O(2^N + S·N) | AC | 0.015 s | 496 KB | 11305857 |
-| [1152_bitmask_optimized.go](1152_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O(S·N) | AC | 0.015 s | 2504 KB | 11305860 |
-| [1152_bitmask_optimized.java](1152_bitmask_optimized.java) | Java 1.8 | bitmask | O(2^N + S·N) | AC | 0.093 s | 976 KB | 11305862 |
-| [1152_bitmask_optimized.py](1152_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(S·N) | AC | 0.203 s | 2268 KB | 11305865 |
+| [1152_bitmask_optimized.cpp](1152_bitmask_optimized.cpp) | G++ 13.2 x64 | bitmask | O(S·N) expected; O(S+N) space | AC | 0.015 s | 496 KB | 11305857 |
+| [1152_bitmask_optimized.go](1152_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O(S·N) expected; O(S+N) space | AC | 0.015 s | 2504 KB | 11305860 |
+| [1152_bitmask_optimized.java](1152_bitmask_optimized.java) | Java 1.8 | bitmask | O(S·N) expected; O(S+N) space | AC | 0.093 s | 976 KB | 11305862 |
+| [1152_bitmask_optimized.py](1152_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(S·N) expected; O(S+N) space | AC | 0.203 s | 2268 KB | 11305865 |
