@@ -12,6 +12,8 @@ In a tree of n vertices, the distance between two vertices is the
 number of edges on the path between them. For each query, a vertex v
 and a number d, find a vertex at distance exactly d from v.
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 ## Input
 
 n (1 ≤ n ≤ 20000) and q (1 ≤ q ≤ 50000), then the n − 1 edges, then q
@@ -24,7 +26,7 @@ Any fitting vertex is accepted.
 
 ## Checking
 
-For every query, check that the returned vertex is at the requested distance; verify an impossibility answer when no such vertex exists.
+The semantic checker requires exactly q integer tokens in 0..n. If the reference token is zero, the contestant must also give zero: the checker trusts reference impossibility instead of proving it independently. Otherwise it checks a nonzero answer by a separately built LCA distance table. Any vertex at the required distance is valid; whitespace and alternative witnesses are allowed, extra tokens fail. Independent local BFS/diameter checks validate reference feasibility separately.
 
 ## Examples
 
@@ -33,40 +35,34 @@ For every query, check that the returned vertex is at the requested distance; ve
 Input:
 
 ```
-9 10
-1 8
-1 5
-1 4
-2 7
+7 8
+1 2
+2 3
+3 4
 2 5
-3 6
-5 9
-6 9
-5 4
-8 1
-4 3
-2 4
-9 3
-1 1
-5 2
-3 5
-6 4
-7 3
+5 6
+5 7
+2 0
+2 3
+4 4
+1 2
+3 2
+6 3
+7 1
+5 7
 ```
 
 Output:
 
 ```
-0
-1
 2
-3
-4
-5
+0
 6
-7
-8
-9
+5
+1
+1
+5
+0
 ```
 
 ## Solution
@@ -89,8 +85,7 @@ Integer tokens are separated by whitespace, including tabs. All five
 versions push neighbors onto the stack in reverse input order and keep
 the first answer found, so they choose the same vertices.
 
-The program may print other vertices than the example, for instance 9
-for the third query instead of 2; both are at distance 3 from vertex 4.
+In our example the third query may return 6 or 7: both are four edges from vertex 4. Query (2,0) returns 2; no vertex is three edges from 2 or seven edges from 5, so those answers are zero.
 
 Pitfalls:
 
@@ -102,14 +97,13 @@ Pitfalls:
 - the queries are many, so they are grouped by vertex rather than
   answered by a walk each.
 
-The answers agree with independent breadth-first searches on 1200 small
-random inputs with mixed whitespace. All five versions print identical
-answers on these inputs and on the static, generated and maximum-size
-cases.
+Independent all-pairs BFS checks every vertex/distance query on small trees with mixed whitespace. Current stored/generated fixtures are validated for tree structure, numeric bounds and reference feasibility, and all ten retained sources pass their complete fixture suites. Different valid witnesses need not be equal.
 
 ## Optimized solutions
 
-The linear tree algorithm based on diameter endpoints and depth-first paths is unchanged. Bounds on vertex, edge, query and distance indices permit unsigned 16-bit storage, while transient arithmetic uses a sufficiently wide type. Remove query fields that are never read again and reuse work arrays. The same path invariant answers the queries; packing changes representation, not the ancestor or distance chosen. Input and output remain bounded buffers.
+The linear tree algorithm based on diameter endpoints and depth-first paths is unchanged. Bounds on vertex, edge, query and distance indices permit unsigned 16-bit storage, while transient arithmetic uses a sufficiently wide type. Remove query fields that are never read again and reuse work arrays. The same path invariant answers the queries; packing changes representation, not the ancestor or distance chosen.
+
+Storage remains O(n+q): adjacency, linked query lists, answer, depth, path and the explicit DFS stack. All vertex IDs≤20000, directed-edge IDs≤39998, query IDs≤50000 and distances≤20000 fit unsigned 16 bits. Zero denotes a missing list link; 65535 is the unvisited-depth sentinel and cannot equal a legal depth. Java uses char and Python array('H'); native intermediate indices/counts have sufficient width. C++/Go/Java compact readers refill fixed 4096-byte buffers, and compact Java also flushes a fixed output buffer. Python compact instead parses lines lazily, with peak input storage proportional to the longest physical line, and joins O(q) output strings; its input/output storage is not a pair of fixed buffers. Whole-input Rust retains I physical input bytes, adding O(I). These payload bounds exclude allocator/runtime overhead. Simple versions remain available; the paired Java/Python compact runs use less memory but are slower, so compact does not mean universally faster.
 
 - `1752_graphs_optimized.cpp`: 0.031 s / 372 KB; base `1752_graphs.cpp`: 0.109 s / 1492 KB; relative change: time -71.6%, memory -75.1%.
 - `1752_graphs_optimized.go`: 0.046 s / 1756 KB; base `1752_graphs.go`: 0.062 s / 6500 KB; relative change: time -25.8%, memory -73.0%.
@@ -119,17 +113,11 @@ The linear tree algorithm based on diameter endpoints and depth-first paths is u
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+Use the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in required metrics for every family, time alone below 1024 KB, and the sparse-reference override for 1–10 exact-compiler rivals. Exclude foreign times below 0.015 s and take the greater relative/one-tick time limit.
 
-- C++: preferred teaching base `1752_graphs.cpp`; covering source `1752_graphs_optimized.cpp`; time/memory places 2/1, other-author entries 75/75.
+In the current cache C++ has 75 rivals: base time 45/76 fails, compact 372 KB passes time alone at 2/76. Java has 32 rivals: both retained versions pass time and memory at 1/33. CPython has four exact rivals, not all eight current Python/PyPy entries; third #10715555 (0.906 s/15960 KB) gives limits 1.04190 s/18354 KB. Base 0.265 s/21232 KB fails memory despite time rank 1/9; compact 0.296 s/4832 KB passes both.
 
-- Go: preferred teaching base `1752_graphs.go`; covering source `1752_graphs.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1752_graphs.java`; covering source `1752_graphs.java`; time/memory places 1/1, other-author entries 5/5.
-
-- Python/PyPy: preferred teaching base `1752_graphs.py`; covering source `1752_graphs_optimized.py`; time/memory places 1/1, other-author entries 6/6.
-
-- Rust: preferred teaching base `1752_graphs.rs`; covering source `1752_graphs.rs`; time/memory places 1/1, other-author entries 0/0.
+Go and Rust have no foreign results even after same-language fallback, so neither has a numerical rank. Their compact sources #11308205 and #11308207 have explicit private qualitative approvals against exact Accepted C++ #11308204, individually rechecked for the current contract; this is algorithm/storage validation, not measured first place. Keep the readable bases and all distinct compact alternatives. Accepted IDs and paired times/memory remain unchanged.
 
 ## Solutions
 

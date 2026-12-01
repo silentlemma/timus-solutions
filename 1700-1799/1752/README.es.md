@@ -12,6 +12,8 @@ En un árbol de n vértices, la distancia entre dos vértices es el número
 de aristas del camino entre ellos. Para cada consulta, un vértice v y un
 número d, hallar un vértice a distancia exactamente d de v.
 
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
+
 ## Entrada
 
 n (1 ≤ n ≤ 20000) y q (1 ≤ q ≤ 50000), luego las n − 1 aristas y luego
@@ -24,7 +26,7 @@ acepta cualquier vértice válido.
 
 ## Evaluación
 
-Para cada consulta se verifica la distancia del vértice devuelto y la respuesta de imposibilidad cuando no existe.
+El checker semántico exige exactamente q tokens enteros en 0..n. Si el token de referencia es cero, exige cero al concursante: confía en la imposibilidad de referencia, sin probarla independientemente. En otro caso verifica el vértice no nulo mediante otra tabla LCA de distancias. Acepta cualquier testigo correcto y espacios; rechaza tokens extra. BFS/comprobaciones locales de diámetro validan la factibilidad de referencia por separado.
 
 ## Ejemplos
 
@@ -33,40 +35,34 @@ Para cada consulta se verifica la distancia del vértice devuelto y la respuesta
 Entrada:
 
 ```
-9 10
-1 8
-1 5
-1 4
-2 7
+7 8
+1 2
+2 3
+3 4
 2 5
-3 6
-5 9
-6 9
-5 4
-8 1
-4 3
-2 4
-9 3
-1 1
-5 2
-3 5
-6 4
-7 3
+5 6
+5 7
+2 0
+2 3
+4 4
+1 2
+3 2
+6 3
+7 1
+5 7
 ```
 
 Salida:
 
 ```
-0
-1
 2
-3
-4
-5
+0
 6
-7
-8
-9
+5
+1
+1
+5
+0
 ```
 
 ## Solución
@@ -91,9 +87,7 @@ Los enteros se separan por caracteres en blanco, incluidos los tabuladores.
 Las cinco versiones apilan los vecinos en orden inverso al de entrada y
 conservan la primera respuesta encontrada, por lo que eligen los mismos vértices.
 
-El programa puede imprimir vértices distintos de los del ejemplo, por
-ejemplo 9 en la tercera consulta en lugar de 2; ambos están a distancia
-3 del vértice 4.
+En nuestro ejemplo, la tercera consulta admite 6 o 7: ambos a cuatro aristas de 4. (2,0) responde 2; no existe vértice a tres aristas de 2 ni a siete de 5, por lo que esas respuestas son cero.
 
 Trampas:
 
@@ -106,14 +100,13 @@ Trampas:
 - las consultas son muchas, así que se agrupan por vértice en lugar de
   hacer un recorrido para cada una.
 
-Las respuestas coinciden con búsquedas en anchura independientes en 1200
-entradas aleatorias pequeñas con distintos caracteres en blanco. Las cinco
-versiones imprimen respuestas idénticas en estas entradas y en los casos
-estáticos, generados y de tamaño máximo.
+BFS independientes desde cada vértice comprueban todas las consultas vértice/distancia en árboles pequeños y espacios mixtos. Se validan estructura, límites y factibilidad de referencias en pruebas fijas/generadas actuales; los diez fuentes pasan la batería completa. Distintos testigos válidos no tienen que coincidir.
 
 ## Soluciones optimizadas
 
-No cambia el algoritmo lineal del árbol con extremos del diámetro y caminos DFS. Las cotas de índices de vértices, aristas, consultas y distancias permiten almacenamiento sin signo de 16 bits, con operaciones intermedias suficientemente anchas. Se eliminan campos de consultas ya innecesarios y se reutilizan arreglos. El mismo invariante de camino elige los mismos ancestros y distancias: solo cambia la representación. La entrada y salida usan búferes acotados.
+No cambia el algoritmo lineal del árbol con extremos del diámetro y caminos DFS. Las cotas de índices de vértices, aristas, consultas y distancias permiten almacenamiento sin signo de 16 bits, con operaciones intermedias suficientemente anchas. Se eliminan campos de consultas ya innecesarios y se reutilizan arreglos. El mismo invariante de camino elige los mismos ancestros y distancias: solo cambia la representación.
+
+El espacio sigue O(n+q): adyacencia, listas de consultas, respuesta, profundidad, camino y pila DFS explícita. Vértices≤20000, aristas dirigidas≤39998, consultas≤50000 y distancias≤20000 caben en 16 bits sin signo. Cero marca enlace ausente; 65535 marca profundidad no visitada y no coincide con ninguna legal. Java usa char y Python array('H'), con índices/cuentas intermedias suficientemente anchos. C++/Go/Java compactos rellenan búferes fijos de 4096 bytes; Java también vacía un búfer fijo de salida. Python compacto analiza líneas de forma diferida, con máximo de entrada según la mayor línea física, y concatena O(q) cadenas de salida: no son dos búferes fijos. Rust conserva I bytes de lectura completa, añadiendo O(I). Se excluyen gastos de runtime/asignador. Las bases se conservan; los pares compactos Java/Python ahorran memoria pero son más lentos: compacto no garantiza aceleración.
 
 - `1752_graphs_optimized.cpp`: 0.031 s / 372 KB; base `1752_graphs.cpp`: 0.109 s / 1492 KB; cambio respecto a la base: tiempo -71.6%, memoria -75.1%.
 - `1752_graphs_optimized.go`: 0.046 s / 1756 KB; base `1752_graphs.go`: 0.062 s / 6500 KB; cambio respecto a la base: tiempo -25.8%, memoria -73.0%.
@@ -123,17 +116,11 @@ No cambia el algoritmo lineal del árbol con extremos del diámetro y caminos DF
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Se aplican los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% en métricas exigidas para toda familia, solo tiempo bajo 1024 KB y referencia escasa con 1–10 rivales exactos. Se excluyen tiempos ajenos inferiores a 0.015 s y se toma el mayor límite relativo o de un tick.
 
-- C++: base didáctica preferida `1752_graphs.cpp`; versión que cubre `1752_graphs_optimized.cpp`; puestos tiempo/memoria 2/1, registros de otros autores 75/75.
+Caché: C++ tiene 75 rivales; base falla tiempo 45/76, compacto de 372 KB pasa solo tiempo 2/76. Java tiene 32: ambas versiones pasan tiempo/memoria 1/33. CPython tiene cuatro rivales exactos, no las ocho entradas actuales Python/PyPy; tercero #10715555 (0.906 s/15960 KB) da límites 1.04190 s/18354 KB. Base 0.265 s/21232 KB falla memoria pese al tiempo 1/9; compacto 0.296 s/4832 KB pasa ambos.
 
-- Go: base didáctica preferida `1752_graphs.go`; versión que cubre `1752_graphs.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
-
-- Java: base didáctica preferida `1752_graphs.java`; versión que cubre `1752_graphs.java`; puestos tiempo/memoria 1/1, registros de otros autores 5/5.
-
-- Python/PyPy: base didáctica preferida `1752_graphs.py`; versión que cubre `1752_graphs_optimized.py`; puestos tiempo/memoria 1/1, registros de otros autores 6/6.
-
-- Rust: base didáctica preferida `1752_graphs.rs`; versión que cubre `1752_graphs.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+Go y Rust no tienen resultados ajenos ni ampliando a toda su familia: carecen de puesto numérico. Compactos #11308205 y #11308207 tienen aprobaciones cualitativas privadas explícitas frente a C++ Accepted exacto #11308204, revisadas individualmente para el contrato actual. Validan algoritmo/espacio, no un primer puesto medido. Se conservan bases y compactos distintos; IDs Accepted y parejas tiempo/memoria iguales.
 
 ## Soluciones
 
