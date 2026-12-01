@@ -33,8 +33,8 @@ n、m、k，然后是一行程序。
 输入:
 
 ```
-1 1 1
-uuuur
+2 1 1
+rrrr
 ```
 
 输出:
@@ -48,8 +48,8 @@ uuuur
 输入:
 
 ```
-2 2 2
-ulf
+2 2 3
+lludfff
 ```
 
 输出:
@@ -63,14 +63,14 @@ ulf
 输入:
 
 ```
-13 14 15
-uudlbdrruffbr
+4 5 6
+llrrudbf
 ```
 
 输出:
 
 ```
-1560
+40
 ```
 
 ## 解法
@@ -86,6 +86,8 @@ uudlbdrruffbr
 - 程序可能为空，这时每个格子都算（测试 05）；
 - 足够长的一串同向步骤会把所有起点推到墙边（测试 01、06）。
 
+端点模拟有 O(1) 数值状态，但每份教学实现保存程序：L 条命令占 O(L) 字符，另计保留的输入/头部字节。三次扫描仍为 O(L) 时间。C++/Go/Python/Rust 前缀极值版按块读取，只保存三组位移/最小值/最大值；Java 流式更新三轴端点区间。算术状态 O(1)，程序缓冲有界，按整行读取尺寸的实现另计头部文本。优化版都不保留全部 L 条命令。空程序无需保存或枚举起点。
+
 ## 优化解法
 
 `1525_implementation_optimized.java`. 保留每轴的单调区间像，但一遍读指令字节时同时更新三对端点。移动仅对自身轴两端做边界截断，其他轴不变。空程序保留所有初始区间，最后乘三轴区间长度。乘积至多 10^15，可用 long。L 个输入指令字节耗时 O(L)，只保留九个 long 和固定输入缓冲；去掉完整程序 String 及三遍扫描。最终单个数仍用 println。
@@ -94,15 +96,13 @@ uudlbdrruffbr
 
 对每个轴记录无墙限制时的位移 s，以及包含零在内的前缀最小值 lo 和最大值 hi。坐标为 0 到 L − 1 时，可达区间两端在相遇前为 s − lo 和 L − 1 + s − hi。新的最小值使第一端贴到零，新的最大值使第二端贴到 L − 1。两端相遇后不会再分开。位置数为 max(1, L − (hi − lo))，一次扫描后相乘三个轴的结果。
 
-已通过评测的基础实现 [1525_implementation.java](1525_implementation.java) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+Java 由独立 `1525_implementation_optimized.java` 覆盖，其精确 Accepted #11325017 为 0.093 s / 496 KB，满足统一标准。单独教学版 0.140 s / 2212 KB 未满足数值目标，为清晰保留，不标优化目标星号。它覆盖快速集合的旧说法已失效。五份教学版全部保留。
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。下面的名次仅针对新增版本，原有代码仍保留各自历史 Accepted 提交的指标。
+采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
 
-`1525_implementation_optimized.java`：在该可比样本中，时间名次 1/15，内存名次 1/15。
-
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+缓存优化 Java 时间、内存均为1/15；表格保留其自身 Accepted 成对指标。Go、Rust 无当前编译器对手，回退到同语言族旧版本。这些缓存比较不虚构新抓取日期或排名。旧改善幅度属历史测量，不是另一准入规则。
 
 ## 解答
 
@@ -112,7 +112,7 @@ uudlbdrruffbr
 |---|---|---|---|---|---|---|---|
 | [1525_implementation.cpp](1525_implementation.cpp) | G++ 13.2 x64 | implementation | O(len) | AC | 0.015 s | 528 KB | 11287395 |
 | [1525_implementation.go](1525_implementation.go) | Go 1.14 x64 | implementation | O(len) | AC | 0.015 s | 1748 KB | 11287396 |
-| [1525_implementation.java](1525_implementation.java) \* | Java 1.8 | implementation | O(len) | AC | 0.140 s | 2212 KB | 11287401 |
+| [1525_implementation.java](1525_implementation.java) | Java 1.8 | implementation | O(len) | AC | 0.140 s | 2212 KB | 11287401 |
 | [1525_implementation.py](1525_implementation.py) | Python 3.12 x64 | implementation | O(len) | AC | 0.109 s | 692 KB | 11287398 |
 | [1525_implementation.rs](1525_implementation.rs) | Rust 1.75 x64 | implementation | O(len) | AC | 0.046 s | 468 KB | 11287405 |
 
@@ -125,5 +125,3 @@ uudlbdrruffbr
 | [1525_math.py](1525_math.py) | Python 3.12 x64 | math | O(len) | AC | 0.078 s | 520 KB | 11310470 |
 | [1525_math.rs](1525_math.rs) | Rust 1.75 x64 | math | O(len) | AC | 0.031 s | 216 KB | 11310469 |
 | [1525_implementation_optimized.java](1525_implementation_optimized.java) | Java 1.8 | implementation | O(L) | AC | 0.093 s | 496 KB | 11325017 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。

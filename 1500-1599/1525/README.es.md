@@ -35,8 +35,8 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-1 1 1
-uuuur
+2 1 1
+rrrr
 ```
 
 Salida:
@@ -50,8 +50,8 @@ Salida:
 Entrada:
 
 ```
-2 2 2
-ulf
+2 2 3
+lludfff
 ```
 
 Salida:
@@ -65,14 +65,14 @@ Salida:
 Entrada:
 
 ```
-13 14 15
-uudlbdrruffbr
+4 5 6
+llrrudbf
 ```
 
 Salida:
 
 ```
-1560
+40
 ```
 
 ## Solución
@@ -93,11 +93,13 @@ Detalles a tener en cuenta:
 - una racha suficientemente larga de pasos iguales empuja todos los inicios
   contra una pared (pruebas 01, 06).
 
+La simulación de extremos tiene O(1) estado numérico, pero cada docente retiene el programa: O(L) caracteres para L movimientos, más entrada/cabecera retenida. Tres pasadas siguen siendo O(L). C++/Go/Python/Rust con extremos prefijos leen bloques y guardan tres posiciones/mínimos/máximos; Java actualiza intervalos de extremos en flujo. Usan O(1) estado y búferes de programa acotados; se cuenta aparte la cabecera cuando se lee una línea completa. Ningún optimizado guarda el programa de L movimientos. El programa vacío no requiere guardar ni enumerar inicios.
+
 ## Soluciones optimizadas
 
 `1525_implementation_optimized.java`. Conserva la imagen de intervalo monótona por eje, actualizando las tres parejas al leer los bytes una sola vez. Un movimiento limita ambos extremos de su eje; los demás no cambian. El programa vacío deja intervalos intactos. Multiplica sus tres longitudes; el máximo 10^15 cabe en long. Tiempo O(L) por L bytes y solo nueve long más búfer fijo; elimina String completo y tres recorridos repetidos. El único número final aún usa println.
 
-Frente a `1525_implementation.java`: tiempo 0.140 s → 0.093 s; memoria 2212 KB → 496 KB.
+Java se cubre con el distinto `1525_implementation_optimized.java`: Accepted exacto#11325017de0.093s/496KBcumple el criterio común. El docente separado0.140s/2212KBno cumple la meta numérica y se conserva por claridad sin asterisco de optimización. Su antigua afirmación de cubrir el conjunto rápido queda sustituida. Se conservan los cinco docentes.
 
 En cada eje se guarda el desplazamiento sin paredes s y sus extremos de prefijo lo y hi, incluido cero. Con coordenadas de 0 a L − 1, los extremos alcanzables son s − lo y L − 1 + s − hi hasta encontrarse. Un nuevo mínimo fija el primero en cero y un nuevo máximo fija el segundo en L − 1. Una vez juntos no vuelven a separarse. El recuento es max(1, L − (hi − lo)) y los tres recuentos se multiplican tras una sola pasada.
 
@@ -105,11 +107,9 @@ Las implementaciones base aceptadas [1525_implementation.java](1525_implementati
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1525_implementation_optimized.java`: puesto de tiempo 1/15 y de memoria 1/15 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La comparación guardada de Java optimizado da1/15en tiempo y memoria; conserva su propio par Accepted. Go y Rust recurren a versiones antiguas de la misma familia por falta de rivales actuales. No se inventan fechas de descarga ni puestos. Las mejoras antiguas son mediciones históricas, no otra regla de admisión.
 
 ## Soluciones
 
@@ -119,7 +119,7 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [1525_implementation.cpp](1525_implementation.cpp) | G++ 13.2 x64 | implementation | O(len) | AC | 0.015 s | 528 KB | 11287395 |
 | [1525_implementation.go](1525_implementation.go) | Go 1.14 x64 | implementation | O(len) | AC | 0.015 s | 1748 KB | 11287396 |
-| [1525_implementation.java](1525_implementation.java) \* | Java 1.8 | implementation | O(len) | AC | 0.140 s | 2212 KB | 11287401 |
+| [1525_implementation.java](1525_implementation.java) | Java 1.8 | implementation | O(len) | AC | 0.140 s | 2212 KB | 11287401 |
 | [1525_implementation.py](1525_implementation.py) | Python 3.12 x64 | implementation | O(len) | AC | 0.109 s | 692 KB | 11287398 |
 | [1525_implementation.rs](1525_implementation.rs) | Rust 1.75 x64 | implementation | O(len) | AC | 0.046 s | 468 KB | 11287405 |
 
@@ -132,5 +132,3 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1525_math.py](1525_math.py) | Python 3.12 x64 | math | O(len) | AC | 0.078 s | 520 KB | 11310470 |
 | [1525_math.rs](1525_math.rs) | Rust 1.75 x64 | math | O(len) | AC | 0.031 s | 216 KB | 11310469 |
 | [1525_implementation_optimized.java](1525_implementation_optimized.java) | Java 1.8 | implementation | O(L) | AC | 0.093 s | 496 KB | 11325017 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

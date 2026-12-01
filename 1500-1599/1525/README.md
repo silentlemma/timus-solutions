@@ -34,8 +34,8 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-1 1 1
-uuuur
+2 1 1
+rrrr
 ```
 
 Output:
@@ -49,8 +49,8 @@ Output:
 Input:
 
 ```
-2 2 2
-ulf
+2 2 3
+lludfff
 ```
 
 Output:
@@ -64,14 +64,14 @@ Output:
 Input:
 
 ```
-13 14 15
-uudlbdrruffbr
+4 5 6
+llrrudbf
 ```
 
 Output:
 
 ```
-1560
+40
 ```
 
 ## Solution
@@ -90,6 +90,8 @@ Pitfalls:
 - a long enough run of identical moves pushes every start against a wall
   (tests 01, 06).
 
+The endpoint simulation has O(1) numeric state but every teaching implementation retains the program: O(L) characters for L moves, plus any retained input/header bytes. Its three scans still take O(L) time. The prefix-extreme C++/Go/Python/Rust variants stream blocks and retain only three positions/minima/maxima; Java streams the three endpoint intervals. They use O(1) arithmetic state and bounded program buffers, with separately retained header text in the implementations that read a whole dimension line. No optimized version stores the L-move program. The empty program needs no special array or enumeration of starting cells.
+
 ## Optimized solutions
 
 `1525_implementation_optimized.java`. Keep the monotone interval image for each axis, but update all three endpoint intervals while reading the instruction bytes once. A move clamps both endpoints on its own axis; other axes remain unchanged. Empty input leaves every interval intact. Multiply the three final interval lengths. The upper product 10^15 fits long. Time O(L) for L instruction/input bytes, with only nine long entries and a fixed input buffer; the complete program String and three repeated scans are gone. The final single number still uses println.
@@ -98,15 +100,13 @@ Compared with `1525_implementation.java`: time 0.140 s → 0.093 s; memory 2212 
 
 For one axis, track the unrestricted displacement s and its prefix extremes lo and hi, including zero. With coordinates 0 through L − 1, the reachable interval has endpoints s − lo and L − 1 + s − hi until they meet. A new prefix minimum clamps the first endpoint to zero, and a new maximum clamps the second to L − 1. Once the endpoints meet, later moves cannot separate them. The count is max(1, L − (hi − lo)). The three counts are multiplied after one streaming pass.
 
-The accepted base implementations [1525_implementation.java](1525_implementation.java) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Java coverage comes from the distinct `1525_implementation_optimized.java`, whose exact Accepted #11325017 is 0.093 s / 496 KB and satisfies the shared criterion. The separate 0.140 s / 2212 KB teaching source does not satisfy the numeric target; it is retained for clarity without an optimization-target asterisk. Its historical claim of covering the fast set is superseded. All five teaching versions remain.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1525_implementation_optimized.java`: time place 1/15, memory place 1/15 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The cached optimized Java comparison is 1/15 by both time and memory; the table still records its own Accepted pair. Go and Rust fall back to older versions of the same family because no current-compiler rivals are present. These cached comparisons establish no new fetch date or invented rank. Old recorded gains are historical measurements, not a separate admission rule.
 
 ## Solutions
 
@@ -116,7 +116,7 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 |---|---|---|---|---|---|---|---|
 | [1525_implementation.cpp](1525_implementation.cpp) | G++ 13.2 x64 | implementation | O(len) | AC | 0.015 s | 528 KB | 11287395 |
 | [1525_implementation.go](1525_implementation.go) | Go 1.14 x64 | implementation | O(len) | AC | 0.015 s | 1748 KB | 11287396 |
-| [1525_implementation.java](1525_implementation.java) \* | Java 1.8 | implementation | O(len) | AC | 0.140 s | 2212 KB | 11287401 |
+| [1525_implementation.java](1525_implementation.java) | Java 1.8 | implementation | O(len) | AC | 0.140 s | 2212 KB | 11287401 |
 | [1525_implementation.py](1525_implementation.py) | Python 3.12 x64 | implementation | O(len) | AC | 0.109 s | 692 KB | 11287398 |
 | [1525_implementation.rs](1525_implementation.rs) | Rust 1.75 x64 | implementation | O(len) | AC | 0.046 s | 468 KB | 11287405 |
 
@@ -129,5 +129,3 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1525_math.py](1525_math.py) | Python 3.12 x64 | math | O(len) | AC | 0.078 s | 520 KB | 11310470 |
 | [1525_math.rs](1525_math.rs) | Rust 1.75 x64 | math | O(len) | AC | 0.031 s | 216 KB | 11310469 |
 | [1525_implementation_optimized.java](1525_implementation_optimized.java) | Java 1.8 | implementation | O(L) | AC | 0.093 s | 496 KB | 11325017 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
