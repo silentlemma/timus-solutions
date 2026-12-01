@@ -8,20 +8,17 @@ Problema original de Alex Samsonov, del XIII Campeonato Abierto de Programación
 
 ## Tarea
 
-Los equipos QXX y ZZZ resolvieron los diez problemas; QXX ganó con un
-tiempo de penalización T1 frente al T2 de ZZZ. Cada intento rechazado
-suma 20 minutos. Dado cuántos intentos rechazados hizo ZZZ en cada
-problema, hay que decidir si ZZZ habría ganado sin ellos. A igualdad de
-tiempo los equipos se ordenan por nombre, así que ZZZ seguiría segundo.
+Dos equipos resolvieron los mismos diez problemas. El ganador tiene penalización T1 y el segundo T2. Cada intento rechazado en un problema resuelto añade 20 minutos al segundo. Con sus diez contadores, decide si ganaría al eliminar esas penalizaciones. Un empate sigue favoreciendo al ganador original.
+
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-T1 y T2 (250 ≤ T1 ≤ T2 ≤ 2400) en la primera línea y luego diez números
-de intentos rechazados de ZZZ.
+La primera línea contiene T1,T2 en minutos, 250≤T1≤T2≤2400. La segunda contiene exactamente diez enteros no negativos, uno por problema, con los intentos penalizados del segundo.
 
 ## Salida
 
-`Dirty debug :(` si los intentos le costaron el primer puesto a ZZZ, y
+`Dirty debug :(` si los intentos le costaron el primer puesto al segundo, y
 `No chance.` en otro caso.
 
 ## Evaluación
@@ -35,8 +32,8 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-290 420
-0 0 0 2 1 0 2 0 1 0
+450 550
+1 0 0 2 0 0 0 1 0 1
 ```
 
 Salida:
@@ -50,8 +47,8 @@ No chance.
 Entrada:
 
 ```
-300 719
-0 0 0 0 0 0 21 0 0 0
+450 549
+1 0 0 2 0 0 0 1 0 1
 ```
 
 Salida:
@@ -62,9 +59,7 @@ Dirty debug :(
 
 ## Solución
 
-Restar a T2 20 minutos por cada intento rechazado. ZZZ habría ganado
-solo con un tiempo estrictamente menor que T1, ya que un empate es para
-QXX por orden alfabético. `O(1)`.
+Resta 20 minutos de T2 por cada intento penalizado. El segundo gana solo con resultado estrictamente menor que T1; la igualdad mantiene el orden. Diez sumas y una comparación cuestan O(1) de aritmética. Analizar I bytes cuesta O(I); los arreglos de tokens Python y el String completo Rust ocupan O(I), mientras C++/Go/Java procesan en flujo con estado numérico acotado.
 
 Detalles a tener en cuenta:
 
@@ -78,9 +73,7 @@ en 100 pruebas aleatorias.
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los números byte a byte desde
-`System.in` en lugar de usar `Scanner`: 368 KB en lugar de 1600 KB, con
-el mismo tiempo.
+Java optimizado analiza bytes de `System.in` en lugar de `Scanner`. Su Accepted emparejado es 0,093 s / 368 KB frente a 0,109 s / 1600 KB: 14,7% menos tiempo mostrado y 77% menos memoria. Es un par de mediciones separado aproximadamente por un tick, sin demostrar aceleración estable en cada ejecución.
 
 `1636_implementation_optimized.py`. Conserva T2-20*sum(rejections)<T1 estrictamente: igualdad aún da No chance. Lee tokens enteros por map y consume los diez contadores restantes con sum, sin lista entera separada de intentos ni entrada decodificada. Trabajo O(P), P=10 contadores; sigue existiendo almacenamiento de tokens. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
@@ -88,11 +81,11 @@ Frente a `1636_implementation.py`: tiempo 0.078 s → 0.109 s; memoria 428 KB �
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La instantánea histórica del 18 de noviembre de 2026 usó otros autores en compiladores vigentes entonces, sin corte por ID/fecha. Registró PyPy en tiempo 62/80 y memoria 1/80; esos puestos solo describen aquella muestra.
 
-`1636_implementation_optimized.py`: puesto de tiempo 62/80 y de memoria 1/80 en esta muestra comparable.
+Aplica los [criterios actuales](../../RATING_CRITERIA.md) a todas las familias: primeros diez o 15% superior para la cohorte usual, con sustitución por referencia/tick para 1–10 rivales en el compilador exacto. Se excluyen rivales inferiores a 0,015 s, solo nuestro tiempo tiene ese suelo, y con nuestra memoria estrictamente menor que 1024 KB se compara solo tiempo. Ni una mejora del 30% ni una exigencia separada del primer puesto permiten admisión; sin rivales no hay aprobación numérica.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La caché actual admite C++, Go, Rust y CPython didáctico; Java optimizado cubre Java. El PyPy conservado, más lento, es Accepted pero aún falla el objetivo de tiempo: mantiene el asterisco. Dividir tokens Python aún ocupa O(I), incluso con conversión perezosa sin lista separada de intentos; flush antes de os._exit conserva la salida de este programa independiente. Java sencillo se conserva por claridad sin exigirle la meta de velocidad. Las siete fuentes y sus pares reales compilador/Accepted/tiempo/memoria permanecen intactos.
 
 ## Soluciones
 

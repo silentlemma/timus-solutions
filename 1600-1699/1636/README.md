@@ -8,20 +8,17 @@ Original problem by Alex Samsonov, from the Thirteenth Ural State University Ope
 
 ## Task
 
-Teams QXX and ZZZ solved all ten problems; QXX won with penalty time T1
-against T2 of ZZZ. Each rejected attempt adds 20 minutes. Given how many
-rejected attempts ZZZ made on each problem, decide whether ZZZ would have
-won without them. On equal time the teams are ordered by name, so ZZZ
-would still be second.
+Two teams solved the same ten problems. The winner has penalty time T1 and the runner-up T2. Each rejected attempt on a solved problem contributes 20 minutes to the runner-up’s total. Given the ten rejected-attempt counts, decide whether removing these penalties would make the runner-up win. A tie still favors the original winner.
+
+Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-T1 and T2 (250 ≤ T1 ≤ T2 ≤ 2400) on the first line, then ten counts of
-rejected attempts of ZZZ.
+The first line contains T1,T2 in minutes, 250≤T1≤T2≤2400. The second contains exactly ten nonnegative integer counts of the runner-up’s rejected attempts, one per problem.
 
 ## Output
 
-`Dirty debug :(` if the attempts cost ZZZ the first place, otherwise
+`Dirty debug :(` if the attempts cost the runner-up the first place, otherwise
 `No chance.`.
 
 ## Checking
@@ -35,8 +32,8 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-290 420
-0 0 0 2 1 0 2 0 1 0
+450 550
+1 0 0 2 0 0 0 1 0 1
 ```
 
 Output:
@@ -50,8 +47,8 @@ No chance.
 Input:
 
 ```
-300 719
-0 0 0 0 0 0 21 0 0 0
+450 549
+1 0 0 2 0 0 0 1 0 1
 ```
 
 Output:
@@ -62,9 +59,7 @@ Dirty debug :(
 
 ## Solution
 
-Subtract 20 minutes per rejected attempt from T2. ZZZ would have won
-only with strictly less time than T1, since a tie goes to QXX by the
-alphabet. `O(1)`.
+Subtract 20 minutes per rejected attempt from T2. The runner-up wins only if the result is strictly less than T1; equality preserves the original order. The ten additions and one comparison take O(1) arithmetic work. For raw input length I, parsing takes O(I); the Python token arrays and Rust whole-input String require O(I) storage, while the streaming C++/Go/Java computations keep bounded numeric state.
 
 Pitfalls:
 
@@ -78,9 +73,7 @@ tests.
 
 ## Optimized solutions
 
-The optimized Java solution parses the numbers byte by byte from
-`System.in` instead of using `Scanner`: 368 KB instead of 1600 KB, with
-the same time.
+The optimized Java parses numbers byte by byte from `System.in` instead of `Scanner`. Its paired Accepted is 0.093 s / 368 KB, versus 0.109 s / 1600 KB for the teaching file: 14.7% less displayed time and 77% less memory. This is one pair of measured runs, about one timer tick apart; it does not prove a stable speedup on every run.
 
 `1636_implementation_optimized.py`. Keep the strict comparison T2-20*sum(rejections)<T1; equality must still produce No chance. Read integer byte tokens through a map and consume the remaining ten counts directly with sum, instead of building the separate integer attempts list and decoded input. Work is O(P) for P=10 rejected-attempt counts; parser token storage remains. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
@@ -88,11 +81,11 @@ Compared with `1636_implementation.py`: time 0.078 s → 0.109 s; memory 428 KB 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The historical 18 November 2026 snapshot used other authors on then-current compilers, with no ID/date cutoff. It recorded the retained PyPy file at time place 62/80 and memory place 1/80. Those ranks describe that snapshot only.
 
-`1636_implementation_optimized.py`: time place 62/80, memory place 1/80 in this comparable sample.
+Use the current shared [rating criteria](../../RATING_CRITERIA.md) for every family: top ten or top 15% when the usual cohort applies, with the documented reference/tick override for 1–10 rivals on the exact compiler. Exclude rival times below 0.015 s, floor only our own time, and compare only time when our memory is strictly below 1024 KB. A 30% improvement or separate first-place target is not an admission rule; missing rivals do not create a numerical pass.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The current cached audit finds C++, Go, Rust and the teaching CPython qualifying; optimized Java supplies Java coverage. The slower retained PyPy alternative is Accepted but still misses the time target, so its existing star remains. Python’s token split still allocates O(I) storage even with lazy integer conversion and no separate attempts list; flushing before os._exit preserves output only for this standalone program. Simple Java is preserved for clarity and does not need the optimized speed target. All seven source bytes and their actual compiler/Accepted/time/memory pairs remain unchanged.
 
 ## Solutions
 
