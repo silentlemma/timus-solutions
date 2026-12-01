@@ -18,7 +18,9 @@ Time limit: 0.4 seconds. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then `N` lines of six colour letters.
+`N`, then `N` lines of six distinct uppercase colour letters from
+`A B C G O R S V W Y` (azure, blue, cyan, green, orange, red, scarlet,
+violet, white, yellow), in the face order above.
 
 ## Output
 
@@ -59,6 +61,17 @@ orientations are generated once from two quarter turns, one about the
 vertical axis and one about the left-right axis, as permutations of the
 six face positions. `O(24·N)`.
 
+Let R be the number of distinct ordered side rings seen. Each needs
+four distinct colours, so R <= min(24N, C(C-1)(C-2)(C-3)), C=10.
+All bases store O(R) counters and a fixed set of 24 rotations. Python
+also retains O(N) cube tokens and I input bytes at the split peak; Rust
+retains I input bytes. Other bases process cubes one at a time with
+bounded input buffers. Hash-map updates have expected O(1) cost; the
+C++ ordered map costs O(log(R+1)) per update. With the fixed ten-colour
+alphabet this is bounded, as assumed by the O(24N) table entries.
+Optimized flat tables use O(C⁴) counters plus bounded rotation, colour
+and input state; Go/Rust process three canonical rings per cube.
+
 Pitfalls:
 
 - the turns must be rotations, not reflections: a quarter turn moves the
@@ -83,15 +96,28 @@ Go and Rust count the three side rings obtained by choosing each pair of opposit
 
 The accepted Go 1.14 x64 run takes 0.046 s versus 0.031 s for the base and uses 896 KB versus 1344 KB.
 
-The accepted base implementations [1127_bruteforce.cpp](1127_bruteforce.cpp), [1127_bruteforce.java](1127_bruteforce.java), [1127_bruteforce.py](1127_bruteforce.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The exact-source cached audit confirms simple C++/Python/Rust by time
+only below 1 MiB; simple Go meets both small-cohort metrics. Simple
+Java fails the current target and is covered by optimized Java, which
+passes by time only at 576 KB. Optimized Go also passes by time only
+at 896 KB, despite being slower than its base; optimized Rust passes
+by time only at 220 KB. Keep the teaching versions unstarred and reuse
+qualifying bases without identical copies.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1127_bruteforce_optimized.java`: time place 1/31, memory place 1/31 in this comparable sample.
+`1127_bruteforce_optimized.java`: time place 1/31, memory place 1/31 in this comparable sample. Historical snapshot of 18 November 2026.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
@@ -101,8 +127,8 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 |---|---|---|---|---|---|---|---|
 | [1127_bruteforce.cpp](1127_bruteforce.cpp) | G++ 13.2 x64 | bruteforce | O(24·N) | AC | 0.015 s | 300 KB | 11279333 |
 | [1127_bruteforce.go](1127_bruteforce.go) | Go 1.14 x64 | bruteforce | O(24·N) | AC | 0.031 s | 1344 KB | 11279335 |
-| [1127_bruteforce.java](1127_bruteforce.java) \* | Java 1.8 | bruteforce | O(24·N) | AC | 0.171 s | 6664 KB | 11279344 |
-| [1127_bruteforce.py](1127_bruteforce.py) \* | Python 3.12 x64 | bruteforce | O(24·N) | AC | 0.093 s | 768 KB | 11279338 |
+| [1127_bruteforce.java](1127_bruteforce.java) | Java 1.8 | bruteforce | O(24·N) | AC | 0.171 s | 6664 KB | 11279344 |
+| [1127_bruteforce.py](1127_bruteforce.py) | Python 3.12 x64 | bruteforce | O(24·N) | AC | 0.093 s | 768 KB | 11279338 |
 | [1127_bruteforce.rs](1127_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(24·N) | AC | 0.031 s | 440 KB | 11279345 |
 
 ### Optimized
@@ -112,5 +138,3 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1127_bruteforce_optimized.go](1127_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(N + C⁴) | AC | 0.046 s | 896 KB | 11311096 |
 | [1127_bruteforce_optimized.rs](1127_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(N + C⁴) | AC | 0.015 s | 220 KB | 11311098 |
 | [1127_bruteforce_optimized.java](1127_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(24·N+10000) | AC | 0.093 s | 576 KB | 11325009 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

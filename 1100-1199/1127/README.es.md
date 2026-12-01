@@ -19,7 +19,9 @@ Límite de tiempo: 0,4 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego `N` líneas de seis letras de color.
+`N` y luego `N` líneas de seis letras mayúsculas distintas de color de
+`A B C G O R S V W Y` (azur, azul, cian, verde, naranja, rojo, escarlata,
+violeta, blanco, amarillo), en el orden de caras indicado.
 
 ## Salida
 
@@ -62,6 +64,17 @@ orientaciones se generan una vez a partir de dos cuartos de vuelta, uno
 alrededor del eje vertical y otro alrededor del eje izquierda-derecha,
 como permutaciones de las seis posiciones de las caras. `O(24·N)`.
 
+Sea R la cantidad de anillos laterales ordenados observados. Sus
+cuatro colores son distintos: R <= min(24N, C(C-1)(C-2)(C-3)), C=10.
+Las bases guardan O(R) contadores y las 24 rotaciones fijas. Python
+añade O(N) tokens de cubos e I bytes de entrada en el pico de split;
+Rust conserva I bytes de entrada. Las demás procesan cubos uno a uno
+con búferes acotados. El hash cuesta O(1) esperado por actualización;
+el mapa ordenado C++ cuesta O(log(R+1)). Con diez colores fijos esto
+está acotado, convención de las tablas O(24N). Las tablas planas
+optimizadas usan O(C⁴) contadores y estado de rotación, colores y
+entrada acotado; Go/Rust procesan tres anillos canónicos por cubo.
+
 Detalles a tener en cuenta:
 
 - los giros deben ser rotaciones, no reflexiones: un cuarto de vuelta
@@ -86,15 +99,28 @@ Go y Rust cuentan los tres anillos laterales obtenidos al elegir cada pareja de 
 
 El envío aceptado en Go 1.14 x64 tarda 0.046 s frente a 0.031 s de la base y usa 896 KB frente a 1344 KB.
 
-Las implementaciones base aceptadas [1127_bruteforce.cpp](1127_bruteforce.cpp), [1127_bruteforce.java](1127_bruteforce.java), [1127_bruteforce.py](1127_bruteforce.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché de fuentes exactos confirma bases C++/Python/Rust solo por
+tiempo bajo 1 MiB; Go simple cumple ambas métricas de muestra pequeña.
+Java simple falla la meta actual y queda cubierto por Java optimizado,
+solo tiempo con 576 KB. Go optimizado también cumple solo tiempo con
+896 KB, aunque es más lento que su base; Rust optimizado cumple solo
+tiempo con 220 KB. Se guardan bases didácticas sin asteriscos y se
+reutilizan las que cumplen sin copias idénticas.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1127_bruteforce_optimized.java`: puesto de tiempo 1/31 y de memoria 1/31 en esta muestra comparable.
+`1127_bruteforce_optimized.java`: puesto de tiempo 1/31 y de memoria 1/31 en esta muestra comparable. Instantánea histórica del 18 de noviembre de 2026.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 
@@ -104,8 +130,8 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [1127_bruteforce.cpp](1127_bruteforce.cpp) | G++ 13.2 x64 | bruteforce | O(24·N) | AC | 0.015 s | 300 KB | 11279333 |
 | [1127_bruteforce.go](1127_bruteforce.go) | Go 1.14 x64 | bruteforce | O(24·N) | AC | 0.031 s | 1344 KB | 11279335 |
-| [1127_bruteforce.java](1127_bruteforce.java) \* | Java 1.8 | bruteforce | O(24·N) | AC | 0.171 s | 6664 KB | 11279344 |
-| [1127_bruteforce.py](1127_bruteforce.py) \* | Python 3.12 x64 | bruteforce | O(24·N) | AC | 0.093 s | 768 KB | 11279338 |
+| [1127_bruteforce.java](1127_bruteforce.java) | Java 1.8 | bruteforce | O(24·N) | AC | 0.171 s | 6664 KB | 11279344 |
+| [1127_bruteforce.py](1127_bruteforce.py) | Python 3.12 x64 | bruteforce | O(24·N) | AC | 0.093 s | 768 KB | 11279338 |
 | [1127_bruteforce.rs](1127_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(24·N) | AC | 0.031 s | 440 KB | 11279345 |
 
 ### Optimizadas
@@ -115,5 +141,3 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1127_bruteforce_optimized.go](1127_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(N + C⁴) | AC | 0.046 s | 896 KB | 11311096 |
 | [1127_bruteforce_optimized.rs](1127_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(N + C⁴) | AC | 0.015 s | 220 KB | 11311098 |
 | [1127_bruteforce_optimized.java](1127_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(24·N+10000) | AC | 0.093 s | 576 KB | 11325009 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
