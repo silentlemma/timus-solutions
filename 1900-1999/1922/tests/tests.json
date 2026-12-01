@@ -4,7 +4,7 @@
   "cases": [
     {
       "name": "01",
-      "note": "statement example: two nested reliable teams",
+      "note": "own three nested teams in noncanonical team/member order; full team ineffective",
       "example": true
     },
     {
@@ -122,6 +122,10 @@
       "name": "stress8",
       "generator": "9008 8",
       "note": "large output or threshold boundary; mode 8"
+    },
+    {
+      "name": "21",
+      "note": "decimal leading-zero9; first paddedcountcrosses16384-byteCpp/4096-bytePython/1024-byteJavainputboundary"
     }
   ]
 }

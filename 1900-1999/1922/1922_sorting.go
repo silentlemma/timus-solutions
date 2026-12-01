@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 )
 
 type participant struct {
@@ -36,15 +37,21 @@ func reliableTeams(values []int) [][]int {
 	return teams
 }
 
+func number(input *bufio.Reader) int {
+	var token string
+	fmt.Fscan(input, &token)
+	value, _ := strconv.Atoi(token)
+	return value
+}
+
 func main() {
 	input := bufio.NewReader(os.Stdin)
 	output := bufio.NewWriter(os.Stdout)
 	defer output.Flush()
-	var count int
-	fmt.Fscan(input, &count)
+	count := number(input)
 	values := make([]int, count)
 	for index := range values {
-		fmt.Fscan(input, &values[index])
+		values[index] = number(input)
 	}
 	teams := reliableTeams(values)
 	fmt.Fprintln(output, len(teams))

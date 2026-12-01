@@ -2,9 +2,11 @@
 
 [Timus 1922](https://acm.timus.ru/problem.aspx?space=1&num=1922) · difficulty 322 · sorting
 
-原题作者 Grigoriy Nazarov，出自 2012 年乌拉尔地区中学生程序设计竞赛。
+原题作者 Grigoriy Nazarov，出自 2012 年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
 ## 任务
 
@@ -17,6 +19,7 @@
 
 第一行 n，1≤n≤1000。接下来 n 行各为 aᵢ，1≤aᵢ≤1000。
 门槛可能超过 n。成员原始编号为 1 到 n。
+n 和所有阈值均为整数。
 
 ## 输出
 
@@ -32,18 +35,21 @@
 ## 样例
 
 ```
-5
+7
+6
 1
 3
+6
 3
-6
-6
+5
+9
 ```
 
 ```
-2
-1 1
-3 2 1 3
+3
+6 6 5 4 3 2 1
+1 2
+3 5 2 3
 ```
 
 ## 解法
@@ -86,31 +92,37 @@ O(n+R)。输出可能为二次规模：2,2,4,4,…,1000,1000 产生 500 个队�
 
 ## 优化解法
 
-`1922_sorting_optimized.java`. 保留合格有序前缀表示可靠团队：末位阈值至多 size，若有下一外部成员，其阈值须大于 size+1。把阈值、原 ID 压成 long，只存合格前缀长度。需要时从排序序列输出成员，不复制所有前缀或保存完整输出。设输出成员 ID 数 Z、基本排序代价 S(N)，总时间 O(N+S(N)+Z)，通常 O(N log N+Z)，即使 Z 为二次量，空间仍 O(N)。无团队时仅输出零。阈值相同仍按原 ID，任意团队及成员顺序均可。
+`1922_sorting_optimized.java`. 保留合格有序前缀表示可靠团队：末位阈值至多 size，若有下一外部成员，其阈值须大于 size+1。把阈值、原 ID 压成 long，只存合格前缀长度。需要时从排序序列输出成员，不复制所有前缀或保存完整输出。设输出成员 ID 数 Z、基本排序代价 S(N)，总时间 O(L+N+S(N)+Z)，通常 O(N log N+Z)，即使 Z 为二次量，空间仍 O(N)。无团队时仅输出零。阈值相同仍按原 ID，任意团队及成员顺序均可。
 
 与 `1922_sorting.java` 相比：时间 0.109 s → 0.125 s；内存 9 504 KB → 512 KB。
 
-C++、Go 和 Rust 版本把门槛和原始编号打包成一个整数，编号占低十位，因此排序时优先比较门槛。前缀边界的判定保持不变。只保存可靠团队的大小，然后直接输出排序后的对应前缀。若共输出 R 个编号，时间为 O(n log n + R)，空间为 O(n)。
+C++、Go 和 Rust 版本把门槛和原始编号打包成一个整数，编号占低十位，因此排序时优先比较门槛。前缀边界的判定保持不变。只保存可靠团队的大小，然后直接输出排序后的对应前缀。输出 R 个编号时，时间 O(L+n log n+R)；总空间 C++ O(n)、Go O(n+B)、Rust O(L+n)，因为 Rust 仍保留完整输入 String。
 
-C++ 修订版保留相同的打包排序和有效前缀判断，并使用各 16 KB 的输入、输出缓冲区。精确源代码的 Accepted 指标为 0.015 s / 152 KB，教学基础版为 0.015 s / 1452 KB。C++ 排名检查使用保存的 2026 年 11 月 20 日快照。
+C++ 修订版保留相同的打包排序和有效前缀判断，并使用各 16 KB 的输入、输出缓冲区。精确源代码的 Accepted 指标为 0.015 s / 152 KB，教学基础版为 0.015 s / 1452 KB。此前 C++ 比较使用 2026 年 11 月 20 日快照，当前保存组比较见下文。
 
-已通过评测的基础实现 [1922_sorting.java](1922_sorting.java), [1922_sorting.py](1922_sorting.py) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+Java/Python 的快速覆盖来自各自独立优化源码，并非这两份基础版。历史基础时间通过而内存未过，仍保留可读的复制队伍教学算法。五个语言均有独立达标快速版；改进百分比不替代统一准则。
 
 ### 新的已通过版本
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-`1922_sorting_optimized.py`. 仅保留并排序可靠队伍前缀，后续队伍流式读取并更新答案，不保存完整列表；排序规则不变。 独立程序先刷新两个输出流，再调用 os._exit(0)，在完整答案写出后跳过解释器清理。这只改变进程结束方式，不改变数学算法；简单版本仍保留。
+`1922_sorting_optimized.py` 以4096字节 `os.read` 块读取全部 n 人，跨块保留未完词元，然后排序全部（阈值，原编号）对。只存合格前缀长度和编号字符串列表，逐行生成输出队伍。它不只排序选定子集，也无后续输入队伍记录。两条边界判断不变。`os._exit(0)` 前明确刷新 stdout/stderr；只改变退出，不改变数学。通常有界数字写法下时间 O(L+n log n+R)，空间 O(n+B)，B 最长未完记号；临时一行 O(n)，非完整二次输出。
 
-Accepted #11328776 (Python 3.12 x64): **0.078 s / 1788 KB**. 历史对照: `1922_sorting.py` (Python 3.12 x64) — 0.093 s / 7584 KB (#11325598).
+Accepted #11328776 (Python 3.12 x 64): **0.078 s / 1788 KB**. 历史对照: `1922_sorting.py` (Python 3.12 x 64) — 0.093 s / 7584 KB (#11325598).
 
 ## 各语言说明
 
-此前新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。保留教学算法。复查的基础代码行使用其自身新精确源代码 Accepted 的指标与 ID；这些检查不算优化。
+基础版存 R 个复制的成员编号；Java/Python/Rust 还留完整输出文本，空间 O(n+R)，Python/Rust 完整输入另 O(L)，修订 Go 最长数字记号另 O(B)。快速 C++/Go 数组 O(n) 且有界输出，Go 另 Scanner 记号 B。快速 Rust 仍存完整 String，总 O(L+n)。快速 Python 存 n 对/字符串及一行，块读器未完记号 O(B)。L 输入字节，B 最长数字记号，R 输出编号；时间对通常有界数值含 O(L) 读入。Java 原始类型排序代价 S(n) 明确保留，非无条件库排序保证。
 
-`1922_sorting_optimized.java`：在该可比样本中，时间名次 4/18，内存名次 1/18。
+C++/Go/Rust 编号1..1000占低十位，最大打包值1025000<2²⁰。Java 不同：long低32位为零基编号，高32位为阈值；无符号右移取阈值，cast int 加一取编号。Java 输入输出各1024字节、数字20位，C++各16384字节，Go八字节数值字段可复用，Rust BufWriter 流式输出。只保留前缀长度。两份 Python/Rust 基础均完整输入，但替代版在此不同；大量输出须全部刷新。
 
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+简单 Go 改为文本和 strconv.Atoi 明确十进制，修复 fmt.Fscan 前导零八进制解释；保留参与者、复制队伍及简单算法。#11291507 为历史 Accepted，新字节待新 Accepted。其他九份源码及所有编译器/编号/时间/内存配对未改。基础为教学，快速覆盖由独立版本提供。
+
+[统一标准](../../RATING_CRITERIA.md) 各族前十/前15%，精确编译器1–10对手改参考及时钟步。他人低于0.015秒先排除，不是向上舍入。本方严格不足1024 KB仅比时间。无独立第一名、30%豁免或空组自动批准。以下完整保存组非实时名次。
+
+C++排除10条后33当前对手，优化时间1/34仅时间过；基础内存25/34失败。Java 17，优化时间4/18仅过前十，512 KB不比内存；基础时间1/18过、内存15/18未过。Go唯一精确1.14 #10234321，0.171秒/3212 KB，限0.19665秒及必要时3693.80 KB；优化0.031秒/932 KB仅时间过，历史基础0.062秒/5648 KB内存失败。Python十二条当前中四条精确CPython 3.12（另八PyPy），选第三#11172060，0.375秒/2652 KB，限0.43125秒/3049.80 KB；优化0.078秒/1788 KB两项过，基础0.093秒/7584 KB内存未过，即使描述排名8/13。Rust唯一精确1.75 #10564507，0.031秒/280 KB，限0.046秒及必要时322 KB；优化0.015秒/216 KB仅时间过，基础0.015秒/4040 KB内存未过。小组描述名次不替代参考。
+
+自编样例大小1,3,6，集合 {2}、{2,3,5}、{1,2,3,4,5,6}，乱序输出有效。全七人因阈值9而无效。独立小测枚举子集及每个单人加入，大测按原顺序求强制成员约束，不用排序或检查器频率表。检查器将记号转整数，前导零/加号有效、小数无效；完整集合由输入计算，不读取参考文件。
 
 ## 解答
 
@@ -118,18 +130,18 @@ Accepted #11328776 (Python 3.12 x64): **0.078 s / 1788 KB**. 历史对照: `1922
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1922_sorting.cpp](1922_sorting.cpp) | G++ 13.2 x64 | sorting | O(n*log(n) + R) | AC | 0.015 s | 1452 KB | 11291505 |
-| [1922_sorting.go](1922_sorting.go) | Go 1.14 x64 | sorting | O(n*log(n) + R) | AC | 0.062 s | 5648 KB | 11291507 |
-| [1922_sorting.java](1922_sorting.java) | Java 1.8 | sorting | O(n*log(n) + R) | AC | 0.109 s | 9504 KB | 11325561 |
-| [1922_sorting.py](1922_sorting.py) | Python 3.12 x64 | sorting | O(n*log(n) + R) | AC | 0.093 s | 7584 KB | 11325598 |
-| [1922_sorting.rs](1922_sorting.rs) | Rust 1.75 x64 | sorting | O(n*log(n) + R) | AC | 0.015 s | 4040 KB | 11291512 |
+| [1922_sorting.cpp](1922_sorting.cpp) | G++ 13.2 x64 | sorting | O(L+n log n+R) time; O(n+R) space | AC | 0.015 s | 1452 KB | 11291505 |
+| [1922_sorting.go](1922_sorting.go) | Go 1.14 x64 | sorting | O(L+n log n+R) time; O(n+R+B) space | AC | 0.046 s | 5828 KB | 11333267 |
+| [1922_sorting.java](1922_sorting.java) | Java 1.8 | sorting | O(L+n log n+R) time; O(n+R) space | AC | 0.109 s | 9504 KB | 11325561 |
+| [1922_sorting.py](1922_sorting.py) | Python 3.12 x64 | sorting | O(L+n log n+R) time; O(L+n+R) space | AC | 0.093 s | 7584 KB | 11325598 |
+| [1922_sorting.rs](1922_sorting.rs) | Rust 1.75 x64 | sorting | O(L+n log n+R) time; O(L+n+R) space | AC | 0.015 s | 4040 KB | 11291512 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1922_sorting_optimized.cpp](1922_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(n*log(n) + R) | AC | 0.015 s | 152 KB | 11326637 |
-| [1922_sorting_optimized.go](1922_sorting_optimized.go) | Go 1.14 x64 | sorting | O(n*log(n) + R) | AC | 0.031 s | 932 KB | 11310396 |
-| [1922_sorting_optimized.rs](1922_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n*log(n) + R) | AC | 0.015 s | 216 KB | 11310393 |
-| [1922_sorting_optimized.java](1922_sorting_optimized.java) | Java 1.8 | sorting | O(N+S(N)+Z) | AC | 0.125 s | 512 KB | 11325025 |
-| [1922_sorting_optimized.py](1922_sorting_optimized.py) | Python 3.12 x64 | sorting | O(n*log(n) + R) | AC | 0.078 s | 1788 KB | 11328776 |
+| [1922_sorting_optimized.cpp](1922_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(L+n log n+R) time; O(n) space | AC | 0.015 s | 152 KB | 11326637 |
+| [1922_sorting_optimized.go](1922_sorting_optimized.go) | Go 1.14 x64 | sorting | O(L+n log n+R) time; O(n+B) space | AC | 0.031 s | 932 KB | 11310396 |
+| [1922_sorting_optimized.rs](1922_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(L+n log n+R) time; O(L+n) space | AC | 0.015 s | 216 KB | 11310393 |
+| [1922_sorting_optimized.java](1922_sorting_optimized.java) | Java 1.8 | sorting | O(L+n+S(n)+R) time; O(n) space | AC | 0.125 s | 512 KB | 11325025 |
+| [1922_sorting_optimized.py](1922_sorting_optimized.py) | Python 3.12 x64 | sorting | O(L+n log n+R) time; O(n+B) space | AC | 0.078 s | 1788 KB | 11328776 |

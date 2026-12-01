@@ -2,9 +2,11 @@
 
 [Timus 1922](https://acm.timus.ru/problem.aspx?space=1&num=1922) · difficulty 322 · sorting
 
-Problema original de Grigoriy Nazarov, del concurso escolar regional de los Urales de 2012.
+Problema original de Grigoriy Nazarov, del concurso regional de programación por equipos de los Urales de 2012.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -20,6 +22,7 @@ Límites: 1 segundo, 64 MB.
 
 Primero n, 1≤n≤1000. Después n líneas con aᵢ, 1≤aᵢ≤1000.
 Un umbral puede superar n. Los índices originales son de 1 a n.
+n y todos los umbrales son enteros.
 
 ## Salida
 
@@ -37,18 +40,21 @@ repetidos y completitud. Ignora los órdenes y no exige una salida canónica.
 ## Ejemplos
 
 ```
-5
+7
+6
 1
 3
+6
 3
-6
-6
+5
+9
 ```
 
 ```
-2
-1 1
-3 2 1 3
+3
+6 6 5 4 3 2 1
+1 2
+3 5 2 3
 ```
 
 ## Solución
@@ -97,31 +103,37 @@ No sustituir la incorporación individual por maximalidad global ni omitir R.
 
 ## Soluciones optimizadas
 
-`1922_sorting_optimized.java`. Conserva equipos fiables como prefijos ordenados: umbral del último<=size y del siguiente ajeno, si existe,>size+1. Empaqueta umbral e ID en long y guarda solo longitudes válidas. Emite miembros desde el orden al necesitarlos, sin copiar prefijos ni retener toda la salida. Con Z IDs emitidos y coste S(N) de ordenar, tiempo O(N+S(N)+Z), usualmente O(N log N+Z), y espacio O(N) aunque Z sea cuadrático. Cero equipos emite solo cero. Empates siguen ID; cualquier orden válido se acepta.
+`1922_sorting_optimized.java`. Conserva equipos fiables como prefijos ordenados: umbral del último<=size y del siguiente ajeno, si existe,>size+1. Empaqueta umbral e ID en long y guarda solo longitudes válidas. Emite miembros desde el orden al necesitarlos, sin copiar prefijos ni retener toda la salida. Con Z IDs emitidos y coste S(N) de ordenar, tiempo O(L+N+S(N)+Z), usualmente O(N log N+Z), y espacio O(N) aunque Z sea cuadrático. Cero equipos emite solo cero. Empates siguen ID; cualquier orden válido se acepta.
 
 Frente a `1922_sorting.java`: tiempo 0.109 s → 0.125 s; memoria 9 504 KB → 512 KB.
 
-Las versiones en C++, Go y Rust guardan el umbral y el índice original en un solo entero. El índice ocupa los diez bits inferiores, así que al ordenar estos enteros se compara primero el umbral. La condición en cada frontera sigue siendo la misma. Se guardan solo los tamaños de los equipos fiables y luego se imprime directamente cada prefijo ordenado. Si se imprimen R índices, el tiempo es O(n log n + R) y el espacio es O(n).
+Las versiones en C++, Go y Rust guardan el umbral y el índice original en un solo entero. El índice ocupa los diez bits inferiores, así que al ordenar estos enteros se compara primero el umbral. La condición en cada frontera sigue siendo la misma. Se guardan solo los tamaños de los equipos fiables y luego se imprime directamente cada prefijo ordenado. Para R índices, tiempo O(L+n log n+R); espacio total C++ O(n), Go O(n+B), Rust O(L+n), pues Rust aún retiene String completo de entrada.
 
-La revisión C++ conserva la ordenación empaquetada y la misma prueba de prefijos válidos, con búferes de entrada y salida de 16 KB. Su Accepted de fuente exacto mide 0.015 s / 152 KB; la base didáctica, 0.015 s / 1452 KB. La comprobación de clasificación de C++ usa la instantánea guardada del 20 de noviembre de 2026.
+La revisión C++ conserva la ordenación empaquetada y la misma prueba de prefijos válidos, con búferes de entrada y salida de 16 KB. Su Accepted de fuente exacto mide 0.015 s / 152 KB; la base didáctica, 0.015 s / 1452 KB. La comparación anterior de C++ usó la instantánea del 20 de noviembre de 2026; la comparación guardada actual está abajo.
 
-Las implementaciones base aceptadas [1922_sorting.java](1922_sorting.java), [1922_sorting.py](1922_sorting.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La cobertura rápida Java/Python usa sus fuentes optimizadas DISTINTAS, no esas bases. Tiempos básicos históricos pasan, memoria falla; se conservan fuentes legibles que copian equipos para enseñanza. Cada familia tiene alternativa rápida válida y ningún porcentaje de mejora sustituye criterio común.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1922_sorting_optimized.py`. Solo se guarda y ordena el prefijo fiable de equipos. Los registros posteriores actualizan el resultado al leerse, sin retener la lista completa; la regla de orden no cambia. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
+`1922_sorting_optimized.py` lee TODOS los n participantes con bloques `os.read` de 4096 bytes y token parcial entre lecturas; ordena TODOS los pares(umbral,índice). Guarda solo longitudes válidas y una lista de índices textuales, generando filas de salida una por una. No ordena un subconjunto ni lee registros posteriores de equipos. Mismas dos fronteras. Antes de `os._exit(0)` vacía stdout/stderr; cambia cierre, no matemáticas. Para números de anchura habitual acotada, tiempo O(L+n log n+R), espacio O(n+B), B token parcial máximo; fila temporal O(n), no toda salida cuadrática.
 
-Accepted #11328776 (Python 3.12 x64): **0.078 s / 1788 KB**. Comparación archivada: `1922_sorting.py` (Python 3.12 x64) — 0.093 s / 7584 KB (#11325598).
+Accepted #11328776 (Python 3.12 x 64): **0.078 s / 1788 KB**. Comparación archivada: `1922_sorting.py` (Python 3.12 x 64) — 0.093 s / 7584 KB (#11325598).
 
 ## Notas por lenguaje
 
-Las incorporaciones anteriores se compararon con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Conserva los algoritmos didácticos. Las filas básicas revalidadas usan sus nuevas métricas e IDs de Accepted de fuente exacta; estas pruebas no cuentan como optimizaciones.
+Las bases guardan R índices en copias de equipos; Java/Python/Rust también texto completo, espacio O(n+R), más O(L) entrada completa Python/Rust y O(B) token numérico de Go revisado. C++/Go rápidos usan O(n) arrays y salida acotada, Go además token Scanner B. Rust rápido aún guarda String completo: O(L+n). Python rápido guarda n pares/strings y una fila, lector parcial O(B). L bytes de entrada, B token máximo, R IDs emitidos. Lectura O(L) para números originales de anchura acotada. S(n) es coste de ordenar primitivos Java, explícito sin promesa incondicional.
 
-`1922_sorting_optimized.java`: puesto de tiempo 4/18 y de memoria 1/18 en esta muestra comparable.
+C++/Go/Rust empaquetan IDs desde uno en diez bits:1000<1024, clave máxima 1025000<2²⁰. Java usa OTROS 32 bits bajos de long para ID desde cero,32 altos para umbral; desplazamiento sin signo recupera umbral, cast int más uno ID. Sus búferes 1024 bytes y dígitos 20; C++ 16384 bytes, Go campo reutilizable 8 bytes, Rust BufWriter por filas. Solo longitudes retenidas. Python/Rust bases leen entrada completa, sus alternativas difieren; toda salida debe vaciarse.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Go sencillo ahora lee texto y strconv.Atoi decimal, corrigiendo inferencia octal de fmt.Fscan con cero inicial. Conserva participantes, copias y algoritmo. #11291507 es Accepted HISTÓRICO; revisión espera Accepted nuevo. Otros nueve fuentes y pares compilador/ID/tiempo/memoria intactos. Bases son didácticas, rápidos alternativas separadas.
+
+[Criterios comunes](../../RATING_CRITERIA.md): top diez/top 15% todas;1–10 rivales exactos usan referencia y paso del juez. Tiempos ajenos bajo 0.015 s se excluyen, no redondean. Memoria propia estrictamente bajo 1024 KB solo tiempo. Sin primer puesto separado, exención 30% ni aprobación automática vacía. Grupos completos guardados, no posiciones en vivo.
+
+C++ 33 actuales tras 10 exclusiones: optimizada tiempo 1/34 pasa solo tiempo, base memoria 25/34 falla. Java 17: optimizada tiempo 4/18 pasa solo top diez y 512 KB excluyen memoria; base tiempo 1/18 pasa, memoria 15/18 falla. Go ÚNICO exacto 1.14 #10234321,0.171 s/3212 KB, límite 0.19665 s y 3693.80 KB si aplica; optimizada 0.031 s/932 KB pasa solo tiempo, base histórica 0.062 s/5648 KB falla memoria. Python CUATRO exactosCPython 3.12 entre 12 actuales(ochoPyPy), TERCERO #11172060,0.375 s/2652 KB, límites 0.43125 s/3049.80 KB. Optimizada 0.078 s/1788 KB pasa AMBAS; base 0.093 s/7584 KB falla memoria pese a rango descriptivo 8/13. Rust ÚNICO exacto 1.75 #10564507,0.031 s/280 KB, límites 0.046 s y 322 KB si aplica; optimizada 0.015 s/216 KB pasa solo tiempo, base 0.015 s/4040 KB falla memoria. Rangos descriptivos pequeños no sustituyen referencia.
+
+Ejemplo propio tamaños 1,3,6, conjuntos {2},{2,3,5},{1,2,3,4,5,6}; su salida reordenada es válida. Los siete no son efectivos por umbral 9. Pruebas pequeñas enumeran subconjuntos y cada incorporación individual; grandes resuelven pertenencia forzada en orden original, sin ordenar ni usar frecuencias del checker. Este convierte enteros, admite ceros/signo más, rechaza decimales; calcula completitud desde entrada sin leer archivo esperado.
 
 ## Soluciones
 
@@ -129,18 +141,18 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1922_sorting.cpp](1922_sorting.cpp) | G++ 13.2 x64 | sorting | O(n*log(n) + R) | AC | 0.015 s | 1452 KB | 11291505 |
-| [1922_sorting.go](1922_sorting.go) | Go 1.14 x64 | sorting | O(n*log(n) + R) | AC | 0.062 s | 5648 KB | 11291507 |
-| [1922_sorting.java](1922_sorting.java) | Java 1.8 | sorting | O(n*log(n) + R) | AC | 0.109 s | 9504 KB | 11325561 |
-| [1922_sorting.py](1922_sorting.py) | Python 3.12 x64 | sorting | O(n*log(n) + R) | AC | 0.093 s | 7584 KB | 11325598 |
-| [1922_sorting.rs](1922_sorting.rs) | Rust 1.75 x64 | sorting | O(n*log(n) + R) | AC | 0.015 s | 4040 KB | 11291512 |
+| [1922_sorting.cpp](1922_sorting.cpp) | G++ 13.2 x64 | sorting | O(L+n log n+R) time; O(n+R) space | AC | 0.015 s | 1452 KB | 11291505 |
+| [1922_sorting.go](1922_sorting.go) | Go 1.14 x64 | sorting | O(L+n log n+R) time; O(n+R+B) space | AC | 0.046 s | 5828 KB | 11333267 |
+| [1922_sorting.java](1922_sorting.java) | Java 1.8 | sorting | O(L+n log n+R) time; O(n+R) space | AC | 0.109 s | 9504 KB | 11325561 |
+| [1922_sorting.py](1922_sorting.py) | Python 3.12 x64 | sorting | O(L+n log n+R) time; O(L+n+R) space | AC | 0.093 s | 7584 KB | 11325598 |
+| [1922_sorting.rs](1922_sorting.rs) | Rust 1.75 x64 | sorting | O(L+n log n+R) time; O(L+n+R) space | AC | 0.015 s | 4040 KB | 11291512 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1922_sorting_optimized.cpp](1922_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(n*log(n) + R) | AC | 0.015 s | 152 KB | 11326637 |
-| [1922_sorting_optimized.go](1922_sorting_optimized.go) | Go 1.14 x64 | sorting | O(n*log(n) + R) | AC | 0.031 s | 932 KB | 11310396 |
-| [1922_sorting_optimized.rs](1922_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n*log(n) + R) | AC | 0.015 s | 216 KB | 11310393 |
-| [1922_sorting_optimized.java](1922_sorting_optimized.java) | Java 1.8 | sorting | O(N+S(N)+Z) | AC | 0.125 s | 512 KB | 11325025 |
-| [1922_sorting_optimized.py](1922_sorting_optimized.py) | Python 3.12 x64 | sorting | O(n*log(n) + R) | AC | 0.078 s | 1788 KB | 11328776 |
+| [1922_sorting_optimized.cpp](1922_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(L+n log n+R) time; O(n) space | AC | 0.015 s | 152 KB | 11326637 |
+| [1922_sorting_optimized.go](1922_sorting_optimized.go) | Go 1.14 x64 | sorting | O(L+n log n+R) time; O(n+B) space | AC | 0.031 s | 932 KB | 11310396 |
+| [1922_sorting_optimized.rs](1922_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(L+n log n+R) time; O(L+n) space | AC | 0.015 s | 216 KB | 11310393 |
+| [1922_sorting_optimized.java](1922_sorting_optimized.java) | Java 1.8 | sorting | O(L+n+S(n)+R) time; O(n) space | AC | 0.125 s | 512 KB | 11325025 |
+| [1922_sorting_optimized.py](1922_sorting_optimized.py) | Python 3.12 x64 | sorting | O(L+n log n+R) time; O(n+B) space | AC | 0.078 s | 1788 KB | 11328776 |
