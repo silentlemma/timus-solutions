@@ -8,7 +8,7 @@
 
 ## 任务
 
-给定的程序列出 `1..N`（`N ≤ 100`）的全部 `N!` 个排列：从 `1 2 … N` 开始，每次
+给定的程序列出 `1..N`（`1 ≤ N ≤ 100`）的全部 `N!` 个排列：从 `1 2 … N` 开始，每次
 交换两个相邻元素。它是递归进行的：元素 `k` 一步步地穿过较小元素的排列，方向
 交替，而在它的每两步之间，较大的元素完成它们的全部移动。给定一个排列，求它在
 列表中的行号。
@@ -17,11 +17,18 @@
 
 ## 输入
 
-`N`，然后是排列。
+首行整数 N，1<=N<=100。第二行 N 个整数，构成 1..N 的排列，
+每个编号恰好一次。
 
 ## 输出
 
 从 1 开始计数的位置；可能超过 150 位。
+
+## 评测方式
+
+按 tests.json 比较空白分隔的唯一整数名次，参考为 1174_math.cpp。
+自制五元素样例通过直接运行相邻交换递归枚举程序得到名次，
+与排名递推独立。
 
 ## 样例
 
@@ -30,14 +37,14 @@
 输入：
 
 ```
-4 
-2 3 1 4
+5
+3 1 5 2 4
 ```
 
 输出：
 
 ```
-17
+43
 ```
 
 ## 解法
@@ -53,6 +60,15 @@
 `rank(k) = rank(k−1)·k + s`，答案是 `rank(N) + 1`。计数需要 `O(N²)`，另加
 大整数运算。
 
+D>=1 为排名的最大定进制位段数，I 为输入字节。基础版左侧
+计数 O(N²)，N 次乘加 O(ND)，排名增长时不是 O(N)。C++/Rust
+十进制位段输出 O(D)，库大整数另计保守 O(D²) 十进制转换。
+基础界 O(I+N²+ND)，Go/Java/Python 另加 D²。位置、排列及排名
+占 O(N+D) 活跃数据，含保留输入至多 O(N+D+I)。无界 N 时
+D=O(log(N!))=O(N log N)，不是常数。此题 N<=100，最多158
+位，18 段 base-10^9 足够。优化 Go/Rust 固定预留 100 个位置
+及18位段，小输入也不缩减。
+
 注意事项：
 
 - 方向取决于大整数 `rank(k−1)` 的奇偶性，但只需要它的最后一位；
@@ -64,8 +80,14 @@
 
 ## 各语言说明
 
-- Python、Go 和 Java 使用各自的大整数；C++ 和 Rust 以 10⁹ 为基存储编号，只
-  需一种运算：乘以并加上一个小整数。
+库大整数说明仅针对基础版：Python int、Go math/big.Int、
+Java BigInteger；C++/Rust 使用动态 base-10^9 位段。优化
+Fenwick Go/Java 改用自己的18段十进制数组、显式进位及缓冲
+token 读取；优化 Python 仍用 int。Fenwick 计数 O(N log N)，
+另加 O(ND) 排名更新及所述输出代价。优化 Rust 用单个 u128
+占用掩码（N<=100）、popcount 和有界混合进制批处理，排名为
+自制18段。此范围计数 O(N) 机器操作；批处理减少完整排名
+扫描次数，最坏仍 O(ND)。没有预先计算排名表。
 
 ## 优化解法
 
@@ -85,23 +107,29 @@ Rust 用位掩码统计较小的数，并批量处理混合进制数位来更新
 
 ## 解答
 
+已按当前文档中的约束和检查规则，逐项对照 `1174_math.cpp` 重新验证 `1174_math.go` 的既有定性批准。两份 Accepted 源码的哈希均未变，候选与参考均通过仓库当前测试。更新后的题意绑定保存在私有复核记录中。这是该源码的定性证据，不赋予数值名次，也不批准所有不同实现。
+
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1174_math.cpp](1174_math.cpp) | G++ 13.2 x64 | math | O(N²) | AC | 0.001 s | 180 KB | 11321892 |
-| [1174_math.go](1174_math.go) | Go 1.14 x64 | math | O(N²) | AC | 0.015 s | 1204 KB | 11322234 |
-| [1174_math.java](1174_math.java) | Java 1.8 | math | O(N²) | AC | 0.125 s | 1748 KB | 11322236 |
-| [1174_math.py](1174_math.py) | Python 3.12 x64 | math | O(N²) | AC | 0.078 s | 380 KB | 11322237 |
-| [1174_math.rs](1174_math.rs) | Rust 1.75 x64 | math | O(N²) | AC | 0.031 s | 232 KB | 11322238 |
+| [1174_math.cpp](1174_math.cpp) | G++ 13.2 x64 | math | O(I+N²+ND) | AC | 0.001 s | 180 KB | 11321892 |
+| [1174_math.go](1174_math.go) | Go 1.14 x64 | math | O(I+N²+ND+D²) | AC | 0.015 s | 1204 KB | 11322234 |
+| [1174_math.java](1174_math.java) | Java 1.8 | math | O(I+N²+ND+D²) | AC | 0.125 s | 1748 KB | 11322236 |
+| [1174_math.py](1174_math.py) | Python 3.12 x64 | math | O(I+N²+ND+D²) | AC | 0.078 s | 380 KB | 11322237 |
+| [1174_math.rs](1174_math.rs) | Rust 1.75 x64 | math | O(I+N²+ND) | AC | 0.031 s | 232 KB | 11322238 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1174_fenwick_math.java](1174_fenwick_math.java) | Java 1.8 | fenwick, math | O(N² log N) | AC | 0.125 s | 404 KB | 11318411 |
-| [1174_fenwick_math.py](1174_fenwick_math.py) | Python 3.12 x64 | fenwick, math | O(N² log N) | AC | 0.093 s | 508 KB | 11318414 |
-| [1174_fenwick_math.go](1174_fenwick_math.go) \* | Go 1.14 x64 | fenwick, math | O(N² log N) | AC | 0.031 s | 840 KB | 11321990 |
-| [1174_bitmask_math.rs](1174_bitmask_math.rs) | Rust 1.75 x64 | bitmask, math | O(N² log N) | AC | 0.046 s | 60 KB | 11323143 |
+| [1174_fenwick_math.java](1174_fenwick_math.java) | Java 1.8 | fenwick, math | O(I+N log N+ND) | AC | 0.125 s | 404 KB | 11318411 |
+| [1174_fenwick_math.py](1174_fenwick_math.py) | Python 3.12 x64 | fenwick, math | O(I+N log N+ND+D²) | AC | 0.093 s | 508 KB | 11318414 |
+| [1174_fenwick_math.go](1174_fenwick_math.go) \* | Go 1.14 x64 | fenwick, math | O(I+N log N+ND) | AC | 0.031 s | 840 KB | 11321990 |
+| [1174_bitmask_math.rs](1174_bitmask_math.rs) | Rust 1.75 x64 | bitmask, math | O(I+ND) with N<=100 | AC | 0.046 s | 60 KB | 11323143 |
 
-\* 带星号的版本仍有提升排名的空间。
+\* 优化 Go 即使回退全部编译器也无合格对手，数值目标未知，
+不是已测失败。840 KB 时若有对手只比较时间。保存的模型
+辅助、人工裁决审查单独适用于简单 Go，不是数值名次或每份
+源码独立证明。统一[排名标准](../../RATING_CRITERIA.md)对未知结果保留原标记；
+其他语言有缓存数值通过，基础版均保留。

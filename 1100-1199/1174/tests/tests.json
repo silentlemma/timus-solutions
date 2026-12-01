@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1174_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a permutation of four in the middle of the list" },
+    { "name": "01", "example": true, "note": "own five-label permutation checked by direct recursive listing" },
     { "name": "02", "note": "a single element" },
     { "name": "03", "note": "three elements" },
     { "name": "04", "note": "the last of the 120 permutations of five" },
