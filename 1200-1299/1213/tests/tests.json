@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1213_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "seven compartments with cycles" },
+    { "name": "01", "example": true, "note": "own four-room cycle with case-sensitive names; exhaustive movement optimum is three" },
     { "name": "02", "note": "only the airlock" },
     { "name": "03", "note": "names differing only in letter case" },
     { "name": "gen1", "generator": "1 30 0", "note": "thirty compartments in a tree" },

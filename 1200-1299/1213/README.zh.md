@@ -34,22 +34,18 @@
 输入：
 
 ```
-Gateway
-Machinery-Gateway
-Machinery-Control
-Control-Central
-Control-Engine
-Central-Engine
-Storage-Gateway
-Storage-Waste
-Central-Waste
+Dock
+Dock-A1
+A1-a1
+a1-B2
+Dock-B2
 #
 ```
 
 输出：
 
 ```
-6
+3
 ```
 
 ## 解法
@@ -57,7 +53,9 @@ Central-Waste
 除气闸外，每个隔舱一开始都有蟑螂，最后必须为空，而隔舱只有在打开它自己的某块隔板
 时才会变空，所以每个隔舱至少要打开一次。这也足够了：取一棵能从每个隔舱通到气闸的
 隔板树，从最远的隔舱开始向气闸方向依次清空，每个隔舱都通过通往气闸路上的那块隔板。
-答案就是不同隔舱名的个数减一。`P` 为隔板数时为 `O(P log P)`。
+答案就是不同隔舱名的个数减一。
+
+令 P 为隔板记录数，U≤30 为不同名称数，A≤20 为最长名称，I 为输入字节数，H 为最长输入行。基础 C++ 使用有序 `std::set`，时间 `O(I + P A log(U+1))`，名称空间 `O(U A)` 加缓冲。Go/Java/Python/Rust 使用哈希集合，期望时间 `O(I + P A)`，并非统一的比较树 `O(P log P)` 算法。基础 Python 保留全部切分 token，Rust 保留整个输入 String，空间 `O(I + U A)`；流式 Go/Java 保存 `O(U A)` 名称及读取缓冲/当前 token。优化 Java、Python 只保留当前行/token 与名称，空间 `O(U A + H + B)`，B 为库缓冲。优化 C++、Rust 线性查找名称，最坏时间 `O(I + P U A)`。C++ 实际分配固定 30×21 字节名称表和 42 字节 token 缓冲；优化 Rust 空间 `O(U A + H + B)`。固定 U、A 后时间随输入长度线性，但结构与保留的输入不同。
 
 注意事项：
 
@@ -69,7 +67,7 @@ Central-Waste
 
 ## 优化解法
 
-`1213_graphs_optimized.py`. 保留连通舱室公式：U 个不同名字的通向气闸生成树需开 U−1 道隔墙。逐行向集合加名字，不保留全部词。哈希期望 O(I) 时间，有界名字及最长行 L 下 O(U+L) 存储。刷新总数后退出 PyPy。同一简单计数算法，并非新图搜索。
+`1213_graphs_optimized.py` 逐行读隔板并加入哈希集合，不保留全部输入 token。仍使用 U−1 计数证明；直接退出 PyPy 前刷新结果。时间和空间分析见上文。
 
 与 `1213_graphs.py` 相比：时间 0.078 s → 0.125 s；内存 384 KB → 268 KB。
 
@@ -89,7 +87,7 @@ Central-Waste
 
 ### 实测改进
 
-每个优化版本均已获 Accepted，且相对同语言的基础版本，时间或内存至少降低 30%。基础源代码均保留。负的降低比例表示开销增加。星号只表示尚未达到排名目标。
+以下是成对 Accepted 测量的历史差异，不是统一改进 30% 准入规则。所有有意义基础源码保留。负的降低表示开销增加；单个计时 tick 不保证加速。
 
 - `1213_graphs_optimized.cpp`: 时间降低 +0.00%; 内存降低 +74.49%; 基础版本: `1213_graphs.cpp`.
 
@@ -99,11 +97,9 @@ Central-Waste
 
 ## 各语言说明
 
-在 2026-10-31 的排名快照中，下列基础实现已达到时间和内存目标。保留现有基础解法文件；这些语言无需额外实现即可满足排名目标。
+采用统一[排名标准](../../RATING_CRITERIA.md)和精确源码缓存。两份 C++、基础 Go、优化 Java、基础 CPython 和两份 Rust 达标。基础 Java 不标星教学保留；独立 PyPy 的 0.125 s / 268 KB 未过时间目标，保留标记，基础 CPython 的 0.078 s / 384 KB 提供 Python 快速覆盖。低于 1024 KB 只比时间；Go 的 1064 KB 需两项并采用唯一精确编译器对手作参照。Rust 回退同语言版本。仅省内存不能让 PyPy 达标。
 
-- [1213_graphs.go](1213_graphs.go).
-
-- 所有语言都把名字收集到集合中，输出集合大小减一。
+全部实现统计含气闸的区分大小写名称并输出 U−1。基础 C++ 用有序集合，Go/Java/Python/Rust 用哈希；优化 C++、Rust 线性查找，优化 Java/Python 仍用哈希。虽然证明使用生成树，实现不保存图。
 
 ## 解答
 
@@ -111,19 +107,19 @@ Central-Waste
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1213_graphs.cpp](1213_graphs.cpp) | G++ 13.2 x64 | graphs | O(P log P) | AC | 0.015 s | 392 KB | 11283651 |
-| [1213_graphs.go](1213_graphs.go) | Go 1.14 x64 | graphs | O(P log P) | AC | 0.015 s | 1064 KB | 11283652 |
-| [1213_graphs.java](1213_graphs.java) | Java 1.8 | graphs | O(P log P) | AC | 0.109 s | 1876 KB | 11283654 |
-| [1213_graphs.py](1213_graphs.py) | Python 3.12 x64 | graphs | O(P log P) | AC | 0.078 s | 384 KB | 11283653 |
-| [1213_graphs.rs](1213_graphs.rs) | Rust 1.75 x64 | graphs | O(P log P) | AC | 0.062 s | 416 KB | 11283655 |
+| [1213_graphs.cpp](1213_graphs.cpp) | G++ 13.2 x64 | graphs | O(I + P A log(U+1)) time; O(U A) space | AC | 0.015 s | 392 KB | 11283651 |
+| [1213_graphs.go](1213_graphs.go) | Go 1.14 x64 | graphs | O(I + P A) expected time; O(U A + B) space | AC | 0.015 s | 1064 KB | 11283652 |
+| [1213_graphs.java](1213_graphs.java) | Java 1.8 | graphs | O(I + P A) expected time; O(U A + B) space | AC | 0.109 s | 1876 KB | 11283654 |
+| [1213_graphs.py](1213_graphs.py) | Python 3.12 x64 | graphs | O(I + P A) expected time; O(I + U A) space | AC | 0.078 s | 384 KB | 11283653 |
+| [1213_graphs.rs](1213_graphs.rs) | Rust 1.75 x64 | graphs | O(I + P A) expected time; O(I + U A) space | AC | 0.062 s | 416 KB | 11283655 |
 
 ### 优化版本
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1213_graphs_optimized.cpp](1213_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(P log P) | AC | 0.015 s | 100 KB | 11307251 |
-| [1213_graphs_optimized.java](1213_graphs_optimized.java) | Java 1.8 | graphs | O(P log P) | AC | 0.078 s | 524 KB | 11307254 |
-| [1213_graphs_optimized.rs](1213_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(P log P) | AC | 0.031 s | 204 KB | 11307256 |
-| [1213_graphs_optimized.py](1213_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(I) expected time; O(U+L) space | AC | 0.125 s | 268 KB | 11325706 |
+| [1213_graphs_optimized.cpp](1213_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(I + P U A) time; fixed name table | AC | 0.015 s | 100 KB | 11307251 |
+| [1213_graphs_optimized.java](1213_graphs_optimized.java) | Java 1.8 | graphs | O(I + P A) expected time; O(U A + H + B) space | AC | 0.078 s | 524 KB | 11307254 |
+| [1213_graphs_optimized.rs](1213_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(I + P U A) time; O(U A + H + B) space | AC | 0.031 s | 204 KB | 11307256 |
+| [1213_graphs_optimized.py](1213_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(I + P A) expected time; O(U A + H + B) space | AC | 0.125 s | 268 KB | 11325706 |
 
 \* Accepted；尚未达到排名目标，该版本仍有优化空间。

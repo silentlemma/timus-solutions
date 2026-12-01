@@ -38,22 +38,18 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-Gateway
-Machinery-Gateway
-Machinery-Control
-Control-Central
-Control-Engine
-Central-Engine
-Storage-Gateway
-Storage-Waste
-Central-Waste
+Dock
+Dock-A1
+A1-a1
+a1-B2
+Dock-B2
 #
 ```
 
 Output:
 
 ```
-6
+3
 ```
 
 ## Solution
@@ -64,8 +60,9 @@ is opened, so at least one opening per compartment is needed. That many
 is also enough: take a tree of partitions that reaches the airlock from
 every compartment and empty the compartments from the farthest towards
 the airlock, each through its partition on the way. The answer is the
-number of different compartment names minus one. `O(P log P)` for `P`
-partitions.
+number of different compartment names minus one.
+
+Let P be the number of partition records, U≤30 the number of distinct names, A≤20 the maximum name length, I the input bytes and H the largest input line. Simple C++ uses an ordered `std::set`: `O(I + P A log(U+1))` time and `O(U A)` stored names plus I/O buffers. Go/Java/Python/Rust use hash collections: expected `O(I + P A)` time; hash operations are not a common comparison-tree `O(P log P)` algorithm. Simple Python retains all split input tokens and Rust retains the entire input String, giving `O(I + U A)` storage; streaming Go/Java keep `O(U A)` names plus reader buffers/current tokens. Optimized Java and Python retain only the current line/tokens and names, `O(U A + H + B)` space with library buffer B. Optimized C++ and Rust search names linearly: worst-case `O(I + P U A)` time. C++ actually reserves a fixed 30×21-byte name table and a 42-byte token buffer; optimized Rust uses `O(U A + H + B)` space. Under the fixed bounds on U and A these are linear in input length, but their data structures and stored input differ.
 
 Pitfalls:
 
@@ -80,7 +77,7 @@ random modules.
 
 ## Optimized solutions
 
-`1213_graphs_optimized.py`. Keep the connected-compartment identity: a spanning tree to the airlock needs U−1 opened partitions for U distinct names. Read one line at a time into the name set rather than storing every input token. Expected O(I) time with hashing, O(U+L) space for bounded-length names and the largest line L. Flush the final count before direct PyPy exit. This is the same simple counting algorithm, not a new graph search.
+`1213_graphs_optimized.py` reads partitions line by line into a hash set, rather than retaining all input tokens. It keeps the same U−1 counting proof. Flush the result before direct PyPy exit. Its time/space accounting is given above.
 
 Compared with `1213_graphs.py`: time 0.078 s → 0.125 s; memory 384 KB → 268 KB.
 
@@ -105,10 +102,7 @@ partitions: {1213_graphs_optimized.rs}.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+These are historical differences between paired Accepted measurements, not a universal 30%-improvement admission rule. All meaningful simple sources remain. Negative reduction means increased cost; an isolated timing tick is not a speed guarantee.
 
 - `1213_graphs_optimized.cpp`: time reduction +0.00%; memory reduction
   +74.49%; base: `1213_graphs.cpp`.
@@ -121,14 +115,9 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
+Apply the shared [rating criteria](../../RATING_CRITERIA.md) and cached exact-source evidence. Both C++, simple Go, optimized Java, simple CPython and both Rust sources qualify. Simple Java remains unstarred teaching; the distinct PyPy alternative at 0.125 s / 268 KB misses its time target and retains its marker, while simple CPython at 0.078 s / 384 KB supplies Python fast coverage. Below 1024 KB compare time only; Go at 1064 KB needs both metrics and its one-rival exact-compiler reference comparison. Rust uses the same-language fallback. Memory savings alone do not admit the PyPy alternative.
 
-- [1213_graphs.go](1213_graphs.go).
-
-- All languages collect the names in a set and print its size minus one.
+All implementations count distinct case-sensitive names including the airlock and print U−1. Simple C++ uses an ordered set; Go/Java/Python/Rust use hashing. Optimized C++ and Rust use linear name lookup, while optimized Java/Python retain hashing. None stores the graph, although the correctness proof uses a spanning tree.
 
 ## Solutions
 
@@ -136,19 +125,19 @@ implementation for these languages.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1213_graphs.cpp](1213_graphs.cpp) | G++ 13.2 x64 | graphs | O(P log P) | AC | 0.015 s | 392 KB | 11283651 |
-| [1213_graphs.go](1213_graphs.go) | Go 1.14 x64 | graphs | O(P log P) | AC | 0.015 s | 1064 KB | 11283652 |
-| [1213_graphs.java](1213_graphs.java) | Java 1.8 | graphs | O(P log P) | AC | 0.109 s | 1876 KB | 11283654 |
-| [1213_graphs.py](1213_graphs.py) | Python 3.12 x64 | graphs | O(P log P) | AC | 0.078 s | 384 KB | 11283653 |
-| [1213_graphs.rs](1213_graphs.rs) | Rust 1.75 x64 | graphs | O(P log P) | AC | 0.062 s | 416 KB | 11283655 |
+| [1213_graphs.cpp](1213_graphs.cpp) | G++ 13.2 x64 | graphs | O(I + P A log(U+1)) time; O(U A) space | AC | 0.015 s | 392 KB | 11283651 |
+| [1213_graphs.go](1213_graphs.go) | Go 1.14 x64 | graphs | O(I + P A) expected time; O(U A + B) space | AC | 0.015 s | 1064 KB | 11283652 |
+| [1213_graphs.java](1213_graphs.java) | Java 1.8 | graphs | O(I + P A) expected time; O(U A + B) space | AC | 0.109 s | 1876 KB | 11283654 |
+| [1213_graphs.py](1213_graphs.py) | Python 3.12 x64 | graphs | O(I + P A) expected time; O(I + U A) space | AC | 0.078 s | 384 KB | 11283653 |
+| [1213_graphs.rs](1213_graphs.rs) | Rust 1.75 x64 | graphs | O(I + P A) expected time; O(I + U A) space | AC | 0.062 s | 416 KB | 11283655 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1213_graphs_optimized.cpp](1213_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(P log P) | AC | 0.015 s | 100 KB | 11307251 |
-| [1213_graphs_optimized.java](1213_graphs_optimized.java) | Java 1.8 | graphs | O(P log P) | AC | 0.078 s | 524 KB | 11307254 |
-| [1213_graphs_optimized.rs](1213_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(P log P) | AC | 0.031 s | 204 KB | 11307256 |
-| [1213_graphs_optimized.py](1213_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(I) expected time; O(U+L) space | AC | 0.125 s | 268 KB | 11325706 |
+| [1213_graphs_optimized.cpp](1213_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(I + P U A) time; fixed name table | AC | 0.015 s | 100 KB | 11307251 |
+| [1213_graphs_optimized.java](1213_graphs_optimized.java) | Java 1.8 | graphs | O(I + P A) expected time; O(U A + H + B) space | AC | 0.078 s | 524 KB | 11307254 |
+| [1213_graphs_optimized.rs](1213_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(I + P U A) time; O(U A + H + B) space | AC | 0.031 s | 204 KB | 11307256 |
+| [1213_graphs_optimized.py](1213_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(I + P A) expected time; O(U A + H + B) space | AC | 0.125 s | 268 KB | 11325706 |
 
 \* Accepted; the rating target is not yet met. This version may be optimized further.

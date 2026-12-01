@@ -38,22 +38,18 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-Gateway
-Machinery-Gateway
-Machinery-Control
-Control-Central
-Control-Engine
-Central-Engine
-Storage-Gateway
-Storage-Waste
-Central-Waste
+Dock
+Dock-A1
+A1-a1
+a1-B2
+Dock-B2
 #
 ```
 
 Salida:
 
 ```
-6
+3
 ```
 
 ## Solución
@@ -65,7 +61,8 @@ compartimento. Con eso basta: se toma un árbol de mamparas que lleve a
 la esclusa desde cada compartimento y se vacían los compartimentos desde
 el más lejano hacia la esclusa, cada uno por su mampara de camino. La
 respuesta es el número de nombres de compartimento distintos menos uno.
-`O(P log P)` para `P` mamparas.
+
+Sean P los registros de tabiques, U≤30 los nombres distintos, A≤20 la longitud máxima del nombre, I los bytes de entrada y H la línea más larga. C++ sencillo usa `std::set` ordenado: tiempo `O(I + P A log(U+1))`, nombres `O(U A)` más búferes. Go/Java/Python/Rust usan hashing: tiempo esperado `O(I + P A)`, no un algoritmo común de árbol comparativo `O(P log P)`. Python sencillo retiene todos los tokens separados y Rust todo su String de entrada: espacio `O(I + U A)`. Go/Java leen flujos y guardan nombres `O(U A)` más búferes/tokens actuales. Java/Python optimizados guardan línea/tokens actuales y nombres: `O(U A + H + B)` con búfer B. C++/Rust optimizados buscan nombres linealmente: peor tiempo `O(I + P U A)`. C++ reserva realmente tabla fija de 30×21 bytes y token de 42 bytes; Rust optimizado usa `O(U A + H + B)` espacio. Con U y A acotados el tiempo es lineal en la entrada, pero difieren estructuras y entrada retenida.
 
 Detalles a tener en cuenta:
 
@@ -80,7 +77,7 @@ módulos aleatorios.
 
 ## Soluciones optimizadas
 
-`1213_graphs_optimized.py`. Conserva identidad de compartimentos conexos: árbol hacia esclusa abre U−1 tabiques para U nombres. Lee líneas al conjunto, no retiene todos tokens. O(I) tiempo esperado con hash,O(U+L) espacio para nombres acotados y línea máxima L. Vacía antes de salir PyPy. Mismo conteo sencillo, no otra búsqueda.
+`1213_graphs_optimized.py` lee tabiques línea a línea en un conjunto hash en vez de retener todos los tokens. Mantiene la prueba U−1. Vacía la salida antes de terminar directamente PyPy; el análisis de tiempo y espacio figura arriba.
 
 Frente a `1213_graphs.py`: tiempo 0.078 s → 0.125 s; memoria 384 KB → 268 KB.
 
@@ -106,10 +103,7 @@ sea el número de tabiques: {1213_graphs_optimized.rs}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Son diferencias históricas entre mediciones Accepted emparejadas, no admisión universal por mejora del 30%. Se conservan todas las bases significativas. Reducción negativa indica aumento; un tick aislado no garantiza aceleración.
 
 - `1213_graphs_optimized.cpp`: reducción de tiempo +0.00%; reducción de
   memoria +74.49%; base: `1213_graphs.cpp`.
@@ -122,15 +116,9 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché de fuentes exactos. Cumplen ambos C++, Go sencillo, Java optimizado, CPython sencillo y ambos Rust. Java sencillo queda didáctico sin estrella; PyPy distinto de 0.125 s / 268 KB falla tiempo y mantiene marca, mientras CPython sencillo de 0.078 s / 384 KB cubre Python rápido. Bajo 1024 KB solo cuenta tiempo; Go con 1064 KB exige ambas frente a su único rival de compilador exacto. Rust usa el grupo del mismo lenguaje. Ahorrar memoria no admite por sí solo la alternativa PyPy.
 
-- [1213_graphs.go](1213_graphs.go).
-
-- Todos los lenguajes reúnen los nombres en un conjunto e imprimen su
-  tamaño menos uno.
+Todos cuentan nombres distintos sensibles a mayúsculas, incluida la esclusa, e imprimen U−1. C++ sencillo usa conjunto ordenado; Go/Java/Python/Rust, hashing. C++/Rust optimizados buscan linealmente; Java/Python optimizados mantienen hashing. Ninguno guarda el grafo aunque la prueba use un árbol de expansión.
 
 ## Soluciones
 
@@ -138,19 +126,19 @@ implementación para alcanzar el objetivo.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1213_graphs.cpp](1213_graphs.cpp) | G++ 13.2 x64 | graphs | O(P log P) | AC | 0.015 s | 392 KB | 11283651 |
-| [1213_graphs.go](1213_graphs.go) | Go 1.14 x64 | graphs | O(P log P) | AC | 0.015 s | 1064 KB | 11283652 |
-| [1213_graphs.java](1213_graphs.java) | Java 1.8 | graphs | O(P log P) | AC | 0.109 s | 1876 KB | 11283654 |
-| [1213_graphs.py](1213_graphs.py) | Python 3.12 x64 | graphs | O(P log P) | AC | 0.078 s | 384 KB | 11283653 |
-| [1213_graphs.rs](1213_graphs.rs) | Rust 1.75 x64 | graphs | O(P log P) | AC | 0.062 s | 416 KB | 11283655 |
+| [1213_graphs.cpp](1213_graphs.cpp) | G++ 13.2 x64 | graphs | O(I + P A log(U+1)) time; O(U A) space | AC | 0.015 s | 392 KB | 11283651 |
+| [1213_graphs.go](1213_graphs.go) | Go 1.14 x64 | graphs | O(I + P A) expected time; O(U A + B) space | AC | 0.015 s | 1064 KB | 11283652 |
+| [1213_graphs.java](1213_graphs.java) | Java 1.8 | graphs | O(I + P A) expected time; O(U A + B) space | AC | 0.109 s | 1876 KB | 11283654 |
+| [1213_graphs.py](1213_graphs.py) | Python 3.12 x64 | graphs | O(I + P A) expected time; O(I + U A) space | AC | 0.078 s | 384 KB | 11283653 |
+| [1213_graphs.rs](1213_graphs.rs) | Rust 1.75 x64 | graphs | O(I + P A) expected time; O(I + U A) space | AC | 0.062 s | 416 KB | 11283655 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1213_graphs_optimized.cpp](1213_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(P log P) | AC | 0.015 s | 100 KB | 11307251 |
-| [1213_graphs_optimized.java](1213_graphs_optimized.java) | Java 1.8 | graphs | O(P log P) | AC | 0.078 s | 524 KB | 11307254 |
-| [1213_graphs_optimized.rs](1213_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(P log P) | AC | 0.031 s | 204 KB | 11307256 |
-| [1213_graphs_optimized.py](1213_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(I) expected time; O(U+L) space | AC | 0.125 s | 268 KB | 11325706 |
+| [1213_graphs_optimized.cpp](1213_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(I + P U A) time; fixed name table | AC | 0.015 s | 100 KB | 11307251 |
+| [1213_graphs_optimized.java](1213_graphs_optimized.java) | Java 1.8 | graphs | O(I + P A) expected time; O(U A + H + B) space | AC | 0.078 s | 524 KB | 11307254 |
+| [1213_graphs_optimized.rs](1213_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(I + P U A) time; O(U A + H + B) space | AC | 0.031 s | 204 KB | 11307256 |
+| [1213_graphs_optimized.py](1213_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(I + P A) expected time; O(U A + H + B) space | AC | 0.125 s | 268 KB | 11325706 |
 
 \* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
