@@ -89,6 +89,14 @@ elements not greater than `v`. The `i`-th smallest element is the smallest
 `v` with `atMost[v] ≥ i`, found by binary search over the non-decreasing
 array. `O(N + V + K log V)` with `V = 5000`.
 
+Sorting retains `O(N)` database values; counting retains `O(V)` counters,
+with `V = 5000`, and needs no database array. Retained queries/answers add
+`O(K)` storage in implementations that accumulate them. Versions reading
+the complete input also require `O(I)` bytes for input preparation, with
+`I` the input length. Streaming counting versions need the counters plus
+fixed I/O buffers or a reused current-line buffer; line length is separate
+from the counter array.
+
 Pitfalls:
 
 - repeated values occupy several positions: with 7 twice, positions 2 and 3
@@ -135,8 +143,12 @@ least 30% against the base version in the same language. The base
 sources are retained. Negative reduction means increased cost. The
 asterisk concerns the rating target only.
 
-- `1026_prefix_sums_optimized.cpp`: time reduction +0.00%; memory
-  reduction +76.36%; base: `1026_prefix_sums.cpp`.
+- `1026_prefix_sums_optimized.cpp`: recorded time 0.015 s → 0.001 s;
+  memory reduction +76.36%; base: `1026_prefix_sums.cpp`.
+
+The rating comparison floors both C++ times to 0.015 s. This normalization
+does not make the recorded runtimes equal; the coarse timer difference
+limits evidence of a reliable speedup.
 
 - `1026_prefix_sums.go`: time reduction +67.39%; memory reduction
   +53.87%; base: `1026_sorting.go`.

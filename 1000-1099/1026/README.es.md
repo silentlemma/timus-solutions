@@ -90,6 +90,13 @@ número de elementos no mayores que `v`. El `i`-ésimo menor elemento es el
 menor `v` con `atMost[v] ≥ i`, que se encuentra con búsqueda binaria sobre
 el arreglo no decreciente. `O(N + V + K log V)` con `V = 5000`.
 
+Ordenar conserva `O(N)` valores; contar conserva `O(V)` contadores, con
+`V = 5000`, sin arreglo completo de datos. Guardar consultas/respuestas
+añade `O(K)` donde se acumulan. Leer toda la entrada también requiere
+`O(I)` bytes para prepararla, siendo `I` su longitud. Las versiones de
+conteo en flujo necesitan contadores y búferes fijos o una línea reutilizada;
+la longitud de línea se cuenta aparte del arreglo de contadores.
+
 Detalles a tener en cuenta:
 
 - los valores repetidos ocupan varias posiciones: con 7 dos veces, las
@@ -138,8 +145,12 @@ al menos un 30% frente a la versión básica del mismo lenguaje. Se
 conservan los fuentes básicos. Una reducción negativa indica mayor
 coste. El asterisco solo se refiere al objetivo de clasificación.
 
-- `1026_prefix_sums_optimized.cpp`: reducción de tiempo +0.00%;
+- `1026_prefix_sums_optimized.cpp`: tiempo registrado 0.015 s → 0.001 s;
   reducción de memoria +76.36%; base: `1026_prefix_sums.cpp`.
+
+La comparación de clasificación eleva ambos tiempos C++ a 0.015 s. Esa
+normalización no iguala las mediciones registradas; el tick grueso limita
+la evidencia de una aceleración estable.
 
 - `1026_prefix_sums.go`: reducción de tiempo +67.39%; reducción de
   memoria +53.87%; base: `1026_sorting.go`.
