@@ -2,7 +2,7 @@
 
 [Timus 1793](https://acm.timus.ru/problem.aspx?space=1&num=1793) · difficulty 403 · geometry
 
-Original problem by Sofia Tekhazheva, from the Ural Regional School Programming Contest 2010.
+Original problem by Sofia Tekhazheva, from the Ural Regional Team Programming Contest 2010.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -13,10 +13,11 @@ are truncated cones of the same height h, each with a bottom radius and
 a larger top radius. Can both plates stand with their whole bottoms on
 the tray?
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 ## Input
 
-a, b and d; then the bottom and top radius of each plate; then h. All
-numbers are whole, from 1 to 1000.
+Exactly eight positive integers, each≤1000: first line a, b, d; next line r₁, R₁; next line r₂, R₂; last line common height h. For both plates rᵢ<Rᵢ. The bottom disks must lie flush against the tray bottom; the plates are upright.
 
 ## Output
 
@@ -24,7 +25,7 @@ numbers are whole, from 1 to 1000.
 
 ## Checking
 
-Repository tests compare the output tokens exactly; whitespace between tokens is insignificant.
+Exactly one uppercase token YES or NO. Exact token comparison ignores whitespace; lowercase, another spelling and extra/missing tokens fail. The program uses an exact integer decision, so there is no floating-point output tolerance. Tangency is allowed.
 
 ## Examples
 
@@ -33,10 +34,10 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-10 10 10
-1 2
-1 2
-5
+32 36 15
+3 8
+7 12
+10
 ```
 
 Output:
@@ -50,10 +51,10 @@ YES
 Input:
 
 ```
-8 4 1
-1 2
-1 3
-1
+31 36 15
+3 8
+7 12
+10
 ```
 
 Output:
@@ -64,58 +65,29 @@ NO
 
 ## Solution
 
-A plate widens upwards, so inside the borders it is widest at height
-min(d, h), where its radius is w = r + (R − r)·min(d, h)/h. Above the
-borders it may hang over the edge. So each plate's centre must stay at
-least w from every side, which needs 2w ≤ a and 2w ≤ b. Two plates of
-the same height are farthest from overlapping at the bottom and
-closest at the top, so their centres must be at least R₁ + R₂ apart.
-The centres are farthest apart in opposite corners of their allowed
-rectangles, a − w₁ − w₂ apart along one side and b − w₁ − w₂ along the
-other. Multiplying everything by h keeps it all in whole numbers, and
-comparing squared distances avoids roots, so the test is exact.
-`O(1)`.
+At height z the plate radius is r+(R−r)z/h. Only heights up to min(d, h) meet the tray walls, so the required side clearance is w=r+(R−r)min(d, h)/h. Its centre lies in [w, a−w]×[w, b−w], a nonempty rectangle exactly when both diameters fit. Because w≥r, this also keeps the bottom disk on the tray. Above the walls the plate may overhang.
 
-In the first example the borders are higher than the plates, so w = 2
-for both; the centres can be 6 apart along each side, about 8.49 in
-all, and they need only 4.
+The sum of the two cross-section radii increases with z and is largest at their common top, R₁+R₂. Therefore the centre distance must be at least R₁+R₂. Over the two allowed rectangles, the greatest horizontal separation is a−w₁−w₂ and the greatest vertical separation b−w₁−w₂; opposite corners attain both simultaneously. This proves necessity and sufficiency, not just a candidate placement. Inclusive comparisons allow touching walls or each other.
 
-Pitfalls:
+Scale by h: Wᵢ=rᵢh+(Rᵢ−rᵢ)min(d, h). Check 2 max(W₁, W₂)≤min(a, b)h, then (ah−W₁−W₂)²+(bh−W₁−W₂)²≥((R₁+R₂)h)². All inputs are integers, so neither division, roots nor epsilon are needed. Wᵢ≤Rᵢh≤10⁶ and scaled diameters≤2·10⁶. Even versions evaluating squared distances before rejecting a plate have |dx|, |dy|≤2·10⁶, sum of squares≤8·10¹²; the required squared distance≤4·10¹². Use signed 64-bit final products. The optimized C++ safely computes bounded linear terms in int before assigning long long for squares.
 
-- with low borders the top of a plate may be wider than the tray;
-- the plates collide at their tops, not at the height of the borders;
-- plates that just touch still fit, which a floating-point test can get
-  wrong.
-
-The answers agree with an independent accepted implementation on 600
-random cases, among them plates that exactly touch along a 3-4-5
-diagonal.
+Eight input fields give O(1) geometric work/state. Python and both Rust implementations retain whole physical input, O(L) time/storage in input length L; incremental native parsers retain bounded storage while still reading O(L) bytes. In our own examples the wall radius sum is 20: centre differences 12, 16 give exact distance 20 and YES; narrowing the first tray side by one gives 11²+16²=377<400 and NO. Independent rational arithmetic enumerates all 16 pairs of allowed-rectangle corners rather than reusing the scaled-distance shortcut.
 
 ## Optimized solutions
 
-`1793_geometry_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+All five teaching sources remain. C++ optimized rejects individual-fit failures before final products and uses scanf/puts: #11310893 is 0.015 s /104 KB versus base #11325581 at 0.015 s /368 KB. Go uses the same exact test with a 64-byte refill buffer, positive integer parsing, standard handles and EINTR/short-write handling. #11311212 is 0.015 s /312 KB versus base #11289865 at 0.031 s /1076 KB. Neither keeps the whole input; output is the short constant YES/NO line.
 
-Compared with `1793_geometry.java`: time 0.156 s → 0.109 s; memory 1592 KB → 504 KB.
+Java optimized uses FastInput with a 1024-byte buffer; main calls nextLong directly for all eight fields, without cached token or UTF-8 String construction on this path. Its exact #11324814 is 0.109 s /504 KB versus teaching #11289867 at 0.156 s /1592 KB. The teaching Java is preserved for readability but does not meet the current fast criterion; the optimized Java supplies that coverage.
 
-C++ and Go keep the same exact scaled-radius test. First check whether each plate fits the shorter tray side at the border height. Only then compare the squared separation of the opposite allowed corners with the squared sum of the top radii. The final products use signed 64-bit arithmetic, and output is the constant string YES or NO. Go reads the eight positive integers through a fixed byte buffer, without scanner tokens or string conversion. It uses standard handles directly, retrying interrupted calls and completing partial writes.
-
-The accepted base implementations [1793_geometry.java](1793_geometry.java), [1793_geometry.py](1793_geometry.py), [1793_geometry.rs](1793_geometry.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1793_geometry_implementation_optimized.rs`. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
-
-Accepted #11328965 (Rust 1.75 x64): **0.031 s / 172 KB**. Archived comparison: `1793_geometry.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11325607).
+Python #11289866 at 0.078 s /432 KB already meets its sparse time criterion. Rust base #11325607 at 0.046 s /216 KB also passes its sparse time cap. The distinct Rust C-entry version #11328965 at 0.031 s /172 KB uses the same geometry and retains the whole input String/vector; it directly invokes the solver and explicitly flushes Rust stdout before returning to C. This changes entry/output overhead, not geometric complexity or whole-input storage. No identical source copies or mixed measurement pairs are needed.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
+Shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% for all families, time alone below 1024 KB, prescribed sparse reference for 1–10 exact peers and larger relative/one-tick time limit. Foreign times below 0.015 s are excluded; no separate first-place or 30% improvement rule.
 
-`1793_geometry_optimized.java`: time place 8/31, memory place 3/31 in this comparable sample.
+Cached C++ has 26 peers, both time 1/27 pass. Java has 30: teaching base time 25/31 and memory 17/31 FAIL; optimized time 8/31 passes top 10 with 504 KB memory ignored. The older blanket claim that Java/Python/Rust bases all pass both ranking metrics was false. CPython has TWO exact peers (not all seven Python-family entries): second #10577270 at 0.093 s /824 KB gives time cap 0.109 s; base 0.078 s /432 KB passes time alone. Rust has ONE exact peer #11109513 at 0.031 s /456 KB, cap 0.046 s; base 0.046 s /216 KB and C-entry 0.031 s /172 KB both pass time alone. Do not replace these sparse tests with family ranks or duplicate files.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Go has no foreign result even after same-language fallback. The unchanged compact source is individually reviewed against exact Accepted compact C++ for wall-clearance geometry, corner maximization, exact tangency, signed arithmetic and bounded input/output. This qualitative admission supplies fast coverage without inventing a numeric place or failure. The previous model-assisted record is preserved verbatim; its obsolete star and unused footnote are removed on the new individual proof. All snapshots are cached, not live rankings.
 
 ## Solutions
 
@@ -126,16 +98,14 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1793_geometry.cpp](1793_geometry.cpp) | G++ 13.2 x64 | geometry | O(1) | AC | 0.015 s | 368 KB | 11325581 |
 | [1793_geometry.go](1793_geometry.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.031 s | 1076 KB | 11289865 |
 | [1793_geometry.java](1793_geometry.java) | Java 1.8 | geometry | O(1) | AC | 0.156 s | 1592 KB | 11289867 |
-| [1793_geometry.py](1793_geometry.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.078 s | 432 KB | 11289866 |
-| [1793_geometry.rs](1793_geometry.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.046 s | 216 KB | 11325607 |
+| [1793_geometry.py](1793_geometry.py) | Python 3.12 x64 | geometry | O(1) geometric work; O(L) input time/storage | AC | 0.078 s | 432 KB | 11289866 |
+| [1793_geometry.rs](1793_geometry.rs) | Rust 1.75 x64 | geometry | O(1) geometric work; O(L) input time/storage | AC | 0.046 s | 216 KB | 11325607 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1793_geometry_optimized.cpp](1793_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(1) | AC | 0.015 s | 104 KB | 11310893 |
-| [1793_geometry_optimized.go](1793_geometry_optimized.go) \* | Go 1.14 x64 | geometry | O(1) | AC | 0.015 s | 312 KB | 11311212 |
+| [1793_geometry_optimized.go](1793_geometry_optimized.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.015 s | 312 KB | 11311212 |
 | [1793_geometry_optimized.java](1793_geometry_optimized.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 504 KB | 11324814 |
-| [1793_geometry_implementation_optimized.rs](1793_geometry_implementation_optimized.rs) | Rust 1.75 x64 | geometry, implementation | O(1) | AC | 0.031 s | 172 KB | 11328965 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+| [1793_geometry_implementation_optimized.rs](1793_geometry_implementation_optimized.rs) | Rust 1.75 x64 | geometry, implementation | O(1) geometric work; O(L) input time/storage | AC | 0.031 s | 172 KB | 11328965 |
