@@ -83,7 +83,10 @@ mismas respuestas.
 
 `1349_math_optimized.py`. Conserva casos completos: solo potencias uno/dos admiten testigos positivos mínimos 1,2,3 y 3,4,5; cero y mayores que dos no tienen solución. Normaliza token decimal quitando blancos exteriores, signo más opcional y ceros iniciales; compara bytes 1/2 sin int ni diccionario. Escribe respuesta completa antes de os._exit(0). O(I) análisis de I bytes, trabajo matemático constante, sin tabla arbitraria. CPython nuevo 0.062 s/644 KB frente a PyPy viejo 0.109 s/172 KB: memoria mayor explícita, base intacta.
 
-Fuente exacto: Python 3.12 x64 Accepted #11327873: 0.062 s / 644 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 5/130; 98/130. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11325067 (PyPy 3.10 x64): 0.109 s / 172 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Python #11327873 `0.062 s / 644 KB` cumple sólo por tiempo, 5/130;
+bajo 1024 KB no cuenta memoria 98/130. No hay primer puesto separado
+ni asterisco Python. PyPy anterior #11325067 `0.109 s / 172 KB` es
+otro par histórico, no las medidas del CPython actual. Se conservan bases.
 
 - `1349_math_optimized.py`: 0.062 s / 644 KB; base didáctica conservada `1349_math.py`: 0.093 s / 336 KB.
 
@@ -95,9 +98,23 @@ la respuesta como una cadena de bytes con `write_all` en lugar de
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La selección matemática y el diccionario Python de dos respuestas
+usan O(1) tiempo/espacio. Con I bytes de entrada, analizar cuesta
+O(I), aparte de las operaciones aritméticas constantes. Ambos Rust
+retienen String; Python rápido guarda bytes y copias strip: O(I).
+Python sencillo retiene temporalmente una línea: O(longitud de línea).
+C++/Go/Java no guardan explícitamente toda la entrada: estado matemático
+O(1), más búferes/tokens del analizador. Una cota conservadora de
+espacio total para escrituras arbitrariamente largas es O(I+1);
+la entrada canónica acotada y salida fija reducen todo a constantes.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): excluir
+rivales bajo 0.015 s, sin primer puesto separado ni admisión por
+mejora del 30%. Java rápido cumple con tiempo 1/267. Go tiene dos
+rivales exactos, segunda referencia 0.031 s / 1154.60 KB; sus
+1064 KB requieren ambas métricas. Rust tiene tres rivales exactos,
+tercera referencia temporal 0.062 s; ambas versiones cumplen sólo
+por tiempo. Se conservan pares históricos y fuentes sencillas útiles.
 
 ## Soluciones
 
@@ -105,16 +122,16 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1349_math.cpp](1349_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 124 KB | 11285147 |
-| [1349_math.go](1349_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1064 KB | 11285150 |
-| [1349_math.java](1349_math.java) | Java 1.8 | math | O(1) | AC | 0.125 s | 1612 KB | 11285153 |
-| [1349_math.py](1349_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 336 KB | 11285152 |
-| [1349_math.rs](1349_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.062 s | 232 KB | 11285154 |
+| [1349_math.cpp](1349_math.cpp) | G++ 13.2 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.015 s | 124 KB | 11285147 |
+| [1349_math.go](1349_math.go) | Go 1.14 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.015 s | 1064 KB | 11285150 |
+| [1349_math.java](1349_math.java) | Java 1.8 | math | O(I) input; O(1) mathematical cases | AC | 0.125 s | 1612 KB | 11285153 |
+| [1349_math.py](1349_math.py) | Python 3.12 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.093 s | 336 KB | 11285152 |
+| [1349_math.rs](1349_math.rs) | Rust 1.75 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 232 KB | 11285154 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1349_math_optimized.java](1349_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.062 s | 316 KB | 11303601 |
-| [1349_math_optimized.rs](1349_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 212 KB | 11303602 |
-| [1349_math_optimized.py](1349_math_optimized.py) | Python 3.12 x64 | math | O(I) token input; O(1) mathematical cases | AC | 0.062 s | 644 KB | 11327873 |
+| [1349_math_optimized.java](1349_math_optimized.java) | Java 1.8 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 316 KB | 11303601 |
+| [1349_math_optimized.rs](1349_math_optimized.rs) | Rust 1.75 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.031 s | 212 KB | 11303602 |
+| [1349_math_optimized.py](1349_math_optimized.py) | Python 3.12 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 644 KB | 11327873 |
