@@ -62,6 +62,7 @@ func main() {
 }
 
 const inputBufferBytes = 256
+const decimalBufferBytes = 24
 
 var inputBuffer [inputBufferBytes]byte
 var inputPosition, inputLength int
@@ -120,7 +121,7 @@ func integer() int {
 	return value
 }
 
-// Reuse one output buffer; io.Writer cannot retain it after Write returns.
+// Drain partial writes from the caller's buffer before returning.
 func writeBytes(data []byte) {
 	for len(data) > 0 {
 		count, err := os.Stdout.Write(data)
@@ -133,7 +134,7 @@ func writeBytes(data []byte) {
 	}
 }
 func appendInteger(out []byte, value int64) []byte {
-	var buffer [24]byte
+	var buffer [decimalBufferBytes]byte
 	at := len(buffer)
 	negative := value < 0
 	var magnitude uint64
@@ -157,7 +158,7 @@ func appendInteger(out []byte, value int64) []byte {
 	return append(out, buffer[at:]...)
 }
 func writeInteger(value int) {
-	var bytes [24]byte
+	var bytes [decimalBufferBytes]byte
 	out := appendInteger(bytes[:0], int64(value))
 	out = append(out, '\n')
 	writeBytes(out)

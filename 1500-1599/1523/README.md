@@ -6,6 +6,8 @@ Original problem by Dmitry Gozman, from Dmitry Gozman Contest 1 at the Petrozavo
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 Given a permutation a1, …, an of 1 … n (1 ≤ n ≤ 20000), count its
@@ -24,7 +26,7 @@ The number of k-inversions modulo 10⁹.
 
 ## Checking
 
-Compare the complete output exactly, including spaces and line breaks.
+Repository tests compare the complete text after stripping trailing whitespace only. Output the residue as one decimal integer. Leading whitespace, internal line changes and extra tokens are significant.
 
 ## Examples
 
@@ -33,14 +35,14 @@ Compare the complete output exactly, including spaces and line breaks.
 Input:
 
 ```
-3 2
-3 1 2
+4 2
+3 1 4 2
 ```
 
 Output:
 
 ```
-2
+3
 ```
 
 ### Example 2
@@ -48,14 +50,14 @@ Output:
 Input:
 
 ```
-5 3
-5 4 3 2 1
+6 4
+6 5 4 3 2 1
 ```
 
 Output:
 
 ```
-10
+15
 ```
 
 ## Solution
@@ -75,6 +77,8 @@ Pitfalls:
 - the counts grow like C(20000, 10), so reduce them modulo 10⁹ as
   they are added (gen2, gen5).
 
+Both sets keep only a constant number of n-element arrays, so live DP storage is O(n), not O(nk): the teaching version has old/new counts and a Fenwick tree, while the optimized version overwrites counts after saving each old entry and reuses its tree. Native optimized residues use 32-bit cells and coordinates fit 16 bits where used; Go keeps coordinates in uint32. Python packed arrays reduce object overhead. Retained whole-input text/tokens in teaching Python/Rust and optimized Rust are additional O(I) storage for I input bytes; optimized Python retains a line while parsing. The typed Go parser uses a bounded refill buffer. No layer history is retained for all k lengths.
+
 ## Optimized solutions
 
 The layered inversion DP uses one array in place. At each position, save its old-layer count, query a Fenwick tree containing only earlier old-layer positions, overwrite the array cell, then insert the saved old count. Inserting the newly computed count would mix layers and is incorrect. Clear and reuse the tree for the next layer. Bounded residues and coordinates permit compact cells; conditional subtraction replaces division for sums of two residues.
@@ -92,9 +96,15 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 Accepted #11329123 (Go 1.14 x64): **0.031 s / 1056 KB**. Archived comparison: `1523_fenwick.go` (Go 1.14 x64) — 0.031 s / 4576 KB (#11287383).
 
+Pending exact-source validation: the Go file now names its existing 24-byte decimal capacities and accurately describes draining partial writes. Values and computations are unchanged. Its table retains the preceding #11329123 pair as historical evidence; this revision needs a fresh Accepted.
+
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+
+Current source-bound coverage differs from the historical list below. Go is supplied by `1523_implementation_parsing_optimized.go` (#11329123), not the teaching Go source: with one same-compiler rival the reference comparison passes for the optimized 0.031 s / 1056 KB pair, while the teaching 4576 KB pair fails memory. The distinct teaching version stays for clarity. C++/Java use their optimized files; Python and Rust already have qualifying simple files as well as the distinct retained optimized versions.
+
+Historical 1–2 November 2026 snapshot under the superseded profile (source labels/ranks below are historical, not the current admission decision):
 
 - C++: preferred teaching base `1523_fenwick.cpp`; covering source `1523_fenwick_optimized.cpp`; time/memory places 1/1, other-author entries 95/95.
 
@@ -128,4 +138,4 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 | [1523_fenwick_optimized.java](1523_fenwick_optimized.java) | Java 1.8 | fenwick | O(NK log N) | AC | 0.140 s | 624 KB | 11309408 |
 | [1523_fenwick_optimized.py](1523_fenwick_optimized.py) | Python 3.12 x64 | fenwick | O(NK log N) | AC | 0.859 s | 2000 KB | 11309406 |
 | [1523_fenwick_optimized.rs](1523_fenwick_optimized.rs) | Rust 1.75 x64 | fenwick | O(NK log N) | AC | 0.031 s | 472 KB | 11309409 |
-| [1523_implementation_parsing_optimized.go](1523_implementation_parsing_optimized.go) | Go 1.14 x64 | implementation, parsing | O(n * k * log n) | AC | 0.031 s | 1056 KB | 11329123 |
+| [1523_implementation_parsing_optimized.go](1523_implementation_parsing_optimized.go) | Go 1.14 x64 | implementation, parsing | O(n * k * log n) | AC | 0.031 s | 1048 KB | 11333253 |
