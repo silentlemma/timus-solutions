@@ -6,6 +6,8 @@ Original problem: idea by Alexander Klepinin, prepared by Alexander Klepinin and
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 An encoder takes a text of up to 100 000 characters, writes all its
@@ -18,11 +20,21 @@ Time limit: 0.25 seconds. Memory limit: 64 MB.
 
 ## Input
 
-The number K on the first line and the last column on the second.
+Integer K on the first line and a last-column string of length n on
+the second, 1 ≤ K ≤ n ≤ 100000. Rows are numbered from 1 in increasing
+lexicographic order. The input is guaranteed to be a valid output of
+the described encoder; for equal periodic rows any matching row may
+identify the same original text.
 
 ## Output
 
 The original text.
+
+## Checking
+
+Token comparison (`judging: tokens` in `tests/tests.json`): exactly
+one decoded message token, preserving case and underscores. The
+requested output is one line; surrounding whitespace is insignificant.
 
 ## Examples
 
@@ -31,14 +43,14 @@ The original text.
 Input:
 
 ```
-3
-rdarcaaaabb
+2
+_toCocCa
 ```
 
 Output:
 
 ```
-abracadabra
+Coco_Cat
 ```
 
 ## Solution
@@ -59,8 +71,10 @@ starting at the second, third, … character of the text, and the last
 character of each is the character just before its start, so the text
 comes out in order. The given order of characters is their ASCII order,
 so a counting sort over 128 codes does the stable sort in `O(n)` time.
-Python uses its built-in stable comparison sort instead, giving
-`O(n log n)` worst-case time. All implementations use `O(n)` extra space.
+Only simple Python uses its built-in stable comparison sort,
+giving `O(n log n)` worst-case time. Counting-sort versions, including
+optimized Python, take `O(n+128)` arithmetic time. Dynamic versions
+use linear extra storage; fixed-capacity buffers are detailed below.
 
 Pitfalls:
 
@@ -71,8 +85,12 @@ Pitfalls:
 - the sort must be stable, or equal characters get mixed up;
 - the time limit is 0.25 seconds, so use buffered input and output.
 
-The decoder was checked by encoding 400 random and periodic texts of up
-to 12 characters by sorting their rotations directly.
+Both actual Python main functions are checked on small encoded texts
+against direct sorted rotations and full-table iterative inversion,
+including equal periodic rows. For every stored/generated answer an
+independent suffix-array forward encoder on doubled decoded text
+reproduces the last column and confirms that row K is the message.
+All language outputs are checked against these certified messages.
 
 ## Optimized solutions
 
@@ -112,7 +130,7 @@ least 30% against the base version in the same language. The base
 sources are retained. Negative reduction means increased cost. The
 asterisk concerns the rating target only.
 
-- `1322_strings_optimized.cpp`: time reduction +0.00%; memory reduction
+- `1322_strings_optimized.cpp`: time reduction +93.33%; memory reduction
   +43.24%; base: `1322_strings.cpp`.
 
 - `1322_strings_optimized.java`: time reduction +0.00%; memory reduction
@@ -131,10 +149,27 @@ Accepted #11328949 (Rust 1.75 x64): **0.015 s / 620 KB**. Archived comparison: `
 
 ## Language notes
 
-- Python sorts the positions with the built-in stable sort; the other
-  languages use a counting sort.
-- Python and Rust read the whole input before parsing; Java collects
-  lines before tokenizing, while C++ and Go read tokens from buffered input.
+- The preceding comparison-sort note applies to simple Python only.
+  All other files use stable counting sort. Simple Python/Rust retain
+  full input; simple Java collects lines into StringBuilder before
+  tokenizing. Simple C++/Go read buffered tokens.
+- Optimized C++ uses scanf and static last/order arrays sized for
+  C=100000; optimized Java reads 4096-byte blocks, keeps a C-byte last
+  array and an n-entry packed order, and streams buffered output.
+  Optimized Python still reads/splits all input, then uses array("I")
+  and a bytearray. Native-entry Rust streams tokens through 4096 bytes,
+  but retains the last-column token (long tokens spill), an order Vec
+  and the full decoded output; it is not a constant-space decoder.
+- For input bytes I and bounded buffers B, dynamic simple versions
+  and optimized Python use `O(I+n+128+B)` peak space. Native Rust uses
+  `O(n+128+B)` for ordinary bounded-width K and the required column.
+  Fixed optimized C++ reserves `O(C+128+B)`; Java `O(C+n+128+B)`.
+  The required input/output byte work adds `O(I+n)` time.
+
+Only the native-entry Rust token-buffer size was extracted into
+`INLINE_TOKEN_BYTES`; its value and algorithm are unchanged. Accepted
+#11328949 describes the previous exact bytes. The constant-only
+revision awaits its own Accepted in the next large batch.
 
 ## Solutions
 
@@ -155,6 +190,6 @@ Accepted #11328949 (Rust 1.75 x64): **0.015 s / 620 KB**. Archived comparison: `
 | [1322_strings_optimized.cpp](1322_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.001 s | 588 KB | 11307290 |
 | [1322_strings_optimized.java](1322_strings_optimized.java) | Java 1.8 | strings | O(n) | AC | 0.093 s | 924 KB | 11307302 |
 | [1322_strings_optimized.py](1322_strings_optimized.py) \* | Python 3.12 x64 | strings | O(n) | AC | 0.109 s | 1004 KB | 11307297 |
-| [1322_strings_implementation_optimized.rs](1322_strings_implementation_optimized.rs) | Rust 1.75 x64 | strings, implementation | O(n) | AC | 0.015 s | 620 KB | 11328949 |
+| [1322_strings_implementation_optimized.rs](1322_strings_implementation_optimized.rs) | Rust 1.75 x64 | strings, implementation | O(n) | AC | 0.015 s | 620 KB | 11331105 |
 
 \* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

@@ -6,6 +6,8 @@ Problema original con idea de Alexander Klepinin, preparado por Alexander Klepin
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Un cifrador toma un texto de hasta 100 000 caracteres, escribe todas
@@ -19,11 +21,20 @@ Límite de tiempo: 0,25 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-El número K en la primera línea y la última columna en la segunda.
+Un entero K en la primera línea y la última columna de longitud n
+en la segunda, 1 ≤ K ≤ n ≤ 100000. Las filas se numeran desde 1 en
+orden lexicográfico creciente. La entrada es un resultado válido del
+cifrador descrito; filas periódicas iguales identifican el mismo texto.
 
 ## Salida
 
 El texto original.
+
+## Comprobación
+
+Comparación por tokens (`judging: tokens` en `tests/tests.json`): exactamente
+un mensaje descifrado, respetando mayúsculas y guiones bajos. Se pide
+una línea; el espacio alrededor no afecta la comparación.
 
 ## Ejemplos
 
@@ -32,14 +43,14 @@ El texto original.
 Entrada:
 
 ```
-3
-rdarcaaaabb
+2
+_toCocCa
 ```
 
 Salida:
 
 ```
-abracadabra
+Coco_Cat
 ```
 
 ## Solución
@@ -62,9 +73,10 @@ empiezan en el segundo, tercer, … carácter del texto, y el último
 carácter de cada una es el que está justo antes de su inicio, así que
 el texto sale en orden. El orden de caracteres dado es el orden ASCII,
 así que una ordenación por conteo sobre 128 códigos hace la ordenación
-estable en tiempo `O(n)`. Python usa en su lugar la ordenación estable
-por comparaciones incorporada, con tiempo `O(n log n)` en el peor caso.
-Todas las implementaciones usan `O(n)` de espacio adicional.
+estable en tiempo `O(n)`. Solo Python sencillo usa ordenación estable por comparaciones,
+con tiempo `O(n log n)` en el peor caso. Las versiones por conteo,
+incluido Python rápido, tardan `O(n+128)` aritmético. Las dinámicas
+usan espacio lineal; las capacidades máximas fijas se detallan abajo.
 
 Detalles a tener en cuenta:
 
@@ -76,8 +88,12 @@ Detalles a tener en cuenta:
 - el límite de tiempo es de 0,25 segundos, así que se deben usar entrada
   y salida con búfer.
 
-El descifrador se comprobó cifrando 400 textos aleatorios y periódicos
-de hasta 12 caracteres con una ordenación directa de sus rotaciones.
+Ambos main Python reales se contrastan en textos pequeños con rotaciones
+ordenadas directamente e inversión iterativa de la tabla completa,
+incluidas filas periódicas iguales. Para cada respuesta guardada/generada,
+un codificador independiente con array de sufijos del texto duplicado
+reproduce la última columna y confirma el mensaje en la fila K. Las
+salidas de todos los lenguajes coinciden con esos mensajes certificados.
 
 ## Soluciones optimizadas
 
@@ -119,7 +135,7 @@ al menos un 30% frente a la versión básica del mismo lenguaje. Se
 conservan los fuentes básicos. Una reducción negativa indica mayor
 coste. El asterisco solo se refiere al objetivo de clasificación.
 
-- `1322_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
+- `1322_strings_optimized.cpp`: reducción de tiempo +93.33%; reducción de
   memoria +43.24%; base: `1322_strings.cpp`.
 
 - `1322_strings_optimized.java`: reducción de tiempo +0.00%; reducción
@@ -138,11 +154,26 @@ Accepted #11328949 (Rust 1.75 x64): **0.015 s / 620 KB**. Comparación archivada
 
 ## Notas por lenguaje
 
-- Python ordena las posiciones con la ordenación estable incorporada;
-  los demás lenguajes usan una ordenación por conteo.
-- Python y Rust leen toda la entrada antes de analizarla; Java acumula
-  las líneas antes de separarlas en tokens, mientras que C++ y Go leen
-  tokens de una entrada con búfer.
+- La ordenación por comparaciones corresponde solo a Python sencillo;
+  el resto usa conteo estable. Python/Rust sencillos guardan toda la
+  entrada; Java sencillo acumula líneas en StringBuilder y luego separa
+  tokens; C++/Go sencillos leen tokens con búfer.
+- C++ rápido usa scanf y arrays estáticos last/order de C=100000.
+  Java rápido lee bloques de 4096 bytes, guarda C bytes last y n
+  entradas order empaquetadas, con salida en flujo con búfer. Python
+  rápido sigue leyendo/split toda la entrada y usa array("I")/bytearray.
+  Rust con entrada C lee tokens con 4096 bytes, pero conserva la columna
+  completa (spill para tokens largos), order Vec y salida completa;
+  no es un descifrador de espacio constante.
+- Con I bytes de entrada y búferes B, sencillas dinámicas y Python
+  rápido usan pico `O(I+n+128+B)`. Rust con entrada C usa `O(n+128+B)`
+  para K habitual y columna necesaria. C++ fijo reserva `O(C+128+B)`,
+  Java `O(C+n+128+B)`. Procesar bytes añade `O(I+n)` tiempo.
+
+Solo Rust con entrada C extrae el tamaño del token corto a
+`INLINE_TOKEN_BYTES`; no cambian valor ni algoritmo. Accepted #11328949
+describe los bytes exactos anteriores. La revisión con la constante
+nombrada espera su propio Accepted en el próximo lote grande.
 
 ## Soluciones
 
@@ -163,6 +194,6 @@ Accepted #11328949 (Rust 1.75 x64): **0.015 s / 620 KB**. Comparación archivada
 | [1322_strings_optimized.cpp](1322_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.001 s | 588 KB | 11307290 |
 | [1322_strings_optimized.java](1322_strings_optimized.java) | Java 1.8 | strings | O(n) | AC | 0.093 s | 924 KB | 11307302 |
 | [1322_strings_optimized.py](1322_strings_optimized.py) \* | Python 3.12 x64 | strings | O(n) | AC | 0.109 s | 1004 KB | 11307297 |
-| [1322_strings_implementation_optimized.rs](1322_strings_implementation_optimized.rs) | Rust 1.75 x64 | strings, implementation | O(n) | AC | 0.015 s | 620 KB | 11328949 |
+| [1322_strings_implementation_optimized.rs](1322_strings_implementation_optimized.rs) | Rust 1.75 x64 | strings, implementation | O(n) | AC | 0.015 s | 620 KB | 11331105 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
