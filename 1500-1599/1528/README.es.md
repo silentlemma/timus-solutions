@@ -24,7 +24,7 @@ f(n) mod p para cada caso.
 
 ## Evaluación
 
-Se compara la salida completa, incluidos espacios y saltos de línea.
+Las pruebas comparan toda la salida quitando solo blancos finales. Emita un residuo decimal por consulta en orden, sin respuesta al terminador0 0. Blancos iniciales, saltos internos y tokens adicionales son significativos.
 
 ## Ejemplos
 
@@ -33,8 +33,9 @@ Se compara la salida completa, incluidos espacios y saltos de línea.
 Entrada:
 
 ```
-1 2
-2 11
+3 5
+6 11
+8 16
 0 0
 ```
 
@@ -42,22 +43,17 @@ Salida:
 
 ```
 1
-2
+5
+0
 ```
 
 ## Solución
 
-Ambas sucesiones tienen forma cerrada. Si g(i) = i para i < n,
-entonces g(n) = 1 + (n − 1)n − (n − 1)² = n. Así
-f(n) − f(n − 1) = f(n − 1)·(n − 1), de modo que f(n) = n·f(n − 1) = n!.
-Cada caso pide n! mod p. Si n ≥ p, el propio p es uno de los factores y
-la respuesta es 0. Si no, se multiplica hasta n reduciendo módulo p;
-los productos quedan por debajo de 2·10¹³, dentro de 64 bits. Son hasta
-5·10⁷ multiplicaciones en total, rápido en lenguajes compilados (O(n) por caso). En
-Python el bucle simple tarda unos 6 segundos, así que la solución en
-Python guarda los factoriales exactos de cada múltiplo de 100 como
-enteros grandes, reduce uno de ellos y multiplica como mucho 99
-factores más: O(n log n) operaciones de bits por caso.
+Por inducción g(n)=n: al sustituir g(i)=i se obtiene1+(n−1)n−(n−1)²=n. Restando recurrencias f consecutivas resulta f(n)=n·f(n−1), luego f(n)=n!. Para n≥p la respuesta es cero porque p es un factor, sin exigir primalidad. Los docentes nativos restantes multiplican módulo p: O(n) operaciones acotadas por consulta, O(Σn) total. Los optimizados nativos emparejan factores para reducir restos. El intermedio máximo es menor que(2·10^9)·10000²=2·10^17, dentro de64bitsfirmados. Python reutiliza puntos dispersos de factoriales exactos entre consultas.
+
+Multiplicar enteros Python grandes no cuesta O(1). Sean N el límite previo, Q las consultas y D(x) los miembros de tamaño fijo de x!: D(x)=O(x log x), D=D(N). Cada factor y módulo ocupa un número fijo de palabras bajo estas cotas. El docente siempre precalcula hasta N=10000 y guarda cada factorial B=100: cotas conservadoras O(N·D) operaciones y O((N/B+1)·D) miembros. Una consulta no resuelta por cero reduce un punto de D(n) miembros módulo un valor acotado y hace menos de B productos modulares: O(D(n)+B).
+
+El optimizado usa B=256 y N=max n consultado con n<p. El producto del bloque tiene O(B) miembros. Las cotas escolares dan O(B²) por construirlo y O(B·D) por multiplicarlo al punto: O(N·(D+B)) para N/B bloques. Multiplicación rápida puede mejorar esto; O(N) llamadas de producto no afirman tiempo O(N). Cada consulta cuesta como máximo O(D(n)+B²), incluyendo crear la cola al faltar en caché; solo hay64entradas con clave n comprobada. Almacenamiento aritmético vivo O((N/B+1)·D + D + 64B) miembros. Ambos Python retienen además O(Q) respuestas/consultas compactas y O(I) entrada/tokens; la salida ocupa O(Q) caracteres al estar p acotado. El estado numérico nativo es O(1), pero ambos Java construyen O(Q) salida; Rust sencillo guarda casos/salida, Rust optimizado retiene O(I) entrada aunque emite en flujo. C++ y Go nativos tienen búferes acotados.
 
 Detalles a tener en cuenta:
 
@@ -81,7 +77,9 @@ Tras reducir a factorial módulo el módulo pedido, las versiones nativas multip
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+
+Comparación histórica del1–2noviembre2026bajo el perfil anterior: nombres y puestos siguientes son históricos, no admisión actual. La cobertura actual guardada está verificada para las cinco familias, incluida la referencia de un rival Go y recurso a Rust antiguo:
 
 - C++: base didáctica preferida `1528_math.cpp`; versión que cubre `1528_math_optimized.cpp`; puestos tiempo/memoria 3/1, registros de otros autores 58/58.
 
@@ -104,7 +102,7 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 | [1528_math.cpp](1528_math.cpp) | G++ 13.2 x64 | math | O(n) per case | AC | 0.328 s | 132 KB | 11287420 |
 | [1528_math.go](1528_math.go) | Go 1.14 x64 | math | O(n) per case | AC | 0.343 s | 1224 KB | 11287421 |
 | [1528_math.java](1528_math.java) | Java 1.8 | math | O(n) per case | AC | 0.609 s | 904 KB | 11287423 |
-| [1528_math.py](1528_math.py) | Python 3.12 x64 | math | O(n log n) bit operations per case | AC | 0.359 s | 17900 KB | 11287422 |
+| [1528_math.py](1528_math.py) | Python 3.12 x64 | math | pre O(N*D); query O(D(n)+B), B=100 | AC | 0.359 s | 17900 KB | 11287422 |
 | [1528_math.rs](1528_math.rs) | Rust 1.75 x64 | math | O(n) per case | AC | 0.250 s | 520 KB | 11287424 |
 
 ### Optimizadas
@@ -114,5 +112,5 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 | [1528_math_optimized.cpp](1528_math_optimized.cpp) | G++ 13.2 x64 | math | O(sum N) | AC | 0.203 s | 112 KB | 11309294 |
 | [1528_math_optimized.go](1528_math_optimized.go) | Go 1.14 x64 | math | O(sum N) | AC | 0.218 s | 916 KB | 11309296 |
 | [1528_math_optimized.java](1528_math_optimized.java) | Java 1.8 | math | O(sum N) | AC | 0.375 s | 840 KB | 11309295 |
-| [1528_math_optimized.py](1528_math_optimized.py) | Python 3.12 x64 | math | O(N) product construction + bigint query work | AC | 0.359 s | 1388 KB | 11309298 |
+| [1528_math_optimized.py](1528_math_optimized.py) | Python 3.12 x64 | math | pre O(N*(D+B)); query O(D(n)+B^2), B=256 | AC | 0.359 s | 1388 KB | 11309298 |
 | [1528_math_optimized.rs](1528_math_optimized.rs) | Rust 1.75 x64 | math | O(sum N) | AC | 0.156 s | 444 KB | 11309297 |
