@@ -2,9 +2,11 @@
 
 [Timus 1795](https://acm.timus.ru/problem.aspx?space=1&num=1795) · 难度 253 · simulation
 
-原题作者 Andrew Gein，出自 2010 年乌拉尔地区中学生程序设计竞赛。
+原题作者 Andrew Gein，出自 2010 年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
 ## 任务
 
@@ -12,10 +14,11 @@
 商品没有或卖完了就离开。若有但不够，他让下一个人先上前，自己站在第二位给家里打电话；被告知买下剩余的之后，他再次来到柜台：
 数量没变就全部买下，什么都没剩就离开，否则再让一个人上前并再次打电话。Mark 到达柜台前要过多少分钟？
 
+时间限制：1.0秒。内存限制：64MB。电话需要半分钟，在下一位顾客一分钟的柜台服务期间结束，不要额外加半分钟。
+
 ## 输入
 
-m（1 ≤ m ≤ 1000）行 "amount of name"，然后 n（1 ≤ n ≤ 1000）行同样格式的丈夫需求，从队首开始。数量在 1 到 1000 之间，
-名称最多 20 个小写字母，丈夫可能想买商店不卖的商品。
+第一行是 m（1≤m≤1000），随后 m 行 `amount of name` 表示初始库存。下一行是 n（1≤n≤1000），随后 n 行相同格式的需求，按 Mark 前面的队列顺序给出。数量是1..1000的整数。名称为非空小写拉丁字母串，最多20个字母；商店初始名称两两不同。顾客可以要求商店没有的商品。
 
 ## 输出
 
@@ -32,67 +35,53 @@ m（1 ≤ m ≤ 1000）行 "amount of name"，然后 n（1 ≤ n ≤ 1000）行�
 输入：
 
 ```
-3
-2 of sweets
-4 of milk
-1 of sausage
+2
+4 of pears
+2 of plums
 4
-2 of milk
-3 of sweets
-3 of milk
-1 of cheese
+6 of pears
+1 of pears
+5 of plums
+1 of dates
 ```
 
 输出：
 
 ```
-6
+7
 ```
 
 ## 解法
 
-模拟队列。每次到柜台就是一分钟。为每个丈夫记录上次被告知的数量。需要打电话的丈夫被放回队列中下一个人的后面；
-如果在 Mark 之前已没有别人，下一个就是 Mark，计数到此结束。他回来时把数量和上次被告知的比较：相同就全部买下，为零就离开，
-否则再打一次电话。队列中最多 1000 个丈夫，每次打电话都把打电话的人往后移一位，所以模拟很快。`O(n²)`。
+为每个顾客保存原需求和上次打电话时被告知的正库存，初始为−1。每次到柜台答案加一。库存够原需求则购买所需数量；等于记录则全部买下；为零则离开。否则记录新库存并恰好让一个人先行；若已无其他顾客，那个人是 Mark，计数停止。库存只减不增，所以第一次打电话后不可能重新满足更大的原需求。这些转移准确保持库存和队列顺序，故模拟正确。
 
-样例中第一个丈夫买走 4 份牛奶中的 2 份。第二个发现只有 2 份糖果，退到第三个人后面；第三个发现只有 2 份牛奶，也退后。
-然后两人回来时数量都没变，于是买下，最后一个丈夫找不到奶酪：Mark 之前共 6 次到柜台。
+访问至多2n次。令 A 需要电话，下一位 B 若离开，就把一个电话对应一个离开；若 B 也电话，两次电话没有改变库存，随后 A 买下所记录的全部库存并离开，B 也离开（其商品未变或被 A 清空）。因此两个电话对应两个离开。无电话的访问就是离开，最后未配对的电话可以让 Mark 先行。所以不可能有二次数量的电话。简单 Go 每次电话复制剩余队列，总复制工作 O(n²)，不是 O(n³)。其他简单队列在位置1插入为常数，模拟本身 O(n)，另计字典查找。
 
-注意事项：
+记 P=m、C=n、K=P+C，I 为实际输入字节数，名称长度≤20。简单 C++ 有序字典还会插入未知商品的零记录，时间 O(K log(K+2)+I)。简单 Go 期望 O(C²+P+I)，其他哈希基础版期望 O(K+I)；这些哈希基础版的保守碰撞最坏上界 O(K²+I)。存活队列/字典占 O(K)，Python词元和两份 Rust 的整串输入另需 O(I)。Go 累计可分配 O(C²) 个队列复制元素，不表示所有副本必须同时存活。
 
-- 回来时数量没变的丈夫会全部买下，即使比他想要的少；
-- 排在最后的丈夫需要打电话时会让 Mark 先上前，所以 Mark 在这一分钟之后就到柜台了；
-- 每次到柜台都算一分钟，包括以打电话结束的那一次。
+自编例中按输入顺序记 A,B,C,D，访问为 A(电话问4个梨)、B(买1)、A(电话问3)、C(电话问2个李子)、A(买3)、C(买2)、D(无枣)，共7分钟。若拨号者后面还剩一个顾客，应先让该顾客而非 Mark。
 
-在 300 个随机情形上（其中包括只有一种商品、少数要买下全部的人在每次小额购买后都再打电话的情形），答案与一个独立的已通过实现一致。
+独立测试显式把 Mark 当哨兵放进队列，每次电话修改需求数量，而非重复源码的上次库存字段。小规模穷举、重复电话、连续两位拨号者、未知名称及最大输入验证语义与访问上界。
 
 ## 优化解法
 
-`1795_hashing_simulation.cpp`. 保留原柜台访问模拟。分块输入用预留容量的 unordered_map 一次性将名称映射为商品编号，替代有序树；哈希冲突仍由精确字符串相等检查。未知商品对应零库存，交换位置、再次打电话和最后一位顾客的规则不变。按总名称长度计，哈希查找期望线性，并非保证最坏常数。P 种商品、C 位顾客、I 输入字节且名称长度有界时，最坏时间 O(C²+(P+C)P+I)，期望 O(C²+P+C+I)；空间 O(P+C) 加固定输入缓冲。保留原有有序映射优化版和全部教学源代码及其指标。
+六份紧凑实现仍模拟线性数量的访问，仅在读入时把名称映射为ID。未知商品用库存零的ID0，头下标和相邻交换避免队列复制。Java把顺序与商品/需求/上次数量数组分开。有序 C++ 时间 O(K log(P+2)+I)。预留 unordered_map 的 C++ 以及 Go/Java/Python/Rust 的ID哈希表期望 O(K+I)，保守碰撞最坏上界 O(KP+I)，不能都称为有序字典；解析名称后的模拟 O(C)。
 
-精确源代码 Accepted #11326987：0.015 s / 264 KB。2026-11-20 保存的当前 C/C++ 编译器组：时间排名 1/54，内存排名 1/54。
+紧凑 C++ 用scanf，哈希 C++ 用4096字节fread缓冲，Go/Java/Python逐行读描述。紧凑 Rust仍保留完整输入String并借用其键：空间 O(P+C+I)，没有消除全输入保存。其他紧凑实现用 O(P+C)结构加固定/行缓冲。名称≤20，按行解析遵循每行一条描述的格式。
 
-仍模拟柜台访问，但只在读入时把商品名映射为整数编号。顾客队列用数组和头下标表示，与下一位交换可原地进行，无需插入删除后移动整个队列。不存在的商品使用零库存项。所有访问及库存更新不变，消除重复字符串查找、队列复制和全输入保存。
+未变哈希C++ #11326987：0.015秒/264KB。旧有序紧凑 #11308816：0.031秒/272KB，对历史基础0.031秒/552KB；只省内存不能满足其时间目标。未变紧凑Go #11308817：0.031秒/1132KB，对0.046秒/6376KB；Java #11308818：0.093秒/1076KB，对0.125秒/4688KB；Python #11308814：0.078秒/612KB，对0.078秒/1100KB；Rust #11308820：0.031秒/508KB，对0.062秒/632KB。这是评测观察，一个时钟刻度会波动，不能单独证明提速。
 
-- `1795_simulation_optimized.cpp`: 0.031 s / 272 KB; 基础版 `1795_simulation.cpp`: 0.031 s / 552 KB; 相对基础版的变化: 时间 -0.0%, 内存 -50.7%.
-- `1795_simulation_optimized.go`: 0.031 s / 1132 KB; 基础版 `1795_simulation.go`: 0.046 s / 6376 KB; 相对基础版的变化: 时间 -32.6%, 内存 -82.2%.
-- `1795_simulation_optimized.java`: 0.093 s / 1076 KB; 基础版 `1795_simulation.java`: 0.125 s / 4688 KB; 相对基础版的变化: 时间 -25.6%, 内存 -77.0%.
-- `1795_simulation_optimized.py`: 0.078 s / 612 KB; 基础版 `1795_simulation.py`: 0.078 s / 1100 KB; 相对基础版的变化: 时间 -0.0%, 内存 -44.4%.
-- `1795_simulation_optimized.rs`: 0.031 s / 508 KB; 基础版 `1795_simulation.rs`: 0.062 s / 632 KB; 相对基础版的变化: 时间 -50.0%, 内存 -19.6%.
+五份简单源码保留全部可执行逻辑和有意义的注释，只澄清 Mark 的误导注释。表中提交号/指标对应历史 Accepted 字节，新的注释字节等待新的 Accepted，不转移旧测量。六份紧凑源码与自身 Accepted 证据逐字节相同。
 
 ## 语言说明
 
-使用 2026 年 11 月 1–2 日保存的快照。C++ 要求时间和内存同时进入前 15% 或前 10 名；其他语言族要求两项均第一。相同结果共享名次，没有其他作者的可比提交时，无法确认竞赛排名。
+按共同[标准](../../RATING_CRITERIA.md)：所有语言族前10或前15%，内存低于1024KB只比较时间；1–10个相同编译器对手按规定参考与相对/一刻度较大时间上限。排除快于0.015秒的外部提交，无单独第一名或30%改进要求。以下为缓存比较，不是新联网排名。
 
-- C++: 精确源代码 Accepted #11326987：0.015 s / 264 KB。2026-11-20 保存的当前 C/C++ 编译器组：时间排名 1/54，内存排名 1/54。 `1795_simulation.cpp` → `1795_hashing_simulation.cpp`.
+C++有53个当前对手：哈希时间1/54通过，旧有序紧凑47/54未过并保留星号，历史基础47/54未过；这些内存低于1024KB只看时间。Go恰好一个同编译器对手 #9237662，0.062秒/1432KB，上限0.078秒/1646.80KB。历史基础0.046秒/6376KB内存未过，未变紧凑0.031秒/1132KB两项通过，提供快速覆盖；不是空的1/1样本。
 
-- Go: 优先教学基础版 `1795_simulation.go`; 覆盖实现 `1795_simulation.go`; 时间/内存名次 1/1, 其他作者记录 0/0.
+Java有51个对手：历史基础时间13/52、内存23/52未过，未变紧凑2/52、6/52两项通过。CPython只有两个精确对手，不是全语言族九个（另七个为PyPy）；第二 #10597733，0.203秒/808KB，上限0.23345秒/929.20KB。历史基础0.078秒/1100KB内存未过，紧凑0.078秒/612KB只看时间并通过。快速Java/Python由紧凑实现覆盖，保留可读基础版。
 
-- Java: 优先教学基础版 `1795_simulation.java`; 覆盖实现 `1795_simulation.java`; 时间/内存名次 1/1, 其他作者记录 1/1.
-
-- Python/PyPy: 优先教学基础版 `1795_simulation.py`; 覆盖实现 `1795_simulation.py`; 时间/内存名次 1/1, 其他作者记录 6/6.
-
-- Rust: 优先教学基础版 `1795_simulation.rs`; 覆盖实现 `1795_simulation.rs`; 时间/内存名次 1/1, 其他作者记录 0/0.
+Rust没有当前对手，同语言回退仅一个Rust1.45。历史基础时间2/2、未变紧凑1/2都按普通前10通过，低于1024KB只看时间；精确编译器稀疏规则不用于旧版本回退。紧凑Rust保持精确源码证据，基础注释待重投。五份简单注释修订单独跟踪新Accepted，不虚构未知名次或定性批准。
 
 ## 解答
 
@@ -102,21 +91,21 @@ m（1 ≤ m ≤ 1000）行 "amount of name"，然后 n（1 ≤ n ≤ 1000）行�
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1795_simulation.cpp](1795_simulation.cpp) | G++ 13.2 x64 | simulation | O(n^2) | AC | 0.031 s | 552 KB | 11308937 |
-| [1795_simulation.go](1795_simulation.go) | Go 1.14 x64 | simulation | O(n^2) | AC | 0.046 s | 6376 KB | 11289883 |
-| [1795_simulation.java](1795_simulation.java) | Java 1.8 | simulation | O(n^2) | AC | 0.125 s | 4688 KB | 11308939 |
-| [1795_simulation.py](1795_simulation.py) | Python 3.12 x64 | simulation | O(n^2) | AC | 0.078 s | 1100 KB | 11308940 |
-| [1795_simulation.rs](1795_simulation.rs) | Rust 1.75 x64 | simulation | O(n^2) | AC | 0.062 s | 632 KB | 11308942 |
+| [1795_simulation.cpp](1795_simulation.cpp) | G++ 13.2 x64 | simulation | O(K log(K+2)+I) | AC | 0.015 s | 556 KB | 11333869 |
+| [1795_simulation.go](1795_simulation.go) | Go 1.14 x64 | simulation | Expected O(C²+P+I); worst O(K²+I) | AC | 0.031 s | 6256 KB | 11333234 |
+| [1795_simulation.java](1795_simulation.java) | Java 1.8 | simulation | Expected O(K+I); worst O(K²+I) | AC | 0.125 s | 4616 KB | 11333871 |
+| [1795_simulation.py](1795_simulation.py) | Python 3.12 x64 | simulation | Expected O(K+I); worst O(K²+I) | AC | 0.093 s | 1016 KB | 11333866 |
+| [1795_simulation.rs](1795_simulation.rs) | Rust 1.75 x64 | simulation | Expected O(K+I); worst O(K²+I) | AC | 0.031 s | 632 KB | 11333951 |
 
 ### 优化版本
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1795_hashing_simulation.cpp](1795_hashing_simulation.cpp) | G++ 13.2 x64 | hashing, simulation | Expected O(C²+P+C+I); worst O(C²+(P+C)P+I) | AC | 0.015 s | 264 KB | 11326987 |
-| [1795_simulation_optimized.cpp](1795_simulation_optimized.cpp) \* | G++ 13.2 x64 | simulation | O(N^2+(M+N) log(M+2)) | AC | 0.031 s | 272 KB | 11308816 |
-| [1795_simulation_optimized.go](1795_simulation_optimized.go) | Go 1.14 x64 | simulation | O(N^2+(M+N) log(M+2)) | AC | 0.031 s | 1132 KB | 11308817 |
-| [1795_simulation_optimized.java](1795_simulation_optimized.java) | Java 1.8 | simulation | O(N^2+(M+N) log(M+2)) | AC | 0.093 s | 1076 KB | 11308818 |
-| [1795_simulation_optimized.py](1795_simulation_optimized.py) | Python 3.12 x64 | simulation | O(N^2+(M+N) log(M+2)) | AC | 0.078 s | 612 KB | 11308814 |
-| [1795_simulation_optimized.rs](1795_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(N^2+(M+N) log(M+2)) | AC | 0.031 s | 508 KB | 11308820 |
+| [1795_hashing_simulation.cpp](1795_hashing_simulation.cpp) | G++ 13.2 x64 | hashing, simulation | Expected O(K+I); worst O(KP+I) | AC | 0.015 s | 264 KB | 11326987 |
+| [1795_simulation_optimized.cpp](1795_simulation_optimized.cpp) \* | G++ 13.2 x64 | simulation | O(K log(P+2)+I) | AC | 0.031 s | 272 KB | 11308816 |
+| [1795_simulation_optimized.go](1795_simulation_optimized.go) | Go 1.14 x64 | simulation | Expected O(K+I); worst O(KP+I) | AC | 0.031 s | 1132 KB | 11308817 |
+| [1795_simulation_optimized.java](1795_simulation_optimized.java) | Java 1.8 | simulation | Expected O(K+I); worst O(KP+I) | AC | 0.093 s | 1076 KB | 11308818 |
+| [1795_simulation_optimized.py](1795_simulation_optimized.py) | Python 3.12 x64 | simulation | Expected O(K+I); worst O(KP+I) | AC | 0.078 s | 612 KB | 11308814 |
+| [1795_simulation_optimized.rs](1795_simulation_optimized.rs) | Rust 1.75 x64 | simulation | Expected O(K+I); worst O(KP+I) | AC | 0.031 s | 508 KB | 11308820 |
 
 \* Accepted；尚未达到排名目标，此实现仍可继续优化。

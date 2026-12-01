@@ -25,8 +25,8 @@ def main():
             # the same rest as before the call: take it all
             stock[product] = 0
         elif left > 0:
-            # let the next one forward and call home; if the next one is
-            # the last of the line, it is Mark's turn
+            # The next customer goes ahead during the call.
+            # Mark is next only when no other customer remains.
             customer[2] = left
             if not line:
                 break

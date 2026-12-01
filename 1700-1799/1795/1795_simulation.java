@@ -42,8 +42,8 @@ public class Main {
                 // the same rest as before the call: take it all
                 stock.put(c.product, 0);
             } else if (left > 0) {
-                // let the next one forward and call home; if the next one is
-                // the last of the line, it is Mark's turn
+                // The next customer goes ahead during the call.
+                // Mark is next only when no other customer remains.
                 c.seen = left;
                 if (line.isEmpty())
                     break;
