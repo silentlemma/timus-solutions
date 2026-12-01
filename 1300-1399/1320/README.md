@@ -34,10 +34,12 @@ Exact answer tokens. Each new source has its own full target-runtime checks, ind
 Input:
 
 ```
-1 2
-2 3
-3 1
-1 10
+10 12
+12 14
+14 16
+16 18
+18 20
+20 10
 ```
 
 Output:
@@ -51,10 +53,12 @@ Output:
 Input:
 
 ```
-1 2
-2 3
-3 1
-4 10
+10 12
+12 14
+14 10
+16 18
+18 20
+20 16
 ```
 
 Output:
@@ -85,21 +89,28 @@ size balancing, so path halving gives a safe total bound of
 
 Pitfalls:
 
-- the whole graph always has an even number of edges, but a component
-  may not: a triangle and a separate edge give 0 (test 02, also two
-  separate triangles in test 06);
+- An even total need not mean even components: two separate triangles give 0 (tests 02 and 06), as does a triangle and a separate edge (test 10);
 - the number of edges is not given, the input simply ends;
 - two triangles sharing a vertex form one component of six edges and
   can be split (test 07).
 
-The rule was compared with a search over all pairings on 487 random
-graphs with up to 14 edges.
+Independent spanning-forest construction produces actual adjacent-edge
+pairs for every even component, or a closed odd-component obstruction.
+It agrees with exhaustive pairing search on 31 nonempty even subgraphs
+of K4 and 456 seeded small simple graphs (487 total). The actual Python
+base main and optimized decomposable function are checked on all 487;
+the optimized raw entry/write/exit path is tested in pinned runtimes.
 
 ## Optimized solutions
 
 `1320_dsu_optimized.py`. Keep the disjoint-set parity algorithm: every connected component must have an even edge count. A negative root packs -(2*size+parity); path halving and union by size retain amortized O((V+E)*alpha(V)) work. Track the number of odd components as edges merge roots or toggle a component parity. The current source reads/splits the bounded complete input and passes its integer iterator to decomposable: storage is O(V+I), not streaming O(V). It needs no pypyjit configuration and is measured on CPython. The top-level raw write and os._exit(0) follow the function return; do not assume the parent array remains live until exit.
 
-Exact-source Python 3.12 x64 Accepted #11327483: 0.078 s / 808 KB. Saved 2026-11-20 compiler-cohort comparison: time 6/42, memory 13/42. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11309751 (PyPy 3.10 x64) was 0.156 s / 436 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source CPython #11327483 records `0.078 s / 808 KB`; the saved
+2026-11-20 snapshot gives time 6/42, memory 13/42. Only time is required
+below 1024 KB, so it meets top ten and the top-15% cutoff 7. No separate
+first-place target or Python star applies. Earlier PyPy #11309751
+`0.156 s / 436 KB` is a distinct historical pair, not this exact source's
+current measurement. Teaching sources remain unchanged.
 
 - `1320_dsu_optimized.py`: 0.078 s / 808 KB; retained teaching base `1320_dsu.py`: 0.093 s / 656 KB.
 
@@ -119,19 +130,39 @@ Historical measurements of previous revisions: PyPy also suppresses JIT compilat
 
 ## Language notes
 
-The saved snapshots are from 1 and 4 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
+Current [shared criteria](../../RATING_CRITERIA.md) apply to every
+language: top ten or top 15% in all required metrics, replaced for
+1–10 exact-version rivals by the selected-reference comparison with
+15% or one timer tick. Below 1024 KB compare time only. There is no
+separate first-place target, submission-ID cutoff or 1000-row memory
+cap. Missing rivals do not establish a numerical rank.
 
-Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
+The 1/4 November 2026 profile below is historical: C++ top-ten/top-15%,
+other-family first place, ID≥10770000 outside C++ and a 1000-row C++
+memory cap. Those rules are superseded. Historical measurements
+remain provenance, not current admission evidence.
 
-- C++: preferred teaching base `1320_dsu.cpp`; covering source `1320_dsu.cpp`; time/memory places 1/2, other-author entries 100/100.
+Historical 1/4 November profile: Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
 
-- Go: preferred teaching base `1320_dsu.go`; covering source `1320_dsu.go`; time/memory places 1/1, other-author entries 0/0.
+Historical 1/4 November profile: - C++: preferred teaching base `1320_dsu.cpp`; covering source `1320_dsu.cpp`; time/memory places 1/2, other-author entries 100/100.
 
-- Java: preferred teaching base `1320_dsu.java`; covering source `1320_dsu_optimized.java`; time/memory places 1/1, other-author entries 5/5.
+- Go: the complete saved table has zero eligible rivals across compiler
+  versions, so neither time nor memory has a numerical first place.
+  `1320_dsu_optimized.go` has exact Accepted #11325655 `0.015 s / 336 KB`.
+  The separate model-assisted algorithm approval used manual adjudication
+  of batch exceptions, not an independent individual proof. Source,
+  C++ reference and bound Task/Input/Output/Checking hash are unchanged
+  here, so that qualitative approval remains applicable. Numerical
+  status stays unknown; the readable base is retained.
+
+Historical 1/4 November profile: - Java: preferred teaching base `1320_dsu.java`; covering source `1320_dsu_optimized.java`; time/memory places 1/1, other-author entries 5/5.
 
 Historical measurements of previous revisions: - Python/PyPy: preferred teaching base `1320_dsu.py`; covering source `1320_dsu_optimized.py`; time/memory places 34/1, other-author entries 34/34.
 
-- Rust: preferred teaching base `1320_dsu.rs`; covering source `1320_dsu.rs`; time/memory places 1/1, other-author entries 0/0.
+- Historical Rust profile: base `1320_dsu.rs`, no rivals (0/0).
+  The old 1/1 display was a placeholder, not a verified ranking. The
+  current saved audit has three rivals through same-language compiler
+  fallback and reports a numerical pass without a first-place requirement.
 
 ## Solutions
 
@@ -154,4 +185,4 @@ Historical measurements of previous revisions: - Python/PyPy: preferred teaching
 | [1320_dsu_optimized.go](1320_dsu_optimized.go) \* | Go 1.14 x64 | dsu | O(EV+V) time; O(V) space | AC | 0.015 s | 336 KB | 11325655 |
 | [1320_dsu_optimized.rs](1320_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O(EV+V) time; O(V) space | AC | 0.015 s | 68 KB | 11325501 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Go is numerically unknown because there are no eligible rivals, not a measured failure. The separate still-bound qualitative approval is described above, without inventing a rank.

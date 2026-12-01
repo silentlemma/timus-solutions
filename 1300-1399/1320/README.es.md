@@ -35,10 +35,12 @@ Tokens exactos. Cada fuente nueva tiene pruebas completas del entorno destino, c
 Entrada:
 
 ```
-1 2
-2 3
-3 1
-1 10
+10 12
+12 14
+14 16
+16 18
+18 20
+20 10
 ```
 
 Salida:
@@ -52,10 +54,12 @@ Salida:
 Entrada:
 
 ```
-1 2
-2 3
-3 1
-4 10
+10 12
+12 14
+14 10
+16 18
+18 20
+20 16
 ```
 
 Salida:
@@ -89,21 +93,28 @@ de las raíces.
 
 Detalles a tener en cuenta:
 
-- el grafo entero siempre tiene un número par de aristas, pero una
-  componente puede no tenerlo: un triángulo y una arista aparte dan 0
-  (prueba 02, y también dos triángulos separados en la prueba 06);
+- El total de aristas es par, pero dos triángulos separados dan 0 (pruebas 02 y 06), igual que un triángulo y una arista aparte (prueba 10);
 - no se da el número de aristas, la entrada simplemente termina;
 - dos triángulos con un vértice común forman una sola componente de
   seis aristas y se pueden repartir (prueba 07).
 
-La regla se comparó con una búsqueda sobre todos los emparejamientos en
-487 grafos aleatorios de hasta 14 aristas.
+Una construcción independiente por bosque generador produce pares
+adyacentes reales o un componente cerrado con número impar de aristas.
+Coincide con búsqueda exhaustiva de parejas en los 31 subgrafos pares
+no vacíos de K4 y 456 grafos simples pequeños con semilla fija (487).
+Se ejecutan el main Python básico y decomposable optimizado en todos;
+la entrada/write/exit real optimizada se prueba en entornos fijados.
 
 ## Soluciones optimizadas
 
 `1320_dsu_optimized.py`. Mantiene la paridad con DSU: cada componente debe tener un número par de aristas. Una raíz negativa codifica -(2*size+parity); compresión por mitades y unión por tamaño dan O((V+E)*alpha(V)) amortizado. Actualiza el número de componentes impares al unir raíces o cambiar la paridad interna. Lee y divide toda la entrada acotada y pasa un iterador entero a decomposable: almacenamiento O(V+I), no O(V) en flujo. No requiere pypyjit; las métricas actuales son de CPython. La escritura directa y os._exit(0) están al nivel superior después del retorno: no se supone que parent siga vivo hasta salir.
 
-Accepted exacto Python 3.12 x64 #11327483: 0.078 s / 808 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 6/42, memoria 13/42. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11309751 (PyPy 3.10 x64) era 0.156 s / 436 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted CPython exacto #11327483: `0.078 s / 808 KB`; instantánea
+2026-11-20, tiempo 6/42 y memoria 13/42. Bajo 1024 KB solo se exige
+tiempo: cumple top-10 y top-15% con corte 7. No hay meta de primer
+puesto ni estrella Python. PyPy previo #11309751 `0.156 s / 436 KB`
+es un par histórico distinto, no la medida actual de este fuente.
+Las bases didácticas quedan intactas.
 
 - `1320_dsu_optimized.py`: 0.078 s / 808 KB; base didáctica conservada `1320_dsu.py`: 0.093 s / 656 KB.
 
@@ -123,19 +134,39 @@ Mediciones históricas de revisiones anteriores: PyPy también desactiva JIT par
 
 ## Notas por lenguaje
 
-Las instantáneas se guardaron el 1 y el 4 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Se aplican los [criterios compartidos](../../RATING_CRITERIA.md) actuales
+a todos: top-10/top-15% en las métricas necesarias; con 1–10 rivales
+de la misma versión, referencia elegida y tolerancia del 15% o un tick.
+Bajo 1024 KB solo se compara tiempo. No hay meta separada de primer
+puesto, corte de ID ni tope de 1000 filas para memoria. Sin rivales
+no se establece un puesto numérico.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+El perfil del 1/4 de noviembre de 2026 es histórico: C++ top-10/top-15%,
+otros primer puesto, ID≥10770000 fuera de C++ y 1000 filas de memoria
+C++. Esas reglas están sustituidas; las medidas se conservan como
+historia, no como admisión vigente.
 
-- C++: base didáctica preferida `1320_dsu.cpp`; fuente que cubre `1320_dsu.cpp`; puestos tiempo/memoria 1/2, registros de otros autores 100/100.
+Perfil histórico del 1/4 de noviembre: Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
 
-- Go: base didáctica preferida `1320_dsu.go`; fuente que cubre `1320_dsu.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+Perfil histórico del 1/4 de noviembre: - C++: base didáctica preferida `1320_dsu.cpp`; fuente que cubre `1320_dsu.cpp`; puestos tiempo/memoria 1/2, registros de otros autores 100/100.
 
-- Java: base didáctica preferida `1320_dsu.java`; fuente que cubre `1320_dsu_optimized.java`; puestos tiempo/memoria 1/1, registros de otros autores 5/5.
+- Go: no hay rivales elegibles en ninguna versión en la tabla completa
+  guardada: no prueba primer puesto temporal ni de memoria.
+  `1320_dsu_optimized.go` tiene Accepted exacto #11325655
+  `0.015 s / 336 KB`. Su aprobación algorítmica asistida por modelo
+  incluyó adjudicación manual de excepciones del lote, no prueba
+  individual independiente. Fuente, referencia C++ y hash ligado de
+  Task/Input/Output/Checking quedan intactos: la aprobación cualitativa
+  previa sigue aplicándose, con estado numérico desconocido y base retenida.
+
+Perfil histórico del 1/4 de noviembre: - Java: base didáctica preferida `1320_dsu.java`; fuente que cubre `1320_dsu_optimized.java`; puestos tiempo/memoria 1/1, registros de otros autores 5/5.
 
 Mediciones históricas de revisiones anteriores: - Python/PyPy: base didáctica preferida `1320_dsu.py`; fuente que cubre `1320_dsu_optimized.py`; puestos tiempo/memoria 34/1, registros de otros autores 34/34.
 
-- Rust: base didáctica preferida `1320_dsu.rs`; fuente que cubre `1320_dsu.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+- Perfil histórico Rust: base `1320_dsu.rs`, rivales 0/0. El antiguo
+  1/1 era un marcador formal, no un puesto demostrado. La auditoría
+  guardada actual tiene tres rivales tras usar todas las versiones del
+  mismo lenguaje y pasa numéricamente, sin exigir primer puesto.
 
 ## Soluciones
 
@@ -158,4 +189,4 @@ Mediciones históricas de revisiones anteriores: - Python/PyPy: base didáctica 
 | [1320_dsu_optimized.go](1320_dsu_optimized.go) \* | Go 1.14 x64 | dsu | O(EV+V) time; O(V) space | AC | 0.015 s | 336 KB | 11325655 |
 | [1320_dsu_optimized.rs](1320_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O(EV+V) time; O(V) space | AC | 0.015 s | 68 KB | 11325501 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Go tiene clasificación numérica desconocida por ausencia de rivales, no un fallo medido. Su aprobación cualitativa separada aún vinculada se describe arriba, sin inventar puestos.
