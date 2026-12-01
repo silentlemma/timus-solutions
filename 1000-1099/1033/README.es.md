@@ -92,6 +92,13 @@ estar desconectadas.
 
 Los C++/Java/Python de máscaras agrupan operaciones horizontales en palabras de anchura acotada; el Python previo conserva todos los tokens y sigue usando almacenamiento cuadrático. Se preservan los BFS/DFS por casilla para enseñar.
 
+La versión C++ de máscaras reserva tres arreglos de `MAX_SIDE = 33`
+palabras de 64 bits y una fila de `MAX_SIDE + 1` caracteres: espacio
+`O(MAX_SIDE)`. Java guarda tres arreglos de `N` palabras y un bloque fijo
+de 4096 bytes: `O(N)` palabras más búfer fijo. Cada fila cabe en una palabra
+de 64 bits porque `N ≤ 33`. El tiempo sigue siendo `O(N²)`; Python conserva
+la entrada completa y por ello su espacio total sigue siendo `O(N²)`.
+
 Rust inunda máscaras sin asignaciones dinámicas. Marca ambas entradas, cierra horizontalmente la fila cambiada dentro de casillas abiertas y propaga bits nuevos a filas vecinas. Un bitmap evita duplicar filas; cola circular fija y contador explícito permiten las N filas simultáneamente. Cada planificación y expansión horizontal se carga a una casilla nueva: `O(N²)` operaciones de palabra. N≤33 cabe en 64 bits. Contar las cuatro direcciones de pared con popcount, incluir el borde externo y restar cuatro caras de entrada antes de multiplicar por nueve. La unión de componentes se cuenta una vez. Solo retiene máscaras, índices y 128 bytes de entrada. POSIX read/write manejan buffers acotados directamente sin stdio ni formateador; el decimal se convierte en un array fijo. Lecturas, desplazamientos e índices respetan la cota.
 
 - `1033_graphs_bitmask.cpp`: 0.001 s / 112 KB; base `1033_bfs.cpp`: 0.001 s / 416 KB; cambio respecto a la base: tiempo -0.0%, memoria -73.1%.
@@ -101,13 +108,25 @@ Rust inunda máscaras sin asignaciones dinámicas. Marca ambas entradas, cierra 
 
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Las instantáneas históricas del 1–2 de noviembre de 2026 usaban el perfil
+anterior: C++ entre el 15% superior o los diez primeros en ambas métricas,
+otras familias primeras en ambas. Los puestos de abajo describen ese
+perfil histórico, no la admisión actual. Las muestras vacías no aportan
+puesto numérico ni cumplimiento automático.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+Ese perfil histórico: Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+excluye tiempos rivales demasiado bajos antes de elegir la cohorte y aplica
+el suelo propio solo para comparar. La caché confirma C++ y Java/Python
+optimizados por puesto de tiempo, con memoria inferior a 1 MiB. Go tiene
+tres rivales del compilador exacto y cumple la referencia pequeña en tiempo
+y memoria; Rust tiene dos y cumple solo en tiempo. El antiguo filtro por
+ID y la meta de primer puesto por lenguaje son solo históricos.
 
 - C++: base didáctica preferida `1033_bfs.cpp`; fuente que cubre `1033_graphs_bitmask.cpp`; puestos tiempo/memoria 1/3, registros de otros autores 119/119.
 
-- Go: base didáctica preferida `1033_bfs.go`; fuente que cubre `1033_bfs.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+- Go: base didáctica preferida `1033_bfs.go`; fuente que cubre `1033_bfs.go`; puestos tiempo/memoria no disponibles (muestra vacía), registros de otros autores 0/0.
 
 - Java: base didáctica preferida `1033_bfs.java`; fuente que cubre `1033_graphs_bitmask.java`; puestos tiempo/memoria 1/1, registros de otros autores 7/7.
 
@@ -131,7 +150,7 @@ Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registr
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1033_graphs_bitmask.cpp](1033_graphs_bitmask.cpp) | G++ 13.2 x64 | graphs, bitmask | O(N^2) time and total space | AC | 0.001 s | 112 KB | 11308624 |
-| [1033_graphs_bitmask.java](1033_graphs_bitmask.java) | Java 1.8 | graphs, bitmask | O(N^2) time and total space | AC | 0.078 s | 376 KB | 11308630 |
+| [1033_graphs_bitmask.cpp](1033_graphs_bitmask.cpp) | G++ 13.2 x64 | graphs, bitmask | O(N^2) time; O(MAX_SIDE) storage, MAX_SIDE=33 | AC | 0.001 s | 112 KB | 11308624 |
+| [1033_graphs_bitmask.java](1033_graphs_bitmask.java) | Java 1.8 | graphs, bitmask | O(N^2) time; O(N) masks + fixed input buffer | AC | 0.078 s | 376 KB | 11308630 |
 | [1033_graphs_bitmask.py](1033_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O(N^2) time and total space | AC | 0.046 s | 576 KB | 11308634 |
 | [1033_graphs_bitmask.rs](1033_graphs_bitmask.rs) | Rust 1.75 x64 | graphs, bitmask | O(N^2) time; O(N) masks/buffer | AC | 0.015 s | 140 KB | 11309560 |
