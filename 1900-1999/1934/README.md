@@ -91,7 +91,7 @@ so it can differ from the optimum by more than 10⁻⁶.
 
 The Go and Rust versions keep the same breadth-first search and store all directed edges in a single array. Each 32-bit word packs a destination and a seven-bit risk percentage. A second 32-bit word points to the next edge from the same vertex. The search queue is reused to reconstruct the route. Time and space remain O(n + m). Go went from 0.187 s and 15636 KB to 0.046 s and 5368 KB. Rust used 4676 KB instead of 14136 KB, with runtime rising from 0.046 s to 0.062 s.
 
-The accepted base implementations [1934_shortest_paths.cpp](1934_shortest_paths.cpp), [1934_shortest_paths.java](1934_shortest_paths.java), [1934_shortest_paths.py](1934_shortest_paths.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The accepted base implementations [1934_shortest_paths.cpp](1934_shortest_paths.cpp), [1934_shortest_paths.java](1934_shortest_paths.java), [1934_shortest_paths.py](1934_shortest_paths.py) also cover the fast set without duplicate source files. Under the [rating criteria](../../RATING_CRITERIA.md), the saved comparison snapshot puts C++ at shared ranks 5/44 for time and 1/44 for memory, and Java at 1/30 for both: both meet the ordinary top-ten rule. Python instead uses the exact-compiler small-cohort rule: among six rival Python 3.12 x64 submissions, the third reference is #11105188 (0.531 s, 31096 KB). Its limits are 0.61065 s and 35760.40 KB, so our paired result of 0.406 s and 33792 KB passes both. Python does not use the memory exemption.
 
 ## Language notes
 
@@ -113,7 +113,7 @@ parents and costs. All versions reconstruct iteratively and buffer output.
 | [1934_shortest_paths.cpp](1934_shortest_paths.cpp) | G++ 13.2 x64 | shortest_paths | O(n+m) | AC | 0.093 s | 7288 KB | 11291762 |
 | [1934_shortest_paths.go](1934_shortest_paths.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.187 s | 15636 KB | 11291768 |
 | [1934_shortest_paths.java](1934_shortest_paths.java) | Java 1.8 | shortest_paths | O(n+m) | AC | 0.125 s | 9132 KB | 11328324 |
-| [1934_shortest_paths.py](1934_shortest_paths.py) \* | Python 3.12 x64 | shortest_paths | O(n+m) | AC | 0.406 s | 33792 KB | 11291770 |
+| [1934_shortest_paths.py](1934_shortest_paths.py) | Python 3.12 x64 | shortest_paths | O(n+m) | AC | 0.406 s | 33792 KB | 11291770 |
 | [1934_shortest_paths.rs](1934_shortest_paths.rs) | Rust 1.75 x64 | shortest_paths | O(n+m) | AC | 0.046 s | 14136 KB | 11291781 |
 
 ### Optimized
@@ -123,4 +123,4 @@ parents and costs. All versions reconstruct iteratively and buffer output.
 | [1934_shortest_paths_optimized.go](1934_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.046 s | 5368 KB | 11310370 |
 | [1934_shortest_paths_optimized.rs](1934_shortest_paths_optimized.rs) \* | Rust 1.75 x64 | shortest_paths | O(n+m) | AC | 0.062 s | 4676 KB | 11310369 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; the numeric Rust target is unknown because there are no rival Rust submissions, including older compilers. The existing source-bound qualitative approval covers the simple Rust file, which closes the language position; it neither supplies a numeric rank nor approves the optimized file. The optimized Rust star records the missing numeric comparison, not a measured failure.
