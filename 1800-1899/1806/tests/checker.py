@@ -28,7 +28,11 @@ def check(source, expected, output):
     numbers = data[1 + DIGITS : 1 + DIGITS + n]
     want = open(expected).read().split()
     got = open(output).read().split()
-    if not got or not all(w.lstrip("-").isdigit() for w in got):
+    try:
+        values = [int(word) for word in got]
+    except ValueError as error:
+        raise Bad("expected whole numbers") from error
+    if not values:
         raise Bad("expected whole numbers")
     if want[0] == "-1" or got[0] == "-1":
         if got != want[:1] or len(got) != 1:
@@ -36,9 +40,9 @@ def check(source, expected, output):
         return
     if int(got[0]) != int(want[0]):
         raise Bad("time %s, the least is %s" % (got[0], want[0]))
-    if len(got) < 2 or len(got) != 2 + int(got[1]):
+    if len(values) < 2 or not 2 <= values[1] <= n or len(values) != 2 + values[1]:
         raise Bad("the path length does not match the path")
-    path = [int(w) for w in got[2:]]
+    path = values[2:]
     if path[0] != 1 or path[-1] != n or not all(1 <= v <= n for v in path):
         raise Bad("the path must go from 1 to %d" % n)
     total = 0
