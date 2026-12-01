@@ -10,14 +10,15 @@ Original problem from the Central European Olympiad in Informatics 1999.
 
 An undirected graph has `N` vertices (`3 ≤ N ≤ 100`) and `M` edges
 (`3 ≤ M ≤ N·(N-1)`) with positive integer lengths `1 ≤ l ≤ 300`. There may be
-several edges between the same pair of vertices, but no loops.
+several edges between the same pair of vertices, but no loops. Vertices are
+labelled `1..N`, so every endpoint satisfies `1 <= a, b <= N`.
 
 Find a simple cycle with at least 3 vertices and the smallest total length:
 distinct vertices `x1, ..., xk` (`k ≥ 3`) such that `x1-x2, ..., x(k-1)-xk` and
 `xk-x1` are edges. Its length is the sum of the lengths of these edges. Report
 if there is no such cycle.
 
-The input holds `T ≤ 5` such tests.
+The input holds `1 ≤ T ≤ 5` such tests.
 
 Time limit: 0.5 seconds. Memory limit: 64 MB.
 

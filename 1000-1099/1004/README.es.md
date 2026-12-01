@@ -10,14 +10,15 @@ Problema original de la Olimpiada Centroeuropea de Informática 1999.
 
 Un grafo no dirigido tiene `N` vértices (`3 ≤ N ≤ 100`) y `M` aristas
 (`3 ≤ M ≤ N·(N-1)`) con longitudes enteras positivas `1 ≤ l ≤ 300`. Puede
-haber varias aristas entre el mismo par de vértices, pero no lazos.
+haber varias aristas entre el mismo par de vértices, pero no lazos. Los
+vértices se numeran `1..N`, así que los extremos cumplen `1 <= a, b <= N`.
 
 Encuentra un ciclo simple de al menos 3 vértices con la menor longitud total:
 vértices distintos `x1, ..., xk` (`k ≥ 3`) tales que `x1-x2, ..., x(k-1)-xk` y
 `xk-x1` sean aristas. Su longitud es la suma de las longitudes de esas aristas.
 Informa si no existe tal ciclo.
 
-La entrada contiene `T ≤ 5` pruebas de este tipo.
+La entrada contiene `1 ≤ T ≤ 5` pruebas de este tipo.
 
 Límite de tiempo: 0.5 segundos. Límite de memoria: 64 MB.
 

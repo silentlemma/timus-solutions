@@ -41,9 +41,21 @@ def length(cycle, n, edge):
 
 def main():
     inp, expected, output = sys.argv[1:4]
-    want = open(expected).read().split("\n")
-    got = open(output).read().split("\n")
-    for i, (n, edge) in enumerate(graphs(inp)):
+    want = open(expected).read().splitlines()
+    got = open(output).read().splitlines()
+    # Ignore trailing blank lines, but require exactly one answer per graph.
+    while want and not want[-1].strip():
+        want.pop()
+    while got and not got[-1].strip():
+        got.pop()
+    cases = list(graphs(inp))
+    if len(got) != len(cases):
+        print("expected %d answer lines, got %d" % (len(cases), len(got)))
+        sys.exit(1)
+    if len(want) != len(cases):
+        print("invalid reference answer count")
+        sys.exit(1)
+    for i, (n, edge) in enumerate(cases):
         line = got[i].strip() if i < len(got) else ""
         if want[i].strip() == NO_SOLUTION:
             if line != NO_SOLUTION:
