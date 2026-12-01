@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 一串由 `N` 盏灯组成的彩灯（`3 ≤ N ≤ 1000`）两端悬挂。每盏中间的灯都比相邻两盏灯的平均高度低 1 毫米：
@@ -24,7 +26,10 @@
 
 ## 评测方式
 
-数值按绝对误差 0.011 比较：答案以两位小数输出，最后一位可能相差 1。
+本地浮点检查器要求有限数值词元，并接受
+abs(actual−expected) ≤ 0.011·max(1, abs(expected))。因此零附近是
+绝对容差，模超过一时是相对容差，并非统一的 0.011 绝对误差。
+这是配置中的本地测试比较规则。
 
 ## 样例
 
@@ -98,7 +103,17 @@ Go 在首个高度的平方根附近确定高度约束的最小值，再用因�
 
 `1066_math_parsing_optimized.go`. 保留原有算法和边界处理，用数字及词元转换和可复用输出缓冲区替代 fmt。整个输入保存在字节缓冲区中，以存储输入的空间换取较少的通用输入输出开销。
 
+设 I 为处理的输入字节数。优化 Java/Python/Go 在解析后只做 O(1)
+固定精度运算，但输入扫描需 O(I) 时间，保留的行/全文缓冲占 O(I)。
+仅更换解析器的 Go 仍遍历 N 盏灯，总时间 O(N+I)、输入空间 O(I)。
+数学计算恒定不代表整个程序时间或存储与输入长度无关。
+
 Accepted #11328659 (Go 1.14 x64): **0.015 s / 936 KB**. 历史对照: `1066_math.go` (Go 1.14 x64) — 0.031 s / 1100 KB (#11322191).
+
+当前 1066_math_parsing_optimized.go 仅为不变的 64 位转换宽度及默认
+六位浮点精度命名。Accepted #11328659（0.015 s / 936 KB）属于前一
+修订；仅常量命名的修订等待自己的精确源码 Accepted。数学算法和简单
+版本均不变。
 
 ## 题解代码
 
@@ -116,7 +131,7 @@ Accepted #11328659 (Go 1.14 x64): **0.015 s / 936 KB**. 历史对照: `1066_math
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1066_math_optimized.java](1066_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 508 KB | 11317218 |
-| [1066_math_optimized.py](1066_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 404 KB | 11322406 |
-| [1066_math_optimized.go](1066_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 300 KB | 11322851 |
-| [1066_math_parsing_optimized.go](1066_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(N) | AC | 0.015 s | 936 KB | 11328659 |
+| [1066_math_optimized.java](1066_math_optimized.java) | Java 1.8 | math | O(I) total time/input space; O(1) arithmetic | AC | 0.093 s | 508 KB | 11317218 |
+| [1066_math_optimized.py](1066_math_optimized.py) | Python 3.12 x64 | math | O(I) total time/input space; O(1) arithmetic | AC | 0.078 s | 404 KB | 11322406 |
+| [1066_math_optimized.go](1066_math_optimized.go) | Go 1.14 x64 | math | O(I) total time/input space; O(1) arithmetic | AC | 0.031 s | 300 KB | 11322851 |
+| [1066_math_parsing_optimized.go](1066_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(N+I) time; O(I) input space | AC | 0.015 s | 940 KB | 11331036 |

@@ -11,6 +11,9 @@ import (
 	"math"
 )
 
+const numericBits = 64
+const defaultFloatPrecision = 6
+
 func main() {
 	var n int
 	var a float64
@@ -59,11 +62,11 @@ func fastScan(reader io.Reader, targets ...interface{}) (int, error) {
 		case *int:
 			*value, err = strconv.Atoi(word)
 		case *int64:
-			*value, err = strconv.ParseInt(word, 10, 64)
+			*value, err = strconv.ParseInt(word, 10, numericBits)
 		case *uint64:
-			*value, err = strconv.ParseUint(word, 10, 64)
+			*value, err = strconv.ParseUint(word, 10, numericBits)
 		case *float64:
-			*value, err = strconv.ParseFloat(word, 64)
+			*value, err = strconv.ParseFloat(word, numericBits)
 		default:
 			panic("unsupported input type")
 		}
@@ -96,7 +99,7 @@ func fastFormatted(writer io.Writer, format string, values ...interface{}) (int,
 			width = width*10 + int(format[index]-'0')
 			index++
 		}
-		precision := 6
+		precision := defaultFloatPrecision
 		if format[index] == '.' {
 			index++
 			precision = 0
@@ -132,7 +135,7 @@ func fastFormatted(writer io.Writer, format string, values ...interface{}) (int,
 				panic("unsupported character format")
 			}
 		case 'f':
-			word = strconv.FormatFloat(value.(float64), 'f', precision, 64)
+			word = strconv.FormatFloat(value.(float64), 'f', precision, numericBits)
 		default:
 			panic("unsupported fixed format")
 		}

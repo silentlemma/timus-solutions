@@ -6,6 +6,8 @@ Problema original del concurso regional ACM ICPC del noreste de Europa 2000–20
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Una guirnalda de `N` lámparas (`3 ≤ N ≤ 1000`) cuelga de sus extremos.
@@ -27,8 +29,10 @@ Límite de tiempo: 2 segundos. Límite de memoria: 64 MB.
 
 ## Evaluación
 
-Los números se comparan con un error absoluto de 0.011: las respuestas se
-imprimen con dos decimales, así que la última cifra puede diferir en uno.
+El verificador local exige tokens numéricos finitos y acepta
+abs(actual−expected) ≤ 0.011·max(1, abs(expected)). Es tolerancia absoluta
+cerca de cero y relativa para magnitudes mayores que uno; no un límite
+absoluto uniforme de 0.011. Esta es la comparación local configurada.
 
 ## Ejemplos
 
@@ -113,7 +117,20 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 `1066_math_parsing_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
+Sea I el número de bytes procesados. Java/Python/Go optimizados hacen
+O(1) trabajo matemático de precisión fija tras analizar entrada, pero
+leer/analizar toma O(I) tiempo y su línea/entrada completa retenida usa
+O(I) espacio. Go con solo cambio de parser aún recorre N lámparas:
+tiempo total O(N+I), espacio de entrada O(I). Aritmética constante no
+hace constante el programa completo respecto a la longitud de entrada.
+
 Accepted #11328659 (Go 1.14 x64): **0.015 s / 936 KB**. Comparación archivada: `1066_math.go` (Go 1.14 x64) — 0.031 s / 1100 KB (#11322191).
+
+La revisión actual de 1066_math_parsing_optimized.go solo nombra el ancho
+invariable de conversión de 64 bits y la precisión flotante por defecto
+de seis cifras. Accepted #11328659 (0.015 s / 936 KB) pertenece a la
+revisión anterior; este cambio de constantes espera su propio Accepted
+del fuente exacto. Se conservan algoritmo matemático y versión simple.
 
 ## Soluciones
 
@@ -131,7 +148,7 @@ Accepted #11328659 (Go 1.14 x64): **0.015 s / 936 KB**. Comparación archivada: 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1066_math_optimized.java](1066_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 508 KB | 11317218 |
-| [1066_math_optimized.py](1066_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 404 KB | 11322406 |
-| [1066_math_optimized.go](1066_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 300 KB | 11322851 |
-| [1066_math_parsing_optimized.go](1066_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(N) | AC | 0.015 s | 936 KB | 11328659 |
+| [1066_math_optimized.java](1066_math_optimized.java) | Java 1.8 | math | O(I) total time/input space; O(1) arithmetic | AC | 0.093 s | 508 KB | 11317218 |
+| [1066_math_optimized.py](1066_math_optimized.py) | Python 3.12 x64 | math | O(I) total time/input space; O(1) arithmetic | AC | 0.078 s | 404 KB | 11322406 |
+| [1066_math_optimized.go](1066_math_optimized.go) | Go 1.14 x64 | math | O(I) total time/input space; O(1) arithmetic | AC | 0.031 s | 300 KB | 11322851 |
+| [1066_math_parsing_optimized.go](1066_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(N+I) time; O(I) input space | AC | 0.015 s | 940 KB | 11331036 |

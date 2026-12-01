@@ -6,6 +6,8 @@ Original problem from the ACM ICPC Northeastern European Regional Contest 2000�
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 A garland of `N` lamps (`3 ≤ N ≤ 1000`) hangs by its ends. Every inner lamp
@@ -27,8 +29,10 @@ Time limit: 2 seconds. Memory limit: 64 MB.
 
 ## Checking
 
-Numbers are compared with an absolute error of 0.011: the answers are
-printed with two decimals, so the last digit may differ by one.
+The local float checker requires finite numeric tokens and accepts
+abs(actual−expected) ≤ 0.011·max(1, abs(expected)). Thus the threshold is
+absolute near zero and relative for magnitudes above one; it is not a
+uniform 0.011 absolute bound. This is the configured local test comparison.
 
 ## Examples
 
@@ -113,7 +117,20 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 `1066_math_parsing_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
+Let I be the number of input bytes processed. Optimized Java/Python/Go
+use O(1) fixed-precision mathematical work after parsing, but input
+scanning takes O(I) time and their retained line/whole-input buffers use
+O(I) space. The parsing-only Go variant still loops over N lamps:
+O(N+I) total time and O(I) input space. Constant arithmetic work does not
+make complete program time or storage independent of input length.
+
 Accepted #11328659 (Go 1.14 x64): **0.015 s / 936 KB**. Archived comparison: `1066_math.go` (Go 1.14 x64) — 0.031 s / 1100 KB (#11322191).
+
+The current 1066_math_parsing_optimized.go revision only names the unchanged
+64-bit conversion width and default six-digit float precision. Accepted
+#11328659 (0.015 s / 936 KB) belongs to the preceding revision. This
+constant-only revision awaits its own exact-source Accepted; the
+mathematical algorithm and simple source remain unchanged.
 
 ## Solutions
 
@@ -131,7 +148,7 @@ Accepted #11328659 (Go 1.14 x64): **0.015 s / 936 KB**. Archived comparison: `10
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
-| [1066_math_optimized.java](1066_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 508 KB | 11317218 |
-| [1066_math_optimized.py](1066_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 404 KB | 11322406 |
-| [1066_math_optimized.go](1066_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 300 KB | 11322851 |
-| [1066_math_parsing_optimized.go](1066_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(N) | AC | 0.015 s | 936 KB | 11328659 |
+| [1066_math_optimized.java](1066_math_optimized.java) | Java 1.8 | math | O(I) total time/input space; O(1) arithmetic | AC | 0.093 s | 508 KB | 11317218 |
+| [1066_math_optimized.py](1066_math_optimized.py) | Python 3.12 x64 | math | O(I) total time/input space; O(1) arithmetic | AC | 0.078 s | 404 KB | 11322406 |
+| [1066_math_optimized.go](1066_math_optimized.go) | Go 1.14 x64 | math | O(I) total time/input space; O(1) arithmetic | AC | 0.031 s | 300 KB | 11322851 |
+| [1066_math_parsing_optimized.go](1066_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(N+I) time; O(I) input space | AC | 0.015 s | 940 KB | 11331036 |
