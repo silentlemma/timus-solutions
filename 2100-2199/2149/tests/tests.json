@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "2149_implementation.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example: halves after four turns" },
-    { "name": "02", "example": true, "note": "the second example: alternation after one turn" },
+    { "name": "01", "example": true, "note": "own ten-pigeon mixed drawing: minimum four turns" },
+    { "name": "02", "example": true, "note": "own six-pigeon drawing: minimum one turn" },
     { "name": "03", "note": "two pigeons looking the same way" },
     { "name": "04", "note": "two pigeons already facing each other" },
     { "name": "gen1", "generator": "1 1", "note": "four pigeons already alternate starting to the right" },
