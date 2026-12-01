@@ -2,7 +2,7 @@
 
 [Timus 2003](https://acm.timus.ru/problem.aspx?space=1&num=2003) · 难度 366 · number_theory
 
-原题作者 Kirill Borozdin，出自 2013 年乌拉尔地区中学生程序设计竞赛。
+原题作者 Kirill Borozdin，出自 2013 年乌拉尔地区团队程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
@@ -25,29 +25,31 @@
 ## 样例
 
 ```
-3
-1
-2
-3
-```
-
-```
-1
-```
-
-```
 4
+6
+10
+15
+1
+```
+
+```
 2
-2
-2
-2
+```
+
+```
+5
+4
+6
+10
+9
+1
 ```
 
 ```
 infinity
 ```
 
-第一个样例中每对的最大公约数都为 1，所以一步即可。第二个样例每次生成的元素始终都是 2。
+第一个自建样例一步后为 [2,3,1,5,1,1]，尚未完成；这六个数任意两项的最大公约数均为 1，所以第二步全为 1。第二个样例的前三个位置均为偶数，质数 2 的出现次数永远为 3。然而数组还含 9、1，整体最大公约数为 1，仅检查整体最大公约数会漏掉该阻碍。
 
 ## 解法
 
@@ -67,7 +69,7 @@ infinity
 
 C++ 和 Rust 读入一个数就立即分解。小质数的计数只需一个字节，出现三次即可判定无限。不超过 10⁷ 的数最多有一个大于 3162 的质因子。只保存这些大质因子，排序后统计相等段的长度。排序最多增加 O(n log n) 时间，筛表上限 B = 3162 时空间为 O(B + n)。
 
-已通过评测的基础实现 [2003_number_theory.go](2003_number_theory.go), [2003_number_theory.java](2003_number_theory.java), [2003_number_theory.py](2003_number_theory.py) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+保留的 Go、Java、Python 基础文件覆盖快速集合，无需副本，但比较方式各异。Go #11292450（0.078 秒、2048 KB）只有一个精确 Go 1.14 对手 #10786689（0.343 秒、3160 KB），上限为 0.39445 秒、3634.00 KB。Java #11328333（0.140 秒、1416 KB）两项通常排名均通过：时间 2/22、内存 1/22。Python #11292451（0.578 秒、2024 KB）有两个精确 CPython 3.12 对手，因此选择第二个结果 #11167023（0.531 秒、2440 KB），上限为 0.61065 秒、2806.00 KB。这三份自身内存均至少 1024 KB，须比较两项。已删除 Java／Python 的过时星号。比较遵循统一[排名标准](../../RATING_CRITERIA.md)，Rust 的独立数值状态见其脚注。
 
 ## 各语言说明
 
@@ -83,8 +85,8 @@ C++ 和 Rust 读入一个数就立即分解。小质数的计数只需一个字�
 |---|---|---|---|---|---|---|---|
 | [2003_number_theory.cpp](2003_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.031 s | 568 KB | 11292449 |
 | [2003_number_theory.go](2003_number_theory.go) | Go 1.14 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.078 s | 2048 KB | 11292450 |
-| [2003_number_theory.java](2003_number_theory.java) \* | Java 1.8 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.14 s | 1416 KB | 11328333 |
-| [2003_number_theory.py](2003_number_theory.py) \* | Python 3.12 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.578 s | 2024 KB | 11292451 |
+| [2003_number_theory.java](2003_number_theory.java) | Java 1.8 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.14 s | 1416 KB | 11328333 |
+| [2003_number_theory.py](2003_number_theory.py) | Python 3.12 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.578 s | 2024 KB | 11292451 |
 | [2003_number_theory.rs](2003_number_theory.rs) | Rust 1.75 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.031 s | 1008 KB | 11292453 |
 
 ### 优化版本
@@ -94,4 +96,4 @@ C++ 和 Rust 读入一个数就立即分解。小质数的计数只需一个字�
 | [2003_number_theory_optimized.cpp](2003_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 224 KB | 11310488 |
 | [2003_number_theory_optimized.rs](2003_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 248 KB | 11310496 |
 
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。
+\* 已接受；这份 Rust 的数值排名未知，并非已测出的失败。审计另有算法定性批准，但它不代表数值名次。在缺少可比数值证据时保留原有标记。

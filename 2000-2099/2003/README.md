@@ -2,7 +2,7 @@
 
 [Timus 2003](https://acm.timus.ru/problem.aspx?space=1&num=2003) · difficulty 366 · number_theory
 
-Original problem by Kirill Borozdin, from the Ural Regional School Programming Contest 2013.
+Original problem by Kirill Borozdin; Ural Regional Team Programming Contest 2013.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -33,30 +33,31 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-3
-1
-2
-3
-```
-
-```
-1
-```
-
-```
 4
+6
+10
+15
+1
+```
+
+```
 2
-2
-2
-2
+```
+
+```
+5
+4
+6
+10
+9
+1
 ```
 
 ```
 infinity
 ```
 
-In the first example every pair has GCD 1, so one step suffices. In the
-second example every new element remains 2 forever.
+The first own example produces [2,3,1,5,1,1] after one step, so it is not finished yet. Those six values have pairwise GCD 1, making the second step all ones. In the second example the first three positions are even, so the prime 2 has incidence 3 forever. The whole-array GCD is nevertheless 1 because 9 and 1 are also present; a global GCD test would miss this obstruction.
 
 ## Solution
 
@@ -104,7 +105,7 @@ shares a factor. Repeated input values remain separate positions. Handle
 
 C++ and Rust read and factor each number immediately. Counts for small primes use one byte each, since a count of three already proves infinity. A number up to 10⁷ has at most one prime factor greater than 3162. Keep only those larger factors, sort them and count equal runs. The sort adds at most O(n log n) time and storage is O(B + n) for the sieve bound B = 3162.
 
-The accepted base implementations [2003_number_theory.go](2003_number_theory.go), [2003_number_theory.java](2003_number_theory.java), [2003_number_theory.py](2003_number_theory.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The retained Go, Java and Python bases cover their fast sets without duplicate files, using different applicable comparisons. Go #11292450 (0.078 s, 2048 KB) has one exact Go 1.14 rival #10786689 (0.343 s, 3160 KB): limits 0.39445 s and 3634.00 KB. Java #11328333 (0.140 s, 1416 KB) passes both ordinary ranks, time 2/22 and memory 1/22. Python #11292451 (0.578 s, 2024 KB) has two exact CPython 3.12 rivals, so the second result #11167023 (0.531 s, 2440 KB) is the reference: limits 0.61065 s and 2806.00 KB. Both metrics are required for all three because their memory is at least 1024 KB. The obsolete Java/Python markers are removed. The shared [rating criteria](../../RATING_CRITERIA.md) govern these comparisons; Rust’s separate numerical status is explained in its footnote.
 
 ## Language notes
 
@@ -125,8 +126,8 @@ maximum-input measurement.
 |---|---|---|---|---|---|---|---|
 | [2003_number_theory.cpp](2003_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.031 s | 568 KB | 11292449 |
 | [2003_number_theory.go](2003_number_theory.go) | Go 1.14 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.078 s | 2048 KB | 11292450 |
-| [2003_number_theory.java](2003_number_theory.java) \* | Java 1.8 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.14 s | 1416 KB | 11328333 |
-| [2003_number_theory.py](2003_number_theory.py) \* | Python 3.12 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.578 s | 2024 KB | 11292451 |
+| [2003_number_theory.java](2003_number_theory.java) | Java 1.8 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.14 s | 1416 KB | 11328333 |
+| [2003_number_theory.py](2003_number_theory.py) | Python 3.12 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.578 s | 2024 KB | 11292451 |
 | [2003_number_theory.rs](2003_number_theory.rs) | Rust 1.75 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1)) | AC | 0.031 s | 1008 KB | 11292453 |
 
 ### Optimized
@@ -136,4 +137,4 @@ maximum-input measurement.
 | [2003_number_theory_optimized.cpp](2003_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 224 KB | 11310488 |
 | [2003_number_theory_optimized.rs](2003_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 248 KB | 11310496 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; this Rust version’s numerical ranking is unknown, not a measured failure. A separate qualitative algorithm approval is recorded in the audit; it does not establish a numerical rank. The existing marker is retained while comparable numerical evidence is unavailable.
