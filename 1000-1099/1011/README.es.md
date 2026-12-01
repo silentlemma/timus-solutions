@@ -101,17 +101,25 @@ Detalles a tener en cuenta:
 
 `1011_number_theory_optimized.java`. Mantiene Stern-Brocot con saltos por cocientes para el menor denominador estrictamente entre porcentajes. Lee centésimas exactas con 256 bytes y emite decimales con 128, evitando llamadas por byte y formato. Excluye igualdad en ambos extremos. O(log WHOLE) pasos aritméticos y O(1) estado, WHOLE=10000; basta denominador hasta 10001. Es implementación rápida del mismo algoritmo numérico, por eso _optimized; conserva la anterior y la base corta que enumera denominadores.
 
-Fuente exacto: Java 1.8 Accepted #11327460: 0.109 s / 368 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 10/73; 1/73. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11308797 (Java 1.8): 0.125 s / 332 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Fuente exacto: Java 1.8 Accepted #11327460: 0.109 s / 368 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 10/73; 1/73. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Esta fila Java no lleva asterisco según los criterios compartidos. La variante anterior conservada tiene su par propio #11308797 (Java 1.8): 0.125 s / 332 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
 - `1011_number_theory_optimized.java`: 0.109 s / 368 KB; base didáctica conservada `1011_math.java` (Java 1.8): 0.125 s / 1580 KB.
 
-`1011_number_theory_optimized.py`. Mantiene Stern–Brocot exacto para una fracción estrictamente entre dos porcentajes. Analiza centésimas enteras desde bytes, conserva saltos múltiples y extremos excluidos; vacía el denominador antes de salir directamente. Cambia sobrecarga de entrada/finalización, no el algoritmo. Conserva bases y comparaciones enteras, sin aproximación flotante.
+`1011_number_theory_optimized.py`. La fuente didáctica
+`1011_number_theory.py` avanza una medianta por paso. La optimizada cambia
+también la búsqueda: cocientes enteros exactos omiten la máxima serie de
+mediantas que permanece fuera de un extremo. Pasa de `O(answer)` movimientos
+a `O(log WHOLE)` saltos de cociente con estado numérico constante
+(`WHOLE = 10000`). Ambas usan el mismo intervalo abierto y productos
+cruzados exactos. El análisis de centésimas desde bytes, vaciado explícito
+y `os._exit(0)` añaden cambios de entrada/finalización. La base conservada
+no tiene saltos de cociente.
 
 Accepted exacto CPython 3.12 #11327007: 0.078 s / 700 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 5/30, memoria 14/30. Por debajo de 1024 KB, admisión estricta solo por tiempo.
 
 - `1011_number_theory_optimized.py`: 0.078 s / 700 KB; base didáctica conservada `1011_number_theory.py` (Python 3.12 x64): 0.109 s / 468 KB; cambio de tiempo -28.4%; cambio de memoria +49.6%.
 
-Se conservan el barrido de denominadores y el árbol Stern–Brocot paso a paso. Las versiones rápidas mantienen fracciones vecinas a/b y c/d fuera del intervalo abierto. Su medianta es la fracción más sencilla entre ellas. Si aún queda fuera, un cociente entero exacto salta la máxima serie por ese lado; ninguna fracción omitida es válida. La primera medianta interior tiene, por tanto, denominador mínimo. Los porcentajes se convierten en centésimas enteras y se comparan productos cruzados con WHOLE=10000, excluyendo igualdades. Los saltos siguen fracciones continuas: O(log WHOLE) pasos y estado numérico constante. Go usa búferes syscall portables y acotados; Python, flujos de texto y el PyPy declarado.
+Se conservan el barrido de denominadores y el árbol Stern–Brocot paso a paso. Las versiones rápidas mantienen fracciones vecinas a/b y c/d fuera del intervalo abierto. Su medianta es la fracción más sencilla entre ellas. Si aún queda fuera, un cociente entero exacto salta la máxima serie por ese lado; ninguna fracción omitida es válida. La primera medianta interior tiene, por tanto, denominador mínimo. Los porcentajes se convierten en centésimas enteras y se comparan productos cruzados con WHOLE=10000, excluyendo igualdades. Los saltos siguen fracciones continuas: O(log WHOLE) pasos y estado numérico constante. Go usa búferes syscall portables y acotados; el Python optimizado actual, entrada de bytes y el CPython declarado.
 
 - `1011_number_theory_optimized.cpp`: 0.015 s / 104 KB; base `1011_math.cpp`: 0.015 s / 352 KB; cambio respecto a la base: tiempo -0.0%, memoria -70.5%.
 - `1011_number_theory.go`: 0.031 s / 280 KB; base `1011_math.go`: 0.015 s / 1088 KB; cambio respecto a la base: tiempo +106.7%, memoria -74.3%.
@@ -120,9 +128,21 @@ Se conservan el barrido de denominadores y el árbol Stern–Brocot paso a paso.
 
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Las notas conservan instantáneas históricas del 1–2 de noviembre de 2026.
+La admisión vigente de todas las familias sigue los
+[criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior,
+sustituidos por la comparación del compilador exacto con 1–10 rivales;
+solo tiempo bajo 1024 KB. No existe una meta independiente de primer puesto.
+Una muestra vacía no demuestra clasificación numérica y necesita una revisión
+de algoritmo registrada, no cobertura automática.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+Los filtros históricos de esas instantáneas incluían ID mínimo 10770000
+fuera de C++ y las primeras 1000 filas para memoria C++. No son reglas de
+admisión vigentes ni filtros de calendario exactos. La auditoría actual usa
+el grupo de compiladores registrado y el respaldo del mismo lenguaje,
+excluye nuestros envíos y tiempos rivales inferiores a 0.015 s, y aplica
+el mínimo temporal solo a nuestro tiempo. Conserva las mediciones
+históricas pareadas.
 
 - C++: base didáctica preferida `1011_math.cpp`; fuente que cubre `1011_number_theory_optimized.cpp`; puestos tiempo/memoria 1/3, registros de otros autores 155/155.
 

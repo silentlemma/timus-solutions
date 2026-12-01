@@ -97,17 +97,25 @@ Pitfalls:
 
 `1011_number_theory_optimized.java`. The same quotient-jump Stern-Brocot search finds the smallest denominator strictly between the two percentages. Read exact hundredths with a 256-byte parser and emit decimal bytes through a 128-byte buffer, avoiding per-byte input dispatch and formatted output. Equality at either endpoint remains excluded. Quotient steps take O(log WHOLE) arithmetic operations and O(1) numeric state, WHOLE=10000; a denominator at most 10001 suffices. This is a faster implementation of the retained number-theory algorithm, hence _optimized; retain both it and the short denominator-search teaching source.
 
-Exact-source Java 1.8 Accepted #11327460: 0.109 s / 368 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 10/73; 1/73. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. An asterisk remains for the separate first-place-in-both language target. The preserved previous variant has its own paired receipt #11308797 (Java 1.8): 0.125 s / 332 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327460: 0.109 s / 368 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 10/73; 1/73. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. This Java row is unstarred under the shared criteria. The preserved previous variant has its own paired receipt #11308797 (Java 1.8): 0.125 s / 332 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
 
 - `1011_number_theory_optimized.java`: 0.109 s / 368 KB; retained teaching base `1011_math.java` (Java 1.8): 0.125 s / 1580 KB.
 
-`1011_number_theory_optimized.py`. Keep the exact Stern–Brocot search for a fraction strictly between the two decimal percentages. Parse integer hundredths from bytes, retain the same multi-mediant jumps and excluded endpoints, flush the denominator and exit explicitly. This changes input/finalization overhead, not the number-theory algorithm. The teaching sources and exact integer comparisons remain; no floating-point approximation is introduced.
+`1011_number_theory_optimized.py`. The teaching source
+`1011_number_theory.py` moves one mediant at a time. The optimized source
+also changes the search: exact integer quotients skip the maximal run of
+mediants that remain outside an endpoint. This reduces the descent from
+`O(answer)` one-step moves to `O(log WHOLE)` quotient jumps with constant
+numeric state (`WHOLE = 10000`). Both search the same open interval with
+exact integer cross-products. Byte-based hundredths parsing, explicit
+flushing and `os._exit(0)` additionally change input/finalization overhead.
+The retained teaching version has no quotient jumps.
 
 Exact-source CPython 3.12 Accepted #11327007: 0.078 s / 700 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 5/30, memory rank 14/30. Below 1024 KB, strict admission uses time only.
 
 - `1011_number_theory_optimized.py`: 0.078 s / 700 KB; retained teaching base `1011_number_theory.py` (Python 3.12 x64): 0.109 s / 468 KB; time change -28.4%; memory change +49.6%.
 
-Keep the denominator scan and the readable one-step Stern–Brocot sources. The fast tree versions retain adjacent fractions a/b and c/d outside the open percentage interval. Their mediant is the simplest fraction between them. If it is still outside, an exact integer quotient skips the maximal run of mediants on that side; every skipped fraction remains outside. The first inside mediant therefore has the smallest denominator. Parse percentages as integer hundredths and compare cross-products with WHOLE=10000, including equality in the rejected endpoints. Quotient jumps follow continued-fraction descent, using O(log WHOLE) steps and constant numerical state. Go uses portable bounded syscall buffers; Python uses existing text streams under its explicitly recorded PyPy runtime.
+Keep the denominator scan and the readable one-step Stern–Brocot sources. The fast tree versions retain adjacent fractions a/b and c/d outside the open percentage interval. Their mediant is the simplest fraction between them. If it is still outside, an exact integer quotient skips the maximal run of mediants on that side; every skipped fraction remains outside. The first inside mediant therefore has the smallest denominator. Parse percentages as integer hundredths and compare cross-products with WHOLE=10000, including equality in the rejected endpoints. Quotient jumps follow continued-fraction descent, using O(log WHOLE) steps and constant numerical state. Go uses portable bounded syscall buffers; The current optimized Python source uses byte input and its recorded CPython runtime.
 
 - `1011_number_theory_optimized.cpp`: 0.015 s / 104 KB; base `1011_math.cpp`: 0.015 s / 352 KB; relative change: time -0.0%, memory -70.5%.
 - `1011_number_theory.go`: 0.031 s / 280 KB; base `1011_math.go`: 0.015 s / 1088 KB; relative change: time +106.7%, memory -74.3%.
@@ -116,9 +124,19 @@ Keep the denominator scan and the readable one-step Stern–Brocot sources. The 
 
 ## Language notes
 
-Saved snapshots: 1–2 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
+The comparison notes retain historical snapshots from 1–2 November 2026.
+Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md)
+for every family: top ten or top 15%, replaced by the exact-compiler
+comparison for 1–10 rivals; below 1024 KB only time is compared. There is no
+separate first-place target. An empty sample proves no numerical rank and
+needs a recorded algorithm review rather than automatic coverage.
 
-Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
+Historical filters for those snapshots included a fixed submission-ID
+cutoff of 10770000 outside C++ and a first-1000-row C++ memory comparison.
+Those are not current admission rules or precise calendar filters. The
+current audit uses its recorded compiler cohort and same-language fallback,
+excludes our submissions and rival times below 0.015 s, and floors only our
+own time for comparison. All paired historical measurements remain intact.
 
 - C++: preferred teaching base `1011_math.cpp`; covering source `1011_number_theory_optimized.cpp`; time/memory places 1/3, other-author entries 155/155.
 
