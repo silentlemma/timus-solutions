@@ -26,6 +26,10 @@ N, S y L, uno por línea.
 
 El menor número de rieles.
 
+## Evaluación
+
+Se compara exactamente toda la salida tras quitar sólo espacio en blanco final. Se imprime un entero: el mínimo de raíles entre construcciones con el mínimo de juntas. Espacios iniciales, tokens extra y otros caracteres fallan.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -71,7 +75,9 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Las versiones optimizadas expresan las longitudes en unidades enteras de 0,0001 m y cuentan los rieles completos y los recortes mediante división entera.
+La aprobación cualitativa anterior de `1443_math_optimized.go` se ha revalidado individualmente frente a `1443_math.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
+No cambia la fórmula matemática de raíles completos y retales. Las bases escalan exactamente los dígitos mediante cadenas. Java optimizado sustituye Scanner por BufferedReader y redondea Double.parseDouble(value)*10000; Rust redondea f64 y usa u32, mientras Python lee bytes del descriptor 0 y redondea float(value)*10000. Con hasta cuatro decimales y longitudes <=10000, el error binary64 de conversión/escalado es mucho menor que medio tick, por lo que el redondeo recupera el entero exacto; las divisiones posteriores son enteras. Go optimizado analiza directamente dígitos en enteros escalados, usando entrada syscall fija de 64 bytes y salida de ocho. Cambia análisis/almacenamiento, no el algoritmo de empaquetado. Tiempo y espacio algorítmicos O(1); lectores de toda la entrada retienen además I bytes.
 
 Java 1.8, envío 11319248. Tiempo 0,109 → 0,093 s, memoria 1652 → 512 KB.
 
@@ -84,6 +90,10 @@ Python 3.12 x64, envío 11319468. Tiempo 0,078 → 0,093 s, memoria 404 → 396 
 G++ 13.2 x64 №11321871 · Go 1.14 x64 №11322257 · Java 1.8 №11322258 · Python 3.12 x64 №11322259 · Rust 1.75 x64 №11322260.
 
 Go lee las dos longitudes como enteros escalados y cuenta por separado los rieles completos y los que hacen falta para los tramos restantes. Go 1.14 x64, envío 11322863. Tiempo 0,031 → 0,015 s, memoria 1068 → 300 KB.
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md) sobre medidas emparejadas Accepted del fuente exacto. Go no tiene rivales elegibles; su estrella indica ranking numérico desconocido, no fallo medido. La revisión anterior de `1443_math_optimized.go` fue asistida por modelo con adjudicación manual de una primera respuesta inválida.
 
 ## Soluciones
 
@@ -106,4 +116,4 @@ Go lee las dos longitudes como enteros escalados y cuenta por separado los riele
 | [1443_math_optimized.py](1443_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 396 KB | 11319468 |
 | [1443_math_optimized.go](1443_math_optimized.go) \* | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 300 KB | 11322863 |
 
-\* Las versiones marcadas aún pueden mejorar su clasificación.
+\* Accepted; el ranking numérico sigue siendo desconocido por falta de rivales elegibles. La evaluación cualitativa separada del fuente concreto se describe arriba.

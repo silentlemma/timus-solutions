@@ -25,6 +25,10 @@ N, S and L, one per line.
 
 The smallest number of rails.
 
+## Checking
+
+Tests compare the complete output exactly after removing trailing whitespace only. Print one integer: the minimum rail count among constructions with the minimum number of joints. Leading whitespace, extra tokens and other characters do not pass.
+
 ## Examples
 
 ### Example 1
@@ -69,7 +73,7 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized versions convert the lengths to integer units of 0.0001 m and count full rails and offcuts by integer division.
+The mathematical rail/offcut formula is unchanged. Simple versions scale decimal digits exactly by string parsing. Optimized Java replaces Scanner with BufferedReader and rounds Double.parseDouble(value)*10000; Rust similarly rounds parsed f64 and uses u32, while Python reads bytes from descriptor 0 and rounds float(value)*10000. For the specified at-most-four fractional digits and lengths <=10000, binary64 conversion/scaling error is far below half a tick, so rounding recovers the exact integer; subsequent divisions are integer operations. Optimized Go instead parses decimal digits directly into scaled integers in a fixed 64-byte syscall input buffer and uses an eight-byte output buffer. These are parsing/storage changes, not a different packing algorithm. Algorithmic time and auxiliary space remain O(1); whole-input readers additionally retain I input bytes.
 
 Java 1.8, submission 11319248. Time 0.109 → 0.093 s, memory 1652 → 512 KB.
 
@@ -83,7 +87,13 @@ G++ 13.2 x64 №11321871 · Go 1.14 x64 №11322257 · Java 1.8 №11322258 · P
 
 Go reads both lengths as scaled integers and counts full rails and the rails needed for the remaining pieces separately. Go 1.14 x64, submission 11322863. Time 0.031 → 0.015 s, memory 1068 → 300 KB.
 
+## Language notes
+
+The shared [criteria](../../RATING_CRITERIA.md) apply to paired exact-source Accepted measurements below. Go has no eligible peer ranking: the star means numeric qualification is unknown, not a measured rank failure. The earlier review of `1443_math_optimized.go` was model-assisted with manual adjudication of an invalid first answer.
+
 ## Solutions
+
+The earlier qualitative approval of `1443_math_optimized.go` has been individually revalidated against `1443_math.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -104,4 +114,4 @@ Go reads both lengths as scaled integers and counts full rails and the rails nee
 | [1443_math_optimized.py](1443_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 396 KB | 11319468 |
 | [1443_math_optimized.go](1443_math_optimized.go) \* | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 300 KB | 11322863 |
 
-\* The marked versions have room to improve in the ratings.
+\* Accepted; optimized Go numeric ranking is unknown, with earlier statement review pending revalidation.
