@@ -2,7 +2,7 @@
 
 [Timus 1787](https://acm.timus.ru/problem.aspx?space=1&num=1787) · dificultad 25 · simulation
 
-Problema original de Bulat Zaynullin, del Concurso Regional Escolar de Programación de los Urales 2010.
+Problema original de Bulat Zaynullin, del Concurso Regional por Equipos de Programación de los Urales 2010.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -12,6 +12,8 @@ Un semáforo deja girar k coches por minuto. Durante el minuto i llegan
 aᵢ coches nuevos al giro, que al principio estaba vacío. ¿Cuántos
 coches esperan al cabo de n minutos?
 
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
+
 ## Entrada
 
 k y n (1 ≤ k, n ≤ 100), luego a₁, …, aₙ (0 ≤ aᵢ ≤ 100).
@@ -20,6 +22,10 @@ k y n (1 ≤ k, n ≤ 100), luego a₁, …, aₙ (0 ≤ aᵢ ≤ 100).
 
 El número de coches que esperan.
 
+## Evaluación
+
+Exactamente un token entero no negativo en escritura canónica: la cola tras el minuto n. Se ignoran espacios; valores o escrituras distintos, fracciones y tokens extra o ausentes fallan. La respuesta es única, sin tolerancia numérica.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -27,14 +33,14 @@ El número de coches que esperan.
 Entrada:
 
 ```
-5 3
-6 7 2
+4 5
+1 8 2 0 10
 ```
 
 Salida:
 
 ```
-0
+6
 ```
 
 ### Ejemplo 2
@@ -42,59 +48,39 @@ Salida:
 Entrada:
 
 ```
-5 3
-20 0 0
+3 4
+9 0 0 5
 ```
 
 Salida:
 
 ```
-5
+2
 ```
 
 ## Solución
 
-Se sigue el atasco minuto a minuto: se suman los coches nuevos, se
-restan k, y si el resultado baja de cero el atasco simplemente está
-vacío. `O(n)`.
+Partir de q₀=0. En el minuto i hay qᵢ₋₁+aᵢ coches y salen min(k, qᵢ₋₁+aᵢ), por lo que qᵢ=max(0, qᵢ₋₁+aᵢ−k). Es conservación exacta y la inducción prueba el contador final. La capacidad sin usar desaparece; no se acumula. Debe leerse cada aᵢ: O(n) tiempo y O(1) estado de cola.
 
-En el primer ejemplo el atasco es 1, luego 3, luego 0, porque en el
-último minuto solo hay 5 coches ante el semáforo. En el segundo es 15,
-10, 5.
+El almacenamiento de entrada difiere. Las bases C++/Go/Java leen un valor cada vez con estado acotado de bibliotecas. Python base read().split() y el desempaquetado con estrella retienen todos los tokens/enteros; cars[: n] añade un segmento: O(n) datos más O(I) entrada física. Rust base retiene todo String, O(I). Python optimizado cambia la lista entera por map, pero read().split() aún crea todos los tokens byte de inmediato y su iterador los retiene. La conversión es perezosa, no el almacenamiento de tokens: sigue siendo O(n) tokens más O(I), no O(1) total.
 
-Trampas:
-
-- el atasco no puede ser negativo: un minuto tranquilo no guarda
-  capacidad para después, así que sumar todos los aᵢ y restar n·k es
-  incorrecto;
-- por la misma razón importa el orden: el primer ejemplo al revés,
-  2 7 6, deja 3 coches en lugar de 0.
-
-Las respuestas coinciden con una implementación aceptada independiente
-en 150 casos aleatorios con cualquier número de coches y con números
-cercanos a k.
+Con aᵢ≤100 y k≥1, 0≤qᵢ≤99 i≤9900; antes del servicio qᵢ₋₁+aᵢ≤9901. int con signo basta y la salida ocupa hasta cuatro cifras más salto de línea. Los ejemplos propios tienen colas 0, 4, 2, 0, 6 y 6, 3, 0, 2. En el primero suma(aᵢ)−nk=1, no 6; invertir llegadas deja 1, no 6. Las comprobaciones independientes retiran coches individuales de una cola FIFO y calculan la máxima suma de sufijo de aᵢ−k.
 
 ## Soluciones optimizadas
 
-`1787_simulation_optimized.java`. Java conserva la recurrencia de tráfico: añade las llegadas del minuto, resta la capacidad y limita la espera inferiormente a cero. Solo retiene ese contador; no guarda las llegadas ni acumula capacidad sin usar. Un búfer fijo de entrada de 256 bytes y salida decimal directa sustituyen Scanner y el formato general. Tiempo O(N), espacio auxiliar O(1). Los límites de minutos y llegadas garantizan que el contador cabe en int.
+Toda fuente optimizada conserva la recurrencia y se mantienen las cinco bases. C++ sustituye iostream por scanf/printf: #11303637, 0.015 s /124 KB, frente a base #11303509, 0.015 s /392 KB. Java usa 256 bytes de entrada, 128 de salida y 20 de cifras: Accepted exacto #11327468, 0.109 s /316 KB, frente a #11289820, 0.125 s /1680 KB. Java histórico #11303638, 0.125 s /364 KB, es otro par, no la medida actual.
 
-Accepted exacto Java 1.8 #11327468: 0.109 s / 316 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 65/755, memoria 5/755. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303638 era 0.125 s / 364 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Go analiza dígitos con cursor local en búfer recargable de 256 bytes; un token puede cruzar recargas. Acumulación negativa, signos opcionales y EOF conservan la entrada legal no negativa, sin reflexión ni entrada completa. La salida decimal usa 24 bytes temporales/de almacenamiento y escrituras completas; aquí necesita como máximo cinco bytes. #11329124, 0.015 s /796 KB, frente a #11289817, 0.031 s /1076 KB. Go y Java usan O(1) espacio auxiliar y O(n) procesamiento numérico (O(I) con relleno físico).
 
-- `1787_simulation_optimized.java`: 0.109 s / 316 KB; base didáctica conservada `1787_simulation.java`: 0.125 s / 1680 KB.
+La fuente Python con iterador aún retiene tokens split creados de inmediato. Su PyPy 3.10 Accepted #11324248 es 0.125 s /244 KB frente a base CPython 3.12 #11289819, 0.078 s /420 KB: más lenta, con menos memoria. Se conserva como alternativa Accepted con estrella; la base CPython ya cubre velocidad. No mezclar pares de ejecuciones, y menor memoria por sí sola no implica admisión actual.
 
-Las soluciones optimizadas (C++, Java) llevan la misma cuenta de la
-cola. C++ lee y escribe con `scanf` y `printf` en lugar de `iostream`:
-124 KB en lugar de 392 KB, con el mismo tiempo.
+## Notas por lenguaje
 
-Consumir los recuentos de coches del iterador y guardar solo el número actual de coches en espera. El envío aceptado 11324248 tardó 0.125 s y usó 244 KB. La versión sencilla tardó 0.078 s y usó 420 KB. El tiempo registrado es mayor que el de la versión sencilla.
+Los [criterios comunes](../../RATING_CRITERIA.md) usan diez primeros O 15% superior para toda familia, solo tiempo bajo 1024 KB; con 1–10 rivales exactos se usa referencia escasa y mayor límite relativo/de un tick. Se excluyen tiempos ajenos bajo 0.015 s; no hay meta de primer puesto ni mejora 30% separada.
 
-### Nuevas versiones aceptadas
+Caché C++: 518 rivales, ambas fuentes tiempo 1/519 pasan. Java: 754, optimizada 65/755 pasa 15%, se ignoran 316 KB. No hay estrella Java en la tabla: la afirmación antigua de conservarla era contradictoria. Base docente falla tiempo 308/755 y memoria 327/755 pero permanece. Python: 428 rivales actuales de familia(380 CPython, 48 PyPy), base 50/429 pasa 15%; alternativa PyPy 400/429 falla y conserva estrella pese a memoria 1/429, pues ambas están bajo 1024 KB.
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1787_parsing_optimized.go`. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
-
-Accepted #11329124 (Go 1.14 x64): **0.015 s / 796 KB**. Comparación archivada: `1787_simulation.go` (Go 1.14 x64) — 0.031 s / 1076 KB (#11289817).
+Go tiene NUEVE rivales exactos: tercera referencia #10940693, 0.015 s /1136 KB, límites 0.031 s /1306.40 KB. Base 0.031 s /1076 KB pasa ambas; optimizada 0.015 s /796 KB solo tiempo. Rust tiene CUATRO: tercera #11199552, 0.046 s /96 KB, límite temporal efectivo 0.062 s. Su única fuente legible 0.046 s /248 KB pasa solo tiempo, sin duplicado optimizado. Son datos numéricos en caché, no puestos en vivo ni excepciones manuales.
 
 ## Soluciones
 

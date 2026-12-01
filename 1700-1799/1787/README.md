@@ -2,7 +2,7 @@
 
 [Timus 1787](https://acm.timus.ru/problem.aspx?space=1&num=1787) · difficulty 25 · simulation
 
-Original problem by Bulat Zaynullin, from the Ural Regional School Programming Contest 2010.
+Original problem by Bulat Zaynullin, from the Ural Regional Team Programming Contest 2010.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -12,6 +12,8 @@ A traffic light lets k cars turn each minute. During minute i, aᵢ new
 cars arrive at the turn, which was empty at the start. How many cars
 are waiting after n minutes?
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 ## Input
 
 k and n (1 ≤ k, n ≤ 100), then a₁, …, aₙ (0 ≤ aᵢ ≤ 100).
@@ -20,6 +22,10 @@ k and n (1 ≤ k, n ≤ 100), then a₁, …, aₙ (0 ≤ aᵢ ≤ 100).
 
 The number of waiting cars.
 
+## Checking
+
+Exactly one canonical nonnegative integer token: the queue length after minute n. Token comparison ignores whitespace; different values/spellings, fractions and extra/missing tokens fail. The answer is unique; no numerical tolerance applies.
+
 ## Examples
 
 ### Example 1
@@ -27,14 +33,14 @@ The number of waiting cars.
 Input:
 
 ```
-5 3
-6 7 2
+4 5
+1 8 2 0 10
 ```
 
 Output:
 
 ```
-0
+6
 ```
 
 ### Example 2
@@ -42,55 +48,39 @@ Output:
 Input:
 
 ```
-5 3
-20 0 0
+3 4
+9 0 0 5
 ```
 
 Output:
 
 ```
-5
+2
 ```
 
 ## Solution
 
-Follow the jam minute by minute: add the new cars, take k away, and if
-that goes below zero the jam is simply empty. `O(n)`.
+Start with q₀=0. During minute i there are qᵢ₋₁+aᵢ available cars, and min(k, qᵢ₋₁+aᵢ) leave. Therefore qᵢ=max(0, qᵢ₋₁+aᵢ−k). This is an exact conservation equation, so induction proves that the final counter is the required queue. Unused capacity disappears; it cannot be saved for later minutes. Reading every aᵢ is necessary, giving O(n) time and O(1) queue state.
 
-In the first example the jam is 1, then 3, then 0, since only 5 cars
-stand at the light in the last minute. In the second it is 15, 10, 5.
+Input storage differs. C++/Go/Java bases read one count at a time with bounded library state. Python base read().split() and starred unpacking retain every token/integer, and cars[: n] adds a slice: O(n) input storage plus O(I) physical input. Rust base retains the whole input String, O(I). Python optimized replaces the integer list with map but read().split() still eagerly creates all byte tokens and its iterator retains them. Integer conversion is lazy; token storage is not. It still needs O(n) tokens plus O(I), rather than O(1) total memory.
 
-Pitfalls:
-
-- the jam cannot go negative: a quiet minute does not save capacity for
-  later, so summing all aᵢ and subtracting n·k is wrong;
-- the order matters for the same reason: the first example read
-  backwards, 2 7 6, leaves 3 cars instead of 0.
-
-The answers agree with an independent accepted implementation on 150
-random cases with any counts and with counts close to k.
+Since aᵢ≤100 and k≥1, 0≤qᵢ≤99 i≤9900. Before service qᵢ₋₁+aᵢ≤9901; ordinary signed int is sufficient and output is at most four digits plus newline. Our examples have queues 0, 4, 2, 0, 6 and 6, 3, 0, 2. In the first, sum(aᵢ)−nk=1, not 6; reversing its arrivals leaves 1, not 6. Tests independently compare with explicit FIFO car removal and the maximum suffix sum of aᵢ−k.
 
 ## Optimized solutions
 
-`1787_simulation_optimized.java`. Java keeps the same streaming traffic recurrence: add the current arrivals, subtract the per-minute capacity, and clamp the waiting count to zero. Only that count survives each step; arrivals are never stored and unused capacity cannot carry over. A fixed 256-byte input buffer and raw decimal output replace Scanner and general formatting. Time O(N), auxiliary space O(1). Under the given N and arrival bounds the waiting count fits int.
+Every optimized source preserves the same queue recurrence, and all five teaching sources remain. C++ switches iostream to scanf/printf: #11303637 measures 0.015 s / 124 KB versus base #11303509 at 0.015 s /392 KB. Java streams through a 256-byte input buffer, 128-byte output buffer and 20-byte digit scratch: exact Accepted #11327468 is 0.109 s /316 KB versus base #11289820 at 0.125 s /1680 KB. The separate historical Java #11303638 was 0.125 s /364 KB; it is not the current source's measurement.
 
-Exact-source Java 1.8 Accepted #11327468: 0.109 s / 316 KB. Saved 2026-11-20 compiler-cohort comparison: time 65/755, memory 5/755. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303638 was 0.125 s / 364 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Go parses digits locally through a 256-byte refill buffer; a token can span refills. Its negative accumulator, optional signs and EOF handling preserve legal nonnegative inputs, with no reflection or whole-input retention. Decimal output uses 24-byte scratch/storage and complete writes; at most five output bytes are needed here. #11329124 is 0.015 s /796 KB versus base #11289817 at 0.031 s /1076 KB. Go and Java therefore use O(1) auxiliary storage and O(n) numeric processing (O(I) if physical padding is included).
 
-- `1787_simulation_optimized.java`: 0.109 s / 316 KB; retained teaching base `1787_simulation.java`: 0.125 s / 1680 KB.
+The distinct Python iterator version keeps the eager split tokens described above. Its own PyPy 3.10 Accepted #11324248 is 0.125 s /244 KB versus the teaching CPython 3.12 #11289819 at 0.078 s /420 KB: slower, with less memory. It remains as an Accepted alternative with its rating star; the teaching CPython already supplies fast coverage. No metrics are mixed between these runs, and lower memory alone is not a current admission rule.
 
-The optimized solutions (C++, Java) keep the same queue count. C++ reads
-and writes with `scanf` and `printf` instead of `iostream`: 124 KB
-instead of 392 KB, with the same time.
+## Language notes
 
-Consume the car counts from the input iterator and retain only the current number of waiting cars. Accepted submission 11324248 took 0.125 s and used 244 KB. The simple version took 0.078 s and used 420 KB. The recorded runtime is higher than for the simple version.
+Use the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% for all families, time alone below 1024 KB. With 1–10 exact-compiler peers use the prescribed sparse reference and larger relative/one-tick time allowance. Foreign times below 0.015 s are excluded; there is no separate first-place or 30% improvement target.
 
-### Accepted source update
+Cached C++: 518 peers, both sources time 1/519 pass. Java: 754 peers, optimized time 65/755 passes top 15%; its 316 KB memory is ignored. There is no Java table star to retain; the old prose claiming one was contradictory. The teaching Java base fails time 308/755 and memory 327/755 but remains readable coverage. Python: 428 current-family peers(380 CPython, 48 PyPy), base time 50/429 passes top 15%; PyPy alternative time 400/429 fails and keeps its star despite memory 1/429, since both use less than 1024 KB.
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1787_parsing_optimized.go`. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
-
-Accepted #11329124 (Go 1.14 x64): **0.015 s / 796 KB**. Archived comparison: `1787_simulation.go` (Go 1.14 x64) — 0.031 s / 1076 KB (#11289817).
+Go has NINE exact peers: third reference #10940693 at 0.015 s /1136 KB gives limits 0.031 s /1306.40 KB. Base 0.031 s /1076 KB passes both, optimized 0.015 s /796 KB passes time alone. Rust has FOUR exact peers: third #11199552 at 0.046 s /96 KB gives effective time limit 0.062 s. Its single readable source 0.046 s /248 KB passes time alone, with no duplicate optimized file needed. These are cached numeric observations, not live rankings or qualitative exceptions.
 
 ## Solutions
 
