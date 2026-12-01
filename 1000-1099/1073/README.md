@@ -58,6 +58,12 @@ apart.
 
 `O(√N)`.
 
+All stored theorem-based solutions use O(1) auxiliary arithmetic
+words: square tests, scans and removal of powers of four store no table
+and use no recursion. General input/output buffering is separate. The
+optional dynamic program discussed below would need O(N) table entries;
+it is an alternative, not a repository implementation.
+
 A dynamic programming solution over all amounts,
 `best[v] = 1 + min best[v − a²]`, also fits in the limits for compiled
 languages at `O(N√N)`, about 10 million steps, but it is slow in Python,
@@ -77,23 +83,25 @@ to 60000.
 
 `1073_number_theory_optimized.java`. Keep the square-count number theory: test one square, remove powers of four, and apply Legendre's 8b+7 case for four squares. For the two-square test use a monotone pair scan, starting at 1 and floor(sqrt(n)), instead of taking a square root for each candidate. Too small a sum increments the left endpoint; too large decrements the right. If no pair exists the answer is three. Removing powers of four preserves the minimum count. O(sqrt(N)) time, O(1) storage; N<=60000 keeps products in int. Read the single integer byte by byte without Scanner. The unchanged teaching source stays readable. The actual Java count function was compared against independent dynamic programming for every input 1..60000.
 
-Exact-source Java 1.8 Accepted #11327336: 0.093 s / 344 KB. Saved 2026-11-20 compiler-cohort comparison: time 2/210, memory 2/210. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11304462 was 0.125 s / 352 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327336: 0.093 s / 344 KB. Saved 2026-11-20 compiler-cohort comparison: time 2/210, memory 2/210. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The cached audit confirms time-only admission, matching the unstarred Java row; no separate first-place target applies. The previously documented optimized run #11304462 was 0.125 s / 352 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
 - `1073_number_theory_optimized.java`: 0.093 s / 344 KB; retained teaching base `1073_number_theory.java`: 0.109 s / 1596 KB.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The current Java Accepted reduces memory from 1596 KB to 344 KB
+(about 78.4%). This is a measured gain, not an independent admission gate.
+Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md)
+and optimized Java qualifies by time only below 1 MiB. Teaching sources
+are preserved and a separate first-place requirement does not apply.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
+The list below records the historical 31 October 2026 snapshot, not
+an exhaustive list of current qualifying sources. The current cached
+audit also confirms simple Python by time only. C++/Rust below 1 MiB
+compare time only; Go base compares both small-cohort reference metrics.
+Reuse qualifying bases without identical optimized copies.
 
 - [1073_number_theory.cpp](1073_number_theory.cpp).
 - [1073_number_theory.go](1073_number_theory.go).

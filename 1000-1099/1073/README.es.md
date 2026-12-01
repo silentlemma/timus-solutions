@@ -61,6 +61,12 @@ fácilmente.
 
 `O(√N)`.
 
+Todas las versiones almacenadas basadas en teoremas usan O(1) palabras
+aritméticas auxiliares: pruebas de cuadrados, recorridos y eliminación
+de potencias de cuatro sin tablas ni recursión. Los búferes generales
+de entrada/salida son aparte. La dinámica opcional descrita abajo
+usaría O(N) entradas; es una alternativa, no un programa del repositorio.
+
 Una programación dinámica sobre todas las cantidades,
 `best[v] = 1 + min best[v − a²]`, en `O(N√N)`, unos 10 millones de pasos,
 también entra en los límites en lenguajes compilados, pero es lenta en
@@ -81,23 +87,25 @@ La fórmula se comprobó con la programación dinámica para cada `N` hasta
 
 `1073_number_theory_optimized.java`. Mantiene la teoría de cuadrados: prueba uno, elimina potencias de cuatro y aplica el caso 8b+7 de Legendre para cuatro. Busca dos cuadrados con extremos monótonos desde 1 y floor(sqrt(n)), sin raíz por candidato: suma pequeña incrementa el izquierdo, grande reduce el derecho. Sin pareja la respuesta es tres. Quitar potencias de cuatro conserva el mínimo. O(sqrt(N)) tiempo y O(1) espacio; N<=60000 permite productos int. Lee el único entero byte a byte sin Scanner. Conserva la base didáctica. La función Java real se contrastó con programación dinámica independiente para todos los valores 1..60000.
 
-Accepted exacto Java 1.8 #11327336: 0.093 s / 344 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 2/210, memoria 2/210. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11304462 era 0.125 s / 352 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327336: 0.093 s / 344 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 2/210, memoria 2/210. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. La caché confirma admisión solo por tiempo, coherente con Java sin asterisco; no hay meta separada de primer puesto. El registro optimizado documentado antes #11304462 era 0.125 s / 352 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
 - `1073_number_theory_optimized.java`: 0.093 s / 344 KB; base didáctica conservada `1073_number_theory.java`: 0.109 s / 1596 KB.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+El Accepted actual de Java reduce memoria de 1596 KB a 344 KB
+(aproximadamente 78,4%). Es una ganancia medida, no otra regla de
+admisión. Rigen los [criterios compartidos](../../RATING_CRITERIA.md);
+Java optimizado bajo 1 MiB cumple solo por tiempo. Se conservan las
+bases y no se exige un primer puesto separado.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
+La lista siguiente pertenece a la instantánea histórica del 31 de
+octubre de 2026, no enumera todas las fuentes que cumplen hoy. La caché
+actual también confirma Python simple solo por tiempo. C++/Rust bajo
+1 MiB solo comparan tiempo; Go base compara ambas métricas de referencia
+pequeña. Se reutilizan las bases sin copias optimizadas idénticas.
 
 - [1073_number_theory.cpp](1073_number_theory.cpp).
 - [1073_number_theory.go](1073_number_theory.go).
