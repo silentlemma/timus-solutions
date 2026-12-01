@@ -13,6 +13,8 @@ en el primero y b por página en el segundo. Contar los pares de
 elementos que están en una misma página del primer cuaderno pero en
 páginas distintas del segundo.
 
+Límite de tiempo: 2.0 segundos. Memoria: 64 MB.
+
 ## Entrada
 
 a, b y n (1 ≤ a, b ≤ n ≤ 25 000 000).
@@ -21,6 +23,10 @@ a, b y n (1 ≤ a, b ≤ n ≤ 25 000 000).
 
 El número de esos pares.
 
+## Evaluación
+
+Comparación exacta de tokens: imprimir un entero con el número de pares no ordenados. Se ignora espacio exterior; signos, ceros iniciales, fracciones, valor incorrecto o tokens extra/ausentes fallan al diferir del token esperado canónico. Sin tolerancia numérica.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -28,13 +34,13 @@ El número de esos pares.
 Entrada:
 
 ```
-3 4 10
+5 3 12
 ```
 
 Salida:
 
 ```
-4
+13
 ```
 
 ### Ejemplo 2
@@ -42,7 +48,7 @@ Salida:
 Entrada:
 
 ```
-2 4 10
+3 6 13
 ```
 
 Salida:
@@ -69,9 +75,7 @@ recorren a lo sumo unas √n páginas grandes: si L ≤ n hay
 L / max(a, b) = min(a, b) / gcd(a, b) por periodo, a lo sumo √L, y si
 L > n entonces max(a, b) > √n. El trabajo es `O(√n)`.
 
-En el primer ejemplo las páginas de 3 tienen 3 pares cada una, 9 en
-total, y los saltos en 3, 4, 6, 8 y 9 cortan la fila en trozos de 3, 1,
-2, 2, 1 y 1 elementos con 5 pares: 9 − 5 = 4.
+Nuestro primer ejemplo tiene 21 pares en páginas del primero. Los trozos comunes miden 3,2,1,3,1,2 y aportan 8 pares: respuesta 13. En el segundo toda página del primero cabe dentro de una del segundo: respuesta cero.
 
 Trampas:
 
@@ -81,23 +85,33 @@ Trampas:
 - lcm(a, b) puede llegar a 6·10¹⁴, así que se calcula como a / gcd · b
   en 64 bits.
 
-Las respuestas coinciden con un recuento par a par en 300 casos
-pequeños, un recuento lineal en 60 más grandes y una implementación
-aceptada independiente en 100 casos hasta los límites.
+Enumeración independiente de pares comprueba todo a,b≤n≤32. Un recuento por posición verifica los casos actuales y entradas grandes adicionales; la aritmética Rust extraída se prueba con control de desbordamiento. Todos los fuentes pasan la batería completa; se distingue del tiempo del juez.
 
 ## Soluciones optimizadas
 
-Se cuentan primero las parejas de las páginas pequeñas. Un corte de página grande dentro de una pequeña descarta el producto de las longitudes de ambos lados. Se suma ese producto por fórmula en cada período completo y solo se recorren los cortes del prefijo restante.
+Sean P(p)=floor(n/p)·C(p,2)+C(n mod p,2), s=min(a,b), L=max(a,b), g=gcd(L,s), c=s/g, T=L·c. Un corte a desplazamiento r de una página pequeña elimina r(s−r) pares; respuesta=P(a)−P(s)+loss. Como L≥s, cada página pequeña contiene a lo sumo un corte grande interior. Los desplazamientos no nulos de un período son g,2g,…,(c−1)g en algún orden: total g²·c(c−1)(c+1)/6. Java/Go multiplican por floor(n/T) y recorren cortes de n mod T. El último aporta r·min(s−r,registros restantes), truncando la última página. Si L es múltiplo de s no hay pérdida. La fórmula completa solo se evalúa con T≤n, guardia que también acota el producto de64bits. Restan O(√n) cortes por el mismo argumento de períodos/páginas grandes, más gcd logarítmico.
 
-El envío 11318053 en Java tardó 0.109 s y usó 404 KB. La versión sencilla tardó 0.156 s y usó 1572 KB.
+Rust elimina el recorrido residual. Sean K=floor((n−1)/L), t=L mod s y qᵢ=floor(t·i/s), 0≤i<K. Residuos rᵢ=t·i−s·qᵢ cubren los cortes salvo el último; i=0 aporta cero. Se necesitan tres momentos M(N,m,A,B)=(S,W,Q)=Σ(qᵢ, i·qᵢ, qᵢ²), qᵢ=floor((A·i+B)/m), i=0..N−1. Con I=N(N−1)/2 y J=N(N−1)(2N−1)/6: implantar las identidades siguientes.
 
-**Envíos de las versiones sencillas en Timus**
+I=K(K−1)/2; J=K(K−1)(2K−1)/6; M(K,s,t,0)=(S,W,Q).
 
-G++ 13.2 x64 №11321937 · Java 1.8 №11321939 · Python 3.12 x64 №11321885 · Rust 1.75 x64 №11321938 · Go 1.14 x64 №11322287.
+R=t·I−s·S; R₂=t²·J−2·t·s·W+s²·Q.
 
-Go suma con una fórmula las contribuciones de los períodos completos y recorre los cortes restantes. Go 1.14 x64, envío 11321947. Tiempo 0,031 → 0,015 s, memoria 1132 → 288 KB.
+δ=0 (K=0); δ=r·min(s−r,n−K·L), r=(K·L) mod s (K>0).
 
-Rust cuenta los pares con sumas recursivas de valores redondeados hacia abajo, de sus cuadrados y de sus productos por los índices. Rust 1.75 x64, envío 11323414. Tiempo 0,046 → 0,046 s, memoria 212 → 60 KB.
+loss=s·R−R₂+δ.
+
+answer = P(a) − P(s) + loss.
+
+Para M extraer u=floor(A/m), v=floor(B/m), dejando α=A mod m, β=B mod m. La altura reducida es H=floor((α(N−1)+β)/m). N=0 da ceros; H=0 da momentos reducidos cero y evita dividir por α=0. Si no, el primer índice con cociente al menos j+1 es ceil((m(j+1)−β)/α), con momentos (X,Y,Z)=M(H,α,m,m+α−1−β). Contar capas horizontales da S=H·N−X, W=H·I−(Z−X)/2, Q=N·H²−2Y−X. Restaurar la parte lineal: S′=S+uI+vN, W′=W+uJ+vI, Q′=Q+2(uW+vS+uvI)+u²J+v²N; S,W derechos son reducidos. Cada denominador recursivo pasa a ser un resto no nulo: descenso euclídeo, tiempo/pila O(log min(a,b)), sin recorrer páginas/cortes. Rust usa intermediarios signed128 y convierte el resultado no negativo a u64.
+
+## Notas por lenguaje
+
+Todas las bases usan el mismo barrido de intersecciones grandes O(√n) más gcd. C++/Java/Rust base tienen pila logarítmica de gcd recursivo; Go gcd iterativo. Python lee una línea entera y Rust base toda entrada: añadir O(I) físico. Otro estado base O(1). Java compacto cambia Scanner por BufferedInputStream; Go tiene entrada64/salida24bytes y maneja interrupciones/escrituras parciales. Rust compacto entrada128/salida24bytes, entrada C e I/O directo CRT/POSIX, más recursión logarítmica de momentos. Salida máxima15dígitos+salto: C(25000000,2)=312499987500000. Bases/periódicos usan64bits, lcm≤625000000000000; numerador periódico solo si T≤n, donde g²c³≤s·n≤n²: productos caben en64bits. No calcular incondicionalmente la fórmula cúbica.
+
+Pares Accepted: Java compacto #11318053 0.109s/404KB frente a base #11321939 0.156s/1572KB; Go #11321947 0.015s/288KB frente a #11322287 0.031s/1132KB; Rust #11323414 0.046s/60KB frente a #11321938 0.046s/212KB. Observaciones medidas, no aceleración universal.
+
+[Criterios comunes](../../RATING_CRITERIA.md): top10 O top15%, solo tiempo bajo1024KB; referencia escasa con1–10rivales exactos y mayor límite relativo/de un tick, excluyendo tiempos ajenos menores de0.015s. Caché: C++28rivales,base112KB pasa tiempo1/29. Java6exactos,tercero#6874479(0.265s/832KB) da0.30475s/956.80KB:base pasa tiempo, falla memoria; compacto404KB solo tiempo pasa. CPython0exactos pero4PyPy actuales: clasificación familiar normal,base552KB tiempo1/5 pasa. Rust0actuales amplía a1Rust1.45,ambos tiempo1/2 pasan. Go0ajenos incluso ampliando: revisión cualitativa individual del compacto exacto contra C++ Accepted prueba identidad periódica, productos protegidos y barrido/almacenamiento acotados. Sin puesto Go inventado; se retira estrella obsoleta. Bases conservadas; las aptas no requieren duplicado rápido.
 
 ## Soluciones
 
@@ -116,7 +130,5 @@ Rust cuenta los pares con sumas recursivas de valores redondeados hacia abajo, d
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
 | [1760_math_optimized.java](1760_math_optimized.java) | Java 1.8 | math | O(sqrt(n)) | AC | 0.109 s | 404 KB | 11318053 |
-| [1760_math_optimized.go](1760_math_optimized.go) \* | Go 1.14 x64 | math | O(sqrt(n)) | AC | 0.015 s | 288 KB | 11321947 |
+| [1760_math_optimized.go](1760_math_optimized.go) | Go 1.14 x64 | math | O(sqrt(n)) | AC | 0.015 s | 288 KB | 11321947 |
 | [1760_number_theory_math.rs](1760_number_theory_math.rs) | Rust 1.75 x64 | number_theory, math | O(log n) | AC | 0.046 s | 60 KB | 11323414 |
-
-\* Las versiones marcadas aún pueden mejorar su clasificación.
