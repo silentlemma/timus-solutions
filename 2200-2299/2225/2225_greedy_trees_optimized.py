@@ -30,8 +30,8 @@ def minimum_strikes(values):
             subtree = sizes.pop() + right_size
             parent = max(height, levels[-1] if levels else 0)
             # Joining two odd runs saves one strike at every remaining level.
-            # Thus a component of length s costs ceil(s/2) per height layer;
-            # this monotone stack folds the minimum Cartesian tree in one pass.
+            # Thus a component of length s costs ceil(s/2) per height layer.
+            # This monotone stack folds the minimum Cartesian tree in one pass.
             answer += ((subtree + 1) // 2) * (previous - parent)
             right_size = subtree
         levels.append(height)

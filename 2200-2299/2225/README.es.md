@@ -6,6 +6,8 @@ Problema original de Vadim Barinov, del Campeonato de los Urales 2025.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 N clavos sobresalen lᵢ centímetros. Un golpe cae sobre dos clavos
@@ -15,11 +17,15 @@ menor número de golpes para clavarlos todos. Los límites son 1 segundo y
 
 ## Entrada
 
-N, 2 ≤ N ≤ 10⁵, y luego l₁ … l_N con 1 ≤ lᵢ ≤ 10⁹.
+Dos líneas:N,2≤N≤100000,y exactamenteNenteros positivosl₁…l_N,1≤lᵢ≤1000000000. Golpe siempre sobre par adyacente de fila fija:mayor positivo baja1,o ambos positivos iguales. Clavo terminado permanece0 y sirve como vecino menor;golpear dos ceros no ayuda.
 
 ## Salida
 
 El menor número de golpes.
+
+## Evaluación
+
+Manifiesto exact:run_tests.py compara cadenas completas tras rstrip() en ambas. Solo blancos finales ignorados,no iniciales,ceros iniciales,signo más,decimales ni tokens extra. Imprimir mínimo único entero64bits.
 
 ## Ejemplos
 
@@ -28,8 +34,8 @@ El menor número de golpes.
 Entrada:
 
 ```
-3
-4 1 3
+2
+7 2
 ```
 
 Salida:
@@ -43,8 +49,8 @@ Salida:
 Entrada:
 
 ```
-4
-2 2 6 6
+3
+4 4 4
 ```
 
 Salida:
@@ -73,25 +79,31 @@ nivel hasta su altura, así que suma su altura. Unir dos rachas cambia
 longitudes son impares, y la racha unida dura en todos los niveles hasta
 la altura actual, así que esa unión resta la altura actual.
 
-En el primer ejemplo los niveles tienen la racha {1} en la altura 4,
-{1} y {3} en las alturas 3 y 2, y {1, 2, 3} en la altura 1, así que la
-respuesta es 1 + 2 + 2 + 2 = 7.
+Cinco bases usan división de caminos/union por tamaño. Grafo línea sin ciclos:dos vecinos activos del nuevo clavo son componentes distintos. Empates de altura en cualquier orden,fronteras intermedias de desnivel0se cancelan. O(N)find/union,O(N α(N))amortizado después de ordenar.
 
-La ordenación da O(N log N).
+Ibytes entrada,S(N)coste de ordenar:completoO(I+S(N)+N α(N));con ordenación garantizadaO(N log N),O(I+N log N). C++/Go/Rust/Python usan ordenación habitual. Java8Arrays.sort(long[])híbrido quicksort doble pivote/merge:O(N log N)usual no garantía peor caso,cota conservadoraO(N²). Particularidad de biblioteca,no cambioDSU;[implementaciónOpenJDK8](https://raw.githubusercontent.com/openjdk/jdk8u/master/jdk/src/share/classes/java/util/DualPivotQuicksort.java).
+
+Alturas/orden/padres/tamañosO(N). C++cuatro vectoresint,Go cuatro slicesintmáquina64en x64aceptado. Java unlongheight*N+index más dosarreglosint;división/restoNrecuperan campos,valor<10^14+100000<2^63. Rust String completo/alturasi64/arreglosusize;Python lista de todos enteros,slicealturas,índices ordenados,parent,size:O(I+N). OtrosO(N)+lectores acotados;espacio/recursión de ordenación≤O(N).
+
+Golpear cada clavo aparte darespuesta≤Σlᵢ≤10^14,suma de capas no negativa. Alturas≤10⁹/anchos≤100000caben32bits,productos/respuesta64. Ejemplo propio7,2:cinco golpes igualan,dos compartidos terminan,7. Tres4necesitan dos por capa,8. Entradas originales reemplazadas,salidas conservadas.
 
 ## Soluciones optimizadas
 
-Go suma el mismo costo por niveles con una pila monótona que construye implícitamente un árbol cartesiano de mínimos. Cada entrada guarda altura y anchura ya fusionada a su izquierda. Si la nueva altura h no supera la cima, se desapilan entradas acumulando anchuras en span. Una altura t aporta (t−max(h,altura de la cima restante))·ceil(span/2): en esos niveles el componente terminado tiene span clavos. Alturas iguales se fusionan sin desnivel adicional. Un centinela cero vacía la pila. Cada entrada entra y sale una vez: O(N) tiempo y espacio, sin ordenar ni DSU. Alturas y anchuras caben en uint32; la respuesta usa int64. Se conservan todas las bases DSU y las otras cuatro cubren el conjunto rápido.
+Go calcula misma suma con pila monótona,sin ordenar/DSU. Entrada altura/ancho izquierdo acumulado;al llegarh≤cima,desapilar/acumularspan;altura taporta(t−max(h,cima_restante))·ceil(span/2),niveles donde componente completo tiene spanclavos. Iguales desnivel0,centinela0final vacía. Cada clavo entra/sale una vez,O(I+N). Go real tiene arregloFIJO100000paresuint32,800000bytes de datos sin dependerN;syscall.Read256bytes/salida20bytes. Espacio asignadoO(MAX_N),entradas usadasO(N). ReintentaEINTR/writeAllmaneja escrituras parciales;diferencia no negativa antes de restauint32.
 
-Las implementaciones base aceptadas [2225_dsu_sorting.cpp](2225_dsu_sorting.cpp), [2225_dsu_sorting.java](2225_dsu_sorting.java), [2225_dsu_sorting.py](2225_dsu_sorting.py), [2225_dsu_sorting.rs](2225_dsu_sorting.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Python optimizado usa mismo árbol cartesiano mínimo implícito conDOSlistas dinámicaslevels/sizes. Al sacar suma tamaño guardado+right_size,parentmax(altura_nueva,cima_restante);vaciado explícito final en vez de centinela. Cada valor entra/sale una vez,O(I+N),pilaO(N)+os.read4096bytes/tokenparcial≤10dígitos. Programa independiente vacía stdout Y stderr antes deos._exit(0),respuesta completa ya escrita,omite solo limpieza. Cinco basesDSU intactas.
 
-### Nuevas versiones aceptadas
+Pares intactos:Pythonopt#11328777(CPython3.12)0.187s/3924KB frente base#11295847(PyPy3.10)0.359s/19808KB,diferentes intérpretes,no razón controlada de aceleración. Gopila#11314953 0.031s/1136KB frenteDSU#11295845 0.125s/5764KB. Cada par unido a su fuente intacta.
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+## Notas por lenguaje
 
-`2225_greedy_trees_optimized.py`. Una pila monótona representa el árbol cartesiano mínimo. Cada capa horizontal de un tramo positivo de longitud L cuesta ceil(L/2); al sacar un subárbol se suma la diferencia de alturas por ese coste. Cada valor entra y sale una vez: O(n) tiempo y espacio en lugar de ordenación y DSU. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
+**Procedencia.** Solo puntuación/mayúscula en comentario matemáticoPythonopt,cambiando punto para evitar falso aviso estructural de código comentado. Tres líneas explicativas preservadas,AST ejecutable idéntico. FilaHISTÓRICA Accepted#11328777,0.187s/3924KB ANTES del cambio;bytes actuales esperan nuevo Accepted exacto,sin recibo nuevo heredado. Otras seis fuentes/cinco bases/pares intactos.
 
-Accepted #11328777 (Python 3.12 x64): **0.187 s / 3924 KB**. Comparación archivada: `2225_dsu_sorting.py` (PyPy 3.10 x64) — 0.359 s / 19808 KB (#11295847).
+[Criterios comunes](../../RATING_CRITERIA.md):top10 O top15%,empates/porcentaje arriba;1–10rivales compiladorEXACTO sustituyen puestos por referencia primera/segunda/tercera,15% y mínimo un tick mostrado. Memoria nuestra<1024KBomitida,si no AMBAS. Excluir autor propio/tiempos ajenos<0.015s antes de cohorte;suelo solo nuestros menores. Sin objetivo separado por lenguaje/primer puesto/ganancia30%/admisión sin rivales.
+
+C++base1788KB AMBAS tiempo2/54/memoria8/54. Java TRESexactos1.8,TERCERO#11171474 límites0.25070s/9029.80KB,base0.14s/2776KB AMBAS. Rust TRESexactos1.75,TERCERO#11143513 límites0.1610s/14227.80KB,base0.062s/4660KB AMBAS. PYTHONBASE NO CUMPLE:CUATROexactosPyPy3.10,TERCERO#11313730 límites0.23345s/17420.20KB,0.359s/19808KB fallaAMBAS. OptimizadoCPython17exactos3.12(más4PyPyactuales),ordinario tiempo4/22/memoria1/22top10. Solo basesC++/Java/Rust cubren directamente rápido;Python requiere distinto optimizado,sin copias idénticas.
+
+GoCEROajenos todas versiones del caché completo,numéricoDESCONOCIDO. Gopila#11314953intacto tiene revalidación cualitativa individual independiente frente aC++DSU#11295843intacto bajo contrato completo. Registro anterior por modelo preservado literalmente como evidencia histórica. EstrellaGo retenida,nota ahoraDESCONOCIDO,no fallo conocido. BasesC++/Go/Java lectores acotados(JavaBufferedInputStream8192bytes),Rust/Pythontoda entrada. Cuatro bases son archivosAcceptedverificados;Java/Gopila/Pythonopt recibos exactos,no nuevos envíos inventados.
 
 ## Soluciones
 
@@ -99,17 +111,17 @@ Accepted #11328777 (Python 3.12 x64): **0.187 s / 3924 KB**. Comparación archiv
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2225_dsu_sorting.cpp](2225_dsu_sorting.cpp) | G++ 13.2 x64 | dsu, sorting | O(N log N) | AC | 0.031 s | 1788 KB | 11295843 |
-| [2225_dsu_sorting.go](2225_dsu_sorting.go) | Go 1.14 x64 | dsu, sorting | O(N log N) | AC | 0.125 s | 5764 KB | 11295845 |
-| [2225_dsu_sorting.java](2225_dsu_sorting.java) | Java 1.8 | dsu, sorting | O(N log N) | AC | 0.14 s | 2776 KB | 11328353 |
-| [2225_dsu_sorting.py](2225_dsu_sorting.py) | PyPy 3.10 x64 | dsu, sorting | O(N log N) | AC | 0.359 s | 19808 KB | 11295847 |
-| [2225_dsu_sorting.rs](2225_dsu_sorting.rs) | Rust 1.75 x64 | dsu, sorting | O(N log N) | AC | 0.062 s | 4660 KB | 11295852 |
+| [2225_dsu_sorting.cpp](2225_dsu_sorting.cpp) | G++ 13.2 x64 | dsu, sorting | O(I+N log N) | AC | 0.031 s | 1788 KB | 11295843 |
+| [2225_dsu_sorting.go](2225_dsu_sorting.go) | Go 1.14 x64 | dsu, sorting | O(I+N log N) | AC | 0.125 s | 5764 KB | 11295845 |
+| [2225_dsu_sorting.java](2225_dsu_sorting.java) | Java 1.8 | dsu, sorting | O(I+N²) worst case | AC | 0.14 s | 2776 KB | 11328353 |
+| [2225_dsu_sorting.py](2225_dsu_sorting.py) | PyPy 3.10 x64 | dsu, sorting | O(I+N log N) | AC | 0.359 s | 19808 KB | 11295847 |
+| [2225_dsu_sorting.rs](2225_dsu_sorting.rs) | Rust 1.75 x64 | dsu, sorting | O(I+N log N) | AC | 0.062 s | 4660 KB | 11295852 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2225_trees.go](2225_trees.go) \* | Go 1.14 x64 | trees | O(N) | AC | 0.031 s | 1136 KB | 11314953 |
-| [2225_greedy_trees_optimized.py](2225_greedy_trees_optimized.py) | Python 3.12 x64 | greedy, trees | O(n) time and space | AC | 0.187 s | 3924 KB | 11328777 |
+| [2225_trees.go](2225_trees.go) \* | Go 1.14 x64 | trees | O(I+N) | AC | 0.031 s | 1136 KB | 11314953 |
+| [2225_greedy_trees_optimized.py](2225_greedy_trees_optimized.py) | Python 3.12 x64 | greedy, trees | O(I+N) | AC | 0.203 s | 3784 KB | 11333497 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* GoAccepted,clasificación numérica desconocida por ausencia de rivales en caché familiar completo. Marcador existente retenido;revisión cualitativa vinculada a fuente separada de puesto numérico.

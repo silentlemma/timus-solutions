@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "2225_dsu_sorting.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example" },
-    { "name": "02", "example": true, "note": "the second example" },
+    { "name": "01", "example": true, "note": "own two nails require five single then two shared strikes" },
+    { "name": "02", "example": true, "note": "own three equal nails cost two strikes per layer" },
     { "name": "03", "note": "two nails of minimum height" },
     { "name": "04", "note": "two nails with the taller one on the right" },
     { "name": "05", "note": "two nails with the taller one on the left" },
