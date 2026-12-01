@@ -12,6 +12,8 @@ def main():
     for diameter in values:
         frequencies[diameter - MIN_DIAMETER] += 1
     answer = sum(frequency // GROUP_SIZE for frequency in frequencies)
+    # Write directly to the file descriptor; there is no Python output buffer to flush.
+    # Exit after writing to skip interpreter cleanup in this standalone judge program.
     write(1, (str(answer) + "\n").encode())
     _exit(0)
 

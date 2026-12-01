@@ -40,6 +40,7 @@ public class Main {
     }
 
     static void number(int value) {
+        // Reserve a sign and ten digits; reverse only the digits appended by this call.
         if (used + MAX_INTEGER_BYTES > buffer.length)
             flush();
         long magnitude = value;
@@ -70,6 +71,7 @@ public class Main {
 
     public static void main(String[] args) throws java.io.IOException {
         int n = nextInt();
+        // Completed groups are counted immediately; each bin retains only zero to three pairs.
         byte[] remainder = new byte[LARGEST - SMALLEST + 1];
         int cars = 0;
         for (int i = 0; i < n; i++) {
@@ -79,6 +81,7 @@ public class Main {
                 cars++;
             }
         }
+        // All required input is consumed, so output may safely reuse the input byte array.
         output(cars);
     }
 }

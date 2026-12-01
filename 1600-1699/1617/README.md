@@ -6,6 +6,8 @@ Original problem by Vladimir Yakovlev, from the Twelfth Ural Championship in Spo
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 A depot has n wheel pairs (1 ≤ n ≤ 150), each of an integer diameter
@@ -33,22 +35,25 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-9
-689
-690
-690
-689
-689
-690
-689
-688
-688
+12
+600
+700
+600
+650
+700
+600
+650
+700
+600
+700
+650
+650
 ```
 
 Output:
 
 ```
-1
+3
 ```
 
 ## Solution
@@ -59,28 +64,24 @@ all diameters. `O(n)`.
 
 Pitfalls:
 
-- leftover pairs of different diameters cannot be combined (test 01);
+- leftover pairs of different diameters cannot be combined (test 11);
 - eight pairs of one size equip two cars, not one (test 03).
 
 ## Optimized solutions
 
-`1617_implementation_optimized.py`. Keep the 101-bin histogram for diameters 600..700 and sum floor(frequency/4). Read binary input directly and write the complete short numeric answer with os.write before os._exit(0). The token split still retains input, so storage is O(I+101), where I is input bytes, not constant-space streaming. O(N+101) arithmetic work; all declared wheel-pair tokens are processed. The teaching Counter version remains.
+`1617_implementation_optimized.py` counts the 101 diameters 600..700 and sums floor(frequency/4). It reads binary input and all remaining tokens after n; the valid input contains exactly n diameters. The token list retains the input, so storage is O(I+101), not constant-space streaming; I is the input length. Arithmetic takes O(n+101). It writes the complete short answer directly to fd 1 with os.write before os._exit(0). This bypasses Python buffered stdout, so there is no Python output buffer to flush; exit then skips interpreter cleanup in the standalone judge process. It does not change the grouping algorithm or guarantee portable performance. The teaching Counter version remains.
 
-Exact-source Python 3.12 x64 Accepted #11327789: 0.062 s / 660 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/104, memory 90/104. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11325072 was 0.125 s / 244 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+`1617_implementation_optimized.java` keeps one byte per diameter with the count modulo four. On reaching four, it increments the answer and resets the remainder. Between inputs each bin is 0..3, so signed byte is safe and no final sum over bins is needed. All n numeric inputs are consumed before output, allowing the 256-byte input array to be reused for the answer without destroying needed values. Its generic integer writer reserves 12 bytes and reverses only newly written digits; long magnitude also handles a signed int’s minimum. The actual answer is only 0..37. Grouping uses 101 bytes and fixed I/O storage, O(n) arithmetic and O(I) parsing/output work.
 
-- `1617_implementation_optimized.py`: 0.062 s / 660 KB; retained teaching base `1617_implementation.py`: 0.093 s / 368 KB.
+The two current optimized sources now add English explanatory comments only; executable statements are unchanged. Their exact final bytes await new Accepted receipts. The unchanged table pairs below remain historical measurements of the previous files without these added comments, not evidence for the revised bytes: Python 3.12 #11327789, 0.062 s / 660 KB; Java 1.8 #11327764, 0.078 s / 368 KB. Archived 2026-11-20 ranks were time/memory 1/104 and 90/104 for Python, 1/221 and 6/221 for Java. Both historical runs meet the shared time criterion below 1024 KB; there is no separate first-place-in-both target or current asterisk on either row.
 
-`1617_implementation_optimized.java`. Keep one-pass grouping of equal diameters 600..700. A byte per diameter stores only the remainder modulo four: when it reaches four, reset it and count a car. The remainder never exceeds three between inputs, so signed bytes suffice; no final histogram pass is required. O(N) time and 101 bytes of grouping state. All numeric fields used by the computation are consumed before output. Reuse one 256-byte array for input and then output, reserving twelve bytes per signed int; reverse only its newly written digits. This removes separate input/output/digit arrays without overwriting any value still needed by the algorithm. Time for parsing/output is linear in consumed bytes; buffer storage is fixed.
-
-Exact-source Java 1.8 Accepted #11327764: 0.078 s / 368 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/221, memory 6/221. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303764 was 0.109 s / 336 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
-
-- `1617_implementation_optimized.java`: 0.078 s / 368 KB; retained teaching base `1617_implementation.java`: 0.14 s / 1680 KB.
+Still earlier distinct optimized runs retain their own historical pairs: Python #11325072, 0.125 s / 244 KB; Java #11303764, 0.109 s / 336 KB. Teaching Python #11288343 is 0.093 s / 368 KB and teaching Java #11288344 is 0.140 s / 1680 KB. These values belong to separate submissions and cannot be mixed or assigned to the comment revisions. Teaching sources and all table metadata remain unchanged.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Teaching C++/Go/Java use 701 integer counters indexed directly by diameter 0..700, rather than 101 offset bins. With that fixed domain their numeric space is O(701), and initialization/final summation cost O(701) in addition to n inputs. Teaching Python uses a Counter with U≤min(n,101) keys and retains all input tokens plus a temporary n-token slice, O(I+U) storage. Teaching Rust retains the whole input String as well as 701 usize counters: O(I+701). Scanner/buffer/runtime object overhead is separate from grouping state. Python’s optimized 101-bin list still retains split input, O(I+101), while optimized Java has 101 byte remainders and one shared 256-byte I/O array. The maximum answer is floor(150/4)=37.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Use the common [rating policy](../../RATING_CRITERIA.md) for all languages: top 10 or top 15% in applicable metrics, with the specified small-cohort reference and one-tick allowance; below strictly 1024 KB compare only time. C++, Go and Rust teaching files already qualify. Optimized Java/Python historical receipts meet the numerical threshold, but their comment revisions require fresh exact-byte Accepted before they restore source-verified coverage. Separate teaching versions remain for correctness and clarity. Historical 18 November 2026 cohort notes do not define a new rank; own times below 0.015 s are floored while rival times below 0.015 s are excluded under the current policy. No separate 30% improvement rule applies.
 
 ## Solutions
 
@@ -98,5 +99,5 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1617_implementation_optimized.java](1617_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; 101 byte remainders | AC | 0.078 s | 368 KB | 11327764 |
-| [1617_implementation_optimized.py](1617_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N+101) time; O(I+101) storage | AC | 0.062 s | 660 KB | 11327789 |
+| [1617_implementation_optimized.java](1617_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; 101 byte remainders | AC | 0.078 s | 336 KB | 11333996 |
+| [1617_implementation_optimized.py](1617_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N+101) time; O(I+101) storage | AC | 0.062 s | 724 KB | 11333475 |

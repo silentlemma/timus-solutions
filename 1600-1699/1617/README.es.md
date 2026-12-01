@@ -6,6 +6,8 @@ Problema original de Vladimir Yakovlev, del XII Campeonato de los Urales de Prog
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Un depósito tiene n pares de ruedas (1 ≤ n ≤ 150), cada uno con un
@@ -33,22 +35,25 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-9
-689
-690
-690
-689
-689
-690
-689
-688
-688
+12
+600
+700
+600
+650
+700
+600
+650
+700
+600
+700
+650
+650
 ```
 
 Salida:
 
 ```
-1
+3
 ```
 
 ## Solución
@@ -60,28 +65,24 @@ la suma sobre todos ellos. `O(n)`.
 Detalles a tener en cuenta:
 
 - los pares sobrantes de diámetros distintos no se pueden combinar
-  (prueba 01);
+  (prueba 11);
 - ocho pares de un mismo tamaño equipan dos vagones, no uno (prueba 03).
 
 ## Soluciones optimizadas
 
-`1617_implementation_optimized.py`. Conserva 101 frecuencias de diámetros 600..700 y suma floor(frequency/4). Lee binario directamente y escribe respuesta corta completa con os.write antes de os._exit(0). split retiene tokens: O(I+101) espacio, I bytes de entrada, sin streaming de espacio constante. O(N+101) operaciones, procesa todos los pares declarados. Conserva Counter didáctico.
+`1617_implementation_optimized.py` cuenta 101 frecuencias para 600..700 y suma floor(frequency/4). Lee binario y todos los tokens restantes tras n; una entrada válida contiene exactamente n diámetros. La lista retiene la entrada: O(I+101) espacio, I bytes de texto, sin lectura en flujo de espacio constante. La aritmética tarda O(n+101). os.write envía la respuesta corta completa directamente al fd 1 antes de os._exit(0). Evita stdout almacenado en búfer de Python, así que no hay un búfer Python de salida que vaciar; después omite la limpieza del intérprete en el proceso independiente del juez. No cambia el agrupamiento ni garantiza mejoras portables. Se conserva Counter didáctico.
 
-Accepted exacto Python 3.12 x64 #11327789: 0.062 s / 660 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/104, memoria 90/104. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11325072 era 0.125 s / 244 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+`1617_implementation_optimized.java` guarda un byte de resto módulo cuatro por diámetro. Al llegar a cuatro cuenta un vagón y reinicia; entre lecturas cada resto está en 0..3 y cabe en byte con signo, sin suma final de frecuencias. Lee los n campos antes de escribir y puede reutilizar el array de 256 bytes de entrada sin destruir valores necesarios. El escritor genérico reserva 12 bytes por entero y solo invierte los dígitos nuevos; la magnitud long también maneja el int mínimo con signo. La respuesta real está en 0..37. Los grupos usan 101 bytes más E/S fija, con O(n) aritmética y O(I) texto.
 
-- `1617_implementation_optimized.py`: 0.062 s / 660 KB; base didáctica conservada `1617_implementation.py`: 0.093 s / 368 KB.
+Los dos fuentes optimizados actuales solo añaden comentarios explicativos en inglés; las sentencias ejecutables no cambian. Sus bytes finales exactos esperan nuevos Accepted. Los pares intactos de la tabla son medidas históricas de los archivos anteriores sin esos comentarios, no evidencia de la revisión: Python 3.12 #11327789, 0.062 s / 660 KB; Java 1.8 #11327764, 0.078 s / 368 KB. Puestos archivados del 2026-11-20, tiempo/memoria: Python 1/104 y 90/104; Java 1/221 y 6/221. Ambos envíos históricos cumplen la política temporal común por usar menos de 1024 KB; no hay objetivo separado de primer puesto en ambas ni asterisco actual en esas filas.
 
-`1617_implementation_optimized.java`. Agrupa en una pasada diámetros 600..700. Un byte guarda resto módulo cuatro; al llegar a cuatro reinicia y cuenta vagón. Entre lecturas queda como máximo tres, cabe en byte con signo; sin pasada final de frecuencias. O(N) tiempo y 101 bytes de grupos. Consume todos los campos numéricos usados antes de emitir. Reutiliza un arreglo de 256 bytes primero para entrada y luego salida, reservando doce bytes por int con signo y revirtiendo solo los dígitos nuevos. Elimina arreglos separados sin sobrescribir datos aún necesarios. Análisis/salida lineales en bytes consumidos, búfer fijo.
-
-Accepted exacto Java 1.8 #11327764: 0.078 s / 368 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/221, memoria 6/221. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303764 era 0.109 s / 336 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
-
-- `1617_implementation_optimized.java`: 0.078 s / 368 KB; base didáctica conservada `1617_implementation.java`: 0.14 s / 1680 KB.
+Envíos optimizados distintos aún anteriores conservan sus pares: Python #11325072, 0.125 s / 244 KB; Java #11303764, 0.109 s / 336 KB. Python didáctico #11288343 mide 0.093 s / 368 KB y Java didáctico #11288344 mide 0.140 s / 1680 KB. Son medidas de envíos separados; no se mezclan ni se asignan a revisiones de comentarios. Fuentes didácticos y metadatos de tablas se conservan.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+C++/Go/Java didácticos usan 701 contadores enteros indexados por diámetro 0..700, no 101 casillas con desplazamiento. El dominio fijo da O(701) espacio numérico y añade O(701) inicialización/suma a n entradas. Python didáctico usa Counter con U≤min(n,101) claves, todos los tokens y un slice temporal de n tokens: O(I+U) espacio. Rust didáctico conserva el String completo y 701 contadores usize: O(I+701). Los objetos de Scanner, búferes y entorno se cuentan aparte del estado de grupos. Python optimizado mantiene split completo y 101 frecuencias, O(I+101); Java optimizado usa 101 restos byte y un array compartido de 256 bytes. La respuesta máxima es floor(150/4)=37.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rige la [política común](../../RATING_CRITERIA.md) para todos: primeros 10 o 15% en métricas aplicables, referencia de muestra pequeña y tolerancia de un tick; memoria estrictamente menor que 1024 KB implica solo tiempo. C++, Go y Rust didácticos ya cumplen. Los Accepted históricos de Java/Python optimizados cumplen el umbral numérico, pero los comentarios revisados necesitan Accepted de bytes exactos antes de recuperar cobertura verificada. Las versiones didácticas se conservan por corrección y claridad. La nota histórica del 18 de noviembre de 2026 no fija puestos nuevos: tiempos propios bajo 0.015 s se elevan a ese valor y los rivales bajo 0.015 s se excluyen. No rige admisión separada por mejora del 30%.
 
 ## Soluciones
 
@@ -99,5 +100,5 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1617_implementation_optimized.java](1617_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; 101 byte remainders | AC | 0.078 s | 368 KB | 11327764 |
-| [1617_implementation_optimized.py](1617_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N+101) time; O(I+101) storage | AC | 0.062 s | 660 KB | 11327789 |
+| [1617_implementation_optimized.java](1617_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; 101 byte remainders | AC | 0.078 s | 336 KB | 11333996 |
+| [1617_implementation_optimized.py](1617_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N+101) time; O(I+101) storage | AC | 0.062 s | 724 KB | 11333475 |
