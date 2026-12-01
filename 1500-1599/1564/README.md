@@ -23,6 +23,10 @@ The number k.
 
 The floor number or `Petr lies`.
 
+## Checking
+
+Repository tests compare the complete output after stripping trailing whitespace only. Print the required decimal integer or the exact phrase Petr lies. Leading whitespace, altered internal spacing or extra tokens remain significant.
+
 ## Examples
 
 ### Example 1
@@ -30,13 +34,13 @@ The floor number or `Petr lies`.
 Input:
 
 ```
-4
+6
 ```
 
 Output:
 
 ```
-11
+13
 ```
 
 ### Example 2
@@ -44,7 +48,7 @@ Output:
 Input:
 
 ```
-3
+22
 ```
 
 Output:
@@ -77,6 +81,8 @@ Pitfalls:
 - a count one short of the total at a floor full of ones is a lie
   (test 08).
 
+Both algorithms use O(1) numeric auxiliary state: the binary search stores two bounds and a place counter, and the digit construction stores only its current prefix, residual count and place width. No DP table or recursion stack grows with the number of floors. Let D be the bounded decimal width: binary search uses O(D²) arithmetic work and digit construction O(D), with at most18constructed floor digits under k≤10¹⁸. Rendering a number needs O(D) characters, and whole-input readers retain O(I) input bytes; these are separate from scalar arithmetic state. The native implementations use64-bit values, and Python integers remain bounded by this input range.
+
 ## Optimized solutions
 
 The digit DP constructs the floor from left to right. For each possible next digit, it counts the ones contributed by the whole block of completions and either skips the block or descends into it. A floor can add several ones at once, so the final count must match exactly.
@@ -92,6 +98,12 @@ G++ 13.2 x64 №11321883 · Go 1.14 x64 №11322261 · Java 1.8 №11322262 · P
 Go constructs the floor number one decimal digit at a time, skipping whole blocks by counting the occurrences of the digit one. Go 1.14 x64, submission 11322873. Time 0.015 → 0.031 s, memory 1060 → 316 KB.
 
 Rust reconstructs the floor digit by digit, counting how many ones each skipped decimal prefix contributes. Rust 1.75 x64, submission 11323309. Time 0.015 → 0.031 s, memory 216 → 44 KB.
+
+## Language notes
+
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+
+C++, Python and Rust already have qualifying simple exact-source coverage; Java uses its distinct digit-construction source. Both Python programs are retained because their algorithms differ. Go has no eligible numerical rival; its unchanged simple binary search has an individually revalidated source-bound qualitative approval against C++. The separate Go digit construction keeps its existing unresolved numerical marker: qualitative approval of one source does not establish a rank for another. Every table pair is its own observed Accepted run; smaller memory or one timer tick alone is not a guaranteed computational speedup.
 
 ## Solutions
 

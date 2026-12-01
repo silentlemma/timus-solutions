@@ -23,6 +23,10 @@ El número k.
 
 El número del piso o `Petr lies`.
 
+## Evaluación
+
+Las pruebas comparan toda la salida quitando solo blancos finales. Emita el entero decimal pedido o la frase exacta Petr lies. Blancos iniciales, cambios de espaciado interno o tokens extra son significativos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -30,13 +34,13 @@ El número del piso o `Petr lies`.
 Entrada:
 
 ```
-4
+6
 ```
 
 Salida:
 
 ```
-11
+13
 ```
 
 ### Ejemplo 2
@@ -44,7 +48,7 @@ Salida:
 Entrada:
 
 ```
-3
+22
 ```
 
 Salida:
@@ -80,6 +84,8 @@ Detalles a tener en cuenta:
 - una cuenta uno menor que el total en un piso lleno de unos es mentira
   (prueba 08).
 
+Ambos usan O(1) estado numérico auxiliar: búsqueda con dos cotas y posición decimal, construcción con prefijo, contador residual y anchura. No crece ninguna tabla DP ni pila recursiva con los pisos. Con anchura decimal acotada D, la búsqueda cuesta O(D²) y la construcción O(D); para k≤10¹⁸ se construyen como máximo18dígitos. Representar la respuesta requiere O(D) caracteres y los lectores completos retienen O(I) bytes de entrada, aparte del estado escalar. Los nativos usan64bits y los enteros Python quedan acotados por el rango.
+
 ## Soluciones optimizadas
 
 La programación dinámica de dígitos construye el piso de izquierda a derecha. Para cada dígito candidato cuenta los unos de todo su bloque y decide si saltar el bloque o continuar dentro de él. Un piso puede añadir varios unos de golpe, por lo que el recuento final debe coincidir exactamente.
@@ -95,6 +101,12 @@ G++ 13.2 x64 №11321883 · Go 1.14 x64 №11322261 · Java 1.8 №11322262 · P
 Go construye el número de planta dígito a dígito y salta bloques completos contando las apariciones del dígito uno. Go 1.14 x64, envío 11322873. Tiempo 0,015 → 0,031 s, memoria 1060 → 316 KB.
 
 Rust reconstruye el piso dígito a dígito y cuenta cuántos unos aporta cada prefijo decimal descartado. Rust 1.75 x64, envío 11323309. Tiempo 0,015 → 0,031 s, memoria 216 → 44 KB.
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+
+C++, Python y Rust ya tienen cobertura sencilla exacta que cumple; Java usa su construcción por dígitos distinta. Se conservan ambos Python por algoritmos diferentes. Go no tiene rival numérico elegible: su búsqueda sencilla sin cambios tiene aprobación cualitativa ligada a fuente, revalidada contra C++. La construcción Go separada conserva su marca numérica pendiente; aprobar una fuente no establece puesto para otra. Cada par pertenece a su propio Accepted observado; menos memoria o un tick no garantizan aceleración computacional.
 
 ## Soluciones
 
