@@ -56,6 +56,13 @@ ese número lista todos los primos que se pueden pedir, y cada consulta es
 un índice en la lista. `O(L log log L)` para la criba con `L = 163 842`,
 `O(1)` por consulta.
 
+Las bases conservan O(L) marcas y O(P) valores primos, con P=15000
+primos admitidos: O(L+P) celdas/palabras, con marcas empaquetadas cuando
+corresponda. La criba impar reduce constantes, no orden; C++ compacto
+usa O(L) bits de marcas y 16P bits bajos de primos más dos índices.
+Temporales de cortes Python pueden añadir O(L) bytes. Entrada completa
+y salida acumulada retenidas añaden su espacio de bytes/tokens aparte.
+
 Detalles a tener en cuenta:
 
 - el primer primo es 2, no 1;
@@ -104,16 +111,22 @@ Ejecuciones Accepted correspondientes al código: versión básica 0.031 s / 212
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las cifras siguientes son cambios medidos frente a bases conservadas,
+no una admisión independiente por mejorar 30%. Hoy rigen los
+[criterios compartidos](../../RATING_CRITERIA.md), solo tiempo bajo
+1 MiB y sin meta separada de primer puesto. Los pares y ganancias de
+ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
 
 - `1086_number_theory_optimized.cpp`: reducción de tiempo +51.61%;
   reducción de memoria +30.19%; base: `1086_number_theory.cpp`.
 
-- `1086_number_theory_optimized.go`: reducción de tiempo +0.00%;
+- `1086_number_theory_optimized.go`: reducción de tiempo -1400.00%;
   reducción de memoria +48.87%; base: `1086_number_theory.go`.
+
+Los tiempos Go originales base/optimizado son 0.001 s y 0.015 s: la
+reducción temporal original es -1400.00%. Aplicar el suelo de 0.015 s
+a nuestros tiempos solo para clasificar da reducción normalizada 0%;
+son comparaciones distintas. Se conservan los pares Accepted originales.
 
 - `1086_number_theory_optimized.java`: reducción de tiempo +16.13%;
   reducción de memoria +72.98%; base: `1086_number_theory.java`.

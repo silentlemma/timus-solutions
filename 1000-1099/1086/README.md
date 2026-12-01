@@ -55,6 +55,14 @@ number lists every prime that can be asked for, and each query is an
 index into the list. `O(L log log L)` for the sieve with `L = 163 842`,
 `O(1)` per query.
 
+The bases retain a sieve of O(L) flags and O(P) prime values, where
+P=15000 is the supported prime count. Their algorithmic storage is
+O(L+P) cells/words, with bit-packed flags where the language uses them.
+Odd-only sieves keep the same bound with smaller constants; packed C++
+uses O(L) flag bits and 16P low-prime bits plus two boundary indices.
+Python slice-assignment temporaries can add O(L) bytes. Retained full
+input and accumulated output add their byte/token storage separately.
+
 Pitfalls:
 
 - the first prime is 2, not 1;
@@ -103,16 +111,22 @@ Source-matched Accepted runs: base 0.031 s / 212 KB; this version 0.015 s / 148 
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The figures below are measured changes against retained bases, not
+an independent 30% admission rule. Current admission follows the shared
+[rating criteria](../../RATING_CRITERIA.md), with time only below 1 MiB
+and no separate first-place language target. Earlier run pairs and
+measured gains remain historical evidence; teaching sources are retained.
 
 - `1086_number_theory_optimized.cpp`: time reduction +51.61%; memory
   reduction +30.19%; base: `1086_number_theory.cpp`.
 
-- `1086_number_theory_optimized.go`: time reduction +0.00%; memory
+- `1086_number_theory_optimized.go`: time reduction -1400.00%; memory
   reduction +48.87%; base: `1086_number_theory.go`.
+
+The Go base/optimized raw times are 0.001 s and 0.015 s, so the raw
+time reduction is -1400.00%. Applying the policy floor of 0.015 s to
+our own times gives a normalized reduction of 0%; these are different
+comparisons. Keep the raw paired Accepted measurements unchanged.
 
 - `1086_number_theory_optimized.java`: time reduction +16.13%; memory
   reduction +72.98%; base: `1086_number_theory.java`.
