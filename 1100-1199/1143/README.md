@@ -17,11 +17,23 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then `N` lines with the coordinates of the vertices.
+An integer N with 1<=N<=200, followed by N vertex pairs x_i,y_i.
+Each coordinate has at most three digits after the decimal point.
+Vertices are listed counter-clockwise on a convex polygon (with the
+one- and two-camp boundary cases allowed). Distances are Euclidean:
+sqrt((x_i-x_j)^2+(y_i-y_j)^2).
 
 ## Output
 
 The length of the shortest path, with three decimals.
+
+## Checking
+
+Repository tests use the task-specific `tests/checker.py`. It requires
+one finite number with exactly three decimal places and absolute
+difference at most 0.0011 from the reference length. The tolerance
+is not scaled by the answer size; this is the repository test rule,
+not a claim about an undocumented remote-judge tolerance.
 
 ## Examples
 
@@ -59,6 +71,16 @@ four transitions. Let `at[i]` and `at_end[i]` be the shortest paths over
 the arc that starts at vertex `i`, standing at its first or its last
 vertex. Start with all arcs of length 1 at cost 0, grow them to length
 `N`, and take the smallest value. `O(N²)` time, `O(N)` memory per length.
+
+Rolling DP itself uses O(N) floating-point entries, but this is not
+the complete space of every simple source. Simple Python precomputes
+all N×N pairwise distances: O(N²) live storage plus O(N) points/rows.
+The four native simple sources compute distances when needed and
+use O(N) algorithmic space; retained text/tokens add their I input
+bytes (Java/Python/Rust retain input material). Optimized Python
+uses only adjacent distances and rolling arrays, O(N) numeric state;
+all optimized numeric arrays are linear. No full table of interval
+lengths is kept. All variants still take O(N²) arithmetic work.
 
 Pitfalls:
 
@@ -98,6 +120,8 @@ C++ duplicates the cycle, precomputes adjacent distances and updates the two end
 Rust updates two rows of circular-interval costs in place and keeps the wraparound value before each sweep. Rust 1.75 x64, submission 11323271. Time 0.031 → 0.046 s, memory 288 → 144 KB.
 
 ## Solutions
+
+The earlier qualitative approval of `1143_dp.go` has been individually revalidated against `1143_dp_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 

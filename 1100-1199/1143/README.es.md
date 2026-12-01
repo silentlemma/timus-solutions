@@ -17,11 +17,23 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego `N` líneas con las coordenadas de los vértices.
+Entero N con 1<=N<=200, seguido de N pares x_i,y_i. Cada coordenada
+tiene hasta tres cifras decimales. Los vértices de un polígono convexo
+se dan en sentido antihorario; se permiten los casos frontera de uno
+y dos campamentos. Distancia euclídea:
+sqrt((x_i-x_j)^2+(y_i-y_j)^2).
 
 ## Salida
 
 La longitud del camino más corto, con tres decimales.
+
+## Evaluación
+
+Las pruebas usan `tests/checker.py` específico: un número finito con
+exactamente tres decimales y diferencia absoluta de hasta0.0011
+respecto a referencia. La tolerancia no escala con el resultado;
+es regla del repositorio, no afirmación sobre tolerancia remota
+no documentada.
 
 ## Ejemplos
 
@@ -61,6 +73,16 @@ su primer o en su último vértice. Se empieza con todos los arcos de
 longitud 1 a coste 0, se hacen crecer hasta longitud `N` y se toma el
 menor valor. `O(N²)` en tiempo, `O(N)` de memoria por longitud.
 
+La DP por filas usa O(N) celdas flotantes, pero no es todo el espacio
+de cada base. Python simple precalcula las N×N distancias: O(N²), más
+O(N) puntos/filas. Las cuatro bases nativas calculan distancias cuando
+hacen falta, con O(N) espacio algorítmico; texto/tokens retenidos
+añaden I bytes (Java/Python/Rust guardan material de entrada). Python
+optimizado guarda solo distancias adyacentes y filas, O(N) estado
+numérico; todos los arreglos optimizados son lineales. No se guarda
+una DP completa para todas las longitudes. Todos usan O(N²) trabajo
+aritmético.
+
 Detalles a tener en cuenta:
 
 - dar la vuelta al polígono no siempre es lo mejor: en un polígono largo
@@ -83,6 +105,8 @@ en un arco corto.
   decimal sea un punto.
 
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1143_dp.go` se ha revalidado individualmente frente a `1143_dp_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 Go actualiza in situ los dos arreglos de programación dinámica por arcos. Guarda el primer par de valores antes de cada pasada para que la última actualización aún pueda usar los datos del arco anterior. El envío 11317228 usó 948 KB y tardó 0,046 s frente a 1856 KB y 0,031 s en la base.
 
