@@ -22,6 +22,10 @@ La palabra S1 en una línea.
 
 La palabra S1S2.
 
+## Comprobación
+
+Comparación exacta (`judging: exact`): coinciden mayúsculas y caracteres internos; se ignora el espacio final. La salida debe ser el palíndromo más corto obtenido al añadir una palabra no vacía.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -97,7 +101,7 @@ adición más corta.
 
 ## Soluciones optimizadas
 
-`1354_strings_optimized.py`. Conserva KMP de bytes: prefijos de la palabra invertida y emparejamiento con la cola propia de la original. Excluir el primer byte obliga extensión no vacía incluso si ya era palíndromo. Celdas de lista nativa sustituyen array("H"), evitando conversión short-int; compromiso de velocidad/almacenamiento, no tabla de 16 bits. Añade el sufijo invertido pendiente. O(N) tiempo/espacio, conserva construcción legible.
+`1354_strings_optimized.py`. Ambos Python ya usan listas nativas para longitudes de prefijo. La base lee texto y construye reverse(T) + `#` + T; la rápida lee bytes, calcula la tabla sólo de reverse(S1), empareja la cola propia y añade el sufijo invertido pendiente. Omitir el primer byte obliga extensión no vacía incluso en palíndromos. O(N) tiempo y espacio; conserva la construcción legible.
 
 Accepted exacto CPython 3.12 #11326670: 0.078 s / 892 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 1/69, memoria 1/69. Por debajo de 1024 KB, admisión estricta solo por tiempo.
 
@@ -135,10 +139,9 @@ una palabra de hasta 10 000 letras, y la respuesta se escribe con un
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Estas medidas emparejadas describen cambios observados, sin exigir una mejora universal del 30%. Python reduce tiempo un 28.4% y memoria un 26.6%; las demás reducciones siguientes corresponden a sus propias bases. Se conservan fuentes sencillas. Una reducción negativa indica mayor coste.
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): sólo memoria estrictamente menor que 1024 KB excluye comparación de memoria; exactamente 1024 KB requiere ambas métricas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo. Python rápido cumple tiempo 1/69; Java 16/110 cumple el corte del 15% de 17. Sus bases didácticas incumplen. C++ base/rápido cumple tiempo 1/114. Go tiene tres rivales exactos; la tercera referencia da límites 0.8625 s / 9531.20 KB para la base: ambos cumplen y Go rápido bajo 1024 KB sólo necesita tiempo. Rust tiene un rival exacto: 0.031 s / 336 KB cumple el límite temporal 0.062 s. Sin primer puesto separado ni admisión por mejora.
 
 - `1354_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
   memoria +67.68%; base: `1354_strings.cpp`.

@@ -21,6 +21,10 @@ The word S1 on one line.
 
 The word S1S2.
 
+## Checking
+
+Exact comparison (`judging: exact`): case and internal characters must match; trailing whitespace is ignored. The output must be the shortest palindrome formed by appending a nonempty word.
+
 ## Examples
 
 ### Example 1
@@ -95,7 +99,7 @@ checked for being palindromes with no shorter addition.
 
 ## Optimized solutions
 
-`1354_strings_optimized.py`. Keep byte KMP: build the prefix function of the reversed word, then match against the proper tail of the original word. Excluding its first byte forces a nonempty extension even when it is already a palindrome. Native list cells replace array("H") prefix entries to avoid repeated short-to-int conversion; this is a speed/storage tradeoff, not a 16-bit table. Append the unmatched reversed suffix. O(N) time and space; the readable construction remains.
+`1354_strings_optimized.py`. Both Python files already use native lists for prefix lengths. The base reads text and builds reverse(T) + `#` + T. The optimized version reads bytes, builds the prefix table for reverse(S1) alone, matches only the proper tail, and appends the unmatched reversed suffix. Skipping the first byte ensures a nonempty extension even for a palindrome. O(N) time and space; the readable construction remains.
 
 Exact-source CPython 3.12 Accepted #11326670: 0.078 s / 892 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 1/69, memory rank 1/69. Below 1024 KB, strict admission uses time only.
 
@@ -131,10 +135,9 @@ without building it as a string: {1354_strings_optimized.java}.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+These paired measurements describe observed changes, without a universal 30% gain requirement. Python improves time by 28.4% and memory by 26.6%; other measured reductions below remain paired with their own bases. Simple sources remain. Negative reduction means increased cost.
+
+Qualification uses the shared [criteria](../../RATING_CRITERIA.md): only memory strictly below 1024 KB excludes memory comparison. Exactly 1024 KB requires both metrics; exclude rival times below 0.015 s and floor only our own. Python fast time 1/69 passes; Java fast 16/110 passes the top-15% cutoff 17. Their teaching bases do not pass. C++ base/fast time 1/114 passes. Go has three exact-compiler rivals, third-reference limits 0.8625 s / 9531.20 KB for the base; both pass, and fast Go below 1024 KB needs only time. Rust has one exact-compiler rival: its own 0.031 s / 336 KB passes the 0.062 s time limit. No first-place or improvement-based admission is required.
 
 - `1354_strings_optimized.cpp`: time reduction +0.00%; memory reduction
   +67.68%; base: `1354_strings.cpp`.
