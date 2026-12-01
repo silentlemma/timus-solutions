@@ -8,7 +8,7 @@ Problema original de Dmitry Filimonenkov, del Tercer Concurso Individual de Prog
 
 ## Tarea
 
-Hay `N ≤ 10²⁵⁰` piedras. Dos jugadores retiran por turnos una potencia de
+Hay `1 ≤ N ≤ 10²⁵⁰` piedras. Dos jugadores retiran por turnos una potencia de
 dos (1, 2, 4, 8, …) de piedras; gana quien se lleva la última. Hay que
 decir quién gana con juego perfecto y, si es el primero, el menor número
 de piedras que puede tomar en la primera jugada sin perder la victoria.
@@ -17,7 +17,9 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N`, con hasta 251 dígitos.
+Una línea con entero decimal positivo N, 1<=N<=10²⁵⁰, hasta
+251 cifras. La cota numérica sigue aplicándose: no se admite
+cualquier entero de 251 cifras.
 
 ## Salida
 
@@ -34,14 +36,14 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-8
+25
 ```
 
 Salida:
 
 ```
 1
-2
+1
 ```
 
 ## Solución
@@ -55,6 +57,15 @@ entre 3; si no, gana el primero, y la menor jugada ganadora es `N mod 3`,
 porque ninguna otra jugada de 1 o 2 deja un múltiplo de 3. `N mod 3` es la
 suma de dígitos módulo 3. `O(dígitos)`.
 
+Sea D el número de cifras. Todas las bases guardan la cadena:
+O(D) memoria de entrada y O(1) estado. Java crea además char[],
+también O(D). C++/Java/Rust por flujo mantienen O(1) estado y
+búferes acotados del entorno. Python de suma de bytes retiene
+la entrada: O(D) para la línea indicada, u O(I) contando espacios
+extra en I bytes. Todos procesan cifras en O(D); leer blancos
+adicionales cuesta O(I). No construyen el entero enorme. La suma
+de cifras no supera 9·251=2259, sin desbordar acumuladores nativos.
+
 Detalles a tener en cuenta:
 
 - `N` tiene hasta 251 dígitos, así que un entero de 64 bits no basta;
@@ -66,11 +77,13 @@ todo `N` hasta 399.
 
 ## Soluciones optimizadas
 
-Las soluciones optimizadas (C++, Java) suman las cifras una a una a
-medida que las leen con `getchar` y `System.in.read`, sin guardar el
-número como cadena, y escriben la breve respuesta byte a byte. C++:
-88 KB en lugar de 384 KB, con el mismo tiempo; Java: 0.093 s en lugar de
-0.125 s y 328 KB en lugar de 1568 KB.
+C++/Java por flujo suman cifras al leer con getchar/System.in.read
+y emiten sin guardar la cadena numérica. Los Accepted emparejados
+C++ son 0.015 s / 384 KB → 0.031 s / 88 KB: menor memoria medida
+pero mayor tiempo, no tiempo igual ni aceleración demostrada.
+Java pasa de 0.125 s / 1568 KB a 0.093 s / 328 KB. El ruido y
+arranque impiden considerar un tic prueba de mejora algorítmica.
+Se conservan las fuentes sencillas.
 
 `1180_games_optimized.py`. Conserva la clasificación del juego de potencias de dos por N módulo tres. Resto cero pierde; en otro caso quitar ese resto, una o dos piedras, es la menor jugada ganadora. Procesa los D dígitos sin convertir el número enorme completo a entero. Suma directamente los códigos de los bytes: el cero ASCII vale 48, divisible por tres, y el resto no cambia. Aún guarda la cadena de bytes: tiempo O(D) y almacenamiento de entrada O(D). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
@@ -82,13 +95,30 @@ Frente a `1180_games.rs`: tiempo 0.015 s → 0.031 s; memoria 212 KB → 56 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La
+caché ligada a fuentes excluye nuestras entregas y rivales bajo
+0.015 s; nuestros tiempos menores se comparan como 0.015 s. Se
+prefieren compiladores actuales; si no hay rivales, todas las
+versiones del lenguaje. Top-10/top-15% normalmente; con 1–10
+rivales exactos se compara referencia con margen temporal mayor
+entre 15% y un tic. Bajo 1024 KB solo tiempo, si no ambas.
+Bases C++/Python/Rust y Go, más Java optimizado, cumplen. Java
+básico sigue didáctico sin estrella. No hay requisito separado
+de primer puesto ni de ganancia del 30%.
 
-`1180_games_optimized.py`: puesto de tiempo 64/77 y de memoria 3/77 en esta muestra comparable.
+`1180_games_optimized.py`: el grupo moderno guardado mezcla
+CPython 3.12 y PyPy 3.10. Tiempo 64/77 frente a 2/77 de la base
+CPython, por lo que no cumple. A 236 KB memoria 3/77 solo describe.
+La comparación cambia intérprete y no aísla os._exit. C++ con
+asterisco también falla tiempo 103/119; su base apta cubre C++
+sin duplicados.
 
-`1180_games_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+`1180_games_optimized.rs`: la cohorte numérica guardada no tiene
+rivales Rust 1.75 y recurre a un rival Rust 1.9. Tiempo 2/2 cumple
+el top-10 ordinario; a 56 KB no se evalúa memoria. Es clasificación
+conocida por recurso a otras versiones, no excepción por mejora
+ni regla pequeña del compilador exacto. Son observaciones de caché
+histórica, no una nueva descarga de puestos.
 
 ## Soluciones
 

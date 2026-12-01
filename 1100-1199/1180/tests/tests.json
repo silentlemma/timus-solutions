@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1180_games.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "eight stones, taking two leaves six" },
+    { "name": "01", "example": true, "note": "own pile of twenty-five, smallest winning move leaves twenty-four" },
     { "name": "02", "note": "one stone" },
     { "name": "03", "note": "two stones, taken at once" },
     { "name": "04", "note": "three stones, the second player wins" },
