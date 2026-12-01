@@ -32,10 +32,7 @@ orden.
 
 ## Evaluación
 
-Un comprobador verifica que las parejas usan cada llegada y salida una
-vez y que todas las duraciones están permitidas; `Liar` solo se acepta
-si no existe asignación. Se acepta cualquier asignación válida en
-cualquier orden.
+El checker valida directamente una explicación positiva: cada entrada y salida se usa una vez y toda duración es positiva y permitida. Para `Liar`, busca independientemente un emparejamiento perfecto mediante filas de bits y caminos aumentantes ordinarios. El archivo esperado no decide la factibilidad, por lo que también se rechaza un `Liar` almacenado o generado incorrectamente. Se acepta cualquier asignación válida y orden de pares. `python tests/checker.py --self-test` prueba exhaustivamente emparejamientos pequeños, límites de duración, respuestas incorrectas y archivos esperados deliberadamente erróneos.
 
 ## Ejemplos
 
@@ -111,7 +108,7 @@ Una fase cuesta `O(E+V)`: BFS recorre el grafo y los cursores DFS
 examinan cada arista como máximo una vez. Al agotar caminos mínimos
 aumenta su longitud. Después de `O(sqrt V)` fases los caminos son
 largos; al ser disjuntos en vértices, quedan como máximo `O(sqrt V)`
-aumentos. Se obtiene la cota estándar `O(E sqrt V)`.
+aumentos. Se obtiene la cota estándar `O((E+V) sqrt V)`.
 
 ### Un criterio local no basta
 
@@ -123,8 +120,8 @@ decisiones anteriores.
 ### Complejidad
 
 Como máximo 500 vértices por lado y 250000 aristas. Construir el grafo
-cuesta `O(n²)`; emparejar, `O(E sqrt V)`. Total `O(n² sqrt n)` tiempo y
-`O(n²)` memoria en los cinco lenguajes. Cada llamada recursiva avanza
+cuesta `O(n²)`; emparejar, `O((E+V) sqrt V)`. Total `O(n² sqrt n)` tiempo y
+`O(n²)` memoria para las cinco bases Hopcroft–Karp de grafo explícito. Cada llamada recursiva avanza
 una capa izquierda, con profundidad máxima 500. Las diferencias caben en
 32 bits con signo; Rust también usa tiempos de 64 bits.
 
@@ -136,11 +133,15 @@ fase y actualizar ambas parejas al aumentar.
 
 La versión didáctica en C++ construye el mismo grafo de duraciones y busca un camino aumentante por entrada. DFS toma una salida permitida si está libre o intenta reasignar su pareja actual a otra salida. Cada búsqueda visita cada salida como máximo una vez. Si no hay camino, las entradas procesadas ya no se pueden emparejar todas y el registro completo es imposible. Las parejas finales reconstruyen las visitas. Con V entradas y E aristas, tiempo O(V² + VE) y espacio O(V + E).
 
+## Notas por lenguaje
+
+Las cinco bases Hopcroft–Karp guardan listas de adyacencia explícitas; el C++ didáctico adicional busca un camino aumentante ordinario por entrada. C++ y Go usan tiempos enteros, Java usa int, Python enteros exactos y Rust i64. Las diferencias caben en 32 bits con signo. El Go implícito también calcula e+a y e+b, como máximo 2×10^9. Sus índices uint16 y parejas/distancias int16 cubren hasta 500 visitantes y el marcador −1. Rust optimizado guarda destinos en u16, pero conserva índices de matching usize. Cada búsqueda recursiva pasa por vértices izquierdos distintos y tiene profundidad máxima 500. Python y Rust ordinario conservan toda la entrada; Rust optimizado lee bloques acotados, pero guarda registros, grafo y respuesta. Estos cambios de E/S no alteran el algoritmo de emparejamiento.
+
 ## Soluciones optimizadas
 
-Go conserva Hopcroft–Karp sin listas de adyacencia densas. Entradas y salidas ya ordenadas; para entrada e, índices permitidos forman e<x≤e+b y x≥e+a. Tres punteros monótonos hallan todos los límites linealmente. BFS y cursores DFS recorren primer intervalo, saltan hueco prohibido y recorren segundo. Son exactamente las aristas explícitas: misma prueba de caminos aumentantes mínimos. Hasta500 visitantes permiten uint16 para índices e int16 para parejas y distancias con−1. Cola reutilizada, sin listas de registros/resultado ni fmt; sumas de umbrales≤2×10^9 caben en int32. V visitantes y E aristas implícitas: O(E sqrt V) para matching, O(n) preparación y O(V+n) espacio en lugar de O(E+V). Cantidades desiguales fallan y duraciones son positivas y permitidas. Se conservan grafos sencillos; otros cuatro lenguajes reutilizan bases admitidas.
+Go conserva Hopcroft–Karp sin listas de adyacencia densas. Entradas y salidas ya ordenadas; para entrada e, índices permitidos forman e<x≤e+b y x≥e+a. Tres punteros monótonos hallan todos los límites linealmente. BFS y cursores DFS recorren primer intervalo, saltan hueco prohibido y recorren segundo. Son exactamente las aristas explícitas: misma prueba de caminos aumentantes mínimos. Hasta500 visitantes permiten uint16 para índices e int16 para parejas y distancias con−1. Cola reutilizada, sin listas de registros/resultado ni fmt; sumas de umbrales≤2×10^9 caben en int32. V visitantes y E aristas implícitas: O((E+V) sqrt V) para matching, O(n) preparación y O(V+n) espacio en lugar de O(E+V). Cantidades desiguales fallan y duraciones son positivas y permitidas. Se conservan las versiones sencillas significativas de grafo explícito; los demás lenguajes usan los fuentes que cumplen los criterios descritos abajo.
 
-Las implementaciones base aceptadas [1997_matching.cpp](1997_matching.cpp), [1997_matching.java](1997_matching.java), [1997_matching.py](1997_matching.py), [1997_matching.rs](1997_matching.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Las bases conservadas de C++ y Java cubren el conjunto rápido sin copias. En la auditoría guardada, C++ #11292418 (0.015 s, 772 KB) cumple con puesto temporal 1/36, sin comparar memoria por ser menor de 1024 KB; Java #11328331 (0.109 s, 1116 KB) cumple ambas clasificaciones ordinarias: tiempo 2/13 y memoria 1/13. Python #11292420 (0.109 s, 4532 KB) cumple la comparación de muestra pequeña del compilador exacto: cinco rivales seleccionan el tercer resultado #11139161 (0.234 s, 4756 KB), con límites de 0.26910 s y 5469.40 KB. Rust usa la versión optimizada independiente #11328976 (0.031 s, 396 KB): solo se compara tiempo y cumple el límite de 0.046 s que contempla los ticks frente al único rival del mismo compilador #10854323 (0.031 s). Rust sencillo #11292422 (0.015 s, 1656 KB) es correcto, pero supera el límite de memoria de 377.20 KB de ese rival y no cubre el conjunto rápido. Go dispone de la versión implícita indicada abajo. Se conservan todos los números Accepted y sus mediciones.
 
 ### Nuevas versiones aceptadas
 
@@ -167,5 +168,5 @@ Accepted #11328976 (Rust 1.75 x64): **0.031 s / 396 KB**. Comparación archivada
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1997_matching_optimized.go](1997_matching_optimized.go) | Go 1.14 x64 | matching | O(E sqrt V) | AC | 0.015 s | 928 KB | 11315782 |
+| [1997_matching_optimized.go](1997_matching_optimized.go) | Go 1.14 x64 | matching | O(n + (E+V) sqrt V) | AC | 0.015 s | 928 KB | 11315782 |
 | [1997_matching_implementation_optimized.rs](1997_matching_implementation_optimized.rs) | Rust 1.75 x64 | matching, implementation | O(n^2 sqrt n) | AC | 0.031 s | 396 KB | 11328976 |
