@@ -88,6 +88,16 @@ queda de la primera lista y `down[j]` el mayor de la segunda. Se compara
 Cuando un puntero sale de su lista, no hay par. Cada paso descarta un
 número: `O(N_1 + N_2)`.
 
+Las bases de dos punteros almacenan ambas listas: `O(N_1 + N_2)` posiciones
+enteras. C++, Go, Java y Rust optimizados leen la segunda como flujo y
+guardan solo `O(N_1)` enteros estrechos más búferes fijos. Python sencillo
+guarda datos de entrada/listas y el conjunto de complementos:
+`O(N_1 + N_2)` posiciones enteras, más preparación según `I` bytes de
+entrada; Rust sencillo también conserva la cadena de entrada. Python
+optimizado usa `O(U)` bytes para `U = 65536` valores de 16 bits con signo,
+más la línea actual. Inicializar el mapa da `O(N_1 + N_2 + U)` operaciones
+deterministas, sin promedio de tabla hash.
+
 **Hash.** Se meten `10000 - b` para cada `b` de la segunda lista en un
 conjunto y se comprueba si algún número de la primera está en él; también
 es lineal en promedio y no necesita el orden.
@@ -159,7 +169,9 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 ## Notas por lenguaje
 
 - **C++**, **Go**, **Java**, **Rust**: dos punteros.
-- **Python**: una intersección de conjuntos, que corre a velocidad de C.
+- **Python**: la base usa intersección de conjuntos. La optimizada lee
+  líneas como flujo y consulta un mapa de bytes de dominio fijo en bucles
+  Python; no realiza una intersección de conjuntos.
 
 ## Soluciones
 
@@ -180,5 +192,5 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 | [1021_two_pointers_optimized.cpp](1021_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(N1 + N2) | AC | 0.015 s | 208 KB | 11304533 |
 | [1021_two_pointers_optimized.go](1021_two_pointers_optimized.go) | Go 1.14 x64 | two_pointers | O(N1 + N2) | AC | 0.031 s | 1120 KB | 11304534 |
 | [1021_two_pointers_optimized.java](1021_two_pointers_optimized.java) | Java 1.8 | two_pointers | O(N1 + N2) | AC | 0.078 s | 492 KB | 11304535 |
-| [1021_hashing_optimized.py](1021_hashing_optimized.py) | Python 3.12 x64 | hashing | O(N1 + N2) on average | AC | 0.109 s | 496 KB | 11304537 |
+| [1021_hashing_optimized.py](1021_hashing_optimized.py) | Python 3.12 x64 | hashing | O(N1 + N2 + U), U = 65536 | AC | 0.109 s | 496 KB | 11304537 |
 | [1021_two_pointers_optimized.rs](1021_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(N1 + N2) | AC | 0.015 s | 284 KB | 11304536 |

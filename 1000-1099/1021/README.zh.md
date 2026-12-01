@@ -80,6 +80,14 @@ NO
 
 当某个指针越过列表末尾时，不存在这样的一对。每一步排除一个数：`O(N_1 + N_2)`。
 
+教学双指针版本保存两个列表，占 `O(N_1 + N_2)` 个整数位置。优化 C++、
+Go、Java、Rust 流式读取第二列表，只保存 `O(N_1)` 个窄整数及固定输入输出
+缓冲。简单 Python 保存列表和补数集合，占 `O(N_1 + N_2)` 个整数位置，
+准备输入另与输入字节长度 `I` 成正比；简单 Rust 也保留输入字符串。优化
+Python 对 `U = 65536` 个有符号 16 位值使用 `O(U)` 字节标记，另需当前
+输入行。计入位图初始化，其确定性时间为 `O(N_1 + N_2 + U)`，不依赖
+哈希表的平均情况。
+
 **哈希。** 把第二个列表中每个 `b` 对应的 `10000 - b` 放入集合，检查第一个列表中是否有数在其中——平均
 同样是线性的，也不需要有序。
 
@@ -132,7 +140,8 @@ NO
 ## 各语言说明
 
 - **C++**、**Go**、**Java**、**Rust**：双指针。
-- **Python**：集合求交，以 C 的速度运行。
+- **Python**：简单源码使用集合交集；优化源码流式读取行，在 Python
+  循环中查询固定值域的字节位图，并不进行集合交集。
 
 ## 题解代码
 
@@ -153,5 +162,5 @@ NO
 | [1021_two_pointers_optimized.cpp](1021_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(N1 + N2) | AC | 0.015 s | 208 KB | 11304533 |
 | [1021_two_pointers_optimized.go](1021_two_pointers_optimized.go) | Go 1.14 x64 | two_pointers | O(N1 + N2) | AC | 0.031 s | 1120 KB | 11304534 |
 | [1021_two_pointers_optimized.java](1021_two_pointers_optimized.java) | Java 1.8 | two_pointers | O(N1 + N2) | AC | 0.078 s | 492 KB | 11304535 |
-| [1021_hashing_optimized.py](1021_hashing_optimized.py) | Python 3.12 x64 | hashing | O(N1 + N2) on average | AC | 0.109 s | 496 KB | 11304537 |
+| [1021_hashing_optimized.py](1021_hashing_optimized.py) | Python 3.12 x64 | hashing | O(N1 + N2 + U), U = 65536 | AC | 0.109 s | 496 KB | 11304537 |
 | [1021_two_pointers_optimized.rs](1021_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(N1 + N2) | AC | 0.015 s | 284 KB | 11304536 |
