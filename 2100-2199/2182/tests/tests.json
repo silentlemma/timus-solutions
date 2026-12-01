@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "2182_dp_combinatorics.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own n=2 descending query order exposes the actual box range, counts 1,2,3" },
     { "name": "02", "note": "n = 1: the only bottle stays alone" },
     { "name": "03", "note": "n = 2: box 1 collects from 2 and from the bottle of 3 via 2" },
     { "name": "04", "note": "n = 60: the largest counts, still within 64 bits" },
