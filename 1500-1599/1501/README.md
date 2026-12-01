@@ -27,7 +27,7 @@ The 2N digits, or "Impossible". Any fitting order is accepted.
 
 ## Checking
 
-Accept any interleaving that uses both source strings in order and respects the balance restriction at every prefix.
+The checker accepts the sole token `Impossible` exactly when the reference says no feasible order exists; it rejects that token when a solution exists. Otherwise it requires one token of exactly 2N digits 1/2, never takes a card from an exhausted source, consumes each source in order and keeps the red/black count difference at most one after every move. Any such witness is accepted; the reference move sequence need not match.
 
 ## Examples
 
@@ -36,15 +36,15 @@ Accept any interleaving that uses both source strings in order and respects the 
 Input:
 
 ```
-4
-0011
-0110
+5
+10100
+11010
 ```
 
 Output:
 
 ```
-22121112
+1111122222
 ```
 
 ### Example 2
@@ -52,9 +52,9 @@ Output:
 Input:
 
 ```
-4
-1100
-1100
+5
+11100
+11000
 ```
 
 Output:
@@ -72,6 +72,8 @@ state is allowed when that is −1, 0 or 1. A state is reachable when it
 is allowed and the state above or to the left of it is reachable;
 (0, 0) starts. If (N, N) is reachable, walk back from it, taking any
 reachable predecessor, and read the moves backwards. `O(N²)`.
+
+Auxiliary space differs by implementation. The native simple versions retain O(N²) reachability cells, O(N) balance prefixes and the O(N) output path. Python stores N+1 rows as arbitrary-precision bitsets; together with its balance masks their payload is O(N²) bits, plus O(N) objects/prefix entries and output, not O(N) total bytes. Big-integer operations are not constant-time for unbounded N; O(N²) remains a conservative bound. The divide-and-conquer native variants reuse two frontier arrays, balance arrays and an output path, linear in supported capacity, with O(log N) recursion frames. C++/Go/Java reserve their 1000-card maximum upfront; Rust sizes arrays to N. Recursion retains only a split column before reusing the buffers, so there is no full matrix at every level. Total reconstruction work stays O(N²); full-input readers add I input bytes.
 
 Pitfalls:
 
@@ -93,7 +95,11 @@ Keep the balance-grid DP, but reconstruct a valid path by divide and conquer. Co
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+Current admission and rating markers follow the shared [rating criteria](../../RATING_CRITERIA.md) for every language family: top ten or top 15% in the applicable cohort, comparing only time when our memory is below 1024 KB. For one to ten same-compiler peers the specified robust-reference, relative and timer-tick rules replace rank; an empty eligible cohort proves no numerical rank. Current-compiler selection, same-language fallback and separate qualitative review follow that policy, not the old filters below. Every current measurement requires its own exact-source Accepted. The following old snapshot numbers are historical observations, not current qualification claims.
+
+Current exact-source coverage can use the simple files for all five families, including `1501_dp.java`. The retained `1501_dp_optimized.java` has lower memory but misses the current time criterion, so its star remains; it is not the current covering source. The old snapshot labels and ranks below are historical metadata and do not override this source-specific assessment.
+
+Historical comparison profile, now superseded: the November 2026 snapshot used top 15% or top ten in both time and memory for C++, and first place in both for the other families. Ties shared a place. Its empty-sample labels were bookkeeping only and prove no competitive performance. Read the saved ranks below under that historical profile.
 
 - C++: preferred teaching base `1501_dp.cpp`; covering source `1501_dp_optimized.cpp`; time/memory places 1/1, other-author entries 61/61.
 

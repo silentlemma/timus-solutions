@@ -27,7 +27,7 @@ Las 2N cifras o «Impossible». Se acepta cualquier orden válido.
 
 ## Evaluación
 
-Se acepta cualquier intercalación que mantenga el orden de ambas cadenas y el balance en cada prefijo.
+El verificador acepta el único token `Impossible` exactamente cuando la referencia declara que no existe orden válido; lo rechaza si hay solución. En otro caso exige un token de exactamente 2N cifras 1/2, sin sacar de una pila agotada, respetando el orden interno y con diferencia rojo/negro máxima de uno tras cada movimiento. Cualquier testigo válido sirve, sin coincidir con la secuencia de referencia.
 
 ## Ejemplos
 
@@ -36,15 +36,15 @@ Se acepta cualquier intercalación que mantenga el orden de ambas cadenas y el b
 Entrada:
 
 ```
-4
-0011
-0110
+5
+10100
+11010
 ```
 
 Salida:
 
 ```
-22121112
+1111122222
 ```
 
 ### Ejemplo 2
@@ -52,9 +52,9 @@ Salida:
 Entrada:
 
 ```
-4
-1100
-1100
+5
+11100
+11000
 ```
 
 Salida:
@@ -73,6 +73,8 @@ Un estado es alcanzable si es válido y lo es el estado de encima o el
 de la izquierda; (0, 0) es el inicio. Si (N, N) es alcanzable, se
 vuelve desde él tomando cualquier predecesor alcanzable y se leen los
 movimientos al revés. `O(N²)`.
+
+La memoria auxiliar depende del archivo. Los sencillos nativos guardan O(N²) celdas alcanzables, O(N) prefijos de balance y una ruta O(N). Python guarda N+1 filas como enteros-bitset; junto con máscaras de balance son O(N²) bits, más O(N) objetos/prefijos y salida, no O(N) bytes totales. Las operaciones de enteros grandes no son constantes para N ilimitado; O(N²) sigue siendo cota temporal conservadora. Los nativos de divide y vencerás reutilizan dos fronteras, balances y ruta, lineales en capacidad, más O(log N) marcos recursivos. C++/Go/Java reservan 1000 cartas; Rust dimensiona con N. Solo se conserva la columna de corte antes de reutilizar búferes, sin matriz por nivel. El trabajo total es O(N²); lectores completos añaden I bytes.
 
 Detalles a tener en cuenta:
 
@@ -96,7 +98,11 @@ Se conserva la DP de la rejilla de balances y se reconstruye por división y con
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+La admisión y las marcas actuales siguen los [criterios comunes](../../RATING_CRITERIA.md) para todas las familias: diez primeros o 15% superior del grupo aplicable, comparando solo tiempo cuando nuestra memoria es inferior a 1024 KB. Con uno a diez rivales del mismo compilador, las reglas especificadas de referencia robusta, tolerancia relativa y tick sustituyen al puesto; un grupo elegible vacío no demuestra un rango numérico. La elección de compiladores actuales, el respaldo en el mismo lenguaje y la revisión cualitativa separada siguen esa política, no los filtros antiguos de abajo. Cada medición actual exige Accepted del código exacto. Los números antiguos siguientes son observaciones históricas, no afirmaciones de admisión actual.
+
+La cobertura actual exacta puede usar los archivos sencillos de las cinco familias, incluido `1501_dp.java`. El conservado `1501_dp_optimized.java` consume menos memoria pero no cumple el tiempo actual: conserva asterisco y no es la fuente que cubre actualmente. Las etiquetas y puestos antiguos siguientes son metadatos históricos y no sustituyen esta evaluación por archivo.
+
+Perfil histórico ya sustituido: la instantánea de noviembre de 2026 exigía para C++ el 15% superior o los diez primeros en tiempo y memoria, y para las demás familias el primer puesto en ambas métricas. Los empates compartían puesto. Las etiquetas de muestras vacías eran solo contabilidad y no demostraban rendimiento competitivo. Los puestos guardados de abajo pertenecen a ese perfil histórico.
 
 - C++: base didáctica preferida `1501_dp.cpp`; versión que cubre `1501_dp_optimized.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 61/61.
 
