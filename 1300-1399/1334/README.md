@@ -26,6 +26,13 @@ the odd lines and black's on the even ones.
 
 The number of the losing move, or `Draw`.
 
+## Checking
+
+Token comparison (`judging: tokens`): the first losing move number,
+or the exact case-sensitive token `Draw` if no capture ever becomes
+possible. Whitespace is ignored. A capture by either color counts,
+including a backward capture or one available to the mover.
+
 ## Examples
 
 ### Example 1
@@ -93,13 +100,22 @@ Pitfalls:
 
 ## Optimized solutions
 
-Go and Rust check only triples affected by the new checker. Before a nonterminal move there is no capture anywhere. An unchanged triple cannot become a capture, and the newly occupied square cannot be an empty landing square. Thus the new checker is either the attacker or the captured middle checker. For each of four diagonal offsets d, require an opponent at cell+d; a capture exists if cell+2d is empty (new attacker) or cell−d is empty (new middle). This detects either player’s opportunity, including backward captures. A two-cell wall frame turns the8×8 board into a144-byte array; wall255 matches neither checker color nor empty, and every two-step access stays inside. Alternate colors, accept ASCII upper/lowercase files and report the first losing move or Draw. For M placements time O(M) instead of rescanning the board each time; extra space is fixed. Go reads through standard handles into a 64-byte buffer and formats the move into a three-byte array. Rust uses bounded C-runtime I/O. All full-scan simple programs remain; C++/Java/Python reuse admitted bases.
+Go and Rust check only triples affected by the new checker. Before a nonterminal move there is no capture anywhere. An unchanged triple cannot become a capture, and the newly occupied square cannot be an empty landing square. Thus the new checker is either the attacker or the captured middle checker. For each of four diagonal offsets d, require an opponent at cell+d; a capture exists if cell+2d is empty (new attacker) or cell−d is empty (new middle). This detects either player’s opportunity, including backward captures. A two-cell wall frame turns the8×8 board into a144-byte array; wall255 matches neither checker color nor empty, and every two-step access stays inside. Alternate colors, accept ASCII upper/lowercase files and report the first losing move or Draw. For M placements time O(M) instead of rescanning the board each time; extra space is fixed. Go reads through standard handles into a 64-byte buffer and formats the move into a three-byte array. Rust uses bounded C-runtime I/O. All full-scan simple programs remain; C++/Python reuse admitted bases; Java uses its separate buffered-input variant.
 
 The accepted Rust 1.75 x64 run takes 0.062 s versus 0.046 s for the base and uses 60 KB versus 208 KB.
 
 The accepted Go 1.14 x64 run takes 0.031 s versus 0.015 s for the base and uses 276 KB versus 1036 KB.
 
-The accepted base implementations [1334_simulation.cpp](1334_simulation.cpp), [1334_simulation.java](1334_simulation.java), [1334_simulation.py](1334_simulation.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Under the saved [criteria](../../RATING_CRITERIA.md), C++ reuses its
+base at time rank 1/26; Python reuses its base with five exact-version
+rivals and a third-reference time limit of 0.109 s. Both use less than
+1024 KB, so only time counts. Java is covered by
+[1334_simulation_optimized.java](1334_simulation_optimized.java),
+Accepted #11328640 `0.093 s / 420 KB`: ten exact-version rivals,
+third-reference time limit 0.12535 s. The teaching Java base
+`0.140 s / 1596 KB` does not pass its two required limits
+`0.12535 s / 526.70 KB`; it remains as a simple implementation.
+Reuse qualifying bases without identical copies.
 
 ### Accepted source update
 

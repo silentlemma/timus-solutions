@@ -27,6 +27,13 @@ de las blancas en las líneas impares y las de las negras en las pares.
 
 El número de la jugada perdedora o `Draw`.
 
+## Evaluación
+
+Comparación de tokens (`judging: tokens`): número de la primera
+jugada perdedora o el token exacto `Draw` si nunca aparece captura.
+Importan mayúsculas, no espacios. Cuenta una captura de cualquier
+color, incluso hacia atrás o disponible para quien acaba de mover.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -94,13 +101,22 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Go/Rust inspeccionan solo ternas afectadas por la ficha nueva. Antes de una jugada no terminal no existe captura; una terna intacta no cambia y la casilla recién ocupada no puede ser destino vacío. La nueva ficha es atacante o central capturada. Para cuatro diagonales d, exigir rival en cell+d y vacío en cell+2d (nuevo atacante) o cell−d (nuevo centro). Incluye oportunidades de ambos y direcciones hacia atrás. Marco de dos celdas da144 bytes para8×8, pared255 distinta de colores/vacío y accesos de dos pasos seguros. Alternar colores, aceptar letras mayúsculas/minúsculas, primer paso perdedor o Draw. M jugadas cuestan O(M), con espacio fijo. Go lee por los descriptores estándar en un búfer de 64 bytes y escribe la jugada desde un arreglo de tres bytes. Rust usa E/S de C. Se conservan escaneos sencillos; C++/Java/Python reutilizan admitidos.
+Go/Rust inspeccionan solo ternas afectadas por la ficha nueva. Antes de una jugada no terminal no existe captura; una terna intacta no cambia y la casilla recién ocupada no puede ser destino vacío. La nueva ficha es atacante o central capturada. Para cuatro diagonales d, exigir rival en cell+d y vacío en cell+2d (nuevo atacante) o cell−d (nuevo centro). Incluye oportunidades de ambos y direcciones hacia atrás. Marco de dos celdas da144 bytes para8×8, pared255 distinta de colores/vacío y accesos de dos pasos seguros. Alternar colores, aceptar letras mayúsculas/minúsculas, primer paso perdedor o Draw. M jugadas cuestan O(M), con espacio fijo. Go lee por los descriptores estándar en un búfer de 64 bytes y escribe la jugada desde un arreglo de tres bytes. Rust usa E/S de C. Se conservan escaneos sencillos; C++/Python reutilizan bases admitidas; Java usa su variante separada con entrada búfer.
 
 El envío aceptado en Rust 1.75 x64 tarda 0.062 s frente a 0.046 s de la base y usa 60 KB frente a 208 KB.
 
 El envío aceptado en Go 1.14 x64 tarda 0.031 s frente a 0.015 s de la base y usa 276 KB frente a 1036 KB.
 
-Las implementaciones base aceptadas [1334_simulation.cpp](1334_simulation.cpp), [1334_simulation.java](1334_simulation.java), [1334_simulation.py](1334_simulation.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Los [criterios](../../RATING_CRITERIA.md) guardados admiten C++
+base por puesto temporal 1/26 y Python base por su tercera referencia
+entre cinco rivales de versión exacta, límite temporal 0.109 s.
+Ambos usan menos de 1024 KB: sólo cuenta tiempo. Java se cubre con
+[1334_simulation_optimized.java](1334_simulation_optimized.java),
+Accepted #11328640 `0.093 s / 420 KB`: diez rivales exactos, tercera
+referencia y límite temporal 0.12535 s. La base didáctica Java
+`0.140 s / 1596 KB` no cumple sus límites obligatorios
+`0.12535 s / 526.70 KB`; se conserva como implementación sencilla.
+Las bases que cumplen se reutilizan sin copias idénticas.
 
 ### Nuevas versiones aceptadas
 
