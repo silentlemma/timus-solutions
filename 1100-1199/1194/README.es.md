@@ -18,8 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y `K`, y luego, para cada división, el número del grupo, el número de
-grupos nuevos y el número y tamaño de cada uno.
+La primera línea contiene N y K: 2 < N ≤ 20000 y 0 ≤ 2K ≤ N. El grupo inicial tiene número 1; los demás tienen números distintos consecutivos desde 2. Cada línea posterior da el grupo padre, la cantidad de nuevos grupos y los pares (número, tamaño) de sus hijos. La división del padre aparece antes que las de los hijos; la segunda línea describe el grupo 1. Un hijo sin descripción posterior es terminal. El registro completo llega hasta el fin de entrada; los grupos terminales son solteros o matrimonios.
 
 ## Salida
 
@@ -36,15 +35,17 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-3 0
-1 2 2 2 3 1
-2 2 4 1 5 1
+6 1
+1 2 2 3 3 3
+2 2 4 2 5 1
+3 2 6 1 7 2
+7 2 8 1 9 1
 ```
 
 Salida:
 
 ```
-3
+14
 ```
 
 ## Solución
@@ -71,11 +72,11 @@ las pruebas.
 
 `1194_math_optimized.java`. Conserva n*(n-1)/2-married exacto en int. Igual que antes, los registros jerárquicos tras los dos conteos no afectan ni se analizan. Consume todos los campos numéricos usados antes de emitir. Reutiliza un arreglo de 256 bytes primero para entrada y luego salida, reservando doce bytes por int con signo y revirtiendo solo los dígitos nuevos. Elimina arreglos separados sin sobrescribir datos aún necesarios. Análisis/salida lineales en bytes consumidos, búfer fijo.
 
-Accepted exacto Java 1.8 #11327761: 0.093 s / 356 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 10/106, memoria 3/106. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303576 era 0.125 s / 308 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted de fuente exacta Java 1.8 #11327761: 0.093 s / 356 KB. La comparación guardada del 2026-11-20 es tiempo 10/106, memoria 3/106. Cumple el criterio temporal compartido bajo 1024 KB, sin meta independiente de primer puesto ni marca conservada. El registro anterior #11303576 es el par histórico separado 0.125 s / 308 KB. Se conservan bases y mediciones originales de la tabla.
 
 - `1194_math_optimized.java`: 0.093 s / 356 KB; base didáctica conservada `1194_math.java`: 0.125 s / 1552 KB.
 
-`1194_math_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327016 mide 0.078 s / 652 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 4/39, memoria 24/39. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11324849, 0.125 s / 220 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+El Accepted seleccionado de fuente exacta CPython 3.12 #11327016 de `1194_math_optimized.py` es 0.078 s / 652 KB; puestos guardados del 2026-11-20: tiempo 4/39, memoria 24/39. Cumple solo por tiempo bajo 1024 KB, sin objetivo separado del lenguaje. El registro histórico PyPy 3.10 #11324849 es 0.125 s / 220 KB; la comparación posterior de ahorro de memoria se refiere a ese par. No se combina su memoria con el tiempo CPython; la fila seleccionada sigue siendo CPython.
 
 `1194_math_optimized.go`. Mantiene pares no ordenados h(h−1)/2 menos las parejas dadas. Solo aritmética escalar y espacio auxiliar constante. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
 
@@ -95,7 +96,7 @@ Frente a `1194_math.rs`: tiempo 0.015 s → 0.015 s; memoria 208 KB → 48 KB.
 
 ## Notas por lenguaje
 
-- Todos los lenguajes leen solo `N` y `K`.
+Todas las versiones calculan solo con N y K; no es necesario analizar el registro. Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La caché ligada a fuentes califica todas las optimizadas y las bases Go/Rust. Las bases C++/Java/Python fallan el umbral numérico y siguen didácticas sin estrella. Bajo 1024 KB solo cuenta tiempo; Go sencillo con 1064 KB usa ambas métricas. Go y Rust carecen de rivales exactos y comparan todas las versiones del mismo lenguaje, sin inventar primer puesto ni admisión solo por mejora.
 
 ## Soluciones
 

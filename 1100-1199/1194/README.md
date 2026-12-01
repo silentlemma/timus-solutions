@@ -18,8 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N` and `K`, then for each split the group number, the number of new
-groups and the number and size of each.
+The first line is N and K, with 2 < N ≤ 20000 and 0 ≤ 2K ≤ N. The initial group has number 1; all other groups have distinct consecutive numbers from 2 onward. Each following line gives a group number, its number of new groups, then (number, size) for each child. A parent split is described before any child split; thus group 1 is described on the second line. A child without a later description is terminal. The complete splitting log runs to end of input, and terminal groups are single hobbits or married couples.
 
 ## Output
 
@@ -36,15 +35,17 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-3 0
-1 2 2 2 3 1
-2 2 4 1 5 1
+6 1
+1 2 2 3 3 3
+2 2 4 2 5 1
+3 2 6 1 7 2
+7 2 8 1 9 1
 ```
 
 Output:
 
 ```
-3
+14
 ```
 
 ## Solution
@@ -69,11 +70,11 @@ the handshakes split by split, on 200 random parties and on every test.
 
 `1194_math_optimized.java`. Keep n*(n-1)/2-married in exact int arithmetic. As before, hierarchy records are irrelevant and are not parsed after the two header counts. All numeric fields used by the computation are consumed before output. Reuse one 256-byte array for input and then output, reserving twelve bytes per signed int; reverse only its newly written digits. This removes separate input/output/digit arrays without overwriting any value still needed by the algorithm. Time for parsing/output is linear in consumed bytes; buffer storage is fixed.
 
-Exact-source Java 1.8 Accepted #11327761: 0.093 s / 356 KB. Saved 2026-11-20 compiler-cohort comparison: time 10/106, memory 3/106. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303576 was 0.125 s / 308 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327761 is 0.093 s / 356 KB. Its saved comparison of 2026-11-20 is time 10/106 and memory 3/106. It passes the shared time criterion below 1024 KB; there is no separate first-place target or retained marker. Earlier run #11303576 is the separate historical pair 0.125 s / 308 KB. All teaching sources and original table measurements remain.
 
 - `1194_math_optimized.java`: 0.093 s / 356 KB; retained teaching base `1194_math.java`: 0.125 s / 1552 KB.
 
-`1194_math_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327016 measures 0.078 s / 652 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 4/39, memory rank 24/39. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11324849, 0.125 s / 220 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
+The selected exact-source CPython 3.12 Accepted #11327016 for `1194_math_optimized.py` is 0.078 s / 652 KB, with saved 2026-11-20 time rank 4/39 and memory rank 24/39. It passes on time alone below 1024 KB, without a separate language target. Historical PyPy 3.10 run #11324849 is 0.125 s / 220 KB; the memory-saving comparison later in this section refers to that pair. Never combine its memory with the CPython time. The current selected row remains CPython.
 
 `1194_math_optimized.go`. Keep the same number of unordered hobbit pairs, h(h−1)/2, minus the given couples. Only scalar arithmetic and constant auxiliary storage are needed. Use bounded 256-byte input and 64-byte output buffers with Go 1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. This removes fmt/bufio/os.File initialization overhead. Linux tests and Windows cross-builds establish functional/build checks; the paired memory figures below come from our own exact Windows judge Accepted. Preserve the readable teaching source.
 
@@ -93,7 +94,7 @@ Compared with `1194_math.rs`: time 0.015 s → 0.015 s; memory 208 KB → 48 KB.
 
 ## Language notes
 
-- All languages read only `N` and `K`.
+All versions compute from N and K only; hierarchy records need not be parsed. Use the shared [rating criteria](../../RATING_CRITERIA.md). The cached source-bound audit qualifies all optimized versions and simple Go/Rust. Simple C++/Java/Python miss the numerical target and remain unstarred teaching versions. Below 1024 KB only time counts; simple Go at 1064 KB uses both metrics. Go and Rust have no exact-version rivals, so their numerical comparisons use all versions of the same language, not a fabricated first-place or improvement-only exception.
 
 ## Solutions
 
