@@ -19,7 +19,7 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-a, b, c and d.
+One line contains four integers a, b, c, d, each in 1..10000: the passenger’s initial offer, the positive increase per reply, the driver’s initial demand and the positive decrease per reply, respectively.
 
 ## Output
 
@@ -36,13 +36,13 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-150 50 1000 100
+20 7 50 6
 ```
 
 Output:
 
 ```
-450
+38
 ```
 
 ## Solution
@@ -65,29 +65,21 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1607_math.java`. Replace alternating offer simulation by an exact constant-time formula. If a>=c return a; otherwise q=(c-a-1)//(b+d) complete rounds leave offers apart, and the agreement is min(a+(q+1)*b,c-q*d). The subtraction of one keeps crossing equality out of the skipped rounds. Products stay within 19999 under the input bounds. O(1) arithmetic/storage, byte-wise input and raw buffered decimal output. The math name distinguishes this algorithm from the retained implementation/simulation versions. Compare it with literal negotiations, not a floating approximation.
+`1607_math.java` and `1607_math.py` use the same exact formula. Return a if a≥c. Otherwise let q=⌊(c−a−1)/(b+d)⌋. After q complete rounds the prices are still apart: q(b+d)<c−a, while the next round reaches or crosses agreement. The passenger next offers a+(q+1)b; if it reaches c−qd, that driver price is accepted, otherwise the driver accepts the passenger offer on the following cut. Thus the answer is min(a+(q+1)b,c−qd). The subtraction of one handles exact equality correctly. All intermediate proposed prices remain below 20000 under the input bounds, so ordinary signed integers suffice. This is O(1) bounded integer arithmetic and auxiliary storage; the separate simulation versions remain unchanged.
 
-Exact-source Java 1.8 Accepted #11327420: 0.109 s / 348 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 48/411; 4/411. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. An asterisk remains for the separate first-place-in-both language target. The preserved previous variant has its own paired receipt #11303763 (Java 1.8): 0.125 s / 316 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Java math uses byte-wise System.in input and raw buffered decimal output. Its exact-source Java 1.8 Accepted #11327420 is 0.109 s / 348 KB. The retained parser-only simulation `1607_implementation_optimized.java` has its own Accepted #11303763, 0.125 s / 316 KB; the Scanner teaching version #11288188 is 0.140 s / 1600 KB. The parser-only run used less memory and a lower measured time than the Scanner run; the math run used 32 KB more than parser-only and a lower measured time. These separate observations do not prove a portable runtime gain, and their measurements must not be mixed.
 
-- `1607_math.java`: 0.109 s / 348 KB; retained teaching base `1607_implementation.java` (Java 1.8): 0.14 s / 1600 KB.
+Python math explicitly flushes stdout before os._exit(0). It is one unchanged source, not a duplicate per interpreter. The selected CPython 3.12 Accepted #11327029 is 0.078 s / 692 KB, compared with the teaching CPython #11288185 at 0.093 s / 416 KB: lower measured time but higher memory. Its earlier exact-source PyPy 3.10 Accepted #11324835 is 0.156 s / 200 KB, a slower run with lower memory than teaching CPython. The historical comparison 0.093→0.156 s and 416→200 KB refers to these different runtimes; it is not the selected CPython result. Interpreter finalization changes neither the mathematical complexity nor a cross-platform speed guarantee.
 
-`1607_math.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327029 measures 0.078 s / 692 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 4/97, memory rank 62/97. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11324835, 0.156 s / 200 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
-
-The optimized Java solution parses the numbers byte by byte from
-`System.in` instead of using `Scanner`: 316 KB instead of 1600 KB, with
-the same time.
-
-`1607_math.py`. Replace round-by-round bargaining by a closed formula. If a>=c return a. Otherwise q=(c-a-1)//(b+d) is the number of full rounds after which the parties are still apart; the next offer or reply agrees at min(a+(q+1)*b,c-q*d). Positive b,d make the division valid. This is the math variant; keep the simulation source separately. O(1) bounded-integer time and space. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1607_implementation.py`: time 0.093 s → 0.156 s; memory 416 KB → 200 KB.
+Archived 2026-11-20 compiler-cohort places, time then memory: Java math 48/411 and 4/411; selected CPython math 4/97 and 62/97. They are historical snapshot observations, not current language-specific admission rules. Both selected math rows pass the current cached criteria by time; their memory is below 1024 KB, so the memory rank is excluded. The parser-only Java simulation still misses the time threshold and retains its asterisk.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) for all five language families: top 10 or top 15% in applicable metrics; memory strictly below 1024 KB means time only. The small-cohort reference and one-tick allowance also apply. C++, Go and Rust already obtain qualifying coverage from their teaching files; Java and Python use their math versions. Separate teaching versions need correctness and remain readable; a missed speed target does not remove them. There is no separate first-place target or 30% improvement admission rule.
 
-Earlier PyPy comparison: `1607_math.py`: time place 97/97, memory place 1/97 in this comparable sample.
+Historical comparison only: the 18 November 2026 other-author/current-compiler snapshot used shared places for ties and no submission-ID or date cutoff; its PyPy math observation was time 97/97, memory 1/97. That archived cohort is not a new current rank. Current policy filters rival times below 0.015 s before selection and floors our own below 0.015 s to 0.015 s.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Simulation needs O(max(1,c−a)) time as a loose bound, or O(1+max(0,c−a)/(b+d)) rounds more precisely, and O(1) numeric state. The formula skips all full rounds in constant work. Python and teaching Rust retain raw input of length I, adding O(I) space; parsing takes O(I) time. Java math uses a fixed 1024-byte output buffer. Source contents, meaningful comments and paired Accepted metadata are unchanged.
 
 ## Solutions
 

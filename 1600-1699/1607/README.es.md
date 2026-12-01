@@ -19,7 +19,7 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-a, b, c y d.
+Una línea contiene cuatro enteros a, b, c, d, todos entre 1 y 10000: oferta inicial del pasajero, incremento positivo por réplica, demanda inicial del conductor y descuento positivo por réplica, respectivamente.
 
 ## Salida
 
@@ -36,13 +36,13 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-150 50 1000 100
+20 7 50 6
 ```
 
 Salida:
 
 ```
-450
+38
 ```
 
 ## Solución
@@ -65,29 +65,21 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1607_math.java`. Sustituye ofertas alternas por fórmula exacta constante. Si a>=c devuelve a; si no q=(c-a-1)//(b+d) rondas completas mantienen ofertas separadas, y acuerdan min(a+(q+1)*b,c-q*d). Restar uno excluye igualdad de cruce en rondas omitidas. Productos hasta 19999 bajo límites. O(1) aritmética/espacio, lectura byte a byte y salida decimal en búfer. math distingue el algoritmo de las simulaciones implementation conservadas; se compara con negociación literal, no aproximación flotante.
+`1607_math.java` y `1607_math.py` usan la misma fórmula exacta. Si a≥c, devuelven a. Si no, q=⌊(c−a−1)/(b+d)⌋ cuenta rondas completas tras las que los precios siguen separados: q(b+d)<c−a; la ronda siguiente alcanza el acuerdo. El pasajero propone a+(q+1)b; si alcanza c−qd, acepta ese precio del conductor; si no, el conductor acepta la oferta del pasajero al rebajar a continuación. La respuesta es min(a+(q+1)b,c−qd). Restar uno trata bien la igualdad exacta. Todos los precios intermedios propuestos son menores que 20000 bajo los límites, por lo que bastan enteros con signo ordinarios. La aritmética acotada tarda O(1) y usa espacio auxiliar O(1); se conservan las simulaciones separadas.
 
-Fuente exacto: Java 1.8 Accepted #11327420: 0.109 s / 348 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 48/411; 4/411. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11303763 (Java 1.8): 0.125 s / 316 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Java math lee System.in byte a byte y emite cifras con su propio búfer. Su Accepted exacto Java 1.8 #11327420 es 0.109 s / 348 KB. La simulación conservada con solo lectura optimizada `1607_implementation_optimized.java` tiene su propio Accepted #11303763,0.125 s / 316 KB; la versión didáctica con Scanner #11288188 mide 0.140 s / 1600 KB. El envío con lectura optimizada midió menos tiempo y memoria que Scanner; el de fórmula usó32 KB más que aquel y midió menos tiempo. Son observaciones separadas, no prueba de aceleración portable, y sus métricas no se mezclan.
 
-- `1607_math.java`: 0.109 s / 348 KB; base didáctica conservada `1607_implementation.java` (Java 1.8): 0.14 s / 1600 KB.
+Python math vacía stdout explícitamente antes de os._exit(0). Es un solo archivo intacto, no una copia por intérprete. El Accepted elegido CPython 3.12 #11327029 mide 0.078 s / 692 KB, frente al CPython didáctico#11288185 con 0.093 s / 416 KB: menor tiempo medido pero más memoria. El Accepted anterior del mismo fuente en PyPy 3.10 #11324835 mide 0.156 s / 200 KB, más lento que CPython didáctico pero con menos memoria. La comparación histórica 0.093→0.156 s y 416→200 KB corresponde a entornos diferentes, no a la fila CPython elegida. Omitir la finalización del intérprete no cambia la complejidad matemática ni garantiza mejoras de velocidad portables.
 
-`1607_math.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327029 mide 0.078 s / 692 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 4/97, memoria 62/97. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11324835, 0.156 s / 200 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
-
-La solución optimizada en Java analiza los números byte a byte desde
-`System.in` en lugar de usar `Scanner`: 316 KB en lugar de 1600 KB, con
-el mismo tiempo.
-
-`1607_math.py`. Sustituye el regateo por rondas por una fórmula. Si a>=c devuelve a. En otro caso q=(c-a-1)//(b+d) cuenta rondas completas tras las que aún no hay acuerdo; la siguiente oferta o réplica acuerda min(a+(q+1)*b,c-q*d). b,d positivos validan la división. Es la variante math; conserva aparte la simulación. Tiempo y espacio enteros acotados O(1). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a `1607_implementation.py`: tiempo 0.093 s → 0.156 s; memoria 416 KB → 200 KB.
+Puestos archivados del grupo de compiladores del 2026-11-20, primero tiempo y luego memoria: Java math 48/411 y 4/411; CPython math elegido 4/97 y 62/97. Son observaciones históricas, no reglas actuales distintas por lenguaje. Ambas filas math elegidas cumplen según la caché actual por tiempo; al usar menos de 1024 KB, no se compara el puesto de memoria. La simulación Java con solo lectura optimizada sigue por debajo del umbral temporal y conserva su asterisco.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Se aplica la [política común](../../RATING_CRITERIA.md) a las cinco familias: primeros 10 o 15% en las métricas aplicables; memoria estrictamente menor que 1024 KB implica solo tiempo. También se aplican la referencia de muestra pequeña y la tolerancia de un tick. C++, Go y Rust ya quedan cubiertos por archivos didácticos válidos; Java y Python, por las fórmulas. Las variantes didácticas separadas requieren corrección y se conservan por claridad aunque no cumplan una meta temporal. No hay meta separada de primer puesto ni admisión por mejora del 30%.
 
-Comparación PyPy anterior: `1607_math.py`: puesto de tiempo 97/97 y de memoria 1/97 en esta muestra comparable.
+Solo comparación histórica: la instantánea del 18 de noviembre de 2026 de otros autores/compiladores entonces actuales compartía puestos en empates sin corte por ID ni fecha; PyPy math figuraba con tiempo 97/97 y memoria 1/97. Es un grupo archivado, no un puesto actual nuevo. La política actual excluye tiempos rivales inferiores a 0.015 s antes de seleccionar y trata los propios inferiores a 0.015 s como 0.015 s.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La simulación tarda O(max(1,c−a)) como cota amplia, o más precisamente O(1+max(0,c−a)/(b+d)) rondas, con estado numérico O(1). La fórmula salta todas las rondas completas en trabajo constante. Python y Rust didáctico retienen texto de longitud I, con O(I) espacio adicional; analizarlo tarda O(I). Java math usa un búfer fijo de 1024 bytes para salida. Se conservan fuentes, comentarios sustanciales y todos los metadatos Accepted emparejados.
 
 ## Soluciones
 
