@@ -12,7 +12,7 @@ Hay `N` contenedores (`1 ≤ N ≤ 150`), y el contenedor `i` tiene `a[i][j]`
 unidades (`0 ≤ a[i][j] ≤ 100`) de cada uno de los `N` tipos de basura `j`.
 Hay que clasificar la basura para que cada tipo quede solo en su propio
 contenedor. Mover una unidad entre dos contenedores distintos cuesta 1.
-Halla el menor coste total.
+Halla el menor coste total. Cada contenedor tiene capacidad ilimitada.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
@@ -66,6 +66,13 @@ añaden una a una, y para cada una se hace crecer, columna a columna, un
 camino de aumento más corto en costes reducidos, moviendo los potenciales
 en cada paso según la menor holgura `delta`. Con costes `−a[i][j]` el
 mínimo es `−v[0]`, y la respuesta es el total más ese mínimo.
+
+La matriz guarda O(N^2) elementos; potenciales, propietarios, padres,
+holguras y árbol alternante actual necesitan O(N) palabras adicionales.
+No se retienen todos los temporales de cada aumento. Las matrices de
+bytes reducen constantes, no la cota cuadrática. C++ optimizado reserva
+capacidad fija para N máximo 150; los demás dimensionan con N. Texto
+y tokens de entrada retenidos se cuentan aparte.
 
 Detalles a tener en cuenta:
 
@@ -125,4 +132,7 @@ G++ 13.2 x64 №11322109 · Go 1.14 x64 №11322110 · Java 1.8 №11322111 · P
 | [1076_matching_optimized.rs](1076_matching_optimized.rs) | Rust 1.75 x64 | matching | O(N^3) | AC | 0.015 s | 360 KB | 11317838 |
 | [1076_matching_optimized.java](1076_matching_optimized.java) | Java 1.8 | matching | O(N^3) | AC | 0.125 s | 484 KB | 11317844 |
 
-\* Las soluciones marcadas aún pueden mejorar en la clasificación objetivo.
+\* C++ optimizado tiene Accepted pero no cumple el umbral temporal
+actual en la caché. Ahorrar memoria no lo admite: bajo 1 MiB solo se
+compara tiempo. La base C++ legible ya cumple. El marcador se refiere
+al fuente optimizado, sin exigir quitar la versión didáctica.

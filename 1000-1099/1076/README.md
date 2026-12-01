@@ -12,7 +12,7 @@ There are `N` containers (`1 ≤ N ≤ 150`), and container `i` holds
 `a[i][j]` units (`0 ≤ a[i][j] ≤ 100`) of each of `N` types of trash `j`.
 Sort the trash so that every type ends up alone in its own container.
 Moving one unit between two different containers costs 1. Find the
-smallest total cost.
+smallest total cost. Each container has unlimited capacity.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
@@ -64,6 +64,13 @@ and for each a shortest augmenting path in reduced costs is grown column
 by column, with the potentials moved by the smallest slack `delta` at every
 step. With costs `−a[i][j]` the minimum is `−v[0]`, and the answer is the
 total plus that minimum.
+
+The matrix requires O(N^2) stored entries; Hungarian potentials, owners,
+predecessors, slacks and the current alternating tree require O(N) extra
+words, not one array per augmenting step kept forever. Optimized byte
+matrices reduce constants, not the quadratic storage bound. The fixed-
+capacity C++ variant allocates for the maximum size 150; other versions
+size the matrix from N. Retained input text/tokens add their own storage.
 
 Pitfalls:
 
@@ -123,4 +130,7 @@ G++ 13.2 x64 №11322109 · Go 1.14 x64 №11322110 · Java 1.8 №11322111 · P
 | [1076_matching_optimized.rs](1076_matching_optimized.rs) | Rust 1.75 x64 | matching | O(N^3) | AC | 0.015 s | 360 KB | 11317838 |
 | [1076_matching_optimized.java](1076_matching_optimized.java) | Java 1.8 | matching | O(N^3) | AC | 0.125 s | 484 KB | 11317844 |
 
-\* The marked solutions can improve their target rankings.
+\* Optimized C++ is Accepted but fails the current time threshold in the
+cached audit; its lower memory does not qualify it because below 1 MiB
+only time is compared. The readable C++ base already qualifies. This
+marker concerns the optimized source, not removal of a teaching version.
