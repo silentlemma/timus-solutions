@@ -19,7 +19,11 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y `A`, y luego la matriz `N×N`.
+Primera línea: enteros N, A, 1<=A<=N<=1000. Siguen N filas de
+N enteros binarios. Entrada (i,j)=1 indica canal existente i→j,
+0 indica ausente. Se construyen solo ceros fuera de diagonal,
+ignorando esta. Etiquetas 1..N, hasta 32000 canales dirigidos
+ausentes y ruta cerrada desde A garantizada.
 
 ## Salida
 
@@ -37,22 +41,23 @@ use cada canal que falta exactamente una vez y nada más.
 Entrada:
 
 ```
-4 2
-0 0 1 0
-0 0 1 0
-1 1 0 1
-0 0 1 0
+5 3
+0 0 1 1 1
+1 0 0 1 1
+0 1 0 0 1
+1 1 1 0 0
+1 1 0 1 0
 ```
 
 Salida:
 
 ```
-2 4
-4 1
+3 1
 1 2
-2 1
-1 4
-4 2
+2 3
+3 4
+4 5
+5 3
 ```
 
 ## Solución
@@ -69,10 +74,22 @@ Cuando a un planeta no le queda ninguno, se saca y pasa a la respuesta.
 Los planetas salen en orden inverso del circuito, con cada lazo lateral
 insertado donde se encontró. `O(N² + M)`, donde domina leer la matriz.
 
+Sean M canales ausentes, I bytes de entrada. Adyacencias usan
+O(N+M) palabras, índices O(N), pila Hierholzer hasta M+1 vértices.
+Las bases guardan además O(M) vértices del circuito; la pila no
+queda limitada a O(N). Python retiene entrada completa, O(N²)
+referencias a tokens más I bytes; Rust simple conserva su String.
+Otros lectores nativos no guardan la matriz completa. Cadenas/listas
+de salida pueden retener O(M) registros u O(M log(N+1)) caracteres;
+N<=1000 limita etiquetas a cuatro cifras. Optimizados nativos en
+grafo inverso emiten con búfer acotado sin arreglo final de circuito,
+pero siguen usando O(N+M) para grafo/pila. Coste por bytes
+O(I+N+M); el habitual O(N²+M) cuenta entradas binarias de matriz.
+
 Detalles a tener en cuenta:
 
-- la matriz tiene un millón de números, así que conviene leer la entrada
-  de golpe;
+- un millón de entradas requiere E/S con búfer; guardar toda
+  la entrada en memoria es opcional;
 - la diagonal no es un canal que falte;
 - si no falta nada, la respuesta está vacía;
 - un recorrido recursivo podría bajar 32 000 niveles, de ahí la pila
@@ -86,7 +103,13 @@ imperios pequeños aleatorios y en otros generados con mil planetas y
 
 Las versiones en C++, Go y Rust guardan listas de canales entrantes que faltan y ejecutan el algoritmo de Hierholzer sobre el grafo invertido. Al extraer elementos de la pila se invierte el circuito de ese grafo, así que cada pareja consecutiva de planetas ya da un canal en el sentido pedido y se puede imprimir de inmediato. Los números de planeta caben en 16 bits. Leer la matriz y construir la ruta sigue costando O(N² + M).
 
-Las implementaciones base aceptadas [1176_graphs.java](1176_graphs.java), [1176_graphs.py](1176_graphs.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La caché
+ligada a fuentes confirma bases Java/Python, ambos Go/Rust y
+C++ optimizado. C++ simple sigue didáctico aunque falle tiempo.
+Python con 18940 KB cumple ambas métricas bajo comparación pequeña
+de versión exacta, no puesto ordinario. Java y bases Go/Rust
+necesitan ambas métricas; bajo 1024 KB solo tiempo. Las filas
+didácticas no tienen estrellas y no se duplican bases aptas.
 
 ## Notas por lenguaje
 
@@ -104,8 +127,8 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1176_graphs.cpp](1176_graphs.cpp) | G++ 13.2 x64 | graphs | O(N² + M) | AC | 0.531 s | 368 KB | 11283205 |
 | [1176_graphs.go](1176_graphs.go) | Go 1.14 x64 | graphs | O(N² + M) | AC | 0.062 s | 5968 KB | 11283209 |
-| [1176_graphs.java](1176_graphs.java) \* | Java 1.8 | graphs | O(N² + M) | AC | 0.156 s | 2608 KB | 11283233 |
-| [1176_graphs.py](1176_graphs.py) \* | Python 3.12 x64 | graphs | O(N² + M) | AC | 0.203 s | 18940 KB | 11283224 |
+| [1176_graphs.java](1176_graphs.java) | Java 1.8 | graphs | O(N² + M) | AC | 0.156 s | 2608 KB | 11283233 |
+| [1176_graphs.py](1176_graphs.py) | Python 3.12 x64 | graphs | O(N² + M) | AC | 0.203 s | 18940 KB | 11283224 |
 | [1176_graphs.rs](1176_graphs.rs) | Rust 1.75 x64 | graphs | O(N² + M) | AC | 0.031 s | 3560 KB | 11283239 |
 
 ### Optimizadas
@@ -115,5 +138,3 @@ Estas notas describen las implementaciones sencillas.
 | [1176_graphs_optimized.cpp](1176_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(N² + M) | AC | 0.062 s | 340 KB | 11310387 |
 | [1176_graphs_optimized.go](1176_graphs_optimized.go) | Go 1.14 x64 | graphs | O(N² + M) | AC | 0.031 s | 1180 KB | 11310389 |
 | [1176_graphs_optimized.rs](1176_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N² + M) | AC | 0.031 s | 364 KB | 11310388 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

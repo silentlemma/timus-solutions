@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1176_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "two loops through the base" },
+    { "name": "01", "example": true, "note": "own five-planet map with two directed triangles through base three" },
     { "name": "02", "note": "a single planet, nothing to lay" },
     { "name": "03", "note": "two planets with no channels at all" },
     { "name": "04", "note": "every channel already exists" },
