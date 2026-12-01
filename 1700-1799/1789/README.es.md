@@ -15,17 +15,19 @@ o derecho, a su elección. Imprimir una secuencia de a lo sumo 1000
 toques que encuentre el artefacto dondequiera que empiece y como sea
 que se mueva.
 
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
+
 ## Entrada
 
 n (2 ≤ n ≤ 100).
 
 ## Salida
 
-El número de toques y luego los pedestales tocados en orden.
+Primero imprimir un entero no negativo m≤1000 y en la segunda línea exactamente m etiquetas 1..n en orden. Debe garantizar descubrir el objeto para cualquier posición inicial y movimiento legal tras cada fallo. Se permite cualquier secuencia garantizada, no necesariamente la más corta.
 
 ## Evaluación
 
-Validar como máximo 1000 toques con pedestales en 1..N; propagar las posiciones posibles tras cada toque fallido y exigir que no sobreviva ninguna. Se acepta cualquier secuencia con esta garantía. El nuevo código Python exacto pasó 13 pruebas del repositorio con PyPy 3.10. Además 99 comparaciones de construcción por flujo frente a listas para todo N=2..100. Las otras variantes conservan sus propias pruebas de destino y Accepted exactos. La salida se compara según el verificador del problema.
+El verificador constructivo lee tokens no negativos de solo dígitos, exige un contador y exactamente m etiquetas, m≤1000 y rango 1..n. Parte de todas las posiciones posibles; cada toque elimina esa posición y cada superviviente se mueve una arista a izquierda/derecha dentro de la fila. El conjunto final debe quedar vacío. Se permiten espacios y ceros iniciales; se rechazan signos explícitos, fracciones, recuentos incorrectos y etiquetas fuera de rango. Ignora el archivo esperado: otras secuencias válidas y toques redundantes pueden pasar sin coincidir en tokens.
 
 ## Ejemplos
 
@@ -34,78 +36,45 @@ Validar como máximo 1000 toques con pedestales en 1..N; propagar las posiciones
 Entrada:
 
 ```
-3
+5
 ```
 
 Salida:
 
 ```
-2
-2 2
+7
+1 4 3 2 2 3 4
 ```
 
 ## Solución
 
-Tras cada toque fallido el artefacto se mueve, así que la paridad de su
-pedestal cambia en cada turno. Se tocan 2, 3, …, n − 1. Si en el primer
-toque el artefacto está en un pedestal par, en cada turno tiene la
-misma paridad que el tocado y no está a su izquierda, así que no puede
-saltarlo y queda atrapado en n − 1 a más tardar. Si no, tras esos
-n − 2 toques tiene la paridad de n − 1, y tocar n − 1, n − 2, …, 2 lo
-barre igual desde la derecha. Para n > 2, los pedestales 1 y n
-nunca se tocan: un artefacto allí tiene que moverse hacia dentro. Eso
-da 2(n − 2) toques. Con n = 2 no hay parte central, y basta tocar el
-pedestal 1 dos veces. `O(n)`.
+Cada fallo obliga a mover una arista y cambia la paridad. Con n>2 tocar 2, 3, …, n−1. Un objetivo inicialmente par coincide en paridad con cada toque y empieza a su derecha o allí. Tras fallar, la distancia a ese lado es al menos dos; un paso no lo lleva a la izquierda del siguiente toque. En n−1, misma paridad y límite de fila no dejan posición sin capturar a la derecha.
 
-En el ejemplo ambas pasadas son el único toque del pedestal 2: un
-artefacto en 2 se atrapa enseguida, y uno en 1 o 3 tiene que ir al 2.
+Un objetivo inicialmente impar que sobrevive n−2 fallos tiene ahora la paridad de n−1. Tocar n−1, n−2, …, 2 desde la derecha; empieza a la izquierda o allí y el invariante simétrico lo captura antes de terminar. Repetir el punto de giro cambia la relación de paridades; otra pasada en la misma dirección no sustituye en general la vuelta. Con n=2 usar 1, 1. Así m=2(n−2)≤196 para n>2, o m=2, siempre bajo 1000; construcción O(n).
 
-Trampas:
+Las cinco bases retienen O(n) posiciones o cadenas decimales, Java además todo StringBuilder y Rust cadenas/join. Python/Rust leen toda entrada física O(I), aunque n tiene hasta tres cifras. Las compactas nativas emiten con almacenamiento fijo. Python compacto también emite en flujo pero lee toda entrada: O(1) estado de construcción no implica memoria constante con relleno arbitrario. Etiquetas≤99 y contador≤196 dan hasta 593 bytes de salida con posible espacio final; un búfer fijo puede vaciarse sin guardar todo.
 
-- la pasada desde la izquierda sola pierde el artefacto que empieza con
-  la otra paridad, que simplemente se cuela;
-- con n > 2, tocar los extremos es inútil, el artefacto no puede
-  quedarse en ellos;
-- n = 2 necesita su propia respuesta, ya que la fórmula da cero toques.
-
-El verificador sigue el conjunto de pedestales donde el artefacto aún
-puede estar y exige que se vacíe. Todo n de 2 a 100 pasa, y una
-búsqueda completa sobre esos conjuntos para n hasta 12 confirma que no
-existe una secuencia más corta.
+El ejemplo propio n=5 toca primero extremo 1 y después barrido espejo 4, 3, 2, 2, 3, 4. Siete toques son válidos aunque las fuentes producen seis; cualquier superviviente del primer toque queda cubierto por la construcción completa. Alcanzabilidad independiente cubre los 99 n legales; BFS de máscaras solo verifica mínimos para n=2..12. Esa observación finita no es requisito del verificador ni prueba óptima para todo n mayor.
 
 ## Soluciones optimizadas
 
-`1789_constructive_optimized.java`. Conserva barridos 2..N−1 y N−1..2, y 1,1 para N=2. O(N) tiempo y búferes auxiliares fijos. Consume todos los campos numéricos usados antes de emitir. Reutiliza un arreglo de 256 bytes primero para entrada y luego salida, reservando doce bytes por int con signo y revirtiendo solo los dígitos nuevos. Elimina arreglos separados sin sobrescribir datos aún necesarios. Análisis/salida lineales en bytes consumidos, búfer fijo.
+Se conservan cinco fuentes docentes y comentarios sustantivos. C++ emite con scanf/printf sin vector: #11308552, 0.015 s /108 KB, frente a #11308929, 0.031 s /380 KB (cambios mostrados −51.6% tiempo, −71.6% memoria). Rust usa getchar/putchar de C, 20 bytes decimales y barridos en flujo: #11325112, 0.046 s /52 KB, frente a #11289836, 0.046 s /204 KB. Igual tiempo mostrado no prueba aceleración.
 
-Accepted exacto Java 1.8 #11327766: 0.078 s / 368 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/35, memoria 1/35. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Ambas métricas son primeras; cumple también la meta propia del lenguaje, sin asterisco. El registro optimizado documentado antes #11324970 era 0.109 s / 504 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Java consume su única entrada numérica antes de emitir y reutiliza seguramente un arreglo de 256 bytes; no queda campo numérico sin leer. Reserva 12 bytes por int, usa long para magnitud y revierte solo cifras recién escritas. Vacía al llenarse y finish escribe el resto. Actual exacto #11327766, 0.078 s /368 KB, frente a docente #11308930, 0.125 s /1604 KB; anterior distinto #11324970, 0.109 s /504 KB, no corresponde a los bytes actuales.
 
-- `1789_constructive_optimized.java`: 0.078 s / 368 KB; base didáctica conservada `1789_constructive.java`: 0.125 s / 1604 KB.
+Go lee n con analizador recargable 256 bytes y genera barridos en slice de capacidad fija 4096 bytes, vaciando antes de crecer. La salida legal es menor de 593 bytes sin listas de posiciones/cadenas. Emite contador aparte con 24 bytes numéricos y escrituras completas. Exacto #11329343, 0.015 s /812 KB, frente a base #11289832, 0.031 s /1108 KB.
 
-Descripción y mediciones históricas de la revisión anterior: `1789_constructive_optimized.java`. Mantiene los barridos de paridad 2..n-1 y n-1..2, con respuesta especial 1,1 para n=2. Calcula 2(n-2) toques y emite números al recorrerlos. Java elimina la lista con objetos y el constructor completo; Rust elimina el vector, las cadenas individuales y su unión. Con n<=100 la salida y el tiempo son O(n), usando espacio auxiliar O(1) en vez de O(n). Mejora representación y salida de la misma construcción; conserva las fuentes didácticas.
-
-Descripción y mediciones históricas de la revisión anterior: `1789_constructive_optimized.rs`. Mantiene los barridos de paridad 2..n-1 y n-1..2, con respuesta especial 1,1 para n=2. Calcula 2(n-2) toques y emite números al recorrerlos. Java elimina la lista con objetos y el constructor completo; Rust elimina el vector, las cadenas individuales y su unión. Con n<=100 la salida y el tiempo son O(n), usando espacio auxiliar O(1) en vez de O(n). Mejora representación y salida de la misma construcción; conserva las fuentes didácticas.
-
-Frente a `1789_constructive.rs`: tiempo 0.046 s → 0.046 s; memoria 204 KB → 52 KB.
-
-Se mantiene la construcción que cubre ambas paridades y su prueba. Para N>2, recorrer 2..N-1 y luego N-1..2, con 2*(N-2) toques. Para N=2, emitir 1,1. Las variantes compactas escriben el recorrido sin listas concatenadas ni expansión de argumentos. Secuencia y garantía no cambian; salida O(N), estado de trabajo acotado. Se conservan todos los archivos sencillos.
-
-- `1789_constructive_optimized.cpp`: 0.015 s / 108 KB; base `1789_constructive.cpp`: 0.031 s / 380 KB; cambio respecto a la base: tiempo -51.6%, memoria -71.6%.
-- `1789_constructive_optimized.py`: 0.156 s / 240 KB; base `1789_constructive.py`: 0.062 s / 396 KB; cambio respecto a la base: tiempo +151.6%, memoria -39.4%.
-
-
-`1789_parsing_optimized.go`. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Los dos recorridos constructivos se escriben con un búfer acotado, sin listas de posiciones ni cadenas decimales. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
-
-Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
-
-Accepted #11329343 (Go 1.14 x64): **0.015 s / 812 KB**.
+La otra fuente Python emite un número cada vez sin lista de toques, pero retiene toda entrada. PyPy #11309701, 0.156 s /240 KB, frente a CPython docente #11289833, 0.062 s /396 KB: tiempo+151.6%, memoria−39.4%. La alternativa más lenta conserva estrella; CPython sencillo ya cubre rapidez y menor memoria sola no es admisión actual.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Los [criterios comunes](../../RATING_CRITERIA.md) usan diez primeros O 15% para toda familia, solo tiempo bajo 1024 KB, referencia escasa prevista con 1–10 rivales exactos y mayor límite relativo/de un tick. Se excluyen tiempos ajenos bajo 0.015 s. No hay meta separada de primer puesto o mejora 30%.
 
-`1789_constructive_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+Caché C++: 51 rivales, optimizada 1/52 pasa, base 50/52 no. Java: 34, actual #11327766 tiempo 1/35 y memoria 1/35, solo tiempo necesario con 368 KB. Los viejos puestos chinos sin etiqueta 14/35 y 5/35 son obsoletos y no describen este Accepted. Base Java falla tiempo 24/35 y memoria 29/35, pero permanece docente.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Python tiene 15 rivales de familia, pero referencias EXACTAS: 8 CPython, tercero #11196304, 0.062 s /692 KB, límite 0.078 s admite base 0.062 s.7 PyPy, tercero #10682697, 0.109 s /308 KB, límite max(relativo 0.12535, tick 0.125)=0.12535 s; alternativa 0.156 s falla y conserva estrella. Ambas ignoran memoria bajo 1024 KB; puestos de familia 1/16 y 16/16 no son fórmula de admisión.
+
+Go: un rival exacto #10220551, 0.015 s /1060 KB, límites 0.031 s /1219 KB admiten base 0.031 s /1108 KB en AMBAS, compacta 0.015 s /812 KB solo tiempo. Rust: no hay actual, pero ampliación tiene un Rust 1.58: ambas tiempo 2/2 pasan por puesto ignorando memoria. Esa ampliación antigua no usa referencia relativa del compilador exacto. Rust se admite numéricamente, no es desconocido ni por ahorro de memoria. Puestos de caché, pares Accepted originales.
 
 ## Soluciones
 
