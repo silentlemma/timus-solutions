@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "2073_implementation.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own two logs preserve dates and padding while acceptance dominates later failures" },
     { "name": "02", "note": "one problem and no submits" },
     { "name": "03", "note": "a name of 30 symbols, all 13 problems, every verdict" },
     { "name": "04", "note": "a digit-only name, double spaces, repeated failures" },
