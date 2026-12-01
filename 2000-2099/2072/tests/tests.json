@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "2072_sorting_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own seven flowers with two repeated groups, sixteen walking steps and seven waterings" },
     { "name": "02", "note": "a single flower" },
     { "name": "03", "note": "equal moisture: one walk to the right" },
     { "name": "04", "note": "decreasing moisture: to the right end and back" },
