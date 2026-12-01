@@ -24,6 +24,13 @@ Time limit: 1 second. Memory limit: 64 MB.
 The expression; `N`, `M` and `K`; `M` lines with a fork; `K` lines with
 a cell and the register it flips.
 
+The expression is syntactically valid, with length at most 250.
+The size/count bounds are 1<=N<=100 and 0<=M,K<=100; fork lines contain
+X,Y and switch lines X,Y,C with C in A..Z. Coordinates lie in the field.
+All fork/switch coordinates are pairwise distinct. There is no fork at
+(0,0), although a switch there is allowed. The robot is guaranteed to
+leave the field after finitely many moves.
+
 ## Output
 
 The cells of the route, one per line.
@@ -78,6 +85,14 @@ flip its register; if it is a fork, evaluate the tree and turn right
 `FALSE`; step forward. Stop as soon as the robot is outside the field.
 `O(L · |E|)` for a route of `L` cells and an expression of length `|E|`.
 
+The bases store O(E) tokens/tree nodes and at most O(E) recursive
+parsing/evaluation frames, plus O(M+K) sparse objects and 26 registers.
+Every base accumulates the route text: add P output bytes, proportional
+to route length under the bounded coordinates. Thus base storage is
+O(E+M+K+P), plus full retained input bytes where used. A long finite
+route is not free storage. Optimized C++/Go instead use the dense grid
+and bounded streamed output described below.
+
 Pitfalls:
 
 - `NOT A AND B` means `(NOT A) AND B`, and `A OR B AND C` means
@@ -97,7 +112,13 @@ C++ and Go use recursive descent with NOT > AND > OR to emit postfix bytecode an
 
 The accepted G++ 13.2 x64 run takes 0.031 s versus 0.015 s for the base and uses 224 KB versus 628 KB.
 
-The accepted base implementations [1101_parsing.java](1101_parsing.java), [1101_parsing.py](1101_parsing.py), [1101_parsing.rs](1101_parsing.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Current cached audit confirms simple Java/Python under both ordinary
+time and memory ranks. Rust at 552 KB compares only time against its
+exact-compiler small-cohort reference, and passes. These sources already
+serve as fast versions without copies. Use the shared
+[rating criteria](../../RATING_CRITERIA.md); retained teaching rows stay
+unstarred. Existing marked C++/Go alternatives retain their actual
+time failures; their lower memory alone does not qualify them.
 
 ## Language notes
 
@@ -105,15 +126,17 @@ Original files retain their syntax trees and source-bound Accepted. New C++/Go u
 
 ## Solutions
 
+The earlier qualitative approval of `1101_parsing_optimized.go` has been individually revalidated against `1101_parsing.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
+
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1101_parsing.cpp](1101_parsing.cpp) | G++ 13.2 x64 | parsing | O(L·len(E)) | AC | 0.015 s | 628 KB | 11279157 |
 | [1101_parsing.go](1101_parsing.go) | Go 1.14 x64 | parsing | O(L·len(E)) | AC | 0.031 s | 1780 KB | 11279158 |
-| [1101_parsing.java](1101_parsing.java) \* | Java 1.8 | parsing | O(L·len(E)) | AC | 0.093 s | 2192 KB | 11279160 |
-| [1101_parsing.py](1101_parsing.py) \* | Python 3.12 x64 | parsing | O(L·len(E)) | AC | 0.078 s | 1408 KB | 11279159 |
-| [1101_parsing.rs](1101_parsing.rs) \* | Rust 1.75 x64 | parsing | O(L·len(E)) | AC | 0.015 s | 552 KB | 11279161 |
+| [1101_parsing.java](1101_parsing.java) | Java 1.8 | parsing | O(L·len(E)) | AC | 0.093 s | 2192 KB | 11279160 |
+| [1101_parsing.py](1101_parsing.py) | Python 3.12 x64 | parsing | O(L·len(E)) | AC | 0.078 s | 1408 KB | 11279159 |
+| [1101_parsing.rs](1101_parsing.rs) | Rust 1.75 x64 | parsing | O(L·len(E)) | AC | 0.015 s | 552 KB | 11279161 |
 
 ### Optimized
 
