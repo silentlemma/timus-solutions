@@ -16,7 +16,7 @@ seconds; memory limit: 64 MB.
 
 ## Input
 
-The word, then `m`, then `m` operations. `change i a` assigns letter `a`
+The word, then `m`, then `m` operations. `change i a` assigns a lowercase Latin letter `a`
 to position `i`, where `1≤i≤n`. `palindrome? l r` asks about positions
 `l` through `r`, where `1≤l≤r≤n`. An assignment may leave the letter
 unchanged.
@@ -35,27 +35,39 @@ Outputs are compared token by token.
 Input:
 
 ```
-abcda
-5
-palindrome? 1 5
-palindrome? 1 1
-change 4 b
-palindrome? 1 5
-palindrome? 2 4
+abccax
+14
+palindrome? 1 6
+palindrome? 2 5
+change 6 a
+change 5 b
+palindrome? 1 6
+palindrome? 2 5
+change 3 z
+palindrome? 2 5
+change 4 z
+palindrome? 1 6
+palindrome? 3 4
+palindrome? 6 6
+change 6 a
+palindrome? 1 6
 ```
 
 Output:
 
 ```
 No
+No
+Yes
+Yes
+No
+Yes
 Yes
 Yes
 Yes
 ```
 
-The first whole word is not a palindrome, while a single letter always
-is. Replacing position 4 by `b` produces `abcba`; both the whole word
-and `bcb` then are palindromes.
+In the own example, abccax and its interior bcca are not palindromes. Changing positions 6 and 5 to a and b gives abccba; the whole word and bccb are palindromes. Replacing position 3 by z breaks the interior, then changing position 4 to z restores abzzba. Its middle zz and last singleton are palindromes. Assigning a to position 6 again changes nothing, so the final whole-word query remains Yes.
 
 ## Solution
 
@@ -115,7 +127,7 @@ excludes adaptive queries based on the secret bases. Four fields take
 `O(n+m log n)` total time and `O(n+m)` memory including buffered
 answers. An unequal hash safely rejects immediately.
 
-### Implementation and limits
+## Language notes
 
 All letter arithmetic is on ASCII values. Java uses `long` for products
 below `p²<1.01·10¹⁸`, reduces signed differences before multiplication,

@@ -16,7 +16,7 @@ numeradas desde 1. Límite de tiempo: 0.5 segundos; memoria: 64 MB.
 ## Entrada
 
 La palabra, luego `m` y después las `m` operaciones. `change i a` asigna
-la letra `a` a la posición `i`, con `1≤i≤n`. `palindrome? l r` consulta
+la letra latina minúscula `a` a la posición `i`, con `1≤i≤n`. `palindrome? l r` consulta
 el intervalo inclusivo `l..r`, con `1≤l≤r≤n`. Se permite asignar la
 letra que ya estaba presente.
 
@@ -34,27 +34,39 @@ Las salidas se comparan token a token.
 Entrada:
 
 ```
-abcda
-5
-palindrome? 1 5
-palindrome? 1 1
-change 4 b
-palindrome? 1 5
-palindrome? 2 4
+abccax
+14
+palindrome? 1 6
+palindrome? 2 5
+change 6 a
+change 5 b
+palindrome? 1 6
+palindrome? 2 5
+change 3 z
+palindrome? 2 5
+change 4 z
+palindrome? 1 6
+palindrome? 3 4
+palindrome? 6 6
+change 6 a
+palindrome? 1 6
 ```
 
 Salida:
 
 ```
 No
+No
+Yes
+Yes
+No
+Yes
 Yes
 Yes
 Yes
 ```
 
-La palabra inicial completa no es palíndroma; una sola letra siempre lo
-es. Cambiar la cuarta letra por `b` produce `abcba`; tanto la palabra
-como su interior `bcb` son palíndromos.
+En el ejemplo propio, abccax y su interior bcca no son palíndromos. Cambiar las posiciones 6 y 5 por a y b produce abccba; tanto la palabra como bccb son palíndromos. Cambiar la posición 3 por z rompe el interior, y cambiar después la 4 por z restaura abzzba. Su centro zz y la última letra aislada son palíndromos. Asignar otra vez a a la posición 6 no cambia nada, por lo que la consulta final de toda la palabra sigue dando Yes.
 
 ## Solución
 
@@ -113,7 +125,7 @@ campos requieren `O(n+m log n)` tiempo y `O(n+m)` memoria con las
 respuestas acumuladas. Una desigualdad en cualquier campo permite
 rechazar de inmediato.
 
-### Implementación y límites
+## Notas por lenguaje
 
 Se usan códigos ASCII. Java calcula productos menores que `p²<1.01·10¹⁸`
 en `long` y normaliza las diferencias negativas antes de multiplicar.

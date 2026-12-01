@@ -12,7 +12,7 @@
 
 ## 输入
 
-首先是字符串，然后是 `m`，接着是 `m` 条操作。`change i a` 将位置 `i` 改为字母 `a`，`1≤i≤n`。`palindrome? l r` 查询闭区间 `l..r`，`1≤l≤r≤n`。允许将某个字母改成原来的值。
+首先是字符串，然后是 `m`，接着是 `m` 条操作。`change i a` 将位置 `i` 改为小写拉丁字母 `a`，`1≤i≤n`。`palindrome? l r` 查询闭区间 `l..r`，`1≤l≤r≤n`。允许将某个字母改成原来的值。
 
 ## 输出
 
@@ -27,25 +27,39 @@
 输入：
 
 ```
-abcda
-5
-palindrome? 1 5
-palindrome? 1 1
-change 4 b
-palindrome? 1 5
-palindrome? 2 4
+abccax
+14
+palindrome? 1 6
+palindrome? 2 5
+change 6 a
+change 5 b
+palindrome? 1 6
+palindrome? 2 5
+change 3 z
+palindrome? 2 5
+change 4 z
+palindrome? 1 6
+palindrome? 3 4
+palindrome? 6 6
+change 6 a
+palindrome? 1 6
 ```
 
 输出：
 
 ```
 No
+No
+Yes
+Yes
+No
+Yes
 Yes
 Yes
 Yes
 ```
 
-初始整个字符串不是回文，单个字母始终是回文。把第 4 个字母改为 `b` 后得到 `abcba`，整个字符串和内部的 `bcb` 都是回文。
+自建样例中，abccax 和内部的 bcca 都不是回文。把第 6、5 位改为 a、b 后得到 abccba，整个字符串和 bccb 都是回文。把第 3 位改为 z 会破坏内部回文，再把第 4 位改为 z 则恢复为 abzzba。中间的 zz 和最后单个字母都是回文。再次把第 6 位赋为 a 不改变字符串，所以最终整串查询仍为 Yes。
 
 ## 解法
 
@@ -67,7 +81,7 @@ Yes
 
 域上的非零多项式，其根数不超过次数。对于与随机底数独立的固定输入，至多 `m` 个查询中出现错误 `Yes` 的概率不超过 `m·∏((n−1)/(p−3)) < 1.1·10⁻¹¹`。程序通过 `java.util.Random` 选择底数。这是蒙特卡洛算法，不是确定性的相等证明；概率估计假设独立均匀选择，不覆盖根据秘密底数自适应构造的查询。四个域总时间 `O(n+m log n)`，包括输出缓存的空间为 `O(n+m)`。某一个域不相等时即可立即回答 `No`。
 
-### 实现与限制
+## 各语言说明
 
 使用字母的 ASCII 值。Java 乘积小于 `p²<1.01·10¹⁸`，用 `long` 安全计算；负差先规范化。树节点始终小于 `p`，两个节点相加不会超出 `int`，最多 17 个节点的前缀累加用 `long`。不需要模逆元。Java 使用字节缓冲输入，Go 兼容 1.14。
 

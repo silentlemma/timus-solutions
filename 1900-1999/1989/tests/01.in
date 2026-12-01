@@ -1,7 +1,16 @@
-abcda
-5
-palindrome? 1 5
-palindrome? 1 1
-change 4 b
-palindrome? 1 5
-palindrome? 2 4
+abccax
+14
+palindrome? 1 6
+palindrome? 2 5
+change 6 a
+change 5 b
+palindrome? 1 6
+palindrome? 2 5
+change 3 z
+palindrome? 2 5
+change 4 z
+palindrome? 1 6
+palindrome? 3 4
+palindrome? 6 6
+change 6 a
+palindrome? 1 6

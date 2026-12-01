@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1989_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "single-letter queries and a replacement that makes the whole word and an interior substring palindromic" },
+    { "name": "01", "example": true, "note": "own even-length word: paired changes create and break whole/interior palindromes, with singleton and no-op replacement queries" },
     { "name": "case_002", "note": "short cbc and zbz palindromes amid mixed updates and longer failing queries" },
     { "name": "case_003", "note": "sequential replacements create both azaaza and czczc palindromes" },
     { "name": "case_004", "note": "repeated last-letter assignments leave long ranges at both edges asymmetric" },
