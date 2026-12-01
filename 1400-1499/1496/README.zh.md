@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 比赛最后 10 分钟收到 N 次提交（0 ≤ N ≤ 100），每次来自一个由至多 30 个小写字母和数
@@ -20,6 +22,10 @@ N，然后是 N 个队名。
 ## 输出
 
 提交多于一次的队伍，每行一个。
+
+## 检查
+
+仓库检查器按空白分割输出中的队名，并把集合与应有的重复队名比较。每个需要的名字必须恰出现一次；重复、缺失及额外名字均被拒绝。顺序及空白布局不限。没有重复队伍时允许空输出。
 
 ## 样例
 
@@ -51,8 +57,9 @@ abikbaev
 
 ## 解法
 
-用字典统计每支队伍的提交次数，输出次数大于一的队伍，每支一次。保持首次出现的顺序
-不是必需的，但能让输出稳定。C++ 为 `O(N log N)`，其余平均为 `O(N)`。
+统计每支队伍的提交次数，每个次数大于一的名字恰输出一次。无需保持首次出现顺序，但这样可让输出稳定。C++ 计数文件使用有序 map，其他计数实现使用哈希表。下文分别给出详细的时间和空间界。
+
+令 L <= 30 为最大队名长度、D <= N 为不同队伍数、I 为输入字节数。C++ 使用有序 map，计入字符串比较后的最坏时间为 O(N L log(N+1))。Go、Java、Python、Rust 的计数实现使用哈希表；期望 O(NL) 假设计算哈希后表操作通常为常数时间，O(N²L) 是不依赖碰撞假设的保守上界，并非声称每种运行时都达到它。表及首次出现/输出列表连同名字占 O(DL)。Python、Rust 的全量读取及优化 Go 另保留 O(I) 输入；简单 Python 还保留 O(N) 个记号引用。独立 Python 排序文件使用 O(NL log(N+1)) 字符比较时间与 O(NL + I) 存储，包含全部名字及排序工作区。L 有界，在说明这一前提后才可化为通常仅关于 N 的估计。
 
 注意事项：
 
@@ -81,25 +88,31 @@ abikbaev
 
 Accepted #11328561 (Go 1.14 x64): **0.015 s / 992 KB**. 历史对照: `1496_implementation.go` (Go 1.14 x64) — 0.015 s / 1116 KB (#11287228).
 
+待精确源码验证：`1496_implementation_optimized.go` 按结构检查器要求为原有数字常量命名，数值、分支条件及算法未变。Accepted #11328561 和表中指标对应先前源码字节。该文件的覆盖说明指先前已接受的版本；本版本需要新的 Accepted 才能确认当前指标及覆盖。
+
+## 语言说明
+
+优化 C++、Java 在第二次出现时输出或收集队名，因此省掉独立的首次出现列表。优化 Go 保留计数及顺序算法，仅改变输入输出，仍保存完整输入。简单 Python 字典与独立排序文件是不同实现，并非同一个字典优化。当前精确源码审计确认简单 C++、Python、Rust 及所选优化 Go/Java；PyPy 排序替代版仍保留为 Accepted，但低于当前门槛，其标记表示这一点。准入遵循统一[标准](../../RATING_CRITERIA.md)，包括低于 1024 KB 时只比较时间。
+
 ## 解答
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1496_implementation.cpp](1496_implementation.cpp) | G++ 13.2 x64 | implementation | O(N log N) | AC | 0.015 s | 412 KB | 11287227 |
-| [1496_implementation.go](1496_implementation.go) | Go 1.14 x64 | implementation | O(N) | AC | 0.015 s | 1116 KB | 11287228 |
-| [1496_implementation.java](1496_implementation.java) | Java 1.8 | implementation | O(N) | AC | 0.156 s | 3944 KB | 11287230 |
-| [1496_implementation.py](1496_implementation.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 336 KB | 11287229 |
-| [1496_implementation.rs](1496_implementation.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 412 KB | 11287231 |
+| [1496_implementation.cpp](1496_implementation.cpp) | G++ 13.2 x64 | implementation | O(NL log(N+1)) | AC | 0.015 s | 412 KB | 11287227 |
+| [1496_implementation.go](1496_implementation.go) | Go 1.14 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.015 s | 1116 KB | 11287228 |
+| [1496_implementation.java](1496_implementation.java) | Java 1.8 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.156 s | 3944 KB | 11287230 |
+| [1496_implementation.py](1496_implementation.py) | Python 3.12 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.062 s | 336 KB | 11287229 |
+| [1496_implementation.rs](1496_implementation.rs) | Rust 1.75 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.031 s | 412 KB | 11287231 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1496_implementation_optimized.cpp](1496_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N log N) | AC | 0.015 s | 184 KB | 11303613 |
-| [1496_implementation_optimized.java](1496_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.093 s | 428 KB | 11303755 |
-| [1496_sorting.py](1496_sorting.py) \* | PyPy 3.10 x64 | sorting | O(N log N) | AC | 0.093 s | 220 KB | 11324351 |
-| [1496_implementation_optimized.go](1496_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N) | AC | 0.015 s | 992 KB | 11328561 |
+| [1496_implementation_optimized.cpp](1496_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(NL log(N+1)) | AC | 0.015 s | 184 KB | 11303613 |
+| [1496_implementation_optimized.java](1496_implementation_optimized.java) | Java 1.8 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.093 s | 428 KB | 11303755 |
+| [1496_sorting.py](1496_sorting.py) \* | PyPy 3.10 x64 | sorting | O(NL log(N+1)) | AC | 0.093 s | 220 KB | 11324351 |
+| [1496_implementation_optimized.go](1496_implementation_optimized.go) | Go 1.14 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.031 s | 976 KB | 11333021 |
 
 \* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
