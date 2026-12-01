@@ -33,13 +33,13 @@ El repositorio usa un comprobador semántico y acepta cualquier salida que satis
 Entrada:
 
 ```
-1 3
+8 13
 ```
 
 Salida:
 
 ```
-0 2
+2 2
 ```
 
 ## Solución
@@ -66,21 +66,19 @@ pruebas se juzgan con un verificador que acepta cualquier par.
 
 ## Soluciones optimizadas
 
-`1375_math.py`. Sustituye tabla O(p) por aritmética modular escalar. Recorre x hasta r=(k-x*x) mod p cero o residuo cuadrático según Euler. Para p=2 emite(0,k); con primo impar usa raíz directa si p mod4=3 y Tonelli–Shanks en otro caso. La intersección de cuadrados garantiza éxito; buscar x y no residuo es finito, sin reintentos aleatorios. Peor tiempo O(p log p), sin prometer mejora asintótica sobre tabla; Tonelli–Shanks requiere como máximo O(log²p) multiplicaciones modulares. Espacio O(1) palabras modulares, p<=10^6. Accepted propio y primer puesto en ambas métricas prueban admisión. Conserva tabla didáctica; el algoritmo distinto se llama math.
+`1375_math.py`. Sustituye tabla O(p) por aritmética modular escalar. Recorre x hasta r=(k-x*x) mod p cero o residuo cuadrático según Euler. Para p=2 emite(0,k); con primo impar usa raíz directa si p mod4=3 y Tonelli–Shanks en otro caso. La intersección de cuadrados garantiza éxito; buscar x y no residuo es finito, sin reintentos aleatorios. Peor tiempo O(p log p), sin prometer mejora asintótica sobre tabla; Tonelli–Shanks requiere como máximo O(log²p) multiplicaciones modulares. Espacio O(1) palabras modulares, p<=10^6. Rigen los criterios comunes siguientes; con 828 KB sólo se compara tiempo. Conserva tabla didáctica; el algoritmo distinto se llama math.
 
 Frente a `1375_number_theory.py`: tiempo 0.359 s → 0.078 s; memoria 23992 KB → 828 KB.
 
-C++, Go y Rust sustituyen tabla O(p) por aritmética de campo con espacio constante. Para p=2 o k=0, (k,0). Si p≡1 mod4, buscar no residuo z con Euler, i=z^((p−1)/4) da i²=−1. Elegir t impar igual a k o k+p: a=(t+1)/2,b=(t−1)/2 dan a²−b²=t, respuesta (a mod p,ib mod p). Si p≡3 mod4, probar x=0…(p−1)/2 y y=r^((p+1)/4) para r=k−x², verificando el cuadrado. Si r es un residuo cuadrático distinto de cero, y²=r·r^((p−1)/2)=r por Euler. Para r=0 la raíz es cero. El recorrido cubre cada cuadrado una vez. El conjunto de cuadrados S y k−S tienen (p+1)/2 elementos, así que se intersecan y el recorrido encuentra un par. Productos64<10^12. T ensayos cuestan O(1+T log p), peor O(p log p), espacio O(1); no se promete mejor tiempo asintótico que la tabla. Memoria y envíos medidos deciden inclusión. Rust usa I/O C. Se conservan tablas sencillas; Conserva las tablas simples; Python tiene ahora una variante separada con raíz modular.
+C++, Go y Rust sustituyen tabla O(p) por aritmética de campo con espacio constante. Para p=2 o k=0, (k,0). Si p≡1 mod4, buscar no residuo z con Euler, i=z^((p−1)/4) da i²=−1. Elegir t impar igual a k o k+p: a=(t+1)/2,b=(t−1)/2 dan a²−b²=t, respuesta (a mod p,ib mod p). Si p≡3 mod4, probar x=0…(p−1)/2 y y=r^((p+1)/4) para r=k−x², verificando el cuadrado. Si r es un residuo cuadrático distinto de cero, y²=r·r^((p−1)/2)=r por Euler. Para r=0 la raíz es cero. El recorrido cubre cada cuadrado una vez. El conjunto de cuadrados S y k−S tienen (p+1)/2 elementos, así que se intersecan y el recorrido encuentra un par. Productos64<10^12. T ensayos cuestan O(1+T log p), peor O(p log p), espacio O(1); no se promete mejor tiempo asintótico que la tabla. Rigen los criterios comunes siguientes, sin depender de mejoras frente a la base. Rust usa I/O C. Se conservan las tablas simples; Python tiene ahora una variante separada con raíz modular.
 
 Conserva la tabla Java aceptada y todas las versiones didácticas. Python tiene ahora un algoritmo distinto de raíz modular, sin copiar bases idénticas. Los asteriscos siguen marcando objetivos de clasificación pendientes.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni admisión por mejora del 30%. Memoria sólo se excluye estrictamente bajo 1024 KB; exactamente 1024 KB requiere ambas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo.
 
-`1375_math.py`: puesto de tiempo 1/16 y de memoria 1/16 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Python tiene cinco rivales CPython exactos: la tercera referencia da límites 0.46690 s / 61055.80 KB. Base #11285693, 0.359 s / 23992 KB, requiere y cumple ambas, por lo que se quita su asterisco. Math #11325462, 0.078 s / 828 KB, cumple el mismo límite temporal, excluyendo memoria; 1/16 es descriptivo, sin primer puesto separado. Go tiene dos rivales exactos: la segunda referencia da 0.062 s / 10087.80 KB; base cumple ambas, math bajo 1024 KB sólo necesita tiempo. Java base cumple ambas 7/13 y 8/13. C++ math cumple tiempo 1/41; la base didáctica incumple ambas 12/41 y 15/41. Rust usa dos rivales antiguos del mismo lenguaje: tiempo base/rápido 3/3 cumple, memoria base 3/3 también. Se conservan tablas útiles y medidas emparejadas.
 
 ## Soluciones
 
@@ -91,7 +89,7 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1375_number_theory.cpp](1375_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(p) | AC | 0.031 s | 3656 KB | 11285686 |
 | [1375_number_theory.go](1375_number_theory.go) | Go 1.14 x64 | number_theory | O(p) | AC | 0.062 s | 9624 KB | 11285689 |
 | [1375_number_theory.java](1375_number_theory.java) | Java 1.8 | number_theory | O(p) | AC | 0.156 s | 5172 KB | 11285695 |
-| [1375_number_theory.py](1375_number_theory.py) \* | Python 3.12 x64 | number_theory | O(p) | AC | 0.359 s | 23992 KB | 11285693 |
+| [1375_number_theory.py](1375_number_theory.py) | Python 3.12 x64 | number_theory | O(p) | AC | 0.359 s | 23992 KB | 11285693 |
 | [1375_number_theory.rs](1375_number_theory.rs) | Rust 1.75 x64 | number_theory | O(p) | AC | 0.046 s | 7892 KB | 11285697 |
 
 ### Optimizadas
@@ -102,5 +100,3 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1375_math.go](1375_math.go) | Go 1.14 x64 | math | O(1 + T log p) | AC | 0.031 s | 916 KB | 11315726 |
 | [1375_math.rs](1375_math.rs) | Rust 1.75 x64 | math | O(1 + T log p) | AC | 0.046 s | 64 KB | 11315729 |
 | [1375_math.py](1375_math.py) | Python 3.12 x64 | math | O(p log p) worst; O(1) auxiliary words | AC | 0.078 s | 828 KB | 11325462 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

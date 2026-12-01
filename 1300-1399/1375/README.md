@@ -32,13 +32,13 @@ The repository uses a semantic checker and accepts any output satisfying these c
 Input:
 
 ```
-1 3
+8 13
 ```
 
 Output:
 
 ```
-0 2
+2 2
 ```
 
 ## Solution
@@ -65,21 +65,19 @@ tests are judged by a checker that accepts any pair.
 
 ## Optimized solutions
 
-`1375_math.py`. Replace the O(p) table of square roots with scalar modular arithmetic. Scan x until r=(k-x*x) mod p is zero or passes Euler’s quadratic-residue test. For p=2 output(0,k); otherwise obtain a root directly when p mod 4=3, and use Tonelli–Shanks for the other odd primes. The square sets guarantee that some x succeeds; the quadratic nonresidue search and x scan are finite, not probabilistic retries. Time is O(p log p) in the worst case, not uniformly better asymptotically than the table; the Tonelli–Shanks phase needs at most O(log²p) modular multiplications. Storage is O(1) modular words, with p<=10^6. Admission follows the own Accepted measurements and first place in both metrics. Keep the table source as the teaching version and give this different algorithm the math filename.
+`1375_math.py`. Replace the O(p) table of square roots with scalar modular arithmetic. Scan x until r=(k-x*x) mod p is zero or passes Euler’s quadratic-residue test. For p=2 output(0,k); otherwise obtain a root directly when p mod 4=3, and use Tonelli–Shanks for the other odd primes. The square sets guarantee that some x succeeds; the quadratic nonresidue search and x scan are finite, not probabilistic retries. Time is O(p log p) in the worst case, not uniformly better asymptotically than the table; the Tonelli–Shanks phase needs at most O(log²p) modular multiplications. Storage is O(1) modular words, with p<=10^6. Qualification follows the shared criteria below; at 828 KB this source is compared by time only. Keep the table source as the teaching version and give this different algorithm the math filename.
 
 Compared with `1375_number_theory.py`: time 0.359 s → 0.078 s; memory 23992 KB → 828 KB.
 
-The new C++, Go and Rust files replace the O(p) root table with constant-space prime-field arithmetic. For p=2 or k=0, (k,0) suffices. If p≡1 mod4, find a quadratic nonresidue z by Euler’s criterion and set i=z^((p−1)/4), so i²=−1. Choose the odd t congruent to k, either k or k+p. With a=(t+1)/2 and b=(t−1)/2, a²−b²=t; hence (a mod p, ib mod p) is the answer. If p≡3 mod4, enumerate x from 0 through (p−1)/2, one representative of each possible square. For r=k−x² mod p, compute y=r^((p+1)/4) and test y²=r. For a nonzero quadratic residue, y²=r·r^((p−1)/2)=r by Euler’s criterion. For r=0 the root is zero. The set of squares S and its reflection k−S each have (p+1)/2 elements, so the two sets intersect and the scan finds a pair. Modular powers use 64-bit products below 10^12. For T exponentiation trials, time O(1+T log p), worst O(p log p), extra space O(1); there is no assertion of a uniformly better asymptotic time than the lookup base. The memory improvement and judge timings determine admission. Rust uses C-entry character I/O. All simple table versions remain; The simple table sources remain; Python now has the separate modular-root variant described here.
+The new C++, Go and Rust files replace the O(p) root table with constant-space prime-field arithmetic. For p=2 or k=0, (k,0) suffices. If p≡1 mod4, find a quadratic nonresidue z by Euler’s criterion and set i=z^((p−1)/4), so i²=−1. Choose the odd t congruent to k, either k or k+p. With a=(t+1)/2 and b=(t−1)/2, a²−b²=t; hence (a mod p, ib mod p) is the answer. If p≡3 mod4, enumerate x from 0 through (p−1)/2, one representative of each possible square. For r=k−x² mod p, compute y=r^((p+1)/4) and test y²=r. For a nonzero quadratic residue, y²=r·r^((p−1)/2)=r by Euler’s criterion. For r=0 the root is zero. The set of squares S and its reflection k−S each have (p+1)/2 elements, so the two sets intersect and the scan finds a pair. Modular powers use 64-bit products below 10^12. For T exponentiation trials, time O(1+T log p), worst O(p log p), extra space O(1); there is no assertion of a uniformly better asymptotic time than the lookup base. Qualification follows the shared criteria below, independently of improvement against a base. Rust uses C-entry character I/O. All simple table sources remain; Python now has the separate modular-root variant described here.
 
 Retain the accepted Java table source and all teaching versions. Python now has its own different modular-root algorithm, without copying an unchanged base file. Stars continue to mark a missed language rating target.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [criteria](../../RATING_CRITERIA.md), without separate first-place or 30% improvement admission. Memory is excluded only strictly below 1024 KB; exactly 1024 KB requires both metrics. Exclude rival times below 0.015 s and floor only our own time.
 
-`1375_math.py`: time place 1/16, memory place 1/16 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Python has five exact CPython rivals: the third reference gives limits 0.46690 s / 61055.80 KB. Base #11285693, 0.359 s / 23992 KB, requires and passes both, so its star is removed. Math #11325462, 0.078 s / 828 KB, passes the same time limit, with memory excluded; ranks 1/16 are descriptive, not a separate first-place rule. Go has two exact rivals: the second reference gives 0.062 s / 10087.80 KB; the base passes both, and math below 1024 KB needs only time. Java base passes both ranks 7/13 and 8/13. C++ math passes time 1/41; the teaching base misses both ranks 12/41 and 15/41. Rust uses two older-compiler rivals of the same language: base/fast time 3/3 passes, and the base memory rank 3/3 passes. Meaningful table versions and paired measurements remain.
 
 ## Solutions
 
@@ -90,7 +88,7 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1375_number_theory.cpp](1375_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(p) | AC | 0.031 s | 3656 KB | 11285686 |
 | [1375_number_theory.go](1375_number_theory.go) | Go 1.14 x64 | number_theory | O(p) | AC | 0.062 s | 9624 KB | 11285689 |
 | [1375_number_theory.java](1375_number_theory.java) | Java 1.8 | number_theory | O(p) | AC | 0.156 s | 5172 KB | 11285695 |
-| [1375_number_theory.py](1375_number_theory.py) \* | Python 3.12 x64 | number_theory | O(p) | AC | 0.359 s | 23992 KB | 11285693 |
+| [1375_number_theory.py](1375_number_theory.py) | Python 3.12 x64 | number_theory | O(p) | AC | 0.359 s | 23992 KB | 11285693 |
 | [1375_number_theory.rs](1375_number_theory.rs) | Rust 1.75 x64 | number_theory | O(p) | AC | 0.046 s | 7892 KB | 11285697 |
 
 ### Optimized
@@ -101,5 +99,3 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1375_math.go](1375_math.go) | Go 1.14 x64 | math | O(1 + T log p) | AC | 0.031 s | 916 KB | 11315726 |
 | [1375_math.rs](1375_math.rs) | Rust 1.75 x64 | math | O(1 + T log p) | AC | 0.046 s | 64 KB | 11315729 |
 | [1375_math.py](1375_math.py) | Python 3.12 x64 | math | O(p log p) worst; O(1) auxiliary words | AC | 0.078 s | 828 KB | 11325462 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
