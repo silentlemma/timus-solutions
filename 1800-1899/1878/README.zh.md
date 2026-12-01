@@ -2,17 +2,21 @@
 
 [Timus 1878](https://acm.timus.ru/problem.aspx?space=1&num=1878) · 难度 219 · implementation
 
-原题作者 Denis Mukhametianov，出自 2011 年乌拉尔地区中学生程序设计竞赛。
+原题作者 Denis Mukhametianov，出自 2011 年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
 ## 任务
 
 一个玩具由四层套在同一根轴上的透明 4 × 4 板组成。每层有四个彩色小方格，四种颜色各一个，位置使得该层转四分之一圈时每个方格都移到下一个象限。每层的四个方格构成该转动的一条轨道。所有层按顺时针方向的颜色循环顺序相同，允许整体旋转，如[原题的层示意图](https://acm.timus.ru/image/get.aspx/a394d0eb-f9d5-4bc2-846a-74ef972e9e4b)所示。从上方看，各层填满 4 × 4 网格。当每个 2 × 2 象限都是单一颜色时玩具复原。一步是把某一层向任一方向转 90°。给出俯视图，求复原所需的最少步数。
 
+时间限制：0.5 秒。内存限制：64 MB。
+
 ## 输入
 
-四行，每行四个 1 到 4 的颜色：俯视图。
+四行，每行四个整数1..4，表示物理谜题俯视图。不同数字表示不同颜色，不预设数字与某个颜色名称的对应。轨道及共享颜色循环由层示意图给出，任意16色标数组并非额外合法状态。
 
 ## 输出
 
@@ -20,7 +24,7 @@
 
 ## 评测方式
 
-按词元比较输出，多余空白不影响结果。
+清单使用 tokens，输出须与期望为同一个整数 token。空白可变，多余 token 或带前导零的不同数字写法不等价。独立多源 BFS 从所有复原局面出发，每步把实际四格轨道向任一方向转90°，给全部1536物理状态精确距离，据此验证固定及生成答案。
 
 ## 样例
 
@@ -29,23 +33,23 @@
 输入：
 
 ```
-2 1 2 3
-1 1 2 2
-4 4 3 3
-1 4 3 4
+1 1 1 2
+3 4 3 2
+3 2 1 2
+3 4 4 4
 ```
 
 输出：
 
 ```
-1
+3
 ```
 
 ## 解法
 
 所有层的颜色循环顺序相同，因此对齐颜色 1 的方格也会对齐其他颜色。每层恰好有一个颜色 1 的方格，它所在的象限就表示该层的朝向。按转动时方格经过的顺序给象限编号（左上、右上、右下、左下）。当四个颜色 1 的方格都在同一象限 t 时玩具复原。方格在象限 p 的层需要 min(d, 4 − d) 步，其中 d = (p − t) mod 4。枚举四个 t，取代价最小者。`O(1)`。
 
-样例中三个颜色 1 的方格在左上象限，一个在左下象限，相差四分之一圈：一步。
+自制样例颜色1按行象限计数 a,b,c,d=(2,1,0,1)。选左上或右上目标均需3步，两个下方目标均需5步，因此最优3步，有两个并列复原朝向。
 
 注意事项：
 
@@ -60,7 +64,7 @@
 
 `1878_math_optimized.java`. 固定 4×4 网格保留四象限计数及精确式 4−max(|a−d|,|b−c|)。O(1) 时间空间。计算所用数值均在输出前读完。复用一个 256 字节数组先输入后输出，每个有符号 int 预留十二字节，只反转刚写的数字。省去独立输入、输出和数字数组，不覆盖算法尚需的数据。解析输出对已消费字节线性，缓冲固定。
 
-精确源码：Java 1.8 Accepted #11327768: 0.093 s / 368 KB。2026-11-20 保存的编译器组排名，时间然后内存：4/31; 2/31。严格收录采用低于 1024 KB 只看时间：前十或前 15%，同值共享名次，百分比向上取整。单独语言目标为两项第一，故保留星号。保留的旧版本有自己的配对指标 #11308562 (Java 1.8): 0.109 s / 440 KB，不混合测量或运行时。教学源码保持不变。
+精确 Java1.8 Accepted11327768 仍为0.093秒/368KB，缓存时间4/31低于1024KB只看时间进入前十，内存2/31仅描述，没有另设两项第一目标。旧 math11308562 保持自己的0.109秒/440KB，时间12/31未达标，故保留那一行星号。测量各属其源文件，不声称新提交。
 
 - `1878_math_optimized.java`: 0.093 s / 368 KB; 保留教学版 `1878_implementation.java` (Java 1.8): 0.14 s / 1668 KB.
 
@@ -68,22 +72,26 @@
 
 与 `1878_implementation.go` 相比：时间 0.031 s → 0.015 s；内存 1084 KB → 292 KB。
 
-`1878_implementation_optimized.rs`. 保留四个目标象限的旋转费用扫描。十六格直接累计成四个至多为四的 u8 白色计数，以算术求顺时针象限下标，不留所有格及映射表。直接输出整数。固定 4×4 谜题时间、辅助空间为常数，环上最短距离及平局规则不变。
+`1878_implementation_optimized.rs`. 保留四个目标象限的旋转费用扫描。十六格直接累计成四个至多为四的 `u8` 数字颜色1计数，以算术求顺时针象限下标，不留所有格及映射表。直接输出整数。固定 4×4 谜题时间、辅助空间为常数，环上最短距离及平局规则不变。
 
 与 `1878_implementation.rs` 相比：时间 0.046 s → 0.031 s；内存 208 KB → 60 KB。
 
-固定棋盘的不平衡公式代替枚举目标颜色和模距离循环。按行序统计各象限一种颜色的数量，比较相对象限的不平衡并取相应补值。证明依赖图中颜色的循环顺序，不能任意重排象限。棋盘大小固定，因此空间及算术操作数为常数。
+令 a,b,c,d 为数字颜色1在左上、右上、左下、右下的数量，总和4。四个目标代价为4−a+d、4−b+c、4+b−c、4+a−d，最小值正是4−max(|a−d|,|b−c|)，范围0..4，证明无需枚举的恒等式及平局。顺时针次序是(a,b,d,c)，不能把行序索引当成圆环。物理图中的共享颜色循环不可缺少；颜色1不一定是白色。
+
+五个 implementation 文件是首选易读基础版本，枚举四个目标；Java/Python math 使用已证明不平衡恒等式。16格及四计数的算术 O(1)，计入 I 输入字节解析 O(I)，表格采用此界。基础 Python/Rust 保留完整输入加有界格子/索引列表，O(I)；Python math 只保留四计数及当前行，最长行 B 时 O(B)。基础 C++/Go/Java 算法只用固定数组，但计入库的 token 缓冲，解析空间保守界 O(I)。紧凑 Go/Rust/Java 的转换状态及缓冲固定，即使整数写法或空白更长，额外空间仍 O(1)。Java math 的4096字节输入不同于紧凑 Java 复用的256字节数组，全部16值读完才覆盖为输出。Go为256输入/64输出字节，Rust C-stdio 四个 `u8` 计数及有界数字。普通单空格输入大小固定，但空白扫描仍明确计入。
 
 - `1878_math.java`: 0.109 s / 440 KB; 基础版 `1878_implementation.java`: 0.140 s / 1668 KB; 相对基础版的变化: 时间 -22.1%, 内存 -73.6%.
-- `1878_math.py`: 0.125 s / 288 KB; 基础版 `1878_implementation.py`: 0.093 s / 432 KB; 相对基础版的变化: 时间 +34.4%, 内存 -33.3%.
+- 历史Accepted11309395，`1878_math.py`此前字节：0.125 s / 288 KB; 基础版 `1878_implementation.py`: 0.093 s / 432 KB; 相对基础版的变化: 时间 +34.4%, 内存 -33.3%.
 
 ## 语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。下面的名次仅针对新增版本，原有代码仍保留各自历史 Accepted 提交的指标。
+统一[政策](../../RATING_CRITERIA.md)：全部语言前十或前15%，严格小于1024KB仅时间；1–10精确对手用指定第一/第二/第三参考、15%及至少一个显示时间 tick；选组前排除低于0.015秒的他人成绩，明确旧编译器回退。原非C++须第一和30%改善豁免属于历史，不是当前准入/标记的独立规则。
 
-`1878_implementation_optimized.rs`：没有足够可比的其他作者结果来证明排名；纳入依据为相对简单版本测得的改进。
+缓存 C++ 有45当前对手，108KB时间1/46通过。Go无当前对手但有一个Go1.3，普通回退基础0.031秒/1084KB与紧凑0.015秒/292KB均时间1/2内存1/2，均通过（紧凑仅时间）。Java有30当前：基础1668KB时间26/31内存25/31未通过，留教学；旧 math440KB时间12/31失败保留星号，紧凑 math368KB时间4/31仅时间通过。
 
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+CPython五位精确，第三11029410为0.093秒/860KB，上限0.109秒，基础0.093秒/432KB仅时间通过。PyPy七位精确，第三10603381为0.109秒/968KB，上限0.12535秒，所以历史Accepted11309395的0.125秒/288KB也通过。当前Python math修订先解析整数再计数颜色1，01等写法仍代表同色。该修订等待自己的精确源码Accepted，表中保留此前源码的历史配对。PyPy比配对CPython基础小但慢，不声称新渐进加速。
+
+Rust无当前但有三位旧Rust1.25/1.45x64/1.58x64，普通回退基础208KB时间4/4、紧凑60KB时间3/4，均仅时间进前十。是已知数值比较，不是无对手定性审批或内存改善豁免。保留全部基础、不同替代、Accepted ID、同次测量和标记，不声称刚下载11月18日日历切片。
 
 ## 解答
 
@@ -93,20 +101,20 @@
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1878_implementation.cpp](1878_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 108 KB | 11309211 |
-| [1878_implementation.go](1878_implementation.go) | Go 1.14 x64 | implementation | O(1) | AC | 0.031 s | 1084 KB | 11291010 |
-| [1878_implementation.java](1878_implementation.java) | Java 1.8 | implementation | O(1) | AC | 0.140 s | 1668 KB | 11291012 |
-| [1878_implementation.py](1878_implementation.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.093 s | 432 KB | 11309212 |
-| [1878_implementation.rs](1878_implementation.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.046 s | 208 KB | 11309213 |
+| [1878_implementation.cpp](1878_implementation.cpp) | G++ 13.2 x64 | implementation | O(I), fixed 16-cell work | AC | 0.015 s | 108 KB | 11309211 |
+| [1878_implementation.go](1878_implementation.go) | Go 1.14 x64 | implementation | O(I), fixed 16-cell work | AC | 0.031 s | 1084 KB | 11291010 |
+| [1878_implementation.java](1878_implementation.java) | Java 1.8 | implementation | O(I), fixed 16-cell work | AC | 0.140 s | 1668 KB | 11291012 |
+| [1878_implementation.py](1878_implementation.py) | Python 3.12 x64 | implementation | O(I), fixed 16-cell work | AC | 0.093 s | 432 KB | 11309212 |
+| [1878_implementation.rs](1878_implementation.rs) | Rust 1.75 x64 | implementation | O(I), fixed 16-cell work | AC | 0.046 s | 208 KB | 11309213 |
 
 ### 优化版本
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1878_math.java](1878_math.java) \* | Java 1.8 | math | O(1) | AC | 0.109 s | 440 KB | 11308562 |
-| [1878_math_optimized.java](1878_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 368 KB | 11327768 |
-| [1878_math.py](1878_math.py) | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 288 KB | 11309395 |
-| [1878_implementation_optimized.rs](1878_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1), fixed 16-cell puzzle | AC | 0.031 s | 60 KB | 11325617 |
-| [1878_implementation_optimized.go](1878_implementation_optimized.go) | Go 1.14 x64 | implementation | O(1), fixed 16-cell puzzle | AC | 0.015 s | 292 KB | 11325658 |
+| [1878_math.java](1878_math.java) \* | Java 1.8 | math | O(I), fixed 16-cell work | AC | 0.109 s | 440 KB | 11308562 |
+| [1878_math_optimized.java](1878_math_optimized.java) | Java 1.8 | math | O(I), fixed 16-cell work | AC | 0.093 s | 368 KB | 11327768 |
+| [1878_math.py](1878_math.py) | PyPy 3.10 x64 | math | O(I), fixed 16-cell work | AC | 0.125 s | 292 KB | 11333970 |
+| [1878_implementation_optimized.rs](1878_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I), fixed 16-cell work | AC | 0.031 s | 60 KB | 11325617 |
+| [1878_implementation_optimized.go](1878_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I), fixed 16-cell work | AC | 0.015 s | 292 KB | 11325658 |
 
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+\* 旧 Java math 为 Accepted，但时间12/31未达标；不同的紧凑 Java math 时间4/31已覆盖该语言。
