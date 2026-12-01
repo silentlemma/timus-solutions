@@ -2,9 +2,9 @@
   "judging": "exact",
   "reference": "2209_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the root example" },
-    { "name": "02", "example": true, "note": "the right subtree example" },
-    { "name": "03", "example": true, "note": "the mixed path example" },
+    { "name": "01", "example": true, "note": "own path010 at depth4" },
+    { "name": "02", "example": true, "note": "own path110 at depth4" },
+    { "name": "03", "example": true, "note": "own path01011 at depth6" },
     { "name": "04", "note": "the left child of the root" },
     { "name": "05", "note": "the right child of the root" },
     { "name": "06", "note": "the first position on a small level" },
