@@ -27,7 +27,7 @@ The answer to each question on its own line.
 
 ## Checking
 
-Compare the complete output exactly, including spaces and line breaks.
+Compare the complete output exactly after removing trailing whitespace only. Leading whitespace, internal spaces, line breaks, case and extra tokens remain significant.
 
 ## Examples
 
@@ -94,17 +94,11 @@ Keep the three-dimensional Fenwick tree but store node sums in 32-bit cells. Non
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+Tree storage is O(N³), but it is not the complete auxiliary-space bound for every source. Simple Python retains split input and Q answers plus final output; simple and optimized Rust retain I input bytes and O output characters; Java accumulates output. Thus add O(I+Q+O) where those buffers are retained. Streaming variants need only bounded buffers beyond the tree; optimized Python processes one record at a time and writes answers incrementally. Initialization costs O(N³), followed by O(log³N) per operation.
 
-Exact-source Accepted (G++ 13.2 x64, #11326644: 0.062 s / 8124 KB); teaching base `1470_fenwick.cpp`: 0.375 s / 16552 KB. The previous optimized measurement was 0.359 s / 8144 KB. In the saved 20 November 2026 comparison, time place is 1/90, memory place 1/90; below 1 MiB the policy evaluates the time rank only.
+The shared [criteria](../../RATING_CRITERIA.md) apply; no separate first-place or 30%-improvement rule, and empty samples do not imply numeric admission. Only strictly below 1024 KB can memory be ignored; every listed optimized version here exceeds that threshold and must satisfy both metrics.
 
-- Go: preferred teaching base `1470_fenwick.go`; covering source `1470_fenwick.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1470_fenwick.java`; covering source `1470_fenwick_optimized.java`; time/memory places 1/1, other-author entries 3/3.
-
-- Python/PyPy: preferred teaching base `1470_fenwick.py`; covering source `1470_fenwick_optimized.py`; time/memory places 1/1, other-author entries 2/2.
-
-- Rust: preferred teaching base `1470_fenwick.rs`; covering source `1470_fenwick_optimized.rs`; time/memory places 1/1, other-author entries 2/2.
+Saved optimized comparisons: C++ time/memory 1/90 and 1/90; Go 1/3 and 1/3 in its recorded cohort; Java 1/50 and 1/50. PyPy has four exact-version rivals and passes selected-reference limits 1.65255 s / 36298.60 KB with 0.734 s / 16836 KB. Rust has two exact-version rivals and passes 0.32315 s / 20815.00 KB with 0.046 s / 11476 KB. Small exact cohorts use reference/jitter/tick rules, not an alternative ordinary top-ten test. Teaching versions and paired historical measurements remain.
 
 ## Solutions
 
