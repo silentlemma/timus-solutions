@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1238_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "repeats of one and two letters" },
+    { "name": "01", "example": true, "note": "own four repeated AB pairs and an unmatched X" },
     { "name": "02", "example": true, "note": "a repeat nested in a repeat" },
     { "name": "03", "note": "a single letter" },
     { "name": "04", "note": "a hundred equal letters: 100(A) and A99(A) are equally short" },

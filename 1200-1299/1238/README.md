@@ -36,13 +36,13 @@ minimum length.
 Input:
 
 ```
-AAAAAAAAAABABABCCD
+ABABABABX
 ```
 
 Output:
 
 ```
-9(A)3(AB)CCD
+4(AB)X
 ```
 
 ### Example 2
@@ -50,13 +50,13 @@ Output:
 Input:
 
 ```
-NEERCYESYESYESNEERCYESYESYES
+AAAAAABCAAAAAABC
 ```
 
 Output:
 
 ```
-2(NEERC3(YES))
+2(6(A)BC)
 ```
 
 ## Solution
@@ -81,7 +81,7 @@ Pitfalls:
 
 - counts can have two or three digits, and their length counts:
   `100(A)` and `A99(A)` are equally short (test 04);
-- the inner part of a repeat is itself folded, as in `2(NEERC3(YES))`;
+- the inner part of a repeat is itself folded, as in `2(6(A)BC)`;
 - a substring comparison is not constant time: all-equal strings (test 04)
   require full comparisons for every proper divisor, giving the logarithmic
   factor in the worst-case time bound.
@@ -92,7 +92,7 @@ The teaching Python version memoizes the shortest folded string itself for each 
 
 The new C++ and Go versions keep interval DP but precompute the longest common prefix of each pair of suffixes. An interval of length L has period p precisely when p divides L and LCP[left][left+p]≥L−p, giving constant-time repetition checks. Try all splits and all possible periods; include the decimal digit count and two brackets in a repetition’s cost. Time is O(n³) and tables use O(n²) space. With n≤100, lengths and LCP values fit bytes; signed-byte decisions distinguish a positive split, a negative period and zero for literal text. Reconstruction produces at most 100 characters. The simple versions remain, and Java, Python and Rust reuse their admitted base implementations in the fast set.
 
-The accepted base implementations [1238_dp.java](1238_dp.java), [1238_dp.py](1238_dp.py), [1238_dp.rs](1238_dp.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The exact-source cache and shared [rating criteria](../../RATING_CRITERIA.md) qualify the reused Java/Python DP/Rust bases on different grounds. Java 1108 KB requires both metrics and meets the ordinary top-ten rule, not necessarily top 15% in time. Python DP 696 KB requires only time against the third of five exact-compiler peers; Rust 316 KB uses only time against the second of two peers, including the one-tick allowance up to 0.046 s. The distinct optimized Rust 348 KB also qualifies. Simple C++ misses its time target and the LCP C++ version covers it; both Go versions qualify using the same-language fallback (base 1264 KB both metrics, fast 320 KB time only). Python strings 1312 KB misses time and stays as an unstarred teaching version. No copies of the admitted base files are needed, and no universal both-ranking or 30%-gain admission applies.
 
 ### Accepted source update
 
@@ -104,9 +104,7 @@ Accepted #11328694 (Rust 1.75 x64): **0.031 s / 348 KB**. Archived comparison: `
 
 ## Language notes
 
-These notes describe the simple implementations.
-
-- All languages compare the shifted substrings with one library call.
+The simple DP sources share the period condition, but their operations differ: C++ uses string::compare, Java regionMatches, Go string slices with equality, Rust borrowed byte-slice equality, and Python creates and compares two string slices. Each can examine O(L−p) characters for an interval of length L and period p; a single source expression does not make this constant time. Java/Rust append reconstruction into one output builder, while C++/Go/Python DP recursively concatenate strings. The separate 1238_strings.py memoizes by substring content, tests repetition with unit*repeats==text and stores the folded strings themselves; it is not another region-comparison DP. Optimized C++/Go/Rust use precomputed LCP checks; the Rust tables use usize/i32 rather than the byte-sized C++/Go representation.
 
 ## Solutions
 

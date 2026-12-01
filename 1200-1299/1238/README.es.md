@@ -37,13 +37,13 @@ con la longitud mínima.
 Entrada:
 
 ```
-AAAAAAAAAABABABCCD
+ABABABABX
 ```
 
 Salida:
 
 ```
-9(A)3(AB)CCD
+4(AB)X
 ```
 
 ### Ejemplo 2
@@ -51,13 +51,13 @@ Salida:
 Entrada:
 
 ```
-NEERCYESYESYESNEERCYESYESYES
+AAAAAABCAAAAAABC
 ```
 
 Salida:
 
 ```
-2(NEERC3(YES))
+2(6(A)BC)
 ```
 
 ## Solución
@@ -84,7 +84,7 @@ Detalles a tener en cuenta:
 - los contadores pueden tener dos o tres cifras, y su longitud cuenta:
   `100(A)` y `A99(A)` son igual de cortos (prueba 04);
 - la parte interior de una repetición también se pliega, como en
-  `2(NEERC3(YES))`;
+  `2(6(A)BC)`;
 - comparar subcadenas no cuesta tiempo constante: las cadenas de letras
   iguales (prueba 04) requieren una comparación completa para cada divisor
   propio, lo que aporta el factor logarítmico en el peor caso.
@@ -95,7 +95,7 @@ La versión didáctica en Python memoriza el texto plegado más corto de cada su
 
 Las nuevas versiones C++ y Go mantienen la DP por intervalos y precalculan el prefijo común más largo de cada par de sufijos. Un intervalo de longitud L admite período p exactamente si p divide L y LCP[left][left+p]≥L−p: comprobación O(1). Se prueban cortes y períodos, contando los dígitos decimales y los dos paréntesis de cada repetición. Tiempo O(n³) y espacio O(n²). Para n≤100, longitudes y LCP caben en bytes; decisiones con signo codifican un corte positivo, un período negativo o cero para texto literal. La salida reconstruida tiene como máximo 100 caracteres. Se conservan las bases; Java, Python y Rust reutilizan las ya admitidas en el conjunto rápido.
 
-Las implementaciones base aceptadas [1238_dp.java](1238_dp.java), [1238_dp.py](1238_dp.py), [1238_dp.rs](1238_dp.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché exacta y los [criterios compartidos](../../RATING_CRITERIA.md) admiten las bases reutilizadas Java/Python DP/Rust por motivos distintos. Java 1108 KB exige ambas métricas y cumple el top 10 ordinario, no necesariamente el 15% por tiempo. Python DP 696 KB solo exige tiempo frente al tercero de cinco rivales exactos; Rust 316 KB solo tiempo frente al segundo de dos, con margen de un tick hasta 0.046 s. Rust optimizado 348 KB también pasa. C++ sencillo falla tiempo y lo cubre LCP C++; ambos Go pasan con todos los compiladores del mismo lenguaje (base 1264 KB ambas, rápido 320 KB solo tiempo). Python strings 1312 KB falla tiempo y sigue como versión docente sin estrella. No hacen falta copias de bases admitidas ni se exige universalmente ambas clasificaciones o mejora 30%.
 
 ### Nuevas versiones aceptadas
 
@@ -107,10 +107,7 @@ Accepted #11328694 (Rust 1.75 x64): **0.031 s / 348 KB**. Comparación archivada
 
 ## Notas por lenguaje
 
-Estas notas describen las implementaciones sencillas.
-
-- Todos los lenguajes comparan las subcadenas desplazadas con una sola
-  llamada de biblioteca.
+Los DP sencillos comparten la condición de periodo, pero difieren en operaciones: string::compare en C++, regionMatches en Java, igualdad de slices de cadenas en Go, slices prestados de bytes en Rust, y creación/comparación de dos slices de cadenas en Python. Cada operación puede examinar O(L−p) caracteres para intervalo L y periodo p; una expresión no implica tiempo constante. Java/Rust añaden la reconstrucción a un único búfer; C++/Go/Python DP concatenan recursivamente. El separado 1238_strings.py memoriza por contenido de subcadena, prueba unit*repeats==text y guarda las cadenas plegadas, no otro DP de comparación de regiones. C++/Go/Rust optimizados usan LCP; Rust guarda tablas usize/i32, frente a bytes en C++/Go.
 
 ## Soluciones
 
