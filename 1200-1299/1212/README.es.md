@@ -18,9 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N`, `M` y el número de barcos `L`; luego cada barco como la columna y
-la fila de su casilla superior izquierda, su longitud y `V` o `H`; y
-luego `K`.
+La primera línea da enteros `1 ≤ N, M ≤ 30000` (filas, columnas) y `0 ≤ L ≤ 30`. Las siguientes L líneas describen barcos existentes como `x y s d`: columna x, fila y de la casilla superior izquierda, longitud `1 ≤ s ≤ 4` y orientación `d = V` (hacia abajo por filas) o `d = H` (hacia la derecha por columnas). La casilla superior izquierda del tablero es `(1, 1)`. Los barcos existentes están dentro y no se tocan. La última línea da la nueva longitud `1 ≤ K ≤ 4`. Una colocación consta de K casillas consecutivas dentro del tablero; para K=1 ambas orientaciones representan la misma colocación.
 
 ## Salida
 
@@ -33,16 +31,16 @@ El número de sitios para el barco nuevo.
 Entrada:
 
 ```
-4 4 2
-1 2 2 V
-3 1 2 H
-2
+5 7 2
+1 1 2 V
+4 4 3 H
+3
 ```
 
 Salida:
 
 ```
-4
+6
 ```
 
 ## Solución
@@ -71,9 +69,11 @@ Las respuestas se compararon con una fuerza bruta casilla a casilla en
 450 tableros pequeños aleatorios, y con una solución escrita aparte en
 todas las pruebas.
 
-La versión didáctica en Python cuenta directamente los inicios prohibidos. Para una colocación horizontal, amplía el rectángulo prohibido de cada barco K − 1 columnas a la izquierda y lo recorta al dominio de inicios válidos. Inserta cada inicio en un conjunto para contar una sola vez los solapamientos. Resta el tamaño del conjunto del total de inicios y transpone el tablero para el otro sentido, salvo si K = 1. Cada barco aporta hasta 36 celdas por orientación. Tiempo esperado O(L), espacio O(L).
+`1212_hashing.py`: La versión didáctica en Python cuenta directamente los inicios prohibidos. Para una colocación horizontal, amplía el rectángulo prohibido de cada barco K − 1 columnas a la izquierda y lo recorta al dominio de inicios válidos. Inserta cada inicio en un conjunto para contar una sola vez los solapamientos. Resta el tamaño del conjunto del total de inicios y transpone el tablero para el otro sentido, salvo si K = 1. Cada barco aporta hasta 36 celdas por orientación. Tiempo esperado O(L), espacio O(L).
 
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1212_sorting.go` se ha revalidado individualmente frente a `1212_sorting.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 C++, Go y Rust cuentan los inicios prohibidos. Para una colocación horizontal, amplían cada rectángulo prohibido K − 1 columnas a la izquierda y lo recortan al dominio de inicios válidos. Cada barco aporta hasta 36 celdas. Codifican cada una como (fila − 1)M + columna − 1, ordenan los códigos y cuentan los distintos. Para las colocaciones verticales, transponen el tablero.
 
@@ -81,11 +81,17 @@ La versión PyPy optimiza la memoria contando las celdas finales prohibidas. Un 
 
 El envío aceptado en PyPy 3.10 x64 tarda 0.14 s frente a 0.078 s de la base y usa 340 KB frente a 684 KB.
 
-Las implementaciones base aceptadas [1212_geometry.java](1212_geometry.java) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché de fuentes exactos. Java sencillo #11283649 (0.140 s / 1940 KB) cumple ambas métricas y se reutiliza sin copia optimizada idéntica; se quita su estrella obsoleta. Cumplen C++ optimizado, las tres alternativas Python con sus comparaciones reales CPython/PyPy y ambos Rust; C++ sencillo queda didáctico. Bajo 1024 KB solo se exige tiempo. Rust recurre al grupo del mismo lenguaje; Python usa las referencias de compilador exacto aplicables.
+
+Go no tiene rivales en ninguna versión, por lo que el puesto numérico es desconocido; su marca optimizada previa se conserva neutralmente. La revisión guardada asistida por modelo y adjudicación manual de excepciones del lote cubre el fuente ligado al enunciado anterior, no una prueba individual independiente. Los bytes candidato/referencia no cambian, pero completar Input y añadir Checking cambia el vínculo del enunciado. Habrá que revisar y renovar esa aprobación en la auditoría final con evidencia real; no tener rivales no demuestra fallo ni éxito numérico.
 
 ## Notas por lenguaje
 
 C++, Go y Rust ordenan inicios codificados en arreglos fijos. Go usa uint32, descriptores estándar y búferes fijos. PyPy guarda un extremo derecho por fila afectada y usa el mismo orden de rectángulos para ambos sentidos. Java conserva el algoritmo original por franjas de filas.
+
+## Evaluación
+
+`tests/tests.json` usa `tokens`: compara el único entero del recuento ignorando espacios y saltos de línea; fallan tokens extra o ausentes. El ejemplo propio de tablero no cuadrado se comprueba enumerando conjuntos de casillas candidatos y rechazando cualquier casilla a distancia de Chebyshev como máximo uno de un barco existente. Los demás casos cubren K=1, tableros vacíos, estrechos, zonas prohibidas compartidas y tamaños máximos.
 
 ## Soluciones
 
@@ -95,7 +101,7 @@ C++, Go y Rust ordenan inicios codificados en arreglos fijos. Go usa uint32, des
 |---|---|---|---|---|---|---|---|
 | [1212_geometry.cpp](1212_geometry.cpp) | G++ 13.2 x64 | geometry | O(L² log L) | AC | 0.031 s | 432 KB | 11283646 |
 | [1212_geometry.go](1212_geometry.go) | Go 1.14 x64 | geometry | O(L² log L) | AC | 0.031 s | 1144 KB | 11283647 |
-| [1212_geometry.java](1212_geometry.java) \* | Java 1.8 | geometry | O(L² log L) | AC | 0.140 s | 1940 KB | 11283649 |
+| [1212_geometry.java](1212_geometry.java) | Java 1.8 | geometry | O(L² log L) | AC | 0.140 s | 1940 KB | 11283649 |
 | [1212_geometry.py](1212_geometry.py) | Python 3.12 x64 | geometry | O(L² log L) | AC | 0.078 s | 684 KB | 11283648 |
 | [1212_geometry.rs](1212_geometry.rs) | Rust 1.75 x64 | geometry | O(L² log L) | AC | 0.046 s | 232 KB | 11283650 |
 | [1212_hashing.py](1212_hashing.py) | Python 3.12 x64 | hashing | O(L) expected | AC | 0.093 s | 580 KB | 11315800 |
@@ -109,4 +115,4 @@ C++, Go y Rust ordenan inicios codificados en arreglos fijos. Go usa uint32, des
 | [1212_sorting.go](1212_sorting.go) \* | Go 1.14 x64 | sorting | O(L log L) | AC | 0.015 s | 308 KB | 11315959 |
 | [1212_sorting.py](1212_sorting.py) | PyPy 3.10 x64 | sorting | O(L log L) | AC | 0.14 s | 340 KB | 11316273 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Se conserva la marca histórica de Go optimizado por puesto numérico desconocido; una tabla sin rivales no prueba incumplimiento. Véase la revisión ligada al enunciado arriba.
