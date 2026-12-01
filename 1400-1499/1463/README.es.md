@@ -8,23 +8,22 @@ Problema original de Alexander Toropov, con agradecimiento especial a Alexander 
 
 ## Tarea
 
-Hay N ciudades (1 ≤ N ≤ 50000) que dan una alegría A[i] al visitarlas,
-y K enlaces entre pares de ciudades que dan una alegría c al volar por
-ellos, todos enteros no negativos hasta 10000. Entre dos ciudades hay
-como mucho una ruta, así que los enlaces forman un bosque. Hay que
-hallar una ruta por ciudades distintas, empezando donde sea, con la
-mayor alegría total de sus ciudades y vuelos.
+N ciudades (1<=N<=50000) y K enlaces no dirigidos forman un bosque. Visitar ciudad i aporta alegría A[i] y recorrer enlace aporta c. Sólo A[i] y c son enteros entre 0 y 10000; N y K tienen límites propios. Buscar camino por ciudades distintas con inicio arbitrario que maximice alegría de ciudades y enlaces.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y K, luego las alegrías A[i] y después K líneas a, b, c.
+N y K (0<=K<=N-1), luego N alegrías y K ternas a,b,c, con 1<=a,b<=N y a!=b. Alegrías de ciudades/enlaces son enteras entre 0 y 10000 inclusive. Cada par tiene como máximo un enlace y el grafo es un bosque.
 
 ## Salida
 
 La mayor alegría, el número de ciudades de la ruta y la ruta. Se acepta
 cualquier ruta óptima.
+
+## Evaluación
+
+El checker semántico acepta cualquier ruta óptima: alegría, cantidad de ciudades y exactamente esa cantidad de índices distintos1..N. Ciudades consecutivas deben enlazarse y la suma de alegrías de ciudades/enlaces debe ser el óptimo declarado. Ambas orientaciones y cualquier empate son válidos, sin exigir la secuencia de ejemplo.
 
 ## Ejemplos
 
@@ -95,7 +94,9 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1463_trees_optimized.cpp`. Conserva la eliminación lineal de hojas con grados/XOR y las dos mejores ramas retiradas. Los mismos enlaces reconstruyen la ruta óptima. Lectura y escritura por bloques de 16 KiB sustituyen el I/O numérico formateado; estados y desempates no cambian. Se conservan 1463_trees.cpp, legible y con I/O estándar, y todas las bases DFS con sus métricas. Ambas variantes usan O(N+K) tiempo y O(N) estado del grafo más búferes fijos.
+La aprobación cualitativa anterior de `1463_trees.rs` se ha revalidado individualmente frente a `1463_trees_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
+`1463_trees_optimized.cpp`. Conserva la eliminación lineal de hojas con grados/XOR y las dos mejores ramas retiradas. Los mismos enlaces reconstruyen la ruta óptima. Lectura y escritura por bloques de 4 KiB sustituyen el I/O numérico formateado; estados y desempates no cambian. Se conservan 1463_trees.cpp, legible y con I/O estándar, y todas las bases DFS con sus métricas. Ambas variantes usan O(N+K) tiempo y O(N) estado del grafo más búferes fijos.
 
 Accepted del fuente exacto #11326974: 0.015 s / 1448 KB. Comparación G++ 13.2 guardada el 2026-11-20: tiempo 1/42, memoria 1/42.
 
@@ -112,6 +113,10 @@ Java retira las hojas y recupera el vecino restante y el peso mediante XOR. El e
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11322150 · Go 1.14 x64 №11322151 · Java 1.8 №11322152 · Python 3.12 x64 №11322154 · Rust 1.75 x64 №11322155.
+
+## Notas por lenguaje
+
+Los algoritmos usan bosque y alegrías no negativas; N llega a 50000, K<=N-1. C++ optimizado fija IO_SIZE=4096: cada bloque lector/escritor es 4 KiB, no16 KiB. Medidas históricas emparejadas por fuente bajo los [criterios comunes](../../RATING_CRITERIA.md). Rust no tiene rivales elegibles, estrella significa ranking numérico desconocido. Fuentes intactos, sin renovar aprobación ni editar registro privado.
 
 ## Soluciones
 
@@ -136,4 +141,4 @@ G++ 13.2 x64 №11322150 · Go 1.14 x64 №11322151 · Java 1.8 №11322152 · P
 | [1463_trees.rs](1463_trees.rs) \* | Rust 1.75 x64 | trees | O(N + K) | AC | 0.015 s | 980 KB | 11317155 |
 | [1463_trees.java](1463_trees.java) | Java 1.8 | trees | O(N + K) | AC | 0.140 s | 1276 KB | 11317156 |
 
-\* El juez aceptó el envío. Aún queda por alcanzar el objetivo de clasificación de C++. Aceptada. El corte de clasificación no contiene envíos comparables en Rust de otros autores.
+\* Accepted; C++ antiguo por hojas no cumple ranking.

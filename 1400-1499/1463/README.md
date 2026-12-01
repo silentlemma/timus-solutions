@@ -8,23 +8,22 @@ Original problem by Alexander Toropov, with special thanks to Alexander Ipatov, 
 
 ## Task
 
-There are N cities (1 ≤ N ≤ 50000) with joy A[i] for a visit, and K
-links between pairs of cities with joy c for a flight along them, all
-values non-negative integers up to 10000. Between any two cities there
-is at most one route, so the links form a forest. Find a route through
-different cities, starting anywhere, with the largest total joy of its
-cities and flights.
+There are N cities (1<=N<=50000) and K undirected links forming a forest. Visiting city i gives A[i] joy and traversing a link gives c joy. Only the joy values A[i] and c are bounded by 0..10000 inclusive; N and K have their own bounds. Find a path through distinct cities, with arbitrary starting city, maximizing total city and link joy.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N and K, then the joys A[i], then K lines a, b, c.
+N and K (0<=K<=N-1), then N city joys, then K triples a,b,c with 1<=a,b<=N and a!=b. City joys and link joys are integers from 0 through 10000 inclusive. Each pair has at most one link and the graph is a forest.
 
 ## Output
 
 The largest joy, the number of cities on the route, and the route. Any
 best route is accepted.
+
+## Checking
+
+The semantic checker accepts any optimum route: reported joy, city count and exactly that many distinct indices in 1..N. Consecutive cities must be linked and their city/link joys must sum to the reported optimum. Both route orientations and any tied optimum are valid; the example sequence is not mandatory.
 
 ## Examples
 
@@ -94,7 +93,7 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1463_trees_optimized.cpp`. Keep linear leaf peeling with degree/XOR accumulators and the two best removed branches. The same child links reconstruct the optimum route. A 16 KiB block reader and writer replace formatted numeric I/O; graph state and tie rules stay unchanged. The readable standard-I/O counterpart 1463_trees.cpp and all original DFS teaching sources remain with their own metrics. Both leaf-peeling variants take O(N+K) time and O(N) graph state, plus fixed I/O buffers.
+`1463_trees_optimized.cpp`. Keep linear leaf peeling with degree/XOR accumulators and the two best removed branches. The same child links reconstruct the optimum route. A 4 KiB block reader and writer replace formatted numeric I/O; graph state and tie rules stay unchanged. The readable standard-I/O counterpart 1463_trees.cpp and all original DFS teaching sources remain with their own metrics. Both leaf-peeling variants take O(N+K) time and O(N) graph state, plus fixed I/O buffers.
 
 Exact-source Accepted #11326974: 0.015 s / 1448 KB. Saved G++ 13.2 comparison, 2026-11-20: time rank 1/42, memory rank 1/42.
 
@@ -112,7 +111,13 @@ Java removes leaves and uses XOR to recover the remaining neighbour and edge wei
 
 G++ 13.2 x64 №11322150 · Go 1.14 x64 №11322151 · Java 1.8 №11322152 · Python 3.12 x64 №11322154 · Rust 1.75 x64 №11322155.
 
+## Language notes
+
+All algorithms exploit a forest with nonnegative city/link joys; N can reach 50000 while K<=N-1. The optimized C++ source sets IO_SIZE=4096, so each block reader/writer uses 4 KiB, not 16 KiB. Historical paired measurements remain per-source under the shared [criteria](../../RATING_CRITERIA.md). Rust has no eligible peer ranking, so its star means unknown numeric qualification.
+
 ## Solutions
+
+The earlier qualitative approval of `1463_trees.rs` has been individually revalidated against `1463_trees_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -135,4 +140,4 @@ G++ 13.2 x64 №11322150 · Go 1.14 x64 №11322151 · Java 1.8 №11322152 · P
 | [1463_trees.rs](1463_trees.rs) \* | Rust 1.75 x64 | trees | O(N + K) | AC | 0.015 s | 980 KB | 11317155 |
 | [1463_trees.java](1463_trees.java) | Java 1.8 | trees | O(N + K) | AC | 0.140 s | 1276 KB | 11317156 |
 
-\* Accepted. The C++ rating target is still open. Accepted. The saved rating has no comparable Rust submissions from other authors.
+\* Accepted; the older C++ leaf-peeling version misses its rating target. Rust has unknown numeric ranking and earlier statement review pending revalidation.
