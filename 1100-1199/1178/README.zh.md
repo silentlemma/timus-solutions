@@ -33,18 +33,21 @@
 输入：
 
 ```
-4
-0 2
-1 1
+6
+0 5
 3 4
-4 4
+5 0
+0 -5
+-3 -4
+-5 0
 ```
 
 输出：
 
 ```
-1 3
-2 4
+6 5
+4 1
+2 3
 ```
 
 ## 解法
@@ -54,6 +57,18 @@
 每条路只有一个端点，而这两个端点是不同的城市，所以路不会在那里相遇。若一条路的
 两座城市 `x` 相同，它是竖直的，但这时那条线上没有其他城市，因为任意三座城市
 不共线。所以任意两条路都不相交。`O(N log N)`。
+
+城市坐标/下标或打包键需 O(N) 字，另有排序工作区：稳定的
+Java/Python/Rust 排序用线性空间，C++/Go 与优化 Rust 用对数
+栈。原地排序并不免去 O(N) 城市数组。Java/Python/Rust 基础版
+还保留 I 字节或字符的输入；Java/Rust 输出字符串和 Python
+输出行列表可占 O(N log(N+1)) 字符。优化 Java 也收集输出，
+优化 Python/Rust 则通过有界缓冲输出。优化 Java/Rust 输入
+缓冲 4 KB，Python 逐行保留。坐标/下标上限使打包键大小固定
+（Python 至多 76 位）。计输入与十进制输出，时间为
+O(I+N log N+N log(N+1))；将有界坐标/编号按字计则为 O(N log N)。
+
+Java 8 的 long 排序也可能分配线性归并缓冲；双轴快排路径最坏 O(N²)，通常 O(N log N)。
 
 注意事项：
 
@@ -84,7 +99,11 @@
 
 ### 实测改进
 
-每个优化版本均已获 Accepted，且相对同语言的基础版本，时间或内存至少降低 30%。基础源代码均保留。负的降低比例表示开销增加。星号只表示尚未达到排名目标。
+源码绑定缓存确认所有优化版符合统一[排名标准](../../RATING_CRITERIA.md)。
+低于 1024 KB 仅计时间：优化 Java/Rust 与简单 C++/Rust。优化
+Python、简单 Go 两项均通过。Java/Python 基础版虽未达标仍
+保留教学且不标星。以下百分比表示实测取舍，并非另设 30%
+收益准入要求；所有简单源码保留。
 
 - `1178_geometry_optimized.java`: 时间降低 +33.57%; 内存降低 +85.16%; 基础版本: `1178_geometry.java`.
 
@@ -112,6 +131,6 @@
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1178_geometry_optimized.java](1178_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) | AC | 0.093 s | 1020 KB | 11305836 |
+| [1178_geometry_optimized.java](1178_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) typical; O(N²) worst-case sort | AC | 0.093 s | 1020 KB | 11305836 |
 | [1178_geometry_optimized.py](1178_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.078 s | 1104 KB | 11305838 |
 | [1178_geometry_optimized.rs](1178_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.031 s | 292 KB | 11305833 |

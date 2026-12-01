@@ -37,18 +37,21 @@ carreteras cuyos rangos de `x` se solapan.
 Entrada:
 
 ```
-4
-0 2
-1 1
+6
+0 5
 3 4
-4 4
+5 0
+0 -5
+-3 -4
+-5 0
 ```
 
 Salida:
 
 ```
-1 3
-2 4
+6 5
+4 1
+2 3
 ```
 
 ## Solución
@@ -62,6 +65,22 @@ distintas, así que ahí no se tocan. Una carretera puede ser vertical si
 sus dos ciudades comparten `x`, pero entonces no hay otra ciudad en esa
 recta, pues no hay tres ciudades alineadas. Así que dos carreteras nunca
 se tocan. `O(N log N)`.
+
+Se usan O(N) palabras para coordenadas/índices o claves empaquetadas,
+más el espacio de ordenación: lineal en las ordenaciones estables
+de Java/Python/Rust, pila logarítmica en C++/Go y Rust optimizado.
+Ordenar in situ no elimina el propio arreglo O(N). Las bases
+Java/Python/Rust retienen además I bytes o caracteres de entrada;
+cadenas de salida Java/Rust y líneas Python pueden ocupar
+O(N log(N+1)) caracteres. Java optimizado también reúne la salida,
+mientras Python/Rust optimizados emiten con búferes acotados.
+Los lectores Java/Rust optimizados usan 4 KB; Python guarda una
+línea de entrada. Las cotas fijan el tamaño de cada clave (hasta
+76 bits en Python). Con entrada y salida decimal, tiempo
+O(I+N log N+N log(N+1)); O(N log N) contando coordenadas y
+etiquetas acotadas como palabras.
+
+La ordenación long de Java 8 también puede reservar un búfer lineal de mezcla; su ruta dual-pivot quicksort tiene peor caso O(N²), aunque suele ser O(N log N).
 
 Detalles a tener en cuenta:
 
@@ -102,10 +121,14 @@ que no necesita búfer adicional, y escribe a través de un `BufWriter`:
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+La caché ligada a fuentes confirma todas las versiones optimizadas
+según los [criterios compartidos](../../RATING_CRITERIA.md). Bajo
+1024 KB solo tiempo: Java/Rust optimizados y C++/Rust simples.
+Python optimizado y Go simple cumplen ambas métricas. Las bases
+Java/Python siguen didácticas sin estrellas aunque no alcancen
+el objetivo. Los porcentajes siguientes describen compromisos
+medidos, no un requisito adicional de mejora del 30%; se
+conservan los fuentes simples.
 
 - `1178_geometry_optimized.java`: reducción de tiempo +33.57%; reducción
   de memoria +85.16%; base: `1178_geometry.java`.
@@ -137,6 +160,6 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1178_geometry_optimized.java](1178_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) | AC | 0.093 s | 1020 KB | 11305836 |
+| [1178_geometry_optimized.java](1178_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) typical; O(N²) worst-case sort | AC | 0.093 s | 1020 KB | 11305836 |
 | [1178_geometry_optimized.py](1178_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.078 s | 1104 KB | 11305838 |
 | [1178_geometry_optimized.rs](1178_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.031 s | 292 KB | 11305833 |

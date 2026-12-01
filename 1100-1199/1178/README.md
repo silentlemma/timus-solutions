@@ -35,18 +35,21 @@ meet; the checker compares the roads whose x-ranges overlap.
 Input:
 
 ```
-4
-0 2
-1 1
+6
+0 5
 3 4
-4 4
+5 0
+0 -5
+-3 -4
+-5 0
 ```
 
 Output:
 
 ```
-1 3
-2 4
+6 5
+4 1
+2 3
 ```
 
 ## Solution
@@ -59,6 +62,22 @@ ends are different cities, so the roads do not meet there. A road can be
 vertical when its two cities share `x`, but then no other city lies on
 that line, as no three cities are on one line. So no two roads meet.
 `O(N log N)`.
+
+Storage is O(N) words for city coordinates/indices or packed keys,
+plus library-sort workspace: linear for stable Java/Python/Rust
+sorts, logarithmic stack for C++/Go and optimized Rust. The O(N)
+city array is still necessary when sorting in place. Java/Python/Rust
+bases additionally retain I input bytes or characters; Java/Rust
+output strings and Python output lines can occupy O(N log(N+1))
+characters. Optimized Java retains such an output string too,
+whereas optimized Python/Rust emit through bounded buffers.
+Java/Rust optimized input buffers are 4 KB; Python keeps one
+input line at a time. The coordinate/index bounds keep each
+packed key fixed in size (Python needs at most 76 bits). Overall
+time is O(I+N log N+N log(N+1)) including decimal output, and
+O(N log N) when bounded-size coordinates/labels are counted as words.
+
+Java 8 primitive long sorting may also allocate a linear merge buffer; its dual-pivot quicksort path has O(N²) worst-case time, despite usual O(N log N) behavior.
 
 Pitfalls:
 
@@ -98,10 +117,13 @@ needs no extra buffer, and writes through a `BufWriter`:
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+All optimized sources meet the shared [rating criteria](../../RATING_CRITERIA.md)
+according to the source-bound cache. Below 1024 KB only time is
+compared: optimized Java/Rust and simple C++/Rust. Optimized Python
+and simple Go require both metrics and pass. Java/Python bases
+remain unstarred teaching versions despite missing the target.
+The following percentages describe measured tradeoffs, not an
+independent 30% admission requirement; simple sources are preserved.
 
 - `1178_geometry_optimized.java`: time reduction +33.57%; memory
   reduction +85.16%; base: `1178_geometry.java`.
@@ -132,6 +154,6 @@ asterisk concerns the rating target only.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1178_geometry_optimized.java](1178_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) | AC | 0.093 s | 1020 KB | 11305836 |
+| [1178_geometry_optimized.java](1178_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) typical; O(N²) worst-case sort | AC | 0.093 s | 1020 KB | 11305836 |
 | [1178_geometry_optimized.py](1178_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.078 s | 1104 KB | 11305838 |
 | [1178_geometry_optimized.rs](1178_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.031 s | 292 KB | 11305833 |

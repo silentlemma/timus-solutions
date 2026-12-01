@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1178_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "four cities" },
+    { "name": "01", "example": true, "note": "own six-city circle with a vertical middle road" },
     { "name": "02", "note": "two pairs of cities sharing an x" },
     { "name": "03", "note": "two cities at opposite corners of the range" },
     { "name": "04", "note": "two cities with the same x among others" },
