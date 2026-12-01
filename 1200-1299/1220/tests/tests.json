@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1220_implementation.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "two stacks" },
+    { "name": "01", "example": true, "note": "own two-stack interleaving with zero, maximum value and reuse of an empty stack" },
     { "name": "02", "note": "the last stack and the largest value" },
     { "name": "03", "note": "a push and no pops, so nothing to print" },
     { "name": "big1", "generator": "1 100000 1000 1", "note": "random operations on all stacks" },

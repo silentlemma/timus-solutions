@@ -17,7 +17,7 @@ Time limit: 0.5 seconds. Memory limit: 0.75 MB.
 
 ## Input
 
-`N`, then the operations, one per line.
+The first line contains integer `1 ≤ N ≤ 100000`. Each of the next N lines is `PUSH A B` or `POP A`, with stack index `1 ≤ A ≤ 1000` and integer value `0 ≤ B ≤ 10⁹`. Every stack is initially empty, and every POP is valid. Print one value for each POP in input order.
 
 ## Output
 
@@ -36,22 +36,27 @@ Compare the exact answer tokens; whitespace formatting is immaterial.
 Input:
 
 ```
-7
-PUSH 1 100
-PUSH 1 200
-PUSH 2 300
-PUSH 2 400
-POP 2
+10
+PUSH 1000 0
+PUSH 1 7
+PUSH 1 1000000000
 POP 1
-POP 2
+PUSH 1000 9
+POP 1000
+POP 1
+POP 1000
+PUSH 1 12
+POP 1
 ```
 
 Output:
 
 ```
-400
-200
-300
+1000000000
+9
+7
+0
+12
 ```
 
 ## Solution
@@ -84,19 +89,13 @@ including 100,000 operations of several kinds.
 
 ## Optimized solutions
 
-Only C++ and Rust are judge-supported here; preserve both simple sources. The compact Rust still implements ordinary LIFO stacks, but chains blocks of eight values instead of retaining a per-stack allocation. Since every value is at most10^9<2^30, eight values occupy30bytes. A u16 link points to the preceding block; empty blocks enter a free list and are reused. At most1000top blocks are partial, while full blocks contain eight live values, so100000/8+1000+1slots suffice and fit u16 indices. Push/pop touch a bounded four/five-byte window and preserve neighbouring packed cells. Fixed global storage and bounded C-ABI input/output avoid heap and unused startup facilities. Total time O(Q), storage O(Q+S) for S=1000stacks. The exact source passed thirteen repository cases and eight independent stress inputs, including100000operations and block reuse.
+Only C++ and Rust are supported in the saved judge-language evidence; retain both simple sources. The current simple C++ and Rust already use a single shared block pool, chains of ten unpacked 32-bit values, 16-bit links and a free list. Simple Rust allocates contiguous vectors for the pool, top indices and sizes; it does not allocate a separate growing value vector for every stack. Compact Rust changes the pool representation: eight 30-bit values occupy 30 bytes, followed by a separate u16-link entry. Values are nonnegative and at most 10⁹ < 2³⁰. At most 1000 top blocks are partial, so the fixed 100000/8 + 1000 + 1 slots fit u16 indices. Each push/pop touches a bounded four/five-byte window and preserves neighboring packed values. It uses fixed global storage and bounded C-ABI I/O instead of the base heap vectors and ordinary Rust I/O. All use O(1) work per operation after initialization. With P=100000 the fixed operation capacity, S=1000 stacks and buffer size B, whole-run time is bounded by `O(P + S + N)` and allocated space by `O(P + S + B)`; storage does not shrink for a short input. Simple pools use 11001 ten-value slots, compact Rust uses 13501 eight-value slots. The meaningful readable block-pool versions remain.
 
 - `1220_implementation_optimized.rs`: 0.031 s / 436 KB; base `1220_implementation.rs`: 0.031 s / 672 KB; relative change: time -0.0%, memory -35.1%.
 
 ## Language notes
 
-Saved snapshots: 1–2 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
-
-Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
-
-- C++: preferred teaching base `1220_implementation.cpp`; covering source `1220_implementation.cpp`; time/memory places 1/4, other-author entries 55/55.
-
-- Rust: preferred teaching base `1220_implementation.rs`; covering source `1220_implementation_optimized.rs`; time/memory places 1/1, other-author entries 2/2.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and cached exact-source receipts. C++ #11283689 at 0.015 s / 540 KB and both Rust versions (#11329299 at 0.031 s / 672 KB, #11309741 at 0.031 s / 436 KB) qualify. Every row is below 1024 KB, so compare time only; the compact version has lower recorded memory but the same time as current simple Rust. Rust uses its two-rival exact-compiler reference comparison; no special first-place, 30%-gain, fixed-ID or empty-sample admission applies. Preserve current paired receipts and both simple versions. Older 1–2 November ranks were historical snapshots, not new current rankings.
 
 ## Solutions
 
@@ -104,13 +103,13 @@ Use the saved current-compiler profile, exclude our own author and sub-0.015 s l
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1220_implementation.cpp](1220_implementation.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 540 KB | 11283689 |
-| [1220_implementation.rs](1220_implementation.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 672 KB | 11329299 |
+| [1220_implementation.cpp](1220_implementation.cpp) | G++ 13.2 x64 | implementation | O(P + S + N) time; O(P + S + B) fixed-capacity space | AC | 0.015 s | 540 KB | 11283689 |
+| [1220_implementation.rs](1220_implementation.rs) | Rust 1.75 x64 | implementation | O(P + S + N) time; O(P + S + B) fixed-capacity space | AC | 0.031 s | 672 KB | 11329299 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1220_implementation_optimized.rs](1220_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(Q) time; O(Q+S) bounded storage | AC | 0.031 s | 436 KB | 11309741 |
+| [1220_implementation_optimized.rs](1220_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(P + S + N) time; O(P + S + B) fixed-capacity space | AC | 0.031 s | 436 KB | 11309741 |
 
 **Current measurements.** The solution tables record the exact preserved sources and their latest Accepted runs. Earlier performance comparisons describe historical runs; current admission follows the shared [rating criteria](../../RATING_CRITERIA.md).
