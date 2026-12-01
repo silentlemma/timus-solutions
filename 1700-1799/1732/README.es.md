@@ -8,6 +8,8 @@ Problema original de Alex Samsonov (preparado por Dmitry Ivankov), del XIV Campe
 
 ## Tarea
 
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
+
 Borrar algunas letras de un dicho, y cada letra borrada se convierte en
 un espacio, de modo que se lea como otro dicho dado una vez que las
 rachas de espacios se reducen a uno y se recortan los extremos. Mostrar
@@ -25,6 +27,10 @@ El dicho original con las letras borradas cambiadas por `_`, o
 `I HAVE FAILED!!!` si no se puede. Se acepta cualquier respuesta
 válida.
 
+## Comprobación
+
+El comprobador semántico lee la primera línea sin recortar su contenido. Una respuesta posible debe tener la longitud del original, conservar cada espacio y conservar cada letra o sustituirla por un guion bajo. Al convertir guiones bajos en espacios y comprimir/recortar espacios debe resultar el objetivo, respetando mayúsculas. Admite cualquier máscara válida. Para un caso imposible exige exactamente I HAVE FAILED!!! en la primera línea; toma la imposibilidad de la referencia guardada/generada. Ahora rechaza líneas adicionales no vacías en ambos casos; ignora líneas finales vacías y admite LF/CRLF o ausencia de salto final. Valida la transformación, no una máscara particular.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -32,14 +38,14 @@ válida.
 Entrada:
 
 ```
-Preved to Medved
-Preved Me
+ABxCD red Blue
+AB CD Blue
 ```
 
 Salida:
 
 ```
-Preved __ Me____
+AB_CD ___ Blue
 ```
 
 ### Ejemplo 2
@@ -47,8 +53,8 @@ Preved __ Me____
 Entrada:
 
 ```
-this is impossible
-im possible
+AbCd
+Ab Cd
 ```
 
 Salida:
@@ -80,23 +86,20 @@ palabra deseada actual, que se reconstruye solo cuando esa palabra
 cambia, y cada búsqueda empieza donde terminó la anterior, así que cada
 letra original se examina una sola vez. `O(L)`.
 
-En el primer ejemplo `Preved` se conserva entera, `to` se borra y `Me`
-es el comienzo de `Medved`.
+Sea L=|original|+|objetivo| y W la longitud de la mayor palabra objetivo. Las versiones sencillas conservan entrada, referencias/copias de palabras, máscara y salida: espacio auxiliar O(L), no O(1), con tabla de prefijos actual O(W). KMP tarda O(L) en total: los tamaños de prefijos suman como máximo |objetivo|, los índices solo avanzan y los huecos borrados no se solapan. C++/Go/Rust/Java optimizados eliminan la máscara y modifican el original, pero conservan entrada y O(W) prefijos, por tanto O(L) total. Java reserva explícitamente 2·(100000+2) bytes incluso para líneas cortas, suficientes para dos líneas máximas con CRLF. Python retiene un bytearray transformado y restaura coincidencias, también O(L). La búsqueda corresponde a [CPython 3.12](https://github.com/python/cpython/blob/v3.12.0/Objects/stringlib/fastsearch.h), con Two-Way/transición adaptativa para casos largos; la advertencia sobre find ingenuo no afirma que esta implementación optimizada sea cuadrática.
+
+En el primer ejemplo propio, borrar x separa AB y CD y borrar red elimina la palabra intermedia. En el segundo, Ab y Cd son adyacentes: no hay letra que borrar entre ellas para crear el separador.
 
 Trampas:
 
 - `abab` no puede convertirse en `ab ab`: el espacio tiene que salir de
-  una letra borrada, y por la misma razón `impossible` no da
-  `im possible` en el segundo ejemplo;
+  una letra borrada, y por la misma razón `AbCd` no da
+  `Ab Cd` en el segundo ejemplo;
 - las letras distinguen mayúsculas y minúsculas;
 - una palabra deseada no puede unir dos palabras originales: `to Me`
   nunca da `toMe`.
 
-El comprobador verifica que solo letras se convirtieron en guiones bajos
-y que el resultado se lee como el dicho deseado. Las respuestas
-coinciden con una búsqueda exhaustiva de todos los borrados en 300
-dichos cortos, y con una implementación aceptada independiente en los
-largos.
+Las pruebas independientes de cadenas cortas enumeran todas las máscaras de borrado y comparan factibilidad y propiedades, no una máscara particular. Las ejecuciones largas cubren prefijos repetidos, muchas palabras cortas, mayúsculas y ambas líneas máximas. Correctitud local y tiempo Accepted son evidencias distintas.
 
 ## Soluciones optimizadas
 
@@ -109,7 +112,7 @@ restauran los fragmentos encontrados. La búsqueda avanza y el búfer ocupa O(L)
 La variante C++ aplica KMP al texto fuente completo. Un espacio original interrumpe
 cualquier coincidencia parcial. Reutiliza la tabla de prefijos para las palabras siguientes
 y borra los huecos en la misma cadena. El tiempo y el espacio son O(L). El envío 11316951
-tardó 0,031 s y usó 1000 KB frente a 0,046 s y 2676 KB en la base.
+tardó 0,031 s y usó 1000 KB frente a 0,046 s y 2660 KB en la base.
 
 Rust ejecuta KMP sobre un único búfer de entrada y borra los huecos en el mismo búfer. Reutiliza una tabla de prefijos de 32 bits y escribe directamente el segmento resultante. El envío 11317256 tardó 0,031 s y usó 1096 KB frente a 0,046 s y 2188 KB en la base.
 
@@ -120,6 +123,14 @@ Java guarda las dos líneas de entrada en un búfer de bytes, borra los huecos e
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11318250 · Java 1.8 №11318255 · Rust 1.75 x64 №11318260.
+
+## Notas de los lenguajes
+
+Las cinco familias usan los [criterios comunes](../../RATING_CRITERIA.md), incluida comparación solo de tiempo si nuestra memoria es menor de 1024 KB. Cada pareja Accepted sigue ligada a su fuente exacta. C++ compacto #11316951 usa 1000 KB frente a 2660 KB de la base actual #11318250: 1660 KB menos; el texto antiguo de 2676 KB no correspondía a esa base. Go/Java empatan tiempo; un tick de C++/Rust no demuestra aceleración fiable. Se conservan las bases.
+
+En caché C++ tiene 28 rivales actuales: base falla tiempo 16/29, compacto de 1000 KB pasa solo tiempo 10/29. Java tiene 11 rivales actuales y usa puestos ordinarios: ambos tiempo 2/12, base memoria 4/12 y compacto 1/12, todos aptos. Go no tiene rivales del compilador actual, pero al ampliar a la misma familia aparece un Go 1.3: ambas fuentes pasan con 1/2 en las dos métricas aplicables. No es ausencia total de rivales.
+
+CPython tiene cinco rivales exactos; tercero #11150346 (0.125 s/9160 KB) fija límites 0.14375 s/10534 KB. Base 0.156 s/6212 KB falla tiempo, compacto 0.093 s/2168 KB pasa ambos. El puesto ordinario 5/6 no anula la regla de muestra escasa. Rust carece de resultados ajenos elegibles incluso tras ampliar versiones: rango numérico desconocido, con aprobación cualitativa individual del compacto intacto frente al C++ compacto Accepted intacto. Su estrella previa representa desconocimiento, no fallo medido; la revisión privada se renueva para el contrato actual. Tablas, IDs, compiladores, veredictos y parejas no cambian.
 
 ## Soluciones
 
@@ -143,4 +154,4 @@ G++ 13.2 x64 №11318250 · Java 1.8 №11318255 · Rust 1.75 x64 №11318260.
 | [1732_strings_optimized.py](1732_strings_optimized.py) | Python 3.12 x64 | strings | O(L) | AC | 0.093 s | 2168 KB | 11316946 |
 | [1732_strings_optimized.rs](1732_strings_optimized.rs) \* | Rust 1.75 x64 | strings | O(L) | AC | 0.031 s | 1096 KB | 11317256 |
 
-\* Los cortes de clasificación no contienen envíos comparables en Go o Rust de otros autores. En el corte de clasificación, Java ocupa el segundo lugar en tiempo y el primero en memoria.
+\* Rust tiene rango numérico desconocido y aprobación cualitativa individual aparte; se conserva la marca previa.

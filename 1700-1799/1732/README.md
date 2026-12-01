@@ -8,6 +8,8 @@ Original problem by Alex Samsonov (prepared by Dmitry Ivankov), from the XIV Ope
 
 ## Task
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 Erase some letters of a saying, each erased letter turning into a
 space, so that it reads as another given saying once runs of spaces
 are squeezed into one and the ends are trimmed. Show which letters to
@@ -24,6 +26,10 @@ The source with the erased letters replaced by `_`, or
 `I HAVE FAILED!!!` if it cannot be done. Any fitting answer is
 accepted.
 
+## Checking
+
+The semantic checker reads the first output line without trimming its content. A successful answer must have exactly the source length, preserve every original space and either preserve each letter or replace it with an underscore. Replacing underscores with spaces and squeezing/trimming spaces must yield the target, with case preserved. Any valid masking is accepted. For an impossible case, the first line must be exactly I HAVE FAILED!!!; impossibility is taken from the stored/generated reference answer. Extra nonempty output lines now fail for both success and failure; blank trailing lines are ignored, LF/CRLF and no final newline are supported. This checker validates the transformation rather than comparing one particular successful masking.
+
 ## Examples
 
 ### Example 1
@@ -31,14 +37,14 @@ accepted.
 Input:
 
 ```
-Preved to Medved
-Preved Me
+ABxCD red Blue
+AB CD Blue
 ```
 
 Output:
 
 ```
-Preved __ Me____
+AB_CD ___ Blue
 ```
 
 ### Example 2
@@ -46,8 +52,8 @@ Preved __ Me____
 Input:
 
 ```
-this is impossible
-im possible
+AbCd
+Ab Cd
 ```
 
 Output:
@@ -77,22 +83,20 @@ on the prefix function of the current wanted word instead, which is
 rebuilt only when that word changes, and every search starts where the
 last one stopped, so each source letter is scanned once. `O(L)`.
 
-In the first example `Preved` keeps itself, `to` is erased, and `Me`
-is the start of `Medved`.
+Let L=|source|+|target| and W be the longest target word. The simple implementations retain the input, target-word references/copies, a keep mask and output, so their auxiliary space is O(L), not O(1); the current prefix table is O(W). The KMP implementations take O(L) time in total: prefix lengths sum to at most |target|, scanning indices only advance, and erased gaps are disjoint. Optimized C++/Go/Rust/Java remove the keep mask and edit the source in place; they still store input and O(W) reusable prefix data, hence O(L) total storage. Java explicitly reserves 2·(100000+2) input bytes even for shorter lines, enough for two maximal CRLF lines. Python keeps a translated bytearray and restores matches, also O(L) space. Its library search is specific to [CPython 3.12](https://github.com/python/cpython/blob/v3.12.0/Objects/stringlib/fastsearch.h), whose long-case forward search has Two-Way/adaptive fallback; the generic naive-find warning is not a claim that this optimized CPython search is quadratic.
+
+In our first example, erasing x separates AB from CD and erasing red removes the middle word. In the second, Ab and Cd are adjacent: no letter can be erased between them to create the required separator.
 
 Pitfalls:
 
 - `abab` cannot become `ab ab`: the space has to come from an erased
-  letter, and for the same reason `impossible` cannot give
-  `im possible` in the second example;
+  letter, and for the same reason `AbCd` cannot give
+  `Ab Cd` in the second example;
 - letters are case sensitive;
 - a wanted word may not join two source words: `to Me` never gives
   `toMe`.
 
-The checker verifies that only letters became underscores and that the
-result reads as the wanted saying. The answers match an exhaustive
-search over all erasures on 300 short sayings, and an independent
-accepted implementation on long ones.
+Independent short-input testing enumerates every legal erasure mask and compares feasibility and output semantics, rather than requiring a particular masking. Long native tests exercise repeated prefixes, many short words, mixed case and both maximal input lines. Local tests support correctness; Accepted timing remains separate.
 
 ## Optimized solutions
 
@@ -105,7 +109,7 @@ Submission 11316946 took 0.093 s and 2168 KB versus 0.156 s and 6212 KB for the 
 The C++ variant runs KMP over the full source. An original space breaks any partial word
 match. It reuses the prefix table for successive target words and masks each gap directly in
 the source string. Both passes together take O(L) time and O(L) memory. Submission 11316951
-took 0.031 s and 1000 KB, down from 0.046 s and 2676 KB.
+took 0.031 s and 1000 KB, down from 0.046 s and 2660 KB.
 
 Rust runs KMP over one input byte buffer and erases the gaps in place. It reuses a 32-bit prefix table and writes the resulting slice directly. Submission 11317256 took 0.031 s and used 1096 KB, versus 0.046 s and 2188 KB for the base.
 
@@ -116,6 +120,14 @@ Java uses one byte buffer for both input lines, erases gaps in place, and reuses
 **Timus submissions for the simple versions**
 
 G++ 13.2 x64 №11318250 · Java 1.8 №11318255 · Rust 1.75 x64 №11318260.
+
+## Language notes
+
+The shared [criteria](../../RATING_CRITERIA.md) apply to all five families, including time alone for our memory below 1024 KB. Paired Accepted measurements remain attached to their exact sources. C++ compact #11316951 uses 1000 KB versus the current simple #11318250 at 2660 KB, a 1660 KB decrease; the old 2676 KB prose did not match that base. Go and Java have tied displayed times, and one-tick C++/Rust differences alone are not reliable speedup evidence. All simple versions remain.
+
+In the cached cohorts, C++ has 28 current rivals: the simple source fails time at 16/29, while the 1000 KB compact source passes time alone at 10/29. Java has 11 current rivals, so ordinary ranks apply: both time 2/12, base memory 4/12 and compact memory 1/12 pass. Go has no current-compiler rivals but one Go 1.3 result after same-family fallback; both sources are 1/2 in both applicable metrics and pass. Do not describe Go as peerless.
+
+CPython has five exact rivals; third #11150346 (0.125 s/9160 KB) gives limits 0.14375 s/10534 KB. The simple 0.156 s/6212 KB fails time; compact 0.093 s/2168 KB passes both. Ordinary 5/6 for the base does not override that sparse comparison. Rust has no eligible foreign results even after fallback: numerical rank is unknown, with an individual source-bound qualitative approval for the unchanged compact source against unchanged Accepted compact C++. Its existing star remains an unknown-ranking marker, not a measured failure. The private review is revalidated for the current contract. Tables, IDs, compilers, verdicts and measurement pairs are unchanged.
 
 ## Solutions
 
@@ -139,4 +151,4 @@ G++ 13.2 x64 №11318250 · Java 1.8 №11318255 · Rust 1.75 x64 №11318260.
 | [1732_strings_optimized.py](1732_strings_optimized.py) | Python 3.12 x64 | strings | O(L) | AC | 0.093 s | 2168 KB | 11316946 |
 | [1732_strings_optimized.rs](1732_strings_optimized.rs) \* | Rust 1.75 x64 | strings | O(L) | AC | 0.031 s | 1096 KB | 11317256 |
 
-\* The saved ratings have no comparable Go or Rust submissions from other authors. Java ranks second by time and first by memory in the saved rating.
+\* Rust has unknown numerical ranking and separate individual qualitative approval; the existing marker is retained.
