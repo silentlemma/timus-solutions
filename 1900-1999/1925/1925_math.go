@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 type reading struct {
@@ -19,13 +20,20 @@ func requiredInput(current int, history []reading) int {
 	return answer
 }
 
+func number(input *bufio.Reader) int {
+	var token string
+	fmt.Fscan(input, &token)
+	value, _ := strconv.Atoi(token)
+	return value
+}
+
 func main() {
 	input := bufio.NewReader(os.Stdin)
-	var count, current int
-	fmt.Fscan(input, &count, &current)
+	count, current := number(input), number(input)
 	history := make([]reading, count)
 	for index := range history {
-		fmt.Fscan(input, &history[index].displayed, &history[index].entered)
+		history[index].displayed = number(input)
+		history[index].entered = number(input)
 	}
 	answer := requiredInput(current, history)
 	if answer >= 0 {
