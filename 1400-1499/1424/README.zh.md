@@ -17,11 +17,15 @@
 
 ## 输入
 
-N、M、K 和 P，然后 K 行 S F。
+首行 N（2≤N≤100000）、M（1≤M≤1000）、K（0≤K≤50000）、P（1≤P≤10000）；随后 K 行 S[i],F[i]，满足 1≤S[i]<F[i]≤N。乘客编号为输入顺序的 1..K。
 
 ## 输出
 
 利润，然后是要搭载的人。
+
+## 检查
+
+语义检查器要求最大收益等于参考，随后为互异的 1..K 乘客编号。人数乘 P 须等于收益，半开行程 [S,F) 在任何区间均不能占用超过 M 个座位。接受任意最优集合和编号顺序，忽略空白差异。
 
 ## 样例
 
@@ -65,7 +69,7 @@ N、M、K 和 P，然后 K 行 S F。
 
 ## 优化解法
 
-`1424_sorting_greedy_optimized.cpp`. 保留按终点递增的贪心座位分配。用平坦有序数组保存各座位最后一次行程的终点。upper_bound 找到出发时可用且最近释放的座位；接纳行程时 memmove 删除该项，并将新终点追加在末尾，因为终点按顺序处理。保留树版本 1424_sorting_greedy.cpp 及其自身 Accepted 指标。M≤1000 时连续移动实测更快且更省空间，虽然每次接纳行程需 O(M)。最坏时间 O(N+M+KM)，空间 O(N+M+K)，另加固定 I/O 缓冲；树版本仍为 O(N+M+K log M)。
+平坦 C++ 按终点递增贪心分配座位，upper_bound 找最近释放的可用座位；接受请求时 memmove 删除旧终点，再追加新的最大终点。最坏时间 O(N+M+KM)，空间 O(N+M+K) 加固定缓冲。Accepted 原始对为 #11326980 的 0.015 s / 920 KB 与保留 multiset 版 #11317526 的 0.078 s / 1032 KB。这些运行不能单独证明连续移动造成时间收益。树版插入 M 个初始座位终点，完整界为 O(N+(M+K) log(M+1))，含初始化及 M=1。
 
 精确源代码 Accepted #11326980：0.015 s / 920 KB。2026-11-20 保存的 G++ 13.2 比较：时间排名 1/43，内存排名 3/43。
 
@@ -80,6 +84,14 @@ N、M、K 和 P，然后 K 行 S F。
 **简单版本的 Timus 提交记录**
 
 G++ 13.2 x64 №11322134 · Go 1.14 x64 №11322135 · Java 1.8 №11322136 · Python 3.12 x64 №11322137 · Rust 1.75 x64 №11322139.
+
+## 各语言说明
+
+简单起点扫描保存上车分组、终点计数、选择标记及可能保留已结束行程的堆，辅助空间 O(N+K)，并非仅 O(M)。完整输入/输出实现另存其字节。简单 Java 用 StreamTokenizer、装箱编号列表及 PriorityQueue<Integer>；优化版用字节输入、char 头/链/计数数组及打包 Long 堆键。优化 Go/Rust/Python 同样用紧凑 16 位头/链/计数、32 位终点及终点/编号打包键替代每站嵌套列表。Python 用 array/bytearray 和有界批次输入输出，Rust 用 BufRead/BufWriter；堆时间仍为 O(N+K log(K+1))。
+
+C++ 替代方案按终点分组，保留 O(N+K+M) 行程/座位存储。multiset 的 M 次初始化插入需 O(M log(M+1))，平坦数组填 M 个零需 O(M)。两者都允许同站下车再上车，原始测量是观察而非因果基准。
+
+统一[标准](../../RATING_CRITERIA.md) 仅严格低于 1024 KB 时忽略内存。缓存平坦 C++ 时间 1/43 通过，multiset 时间 26/43 不通过并保留星号。优化 Go/Java/Python 分别通过精确限额 0.91540 s / 7875.20 KB、0.25070 s / 11366.60 KB、0.30475 s / 14103.60 KB。两版 Rust 均通过 0.078 s / 10722.60 KB。保留旧简单版及全部成对指标。
 
 ## 解答
 
@@ -98,7 +110,7 @@ G++ 13.2 x64 №11322134 · Go 1.14 x64 №11322135 · Java 1.8 №11322136 · P
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
 | [1424_sorting_greedy_optimized.cpp](1424_sorting_greedy_optimized.cpp) | G++ 13.2 x64 | sorting, greedy | O(N+M+KM) time; O(N+M+K) space | AC | 0.015 s | 920 KB | 11326980 |
-| [1424_sorting_greedy.cpp](1424_sorting_greedy.cpp) \* | G++ 13.2 x64 | sorting, greedy | O(N + M + K log M) | AC | 0.078 s | 1032 KB | 11317526 |
+| [1424_sorting_greedy.cpp](1424_sorting_greedy.cpp) \* | G++ 13.2 x64 | sorting, greedy | O(N + (M+K) log(M+1)) | AC | 0.078 s | 1032 KB | 11317526 |
 | [1424_greedy_optimized.py](1424_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + K log K) | AC | 0.203 s | 3804 KB | 11317528 |
 | [1424_greedy_optimized.rs](1424_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + K log K) | AC | 0.046 s | 1752 KB | 11317532 |
 | [1424_greedy_optimized.go](1424_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N + K log K) | AC | 0.031 s | 3916 KB | 11317540 |

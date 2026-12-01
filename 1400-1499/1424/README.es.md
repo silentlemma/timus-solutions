@@ -19,11 +19,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, M, K y P, luego K líneas S F.
+Primera línea: N (2≤N≤100000), M (1≤M≤1000), K (0≤K≤50000), P (1≤P≤10000). Siguen K líneas S[i],F[i] con 1≤S[i]<F[i]≤N; los identificadores son 1..K en orden de entrada.
 
 ## Salida
 
 El beneficio y luego las personas a llevar.
+
+## Comprobación
+
+El verificador semántico exige beneficio máximo igual a la referencia y luego identificadores distintos en 1..K. La cantidad por P debe igualar el beneficio y los viajes semiabiertos [S,F) nunca deben ocupar más de M plazas en ningún segmento. Acepta cualquier conjunto óptimo y orden de identificadores; ignora diferencias de espacios.
 
 ## Ejemplos
 
@@ -75,7 +79,7 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1424_sorting_greedy_optimized.cpp`. Conserva la asignación voraz por destino creciente. Guarda el último destino de cada asiento en un arreglo ordenado. upper_bound encuentra el asiento disponible que se liberó más tarde; al aceptar el viaje, memmove quita esa entrada y añade su destino al final, pues los destinos se procesan en orden. Se conserva 1424_sorting_greedy.cpp con árbol y sus propias métricas Accepted. Con M≤1000, los desplazamientos contiguos resultaron más rápidos y pequeños pese a O(M) por viaje aceptado. Peor tiempo O(N+M+KM), espacio O(N+M+K) más búferes fijos; el árbol mantiene O(N+M+K log M).
+C++ plano asigna plazas vorazmente por destino creciente. upper_bound encuentra la plaza libre más reciente; aceptar una petición borra su destino anterior con memmove y añade el nuevo máximo al final. Peor tiempo O(N+M+KM), espacio O(N+M+K) más búferes fijos. Los pares Accepted registrados son #11326980: 0.015 s / 920 KB, y multiset conservado #11317526: 0.078 s / 1032 KB. Esas ejecuciones no aíslan una ganancia causada por desplazamientos contiguos. El árbol inserta M destinos iniciales, por lo que su cota completa es O(N+(M+K) log(M+1)), incluida inicialización y M=1.
 
 Accepted del fuente exacto #11326980: 0.015 s / 920 KB. Comparación G++ 13.2 guardada el 2026-11-20: tiempo 1/43, memoria 3/43.
 
@@ -90,6 +94,14 @@ Los viajes se agrupan por parada de origen en arreglos compactos. Cada clave del
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11322134 · Go 1.14 x64 №11322135 · Java 1.8 №11322136 · Python 3.12 x64 №11322137 · Rust 1.75 x64 №11322139.
+
+## Notas por lenguaje
+
+El barrido sencillo por inicio guarda grupos de embarque, contadores de salida, marcas y un montículo que puede conservar viajes terminados: espacio auxiliar O(N+K), no sólo O(M). Lectura/salida completas retienen además sus bytes. Java sencilla usa StreamTokenizer, listas de identificadores empaquetados como objetos y PriorityQueue<Integer>; optimizada usa lectura de bytes, arreglos char de cabezas/enlaces/contadores y claves Long empaquetadas. Go/Rust/Python optimizados usan análogamente campos compactos de 16 bits, destinos de 32 bits y claves destino/identificador en vez de listas anidadas por parada. Python usa array/bytearray y lotes acotados; Rust BufRead/BufWriter. El tiempo del montículo sigue siendo O(N+K log(K+1)).
+
+Las alternativas C++ agrupan por destino y conservan O(N+K+M) viajes/plazas. Las M inserciones iniciales multiset cuestan O(M log(M+1)); el arreglo inicializa M ceros en O(M). Ambas permiten liberar y reutilizar plaza en la misma parada; sus medidas originales son observaciones, no un experimento causal.
+
+Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB. C++ plano cumple tiempo 1/43; multiset tiempo 26/43 incumple y conserva asterisco. Go/Java/Python optimizados cumplen límites exactos respectivos 0.91540 s / 7875.20 KB, 0.25070 s / 11366.60 KB, 0.30475 s / 14103.60 KB. Ambas versiones Rust cumplen 0.078 s / 10722.60 KB. Bases anteriores y pares de medidas conservados.
 
 ## Soluciones
 
@@ -108,7 +120,7 @@ G++ 13.2 x64 №11322134 · Go 1.14 x64 №11322135 · Java 1.8 №11322136 · P
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
 | [1424_sorting_greedy_optimized.cpp](1424_sorting_greedy_optimized.cpp) | G++ 13.2 x64 | sorting, greedy | O(N+M+KM) time; O(N+M+K) space | AC | 0.015 s | 920 KB | 11326980 |
-| [1424_sorting_greedy.cpp](1424_sorting_greedy.cpp) \* | G++ 13.2 x64 | sorting, greedy | O(N + M + K log M) | AC | 0.078 s | 1032 KB | 11317526 |
+| [1424_sorting_greedy.cpp](1424_sorting_greedy.cpp) \* | G++ 13.2 x64 | sorting, greedy | O(N + (M+K) log(M+1)) | AC | 0.078 s | 1032 KB | 11317526 |
 | [1424_greedy_optimized.py](1424_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + K log K) | AC | 0.203 s | 3804 KB | 11317528 |
 | [1424_greedy_optimized.rs](1424_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + K log K) | AC | 0.046 s | 1752 KB | 11317532 |
 | [1424_greedy_optimized.go](1424_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N + K log K) | AC | 0.031 s | 3916 KB | 11317540 |
