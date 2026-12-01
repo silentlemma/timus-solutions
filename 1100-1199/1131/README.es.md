@@ -56,6 +56,15 @@ respuesta. Esta fase dura como mucho 30 horas. En caso contrario, cuando
 `N − have` restantes necesitan `⌈(N − have) / K⌉` horas más.
 `O(log min(N, K))`.
 
+El algoritmo de duplicación solo guarda N, K, have y hours: O(1)
+palabras numéricas, sin recursión ni arreglos por ordenador. Python
+con bit_length usa también un número constante de enteros acotados.
+Son cotas del núcleo aritmético; leer I bytes añade O(I) tiempo. Rust
+conserva todo el String y un Vec con dos enteros; Python su línea o
+bytes brutos y tokens split, con pico O(I) de entrada, no un estado
+por ordenador. Los demás lectores procesan tokens/búferes acotados;
+la respuesta es un entero acotado con N,K<=10^9.
+
 Detalles a tener en cuenta:
 
 - con `N = 1` no hacen falta horas;
@@ -85,17 +94,37 @@ Frente a `1131_math.py`: tiempo 0.078 s → 0.125 s; memoria 424 KB → 196 KB.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1131_math_implementation_optimized.rs`. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
+`1131_math_implementation_optimized.rs`. La entrada C llama al solver
+y vacía explícitamente stdout de Rust al volver. También sustituye
+el parser genérico por acumulación decimal directa (los negativos se
+acumulan con signo). Sigue leyendo el String completo, separando
+tokens y reuniendo dos enteros en un Vec. No cambian duplicación ni
+división hacia arriba: no es lectura en streaming acotada ni otro
+algoritmo matemático. Se conserva la base con entrada ordinaria.
 
 Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. Comparación archivada: `1131_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11279381).
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1131_math_optimized.py`: puesto de tiempo 53/66 y de memoria 1/66 en esta muestra comparable.
+`1131_math_optimized.py`: puesto de tiempo 53/66 y de memoria 1/66 en esta muestra comparable. Instantánea histórica del 18 de noviembre de 2026, no regla actual.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
+
+La caché exacta confirma bases C++/Python solo por tiempo bajo 1 MiB
+y Go por ambas métricas de muestra pequeña. Java/Rust simples fallan
+tiempo y quedan cubiertos por sus optimizados, solo tiempo. PyPy
+bit_length aún falla tiempo y conserva el asterisco; sus 196 KB no
+conceden admisión por memoria. La base CPython apta cubre la familia
+Python sin crear una copia optimizada idéntica.
 
 ## Soluciones
 

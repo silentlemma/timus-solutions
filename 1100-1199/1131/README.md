@@ -55,6 +55,16 @@ Otherwise, once `have ≥ K`, each hour adds up to `K` computers, so the
 remaining `N − have` computers need `⌈(N − have) / K⌉` more hours.
 `O(log min(N, K))`.
 
+The doubling algorithm keeps only N, K, have and hours: O(1) numeric
+words, with no recursion or per-computer arrays. The bit-length Python
+variant likewise uses a constant number of bounded integers. These
+are arithmetic-kernel bounds; reading I input bytes also takes O(I)
+time. Rust retains the full input String and a vector of the two
+parsed integers; Python retains its input line or raw input and split
+tokens. Their input-storage peak is O(I), not a per-computer state
+array. Other readers process bounded tokens/buffers; the answer is
+one bounded integer under N,K<=10^9.
+
 Pitfalls:
 
 - `N = 1` needs no hours;
@@ -83,17 +93,39 @@ Compared with `1131_math.py`: time 0.078 s → 0.125 s; memory 424 KB → 196 KB
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1131_math_implementation_optimized.rs`. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
+`1131_math_implementation_optimized.rs`. The C entry calls the solver
+and explicitly flushes Rust stdout before returning. It also replaces
+the generic string parser with direct decimal accumulation (negative
+values are accumulated negatively). It still reads the full input
+String, splits it and collects the two integers in a Vec; the doubling
+loop and ceiling division are unchanged. This is no bounded streaming
+reader or different mathematical algorithm. The ordinary-entry simple
+source remains available.
 
 Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. Archived comparison: `1131_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11279381).
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1131_math_optimized.py`: time place 53/66, memory place 1/66 in this comparable sample.
+`1131_math_optimized.py`: time place 53/66, memory place 1/66 in this comparable sample. Historical snapshot of 18 November 2026; not a current admission rule.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
+
+The exact-source cache confirms simple C++/Python by time only below
+1 MiB and simple Go by both small-cohort metrics. Simple Java and
+Rust miss time and are covered by their optimized variants, which
+pass by time only. The separate PyPy bit-length source still fails
+its time target and retains its star; its 196 KB does not create a
+memory-based exemption. The qualifying CPython base is reused as
+Python-family coverage without an identical optimized copy.
 
 ## Solutions
 
