@@ -44,12 +44,12 @@ elección óptima, y la negativa solo si nada es asequible.
 ## Ejemplos
 
 ```
-10000 50 70
+7 3 5
 1
-10000 100
+4 6
 2
-1 10000 200
-2 30000 500
+1 7 9
+2 15 40
 ```
 
 ```
@@ -57,34 +57,31 @@ You should rent the apartment #1 alone.
 ```
 
 ```
-30000 0 1
-1
-10000 1001
-3
-1 20000 2000
-2 30000 2000
-2 10000 1001
+8 0 1
+2
+4 9
+6 5
+2
+2 9 8
+1 8 12
 ```
 
 ```
-You should rent the apartment #3 with the friend #1.
+You should rent the apartment #1 with the friend #2.
 ```
 
 ```
-1000 0 0
+3 0 4
 0
 1
-1 10000 1000
+2 7 99
 ```
 
 ```
 Forget about apartments. Live in the dormitory.
 ```
 
-En el primero solo se puede pagar el apartamento 1, con `50+200=250`; ni
-la mitad del segundo cabe. En el segundo la mejor opción individual suma
-2001, pero compartir el apartamento 3 con la amistad 1 suma
-`1001+1001=2002`. En el tercero la única vivienda es demasiado cara.
+Primero, el apartamento 1 solo puntúa 9+3=12; el otro cuesta 15 y su mitad 7.5 supera el presupuesto propio 7. Segundo, compartir el apartamento 1 exige 4.5 por persona: el amigo 1 no puede pagarlo pese a su mayor beneficio; el amigo 2 da 8+5=13 frente a 12 del apartamento 2 solo. Finalmente no hay amigos y renta 7 supera presupuesto 3.
 
 ## Solución
 
@@ -127,15 +124,13 @@ Frente a `2015_bruteforce.java`: tiempo 0.109 s → 0.093 s; memoria 368 KB → 
 
 C++ y Rust ordenan los amigos por presupuesto y precalculan el de mayor beneficio en cada sufijo. Para un piso de dos habitaciones, la búsqueda binaria encuentra al primero que puede pagar la mitad del alquiler. El resumen del sufijo da el mejor compañero elegible. C++ guarda índices de sufijo separados. Rust mantiene el orden de presupuestos y sobrescribe beneficio e identificador con la mejor opción del sufijo. Rust guarda los amigos en un vector fijo con identificadores de 16 bits y usa búferes fijos de bytes para entrada y salida decimal mediante la biblioteca de ejecución de C.
 
-Las implementaciones base aceptadas [2015_bruteforce.go](2015_bruteforce.go), [2015_bruteforce.java](2015_bruteforce.java), [2015_bruteforce.py](2015_bruteforce.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Las bases [2015_bruteforce.go](2015_bruteforce.go) y [2015_bruteforce.py](2015_bruteforce.py) cubren sus conjuntos rápidos sin copias mediante las comparaciones obligatorias de versión exacta con muestra pequeña. Go #11292536 (0.015 s / 1136 KB) tiene un rival Go 1.14 x64 #10787649 (0.015 s / 1184 KB): límites 0.031 s y 1361.60 KB, ambas métricas exigidas y cumplidas. CPython 3.12 x64 #11292543 (0.078 s / 584 KB) tiene seis rivales exactos; el tercero #11122671 (0.078 s / 940 KB) fija límite temporal 0.093 s. Nuestra memoria bajo 1024 KB queda exenta, solo se exige tiempo. Java de fuerza bruta #11325564 (0.109 s / 368 KB) es una base correcta conservada, no representa el conjunto rápido: tiempo 18/75 incumple diez primeros y el límite del 15% superior, 12. El Java distinto con ordenación/búsqueda binaria #11325029 (0.093 s / 544 KB) cubre Java con tiempo 8/75 y memoria exenta. Ni Java ni Python sencillos se marcan como objetivos de optimización.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Conserva los algoritmos didácticos. Las filas básicas revalidadas usan sus nuevas métricas e IDs de Accepted de fuente exacta; estas pruebas no cuentan como optimizaciones.
+Todas las familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; memoria propia bajo 1024 KB exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay meta separada de primer puesto ni admisión por mejora del 30%. La discusión antigua usaba la instantánea del 18 de noviembre de 2026 sin corte por ID o fecha; se mantienen separadas las parejas históricas Accepted. Las filas didácticas revalidadas tienen sus propios IDs y medidas y no se llaman optimizaciones. La base C++ ya cumple con tiempo 1/67; se conserva la medición optimizada C++ 0.001 s, normalizada a 0.015 s solo para comparar.
 
-`2015_sorting_binary_search.java`: puesto de tiempo 8/75 y de memoria 7/75 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rust tiene clasificación numérica desconocida porque faltan rivales elegibles en compiladores actuales y antiguos. La auditoría aplica aparte la aprobación cualitativa existente vinculada al Rust optimizado #11311237, C++ #11310956 y enunciado inglés intacto. Su procedencia es revisión asistida por modelo y adjudicación manual de excepciones, sin afirmar prueba manual individual ni puesto numérico. Se conserva el marcador Rust existente mientras faltan datos numéricos, junto con la base Rust separada para enseñanza.
 
 ## Soluciones
 
@@ -145,8 +140,8 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [2015_bruteforce.cpp](2015_bruteforce.cpp) | G++ 13.2 x64 | bruteforce | O(m (n + 1)) | AC | 0.015 s | 404 KB | 11292526 |
 | [2015_bruteforce.go](2015_bruteforce.go) | Go 1.14 x64 | bruteforce | O(m (n + 1)) | AC | 0.015 s | 1136 KB | 11292536 |
-| [2015_bruteforce.java](2015_bruteforce.java) \* | Java 1.8 | bruteforce | O(m (n + 1)) | AC | 0.109 s | 368 KB | 11325564 |
-| [2015_bruteforce.py](2015_bruteforce.py) \* | Python 3.12 x64 | bruteforce | O(m (n + 1)) | AC | 0.078 s | 584 KB | 11292543 |
+| [2015_bruteforce.java](2015_bruteforce.java) | Java 1.8 | bruteforce | O(m (n + 1)) | AC | 0.109 s | 368 KB | 11325564 |
+| [2015_bruteforce.py](2015_bruteforce.py) | Python 3.12 x64 | bruteforce | O(m (n + 1)) | AC | 0.078 s | 584 KB | 11292543 |
 | [2015_bruteforce.rs](2015_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(m (n + 1)) | AC | 0.031 s | 240 KB | 11292565 |
 
 ### Optimizadas
@@ -157,4 +152,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [2015_sorting_binary_search.rs](2015_sorting_binary_search.rs) \* | Rust 1.75 x64 | sorting, binary_search | O((n+m) log(n+2)) | AC | 0.015 s | 68 KB | 11311237 |
 | [2015_sorting_binary_search.java](2015_sorting_binary_search.java) | Java 1.8 | sorting, binary_search | O(N+S(N)+M log(N+1)) | AC | 0.093 s | 544 KB | 11325029 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted; la clasificación numérica de este Rust optimizado es desconocida, no un fallo medido. La auditoría registra aparte una aprobación cualitativa vinculada a los fuentes, que no establece un puesto numérico. Se conserva el marcador existente mientras faltan datos numéricos comparables.

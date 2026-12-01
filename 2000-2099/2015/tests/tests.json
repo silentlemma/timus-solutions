@@ -2,9 +2,9 @@
   "judging": "checker",
   "reference": "2015_bruteforce.cpp",
   "cases": [
-    { "name": "001", "note": "only the one-room apartment is affordable at the full budget", "example": true },
-    { "name": "002", "note": "sharing a cheaper two-room apartment beats the best solo score by one", "example": true },
-    { "name": "003", "note": "no friends are available and the only apartment exceeds the budget", "example": true },
+    { "name": "001", "note": "own small solo optimum: splitting rent fifteen still exceeds budget seven", "example": true },
+    { "name": "002", "note": "own odd rent nine excludes the higher-benefit poorer friend; sharing with friend two wins by one", "example": true },
+    { "name": "003", "note": "own refusal with no friends: two rooms cost seven but the budget is three", "example": true },
     { "name": "004", "note": "an exact-budget one-room rental with zero benefit remains a valid choice" },
     { "name": "005", "note": "a wealthy friend with positive benefit cannot share the only one-room apartment" },
     { "name": "006", "note": "neither a positive friend benefit nor the two-room solo bonus applies to a one-room rental" },
