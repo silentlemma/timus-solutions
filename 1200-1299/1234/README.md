@@ -22,6 +22,10 @@ A, B, C, D and E on one line.
 
 `YES` or `NO`.
 
+## Checking
+
+`tests/tests.json` uses `tokens`: exactly one uppercase `YES` or `NO` token. Whitespace and line breaks around it do not matter; an extra/missing token, lowercase word or different spelling fails. Exact tangency counts as a fit, so integer arithmetic must not turn equality into rejection. The stored examples and boundary fixtures use the same rule.
+
 ## Examples
 
 ### Example 1
@@ -29,7 +33,7 @@ A, B, C, D and E on one line.
 Input:
 
 ```
-1.0 2.0 1.5 1.4 1.0
+2.0 3.0 4.0 2.5 1.9
 ```
 
 Output:
@@ -43,7 +47,7 @@ NO
 Input:
 
 ```
-1.0 2.0 1.5 1.5 1.0
+2.0 3.0 4.0 3.0 2.0
 ```
 
 Output:
@@ -107,11 +111,13 @@ Rust checks the two smallest brick dimensions in tenths with an integer inequali
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1234_geometry_parsing_optimized.java`. Retain the archived algorithm, replacing Scanner with buffered byte input. Output avoids Formatter where ordinary numeric conversion suffices. EOF is stable even without a final newline; the simple source remains unchanged.
+`1234_geometry_parsing_optimized.java` keeps the integer fit algorithm and replaces the simple Java source's BufferedReader/InputStreamReader plus StringTokenizer, Double.parseDouble and Math.round with a reusable 4096-byte GoalInput buffer and direct scaled-integer parsing. Both versions output the fixed YES/NO string using System.out.println; neither uses Scanner or Formatter. Valid input without a final newline is supported; the simple implementation is retained.
 
 Accepted #11328646 (Java 1.8): **0.093 s / 416 KB**. Archived comparison: `1234_geometry.java` (Java 1.8) — 0.109 s / 536 KB (#11322222).
 
 ## Solutions
+
+The earlier qualitative approval of `1234_geometry_optimized.go` has been individually revalidated against `1234_geometry.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -133,4 +139,4 @@ Accepted #11328646 (Java 1.8): **0.093 s / 416 KB**. Archived comparison: `1234_
 | [1234_geometry_optimized.rs](1234_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.046 s | 52 KB | 11323284 |
 | [1234_geometry_parsing_optimized.java](1234_geometry_parsing_optimized.java) | Java 1.8 | geometry, parsing | O(1) | AC | 0.093 s | 416 KB | 11328646 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Accepted; the saved Go ranking is unknown because there are no external Go entries even after the language-wide fallback. This legacy marker does not establish a numerical failure or a need to accelerate the source. The saved model-assisted qualitative approval is separate from numerical ranking; adding this Checking section changes its statement binding, so the final audit must revalidate that approval.

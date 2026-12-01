@@ -21,6 +21,10 @@
 
 `YES` 或 `NO`。
 
+## 检查
+
+`tests/tests.json`使用`tokens`：恰好一个大写`YES`或`NO` token。忽略周围空格和换行；额外/缺失token、小写或其他拼写均失败。恰好接触也算通过，整数计算不得拒绝相等边界。样例与边界测试采用同一规则。
+
 ## 样例
 
 ### 样例 1
@@ -28,7 +32,7 @@
 输入：
 
 ```
-1.0 2.0 1.5 1.4 1.0
+2.0 3.0 4.0 2.5 1.9
 ```
 
 输出：
@@ -42,7 +46,7 @@ NO
 输入：
 
 ```
-1.0 2.0 1.5 1.5 1.0
+2.0 3.0 4.0 3.0 2.0
 ```
 
 输出：
@@ -99,11 +103,13 @@ Rust 以十分之一为单位读取砖块最小的两个尺寸，并用整数不
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-`1234_geometry_parsing_optimized.java`. 算法不变，用带缓冲的字节输入替代 Scanner；能使用普通数值转换时避免 Formatter。即使末尾没有换行，也能稳定处理 EOF。简单版本保持不变。
+`1234_geometry_parsing_optimized.java`保留整数几何算法，将基础Java的BufferedReader/InputStreamReader、StringTokenizer、Double.parseDouble和Math.round替换为可复用的4096字节GoalInput缓冲及直接缩放整数解析。两者都用System.out.println输出固定YES/NO字符串，均不用Scanner或Formatter。支持合法输入末尾无换行，基础版保留。
 
 Accepted #11328646 (Java 1.8): **0.093 s / 416 KB**. 历史对照: `1234_geometry.java` (Java 1.8) — 0.109 s / 536 KB (#11322222).
 
 ## 解答
+
+已按当前文档中的约束和检查规则，逐项对照 `1234_geometry.cpp` 重新验证 `1234_geometry_optimized.go` 的既有定性批准。两份 Accepted 源码的哈希均未变，候选与参考均通过仓库当前测试。更新后的题意绑定保存在私有复核记录中。这是该源码的定性证据，不赋予数值名次，也不批准所有不同实现。
 
 ### 简单版本
 
@@ -125,4 +131,4 @@ Accepted #11328646 (Java 1.8): **0.093 s / 416 KB**. 历史对照: `1234_geometr
 | [1234_geometry_optimized.rs](1234_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.046 s | 52 KB | 11323284 |
 | [1234_geometry_parsing_optimized.java](1234_geometry_parsing_optimized.java) | Java 1.8 | geometry, parsing | O(1) | AC | 0.093 s | 416 KB | 11328646 |
 
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
+\* Accepted；缓存中的Go数值排名未知：即使回退所有语言版本也无其他Go提交。旧标记不证明指标失败或必须加速。

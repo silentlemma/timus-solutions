@@ -22,6 +22,10 @@ A, B, C, D y E en una línea.
 
 `YES` o `NO`.
 
+## Evaluación
+
+`tests/tests.json` usa `tokens`: exactamente un token `YES` o `NO` en mayúsculas. Los blancos y saltos alrededor no importan; fallan tokens extra/ausentes, minúsculas u otra escritura. La tangencia exacta permite pasar: la aritmética entera no debe rechazar la igualdad. Ejemplos y casos límite usan la misma regla.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -29,7 +33,7 @@ A, B, C, D y E en una línea.
 Entrada:
 
 ```
-1.0 2.0 1.5 1.4 1.0
+2.0 3.0 4.0 2.5 1.9
 ```
 
 Salida:
@@ -43,7 +47,7 @@ NO
 Entrada:
 
 ```
-1.0 2.0 1.5 1.5 1.0
+2.0 3.0 4.0 3.0 2.0
 ```
 
 Salida:
@@ -90,6 +94,8 @@ que queda a menos de 2·10⁻⁴ de 2.
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1234_geometry_optimized.go` se ha revalidado individualmente frente a `1234_geometry.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 Las versiones optimizadas leen las dimensiones directamente en décimas y aplican el mismo criterio con enteros.
 
 Go lee las dimensiones directamente en décimas y aplica la prueba geométrica exacta con enteros. Go 1.14 x64, envío 11322881. Tiempo 0,015 → 0,015 s, memoria 1080 → 308 KB.
@@ -108,7 +114,7 @@ Rust comprueba las dos dimensiones menores del ladrillo en décimas y usa una de
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1234_geometry_parsing_optimized.java`. Se conserva el algoritmo y se sustituye Scanner por entrada de bytes con búfer. Cuando basta la conversión numérica normal, la salida evita Formatter. El fin de archivo funciona también sin salto de línea final; se conserva la versión sencilla.
+`1234_geometry_parsing_optimized.java` conserva el criterio entero y sustituye BufferedReader/InputStreamReader, StringTokenizer, Double.parseDouble y Math.round de Java sencillo por un búfer reutilizable GoalInput de 4096 bytes y análisis directo de enteros escalados. Ambos imprimen la cadena fija YES/NO con System.out.println, sin Scanner ni Formatter. Se admite entrada válida sin salto final; se conserva la versión sencilla.
 
 Accepted #11328646 (Java 1.8): **0.093 s / 416 KB**. Comparación archivada: `1234_geometry.java` (Java 1.8) — 0.109 s / 536 KB (#11322222).
 
@@ -134,4 +140,4 @@ Accepted #11328646 (Java 1.8): **0.093 s / 416 KB**. Comparación archivada: `12
 | [1234_geometry_optimized.rs](1234_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.046 s | 52 KB | 11323284 |
 | [1234_geometry_parsing_optimized.java](1234_geometry_parsing_optimized.java) | Java 1.8 | geometry, parsing | O(1) | AC | 0.093 s | 416 KB | 11328646 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Accepted; la clasificación numérica guardada de Go es desconocida: no hay envíos Go ajenos ni al ampliar a todas las versiones del lenguaje. La marca anterior no demuestra fallo numérico ni necesidad de acelerar.
