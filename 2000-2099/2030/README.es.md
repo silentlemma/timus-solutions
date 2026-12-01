@@ -2,7 +2,7 @@
 
 [Timus 2030](https://acm.timus.ru/problem.aspx?space=1&num=2030) · dificultad 517 · dfs
 
-Problema original de Nikita Sivukhin, del Concurso Regional Escolar de Programación de los Urales 2014.
+Problema original de Nikita Sivukhin, del Concurso Regional de Programación por Equipos de los Urales 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -41,64 +41,57 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-4
-1 1 1 1
+3
+2 5 7
 1 2
-1 3
-2 4
+2 3
 9
 2 1
-2 2
-2 3
-2 4
-1 1
+1 2
 2 1
 2 2
 2 3
-2 4
-```
-
-```
-1
-1
-1
-1
-1
-2
-2
-1
+1 1
+2 2
+1 3
+2 2
 ```
 
 ```
 2
-1 1
-1 2
-14
-2 2
-2 1
-1 1
-2 2
-1 2
-2 1
-1 1
-2 2
-1 2
-2 1
-1 1
-2 2
-1 2
-2 1
-```
-
-```
-1
-1
-2
-3
+7
 5
+12
+12
+24
+```
+
+```
+2
+3 8
+1 2
+11
+2 1
+2 2
+1 2
+2 1
+1 1
+2 2
+1 1
+2 2
+1 2
+2 1
+2 2
+```
+
+```
+3
 8
-13
-21
+11
+19
+30
+41
+30
 ```
 
 ## Solución
@@ -131,10 +124,7 @@ la operación pedida y el invariante se conserva. Las consultas solo leen
 el invariante; por inducción todas las respuestas son correctas. Reducir
 durante el proceso es válido porque solo se hacen sumas enteras.
 
-En el primer ejemplo las cuatro consultas iniciales dan unos. Difundir
-desde el vértice 1 cambia solo los vértices 2 y 3 a dos; 1 y 4 siguen en
-uno. En el segundo, difusiones alternas sobre una única arista generan
-los valores consultados `1,1,2,3,5,8,13,21`.
+En el primer ejemplo el vértice 1 empieza en 2. Difundir el valor 5 del vértice central produce (7,5,12); las posteriores difusiones de los vértices 1 y 3 elevan el valor central a 12 y luego a 24. En el segundo se empieza en (3,8). El vértice 2 eleva primero el vértice 1 a 11; dos difusiones del vértice 1 conservan su propio 11 y elevan el vértice 2 a 19 y luego a 30. Una difusión del vértice 2 eleva el vértice 1 a 41 sin cambiar el vértice 2.
 
 El recorrido cuesta `O(n)` y cada petición `O(1)`: tiempo total
 `O(n+m)`. El árbol, los padres y los valores usan `O(n)` de espacio de
@@ -157,7 +147,7 @@ La versión didáctica de Python enraíza el árbol con un recorrido en anchura.
 
 C++ y Rust conservan value(v)=direct[v]+broadcast[parent[v]] módulo10⁹+7. Copiar añade a broadcast[v] para hijos y direct[parent[v]] para padre. Cero es centinela: direct[0] no se lee y broadcast[0] queda cero, sin rama especial para raíz o árbol de un solo nodo. Los valores iniciales son como máximo 10⁹, por debajo del módulo. La suma de dos residuos alcanza como máximo 2(10⁹+6), cabe en uint32 y requiere restar el módulo a lo sumo una vez. Los índices de padres y aristas también caben en uint32. Construir padres iterativamente con estrella plana, liberar head/edges/order antes de consultas y asignar broadcast. Solo sobreviven tres arreglos, sin copiar iniciales, pares de arista ni entrada completa. E/S acotada; tiempo O(n+m), espacio O(n). Se conservan bases; Go/Java/Python reutilizan las admitidas.
 
-Las implementaciones base aceptadas [2030_dfs.go](2030_dfs.go), [2030_dfs.java](2030_dfs.java), [2030_dfs.py](2030_dfs.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La base Go #11293076 (0.062 s / 14016 KB) cubre el conjunto rápido por la comparación obligatoria de muestra pequeña del compilador exacto. Dos rivales elegibles Go 1.14 x64 seleccionan el segundo, #11101895 (0.343 s / 15188 KB), con límites de 0.39445 s y 17466.20 KB; se exigen ambas métricas. Sus puestos de familia 1/3 no son una alternativa. Java #11328336 (0.140 s / 8500 KB) cumple por clasificación ordinaria con 1/28 en ambas métricas. Ambos CPython cumplen con 1/2 de familia en tiempo y memoria: #11293078 (0.546 s / 26824 KB) y #11315850 (0.640 s / 25132 KB). No hay rivales exactos CPython 3.12; el único rival actual elegible de la familia usa PyPy 3.10, por lo que se aplica la clasificación ordinaria sin convertir PyPy en referencia exacta CPython. Se reutilizan los archivos sin duplicados idénticos. Las versiones solo didácticas no son objetivos de optimización.
 
 ## Notas por lenguaje
 

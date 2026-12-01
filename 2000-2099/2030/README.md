@@ -2,7 +2,7 @@
 
 [Timus 2030](https://acm.timus.ru/problem.aspx?space=1&num=2030) · difficulty 517 · dfs
 
-Original problem by Nikita Sivukhin, from the Ural Regional School Programming Contest 2014.
+Original problem by Nikita Sivukhin, from the Ural Regional Team Programming Contest 2014.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -40,64 +40,57 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-4
-1 1 1 1
+3
+2 5 7
 1 2
-1 3
-2 4
+2 3
 9
 2 1
-2 2
-2 3
-2 4
-1 1
+1 2
 2 1
 2 2
 2 3
-2 4
-```
-
-```
-1
-1
-1
-1
-1
-2
-2
-1
+1 1
+2 2
+1 3
+2 2
 ```
 
 ```
 2
-1 1
-1 2
-14
-2 2
-2 1
-1 1
-2 2
-1 2
-2 1
-1 1
-2 2
-1 2
-2 1
-1 1
-2 2
-1 2
-2 1
-```
-
-```
-1
-1
-2
-3
+7
 5
+12
+12
+24
+```
+
+```
+2
+3 8
+1 2
+11
+2 1
+2 2
+1 2
+2 1
+1 1
+2 2
+1 1
+2 2
+1 2
+2 1
+2 2
+```
+
+```
+3
 8
-13
-21
+11
+19
+30
+41
+30
 ```
 
 ## Solution
@@ -133,10 +126,7 @@ invariant is preserved. Queries read the invariant without changing it;
 induction proves every answer. Reducing every stored sum modulo `P` is
 valid because all operations are integer additions.
 
-In the first sample, the initial four queries return ones. Broadcasting vertex 1
-changes only vertices 2 and 3 to two; vertices 1 and 4 stay one. In the second
-sample, alternating broadcasts on a single edge generate the successive values
-`1,1,2,3,5,8,13,21` reported by the queries.
+In the first example, the initial value at vertex 1 is 2. Broadcasting the middle vertex with value 5 produces values (7,5,12); later broadcasts from vertices 1 and 3 raise the middle value to 12 and then 24. In the second, values start at (3,8). Vertex 2 first raises vertex 1 to 11; two broadcasts from vertex 1 leave its own value at 11 and raise vertex 2 to 19 and then 30. Broadcasting vertex 2 then raises vertex 1 to 41, without changing vertex 2.
 
 Traversal takes `O(n)` time and each request takes `O(1)`, for `O(n+m)`
 total. The tree, parents and value arrays use `O(n)` working space.
@@ -161,7 +151,7 @@ The teaching Python version roots the tree in breadth-first order. In a tree, ev
 
 C++ and Rust preserve value(v)=direct[v]+broadcast[parent[v]] modulo 10⁹+7. Copying v adds that value to broadcast[v] for all children and to direct[parent[v]] for the parent. Parent zero is a sentinel: direct[0] is never read, broadcast[0] stays zero, so the root and singleton require no special update branch. Initial values are at most 10⁹, below the modulus. Adding two residues gives at most 2(10⁹+6), which fits uint32 and needs at most one subtraction of the modulus. Parents and edge fields also fit uint32. Build the parent array iteratively with flat forward-star edges, then release head/edges/order before queries and allocate broadcast. Only three packed arrays survive, without a duplicate initial vector, edge-pair list or retained full input. Bounded I/O streams requests and answers. Time O(n+m), space O(n). All simple sources remain; Go, Java and Python reuse admitted bases.
 
-The accepted base implementations [2030_dfs.go](2030_dfs.go), [2030_dfs.java](2030_dfs.java), [2030_dfs.py](2030_dfs.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The base Go file #11293076 (0.062 s / 14016 KB) covers the fast set through the mandatory exact-compiler small-cohort comparison. Two eligible Go 1.14 x64 rivals select the second, #11101895 (0.343 s / 15188 KB), with limits 0.39445 s and 17466.20 KB; both metrics apply. Its family rank 1/3 is not an alternative basis. Java #11328336 (0.140 s / 8500 KB) qualifies under ordinary ranking at 1/28 in both metrics. Both CPython files qualify at 1/2 in both family metrics: #11293078 (0.546 s / 26824 KB) and #11315850 (0.640 s / 25132 KB). There are zero exact CPython 3.12 rivals; the one eligible current-family rival uses PyPy 3.10, so ordinary family ranking applies, without treating PyPy as an exact CPython reference. Reuse these files without identical copies. Teaching-only versions remain exempt from optimization targets.
 
 ## Language notes
 
