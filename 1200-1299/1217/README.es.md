@@ -18,7 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N`.
+Un entero positivo par `2 ≤ N ≤ 20`; los ceros iniciales cuentan como dígitos.
 
 ## Salida
 
@@ -31,13 +31,13 @@ El número de esos billetes.
 Entrada:
 
 ```
-4
+6
 ```
 
 Salida:
 
 ```
-100
+6700
 ```
 
 ## Solución
@@ -69,11 +69,13 @@ La fórmula se comprobó por fuerza bruta con todos los billetes de seis
 cifras, y cada `N` par de 2 a 20 se comparó con una solución escrita
 aparte.
 
+Las bases solo guardan vectores actual/siguiente de sumas y un número constante de distribuciones emparejadas: `O(N)` entradas auxiliares vivas, no tabla N×N. Hacen `O(N²)` aritmética de enteros acotados. Python usa precisión arbitraria, pero todos los recuentos válidos caben en 64 bits con signo. Inclusión–exclusión usa acumuladores binomiales escalares: `O(N²)` tiempo aritmético y `O(1)` estado, sin tabla DP. Se añaden búferes de entrada/salida/biblioteca; Rust optimizado conserva la línea de entrada H, `O(H)` espacio, mientras Go optimizado reutiliza un búfer fijo de 32 bytes. Estado aritmético constante no significa que todo lector descarte la entrada.
+
 ## Soluciones optimizadas
 
 Go, Java y Rust cuentan los pares de grupos de k dígitos con la misma suma sin construir una tabla. Complementan a nueve cada dígito del segundo grupo. Los 2k dígitos nuevos deben sumar 9k. Cuentan las soluciones no negativas con estrellas y barras y excluyen por inclusión y exclusión las posiciones con valor al menos diez. Para j posiciones elegidas, restan diez a cada una y usan la suma 9k − 10j. Multiplican los recuentos independientes. Go reutiliza el búfer de entrada para escribir las cifras decimales de la respuesta de derecha a izquierda. syscall.Read y syscall.Write usan los descriptores estándar, repiten llamadas interrumpidas y completan escrituras parciales.
 
-Las implementaciones base aceptadas [1217_combinatorics.cpp](1217_combinatorics.cpp), [1217_combinatorics.py](1217_combinatorics.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché de fuentes exactos confirma las ocho versiones según los [criterios compartidos](../../RATING_CRITERIA.md). C++ sencillo #11283672 con 0.001 s / 192 KB y Python #11283674 con 0.078 s / 436 KB ya cubren el conjunto rápido sin copias. Bajo 1024 KB solo cuenta tiempo; se quita la estrella obsoleta de Python sencillo. Go sencillo con 1072 KB y Java con 1592 KB exigen ambas métricas y cumplen. Go/Rust usan el grupo del mismo lenguaje en esta caché. C++ conserva su 0.001 s real aunque el mínimo para comparar sea 0.015 s. No hay admisión separada por primer puesto o mejora.
 
 ## Notas por lenguaje
 
@@ -81,6 +83,10 @@ Estas notas describen las implementaciones sencillas.
 
 - Todos los lenguajes construyen las tablas de sumas de cifras igual; Python
   usa enteros de precisión arbitraria, los demás de 64 bits.
+
+## Evaluación
+
+`tests/tests.json` usa `exact`: compara todo el texto del entero tras quitar espacios en blanco finales del conjunto de la salida. Espacios internos, saltos de línea, ceros iniciales y texto extra siguen siendo significativos. El ejemplo propio de seis dígitos se certifica con DP de dos diferencias que sigue directamente las condiciones originales. Los casos cubren todos los N pares válidos de 2 a 20.
 
 ## Soluciones
 
@@ -91,7 +97,7 @@ Estas notas describen las implementaciones sencillas.
 | [1217_combinatorics.cpp](1217_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(N²) | AC | 0.001 s | 192 KB | 11283672 |
 | [1217_combinatorics.go](1217_combinatorics.go) | Go 1.14 x64 | combinatorics | O(N²) | AC | 0.031 s | 1072 KB | 11283673 |
 | [1217_combinatorics.java](1217_combinatorics.java) | Java 1.8 | combinatorics | O(N²) | AC | 0.109 s | 1592 KB | 11283675 |
-| [1217_combinatorics.py](1217_combinatorics.py) \* | Python 3.12 x64 | combinatorics | O(N²) | AC | 0.078 s | 436 KB | 11283674 |
+| [1217_combinatorics.py](1217_combinatorics.py) | Python 3.12 x64 | combinatorics | O(N²) | AC | 0.078 s | 436 KB | 11283674 |
 | [1217_combinatorics.rs](1217_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(N²) | AC | 0.031 s | 224 KB | 11283677 |
 
 ### Optimizadas
@@ -101,5 +107,3 @@ Estas notas describen las implementaciones sencillas.
 | [1217_math.go](1217_math.go) | Go 1.14 x64 | math | O(N²) | AC | 0.015 s | 276 KB | 11311207 |
 | [1217_math.java](1217_math.java) | Java 1.8 | math | O(N²) | AC | 0.093 s | 292 KB | 11310353 |
 | [1217_math.rs](1217_math.rs) | Rust 1.75 x64 | math | O(N²) | AC | 0.015 s | 196 KB | 11310720 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
