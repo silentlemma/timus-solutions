@@ -2,10 +2,10 @@
   "judging": "exact",
   "reference": "2098_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "cash saves 500 roubles with a three-year surcharge" },
-    { "name": "02", "example": true, "note": "insurance saves 10000 roubles over four years" },
+    { "name": "01", "example": true, "note": "own annual costs300,325,350; cash saves5.75" },
+    { "name": "02", "example": true, "note": "own annual costs450,480,510,540; insurance saves107.00" },
     { "name": "03", "note": "the smallest values: a fraction of a rouble" },
-    { "name": "04", "note": "a large percent over two years" },
+    { "name": "04", "note": "maximum legal100percent over two years; cash3 versus surcharge5 saves2" },
     { "name": "05", "note": "the largest values" },
     { "name": "06", "note": "a tie counts as insurance" },
     { "name": "gen1", "generator": "1 1", "note": "small values" },

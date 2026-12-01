@@ -17,16 +17,15 @@ option is cheaper (Insurance on a tie) and by how much. The limits are
 
 ## Input
 
-b (up to 10⁵), then c and d (up to 10⁴), then k and p (up to 100).
+All five values are integers. Line 1 contains b,1≤b≤100000. Line 2 contains c d,1≤c,d≤10000. Line 3 contains k p,1≤k,p≤100. The first higher payment is NEXT year, c+d, not the current c.
 
 ## Output
 
-`Cash` or `Insurance`, then the saving with an absolute or relative
-error of at most 10⁻⁶.
+Print `Cash` on the first line only when paying directly is strictly cheaper; otherwise print `Insurance`, including ties. On the second line print the nonnegative saving in roubles. The original judge allows absolute OR relative error≤10^-6. All repository programs instead produce the exact amount with two decimal digits.
 
 ## Checking
 
-Repository tests compare the complete output text, ignoring only trailing whitespace. Preserve meaningful spaces, line breaks, case and punctuation.
+Local tests use exact: run_tests.same compares COMPLETE actual/expected strings after rstrip(), not floating-point tolerance or integer tokenization. Thus only whole-output trailing whitespace is ignored; label case, label/amount newline, leading whitespace, punctuation and two canonical decimal digits remain significant. This local format is stricter than the original numerical tolerance; integer hundredths represent every possible saving exactly.
 
 ## Examples
 
@@ -35,16 +34,16 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-10000
-5000 1000
-3 50
+160
+275 25
+3 17
 ```
 
 Output:
 
 ```
 Cash
-500.00
+5.75
 ```
 
 ### Example 2
@@ -52,16 +51,16 @@ Cash
 Input:
 
 ```
-15000
-2500 1000
-4 25
+800
+420 30
+4 35
 ```
 
 Output:
 
 ```
 Insurance
-10000.00
+107.00
 ```
 
 ## Solution
@@ -72,18 +71,19 @@ S·p keeps everything in integers (at most about 5·10⁹), and their
 absolute difference divided by 100 is the saving, printed exactly with two
 decimals.
 
-In the first example S = 21000, so registration costs 10500 more while
-cash costs 10000 more: Cash, by 500.
+In own example 1 the three annual payments are 300,325,350, total 975. Registration adds 165.75, cash adds 160: Cash saves 5.75. In own example 2 the four payments 450,480,510,540 total 1980; registration adds 693 and cash 800, so Insurance saves 107.00. The common ordinary premiums cancel, not the extra payments.
+
+Let I be input bytes and T the longest input line/token span. The arithmetic uses a fixed five integers, O(1) time/state under these bounds; actual reading is O(I). C++/simple Go and the directly used Java FastInput.nextLong and optimized Rust keep bounded buffers/state, O(1) space. Simple Java Scanner has a conservative O(I) buffer bound (constant on ordinary short input); Python reads/splits three lines, O(T) peak. Simple Rust read_to_string and optimized Go ioutil.ReadAll retain the ENTIRE input, O(I), even though their numerical state is constant. Canonical maximum input is 27 bytes with LF or 30 with CRLF. Rust still refills its 64-byte input buffer for extra whitespace; its 32-byte output buffer needs at most 19 bytes on the valid domain. S≤51500000, S*p≤5150000000 and Rust rate*years*(2*cost+increase*(years+1)) BEFORE division≤10300000000, so 64-bit integers are required and sufficient; 100*b≤10000000.
 
 ## Optimized solutions
 
-`2098_math_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+`2098_math_optimized.java` keeps the 64-bit arithmetic and output formatting, including String.format for the fractional digits. This program calls only direct nextLong five times with a 1024-byte refill buffer; unused token/UTF-8/lookahead helpers do not allocate a full input here. All eight Accepted sources, simple versions and substantive comments are preserved.
 
 Compared with `2098_math.java`: time 0.125 s → 0.093 s; memory 1 716 KB → 904 KB.
 
 Rust compares 100b with the integer surcharge p·k·(2c+d(k+1))/2. Their absolute difference is already the saving in hundredths, so it is printed as an integer part and two fractional digits. A tie selects Insurance. All calculations use 64-bit integers and require no floating-point formatting. Fixed byte buffers hold the input and complete response. Rust reads and writes through the C runtime.
 
-The accepted base implementations [2098_math.cpp](2098_math.cpp), [2098_math.go](2098_math.go), [2098_math.java](2098_math.java), [2098_math.py](2098_math.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Accepted teaching sources remain available WITHOUT identical copies. C++ and Python bases qualify under the current criteria; Go base qualifies by the sparse exact-compiler comparison, not a blanket ordinary-rank claim. Simple Java does NOT qualify:0.125 s/1716 KB has time 27/32 and memory 22/32. The distinct optimized Java 0.093 s/904 KB qualifies by time 3/32 only. Simple Rust has unknown numerical rank; the separately reviewed exact optimized Rust closes its language position qualitatively. Teaching versions need correctness, not speed admission.
 
 ### Accepted source update
 
@@ -95,11 +95,7 @@ Accepted #11328655 (Go 1.14 x64): **0.015 s / 928 KB**. Archived comparison: `20
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
-
-`2098_math_optimized.java`: time place 3/32, memory place 9/32 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to every family: top 10 OR top 15% for ordinary cohorts;1–10 EXACT-version foreign submissions instead use designated reference 1/2/3 with 15% allowance and minimum one judge tick. Exclude our author and foreign times<0.015 s BEFORE selecting cohorts; floor only our own smaller times. OUR memory<1024 KB means time only, otherwise both metrics. No separate first-place/30%-improvement rule or submission-ID/memory-row cutoff. C++ base time 1/36 passes. Go has 2 EXACT rivals: SECOND#9141456 at 0.015 s/1016 KB gives caps 0.031 s/1168.40 KB; base 0.031 s/1080 KB passes BOTH, optimized 0.015 s/928 KB time only. CPython has 8 EXACT rivals: THIRD#11124201 at 0.078 s/752 KB gives time cap 0.093 s; our 0.078 s/424 KB passes time only despite memory 10/16 in the broader current-family group. Java optimized time 3/32 passes with 904 KB; its memory 9/32 is NOT required. Rust has ZERO foreign rivals even after all-version fallback: numerical rank remains UNKNOWN; individual algorithm approval is separate from a measured pass/failure. Its existing optimized star is retained as an unknown marker, not a claim of measured failure. Saved paired measurements stay bound to their own Accepted; a tick difference or less memory is not repeatable speedup evidence.
 
 ## Solutions
 
@@ -107,18 +103,18 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2098_math.cpp](2098_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 136 KB | 11294670 |
-| [2098_math.go](2098_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1080 KB | 11294672 |
-| [2098_math.java](2098_math.java) | Java 1.8 | math | O(1) | AC | 0.125 s | 1716 KB | 11325556 |
-| [2098_math.py](2098_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 424 KB | 11294673 |
-| [2098_math.rs](2098_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 228 KB | 11294676 |
+| [2098_math.cpp](2098_math.cpp) | G++ 13.2 x64 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.015 s | 136 KB | 11294670 |
+| [2098_math.go](2098_math.go) | Go 1.14 x64 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.031 s | 1080 KB | 11294672 |
+| [2098_math.java](2098_math.java) | Java 1.8 | math | O(I) input + O(1) arithmetic; O(I) space | AC | 0.125 s | 1716 KB | 11325556 |
+| [2098_math.py](2098_math.py) | Python 3.12 x64 | math | O(I) input + O(1) arithmetic; O(T) space | AC | 0.078 s | 424 KB | 11294673 |
+| [2098_math.rs](2098_math.rs) | Rust 1.75 x64 | math | O(I) input + O(1) arithmetic; O(I) space | AC | 0.046 s | 228 KB | 11294676 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2098_math_optimized.rs](2098_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 60 KB | 11311232 |
-| [2098_math_optimized.java](2098_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 904 KB | 11324795 |
-| [2098_math_optimized.go](2098_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 928 KB | 11328655 |
+| [2098_math_optimized.rs](2098_math_optimized.rs) \* | Rust 1.75 x64 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.015 s | 60 KB | 11311232 |
+| [2098_math_optimized.java](2098_math_optimized.java) | Java 1.8 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.093 s | 904 KB | 11324795 |
+| [2098_math_optimized.go](2098_math_optimized.go) | Go 1.14 x64 | math | O(I) input + O(1) arithmetic; O(I) space | AC | 0.015 s | 928 KB | 11328655 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Rust has unknown numerical rank because there are no foreign rivals. Individual algorithm approval is separate; the existing marker is retained without claiming a measured failure.
