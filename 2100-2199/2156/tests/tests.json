@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "2156_math_constructive.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own unequal-step three-value circle, weights 4 and 7 balance 11" },
     { "name": "02", "note": "all friends equal: every conversation is 0" },
     { "name": "03", "note": "alternating extremes" },
     { "name": "04", "note": "equal neighbours go to either set" },

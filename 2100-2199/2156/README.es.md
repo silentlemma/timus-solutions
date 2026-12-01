@@ -16,17 +16,15 @@ válido. Los límites son 1 segundo y 256 MB.
 
 ## Entrada
 
-n, 3 ≤ n ≤ 10⁵, y luego a₁ … aₙ, 1 ≤ aᵢ ≤ 10⁹.
+Dos líneas: entero n,3≤n≤100000, y luego n enteros a₁…aₙ,1≤aᵢ≤10⁹, en orden circular. Arista i une i con i+1; arista n cierra a1.
 
 ## Salida
 
-YES, y luego el tamaño y los números del primer conjunto y del segundo,
-o NO.
+YES en línea1; tamaño del primer conjunto en2 e índices de arista desde1 en3; segundo tamaño en4 e índices en5. Cada arista exactamente una vez, ambos conjuntos no vacíos. Orden interno libre, no se exigen arcos contiguos. El original permite NO solo si imposible; la prueba descarta ese caso en entrada válida.
 
 ## Evaluación
 
-Un comprobador verifica que los dos conjuntos no estén vacíos, repartan
-todas las conversaciones y tengan sumas iguales.
+Checker local separa por blancos, exige YES sensible a mayúsculas, dos tamaños positivos y listas completas de enteros, sin salida adicional. Índices combinados exactamente1…n sin repetidos ni ausentes. Calcula diferencias circulares absolutas y compara sumas enteras exactamente. Exige también YES como primer token guardado/de referencia, pero no compara particiones; referencias necesitan validación independiente. Otro orden, agrupación o intercambio de grupos es válido. Tokens son más permisivos que las cinco líneas originales.
 
 ## Ejemplos
 
@@ -36,7 +34,7 @@ Entrada:
 
 ```
 3
-1 2 3
+4 8 15
 ```
 
 Salida:
@@ -62,32 +60,23 @@ subida, así que ambos conjuntos no están vacíos. Si son todos iguales,
 cada conversación tiene interés 0, y vale una conversación contra las
 otras n − 1. El trabajo es O(n).
 
-En el ejemplo el valor solo baja de 3 a 1, así que la conversación 3
-(interés 2) equilibra las conversaciones 1 y 2 (interés 1 cada una).
+I son bytes de entrada y J de salida. Tiempo completo O(I+J+n); con índices de hasta seis cifras, entrada/salida canónicas dan el O(n) habitual. Bases conservan n valores y grupos de índices, O(n) palabras. C++/Java acumulan salida completa, pico O(n+J); Python/Rust retienen entrada completa y temporales de salida, O(I+n+J). Go emite en flujo, O(n) más búferes acotados y dígitos temporales. Las cadenas de salida cuentan.
+
+Ejemplo propio4,8,15: aristas1,2 pesan4,7, arista3 pesa11; reparto guardado válido aunque programas intercambien grupos. Círculo no constante tiene subida y bajada estrictas: ausencia de bajada fuerza igualdad por desigualdades cerradas. Caso sin bajadas equivale a todos iguales; una arista contra n−1 válido. No buscar suma de subconjuntos. Peso≤999999999, total≤99999999900000; checker que suma necesita64 bits, programas en flujo solo comparan valores acotados.
 
 ## Soluciones optimizadas
 
-`2156_math_constructive_optimized.cpp`. Conserva la partición exacta por descensos circulares. Lee alturas con un búfer fread de 4 KiB, guardando solo la primera y la anterior, y marca las aristas descendentes en bitset. Si todas son iguales, asigna la primera arista a un grupo. Recorre dos veces el bitset y emite los grupos con fwrite y un búfer de 4 KiB, sin arreglo de alturas ni vectores de índices. Tiempo O(n), n bits más búferes fijos; partición y numeración sin cambios.
+Optimizados conservan primer valor y anterior, marcan aristas estrictamente descendentes y cierran con primer valor. Iguales van a otra parte; todos iguales asigna arista1 al primer grupo, mientras base puede elegir última, también válido. Dos recorridos de marcas imprimen grupos sin valores ni listas completas de índices.
 
-Accepted del fuente exacto #11326979: 0.015 s / 136 KB. Muestra G++ 13.2 guardada el 2026-11-20: tiempo 1/33, memoria 1/33. Se conservan los fuentes didácticos.
+C++ asigna realmente bitset<100000> independiente de n actual, dos búferes4096 bytes fread/fwrite y16 dígitos: O(MAX_FRIENDS) bits más búferes, MAX_FRIENDS=100000, no n bits dinámicos. Go []bool longitud n y búferes32768 de entrada/salida; Java boolean[n], dos flujos32768 y diez dígitos temporales. Rust Vec<bool> son bytes booleanos ordinarios, no bitset empaquetado, con flujos bloqueados y búfer. Python bytearray(n), bloques16384 bytes y token numérico incompleto, lotes1024 cadenas de índices; listas split y lotes cuentan en pico. Números acotados limitan resto y lotes. Estas cuatro versiones O(n) bytes más búferes fijos; tiempo incluye J.
 
-Se leen los valores en orden y solo se guardan el primero y el anterior. Un conjunto de bits marca los descensos. Se recorre dos veces para imprimir ambos grupos sin guardar la entrada ni las listas de índices.
+Par Java ACTUAL: base#11321928 0.171s/8996KB, optimizado#11317394 0.156s/656KB. Se elimina comparación0.140s/9008KB sin identificar historial, pues no describe base actual. Todos los pares ID/tiempo/memoria intactos, incluido C++ optimizado#11326979 0.015s/136KB. Observaciones no garantizan aceleración portable. Cinco bases preservadas.
 
-Go guarda un indicador booleano por arista y escribe los índices en un búfer de tamaño fijo.
+## Notas por lenguaje
 
-Python lee y escribe por bloques y guarda un byte por arista.
+Cinco familias usan [criterios compartidos](../../RATING_CRITERIA.md): top10 O top15% ordinario, empates y porcentajes arriba.1–10 rivales elegibles del compilador exacto sustituyen puestos con referencia primera/segunda/tercera,15% y al menos un tick temporal mostrado. Memoria nuestra<1024KB se omite; si no, AMBAS. Antes de cohorte excluir autor propio y tiempos ajenos<0.015s; suelo solo a nuestros tiempos menores. Sin regla de mejora30% ni admisión sin rivales.
 
-Rust guarda un indicador booleano por arista y escribe los índices en un búfer de tamaño fijo.
-
-Java usa búferes de entrada y salida y guarda un indicador booleano por arista. La memoria baja de 9008 a 656 KB y el tiempo sube de 0.140 a 0.156 s.
-
-**Envíos de las versiones optimizadas en Timus**
-
-`2156_math_constructive_optimized.cpp` (G++ 13.2 x64) №11326979 · `2156_math_constructive_optimized.go` (Go 1.14 x64) №11317380 · `2156_math_constructive_optimized.java` (Java 1.8) №11317394 · `2156_math_constructive_optimized.py` (Python 3.12 x64) №11317384 · `2156_math_constructive_optimized.rs` (Rust 1.75 x64) №11317388.
-
-**Envíos de las versiones sencillas en Timus**
-
-G++ 13.2 x64 №11321927 · Java 1.8 №11321928 · Python 3.12 x64 №11321930 · Rust 1.75 x64 №11321931.
+C++ optimizado136KB cumple tiempo1/33; base2652KB falla tiempo23/33 y memoria27/33. Go UN exacto1.14,#10539151 0.078s/8608KB, límites0.093s/9899.20KB: optimizado0.031s/1068KB cumple AMBAS, base0.109s/8676KB falla tiempo. Java CINCO exactos1.8, tercero#10538536 0.187s/6040KB, límites0.21505s/6946.00KB: base0.171s/8996KB falla memoria, optimizado656KB solo tiempo cumple. Python CINCO exactosCPython3.12 (familia moderna incluye seisPyPy), tercero#11140422 0.187s/22260KB, límites0.21505s/25599.00KB: base0.156s/21304KB y optimizado0.125s/1164KB cumplen AMBAS, base ya cubre familia. Rust no tiene rival actual1.75; dos antiguos1.45 dan fallback explícito de puestos ordinarios. Base tiempo/memoria3/3 y optimizado1/3 cumplen top10, memoria optimizado304KB omitida. Muestra no vacía del mismo lenguaje, no aprobación sin rivales. Sin cambios de estrellas ni registro cualitativo.
 
 ## Soluciones
 
@@ -95,18 +84,18 @@ G++ 13.2 x64 №11321927 · Java 1.8 №11321928 · Python 3.12 x64 №11321930 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [2156_math_constructive.cpp](2156_math_constructive.cpp) | G++ 13.2 x64 | math, constructive | O(n) | AC | 0.093 s | 2652 KB | 11321927 |
-| [2156_math_constructive.go](2156_math_constructive.go) | Go 1.14 x64 | math, constructive | O(n) | AC | 0.109 s | 8676 KB | 11322054 |
-| [2156_math_constructive.java](2156_math_constructive.java) | Java 1.8 | math, constructive | O(n) | AC | 0.171 s | 8996 KB | 11321928 |
-| [2156_math_constructive.py](2156_math_constructive.py) | Python 3.12 x64 | math, constructive | O(n) | AC | 0.156 s | 21304 KB | 11321930 |
-| [2156_math_constructive.rs](2156_math_constructive.rs) | Rust 1.75 x64 | math, constructive | O(n) | AC | 0.078 s | 8860 KB | 11321931 |
+| [2156_math_constructive.cpp](2156_math_constructive.cpp) | G++ 13.2 x64 | math, constructive | O(I+J+n) | AC | 0.093 s | 2652 KB | 11321927 |
+| [2156_math_constructive.go](2156_math_constructive.go) | Go 1.14 x64 | math, constructive | O(I+J+n) | AC | 0.109 s | 8676 KB | 11322054 |
+| [2156_math_constructive.java](2156_math_constructive.java) | Java 1.8 | math, constructive | O(I+J+n) | AC | 0.171 s | 8996 KB | 11321928 |
+| [2156_math_constructive.py](2156_math_constructive.py) | Python 3.12 x64 | math, constructive | O(I+J+n) | AC | 0.156 s | 21304 KB | 11321930 |
+| [2156_math_constructive.rs](2156_math_constructive.rs) | Rust 1.75 x64 | math, constructive | O(I+J+n) | AC | 0.078 s | 8860 KB | 11321931 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [2156_math_constructive_optimized.cpp](2156_math_constructive_optimized.cpp) | G++ 13.2 x64 | math, constructive | O(n) | AC | 0.015 s | 136 KB | 11326979 |
-| [2156_math_constructive_optimized.go](2156_math_constructive_optimized.go) | Go 1.14 x64 | math, constructive | O(n) | AC | 0.031 s | 1068 KB | 11317380 |
-| [2156_math_constructive_optimized.py](2156_math_constructive_optimized.py) | Python 3.12 x64 | math, constructive | O(n) | AC | 0.125 s | 1164 KB | 11317384 |
-| [2156_math_constructive_optimized.rs](2156_math_constructive_optimized.rs) | Rust 1.75 x64 | math, constructive | O(n) | AC | 0.046 s | 304 KB | 11317388 |
-| [2156_math_constructive_optimized.java](2156_math_constructive_optimized.java) | Java 1.8 | math, constructive | O(n) | AC | 0.156 s | 656 KB | 11317394 |
+| [2156_math_constructive_optimized.cpp](2156_math_constructive_optimized.cpp) | G++ 13.2 x64 | math, constructive | O(I+J+n) | AC | 0.015 s | 136 KB | 11326979 |
+| [2156_math_constructive_optimized.go](2156_math_constructive_optimized.go) | Go 1.14 x64 | math, constructive | O(I+J+n) | AC | 0.031 s | 1068 KB | 11317380 |
+| [2156_math_constructive_optimized.py](2156_math_constructive_optimized.py) | Python 3.12 x64 | math, constructive | O(I+J+n) | AC | 0.125 s | 1164 KB | 11317384 |
+| [2156_math_constructive_optimized.rs](2156_math_constructive_optimized.rs) | Rust 1.75 x64 | math, constructive | O(I+J+n) | AC | 0.046 s | 304 KB | 11317388 |
+| [2156_math_constructive_optimized.java](2156_math_constructive_optimized.java) | Java 1.8 | math, constructive | O(I+J+n) | AC | 0.156 s | 656 KB | 11317394 |
