@@ -52,6 +52,13 @@
 `<` 之前的对数。一遍扫描即可统计：记录已经见过的 `>` 的个数，每遇到一个
 `<` 就加上它。`O(N)`。
 
+设 I 为读取的输入字节数，含头部及分隔符。计数核心处理 N 个方向，
+但读入需 O(I)，完整工作量 O(I+N)。若空行/空格可独立增加，不能
+只写 O(N)。流式 C++/Go 和优化 Java/Rust 用常数计数器及有界
+缓冲；简单 Java 保留有界长度的一行。简单 Python/Rust 及优化
+Python 读完整输入，用 O(I) 空间，Python 基础版还有 split/join
+副本。全部只计前 N 个方向符号。
+
 注意事项：
 
 - 统计的是成对转身的次数，而非经过的秒数：测试 `01` 在四秒内有七次成对转身；
@@ -70,13 +77,15 @@
 
 - `1135_math_optimized.py`: 0.062 s / 628 KB; 保留的教学基础版 `1135_math.py` (Python 3.12 x64): 0.078 s / 420 KB; 时间变化 -20.5%; 内存变化 +49.5%.
 
-与 `1135_math.py` 相比：时间 0.078 s → 0.125 s；内存 420 KB → 288 KB。
+保留旧文档的历史比较：Python 基础版 0.078 s / 420 KB，对比
+早期修订 0.125 s / 288 KB。此对数据不属于当前精确源码
+#11326692（0.062 s / 628 KB），不能附会到当前优化文件。
 
 `1135_math_optimized.go`. 遇到 < 时累计此前 >，恰好消费 N 个有效符号并跳过分隔符。仅保存计数与答案，无整段输入字符串。I 个输入字节下 O(N+I) 时间、常数额外空间。 以 Go 1.14 syscall.Read/Write 使用有界 256 字节输入及 64 字节输出缓冲，重试 EINTR、部分写入并处理零字节 EOF，移除 fmt/bufio/os.File 初始化开销。Linux 测试和 Windows 交叉构建验证功能及构建；下列配对内存指标来自我们精确源在 Windows 评测的 Accepted。保留清晰教学源。
 
 与 `1135_math.go` 相比：时间 0.031 s → 0.031 s；内存 1100 KB → 332 KB。
 
-较快的 Java 实现仍然统计相同的逆序对，但直接使用可复用的 4 KB 字节缓冲区，不再使用字符读取器。它跳过换行，只统计 `N` 个方向。时间仍为 `O(N)`，额外空间为常数。字符输入版本保留为基础实现。
+较快的 Java 实现仍然统计相同的逆序对，但直接使用可复用的 4 KB 字节缓冲区，不再使用字符读取器。它跳过换行，只统计 `N` 个方向。时间仍为 `O(I+N)`，额外空间为常数。字符输入版本保留为基础实现。
 
 {1135_math_optimized.java}.
 
@@ -84,17 +93,25 @@
 
 ### 实测改进
 
-每个优化版本均已获 Accepted，且相对同语言的基础版本，时间或内存至少降低 30%。基础源代码均保留。负的降低比例表示开销增加。星号只表示尚未达到排名目标。
+数据比较不同 Accepted 修订与保留基础版，并非所有版本均改善
+30%，也不是独立准入规则。当前 Python 记录时间减少 20.5%，
+内存增加 49.5%。Java、Go、Rust 保留各自配对收益。使用统一
+[排名标准](../../RATING_CRITERIA.md)，低于 1 MiB 只比时间。
+测量不能单独归因一次实现改动，也不保证每次落在相同计时刻度。
 
 - `1135_math_optimized.java`: 时间降低 +37.60%; 内存降低 +31.58%; 基础版本: `1135_math.java`.
 
-`1135_math_optimized.rs`. 跳过空白并依次读取恰好 N 个方向符号。记录此前向右的数量，每个新向左符号贡献这么多相向对。每个逆序对恰计一次，无需保存整行；在题目行长限制下，时间 O(N)，工作空间 O(1)。 Rust 通过 C 运行库输入输出，避免完整的解码输入输出 String 和 Rust 格式化。简单且已通过评测的源代码保持不变。
+`1135_math_optimized.rs`. 跳过空白并依次读取恰好 N 个方向符号。记录此前向右的数量，每个新向左符号贡献这么多相向对。每个逆序对恰计一次，无需保存整行；在题目行长限制下，时间 O(I+N)，工作空间 O(1)。 Rust 通过 C 运行库输入输出，避免完整的解码输入输出 String 和 Rust 格式化。简单且已通过评测的源代码保持不变。
 
 与 `1135_math.rs` 相比：时间 0.031 s → 0.015 s；内存 248 KB → 56 KB。
 
 ## 各语言说明
 
-在 2026-10-31 的排名快照中，下列基础实现已达到时间和内存目标。保留现有基础解法文件；这些语言无需额外实现即可满足排名目标。
+2026-10-31 的记录是历史说明。当前精确源码缓存确认下列
+C++/Go/Rust 基础版：C++/Rust 低于 1 MiB 仅比时间，1100 KB
+的 Go 比普通两项。优化 Java、Go、Rust 及当前 CPython 都仅按
+时间合格。简单 Java/Python 未过时间，仍作不带星号的教学版。
+合格基础版直接复用，不创建相同优化副本。
 
 - [1135_math.cpp](1135_math.cpp).
 - [1135_math.go](1135_math.go).
@@ -108,17 +125,17 @@
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1135_math.cpp](1135_math.cpp) | G++ 13.2 x64 | math | O(N) | AC | 0.015 s | 132 KB | 11279403 |
-| [1135_math.go](1135_math.go) | Go 1.14 x64 | math | O(N) | AC | 0.031 s | 1100 KB | 11279405 |
-| [1135_math.java](1135_math.java) | Java 1.8 | math | O(N) | AC | 0.125 s | 532 KB | 11279408 |
-| [1135_math.py](1135_math.py) | Python 3.12 x64 | math | O(N) | AC | 0.078 s | 420 KB | 11279406 |
-| [1135_math.rs](1135_math.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.031 s | 248 KB | 11279409 |
+| [1135_math.cpp](1135_math.cpp) | G++ 13.2 x64 | math | O(I+N) | AC | 0.015 s | 132 KB | 11279403 |
+| [1135_math.go](1135_math.go) | Go 1.14 x64 | math | O(I+N) | AC | 0.031 s | 1100 KB | 11279405 |
+| [1135_math.java](1135_math.java) | Java 1.8 | math | O(I+N) | AC | 0.125 s | 532 KB | 11279408 |
+| [1135_math.py](1135_math.py) | Python 3.12 x64 | math | O(I+N) | AC | 0.078 s | 420 KB | 11279406 |
+| [1135_math.rs](1135_math.rs) | Rust 1.75 x64 | math | O(I+N) | AC | 0.031 s | 248 KB | 11279409 |
 
 ### 优化版本
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1135_math_optimized.java](1135_math_optimized.java) | Java 1.8 | math | O(N) | AC | 0.078 s | 364 KB | 11307457 |
-| [1135_math_optimized.rs](1135_math_optimized.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 56 KB | 11325144 |
+| [1135_math_optimized.java](1135_math_optimized.java) | Java 1.8 | math | O(I+N) | AC | 0.078 s | 364 KB | 11307457 |
+| [1135_math_optimized.rs](1135_math_optimized.rs) | Rust 1.75 x64 | math | O(I+N) | AC | 0.015 s | 56 KB | 11325144 |
 | [1135_math_optimized.go](1135_math_optimized.go) | Go 1.14 x64 | math | O(N+I) time; O(1) space | AC | 0.031 s | 332 KB | 11325651 |
 | [1135_math_optimized.py](1135_math_optimized.py) | Python 3.12 x64 | math | O(I) time; O(I) space | AC | 0.062 s | 628 KB | 11326692 |
