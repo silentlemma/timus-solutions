@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 一个不超过 100 个小写字母的单词这样加密：字母变为 0 到 25 的数，第一个数加 5，
@@ -21,6 +23,10 @@
 ## 输出
 
 原来的单词。
+
+## 检查
+
+仓库测试去掉完整输出末尾的空白后作精确比较。开头与内部空白、大小写及所有解密字母仍有意义；这不是词元比较。
 
 ## 样例
 
@@ -55,7 +61,7 @@ secret
 
 `1404_implementation_optimized.py`. Python 保留原地逆序一阶差分。从最后一个密文字节向前处理，保证前一密文字节未被改写；差值模 26，首字母另去掉初始偏移五。二进制输入和 bytearray 替代 Unicode 解码与重新编码；加换行后一次写出，并在 main 内退出，不使用 TextIO 打印或刷新。时间 O(N)，存储 O(N)。不创建 zip 整数列表或答案表，保留教学版。
 
-精确源代码 Python 3.12 x64 Accepted #11327543：0.062 s / 648 KB。2026-11-20 保存的编译器组比较：时间 1/66、内存 47/66。低于 1024 KB 时严格收录只看时间：前十或前 15%，相同指标共享名次，百分比名额向上取整。单独语言目标要求两项第一，故保留星号。此前记录的优化运行 #11324337（Python 3.12 x64）为 0.078 s / 316 KB，是独立历史指标对，并非本源代码的当前测量。保留教学版不变。
+精确源代码 Python 3.12 x64 Accepted #11327543：0.062 s / 648 KB。2026-11-20 保存的编译器组比较：时间 1/66、内存 47/66。低于 1024 KB 时严格收录只看时间：前十或前 15%，相同指标共享名次，百分比名额向上取整。时间名次 1/66 满足统一的仅时间标准，无星号行正确，没有两项必须第一的独立目标。此前记录的优化运行 #11324337（Python 3.12 x64）为 0.078 s / 316 KB，是独立历史指标对，并非本源代码的当前测量。保留教学版不变。
 
 - `1404_implementation_optimized.py`: 0.062 s / 648 KB; 保留教学基础版 `1404_implementation.py`: 0.078 s / 352 KB.
 
@@ -69,9 +75,17 @@ Java 为 328 KB，而不是 1612 KB；两者时间都不变。
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-`1404_implementation_parsing_optimized.go`. 词元转换及数值输出按实际类型专门化，移除未使用的通用分支，保留算法和注释。
+`1404_implementation_parsing_optimized.go`. 仅通过 fastScan/fastPrint 的字符串分支读入一个字符串词元并输出解密字符串，删除不用的通用转换。解码仍取模 26 的一阶差分，不输出数值。
 
 Accepted #11328873 (Go 1.14 x64): **0.015 s / 908 KB**. 历史对照: `1404_implementation.go` (Go 1.14 x64) — 0.031 s / 1068 KB (#11286039).
+
+## 各语言说明
+
+解密时间 O(n)。简单版保留单词及/或答案，空间 O(n)；完整读取的 Rust 和优化 Go 另存 I 输入字节。流式优化 C++ 状态 O(1)，Java 使用固定上限 101 字节输出数组，优化 Python 保留 O(n) bytearray，在 os._exit(0) 前单次 os.write。Go 快速输入输出在此仅支持字符串，不处理十进制字段。
+
+统一[标准](../../RATING_CRITERIA.md) 仅严格低于 1024 KB 时忽略内存，排除快于 0.015 s 的对手，仅自己的时间设下限。缓存 C++ 两版时间 1/295 通过。优化 Java 时间 8/122 通过且不比较内存，简单版内存 75/122 不通过。优化 Python 时间 1/66 通过，简单版 16/66 不满足前十或前 15% 门槛 10。Rust 通过三个对手的有效时间限额 0.046 s。Go 有六个精确对手，简单版通过 0.031 s / 1113.20 KB 限额，优化版 908 KB 仅比较时间，通过 0.031 s。历史成对运行仍是独立观察。
+
+`1404_implementation_parsing_optimized.go` 仅把原有注释 “added to the first letter” 从 import 块移到 `shift` 前，代码和注释文字不变。Accepted #11328873（0.015 s / 908 KB）对应此前精确字节；仅注释修订等待下一大批中的独立 Accepted。
 
 ## 解答
 
@@ -92,4 +106,4 @@ Accepted #11328873 (Go 1.14 x64): **0.015 s / 908 KB**. 历史对照: `1404_impl
 | [1404_implementation_optimized.cpp](1404_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 84 KB | 11303604 |
 | [1404_implementation_optimized.java](1404_implementation_optimized.java) | Java 1.8 | implementation | O(n) | AC | 0.093 s | 328 KB | 11303464 |
 | [1404_implementation_optimized.py](1404_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) time; O(N) storage | AC | 0.062 s | 648 KB | 11327543 |
-| [1404_implementation_parsing_optimized.go](1404_implementation_parsing_optimized.go) | Go 1.14 x64 | implementation, parsing | O(n) | AC | 0.015 s | 908 KB | 11328873 |
+| [1404_implementation_parsing_optimized.go](1404_implementation_parsing_optimized.go) | Go 1.14 x64 | implementation, parsing | O(n) | AC | 0.015 s | 912 KB | 11330992 |

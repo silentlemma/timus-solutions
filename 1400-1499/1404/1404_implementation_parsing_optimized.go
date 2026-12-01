@@ -4,9 +4,9 @@ import (
 	"io"
 	"io/ioutil"
 	"os"
-	// added to the first letter
 )
 
+// added to the first letter
 const shift = 5
 const letters = 26
 
