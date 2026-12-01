@@ -6,6 +6,8 @@ import (
 	"strconv"
 )
 
+const outputCapacity = 24
+
 // Parse decimal input directly to avoid fmt's reflection and token allocations.
 func integer(data []byte, index *int) int {
 	for *index < len(data) && data[*index] <= ' ' {
@@ -29,7 +31,7 @@ func main() {
 	for i := 2; i < n; i++ {
 		prev, cur = cur, prev+cur
 	}
-	result := strconv.AppendInt(make([]byte, 0, 24), int64(cur), 10)
+	result := strconv.AppendInt(make([]byte, 0, outputCapacity), int64(cur), 10)
 	result = append(result, '\n')
 	os.Stdout.Write(result)
 }

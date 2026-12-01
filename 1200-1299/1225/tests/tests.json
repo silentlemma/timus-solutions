@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1225_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a single stripe" },
+    { "name": "01", "example": true, "note": "own six-stripe example certified by a color-state automaton" },
     { "name": "02", "note": "two stripes, no blue possible" },
     { "name": "03", "note": "three stripes, the first blue" },
     { "name": "04", "note": "ten stripes" },
@@ -12,6 +12,7 @@
     { "name": "08", "note": "thirteen stripes check a mid-sized recurrence value" },
     { "name": "09", "note": "twenty-two stripes check accumulated prefix counts" },
     { "name": "10", "note": "thirty-seven stripes check a large answer" },
-    { "name": "11", "note": "forty-four stripes probe the upper input boundary" }
+    { "name": "11", "note": "forty-four stripes probe the upper input boundary" },
+    { "name": "12", "note": "minimum length retained after replacing the copied example" }
   ]
 }

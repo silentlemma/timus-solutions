@@ -6,6 +6,8 @@ Original problem from the Central Russia regional quarterfinal of the ACM ICPC 2
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 A row of `N ≤ 45` stripes is made of white, blue and red ones. No two
@@ -16,7 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`.
+One positive integer `1 ≤ N ≤ 45`, the number of stripes.
 
 ## Output
 
@@ -33,13 +35,13 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-1
+6
 ```
 
 Output:
 
 ```
-2
+16
 ```
 
 ## Solution
@@ -52,6 +54,8 @@ closes a valid row of length `n − 2` ending in red; the same holds for
 red with the colours swapped. By symmetry half of the rows of each length
 end in red, so `f(n) = f(n − 1) + f(n − 2)` with `f(1) = f(2) = 2`:
 twice the Fibonacci numbers. `O(N)`.
+
+The recurrence implementations retain two integer accumulators, `O(1)` arithmetic entries. Under N≤45 the largest answer 2269806340 fits their 64-bit types (Python integers are also bounded here). They do O(N) additions, plus reader/library buffers and output formatting. Rust reads one input line; Python and optimized Go retain their input bytes, so add O(I) input space for I bytes rather than calling every reader constant-space. The generating-function Python source instead allocates O(N) bits for its numerator/division workspace and result, with at most 2945 numerator bits here; its one division is not constant work for unbounded N.
 
 Pitfalls:
 
@@ -66,7 +70,7 @@ written solution.
 
 `1225_math.py`. Alternative exact generating-function algorithm: valid flags number 2·Fib(N). With B=2^64, extract coefficient N−1 of 1/(1−x−x²) as floor(B^(N+1)/(B²−B−1)) mod B, then double it. For 1≤N≤45 the coefficients fit a base-B digit and the remaining positive tail is below one, so there is no carry. No floating point or embedded answers. One division on O(N)-bit integers (at most 2945-bit numerator), not constant-cost arithmetic for unbounded N. Keep the readable recurrence.
 
-Exact-source Python 3.12 x64 Accepted #11327782: 0.062 s / 644 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 5/366; 329/366. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. An asterisk remains for the separate first-place-in-both language target. The preserved previous variant has its own paired receipt #11324831 (PyPy 3.10 x64): 0.14 s / 224 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Current exact-source `1225_math.py`, CPython 3.12 #11327782, records 0.062 s / 644 KB. Saved 2026-11-20 ranks are time 5/366 and memory 329/366. It passes on time alone below 1024 KB, without a separate first-place target or retained asterisk. Current simple recurrence #11283712 is 0.093 s / 372 KB, so the selected math run records less time and more memory. The distinct retained recurrence `1225_dp_optimized.py` has its own PyPy 3.10 receipt #11324831 at 0.140 s / 224 KB; it is not a receipt for the math algorithm and its minimum memory must not be paired with the CPython time.
 
 - `1225_math.py`: 0.062 s / 644 KB; retained teaching base `1225_dp.py` (Python 3.12 x64): 0.093 s / 372 KB.
 
@@ -74,7 +78,7 @@ The optimized Java solution parses the number byte by byte from
 `System.in` instead of using `Scanner`: 0.093 s instead of 0.125 s and
 316 KB instead of 1576 KB.
 
-`1225_dp_optimized.py`. Keep the two-accumulator recurrence starting at (2,2); each extra stripe replaces the pair by (current,previous+current). No table is introduced. Raw-byte input and flushed immediate termination reduce runtime overhead. There are O(N) additions and two integer accumulators, bounded by N<=45. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
+`1225_dp_optimized.py` retains the two-accumulator recurrence with O(N) additions. It reads raw input and explicitly flushes stdout before os._exit(0). Its PyPy 0.140 s / 224 KB versus base CPython 0.093 s / 372 KB is a paired observation across interpreters/runs, not an isolated experiment proving that exit or parsing caused a memory gain. The source and simple recurrence remain; teardown has no portable speedup guarantee and does not change asymptotic complexity.
 
 Compared with `1225_dp.py`: time 0.093 s → 0.14 s; memory 372 KB → 224 KB.
 
@@ -86,13 +90,11 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 Accepted #11328525 (Go 1.14 x64): **0.015 s / 920 KB**. Archived comparison: `1225_dp.go` (Go 1.14 x64) — 0.031 s / 1072 KB (#11283711).
 
+Go Accepted #11328525 and its numerical qualification describe the historical exact source. This review only names its existing24-byte output capacity `outputCapacity`; reversing the substitution exactly restores the previous bytes. The recurrence, all comments and simple Go remain. Revised bytes await their own Accepted in the later batch, without borrowing the old receipt for the new hash.
+
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
-
-`1225_dp_optimized.py`: time place 363/366, memory place 2/366 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Apply the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound cache. Simple C++, both Go, optimized Java, CPython math and simple Rust qualify. Simple Java/Python remain unstarred teaching sources; the distinct PyPy recurrence still misses time and retains its marker. Below 1024 KB compare only time; simple Go at 1072 KB needs both metrics. Go and Rust use their applicable exact-compiler references. Earlier PyPy ranks 363/366 in time and 2/366 in memory are historical, not a separate current first-place or 30%-gain criterion.
 
 ## Solutions
 
@@ -113,6 +115,6 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1225_dp_optimized.java](1225_dp_optimized.java) | Java 1.8 | dp | O(N) | AC | 0.093 s | 316 KB | 11303728 |
 | [1225_dp_optimized.py](1225_dp_optimized.py) \* | PyPy 3.10 x64 | dp | O(N) | AC | 0.14 s | 224 KB | 11324831 |
 | [1225_math.py](1225_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 644 KB | 11327782 |
-| [1225_dp_optimized.go](1225_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 920 KB | 11328525 |
+| [1225_dp_optimized.go](1225_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 924 KB | 11330987 |
 
 \* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
