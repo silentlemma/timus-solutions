@@ -8,6 +8,8 @@ Original problem by Ivan Burmistrov, from the Ural Regional Team Programming Con
 
 ## Task
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 Find a set of distinct positive integers below 10⁵ whose digits add up
 to n in total, or print −1 if there is none.
 
@@ -22,15 +24,7 @@ accepted.
 
 ## Checking
 
-Use the constructive checker, not equality to one sample output.
-Check the declared count, positive values below 100000, no duplicates,
-and the exact total of all decimal digits. Each of the five new sources
-passed 13 repository cases in Docker and obtained its own exact-SHA
-Accepted. The C++ formatting revision separately passed all 13 cases.
-The actual new Python program was also checked on 265 inputs. A separate
-prefix/remainder model was verified for all 99999 legal targets; these
-are model checks, not 99999 runs of each language. Include targets
-1, 9, 45, 46, and 99999 to exercise the small finish and both phases.
+The manifest uses a constructive checker: parse a positive count and exactly that many integer values, each in1..99999, pairwise distinct, whose decimal digits sum exactly to the input n. It ignores the expected output file and validates feasibility directly, so any order and any valid set size are accepted. Whitespace is tokenized, integer spellings accepted by Python int are allowed, and extra/missing values fail. No floating tolerance is involved. The proof below shows that a set exists for every legal n, so the checker always rejects −1. Our example89 and6 contributes8+9+6=23; outputting9,8,6 is equally valid.
 
 ## Examples
 
@@ -39,14 +33,14 @@ are model checks, not 99999 runs of each language. Include targets
 Input:
 
 ```
-17
+23
 ```
 
 Output:
 
 ```
-3
-7 12 43
+2
+89 6
 ```
 
 ## Solution
@@ -89,22 +83,17 @@ For `D` decimal digits per large value and `q` output values, work is
 `O(qD+D)`, storage `O(q)` for the output; here `D=5`, hence `O(q)` work.
 There is no `O(L)` preprocessing table. This is a different construction,
 named `constructive` rather than an `_optimized` clone of the greedy scan.
-All five versions meet the 30% rule by measured memory savings against
-their current same-language bases. Python's recorded time rises from
-0.093 s to 0.109 s; its admission is by memory, not speed. Rust's
-0.046→0.031 s change is one timer tick and is not used as speed evidence.
+These are historical measured memory reductions, not a 30% admission rule. Python rises from0.093 s/1636 KB to0.109 s/932 KB: the constructive source qualifies by time-only comparison because932<1024, rather than by relative memory savings. Java0.125→0.109 s and Rust0.046→0.031 s differ by one displayed tick; that alone does not prove reliable speedup. C++ and Go tie in displayed time. All paired measurements and meaningful teaching sources are preserved.
 
 Measured memory reductions: C++ 66.4%, Go 43.9%, Java 61.9%, Python 43.0%, Rust 76.6%.
 
 ## Language notes
 
-Accepted metrics below belong to exact source bytes. All comparisons
-use current simple bases, including the newly accepted C++ formatting.
-The 2 November 2026 ranking snapshot uses the agreed current-compiler and
-other-author filters: C++ targets top15% or the first ten places in both
-metrics; the other families target first in both. A starred admitted
-source remains useful despite missing that ranking goal. Empty competitor
-samples provide formal coverage, not evidence of competitive superiority.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top15% for all families, the exact-version1–10-rival comparison instead of places, and time only below1024 KB. Exclude eligible foreign times below0.015 s before cohort selection. A memory improvement alone is not admission, and a peerless sample does not establish coverage without an explicit source-bound review. Earlier2 November2026 discussions describe historical profiles; table measurements belong to the unchanged Accepted source bytes.
+
+Cached current-policy comparison: both C++ sources596/200 KB compare time alone, rank1/76. Go has two exact rivals, selects second#9273578(0.046 s/4624 KB), limits0.062 s/5317.60 KB; both0.031 s versions2268/1272 KB pass both. Java constructive836 KB compares only time4/37 and passes top ten; teaching2196 KB time11/37 and memory16/37 misses the numerical target but is retained for clarity, and the constructive file covers Java. CPython has four exact rivals despite15 current family rivals; third#10762179(0.171 s/848 KB) gives time limit0.19665 s and memory975.20 KB. Teaching0.093 s/1636 KB misses memory; constructive0.109 s/932 KB compares only time and passes. Its qualification does not require a separate memory-gain rule.
+
+Rust has no current-version rivals and falls back to three historical versions1.25,1.45 and1.58. Ordinary ranks apply after fallback: teaching time4/4 and memory2/4 pass top ten; constructive256 KB compares time alone,2/4, and passes. No position is inferred merely from an empty cohort. All five families have verified qualifying source evidence; no new file, judge run or table-marker change is needed.
 
 ## Solutions
 

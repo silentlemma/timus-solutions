@@ -8,6 +8,8 @@ Problema original de Ivan Burmistrov, del Concurso Regional de Programación por
 
 ## Tarea
 
+Límite de tiempo: 0.5 segundos. Memoria: 64 MB.
+
 Hallar un conjunto de enteros positivos distintos menores que 10⁵ cuyas
 cifras sumen n en total, o imprimir −1 si no lo hay.
 
@@ -22,14 +24,7 @@ conjunto válido.
 
 ## Evaluación
 
-Usar el verificador constructivo, no comparar con una única salida.
-Comprobar cantidad, valores positivos menores que 100000, ausencia de
-duplicados y suma decimal exacta. Las cinco fuentes nuevas superaron
-13 entradas de Docker cada una y obtuvieron Accepted propio asociado a
-su SHA exacto. El formato C++ superó por separado las 13 entradas.
-El nuevo Python se ejecutó además con 265 entradas; un modelo separado
-de prefijos/restos se verificó para los 99999 objetivos legales. No son
-99999 ejecuciones de cada lenguaje. Incluir 1, 9, 45, 46 y 99999.
+Manifiesto usa comprobador constructivo: cantidad positiva y exactamente esos enteros, cada uno1..99999, distintos, con suma decimal de cifras exactamente n. Ignora salida esperada y verifica factibilidad directamente: cualquier orden/tamaño válido sirve. Tokens por blancos, escrituras enteras de Python int permitidas, valores extra/ausentes fallan, sin tolerancia flotante. La prueba garantiza conjunto para todo n legal, por eso−1 siempre se rechaza. Ejemplo propio89 y6 suma8+9+6=23;9,8,6 también válido.
 
 ## Ejemplos
 
@@ -38,14 +33,14 @@ de prefijos/restos se verificó para los 99999 objetivos legales. No son
 Entrada:
 
 ```
-17
+23
 ```
 
 Salida:
 
 ```
-3
-7 12 43
+2
+89 6
 ```
 
 ## Solución
@@ -84,22 +79,17 @@ cualquier conjunto válido; no se exige minimizar su tamaño.
 Con `D` cifras por número grande y `q` valores de salida, el tiempo es
 `O(qD+D)` y el espacio de salida `O(q)`; aquí `D=5`, por tanto `O(q)` tiempo.
 No hay tabla previa `O(L)`. Es otra construcción, llamada `constructive`,
-sin duplicar el barrido como `_optimized`. Los cinco lenguajes cumplen el
-30% mediante ahorro medido de memoria frente a sus bases actuales.
-Python pasa de 0,093 a 0,109 s registrados: se admite por memoria.
-El cambio Rust 0,046→0,031 s es un tick y no prueba una aceleración fiable.
+sin duplicar el barrido como `_optimized`. Son ahorros históricos medidos, no regla de admisión30%. Python pasa0.093 s/1636KB a0.109 s/932KB: al usar932<1024 cumple por comparación solo temporal, no por ahorro relativo de memoria. Java0.125→0.109 s y Rust0.046→0.031 s difieren un tick, insuficiente por sí solo para demostrar aceleración fiable. C++/Go empatan tiempo mostrado; pares/base didáctica conservados.
 
 Ahorro medido de memoria: C++ 66.4%, Go 43.9%, Java 61.9%, Python 43.0%, Rust 76.6%.
 
 ## Notas por lenguaje
 
-Las medidas Accepted corresponden a bytes exactos. Se comparan las
-bases sencillas actuales, incluido el nuevo formato C++ aceptado.
-La instantánea del 2 de noviembre de 2026 usa los filtros acordados de
-compilador y otros autores: C++ busca el 15% superior o los primeros diez
-puestos en ambas medidas; las demás familias, el primer puesto en ambas.
-Un asterisco señala una mejora admitida que aún no alcanza esa meta.
-Una muestra sin rivales ofrece cobertura formal, no demuestra superioridad.
+Usar [criterios comunes](../../RATING_CRITERIA.md): top10 o15% todas familias, comparación de referencia con1–10 rivales exactos, solo tiempo bajo1024KB. Excluir tiempos ajenos inferiores0.015 s antes de cohorte. Ahorrar memoria no da admisión por sí mismo, muestra vacía no cubre sin revisión explícita vinculada a fuente. Discusiones2noviembre2026 son perfil histórico; medidas de tabla pertenecen a bytes Accepted intactos.
+
+Caché con regla actual: C++596/200KB solo tiempo1/76. Go dos exactos, segundo#9273578(0.046 s/4624KB), límites0.062 s/5317.60KB; ambas0.031 s versiones2268/1272KB cumplen ambas. Java constructivo836KB solo tiempo4/37 cumple top10; base2196KB tiempo11/37/memoria16/37 no cumple pero queda por claridad, constructivo cubre Java. CPython cuatro exactos pese a15 actuales familiares; tercero#10762179(0.171 s/848KB), límites0.19665 s/975.20KB. Base0.093 s/1636KB falla memoria; constructivo0.109 s/932KB solo tiempo cumple, sin regla separada de ahorro.
+
+Rust sin rival actual recurre a tres históricos1.25/1.45/1.58; puestos ordinarios tras fallback: base4/4tiempo2/4memoria cumple top10, constructivo256KB solo tiempo2/4 cumple. No se deduce puesto de muestra vacía. Cinco familias tienen evidencia de fuente apta; sin nuevos archivos/envíos/marcas.
 
 ## Soluciones
 
