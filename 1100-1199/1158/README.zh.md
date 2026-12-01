@@ -8,19 +8,27 @@
 
 ## 任务
 
-字母表有 `N ≤ 50` 个字母，句子是恰好 `M ≤ 50` 个字母组成的任意字符串。给出
-`P ≤ 10` 个最多 10 个字母的禁词；句子只要以子串形式包含其中之一就被禁止。
-求不被禁止的句子数。字母可以是编码大于 32 的任意字符，包括编码大于 127 的。
+字母表有 1<=N<=50 个不同字节字符，编码大于 32，也可能大于
+127。统计恰好 1<=M<=50 个字母且不包含任何禁词的字符串数。
+禁词数 0<=P<=10，每词仅含字母表字符，长度不超过 min(M,10)。
 
 时间限制：2 秒。内存限制：64 MB。
 
 ## 输入
 
-`N`、`M` 和 `P`，然后一行 `N` 个字母，然后是 `P` 个词。
+首行整数 N、M、P；次行恰好 N 个不同字母字节；随后 P 行
+各一个禁词。范围见任务，允许 P=0。
 
 ## 输出
 
 允许的句子数。
+
+## 评测方式
+
+按 tests.json 逐词元比较唯一整数答案，忽略空白。静态与生成
+测试将 Latin-1 字符存为 UTF-8；input_encoding=latin-1 让运行器
+在执行前把每字符编码为一个字节。参考为 1158_strings.cpp。
+修正后的 07、12 均满足词长 min(M,10)，独立枚举答案为 0、84。
 
 ## 样例
 
@@ -53,6 +61,16 @@ Q
 空前缀开始，做 `M` 步，每一步把 `ways[s]` 沿所有不进入坏状态的 `N` 条转移
 传下去。答案是所有状态之和。自动机有 `S ≤ 101` 个状态，计数需要 `O(M·S·N)` 次加法，每步约 5000 次。
 
+完整代价中 W 为禁词总长，S<=W+1 为状态数，D>=1 为计数在
+固定进制下的最大位段数（这里至多十段 base-10^9），I 为保留
+输入字节。Aho–Corasick 基础版建表 O(W+SN)，进行 O(MSN) 次
+每次 O(D) 的大整数加法：总时间 O(W+SN+MSND)，空间
+O(SN+SD+W+I)，包含两层 DP 与输入。不能把任意精度加法视为
+单步。直接前缀 Python 设 L=max(1, 最大词长)，加上前缀切片及
+表构造，按哈希期望代价为 O(WL+SN(P+S)L+MSND) 时间、
+O(SL+SN+SD+W+I) 空间。字典/集合操作为期望代价，字节后缀
+比较 O(L)。下方分组合并 Go/Rust 的界已计入 D。
+
 注意事项：
 
 - 计数可达 `50⁵⁰ ≈ 8.9·10⁸⁴`，需要大整数；
@@ -69,7 +87,11 @@ Python 教学版直接用禁词的真前缀表示状态。添加一个字母后�
 
 Go、Rust 保留 Aho–Corasick 与精确计数。至多 101 个状态、50 个字母，转移 ID 用字节，BFS 队列定长。先传播禁后缀并补完全部失配转移，再将到相同安全状态的字母合并为带重数边。复用两层 DP，逐边加上计数乘重数。计数至多 50⁵⁰<10⁸⁵，十个 10⁹ 进制位足够精确；单段乘至多 50 适合 uint64。保留零计数与继承禁状态，大于 127 的字节按字母读取。设 W 为禁词总长度、S 为状态数、N 为字母数、E 为合并边数、D≤10 为数位数。每行扫描所有目标计数，建表与合并共耗时 O(W+S(S+N))。清空、检查和更新 DP 层共耗时 O(M(S+E)D)。空间为 O(SN+SD)，输入输出缓冲区定长。C++、Java、Python 复用达标基础版。
 
-已通过评测的基础实现 [1158_strings.cpp](1158_strings.cpp), [1158_strings.java](1158_strings.java), [1158_strings.py](1158_strings.py) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+采用统一[排名标准](../../RATING_CRITERIA.md)。精确源码缓存
+确认 C++/Java/Python 的 Aho–Corasick 基础版、两个 Go 与两个
+Rust 版本。低于 1 MiB 仅比较时间，Java 与简单 Go 需两项指标。
+直接前缀 Python 虽未达时间目标仍保留为清晰教学版。教学行无
+星号，合格基础版复用，不创建相同优化副本。
 
 ## 各语言说明
 
@@ -81,12 +103,12 @@ Go、Rust 保留 Aho–Corasick 与精确计数。至多 101 个状态、50 个�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1158_strings.cpp](1158_strings.cpp) | G++ 13.2 x64 | strings | O(M·S·N) | AC | 0.015 s | 472 KB | 11281469 |
-| [1158_strings.go](1158_strings.go) | Go 1.14 x64 | strings | O(M·S·N) | AC | 0.031 s | 1684 KB | 11281489 |
-| [1158_strings.java](1158_strings.java) \* | Java 1.8 | strings | O(M·S·N) | AC | 0.109 s | 5476 KB | 11281536 |
-| [1158_strings.py](1158_strings.py) \* | Python 3.12 x64 | strings | O(M·S·N) | AC | 0.093 s | 768 KB | 11281520 |
-| [1158_strings.rs](1158_strings.rs) | Rust 1.75 x64 | strings | O(M·S·N) | AC | 0.031 s | 340 KB | 11281554 |
-| [1158_dp_strings.py](1158_dp_strings.py) | Python 3.12 x64 | dp, strings | O(SN(P+S)L + MSN) | AC | 0.156 s | 584 KB | 11315835 |
+| [1158_strings.cpp](1158_strings.cpp) | G++ 13.2 x64 | strings | O(W+SN+MSND) | AC | 0.015 s | 472 KB | 11281469 |
+| [1158_strings.go](1158_strings.go) | Go 1.14 x64 | strings | O(W+SN+MSND) | AC | 0.031 s | 1684 KB | 11281489 |
+| [1158_strings.java](1158_strings.java) | Java 1.8 | strings | O(W+SN+MSND) | AC | 0.109 s | 5476 KB | 11281536 |
+| [1158_strings.py](1158_strings.py) | Python 3.12 x64 | strings | O(W+SN+MSND) | AC | 0.093 s | 768 KB | 11281520 |
+| [1158_strings.rs](1158_strings.rs) | Rust 1.75 x64 | strings | O(W+SN+MSND) | AC | 0.031 s | 340 KB | 11281554 |
+| [1158_dp_strings.py](1158_dp_strings.py) | Python 3.12 x64 | dp, strings | expected O(WL+SN(P+S)L+MSND) | AC | 0.156 s | 584 KB | 11315835 |
 
 ### 优化版本
 
@@ -94,5 +116,3 @@ Go、Rust 保留 Aho–Corasick 与精确计数。至多 101 个状态、50 个�
 |---|---|---|---|---|---|---|---|
 | [1158_strings_optimized.go](1158_strings_optimized.go) | Go 1.14 x64 | strings | O(W + S(S+N) + M(S+E)D) | AC | 0.015 s | 812 KB | 11315420 |
 | [1158_strings_optimized.rs](1158_strings_optimized.rs) | Rust 1.75 x64 | strings | O(W + S(S+N) + M(S+E)D) | AC | 0.031 s | 204 KB | 11315424 |
-
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。

@@ -8,23 +8,30 @@ Problema original de Nick Durov, de la subregión norte del concurso regional AC
 
 ## Tarea
 
-Un alfabeto tiene `N ≤ 50` letras, y una frase es cualquier cadena de
-exactamente `M ≤ 50` letras. Se dan `P ≤ 10` palabras prohibidas de como
-mucho 10 letras; una frase está prohibida si contiene una de ellas como
-subcadena. Cuenta las frases que no están prohibidas. Las letras pueden
-ser cualquier carácter con código mayor que 32, incluidos los mayores que
-127.
+El alfabeto tiene 1<=N<=50 bytes distintos, de códigos mayores
+que 32, incluso mayores que 127. Cuenta cadenas de exactamente
+1<=M<=50 letras sin ninguna de P palabras prohibidas, 0<=P<=10.
+Cada palabra usa solo letras del alfabeto y mide como mucho min(M,10).
 
 Límite de tiempo: 2 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N`, `M` y `P`, luego las `N` letras en una línea y luego las `P`
-palabras.
+Primera línea: enteros N, M, P. Segunda: exactamente N bytes
+distintos del alfabeto. Siguen P líneas con una palabra cada una.
+Rangos indicados en Tarea; se permite P=0.
 
 ## Salida
 
 El número de frases permitidas.
+
+## Evaluación
+
+Comparación por tokens del único entero, ignorando espacios según
+tests.json. Pruebas estáticas/generadas guardan caracteres Latin-1
+en UTF-8; input_encoding=latin-1 codifica cada carácter en un byte
+antes de ejecutar. Referencia: 1158_strings.cpp. Los casos 07 y 12
+corregidos respetan min(M,10); enumeración independiente da 0 y 84.
 
 ## Ejemplos
 
@@ -62,6 +69,18 @@ con un comienzo vacío en la raíz y se dan `M` pasos, cada uno enviando
 respuesta es la suma sobre todos los estados. Con `S ≤ 101` estados,
 se necesitan `O(M·S·N)` sumas, unas 5000 por paso.
 
+Para costes completos, W es longitud total prohibida, S<=W+1 los
+estados, D>=1 la máxima longitud del conteo en bloques de base
+fija (hasta diez bloques base-10^9 aquí), I los bytes retenidos.
+Las bases Aho–Corasick construyen en O(W+SN) y realizan O(MSN)
+sumas de O(D): tiempo total O(W+SN+MSND), espacio O(SN+SD+W+I),
+con ambas capas y entrada. La suma arbitraria no cuesta una unidad.
+Para Python de prefijos directos, L=max(1, longitud máxima). Con
+copias de prefijos y construcción, el coste esperado de hashing da
+O(WL+SN(P+S)L+MSND) tiempo y O(SL+SN+SD+W+I) espacio. Diccionarios
+y conjuntos tienen coste esperado, sufijos byte cuestan O(L). Los
+límites agrupados Go/Rust de abajo ya incluyen D.
+
 Detalles a tener en cuenta:
 
 - la cuenta llega a `50⁵⁰ ≈ 8,9·10⁸⁴`, así que hacen falta enteros
@@ -83,7 +102,13 @@ La versión didáctica de Python representa cada estado por un prefijo propio de
 
 Go y Rust conservan Aho–Corasick y conteo exacto. Hasta 101 estados y 50 letras permiten IDs de byte y cola fija. Primero propagar sufijos prohibidos y completar fallos; luego agrupar letras seguras con destino común en una arista con multiplicidad. Dos capas reutilizadas suman conteo por multiplicidad. Cada conteo≤50⁵⁰<10⁸⁵ cabe en diez bloques base10⁹; un bloque por multiplicidad≤50 cabe en uint64. Se conservan ceros y sufijos prohibidos heredados. Los bytes mayores de 127 se leen como letras. Sean W la longitud total de palabras prohibidas, S los estados, N las letras, E las aristas agrupadas y D≤10 los bloques por número. Construir y agrupar cuesta O(W+S(S+N)) por el recorrido de los contadores de destino de cada fila. Limpiar, comprobar y actualizar las capas DP cuesta O(M(S+E)D). El espacio es O(SN+SD) con búferes fijos. C++, Java y Python reutilizan las bases admitidas.
 
-Las implementaciones base aceptadas [1158_strings.cpp](1158_strings.cpp), [1158_strings.java](1158_strings.java), [1158_strings.py](1158_strings.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La caché
+de fuentes exactas confirma bases Aho–Corasick C++/Java/Python,
+ambos Go y ambos Rust. Bajo 1 MiB solo cuenta tiempo; Java y Go
+simple necesitan ambas métricas. Python de prefijos directos sigue
+como alternativa didáctica clara aunque falle tiempo. Las filas
+didácticas no llevan estrellas; se reutilizan bases aptas sin copias
+optimizadas idénticas.
 
 ## Notas por lenguaje
 
@@ -95,12 +120,12 @@ Go/Python/Java originales usan enteros grandes; C++/Rust originales, bloques din
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1158_strings.cpp](1158_strings.cpp) | G++ 13.2 x64 | strings | O(M·S·N) | AC | 0.015 s | 472 KB | 11281469 |
-| [1158_strings.go](1158_strings.go) | Go 1.14 x64 | strings | O(M·S·N) | AC | 0.031 s | 1684 KB | 11281489 |
-| [1158_strings.java](1158_strings.java) \* | Java 1.8 | strings | O(M·S·N) | AC | 0.109 s | 5476 KB | 11281536 |
-| [1158_strings.py](1158_strings.py) \* | Python 3.12 x64 | strings | O(M·S·N) | AC | 0.093 s | 768 KB | 11281520 |
-| [1158_strings.rs](1158_strings.rs) | Rust 1.75 x64 | strings | O(M·S·N) | AC | 0.031 s | 340 KB | 11281554 |
-| [1158_dp_strings.py](1158_dp_strings.py) | Python 3.12 x64 | dp, strings | O(SN(P+S)L + MSN) | AC | 0.156 s | 584 KB | 11315835 |
+| [1158_strings.cpp](1158_strings.cpp) | G++ 13.2 x64 | strings | O(W+SN+MSND) | AC | 0.015 s | 472 KB | 11281469 |
+| [1158_strings.go](1158_strings.go) | Go 1.14 x64 | strings | O(W+SN+MSND) | AC | 0.031 s | 1684 KB | 11281489 |
+| [1158_strings.java](1158_strings.java) | Java 1.8 | strings | O(W+SN+MSND) | AC | 0.109 s | 5476 KB | 11281536 |
+| [1158_strings.py](1158_strings.py) | Python 3.12 x64 | strings | O(W+SN+MSND) | AC | 0.093 s | 768 KB | 11281520 |
+| [1158_strings.rs](1158_strings.rs) | Rust 1.75 x64 | strings | O(W+SN+MSND) | AC | 0.031 s | 340 KB | 11281554 |
+| [1158_dp_strings.py](1158_dp_strings.py) | Python 3.12 x64 | dp, strings | expected O(WL+SN(P+S)L+MSND) | AC | 0.156 s | 584 KB | 11315835 |
 
 ### Optimizadas
 
@@ -108,5 +133,3 @@ Go/Python/Java originales usan enteros grandes; C++/Rust originales, bloques din
 |---|---|---|---|---|---|---|---|
 | [1158_strings_optimized.go](1158_strings_optimized.go) | Go 1.14 x64 | strings | O(W + S(S+N) + M(S+E)D) | AC | 0.015 s | 812 KB | 11315420 |
 | [1158_strings_optimized.rs](1158_strings_optimized.rs) | Rust 1.75 x64 | strings | O(W + S(S+N) + M(S+E)D) | AC | 0.031 s | 204 KB | 11315424 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
