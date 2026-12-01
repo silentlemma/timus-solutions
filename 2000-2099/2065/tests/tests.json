@@ -2,8 +2,8 @@
   "judging": "checker",
   "reference": "2065_constructive.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example: one number" },
-    { "name": "02", "example": true, "note": "the second example: two distinct values" },
+    { "name": "01", "example": true, "note": "own two-zero example has one distinct entry and segment sum" },
+    { "name": "02", "example": true, "note": "own reversed scaled construction has values and sums exactly minus3,0,3,6" },
     { "name": "03", "note": "every value distinct" },
     { "name": "04", "note": "an odd k" },
     { "name": "gen1", "generator": "1 1", "note": "small random n and k" },
