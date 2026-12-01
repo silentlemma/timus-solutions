@@ -46,6 +46,8 @@
 57. Цикл даёт классическая конструкция, склеивающая в лексикографическом
 порядке слова Линдона, длина которых делит 3. `O(L)` при `L = 10⁶`.
 
+Пусть C=26³=17576 — длина цикла, L=1000000 — число требуемых букв. Генерация цикла и вывод требуют `O(C + L)` времени во всех версиях. Простые C++/Go/Python/Rust хранят полный ответ и цикл: `O(L + C)` живой памяти; Python может временно держать повторённые/обрезанные строки. Простая Java резервирует для цикла массив int из L элементов, хотя использует только C, и L+1 байт вывода: также `O(L + C)`, но с большей константой. Быстрые C++/Java/Python сохраняют один байтовый цикл, быстрые Go/Rust — и целочисленный цикл, и байтовый блок. Они выводят потоком с `O(C + B)` памяти при библиотечном буфере B, не выделяя миллион букв ответа. Глубина рекурсии не больше ORDER+1=4; малые массивы генерации и финальные неполные блоки учтены в этих оценках.
+
 Тонкие места:
 
 - окна, переходящие с одной копии на следующую, — циклические окна
@@ -85,30 +87,28 @@
 
 ### Измеренный выигрыш
 
-Каждая оптимизированная версия имеет Accepted и сокращает время или
-память минимум на 30% относительно базовой версии на том же языке.
-Базовые исходники сохранены. Отрицательное сокращение означает рост
-расхода. Звёздочка относится только к рейтинговой цели.
+Проценты ниже — исторические арифметические разницы исходных пар Accepted в таблицах, не отдельный допуск за выигрыш 30% и не переносимая гарантия ускорения. В частности, 0.001 с меньше тика судьи. Рейтинговая политика отдельно ограничивает время сравнения снизу 0.015 с, не меняя исходные записи и явно исходные проценты ниже. Все простые версии сохранены.
 
 - `1219_constructive_optimized.cpp`: сокращение времени +0.00%;
   сокращение памяти +91.89%; база: `1219_constructive.cpp`.
 
-- `1219_constructive_optimized.go`: сокращение времени +0.00%;
+- `1219_constructive_optimized.go`: сокращение времени +93.33%;
   сокращение памяти +38.11%; база: `1219_constructive.go`.
 
-- `1219_constructive_optimized.java`: сокращение времени +75.81%;
+- `1219_constructive_optimized.java`: сокращение времени +98.39%;
   сокращение памяти +95.58%; база: `1219_constructive.java`.
 
 - `1219_constructive_optimized.py`: сокращение времени +60.26%;
   сокращение памяти +86.97%; база: `1219_constructive.py`.
 
-- `1219_constructive_optimized.rs`: сокращение времени +0.00%;
+- `1219_constructive_optimized.rs`: сокращение времени -1400.00%;
   сокращение памяти +80.53%; база: `1219_constructive.rs`.
 
 ## Особенности языков
 
-- Во всех языках цикл строится одной и той же рекурсивной конструкцией, а
-  строка выводится целиком за раз.
+Все версии строят цикл той же рекурсией и добавляют финальный перевод строки. Простые собирают миллион букв и передают ответ одному высокоуровневому вызову вывода. Быстрые повторно пишут блоки: 56 полных циклов по 17576 байт и префикс 15744 байта, затем перевод строки. Буферный или высокоуровневый вызов не обязательно равен одному системному вызову. Последовательность букв одинакова.
+
+Кэш точных исходников и общие [рейтинговые критерии](../../RATING_CRITERIA.md) подтверждают быстрые C++/Java и обе Go/Python. Простые C++/Java остаются учебными без звёздочек. Ниже 1024 КБ сравнивается только время; проходящим Go и простой Python выше границы нужны обе метрики и применимые эталоны точных компиляторов. У Rust нет соперников ни одной версии, численное место неизвестно. Для базы отдельно сохранено привязанное к условию/исходникам модельное ревью с ручным разбором исключений пачки, не независимое доказательство каждого файла и не допуск по экономии памяти. Эти заметки не меняют байты кандидата/эталона и привязку условия.
 
 ## Решения
 
@@ -116,18 +116,18 @@
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1219_constructive.cpp](1219_constructive.cpp) | G++ 13.2 x64 | constructive | O(L) | AC | 0.001 s | 1184 KB | 11283683 |
-| [1219_constructive.go](1219_constructive.go) | Go 1.14 x64 | constructive | O(L) | AC | 0.015 s | 2624 KB | 11283684 |
-| [1219_constructive.java](1219_constructive.java) | Java 1.8 | constructive | O(L) | AC | 0.062 s | 8868 KB | 11283687 |
-| [1219_constructive.py](1219_constructive.py) | Python 3.12 x64 | constructive | O(L) | AC | 0.078 s | 3224 KB | 11283686 |
-| [1219_constructive.rs](1219_constructive.rs) | Rust 1.75 x64 | constructive | O(L) | AC | 0.001 s | 2404 KB | 11283688 |
+| [1219_constructive.cpp](1219_constructive.cpp) | G++ 13.2 x64 | constructive | O(C + L) time; O(C + L) space | AC | 0.001 s | 1184 KB | 11283683 |
+| [1219_constructive.go](1219_constructive.go) | Go 1.14 x64 | constructive | O(C + L) time; O(C + L) space | AC | 0.015 s | 2624 KB | 11283684 |
+| [1219_constructive.java](1219_constructive.java) | Java 1.8 | constructive | O(C + L) time; O(C + L) space | AC | 0.062 s | 8868 KB | 11283687 |
+| [1219_constructive.py](1219_constructive.py) | Python 3.12 x64 | constructive | O(C + L) time; O(C + L) space | AC | 0.078 s | 3224 KB | 11283686 |
+| [1219_constructive.rs](1219_constructive.rs) | Rust 1.75 x64 | constructive | O(C + L) time; O(C + L) space | AC | 0.001 s | 2404 KB | 11283688 |
 
 ### Оптимизированные
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1219_constructive_optimized.cpp](1219_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(L) | AC | 0.001 s | 96 KB | 11304363 |
-| [1219_constructive_optimized.go](1219_constructive_optimized.go) | Go 1.14 x64 | constructive | O(L) | AC | 0.001 s | 1624 KB | 11304367 |
-| [1219_constructive_optimized.java](1219_constructive_optimized.java) | Java 1.8 | constructive | O(L) | AC | 0.001 s | 392 KB | 11304365 |
-| [1219_constructive_optimized.py](1219_constructive_optimized.py) | Python 3.12 x64 | constructive | O(L) | AC | 0.031 s | 420 KB | 11304366 |
-| [1219_constructive_optimized.rs](1219_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(L) | AC | 0.015 s | 468 KB | 11304368 |
+| [1219_constructive_optimized.cpp](1219_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(C + L) time; O(C + B) space | AC | 0.001 s | 96 KB | 11304363 |
+| [1219_constructive_optimized.go](1219_constructive_optimized.go) | Go 1.14 x64 | constructive | O(C + L) time; O(C + B) space | AC | 0.001 s | 1624 KB | 11304367 |
+| [1219_constructive_optimized.java](1219_constructive_optimized.java) | Java 1.8 | constructive | O(C + L) time; O(C + B) space | AC | 0.001 s | 392 KB | 11304365 |
+| [1219_constructive_optimized.py](1219_constructive_optimized.py) | Python 3.12 x64 | constructive | O(C + L) time; O(C + B) space | AC | 0.031 s | 420 KB | 11304366 |
+| [1219_constructive_optimized.rs](1219_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(C + L) time; O(C + B) space | AC | 0.015 s | 468 KB | 11304368 |
