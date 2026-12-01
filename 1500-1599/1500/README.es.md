@@ -18,12 +18,16 @@ Límite de tiempo: 2.5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-K, N y M, y luego M líneas con dos cruces y una categoría.
+La primera línea contiene enteros K, N y M. Cada una de las siguientes M líneas da enteros u, v y c de una carretera no dirigida: 0 <= u,v < N y 0 <= c < K. No se repite una categoría para la misma pareja no ordenada; categorías distintas pueden unirla. Se garantiza conexión entre 0 y 1 al usar todas las categorías, por lo que siempre existe un conjunto factible.
 
 ## Salida
 
 El número de permisos y luego las categorías. Se acepta cualquier
 conjunto mínimo.
+
+## Comprobación
+
+El verificador exige el mínimo de la referencia y exactamente esa cantidad de categorías enteras distintas en 0..K-1. Recorre las carreteras no dirigidas de esas categorías y exige llegar de 0 a 1. Acepta cualquier conjunto mínimo factible sin imponer el orden de referencia; rechaza categorías extra, duplicadas o fuera de rango.
 
 ## Ejemplos
 
@@ -32,24 +36,25 @@ conjunto mínimo.
 Entrada:
 
 ```
-3 3 3
+4 5 6
 0 2 0
 0 2 1
-1 2 2
+2 1 3
+0 3 2
+3 4 2
+4 1 2
 ```
 
 Salida:
 
 ```
+1
 2
-0 2
 ```
 
 ## Solución
 
-Elegir el menor número de categorías es un problema de cobertura sin
-atajos, pero hay como mucho 2²⁰ conjuntos de categorías, así que se
-prueban por tamaño y se para en el primero que une 0 con 1.
+Enumere conjuntos de categorías por cardinalidad creciente y compruebe conexión de 0 a 1. El primero factible es mínimo porque ya se agotaron las cardinalidades menores.
 
 La prueba de un conjunto debe ser rápida. Para cada cruce u y categoría
 c se guarda la máscara de los cruces unidos a u por una calle de
@@ -57,7 +62,11 @@ categoría c. Los vecinos de u bajo un conjunto entero son la unión de
 esas máscaras; está precalculada para cada subconjunto de las diez
 categorías bajas y de las diez altas, así que bastan dos consultas. Una
 búsqueda desde el cruce 0 hace crecer la máscara de cruces alcanzados y
-se detiene en cuanto contiene el cruce 1. `O(2^K · N)`.
+se detiene en cuanto contiene el cruce 1. `O(I + N(K+T) + 2^K(N+K))`.
+
+Se cuentan también enumeración y memoria. Sean I los bytes de entrada, a=min(K,10), b=K-a y T=2^a+2^b. Las tablas sencillas requieren O(NT+NK) palabras y preprocesamiento tras leer. C++/Go/Java/Rust sencillos recorren los 2^K en cada cardinalidad: O(K·2^K) operaciones; Python forma máscaras de combinaciones, también hasta O(K·2^K). Cada prueba de conexión visita hasta N vértices. Una cota total segura es O(I+N(K+T)+2^K(N+K)), con O(N(K+T)+K) estado; lectores completos añaden O(I), Python sencillo también O(M) enteros/referencias de carreteras. Con N<=30,K<=20 cada máscara cabe en una palabra.
+
+Rust, Java y Python optimizados, como Go, usan cuatro grupos de cinco bits (128 entradas por vértice) y prueban primero las categorías obligatorias. Con Q opcionales hay hasta 2^Q pruebas y O(K·2^Q) sobrecoste conservador de combinación/recursión, más O(KN) pruebas previas. Java usa tabla int plana y entrada de bytes; Rust tablas uint32 de capacidad fija 30 y elección recursiva de bits; Python listas anidadas, entrada por líneas y combinaciones itertools de bits opcionales. C++ optimizado usa tablas pequeñas sin reducción obligatoria y genera directamente sucesores de cardinalidad fija. Reducen memoria, no el peor caso exponencial; estado O(128N+K), con capacidad de 30 filas reservada por C++/Go/Rust. Entrada se cuenta aparte.
 
 Detalles a tener en cuenta:
 
@@ -102,18 +111,18 @@ G++ 13.2 x64 №11322153 · Go 1.14 x64 №11322156 · Java 1.8 №11322157 · R
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1500_bitmask.cpp](1500_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(2^K N) | AC | 0.125 s | 560 KB | 11322153 |
-| [1500_bitmask.go](1500_bitmask.go) | Go 1.14 x64 | bitmask | O(2^K N) | AC | 0.187 s | 1616 KB | 11322156 |
-| [1500_bitmask.java](1500_bitmask.java) | Java 1.8 | bitmask | O(2^K N) | AC | 0.312 s | 6096 KB | 11322157 |
-| [1500_bitmask.py](1500_bitmask.py) | PyPy 3.10 x64 | bitmask | O(2^K N) | AC | 0.75 s | 4452 KB | 11322159 |
-| [1500_bitmask.rs](1500_bitmask.rs) | Rust 1.75 x64 | bitmask | O(2^K N) | AC | 0.171 s | 664 KB | 11322158 |
+| [1500_bitmask.cpp](1500_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.125 s | 560 KB | 11322153 |
+| [1500_bitmask.go](1500_bitmask.go) | Go 1.14 x64 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.187 s | 1616 KB | 11322156 |
+| [1500_bitmask.java](1500_bitmask.java) | Java 1.8 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.312 s | 6096 KB | 11322157 |
+| [1500_bitmask.py](1500_bitmask.py) | PyPy 3.10 x64 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.75 s | 4452 KB | 11322159 |
+| [1500_bitmask.rs](1500_bitmask.rs) | Rust 1.75 x64 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.171 s | 664 KB | 11322158 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1500_bitmask_optimized.cpp](1500_bitmask_optimized.cpp) | G++ 13.2 x64 | bitmask | O(2^K N) | AC | 0.062 s | 128 KB | 11317075 |
-| [1500_bitmask_optimized.go](1500_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O(2^K N) | AC | 0.031 s | 1388 KB | 11317225 |
-| [1500_bitmask_optimized.rs](1500_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O(2^K N) | AC | 0.031 s | 472 KB | 11318111 |
-| [1500_bitmask_optimized.java](1500_bitmask_optimized.java) | Java 1.8 | bitmask | O(2^K N) | AC | 0.109 s | 428 KB | 11318116 |
-| [1500_bitmask_optimized.py](1500_bitmask_optimized.py) | PyPy 3.10 x64 | bitmask | O(2^K N) | AC | 0.25 s | 3572 KB | 11318122 |
+| [1500_bitmask_optimized.cpp](1500_bitmask_optimized.cpp) | G++ 13.2 x64 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.062 s | 128 KB | 11317075 |
+| [1500_bitmask_optimized.go](1500_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.031 s | 1388 KB | 11317225 |
+| [1500_bitmask_optimized.rs](1500_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.031 s | 472 KB | 11318111 |
+| [1500_bitmask_optimized.java](1500_bitmask_optimized.java) | Java 1.8 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.109 s | 428 KB | 11318116 |
+| [1500_bitmask_optimized.py](1500_bitmask_optimized.py) | PyPy 3.10 x64 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.25 s | 3572 KB | 11318122 |

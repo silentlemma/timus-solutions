@@ -16,11 +16,15 @@
 
 ## 输入
 
-K、N 和 M，然后是 M 行，每行两个路口和一个类别。
+首行给出整数 K、N、M；随后 M 行各用整数 u、v、c 描述一条无向道路，0 <= u,v < N、0 <= c < K。同一无序顶点对和类别最多有一条道路，不同类别可连接同一对顶点。保证全部类别合起来能连通顶点 0 与 1，故可行许可集合一定存在。
 
 ## 输出
 
 许可数，然后是类别。任何一个最小集合都可以。
+
+## 检查
+
+自定义检查器要求计数等于参考最小值，并恰好给出该数量的不同整数类别，范围 0..K-1。随后沿所选类别的无向道路遍历，要求能从 0 到达 1。任意最小可行集合均可，顺序无须与参考相同；额外、重复或越界类别均被拒绝。
 
 ## 样例
 
@@ -29,28 +33,34 @@ K、N 和 M，然后是 M 行，每行两个路口和一个类别。
 输入:
 
 ```
-3 3 3
+4 5 6
 0 2 0
 0 2 1
-1 2 2
+2 1 3
+0 3 2
+3 4 2
+4 1 2
 ```
 
 输出:
 
 ```
+1
 2
-0 2
 ```
 
 ## 解法
 
-选最少的类别是一个没有捷径的覆盖问题，但类别集合至多 2²⁰ 个，所以按大小枚举，遇
-到第一个连通 0 和 1 的集合就停止。
+按类别集合的基数递增枚举，检查许可道路能否连接 0 与 1。首次可行集合最小，因为已穷尽所有更小基数。
 
 检查单个集合必须很快。对每个路口 u 和类别 c，记录经类别 c 的道路与 u 相连的路口
 的位掩码。u 在整个集合下的邻居就是这些掩码的并；对低十个类别和高十个类别的每个子
 集都预先算好，于是两次查表即可得到。然后从路口 0 出发扩展已到达路口的掩码，一旦
-包含路口 1 就停止。`O(2^K · N)`。
+包含路口 1 就停止。`O(I + N(K+T) + 2^K(N+K))`。
+
+复杂度还需计入枚举与存储。令 I 为输入字节数，a=min(K,10)、b=K-a、T=2^a+2^b。简单表需 O(NT+NK) 个字及读入后的同阶预处理。简单 C++/Go/Java/Rust 对每个基数扫描全部 2^K 掩码，共 O(K·2^K) 字操作；简单 Python 从组合构造掩码，标量工作也至多 O(K·2^K)。每次实际连通检查最多访问 N 顶点。因此安全总时间 O(I+N(K+T)+2^K(N+K))，算法状态 O(N(K+T)+K)；全量读取另需 O(I)，简单 Python 还保留 O(M) 个道路整数/引用。N<=30、K<=20 时掩码放入一个机器字。
+
+优化 Rust、Java、Python 与 Go 一样，使用四个五位分组（每顶点 128 表项），先测试哪些类别必选。余下 Q 个可选类别时最多做 2^Q 次连通检查，组合/递归开销保守为 O(K·2^Q)，另有 O(KN) 必选类别测试。Java 使用扁平 int 表及字节输入；Rust 使用固定 30 行 uint32 表及按位递归选择；Python 使用嵌套分组列表、逐行输入及可选位值的 itertools 组合。优化 C++ 同样使用小表，但不作必选类别缩减，而直接生成固定置位数的下个掩码。小表降低空间，不消除指数最坏搜索；算法状态 O(128N+K)，C++/Go/Rust 预留支持的 30 行容量，输入存储另计。
 
 注意事项：
 
@@ -91,18 +101,18 @@ G++ 13.2 x64 №11322153 · Go 1.14 x64 №11322156 · Java 1.8 №11322157 · R
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1500_bitmask.cpp](1500_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(2^K N) | AC | 0.125 s | 560 KB | 11322153 |
-| [1500_bitmask.go](1500_bitmask.go) | Go 1.14 x64 | bitmask | O(2^K N) | AC | 0.187 s | 1616 KB | 11322156 |
-| [1500_bitmask.java](1500_bitmask.java) | Java 1.8 | bitmask | O(2^K N) | AC | 0.312 s | 6096 KB | 11322157 |
-| [1500_bitmask.py](1500_bitmask.py) | PyPy 3.10 x64 | bitmask | O(2^K N) | AC | 0.75 s | 4452 KB | 11322159 |
-| [1500_bitmask.rs](1500_bitmask.rs) | Rust 1.75 x64 | bitmask | O(2^K N) | AC | 0.171 s | 664 KB | 11322158 |
+| [1500_bitmask.cpp](1500_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.125 s | 560 KB | 11322153 |
+| [1500_bitmask.go](1500_bitmask.go) | Go 1.14 x64 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.187 s | 1616 KB | 11322156 |
+| [1500_bitmask.java](1500_bitmask.java) | Java 1.8 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.312 s | 6096 KB | 11322157 |
+| [1500_bitmask.py](1500_bitmask.py) | PyPy 3.10 x64 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.75 s | 4452 KB | 11322159 |
+| [1500_bitmask.rs](1500_bitmask.rs) | Rust 1.75 x64 | bitmask | O(I + N(K+T) + 2^K(N+K)) | AC | 0.171 s | 664 KB | 11322158 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1500_bitmask_optimized.cpp](1500_bitmask_optimized.cpp) | G++ 13.2 x64 | bitmask | O(2^K N) | AC | 0.062 s | 128 KB | 11317075 |
-| [1500_bitmask_optimized.go](1500_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O(2^K N) | AC | 0.031 s | 1388 KB | 11317225 |
-| [1500_bitmask_optimized.rs](1500_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O(2^K N) | AC | 0.031 s | 472 KB | 11318111 |
-| [1500_bitmask_optimized.java](1500_bitmask_optimized.java) | Java 1.8 | bitmask | O(2^K N) | AC | 0.109 s | 428 KB | 11318116 |
-| [1500_bitmask_optimized.py](1500_bitmask_optimized.py) | PyPy 3.10 x64 | bitmask | O(2^K N) | AC | 0.25 s | 3572 KB | 11318122 |
+| [1500_bitmask_optimized.cpp](1500_bitmask_optimized.cpp) | G++ 13.2 x64 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.062 s | 128 KB | 11317075 |
+| [1500_bitmask_optimized.go](1500_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.031 s | 1388 KB | 11317225 |
+| [1500_bitmask_optimized.rs](1500_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.031 s | 472 KB | 11318111 |
+| [1500_bitmask_optimized.java](1500_bitmask_optimized.java) | Java 1.8 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.109 s | 428 KB | 11318116 |
+| [1500_bitmask_optimized.py](1500_bitmask_optimized.py) | PyPy 3.10 x64 | bitmask | O(I + KN + 128N + 2^Q(N+K)); Q=K for C++ | AC | 0.25 s | 3572 KB | 11318122 |
