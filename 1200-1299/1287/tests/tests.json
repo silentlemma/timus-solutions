@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1287_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a diagonal of S" },
-    { "name": "02", "example": true, "note": "equal runs of both letters" },
+    { "name": "01", "example": true, "note": "own example: a full row of s beats every S run" },
+    { "name": "02", "example": true, "note": "own example: tied full-length diagonals in a four by four block field" },
     { "name": "03", "note": "a single cell" },
     { "name": "04", "note": "all one letter" },
     { "name": "05", "note": "the main diagonal of s against shorter S runs" },
