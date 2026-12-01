@@ -2,7 +2,7 @@
 
 [Timus 1796](https://acm.timus.ru/problem.aspx?space=1&num=1796) · difficulty 111 · math
 
-Original problem by Eugene Kurpilyansky (prepared by Egor Shchelkonogov), from the Ural Regional School Programming Contest 2010.
+Original problem by Eugene Kurpilyansky (prepared by Egor Shchelkonogov), from the Ural Regional Team Programming Contest 2010.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -14,15 +14,19 @@ longer be enough if any single note were taken away. Given the number
 of notes of each kind and the ticket price, list every possible number
 of tickets.
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 ## Input
 
-Six non-negative counts of notes, from the smallest to the largest, then
-the price. All numbers are integers at most 1000, and the price is
-positive. At least one answer exists.
+The first line contains six nonnegative counts, in order for denominations10,50,100,500,1000,5000. Each count is at most1000. The second line is the ticket price, an integer in1..1000. There is at least one feasible positive ticket count, so the payment is nonempty.
 
 ## Output
 
-The number of possible answers, then the answers in increasing order.
+On the first line print the number of possible ticket counts. On the second line print all of them in strictly increasing order, separated by spaces.
+
+## Checking
+
+The manifest uses token-by-token comparison: every count and ticket number must match, including order and number of tokens. Whitespace and line wrapping may differ; signs, leading zeroes or decimal notation are not numerically normalized by this comparator.
 
 ## Examples
 
@@ -31,15 +35,15 @@ The number of possible answers, then the answers in increasing order.
 Input:
 
 ```
-0 2 0 0 0 0
-10
+0 0 2 0 0 0
+30
 ```
 
 Output:
 
 ```
-5
-6 7 8 9 10
+3
+4 5 6
 ```
 
 ### Example 2
@@ -47,79 +51,44 @@ Output:
 Input:
 
 ```
-1 2 0 0 0 0
-10
+3 1 0 0 0 0
+11
 ```
 
 Output:
 
 ```
 1
-11
+7
 ```
 
 ## Solution
 
-Let the sum be T and the smallest given note s. For k tickets the money
-must be enough, k·price ≤ T. Without any one note it must not be, and
-the smallest note is the hardest case: if T − s is too little, so is
-the sum without any larger note. So T − s < k·price, and the
-answers are all k from ⌊(T − s)/price⌋ + 1 to ⌊T/price⌋. `O(answers)`,
-at most 5000 of them.
+Let T be the total money and s the smallest denomination actually present. Affordability requires k·price≤T. Removing any banknote must make it insufficient; removing the smallest leaves the largest remaining total. Therefore the necessary and sufficient condition is T−s<k·price≤T, giving every integer from floor((T−s)/price)+1 through floor(T/price), in order. Strictness matters when T−s is divisible by price. Denominations with zero count cannot be chosen as s.
 
-In the first example T = 100 and s = 50: without one note 50 roubles
-must not be enough, so more than 5 tickets, and at most 10.
+The first own example has T=200,s=100,price30: prices120,150,180 work, so k=4,5,6. In the second T=80,s=10,price11; only k=7 works. The guarantee excludes an empty payment and any empty answer interval.
 
-Pitfalls:
+T≤1000·(10+50+100+500+1000+5000)=6660000. Each ticket count is at most6660000, so signed32 arithmetic suffices even though several sources deliberately use64-bit. If A is the number of answers, A≤ceil(s/price)≤5000. The output has at most seven digits per answer; the new fixture with1000 largest notes and price1 prints4995001..5000000, all5000 seven-digit answers,40005 bytes including the header and newline.
 
-- the note to take away is the smallest one present, not the 10-rouble
-  note in general;
-- with a 5000-rouble note and a price of 1 there are 5000 answers on
-  one line.
+With bounded numeric widths, the table's O(A) time is constant work to read seven numbers plus writing A answers. More explicitly, physical parsing/output takes O(I+D), with I input bytes and D output characters. Space depends on the source: C++ base builds a string, Go builds strings and joins them, both Java sources use a StringBuilder, and Rust base builds a vector of strings plus the joined result, all O(A+D) output storage. Python keeps a constant-size range but print(*answers) materializes O(A) positional arguments. Python and both Rust sources also retain whole physical input, O(I). Streamed C++ uses bounded auxiliary buffers; compact Rust avoids answer collections through BufWriter but still needs O(I) for its input String. Excluding physical input, its extra output buffering is bounded. All eight programs remain unchanged.
 
-The answers agree with an independent accepted implementation on 300
-random cases with few and with many notes.
+Independent tests evaluate affordability after removing each present denomination, not just the minimum-note formula. Small cases enumerate every affordable ticket count; large cases use monotone binary search on those full conditions. They check exact boundaries, maximal sums, long whitespace and maximal output.
 
 ## Optimized solutions
 
-The optimized C++ solution reads with `scanf` instead of `std::cin` and
-prints each answer with `printf` right away instead of first collecting
-up to 5000 of them in a `std::string`, so the program does without
-`iostream`: {1796_math_optimized.cpp}.
+C++ compact uses scanf/printf and emits answers immediately instead of constructing the base string; its output storage is bounded. Java compact reads decimal tokens directly from System.in instead of Scanner, and still accumulates a StringBuilder. Rust compact consumes seven values from an iterator and streams BufWriter output instead of collecting a vector of answer strings; its original read_to_string remains, so whole-input storage is not constant.
 
-The optimized Java solution reads the seven numbers digit by digit
-straight from `System.in` instead of creating a `Scanner`; the answers
-are still collected in a `StringBuilder`: {1796_math_optimized.java}.
-
-The optimized Rust solution takes the seven numbers one by one from the
-token iterator instead of collecting them into a vector, and writes the
-answers through a `BufWriter` instead of making a `String` for each of
-up to 5000 answers and joining them: {1796_math_optimized.rs}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1796_math_optimized.cpp`: time reduction +0.00%; memory reduction
-  +71.68%; base: `1796_math.cpp`.
-
-- `1796_math_optimized.java`: time reduction +28.44%; memory reduction
-  +63.03%; base: `1796_math.java`.
-
-- `1796_math_optimized.rs`: time reduction -106.67%; memory reduction
-  +47.90%; base: `1796_math.rs`.
+The preserved Accepted observations are: C++ base #11304050,0.015s/452KB, compact #11304279,0.015s/128KB (equal displayed time,71.68% less memory). Java base #11304051,0.109s/1980KB, compact #11304331,0.078s/732KB (28.44% less time,63.03% less memory). Rust base #11304053,0.015s/476KB, compact #11304332,0.031s/248KB (106.67% MORE displayed time,47.90% less memory). Rust compact is a lighter alternative, not a measured speedup. These comparisons are historical measurements, not a separate30% admission rule or proof that one timer tick is reproducible. Simple versions and substantive comments are preserved, and all measurements retain their own exact-source bindings.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
+Use shared [criteria](../../RATING_CRITERIA.md): top10 OR top15% for all families; memory below1024KB means compare time alone. With1–10 exact-compiler peers use the prescribed reference and max(relative,one-tick) time allowance; exclude foreign times below0.015s. Cached observations below do not claim a fresh network snapshot.
 
-- [1796_math.go](1796_math.go).
+C++ has100 current peers: both time1/101 pass, memory ranks59/101 and2/101 are ignored below1024KB. Go has THREE exact peers; third #10246105,0.046s/1448KB gives caps0.062s/1665.20KB, admitting the single base0.031s/1288KB in BOTH metrics. No duplicate Go file is needed.
+
+Java has72 peers: base time8/73 passes but memory31/73 fails; unchanged compact time1/73 passes alone at732KB and provides fast coverage. Python has32 current-family peers (16CPython,16PyPy), so ordinary rank applies rather than sparse exact comparison; its single CPython base time3/33 passes alone at720KB. No duplicate Python file is needed.
+
+Rust has no current peer, but fallback includes TWO Rust1.25 results. Base time1/3 and compact3/3 both pass ordinary top10 with memory ignored below1024KB. The exact-compiler sparse rule does not apply to that older fallback. No star changes, invented empty ranks or qualitative reviews are needed; all sources retain Accepted evidence.
 
 ## Solutions
 

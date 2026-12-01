@@ -2,7 +2,7 @@
 
 [Timus 1796](https://acm.timus.ru/problem.aspx?space=1&num=1796) · dificultad 111 · math
 
-Problema original de Eugene Kurpilyansky (preparado por Egor Shchelkonogov), del Concurso Regional Escolar de Programación de los Urales 2010.
+Problema original de Eugene Kurpilyansky (preparado por Egor Shchelkonogov), del Concurso Regional de Programación por Equipos de los Urales 2010.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -13,16 +13,19 @@ Una maestra paga unas entradas con billetes de 10, 50, 100, 500, 1000 y
 si se quitara cualquier billete. Dados los billetes de cada tipo y el
 precio de la entrada, listar todos los números posibles de entradas.
 
+Tiempo límite:1.0 segundo. Memoria límite:64MB.
+
 ## Entrada
 
-Seis cantidades no negativas de billetes, del menor al mayor, y luego el
-precio. Todos los números son enteros no mayores que 1000, y el precio
-es positivo. Existe al menos una respuesta.
+La primera línea contiene seis cantidades no negativas, para denominaciones10,50,100,500,1000,5000, en ese orden; cada cantidad≤1000. La segunda línea contiene el precio entero entre1 y1000. Existe al menos una cantidad positiva de entradas factible, por lo que el pago no está vacío.
 
 ## Salida
 
-El número de respuestas posibles y luego las respuestas en orden
-creciente.
+Primera línea: número de respuestas. Segunda: todos los números de entradas factibles en orden estrictamente creciente, separados por espacios.
+
+## Evaluación
+
+El manifiesto compara tokens: deben coincidir cantidad, valores, orden y número de tokens. Espacios y saltos de línea pueden variar; signos, ceros iniciales y notación decimal no se normalizan numéricamente.
 
 ## Ejemplos
 
@@ -31,15 +34,15 @@ creciente.
 Entrada:
 
 ```
-0 2 0 0 0 0
-10
+0 0 2 0 0 0
+30
 ```
 
 Salida:
 
 ```
-5
-6 7 8 9 10
+3
+4 5 6
 ```
 
 ### Ejemplo 2
@@ -47,80 +50,44 @@ Salida:
 Entrada:
 
 ```
-1 2 0 0 0 0
-10
+3 1 0 0 0 0
+11
 ```
 
 Salida:
 
 ```
 1
-11
+7
 ```
 
 ## Solución
 
-Sea T la suma y s el menor billete entregado. Para k entradas el dinero
-debe alcanzar, k·price ≤ T. Sin cualquier billete no debe alcanzar, y
-el menor billete es el caso más difícil: si T − s es poco, también lo
-es la suma sin cualquier billete mayor. Así que T − s < k·price, y las
-respuestas son todos los k de ⌊(T − s)/price⌋ + 1 a ⌊T/price⌋.
-`O(answers)`, como mucho 5000.
+Sean T el total y s el menor billete realmente presente. Comprar k entradas requiere k·price≤T. Tras quitar cualquier billete debe faltar dinero; quitar el menor deja la mayor cantidad. Por tanto es necesario y suficiente T−s<k·price≤T: todos los enteros de floor((T−s)/price)+1 a floor(T/price), en orden. La desigualdad izquierda es estricta incluso si T−s es divisible por precio; denominaciones ausentes no pueden ser s.
 
-En el primer ejemplo T = 100 y s = 50: sin un billete 50 rublos no
-deben alcanzar, así que más de 5 entradas, y como mucho 10.
+Primer ejemplo propio T=200,s=100,precio30: gastos120,150,180 dan4,5,6 entradas. Segundo T=80,s=10,precio11: solo7. La garantía excluye pago vacío e intervalo vacío.
 
-Trampas:
+T≤1000·(10+50+100+500+1000+5000)=6660000 y entradas≤6660000; bastan32 bits con signo aunque varios fuentes usan64. Si A es el número de respuestas, A≤ceil(s/price)≤5000. Cada respuesta tiene hasta siete cifras;1000 billetes máximos con precio1 producen4995001..5000000,5000 respuestas de siete cifras y40005 bytes incluyendo cabecera/saltos.
 
-- el billete que se quita es el menor de los presentes, no el de 10
-  rublos en general;
-- con un billete de 5000 rublos y precio 1 hay 5000 respuestas en una
-  línea.
+Con anchura numérica acotada, O(A) de tablas significa leer siete números y escribir A respuestas; contando bytes físicos, O(I+D), entrada I y caracteres de salida D. Base C++ construye cadena, Go cadenas y unión, ambos Java StringBuilder y Rust base vector de cadenas más unión: O(A+D) de salida almacenada. Python guarda range constante pero print(*answers) materializa O(A) argumentos posicionales. Python y ambos Rust además conservan entrada completa O(I). C++ transmitido usa búferes auxiliares acotados; Rust compacto elimina colección de respuestas con BufWriter pero mantiene String O(I), solo su búfer adicional de salida es acotado excluyendo entrada. Los ocho programas siguen iguales.
 
-Las respuestas coinciden con una implementación aceptada independiente
-en 300 casos aleatorios con pocos y con muchos billetes.
+Pruebas independientes evalúan insuficiencia al quitar cada denominación presente, no solo fórmula del mínimo. En pequeño enumeran cada cantidad asequible y en grande usan búsqueda binaria sobre condiciones monótonas completas; cubren igualdades, suma máxima, espacios largos y salida máxima.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ lee con `scanf` en lugar de `std::cin` e
-imprime cada respuesta enseguida con `printf` en lugar de reunir antes
-hasta 5000 respuestas en un `std::string`, así que el programa prescinde
-de `iostream`: {1796_math_optimized.cpp}.
+C++ compacto usa scanf/printf inmediato en vez de formar cadena base, con memoria de salida acotada. Java compacto lee decimales desde System.in sin Scanner, conserva StringBuilder. Rust compacto toma siete valores del iterador y escribe BufWriter en vez de vector de cadenas; read_to_string permanece, entrada total no constante.
 
-La solución optimizada en Java lee los siete números cifra a cifra
-directamente desde `System.in` en lugar de crear un `Scanner`; las
-respuestas se siguen reuniendo en un `StringBuilder`:
-{1796_math_optimized.java}.
-
-La solución optimizada en Rust toma los siete números uno a uno del
-iterador de tokens en lugar de reunirlos en un vector, y escribe las
-respuestas con un `BufWriter` en lugar de crear un `String` para cada
-una de las hasta 5000 respuestas y unirlas: {1796_math_optimized.rs}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1796_math_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +71.68%; base: `1796_math.cpp`.
-
-- `1796_math_optimized.java`: reducción de tiempo +28.44%; reducción de
-  memoria +63.03%; base: `1796_math.java`.
-
-- `1796_math_optimized.rs`: reducción de tiempo -106.67%; reducción de
-  memoria +47.90%; base: `1796_math.rs`.
+Accepted conservados: C++ base#11304050,0.015s/452KB, compacto#11304279,0.015s/128KB (igual tiempo mostrado,71.68% menos memoria). Java base#11304051,0.109s/1980KB, compacto#11304331,0.078s/732KB (28.44% menos tiempo,63.03% menos memoria). Rust base#11304053,0.015s/476KB, compacto#11304332,0.031s/248KB (106.67% MÁS tiempo mostrado,47.90% menos memoria). Rust compacto es alternativa ligera, no aceleración medida. Son mediciones históricas, no regla separada30% ni garantía de repetir un tick. Bases/comentarios y vínculos de cada medida a sus bytes exactos se conservan.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
+Aplicar [criterios comunes](../../RATING_CRITERIA.md): primeros10 O15% para todas las familias; bajo1024KB solo tiempo. Con1–10 rivales exactos usar referencia prescrita y mayor tolerancia relativa/de un tick, excluyendo tiempos ajenos bajo0.015s. Observaciones de caché, no nueva consulta.
 
-- [1796_math.go](1796_math.go).
+C++ tiene100 rivales actuales: ambos tiempo1/101 pasan, memoria59/101 y2/101 ignorada bajo1024KB. Go tiene TRES exactos, tercero#10246105,0.046s/1448KB da límites0.062s/1665.20KB, base única0.031s/1288KB pasa AMBAS; sin duplicado Go.
+
+Java tiene72 rivales: base tiempo8/73 pasa pero memoria31/73 falla; compacto tiempo1/73 pasa solo tiempo con732KB y cubre Java rápido. Python tiene32 rivales de familia actual(16CPython,16PyPy), se aplica puesto ordinario y no referencia escasa exacta; única base CPython tiempo3/33 pasa con720KB, sin duplicado.
+
+Rust no tiene actual, ampliación histórica tiene DOS Rust1.25. Base tiempo1/3 y compacto3/3 pasan primeros10 ordinarios, ignorando memoria bajo1024KB; regla escasa EXACTA no aplica a esa ampliación. No se cambian estrellas ni inventan puestos vacíos/revisiones cualitativas; Accepted de todos conservados.
 
 ## Soluciones
 
