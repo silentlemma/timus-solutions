@@ -15,7 +15,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, the N two-letter entries, then the letter.
+The first line contains 1 ≤ N ≤ 1000. The next N lines each contain exactly two lowercase Latin letters; duplicates are allowed. The last line contains one lowercase Latin query letter.
 
 ## Output
 
@@ -33,22 +33,24 @@ The repository uses a semantic checker and accepts any output satisfying these c
 Input:
 
 ```
-6
-na
-no
-ni
-ki
-ka
-ku
-k
+7
+az
+aa
+ba
+ac
+aa
+zz
+za
+a
 ```
 
 Output:
 
 ```
-ka
-ki
-ku
+az
+aa
+ac
+aa
 ```
 
 ## Solution
@@ -63,6 +65,8 @@ Pitfalls:
 - the letter must be first: a match in the second place does not count
   (test 05).
 
+Filtering takes O(N) time for two-byte entries. The repository programs retain the dictionary or token references before the query, so their working storage is O(N), including a possible O(N) answer buffer. C++ optimized reserves its fixed maximum-capacity array; it is bounded by Nmax = 1000, not a streaming constant-space algorithm in variable dictionary size. Whole-input readers additionally retain O(I) input bytes, where I includes any whitespace. The scan itself needs O(1) extra state beyond retained input and output.
+
 ## Optimized solutions
 
 The optimized C++ solution keeps the two-letter entries in a local array
@@ -70,12 +74,7 @@ of three-byte C strings instead of `std::string`, reads them with
 `scanf("%2s")` and prints them with `puts`: 120 KB instead of 392 KB,
 with the same time.
 
-Every hieroglyph is two letters. The optimized Java solution keeps them
-in byte arrays filled from 256-byte blocks and writes the answer from
-one byte array, with no `Scanner` and no strings: 392 KB instead of
-1804 KB, with the same time. The optimized Rust solution keeps each
-hieroglyph as a pair of bytes and writes through a `BufWriter` with a
-small buffer: 0.015 s instead of 0.046 s and 196 KB instead of 236 KB.
+The optimized Java solution stores two-letter entries in byte arrays, reads 256-byte blocks and writes one answer array, without Scanner or dictionary strings. Its own Accepted #11303759 records 0.109 s / 392 KB, while the simple Java #11287558 records 0.093 s / 1804 KB: less memory and higher recorded time, not equal time. The optimized Rust stores byte pairs and uses a small BufWriter: 0.015 s / 196 KB versus 0.046 s / 236 KB. These are separate observed runs, not a guarantee of speedup on every execution.
 
 `1545_implementation_optimized.py`. Keep the dictionary filter and preserve its order and duplicate entries. Split raw bytes, match the one-letter prefix with startswith and join matching entries as bytes. No decoded dictionary or separate list of matched text strings is retained, but the token list, sliced references and joined answer still use O(N) storage because entries have length two. Time O(N). The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
@@ -83,11 +82,9 @@ Compared with `1545_implementation.py`: time 0.062 s → 0.14 s; memory 460 KB �
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1545_implementation_optimized.py`: time place 168/175, memory place 2/175 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The unchanged simple C++, Go and CPython files already provide qualifying coverage; Java and Rust use their distinct optimized files. The separate optimized Python Accepted used PyPy and remains marked because its recorded time misses the shared target, even though its memory is lower. With its memory below 1024 KB only time is compared. Preserve both meaningful Python implementations and do not substitute the faster base’s metrics onto the PyPy source.
 
 ## Solutions
 

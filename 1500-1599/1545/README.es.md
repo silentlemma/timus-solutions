@@ -16,7 +16,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, las N entradas de dos letras y luego la letra.
+Primero 1 ≤ N ≤ 1000. Las siguientes N líneas contienen exactamente dos letras latinas minúsculas; se permiten duplicados. La última línea contiene una letra latina minúscula de consulta.
 
 ## Salida
 
@@ -34,22 +34,24 @@ El repositorio usa un comprobador semántico y acepta cualquier salida que satis
 Entrada:
 
 ```
-6
-na
-no
-ni
-ki
-ka
-ku
-k
+7
+az
+aa
+ba
+ac
+aa
+zz
+za
+a
 ```
 
 Salida:
 
 ```
-ka
-ki
-ku
+az
+aa
+ac
+aa
 ```
 
 ## Solución
@@ -64,6 +66,8 @@ Detalles a tener en cuenta:
 - la letra debe ir primero: una coincidencia en el segundo lugar no
   cuenta (prueba 05).
 
+Filtrar entradas de dos bytes cuesta O(N). Los programas guardan el diccionario o referencias a tokens antes de la consulta, por lo que el almacenamiento es O(N), incluido un posible búfer de respuesta O(N). C++ optimizado reserva capacidad máxima Nmax = 1000; no es un algoritmo en flujo de espacio constante respecto al tamaño variable del diccionario. Los lectores de toda la entrada retienen además O(I) bytes, incluidos blancos. El recorrido solo añade O(1) estado aparte de entrada y salida retenidas.
+
 ## Soluciones optimizadas
 
 La solución optimizada en C++ guarda las entradas de dos letras en un
@@ -71,13 +75,7 @@ arreglo local de cadenas C de tres bytes en lugar de `std::string`,
 leídas con `scanf("%2s")` e impresas con `puts`: 120 KB en lugar de
 392 KB, con el mismo tiempo.
 
-Cada jeroglífico son dos letras. La solución optimizada en Java los
-guarda en arreglos de bytes llenados desde bloques de 256 bytes y
-escribe la respuesta desde un solo arreglo de bytes, sin `Scanner` ni
-cadenas: 392 KB en lugar de 1804 KB, con el mismo tiempo. La solución
-optimizada en Rust guarda cada jeroglífico como un par de bytes y
-escribe con un `BufWriter` de búfer pequeño: 0.015 s en lugar de 0.046 s
-y 196 KB en lugar de 236 KB.
+Java optimizado guarda pares en arrays de bytes, lee bloques de 256 bytes y escribe un array de respuesta, sin Scanner ni cadenas del diccionario. Su Accepted #11303759 registra 0.109 s / 392 KB, frente a 0.093 s / 1804 KB del sencillo #11287558: menor memoria y mayor tiempo registrado, no tiempo igual. Rust optimizado guarda pares y usa un BufWriter pequeño: 0.015 s / 196 KB frente a 0.046 s / 236 KB. Son ejecuciones observadas independientes, no una garantía de aceleración en cada ejecución.
 
 `1545_implementation_optimized.py`. Conserva el filtro del diccionario, su orden y duplicados. Divide bytes crudos, comprueba el prefijo de una letra con startswith y une coincidencias como bytes. No retiene un diccionario decodificado ni otra lista de textos coincidentes, pero tokens, referencias de la sección y respuesta unida siguen ocupando O(N), con entradas de dos letras. Tiempo O(N). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
@@ -85,11 +83,9 @@ Frente a `1545_implementation.py`: tiempo 0.062 s → 0.14 s; memoria 460 KB →
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1545_implementation_optimized.py`: puesto de tiempo 168/175 y de memoria 2/175 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Los sencillos C++, Go y CPython sin cambios ya cumplen; Java y Rust usan sus archivos optimizados distintos. El Python optimizado separado fue aceptado con PyPy y conserva el asterisco porque su tiempo no cumple el objetivo común, aunque use menos memoria. Por debajo de 1024 KB solo se compara tiempo. Se conservan ambos Python distintos y no se trasladan las métricas de la base más rápida al fuente PyPy.
 
 ## Soluciones
 
