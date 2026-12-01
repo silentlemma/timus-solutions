@@ -2,7 +2,7 @@
   "judging": "lines",
   "reference": "1200_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the quota cuts the free optimum" },
+    { "name": "01", "example": true, "note": "own prices and tight quota select two horns and four hooves" },
     { "name": "02", "note": "several best plans; the fewest horns, then the fewest hooves" },
     { "name": "03", "note": "both prices at -10000, so nothing is made" },
     { "name": "04", "note": "both prices at 10000 and the largest quota" },

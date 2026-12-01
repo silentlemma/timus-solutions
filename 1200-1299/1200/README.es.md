@@ -19,7 +19,7 @@ Límite de tiempo: 0.25 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`A` y `B`, y luego `K`.
+La primera línea contiene los precios A y B con dos decimales y −10000 ≤ A, B ≤ 10000. La siguiente contiene la capacidad entera K, 1 ≤ K ≤ 10000.
 
 ## Salida
 
@@ -32,15 +32,15 @@ El mayor beneficio con dos decimales y luego `x` e `y`.
 Entrada:
 
 ```
-34.20 61.70
-45
+7.40 9.60
+6
 ```
 
 Salida:
 
 ```
-1239.50
-16 29
+33.20
+2 4
 ```
 
 ## Solución
@@ -82,8 +82,9 @@ Accepted #11328690 (Rust 1.75 x64): **0.031 s / 240 KB**. Comparación archivada
 
 ## Evaluación
 
-Compara beneficio en kopeks exactos y ambos recuentos, incluido
-el desempate. El candidato Java real pasó 13 entradas del repositorio
+El modo del repositorio es `lines`: importan el orden de líneas y la escritura exacta de sus tokens; se normalizan los espacios dentro de cada línea. La primera línea contiene el beneficio con dos decimales; la segunda, x e y. Se comparan tokens de texto esperados, no beneficios numéricos con tolerancia.
+
+La verificación semántica histórica usó kopeks exactos y comprobó el desempate lexicográfico. El candidato Java real pasó 13 entradas del repositorio
 en Docker y tiene Accepted exacto. La implementación Python del método
 de candidatos constantes se contrastó con enumerar todos los puntos
 enteros de 8400 triángulos pequeños válidos, más 400 casos de capacidad
@@ -93,17 +94,7 @@ diagonal activa y vértices semienteros con ganancias iguales.
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
-
-- C++: base didáctica preferida `1200_math.cpp`; versión que cubre `1200_math.cpp`; puestos tiempo/memoria 1/2, registros de otros autores 54/54.
-
-- Go: base didáctica preferida `1200_math.go`; versión que cubre `1200_math.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
-
-- Java: base didáctica preferida `1200_math.java`; versión que cubre `1200_math_geometry.java`; puestos tiempo/memoria 1/1, registros de otros autores 3/3.
-
-- Python/PyPy: base didáctica preferida `1200_math.py`; versión que cubre `1200_math_geometry.py`; puestos tiempo/memoria 8/1, registros de otros autores 12/12.
-
-- Rust: base didáctica preferida `1200_math.rs`; versión que cubre `1200_math.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la auditoría guardada de fuentes exactas. Cumplen C++, Go, ambas Python y ambas Rust; Java se cubre con los candidatos constantes de `1200_math_geometry.java`. El barrido Java de 0.140 s / 2096 KB falla el umbral numérico y sigue didáctico sin estrella. Las bases aptas cubren su lenguaje sin copias idénticas. Bajo 1024 KB solo cuenta tiempo; Go con 1096 KB necesita ambas métricas y cumple la referencia frente a su único rival exacto. Python y Rust usan sus comparaciones de referencia exactas aplicables; muestras vacías históricas no establecen puestos. No hay admisión separada por primer puesto o mejora del 30%. Se conservan todos los Accepted y sus medidas emparejadas.
 
 ## Soluciones
 

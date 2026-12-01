@@ -19,7 +19,7 @@ Time limit: 0.25 seconds. Memory limit: 64 MB.
 
 ## Input
 
-`A` and `B`, then `K`.
+The first line contains the two prices A and B, each given to two decimal places in −10000 ≤ A, B ≤ 10000. The next line contains the integer capacity K, 1 ≤ K ≤ 10000.
 
 ## Output
 
@@ -32,15 +32,15 @@ The best profit to two decimals, then `x` and `y`.
 Input:
 
 ```
-34.20 61.70
-45
+7.40 9.60
+6
 ```
 
 Output:
 
 ```
-1239.50
-16 29
+33.20
+2 4
 ```
 
 ## Solution
@@ -84,8 +84,9 @@ Accepted #11328690 (Rust 1.75 x64): **0.031 s / 240 KB**. Archived comparison: `
 
 ## Checking
 
-Compare the profit in exact kopecks and both production counts;
-the lexicographic tie rule matters. The actual Java candidate passed
+Repository judging is `lines`: line order and exact token spelling within each line matter, while spaces within a line are normalized. The first line is the profit with two fractional digits; the second contains x and y. This checker compares expected text tokens, not numerical profits with a tolerance.
+
+Historical semantic verification used exact kopecks and checked the lexicographic tie rule. The actual Java candidate passed
 13 repository inputs in Docker and obtained an exact-source Accepted.
 The constant-candidate method's Python implementation was independently
 checked against every integer point on 8400 valid small triangles, plus
@@ -96,17 +97,7 @@ diagonal, and half-integer peaks giving equal profits.
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
-
-- C++: preferred teaching base `1200_math.cpp`; covering source `1200_math.cpp`; time/memory places 1/2, other-author entries 54/54.
-
-- Go: preferred teaching base `1200_math.go`; covering source `1200_math.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1200_math.java`; covering source `1200_math_geometry.java`; time/memory places 1/1, other-author entries 3/3.
-
-- Python/PyPy: preferred teaching base `1200_math.py`; covering source `1200_math_geometry.py`; time/memory places 8/1, other-author entries 12/12.
-
-- Rust: preferred teaching base `1200_math.rs`; covering source `1200_math.rs`; time/memory places 1/1, other-author entries 0/0.
+Apply the shared [rating criteria](../../RATING_CRITERIA.md) with the saved exact-source audit. C++, Go, both Python versions and both Rust versions qualify; Java uses the constant-candidate `1200_math_geometry.java` source. The Java scan at 0.140 s / 2096 KB misses the numerical target and remains an unstarred teaching source. Existing qualifying bases cover their families without duplicate files. Below 1024 KB compare time only; Go at 1096 KB requires both metrics and passes its one-rival exact-compiler reference comparison. The Python and Rust runs use their applicable exact-compiler reference comparisons; historical empty samples do not establish ranks. There is no separate first-place or 30%-gain admission rule. All Accepted IDs and paired measurements remain unchanged.
 
 ## Solutions
 
