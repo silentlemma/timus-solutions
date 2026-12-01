@@ -8,7 +8,7 @@ Original problem by Nick Durov, from the Northern Subregion of the ACM ICPC Nort
 
 ## Task
 
-`N ≤ 100` creatures have integer weights from 1 to 10000. Two of them
+`1 ≤ N ≤ 100` creatures have integer weights from 1 to 10000. Two of them
 can merge into one of weight `2·√(m₁·m₂)`, and merging goes on until one
 is left. Find the smallest possible final weight, with two digits after
 the point.
@@ -17,7 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then the `N` weights.
+Integer N with 1<=N<=100, followed by N integer weights in 1..10000.
 
 ## Output
 
@@ -73,6 +73,16 @@ weights are rooted the most often, and the chain from the heaviest down
 does exactly that, giving the largest weights the deepest positions.
 Sorting and one pass: `O(N log N)`.
 
+The simple programs retain N weights: O(N) storage. Python also
+keeps parsed tokens and sorting copies; Rust keeps I input bytes
+and stable-sort workspace. Their total space is O(N+I), with O(N)
+sorting workspace included; the other native bases need O(N) words.
+The scalar fold itself uses O(1) extra space. Optimized C++ reserves
+100 integers independently of N and adds a logarithmic sort stack.
+Both Java files use primitive Arrays.sort(int[]) in Java 8: typical
+O(N log N), conservative O(N²) worst case; the table states that
+worst case. All other sorts here have O(N log N) worst-case time.
+
 Pitfalls:
 
 - with one creature, its weight is the answer;
@@ -104,13 +114,28 @@ Compared with `1161_greedy.rs`: time 0.015 s → 0.046 s; memory 248 KB → 104 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md), with
+no separate first-place or 30% improvement admission rule. Exclude
+rival times below 0.015 s; floor only our time for comparison.
+Below 1024 KB only time matters; otherwise compare both metrics.
+Ordinary ranks or the exact-version small-cohort override apply.
 
-`1161_greedy_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+Rust has no eligible rivals even after considering all versions.
+Its numerical result is unknown, not a measured failure. The saved
+model-assisted review with manual adjudication applies separately
+to the simple Rust source; it is not an independent proof of every
+source or a numerical ranking for the optimized variant.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The source-bound cache confirms both C++ sources, Python and
+optimized Java by ordinary time ranks; Go passes the one-rival
+comparison in both metrics. Simple Java remains a teaching version
+without an optimization marker despite missing its target. Paired
+Rust measurements above remain historical observations, not an
+alternate admission criterion.
 
 ## Solutions
+
+The earlier qualitative approval of `1161_greedy.rs` has been individually revalidated against `1161_greedy_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -118,7 +143,7 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1161_greedy.cpp](1161_greedy.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.015 s | 216 KB | 11281794 |
 | [1161_greedy.go](1161_greedy.go) | Go 1.14 x64 | greedy | O(N log N) | AC | 0.031 s | 1096 KB | 11281809 |
-| [1161_greedy.java](1161_greedy.java) | Java 1.8 | greedy | O(N log N) | AC | 0.140 s | 1912 KB | 11281833 |
+| [1161_greedy.java](1161_greedy.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.140 s | 1912 KB | 11281833 |
 | [1161_greedy.py](1161_greedy.py) | Python 3.12 x64 | greedy | O(N log N) | AC | 0.078 s | 364 KB | 11281821 |
 | [1161_greedy.rs](1161_greedy.rs) | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.015 s | 248 KB | 11281889 |
 
@@ -127,7 +152,10 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1161_greedy_optimized.cpp](1161_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.015 s | 136 KB | 11303573 |
-| [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N log N) | AC | 0.093 s | 444 KB | 11303959 |
+| [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.093 s | 444 KB | 11303959 |
 | [1161_greedy_optimized.rs](1161_greedy_optimized.rs) \* | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.046 s | 104 KB | 11325086 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* The existing optimized Rust marker concerns an unknown numerical
+target. With 104 KB only time would be compared if eligible rivals
+were available. Shared policy does not automatically change a
+marker for an unknown result or a saved review of the simple source.

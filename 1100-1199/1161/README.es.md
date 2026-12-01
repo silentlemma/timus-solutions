@@ -8,7 +8,7 @@ Problema original de Nick Durov, de la subregión norte del concurso regional AC
 
 ## Tarea
 
-`N ≤ 100` criaturas tienen pesos enteros de 1 a 10000. Dos de ellas
+`1 ≤ N ≤ 100` criaturas tienen pesos enteros de 1 a 10000. Dos de ellas
 pueden fusionarse en una de peso `2·√(m₁·m₂)`, y las fusiones siguen
 hasta que queda una. Halla el menor peso final posible, con dos cifras
 decimales.
@@ -17,7 +17,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego los `N` pesos.
+Entero N con 1<=N<=100, seguido de N pesos enteros en 1..10000.
 
 ## Salida
 
@@ -74,6 +74,15 @@ cadena desde el más pesado hacia abajo hace justo eso, dando a los pesos
 mayores las posiciones más profundas. Ordenar y una pasada:
 `O(N log N)`.
 
+Las bases guardan N pesos: O(N). Python conserva tokens y copias
+de ordenación; Rust I bytes de entrada y espacio de orden estable.
+Total O(N+I), incluido O(N) temporal; las otras bases nativas usan
+O(N) palabras. El acumulador solo añade O(1). C++ optimizado reserva
+100 enteros independientemente de N y pila logarítmica de ordenación.
+Ambos Java usan Arrays.sort(int[]) primitivo de Java 8: típico
+O(N log N), peor caso conservador O(N²), indicado en la tabla. Las
+otras ordenaciones tienen tiempo O(N log N) en el peor caso.
+
 Detalles a tener en cuenta:
 
 - con una sola criatura, su peso es la respuesta;
@@ -85,6 +94,8 @@ Las respuestas se compararon con probar todos los órdenes de fusión en 150
 colonias aleatorias de hasta siete criaturas.
 
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1161_greedy.rs` se ha revalidado individualmente frente a `1161_greedy_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 La solución optimizada en C++ guarda los a lo sumo 100 pesos en un
 arreglo de tamaño fijo en lugar de un `vector`, así que no reserva
@@ -107,11 +118,23 @@ Frente a `1161_greedy.rs`: tiempo 0.015 s → 0.046 s; memoria 248 KB → 104 KB
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md), sin
+primer puesto separado ni admisión por mejora del 30%. Se excluyen
+tiempos rivales bajo 0,015 s; solo el nuestro tiene suelo comparativo.
+Bajo 1024 KB solo cuenta tiempo, de lo contrario ambas métricas.
+Se usan puestos ordinarios o comparación pequeña de versión exacta.
 
-`1161_greedy_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+Rust carece de rivales elegibles incluso ampliando versiones: su
+resultado numérico es desconocido, no fallo medido. La revisión
+guardada asistida por modelo y adjudicación manual corresponde
+por separado al Rust simple; no es prueba independiente de cada
+fuente ni ranking numérico de la variante optimizada.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La caché ligada a fuentes confirma ambos C++, Python y Java
+optimizado por puestos temporales ordinarios. Go cumple ambas
+métricas frente a un rival. Java simple permanece didáctico sin
+marcador aunque falle la meta. Las medidas Rust pareadas de arriba
+son observaciones históricas, no otra vía de admisión.
 
 ## Soluciones
 
@@ -121,7 +144,7 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1161_greedy.cpp](1161_greedy.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.015 s | 216 KB | 11281794 |
 | [1161_greedy.go](1161_greedy.go) | Go 1.14 x64 | greedy | O(N log N) | AC | 0.031 s | 1096 KB | 11281809 |
-| [1161_greedy.java](1161_greedy.java) | Java 1.8 | greedy | O(N log N) | AC | 0.140 s | 1912 KB | 11281833 |
+| [1161_greedy.java](1161_greedy.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.140 s | 1912 KB | 11281833 |
 | [1161_greedy.py](1161_greedy.py) | Python 3.12 x64 | greedy | O(N log N) | AC | 0.078 s | 364 KB | 11281821 |
 | [1161_greedy.rs](1161_greedy.rs) | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.015 s | 248 KB | 11281889 |
 
@@ -130,7 +153,10 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1161_greedy_optimized.cpp](1161_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.015 s | 136 KB | 11303573 |
-| [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N log N) | AC | 0.093 s | 444 KB | 11303959 |
+| [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.093 s | 444 KB | 11303959 |
 | [1161_greedy_optimized.rs](1161_greedy_optimized.rs) \* | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.046 s | 104 KB | 11325086 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* El marcador Rust optimizado existente corresponde a meta numérica
+desconocida. Con 104 KB solo contaría tiempo si hubiera rivales. La
+política no cambia automáticamente el marcador por resultado
+desconocido o revisión guardada de la base.
