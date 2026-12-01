@@ -2,7 +2,7 @@
 
 [Timus 2035](https://acm.timus.ru/problem.aspx?space=1&num=2035) · dificultad 78 · math
 
-Problema original de Kirill Borozdin, del Concurso Regional Escolar de Programación de los Urales 2014.
+Problema original de Kirill Borozdin, del Concurso Regional de Programación por Equipos de los Urales 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -29,20 +29,22 @@ acepta si no existe ninguna pareja. Se acepta cualquier pareja válida.
 ## Ejemplos
 
 ```
-2 7 5
+6 11 13
 ```
 
 ```
-2 3
+4 9
 ```
 
 ```
-9 15 100
+8 14 25
 ```
 
 ```
 Impossible
 ```
+
+En el primer ejemplo, 4+9=13 respeta las cotas 6 y 11; el código voraz puede imprimir 6 7, también válido. En el segundo, la capacidad conjunta es solo 8+14=22, menor que 25, por lo que no existe pareja.
 
 ## Solución
 
@@ -71,13 +73,9 @@ mismo tiempo.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
 
-`2035_math_optimized.py`: puesto de tiempo 47/54 y de memoria 1/54 en esta muestra comparable.
-
-`2035_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La base CPython #11293171 (0.078 s / 436 KB), tiempo 1/54, ya cubre Python. El distinto PyPy #11324848 (0.140 s / 200 KB) tiene tiempo histórico 47/54 y memoria 1/54; memoria exenta, su tiempo incumple diez primeros y el límite del 15% superior, 9. Se conserva su asterisco. Son intérpretes distintos: las observaciones emparejadas anteriores no aíslan el efecto de omitir la finalización. C++ base/optimizado tienen tiempo 1/140 con memorias 400/100 KB exentas. Java #11303531 (0.109 s / 492 KB) tiene tiempo 35/276 dentro del límite del 15%, 42, con memoria exenta. Go #11293168 (0.046 s / 1088 KB) tiene tres rivales exactos Go 1.14: se elige el tercero #10942660 (0.312 s / 1196 KB); límites obligatorios 0.35880 s y 1375.40 KB, ambos cumplidos. Rust no tiene rivales actuales y recurre explícitamente a cinco antiguos: uno Rust 1.25, uno 1.45, dos 1.58 y uno 1.9. Base #11293174 (0.031 s / 228 KB), tiempo 5/6, y optimizado #11324857 (0.046 s / 68 KB), tiempo 6/6, cumplen diez primeros ordinarios con memoria exenta. Los compiladores antiguos no crean referencia de versión exacta. Se conservan las cinco bases, sus mediciones vinculadas a fuentes y las comparaciones históricas emparejadas.
 
 ## Soluciones
 

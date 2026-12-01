@@ -3,8 +3,8 @@
   "checker": "checker.py",
   "reference": "2035_math.cpp",
   "cases": [
-    { "name": "001", "example": true, "note": "feasible example with several valid ways to split the total" },
-    { "name": "002", "example": true, "note": "impossible example whose total exceeds the combined bounds" },
+    { "name": "001", "example": true, "note": "own feasible bounds6,11,total13:4,9 is valid as is greedy6,7" },
+    { "name": "002", "example": true, "note": "own impossible bounds8,14,total25 exceed combined capacity22" },
     { "name": "003", "note": "all three input values are zero so the zero pair is valid" },
     { "name": "004", "note": "zero total with only the second bound positive still requires the zero pair" },
     { "name": "005", "note": "zero total with only the first bound positive still requires the zero pair" },

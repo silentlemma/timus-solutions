@@ -2,7 +2,7 @@
 
 [Timus 2035](https://acm.timus.ru/problem.aspx?space=1&num=2035) · difficulty 78 · math
 
-Original problem by Kirill Borozdin, from the Ural Regional School Programming Contest 2014.
+Original problem by Kirill Borozdin, from the Ural Regional Team Programming Contest 2014.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -29,20 +29,22 @@ only when no pair exists. Any valid pair is accepted.
 ## Examples
 
 ```
-2 7 5
+6 11 13
 ```
 
 ```
-2 3
+4 9
 ```
 
 ```
-9 15 100
+8 14 25
 ```
 
 ```
 Impossible
 ```
+
+The first example allows 4+9=13 within bounds 6 and 11; the greedy code may instead print 6 7, which is equally valid. In the second, the combined capacity is only 8+14=22, below 25, so no pair exists.
 
 ## Solution
 
@@ -71,13 +73,9 @@ time.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule.
 
-`2035_math_optimized.py`: time place 47/54, memory place 1/54 in this comparable sample.
-
-`2035_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The simple CPython #11293171 (0.078 s / 436 KB), time 1/54, already closes Python. The distinct PyPy #11324848 (0.140 s / 200 KB) has historical time 47/54 and memory 1/54; memory is waived, and its time misses both top ten and the top-15% limit 9. Retain its asterisk. These are different interpreters, so the paired observations above do not isolate the effect of skipping finalization. C++ base/optimized both have time 1/140 with memories 400/100 KB waived. Java #11303531 (0.109 s / 492 KB) has time 35/276 within the top-15% limit 42, with memory waived. Go #11293168 (0.046 s / 1088 KB) has three exact Go 1.14 rivals: select the third #10942660 (0.312 s / 1196 KB); mandatory limits are 0.35880 s and 1375.40 KB, both satisfied. Rust has zero current-version rivals and explicitly falls back to five old rivals (Rust 1.25: one, 1.45: one, 1.58: two, 1.9: one). Base #11293174 (0.031 s / 228 KB), time 5/6, and optimized #11324857 (0.046 s / 68 KB), time 6/6, both qualify by ordinary top-ten ranking with memory waived. The old compilers do not invent an exact-version reference. Keep all five simple implementations; their source-bound measurements and the historical paired comparisons remain unchanged.
 
 ## Solutions
 
