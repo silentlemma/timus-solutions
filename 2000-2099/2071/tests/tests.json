@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "2071_bitmask_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own repeated overlapping pairs require four pourings and distinct input-order IDs" },
     { "name": "02", "note": "a single glass of all three juices" },
     { "name": "03", "note": "all seven cocktails" },
     { "name": "04", "note": "two cocktails with nothing in common" },

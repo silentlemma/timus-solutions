@@ -16,11 +16,11 @@ n（1 ≤ n ≤ 10⁵），然后 n 行，每行是 A、B、P、AB、AP、BP、A
 
 ## 输出
 
-最少倒入次数，然后按排列顺序输出杯子编号。任何最优排列都可接受。
+第一行输出最少倒入次数，第二行输出所有 n 个杯子编号按摆放顺序的一个排列。杯子按输入顺序编号1至 n；相同鸡尾酒也有不同编号。接受任意最优排列。
 
 ## 评测方式
 
-检查器比较倒入次数，并重新计算输出的排列所需的倒入次数。
+本地检查器对完整输出分词，要求一个次数及恰好 n 个无符号十进制下标，验证其为1..n排列，再统计三种果汁的连续段。次数与重算代价都必须等于参考最优值，排列本身可与参考不同。不精确比较输出空白。
 
 ## 样例
 
@@ -29,17 +29,19 @@ n（1 ≤ n ≤ 10⁵），然后 n 行，每行是 A、B、P、AB、AP、BP、A
 输入：
 
 ```
-3
-A
-B
-ABP
+5
+BP
+AB
+AP
+BP
+AB
 ```
 
 输出：
 
 ```
-3
-1 3 2
+4
+2 5 3 1 4
 ```
 
 ## 解法
@@ -48,7 +50,9 @@ ABP
 
 用子集 DP 确定顺序：best[S][last] 表示由集合 S 中的鸡尾酒组成、以 last 结尾的一排所需的最少倒入次数。在后面接上鸡尾酒 k 的代价是 k 中 last 没有的果汁数，即 popcount(k & ~last)。答案是全集下对 last 取最小，记录的前驱给出顺序。七种鸡尾酒时只有 2⁷ · 7 · 7 步，所以总工作量是读入和输出的 O(n)。
 
-样例中顺序 B、ABP、A 需要三次倒入：每种果汁一段。
+所有基础实现按类型保存 n 个杯子编号及 DP 代价／前驱，辅助空间 O(n+C*2^C) 个机器字，C=7个非空鸡尾酒。基础 Python、Rust 还保存输入文本，基础 Go、Java、Python、Rust 构造完整十进制输出或其片段。若输入／输出字符长度为 I、W，保留缓冲区还计 O(I+W)。DP 时间 O(I+W+C^2*2^C)。规范输入每杯1–3字母、编号至多六位，I,W=O(n)，因此时间和空间均 O(n)。部分数组的零位填充仅影响常数。
+
+自编例编号2,5,3,1,4对应 AB,AB,AP,BP,BP：苹果一段、香蕉两段、菠萝一段，共四次。三种配对都存在，无法让每种果汁各仅一段，因此三次不够。
 
 ## 优化解法
 
@@ -76,28 +80,36 @@ C++ 子集动态规划版本分块读写，并在一个数组中按鸡尾酒种�
 
 Accepted #11328669 (Python 3.12 x64): **0.093 s / 1428 KB**. 历史对照: `2071_bitmask_dp_optimized.py` (Python 3.12 x64) — 0.109 s / 1408 KB (#11317276).
 
+## 语言说明
+
+基础 C++ 用分类 vector；Go 用切片和合并数字字符串；Java 用装箱下标列表及 StringBuilder；Python 整体分词并生成完整排列；Rust 保留输入及数字字符串。缓冲 C++、Go、Java、Rust 每杯用一个32位链接并流式输出。两个优化 Python 都按类型用 array("I") 紧凑下标，每512项分块输出，不是逐杯链接。较早 Python DP 用 bytearray，新实现用列表及掩码位计数缓存。代价至多21、前驱至多7，一个字节足够。排列枚举 C++ 在 k<=7个类型时，时间 O(n+k!*k)、空间 O(n+k)。保留全部五个教学文件和不同替代实现。
+
+当前收录及标记遵循统一[评级规则](../../RATING_CRITERIA.md)：所有语言所需指标均前十或前15%。低于1024 KB 仅查时间，否则查两项。精确编译器对手1–10个时，用 min(3,count) 参考替代名次，允许15%，时间至少容许一个显示刻度；上限取较大而非相加。外部提交低于0.015秒先排除，再计数／选择编译器和比较内存；仅我方时间按0.015秒下限比较。优先当前编译器，无对手时明确记录同语言历史回退。不再要求其他语言第一，也不按30%改善收录。
+
+当前缓存覆盖：缓冲 C++516 KB时间1/38通过；基础420 KB时间35/38、枚举560 KB时间27/38失败，仅枚举行保留原星号。Go没有当前1.14对手，只有一个历史 Go1.3，明确回退同语言历史普通名次。基础8040 KB两项1/2、2/2按前十通过，优化1288 KB两项1/2通过。基础 Java8836 KB两项4/15、8/15按前十通过；优化832 KB仅时间4/15通过。七个精确 CPython3.12 对手选第三个 #11124278（0.093秒／17240 KB），上限0.109秒／19826.00 KB。基础0.171秒／16872 KB时间失败；旧0.109秒／1408 KB与新0.093秒／1428 KB都须检查两项且通过，因为内存均不少于1024 KB。一个精确 Rust1.75 #11108334（0.046秒／8388 KB）上限0.062秒／9646.20 KB：基础0.046秒／7676 KB两项通过，优化0.046秒／584 KB仅查时间通过。合格基础无需复制。保留 Accepted 配对指标；Python一个刻度差不能隔离列表或 os._exit效果。
+
 ## 解答
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [2071_bitmask_dp.cpp](2071_bitmask_dp.cpp) | G++ 13.2 x64 | bitmask, dp | O(n) | AC | 0.078 s | 420 KB | 11318364 |
-| [2071_bitmask_dp.go](2071_bitmask_dp.go) | Go 1.14 x64 | bitmask, dp | O(n) | AC | 0.031 s | 8040 KB | 11322036 |
-| [2071_bitmask_dp.java](2071_bitmask_dp.java) | Java 1.8 | bitmask, dp | O(n) | AC | 0.14 s | 8836 KB | 11318369 |
-| [2071_bitmask_dp.py](2071_bitmask_dp.py) | Python 3.12 x64 | bitmask, dp | O(n) | AC | 0.171 s | 16872 KB | 11322037 |
-| [2071_bitmask_dp.rs](2071_bitmask_dp.rs) | Rust 1.75 x64 | bitmask, dp | O(n) | AC | 0.046 s | 7676 KB | 11318371 |
+| [2071_bitmask_dp.cpp](2071_bitmask_dp.cpp) | G++ 13.2 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.078 s | 420 KB | 11318364 |
+| [2071_bitmask_dp.go](2071_bitmask_dp.go) | Go 1.14 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.031 s | 8040 KB | 11322036 |
+| [2071_bitmask_dp.java](2071_bitmask_dp.java) | Java 1.8 | bitmask, dp | O(n) time; O(n) space | AC | 0.14 s | 8836 KB | 11318369 |
+| [2071_bitmask_dp.py](2071_bitmask_dp.py) | Python 3.12 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.171 s | 16872 KB | 11322037 |
+| [2071_bitmask_dp.rs](2071_bitmask_dp.rs) | Rust 1.75 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.046 s | 7676 KB | 11318371 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [2071_bruteforce.cpp](2071_bruteforce.cpp) \* | G++ 13.2 x64 | bruteforce | O(n) | AC | 0.046 s | 560 KB | 11317118 |
-| [2071_bitmask_dp_optimized.go](2071_bitmask_dp_optimized.go) | Go 1.14 x64 | bitmask, dp | O(n) | AC | 0.031 s | 1288 KB | 11317277 |
-| [2071_bitmask_dp_optimized.java](2071_bitmask_dp_optimized.java) | Java 1.8 | bitmask, dp | O(n) | AC | 0.125 s | 832 KB | 11317279 |
-| [2071_bitmask_dp_optimized.py](2071_bitmask_dp_optimized.py) | Python 3.12 x64 | bitmask, dp | O(n) | AC | 0.109 s | 1408 KB | 11317276 |
-| [2071_bitmask_dp_optimized.rs](2071_bitmask_dp_optimized.rs) | Rust 1.75 x64 | bitmask, dp | O(n) | AC | 0.046 s | 584 KB | 11317274 |
-| [2071_bitmask_dp_optimized.cpp](2071_bitmask_dp_optimized.cpp) | G++ 13.2 x64 | bitmask, dp | O(n) | AC | 0.015 s | 516 KB | 11321988 |
-| [2071_bitmask_dp_implementation_optimized.py](2071_bitmask_dp_implementation_optimized.py) | Python 3.12 x64 | bitmask, dp, implementation | O(n) | AC | 0.093 s | 1428 KB | 11328669 |
+| [2071_bruteforce.cpp](2071_bruteforce.cpp) \* | G++ 13.2 x64 | bruteforce | O(n) time; O(n) space | AC | 0.046 s | 560 KB | 11317118 |
+| [2071_bitmask_dp_optimized.go](2071_bitmask_dp_optimized.go) | Go 1.14 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.031 s | 1288 KB | 11317277 |
+| [2071_bitmask_dp_optimized.java](2071_bitmask_dp_optimized.java) | Java 1.8 | bitmask, dp | O(n) time; O(n) space | AC | 0.125 s | 832 KB | 11317279 |
+| [2071_bitmask_dp_optimized.py](2071_bitmask_dp_optimized.py) | Python 3.12 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.109 s | 1408 KB | 11317276 |
+| [2071_bitmask_dp_optimized.rs](2071_bitmask_dp_optimized.rs) | Rust 1.75 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.046 s | 584 KB | 11317274 |
+| [2071_bitmask_dp_optimized.cpp](2071_bitmask_dp_optimized.cpp) | G++ 13.2 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.015 s | 516 KB | 11321988 |
+| [2071_bitmask_dp_implementation_optimized.py](2071_bitmask_dp_implementation_optimized.py) | Python 3.12 x64 | bitmask, dp, implementation | O(n) time; O(n) space | AC | 0.093 s | 1428 KB | 11328669 |
 
 \* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。

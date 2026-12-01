@@ -22,13 +22,11 @@ n, 1 ≤ n ≤ 10⁵, y después n líneas, cada una A, B, P, AB, AP, BP o ABP.
 
 ## Salida
 
-El menor número de vertidos y después los números de los vasos en el
-orden de la fila. Se acepta cualquier orden óptimo.
+Primera línea: mínimo número de vertidos. Segunda: una permutación de los n números de vaso en orden de la fila. Los vasos se numeran de 1 a n en ORDEN DE ENTRADA; pedidos iguales conservan números distintos. Se acepta cualquier orden óptimo.
 
 ## Evaluación
 
-Un comprobador compara el número de vertidos y recuenta los vertidos que
-necesita el orden impreso.
+El comprobador local separa toda la salida en tokens, exige una cantidad y exactamente n índices decimales sin signo, verifica la permutación 1..n y recuenta los tramos de los tres zumos. Cantidad y coste real deben igualar el óptimo de referencia; la permutación puede ser distinta. No compara espacios exactamente.
 
 ## Ejemplos
 
@@ -37,17 +35,19 @@ necesita el orden impreso.
 Entrada:
 
 ```
-3
-A
-B
-ABP
+5
+BP
+AB
+AP
+BP
+AB
 ```
 
 Salida:
 
 ```
-3
-1 3 2
+4
+2 5 3 1 4
 ```
 
 ## Solución
@@ -67,8 +67,9 @@ conjunto completo, y los predecesores guardados dan el orden. Con siete
 cócteles son 2⁷ · 7 · 7 pasos, así que el trabajo es O(n) para leer e
 imprimir.
 
-En el ejemplo el orden B, ABP, A necesita tres vertidos: un tramo por
-zumo.
+Toda base guarda n índices por tipo y costes/predecesores DP: espacio auxiliar O(n+C*2^C) palabras máquina, C=7 tipos no vacíos. Python y Rust base guardan también texto de entrada; Go, Java, Python y Rust base forman toda la salida decimal o sus partes. Si I y W miden caracteres de entrada/salida, incluir O(I+W) de buffers retenidos. Tiempo DP O(I+W+C^2*2^C). Con pedidos de 1–3 letras y números de hasta seis cifras, I,W=O(n): tiempo y espacio O(n). El bit cero sin usar en algunos arreglos cambia solo constantes.
+
+En el ejemplo propio, índices 2,5,3,1,4 dan AB,AB,AP,BP,BP: manzana un tramo, plátano dos y piña uno, cuatro vertidos. Están los tres tipos de parejas; ningún orden deja un solo tramo de cada zumo, así que tres vertidos son imposibles.
 
 ## Soluciones optimizadas
 
@@ -96,28 +97,36 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 Accepted #11328669 (Python 3.12 x64): **0.093 s / 1428 KB**. Comparación archivada: `2071_bitmask_dp_optimized.py` (Python 3.12 x64) — 0.109 s / 1408 KB (#11317276).
 
+## Notas por lenguaje
+
+C++ base usa vectores por tipo; Go, slices y cadenas decimales unidas; Java, listas de índices boxed y StringBuilder; Python tokeniza toda la entrada y construye la permutación; Rust retiene texto y cadenas decimales. C++, Go, Java y Rust con buffers guardan un enlace de 32 bits por vaso y escriben en flujo. Ambos Python optimizados usan índices compactos array("I") por tipo y bloques de 512, no enlaces. La DP Python anterior usa bytearrays y la nueva, listas y recuentos de bits cacheados. Costes a lo sumo 21 y predecesores a lo sumo 7 caben en un byte. C++ por permutaciones usa tiempo O(n+k!*k) y espacio O(n+k), k<=7. Se conservan las cinco bases y alternativas distintas.
+
+Se aplican los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior en todas las métricas requeridas y familias. Bajo 1024 KB solo tiempo; en otro caso ambas. Con 1–10 rivales del compilador exacto se sustituyen puestos por referencia min(3,count), margen 15% y al menos un tick mostrado para tiempo; se toma el mayor límite, no su suma. Se excluyen resultados AJENOS inferiores a 0.015 s antes de contar/elegir compiladores y comparar memoria; solo NUESTRO tiempo se limita inferiormente a 0.015 s. Compiladores actuales primero; sin rivales se registra recurso al mismo lenguaje histórico. Ni primer puesto separado ni mejora 30% son ya admisión.
+
+Cobertura guardada actual: C++ buffered 516 KB cumple tiempo 1/38; base 420 KB tiempo 35/38 y fuerza bruta 560 KB tiempo 27/38 fallan, solo la fila bruta conserva su asterisco. Go tiene CERO rivales actuales 1.14 y UN histórico Go 1.3: recurso explícito al mismo lenguaje, puestos ordinarios. Base 8040 KB cumple AMBAS 1/2 y 2/2 por top 10; optimizado 1288 KB ambas 1/2. Java base 8836 KB cumple AMBAS 4/15 y 8/15 por top 10; optimizado 832 KB SOLO TIEMPO 4/15. SIETE rivales exactos CPython 3.12 eligen TERCERO #11124278 (0.093 s /17240 KB), límites 0.109 s /19826.00 KB. Base 0.171 s /16872 KB falla tiempo; antiguo 0.109 s /1408 KB y nuevo 0.093 s /1428 KB cumplen AMBAS porque las dos memorias son al menos 1024 KB. UN rival exacto Rust 1.75 #11108334 (0.046 s /8388 KB) da límites 0.062 s /9646.20 KB: base 0.046 s /7676 KB cumple AMBAS, optimizado 0.046 s /584 KB SOLO TIEMPO. Bases adecuadas cubren sin duplicación. Mantener parejas Accepted; un tick Python no aísla listas ni os._exit.
+
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [2071_bitmask_dp.cpp](2071_bitmask_dp.cpp) | G++ 13.2 x64 | bitmask, dp | O(n) | AC | 0.078 s | 420 KB | 11318364 |
-| [2071_bitmask_dp.go](2071_bitmask_dp.go) | Go 1.14 x64 | bitmask, dp | O(n) | AC | 0.031 s | 8040 KB | 11322036 |
-| [2071_bitmask_dp.java](2071_bitmask_dp.java) | Java 1.8 | bitmask, dp | O(n) | AC | 0.14 s | 8836 KB | 11318369 |
-| [2071_bitmask_dp.py](2071_bitmask_dp.py) | Python 3.12 x64 | bitmask, dp | O(n) | AC | 0.171 s | 16872 KB | 11322037 |
-| [2071_bitmask_dp.rs](2071_bitmask_dp.rs) | Rust 1.75 x64 | bitmask, dp | O(n) | AC | 0.046 s | 7676 KB | 11318371 |
+| [2071_bitmask_dp.cpp](2071_bitmask_dp.cpp) | G++ 13.2 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.078 s | 420 KB | 11318364 |
+| [2071_bitmask_dp.go](2071_bitmask_dp.go) | Go 1.14 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.031 s | 8040 KB | 11322036 |
+| [2071_bitmask_dp.java](2071_bitmask_dp.java) | Java 1.8 | bitmask, dp | O(n) time; O(n) space | AC | 0.14 s | 8836 KB | 11318369 |
+| [2071_bitmask_dp.py](2071_bitmask_dp.py) | Python 3.12 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.171 s | 16872 KB | 11322037 |
+| [2071_bitmask_dp.rs](2071_bitmask_dp.rs) | Rust 1.75 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.046 s | 7676 KB | 11318371 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [2071_bruteforce.cpp](2071_bruteforce.cpp) \* | G++ 13.2 x64 | bruteforce | O(n) | AC | 0.046 s | 560 KB | 11317118 |
-| [2071_bitmask_dp_optimized.go](2071_bitmask_dp_optimized.go) | Go 1.14 x64 | bitmask, dp | O(n) | AC | 0.031 s | 1288 KB | 11317277 |
-| [2071_bitmask_dp_optimized.java](2071_bitmask_dp_optimized.java) | Java 1.8 | bitmask, dp | O(n) | AC | 0.125 s | 832 KB | 11317279 |
-| [2071_bitmask_dp_optimized.py](2071_bitmask_dp_optimized.py) | Python 3.12 x64 | bitmask, dp | O(n) | AC | 0.109 s | 1408 KB | 11317276 |
-| [2071_bitmask_dp_optimized.rs](2071_bitmask_dp_optimized.rs) | Rust 1.75 x64 | bitmask, dp | O(n) | AC | 0.046 s | 584 KB | 11317274 |
-| [2071_bitmask_dp_optimized.cpp](2071_bitmask_dp_optimized.cpp) | G++ 13.2 x64 | bitmask, dp | O(n) | AC | 0.015 s | 516 KB | 11321988 |
-| [2071_bitmask_dp_implementation_optimized.py](2071_bitmask_dp_implementation_optimized.py) | Python 3.12 x64 | bitmask, dp, implementation | O(n) | AC | 0.093 s | 1428 KB | 11328669 |
+| [2071_bruteforce.cpp](2071_bruteforce.cpp) \* | G++ 13.2 x64 | bruteforce | O(n) time; O(n) space | AC | 0.046 s | 560 KB | 11317118 |
+| [2071_bitmask_dp_optimized.go](2071_bitmask_dp_optimized.go) | Go 1.14 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.031 s | 1288 KB | 11317277 |
+| [2071_bitmask_dp_optimized.java](2071_bitmask_dp_optimized.java) | Java 1.8 | bitmask, dp | O(n) time; O(n) space | AC | 0.125 s | 832 KB | 11317279 |
+| [2071_bitmask_dp_optimized.py](2071_bitmask_dp_optimized.py) | Python 3.12 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.109 s | 1408 KB | 11317276 |
+| [2071_bitmask_dp_optimized.rs](2071_bitmask_dp_optimized.rs) | Rust 1.75 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.046 s | 584 KB | 11317274 |
+| [2071_bitmask_dp_optimized.cpp](2071_bitmask_dp_optimized.cpp) | G++ 13.2 x64 | bitmask, dp | O(n) time; O(n) space | AC | 0.015 s | 516 KB | 11321988 |
+| [2071_bitmask_dp_implementation_optimized.py](2071_bitmask_dp_implementation_optimized.py) | Python 3.12 x64 | bitmask, dp, implementation | O(n) time; O(n) space | AC | 0.093 s | 1428 KB | 11328669 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
