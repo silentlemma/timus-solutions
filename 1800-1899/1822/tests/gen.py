@@ -1,7 +1,6 @@
-"""One kingdom from a seed and a mode: mode 1 a small random tree, mode
-2 the largest random tree, mode 3 a broom (a long chain ending in a
-wide fan), mode 4 a wide king with small households, mode 5 a deep
-chain. Labels are shuffled so suzerains may have larger numbers."""
+"""Seeded kingdoms: modes 1/2 small/large random, 3 broom, 4 wide, 5 deep.
+Modes 1..5 shuffle labels. Mode 6 prints a reverse-labelled maximum-delay
+chain with the deadline supplied as the third argument."""
 
 import random
 import sys
@@ -27,6 +26,16 @@ def king_ready(n, parent, days, share):
 
 def main():
     seed, mode = (int(v) for v in sys.argv[1:3])
+    if mode == 6:
+        # Reverse labels force traversal order; no recursive stack is needed.
+        limit = int(sys.argv[3])
+        if not 0 <= limit <= LIMIT * DAYS:
+            raise ValueError("deadline outside the task range")
+        print(LIMIT, limit)
+        for node in range(2, LIMIT + 1):
+            parent = node + 1 if node < LIMIT else 1
+            print(parent, DAYS)
+        return
     rng = random.Random(seed)
     n = rng.randint(1, SMALL) if mode == 1 else LIMIT
     parent = [0] * (n + 1)
