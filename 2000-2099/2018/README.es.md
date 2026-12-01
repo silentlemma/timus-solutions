@@ -31,11 +31,11 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-3 2 1
+4 1 2
 ```
 
 ```
-4
+5
 ```
 
 ## Solución
@@ -52,11 +52,9 @@ Así
 
 y la respuesta es one[n] + two[n] módulo 10⁹ + 7. Cada suma es la
 diferencia de dos sumas de prefijos del mismo arreglo, así que cada
-longitud cuesta `O(1)`, `O(n)` en total.
+longitud cuesta `O(1)`, `O(n)` en total. Las cinco implementaciones sencillas conservan one, two y sus dos arreglos de sumas de prefijos: cuatro arreglos de n+1 entradas, espacio auxiliar O(n). C++, Java y Python optimizados mantienen dos ventanas acotadas, con estado O(a+b) y tiempo O(n).
 
-En el ejemplo n = 3, a = 2, b = 1 las secuencias son 112, 121, 211 y
-212: 22 tiene una racha de doses más larga que b, y 111 una de unos más
-larga que a.
+Hay exactamente cinco palabras válidas: 1212, 1221, 2121, 2122 y 2212. Cada símbolo 1 está aislado y ninguna racha de doses supera dos posiciones.
 
 Detalles a tener en cuenta:
 
@@ -83,7 +81,13 @@ prefijos. También analiza los tres números a mano en lugar de usar
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`2018_parsing_optimized.go`. Se conservan la recurrencia escalar exacta y el anillo acotado uint32. Cursores explícitos avanzan cada coeficiente retrasado, evitando restos por el tamaño variable del anillo dentro del bucle. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
+`2018_parsing_optimized.go` usa una DP diferente de la base Go con cuatro arreglos. Sean A=x+...+x^a y B=x+...+x^b para rachas no vacías, y U,V las funciones generadoras de palabras válidas no vacías terminadas en 1,2. Añadir la última racha da U=A(1+V), V=B(1+U); contando la palabra vacía una sola vez, F=1+U+V=(1+A)(1+B)/(1-AB). Sustituir las sumas geométricas finitas y cancelar (1-x)^2 produce `F(x)=(1-x^(a+1))(1-x^(b+1))/(1-2x+x^(a+2)+x^(b+2)-x^(a+b+2))`.
+
+Con c_0=1, c_i=0 para i<0 e [indicador] igual a 1 si es cierto y 0 en caso contrario, comparar coeficientes para i>=1 da `c_i=2c_(i-1)-c_(i-a-2)-c_(i-b-2)+c_(i-a-b-2)-[i=a+1]-[i=b+1]+[i=a+b+2]`, módulo 1000000007. La respuesta es c_n. Las tres correcciones indicadoras proceden del numerador; si a=b se aplican ambas restas. c_0 cuenta la palabra vacía real una vez, a diferencia de los dos centinelas artificiales one[0],two[0] de la DP sencilla. El coeficiente constante del denominador es 1, por lo que la identidad determina únicamente los coeficientes siguientes y demuestra la recurrencia.
+
+Solo se requieren el coeficiente anterior y retrasos a+2,b+2,a+b+2. El código guarda residuos uint32 en C=min(n+1,a+b+3) posiciones y calcula la actualización con signo en int64. Antes de iterar i los tres cursores apuntan a (i-a-2),(i-b-2),(i-a-b-2) módulo C; solo se lee cuando el índice original no es negativo. Cuando se alcanza el retraso completo, C es mayor y evita sobrescribir; en caso contrario n+1 posiciones retienen todo lo calculado. Guarda c_i y avanza cursores con vuelta a cero. Tiempo O(n), estado O(min(n,a+b)). Sustituye los arreglos de la base, no solo su lector.
+
+También utiliza búfer fijo de 256 bytes, cursores locales de dígitos, acumulación decimal negativa con signos opcionales y salida decimal directa de bytes con escrituras parciales. Los comentarios existentes primero definen estados conceptuales one/two y enseguida los eliminan explícitamente mediante F e introducen el anillo. Explican la derivación, sin afirmar que se asignen esos arreglos. Se conservan todos los bytes Accepted y comentarios significativos.
 
 Accepted #11329131 (Go 1.14 x64): **0.031 s / 800 KB**. Comparación archivada: `2018_dp_prefix_sums.go` (Go 1.14 x64) — 0.031 s / 2688 KB (#11303351).
 

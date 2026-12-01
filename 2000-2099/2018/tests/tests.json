@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2018_dp_prefix_sums.cpp",
   "cases": [
-    { "name": "001", "note": "official sample", "example": true },
+    { "name": "001", "note": "own four-position example: isolated ones and at most paired twos leave five words", "example": true },
     { "name": "002", "note": "shortest sequence with both symbols forced to alternate" },
     { "name": "003", "note": "five positions with the run caps adding up to the sequence length" },
     { "name": "004", "note": "ones may fill two thirds of a six-position sequence in a single run" },

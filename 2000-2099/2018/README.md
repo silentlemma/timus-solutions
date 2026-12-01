@@ -31,11 +31,11 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-3 2 1
+4 1 2
 ```
 
 ```
-4
+5
 ```
 
 ## Solution
@@ -51,11 +51,9 @@ on each side, one[0] = two[0] = 1. So
 
 and the answer is one[n] + two[n] modulo 10⁹ + 7. Each sum is the
 difference of two prefix sums of the same array, so every length takes
-`O(1)`, `O(n)` in all.
+`O(1)`, `O(n)` in all. All five simple implementations retain one, two and their two prefix-sum arrays: four arrays of n+1 entries, so auxiliary space is O(n). The optimized C++, Java and Python keep only two bounded windows, taking O(a+b) state and O(n) time.
 
-In the example n = 3, a = 2, b = 1 the sequences are 112, 121, 211 and
-212: 22 has a run of twos longer than b, 111 a run of ones longer
-than a.
+There are exactly five valid words: 1212, 1221, 2121, 2122 and 2212. Each one is isolated and no run of twos exceeds two positions.
 
 Pitfalls:
 
@@ -81,7 +79,13 @@ instead of 0.125 s and 408 KB instead of 3140 KB.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`2018_parsing_optimized.go`. Keep the exact delayed scalar recurrence and its bounded uint32 residue ring. Advance explicit cursors for each delayed coefficient, removing remainder operations by the variable ring size inside the loop. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
+`2018_parsing_optimized.go` uses a different DP from the four-array base Go. Let A=x+...+x^a and B=x+...+x^b describe a nonempty run. Let U,V be the generating functions for nonempty valid words ending in 1,2. Appending their last run gives U=A(1+V), V=B(1+U), so the generating function counting every word, including the empty word once, is F=1+U+V=(1+A)(1+B)/(1-AB). Substituting the finite geometric sums and cancelling (1-x)^2 gives `F(x)=(1-x^(a+1))(1-x^(b+1))/(1-2x+x^(a+2)+x^(b+2)-x^(a+b+2))`.
+
+Let c_0=1, c_i=0 for i<0, and [condition] be 1 when true and 0 otherwise. Comparing coefficients for i>=1 yields `c_i=2c_(i-1)-c_(i-a-2)-c_(i-b-2)+c_(i-a-b-2)-[i=a+1]-[i=b+1]+[i=a+b+2]`, modulo 1000000007. The final answer is c_n. The three indicator corrections come from the numerator; both negative corrections apply when a=b. This c_0 counts the real empty word once, unlike the two artificial one[0],two[0] boundary sentinels in the simple DP. The polynomial identity has constant denominator coefficient 1, so it uniquely determines every subsequent coefficient and proves the recurrence.
+
+Only the previous coefficient and delays a+2,b+2,a+b+2 are needed. The code stores residues in a uint32 ring of C=min(n+1,a+b+3) slots and uses int64 for the signed update. Before iteration i, the three cursors point to (i-a-2),(i-b-2),(i-a-b-2) modulo C; a coefficient is read only when its index is nonnegative. When the full delay is reachable, C exceeds it, preventing overwrite; otherwise n+1 slots retain every computed coefficient. Store c_i, then advance every cursor with wrap-to-zero. Time is O(n), state O(min(n,a+b)). This replaces the base arrays, rather than merely specializing their parser.
+
+The file also uses a fixed 256-byte input buffer, local digit cursors with negative decimal accumulation and optional signs, and direct decimal byte output with partial-write handling. Its existing comments first define the conceptual one/two states, then explicitly eliminate them through this F and introduce the residue ring. Those comments explain the derivation; they do not claim the conceptual arrays are allocated. All accepted source bytes and meaningful comments remain unchanged.
 
 Accepted #11329131 (Go 1.14 x64): **0.031 s / 800 KB**. Archived comparison: `2018_dp_prefix_sums.go` (Go 1.14 x64) — 0.031 s / 2688 KB (#11303351).
 
