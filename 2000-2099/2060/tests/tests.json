@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2060_strings.cpp",
   "cases": [
-    { "name": "001", "note": "sample with an odd palindrome followed by a repeated final letter", "example": true },
+    { "name": "001", "note": "own abbaca example has endpoint contributions2,1,4,2,1 and10 occurrence pairs", "example": true },
     { "name": "002", "note": "single letter with no internal boundary and no adjacent pair" },
     { "name": "003", "note": "last letter of the alphabet as a minimal input with zero pairs" },
     { "name": "004", "note": "two equal letters with exactly one adjacent pair" },

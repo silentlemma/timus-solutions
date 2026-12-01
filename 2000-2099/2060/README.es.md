@@ -28,18 +28,14 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-abaa
+abbaca
 ```
 
 ```
-5
+10
 ```
 
-Para `abaa`, los números de palíndromos terminados en cada posición son
-`E=[1,1,2,2]`, y los iniciados allí son `S=[2,1,2,1]`. Las tres
-fronteras interiores aportan `1·1`, `1·2` y `2·1`: cinco en total. La
-primera cuenta `a|b` aunque no cubra toda la palabra; la última cuenta
-`a|a` y `aba|a`.
+Para abbaca, E=[1,1,2,2,1,2] y S=[2,2,1,2,1,1]. Las cinco fronteras aportan2,1,4,2,1: diez en total. En bb|aca se elige b o bb como sufijo izquierdo y a o aca como prefijo derecho: cuatro pares de apariciones.
 
 ## Solución
 
@@ -86,6 +82,8 @@ tanto, un radio par ya sobrescrito, nunca un radio impar antiguo. Los
 arreglos de diferencias tienen `n+1` posiciones para permitir restar en
 `n`; solo `0..n−1` representan posiciones reales.
 
+Una ventana par creada antes de q con radio d tiene l=q−d y r=q+d−1. Por tanto, el índice del código l+r−c+1 es precisamente2q−c: el menos uno del extremo cancela el más uno de la fórmula. Añadir otro más uno después de2q−c sería incorrecto.
+
 Cada contador es como máximo `n` y cabe en 32 bits con signo. Sin
 embargo, el producto puede excederlos, y la respuesta alcanza
 `n(n−1)(n+1)/6`: existen `C(n+1,3)` ternas posibles y todas son válidas
@@ -95,7 +93,7 @@ multiplicar; Python usa enteros exactos.
 
 ## Notas por lenguaje
 
-Los dos recorridos de Manacher, las actualizaciones, las sumas prefijas
+En las versiones sencillas, los dos recorridos de Manacher, las actualizaciones, las sumas prefijas
 y la suma final requieren `O(n)` tiempo y `O(n)` espacio. Las
 implementaciones son iterativas y comparan letras exactamente. Python
 utiliza PyPy 3.10 y tres arreglos compactos de 32 bits con signo; los
@@ -110,17 +108,15 @@ exteriores. No deduplicar textos iguales ni exigir cubrir toda la
 palabra. Una sola letra da cero. Convertir antes del producto, no
 después de que un entero de 32 bits haya desbordado.
 
-La solución en Python se ejecuta con PyPy: con CPython 3.12 supera el
-límite de tiempo en la prueba 49 del juez, mientras que con PyPy 3.10 se
-acepta en 0.234 s.
+Python sencillo se ejecuta en PyPy. Su Accepted actual del código exacto #11322167 es 0.203 s /7200 KB, como en la tabla; optimizado #11318375 tiene su pareja separada0.218 s /7120 KB. El intento anterior CPython3.12 superó el límite en la prueba49. El texto anterior citaba 0.234 s sin vincularlo al código actual: solo se conserva como cita antigua, no como Accepted vigente.
 
 ## Soluciones optimizadas
 
-Las pasadas impar y par de Manacher reutilizan el mismo arreglo de radios. Dos arreglos de diferencias de 32 bits cuentan los inicios y finales de palíndromos. Los productos se acumulan en 64 bits.
+Go conserva dos pasadas Manacher y dos arreglos de diferencias de extremos, pero sus tres arreglos usan int32 frente al int nativo de la base Go (64bits en el destino x64), reduciendo a la mitad el ancho del elemento. Integra ambas acumulaciones prefijas en el bucle de productos, sin escribir previamente todos los contadores completos en los arreglos. La entrada usa un arreglo fijo de300002 bytes en lugar de ioutil.ReadAll creciente. Tiempo y espacio siguen O(n).
 
 El envío 11318179 en Go tardó 0.031 s y usó 5284 KB. La versión sencilla tardó 0.031 s y usó 9872 KB.
 
-Rust almacena los radios de Manacher en 18 bits y reconstruye las sumas prefijas a partir de las palabras bajas y los puntos de control. El envío 11322337 usó 2832 KB frente a 4580 KB de la versión sencilla. Ambas tardaron 0,031 s.
+Fuera de los atajos constante/alternante, Rust optimizado realiza cuatro pasadas Manacher: dos forman solo diferencias de finales y dos enumeran intervalos de inicios posibles; no mantiene otro arreglo de inicios. Sea P(t)=sum(E[j] para j<t). Un palíndromo derecho iniciado en s>=1 aporta E[s−1], así que un intervalo[l,r] contribuye P(r)−P(max(l−1,0)). Guarda los32bits bajos de los prefijos y puntos de control completos de64bits cada4096 posiciones; el aumento desde un punto hasta el índice es como máximo4095·300000=1228500000<2^32, de modo que la resta modular reconstruye exactamente. Radios:16bits bajos y dos altos por posición, suficientes para150000. Las pasadas extra intercambian cálculo por memoria, manteniendo O(n) tiempo y espacio. Accepted #11322337:0.031 s /2832 KB, frente a base #11322097:0.031 s /4580 KB.
 
 Rust cuenta directamente los casos de cadenas constantes y estrictamente alternas a partir de las longitudes de palíndromo posibles.
 
@@ -153,4 +149,4 @@ G++ 13.2 x64 №11321876 · Go 1.14 x64 №11322094 · Java 1.8 №11318388 · R
 | [2060_strings_optimized.java](2060_strings_optimized.java) | Java 1.8 | strings | O(n) | AC | 0.093 s | 6404 KB | 11318382 |
 | [2060_strings_optimized.rs](2060_strings_optimized.rs) \* | Rust 1.75 x64 | strings | O(n) | AC | 0.031 s | 2832 KB | 11322337 |
 
-\* Las soluciones marcadas aún pueden mejorar en la clasificación objetivo.
+\* Accepted. Los marcadores Go/Rust conservados corresponden a clasificación numérica desconocida: no hay rivales elegibles en tablas completas, ni tras recurrir a todas las versiones del mismo lenguaje. Los optimizados #11318179 y #11322337 tienen aprobaciones cualitativas existentes vinculadas a fuentes frente a C++ #11321876, mediante revisión asistida por modelo y adjudicación manual del lote. No asignan puesto numérico ni afirman pruebas individuales independientes anteriores. Un puesto desconocido por sí solo no añade ni elimina marcadores.

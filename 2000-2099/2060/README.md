@@ -28,18 +28,14 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-abaa
+abbaca
 ```
 
 ```
-5
+10
 ```
 
-For `abaa`, the numbers of palindromes ending at successive positions
-are `E=[1,1,2,2]`, and the numbers starting there are `S=[2,1,2,1]`. The
-three internal boundaries contribute `1·1`, `1·2` and `2·1`, for a total
-of five. For example, the first boundary counts `a|b` although the pair
-does not cover the whole word; the last counts `a|a` and `aba|a`.
+For abbaca, E=[1,1,2,2,1,2] and S=[2,2,1,2,1,1]. The five internal boundaries contribute 2,1,4,2,1, totaling ten. At bb|aca, both left suffix palindromes b and bb and right prefix palindromes a and aca can be chosen, giving four occurrence pairs.
 
 ## Solution
 
@@ -88,6 +84,8 @@ reads an already overwritten even radius, never a stale odd value. The
 endpoint difference arrays have `n+1` cells, allowing subtraction at
 `n`; only positions `0..n−1` become actual counts.
 
+For an even window created at the gap before q with radius d, l=q−d and r=q+d−1. The actual mirror l+r−c+1 therefore equals 2q−c, exactly as stated above; the endpoint minus one cancels the formula plus one. Adding another plus one after 2q−c would be incorrect.
+
 Every endpoint count is at most `n`, so signed 32-bit arrays suffice.
 The product of two counts can exceed 32 bits, and the final answer can
 reach `n(n−1)(n+1)/6`. Indeed, there are `C(n+1,3)` possible index
@@ -97,7 +95,7 @@ answer is `4499999999950000`. C++, Go, Java and Rust convert to signed
 
 ## Language notes
 
-Two Manacher passes, range updates, prefix sums and the boundary sum
+For the simple ports, two Manacher passes, range updates, prefix sums and the boundary sum
 take `O(n)` time and `O(n)` space. All implementations are iterative and
 compare letters exactly. Python uses PyPy 3.10 and three packed
 signed 32-bit arrays; the other languages use integer vectors/arrays.
@@ -111,17 +109,15 @@ boundaries. Do not deduplicate equal text or restrict to pairs covering
 the whole word. A one-letter input has answer zero. Perform the cast
 before multiplication, not after an overflowing 32-bit product.
 
-The Python solution runs under PyPy: under CPython 3.12 it exceeds the
-time limit on the judge's test 49, while PyPy 3.10 is accepted in
-0.234 s.
+The simple Python file runs on PyPy. Its current exact-source Accepted #11322167 is 0.203 s / 7200 KB, matching the table; optimized #11318375 has its separate 0.218 s / 7120 KB pair. The earlier CPython 3.12 attempt timed out on judge test 49. Earlier prose quoted 0.234 s without a binding to the current source; retain that only as an older quotation, not the current Accepted result.
 
 ## Optimized solutions
 
-A single radius array is reused for the odd and even Manacher passes. Two arrays of 32-bit differences count palindrome endings and starts. Accumulate their products in 64 bits.
+Go keeps two Manacher passes and two endpoint-difference arrays, but uses three int32 arrays instead of the simple Go file's native-int arrays (64-bit int on the judged x64 target). This halves the element width. It folds both prefix accumulations into the boundary-product loop instead of first writing every full endpoint count back to the arrays. Input uses a fixed 300002-byte array rather than a growing ioutil.ReadAll allocation. Time and space remain O(n).
 
 Go submission 11318179 took 0.031 s and used 5284 KB. The simple version took 0.031 s and used 9872 KB.
 
-Rust packs Manacher radii into 18 bits and reconstructs prefix sums from low words and checkpoints. Submission 11322337 used 2832 KB versus 4580 KB for the simple version. Both ran in 0.031 s.
+Outside the constant/alternating shortcuts, optimized Rust makes four Manacher passes: two form only the ending-count differences, then two enumerate the intervals of possible starts. It stores no separate starting-count array. Let P(t)=sum(E[j] for j<t). A right palindrome starting at s>=1 contributes E[s−1], so a center with start interval [l,r] contributes P(r)−P(max(l−1,0)). The ending prefix totals are stored as low 32-bit words with full 64-bit checkpoints every 4096 positions; between an anchor and an index the increase is at most 4095·300000=1228500000<2^32, allowing exact reconstruction by wrapping subtraction. Radii use low 16-bit words plus two high bits each, enough for the maximum 150000. The extra passes trade arithmetic for memory, still O(n) time and space. Accepted #11322337 measured 0.031 s / 2832 KB versus simple #11322097 at 0.031 s / 4580 KB.
 
 Rust counts constant and strictly alternating strings directly, using the sets of possible palindrome lengths.
 
@@ -154,4 +150,4 @@ G++ 13.2 x64 №11321876 · Go 1.14 x64 №11322094 · Java 1.8 №11318388 · R
 | [2060_strings_optimized.java](2060_strings_optimized.java) | Java 1.8 | strings | O(n) | AC | 0.093 s | 6404 KB | 11318382 |
 | [2060_strings_optimized.rs](2060_strings_optimized.rs) \* | Rust 1.75 x64 | strings | O(n) | AC | 0.031 s | 2832 KB | 11322337 |
 
-\* The marked solutions can improve their target rankings.
+\* Accepted. The retained Go/Rust markers concern unknown numerical rankings: complete cached tables contain no eligible rivals even after same-language compiler fallback. Their optimized files #11318179 and #11322337 have existing source-bound qualitative approvals against C++ #11321876 through model-assisted review with manual batch adjudication. This assigns no numerical place and does not claim earlier independent individual proofs. Unknown ranking alone neither adds nor removes a marker.
