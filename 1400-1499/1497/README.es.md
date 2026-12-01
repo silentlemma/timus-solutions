@@ -6,6 +6,8 @@ Problema original de Alexander Toropov, del Decimotercer Campeonato por Equipos 
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Una hoja cuadriculada de N × N (3 ≤ N ≤ 1000) se corta en una pieza
@@ -23,6 +25,10 @@ N y luego N filas de N caracteres 0 y 1.
 ## Salida
 
 «Yes» o «No».
+
+## Comprobación
+
+El repositorio compara toda la salida tras quitar solo el espacio en blanco final. Los espacios iniciales, cambios del espaciado interno y tokens extra son significativos: es comparación exacta de texto, no de tokens.
 
 ## Ejemplos
 
@@ -76,6 +82,8 @@ que forman la diagonal también están libres. Así que basta comprobar
 las cuatro direcciones, con una pasada por la hoja para cada una.
 `O(N²)`.
 
+Las versiones sencillas con matriz guardada usan O(N²) tiempo en hasta cuatro recorridos direccionales y O(N²) memoria matricial. C++ guarda celdas; Go y Java todas las filas; Rust conserva el texto completo y O(N) vistas prestadas, sin copiar otra matriz. Python sencillo guarda las filas, crea una lista inversa de referencias y una transpuesta de N cadenas y recorre esas vistas; la transposición también cuesta O(N²) tiempo y memoria. Las tuplas temporales de columnas de `zip` tienen O(N) referencias. Los lectores completos retienen además I bytes; el estado de cada recorrido es O(1). Esto difiere de O(N) estado por filas de los archivos optimizados en flujo.
+
 Detalles a tener en cuenta:
 
 - una pieza rodeada por la otra nunca puede salir (prueba 03, gen2);
@@ -90,9 +98,11 @@ Detalles a tener en cuenta:
 
 Accepted del fuente exacto #11326995: 0.015 s / 92 KB. Muestra G++ 13.2 guardada el 2026-11-20: tiempo 1/46, memoria 1/46. Se conservan los fuentes didácticos.
 
-C++ y Go comprueban los cuatro sentidos en una sola pasada. En una pareja horizontal de colores distintos solo queda permitido el sentido que aleja la pieza negra de la blanca. Las parejas verticales hacen lo mismo en el otro eje. Se guardan cuatro indicadores y se termina si todos se desactivan. Bastan la fila anterior y la actual, de modo que el espacio es O(N).
+Son específicamente `1497_implementation_optimized.cpp` y `1497_implementation_optimized.go` los que prueban cuatro sentidos en una pasada por filas y O(N) estado de filas. Las transiciones horizontales descartan un sentido horizontal y las verticales uno vertical; cuatro indicadores conservan los posibles. C++ usa las máscaras SIMD descritas arriba y Go sus búferes por filas. C++/Go sencillos guardan la matriz y recorren direcciones; Java y Rust sencillos también la guardan y Python sencillo materializa vistas transpuestas/inversas. El nombre del lenguaje no identifica por sí solo una pasada ni su memoria.
 
-Las bases aceptadas conservadas [1497_implementation.go](1497_implementation.go), [1497_implementation.java](1497_implementation.java), [1497_implementation.py](1497_implementation.py), [1497_implementation.rs](1497_implementation.rs) cumplen la admisión estricta en la comparación guardada: diez primeros puestos o 15% superior en los indicadores requeridos. Se reutilizan sin copias idénticas y se conservan los otros fuentes didácticos. Un asterisco indica el objetivo de clasificación propio del lenguaje.
+## Notas por lenguaje
+
+La auditoría actual exacta admite Go, Java y Rust sencillos, reutilizados sin duplicados. Python sencillo no cumple el umbral rápido actual; `1497_bitmask_optimized.py` cubre Python conservando el archivo legible de matriz guardada. C++ se cubre con su optimizado. Admisión y marcas siguen los [criterios comunes](../../RATING_CRITERIA.md), con solo tiempo por debajo de 1024 KB y referencia para grupos pequeños; no hay otra meta lingüística de primer puesto.
 
 ### Nuevas versiones aceptadas
 
@@ -101,6 +111,8 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 `1497_bitmask_optimized.py`. Se recorre cada fila binaria una vez. Las búsquedas en bytes comprueban inversiones horizontales y las máscaras de columnas las verticales respecto a filas anteriores. Se verifican las mismas cuatro direcciones en O(n²) tiempo y O(n) espacio sin guardar la matriz. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
 
 Accepted #11328775 (Python 3.12 x64): **0.093 s / 832 KB**. Comparación archivada: `1497_implementation.py` (Python 3.12 x64) — 0.109 s / 4276 KB (#11287235).
+
+Pendiente de validar código exacto: `1497_bitmask_optimized.py` da nombre a constantes numéricas existentes exigidas por el linter estructural. Valores, condiciones y algoritmo no cambian. Accepted #11328775 y la tabla pertenecen a los bytes anteriores. Las afirmaciones de cobertura de ese archivo describen la revisión Accepted anterior; esta necesita un Accepted nuevo para confirmar métricas y cobertura.
 
 ## Soluciones
 
@@ -120,4 +132,4 @@ Accepted #11328775 (Python 3.12 x64): **0.093 s / 832 KB**. Comparación archiva
 |---|---|---|---|---|---|---|---|
 | [1497_implementation_optimized.cpp](1497_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N²) | AC | 0.015 s | 92 KB | 11326995 |
 | [1497_implementation_optimized.go](1497_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N²) | AC | 0.031 s | 904 KB | 11310460 |
-| [1497_bitmask_optimized.py](1497_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(n²) time; O(n) row/bit state | AC | 0.093 s | 832 KB | 11328775 |
+| [1497_bitmask_optimized.py](1497_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(n²) time; O(n) row/bit state | AC | 0.078 s | 792 KB | 11333496 |
