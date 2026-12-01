@@ -12,9 +12,11 @@ Hay que colocar n² soldados de alturas dadas en un cuadrado de n × n de
 modo que en cada fila y cada columna el más alto esté en el medio y las
 alturas no crezcan del medio hacia ningún extremo.
 
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
+
 ## Entrada
 
-Un n impar de 3 a 9 y luego n² alturas de 170 a 200.
+La primera línea contiene entero impar n, 3≤n≤9. Cada una de las n² líneas siguientes da una altura entera entre 170 y 200 inclusive. Se permiten alturas repetidas.
 
 ## Salida
 
@@ -23,7 +25,7 @@ válida.
 
 ## Evaluación
 
-Se comprueban dimensiones, multiconjunto de alturas y todas las desigualdades hacia fuera; se acepta cualquier cuadrícula válida.
+El repositorio usa `judging: checker`: acepta cualquier disposición con multiconjunto exacto e igualdades/desigualdades exigidas por filas y columnas. Divide en exactamente n² tokens enteros solo de dígitos y los agrupa por filas, sin exigir saltos reales. Int admite ceros iniciales, pero la prueba de dígitos rechaza signos más/menos y puntos. Falla salida vacía, extra, incompleta o con alturas cambiadas. Se admiten iguales y espejos no simétricos: cada lado por separado nunca aumenta al alejarse del centro de su fila/columna. Ignora el argumento de referencia. Se muestra una disposición; la muestra publicada queda en 09.
 
 ## Ejemplos
 
@@ -33,23 +35,23 @@ Entrada:
 
 ```
 3
+178
 170
-170
-180
+177
+171
+176
+172
 175
-170
-175
-175
-170
-175
+173
+174
 ```
 
 Salida:
 
 ```
-170 175 170
-175 180 175
-170 175 170
+173 177 172
+176 178 175
+171 174 170
 ```
 
 ## Solución
@@ -69,32 +71,33 @@ Detalles a tener en cuenta:
 - hay muchas disposiciones válidas, así que un verificador comprueba las
   reglas y el conjunto de alturas.
 
-Los cuadrados del programa pasan el verificador en 90 ejércitos
-aleatorios.
+Se comprueban directamente multiconjunto y todos los pares comparables de celdas de cada rayo exterior de fila/columna, sin reutilizar orden de asignación. Ambas construcciones Python y el checker real se prueban con multiconjuntos pequeños exhaustivos y entradas aleatorias, cubriendo todos los tamaños.
 
 ## Soluciones optimizadas
 
-`1656_constructive_sorting.rs`. Mantiene asignación descendente por distancia central (menor,mayor). Cuenta31 alturas170…200 y enumera claves recorriendo celdas, en vez de ordenar alturas/tuplas asignadas. Arrays fijos para n≤9. O(n⁴+H) tiempo, O(n²+H) espacio,H=31: cambia generalidad asintótica por memoria pequeña acotada, sin afirmar mejor asintótica. Conserva construcción sencilla con comparación.
+C++ `1656_constructive_optimized.cpp` y Java `1656_constructive_optimized.java` cuentan H=31 alturas y enumeran las mismas claves lexicográficas (cercana,lejana) que el didáctico, no niveles Manhattan. Por clave emiten reflejos de signos y, si difieren distancias, transponen desplazamientos. Omiten signos repetidos en cero y transposición de iguales: cada celda una vez. Claves iguales no ocupan diferentes distancias en un mismo rayo exterior de fila/columna; su orden interno es libre. El puntero de altura baja H veces en total: O(n²+H). C++ tiene int counts[31] y grid[9][9] fijos, 448 bytes de elementos incluso n=3, antes de escalares/stdio. Java usa counts[31], cuadrícula int de n real, cabeceras/E/S/StringBuilder.
 
-Frente a `1656_constructive.rs`: tiempo 0.031 s → 0.001 s; memoria 220 KB → 44 KB.
+Solo Python `1656_constructive_optimized.py` usa niveles Manhattan r=|row-mid|+|column-mid|. Alejarse aumenta r, por lo que consumir alturas descendentes por nivel también vale. Tamaños: 1 con r=0, 4 r con 1≤r≤mid, después 4(n−r). Los prefijos particionan n² alturas. Guarda bytearray n², H recuentos y n offsets; imprime filas sin cuadrícula completa, con una altura por línea de entrada. O(n²+H) tiempo, O(n²+H+n) registros/bytes; no tiene por qué coincidir con C++/Java.
 
-Se cuentan alturas acotadas sin ordenar tuplas de coordenadas. Las celdas de menor distancia Manhattan al centro reciben alturas no menores; cada paso hacia fuera aumenta la distancia, probando las restricciones. Cada celda se rellena una vez y se permiten alturas iguales. Python expande los recuentos de alturas en un arreglo de bytes y usa desplazamientos de prefijos por niveles para emitir filas sin cuadrícula completa. Se conserva la construcción simple.
+Rust `1656_constructive_sorting.rs` usa (cercana,lejana), pero revisa n² celdas para cada una de O(n²) claves: O(n⁴+H), no emisión directa C++/Java. Arrays fijos de 31 u8 recuentos y 81 u8 celdas: 112 bytes de elementos, más veinte bytes de dígitos y E/S C. Frecuencias≤81 y alturas≤200 caben en u8. Con n≤9 son hasta 15 claves y 1215 pruebas. Se conserva comparación simple. Par bruto Rust 0,031 s / 220 KB→0,001 s / 44 KB intacto.
+
+Go nuevo `1656_constructive_parsing_optimized.go` mantiene orden estable de coordenadas; especializa int/impresión, sin cambiar a Manhattan ni asintótica. A diferencia de fmt didáctico, fastScan retiene entrada completa con ioutil.ReadAll. #11328887: 0,015 s / 980 KB, didáctico #11288581: 0,031 s / 1152 KB. Se conservan comentarios útiles y bases distintas.
 
 - `1656_constructive_optimized.cpp`: 0.001 s / 108 KB; base `1656_constructive.cpp`: 0.001 s / 180 KB; cambio respecto a la base: tiempo -0.0%, memoria -40.0%.
 - `1656_constructive_optimized.java`: 0.078 s / 472 KB; base `1656_constructive.java`: 0.156 s / 4188 KB; cambio respecto a la base: tiempo -50.0%, memoria -88.7%.
 - `1656_constructive_optimized.py`: 0.109 s / 268 KB; base `1656_constructive.py`: 0.046 s / 436 KB; cambio respecto a la base: tiempo +137.0%, memoria -38.5%.
 
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1656_constructive_parsing_optimized.go`. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
-
-Accepted #11328887 (Go 1.14 x64): **0.015 s / 980 KB**. Comparación archivada: `1656_constructive.go` (Go 1.14 x64) — 0.031 s / 1152 KB (#11288581).
-
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+La cobertura actual usa [criterios comunes](../../RATING_CRITERIA.md): solo tiempo estrictamente bajo 1024 KB, referencia exacta pequeña y ticks. No exige primer puesto ni mejora 30%, ni muestra vacía prueba rango. Se conservan Accepted brutos menores de 0,015 s: auditoría eleva nuestro tiempo a 0,015 y excluye rivales más rápidos. La muestra de abajo es política/mediciones históricas, no decisión actual.
+
+Cubren ahora C++ didáctico `1656_constructive.cpp` (también alternativa de conteos); Go `1656_constructive_parsing_optimized.go`; Java `1656_constructive_optimized.java`; CPython didáctico `1656_constructive.py`; Rust didáctico `1656_constructive.rs` (también conteos). Bases Go/Java que fallan métricas se conservan por claridad/corrección, sin copias idénticas. Go tiene un rival exacto #10218734 a 0,015 s / 976 KB: base 0,031 s / 1152 KB cumple tick temporal pero supera 1122,40 KB; nuevo 0,015 s / 980 KB bajo 1024 solo compara tiempo y pasa.
+
+CPython tiene siete rivales exactos: tercero #11125724 a 0,046 s / 1088 KB, límite 0,062 s. Base #11308832 a 0,046 s / 436 KB pasa solo tiempo. PyPy conservado #11309461 a 0,109 s / 268 KB tiene once rivales exactos y ranking ordinario: puesto temporal 12/19 falla diez primeros y 15%, conserva estrella y no cubre Python actualmente. Más tiempo mostrado y menos memoria que base CPython, con intérprete distinto, no comparación controlada del algoritmo. Rust sin rival actual elegible tiene uno Rust 1.58 tras ampliar versiones del mismo lenguaje: ranking ordinario, no referencia exacta pequeña ni muestra vacía. Diez fuentes, comentarios y pares Accepted/compilador/tiempo/memoria intactos.
+
+### Muestra histórica: 1–2 de noviembre de 2026
+
+Las entradas conservan informe antiguo y sus mediciones. Entonces aplicaba diez primeros/15% en ambas para C++ y primer puesto para otros, y llamaba cobertura formal a muestras vacías. Esas reglas y fuentes entonces declaradas obsoletas no sustituyen el mapa actual anterior.
 
 - C++: base didáctica preferida `1656_constructive.cpp`; versión que cubre `1656_constructive.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 48/48.
 
