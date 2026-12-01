@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1316_fenwick.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "bids, a withdrawal and three sales: six pieces" },
+    { "name": "01", "example": true, "note": "own example: persistent duplicate bids, supply caps, a valid deletion and a higher threshold" },
     { "name": "02", "note": "an empty log" },
     { "name": "03", "note": "a sale with no bids at all" },
     { "name": "04", "note": "a sale at the bid price succeeds, one cent higher does not" },

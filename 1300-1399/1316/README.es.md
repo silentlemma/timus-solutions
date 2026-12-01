@@ -16,19 +16,34 @@ El registro de una bolsa tiene hasta 100 000 operaciones:
   de X o más reciben una cada una; el resto se funde.
 
 Una oferta sigue activa tras comprar, hasta que se retira. Los precios
-van de 0.01 a 10 000.00 con como mucho dos decimales, K ≤ 100 000, y el
+van de 0.01 a 10 000.00 con como mucho dos decimales, 1 ≤ K ≤ 100 000, y el
 registro termina con `QUIT`. La bolsa gana 0.01 por pieza vendida. Hay
 que imprimir su total.
+
+K es entero, 1 ≤ K ≤ 100000. El registro no tiene contradicciones:
+cada DEL retira una oferta actualmente activa a ese precio, sin
+recuentos negativos. SALE mantiene todas las ofertas activas.
 
 Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-El registro, una operación por línea, terminado en `QUIT`.
+Hasta 100000 operaciones, una por línea, y QUIT al final. Precios
+entre 0.01 y 10000.00 con hasta dos decimales; K de SALE es entero
+entre 1 y 100000. Cada borrado es válido cuando aparece.
 
 ## Salida
 
-Las ganancias de la bolsa con dos decimales.
+Las ganancias con al menos dos decimales; estas implementaciones
+imprimen exactamente dos.
+
+## Comprobación
+
+Comparación por tokens (`judging: tokens` en `tests/tests.json`): un token
+de ganancias. Los tests usan céntimos enteros con dos decimales exactos;
+el espacio alrededor no importa. Es comparación textual, sin tolerancia
+flotante. El original permite al menos dos decimales; los fuentes guardados
+imprimen exactamente dos.
 
 ## Ejemplos
 
@@ -37,21 +52,21 @@ Las ganancias de la bolsa con dos decimales.
 Entrada:
 
 ```
-BID 0.01
-BID 10000
-BID 5000
-BID 5000
-SALE 7945.14 3
-DEL 5000
-SALE 3487.45 3
-SALE 0.01 3
+BID 2.5
+BID 4
+BID 4.00
+SALE 4.0 1
+SALE 2.50 5
+DEL 4
+SALE 4 10
+SALE 4.01 9
 QUIT
 ```
 
 Salida:
 
 ```
-0.06
+0.05
 ```
 
 ## Solución
@@ -82,20 +97,33 @@ Detalles a tener en cuenta:
 - unas ganancias en coma flotante como 0.01 · count pueden imprimir un
   céntimo de menos, cosa que los céntimos enteros evitan.
 
-Los totales se compararon con un conteo directo sobre todas las ofertas
-activas en 300 registros aleatorios.
+Un oráculo independiente usa una lista ordenada de ofertas activas
+individuales con inserción, borrado y búsqueda binaria para validar
+todos los totales guardados y generados, sin Fenwick. Se contrasta
+con escaneo de cada oferta en 300 registros cortos válidos con semilla
+fija; ambos main reales de Python se ejecutan sobre ellos.
 
 ## Soluciones optimizadas
 
 La revisión C++ mantiene la compresión de precios BID y la reproducción del registro con Fenwick. Un lector fijo de 16 KB analiza comandos, precios decimales y cantidades sin scanf. Se conservan los céntimos enteros exactos y la admisión de pujas iguales al precio de venta.
 
-Accepted del fuente exacto (G++ 13.2 x64, #11326642: 0.015 s / 1320 KB); base didáctica `1316_fenwick.cpp`: 0.171 s / 3652 KB. La medición optimizada anterior era 0.156 s / 1344 KB. En la comparación guardada del 20 de noviembre de 2026, el puesto de tiempo es 1/85 y de memoria 1/85; por debajo de 1 MiB la regla evalúa solo el puesto de tiempo.
+Accepted del fuente exacto (G++ 13.2 x64, #11326642): `0.015 s / 1320 KB`;
+base didáctica #11284923: `0.171 s / 3652 KB`. En la comparación guardada,
+el rápido ocupa 1/85 tanto en tiempo como en memoria. Sus 1320 KB son
+al menos 1024 KB: aquí se exigen ambas métricas, sin excepción temporal.
+La medición previa `0.156 s / 1344 KB` es histórica, no otro recibo actual.
 
 Las nuevas versiones C++, Go y Rust comprimen solo los precios de BID. Guardan el registro, ordenan y deduplican esos precios, y reproducen las operaciones con un árbol Fenwick. Una venta a X resta los compradores estrictamente más baratos del total activo: los de precio igual participan y la venta no retira ofertas. Los precios se leen como céntimos enteros y los ingresos usan 64 bits o enteros Python. Para como máximo N operaciones, tiempo O(N log N) y espacio O(N) sustituyen al millón de posiciones. C++, Go y Rust reservan capacidad para 100000 operaciones. Python procesa directamente una lista Fenwick densa sobre P=1000000 céntimos con índice P−precio+1. La versión online más sencilla no retiene operaciones ni ordena, busca rangos o construye un diccionario. Tiempo O(P+N log P), espacio O(P): la tabla fija sustituye la entrada retenida y evita el empaquetado por acceso. Go usa manejadores estándar; Rust E/S acotada del C runtime y entrada C. Se conservan las versiones habituales y la base Java ya admitida.
 
 El envío aceptado en Python 3.12 x64 tarda 0.5 s frente a 0.437 s de la base y usa 8 324 KB frente a 32560 KB.
 
-Las implementaciones base aceptadas [1316_fenwick.java](1316_fenwick.java) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+El único Java básico sirve también como versión rápida admitida:
+Accepted exacto #11284926 `0.156 s / 9428 KB`, puestos 3/24 de tiempo y
+5/24 de memoria guardados, cumple top-10 en ambas métricas. Se retira
+su estrella obsoleta sin duplicar el fuente. La de Python rápido queda:
+`0.5 s / 8324 KB` supera el límite temporal `0.48415 s` de seis rivales.
+Python básico #11284925 `0.437 s / 32560 KB` cumple esa comparación y
+cubre Python. Véanse los [criterios](../../RATING_CRITERIA.md).
 
 ## Notas por lenguaje
 
@@ -113,7 +141,7 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1316_fenwick.cpp](1316_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(P + N log P) | AC | 0.171 s | 3652 KB | 11284923 |
 | [1316_fenwick.go](1316_fenwick.go) | Go 1.14 x64 | fenwick | O(P + N log P) | AC | 0.062 s | 11012 KB | 11284924 |
-| [1316_fenwick.java](1316_fenwick.java) \* | Java 1.8 | fenwick | O(P + N log P) | AC | 0.156 s | 9428 KB | 11284926 |
+| [1316_fenwick.java](1316_fenwick.java) | Java 1.8 | fenwick | O(P + N log P) | AC | 0.156 s | 9428 KB | 11284926 |
 | [1316_fenwick.py](1316_fenwick.py) | Python 3.12 x64 | fenwick | O(N log P) | AC | 0.437 s | 32560 KB | 11284925 |
 | [1316_fenwick.rs](1316_fenwick.rs) | Rust 1.75 x64 | fenwick | O(P + N log P) | AC | 0.031 s | 10996 KB | 11284927 |
 
@@ -126,4 +154,4 @@ Estas notas describen las implementaciones sencillas.
 | [1316_fenwick_optimized.rs](1316_fenwick_optimized.rs) | Rust 1.75 x64 | fenwick | O(N log N) | AC | 0.015 s | 1628 KB | 11314919 |
 | [1316_fenwick_optimized.py](1316_fenwick_optimized.py) \* | Python 3.12 x64 | fenwick | O(P + N log P) | AC | 0.5 s | 8324 KB | 11315039 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Solo Python rápido marcado incumple su límite temporal guardado; queda la versión sencilla admitida. Es un incumplimiento medido, no falta de datos de clasificación.
