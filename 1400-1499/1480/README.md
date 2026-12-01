@@ -24,6 +24,10 @@ N.
 The smallest possible largest sum, then N rows of the table. Any
 fitting table is accepted.
 
+## Checking
+
+The semantic checker requires the optimal maximum sum and an N×N permutation of 1..N². It recomputes every horizontal/vertical adjacent sum and requires their maximum to equal the reported optimum. Any table attaining it is accepted, not only the example or checkerboard order.
+
 ## Examples
 
 ### Example 1
@@ -130,7 +134,7 @@ replace this argument.
 
 C++ and Go emit the identical checkerboard construction using only the increasing small counter and decreasing large counter. An 8192-byte output block replaces per-number formatting calls; there is no table or whole-output string. Go reads and writes through standard handles and converts each value in a four-byte digit array. Time is Θ(N²), required by the answer size; extra working space is O(1). All original files remain; Java, Python and Rust reuse their admitted implementations. General optimality follows from the boundary-sensitive reflection and crossing proof above; the small-grid exhaustive checks are separate regression evidence.
 
-The accepted base implementations [1480_constructive.java](1480_constructive.java), [1480_constructive.py](1480_constructive.py), [1480_constructive.rs](1480_constructive.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Java base qualifies by ordinary time/memory ranks 7/12 and 8/12. Python and Rust bases also qualify, but under exact-compiler reference limits with time only below 1024 KB, not an unconditional both-metrics top-ten assertion. Python has three exact rivals and passes 0.093 s with 0.078 s / 432 KB. Rust has one and passes the tick-adjusted 0.031 s limit with 0.031 s / 256 KB. Meaningful bases and the distinct buffered Rust implementation are retained without duplicate copies.
 
 ### Accepted source update
 
@@ -138,9 +142,15 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 `1480_parsing_implementation_optimized.rs`. Preserve the chessboard construction but write each number into one persistent bounded output buffer. Neither per-cell decimal strings nor the complete answer are stored.
 
-Accepted #11329180 (Rust 1.75 x64): **0.015 s / 84 KB**. Archived comparison: `1480_constructive.rs` (Rust 1.75 x64) — 0.031 s / 256 KB (#11286708).
+Earlier source snapshot: Accepted #11329180, 0.015 s / 84 KB. Current exact Rust source: Accepted #11330233, **0.031 s / 72 KB**, as in the table. The base remains #11286708, 0.031 s / 256 KB. These are separate paired runs.
+
+## Language notes
+
+The construction and its boundary-sensitive lower-bound proof above are unchanged. Shared [criteria](../../RATING_CRITERIA.md) determine admission; historical measurements do not form a separate improvement rule. Go has no eligible peer ranking: its star means unknown numeric qualification, not measured failure.
 
 ## Solutions
+
+The earlier qualitative approval of `1480_constructive_optimized.go` has been individually revalidated against `1480_constructive_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -160,4 +170,4 @@ Accepted #11329180 (Rust 1.75 x64): **0.015 s / 84 KB**. Archived comparison: `1
 | [1480_constructive_optimized.go](1480_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(N²) | AC | 0.015 s | 276 KB | 11315828 |
 | [1480_parsing_implementation_optimized.rs](1480_parsing_implementation_optimized.rs) | Rust 1.75 x64 | parsing, implementation | O(n^2) time; O(1) state + bounded I/O buffers | AC | 0.031 s | 72 KB | 11330233 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Accepted; the numerical ranking remains unknown because there are no eligible peers. The separate source-specific qualitative assessment is described above.

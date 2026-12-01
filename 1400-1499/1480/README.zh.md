@@ -21,6 +21,10 @@ N。
 
 可能的最小的最大和，然后是表格的 N 行。任何满足要求的表格都可以。
 
+## 评测方式
+
+语义检查器要求最优最大和及 1..N² 的 N×N 排列。重新计算所有水平/竖直相邻和，其最大值须等于报告的最优值。任意达到最优的表均接受，无需等于样例或棋盘顺序。
+
 ## 样例
 
 ### 样例 1
@@ -108,7 +112,7 @@ d≥t，s≤t²≤d²。事实对所有N成立，有限回归检查不代替此�
 
 C++、Go 以递增小数与递减大数两个计数器输出相同棋盘构造，用 8192 字节输出块代替逐数格式化。Go 通过标准句柄读写，用四字节数组转换数字。时间 Θ(N²) 已由输出量要求，额外工作空间 O(1)。保留全部原文件；Java、Python、Rust 复用达标版。一般最优性由上文考虑边界的反射及横穿路径证明；小网格穷举是独立回归证据。
 
-已通过评测的基础实现 [1480_constructive.java](1480_constructive.java), [1480_constructive.py](1480_constructive.py), [1480_constructive.rs](1480_constructive.rs) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+Java 基础版普通时间/内存排名 7/12、8/12 通过。Python/Rust 基础版也通过，但按精确编译器参考限额，内存低于 1024 KB 时仅比较时间，并非无条件两项前十。Python 三个精确对手，0.078 s / 432 KB 满足 0.093 s；Rust 一个，0.031 s / 256 KB 满足含刻度容差的 0.031 s。保留简单及独立缓冲 Rust，不复制相同文件。
 
 ### 新的已通过版本
 
@@ -116,9 +120,15 @@ C++、Go 以递增小数与递减大数两个计数器输出相同棋盘构造�
 
 `1480_parsing_implementation_optimized.rs`. 保留棋盘构造，逐个数字写入持续复用的有界缓冲，不保存每格十进制字符串或完整答案。
 
-Accepted #11329180 (Rust 1.75 x64): **0.015 s / 84 KB**. 历史对照: `1480_constructive.rs` (Rust 1.75 x64) — 0.031 s / 256 KB (#11286708).
+旧快照：Accepted #11329180，0.015 s / 84 KB。当前精确 Rust：Accepted #11330233，**0.031 s / 72 KB**，同表格。基础仍为 #11286708，0.031 s / 256 KB。各为独立成对测量。
+
+## 各语言说明
+
+上方构造及考虑边界的下界证明不变。采用统一[标准](../../RATING_CRITERIA.md)，历史测量不构成独立改善规则。Go 无合格对手，星号表示数值排名未知，而非测得失败。候选/参考字节不变，不续批、不编辑私有账本。
 
 ## 解答
+
+已按当前文档中的约束和检查规则，逐项对照 `1480_constructive_optimized.cpp` 重新验证 `1480_constructive_optimized.go` 的既有定性批准。两份 Accepted 源码的哈希均未变，候选与参考均通过仓库当前测试。更新后的题意绑定保存在私有复核记录中。这是该源码的定性证据，不赋予数值名次，也不批准所有不同实现。
 
 ### 简单版本
 
@@ -138,4 +148,4 @@ Accepted #11329180 (Rust 1.75 x64): **0.015 s / 84 KB**. 历史对照: `1480_con
 | [1480_constructive_optimized.go](1480_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(N²) | AC | 0.015 s | 276 KB | 11315828 |
 | [1480_parsing_implementation_optimized.rs](1480_parsing_implementation_optimized.rs) | Rust 1.75 x64 | parsing, implementation | O(n^2) time; O(1) state + bounded I/O buffers | AC | 0.031 s | 72 KB | 11330233 |
 
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
+\* Accepted；因没有合格对手，数值排名仍未知。上文说明了针对具体源码的独立定性评估。

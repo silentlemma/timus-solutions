@@ -24,6 +24,10 @@ N.
 La menor mayor suma posible y luego las N filas de la tabla. Se acepta
 cualquier tabla válida.
 
+## Evaluación
+
+El checker semántico exige máximo óptimo y tabla N×N que permute1..N². Recalcula todas las sumas vecinas horizontales/verticales; su máximo debe igualar el óptimo declarado. Acepta cualquier tabla óptima, no sólo ejemplo u orden de tablero.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -130,9 +134,11 @@ finitas no sustituyen esta demostración.
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1480_constructive_optimized.go` se ha revalidado individualmente frente a `1480_constructive_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 C++ y Go emiten la misma construcción ajedrezada con dos contadores, pequeño creciente y grande decreciente. Un bloque de 8192 bytes sustituye el formato individual de cada entero. Go lee y escribe mediante los descriptores estándar y convierte los dígitos en un arreglo de cuatro bytes. Tiempo Θ(N²), exigido por la salida, y espacio adicional O(1). Se conservan originales; Java, Python y Rust reutilizan los admitidos. La optimalidad general se demuestra arriba mediante reflexiones con bordes y caminos transversales; la enumeración de cuadrículas pequeñas es una regresión independiente.
 
-Las implementaciones base aceptadas [1480_constructive.java](1480_constructive.java), [1480_constructive.py](1480_constructive.py), [1480_constructive.rs](1480_constructive.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Java base cumple rangos ordinarios tiempo/memoria7/12 y8/12. Python/Rust base también cumplen por referencia del compilador exacto con sólo tiempo bajo1024KB, no topdiez incondicional en ambas métricas. Python tiene tres rivales exactos y0.078s/432KB cumple0.093s. Rust tiene uno y0.031s/256KB cumple límite con tick0.031s. Se conservan bases y Rust con búfer distinto sin duplicados.
 
 ### Nuevas versiones aceptadas
 
@@ -140,7 +146,11 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 `1480_parsing_implementation_optimized.rs`. Se conserva la construcción del tablero y cada número se escribe en un búfer acotado persistente, sin cadenas por celda ni respuesta completa.
 
-Accepted #11329180 (Rust 1.75 x64): **0.015 s / 84 KB**. Comparación archivada: `1480_constructive.rs` (Rust 1.75 x64) — 0.031 s / 256 KB (#11286708).
+Instantánea previa: Accepted #11329180,0.015s/84KB. Rust exacto actual: Accepted #11330233, **0.031s/72KB**, como tabla. Base #11286708,0.031s/256KB. Son ensayos emparejados separados.
+
+## Notas por lenguaje
+
+Construcción y prueba de cota con bordes anteriores no cambian. Rigen los [criterios comunes](../../RATING_CRITERIA.md); medidas históricas no dan regla aparte de mejora. Go no tiene rivales elegibles: estrella significa ranking desconocido, no fallo medido. Fuentes intactos, sin renovar aprobación ni editar registro privado.
 
 ## Soluciones
 
@@ -162,4 +172,4 @@ Accepted #11329180 (Rust 1.75 x64): **0.015 s / 84 KB**. Comparación archivada:
 | [1480_constructive_optimized.go](1480_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(N²) | AC | 0.015 s | 276 KB | 11315828 |
 | [1480_parsing_implementation_optimized.rs](1480_parsing_implementation_optimized.rs) | Rust 1.75 x64 | parsing, implementation | O(n^2) time; O(1) state + bounded I/O buffers | AC | 0.031 s | 72 KB | 11330233 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Accepted; el ranking numérico sigue siendo desconocido por falta de rivales elegibles. La evaluación cualitativa separada del fuente concreto se describe arriba.
