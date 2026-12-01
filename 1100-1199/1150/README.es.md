@@ -8,14 +8,14 @@ Problema original de Evgeny Bryzgalov, del campeonato de programación por equip
 
 ## Tarea
 
-Las páginas se numeran de 1 a `N`, `N < 10⁹`. Cuenta cuántas veces se
+Las páginas se numeran de 1 a `N`, `1 ≤ N < 10⁹`. Cuenta cuántas veces se
 escribe cada cifra de 0 a 9.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N`.
+Un entero N con 1<=N<10^9.
 
 ## Salida
 
@@ -84,6 +84,8 @@ escritura decimal de `N` en todas las pruebas.
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1150_math_optimized.go` se ha revalidado individualmente frente a `1150_math.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 `1150_math_optimized.go`. Conserva conteo por partes alta/actual/baja y corrección de ceros iniciales. Protege multiplicación del peso y compara mediante limit/place/radix contra desbordamiento. O(log N) tiempo, espacio constante, sin enumerar números. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
 
 Frente a `1150_math.go`: tiempo 0.031 s → 0.015 s; memoria 1084 KB → 292 KB.
@@ -99,11 +101,24 @@ No cambia el conteo por posiciones: separar N en cifras superiores, cifra actual
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1150_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1150_math_optimized.rs`: la caché actual no tiene rival Rust 1.75,
+pero sí uno elegible Rust 1.25. Aplica la alternativa documentada de
+todas las versiones Rust: cumple puesto temporal ordinario con 40 KB,
+sin comparar memoria. Es aprobación numérica por tiempo, no exención
+por mejora ni afirmación de primer puesto. Rust base y C++/Python
+simples también cumplen tiempo. Java simple falla; su optimizado
+lo cubre solo por tiempo.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 
@@ -126,4 +141,10 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1150_math_optimized.rs](1150_math_optimized.rs) | Rust 1.75 x64 | math | O(log(N+1)) time; O(1) space | AC | 0.046 s | 40 KB | 11325542 |
 | [1150_math_optimized.go](1150_math_optimized.go) \* | Go 1.14 x64 | math | O(log N) time; O(1) space | AC | 0.015 s | 292 KB | 11325653 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* PyPy falla la referencia temporal conocida bajo 1 MiB. Go no tiene
+rivales elegibles ni tras ampliar versiones: resultado numérico
+desconocido, no fallo medido. La aprobación cualitativa guardada de
+Go optimizado es distinta de evidencia de ranking. La política no
+añade/quita automáticamente un marcador existente por clasificación
+desconocida o revisión de algoritmo; se conserva el de Go con esta
+aclaración. Menor memoria pareada no basta para admisión.

@@ -8,14 +8,14 @@ Original problem by Evgeny Bryzgalov, from the Ural Team Programming Championshi
 
 ## Task
 
-Pages are numbered from 1 to `N`, `N < 10⁹`. Count how many times each
+Pages are numbered from 1 to `N`, `1 ≤ N < 10⁹`. Count how many times each
 digit from 0 to 9 is written.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`.
+One integer N with 1<=N<10^9.
 
 ## Output
 
@@ -98,13 +98,28 @@ The positional counting algorithm is unchanged: at each decimal place split N in
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1150_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1150_math_optimized.rs`: the current cache has no exact Rust 1.75
+rival but one eligible Rust 1.25 rival. The documented all-version
+Rust fallback therefore applies; ordinary time-rank admission passes
+at 40 KB, where memory is ignored. This is a numerical time pass,
+not an improvement-based exemption or a claim of first place. The
+retained Rust base and simple C++/Python also pass time. Java simple
+fails and optimized Java covers it by time only.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
+
+The earlier qualitative approval of `1150_math_optimized.go` has been individually revalidated against `1150_math.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -125,4 +140,10 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1150_math_optimized.rs](1150_math_optimized.rs) | Rust 1.75 x64 | math | O(log(N+1)) time; O(1) space | AC | 0.046 s | 40 KB | 11325542 |
 | [1150_math_optimized.go](1150_math_optimized.go) \* | Go 1.14 x64 | math | O(log N) time; O(1) space | AC | 0.015 s | 292 KB | 11325653 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* PyPy is a known time-reference failure below 1 MiB. Go instead has
+no eligible rivals even after fallback, so its numerical result is
+unknown, not a measured failure. The saved qualitative approval of
+optimized Go is distinct from rank evidence. Under the shared policy,
+unknown ratings or algorithm reviews do not automatically add/remove
+an existing marker; the Go marker is retained with this explicit
+qualification. Paired memory gains alone do not establish admission.
