@@ -17,11 +17,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then one shop name per line.
+The first line contains1 ≤ N ≤1000, followed by N complete name lines. Every name has1…30Latin letters or spaces, including any significant leading/trailing/repeated spaces. No two distinct input names differ only by letter case; do not normalize spaces or case.
 
 ## Output
 
 The number of repeated shops.
+
+## Checking
+
+Repository tests compare the complete output after stripping trailing whitespace only. Print one integer repeat count. Leading whitespace, altered internal text and extra tokens are significant. Whitespace inside input names remains part of those names and is unrelated to trailing output whitespace.
 
 ## Examples
 
@@ -30,25 +34,21 @@ The number of repeated shops.
 Input:
 
 ```
-12
-ESPRIT
-Nice Connection
-Camelot
-Adilisik
-Lady and Gentleman City
-MEXX
-Camelot
-Sultanna Frantsuzova
-Camaieu
-MEXX
-Axara
-Camelot
+8
+Blue Hall
+Blue  Hall
+Blue Hall
+Oak
+Oak 
+Oak
+Blue  Hall
+Oak 
 ```
 
 Output:
 
 ```
-3
+4
 ```
 
 ## Solution
@@ -65,6 +65,8 @@ Pitfalls:
 - one space more or less makes another name (test 03);
 - a name may be a prefix of another one (test 05).
 
+For U distinct names of maximum length L≤30 and I input bytes, expected hash-set work is O(NL+I). A generic collision-heavy bound is O(N²L+I), not guaranteed linear worst-case time. Stored distinct names require O(UL) bytes plus set entries; whole-input Python/Rust additionally retain O(I) text and O(N) line references. The streaming byte Python retains only distinct byte names. The count itself uses O(1) numeric state. Table O(N) shorthand assumes bounded L and expected hash behavior.
+
 ## Optimized solutions
 
 The optimized C++ solution keeps the same set of names. It reads each
@@ -78,9 +80,15 @@ Read each name as bytes and insert it directly into a set, keeping spaces within
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1563_hashing_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
+`1563_hashing_optimized.rs` changes only parsing of the first positive count N with a direct decimal helper. It still reads the whole input into String, builds a Vec of borrowed name lines, and inserts full names into HashSet; neither hashing nor line storage is replaced. Signed-minimum handling is unused for this1…1000count. The observed0.031s/464KB versus0.046s/476KB is a small separate-run difference, not a new asymptotic algorithm or guaranteed speedup.
 
 Accepted #11328568 (Rust 1.75 x64): **0.031 s / 464 KB**. Archived comparison: `1563_hashing.rs` (Rust 1.75 x64) — 0.046 s / 476 KB (#11287697).
+
+## Language notes
+
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+
+All sources count exact complete-line names with hash sets/maps. C++ optimized reserves capacity and uses a30-character input buffer; byte Python streams lines without decoding. Rust optimized has only the count-parser change described above. Every family already has qualifying unchanged simple coverage; distinct accepted implementations remain for their practical I/O or representation tradeoffs, without duplicating files.
 
 ## Solutions
 

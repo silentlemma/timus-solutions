@@ -17,11 +17,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego un nombre de tienda por línea.
+Primero1 ≤ N ≤1000, luego N líneas completas de nombres. Cada nombre tiene1…30letras latinas o espacios; cuentan los espacios iniciales, finales y repetidos. No hay dos nombres distintos que difieran solo en mayúsculas; no normalice espacios ni letras.
 
 ## Salida
 
 El número de tiendas repetidas.
+
+## Evaluación
+
+Las pruebas comparan todo el texto quitando solo blancos finales. Emita un entero de repeticiones. Blancos iniciales, texto interno y tokens extra son significativos. Los espacios de los nombres de entrada forman parte del nombre y no siguen la regla de blancos finales de salida.
 
 ## Ejemplos
 
@@ -30,25 +34,21 @@ El número de tiendas repetidas.
 Entrada:
 
 ```
-12
-ESPRIT
-Nice Connection
-Camelot
-Adilisik
-Lady and Gentleman City
-MEXX
-Camelot
-Sultanna Frantsuzova
-Camaieu
-MEXX
-Axara
-Camelot
+8
+Blue Hall
+Blue  Hall
+Blue Hall
+Oak
+Oak 
+Oak
+Blue  Hall
+Oak 
 ```
 
 Salida:
 
 ```
-3
+4
 ```
 
 ## Solución
@@ -66,6 +66,8 @@ Detalles a tener en cuenta:
 - un espacio de más o de menos da otro nombre (prueba 03);
 - un nombre puede ser prefijo de otro (prueba 05).
 
+Con U nombres distintos, longitud máxima L≤30 e I bytes, el trabajo esperado del conjunto hash es O(NL+I). Una cota genérica con muchas colisiones es O(N²L+I), no tiempo lineal garantizado. Los nombres distintos ocupan O(UL)bytes más entradas; Python/Rust que leen todo retienen además O(I)texto y O(N)referencias de líneas. Python de bytes en flujo solo conserva nombres distintos. El contador usa O(1)estado numérico. El O(N)de la tabla supone L acotada y comportamiento hash esperado.
+
 ## Soluciones optimizadas
 
 La solución optimizada en C++ guarda el mismo conjunto de nombres. Lee
@@ -79,9 +81,15 @@ Leer cada nombre como bytes y añadirlo directamente a un conjunto, conservando 
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1563_hashing_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
+`1563_hashing_optimized.rs` solo cambia el análisis del primer N positivo con un ayudante decimal directo. Sigue leyendo todo en String, creando Vec de líneas prestadas e insertando nombres completos en HashSet; no sustituye hash ni almacenamiento de líneas. El caso del mínimo entero con signo no se usa para N en1…1000. Los0.031s/464KB frente a0.046s/476KB son una pequeña diferencia entre ejecuciones, no un nuevo algoritmo asintótico ni aceleración garantizada.
 
 Accepted #11328568 (Rust 1.75 x64): **0.031 s / 464 KB**. Comparación archivada: `1563_hashing.rs` (Rust 1.75 x64) — 0.046 s / 476 KB (#11287697).
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+
+Todos cuentan nombres exactos completos con conjuntos/mapas hash. C++ optimizado reserva capacidad y usa30caracteres de entrada; Python de bytes lee líneas en flujo sin decodificar. Rust optimizado solo cambia el análisis del contador. Cada familia ya tiene cobertura sencilla sin cambios que cumple; se conservan implementaciones Accepted distintas por sus compromisos de I/O o representación, sin duplicar archivos.
 
 ## Soluciones
 

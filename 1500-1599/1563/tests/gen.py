@@ -22,17 +22,27 @@ def name(rng):
     return "".join(letters)
 
 
+def distinct_names(rng, count):
+    names = []
+    folded = set()
+    while len(names) < count:
+        shop = name(rng)
+        # Distinct names must not differ only by letter case.
+        key = shop.lower()
+        if key not in folded:
+            folded.add(key)
+            names.append(shop)
+    return names
+
+
 def main():
     seed, mode = (int(x) for x in sys.argv[1:3])
     rng = random.Random(seed)
     if mode == 1:
-        pool = [name(rng) for _ in range(POOL)]
+        pool = distinct_names(rng, POOL)
         names = [rng.choice(pool) for _ in range(SHOPS)]
     elif mode == 2:
-        seen = set()
-        while len(seen) < SHOPS:
-            seen.add(name(rng))
-        names = sorted(seen)
+        names = sorted(distinct_names(rng, SHOPS))
         rng.shuffle(names)
     elif mode == 4:
         pool = []
