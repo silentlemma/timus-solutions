@@ -64,7 +64,8 @@ So for `i < j` the answer is `2·(G(j) − G(i − 1)) − c(i) − c(j)`, where
 Pitfalls:
 
 - the largest answer, for `1` and `2^31 − 1`, is `2147483586`, just 61
-  below the signed 32-bit limit; the solutions use 64 bits to be safe;
+  below the signed 32-bit limit; native teaching sources use 64 bits, optimized Java safely uses
+  32-bit int, and Python uses unbounded integers;
 - the order of `i` and `j` does not matter;
 - the tree size is not given, but it does not matter: the in-order numbers
   and heights are the same in every perfect tree large enough to hold
@@ -81,18 +82,39 @@ every step.
 
 Compared with `1117_math.rs`: time 0.015 s → 0.015 s; memory 224 KB → 60 KB.
 
-Keep the same prefix-cost identity as the teaching files. With h=floor(x/2), start from 2*(h-popcount(h)); for even x subtract trailingZeros(x)-1. Population count and the least significant set bit replace a per-bit walk without changing the exact integer prefix. The answer remains the absolute difference of the two prefixes. The input labels fit the stated fixed-width range, so only a bounded number of bit operations is needed. Python uses existing text streams; the measured saving and slower runtime are listed separately.
+Both Java sources already use population-count and trailing-zero
+primitives: the base uses Long operations, the optimized version uses
+Integer operations plus direct input instead of Scanner. Both Python
+sources already use the low-set-bit/bit_length trailing-zero identity;
+the base counts ones via bin(...).count("1"), while the optimized source
+uses int.bit_count and a prefix-difference arrangement. There is no
+shared replacement of a handwritten per-bit walk. Prefix values lie
+between 0 and 2147483586, so optimized Java's doubled half-count,
+endpoint correction, difference and absolute value all fit signed int.
+The Python pairs below belong to CPython and PyPy respectively;
+measured memory savings and slower runtime are separate observations.
 
 - `1117_math_optimized.java`: 0.093 s / 352 KB; base `1117_math.java`: 0.109 s / 1616 KB; relative change: time -14.7%, memory -78.2%.
 - `1117_math_optimized.py`: 0.109 s / 264 KB; base `1117_math.py`: 0.078 s / 436 KB; relative change: time +39.7%, memory -39.4%.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1117_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+The source-bound cache has eligible rivals and confirms optimized
+Rust by ordinary time rank, not a separate improvement exception. Its
+60 KB excludes memory comparison. Simple C++/Rust, optimized Java and
+both Python versions also pass their applicable criteria; Go passes
+both small-cohort metrics. Simple Java is retained but does not pass.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 

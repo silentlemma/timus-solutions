@@ -64,8 +64,8 @@ esa suma y `c` de un impar vale 0. `O(1)`.
 Detalles a tener en cuenta:
 
 - la mayor respuesta, para `1` y `2^31 − 1`, es `2147483586`, solo 61 por
-  debajo del límite de 32 bits con signo; las soluciones usan 64 bits por
-  seguridad;
+  debajo del límite de 32 bits con signo; las bases nativas usan 64 bits, Java optimizado usa int de 32 bits
+  con seguridad y Python enteros ilimitados;
 - el orden de `i` y `j` no importa;
 - no se da el tamaño del árbol, pero no importa: los números en orden
   simétrico y las alturas son los mismos en cualquier árbol perfecto lo
@@ -82,18 +82,38 @@ bucle directo sobre cada paso.
 
 Frente a `1117_math.rs`: tiempo 0.015 s → 0.015 s; memoria 224 KB → 60 KB.
 
-Se mantiene la identidad de coste prefijo. Con h=floor(x/2), partir de 2*(h-popcount(h)); si x es par, restar trailingZeros(x)-1. El conteo de bits y el bit activo menos significativo sustituyen el recorrido de bits sin alterar el entero exacto. La respuesta sigue siendo la diferencia absoluta de prefijos. Las etiquetas caben en el rango fijo del problema. Python usa los flujos existentes; el ahorro y el mayor tiempo se muestran por separado.
+Ambas versiones Java ya usan conteo de bits y ceros finales: la
+base usa Long; la optimizada Integer y entrada directa sin Scanner.
+Ambas Python ya calculan ceros finales por bit activo mínimo/bit_length;
+la base cuenta unos con bin(...).count("1") y la optimizada usa
+int.bit_count y diferencia de prefijos. No reemplazan universalmente
+un bucle manual bit a bit. Los prefijos están en 0..2147483586: el
+doble de la media cuenta, corrección, diferencia y valor absoluto Java
+caben en int con signo. Los pares Python siguientes pertenecen a
+CPython y PyPy respectivamente; ahorro de memoria y mayor tiempo
+son observaciones distintas.
 
 - `1117_math_optimized.java`: 0.093 s / 352 KB; base `1117_math.java`: 0.109 s / 1616 KB; cambio respecto a la base: tiempo -14.7%, memoria -78.2%.
 - `1117_math_optimized.py`: 0.109 s / 264 KB; base `1117_math.py`: 0.078 s / 436 KB; cambio respecto a la base: tiempo +39.7%, memoria -39.4%.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1117_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+La caché del fuente tiene rivales elegibles y confirma Rust optimizado
+por puesto temporal ordinario, no por excepción de mejora. Sus 60 KB
+excluyen memoria. C++/Rust simples, Java optimizado y ambas Python
+también cumplen sus criterios; Go cumple ambas métricas pequeñas.
+Java simple se conserva, pero falla.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 
