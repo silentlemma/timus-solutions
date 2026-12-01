@@ -12,11 +12,15 @@
 
 ## 输入
 
-N 和 K（1 ≤ N, K ≤ 10⁵），然后是 K 个区间，满足 1 ≤ lᵢ ≤ rᵢ ≤ N。
+第一行N,K，1≤N,K≤100000；接着K行lᵢ,rᵢ，1≤lᵢ≤rᵢ≤N。相同区间仍是不同电梯，允许lᵢ=rᵢ。给定电梯保证任意两层互达。换乘只需一个共同楼层（包括端点），无需共同间隙；输入无排序保证。
 
 ## 输出
 
 最少的摄像头数，或 −1。
+
+## 评测方式
+
+清单exact：run_tests.py对两边完整输出字符串rstrip()后比较。仅忽略尾部空白，开头空格、前导零、加号、小数及额外token不规范化。输出唯一最少摄像头数，N=1时-1。
 
 ## 样例
 
@@ -25,8 +29,10 @@ N 和 K（1 ≤ N, K ≤ 10⁵），然后是 K 个区间，满足 1 ≤ lᵢ �
 输入：
 
 ```
-1984 1
-1 1984
+7 3
+1 3
+3 5
+5 7
 ```
 
 输出：
@@ -40,9 +46,11 @@ N 和 K（1 ≤ N, K ≤ 10⁵），然后是 K 个区间，满足 1 ≤ lᵢ �
 输入：
 
 ```
-2 2
+4 4
 1 2
 1 2
+2 4
+2 4
 ```
 
 输出：
@@ -53,39 +61,27 @@ N 和 K（1 ≤ N, K ≤ 10⁵），然后是 K 个区间，满足 1 ≤ lᵢ �
 
 ## 解法
 
-N = 1 时没有人需要坐电梯，任何摄像头安排都不行，答案为 −1。
+对逃避所有摄像头的路线，监控电梯等同删除。若每个间隙仍有无监控电梯，所有楼层仍可达：设可达前缀止于t，跨(t,t+1)电梯从可达层出发并扩展前缀，重复至N。因此阻止所有未监控路线必须删尽某间隙的跨越电梯；反之删尽它们确会断开两端，故得到最小值而非仅上界。共同端点层即可换乘。N=1有空路线不用电梯，无摄像头能捕获。静止区间同一位置+1/-1相消。
 
-否则考虑 f 层与 f + 1 层之间的间隙。每条从 1 到 N 的路线都必须跨过它，而只有满足 l ≤ f < r 的电梯跨过它，所以在这些电梯里都装上摄像头就能拍到所有人。反过来，如果某种安排使每个间隙上都至少有一部没装摄像头的电梯，那么这些电梯的区间从 1 到 N 依次重叠，构成一条不被拍到的路线。所以答案是单个间隙上电梯数的最小值。
+基础difference[f]对应(f,f+1)，l加1、r减1。紧凑索引在l-1加1、r-1减1，元素i表示(i+1,i+2)。末项超出最后真实间隙，Python以pop()删除，Go/Rust扫描N-1项。源码注释准确描述此映射。
 
-差分数组（l 处 +1，r 处 −1）用前缀和给出每个间隙上的电梯数，对 f = 1 … N − 1 取最小值即为答案。
+差分/前缀/结果绝对值≤K≤100000，有符号32位安全，差分不能用无符号。I输入字节，完整O(I+N+K)，数组O(N)非O(1)。基础Go保留ReadAll/机器int数组（已接受x64为64位），Python read().split()词元列表即使map迭代仍保留，另有差分列表；Rust全String+i32数组：均O(I+N)。C++流读int向量，Java实际FastInput65536字节/int数组：O(N)加有限缓冲。
 
-连通性保证 N > 1 时最小值为正。一个易错点是要求换乘电梯的区间必须覆盖同一间隙；实际上，只要有一个共同楼层就能换乘（测试 12）。
-
-第二个样例中两部电梯都跨过唯一的间隙，所以两部都要装摄像头。
-
-复杂度 O(N + K)。
+自制例1为链[1,3],[3,5],[5,7]，任一链节一摄像头足够，答案1。例2各两份[1,2]和[2,4]，每间隙两电梯，单摄像头仍留路线，答案2。输入替换原样例，输出保留。
 
 ## 优化解法
 
-流式读取电梯区间，在紧凑的差分数组中记录端点变化。相邻楼层之间的前缀和最小值就是答案。
+九个文件同一差分/最小前缀算法，优化改解析、数值表示和进程清理，不改割证明。Go全ReadAll/机器int变默认4096字节bufio.Reader/ReadByte和N个int32，strconv输出。Rust全read_to_string变locked BufRead fill_buf/consume和N个i32。均O(N)加有限读缓冲；N=1早退正确，剩余电梯不影响-1。
 
-Python 提交 11317733 耗时 0.156 秒，使用 1560 KB。简单版本耗时 0.14 秒，使用 14948 KB。
+更新的较早优化Python读取4096字节块并保存跨块词元尾部，存储N个有符号array("i")元素，删除末尾非间隙项后用惰性min(accumulate(...))，不保存前缀列表。os._exit(0)前刷新两输出流，降低输入峰值并跳过完整输出后的解释器清理。独立parsing-optimized版本保留os.read、N+1项和显式前缀循环。两者空间O(N)加有界块/词元存储。
 
-Go 提交 11317737 耗时 0.031 秒，使用 1312 KB。简单版本耗时 0.015 秒，使用 5784 KB。
+历史配对保留：旧优化Python#11317733 0.156秒/1560KB对基础#11322090 0.14秒/14948KB；Go#11317737 0.031秒/1312KB对#11322089 0.015秒/5784KB；Rust#11317747 0.015秒/596KB对#11322092 0.062秒/3156KB。当前未变parsing-Python#11328766为0.14秒/972KB。省内存或一tick不证明可移植加速。 更新Python有独立Accepted#11334131：0.14秒/908KB。旧时间/内存配对仅为历史观察，不描述新字节。五份基础实现及有意义注释均保留。
 
-Rust 提交 11317747 耗时 0.015 秒，使用 596 KB。简单版本耗时 0.062 秒，使用 3156 KB。
+## 各语言说明
 
-**简单版本的 Timus 提交记录**
+统一[标准](../../RATING_CRITERIA.md)：普通前10或前15%，并列/百分比上取整；精确编译器1–10对手以第一/第二/第三参考替代名次，15%且至少一显示tick。我们内存<1024KB忽略，否则两项。选组前排除本作者/他人<0.015秒，仅给我们更快时间下限。无第一名/30%收益/无对手准入。
 
-G++ 13.2 x64 №11321723 · Java 1.8 №11321729 · Go 1.14 x64 №11322089 · Python 3.12 x64 №11322090 · Rust 1.75 x64 №11322092.
-
-### 新的已通过版本
-
-以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
-
-`2216_prefix_sums_parsing_optimized.py`. 流式读取输入并写入紧凑的有符号楼层差分数组，保留原来的前缀累加和区间最小值计算。 独立程序先刷新两个输出流，再调用 os._exit(0)，在完整答案写出后跳过解释器清理。这只改变进程结束方式，不改变数学算法；简单版本仍保留。
-
-Accepted #11328766 (Python 3.12 x64): **0.14 s / 972 KB**. 历史对照: `2216_prefix_sums.py` (Python 3.12 x64) — 0.14 s / 14948 KB (#11322090).
+C++800KB仅时间9/37通过。Java精确1.8两个，第二#11173536时间界0.32315秒，我们0.125秒/960KB仅时间过。Go精确1.14一个#11235396，上限0.062秒/3468.40KB，基础0.015秒/5784KB内存失败，优化0.031秒/1312KB两项过。Rust精确1.75两个，第二#11247051界0.062秒/717.60KB，基础0.062秒/3156KB内存失败，优化0.015秒/596KB仅时间过。 保存的精确Python编译器参考给出0.35880秒/1398.40KB上界。新优化源码使用908KB，因此忽略内存比较，0.14秒按时间达标。未变parsing-optimized也以0.14秒/972KB达标。旧星号不再适用于更新源码；保留不同Accepted实现和教学文件。
 
 ## 解答
 
@@ -93,19 +89,17 @@ Accepted #11328766 (Python 3.12 x64): **0.14 s / 972 KB**. 历史对照: `2216_p
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [2216_prefix_sums.cpp](2216_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(N + K) | AC | 0.046 s | 800 KB | 11321723 |
-| [2216_prefix_sums.go](2216_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(N + K) | AC | 0.015 s | 5784 KB | 11322089 |
-| [2216_prefix_sums.java](2216_prefix_sums.java) | Java 1.8 | prefix_sums | O(N + K) | AC | 0.125 s | 960 KB | 11321729 |
-| [2216_prefix_sums.py](2216_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(N + K) | AC | 0.14 s | 14948 KB | 11322090 |
-| [2216_prefix_sums.rs](2216_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(N + K) | AC | 0.062 s | 3156 KB | 11322092 |
+| [2216_prefix_sums.cpp](2216_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(I+N+K) | AC | 0.046 s | 800 KB | 11321723 |
+| [2216_prefix_sums.go](2216_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(I+N+K) | AC | 0.015 s | 5784 KB | 11322089 |
+| [2216_prefix_sums.java](2216_prefix_sums.java) | Java 1.8 | prefix_sums | O(I+N+K) | AC | 0.125 s | 960 KB | 11321729 |
+| [2216_prefix_sums.py](2216_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(I+N+K) | AC | 0.14 s | 14948 KB | 11322090 |
+| [2216_prefix_sums.rs](2216_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(I+N+K) | AC | 0.062 s | 3156 KB | 11322092 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [2216_prefix_sums_optimized.py](2216_prefix_sums_optimized.py) \* | Python 3.12 x64 | prefix_sums | O(N + K) | AC | 0.156 s | 1560 KB | 11317733 |
-| [2216_prefix_sums_optimized.go](2216_prefix_sums_optimized.go) | Go 1.14 x64 | prefix_sums | O(N + K) | AC | 0.031 s | 1312 KB | 11317737 |
-| [2216_prefix_sums_optimized.rs](2216_prefix_sums_optimized.rs) | Rust 1.75 x64 | prefix_sums | O(N + K) | AC | 0.015 s | 596 KB | 11317747 |
-| [2216_prefix_sums_parsing_optimized.py](2216_prefix_sums_parsing_optimized.py) | Python 3.12 x64 | prefix_sums, parsing | O(N + K) | AC | 0.14 s | 972 KB | 11328766 |
-
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
+| [2216_prefix_sums_optimized.py](2216_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(I+N+K) | AC | 0.14 s | 908 KB | 11334131 |
+| [2216_prefix_sums_optimized.go](2216_prefix_sums_optimized.go) | Go 1.14 x64 | prefix_sums | O(I+N+K) | AC | 0.031 s | 1312 KB | 11317737 |
+| [2216_prefix_sums_optimized.rs](2216_prefix_sums_optimized.rs) | Rust 1.75 x64 | prefix_sums | O(I+N+K) | AC | 0.015 s | 596 KB | 11317747 |
+| [2216_prefix_sums_parsing_optimized.py](2216_prefix_sums_parsing_optimized.py) | Python 3.12 x64 | prefix_sums, parsing | O(I+N+K) | AC | 0.14 s | 972 KB | 11328766 |

@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "2216_prefix_sums.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example" },
-    { "name": "02", "example": true, "note": "the second example" },
+    { "name": "01", "example": true, "note": "own connected chain with endpoint transfers" },
+    { "name": "02", "example": true, "note": "own duplicated links with minimum camera cut two" },
     { "name": "03", "note": "one floor and one stationary elevator" },
     { "name": "04", "note": "one floor and several stationary elevators" },
     { "name": "05", "note": "stationary elevators do not cross a gap" },
