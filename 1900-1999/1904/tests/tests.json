@@ -4,7 +4,7 @@
   "cases": [
     {
       "name": "01",
-      "note": "statement example",
+      "note": "own four folds: merged zero-crossing branches and negative original readings",
       "example": true
     },
     {
@@ -95,6 +95,14 @@
       "name": "shifted",
       "note": "512 components shifted to negative original readings",
       "generator": "9 9"
+    },
+    {
+      "name": "13",
+      "note": "decimal leading-zero9reference; padded count straddles8192-byteCppinputboundary"
+    },
+    {
+      "name": "14",
+      "note": "negative decimal leading-zero9reference yields empty answer"
     }
   ]
 }

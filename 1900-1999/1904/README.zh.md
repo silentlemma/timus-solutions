@@ -6,6 +6,8 @@ Original problem by Alexander Ipatov, from Ural Championship 2012.
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 对实数输入 x，按顺序进行 k 次操作，把当前值 y 替换为 |y−aᵢ|。
@@ -30,16 +32,14 @@ Original problem by Alexander Ipatov, from Ural Championship 2012.
 ## 样例
 
 ```
-3
-0 4 2
+4
+-2 6 2 1
 ```
 
 ```
-4
--7 -5
--3 -1
-1 3
-5 7
+2
+-12 -4
+0 8
 ```
 
 ## 解法
@@ -64,16 +64,15 @@ Original problem by Alexander Ipatov, from Ural Championship 2012.
 每层区间数最多翻倍，候选数不超过 `2^k`。每层排序，总时间
 `O(k·2^k)`，空间 `O(2^k)`。k ≤ 10，规模很小；空并集始终为空。
 
-示例中反演 a₃=2 得到 [1,3]，反演 a₂=4 得到 [1,3] 与 [5,7]，
-再反演 a₁=0，加入负方向反射，得到所示四个区间。
+自编样例反演 1 得 [0,2]，再反演 2 得 [0,4]、6 得 [2,10]，最后反演 −2 得 [−12,−4] 及 [0,8]。相接分支合并，原始负 x 保留。
 
 ## 优化解法
 
-C++/Rust 去掉反演中的排序。先把期望输出裁到非负半轴；反向遍历原有序区间时，负分支 [a−r,a−l] 递增且均在 a 左侧；正向遍历得到递增的 [a+l,a+r]，均在 a 右侧。连接两遍并即时合并相交或接触区间，精确保留并集、孤立点与负的原始输入。首次反演 [0,1] 为一个区间，之后每步最多倍增，k≤10 至多512。端点在±10001，适合 int16；两组512记录字段共4096字节。时间与空间 O(2^k)。保留排序基础版；Go、Java、Python 复用符合标准的基础版。
+C++/Rust 去掉反演中的排序。先把期望输出裁到非负半轴；反向遍历原有序区间时，负分支 [a−r,a−l] 递增且均在 a 左侧；正向遍历得到递增的 [a+l,a+r]，均在 a 右侧。连接两遍并即时合并相交或接触区间，精确保留并集、孤立点与负的原始输入。首次反演 [0,1] 为一个区间，之后每步最多倍增，k≤10 至多512。端点在±10001，适合 int16；两组512记录字段共4096字节。时间与空间 O(2^k)。保留排序基础版；Java/Python 复用达标基础版，Go 使用独立已通过的输入输出修订。
 
 通过评测的 Rust 1.75 x64 版本耗时 0.031 秒，基础版为 0.015 秒，内存为 52 KB，基础版为 260 KB。
 
-已通过评测的基础实现 [1904_math_sorting.go](1904_math_sorting.go), [1904_math_sorting.java](1904_math_sorting.java), [1904_math_sorting.py](1904_math_sorting.py) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+现有 Java/Python 基础版覆盖快速要求，无相同副本。Go 用独立的 [1904_math_sorting_optimized.go](1904_math_sorting_optimized.go)：1020 KB 严格不足 1024，只比较时间。历史简单 Go 的 1252 KB 不过小组内存上限，但保留用于教学。Rust 无数值对手；可读版有逐个算法定性审查，紧凑版保留未知排名星号，不表示已测得失败。
 
 ### 新的已通过版本
 
@@ -85,15 +84,15 @@ Accepted #11328607 (Go 1.14 x64): **0.031 s / 1020 KB**. 历史对照: `1904_mat
 
 ## 各语言说明
 
-以下说明针对基础实现。
+五份简单源码反演同样的实数闭区间，按两端排序，每次反演前裁去不可能的负输出，当 next.left ≤ previous.right 时合并。保留孤立点及负的原始 x。Java 仅修改新建合并区间。紧凑 C++/Rust 先逆序旧表生成有序负分支，再正序生成正分支；负分支不越过 a 右侧，正分支不越过 a 左侧，连接安全。空集合保持为空。
 
-五种实现均先按左端点、再按右端点排序。Python 使用 CPython 3.12。
-所有语言都必须读取有符号常数。Java 只修改新建合并区间的右端点。
+第一次反演 [0,1] 的两支接触而合为一区间，后续至多倍增，因此 k≤10 至多 512。中间端点绝对值 ≤1+Σ|aᵢ|≤10001，可放 i16。两组 512 条记录的端点字段为 4096 字节，不是进程内存。各层排序总 O(k·2^k)，有序遍历 O(2^k)，状态 O(2^k+k)。L 字节读取另 O(L) 时间。Python/基础 Rust/快速 Go 留存完整输入，另占 O(L)；简单 Go 数字字符串占 O(B)，B 为最长记号。C++/Java 流式输入，Java 还存 I≤512 个区间的 O(I) 输出。紧凑 C++ 用 8192 字节输入，Rust 用 C getchar/putchar 及固定数字状态。保留有符号十进制、共端点和负原始 x。
 
-下一左端点不大于上一右端点时合并，因为输入是实数。不要丢弃单点。
-负常数可能使所有中间输出不可能：[0,−2] 的答案为空，[2,−1] 只接受 x=2。
+简单 Go 现以文本记号及 strconv.Atoi 明确解析十进制，算法不变。表行保留历史 #11291260 与指标，修订字节须新 Accepted。其余七份源码未改。紧凑 C++ #11315316 通过换行归一化匹配，非逐字节收据；Java、快速 Go、紧凑 Rust 为精确收据，其他基础版有已验证 Accepted 档案绑定。
 
-在 4025 个测试上，答案与正向计算整条链的结果一致，其中 1725 个答案为空，915 个含孤立点；最大的测试有 512 个互不相交的区间。
+[统一规则](../../RATING_CRITERIA.md) 为前十/前 15%，精确编译器 1–10 对手改用参考及时钟步容差。先排除其他作者低于 0.015 秒；本方严格不足 1024 KB 只比时间。无 30% 改进或独立第一名豁免。C++ 排除八条低时间后 29 当前对手，两版时间 1/30，均仅比时间通过。Java 11 条，时间/内存 10/12，过前十。Python 五条当前族记录中三条精确 CPython 3.12，选第三 #11167386，0.093 秒 / 1004 KB，时间限 0.109 秒；本方 0.093 秒 / 540 KB 仅比时间通过。Go 唯一精确 #10802773 为 0.031 秒 / 1024 KB，时间限 0.046，若需比内存则 1177.60 KB。历史基础 0.031 秒 / 1252 KB 不过内存，快速 0.031 秒 / 1020 KB 仅比时间通过。描述性 1/2 不替代参考测试。Rust 连旧编译器也无对手，未改排序源码的定性批准与未知数值排名分开。这些是保存组而非实时名次。
+
+独立测试沿原始 x 域向前传播分段仿射分支，最后才筛最终值 ≤1。另在全部整数点及单位单元中点直接正向计算，重建实数区间及孤立点，不仅依赖 C++ 逆向参考。负常数可清空结果：[0,−2] 为空，[2,−1] 仅 x=2。
 
 ## 解答
 
@@ -101,18 +100,18 @@ Accepted #11328607 (Go 1.14 x64): **0.031 s / 1020 KB**. 历史对照: `1904_mat
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1904_math_sorting.cpp](1904_math_sorting.cpp) | G++ 13.2 x64 | math, sorting | O(k 2^k) | AC | 0.015 s | 436 KB | 11291258 |
-| [1904_math_sorting.go](1904_math_sorting.go) | Go 1.14 x64 | math, sorting | O(k 2^k) | AC | 0.031 s | 1252 KB | 11291260 |
-| [1904_math_sorting.java](1904_math_sorting.java) | Java 1.8 | math, sorting | O(k 2^k) | AC | 0.156 s | 2724 KB | 11328321 |
-| [1904_math_sorting.py](1904_math_sorting.py) | Python 3.12 x64 | math, sorting | O(k 2^k) | AC | 0.093 s | 540 KB | 11291263 |
-| [1904_math_sorting.rs](1904_math_sorting.rs) | Rust 1.75 x64 | math, sorting | O(k 2^k) | AC | 0.015 s | 260 KB | 11291269 |
+| [1904_math_sorting.cpp](1904_math_sorting.cpp) | G++ 13.2 x64 | math, sorting | O(L+k 2^k) time; O(2^k+k) space | AC | 0.015 s | 436 KB | 11291258 |
+| [1904_math_sorting.go](1904_math_sorting.go) | Go 1.14 x64 | math, sorting | O(L+k 2^k) time; O(B+2^k+k) space | AC | 0.031 s | 1164 KB | 11333379 |
+| [1904_math_sorting.java](1904_math_sorting.java) | Java 1.8 | math, sorting | O(L+k 2^k) time; O(2^k+k) space | AC | 0.156 s | 2724 KB | 11328321 |
+| [1904_math_sorting.py](1904_math_sorting.py) | Python 3.12 x64 | math, sorting | O(L+k 2^k) time; O(L+2^k+k) space | AC | 0.093 s | 540 KB | 11291263 |
+| [1904_math_sorting.rs](1904_math_sorting.rs) | Rust 1.75 x64 | math, sorting | O(L+k 2^k) time; O(L+2^k+k) space | AC | 0.015 s | 260 KB | 11291269 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1904_math.cpp](1904_math.cpp) | G++ 13.2 x64 | math | O(2^k) | AC | 0.015 s | 76 KB | 11315316 |
-| [1904_math.rs](1904_math.rs) \* | Rust 1.75 x64 | math | O(2^k) | AC | 0.031 s | 52 KB | 11315317 |
-| [1904_math_sorting_optimized.go](1904_math_sorting_optimized.go) | Go 1.14 x64 | math, sorting | O(k 2^k) | AC | 0.031 s | 1020 KB | 11328607 |
+| [1904_math.cpp](1904_math.cpp) | G++ 13.2 x64 | math | O(L+2^k) time; O(2^k+k) space | AC | 0.015 s | 76 KB | 11315316 |
+| [1904_math.rs](1904_math.rs) \* | Rust 1.75 x64 | math | O(L+2^k) time; O(2^k+k) space | AC | 0.031 s | 52 KB | 11315317 |
+| [1904_math_sorting_optimized.go](1904_math_sorting_optimized.go) | Go 1.14 x64 | math, sorting | O(L+k 2^k) time; O(L+2^k+k) space | AC | 0.031 s | 1020 KB | 11328607 |
 
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
+\* Accepted。Rust 没有可用对手，数值排名未知。私有审计器另存可读 Rust 的逐个算法定性批准；紧凑版既有星号保留，不声称测量失败。

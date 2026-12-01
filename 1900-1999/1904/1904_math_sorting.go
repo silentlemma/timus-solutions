@@ -5,19 +5,26 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 )
 
 type interval struct {
 	left, right int
 }
 
+func number(in *bufio.Reader) int {
+	var token string
+	fmt.Fscan(in, &token)
+	value, _ := strconv.Atoi(token)
+	return value
+}
+
 func main() {
 	in := bufio.NewReader(os.Stdin)
-	var count int
-	fmt.Fscan(in, &count)
+	count := number(in)
 	constants := make([]int, count)
 	for i := range constants {
-		fmt.Fscan(in, &constants[i])
+		constants[i] = number(in)
 	}
 	intervals := []interval{{0, 1}}
 	for i := count - 1; i >= 0; i-- {
