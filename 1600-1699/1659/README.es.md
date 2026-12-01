@@ -15,6 +15,8 @@ dado. Dos cualesquiera de los nueve puntos deben distar al menos 1, cada
 punto nuevo debe estar a al menos 0,1 de los lados del triángulo, y los
 lados se consideran iguales si difieren en a lo sumo 10⁻⁶.
 
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
+
 ## Entrada
 
 Tres líneas con los vértices del triángulo. Las coordenadas valen a lo
@@ -24,6 +26,10 @@ sumo 100 en valor absoluto y los lados miden al menos 10.
 
 Los tres puntos interiores y luego los tres exteriores, uno por línea.
 
+## Evaluación
+
+El repositorio usa `judging: checker`: acepta seis puntos nuevos válidos sin compararlos con coordenadas de referencia. Lee exactamente doce tokens flotantes finitos e ignora los saltos de línea. Los tres primeros deben estar estrictamente dentro y los tres últimos fuera. Cada punto nuevo debe distar al menos 0,1−10⁻⁶ de los tres segmentos cerrados de los lados. Las 36 parejas de los nueve puntos deben distar al menos 1−10⁻⁶. Entre las 84 ternas, al menos nueve deben tener diferencia entre lado mayor y menor de como máximo 10⁻⁶. Rechaza tokens ausentes/sobrantes, NaN e infinitos; ignora el argumento de referencia. El enunciado pide un punto por línea y todas las implementaciones lo cumplen. La respuesta mostrada es una construcción válida, no una salida única.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -31,26 +37,23 @@ Los tres puntos interiores y luego los tres exteriores, uno por línea.
 Entrada:
 
 ```
-0 30
--25.9807621135 -15
-25.9807621135 -15
+0 0
+12 0
+6 10.392304845413
 ```
 
 Salida:
 
 ```
-0.0000000000 15.0000000000
--12.9903810567 -7.5000000000
-12.9903810567 -7.5000000000
-0.0000000000 -45.0000000000
-38.9711431703 22.5000000000
--38.9711431703 22.5000000000
+3.0000000000 1.7320508076
+9.0000000000 1.7320508076
+6.0000000000 6.9282032303
+15.0000000000 8.6602540378
+-3.0000000000 8.6602540378
+6.0000000000 -6.9282032303
 ```
 
-Se acepta cualquier respuesta válida. La respuesta impresa en el
-enunciado para este ejemplo es incorrecta a propósito (sus puntos forman
-solo tres triángulos regulares), así que arriba aparece la que imprime
-esta solución.
+Se acepta cualquier respuesta válida. Se muestra un ejemplo propio con lado 12. La prueba 12 conserva la entrada publicada anterior con una respuesta válida. El enunciado original da deliberadamente una respuesta incorrecta a su muestra: esos puntos solo forman tres triángulos regulares.
 
 ## Solución
 
@@ -85,7 +88,11 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Se conserva la construcción alrededor del centroide. Se guardan los tres vértices y se escriben directamente las coordenadas para cada escala con diez cifras decimales.
+Los ocho archivos usan las mismas dos homotecias respecto al centroide, con escalas 1/2 y −3/2. No hay otro algoritmo geométrico ni tabla: tres vértices y seis puntos de salida requieren O(1) aritmética y almacenamiento de coordenadas. Las alternativas reducen E/S y objetos temporales, no el número de puntos.
+
+Python `1659_geometry_optimized.py` desempaqueta seis float desde stdin binario, conserva una tupla de tres pares, enlaza stdout.write una vez y escribe seis f-strings directamente. El didáctico crea una lista de float, otra de puntos y seis cadenas antes de join. Rust `1659_geometry_optimized.rs` lee un vértice por línea no vacía mediante BufRead bloqueado, guarda un array fijo de tres pares y escribe mediante stdout bloqueado; el didáctico lee todo, recopila `Vec<f64>` y acumula String con format!. Go `1659_geometry_optimized.go` usa ScanWords/strconv.ParseFloat, array fijo de puntos y arrays iniciales de 512 bytes para escáner/salida; AppendFloat crea un único slice de bytes antes de un Write. El didáctico usa fmt.Fscan/Fprintf con flujos con búfer. Se conservan estas diferencias reales, los archivos didácticos y sus comentarios.
+
+Se conservan debajo las mediciones Accepted emparejadas. Las alternativas Rust/Go reportan menos memoria pero más tiempo bruto; su nombre no demuestra mayor velocidad. Un tick y ejecuciones distintas no prueban una aceleración controlada.
 
 El envío 11318089 en Python tardó 0.062 s y usó 364 KB. La versión sencilla tardó 0.093 s y usó 476 KB.
 
@@ -96,6 +103,12 @@ El envío 11318105 en Go tardó 0.031 s y usó 940 KB. La versión sencilla tard
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11321944 · Java 1.8 №11321945 · Rust 1.75 x64 №11321946 · Go 1.14 x64 №11322066 · Python 3.12 x64 №11322068.
+
+## Notas por lenguaje
+
+Todas las versiones usan doble precisión y diez cifras tras el punto decimal. C++ usa scanf/printf; Java lee todo, analiza seis double y formatea con Locale.US para mantener el punto. La alternativa Rust espera una pareja de coordenadas por línea, según el enunciado. El centroide, no el origen, garantiza invariancia ante traslación y orden de vértices. La salida puede superar el cuadrado de entrada. O(1) en la tabla describe geometría con tokens de coordenadas de tamaño fijo; leer I caracteres y escribir B cuesta O(I+B), y las variantes read-all conservan la entrada.
+
+La cobertura aplica los [criterios comunes](../../RATING_CRITERIA.md). Bastan C++/Java didácticos sin copias idénticas. Go didáctico también pasa: 1116 KB exige ambas métricas; el único rival exacto #11027673 a 0,015 s / 1092 KB da límites 0,031 s / 1255,80 KB. La alternativa Go está bajo 1024 KB y solo compara tiempo. Python didáctico #11322068 a 0,093 s / 476 KB excede el límite 0,078 s; cubre Python #11318089 a 0,062 s / 364 KB, conservando el sencillo por claridad y corrección. Siete rivales exactos Python eligen al tercero #10632237 a 0,062 s / 580 KB. Rust tiene un rival antiguo Rust 1.45 tras ampliar versiones del mismo lenguaje; no referencia exacta pequeña, ambas versiones pasan ranking ordinario. Se conserva Accepted bruto 0,001 s y se eleva a 0,015 s al comparar. No cambian IDs Accepted, compiladores ni pares de mediciones.
 
 ## Soluciones
 
