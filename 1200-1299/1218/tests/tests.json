@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1218_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three possible winners beat each other in a ring" },
+    { "name": "01", "example": true, "note": "own four-person tournament with interleaved loser; exhaustive elimination schedules select three winners" },
     { "name": "02", "note": "a single Jedi" },
     { "name": "03", "note": "three Jedi in a ring" },
     { "name": "04", "note": "one Jedi stronger in everything" },
