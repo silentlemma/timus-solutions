@@ -85,6 +85,8 @@ def main():
             y = rng.choice([z for z in range(1, p + 1) if side[z] != side[x]] or [x % p + 1])
             edges.add((x, y))
     flights = list(edges)
+    if len(flights) == 1:
+        flights.append(flights[0])
     while len(flights) < MOST_FLIGHTS and mode != 1 and rng.random() < 0.5:
         flights.append(rng.choice(list(edges)))
     flights = flights[:MOST_FLIGHTS]

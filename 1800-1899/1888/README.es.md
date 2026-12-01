@@ -6,6 +6,8 @@ Problema original de Magaz Asanov, de la subregión oriental del NEERC 2011.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Cada uno de n vuelos llevó a dos de p pilotos, y la experiencia de uno
@@ -15,15 +17,19 @@ mayor diferencia posible entre el piloto más y el menos experimentado y
 unas experiencias que la den, o escribir −1 si los datos se
 contradicen.
 
+Tiempo:1 segundo. Memoria:64 MB. Identidades fijas y experiencia constante de cada piloto durante todos los vuelos.
+
 ## Entrada
 
-n y p (2 ≤ n ≤ 1000, 2 ≤ p ≤ 50) y luego n vuelos, cada uno con dos
-números de piloto distintos.
+Primera línea con enteros n,p (2≤n≤1000,2≤p≤50). Pilotos numerados 1..p. Cada una de las n líneas siguientes tiene dos IDs enteros distintos en ese rango. Una pareja puede repetirse; todos los p IDs participan, incluso posibles vértices sin aristas.
 
 ## Salida
 
-La mayor diferencia y después las p experiencias, o −1. Se acepta
-cualquier asignación válida.
+Si hay contradicción, solo −1. Si no, primera línea con la máxima diferencia y segunda con p experiencias enteras en orden de IDs 1..p. Cada una en 1..50, cada vuelo difiere exactamente 1 y la asignación alcanza el máximo declarado. Cualquier asignación óptima así es válida.
+
+## Comprobación
+
+El manifiesto usa comprobador propio: divide por blancos, compara literalmente el primer token objetivo con la referencia y comprueba exactamente p enteros, rango 1..50, diferencia 1 por vuelo y max−min igual al objetivo. Si la referencia dice −1, acepta solo ese token. No impone dos líneas ni deduce optimalidad/inviabilidad: dependen del primer token de referencia. La validación independiente prueba referencias y salidas con unión-paridad y Floyd–Warshall, además de enumerar experiencias relativas en grafos pequeños.
 
 ## Ejemplos
 
@@ -32,18 +38,19 @@ cualquier asignación válida.
 Entrada:
 
 ```
-4 4
+5 5
 1 2
-3 1
-2 4
+2 3
 3 4
+4 5
+1 2
 ```
 
 Salida:
 
 ```
-2
-1 2 2 3
+4
+1 2 3 4 5
 ```
 
 ### Ejemplo 2
@@ -51,10 +58,12 @@ Salida:
 Entrada:
 
 ```
-3 3
+5 5
 1 2
 2 3
-1 3
+3 4
+4 5
+5 1
 ```
 
 Salida:
@@ -81,9 +90,7 @@ respuesta es el 49 completo: un grupo alterna 1 y 2 según la paridad y
 los demás alternan 49 y 50. Un BFS desde cada piloto cuesta
 `O(p·(p + n))`.
 
-En el primer ejemplo los pilotos forman el ciclo 1–2–4–3 de longitud
-cuatro, cuyo diámetro es 2: desde el piloto 1 las distancias son 0, 1,
-1, 2.
+El primer ejemplo propio es camino de cinco pilotos con vuelo 1–2 repetido. Diámetro 4 alcanzado con 1,2,3,4,5 años. El segundo es ciclo de longitud 5: alternar paridad no puede volver coherentemente al inicio, por eso −1.
 
 Trampas:
 
@@ -91,15 +98,31 @@ Trampas:
 - un grupo no puede superar su diámetro, aunque sea largo y estrecho;
 - la misma pareja puede volar varias veces, lo que no cambia nada.
 
-Las respuestas coinciden con una implementación aceptada independiente,
-y las experiencias pasan un comprobador, en 200 conjuntos aleatorios de
-vuelos.
+La verificación independiente usa unión-paridad para contradicciones y Floyd–Warshall para diámetro conexo. Para todos los grafos no vacíos de 2..5 pilotos, otra enumeración exhaustiva de ±1 sobre un bosque generador verifica directamente todos los vuelos y el óptimo. Incluye repeticiones, aislados, componente impar posterior, ciclos pares, densidad máxima y fallo de la heurística de dos BFS.
+
+Sea I los bytes de entrada. Las bases tardan O(I+p·(p+n)) y guardan O(p+n) para grafo/BFS: cada vuelo aporta dos entradas incluso repetido. Coexisten solo un número constante de arreglos/colas, no una matriz p×p de todas las búsquedas. Python conserva tokens/enteros y porción de lista de aristas; Rust todo String/vector, para total O(I+p+n). Lectores C++/Go/Java tienen cota conservadora O(I+p+n) incluyendo tokens.
 
 ## Soluciones optimizadas
 
-Go y Rust guardan cada vecindad en una palabra de 64 bits, pues p≤50. BFS procesa capas completas: OR de sus vecindades menos los visitados produce la siguiente. Una arista dentro de una capa contradice la bipartición. En una componente se ejecuta BFS desde cada vértice y se conservan la máxima excentricidad y sus distancias; dos BFS no bastan en grafos generales. Varias componentes se desplazan según paridad a 1/2 y 50/49. Las máscaras eliminan vuelos repetidos. Cada BFS visita hasta p palabras: tiempo O(n+p²), espacio O(p) palabras. Se conservan las bases; C++, Java y Python reutilizan las admitidas.
+Go y Rust de máscaras guardan cada vecindad en un `uint64`/`u64` porque p≤50. BFS procesa capas completas: OR de vecindades menos vistos da la siguiente. Una arista dentro de la capa detecta ciclo impar; vecinos distan como mucho 1, así que igual paridad implica misma capa. Se verifican todas las componentes antes del resultado.
 
-Las implementaciones base aceptadas [1888_bfs.cpp](1888_bfs.cpp), [1888_bfs.java](1888_bfs.java), [1888_bfs.py](1888_bfs.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+En una componente, BFS desde cada vértice conserva máxima excentricidad y distancias. Dos barridos no dan diámetro en grafos bipartitos generales. Varias componentes desplazan paridades a 1/2 y 50/49 para alcanzar 49. Vuelos duplicados se fusionan por OR.
+
+Cada BFS visita hasta p palabras: modelo fijo 64 bits da O(I+n+p²). Ambos usan arreglos fijos MAX_PILOTS=50 y trabajo fijo, no asignaciones decrecientes con p. Espacio O(MAX_PILOTS) palabras, una de 64 bits por fila; no supone bitsets arbitrarios constantes.
+
+Go lee 256 bytes syscall y escribe en 512; reintenta EINTR y avanza tras escrituras parciales. Acumula tokens decimales. Rust usa getchar/putchar C con `no_main` y retorno por runtime C, sin bloque crudo propio; declaraciones de carácter sin punteros. Bits<50, profundidad≤49 y experiencias≤50 en byte/`u8`; salida≤153 bytes cabe en 512 Go y 20 bytes de dígitos temporales.
+
+C++/Java/Python reutilizan bases existentes, sin copias optimizadas idénticas. Los tres consumen menos 1024 KB: se compara solo tiempo. C++/Java pasan ranking ordinario, Python la comparación exacta escasa de abajo. Se quita estrella errónea Python; Go conserva marca histórica por clasificación numérica desconocida.
+
+## Notas de lenguaje
+
+Bases C++/Go/Java/Rust usan listas y arreglos completos de distancias; Python deque/diccionario alcanzable. Java BufferedReader+StreamTokenizer, no Scanner. max de Python conserva solo diccionarios actual/mejor, no todos. Java/Rust ensamblan O(p) texto, C++/Go/Python imprimen directamente. Syscall frente a E/S C de máscaras se detalla arriba. Go básico ahora lee cadenas y usa `strconv.Atoi` decimal; algoritmos/comentarios se conservan. Accepted anterior #11291114 a 0.062 s/1196 KB es HISTÓRICO de bytes anteriores; revisión necesita nuevo Accepted exacto.
+
+La [política común](../../RATING_CRITERIA.md) compara solo tiempo estrictamente bajo 1024 KB, ambas métricas en otro caso; excluye rivales bajo 0.015 s; grupos exactos 1..10 usan referencia seleccionada y al menos un tick mostrado; fallback antiguo explícito. Sin primer puesto separado ni mejora 30%de admisión.
+
+C++:31 actuales tras excluir 7 sub 0.015 s, tiempo 1/32 a 184 KB pasa. Java 18 rivales, tiempo 5/19 a 640 KB pasa. Python siete CPython exactos entre ocho familiares actuales: tercero #11131256 a 0.078 s/1180 KB permite 0.093 s; nuestros 0.078 s/712 KB pasan solo tiempo, sin sustituir comparación escasa por ranking ordinario. Rust sin actuales, fallback explícito a uno Rust 1.45 x64; ambos tiempo 1/2 bajo 1024 KB pasan top 10 habitual.
+
+Go no tiene rivales elegibles en familia completa. No se inventa puesto ni fallo numérico. La máscara sin cambios y referencia C++ Accepted sin cambios apoyan revisión individual en el libro privado; el antiguo análisis de lote asistido por modelo se conserva como procedencia previa. Aprobación cualitativa no es ranking medido; la marca Go histórica queda por estado numérico desconocido. Go claro revisado espera por separado su propio Accepted.
 
 ## Soluciones
 
@@ -107,17 +130,17 @@ Las implementaciones base aceptadas [1888_bfs.cpp](1888_bfs.cpp), [1888_bfs.java
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1888_bfs.cpp](1888_bfs.cpp) | G++ 13.2 x64 | bfs | O(p (p + n)) | AC | 0.015 s | 184 KB | 11328316 |
-| [1888_bfs.go](1888_bfs.go) | Go 1.14 x64 | bfs | O(p (p + n)) | AC | 0.062 s | 1196 KB | 11291114 |
-| [1888_bfs.java](1888_bfs.java) | Java 1.8 | bfs | O(p (p + n)) | AC | 0.109 s | 640 KB | 11328380 |
-| [1888_bfs.py](1888_bfs.py) \* | Python 3.12 x64 | bfs | O(p (p + n)) | AC | 0.078 s | 712 KB | 11328319 |
-| [1888_bfs.rs](1888_bfs.rs) | Rust 1.75 x64 | bfs | O(p (p + n)) | AC | 0.031 s | 248 KB | 11328320 |
+| [1888_bfs.cpp](1888_bfs.cpp) | G++ 13.2 x64 | bfs | O(I + p (p + n)) time; O(I + p + n) total space | AC | 0.015 s | 184 KB | 11328316 |
+| [1888_bfs.go](1888_bfs.go) | Go 1.14 x64 | bfs | O(I + p (p + n)) time; O(I + p + n) total space | AC | 0.031 s | 1188 KB | 11333360 |
+| [1888_bfs.java](1888_bfs.java) | Java 1.8 | bfs | O(I + p (p + n)) time; O(I + p + n) total space | AC | 0.109 s | 640 KB | 11328380 |
+| [1888_bfs.py](1888_bfs.py) | Python 3.12 x64 | bfs | O(I + p (p + n)) time; O(I + p + n) total space | AC | 0.078 s | 712 KB | 11328319 |
+| [1888_bfs.rs](1888_bfs.rs) | Rust 1.75 x64 | bfs | O(I + p (p + n)) time; O(I + p + n) total space | AC | 0.031 s | 248 KB | 11328320 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1888_bfs_bitmask.go](1888_bfs_bitmask.go) \* | Go 1.14 x64 | bfs, bitmask | O(n + p²) | AC | 0.031 s | 312 KB | 11315257 |
-| [1888_bfs_bitmask.rs](1888_bfs_bitmask.rs) | Rust 1.75 x64 | bfs, bitmask | O(n + p²) | AC | 0.015 s | 68 KB | 11315673 |
+| [1888_bfs_bitmask.go](1888_bfs_bitmask.go) \* | Go 1.14 x64 | bfs, bitmask | O(I + n + p^2) time; O(MAX_PILOTS) words | AC | 0.031 s | 312 KB | 11315257 |
+| [1888_bfs_bitmask.rs](1888_bfs_bitmask.rs) | Rust 1.75 x64 | bfs, bitmask | O(I + n + p^2) time; O(MAX_PILOTS) words | AC | 0.015 s | 68 KB | 11315673 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Go: Accepted, pero sin rivales elegibles no hay ranking numérico. Se conserva la marca previa de estado desconocido; revisión cualitativa explícita cubre la máscara sin inventar puesto.

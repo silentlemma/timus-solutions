@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 const longest = 50 // experience is from 1 to 50 years
@@ -33,14 +34,34 @@ func distances(start int) []int {
 	return dist
 }
 
+func readDecimal(reader *bufio.Reader) (int, error) {
+	var token string
+	if _, err := fmt.Fscan(reader, &token); err != nil {
+		return 0, err
+	}
+	return strconv.Atoi(token)
+}
+
 func main() {
 	reader := bufio.NewReader(os.Stdin)
-	var n int
-	fmt.Fscan(reader, &n, &p)
+	n, err := readDecimal(reader)
+	if err != nil {
+		return
+	}
+	p, err = readDecimal(reader)
+	if err != nil {
+		return
+	}
 	adj = make([][]int, p+1)
 	for k := 0; k < n; k++ {
-		var a, b int
-		fmt.Fscan(reader, &a, &b)
+		a, err := readDecimal(reader)
+		if err != nil {
+			return
+		}
+		b, err := readDecimal(reader)
+		if err != nil {
+			return
+		}
 		adj[a] = append(adj[a], b)
 		adj[b] = append(adj[b], a)
 	}
