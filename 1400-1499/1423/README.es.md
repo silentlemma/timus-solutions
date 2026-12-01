@@ -18,7 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, luego S, luego T.
+Línea 1: N (1≤N≤250000); línea 2: exactamente N bytes de S; línea 3: exactamente N bytes de T. Sus bytes tienen valores 33..255 y deben preservarse como bytes, sin interpretar caracteres UTF-8 ni separadores Unicode.
 
 ## Salida
 
@@ -105,10 +105,7 @@ lugar de leer toda la entrada y partirla en campos:
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y cumple un criterio de clasificación
-o de mejora de recursos. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las reducciones siguientes son observaciones históricas emparejadas, no una regla de admisión por mejora de recursos. Se conservan las bases y pares Accepted originales de tiempo/memoria. Una reducción negativa indica mayor coste; el asterisco sólo señala admisión numérica actual.
 
 - `1423_strings_optimized.cpp`: reducción de tiempo -106.67%; reducción
   de memoria +40.82%; base: `1423_strings.cpp`.
@@ -118,9 +115,11 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+KMP sencillo de C++/Go/Java/Rust conserva cadenas de entrada y N entradas de función prefijo, espacio auxiliar O(N); Python conserva tokens binarios y la cadena temporal S+S, también O(N). Los lectores completos retienen además I bytes de entrada. Los prefijos empaquetados C++ y entradas Go/Rust de 32 bits reducen constantes, no O(N). Java optimizada lee directamente en arreglos finales de bytes; Python usa bytes.find sin tabla KMP a nivel Python.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB, excluyen rivales menores de 0.015 s y sólo aplican suelo a nuestro tiempo. Cohortes normales usan los diez primeros o el 15%, con empates y corte redondeado hacia arriba; pequeñas del compilador exacto usan referencia y fluctuación. No hay excepción de primer puesto ni mejora del 30%.
+
+C++ sencillo cumple tiempo 1/123 y memoria 10/123; el empaquetado incumple tiempo 46/123 y conserva asterisco, mientras la base cubre el papel rápido. Dos rivales exactos Go dan 0.046 s / 10423.60 KB, cumplidos por ambas versiones. Java optimizada cumple ambas 2/99 y 1/99; base incumple tiempo 47/99. Python optimizada cumple ambas 1/55, base incumple tiempo 20/55. Rust sin rivales actuales usa dos resultados Rust antiguos elegibles y ambas versiones cumplen ambas métricas 2/3. Cada par de medidas sigue unido a su fuente Accepted.
 
 ## Soluciones
 

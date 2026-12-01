@@ -17,7 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then S, then T.
+Line 1 contains N (1≤N≤250000), line 2 exactly N bytes of S, and line 3 exactly N bytes of T. String bytes have values 33..255; preserve them as bytes, not UTF-8 characters or Unicode whitespace-separated text.
 
 ## Output
 
@@ -102,10 +102,7 @@ reading the whole input and splitting it into fields:
 
 ### Measured gains
 
-Each optimized version has Accepted and meets a ranking or resource-improvement
-admission criterion. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The reductions below are historical paired observations, not a resource-improvement admission rule. Keep the simple sources and raw Accepted time/memory pairs. Negative reduction means increased cost; a star concerns current numeric qualification only.
 
 - `1423_strings_optimized.cpp`: time reduction -106.67%; memory
   reduction +40.82%; base: `1423_strings.cpp`.
@@ -115,9 +112,11 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Simple C++/Go/Java/Rust KMP retains input strings and N prefix-function entries, O(N) auxiliary storage; Python instead retains binary tokens and the temporary doubled byte string S+S, also O(N). Whole-input readers additionally retain I input bytes. Packed C++ prefixes and 32-bit Go/Rust entries reduce constants, not the O(N) space bound. Optimized Java reads directly into final byte arrays, while Python still uses bytes.find rather than a Python-level KMP table.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB. Exclude rival times below 0.015 s and floor only our time. Ordinary samples use top ten or top 15% with ties and upward-rounded cutoff; exact-compiler small samples use their reference/jitter rule. There is no first-place or 30%-improvement exception.
+
+Cached C++ simple passes time 1/123 and memory 10/123; packed C++ time 46/123 fails, so its star remains and the simple file covers the fast role. Go’s two exact rivals give limits 0.046 s / 10423.60 KB, passed by both versions. Java optimized passes both 2/99 and 1/99; simple time 47/99 fails. Python optimized passes both 1/55, while simple time 20/55 fails. Rust has no current-compiler rival and uses two eligible older Rust results as same-language fallback; both versions pass both ranks 2/3. All paired measurements remain attached to their own Accepted source.
 
 ## Solutions
 
