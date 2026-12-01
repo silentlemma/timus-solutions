@@ -1,7 +1,7 @@
 """One squad from a seed and a mode: mode 1 a few random soldiers,
 mode 2 a hundred random soldiers, mode 3 a hundred with two fast ones
 and the rest slow, so pairing the slow ones pays, mode 4 a hundred
-with close times, so the fastest escorting everyone pays."""
+with close times, exercising both shuttle choices."""
 
 import random
 import sys
