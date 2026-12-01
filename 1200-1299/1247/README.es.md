@@ -29,11 +29,12 @@ Tokens exactos. Cada fuente nueva tiene pruebas completas del entorno destino, c
 Entrada:
 
 ```
-4 3
+5 3
 2
-3
 0
 2
+1
+3
 ```
 
 Salida:
@@ -47,11 +48,11 @@ YES
 Entrada:
 
 ```
-4 5
-1
+4 2
 0
-5
 3
+1
+2
 ```
 
 Salida:
@@ -78,12 +79,14 @@ Las cinco versiones `prefix_sums` son las bases sencillas preferidas:
 tiempo `O(S)` y un solo prefijo, estado algorítmico `O(1)`. Rust retiene
 además el texto de entrada. Se conservan intactas todas las fuentes
 Accepted anteriores. Su Kadane general mantiene la suma máxima que
-termina aquí, `ending = max(0, ending + A_i − 1)`, y compara el máximo
+termina aquí, `ending = max(0, ending) + A_i − 1`, y compara el máximo
 con `N`. También cuesta `O(S)` y no necesita la promesa sobre la suma.
+
+Las alternativas Kadane difieren en espacio total: C++/Go/Java leen tokens acotados en flujo con dos escalares y búferes; Python guarda entrada completa, lista entera y slice O(I+S), Rust cadena/vector O(I+S), con I bytes. Los prefijos preferidos tienen estado escalar, pero Rust retiene O(I) entrada y Python la línea H. Python iterador usa O(H+B) con búferes estándar B, sin guardar la secuencia. Ambos parsers nativos rápidos reservan 4096 bytes.
 
 ## Soluciones optimizadas
 
-Se conservan las alternativas DP antiguas y las cinco bases de prefijos en flujo; estas últimas son la referencia. La sumaS+N equivale a que cada p_i=sum(A_1..A_i)-i esté en[0,N]. C++ mantiene el algoritmo con búfer acotado de 4096 bytes y salida directa. Python usa iteradores en C: acumular sumas, restar posiciones y dividir hacia abajo porN+1. ParaN>0,p//(N+1)==0 equivale exactamente a 0<=p<=N, también para pnegativo. any detecta el primer cociente no nulo, sin bucle Python ni secuencia almacenada. O(S)tiempo/O(1)memoria de trabajo. Se compara Python con la base actual 0,109 s/328 KB, no con la DP antigua 1312 KB.
+Bajo la garantía sum(A_i)=S+N, la condición de todos los segmentos equivale a que cada prefijo ajustado p_i=sum(A_1..A_i)-i esté en[0,N]. La suma sola no lo implica: S=4,N=2,A=[0,3,1,2] cumple el total pero p_1=-1 y un sufijo viola. Se conservan DP antiguas y cinco bases de prefijos. C++ rápido usa el mismo criterio, búfer 4096 y texto fijo directo. Python rápido combina accumulate, resta de posiciones y división hacia abajo por N+1; p//(N+1)==0 exactamente para 0<=p<=N, rechazando negativos. any para al primer cociente no nulo. O(S) tiempo, escalares más línea/E/S. Comparación con base 0.109 s/328 KB, no antigua DP 1312 KB.
 
 - `1247_prefix_sums_optimized.cpp`: 0.015 s / 64 KB; base `1247_prefix_sums.cpp`: 0.031 s / 104 KB; cambio respecto a la base: tiempo -51.6%, memoria -38.5%.
 - `1247_prefix_sums_optimized.py`: 0.078 s / 416 KB; base `1247_prefix_sums.py`: 0.109 s / 328 KB; cambio respecto a la base: tiempo -28.4%, memoria +26.8%.
@@ -92,15 +95,13 @@ Se conservan las alternativas DP antiguas y las cinco bases de prefijos en flujo
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1247_parsing_optimized.rs`. La salida directa se especializa a los tipos usados, evitando despacho genérico y cadenas temporales. El texto fijo usa escrituras nativas y los números se convierten exactamente con el signo requerido. Se conservan decisiones matemáticas y versiones simples. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
+`1247_parsing_optimized.rs` mantiene la decisión por prefijos y búfer nativo 4096. Solo imprime texto fijo b"YES\n"/b"NO\n" con native_write_all, sin escritores numéricos signed/unsigned. Las rutinas numéricas analizan entrada: dígitos dentro de un bloque comprobado, cursor local hasta límite de token/bloque, acumulación negativa para mínimo signed, EOF y signos opcionales. Se conservan fuentes sencillos.
 
 Accepted #11329217 (Rust 1.75 x64): **0.015 s / 52 KB**. Comparación archivada: `1247_prefix_sums.rs` (Rust 1.75 x64) — 0.031 s / 468 KB (#11308248).
 
 ## Notas por lenguaje
 
-Las instantáneas se guardaron el 2 y el 4 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
-
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+Caché exacta y [criterios compartidos](../../RATING_CRITERIA.md): C++ lo cubre optimizado 0.015 s; docentes 0.031 s fallan tiempo. Ambos Go pasan ambas métricas frente al único rival exacto; ambos Java pasan solo tiempo. Python prefijo 0.109 s supera margen 0.093 s; DP 0.093 s/1312 KB pasa ambas e iterador 0.078 s/416 KB solo tiempo. Rust prefijo 0.031 s y parser 0.015 s pasan solo tiempo; DP antigua 0.062 s supera 0.031 s. Bases docentes quedan sin estrella. Sin primer puesto separado no-C++, corte ID o excepción 30%; muestra vacía significaría desconocido. Los cinco puntos siguientes conservan el filtro histórico del 2/4 noviembre 2026, no admisión o cobertura actual:
 
 - C++: base didáctica preferida `1247_prefix_sums.cpp`; fuente que cubre `1247_prefix_sums_optimized.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 75/75.
 

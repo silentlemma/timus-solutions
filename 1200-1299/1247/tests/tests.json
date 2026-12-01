@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1247_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "every segment fits" },
-    { "name": "02", "example": true, "note": "the segment 5 3 is too heavy" },
+    { "name": "01", "example": true, "note": "own valid total with prefixes touching zero and N" },
+    { "name": "02", "example": true, "note": "own promised total does not prevent a negative prefix" },
     { "name": "03", "note": "one element" },
     { "name": "04", "note": "a zero first makes the rest too heavy" },
     { "name": "05", "note": "the whole sequence is the heaviest segment" },

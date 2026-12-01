@@ -29,11 +29,12 @@ Exact answer tokens. Each new source has its own full target-runtime checks, ind
 Input:
 
 ```
-4 3
+5 3
 2
-3
 0
 2
+1
+3
 ```
 
 Output:
@@ -47,11 +48,11 @@ YES
 Input:
 
 ```
-4 5
-1
+4 2
 0
-5
 3
+1
+2
 ```
 
 Output:
@@ -80,12 +81,14 @@ These five `prefix_sums` programs are the preferred simple versions:
 its input text; that input buffer is additional to the scan state.
 All earlier Accepted sources remain byte for byte. Their general Kadane
 DP keeps the largest sum ending at each position,
-`ending = max(0, ending + A_i − 1)`, and compares the maximum with `N`.
+`ending = max(0, ending) + A_i − 1`, and compares the maximum with `N`.
 It also takes `O(S)` time and works without needing the total-sum promise.
+
+The older Kadane alternatives do not all use constant total space: C++/Go/Java stream bounded tokens and retain two scalar DP values plus I/O buffers; Python reads the complete input and builds the integer list and a sequence slice, O(I+S), while Rust retains the input string and parsed vector, O(I+S), for I input bytes. The preferred prefix versions have scalar scan state, but Rust still stores O(I) input and Python retains its current line H. Fast Python uses iterator state plus that line and standard buffers, O(H+B), not a stored sequence. Both explicit fast native parsers reserve 4096-byte input buffers.
 
 ## Optimized solutions
 
-Keep the older dynamic-programming alternatives and all five simpler streaming prefix bases; compare with the latter. The promised total S+N makes the condition equivalent to every adjusted prefix p_i=sum(A_1..A_i)-i lying in[0,N]. Native C++ retains that algorithm with a bounded 4096 byte read buffer and direct output. Python uses C-backed iterators: accumulate raw sums, subtract increasing positions, then apply floor division by N+1. Since N>0, an integer p has p//(N+1)==0 exactly when 0<=p<=N, including negative p. any detects the first nonzero quotient without a Python loop or retained sequence. O(S)time, O(1)working storage; Python is compared with the current 0.109 s/328 KB streaming base, not the older 1312 KB DP.
+Conditional on the promised total sum(A_i)=S+N, the all-segment bound is equivalent to every adjusted prefix p_i=sum(A_1..A_i)-i lying in[0,N]. The total alone does not imply those prefix inequalities: S=4,N=2,A=[0,3,1,2] obeys the total but has p_1=-1 and a violating suffix. Keep the older DP alternatives and five preferred prefix bases. Fast C++ uses the same prefix test with bounded 4096-byte read buffer and direct fixed-text output. Fast Python chains accumulate, subtraction of increasing positions and floor division by N+1: p//(N+1)==0 exactly for 0<=p<=N, including correct rejection of negative p. any stops at the first nonzero quotient. Time O(S), scalar iterator state plus line/I/O buffers. Compare with the current 0.109 s/328 KB prefix base, not old 1312 KB DP.
 
 - `1247_prefix_sums_optimized.cpp`: 0.015 s / 64 KB; base `1247_prefix_sums.cpp`: 0.031 s / 104 KB; relative change: time -51.6%, memory -38.5%.
 - `1247_prefix_sums_optimized.py`: 0.078 s / 416 KB; base `1247_prefix_sums.py`: 0.109 s / 328 KB; relative change: time -28.4%, memory +26.8%.
@@ -94,15 +97,13 @@ Keep the older dynamic-programming alternatives and all five simpler streaming p
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1247_parsing_optimized.rs`. Specialize direct output to the answer types actually used, avoiding generic formatting dispatch and temporary answer strings. Fixed text uses native writes; numeric writers handle the required signed or unsigned magnitudes exactly. Mathematical decisions and archived simple versions are preserved. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
+`1247_parsing_optimized.rs` retains the prefix decision and a 4096-byte native input buffer. Its output consists only of fixed b"YES\n" or b"NO\n" through native_write_all: it contains no signed/unsigned numeric output writer. The numeric routines parse input, converting complete digit runs inside a checked block and committing the cursor at token/block boundaries; negative accumulation supports the signed minimum, EOF and optional signs. Simple sources remain.
 
 Accepted #11329217 (Rust 1.75 x64): **0.015 s / 52 KB**. Archived comparison: `1247_prefix_sums.rs` (Rust 1.75 x64) — 0.031 s / 468 KB (#11308248).
 
 ## Language notes
 
-The saved snapshots are from 2 and 4 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
-
-Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
+Current source-bound cache and shared [rating criteria](../../RATING_CRITERIA.md): C++ is covered by the 0.015 s optimized source; its 0.031 s teaching variants miss time. Both Go versions require both metrics and qualify against their sole exact-compiler peer. Both Java versions qualify by time only. Python prefix0.109 s misses the 0.093 s exact-compiler allowance; DP 0.093 s/1312 KB qualifies both metrics, iterator0.078 s/416 KB qualifies time only. Rust prefix0.031 s and parser 0.015 s qualify time only; old DP 0.062 s misses its 0.031 s allowance. Retain meaningful teaching sources unstarred. No first-place-for-non-C++, submission-ID cutoff or 30%-gain exception applies. Empty peer sets would mean unknown, not competitive admission. The five following bullets retain the historical 2/4 November 2026 filtered snapshot, not current qualification or source coverage:
 
 - C++: preferred teaching base `1247_prefix_sums.cpp`; covering source `1247_prefix_sums_optimized.cpp`; time/memory places 1/1, other-author entries 75/75.
 
