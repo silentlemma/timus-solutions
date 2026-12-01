@@ -2,9 +2,9 @@
   "judging": "exact",
   "reference": "2220_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example" },
-    { "name": "02", "example": true, "note": "the second example" },
-    { "name": "03", "example": true, "note": "the third example and smallest input" },
+    { "name": "01", "example": true, "note": "own literal rational average for N6" },
+    { "name": "02", "example": true, "note": "own literal rational average for N11" },
+    { "name": "03", "example": true, "note": "own literal rational average for N13" },
     { "name": "04", "note": "the first composite square" },
     { "name": "05", "note": "a small odd prime" },
     { "name": "06", "note": "the size just before an eight factor block" },
