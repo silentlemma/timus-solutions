@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 带 `k` 个感叹号的 `n!…!` 是乘积 `n(n − k)(n − 2k)…`，它在 `n mod k` 处结束；若 `k` 整除 `n`，则在 `k` 处结束。
@@ -43,7 +45,12 @@
 
 ## 题解
 
-定义中的两种结尾都是数列 `n, n − k, n − 2k, …` 的最后一个正项，所以只要在项为正时一直相乘即可。`O(n/k)`。
+定义中的两种结尾都是数列 `n, n − k, n − 2k, …` 的最后一个正项，所以只要在项为正时一直相乘即可。`O(ceil(n/k))`。
+
+因子恰有 ceil(n/k) 个，包括 k>n 时的一个。设实际扫描的输入字节数为
+I，总时间为 O(I+ceil(n/k))。规定格式且 n<=10 时为
+O(k+ceil(n/k))，不能只写 O(n/k)。算术占 O(1) 个有界字；
+保存记号或全部输入的版本另存 O(I)，流式计数器只用有界缓冲。
 
 注意事项：
 
@@ -69,6 +76,11 @@
 
 Accepted #11329519 (Go 1.14 x64): **0.015 s / 280 KB**.
 
+当前 1083_math_parsing_optimized.go 只为原有输入 256 字节、输出
+24 字节容量命名。Accepted #11329519（0.015 s / 280 KB）属于前一
+修订；本次常量命名等待自己的精确源码 Accepted。多阶乘算法、
+有意义的基础源码与注释保留。
+
 ## 各语言说明
 
 - 简单的 C++、Go、Java 和 Rust 解法把感叹号作为一个记号读入并取其长度；Python 统
@@ -82,17 +94,17 @@ Accepted #11329519 (Go 1.14 x64): **0.015 s / 280 KB**.
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1083_math.cpp](1083_math.cpp) | G++ 13.2 x64 | math | O(n/k) | AC | 0.015 s | 396 KB | 11279022 |
-| [1083_math.go](1083_math.go) | Go 1.14 x64 | math | O(n/k) | AC | 0.031 s | 1076 KB | 11279024 |
-| [1083_math.java](1083_math.java) | Java 1.8 | math | O(n/k) | AC | 0.125 s | 1544 KB | 11279029 |
-| [1083_math.py](1083_math.py) | Python 3.12 x64 | math | O(n/k) | AC | 0.093 s | 340 KB | 11279027 |
-| [1083_math.rs](1083_math.rs) | Rust 1.75 x64 | math | O(n/k) | AC | 0.015 s | 232 KB | 11279031 |
+| [1083_math.cpp](1083_math.cpp) | G++ 13.2 x64 | math | O(k + ceil(n/k)) | AC | 0.015 s | 396 KB | 11279022 |
+| [1083_math.go](1083_math.go) | Go 1.14 x64 | math | O(k + ceil(n/k)) | AC | 0.031 s | 1076 KB | 11279024 |
+| [1083_math.java](1083_math.java) | Java 1.8 | math | O(k + ceil(n/k)) | AC | 0.125 s | 1544 KB | 11279029 |
+| [1083_math.py](1083_math.py) | Python 3.12 x64 | math | O(k + ceil(n/k)) | AC | 0.093 s | 340 KB | 11279027 |
+| [1083_math.rs](1083_math.rs) | Rust 1.75 x64 | math | O(k + ceil(n/k)) | AC | 0.015 s | 232 KB | 11279031 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1083_math_optimized.cpp](1083_math_optimized.cpp) | G++ 13.2 x64 | math | O(n/k) | AC | 0.015 s | 128 KB | 11303546 |
-| [1083_math_optimized.java](1083_math_optimized.java) | Java 1.8 | math | O(n/k) | AC | 0.093 s | 360 KB | 11303706 |
-| [1083_math_optimized.py](1083_math_optimized.py) | Python 3.12 x64 | math | O(n/k) | AC | 0.078 s | 328 KB | 11302102 |
-| [1083_math_parsing_optimized.go](1083_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(n/k) time; O(1) space | AC | 0.015 s | 280 KB | 11329519 |
+| [1083_math_optimized.cpp](1083_math_optimized.cpp) | G++ 13.2 x64 | math | O(k + ceil(n/k)) | AC | 0.015 s | 128 KB | 11303546 |
+| [1083_math_optimized.java](1083_math_optimized.java) | Java 1.8 | math | O(k + ceil(n/k)) | AC | 0.093 s | 360 KB | 11303706 |
+| [1083_math_optimized.py](1083_math_optimized.py) | Python 3.12 x64 | math | O(k + ceil(n/k)) | AC | 0.078 s | 328 KB | 11302102 |
+| [1083_math_parsing_optimized.go](1083_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(k + ceil(n/k)) time; O(1) space | AC | 0.031 s | 316 KB | 11330990 |

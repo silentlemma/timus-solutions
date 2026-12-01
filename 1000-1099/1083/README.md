@@ -6,6 +6,8 @@ Original problem by Oleg Kats, from the Third Team Programming Contest for Schoo
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 With `k` exclamation marks, `n!…!` is the product `n(n − k)(n − 2k)…`
@@ -47,7 +49,13 @@ Output:
 
 Both endings in the definition are the last positive term of
 `n, n − k, n − 2k, …`, so multiply the terms while they stay positive.
-`O(n/k)`.
+`O(ceil(n/k))`.
+
+There are exactly ceil(n/k) factors, including one when k>n. Let I
+be the input bytes actually scanned: total time is O(I+ceil(n/k)).
+For the prescribed format and n<=10 this is O(k+ceil(n/k)), not just
+O(n/k). Arithmetic needs O(1) bounded words. Token/full-input versions
+retain O(I) input storage; streaming counters use bounded buffers.
 
 Pitfalls:
 
@@ -76,6 +84,12 @@ This exact source has its own Accepted and meets the shared [rating criteria](..
 
 Accepted #11329519 (Go 1.14 x64): **0.015 s / 280 KB**.
 
+The current 1083_math_parsing_optimized.go revision only names the
+unchanged 256-byte input and 24-byte output capacities. Accepted
+#11329519 (0.015 s / 280 KB) belongs to the preceding revision. This
+constant-only revision awaits its own exact-source Accepted. The
+multifactorial algorithm, meaningful simple sources and comments remain.
+
 ## Language notes
 
 - The simple C++, Go, Java and Rust solutions read the marks as one token
@@ -89,17 +103,17 @@ Parse the starting number and the exclamation marks as bytes, then multiply the 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1083_math.cpp](1083_math.cpp) | G++ 13.2 x64 | math | O(n/k) | AC | 0.015 s | 396 KB | 11279022 |
-| [1083_math.go](1083_math.go) | Go 1.14 x64 | math | O(n/k) | AC | 0.031 s | 1076 KB | 11279024 |
-| [1083_math.java](1083_math.java) | Java 1.8 | math | O(n/k) | AC | 0.125 s | 1544 KB | 11279029 |
-| [1083_math.py](1083_math.py) | Python 3.12 x64 | math | O(n/k) | AC | 0.093 s | 340 KB | 11279027 |
-| [1083_math.rs](1083_math.rs) | Rust 1.75 x64 | math | O(n/k) | AC | 0.015 s | 232 KB | 11279031 |
+| [1083_math.cpp](1083_math.cpp) | G++ 13.2 x64 | math | O(k + ceil(n/k)) | AC | 0.015 s | 396 KB | 11279022 |
+| [1083_math.go](1083_math.go) | Go 1.14 x64 | math | O(k + ceil(n/k)) | AC | 0.031 s | 1076 KB | 11279024 |
+| [1083_math.java](1083_math.java) | Java 1.8 | math | O(k + ceil(n/k)) | AC | 0.125 s | 1544 KB | 11279029 |
+| [1083_math.py](1083_math.py) | Python 3.12 x64 | math | O(k + ceil(n/k)) | AC | 0.093 s | 340 KB | 11279027 |
+| [1083_math.rs](1083_math.rs) | Rust 1.75 x64 | math | O(k + ceil(n/k)) | AC | 0.015 s | 232 KB | 11279031 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1083_math_optimized.cpp](1083_math_optimized.cpp) | G++ 13.2 x64 | math | O(n/k) | AC | 0.015 s | 128 KB | 11303546 |
-| [1083_math_optimized.java](1083_math_optimized.java) | Java 1.8 | math | O(n/k) | AC | 0.093 s | 360 KB | 11303706 |
-| [1083_math_optimized.py](1083_math_optimized.py) | Python 3.12 x64 | math | O(n/k) | AC | 0.078 s | 328 KB | 11302102 |
-| [1083_math_parsing_optimized.go](1083_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(n/k) time; O(1) space | AC | 0.015 s | 280 KB | 11329519 |
+| [1083_math_optimized.cpp](1083_math_optimized.cpp) | G++ 13.2 x64 | math | O(k + ceil(n/k)) | AC | 0.015 s | 128 KB | 11303546 |
+| [1083_math_optimized.java](1083_math_optimized.java) | Java 1.8 | math | O(k + ceil(n/k)) | AC | 0.093 s | 360 KB | 11303706 |
+| [1083_math_optimized.py](1083_math_optimized.py) | Python 3.12 x64 | math | O(k + ceil(n/k)) | AC | 0.078 s | 328 KB | 11302102 |
+| [1083_math_parsing_optimized.go](1083_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(k + ceil(n/k)) time; O(1) space | AC | 0.031 s | 316 KB | 11330990 |

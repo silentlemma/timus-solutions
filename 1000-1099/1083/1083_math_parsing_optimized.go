@@ -2,8 +2,11 @@ package main
 
 import "syscall"
 
+const inputBlockSize = 256
+const outputBufferSize = 24
+
 func main() {
-	var block [256]byte
+	var block [inputBlockSize]byte
 	n, marks := 0, 0
 	// The only numeric token precedes the consecutive factorial marks.
 	complete := false
@@ -28,7 +31,7 @@ func main() {
 	for factor := n; factor > 0; factor -= marks {
 		product *= factor
 	}
-	var answer [24]byte
+	var answer [outputBufferSize]byte
 	pos := len(answer) - 1
 	answer[pos] = '\n'
 	for {
