@@ -36,6 +36,8 @@ public class Main {
 
         int nextInt() throws IOException {
             int c = first(), value = 0;
+            if (c == '+')
+                c = read();
             while (c > ' ') {
                 value = value * DECIMAL_BASE + c - '0';
                 c = read();

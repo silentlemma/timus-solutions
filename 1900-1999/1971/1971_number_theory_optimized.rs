@@ -18,7 +18,8 @@ fn name(bytes: &[u8]) -> u64 {
 
 fn number(bytes: &[u8]) -> u32 {
     const DECIMAL: u32 = 10;
-    bytes
+    let digits = bytes.strip_prefix(b"+").unwrap_or(bytes);
+    digits
         .iter()
         .fold(0, |value, &c| value * DECIMAL + u32::from(c - b'0'))
 }

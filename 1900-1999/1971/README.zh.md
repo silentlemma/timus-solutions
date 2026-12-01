@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 宽 W、高 H 的一帧在无特效时消耗 W·H 次操作。每个启用的命名选项
@@ -34,18 +36,27 @@ Perfect。恰好 10 属于 So-so，恰好 60 属于 Perfect。
 ## 样例
 
 ```
-1
-vsync 10
-640 480 10000000
 2
-Off vsync
-Resolution 320 240
+bloom 2
+shadows 7
+400 250 60000000
+6
+Off shadows
+Resolution 2560 1600
+Off bloom
+On shadows
+Resolution 400 250
+On bloom
 ```
 
 ```
-Slideshow
 So-so
 Perfect
+Slideshow
+So-so
+Slideshow
+Perfect
+So-so
 ```
 
 ## 解法
@@ -83,9 +94,7 @@ A≥64000、p≤10⁹，所以 L≤1562。每个乘数至少为二，至多十�
 外，32 位有符号整数足够。固定系数范围、哈希查询期望常数时间时，
 总时间 `O(n+m)`；含输入输出缓冲的空间 `O(n+m)`，维护状态本身 `O(n)`。
 
-样例初始成本 640·480·10=3072000，FPS 小于 10，为 Slideshow。关闭
-选项后成本 307200，约 32.55 FPS，为 So-so。320×240 时成本 76800，
-约 130.21 FPS，为 Perfect。
+自建样例中，400×250 下初始乘积为 2·7=14，结果 So-so。关闭 shadows 后乘积为 2，得到 Perfect。扩大到 2560×1600 后为 Slideshow；关闭 bloom，乘积为 1，得到 So-so。重新开启 shadows 后为 Slideshow。恢复 400×250 后为 Perfect，再开启 bloom 则回到初始的 So-so。
 
 共输出 m+1 个答案。提前分类也必须保留全部精确指数，查询不能消耗
 已保存因数。Off 不能去除一个曾经截断的乘积。n=0 时乘积为一。
@@ -94,12 +103,22 @@ A≥64000、p≤10⁹，所以 L≤1562。每个乘数至少为二，至多十�
 
 ## 各语言说明
 
+以下语言说明针对简单的素因子指数实现；下方优化程序维护原始倍率计数。
+
 Python 按行读，键为字节串；C++、Go 使用缓冲流。Rust 保留一个
 输入字符串并借用其中名称片段。Java 用字节缓冲，将名称以 27 为基、
 数字 1…26 编入 long，十字母以内可容纳，非零数字区分前缀。Java
 更新扫描 25 质数，其他版本使用稀疏分解。
 
 ## 优化解法
+
+独立优化程序用倍率 2…100 的 101 个计数器和持续维护的乘积，替代素因子指数更新及每次分类时的有界重建。它降低每条命令的固定工作量，不改变期望 O(n+m) 的渐近界限。启用十一个倍率后，每帧至少需要 2¹¹·320·200 次操作，即使 p=10⁹ 也达不到 10 FPS。即使当前乘积不可用，精确计数仍被保留，绝不能直接除截断乘积。
+
+Python 仅在启用数不超过十时保存精确乘积，至多 100¹⁰=10²⁰，使用 Python 精确整数。从十一项降为十项时按计数重建，存在位掩码只遍历非零倍率。启用更多时直接返回 Slideshow，不使用过时乘积。简单 Python 保存答案列表并最终 join，优化版则通过带缓冲的 stdout 写短字节答案，不保留 O(m) 答案。两个 Python 版本本来就逐行读入，不能把流式输入当作 Python 的新增收益。
+
+Go、Rust 将乘积截断到 floor(10⁹/(10·320·200))+1=1563，截断前的单次乘积最多 1563·100=156300。关闭选项时仅对精确乘积做除法；截断乘积只在剩余至多十项时重建，扫描固定 101 个计数和至多十个倍率。映射保存无碰撞的 27 进制 64 位名称编码和字节倍率，而非字符串键；非零数字保留不同名称长度。简单 Go 已缓冲输入输出，优化版专门解析记号并缩小映射条目。Rust 还把简单版保留的完整输入 String 和答案 String 改为复用输入行与 BufWriter。
+
+在记号长度有界时，维护状态为 O(n)，另加固定计数及输入输出缓冲。一般读取 L 字节另需 O(L) 时间，逐行程序还保存最长行缓冲。这些变化可能降低常数和保留内存。下列配对运行是独立测量，不保证某一项改动解释全部耗时差。
 
 按倍率统计已启用的选项。启用的选项超过十个时，即便最低开销也只能得到 Slideshow。回到较小范围时用计数重建乘积；乘积精确时可直接乘除更新。
 
@@ -115,6 +134,8 @@ Rust 提交 11318063 耗时 0.046 秒，使用 2436 KB。简单版本耗时 0.07
 
 G++ 13.2 x64 №11321877 · Java 1.8 №11321942 · Python 3.12 x64 №11321941 · Go 1.14 x64 №11322079 · Rust 1.75 x64 №11322080.
 
+以下配对指标对应数值解析修复之前的历史字节：简单 Go #11322079（0.312 秒 / 12816 KB）、优化 Go #11318061（0.078 秒 / 2824 KB）、Java #11321942（0.171 秒 / 14264 KB）、优化 Rust #11318063（0.046 秒 / 2436 KB）。当前文件均需自身精确字节的新 Accepted。简单 Go 仍读取普通文本记号，但通过 strconv.Atoi 转换数字；另外三个解析器现在消费可选的 +。回归 case_066、case_067 覆盖显式正号和带前导零的十进制命令数。保留乘积算法、简单版本及有意义的注释。
+
 ## 解答
 
 ### 简单版本
@@ -122,8 +143,8 @@ G++ 13.2 x64 №11321877 · Java 1.8 №11321942 · Python 3.12 x64 №11321941 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
 | [1971_number_theory.cpp](1971_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(n+m) | AC | 0.093 s | 7196 KB | 11321877 |
-| [1971_number_theory.go](1971_number_theory.go) | Go 1.14 x64 | number_theory | O(n+m) | AC | 0.312 s | 12816 KB | 11322079 |
-| [1971_number_theory.java](1971_number_theory.java) | Java 1.8 | number_theory | O(n+m) | AC | 0.171 s | 14264 KB | 11321942 |
+| [1971_number_theory.go](1971_number_theory.go) | Go 1.14 x64 | number_theory | O(n+m) | AC | 0.359 s | 12740 KB | 11333439 |
+| [1971_number_theory.java](1971_number_theory.java) | Java 1.8 | number_theory | O(n+m) | AC | 0.171 s | 14272 KB | 11333942 |
 | [1971_number_theory.py](1971_number_theory.py) | Python 3.12 x64 | number_theory | O(n+m) | AC | 0.343 s | 15812 KB | 11321941 |
 | [1971_number_theory.rs](1971_number_theory.rs) | Rust 1.75 x64 | number_theory | O(n+m) | AC | 0.078 s | 10176 KB | 11322080 |
 
@@ -132,7 +153,7 @@ G++ 13.2 x64 №11321877 · Java 1.8 №11321942 · Python 3.12 x64 №11321941 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
 | [1971_number_theory_optimized.py](1971_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(n+m) | AC | 0.296 s | 12456 KB | 11318058 |
-| [1971_number_theory_optimized.go](1971_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(n+m) | AC | 0.078 s | 2824 KB | 11318061 |
-| [1971_number_theory_optimized.rs](1971_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(n+m) | AC | 0.046 s | 2436 KB | 11318063 |
+| [1971_number_theory_optimized.go](1971_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(n+m) | AC | 0.046 s | 2832 KB | 11333448 |
+| [1971_number_theory_optimized.rs](1971_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(n+m) | AC | 0.015 s | 2416 KB | 11333964 |
 
-\* 带星号的解法尚未达到目标排名，仍可优化。
+\* 即使回退旧编译器也没有其他作者的 Rust 提交，因此数值排名未知，并非已测得失败。现有定性认可绑定到旧优化源文件；由于当前解析器字节改变，在取得精确文件的新 Accepted 并复核绑定之前不再适用。保留原星号。

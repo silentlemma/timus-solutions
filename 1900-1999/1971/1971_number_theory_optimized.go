@@ -19,7 +19,11 @@ const (
 func number(input *bufio.Scanner) int {
 	input.Scan()
 	value := 0
-	for _, c := range input.Bytes() {
+	digits := input.Bytes()
+	if digits[0] == '+' {
+		digits = digits[1:]
+	}
+	for _, c := range digits {
 		value = value*decimal + int(c-'0')
 	}
 	return value

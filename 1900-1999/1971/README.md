@@ -6,6 +6,8 @@ Original problem by Denis Dublennykh, from the Ural Sport Programming Championsh
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 A frame of width W and height H costs W·H operations before optional
@@ -39,18 +41,27 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-1
-vsync 10
-640 480 10000000
 2
-Off vsync
-Resolution 320 240
+bloom 2
+shadows 7
+400 250 60000000
+6
+Off shadows
+Resolution 2560 1600
+Off bloom
+On shadows
+Resolution 400 250
+On bloom
 ```
 
 ```
-Slideshow
 So-so
 Perfect
+Slideshow
+So-so
+Slideshow
+Perfect
+So-so
 ```
 
 ## Solution
@@ -102,10 +113,7 @@ signed 32 bits. With the fixed factor bound and expected constant-time
 hash lookup, total time is `O(n+m)`. Space is `O(n+m)` including buffered
 input/output, or `O(n)` for the maintained state itself.
 
-In the sample, the initial frame costs 640·480·10=3072000 operations:
-10⁷/3072000<10, giving Slideshow. Disabling the option reduces the cost
-to 307200 and gives about 32.55 FPS, so So-so. At 320×240 the cost is
-76800 and the rate about 130.21 FPS, giving Perfect.
+In the own example, the initial product is 2·7=14 at 400×250, giving So-so. Disabling shadows leaves product 2 and gives Perfect. Enlarging to 2560×1600 gives Slideshow; disabling bloom leaves product 1 and gives So-so. Enabling shadows again gives Slideshow. Returning to 400×250 gives Perfect, and reenabling bloom restores the initial So-so.
 
 Print m+1 answers. Preserve the exact exponent counts even after early
 classification; queries must not subtract factors from the stored state.
@@ -116,6 +124,8 @@ tokens, and retain distinct names even when one is a prefix of another.
 
 ## Language notes
 
+These notes describe the simple prime-exponent implementations; the optimized programs below maintain direct factor counts.
+
 Python reads lines and stores byte-string keys. C++ and Go use buffered
 streams; Rust keeps one input string and borrows name slices from it.
 Java uses a byte buffer and encodes names as base-27 digits 1…26 in a
@@ -123,6 +133,14 @@ long: lengths at most ten fit, and nonzero digits preserve prefixes.
 Java scans the 25 primes on updates; other versions store sparse factors.
 
 ## Optimized solutions
+
+The distinct optimized programs replace prime-exponent updates and repeated bounded reconstruction during classification with 101 counters for the factors 2…100 and a maintained product. This reduces fixed per-command work, not the O(n+m) expected asymptotic bound. Eleven enabled factors already cost at least 2¹¹·320·200 operations per frame, so even p=10⁹ cannot reach 10 FPS. The exact counters are retained when the visible product is unusable; dividing a truncated product is never valid.
+
+Python keeps an exact product only with at most ten enabled options, so it is at most 100¹⁰=10²⁰ and uses Python's exact integers. Crossing from eleven to ten triggers reconstruction from the counts; a presence bitmask visits only factors with nonzero multiplicity. At larger counts classification returns Slideshow without using the stale product. Unlike the simple Python answer list and final join, the optimized program writes short byte answers through buffered stdout and does not retain O(m) answers. Both Python versions already read by line; no new streaming-input benefit is claimed for Python.
+
+Go and Rust cap the maintained product at floor(10⁹/(10·320·200))+1=1563. Multiplication before capping is at most 1563·100=156300. On removing a factor, divide only an exact product; a capped product is rebuilt only when at most ten options remain, scanning the fixed 101 counts and at most ten multipliers. Their maps store injective base-27 encoded names as 64-bit keys and factors as bytes, rather than retaining string keys. Nonzero digits preserve different name lengths. Go already buffers input/output in the base; its optimized version specializes token decoding and compact map entries. Rust additionally replaces the base's retained input String and complete answer String with a reusable input line and BufWriter.
+
+The maintained state is O(n) plus fixed counters and I/O buffers, under the bounded token widths. More generally, reading L bytes adds O(L) time and line-based programs retain the longest line buffer. These changes can reduce constants and retained storage. The paired runs below are individual measurements, not a guarantee that any single change causes the entire timing difference.
 
 Keep counts of active options by their multiplier. With more than ten active options, even the minimum possible cost yields Slideshow. On crossing back into the small range, restore the product from the counts; subsequent changes can multiply or divide it directly while it is exact.
 
@@ -138,6 +156,8 @@ Rust submission 11318063 took 0.046 s and used 2436 KB. The simple version took 
 
 G++ 13.2 x64 №11321877 · Java 1.8 №11321942 · Python 3.12 x64 №11321941 · Go 1.14 x64 №11322079 · Rust 1.75 x64 №11322080.
 
+The following measurement pairs are historical for the source bytes before the numeric-parser corrections: simple Go #11322079 (0.312 s / 12816 KB), optimized Go #11318061 (0.078 s / 2824 KB), Java #11321942 (0.171 s / 14264 KB), and optimized Rust #11318063 (0.046 s / 2436 KB). Their current files need fresh exact-source Accepted evidence. Simple Go keeps ordinary text input but converts numbers with strconv.Atoi; the other three parsers now consume optional +. Regressions case_066 and case_067 cover explicit positive signs and a leading-zero decimal command count. Product algorithms, simple versions and substantive comments remain.
+
 ## Solutions
 
 ### Simple
@@ -145,8 +165,8 @@ G++ 13.2 x64 №11321877 · Java 1.8 №11321942 · Python 3.12 x64 №11321941 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
 | [1971_number_theory.cpp](1971_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(n+m) | AC | 0.093 s | 7196 KB | 11321877 |
-| [1971_number_theory.go](1971_number_theory.go) | Go 1.14 x64 | number_theory | O(n+m) | AC | 0.312 s | 12816 KB | 11322079 |
-| [1971_number_theory.java](1971_number_theory.java) | Java 1.8 | number_theory | O(n+m) | AC | 0.171 s | 14264 KB | 11321942 |
+| [1971_number_theory.go](1971_number_theory.go) | Go 1.14 x64 | number_theory | O(n+m) | AC | 0.359 s | 12740 KB | 11333439 |
+| [1971_number_theory.java](1971_number_theory.java) | Java 1.8 | number_theory | O(n+m) | AC | 0.171 s | 14272 KB | 11333942 |
 | [1971_number_theory.py](1971_number_theory.py) | Python 3.12 x64 | number_theory | O(n+m) | AC | 0.343 s | 15812 KB | 11321941 |
 | [1971_number_theory.rs](1971_number_theory.rs) | Rust 1.75 x64 | number_theory | O(n+m) | AC | 0.078 s | 10176 KB | 11322080 |
 
@@ -155,7 +175,7 @@ G++ 13.2 x64 №11321877 · Java 1.8 №11321942 · Python 3.12 x64 №11321941 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
 | [1971_number_theory_optimized.py](1971_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(n+m) | AC | 0.296 s | 12456 KB | 11318058 |
-| [1971_number_theory_optimized.go](1971_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(n+m) | AC | 0.078 s | 2824 KB | 11318061 |
-| [1971_number_theory_optimized.rs](1971_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(n+m) | AC | 0.046 s | 2436 KB | 11318063 |
+| [1971_number_theory_optimized.go](1971_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(n+m) | AC | 0.046 s | 2832 KB | 11333448 |
+| [1971_number_theory_optimized.rs](1971_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(n+m) | AC | 0.015 s | 2416 KB | 11333964 |
 
-\* The marked solutions can improve their target rankings.
+\* Rust has no rival submissions even after the compiler fallback, so its numeric rating is unknown, not a measured failure. Its existing source-bound qualitative approval covers the old optimized source. Because the current parser bytes changed, that approval is held until fresh exact-source Accepted evidence and binding review. The existing star is retained.

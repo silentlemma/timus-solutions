@@ -1,6 +1,11 @@
-1
-vsync 10
-640 480 10000000
 2
-Off vsync
-Resolution 320 240
+bloom 2
+shadows 7
+400 250 60000000
+6
+Off shadows
+Resolution 2560 1600
+Off bloom
+On shadows
+Resolution 400 250
+On bloom

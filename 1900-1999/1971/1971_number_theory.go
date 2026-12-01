@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 const factorLimit = 100
@@ -58,32 +59,39 @@ func classify(width, height, power int, counts *[factorLimit + 1]int, primes []i
 	return "So-so"
 }
 
+// Convert text tokens explicitly in decimal instead of inferring octal from a leading zero.
+func nextInt(input *bufio.Reader) int {
+	var token string
+	fmt.Fscan(input, &token)
+	value, _ := strconv.Atoi(token)
+	return value
+}
+
 func main() {
 	in := bufio.NewReader(os.Stdin)
 	out := bufio.NewWriter(os.Stdout)
 	defer out.Flush()
 	primes, factors := factorTable()
 	var counts [factorLimit + 1]int
-	var n int
-	fmt.Fscan(in, &n)
+	n := nextInt(in)
 	options := make(map[string]int, n)
 	for i := 0; i < n; i++ {
 		var name string
-		var value int
-		fmt.Fscan(in, &name, &value)
+		fmt.Fscan(in, &name)
+		value := nextInt(in)
 		options[name] = value
 		for _, part := range factors[value] {
 			counts[part.prime] += part.exponent
 		}
 	}
-	var width, height, power, changes int
-	fmt.Fscan(in, &width, &height, &power, &changes)
+	width, height := nextInt(in), nextInt(in)
+	power, changes := nextInt(in), nextInt(in)
 	fmt.Fprintln(out, classify(width, height, power, &counts, primes))
 	for i := 0; i < changes; i++ {
 		var command string
 		fmt.Fscan(in, &command)
 		if command == "Resolution" {
-			fmt.Fscan(in, &width, &height)
+			width, height = nextInt(in), nextInt(in)
 		} else {
 			var name string
 			fmt.Fscan(in, &name)
