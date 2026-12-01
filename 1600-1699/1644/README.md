@@ -8,17 +8,13 @@ Original problem by Alexey Samsonov, from the USU Junior Contest, October 2008.
 
 ## Task
 
-A parrot ate between 3 and 9 walnuts in each of n experiments and wrote
-down whether it stayed hungry or was satisfied. Satisfaction is
-monotone: more walnuts never leave it hungrier. It is known that ten
-walnuts always satisfy it and two never do. Find the least number of
-walnuts that surely satisfies it, or report that the records contradict
-each other.
+An unknown monotone Boolean rule on integer amounts is false at 2 and true at 10. Each observation gives an amount from 3 to 9 and a label: `hungry` means false, `satisfied` means true. Find the smallest amount guaranteed true for every monotone rule consistent with all observations. If none is consistent, report a contradiction. Observations may repeat, and n may be zero.
+
+Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-n (0 ≤ n ≤ 100), then n lines: a number of walnuts and `hungry` or
-`satisfied`.
+The first line contains integer n,0≤n≤100. Each of the next n lines contains an integer amount from 3 to 9 and exactly one of `hungry` and `satisfied`.
 
 ## Output
 
@@ -27,7 +23,7 @@ The least number of walnuts that is sure to satisfy, or
 
 ## Checking
 
-Repository tests compare the output tokens exactly; whitespace between tokens is insignificant.
+The repository uses `judging: tokens`: one exact decimal integer token or `Inconsistent`, with case significant. Leading/trailing whitespace is ignored; extra/missing tokens, leading-zero integer spellings, numeric-point notation and a different word fail. The output must give the guaranteed bound, not merely one possible threshold. With no observations, all thresholds 3..10 are possible, so the answer is 10.
 
 ## Examples
 
@@ -36,17 +32,16 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-4
+3
 4 hungry
-7 satisfied
-5 hungry
 8 satisfied
+6 hungry
 ```
 
 Output:
 
 ```
-7
+8
 ```
 
 ### Example 2
@@ -55,8 +50,8 @@ Input:
 
 ```
 2
-6 hungry
-5 satisfied
+7 satisfied
+7 hungry
 ```
 
 Output:
@@ -82,37 +77,23 @@ Pitfalls:
 The answers match an independent accepted implementation on 180 random
 record sets.
 
+Equivalently, consider every threshold from 3 to 10 compatible with the records: the largest remaining threshold is the smallest amount guaranteed sufficient in every possible case. In the first example, both 7 and 8 are possible thresholds, so 7 is not guaranteed and the answer is 8.
+
 ## Optimized solutions
 
-`1644_implementation_optimized.java`. Java keeps two monotone bounds: the largest hungry count, initially 2, and the smallest satisfied count, initially 10. It distinguishes the response by its first letter and consumes the rest of the token without allocating a string. If hungry>=full, later observations cannot repair the contradiction, so it emits Inconsistent immediately. Otherwise the final upper bound is the least certainly sufficient count; no observations gives 10. Fixed byte input and numeric/text output keep worst-case time O(N) and auxiliary space O(1).
+Java [1644_implementation_optimized.java](1644_implementation_optimized.java) keeps the maximum hungry amount and minimum satisfied amount, initialized to 2 and 10. It reads through fixed 256-byte input, 128-byte output and 20-byte digit arrays, recognizes the two valid words by their first letter and consumes the remaining bytes. Contradiction is permanent once hungry≥full, allowing an immediate answer without reading the rest. #11327467 is 0.109 s / 412 KB; the saved 20 November 2026 cohort recorded time 17/121 and memory 3/121. The version qualifies under the current shared policy and has no asterisk. Earlier #11303630 was 0.125 s / 400 KB, a separate historical pair. The teaching Java pair remains 0.125 s / 1708 KB.
 
-Exact-source Java 1.8 Accepted #11327467: 0.109 s / 412 KB. Saved 2026-11-20 compiler-cohort comparison: time 17/121, memory 3/121. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303630 was 0.125 s / 400 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Python [1644_implementation_optimized.py](1644_implementation_optimized.py) consumes exactly n amount/verdict byte pairs through an iterator instead of creating two strided list slices. The split input is still retained, O(I) storage for I raw input bytes; the two numerical extrema alone are O(1). It flushes stdout before os._exit(0). Its current exact-source CPython 3.12 #11327032 is 0.078 s / 736 KB: faster displayed time but more memory than the teaching CPython 0.109 s / 444 KB. Both are below 1024 KB, so current comparison uses time only. This version qualifies and has no asterisk. Saved 20 November 2026 ranks 3/53 time and 50/53 memory describe that old snapshot. The earlier documented PyPy 3.10 #11325477, 0.156 s / 212 KB, is a distinct historical run, not the selected CPython measurement; do not combine its memory with CPython time. The older comparison 0.109→0.156 s and 444→212 KB concerns that PyPy run only.
 
-- `1644_implementation_optimized.java`: 0.109 s / 412 KB; retained teaching base `1644_implementation.java`: 0.125 s / 1708 KB.
+C++ [1644_implementation_optimized.cpp](1644_implementation_optimized.cpp) uses scanf with a ten-byte char array and `%9s`; satisfied has nine characters, so it fits with its terminator. The first letter distinguishes the two valid words. Its paired 0.015 s / 128 KB compares with the teaching 0.015 s / 388 KB, with no measured time reduction.
 
-`1644_implementation_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327032 measures 0.078 s / 736 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 3/53, memory rank 50/53. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11325477, 0.156 s / 212 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
-
-`1644_implementation_optimized.py`. Keep the maximum hungry observation and minimum full observation, initialized to 2 and 10. Iterate exactly n numeric/verdict byte pairs instead of making two strided list slices. Output the full bound only when it strictly exceeds the hungry bound. The algorithm uses two extrema, but split input is still retained: O(n) time and O(I) total storage for input size I. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
-
-Compared with `1644_implementation.py`: time 0.109 s → 0.156 s; memory 444 KB → 212 KB.
-
-The optimized C++ solution reads with `scanf` into a small `char` array
-instead of `iostream` and `std::string`, and tells the two words apart
-by the first letter: 128 KB instead of 388 KB, with the same time.
-
-`1644_implementation_optimized.rs`. Update only the largest hungry observation and the smallest satisfied observation. Distinguish the two stated response words by their first byte and skip the rest of the token without allocating it. The interval is consistent exactly when the upper bound exceeds the lower bound. O(N) time, O(1) auxiliary state. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
-
-Compared with `1644_implementation.rs`: time 0.015 s → 0.031 s; memory 220 KB → 64 KB.
+Rust [1644_implementation_optimized.rs](1644_implementation_optimized.rs) reads via C getchar, distinguishes the verdict by its first byte, consumes the rest without a token String, and writes through C putchar using a 20-byte digit array. It keeps only the two bounds and uses O(n) numerical work with O(1) explicit state plus C library buffers. #11324867 is 0.031 s / 64 KB, compared with the teaching #11288490 at 0.015 s / 220 KB; the slower displayed time is preserved honestly.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Teaching C++/Go/Java keep two bounds while reading one observation at a time, with bounded live numerical state plus general I/O/string machinery. Teaching Python retains split strings and two strided reference-list slices; teaching Rust retains the input String and `Vec<&str>`, O(I+n) space. Optimized Python removes those slices but still retains split byte input. All variants need O(n) observation work plus fixed setup/output (O(n+1) including n=0), and raw parsing costs O(I).
 
-Earlier PyPy comparison: `1644_implementation_optimized.py`: time place 53/53, memory place 1/53 in this comparable sample.
-
-`1644_implementation_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The current cached audit finds qualifying C++, Go and Rust bases and all four optimized alternatives. Java/Python teaching files remain for clarity without an optimized speed requirement. All use the shared [rating criteria](../../RATING_CRITERIA.md), with time only strictly below 1024 KB, reference/tick handling for small exact-compiler cohorts, and no separate first-place or 30% improvement rule. The 18 November 2026 PyPy ranks 53/53 time, 1/53 memory and then-missing Rust comparator are historical observations, not current admission grounds. Current numerical passes do not invent an old rank. All nine exact source files, meaningful comments and paired table measurements are unchanged.
 
 ## Solutions
 

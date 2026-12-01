@@ -8,16 +8,13 @@ Problema original de Alexey Samsonov, del USU Junior Contest, octubre de 2008.
 
 ## Tarea
 
-En cada uno de n experimentos el loro comió entre 3 y 9 nueces y anotó
-si seguía con hambre o quedó satisfecho. La saciedad es monótona: más
-nueces nunca dejan más hambre. Se sabe que diez nueces siempre bastan y
-dos nunca. Hay que hallar el menor número de nueces que seguro basta, o
-decir que las anotaciones se contradicen.
+Una regla booleana monótona desconocida para cantidades enteras es falsa en 2 y verdadera en 10. Cada observación da una cantidad de 3 a 9 y una etiqueta: `hungry` significa falso, `satisfied` verdadero. Busca la menor cantidad verdadera en toda regla compatible con las observaciones. Si no existe ninguna regla, informa contradicción. Se permiten observaciones repetidas y n puede ser cero.
+
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-n (0 ≤ n ≤ 100) y luego n líneas: un número de nueces y `hungry` o
-`satisfied`.
+La primera línea contiene el entero n,0≤n≤100. Cada una de las siguientes n líneas da una cantidad entera de 3 a 9 y una palabra `hungry` o `satisfied`.
 
 ## Salida
 
@@ -25,7 +22,7 @@ El menor número de nueces que seguro basta, o `Inconsistent`.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan exactamente los tokens de salida; los espacios entre tokens no son significativos.
+El repositorio usa `judging: tokens`: un entero decimal exacto o `Inconsistent`, distinguiendo mayúsculas. Ignora blancos iniciales/finales; rechaza tokens extra/ausentes, ceros iniciales, punto decimal u otra palabra. Pide la cota garantizada, no solo un umbral posible. Sin observaciones son posibles 3..10: la respuesta es 10.
 
 ## Ejemplos
 
@@ -34,17 +31,16 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-4
+3
 4 hungry
-7 satisfied
-5 hungry
 8 satisfied
+6 hungry
 ```
 
 Salida:
 
 ```
-7
+8
 ```
 
 ### Ejemplo 2
@@ -53,8 +49,8 @@ Entrada:
 
 ```
 2
-6 hungry
-5 satisfied
+7 satisfied
+7 hungry
 ```
 
 Salida:
@@ -81,38 +77,23 @@ Detalles a tener en cuenta:
 Las respuestas coinciden con una implementación aceptada independiente
 en 180 conjuntos aleatorios de anotaciones.
 
+Equivalentemente, considera todos los umbrales de 3 a 10 compatibles: el mayor es la menor cantidad suficiente en todos los casos posibles. En el primer ejemplo pueden ser 7 u 8;7 no está garantizado y la respuesta es 8.
+
 ## Soluciones optimizadas
 
-`1644_implementation_optimized.java`. Java guarda dos límites monótonos: el mayor valor hungry, inicialmente 2, y el menor satisfied, inicialmente 10. Distingue la respuesta por la primera letra y consume el resto sin crear una cadena. Si hungry>=full, las observaciones posteriores no pueden reparar la contradicción y emite Inconsistent de inmediato. En otro caso, el límite superior final es la menor cantidad seguramente suficiente; sin observaciones devuelve 10. Entrada y salida directa con búferes fijos: tiempo máximo O(N), espacio auxiliar O(1).
+Java [1644_implementation_optimized.java](1644_implementation_optimized.java) conserva máximo hungry y mínimo satisfied, inicialmente 2 y 10. Usa arreglos fijos de entrada 256 bytes, salida 128 bytes y dígitos 20 bytes; distingue las palabras válidas por la primera letra y consume el resto. Una vez hungry≥full la contradicción no se repara: puede responder sin leer más. #11327467 es 0,109 s / 412 KB; la muestra del 20 de noviembre de 2026 dio tiempo 17/121 y memoria 3/121. Cumple la política actual sin asterisco. El anterior #11303630 fue 0,125 s / 400 KB, otro par histórico; Java didáctico conserva 0,125 s / 1708 KB.
 
-Accepted exacto Java 1.8 #11327467: 0.109 s / 412 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 17/121, memoria 3/121. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303630 era 0.125 s / 400 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Python [1644_implementation_optimized.py](1644_implementation_optimized.py) itera exactamente n pares cantidad/veredicto en bytes sin dos cortes alternos. Retiene los tokens: O(I) de espacio para I bytes; los dos extremos numéricos solos son O(1). Vacía stdout antes de os._exit(0). El CPython 3.12 exacto actual #11327032 registra 0,078 s / 736 KB: menos tiempo mostrado y más memoria que los 0,109 s / 444 KB didácticos. Ambos están bajo 1024 KB, así que solo se compara tiempo; cumple y no lleva asterisco. Los puestos históricos del 20 de noviembre de 2026 fueron tiempo 3/53, memoria 50/53. El PyPy 3.10 anterior #11325477, 0,156 s / 212 KB, es otra ejecución histórica, no la medición elegida CPython. No se combina su memoria con tiempo CPython; la comparación 0,109→0,156 s y 444→212 KB solo corresponde a aquel PyPy.
 
-- `1644_implementation_optimized.java`: 0.109 s / 412 KB; base didáctica conservada `1644_implementation.java`: 0.125 s / 1708 KB.
+C++ [1644_implementation_optimized.cpp](1644_implementation_optimized.cpp) usa scanf, un arreglo de char de diez bytes y `%9s`: satisfied tiene nueve caracteres y cabe con terminador. La primera letra distingue las dos palabras válidas. 0,015 s / 128 KB se compara con 0,015 s / 388 KB del didáctico, sin reducción temporal medida.
 
-`1644_implementation_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327032 mide 0.078 s / 736 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 3/53, memoria 50/53. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11325477, 0.156 s / 212 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
-
-`1644_implementation_optimized.py`. Mantiene máximo hungry y mínimo full, inicialmente 2 y 10. Recorre exactamente n parejas número/veredicto en bytes sin dos cortes alternos de listas. Emite full solo si supera estrictamente hungry. El algoritmo tiene dos extremos, pero retiene entrada dividida: O(n) tiempo, O(I) espacio total para tamaño de entrada I. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
-
-Frente a `1644_implementation.py`: tiempo 0.109 s → 0.156 s; memoria 444 KB → 212 KB.
-
-La solución optimizada en C++ lee con `scanf` en un pequeño arreglo de
-`char` en lugar de `iostream` y `std::string`, y distingue las dos
-palabras por la primera letra: 128 KB en lugar de 388 KB, con el mismo
-tiempo.
-
-`1644_implementation_optimized.rs`. Actualiza solo la mayor observación de hambre y la menor de saciedad. Las dos respuestas del enunciado difieren en su primer byte; usa ese byte y omite el resto del token sin asignar una cadena. El intervalo es coherente exactamente cuando el límite superior supera al inferior. O(N) tiempo y O(1) estado auxiliar. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a `1644_implementation.rs`: tiempo 0.015 s → 0.031 s; memoria 220 KB → 64 KB.
+Rust [1644_implementation_optimized.rs](1644_implementation_optimized.rs) usa C getchar, primer byte del veredicto y consume el resto sin String; escribe con C putchar y veinte bytes de dígitos. Dos límites, O(n) de trabajo numérico y O(1) de estado explícito más búferes C. #11324867 registra 0,031 s / 64 KB frente al didáctico #11288490 con 0,015 s / 220 KB; se conserva honestamente el mayor tiempo mostrado.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+C++/Go/Java didácticos leen una observación y conservan dos límites, estado numérico vivo acotado más E/S/cadenas generales. Python didáctico retiene cadenas divididas y dos cortes de listas de referencias; Rust guarda String de entrada y `Vec<&str>`, espacio O(I+n). Python optimizado elimina cortes, pero conserva tokens de bytes. Todas hacen O(n) de observaciones más inicio/salida fijos: O(n+1), incluido n=0; analizar el texto cuesta O(I).
 
-Comparación PyPy anterior: `1644_implementation_optimized.py`: puesto de tiempo 53/53 y de memoria 1/53 en esta muestra comparable.
-
-`1644_implementation_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La caché actual admite las bases C++/Go/Rust y las cuatro alternativas optimizadas. Java/Python didácticos se conservan por claridad sin exigir velocidad optimizada. Rigen los [criterios comunes](../../RATING_CRITERIA.md): solo tiempo estrictamente bajo 1024 KB, referencia/tick para muestras pequeñas del compilador exacto, sin primer puesto separado ni mejora del 30% como admisión. Los puestos PyPy del 18 de noviembre de 2026, tiempo 53/53 y memoria 1/53, y la ausencia de rivales Rust entonces son observaciones históricas, no admisión actual. Cumplir hoy no inventa un puesto pasado. Las nueve fuentes exactas, comentarios útiles y pares de tablas no cambian.
 
 ## Soluciones
 
