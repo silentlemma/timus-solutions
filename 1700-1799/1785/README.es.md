@@ -2,7 +2,7 @@
 
 [Timus 1785](https://acm.timus.ru/problem.aspx?space=1&num=1785) · dificultad 16 · implementation
 
-Problema original del folclore, del Concurso Regional Escolar de Programación de los Urales 2010.
+Problema original del folclore, del Concurso Regional por Equipos de Programación de los Urales 2010.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -12,6 +12,8 @@ Un juego nombra el tamaño de un ejército con una palabra en lugar de un
 número: 1–4 es "few", 5–9 "several", 10–19 "pack", 20–49 "lots", 50–99
 "horde", 100–249 "throng", 250–499 "swarm", 500–999 "zounds", y 1000 o
 más "legion". Imprimir la palabra para un número dado de monstruos.
+
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
 
 ## Entrada
 
@@ -23,7 +25,7 @@ La palabra para n.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan exactamente los tokens de salida; los espacios entre tokens no son significativos.
+Imprimir exactamente una palabra en minúsculas de los nueve nombres. Las pruebas comparan tokens exactamente e ignoran los espacios alrededor; importan la escritura y las mayúsculas, y se rechazan tokens extra o ausentes. La respuesta es única, sin tolerancia numérica.
 
 ## Ejemplos
 
@@ -32,13 +34,13 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-7
+249
 ```
 
 Salida:
 
 ```
-several
+throng
 ```
 
 ### Ejemplo 2
@@ -46,63 +48,38 @@ several
 Entrada:
 
 ```
-40
+500
 ```
 
 Salida:
 
 ```
-lots
+zounds
 ```
 
 ## Solución
 
-Se guardan los extremos inferiores de los rangos de mayor a menor,
-1000, 500, 250, 100, 50, 20, 10, 5, 1, junto a sus palabras. Se saltan
-los extremos mayores que n; el primero que no lo es da la palabra.
-`O(1)`.
+Guardar los nueve límites inferiores en orden descendente: 1000, 500, 250, 100, 50, 20, 10, 5, 1. Omitir los mayores que n; el primero restante es el límite del único intervalo que contiene n, y su palabra es la respuesta. Como n≥1, el último límite siempre coincide y el índice queda en 0..8.
 
-En los ejemplos 7 pasa de 1000 hasta 10 y se detiene en 5, "several";
-40 se detiene en 20, "lots".
+Se omiten como máximo ocho límites y se elige una palabra: O(1) tiempo y O(1) estado algorítmico para nueve intervalos fijos. Python y Rust leen toda la entrada física, añadiendo O(I) espacio para longitud I; Python optimizado también lee toda la entrada. Go optimizado usa dos búferes fijos de 4096 bytes. Son diferencias de entrada, no un nuevo algoritmo de clasificación.
 
-Trampas:
-
-- los extremos pertenecen a la palabra mayor: 5 es "several", 1000 es
-  "legion";
-- todo n de 1000 a 2000 es "legion".
-
-Las respuestas coinciden con una implementación aceptada independiente
-en cada n de 1 a 2000.
+Ejemplos propios: 249 es el último throng y 500 el primer zounds. Cada límite inferior pertenece a la categoría mayor: 5 es several, 250 es swarm y 1000 es legion. Todo n entre 1000 y 2000 es legion. Una enumeración independiente de intervalos ascendentes verifica los 2000 valores legales en la función docente real de Python y el programa optimizado intacto, interceptando entrada, salida y terminación; los MAIN y analizadores nativos se prueban aparte. Los casos cubren ambos lados de las ocho transiciones y ambos extremos del dominio.
 
 ## Soluciones optimizadas
 
-`1785_implementation_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327034 mide 0.078 s / 704 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 18/582, memoria 494/582. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11325075, 0.14 s / 196 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+Se conservan intactas las cinco fuentes docentes. C++ optimizado mantiene la tabla de nueve entradas y sustituye iostream por scanf/puts: Accepted #11303636, 0.015 s / 116 KB, frente a #11303506, 0.015 s / 376 KB. Java mantiene la tabla pero analiza bytes de System.in en vez de Scanner: #11303777, 0.093 s / 340 KB, frente a #11303507, 0.125 s / 1600 KB.
 
-`1785_implementation_optimized.go`. Conserva los nueve intervalos de nombres con iguales límites inferiores inclusivos. Usa condiciones descendentes en vez de arreglos paralelos e índice; elige la primera válida, incluidas fronteras5,10,20,50,100,250,500,1000. No introduce ordenación ni búsqueda general. Dominio1..2000 y nueve casos fijos dan O(1) tiempo y estado, con idénticas palabras. os.Stdin.Read/os.Stdout.Write portables y conversión entera directa usan búferes fijos de entrada y salida de 4096 bytes. Se atienden escrituras parciales antes de reutilizar el búfer de salida. Se conserva la fuente sencilla original con Accepted.
+Go usa condiciones switch descendentes en vez de arreglos paralelos. Analiza un entero mediante os.Stdin.Read y escribe palabra y salto de línea mediante os.Stdout.Write, atendiendo escrituras parciales antes de reutilizar el búfer. Ambos búferes fijos tienen 4096 bytes. Accepted de fuente exacta #11328304, 0.015 s / 820 KB, frente a base #11289797, 0.031 s / 1080 KB.
 
-Frente a `1785_implementation.go`: tiempo 0.031 s → 0.015 s; memoria 1080 KB → 820 KB.
-
-`1785_implementation_optimized.py`. Conserva los nueve intervalos de nombres con iguales límites inferiores inclusivos. Usa condiciones descendentes en vez de arreglos paralelos e índice; elige la primera válida, incluidas fronteras5,10,20,50,100,250,500,1000. No introduce ordenación ni búsqueda general. Dominio1..2000 y nueve casos fijos dan O(1) tiempo y estado, con idénticas palabras. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a `1785_implementation.py`: tiempo 0.093 s → 0.14 s; memoria 424 KB → 196 KB.
-
-La solución optimizada en C++ busca la palabra en la misma tabla, pero
-lee con `scanf` e imprime con `puts` en lugar de `iostream`: 116 KB en
-lugar de 376 KB, con el mismo tiempo.
-
-La solución optimizada en Java analiza los números byte a byte desde
-`System.in` en lugar de usar `Scanner`: 0.093 s en lugar de 0.125 s y
-340 KB en lugar de 1600 KB.
+Python usa las mismas condiciones descendentes, vacía stdout y llama os._exit(0), evitando la finalización normal del intérprete. La clasificación sigue siendo O(1), las nueve palabras no cambian y no se garantiza una mejora temporal portable. El único archivo optimizado existente queda intacto. Accepted seleccionado en CPython 3.12 #11327034, 0.078 s / 704 KB, frente a base #11289798, 0.093 s / 424 KB: más rápido pero más memoria. El Accepted histórico distinto en PyPy 3.10 #11325075, 0.14 s / 196 KB, es más lento pero usa menos memoria que esa base. Mantener separados estos pares: la fila seleccionada es CPython, no el PyPy anterior.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Los [criterios actuales](../../RATING_CRITERIA.md) usan los diez primeros O el 15% superior para toda familia, y solo tiempo si nuestra memoria es menor de 1024 KB. Con 1–10 envíos ajenos del compilador exacto se usa la referencia escasa prevista y el mayor límite entre tolerancia relativa y un tick mostrado. Se excluyen tiempos ajenos inferiores a 0.015 s. No hay meta independiente de primer puesto, asterisco conservado ni admisión por mejora del 30%.
 
-`1785_implementation_optimized.go`: puesto de tiempo 1/21 y de memoria 1/21 en esta muestra comparable.
+En los grupos guardados C++ tiene 502 rivales y ambas fuentes están en tiempo 1/503. Go tiene 20: optimizado 1/21 pasa; la base docente falla memoria 20/21 y no debe cubrir la versión rápida. Java tiene 1297: optimizado 14/1298 pasa el 15%, la base falla ambas métricas. Python tiene 581 rivales actuales de la familia (523 CPython, 58 PyPy): CPython seleccionado 18/582 pasa el 15%, base 248/582 no. Son puestos de familia, no 581 rivales del CPython exacto. Con 704 KB se ignora memoria 494/582 del Python optimizado; no corresponde asterisco. Los puestos históricos PyPy 566/582 en tiempo y 2/582 en memoria solo describen aquella ejecución.
 
-Comparación PyPy anterior: `1785_implementation_optimized.py`: puesto de tiempo 566/582 y de memoria 2/582 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rust tiene cuatro rivales exactos. La tercera referencia #11188401 mide 0.015 s / 456 KB y permite un límite efectivo de 0.031 s con el tick adicional. La única fuente Rust, 0.015 s / 228 KB, pasa solo tiempo y cubre tanto la versión legible como la rápida; no necesita duplicado optimizado. Los grupos son observaciones en caché, no puestos en vivo ni cambios de métricas Accepted.
 
 ## Soluciones
 

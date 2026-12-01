@@ -2,7 +2,7 @@
 
 [Timus 1785](https://acm.timus.ru/problem.aspx?space=1&num=1785) · difficulty 16 · implementation
 
-Original problem: folklore, from the Ural Regional School Programming Contest 2010.
+Original problem: folklore, from the Ural Regional Team Programming Contest 2010.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -12,6 +12,8 @@ A game names the size of an army by a word instead of a number: 1–4
 is "few", 5–9 "several", 10–19 "pack", 20–49 "lots", 50–99 "horde",
 100–249 "throng", 250–499 "swarm", 500–999 "zounds", and 1000 or more
 "legion". Print the word for a given number of monsters.
+
+Time limit: 1.0 second. Memory limit: 64 MB.
 
 ## Input
 
@@ -23,7 +25,7 @@ The word for n.
 
 ## Checking
 
-Repository tests compare the output tokens exactly; whitespace between tokens is insignificant.
+Output exactly one lowercase word from the nine listed names. Tests compare tokens exactly and ignore surrounding whitespace; spelling and case matter, and missing or extra tokens fail. The answer is unique, with no numerical tolerance.
 
 ## Examples
 
@@ -32,13 +34,13 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-7
+249
 ```
 
 Output:
 
 ```
-several
+throng
 ```
 
 ### Example 2
@@ -46,62 +48,38 @@ several
 Input:
 
 ```
-40
+500
 ```
 
 Output:
 
 ```
-lots
+zounds
 ```
 
 ## Solution
 
-Keep the lower ends of the ranges from the largest down, 1000, 500,
-250, 100, 50, 20, 10, 5, 1, next to their words. Skip the ends that are
-above n; the first one that is not gives the word. `O(1)`.
+Keep the nine lower bounds in descending order: 1000, 500, 250, 100, 50, 20, 10, 5, 1. Skip every bound greater than n. The first remaining bound belongs to the unique interval containing n, so its associated word is the answer. Since n≥1, the final bound always matches and the array index stays within 0..8.
 
-In the examples 7 passes 1000 down to 10 and stops at 5, "several";
-40 stops at 20, "lots".
+There are at most eight skipped bounds and one selected word: O(1) time and O(1) algorithmic state for these fixed nine intervals. Python and Rust read the whole physical input, adding O(I) space in input length I; the optimized Python file also reads the whole input. The Go optimized file instead uses two fixed 4096-byte buffers. These are input-handling distinctions, not a new asymptotic classification algorithm.
 
-Pitfalls:
-
-- the ends belong to the larger word: 5 is "several", 1000 is
-  "legion";
-- every n from 1000 to 2000 is "legion".
-
-The answers agree with an independent accepted implementation on every
-n from 1 to 2000.
+Our examples use 249, the last throng, and 500, the first zounds. Every lower endpoint belongs to the larger category: 5 is several, 250 is swarm and 1000 is legion. All n from 1000 through 2000 are legion. An independent ascending interval enumeration checks all 2000 legal values against the actual Python teaching function and the unchanged optimized Python branch program under intercepted I/O/exit; native MAIN/parser executions are checked separately. The fixture suite covers both sides of all eight transitions and both domain endpoints.
 
 ## Optimized solutions
 
-`1785_implementation_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327034 measures 0.078 s / 704 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 18/582, memory rank 494/582. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11325075, 0.14 s / 196 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
+All five readable teaching sources remain unchanged. The C++ optimized source keeps the same nine-entry table and replaces iostream with scanf/puts: Accepted #11303636 is 0.015 s / 116 KB versus base #11303506 at 0.015 s / 376 KB. Java keeps the same table but parses bytes from System.in instead of Scanner: #11303777 is 0.093 s / 340 KB versus #11303507 at 0.125 s / 1600 KB.
 
-`1785_implementation_optimized.go`. Keep the nine fixed army-name intervals with the same inclusive lower bounds. Use descending conditional branches instead of parallel threshold/name arrays and an index search; choose the first matching word, including exact boundaries 5,10,20,50,100,250,500,1000. No general sorting or search algorithm is introduced. The domain 1..2000 and fixed nine cases give O(1) time and state; output spelling is unchanged. Portable os.Stdin.Read/os.Stdout.Write and direct integer conversion use fixed 4096-byte input and output buffers. Partial writes are handled before reusing the output buffer. The original simple Accepted source is preserved.
+Go uses descending switch conditions rather than parallel threshold/name arrays. It parses one integer through os.Stdin.Read, writes the chosen word and a newline through os.Stdout.Write, and handles partial writes before reusing its fixed output buffer. Both buffers have 4096 bytes. Exact-source Accepted #11328304 is 0.015 s / 820 KB versus base #11289797 at 0.031 s / 1080 KB.
 
-Compared with `1785_implementation.go`: time 0.031 s → 0.015 s; memory 1080 KB → 820 KB.
-
-`1785_implementation_optimized.py`. Keep the nine fixed army-name intervals with the same inclusive lower bounds. Use descending conditional branches instead of parallel threshold/name arrays and an index search; choose the first matching word, including exact boundaries 5,10,20,50,100,250,500,1000. No general sorting or search algorithm is introduced. The domain 1..2000 and fixed nine cases give O(1) time and state; output spelling is unchanged. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1785_implementation.py`: time 0.093 s → 0.14 s; memory 424 KB → 196 KB.
-
-The optimized C++ solution looks the word up in the same table, but
-reads with `scanf` and prints with `puts` instead of `iostream`: 116 KB
-instead of 376 KB, with the same time.
-
-The optimized Java solution parses the numbers byte by byte from
-`System.in` instead of using `Scanner`: 0.093 s instead of 0.125 s and
-340 KB instead of 1600 KB.
+Python uses the same descending conditions, flushes stdout and then calls os._exit(0). This avoids normal interpreter finalization; it changes neither O(1) classification nor the nine word spellings, and gives no portable timing guarantee. The existing single optimized file is unchanged. Its selected CPython 3.12 Accepted #11327034 is 0.078 s / 704 KB versus base #11289798 at 0.093 s / 424 KB: faster, but more memory. Its distinct historical PyPy 3.10 Accepted #11325075 is 0.14 s / 196 KB: slower, but less memory than that base. Keep these time/memory pairs separate; the selected table row is CPython, not the earlier PyPy run.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The current [criteria](../../RATING_CRITERIA.md) use top 10 OR top 15% for every language family, and time alone when our submission uses less than 1024 KB. With 1–10 foreign entries on the exact compiler, use the prescribed sparse reference and the larger of the relative allowance and one displayed time tick. Foreign times below 0.015 s are excluded. There is no separate first-place target, retained-star target or 30% improvement admission rule.
 
-`1785_implementation_optimized.go`: time place 1/21, memory place 1/21 in this comparable sample.
+In the saved cohorts, C++ has 502 peers and both sources have time rank 1/503. Go has 20 peers: optimized time rank 1/21 passes; the preserved teaching base fails memory (20/21) and is not required for fast coverage. Java has 1297 peers: optimized time rank 14/1298 passes top 15%; its base fails both metrics. Python has 581 current-family peers (523 CPython, 58 PyPy); selected CPython time rank 18/582 passes top 15%, while the base rank 248/582 does not. These are family ranks, not a claim of 581 exact CPython peers. The 704 KB optimized Python memory rank 494/582 is ignored by the sub-1024 KB rule; no asterisk is warranted. Historical PyPy ranks 566/582 in time and 2/582 in memory describe that older paired run only.
 
-Earlier PyPy comparison: `1785_implementation_optimized.py`: time place 566/582, memory place 2/582 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has four exact-compiler peers. The third reference #11188401 is 0.015 s / 456 KB, giving a 0.031 s effective time limit after the one-tick allowance. The single Rust source at 0.015 s / 228 KB passes time alone and serves as both readable and fast coverage; it needs no duplicate optimized file. Cohort snapshots are cached observations, not live rankings or changes to the Accepted measurements.
 
 ## Solutions
 
