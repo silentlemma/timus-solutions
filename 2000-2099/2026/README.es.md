@@ -2,7 +2,7 @@
 
 [Timus 2026](https://acm.timus.ru/problem.aspx?space=1&num=2026) · dificultad 594 · greedy
 
-Problema original de Alexey Danilyuk, del Concurso Regional Escolar de Programación de los Urales 2014.
+Problema original de Alexey Danilyuk, del Concurso Regional de Programación por Equipos de los Urales 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -39,17 +39,17 @@ compleción óptima.
 ## Ejemplos
 
 ```
-??
-1
+?m??
+2
 ```
 
 ```
-za
+zmza
 ```
 
 ```
-??
-3
+?x?
+4
 ```
 
 ```
@@ -57,17 +57,17 @@ za
 ```
 
 ```
-aza
-1
+bzc
+2
 ```
 
 ```
-aza
+bzc
 ```
 
 ```
-aza
-3
+bzc
+4
 ```
 
 ```
@@ -108,11 +108,7 @@ construcción alcanza la cota e introduce `r` tipos, así que es
 globalmente óptima. La base puede añadir más tipos; se exige al menos
 `k`, no exactamente `k`.
 
-En el primer ejemplo `za` tiene calidad `26-1 = 25`, el máximo sin
-restricciones; se permiten dos letras con `k = 1`. En el segundo, dos
-posiciones no admiten tres tipos. En el tercero solo cabe la cadena
-fija, de calidad `1-26+1 = -24`. En el cuarto esa cadena contiene solo
-dos tipos y resulta imposible.
+En el primero, zmza conserva la m fija y logra calidad 26−13+26−1=38, el máximo sin restricciones; k=2 permite sus tres letras distintas. ?x? admite como máximo tres tipos y no satisface k=4. La fija bzc tiene calidad 2−26+3=−21 y tres tipos: cumple k=2; la misma cadena inmutable no puede cumplir k=4.
 
 Con alfabeto `σ = 26`, tiempo y espacio son `O(n + σ)`, es decir, `O(n)`.
 Se guardan índices de huecos y la respuesta; los prefijos tienen longitud `σ+1`.
@@ -145,7 +141,7 @@ La versión en Rust también cuenta las posiciones libres por paridad y completa
 
 La versión en Java cuenta los huecos por paridad y completa un solo búfer de bytes en el mismo sitio. El envío 11317096 usó 628 KB en vez de 2448 KB y tardó 0.125 s en vez de 0.109 s.
 
-La versión en Python también cuenta las posiciones libres por paridad y rellena un arreglo de bytes sin copiarlo. El tiempo es O(n + σ) y usa O(σ) espacio adicional aparte del búfer. Las métricas corresponden al envío 11317086.
+El Python optimizado 2026_greedy_optimized.py rellena su bytearray en el mismo sitio, pero antes de contar huecos negativos evalúa pattern[1::2]. Esto asigna otro bytearray de floor(n/2) bytes antes de count. Por tanto, incluso aparte del búfer original, el espacio auxiliar máximo es O(n + σ): temporal lineal más datos de letras/costes O(σ), no O(σ). Tiempo y espacio total siguen en O(n + σ). El envío #11317086 conserva 0.093 s / 800 KB; fuente y medidas no cambian.
 
 La versión en Go también cuenta las posiciones libres por paridad y completa el búfer de entrada en el mismo sitio. El tiempo es O(n + σ) y usa O(σ) espacio adicional aparte del búfer. Las métricas corresponden al envío 11317080.
 
@@ -153,8 +149,7 @@ La versión en Go también cuenta las posiciones libres por paridad y completa e
 
 Java 1.8 №11317029.
 
-
-`2026_implementation_parsing_optimized.rs`. La salida directa se especializa a los tipos usados, evitando despacho genérico y cadenas temporales. El texto fijo usa escrituras nativas y los números se convierten exactamente con el signo requerido. Se conservan decisiones matemáticas y versiones simples.
+`2026_implementation_parsing_optimized.rs`. La entrada C lee todos los bytes nativos con bloques de 4096, conserva la entrada completa, la convierte en String y analiza k mediante parse_integer instanciado para usize. Guarda solo los primeros, como máximo, 26 índices de huecos positivos y 26 negativos. Como r=max(0,k-|F|)<=26, cada número de representantes es <=r: limitar cada capacidad a 26 conserva factibilidad y todos los repartos por signo. Los huecos del mismo signo tienen idéntico coste, de modo que bastan esas posiciones. Índices y costes ocupan O(σ), frente a O(n) listas de todos los huecos de la base. Construye un vector de bytes separado para la respuesta base, modifica representantes y lo convierte en String; no modifica el búfer de entrada en el mismo sitio como el Rust anterior. native_write_all escribe los bytes de respuesta, incluido -1 si es imposible, y salto de línea, atendiendo escrituras parciales; no hay emisor numérico. En Windows activa modo binario y las ramas Unix repiten E/S interrumpida. Tiempo O(n + σ), espacio total O(n + σ) por entrada completa y respuesta separada. Se conservan bases significativas y optimizados anteriores.
 
 Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
 
@@ -183,4 +178,4 @@ Accepted #11329372 (Rust 1.75 x64): **0.015 s / 308 KB**.
 | [2026_greedy_optimized.java](2026_greedy_optimized.java) | Java 1.8 | greedy | O(n + σ) | AC | 0.125 s | 628 KB | 11317096 |
 | [2026_implementation_parsing_optimized.rs](2026_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(n) | AC | 0.015 s | 308 KB | 11329372 |
 
-\* Aceptada. Aún queda por alcanzar el objetivo de clasificación de Go. Aceptada. Aún queda por alcanzar el objetivo de clasificación de Rust.
+\* Accepted. Ambas versiones Go cumplen los criterios compartidos guardados; el auditor registra la alternativa de todas las versiones del mismo lenguaje, con un único rival Go 1.3. Solo la antigua fila 2026_greedy_optimized.rs sigue siendo objetivo: #11317093 marca 0.046 s / 456 KB, por encima del límite obligatorio 0.031 s del único rival Rust 1.75 exacto #11009022 (0.015 s / 844 KB). Nuestra memoria bajo 1024 KB está exenta. El distinto #11329372 (0.015 s / 308 KB) cumple ese límite y ya cubre Rust; se conservan marcador antiguo y todas las bases.
