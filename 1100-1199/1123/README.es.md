@@ -98,8 +98,16 @@ al menos un 30% frente a la versión básica del mismo lenguaje. Se
 conservan los fuentes básicos. Una reducción negativa indica mayor
 coste. El asterisco solo se refiere al objetivo de clasificación.
 
-- `1123_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
+- `1123_strings_optimized.cpp`: reducción de tiempo -1400.00%; reducción de
   memoria +75.56%; base: `1123_strings.cpp`.
+
+Los tiempos C++ originales son 0.001 s (base #11297955) y 0.015 s
+(optimizado #11304374): aumento del 1400%, reducción temporal original
+de -1400.00%, no cero. Solo para ranking se eleva nuestro propio tiempo
+menor a 0.015 s y resultan valores normalizados iguales. No significa
+igual duración medida ni mejora fiable. Los rivales inferiores a
+0.015 s se excluyen según los [criterios comunes](../../RATING_CRITERIA.md);
+se conservan los pares Accepted originales.
 
 ## Notas por lenguaje
 

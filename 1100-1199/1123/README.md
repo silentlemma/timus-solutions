@@ -94,8 +94,16 @@ least 30% against the base version in the same language. The base
 sources are retained. Negative reduction means increased cost. The
 asterisk concerns the rating target only.
 
-- `1123_strings_optimized.cpp`: time reduction +0.00%; memory reduction
+- `1123_strings_optimized.cpp`: time reduction -1400.00%; memory reduction
   +75.56%; base: `1123_strings.cpp`.
+
+Raw paired C++ times are 0.001 s (base #11297955) and 0.015 s
+(optimized #11304374): time increases 1400%, so the raw time reduction
+is -1400.00%, not zero. Only rating comparison floors our own smaller
+time to 0.015 s, producing equal normalized values. That normalization
+is not a measured equal runtime or reliable speedup. Rival results
+below 0.015 s are excluded under the shared
+[rating criteria](../../RATING_CRITERIA.md); raw Accepted pairs remain.
 
 ## Language notes
 
