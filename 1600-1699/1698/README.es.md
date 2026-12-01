@@ -11,6 +11,8 @@ Problema original de Alex Samsonov, del Ural SU Contest en el campus de invierno
 Contar los enteros positivos de a lo sumo n cifras, sin ceros a la
 izquierda, cuyo cuadrado termina en el propio número, como 76² = 5776.
 
+Límite de tiempo: 2 segundos. Memoria: 64 MB.
+
 ## Entrada
 
 n (1 ≤ n ≤ 2000).
@@ -19,6 +21,10 @@ n (1 ≤ n ≤ 2000).
 
 La cantidad.
 
+## Evaluación
+
+El manifiesto usa `judging: tokens`: compara exactamente el único token de respuesta, ignorando blancos separadores y saltos finales. Tokens ausentes/extra, ceros iniciales, signo más o punto decimal no coinciden con el decimal guardado; no usa tolerancia numérica. Ejemplo propio, anterior conservado 16. Pruebas aparte prolongan los cuatro residuos probando cada cifra siguiente y verifican x²≡x directamente, sin reutilizar acarreos por columnas ni inversión CRT.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -26,13 +32,13 @@ La cantidad.
 Entrada:
 
 ```
-1
+7
 ```
 
 Salida:
 
 ```
-3
+13
 ```
 
 ## Solución
@@ -55,6 +61,12 @@ acarreo) mod 10, y el siguiente acarreo sale enseguida. El que termina
 en 6 tiene ahí la cifra 9 − c, que cuenta cuando c ≠ 9. `O(n²)`
 productos de cifras, sin enteros grandes.
 
+Espacio auxiliar: C++/Go/Rust didácticos guardan n cifras de menor a mayor en vector/slice creciente; Java int[n], Python n entradas de lista. Convolución con acarreo/total escalares, no matriz n×n: O(n) entradas y O(n²) aritmética. int C++/Java de cuatro bytes, Go int x64 actual y Rust i64 de ocho; capacidad sobrante/referencias/objetos Python añaden constantes. Entrada y respuesta pequeña no necesitan búfer de n cifras.
+
+Rust simétrico reserva siempre 2000 u32 (8000 bytes de contenido), incluso n=1, más entrada/escalares; slices/iteradores toman prestado el arreglo. Elemento 0 no necesita 5: contribuciones extremas ya están en la cifra fija y fórmula del acarreo. Go por bloques reserva siempre 334 uint64 (2672 bytes), seis cifras por bloque y 32 bytes reutilizados para entrada/salida. Trabajo O(ceil(n/6)²) de bloques en vez de columnas decimales, capacidades justificadas por n≤2000.
+
+CRT Java/Python mantienen un número constante de enteros de O(n) bits (5^n,2^n,inversa/producto), texto decimal/relleno y espacio de trabajo de bibliotecas, no matriz de productos. Su coste depende de esas rutinas; enteros grandes no son escalares de tamaño O(1). Python rellena ceros omitidos; Java añade las posiciones ausentes a la cuenta sin rellenar texto. Respuesta≤2 n+1≤4001, pequeña.
+
 Trampas:
 
 - el 1 cuenta (1² = 1), pero el 0 no es positivo;
@@ -63,14 +75,15 @@ Trampas:
 - los dos números infinitos están ligados: uno es 1 menos el otro, así
   que la misma cifra decide por ambos.
 
-Las respuestas coinciden con una implementación aceptada independiente
-para todos los n probados hasta 2000.
+Pruebas independientes construyen residuos de cada longitud probando diez extensiones y elevando al cuadrado directamente, luego cuentan positivos de esa longitud. Verifican acarreos, exclusiones de cero inicial y CRT, sin limitarse a comparar dos implementaciones de la misma recurrencia.
 
 ## Soluciones optimizadas
 
 La versión con el teorema chino del resto obtiene directamente el sufijo múltiplo de 5ⁿ y congruente con uno módulo 2ⁿ. Los dígitos superiores del otro sufijo son complementarios a nueve, así que basta un recorrido. El coste principal proviene de la inversión modular y la aritmética de enteros grandes. Python 3.12 x64, envío 11318471. Tiempo 0,312 → 0,078 s, memoria 440 → 480 KB.
 
 La versión con el teorema chino del resto obtiene directamente el sufijo múltiplo de 5ⁿ y congruente con uno módulo 2ⁿ. Los dígitos superiores del otro sufijo son complementarios a nueve, así que basta un recorrido. El coste principal proviene de la inversión modular y la aritmética de enteros grandes. Java 1.8, envío 11318473. Tiempo 0,125 → 0,109 s, memoria 1600 → 1132 KB.
+
+Comparación Java histórica: la base anterior 0.125 s /1600 KB corresponde a una ejecución previa, no a la medición didáctica actual. Accepted didáctico #11322443:0.093 s /1576 KB; CRT #11318473:0.109 s /1132 KB. Con esta pareja actual CRT ahorra memoria y tarda más según las mediciones; la flecha histórica no prueba aceleración actual.
 
 **Envíos de las versiones sencillas en Timus**
 
@@ -79,6 +92,12 @@ G++ 13.2 x64 №11322463 · Go 1.14 x64 №11322477 · Java 1.8 №11322443 · P
 Rust agrupa los productos simétricos de cada columna y añade una sola vez su contribución duplicada. Cuenta los sufijos válidos en cuanto obtiene su primer dígito. Rust 1.75 x64, envío 11318475. Tiempo 0,046 → 0,015 s, memoria 228 → 220 KB.
 
 La versión optimizada eleva la congruencia del cuadrado seis cifras decimales por paso. El primer bloque es 890625 y 218751 es el inverso de 1 − 2·890625 módulo 10⁶. Así, cada bloque nuevo se obtiene del acarreo y los productos conocidos. Go 1.14 x64, envío 11322496. Tiempo 0,015 → 0,015 s, memoria 1144 → 800 KB.
+
+## Notas por lenguaje
+
+Se usan [criterios comunes](../../RATING_CRITERIA.md). C++188 KB compara solo tiempo y cumple puesto ordinario 10/16. Java ambas métricas: didáctico tiempo 2/18/memoria 9/18, CRT tiempo 6/18/memoria 9/18, ambos top diez. Didáctico cubre Java sin copia idéntica; alternativa CRT distinta conservada.
+
+CPython: nueve rivales exactos, tercero #11125605 (0.218 s /936 KB), límite temporal efectivo 0.25070 s. Ambos Python propios bajo 1024 KB: CRT 0.078 s cumple solo tiempo, didáctico 0.312 s falla y queda por claridad/corrección. Puesto familiar 8/20 no sustituye comparación pequeña. Go no tiene rival actual, pero uno antiguo Go 1.3 tras ampliar versiones del mismo lenguaje: puestos ordinarios didáctico tiempo 1/2/memoria 2/2 cumplen ambos; alternativa por bloques 800 KB cumple solo tiempo. Rust sin rivales elegibles aun ampliando versiones: numérico desconocido. Su optimizado exacto tiene aprobación cualitativa frente a C++ Accepted, revalidada privadamente para esta descripción. Conserva asterisco con explicación desconocida, sin inventar fallo medido. Fuentes y pares Accepted intactos.
 
 ## Soluciones
 
@@ -101,4 +120,4 @@ La versión optimizada eleva la congruencia del cuadrado seis cifras decimales p
 | [1698_number_theory_optimized.rs](1698_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(n²) | AC | 0.015 s | 220 KB | 11318475 |
 | [1698_number_theory_optimized.go](1698_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(n²) | AC | 0.015 s | 800 KB | 11322496 |
 
-\* Las versiones marcadas aún pueden mejorar su clasificación.
+\* Accepted. Rust no tiene rival elegible: clasificación numérica desconocida. Aprobación cualitativa privada ligada al código; conservar marca no afirma fallo medido.
