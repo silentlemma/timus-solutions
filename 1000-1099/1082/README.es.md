@@ -62,6 +62,15 @@ ordenados. La cuenta es `k + 1` para cada `k` de `N` a 2:
 
 que es exactamente el objetivo. `O(N)`.
 
+Sea D el número de bytes emitidos. Generar 1..N usa O(D) tiempo;
+D=Theta(N log(N+1)) sin acotar el ancho decimal, pero N<=1000 limita
+cada número a cuatro cifras: las tablas O(N) usan ancho acotado. C++
+emite con O(1) estado auxiliar. Bases Go/Rust/Python conservan toda
+la respuesta unida (Go/Rust también partes) y Java un StringBuilder:
+O(N+D) espacio. Go/Rust optimizados conservan esas construcciones.
+Los búferes Java optimizados son fijos para este rango; Python por lotes
+retiene como máximo texto de 128 números. Entrada completa añade sus bytes.
+
 Detalles a tener en cuenta:
 
 - otros órdenes dan otras cuentas: con `3 2 1` el programa cuenta 8
@@ -76,7 +85,7 @@ cuenta.
 
 `1082_constructive_optimized.java`. Conserva la construcción ascendente 1..N para el peor caso exigido de quicksort. Emite cada entero con un arreglo de dígitos reutilizado y búfer de 4096 bytes, sin construir todo el StringBuilder. Trabajo proporcional a los dígitos emitidos, O(N log N), y espacio auxiliar fijo. Conserva el argumento constructivo y la base didáctica.
 
-Accepted exacto Java 1.8 #11327337: 0.078 s / 336 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/165, memoria 1/165. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Ambas métricas son primeras; cumple también la meta propia del lenguaje, sin asterisco. El registro optimizado documentado antes #11304423 era 0.109 s / 364 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327337: 0.078 s / 336 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/165, memoria 1/165. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Se cumple el criterio actual solo temporal; no hay meta separada del lenguaje y la fila sigue sin asterisco. El registro optimizado documentado antes #11304423 era 0.109 s / 364 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
 - `1082_constructive_optimized.java`: 0.078 s / 336 KB; base didáctica conservada `1082_constructive.java`: 0.093 s / 1592 KB.
 
@@ -84,9 +93,17 @@ La versión de Python imprime la misma secuencia ordenada en bloques de hasta 12
 
 ### Mejora medida
 
-Cada versión optimizada obtuvo Accepted y satisface el criterio de clasificación o reduce al menos un 30% el tiempo o la memoria frente a la versión básica. Se conservan los fuentes básicos. El asterisco solo se refiere al objetivo de clasificación.
+Las cifras siguientes son cambios medidos frente a bases conservadas,
+no una admisión independiente por mejorar 30%. Hoy rigen los
+[criterios compartidos](../../RATING_CRITERIA.md), solo tiempo bajo
+1 MiB y sin meta separada de primer puesto. Los pares y ganancias de
+ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
 
-- `1082_constructive_optimized.py` usa 440 KB frente a los 452 KB de la versión básica y tarda 0.078 s en lugar de 0.062 s. En la clasificación del 16 de noviembre de 2026 para los intérpretes vigentes de Python/PyPy ocupa el puesto 4 por tiempo y el 12 por memoria, de 45. Está entre el 30% superior en ambas métricas y mejora el puesto 15 de la versión básica en memoria.
+- Instantánea histórica Python, 16-11-2026: optimizado 440 KB / 0.078 s
+  frente a base 452 KB / 0.062 s; puestos guardados tiempo/memoria
+  4/45 y 12/45, base memoria 15/45. La antigua explicación top 30% es
+  obsoleta. La caché actual confirma ambos fuentes Python solo por
+  tiempo bajo 1 MiB; no se actualizan aquí los puestos históricos.
 
 ### Nuevas versiones aceptadas
 
@@ -100,7 +117,11 @@ Accepted #11328494 (Rust 1.75 x64): **0.031 s / 288 KB**. Comparación archivada
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1082_constructive_parsing_optimized.go`. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
+Go sigue convirtiendo cada entero con strconv.Itoa y une todo parts
+con strings.Join. El fastPrint especializado recibe esa única cadena y
+la añade al búfer reutilizable; no convierte enteros de salida
+directamente ni los emite uno a uno. La conversión de entrada se
+especializa aparte. Todas las versiones construyen la misma secuencia creciente.
 
 Accepted #11328879 (Go 1.14 x64): **0.015 s / 924 KB**. Comparación archivada: `1082_constructive.go` (Go 1.14 x64) — 0.031 s / 1116 KB (#11279017).
 
