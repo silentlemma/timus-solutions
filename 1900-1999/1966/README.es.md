@@ -6,6 +6,8 @@ Problema original del Concurso Individual Abierto de la UrFU 2013.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Hay n puntos marcados y m segmentos rectos cerrados que unen pares de
@@ -122,16 +124,19 @@ directamente; no hace falta epsilon.
 
 ## Notas por lenguaje
 
-C++ usa int64_t, Go 1.14 int64, Java 8 long y Rust 1.75 i64 en geometría.
-Python 3.12 usa enteros exactos. Todos comparan signos directamente,
-comprimen caminos iterativamente y unen por tamaño de componente. No
-hacen falta recursión, construcción de un grafo plano ni flotantes.
+Las cinco implementaciones DSU sencillas unen por tamaño y reducen los caminos iterativamente por mitades. C++, Go, Java y Rust calculan orientaciones con enteros de 64 bits con signo y comparan signos sin multiplicar productos vectoriales. Python usa enteros exactos: su base también compara signos, mientras el optimizado multiplica orientaciones de forma segura con precisión arbitraria. La advertencia anterior sobre productos de 64 bits no prohíbe este cálculo exacto de Python.
+
+Los dos DSU optimizados unen por tamaño sin comprimir caminos. Buscar la raíz solo lee enlaces y no tiene cota de Ackermann inversa. Los BFS de Go y Rust no usan DSU: comprueban que cada marca sin extremo incidente pertenece a algún segmento y recorren el grafo implícito de intersecciones usando el prefijo alcanzado como cola. Su trabajo geométrico es O(nm + m²), con O(n + m) estado en arreglos acotados por 200.
+
+Las cotas de las tablas cuentan geometría y estructuras de datos; leer L bytes añade O(L) tiempo. Los DSU Python y Rust que guardan toda la entrada añaden O(L) almacenamiento; con números de ancho acotado y espacios habituales, L = O(n + m). Se conservan todas las bases y los comentarios útiles.
 
 ## Soluciones optimizadas
 
+Los DSU optimizados Python y Rust unen primero los extremos, conectan cada marca todavía aislada con un segmento que la contiene, ordenan por x izquierda y recorren pares candidatos. Se detienen cuando el siguiente borde izquierdo supera el derecho actual; los límites verticales y los componentes ya iguales también descartan pares. Python elimina pares de extremos no orientados repetidos y Rust los conserva. Ambos unen por tamaño y solo leen enlaces al buscar raíces: cada aumento de profundidad al menos duplica el tamaño del componente, dando O(log n) por búsqueda. Hay O(nm) pruebas de puntos, O(m log m) trabajo de ordenación y como máximo O(m² + n + m) búsquedas. Una cota conservadora de peor caso es O(nm + m log m + (m² + n + m) log n), con O(n + m) estado geométrico. Es distinta de la cota del DSU sencillo con compresión; la poda ayuda en algunas entradas sin prometer mejor peor caso.
+
 Python ordena los segmentos por su coordenada x izquierda y descarta pares con rectángulos envolventes disjuntos antes de probar la intersección. El envío 11317361 usó 836 KB frente a 816 KB de la versión sencilla.
 
-Rust ordena los segmentos por su coordenada x izquierda y descarta pares con rectángulos envolventes disjuntos antes de probar la intersección. El envío 11317367 tardó 0,015 s y usó 224 KB frente a 0,015 s y 220 KB de la versión sencilla. Esta comparación aún no cumple los criterios de optimización.
+Rust ordena los segmentos por su coordenada x izquierda y descarta pares con rectángulos envolventes disjuntos antes de probar la intersección. El envío 11317367 tardó 0,015 s y usó 224 KB frente a 0,015 s y 220 KB de la versión sencilla. Los tiempos mostrados iguales y el par de 224 KB frente a 220 KB describen una contrapartida histórica, no un incumplimiento numérico. No hay envíos ajenos en Rust ni al recurrir a compiladores antiguos, por lo que la clasificación numérica es desconocida.
 
 **Envíos de las versiones sencillas en Timus**
 
@@ -141,6 +146,10 @@ Go recorre en anchura los segmentos conectados y comprueba sus cruces mediante p
 
 Rust recorre en anchura los segmentos conectados y comprueba sus cruces mediante productos vectoriales enteros. Rust 1.75 x64, envío 11323254. Tiempo 0,015 → 0,015 s, memoria 220 → 52 KB.
 
+Las métricas BFS históricas #11323106 (Go: 0,031 s / 292 KB) y #11323254 (Rust: 0,015 s / 52 KB) describen los bytes anteriores a la corrección del signo más explícito. Ambos BFS actuales aceptan + opcional además de - y necesitan nuevos Accepted de los fuentes exactos. La regresión case_064 cubre signos en cantidades, coordenadas e índices. La aprobación cualitativa Rust anterior estaba vinculada al antiguo BFS y queda sin aplicar hasta el Accepted del candidato modificado; la referencia C++ y el enunciado no cambian.
+
+El Go sencillo conservado también convierte ahora tokens de texto habituales con strconv.Atoi para leer cantidades como 0009 en decimal, sin la base inferida por fmt.Fscan al leer enteros. Solo cambia la conversión de entrada; se conserva el DSU claro. Su par anterior #11322323 (0,015 s / 1096 KB) es histórico hasta el Accepted propio del archivo revisado. La regresión case_065 cubre nueve marcas colineales unidas por un segmento.
+
 ## Soluciones
 
 ### Sencillas
@@ -148,7 +157,7 @@ Rust recorre en anchura los segmentos conectados y comprueba sus cruces mediante
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
 | [1966_dsu_geometry.cpp](1966_dsu_geometry.cpp) | G++ 13.2 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 396 KB | 11321790 |
-| [1966_dsu_geometry.go](1966_dsu_geometry.go) | Go 1.14 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 1096 KB | 11322323 |
+| [1966_dsu_geometry.go](1966_dsu_geometry.go) | Go 1.14 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 1092 KB | 11333464 |
 | [1966_dsu_geometry.java](1966_dsu_geometry.java) | Java 1.8 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.125 s | 2180 KB | 11321976 |
 | [1966_dsu_geometry.py](1966_dsu_geometry.py) | Python 3.12 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.14 s | 816 KB | 11321971 |
 | [1966_dsu_geometry.rs](1966_dsu_geometry.rs) | Rust 1.75 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 220 KB | 11322324 |
@@ -157,9 +166,9 @@ Rust recorre en anchura los segmentos conectados y comprueba sus cruces mediante
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1966_dsu_geometry_optimized.py](1966_dsu_geometry_optimized.py) | Python 3.12 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.078 s | 836 KB | 11317361 |
-| [1966_dsu_geometry_optimized.rs](1966_dsu_geometry_optimized.rs) \* | Rust 1.75 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 224 KB | 11317367 |
-| [1966_bfs_geometry.go](1966_bfs_geometry.go) | Go 1.14 x64 | bfs, geometry | O(M(N + M)) | AC | 0.031 s | 292 KB | 11323106 |
-| [1966_bfs_geometry.rs](1966_bfs_geometry.rs) \* | Rust 1.75 x64 | bfs, geometry | O(M(N + M)) | AC | 0.015 s | 52 KB | 11323254 |
+| [1966_dsu_geometry_optimized.py](1966_dsu_geometry_optimized.py) | Python 3.12 x64 | dsu, geometry | O(n*m + m*log(m) + (m*m+n+m)*log(n)) | AC | 0.078 s | 836 KB | 11317361 |
+| [1966_dsu_geometry_optimized.rs](1966_dsu_geometry_optimized.rs) \* | Rust 1.75 x64 | dsu, geometry | O(n*m + m*log(m) + (m*m+n+m)*log(n)) | AC | 0.015 s | 224 KB | 11317367 |
+| [1966_bfs_geometry.go](1966_bfs_geometry.go) | Go 1.14 x64 | bfs, geometry | O(M(N + M)) | AC | 0.031 s | 280 KB | 11333467 |
+| [1966_bfs_geometry.rs](1966_bfs_geometry.rs) \* | Rust 1.75 x64 | bfs, geometry | O(M(N + M)) | AC | 0.015 s | 60 KB | 11333968 |
 
-\* El objetivo de clasificación de Rust sigue pendiente.
+\* La clasificación numérica Rust es desconocida, no un fallo medido. Se conservan los dos asteriscos. La aprobación cualitativa anterior del BFS Rust no se aplica al analizador modificado hasta obtener nuevo Accepted de sus bytes exactos y revisar el vínculo; no aprobaba por separado el DSU optimizado.

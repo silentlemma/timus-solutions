@@ -61,6 +61,9 @@ impl Input {
             byte = self.byte()?;
             -1
         } else {
+            if byte == b'+' {
+                byte = self.byte()?;
+            }
             1
         };
         let mut value = 0;

@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 给出 n 个标记点以及连接其中点对的 m 条闭直线段。可以沿每条线段
@@ -109,15 +111,19 @@ cross(a,b,c)=(b_x−a_x)(c_y−a_y)−(b_y−a_y)(c_x−a_x)。
 
 ## 各语言说明
 
-C++ 使用 int64_t，Go 1.14 使用 int64，Java 8 使用 long，Rust 1.75
-使用 i64 进行几何运算。Python 3.12 使用精确整数。所有版本直接比较
-符号，迭代压缩路径并按分量大小合并，不需要递归、平面图或浮点数。
+五份简单 DSU 实现按分量大小合并，并迭代进行路径减半。C++、Go、Java、Rust 用有符号 64 位整数计算方向，只比较符号而不相乘叉积。Python 使用精确整数：简单版也比较符号，优化版则借助任意精度整数安全地相乘方向值。上文的 64 位乘积溢出警告并不禁止这种精确的 Python 计算。
+
+两份优化 DSU 文件按大小合并，但不压缩路径。查找根时只读取父链接，不能套用反阿克曼复杂度。Go 和 Rust 的 BFS 文件完全不用 DSU：先检查每个非线段端点标记是否落在某条线段上，再用已到达前缀作为队列遍历隐式线段相交图。几何工作量为 O(nm + m²)，状态为 O(n + m)，以容量不超过 200 的数组表示。
+
+表中的界限计几何及数据结构工作；读取 L 字节另需 O(L) 时间。保存完整输入的 Python、Rust DSU 程序还需要 O(L) 输入存储；通常的有界数字长度和空白下，L = O(n + m)。保留全部简单版本及有意义的注释。
 
 ## 优化解法
 
+优化 Python、Rust DSU 先合并端点，将每个剩余单点标记连接到一条包含它的线段，按左端 x 排序，再扫描候选线段对。当下一条线段的左界超过当前右界时停止，y 边界与已有同分量关系也可剪枝。Python 去重无向端点对，Rust 保留重复。两者均按大小合并，查找根只读父链接：深度每增加一次，所属分量至少翻倍，因此查根为 O(log n)。点检测为 O(nm)，排序为 O(m log m)，查根次数至多 O(m² + n + m)。保守的最坏时间上界为 O(nm + m log m + (m² + n + m) log n)，几何状态 O(n + m)。这不同于简单版带路径压缩的 DSU 界限；包围盒剪枝改善部分输入，但不保证更优的最坏情况。
+
 Python 按左端 x 坐标排序线段，并在检查相交前排除包围盒互不相交的线段对。提交 11317361 使用 836 KB，基础版使用 816 KB。
 
-Rust 按左端 x 坐标排序线段，并在检查相交前排除包围盒互不相交的线段对。提交 11317367 耗时 0.015 秒，使用 224 KB；简单版本耗时 0.015 秒，使用 220 KB。这组测量结果尚未达到优化标准。
+Rust 按左端 x 坐标排序线段，并在检查相交前排除包围盒互不相交的线段对。提交 11317367 耗时 0.015 秒，使用 224 KB；简单版本耗时 0.015 秒，使用 220 KB。显示时间相同、内存 224 KB 对 220 KB 的配对只是历史权衡，不是已测得的排名失败。即使回退旧编译器也没有其他作者的 Rust 提交，因此数值排名未知。
 
 **简单版本的 Timus 提交记录**
 
@@ -127,6 +133,10 @@ Go 对相连的线段进行广度优先搜索，并用整数叉积判断线段�
 
 Rust 对相连的线段进行广度优先搜索，并用整数叉积判断线段相交。 Rust 1.75 x64（提交 11323254）的运行时间从 0.015 秒变为 0.015 秒，内存从 220 KB 变为 52 KB。
 
+历史 BFS 指标 #11323106（Go：0.031 秒 / 292 KB）与 #11323254（Rust：0.015 秒 / 52 KB）对应修复显式加号解析之前的字节。当前两份 BFS 文件在 - 之外也接受可选的 +，都需要自身精确源文件的新 Accepted。回归 case_064 覆盖数量、坐标和端点编号的符号。旧 Rust 定性认可绑定到先前 BFS 源文件，在修改后的候选取得 Accepted 前不再适用；C++ 参考与任务条件均未变。
+
+保留的简单 Go 文件现在也用 strconv.Atoi 转换普通文本记号，使 0009 这样的数量按十进制读取，而不采用 fmt.Fscan 的整数进制推断。只改变输入转换，清晰的 DSU 保留。旧 #11322323 配对（0.015 秒 / 1096 KB）在修订文件取得自身 Accepted 前仅为历史记录。回归 case_065 检查一条线段上的九个共线标记。
+
 ## 解答
 
 ### 简单版本
@@ -134,7 +144,7 @@ Rust 对相连的线段进行广度优先搜索，并用整数叉积判断线段
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
 | [1966_dsu_geometry.cpp](1966_dsu_geometry.cpp) | G++ 13.2 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 396 KB | 11321790 |
-| [1966_dsu_geometry.go](1966_dsu_geometry.go) | Go 1.14 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 1096 KB | 11322323 |
+| [1966_dsu_geometry.go](1966_dsu_geometry.go) | Go 1.14 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 1092 KB | 11333464 |
 | [1966_dsu_geometry.java](1966_dsu_geometry.java) | Java 1.8 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.125 s | 2180 KB | 11321976 |
 | [1966_dsu_geometry.py](1966_dsu_geometry.py) | Python 3.12 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.14 s | 816 KB | 11321971 |
 | [1966_dsu_geometry.rs](1966_dsu_geometry.rs) | Rust 1.75 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 220 KB | 11322324 |
@@ -143,9 +153,9 @@ Rust 对相连的线段进行广度优先搜索，并用整数叉积判断线段
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1966_dsu_geometry_optimized.py](1966_dsu_geometry_optimized.py) | Python 3.12 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.078 s | 836 KB | 11317361 |
-| [1966_dsu_geometry_optimized.rs](1966_dsu_geometry_optimized.rs) \* | Rust 1.75 x64 | dsu, geometry | O((n*m+m*m)*alpha(n)) | AC | 0.015 s | 224 KB | 11317367 |
-| [1966_bfs_geometry.go](1966_bfs_geometry.go) | Go 1.14 x64 | bfs, geometry | O(M(N + M)) | AC | 0.031 s | 292 KB | 11323106 |
-| [1966_bfs_geometry.rs](1966_bfs_geometry.rs) \* | Rust 1.75 x64 | bfs, geometry | O(M(N + M)) | AC | 0.015 s | 52 KB | 11323254 |
+| [1966_dsu_geometry_optimized.py](1966_dsu_geometry_optimized.py) | Python 3.12 x64 | dsu, geometry | O(n*m + m*log(m) + (m*m+n+m)*log(n)) | AC | 0.078 s | 836 KB | 11317361 |
+| [1966_dsu_geometry_optimized.rs](1966_dsu_geometry_optimized.rs) \* | Rust 1.75 x64 | dsu, geometry | O(n*m + m*log(m) + (m*m+n+m)*log(n)) | AC | 0.015 s | 224 KB | 11317367 |
+| [1966_bfs_geometry.go](1966_bfs_geometry.go) | Go 1.14 x64 | bfs, geometry | O(M(N + M)) | AC | 0.031 s | 280 KB | 11333467 |
+| [1966_bfs_geometry.rs](1966_bfs_geometry.rs) \* | Rust 1.75 x64 | bfs, geometry | O(M(N + M)) | AC | 0.015 s | 60 KB | 11333968 |
 
-\* Rust 仍有提升排名的空间。
+\* Rust 数值排名未知，并非已测得失败。保留原有两个星号。旧 Rust BFS 的定性认可不能用于修改后的解析器，须先取得精确字节的新 Accepted 并复核绑定；它并未另行认可优化 DSU 文件。

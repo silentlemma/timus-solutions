@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 type point struct{ x, y int64 }
@@ -92,19 +93,24 @@ func allReachable(points []point, edges [][2]int) bool {
 	return true
 }
 
+// Read decimal explicitly; the integer scanner treats a leading zero as octal.
+func nextInt(input *bufio.Reader) int {
+	var token string
+	fmt.Fscan(input, &token)
+	value, _ := strconv.Atoi(token)
+	return value
+}
+
 func main() {
 	input := bufio.NewReader(os.Stdin)
-	var size, count int
-	fmt.Fscan(input, &size, &count)
+	size, count := nextInt(input), nextInt(input)
 	points := make([]point, size)
 	for i := range points {
-		fmt.Fscan(input, &points[i].x, &points[i].y)
+		points[i] = point{int64(nextInt(input)), int64(nextInt(input))}
 	}
 	edges := make([][2]int, count)
 	for i := range edges {
-		fmt.Fscan(input, &edges[i][0], &edges[i][1])
-		edges[i][0]--
-		edges[i][1]--
+		edges[i][0], edges[i][1] = nextInt(input)-1, nextInt(input)-1
 	}
 	if allReachable(points, edges) {
 		fmt.Println("YES")

@@ -46,6 +46,8 @@ func number() int {
 	sign := 1
 	if c == '-' {
 		sign, c = -1, nextByte()
+	} else if c == '+' {
+		c = nextByte()
 	}
 	value := 0
 	for c >= '0' && c <= '9' {
