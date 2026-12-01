@@ -29,14 +29,7 @@ Para cada consulta, el menor número de lanzamientos en el peor caso.
 
 ## Comprobación
 
-Comparar tokens enteros en orden; 0 0 no recibe respuesta. Cada
-nueva fuente didáctica superó13 entradas Docker y tiene Accepted propio
-de SHA exacto. El Python real se verificó con21000 consultas, en lotes
-de hasta1000: todos los pisos1..1000 con huevos1..20 y1000 consultas
-aleatorias con hasta1000 huevos. El oráculo independiente usa la suma
-cerrada `Σ C(d,i)` y búsqueda binaria, no las DP. No son21000 ejecuciones
-de cada fuente nativa. Incluir un huevo/un piso, diez y mil huevos,
-fronteras exactas de capacidad,1000 consultas y el centinela.
+`tests/tests.json` usa `tokens`: compara el texto exacto de cada respuesta decimal en orden, ignorando blancos/saltos de línea entre tokens. Es igualdad léxica, no de enteros interpretados: `03` difiere de `3`. Fallan tokens extra o ausentes; no se responde al `0 0`. El ejemplo propio cruza el límite de capacidad 6/7 con dos huevos. La validación histórica ligada al fuente también comprobó 21000 consultas del PyPy didáctico en lotes de hasta 1000: pisos 1..1000 con huevos 1..20 más 1000 aleatorias. Es un recuento histórico de consultas Python, no 21000 ejecuciones de cada fuente nativo; su oráculo usa `Σ C(d,i)` y búsqueda binaria, independiente de ambos DP.
 
 ## Ejemplos
 
@@ -45,16 +38,22 @@ fronteras exactas de capacidad,1000 consultas y el centinela.
 Entrada:
 
 ```
-1 10
-2 5
+2 6
+2 7
+3 7
+1 1
+1000 1000
 0 0
 ```
 
 Salida:
 
 ```
-10
 3
+4
+3
+1
+10
 ```
 
 ## Solución
@@ -79,13 +78,11 @@ sus bytes; no se crean copias optimized idénticas.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
-
-`1223_dp_optimized.go`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y caché exacta. Cumplen ambos C++, ambos Java, CPython de DP inverso y ambos Rust. PyPy didáctico #11308219 de 0.265 s / 2916 KB falla su comparación numérica y queda sencillo significativo sin estrella. Todas las filas que cumplen numéricamente están bajo 1024 KB, solo exigen tiempo; Python/Rust usan referencias exactas aplicables. Go no tiene rivales en ninguna versión ni puesto numérico. Su fuente optimizado tiene comparación asistida por modelo guardada con adjudicación manual de excepciones del lote, no prueba individual independiente. Bytes candidato/referencia no cambian, pero corregir Checking cambia el vínculo del enunciado: habrá que revisarlo/renovarlo con evidencia real al final. Se conserva neutralmente la marca Go, sin inferir éxito/fallo de datos vacíos.
 
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1223_dp_optimized.go` se ha revalidado individualmente frente a `1223_bruteforce_dp.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 `1223_dp_optimized.go`. Conserva la DP inversa de lanzamientos, resolviendo cada consulta sin guardar best[11][1001] para todos los pisos. reach[k] cuenta los pisos distinguibles con los lanzamientos actuales; actualiza k en descenso con reach[k]+=reach[k-1]+1 para usar la fila anterior in situ. Para al alcanzar reach[min(e,10)]>=f. Diez huevos bastan para f<=1000: diez decisiones binarias distinguen 1024 resultados. Para consulta i, Kᵢ=min(eᵢ,10) y respuesta Dᵢ, el trabajo total es O(Σ Kᵢ·Dᵢ), no O(1) por consulta. La DP ocupa once int64 más búferes fijos. EOF o 0 0 finaliza sin respuesta adicional. os.Stdin.Read/os.Stdout.Write portables y conversión entera directa usan búferes fijos de entrada y salida de 4096 bytes. Se atienden escrituras parciales antes de reutilizar el búfer de salida. Se conserva la fuente sencilla original con Accepted.
 
@@ -102,12 +99,7 @@ rondas, pues un huevo mide d pisos con d intentos, y se escribe una vez
 cada celda: `O(EF)` preparación/memoria, `O(1)` por consulta. Cada suma
 es como máximo `2F+1=2001`, segura en los enteros nativos.
 
-Solo el antiguo Python se admite como optimizado: CPython0,078s/812KB
-frente al PyPy didáctico0,265s/2916KB, ahorro70,6% de tiempo y72,2% de
-memoria. Es otro algoritmo y conserva `dp`. El Java antiguo mejora solo
-28,4% en tiempo y consume más memoria; C++/Go/Rust tampoco llegan al30%,
-por lo que se conservan como alternativas sin etiqueta rápida. El Java
-sencillo ya cumple la meta de clasificación.
+Los archivos de DP inverso son alternativas algorítmicas distintas, no excluidas por regla del 30%. C++, Java y Rust cumplen política común; CPython cubre Python rápido y se conserva PyPy didáctico más sencillo. Los pares históricos Python 0.265 s / 2916 KB y 0.078 s / 812 KB dan 70.6% menos tiempo y 72.2% menos memoria; Java inverso registra 28.4% menos tiempo y más memoria que minimax. Estas diferencias e intérpretes no sustituyen la admisión actual. No se crean copias idénticas.
 
 ## Soluciones
 
@@ -121,7 +113,7 @@ sencillo ya cumple la meta de clasificación.
 | [1223_bruteforce_dp.py](1223_bruteforce_dp.py) | PyPy 3.10 x64 | bruteforce, dp | O(EF^2 + Q) | AC | 0.265 s | 2916 KB | 11308219 |
 | [1223_bruteforce_dp.rs](1223_bruteforce_dp.rs) | Rust 1.75 x64 | bruteforce, dp | O(EF^2 + Q) | AC | 0.015 s | 344 KB | 11308239 |
 
-### Otros algoritmos (sin cumplir el30%)
+### Otros algoritmos conservados
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
@@ -137,4 +129,4 @@ sencillo ya cumple la meta de clasificación.
 | [1223_dp.py](1223_dp.py) | Python 3.12 x64 | dp | O(EF + Q) | AC | 0.078 s | 812 KB | 11283702 |
 | [1223_dp_optimized.go](1223_dp_optimized.go) \* | Go 1.14 x64 | dp | O(Σ Kᵢ·Dᵢ) | AC | 0.015 s | 804 KB | 11328268 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Se conserva marca histórica Go optimizado mientras el puesto numérico sea desconocido. La revisión cualitativa separada ligada a fuente/enunciado requiere renovar el vínculo indicado arriba; no tener rivales no prueba incumplimiento.

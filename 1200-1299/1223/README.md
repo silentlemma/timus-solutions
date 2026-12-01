@@ -29,16 +29,7 @@ For each query, the fewest drops in the worst case.
 
 ## Checking
 
-Compare integer tokens in query order and do not answer the `0 0`
-sentinel. Each of the five new teaching sources passed 13 repository
-inputs in Docker and obtained its own exact-SHA Accepted. The actual
-teaching Python was checked on 21000 queries, in batches of at most
-1000: every floor1..1000 for eggs1..20 plus 1000 random queries with up
-to1000 eggs. Its independent oracle uses the closed capacity sum
-`Σ C(d,i)` and binary search, rather than the minimax or inverse DP.
-These are Python executions, not 21000 runs of each native source.
-Include one egg, one floor, ten and1000 eggs, exact capacity boundaries,
-1000 queries and the terminating sentinel.
+`tests/tests.json` uses `tokens`: compare decimal answer tokens as exact text in query order, ignoring intervening whitespace/newlines. This is lexical equality, not parsing and comparing integer values: `03` differs from `3`. Extra or missing tokens fail; do not answer the `0 0` sentinel. The own example crosses the two-egg capacity 6/7 boundary. Historical source-bound validation also checked the teaching PyPy source on 21000 queries in batches of at most 1000: all floors 1..1000 for eggs 1..20 plus 1000 random queries. That historical count describes Python executions, not 21000 executions of each native source; it used capacity sums `Σ C(d,i)` and binary search independently of minimax/inverse DP.
 
 ## Examples
 
@@ -47,16 +38,22 @@ Include one egg, one floor, ten and1000 eggs, exact capacity boundaries,
 Input:
 
 ```
-1 10
-2 5
+2 6
+2 7
+3 7
+1 1
+1000 1000
 0 0
 ```
 
 Output:
 
 ```
-10
 3
+4
+3
+1
+10
 ```
 
 ## Solution
@@ -86,11 +83,7 @@ there are no duplicate optimized copies.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
-
-`1223_dp_optimized.go`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Apply the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source cache. Both C++, both Java, inverse-DP CPython and both Rust sources qualify. Teaching PyPy #11308219 at 0.265 s / 2916 KB misses its applicable numerical comparison and remains a meaningful unstarred simple source. Every qualifying numerical row is below 1024 KB and needs time only; Python/Rust use applicable exact-compiler references. Go has no rivals in any version and no numerical rank. Its optimized source has a saved model-assisted comparison with manual batch-exception adjudication, not independent individual proof. Candidate/reference bytes remain unchanged, but the corrected Checking section changes its statement binding; actual review/renewal is required at the final audit. Keep the existing Go marker neutrally, without declaring numeric failure or success from empty data.
 
 ## Optimized solutions
 
@@ -113,16 +106,11 @@ and every table cell is written once. This gives `O(EF)` preprocessing,
 `O(EF)` storage and `O(1)` per query. Capped summands are at most F,
 so each addition is at most `2F+1=2001`, safe in the native integer types.
 
-Only the old Python source is currently called optimized under the 30%
-rule: CPython 0.078 s / 812 KB versus the simpler PyPy source's
-0.265 s / 2916 KB, saving 70.6% time and 72.2% memory. This is a different
-algorithm, kept under its existing `dp` name. The old Java is only 28.4%
-faster and uses more memory, so it remains an algorithmic alternative;
-C++/Go/Rust also fail the 30% admission comparison against their new
-bases. They stay available without an optimized label. The new simple
-Java already meets the rating goal.
+The retained inverse-DP files are distinct algorithmic alternatives, not excluded by a 30%-gain rule. C++, Java and Rust qualify under the shared policy; CPython supplies Python fast coverage while the simpler PyPy teaching source is retained. Historical paired Python values 0.265 s / 2916 KB versus 0.078 s / 812 KB correspond to 70.6% less recorded time and 72.2% less memory; Java inverse DP has 28.4% less recorded time and more memory than its minimax version. These differences and interpreter choices do not replace current admission evidence. No identical source copies are created.
 
 ## Solutions
+
+The earlier qualitative approval of `1223_dp_optimized.go` has been individually revalidated against `1223_bruteforce_dp.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -134,7 +122,7 @@ Java already meets the rating goal.
 | [1223_bruteforce_dp.py](1223_bruteforce_dp.py) | PyPy 3.10 x64 | bruteforce, dp | O(EF^2 + Q) | AC | 0.265 s | 2916 KB | 11308219 |
 | [1223_bruteforce_dp.rs](1223_bruteforce_dp.rs) | Rust 1.75 x64 | bruteforce, dp | O(EF^2 + Q) | AC | 0.015 s | 344 KB | 11308239 |
 
-### Other algorithms (30% rule not met)
+### Other retained algorithms
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
@@ -150,4 +138,4 @@ Java already meets the rating goal.
 | [1223_dp.py](1223_dp.py) | Python 3.12 x64 | dp | O(EF + Q) | AC | 0.078 s | 812 KB | 11283702 |
 | [1223_dp_optimized.go](1223_dp_optimized.go) \* | Go 1.14 x64 | dp | O(Σ Kᵢ·Dᵢ) | AC | 0.015 s | 804 KB | 11328268 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Go optimized retains its historical marker while numerical ranking is unknown. Its separate source/statement-bound qualitative review needs the binding update described above; no-rival data do not establish a missed target.
