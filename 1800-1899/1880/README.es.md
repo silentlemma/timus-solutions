@@ -2,7 +2,7 @@
 
 [Timus 1880](https://acm.timus.ru/problem.aspx?space=1&num=1880) · dificultad 30 · two_pointers, hashing
 
-Problema original de Denis Mukhametianov, del Concurso Regional Escolar de Programación de los Urales 2011.
+Problema original de Denis Mukhametianov, del Concurso Regional por Equipos de Programación de los Urales 2011.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -12,14 +12,19 @@ Cada uno de los tres jugadores de un equipo tiene una lista de números
 "propios". Un número es propio del equipo si está en las tres listas.
 ¿Cuántos hay?
 
+Límite de tiempo: 0.5 segundos. Memoria: 64 MB.
+
 ## Entrada
 
-Tres bloques: la longitud n de una lista (1 ≤ n ≤ 4000) y luego sus n
-números positivos distintos hasta 10⁹ en orden creciente.
+Tres bloques de dos líneas: una longitud entera n (1 ≤ n ≤ 4000), seguida de exactamente n enteros positivos distintos, no mayores que 10⁹, en orden estrictamente creciente. Las tres longitudes pueden diferir.
 
 ## Salida
 
 La cantidad de números que están en las tres listas.
+
+## Comprobación
+
+El manifiesto usa tokens: el ejecutor compara literalmente las secuencias separadas por blancos. Se imprime un entero; se permiten blancos exteriores, pero se rechazan tokens adicionales u otra escritura del token esperado. Un oráculo independiente busca cada número de la primera lista mediante búsqueda binaria en las otras dos.
 
 ## Ejemplos
 
@@ -29,56 +34,54 @@ Entrada:
 
 ```
 5
-13 20 22 43 146
-4
-13 22 43 146
+2 5 8 17 30
 5
-13 43 67 89 146
+1 2 8 20 30
+5
+2 3 8 17 25
 ```
 
 Salida:
 
 ```
-3
+2
 ```
 
 ## Solución
 
-Las listas están ordenadas, así que se recorren a la vez con un puntero
-en cada una. Si los tres números actuales son iguales, se cuenta uno.
-Después se avanzan todos los punteros que están en el menor de ellos;
-cuando una lista se acaba, se para. La solución en Python intersecta
-tres conjuntos. `O(n)`.
+C++, Go, Java y Rust básicos guardan las tres listas ordenadas y las recorren con tres punteros. Si los valores actuales coinciden, cuentan uno. Avanzan todos los punteros situados en el mínimo y terminan al agotarse cualquier lista. Un valor menor no puede reaparecer después en una lista que ya lo superó; una terna igual se cuenta una vez. Cada iteración mueve al menos un puntero, de modo que el recorrido es lineal en la suma de longitudes.
 
-En el ejemplo 13, 43 y 146 están en las tres listas, mientras que 20,
-22, 67 y 89 faltan en al menos una.
+Sean N = n₁ + n₂ + n₃ e I los bytes de entrada. Los punteros tardan O(I + N); los tres arreglos ocupan O(N). Rust básico conserva también todo el String de entrada, para O(I + N) espacio. C++/Go/Java usan lectura de biblioteca: O(I + N) es una cota conservadora total que incluye búferes de entrada/tokens.
 
-Trampas:
+Python básico lee y divide toda la entrada, construye cada uno de los tres conjuntos e intersecta. Tiempo esperado O(I + N), sin garantía hash del peor caso; espacio O(I + N) para tokens y conjuntos vivos. Lee las tres listas incluso si una intersección previa quedó vacía.
 
-- un número que solo está en dos listas no cuenta;
-- tras una coincidencia avanzan los tres punteros, y si no, solo los
-  que están en el mínimo, o el recorrido puede saltarse un número
-  común;
-- el recorrido para en cuanto se agota una lista.
+En nuestro ejemplo solo 2 y 8 aparecen en las tres listas. 17 y 30 están en dos listas y no cuentan. Tras una coincidencia avanzan los tres punteros; de lo contrario, todos los del mínimo. Son válidas longitudes distintas y una lista unitaria agotada inmediatamente.
 
-Los recuentos coinciden con una implementación aceptada independiente
-en 50 equipos aleatorios.
+Las comprobaciones independientes enumeran todas las ternas ordenadas de subconjuntos no vacíos de {1,2,3,4,5}, además de listas aleatorias, longitudes máximas, 10⁹, EOF/CRLF y fronteras de búfer. El resultado se obtiene por búsquedas binarias, no por otra intersección.
 
 ## Soluciones optimizadas
 
-`1880_hashing_optimized.py`. Mantiene la intersección de conjuntos con lector entero de 8192 bytes e iteradores islice, evitando listas completas adicionales. Construye el primer conjunto e intersecta in situ. intersection_update puede parar al encontrar todos los candidatos: agota explícitamente el segundo iterador antes de leer la tercera longitud; si queda vacío, no necesita la tercera entrada. Trabajo hash esperado lineal en la entrada consumida, estado O(tamaño del primer conjunto) más búferes acotados; no es garantía hash del peor caso. main escribe el conteo y llama os._exit(0).
+C++ y Rust conservan la primera lista e intersectan su prefijo vivo con cada lista posterior mientras la leen. Un puntero salta candidatos menores que el nuevo valor; las coincidencias se copian al prefijo conservado. La posición de escritura nunca supera la de lectura, por lo que no destruye candidatos pendientes. Se consumen completas las dos listas restantes incluso con intersección vacía.
 
-Accepted exacto Python 3.12 x64 #11327481: 0.078 s / 1164 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/499, memoria 3/499. Con 1024 KB o más la admisión estricta exige tiempo y memoria: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11301859 (Python 3.12 x64) era 0.093 s / 1400 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+C++ usa getchar y un arreglo fijo de 4000 int: asigna siempre 16000 bytes, sin reducirse con la intersección. Rust asigna n₁ valores u32 y un búfer de 1024 bytes; la asignación sigue siendo n₁ aunque se acorte el prefijo. Ambos tardan O(I + N); espacio O(4000) para la capacidad fija de C++ y O(n₁ + 1024) para Rust.
 
-- `1880_hashing_optimized.py`: 0.078 s / 1164 KB; base didáctica conservada `1880_hashing.py`: 0.078 s / 1860 KB.
+Python optimizado construye el primer conjunto y llama intersection_update con iteradores islice. La intersección con la segunda lista puede terminar al encontrar todos los candidatos: debe agotar explícitamente ese segundo iterador antes de leer la tercera longitud. Si queda vacío, no analiza lógicamente la tercera lista, aunque el lector de 8192 bytes puede haber anticipado algunos bytes. La intersección con la tercera lista también puede terminar antes porque ya no se necesitan campos posteriores. os.write emite directamente antes de os._exit(0); no hay print con búfer que vaciar.
 
-Las soluciones optimizadas (C++, Rust) guardan una sola lista. Guardan
-la primera lista y luego la intersecan con cada lista siguiente mientras
-la leen, moviendo un puntero por los números guardados; los números
-comunes se escriben sobre el principio del mismo arreglo, y la escritura
-nunca adelanta al puntero. Los números se analizan a mano, con `getchar`
-en C++ y desde un búfer de 1 KB en Rust. Con el mismo tiempo, C++ ocupa
-108 KB en lugar de 240 KB y Rust 228 KB en lugar de 500 KB.
+Con tokens decimales ordinarios de longitud acotada, el tiempo esperado de Python está acotado por O(I + N), y el espacio por O(n₁ + B + T), B = 8192 y T la longitud máxima del token arrastrado entre lecturas. No es garantía hash del peor caso. Escrituras numéricas arbitrariamente alargadas pueden hacer superlineal la concatenación repetida del resto; la cota lineal presupone longitud de token acotada. Búfer, resto y primer conjunto no desaparecen con la reducción del resultado.
+
+Pares Accepted exactos: C++ básico 0.015 s / 240 KB y compacto 0.015 s / 108 KB; Rust básico 0.046 s / 500 KB y compacto 0.031 s / 228 KB. Solo C++ empata en tiempo mostrado. Un tick de diferencia es un registro, no prueba de aceleración causal estable.
+
+Python #11327481: 0.078 s / 1164 KB; base #11291026: 0.078 s / 1860 KB. La optimizada anterior #11301859, 0.093 s / 1400 KB, es un par histórico independiente, no la medición del fuente actual.
+
+## Notas de lenguaje
+
+C++/Go/Java/Rust básicos usan punteros ordenados; Python, conjuntos. Go usa bufio con fmt.Fscan; Java BufferedReader con StreamTokenizer, no Scanner. Los valores hasta 10⁹ caben en los enteros de 32 bits usados y se representan exactamente en el double de StreamTokenizer antes de convertir. La respuesta no supera 4000. Se preservan fuentes claros y compactos distintos; no se duplican bases ya suficientes para crear nombres optimizados.
+
+La [política común](../../RATING_CRITERIA.md) rige todas las familias, sin meta separada de primer lugar. Estrictamente bajo 1024 KB se compara solo tiempo; desde ese valor, ambas métricas. Se excluyen rivales más rápidos que 0.015 s; el grupo disperso exacto usa al menos un tick mostrado, y cualquier fallback antiguo se registra explícitamente.
+
+El caché contiene 442 rivales actuales C++: ambos tiempos 1/443 pasan bajo 1024 KB. Java tiene 577 rivales y tiempo 2/578 a 536 KB. Go tiene cinco rivales exactos: tercero #9064507 a 0.109 s / 2892 KB permite 0.12535 s / 3325.80 KB; nuestros 0.046 s / 1364 KB cumplen ambos. Rust tiene tres exactos: tercero #11255298 a 0.031 s / 860 KB permite 0.046 s, por lo que ambas versiones pasan solo por tiempo.
+
+Python tiene 444 CPython exactos entre 498 rivales familiares actuales. El compacto ocupa tiempo 4/499 y memoria 3/499, cumpliendo ambos a 1164 KB. La base empata tiempo pero queda memoria 250/499 y se conserva didáctica. La fila compacta sin asterisco es correcta. Son comparaciones guardadas, no descargas nuevas; cada ID Accepted conserva su propio par de tiempo/memoria.
 
 ## Soluciones
 
@@ -86,16 +89,16 @@ en C++ y desde un búfer de 1 KB en Rust. Con el mismo tiempo, C++ ocupa
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1880_hashing.py](1880_hashing.py) | Python 3.12 x64 | hashing | O(n) | AC | 0.078 s | 1860 KB | 11291026 |
-| [1880_two_pointers.cpp](1880_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(n) | AC | 0.015 s | 240 KB | 11303522 |
-| [1880_two_pointers.go](1880_two_pointers.go) | Go 1.14 x64 | two_pointers | O(n) | AC | 0.046 s | 1364 KB | 11291024 |
-| [1880_two_pointers.java](1880_two_pointers.java) | Java 1.8 | two_pointers | O(n) | AC | 0.093 s | 536 KB | 11303524 |
-| [1880_two_pointers.rs](1880_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(n) | AC | 0.046 s | 500 KB | 11303525 |
+| [1880_hashing.py](1880_hashing.py) | Python 3.12 x64 | hashing | O(I + N) expected time; O(I + N) space | AC | 0.078 s | 1860 KB | 11291026 |
+| [1880_two_pointers.cpp](1880_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(I + N) time; O(I + N) total space | AC | 0.015 s | 240 KB | 11303522 |
+| [1880_two_pointers.go](1880_two_pointers.go) | Go 1.14 x64 | two_pointers | O(I + N) time; O(I + N) total space | AC | 0.046 s | 1364 KB | 11291024 |
+| [1880_two_pointers.java](1880_two_pointers.java) | Java 1.8 | two_pointers | O(I + N) time; O(I + N) total space | AC | 0.093 s | 536 KB | 11303524 |
+| [1880_two_pointers.rs](1880_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(I + N) time; O(I + N) total space | AC | 0.046 s | 500 KB | 11303525 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1880_two_pointers_optimized.cpp](1880_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(n) | AC | 0.015 s | 108 KB | 11303644 |
-| [1880_two_pointers_optimized.rs](1880_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(n) | AC | 0.031 s | 228 KB | 11303645 |
-| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I) expected time; O(first set + bounded buffers) storage | AC | 0.078 s | 1164 KB | 11327481 |
+| [1880_two_pointers_optimized.cpp](1880_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(I + N) time; O(4000) space | AC | 0.015 s | 108 KB | 11303644 |
+| [1880_two_pointers_optimized.rs](1880_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(I + N) time; O(n1 + 1024) space | AC | 0.031 s | 228 KB | 11303645 |
+| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1164 KB | 11327481 |

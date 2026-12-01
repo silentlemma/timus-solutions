@@ -2,7 +2,7 @@
 
 [Timus 1880](https://acm.timus.ru/problem.aspx?space=1&num=1880) · 难度 30 · two_pointers, hashing
 
-原题作者 Denis Mukhametianov，出自 2011 年乌拉尔地区中学生程序设计竞赛。
+原题作者 Denis Mukhametianov，出自 2011 年乌拉尔地区团队程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
@@ -10,13 +10,19 @@
 
 一支队伍的三名队员各有一份"自己的"数的列表。一个数如果出现在全部三份列表中，就是队伍自己的数。这样的数有多少个？
 
+时间限制：0.5 秒。内存限制：64 MB。
+
 ## 输入
 
-三个块：列表长度 n（1 ≤ n ≤ 4000），然后是它的 n 个互不相同、不超过 10⁹ 的正整数，按递增顺序给出。
+三个块，每块两行：整数长度 n（1 ≤ n ≤ 4000），下一行恰好 n 个互不相同、严格递增的正整数，均不超过 10⁹。三份列表的长度可以不同。
 
 ## 输出
 
 出现在全部三份列表中的数的个数。
+
+## 检查
+
+清单使用 tokens：运行器按空白分隔后逐字比较 token 序列。输出一个整数计数，首尾空白允许；多余 token 或与预期 token 不同的写法会被拒绝。独立预言机对第一列表的每个数分别在另两份列表中二分查找。
 
 ## 样例
 
@@ -26,45 +32,54 @@
 
 ```
 5
-13 20 22 43 146
-4
-13 22 43 146
+2 5 8 17 30
 5
-13 43 67 89 146
+1 2 8 20 30
+5
+2 3 8 17 25
 ```
 
 输出：
 
 ```
-3
+2
 ```
 
 ## 解法
 
-列表已排好序，所以给每份列表一个指针，同时向前走。如果三个当前数相等，计数加一。然后移动所有指向其中最小数的指针；任何一份列表走完就停止。Python 解法改为求三个集合的交集。`O(n)`。
+基础 C++、Go、Java、Rust 保存三个有序列表，用三个指针同步扫描。当前三个数相等就计数一次，然后推进所有指向最小当前值的指针；任一列表耗尽即停止。较小的数不可能在已超过它的列表后方出现，相等三元组恰好计数一次。每轮至少推进一个指针，总扫描工作与长度之和线性相关。
 
-样例中 13、43 和 146 在三份列表中都有，而 20、22、67、89 至少在一份中缺失。
+定义 N = n₁ + n₂ + n₃，I 为输入字节数。指针版本时间 O(I + N)，三个数组空间 O(N)。基础 Rust 还保留完整输入 String，总空间 O(I + N)。C++/Go/Java 使用库输入，包含输入及 token 缓冲的保守总空间上界为 O(I + N)。
 
-注意事项：
+基础 Python 读取并拆分完整输入，建立三个集合并求交。时间为期望 O(I + N)，不是哈希最坏情况保证；所有 token 与存活集合占 O(I + N) 空间。即使前一次交集为空，也仍读取三个列表。
 
-- 只在两份列表中出现的数不算；
-- 匹配后三个指针都移动，否则只移动指向最小值的指针，不然可能跳过公共数；
-- 只要有一份列表走完，遍历就停止。
+我们的样例中只有 2 和 8 属于三个列表，17 和 30 各只属于两份，不能计入。匹配后推进三个指针，否则推进所有最小值指针。长度不等、单元素列表立即结束都合法。
 
-在 50 支随机队伍上，计数与一个独立的已通过实现一致。
+独立检查枚举 {1,2,3,4,5} 的所有非空子集的有序三元组，并覆盖随机列表、最大长度、10⁹、EOF/CRLF 和缓冲边界。预期答案来自二分查找，不依赖另一份求交实现。
 
 ## 优化解法
 
-`1880_hashing_optimized.py`. 保留集合交集，改用 8192 字节整数读取器和 islice 迭代器，避免额外完整列表。建立首集合并原地求交。intersection_update 找齐候选后可能提前停止，所以在读取第三组长度前显式耗尽第二个迭代器；交集为空则无需第三组输入。期望哈希工作与已消费输入线性相关，状态 O(首集合大小) 加有界 token 缓冲，并非哈希最坏情况保证。main 直接写计数并 os._exit(0)。
+C++ 和 Rust 只保存第一列表，将其有效前缀与后续列表边读边求交。扫描指针跳过比新值小的候选，匹配值写回保留前缀。写位置不超过扫描位置，不会覆盖尚未检查的候选。即使交集为空，两份后续列表也全部读完。
 
-精确源代码 Python 3.12 x64 Accepted #11327481：0.078 s / 1164 KB。2026-11-20 保存的编译器组比较：时间 4/499、内存 3/499。内存达到 1024 KB 时严格收录要求时间和内存均达标：前十或前 15%，相同指标共享名次，百分比名额向上取整。单独语言目标要求两项第一，故保留星号。此前记录的优化运行 #11301859（Python 3.12 x64）为 0.093 s / 1400 KB，是独立历史指标对，并非本源代码的当前测量。保留教学版不变。
+C++ 使用 getchar 和固定 4000 个 int 的数组：始终分配 16000 字节，不随交集缩小。Rust 分配 n₁ 个 u32，另有 1024 字节输入缓冲；有效前缀缩短不会减小原分配。两者时间 O(I + N)，空间分别为固定容量的 O(4000) 和 O(n₁ + 1024)。
 
-- `1880_hashing_optimized.py`: 0.078 s / 1164 KB; 保留教学基础版 `1880_hashing.py`: 0.078 s / 1860 KB.
+优化 Python 建立第一集合，以 islice 迭代器调用 intersection_update。与第二列表求交时找齐候选即可提前停止，因此必须显式耗尽第二迭代器后再读第三长度。交集为空则不逻辑解析第三列表，但 8192 字节读取器可能已预读其中一些字节。与第三列表求交也可提前结束，因为之后无需其他字段。os.write 直接输出，再 os._exit(0)，无需刷新缓冲 print。
 
-优化解法（C++、Rust）只保存一个列表。它们先保存第一个列表，然后在读取后面每个列
-表的同时与之求交，用一个指针在已保存的数中移动；公共的数写回同一个数组的开头，写
-入位置永远不会超过指针。数字用手工解析：C++ 用 `getchar`，Rust 从 1 KB 的缓冲区
-读取。时间不变，C++ 为 108 KB，而不是 240 KB；Rust 为 228 KB，而不是 500 KB。
+对普通有界十进制 token，Python 期望时间上界 O(I + N)，空间 O(n₁ + B + T)，其中 B = 8192，T 为跨块保留的最大 token 长度。这不是哈希最坏情况保证。任意延长数字写法会使反复拼接尾段的成本超过线性；线性界假设 token 长度有界。缓冲、尾段和首集合不会随最终保留值数量一起消失。
+
+精确 Accepted 的成对指标分别是：C++ 基础 0.015 s / 240 KB、紧凑 0.015 s / 108 KB；Rust 基础 0.046 s / 500 KB、紧凑 0.031 s / 228 KB。只有 C++ 显示时间相同。相差一个时钟步长是记录结果，不证明稳定的因果加速。
+
+Python #11327481 为 0.078 s / 1164 KB，基础 #11291026 为 0.078 s / 1860 KB。较早的优化 #11301859 为 0.093 s / 1400 KB，是独立历史指标对，不是当前源文件的测量。
+
+## 语言说明
+
+基础 C++/Go/Java/Rust 使用排序指针，Python 使用集合。Go 是 bufio 加 fmt.Fscan；Java 是 BufferedReader 加 StreamTokenizer，不是 Scanner。10⁹ 以内数值适合所用 32 位整数，StreamTokenizer 的 double 在转整数前也能精确表示。答案最多 4000。可读版本与不同的紧凑实现均保留；基础版本达标时无需复制优化文件。
+
+[统一规则](../../RATING_CRITERIA.md) 适用于所有语言，没有单独的第一名目标。严格低于 1024 KB 只比时间，达到该值需比两项。排除快于 0.015 s 的对手；精确编译器稀疏组采用至少一个显示时钟步长的比较，旧编译器回退必须明确记录。
+
+缓存中 C++ 有 442 个当前对手，两版本时间均为 1/443，内存低于 1024 KB，达标。Java 有 577 个对手，536 KB 时只需时间 2/578。Go 有五个精确版本对手，第三参考 #9064507 为 0.109 s / 2892 KB，限值 0.12535 s / 3325.80 KB；本版本 0.046 s / 1364 KB 两项均通过。Rust 有三个精确对手，第三 #11255298 为 0.031 s / 860 KB，允许 0.046 s，两版本均只按时间通过。
+
+Python 当前家族 498 个对手中有 444 个精确 CPython。紧凑版本时间 4/499、内存 3/499，在 1164 KB 时两项通过。基础版本时间相同但内存 250/499，仅保留教学用途。紧凑行无星号正确。这些是缓存比较，并非新下载；每个 Accepted ID 保留自己的时间/内存对。
 
 ## 解答
 
@@ -72,16 +87,16 @@
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1880_hashing.py](1880_hashing.py) | Python 3.12 x64 | hashing | O(n) | AC | 0.078 s | 1860 KB | 11291026 |
-| [1880_two_pointers.cpp](1880_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(n) | AC | 0.015 s | 240 KB | 11303522 |
-| [1880_two_pointers.go](1880_two_pointers.go) | Go 1.14 x64 | two_pointers | O(n) | AC | 0.046 s | 1364 KB | 11291024 |
-| [1880_two_pointers.java](1880_two_pointers.java) | Java 1.8 | two_pointers | O(n) | AC | 0.093 s | 536 KB | 11303524 |
-| [1880_two_pointers.rs](1880_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(n) | AC | 0.046 s | 500 KB | 11303525 |
+| [1880_hashing.py](1880_hashing.py) | Python 3.12 x64 | hashing | O(I + N) expected time; O(I + N) space | AC | 0.078 s | 1860 KB | 11291026 |
+| [1880_two_pointers.cpp](1880_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(I + N) time; O(I + N) total space | AC | 0.015 s | 240 KB | 11303522 |
+| [1880_two_pointers.go](1880_two_pointers.go) | Go 1.14 x64 | two_pointers | O(I + N) time; O(I + N) total space | AC | 0.046 s | 1364 KB | 11291024 |
+| [1880_two_pointers.java](1880_two_pointers.java) | Java 1.8 | two_pointers | O(I + N) time; O(I + N) total space | AC | 0.093 s | 536 KB | 11303524 |
+| [1880_two_pointers.rs](1880_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(I + N) time; O(I + N) total space | AC | 0.046 s | 500 KB | 11303525 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1880_two_pointers_optimized.cpp](1880_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(n) | AC | 0.015 s | 108 KB | 11303644 |
-| [1880_two_pointers_optimized.rs](1880_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(n) | AC | 0.031 s | 228 KB | 11303645 |
-| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I) expected time; O(first set + bounded buffers) storage | AC | 0.078 s | 1164 KB | 11327481 |
+| [1880_two_pointers_optimized.cpp](1880_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(I + N) time; O(4000) space | AC | 0.015 s | 108 KB | 11303644 |
+| [1880_two_pointers_optimized.rs](1880_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(I + N) time; O(n1 + 1024) space | AC | 0.031 s | 228 KB | 11303645 |
+| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1164 KB | 11327481 |
