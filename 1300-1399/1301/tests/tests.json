@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1301_bfs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "two vertical walls and one horizontal force a detour" },
+    { "name": "01", "example": true, "note": "own example: two east rolls and two north rolls restore the initial top face" },
     { "name": "02", "note": "the start is the goal: 0 moves" },
     { "name": "03", "note": "a neighbour on an open 2 by 2 field takes 3 moves" },
     { "name": "04", "note": "a corridor of length 2 cannot restore the top face at the goal" },
