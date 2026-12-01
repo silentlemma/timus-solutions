@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1305_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a diamond: only the slanted sides remain" },
+    { "name": "01", "example": true, "note": "own example: a rectangle with an interior point" },
     { "name": "02", "note": "a single point" },
     { "name": "03", "note": "the same point three times" },
     { "name": "04", "note": "points on a horizontal line: a segment" },

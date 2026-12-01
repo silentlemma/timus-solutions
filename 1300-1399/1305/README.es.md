@@ -8,7 +8,7 @@ Problema original del Segundo Campeonato Estudiantil por Equipos de Programació
 
 ## Tarea
 
-Dados hasta 100 000 puntos con coordenadas enteras de 0 a 1000 (los
+Dados N puntos, 1 ≤ N ≤ 100 000, con coordenadas enteras de 0 a 1000 (los
 puntos pueden repetirse), hay que construir su «envolvente convexa
 regular»: el menor conjunto convexo que los contiene cuyo borde es una
 poligonal cerrada con cada lado paralelo a un eje o a 45° de los ejes.
@@ -20,11 +20,12 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego N líneas con un punto cada una.
+N y luego N líneas con x seguido de y, separados por espacios.
 
 ## Salida
 
-Los vértices de la envolvente, uno por línea.
+Los vértices, uno por línea: x seguido de y, separados por espacios.
+No se imprime la cantidad ni se repite el vértice inicial.
 
 ## Evaluación
 
@@ -39,20 +40,21 @@ hasta cualquier punto de inicio.
 Entrada:
 
 ```
-4
-3 3
-3 1
-2 2
-4 2
+5
+1 1
+5 1
+5 4
+1 4
+3 2
 ```
 
 Salida:
 
 ```
-3 1
-4 2
-3 3
-2 2
+1 1
+5 1
+5 4
+1 4
 ```
 
 ## Solución
@@ -78,7 +80,17 @@ respecto al anterior, así que ningún vértice queda en medio de un lado
 recto. Un punto o un segmento es lo que queda cuando desaparecen todos
 los lados menos ninguno o dos.
 
-`O(N)`.
+El trabajo geométrico tarda `O(N)`; el procesamiento completo tarda
+`O(I+N)` para I bytes de entrada con espacios. Hay como máximo ocho
+vértices. Sean B los búferes de E/S acotados y H la longitud máxima de
+una línea en bytes. C++, Go y Java sencillos usan `O(B)` de espacio
+auxiliar. Python sencillo conserva tokens y listas de x, y, sumas y
+diferencias: `O(I+N+B)`. Rust sencillo conserva la String de entrada
+y el Vec de puntos: `O(I+N+B)`. C++, Go, Java y Rust optimizados usan
+`O(B)`. Python optimizado retiene una línea y sus palabras separadas:
+`O(H+B)`. Con un punto por línea y números de ancho acotado es `O(1)`;
+los espacios arbitrarios pueden aumentar H. La cantidad de esquinas
+y el tamaño de salida siempre son acotados.
 
 Detalles a tener en cuenta:
 
@@ -88,13 +100,15 @@ Detalles a tener en cuenta:
   dos vértices (pruebas 04 y 05), pero cualquier otra pendiente se
   ensancha en un polígono de verdad (prueba 06);
 - varios vértices seguidos pueden coincidir, como en cada punta del
-  rombo del ejemplo, donde los lados paralelos a los ejes miden 0
-  (prueba 01).
+  rombo de la prueba 09, donde los lados paralelos a los ejes miden 0.
 
-La salida se comprobó en 300 conjuntos de puntos aleatorios:
-estrictamente convexa y antihoraria, lados solo en las ocho
-direcciones, cada lado en su recta más ajustada y todos los puntos
-dentro.
+Un oráculo independiente con racionales exactos cruza todos los pares
+de las ocho rectas de apoyo, descarta intersecciones inviables y calcula
+su envolvente convexa ordinaria. Se ejecutan ambos main reales de Python
+sobre los 511 subconjuntos no vacíos de una cuadrícula 3 × 3 y 300
+conjuntos con semilla fija. Todos los casos guardados y generados y las
+salidas de cada lenguaje se contrastan con esa envolvente, aceptando
+rotaciones cíclicas y tratando aparte puntos y segmentos.
 
 ## Notas por lenguaje
 
@@ -103,7 +117,21 @@ dentro.
 
 ## Soluciones optimizadas
 
-Las versiones optimizadas actualizan los ocho extremos al leer los puntos y guardan únicamente el búfer de entrada, los extremos y los vértices de salida.
+Todas las versiones usan los mismos ocho límites de apoyo y eliminan
+vecinos cíclicos repetidos. C++ sustituye `scanf` y el vector dinámico
+por un lector `fread` de 8192 bytes y un `std::array` de ocho elementos
+con `std::unique`. Go sustituye `Scanner`/`Atoi` y `fmt` por lectura
+de bytes con búfer y `strconv.AppendInt` sobre un array de salida de
+128 bytes. Java sustituye `StreamTokenizer` y `ArrayList<int[]>` por
+un lector de 8192 bytes, dos arrays de coordenadas y omisión de
+duplicados cíclicos; conserva su `StringBuilder` acotado. Python
+sustituye el split completo y cuatro listas de N enteros por un
+generador de líneas/palabras, pares en flujo y comparaciones escalares;
+retiene la línea actual y sus palabras. Rust sustituye la String de
+entrada, el Vec de puntos y las pasadas repetidas por análisis decimal
+con `BufReader::bytes`, extremos escalares y un array fijo de esquinas.
+La envolvente es la misma, con un posible primer vértice distinto.
+La medición de Python usa menos memoria y más tiempo.
 
 Python 3.12 x64, envío 11319476. Tiempo 0,093 → 0,156 s, memoria 25612 → 540 KB.
 

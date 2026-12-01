@@ -8,7 +8,7 @@ Original problem from the Second Ural Team Student Programming Championship, Yek
 
 ## Task
 
-Given up to 100 000 points with integer coordinates from 0 to 1000
+Given N points, 1 ≤ N ≤ 100 000, with integer coordinates from 0 to 1000
 (points may repeat), build their "regular convex hull": the smallest
 convex set containing them whose boundary is a closed polyline with
 every side either parallel to an axis or at 45° to the axes. Print its
@@ -19,11 +19,12 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then N lines with a point each.
+N, then N lines with x followed by y, separated by spaces.
 
 ## Output
 
-The vertices of the hull, one per line.
+The vertices, one per line as x followed by y, separated by spaces.
+Do not print a vertex count or repeat the starting vertex.
 
 ## Checking
 
@@ -37,20 +38,21 @@ accepts the expected vertex list turned round to any starting point.
 Input:
 
 ```
-4
-3 3
-3 1
-2 2
-4 2
+5
+1 1
+5 1
+5 4
+1 4
+3 2
 ```
 
 Output:
 
 ```
-3 1
-4 2
-3 3
-2 2
+1 1
+5 1
+5 4
+1 4
 ```
 
 ## Solution
@@ -75,7 +77,17 @@ turning left from the one before, so no corner is left in the middle of
 a straight side. A single point or a segment is what remains when all
 sides but none or two vanish.
 
-`O(N)`.
+The geometric work takes `O(N)` time; complete processing takes
+`O(I+N)` for I input bytes including whitespace. There are at most
+eight output vertices. Let B be bounded I/O storage and H the longest
+input line in bytes. Simple C++, Go and Java use `O(B)` auxiliary
+space. Simple Python retains input tokens and the x, y, sum and
+difference lists: `O(I+N+B)`. Simple Rust retains the input String
+and point Vec: `O(I+N+B)`. Optimized C++, Go, Java and Rust use
+`O(B)` space. Optimized Python retains one line and its split words:
+`O(H+B)`. This is `O(1)` for the usual bounded-width one-point-per-line
+representation; arbitrary spaces may increase H. All versions retain
+only a bounded number of corners and bounded output.
 
 Pitfalls:
 
@@ -83,12 +95,16 @@ Pitfalls:
 - points on one line in one of the eight directions give a segment with
   two vertices (tests 04 and 05), but any other slope widens into a
   real polygon (test 06);
-- several corners can coincide in a row, as at every tip of the sample
-  diamond, where the axis-parallel sides have length 0 (test 01).
+- several corners can coincide in a row, as at every tip of the
+  diamond in test 09, where the axis-parallel sides have length 0.
 
-The output was checked on 300 random point sets: strictly convex and
-counterclockwise, sides only in the eight directions, every side on its
-tightest line, and every point inside.
+An independent exact-rational oracle intersects every pair of the
+eight supporting lines, rejects infeasible intersections and builds
+their ordinary convex hull. Both actual Python main functions are
+checked on all 511 nonempty subsets of a 3 × 3 grid and 300 seeded
+point sets. All stored/generated cases and language outputs are
+checked against this hull, accepting cyclic shifts and handling
+single points and segments separately.
 
 ## Language notes
 
@@ -97,7 +113,21 @@ tightest line, and every point inside.
 
 ## Optimized solutions
 
-The optimized versions update the eight extrema as they read the points, using a bounded input buffer and keeping only the extrema and the output vertices.
+All versions use the same eight supporting bounds and cyclic duplicate
+removal. C++ replaces `scanf` and a dynamic hull vector with an
+8192-byte `fread` parser and an eight-element `std::array` compacted
+by `std::unique`. Go replaces `Scanner`/`Atoi` and `fmt` with buffered
+byte parsing and `strconv.AppendInt` into a 128-byte output array.
+Java replaces `StreamTokenizer` and `ArrayList<int[]>` with an
+8192-byte parser, two fixed coordinate arrays and cyclic duplicate
+skipping; its bounded `StringBuilder` remains. Python replaces the
+whole-input split and four N-element integer lists with a line/word
+generator, streamed point pairs and scalar comparisons; the current
+line and its words remain live. Rust replaces the input String,
+point Vec and repeated extrema scans with `BufReader::bytes` decimal
+parsing, scalar updates and a fixed corner array. The hull is the
+same, possibly with a different starting vertex. The saved Python
+run uses less memory but more time.
 
 Python 3.12 x64, submission 11319476. Time 0.093 → 0.156 s, memory 25612 → 540 KB.
 
