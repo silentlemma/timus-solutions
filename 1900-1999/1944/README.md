@@ -28,8 +28,9 @@ W=R−L+1 symbols, and there are H=U−D+1 rows. Print only the grid.
 
 ## Checking
 
-Compare every symbol and newline in the complete drawing, not just
-whitespace-separated tokens. Both published new programs passed all 26
+Use the repository exact mode on decoded output text: ignore whitespace only at the very end of the complete output, then compare every remaining character, including internal spaces and newlines. This is not token comparison.
+
+Historical validation: Both published new programs passed all 26
 repository inputs and 69 independent extra inputs in their target Docker
 compilers. Each actual extra output and exit code was re-read against an
 independent per-coordinate oracle: occupied points first, then origin,
@@ -97,7 +98,7 @@ numeric labels, spaces, extra borders or margins.
 
 `1944_implementation_bitmask.java`. Use a fixed bitmask grid instead of sorting packed points. Each of 201 rows has four long words; set each point directly, render the bounding box including the origin, then paint set bits over the axes so stars take precedence. The masks occupy 6432 bytes; retain the complete output of at most 40602 bytes for one write. With K marked cells, W/H output dimensions and 64-bit words, work is O(N+WH+4H+K), storage O(201*4+WH). Duplicate points are idempotent. This implementation_bitmask approach trades a fixed grid/full output for the retained sparse sorted-point implementation with reusable rows; both and the teaching source remain.
 
-Exact-source Java 1.8 Accepted #11327417: 0.109 s / 440 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 8/48; 1/48. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. An asterisk remains for the separate first-place-in-both language target. The preserved previous variant has its own paired receipt #11308715 (Java 1.8): 0.125 s / 476 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327417: 0.109 s / 440 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 8/48; 1/48. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. Rank 8 passes the shared time-only criteria; there is no separate first-place target, and the bitmask Java row is correctly unstarred. The preserved previous variant has its own paired receipt #11308715 (Java 1.8): 0.125 s / 476 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
 
 - `1944_implementation_bitmask.java`: 0.109 s / 440 KB; retained teaching base `1944_implementation.java` (Java 1.8): 0.125 s / 844 KB.
 
@@ -121,11 +122,11 @@ Accepted #11328765 (Python 3.12 x64): **0.078 s / 904 KB**. Archived comparison:
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 snapshot belongs to the historical comparisons above. Current admission uses the [shared rating criteria](../../RATING_CRITERIA.md) and the saved audit, without a submission-ID or date cutoff. Exclude other authors' times below 0.015 s before selecting cohorts; keep exactly 0.015 s and floor only our own time. Compare current compiler versions of the same language family, falling back to older versions only when the current cohort has no rivals. Historical time/memory pairs remain unchanged.
 
-`1944_implementation_sorting.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1944_implementation_sorting.rs`: the saved audit has no rival Rust 1.75 submissions, so it uses two older Rust results (1.25 and 1.45 x64). Our shared time rank is 1/3 and our memory is 68 KB, so time alone passes the ordinary top-ten rule. The exact-compiler small-cohort override does not apply: there are zero rivals on our exact compiler. The measured improvement over the simple source remains historical evidence, not an admission rule.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+All language families use the same policy. Ordinary admission requires either shared ranks at most ten or ranks within the top 15% for every required metric. Our memory below 1024 KB makes time the only required metric; at 1024 KB or more, both time and memory count. When there are 1–10 rivals on the exact compiler, replace rank admission with reference position min(3, rival count), sorted by time then memory: allow 15% regression, with at least one displayed timer tick for time. A 30% improvement over our own base and a separate first-place target are not admission rules. A missing comparator is unknown and needs source-bound qualitative evidence rather than an invented rank. Existing asterisks and Accepted measurement pairs are preserved.
 
 ## Solutions
 

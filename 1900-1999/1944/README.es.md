@@ -28,8 +28,9 @@ de W=R−L+1 símbolos. Imprimir solo el dibujo.
 
 ## Evaluación
 
-Se compara cada símbolo y salto de línea del dibujo completo, no solo
-tokens separados por espacios. Cada programa nuevo publicado pasó los 26
+El modo exact del repositorio compara texto decodificado: ignora espacios en blanco solo al final de toda la salida y compara cada carácter restante, incluidos espacios y saltos internos. No es una comparación por tokens.
+
+Validación histórica: Cada programa nuevo publicado pasó los 26
 casos del repositorio y 69 entradas extra independientes en su compilador
 Docker objetivo. Se volvieron a leer las salidas reales y códigos de salida
 contra un oráculo independiente por coordenada: punto ocupado, origen,
@@ -97,7 +98,7 @@ marcos o márgenes.
 
 `1944_implementation_bitmask.java`. Usa cuadrícula fija de máscaras en vez de ordenar puntos empaquetados: cuatro long por cada una de 201 filas. Marca directo, incluye origen en el rectángulo y pinta bits sobre ejes, dando prioridad a estrellas. Máscaras 6432 bytes y salida completa hasta 40602 para una escritura. Con K celdas marcadas y dimensiones W/H, O(N+WH+4H+K) trabajo y O(201*4+WH) espacio. Duplicados idempotentes. implementation_bitmask cambia cuadrícula fija/salida completa por la alternativa dispersa ordenada con filas reutilizadas; ambas y la base se conservan.
 
-Fuente exacto: Java 1.8 Accepted #11327417: 0.109 s / 440 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 8/48; 1/48. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11308715 (Java 1.8): 0.125 s / 476 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Fuente exacto: Java 1.8 Accepted #11327417: 0.109 s / 440 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 8/48; 1/48. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. El puesto 8 cumple los criterios comunes de solo tiempo; no hay meta separada de primer puesto y la fila Java de máscaras está correctamente sin asterisco. La variante anterior conservada tiene su par propio #11308715 (Java 1.8): 0.125 s / 476 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
 - `1944_implementation_bitmask.java`: 0.109 s / 440 KB; base didáctica conservada `1944_implementation.java` (Java 1.8): 0.125 s / 844 KB.
 
@@ -121,11 +122,11 @@ Accepted #11328765 (Python 3.12 x64): **0.078 s / 904 KB**. Comparación archiva
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La instantánea del 18 de noviembre de 2026 pertenece a las comparaciones históricas anteriores. La admisión actual usa los [criterios comunes](../../RATING_CRITERIA.md) y la auditoría guardada, sin corte por identificador ni fecha. Se excluyen resultados ajenos inferiores a 0.015 s antes de seleccionar grupos; se mantiene exactamente 0.015 s y solo se aplica ese suelo a nuestro tiempo. Se comparan compiladores actuales de la misma familia de lenguaje y se recurre a versiones antiguas solo cuando no hay rivales actuales. Se conservan los pares históricos de tiempo y memoria.
 
-`1944_implementation_sorting.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1944_implementation_sorting.rs`: la auditoría guardada no tiene rivales en Rust 1.75, así que usa dos resultados anteriores, Rust 1.25 y 1.45 x64. Nuestro puesto compartido en tiempo es 1/3 y nuestra memoria es 68 KB; solo se exige tiempo y cumple la regla habitual de los diez primeros. La regla de muestra pequeña del compilador exacto no se aplica porque hay cero rivales en esa versión. La mejora medida frente al fuente sencillo sigue siendo un hecho histórico, no una regla de admisión.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Todas las familias de lenguajes usan la misma política. La admisión habitual exige puestos compartidos entre los diez primeros o dentro del 15% superior en todas las métricas exigidas. Con memoria propia inferior a 1024 KB solo se exige tiempo; desde 1024 KB se exigen tiempo y memoria. Si hay 1–10 envíos ajenos en el compilador exacto, se sustituye la admisión por puesto por una referencia en posición min(3, número de rivales), ordenada por tiempo y luego memoria: se permite un 15% de regresión, con al menos un tick mostrado de margen temporal. Ni mejorar nuestra base un 30% ni una meta separada de primer puesto son reglas de admisión. Sin comparador, el resultado es desconocido y requiere evidencia cualitativa vinculada al fuente, no un puesto inventado. Se conservan los asteriscos existentes y los pares de Accepted.
 
 ## Soluciones
 
