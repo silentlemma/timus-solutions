@@ -9,7 +9,7 @@ Problema original del III Campeonato Universitario por Equipos de Programación 
 ## Tarea
 
 Un edificio tiene `M` plantas (`1 ≤ M ≤ 100`) con `N` despachos cada una
-(`1 ≤ N ≤ 500`); cada despacho cobra una tarifa positiva. Un recorrido
+(`1 ≤ N ≤ 500`); cada despacho cobra una tarifa entera `1 ≤ fee ≤ 10^9`. Un recorrido
 empieza en cualquier despacho de la primera planta; cada paso sube una
 planta por el mismo número de despacho o va a un despacho vecino de la misma
 planta. Encuentra un recorrido que termine en la planta superior y pague el
@@ -29,10 +29,11 @@ recorrido de coste mínimo.
 
 ## Evaluación
 
-El verificador reconstruye las plantas a partir de los números de despacho
-—el mismo número otra vez significa subir una planta, un número que difiere
-en uno es un paso por la planta— y comprueba que el recorrido empieza en la
-primera planta, termina en la superior y cuesta exactamente el mínimo.
+El verificador reconstruye las plantas: repetir un número significa
+subir y una diferencia de uno es un paso horizontal. Valida el recorrido
+entregado y compara su coste con el de la ruta esperada de confianza.
+No resuelve de forma independiente la optimización; la respuesta esperada
+aporta el coste mínimo.
 
 ## Ejemplos
 
@@ -93,6 +94,14 @@ derecha forman un grafo con pesos positivos en los vértices: Dijkstra desde
 todos los despachos de la primera planta a la vez da la misma respuesta en
 `O(M·N log(M·N))`.
 
+Todas las implementaciones guardan `O(M·N)` estados de predecesores o
+ruta; Dijkstra añade `O(M·N)` distancias y entradas del montículo, pues
+la cuadrícula tiene `O(M·N)` aristas. La DP optimizada guarda filas de
+`O(N)` costes/tarifas, `O(M·N)` direcciones de un byte y una ruta de
+hasta `M·N` despachos. Leer toda la entrada añade `O(I)` bytes/tokens,
+siendo `I` su longitud. C++ optimizado usa búferes fijos; Rust optimizado
+reutiliza una línea de longitud `B`, que añade `O(B)` espacio.
+
 Detalles a tener en cuenta:
 
 - un recorrido óptimo nunca avanza por la primera planta: puede empezar en
@@ -100,8 +109,8 @@ Detalles a tener en cuenta:
   que las pasadas horizontales no cambian nada en esa planta;
 - la salida enumera todos los despachos visitados, incluidos los pasos por
   la planta;
-- la garantía de llegar por `10^9` mantiene las sumas intermedias en 32 bits
-  con signo; estas soluciones usan enteros más amplios.
+- la garantía de `10^9` limita el coste mínimo hasta cada despacho, no
+  toda suma candidata temporal; los programas usan aritmética más amplia.
 
 ## Soluciones optimizadas
 
@@ -111,7 +120,14 @@ Accepted del fuente exacto (G++ 13.2 x64, #11326645: 0.015 s / 164 KB); base did
 
 Las versiones en C++ y Rust hacen las mismas tres pasadas por planta. La fila de costes se actualiza en el sitio y las tarifas de la planta actual se reutilizan en ambas pasadas horizontales. Cada oficina guarda en un byte la dirección de su predecesora. Desde la oficina más barata de la última planta se siguen las direcciones hacia atrás y se imprimen los números en orden inverso. El tiempo sigue siendo O(M·N).
 
-Las implementaciones base aceptadas [1029_dp.go](1029_dp.go), [1029_dp.java](1029_dp.java), [1029_dp.py](1029_dp.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Las bases aceptadas [1029_dp.go](1029_dp.go), [1029_dp.java](1029_dp.java),
+[1029_dp.py](1029_dp.py) también cubren el conjunto rápido sin copias
+idénticas. Según los [criterios compartidos](../../RATING_CRITERIA.md),
+la auditoría actual en caché confirma Java y Python por puestos de tiempo
+y memoria. Go cumple por comparación de referencia de muestra pequeña
+del compilador exacto en ambas métricas, no por estar entre los diez
+primeros de una muestra de tres rivales. Estas filas válidas no llevan
+asterisco.
 
 ## Notas por lenguaje
 
@@ -128,9 +144,9 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1029_dijkstra.cpp](1029_dijkstra.cpp) | G++ 13.2 x64 | dijkstra | O(M·N log(M·N)) | AC | 0.046 s | 1156 KB | 11278329 |
 | [1029_dp.cpp](1029_dp.cpp) | G++ 13.2 x64 | dp | O(M·N) | AC | 0.046 s | 1160 KB | 11278328 |
-| [1029_dp.go](1029_dp.go) \* | Go 1.14 x64 | dp | O(M·N) | AC | 0.046 s | 4596 KB | 11278330 |
-| [1029_dp.java](1029_dp.java) \* | Java 1.8 | dp | O(M·N) | AC | 0.125 s | 3564 KB | 11278333 |
-| [1029_dp.py](1029_dp.py) \* | Python 3.12 x64 | dp | O(M·N) | AC | 0.140 s | 6036 KB | 11278331 |
+| [1029_dp.go](1029_dp.go) | Go 1.14 x64 | dp | O(M·N) | AC | 0.046 s | 4596 KB | 11278330 |
+| [1029_dp.java](1029_dp.java) | Java 1.8 | dp | O(M·N) | AC | 0.125 s | 3564 KB | 11278333 |
+| [1029_dp.py](1029_dp.py) | Python 3.12 x64 | dp | O(M·N) | AC | 0.140 s | 6036 KB | 11278331 |
 | [1029_dp.rs](1029_dp.rs) | Rust 1.75 x64 | dp | O(M·N) | AC | 0.046 s | 2628 KB | 11278336 |
 
 ### Optimizadas
@@ -139,5 +155,3 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1029_dp_optimized.cpp](1029_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(M·N) | AC | 0.015 s | 164 KB | 11326645 |
 | [1029_dp_optimized.rs](1029_dp_optimized.rs) | Rust 1.75 x64 | dp | O(M·N) | AC | 0.046 s | 372 KB | 11310382 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
