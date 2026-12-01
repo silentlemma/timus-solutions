@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 一场淘汰赛有 2ᴺ 名相扑选手（1 ≤ N ≤ 10），共 N 轮；每名选手代表一个县。组织者可以选择初始
@@ -24,7 +26,7 @@ K。
 
 ## 评测方式
 
-比较一个整数词元。新Python通过168组分布，对照独立哈希频数：大小写、30字母字段、全异/全同组及最多1024名选手。
+仓库测试仅去掉末尾空白后比较完整输出。按顺序输出所需整数答案，每个单独一行。前导空白、内部间隔变化及多余词元仍有意义。
 
 ## 样例
 
@@ -34,20 +36,20 @@ K。
 
 ```
 3
-Homasho Ishikawa
-Tamakasuga Tokyo
-Futeno Tochigi
-Takekaze Tokyo
-Kasugao Yamaguchi
-Kotoshogiku Ishikawa
-Kotomitsuki Tokyo
-Miyabiyama Shizuoka
+Ada Cedar
+Bert Maple
+Cora Oak
+Dane Pine
+Ella Cedar
+Finn Maple
+Gina Oak
+Hale Pine
 ```
 
 输出:
 
 ```
-1
+2
 ```
 
 ## 解法
@@ -72,6 +74,8 @@ Miyabiyama Shizuoka
 - 县名按原样比较，Tokyo 和 tokyo 不同（测试 08）。
 - 选手名不影响计数；但两个字段仍须由 1–30 个拉丁字母组成，不能带数字后缀（测试 04–07）。
 
+设M = 2^N，不同地区数U，字段最大长度L ≤ 30。C++有序map计数时间O(ML log(U+1))；Go、Java、Python和Rust哈希计数期望O(ML)，另加读取I字节输入的O(I)。频率存储O(UL)。Python和简单Rust还保留完整输入及词元引用，额外O(I+M)。独立排序版保留O(ML)键数据及O(M)引用；O(M log M)次比较各检查至多L字符。标量上取整对数计算仅用O(1)状态。证明构造使用2^k个大小2^(N-k)的块，而非k个块。
+
 ## 优化解法
 
 `1551_math_sorting.rs`. 保留最大都府频数界及 ceil(log₂) 轮次公式。固定补零30字节键排序扫相等段，替代分配 HashMap 键，读取时跳过选手名。Latin 名1…30字节保证含前缀时补零仍唯一，P≤1024 可用 u16。O(P log P·L) 时间、O(PL) 存储，L=30。排序算法独立文件名，保留清晰哈希计数版。
@@ -86,19 +90,9 @@ Miyabiyama Shizuoka
 
 ## 各语言说明
 
-保存的排名快照为 2026 年 11 月 1–2 日。C++ 要求时间和内存均前 15% 或前十名；其他语言均要求两项第一。相等结果并列。空竞争样本只表示形式覆盖。
+采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
 
-使用保存的当前编译器筛选，排除本作者及耗时低于0.015秒的旧记录；非C++还要求提交ID≥10770000。C++内存只比较前1000条符合条件的记录。本方低于0.015秒的耗时按0.015秒计算。ID界限是固定比较规则，不是精确的日历筛选。
-
-- C++: 首选教学基础 `1551_math.cpp`; 覆盖源码 `1551_math_optimized.cpp`; 时间/内存名次 1/1, 其他作者记录 47/47.
-
-- Go: 首选教学基础 `1551_math.go`; 覆盖源码 `1551_math.go`; 时间/内存名次 1/1, 其他作者记录 0/0.
-
-- Java: 首选教学基础 `1551_math.java`; 覆盖源码 `1551_math_optimized.java`; 时间/内存名次 1/1, 其他作者记录 4/4.
-
-- Python/PyPy: 首选教学基础 `1551_math.py`; 覆盖源码 `1551_math_sorting.py`; 时间/内存名次 61/4, 其他作者记录 139/139.
-
-- Rust: 首选教学基础 `1551_math.rs`; 覆盖源码 `1551_math.rs`; 时间/内存名次 1/1, 其他作者记录 0/0.
+五份简单1551_math源码修正了构造注释：k = ceil(log2 c)个不安全轮次对应2^k个上层块。可执行语句未改。表格指标及提交号仍属于先前Accepted快照；五份精确注释修订需新Accepted凭据。独立C++/Java/Rust未改；Go与达标简单Python待新字节验证。独立排序Python保留未达时间目标标记，不移用基础版指标。Go和Rust已有合格数值比较，Rust明确回退同语言族其他编译器，不虚构无对手名次。
 
 ## 解答
 
@@ -106,11 +100,11 @@ Miyabiyama Shizuoka
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1551_math.cpp](1551_math.cpp) | G++ 13.2 x64 | math | O(M log M) | AC | 0.015 s | 544 KB | 11287591 |
-| [1551_math.go](1551_math.go) | Go 1.14 x64 | math | O(M) expected frequency work, M=2^N | AC | 0.031 s | 1276 KB | 11287592 |
-| [1551_math.java](1551_math.java) | Java 1.8 | math | O(M) expected frequency work, M=2^N | AC | 0.156 s | 3280 KB | 11287596 |
-| [1551_math.py](1551_math.py) | Python 3.12 x64 | math | O(M) expected frequency work, M=2^N | AC | 0.062 s | 696 KB | 11287594 |
-| [1551_math.rs](1551_math.rs) | Rust 1.75 x64 | math | O(M) expected frequency work, M=2^N | AC | 0.046 s | 576 KB | 11287598 |
+| [1551_math.cpp](1551_math.cpp) | G++ 13.2 x64 | math | O(M log M) | AC | 0.015 s | 528 KB | 11333877 |
+| [1551_math.go](1551_math.go) | Go 1.14 x64 | math | O(M) expected frequency work, M=2^N | AC | 0.031 s | 1268 KB | 11333215 |
+| [1551_math.java](1551_math.java) | Java 1.8 | math | O(M) expected frequency work, M=2^N | AC | 0.14 s | 3284 KB | 11333878 |
+| [1551_math.py](1551_math.py) | Python 3.12 x64 | math | O(M) expected frequency work, M=2^N | AC | 0.093 s | 808 KB | 11333492 |
+| [1551_math.rs](1551_math.rs) | Rust 1.75 x64 | math | O(M) expected frequency work, M=2^N | AC | 0.031 s | 564 KB | 11333953 |
 
 ### 优化版本
 

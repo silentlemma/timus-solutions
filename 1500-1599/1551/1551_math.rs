@@ -11,9 +11,9 @@ fn main() {
         *count.entry(prefecture).or_insert(0) += 1;
     }
     let largest = *count.values().max().unwrap();
-    // c wrestlers of one prefecture can avoid each other in all rounds but
-    // ceil(log2 c) of them, and dealing the wrestlers sorted by prefecture
-    // round-robin into that many top-level groups achieves it for all at once
+    // Let k = ceil(log2 c) for the largest prefecture; at least k rounds are unsafe.
+    // Deal prefecture-sorted wrestlers into 2^k equal bracket blocks.
+    // Each block has distinct prefectures, so its first n-k rounds are safe.
     let mut unsafe_rounds = 0;
     while 1 << unsafe_rounds < largest {
         unsafe_rounds += 1;
