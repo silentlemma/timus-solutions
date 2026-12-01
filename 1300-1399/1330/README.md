@@ -16,11 +16,20 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-N, then N readings, then Q and Q pairs i, j.
+Integer N, 1 ≤ N ≤ 10000; then N integer readings, each on its own
+line and between −10000 and 10000 inclusive. Then integer Q,
+0 ≤ Q ≤ 100000, followed by Q pairs with 1 ≤ i ≤ j ≤ N.
 
 ## Output
 
 One sum per line.
+
+## Checking
+
+Token comparison (`judging: tokens` in `tests/tests.json`): exactly
+Q integer sums in query order. Implementations print one per line;
+surrounding and separating whitespace is ignored. With Q=0 there
+are no answer tokens.
 
 ## Examples
 
@@ -66,7 +75,14 @@ Pitfalls:
 
 `1330_prefix_sums_optimized.py`. Keep prefix sums and answer [i,j] as before[j]-before[i-1]. Parse 65536-byte blocks with split/map, carrying a numeric token across a boundary rather than parsing each line through another generator. Store prefixes in a Python list and emit batches of at most 4096 answers. For N readings and Q queries, time remains O(N+Q), state O(N) plus bounded input/output batches; query lists and the complete output are not retained.
 
-Exact-source CPython 3.12 Accepted #11326660: 0.156 s / 2648 KB. Saved current-compiler comparison, 2026-11-20: time rank 5/34, memory rank 5/34. Both required metrics pass the strict top-ten or top-15% rule, with percentage cutoffs rounded up. The asterisk tracks Python's separate first-place target in both metrics.
+Exact-source CPython 3.12 Accepted #11326660 records
+`0.156 s / 2648 KB`. The saved 2026-11-20 current-compiler sample
+gives time/memory ranks 5/34; both pass top ten and the top-15% cutoff
+ceil(0.15·34)=6. There is no separate Python first-place target or
+remaining star: the shared [criteria](../../RATING_CRITERIA.md) apply.
+Both metrics are required here because 2648 KB is at least 1024 KB.
+For the space notation, B is the 65536-byte input block and S the
+4096-answer output batch; neither grows with the query count.
 
 The previously documented optimized run #11303743 (Python 3.12 x64) recorded 0.203 s / 1440 KB. The current CPython 3.12 run has lower recorded time and higher memory. These are separate paired judge measurements; interpreter choice and judge variability are part of the comparison. The retained simple run is faster at 0.125 s; this version favors lower memory.
 

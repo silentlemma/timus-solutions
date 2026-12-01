@@ -16,11 +16,20 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, luego N lecturas, luego Q y Q pares i, j.
+Entero N, 1 ≤ N ≤ 10000; después N lecturas enteras, una por línea,
+entre −10000 y 10000 inclusive. Luego entero Q, 0 ≤ Q ≤ 100000,
+seguido por Q pares enteros con 1 ≤ i ≤ j ≤ N.
 
 ## Salida
 
 Una suma por línea.
+
+## Evaluación
+
+Comparación de tokens (`judging: tokens` en `tests/tests.json`):
+exactamente Q sumas enteras en orden de consulta. Se imprime una por
+línea; el espacio externo o entre tokens es irrelevante. Con Q=0
+no hay tokens de respuesta.
 
 ## Ejemplos
 
@@ -67,7 +76,15 @@ Detalles a tener en cuenta:
 
 `1330_prefix_sums_optimized.py`. Conserva prefijos y respuesta before[j]-before[i-1] para [i,j]. Analiza bloques de 65536 bytes con split/map, llevando el número parcial entre bloques en vez de otro generador por línea. Guarda prefijos en una lista Python y emite hasta 4096 respuestas por lote. O(N+Q) tiempo, O(N) estado más lotes acotados; no guarda todas las consultas ni toda la salida.
 
-Accepted exacto CPython 3.12 #11326660: 0.156 s / 2648 KB. Comparación guardada 2026-11-20 de compiladores actuales: tiempo 5/34, memoria 5/34. Ambas métricas exigidas pasan diez primeros o 15% superior, redondeando el corte porcentual hacia arriba. El asterisco sigue la meta separada Python de primer puesto en ambas.
+El Accepted de fuente exacta CPython 3.12 #11326660 registra
+`0.156 s / 2648 KB`. La muestra guardada de compiladores actuales,
+2026-11-20, da puestos de tiempo/memoria 5/34: ambas métricas cumplen
+top diez y el corte top 15% ceil(0.15·34)=6. No hay una meta separada
+de primer puesto Python ni asterisco pendiente; se aplican los
+[criterios comunes](../../RATING_CRITERIA.md). Al usar 2648 KB,
+al menos 1024 KB, cuentan ambas métricas. En la cota espacial B es
+el bloque de entrada de 65536 bytes y S el lote de 4096 respuestas;
+ninguno crece con el número total de consultas.
 
 El envío optimizado documentado antes #11303743 (Python 3.12 x64) registró 0.203 s / 1440 KB. El actual CPython 3.12 registra menor tiempo y mayor memoria. Son medidas emparejadas de ejecuciones distintas; la comparación incluye elección de intérprete y variabilidad del juez. La base simple conservada es más rápida, 0.125 s; esta versión favorece menor memoria.
 
