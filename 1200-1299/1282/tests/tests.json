@@ -2,9 +2,9 @@
   "judging": "tokens",
   "reference": "1282_games.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first player can reach a branch of wins" },
-    { "name": "02", "example": true, "note": "the same with one draw: only a draw is safe" },
-    { "name": "03", "example": true, "note": "alternating choices across nested branches let the first player force a win" },
+    { "name": "01", "example": true, "note": "own example: a guaranteed winning branch beats a draw and a losing branch" },
+    { "name": "02", "example": true, "note": "own example: the root can force a draw but cannot force a win" },
+    { "name": "03", "example": true, "note": "own example: a later-numbered parent permits a forced win despite another losing root branch" },
     { "name": "04", "note": "a root with a single losing leaf" },
     { "name": "05", "note": "a parent listed after its child" },
     { "name": "06", "note": "a chain of 1000 nodes" },

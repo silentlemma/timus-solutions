@@ -36,11 +36,13 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-7
+9
 N 1
 N 1
+L 1 0
 L 2 -1
 L 2 +1
+L 3 +1
 L 3 +1
 L 3 +1
 ```
@@ -56,11 +58,12 @@ Salida:
 Entrada:
 
 ```
-7
+8
 N 1
 N 1
-L 2 -1
 L 2 +1
+L 2 0
+L 3 -1
 L 3 +1
 L 3 0
 ```
@@ -76,24 +79,16 @@ Salida:
 Entrada:
 
 ```
-18
+10
+L 8 +1
 N 1
+L 3 +1
 N 1
-N 2
-L 2 +1
+L 5 -1
+L 8 0
 N 3
-L 3 +1
-L 3 +1
-L 4 -1
-L 4 +1
-N 4
-N 6
-L 6 -1
-L 6 -1
-L 11 -1
-L 11 +1
-L 12 +1
-L 12 -1
+N 5
+L 9 +1
 ```
 
 Salida:
@@ -110,7 +105,10 @@ profundidad impar, y toma el menor. Un nodo puede aparecer antes que su
 padre, así que los valores no se calculan en el orden de la entrada: un
 recorrido en anchura desde la raíz da todas las profundidades, y
 recorrer ese orden al revés visita a todos los hijos antes que al padre.
-`O(N)`.
+`O(I+N)` de tiempo, donde `I` son los bytes de entrada y `B` los
+búferes fijos de E/S. C++ y Go usan `O(N+B)` de espacio auxiliar para
+listas de hijos, resultados, profundidades y orden. Java, Python y Rust
+conservan también toda la entrada, con espacio `O(I+N+B)`.
 
 Detalles a tener en cuenta:
 
@@ -120,8 +118,9 @@ Detalles a tener en cuenta:
 - los resultados se escriben `+1`, con signo más, en la entrada y en la
   salida.
 
-Las respuestas se compararon con un minimax recursivo sencillo en 149
-árboles generados.
+Los siete fuentes pasan 13 casos. Un oráculo de estrategias por umbral
+comprueba cada respuesta; en árboles pequeños se enumeran además las
+estrategias completas de ambos jugadores.
 
 ## Soluciones optimizadas
 
@@ -131,15 +130,45 @@ Frente a `1282_games.java`: tiempo 0.140 s → 0.109 s; memoria 1656 KB → 680 
 
 Go evalúa el árbol desde las hojas y guarda un resultado para cada jugador al turno. El resultado del hijo para el segundo jugador aporta al máximo del padre y el del primero a su mínimo. Un nodo queda listo al terminar su último hijo. Entonces su contador de hijos se reutiliza como enlace de la pila de nodos listos, evitando otra pila o listas de adyacencia.
 
-Las implementaciones base aceptadas [1282_games.cpp](1282_games.cpp), [1282_games.java](1282_games.java), [1282_games.py](1282_games.py), [1282_games.rs](1282_games.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Java optimizado toma `O(I+N)` de tiempo y `O(N+B)` de espacio auxiliar
+para arrays primitivos de hijos/orden, paridad y resultados, más un
+búfer de entrada de 1024 bytes y tokens cortos temporales. El solucionador
+no instancia el ayudante genérico de salida. Go toma `O(I+N)` de tiempo
+y reserva un array fijo de `W+1` registros, `W = 1000`, más 256 bytes
+de entrada: espacio `O(W+B)` incluso para árboles pequeños. Cada registro
+guarda padre, contador de hijos/enlace listo y ambos resultados; no
+necesita adyacencia ni pila recursiva.
+
+Los fuentes base [1282_games.cpp](1282_games.cpp), [1282_games.py](1282_games.py)
+y [1282_games.rs](1282_games.rs) ya cubren sus posiciones rápidas sin
+duplicarlos. En la auditoría guardada C++ cumple ranking ordinario; Python
+y Rust usan la referencia del grupo pequeño del mismo compilador. Los tres
+están por debajo de 1024 KB, por lo que solo se compara tiempo. Java base
+(`0.140 s / 1656 KB`) no cumple la comparación exigida; Java optimizado
+(`0.109 s / 680 KB`) cumple ranking ordinario por tiempo. Las versiones
+sencillas significativas de Java y Go se conservan sin asteriscos de meta
+de optimización.
+
+Go no tiene referencia numérica de ranking. Su fuente optimizado tiene una
+aprobación cualitativa anterior registrada por separado, asistida por modelo
+y con adjudicación manual de observaciones. No es un aprobado numérico ni
+una prueba individual independiente; esta corrección documental conserva
+sus hashes de fuentes y enunciado. Se retiene la marca Go existente sin
+interpretarla como un fallo numérico medido.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Los [criterios compartidos](../../RATING_CRITERIA.md) rigen todos los lenguajes:
+diez primeros o 15% superior para las métricas necesarias, sustituidos por
+la referencia cuando hay 1–10 envíos rivales válidos en el mismo compilador.
+Con menos de 1024 KB solo se compara tiempo. Se excluyen rivales por debajo
+de `0.015 s`; solo nuestro tiempo se eleva a ese mínimo. No hay otro
+requisito de primer puesto o mejora del 30%, ni corte por fecha o ID.
 
-`1282_games_optimized.java`: puesto de tiempo 8/25 y de memoria 2/25 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Comparación histórica del 18 de noviembre de 2026: `1282_games_optimized.java`
+ocupaba 8/25 por tiempo y 2/25 por memoria. Son puestos de una instantánea
+archivada, no una regla nueva que exija ambas métricas. Los ID Accepted,
+tiempos y memorias emparejados de las tablas se conservan.
 
 ## Soluciones
 
@@ -147,17 +176,17 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1282_games.cpp](1282_games.cpp) | G++ 13.2 x64 | games | O(N) | AC | 0.015 s | 240 KB | 11284458 |
-| [1282_games.go](1282_games.go) | Go 1.14 x64 | games | O(N) | AC | 0.031 s | 1208 KB | 11284463 |
-| [1282_games.java](1282_games.java) \* | Java 1.8 | games | O(N) | AC | 0.140 s | 1656 KB | 11284474 |
-| [1282_games.py](1282_games.py) \* | Python 3.12 x64 | games | O(N) | AC | 0.093 s | 780 KB | 11284470 |
-| [1282_games.rs](1282_games.rs) | Rust 1.75 x64 | games | O(N) | AC | 0.015 s | 284 KB | 11284475 |
+| [1282_games.cpp](1282_games.cpp) | G++ 13.2 x64 | games | O(I+N) | AC | 0.015 s | 240 KB | 11284458 |
+| [1282_games.go](1282_games.go) | Go 1.14 x64 | games | O(I+N) | AC | 0.031 s | 1208 KB | 11284463 |
+| [1282_games.java](1282_games.java) | Java 1.8 | games | O(I+N) | AC | 0.140 s | 1656 KB | 11284474 |
+| [1282_games.py](1282_games.py) | Python 3.12 x64 | games | O(I+N) | AC | 0.093 s | 780 KB | 11284470 |
+| [1282_games.rs](1282_games.rs) | Rust 1.75 x64 | games | O(I+N) | AC | 0.015 s | 284 KB | 11284475 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1282_games_dp.go](1282_games_dp.go) \* | Go 1.14 x64 | games, dp | O(N) | AC | 0.031 s | 792 KB | 11310821 |
-| [1282_games_optimized.java](1282_games_optimized.java) | Java 1.8 | games | O(N) | AC | 0.109 s | 680 KB | 11325014 |
+| [1282_games_dp.go](1282_games_dp.go) \* | Go 1.14 x64 | games, dp | O(I+N) | AC | 0.031 s | 792 KB | 11310821 |
+| [1282_games_optimized.java](1282_games_optimized.java) | Java 1.8 | games | O(I+N) | AC | 0.109 s | 680 KB | 11325014 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Go tiene Accepted; no hay referencia numérica. Su revisión cualitativa vinculada por hashes se describe arriba; la marca conservada no afirma un fallo numérico.
