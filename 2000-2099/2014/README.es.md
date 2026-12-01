@@ -36,25 +36,22 @@ Las salidas se comparan token a token.
 
 ```
 5
--1000 10.09 21:00
-+500 09.09 14:00
-+1000 02.09 00:00
--1000 17.09 21:00
-+500 18.09 13:00
+-9 04.03 10:10
++4 01.03 12:00
++8 02.03 13:00
+-10 05.03 14:00
++20 06.03 15:00
 ```
 
 ```
--1000
--500
+-9
+-5
 0
--500
--500
+-7
+-7
 ```
 
-El primer gasto conocido crea −1000. Descubrir un ingreso anterior lo
-corrige a −500; otro ingreso anterior elimina esa deuda. El siguiente
-gasto produce −500. El último ingreso ocurrió después de la falta de
-efectivo, por lo que añade efectivo y deja la deuda en −500.
+Nuestros informes de marzo implican primero deuda -9; un ingreso anterior la cambia a -5 y otro anterior deja efectivo 3 sin deuda. Gastar 10 después crea deuda -7. El último ingreso añade efectivo 20 manteniendo el saldo de crédito -7.
 
 ## Solución
 
@@ -94,7 +91,7 @@ El árbol didáctico en C++ asigna una hoja a cada clave de minuto, ordenada por
 
 C++/Go conservan orden cronológico y resúmenes de prefijo mínimo. Empaquetan tiempo, índice de recepción y amount+50000 en uint64: 17 bits para cada uno de los dos últimos y menos de20 para el tiempo,54 en total. Rangos recuperan recepción; los importes futuros preleídos quedan inactivos. Árbol con hojas potencia de dos: cada hoja solo int32, pares int64 suma/prefijo solo en nodos internos. Calcular primer padre desde sus dos hojas y luego combinar normalmente. Evita resúmenes anchos redundantes, texto completo y lista de respuestas. Hojas de relleno cero, caso unitario directo. Totales hasta5×10^9 requieren int64. Tiempo O(N log N), espacio O(N), incluida ordenación/rangos y E/S acotada. Bases conservadas; Java/Python/Rust reutilizan admitidas, Python con su PyPy3.10 original.
 
-Las implementaciones base aceptadas [2014_segment_tree.java](2014_segment_tree.java), [2014_segment_tree.py](2014_segment_tree.py), [2014_segment_tree.rs](2014_segment_tree.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Las bases aceptadas intactas [2014_segment_tree.java](2014_segment_tree.java), [2014_segment_tree.py](2014_segment_tree.py) y [2014_segment_tree.rs](2014_segment_tree.rs) cubren el conjunto rápido sin copias idénticas, bajo ramas distintas de los [criterios compartidos](../../RATING_CRITERIA.md). Java #11328334 (0.265 s / 14584 KB) cumple la regla ordinaria con puestos guardados tiempo 1/28 y memoria 2/28. PyPy 3.10 x64 #11295869 (0.390 s / 21900 KB) tiene un único rival del intérprete exacto, #11240655 (0.546 s / 23900 KB). La regla obligatoria de un rival usa ambas métricas de ese mismo envío: límites 0.62790 s y 27485.00 KB; nuestra pareja cumple ambos. Rust 1.75 x64 #11292518 (0.046 s / 10268 KB) también tiene un rival exacto #11235004 (0.109 s / 10428 KB), con límites 0.12535 s y 11992.20 KB; cumple ambos. Los puestos mostrados no sustituyen estas comparaciones obligatorias de muestra pequeña. Los tres usan más de 1024 KB, por lo que se exigen ambas métricas. Diez primeros o 15% superior ordinarios, referencia/tick prescritos para muestras pequeñas y exención bajo 1024 KB se comparten entre familias. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores.
 
 ## Notas por lenguaje
 
@@ -131,4 +128,4 @@ admiten ambos signos y los separadores de fecha y hora.
 | [2014_segment_tree_optimized.cpp](2014_segment_tree_optimized.cpp) | G++ 13.2 x64 | segment_tree | O(N log N) | AC | 0.062 s | 3444 KB | 11315777 |
 | [2014_segment_tree_optimized.go](2014_segment_tree_optimized.go) \* | Go 1.14 x64 | segment_tree | O(N log N) | AC | 0.078 s | 4692 KB | 11315779 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted; la clasificación numérica Go es desconocida, no un fallo medido: no hay resultados rivales elegibles en compiladores actuales o antiguos. La auditoría aplica aparte una aprobación cualitativa vinculada al Go #11315779, C++ #11315777 y enunciado inglés intacto. El registro existente procede de revisión asistida por modelo y adjudicación manual de excepciones; no afirma prueba manual individual ni puesto numérico. Se conserva el marcador existente mientras faltan datos numéricos.

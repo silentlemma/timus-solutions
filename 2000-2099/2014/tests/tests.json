@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2014_segment_tree.cpp",
   "cases": [
-    { "name": "001", "note": "earlier income revises debt while income after the shortage leaves it unchanged", "example": true },
+    { "name": "001", "note": "own March reports: earlier incomes repair debt, a later expense creates seven debt, later income leaves that debt unpaid", "example": true },
     { "name": "002", "note": "single expense creates debt from an empty account" },
     { "name": "003", "note": "later income leaves debt from two earlier expenses unpaid" },
     { "name": "004", "note": "chronological deposits fund the final expense without repaying the opening debt" },
