@@ -67,32 +67,21 @@ Python integers are unbounded.
 
 ## Optimized solutions
 
-Java computes each binomial coefficient multiplicatively: after step i, r=C(N+i,i), so the next division is exact. Every pre-division product is at most 35*C(35,15)=113678010600 and fits signed long. The final answer can exceed signed 64 bits but remains below 2^64; Java keeps the low 64 bits and uses Long.toUnsignedString. This removes the Pascal table while preserving all readable bases.
+Java computes the two binomial coefficients multiplicatively. Each division is exact and pre-division products fit signed long; the final product may exceed signed 64 bits, so Java prints its low 64 bits with Long.toUnsignedString.
 
-Java qualifies by its 77.4% memory reduction; its one-tick time difference is not reliable speedup evidence.
+The optimized Go file computes C(N+A,A) and C(N+B,B) with the same exact recurrence, using symmetry to take min(N,A) and min(N,B) steps. Every completed coefficient fits 32 bits, intermediate products fit uint64, and the final answer is below 2^64. It removes the Pascal table and fmt: ioutil.ReadAll and strings.Fields read the tokens, strconv parses/prints unsigned integers, and os writes the answer. Accepted #11331235 is 0.031 s / 920 KB, versus the preserved simple Go #11331011 at 0.031 s / 1108 KB. Since memory is below 1024 KB, only the time criterion applies and this optimized source qualifies.
 
-The Python optimization keeps the same stars-and-bars formula and preserves the short math.comb base. It reads text through the existing standard input stream, imports only the standard streams from sys, and computes each coefficient by exact multiplicative divisions. After step i, coefficient=C(N+i,i), so division by i is exact. Each factor is at most C(35,15)=3247943160; every pre-division product is at most 113678010600. Multiply the two completed factors only once, then write the exact decimal string. Python's unbounded final integer handles the maximum 10549134770590785600, above signed 64 bits. No Pascal table or math-module import is needed. Time is O(A+B) coefficient steps with bounded-size arithmetic under these constraints.
+The distinct Python alternative retains the exact multiplicative coefficient loop and imports only standard streams from sys. Its current PyPy Accepted #11331155 is 0.156 s / 252 KB; it misses the time target and keeps its marker. The unchanged math.comb base on CPython, #11279224 at 0.078 s / 372 KB, covers Python. A memory reduction alone is not admission.
 
-Its own Accepted 11309624 used PyPy 3.10 x64: 0.125 s and 240 KB, against the unchanged CPython 3.12 base at 0.078 s and 372 KB. The measured memory reduction is 35.5%; runtime increases 60.3%. Admission is by memory only, and the rating shortfall remains marked with a star. These are two actual compiler-specific runs, not metrics transferred between interpreters.
-
-- `1114_combinatorics_math.java`: 0.093 s / 372 KB; base `1114_combinatorics.java`: 0.109 s / 1648 KB; relative change: time -14.7%, memory -77.4%.
-- `1114_combinatorics_optimized.py`: 0.125 s / 240 KB; base `1114_combinatorics.py`: 0.078 s / 372 KB; relative change: time +60.3%, memory -35.5%.
+Let I be input bytes. The optimized Go and Python implementations read all input: O(I+A+B) time and O(I) space under the bounded integer sizes here. Go uses at most min(N,A)+min(N,B) coefficient steps and a fixed decimal output buffer. Java uses O(A+B) coefficient steps with bounded storage. All meaningful simple versions remain.
 
 ## Language notes
 
-Saved snapshots: 1–2 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply: top ten/top 15%, or the exact-compiler sparse reference including one displayed timer tick. Below 1024 KB only time is compared. Go #11331235 qualifies at the 0.031 s time bound; the simple Pascal implementation remains for teaching.
 
-Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
+The five comment revisions now have fresh exact-source Accepted in the tables. No historical metric is transferred to a different source. Raw C++ 0.001 s remains the actual receipt; the comparison policy floors our time at 0.015 s.
 
-- C++: preferred teaching base `1114_combinatorics.cpp`; covering source `1114_combinatorics.cpp`; time/memory places 1/1, other-author entries 45/45.
-
-- Go: preferred teaching base `1114_combinatorics.go`; covering source `1114_combinatorics.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1114_combinatorics.java`; covering source `1114_combinatorics_math.java`; time/memory places 1/1, other-author entries 2/2.
-
-- Python/PyPy: preferred teaching base `1114_combinatorics.py`; covering source `1114_combinatorics_optimized.py`; time/memory places 22/1, other-author entries 24/24.
-
-- Rust: preferred teaching base `1114_combinatorics.rs`; covering source `1114_combinatorics.rs`; time/memory places 1/1, other-author entries 1/1.
+The optimized Go coefficient code was checked against independent box-distribution DP on all 5120 legal triples. Its actual Windows executable, built with Go 1.14.15, passed all 12 stored tests and three whitespace/EOF variants. The earlier independent Python checks remain valid for its retained source. All five language families have a qualifying Accepted through either a simple or distinct optimized file.
 
 ## Solutions
 
@@ -100,17 +89,18 @@ Use the saved current-compiler profile, exclude our own author and sub-0.015 s l
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1114_combinatorics.cpp](1114_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(TOP^2) | AC | 0.015 s | 140 KB | 11279222 |
-| [1114_combinatorics.go](1114_combinatorics.go) | Go 1.14 x64 | combinatorics | O(TOP^2) | AC | 0.015 s | 1060 KB | 11279223 |
-| [1114_combinatorics.java](1114_combinatorics.java) | Java 1.8 | combinatorics | O(TOP^2) | AC | 0.109 s | 1648 KB | 11279225 |
+| [1114_combinatorics.cpp](1114_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(TOP^2) | AC | 0.001 s | 124 KB | 11331140 |
+| [1114_combinatorics.go](1114_combinatorics.go) | Go 1.14 x64 | combinatorics | O(TOP^2) | AC | 0.031 s | 1108 KB | 11331011 |
+| [1114_combinatorics.java](1114_combinatorics.java) | Java 1.8 | combinatorics | O(TOP^2) | AC | 0.125 s | 1624 KB | 11331045 |
 | [1114_combinatorics.py](1114_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) under fixed bounds | AC | 0.078 s | 372 KB | 11279224 |
-| [1114_combinatorics.rs](1114_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(TOP^2) | AC | 0.015 s | 232 KB | 11279226 |
+| [1114_combinatorics.rs](1114_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(TOP^2) | AC | 0.015 s | 216 KB | 11331108 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
+| [1114_combinatorics_optimized.go](1114_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+A+B) time; O(I) space | AC | 0.031 s | 920 KB | 11331235 |
 | [1114_combinatorics_math.java](1114_combinatorics_math.java) | Java 1.8 | combinatorics, math | O(A+B) exact coefficient steps; bounded storage | AC | 0.093 s | 372 KB | 11308284 |
-| [1114_combinatorics_optimized.py](1114_combinatorics_optimized.py) \* | PyPy 3.10 x64 | combinatorics | O(A+B) exact coefficient steps; bounded storage | AC | 0.125 s | 240 KB | 11309624 |
+| [1114_combinatorics_optimized.py](1114_combinatorics_optimized.py) \* | PyPy 3.10 x64 | combinatorics | O(A+B) exact coefficient steps; bounded storage | AC | 0.156 s | 252 KB | 11331155 |
 
 \* Accepted; the rating target is not yet met. This version may be optimized further.

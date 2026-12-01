@@ -10,7 +10,8 @@ fn main() {
         .map(|t| t.parse().unwrap())
         .collect();
     let (n, a, b) = (v[0], v[1], v[2]);
-    // Pascal's triangle; the binomials stay below 2^32
+    // Pascal's triangle can exceed 2^32, but every entry fits signed 64 bits.
+    // Only requested coefficients are bounded by C(35, 15) < 2^32.
     let mut c = [[0u64; TOP]; TOP];
     for i in 0..TOP {
         c[i][0] = 1;

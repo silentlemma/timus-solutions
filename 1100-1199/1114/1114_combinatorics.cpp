@@ -7,7 +7,8 @@ int main() {
     int n, a, b;
     if (scanf("%d", &n) != 1 || scanf("%d %d", &a, &b) != 2)
         return 0;
-    // Pascal's triangle; the binomials stay below 2^32
+    // Pascal's triangle can exceed 2^32, but every entry fits signed 64 bits.
+    // Only requested coefficients are bounded by C(35, 15) < 2^32.
     static uint64_t c[TOP][TOP] = {};
     for (int i = 0; i < TOP; i++) {
         c[i][0] = 1;

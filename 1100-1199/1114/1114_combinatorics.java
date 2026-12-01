@@ -6,7 +6,8 @@ public class Main {
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
         int n = in.nextInt(), a = in.nextInt(), b = in.nextInt();
-        // Pascal's triangle; the binomials stay below 2^32
+        // Pascal's triangle can exceed 2^32, but every entry fits signed 64 bits.
+        // Only requested coefficients are bounded by C(35, 15) < 2^32.
         long[][] c = new long[TOP][TOP];
         for (int i = 0; i < TOP; i++) {
             c[i][0] = 1;

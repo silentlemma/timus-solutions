@@ -59,32 +59,21 @@
 
 ## 优化解法
 
-Java 逐步乘除计算组合数：第 i 步后 r=C(N+i,i)，所以下一次除法是精确的。除法前乘积至多35*C(35,15)=113678010600，在有符号 long 内。最终答案可超出有符号64位，但小于2^64；保留低64位并用 Long.toUnsignedString 输出。省去 Pascal 表，清晰基础版全部保留。
+Java 用乘法递推计算两个组合数，每次除法均整除，除法前乘积适合 signed long。最终乘积可能超过有符号 64 位，因此用 Long.toUnsignedString 输出低 64 位。
 
-Java凭77.4%的内存减少达标；一个计时刻度的耗时差不作为可靠提速证据。
+优化 Go 同样精确计算 C(N+A,A) 与 C(N+B,B)，利用对称性分别只做 min(N,A)、min(N,B) 步。完整系数适合 32 位，中间乘积适合 uint64，最终答案小于 2^64。它去掉 Pascal 表及 fmt，以 ioutil.ReadAll、strings.Fields 读取 token，以 strconv 解析和转换无符号整数，以 os 输出。Accepted #11331235 为 0.031 秒 / 920 KB，保留的简单 Go #11331011 为 0.031 秒 / 1108 KB。内存低于 1024 KB，只比较时间，因此优化版本达标。
 
-Python优化版保留隔板公式及简短math.comb基础版。从现有标准输入流读取文本，只从sys导入标准流，逐项精确乘除计算两个组合数。第i步后coefficient=C(N+i,i)，所以除以i精确。每个因子至多C(35,15)=3247943160，除法前乘积至多113678010600。最后只将两个完整因子相乘一次，写出精确十进制字符串。Python无界整数保存最大答案10549134770590785600，超过有符号64位。无需Pascal表或math模块。O(A+B)个系数步骤，在题目界限内运算数长度有界。
+独立 Python 替代版保留精确乘法递推，只从 sys 导入标准流。当前 PyPy Accepted #11331155 为 0.156 秒 / 252 KB，未达时间目标，保留标记。未变的 CPython math.comb 基础版 #11279224 为 0.078 秒 / 372 KB，覆盖 Python。仅节省内存不构成准入。
 
-本源码Accepted 11309624的实际环境为PyPy 3.10 x64，0.125秒、240KB；未改动的CPython 3.12基础版为0.078秒、372KB。内存减少35.5%，时间增加60.3%。仅凭内存收益纳入，排名未达标仍标星。两个测量各属实际提交及其解释器，并未移用指标。
-
-- `1114_combinatorics_math.java`: 0.093 s / 372 KB; 基础 `1114_combinatorics.java`: 0.109 s / 1648 KB; 相对变化: 时间 -14.7%, 内存 -77.4%.
-- `1114_combinatorics_optimized.py`: 0.125 s / 240 KB; 基础 `1114_combinatorics.py`: 0.078 s / 372 KB; 相对变化: 时间 +60.3%, 内存 -35.5%.
+设 I 为输入字节数。优化 Go/Python 完整读入，整数大小在题目内有界，时间 O(I+A+B)、空间 O(I)。Go 至多做 min(N,A)+min(N,B) 个系数步骤，另用固定十进制输出缓冲；Java 为 O(A+B) 步和有界存储。所有实质简单版本保留。
 
 ## 各语言说明
 
-保存的排名快照为 2026 年 11 月 1–2 日。C++ 要求时间和内存均前 15% 或前十名；其他语言均要求两项第一。相等结果并列。空竞争样本只表示形式覆盖。
+采用统一[标准](../../RATING_CRITERIA.md)：前十/前 15%，或精确编译器小样本参照并容许一个显示时钟 tick。低于 1024 KB 只看时间。Go #11331235 达到 0.031 秒界限，简单 Pascal 实现保留教学用途。
 
-使用保存的当前编译器筛选，排除本作者及耗时低于0.015秒的旧记录；非C++还要求提交ID≥10770000。C++内存只比较前1000条符合条件的记录。本方低于0.015秒的耗时按0.015秒计算。ID界限是固定比较规则，不是精确的日历筛选。
+五个注释修订均有表中对应精确源码的新 Accepted，不把历史测量转移到其他源码。C++ 原始 0.001 秒保留为实际记录；比较策略将自己的时间下限设为 0.015 秒。
 
-- C++: 首选教学基础 `1114_combinatorics.cpp`; 覆盖源码 `1114_combinatorics.cpp`; 时间/内存名次 1/1, 其他作者记录 45/45.
-
-- Go: 首选教学基础 `1114_combinatorics.go`; 覆盖源码 `1114_combinatorics.go`; 时间/内存名次 1/1, 其他作者记录 0/0.
-
-- Java: 首选教学基础 `1114_combinatorics.java`; 覆盖源码 `1114_combinatorics_math.java`; 时间/内存名次 1/1, 其他作者记录 2/2.
-
-- Python/PyPy: 首选教学基础 `1114_combinatorics.py`; 覆盖源码 `1114_combinatorics_optimized.py`; 时间/内存名次 22/1, 其他作者记录 24/24.
-
-- Rust: 首选教学基础 `1114_combinatorics.rs`; 覆盖源码 `1114_combinatorics.rs`; 时间/内存名次 1/1, 其他作者记录 1/1.
+优化 Go 系数代码已与独立逐盒分配 DP 比较全部 5120 个合法三元组。Go 1.14.15 构建的实际 Windows 程序通过 12 个保存测试及三个空白/EOF 变体。先前 Python 独立检查仍适用于保留源码。五个语言族均由简单或独立优化文件的 Accepted 覆盖。
 
 ## 解答
 
@@ -92,17 +81,18 @@ Python优化版保留隔板公式及简短math.comb基础版。从现有标准�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1114_combinatorics.cpp](1114_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(TOP^2) | AC | 0.015 s | 140 KB | 11279222 |
-| [1114_combinatorics.go](1114_combinatorics.go) | Go 1.14 x64 | combinatorics | O(TOP^2) | AC | 0.015 s | 1060 KB | 11279223 |
-| [1114_combinatorics.java](1114_combinatorics.java) | Java 1.8 | combinatorics | O(TOP^2) | AC | 0.109 s | 1648 KB | 11279225 |
+| [1114_combinatorics.cpp](1114_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(TOP^2) | AC | 0.001 s | 124 KB | 11331140 |
+| [1114_combinatorics.go](1114_combinatorics.go) | Go 1.14 x64 | combinatorics | O(TOP^2) | AC | 0.031 s | 1108 KB | 11331011 |
+| [1114_combinatorics.java](1114_combinatorics.java) | Java 1.8 | combinatorics | O(TOP^2) | AC | 0.125 s | 1624 KB | 11331045 |
 | [1114_combinatorics.py](1114_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) under fixed bounds | AC | 0.078 s | 372 KB | 11279224 |
-| [1114_combinatorics.rs](1114_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(TOP^2) | AC | 0.015 s | 232 KB | 11279226 |
+| [1114_combinatorics.rs](1114_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(TOP^2) | AC | 0.015 s | 216 KB | 11331108 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
+| [1114_combinatorics_optimized.go](1114_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+A+B) time; O(I) space | AC | 0.031 s | 920 KB | 11331235 |
 | [1114_combinatorics_math.java](1114_combinatorics_math.java) | Java 1.8 | combinatorics, math | O(A+B) exact coefficient steps; bounded storage | AC | 0.093 s | 372 KB | 11308284 |
-| [1114_combinatorics_optimized.py](1114_combinatorics_optimized.py) \* | PyPy 3.10 x64 | combinatorics | O(A+B) exact coefficient steps; bounded storage | AC | 0.125 s | 240 KB | 11309624 |
+| [1114_combinatorics_optimized.py](1114_combinatorics_optimized.py) \* | PyPy 3.10 x64 | combinatorics | O(A+B) exact coefficient steps; bounded storage | AC | 0.156 s | 252 KB | 11331155 |
 
 \* 已接受；尚未达到排名目标，此版本仍可继续优化。

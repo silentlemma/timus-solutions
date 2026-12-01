@@ -7,7 +7,8 @@ const top = 40
 func main() {
 	var n, a, b int
 	fmt.Scan(&n, &a, &b)
-	// Pascal's triangle; the binomials stay below 2^32
+	// Pascal's triangle can exceed 2^32, but every entry fits signed 64 bits.
+	// Only requested coefficients are bounded by C(35, 15) < 2^32.
 	var c [top][top]uint64
 	for i := 0; i < top; i++ {
 		c[i][0] = 1
