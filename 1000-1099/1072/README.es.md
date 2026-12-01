@@ -20,9 +20,11 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N`; luego, para cada ordenador, el número de interfaces `K` y `K` líneas
-con una dirección IP y una máscara en notación con puntos; al final los
-números de los dos ordenadores.
+`N`; por ordenador, su número de interfaces `1 <= K <= 5` y K pares
+de dirección IP y máscara; al final los dos números de ordenador. Cada
+dirección y máscara tiene cuatro octetos decimales en 0..255 separados
+por puntos, primero el más significativo, formando 32 bits. La máscara
+tiene k unos seguidos de 32-k ceros, con 0 <= k <= 32.
 
 ## Salida
 
@@ -79,6 +81,14 @@ ordenadores, y una búsqueda en anchura desde el primer ordenador lo
 encuentra. Siguiendo los padres guardados hacia atrás desde el segundo
 ordenador se obtiene el camino. `O(N^2 · K^2)`.
 
+Las bases C++/Go/Java/Rust comparan interfaces bajo demanda durante
+BFS: tiempo O(N^2 K^2) y espacio algorítmico O(NK+N) para subredes,
+padres, cola y camino. Python deduplica con conjuntos y crea una matriz
+booleana N×N usando isdisjoint: construcción esperada O(N^2 K+NK), BFS
+O(N^2), espacio O(N^2+NK). La tabla conserva una cota temporal común
+conservadora. Texto de entrada y salida serializada retenidos añaden
+sus longitudes en bytes cuando corresponda.
+
 Detalles a tener en cuenta:
 
 - la prueba de subred usa la máscara propia de cada interfaz:
@@ -101,7 +111,12 @@ El BFS de Go mantiene una lista de computadoras por valor de subred, en vez de c
 
 El envío aceptado en Go 1.14 x64 tarda 0.031 s frente a 0.015 s de la base y usa 280 KB frente a 1180 KB.
 
-Las implementaciones base aceptadas [1072_bfs.cpp](1072_bfs.cpp), [1072_bfs.java](1072_bfs.java), [1072_bfs.py](1072_bfs.py), [1072_bfs.rs](1072_bfs.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché confirma las bases intactas C++/Java/Python/Rust solo por
+puesto temporal: todas usan menos de 1 MiB. Go base exige y cumple
+ambos puestos ordinarios; Go optimizado bajo 1 MiB solo compara tiempo.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md), sin meta
+separada de primer puesto ni copias iguales. Se conservan las bases
+sin asteriscos, incluida Python que cumple.
 
 ## Notas por lenguaje
 
@@ -116,7 +131,7 @@ Se conservan las cinco bases BFS con entrada habitual. La nueva versión Go anal
 | [1072_bfs.cpp](1072_bfs.cpp) | G++ 13.2 x64 | bfs | O(N^2 · K^2) | AC | 0.015 s | 208 KB | 11278927 |
 | [1072_bfs.go](1072_bfs.go) | Go 1.14 x64 | bfs | O(N^2 · K^2) | AC | 0.015 s | 1180 KB | 11278929 |
 | [1072_bfs.java](1072_bfs.java) | Java 1.8 | bfs | O(N^2 · K^2) | AC | 0.078 s | 776 KB | 11278935 |
-| [1072_bfs.py](1072_bfs.py) \* | Python 3.12 x64 | bfs | O(N^2 · K^2) | AC | 0.078 s | 612 KB | 11278931 |
+| [1072_bfs.py](1072_bfs.py) | Python 3.12 x64 | bfs | O(N^2 · K^2) | AC | 0.078 s | 612 KB | 11278931 |
 | [1072_bfs.rs](1072_bfs.rs) | Rust 1.75 x64 | bfs | O(N^2 · K^2) | AC | 0.015 s | 224 KB | 11278936 |
 
 ### Optimizadas
@@ -124,5 +139,3 @@ Se conservan las cinco bases BFS con entrada habitual. La nueva versión Go anal
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1072_bfs_optimized.go](1072_bfs_optimized.go) | Go 1.14 x64 | bfs | O(N·K) | AC | 0.031 s | 280 KB | 11314790 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

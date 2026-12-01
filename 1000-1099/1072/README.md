@@ -20,9 +20,11 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`; then for each computer the number of interfaces `K` and `K` lines
-with an IP address and a mask in dotted form; then the numbers of the two
-computers.
+`N`; for each computer, its interface count `1 <= K <= 5` and K pairs
+of IP address and subnet mask; finally the two computer numbers. Each
+address and mask has four decimal octets in 0..255 separated by dots
+(most significant octet first), representing 32 bits. A mask consists
+of k one bits followed by 32-k zero bits, with 0 <= k <= 32.
 
 ## Output
 
@@ -79,6 +81,14 @@ breadth-first search from the first computer finds it. Following the
 recorded parents back from the second computer gives the path.
 `O(N^2 · K^2)`.
 
+C++/Go/Java/Rust bases test interface pairs on demand during BFS,
+using O(N^2 K^2) time and O(NK+N) algorithmic storage for subnet lists,
+parents, queue and path. Python instead deduplicates each computer
+into a set and builds an N-by-N boolean matrix with isdisjoint: expected
+O(N^2 K+NK) construction plus O(N^2) BFS, and O(N^2+NK) storage.
+The table gives a common conservative time bound. Retained input text
+and serialized output add their own byte lengths where applicable.
+
 Pitfalls:
 
 - the subnet test uses each interface's own mask: `10.0.0.77/255.0.0.0`
@@ -99,7 +109,12 @@ The Go incidence-list BFS indexes each subnet value by its member computers inst
 
 The accepted Go 1.14 x64 run takes 0.031 s versus 0.015 s for the base and uses 280 KB versus 1180 KB.
 
-The accepted base implementations [1072_bfs.cpp](1072_bfs.cpp), [1072_bfs.java](1072_bfs.java), [1072_bfs.py](1072_bfs.py), [1072_bfs.rs](1072_bfs.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The cached audit confirms the unchanged C++/Java/Python/Rust bases
+by time rank only: each uses less than 1 MiB. Go base requires and
+passes both ordinary ranks; optimized Go below 1 MiB compares only time.
+These are the shared [rating criteria](../../RATING_CRITERIA.md), without
+a separate first-place target or duplicate copies. Teaching sources
+are kept unstarred, including the qualifying Python source.
 
 ## Language notes
 
@@ -114,7 +129,7 @@ All five ordinary-input BFS base files are preserved. The new Go version parses 
 | [1072_bfs.cpp](1072_bfs.cpp) | G++ 13.2 x64 | bfs | O(N^2 · K^2) | AC | 0.015 s | 208 KB | 11278927 |
 | [1072_bfs.go](1072_bfs.go) | Go 1.14 x64 | bfs | O(N^2 · K^2) | AC | 0.015 s | 1180 KB | 11278929 |
 | [1072_bfs.java](1072_bfs.java) | Java 1.8 | bfs | O(N^2 · K^2) | AC | 0.078 s | 776 KB | 11278935 |
-| [1072_bfs.py](1072_bfs.py) \* | Python 3.12 x64 | bfs | O(N^2 · K^2) | AC | 0.078 s | 612 KB | 11278931 |
+| [1072_bfs.py](1072_bfs.py) | Python 3.12 x64 | bfs | O(N^2 · K^2) | AC | 0.078 s | 612 KB | 11278931 |
 | [1072_bfs.rs](1072_bfs.rs) | Rust 1.75 x64 | bfs | O(N^2 · K^2) | AC | 0.015 s | 224 KB | 11278936 |
 
 ### Optimized
@@ -122,5 +137,3 @@ All five ordinary-input BFS base files are preserved. The new Go version parses 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1072_bfs_optimized.go](1072_bfs_optimized.go) | Go 1.14 x64 | bfs | O(N·K) | AC | 0.031 s | 280 KB | 11314790 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
