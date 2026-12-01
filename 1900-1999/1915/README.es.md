@@ -30,22 +30,24 @@ Comparación exacta de los tokens enteros y su orden.
 ## Ejemplos
 
 ```
-8
-3
-4
+10
+2
+5
+0
+-1
+7
 0
 -1
 -1
 -1
--1
-1
+9
 ```
 
 ```
-4
-3
-4
-3
+5
+7
+2
+5
 ```
 
 ## Solución
@@ -87,8 +89,7 @@ y después de la última retirada r=s=0. La suma de q es P menos las
 inserciones que aumentan el tamaño, por tanto no supera P. Tiempo `O(n)`
 y memoria `O(n)`, incluso con muchísimas copias consecutivas.
 
-En el ejemplo [3,4] se transforma en [3,4,3,4], y salen 4,3,4,3.
-La última inserción ya no afecta la salida.
+En el ejemplo propio, copiar [2,5] da [2,5,2,5] y sale 5. Apilar 7 y copiar produce las siguientes salidas 7,2,5. Tras la primera retirada capacidad lógica 3 frente a física 4: inserción llena mueve fondo y escribe al extremo lógico. El 9 final no afecta salida.
 
 Duplicar conserva el orden, no invierte. Se antepone un sufijo bajo la
 parte guardada. La capacidad lógica baja solo al retirar. Con r<P,
@@ -99,7 +100,9 @@ ni desplazar arreglos completos repetidamente.
 
 ## Soluciones optimizadas
 
-Se conserva solo la parte superior de la pila que puede afectar las extracciones restantes, según el invariante del anillo decreciente. Las monedas extraídas se emiten por bloques, sin copiarlas a un arreglo completo de respuestas. El retorno condicional sustituye módulos frecuentes. La cota cuenta todas las copias durante la ejecución, no por comando separado. Python usa el intérprete registrado en su fila Accepted.
+Todas usan el mismo anillo decreciente y cota amortizada. Bases C++/Go/Java/Rust guardan P respuestas completas; alternativas emiten retiradas mediante búferes acotados. C++ conserva módulos de índices y usa E/S C fija de 4096 bytes. Go también conserva módulos, sustituyendo ReadAll completo por ReadByte de flujo. Java mantiene lector y módulos; cambio principal quitar array de respuestas. Rust sustituye String completo/Vec respuesta por entrada de 4096 bytes y salida con búfer, manteniendo módulos.
+
+Python es distinto: base YA emite bloques de 8192 valores mediante generador y guarda operaciones/anillo en array('i') compacto. Alternativa conserva bloques pero usa listas normales, descriptores y retorno condicional en accesos frecuentes. El retorno condicional de ciclos de copia ya existía en otras bases; no es mejora nueva universal. Incremento medido de memoria Python y tiempo Rust se conserva como intercambio.
 
 - `1915_simulation_optimized.cpp`: 0.062 s / 7492 KB; base `1915_simulation.cpp`: 0.187 s / 11640 KB; cambio respecto a la base: tiempo -66.8%, memoria -35.6%.
 - `1915_simulation_optimized.go`: 0.078 s / 9548 KB; base `1915_simulation.go`: 0.093 s / 21804 KB; cambio respecto a la base: tiempo -16.1%, memoria -56.2%.
@@ -109,17 +112,13 @@ Se conserva solo la parte superior de la pila que puede afectar las extracciones
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Con L bytes, tiempo O(L+n+P)=O(L+n); suma de sufijos copiados hasta última retirada≤P. Todas guardan n operaciones y anillo≤P: trabajo O(n+P). Bases C++/Go/Java/Rust añaden P respuestas; Go/Rust base retienen entrada completa, total O(L+n+P). Otras leen flujo. Python base usa arrays compactos de 32 bits, alternativa listas con otro coste por objeto; ambas bloques de 8192 valores, no respuestas completas. Monedas≤10⁹ e índices≤2P≤2·10⁶ caben en 32 bits con signo. P=0 vuelve antes de módulo; retiradas válidas evitan subdesbordamiento. Copia escribe en huecos sin pisar fuente; búferes vaciados. Diez fuentes, comentarios y pares Accepted intactos. Python añade espacio temporal O(B) de readline, B longitud máxima de línea; B es constante para escritura canónica acotada.
 
-- C++: base didáctica preferida `1915_simulation.cpp`; versión que cubre `1915_simulation_optimized.cpp`; puestos tiempo/memoria 4/9, registros de otros autores 45/45.
+[Criterios comunes](../../RATING_CRITERIA.md): top diez/top 15% para todas; 1–10 rivales exactos usan referencia y paso del juez. Excluir tiempos ajenos bajo 0.015 s; memoria propia estrictamente bajo 1024 KB excluye memoria. Aquí todas superan 1024 KB, ambas métricas cuentan. Sin primer lugar separado, exención del 30% ni rango automático para muestra vacía. Son comparaciones guardadas.
 
-- Go: base didáctica preferida `1915_simulation.go`; versión que cubre `1915_simulation.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+C++: 45 actuales: optimizada tiempo 4/46 / memoria 9/46 pasa top diez, base 5/46 / 25/46 falla memoria pero queda didáctica. Java: 35: base 10/36 / 3/36 pasa, optimizada 3/36 / 1/36 pasa. Go ÚNICO exacto Go 1.14 #9118309 .593s/31644KB, límites.68195s/36390.60KB, base.093s/21804KB y alternativa.078s/9548KB pasan ambas. PyPy TRES exactos PyPy 3.10, TERCERO #10993139 .796s/48372KB, límites.91540s/55627.80KB: .515s/16716KB y .359s/37668KB pasan ambas. Rust sin actual recurre explícitamente a dos antiguos Rust 1.25 / 1.58: ambos tiempo 1/3, memoria base 2/3 y alternativa 1/3 pasan top diez ordinario. Rango descriptivo de grupo exacto pequeño no sustituye referencia; Rust antiguo no es comparación exacta Rust 1.75. Base preferida didáctica sigue sencilla en cada familia; C++ rápido cubre con optimizada distinta.
 
-- Java: base didáctica preferida `1915_simulation.java`; versión que cubre `1915_simulation_optimized.java`; puestos tiempo/memoria 1/1, registros de otros autores 2/2.
-
-- Python/PyPy: base didáctica preferida `1915_simulation.py`; versión que cubre `1915_simulation_optimized.py`; puestos tiempo/memoria 1/1, registros de otros autores 2/2.
-
-- Rust: base didáctica preferida `1915_simulation.rs`; versión que cubre `1915_simulation.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+Validación independiente recorre operaciones AL REVÉS y rastrea profundidades de consultas de salida, uniendo iguales; no usa anillo fuente. Casos pequeños también pila física completa; millones cubren copias, capacidad decreciente, vueltas y bloques de salida.
 
 ## Soluciones
 
@@ -129,18 +128,18 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1915_simulation.cpp](1915_simulation.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.187 s | 11640 KB | 11291421 |
-| [1915_simulation.go](1915_simulation.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.093 s | 21804 KB | 11291424 |
-| [1915_simulation.java](1915_simulation.java) | Java 1.8 | simulation | O(n) | AC | 0.390 s | 12292 KB | 11309214 |
-| [1915_simulation.py](1915_simulation.py) | PyPy 3.10 x64 | simulation | O(n) | AC | 0.515 s | 16716 KB | 11291425 |
-| [1915_simulation.rs](1915_simulation.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.046 s | 16904 KB | 11291432 |
+| [1915_simulation.cpp](1915_simulation.cpp) | G++ 13.2 x64 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.187 s | 11640 KB | 11291421 |
+| [1915_simulation.go](1915_simulation.go) | Go 1.14 x64 | simulation | O(L+n+P) time; O(L+n+P) space | AC | 0.093 s | 21804 KB | 11291424 |
+| [1915_simulation.java](1915_simulation.java) | Java 1.8 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.390 s | 12292 KB | 11309214 |
+| [1915_simulation.py](1915_simulation.py) | PyPy 3.10 x64 | simulation | O(L+n+P) time; O(n+P+B) space | AC | 0.515 s | 16716 KB | 11291425 |
+| [1915_simulation.rs](1915_simulation.rs) | Rust 1.75 x64 | simulation | O(L+n+P) time; O(L+n+P) space | AC | 0.046 s | 16904 KB | 11291432 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1915_simulation_optimized.cpp](1915_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(N+P) | AC | 0.062 s | 7492 KB | 11308596 |
-| [1915_simulation_optimized.go](1915_simulation_optimized.go) | Go 1.14 x64 | simulation | O(N+P) | AC | 0.078 s | 9548 KB | 11308605 |
-| [1915_simulation_optimized.java](1915_simulation_optimized.java) | Java 1.8 | simulation | O(N+P) | AC | 0.250 s | 8448 KB | 11308601 |
-| [1915_simulation_optimized.py](1915_simulation_optimized.py) | PyPy 3.10 x64 | simulation | O(N+P) | AC | 0.359 s | 37668 KB | 11309401 |
-| [1915_simulation_optimized.rs](1915_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(N+P) | AC | 0.062 s | 7856 KB | 11308602 |
+| [1915_simulation_optimized.cpp](1915_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.062 s | 7492 KB | 11308596 |
+| [1915_simulation_optimized.go](1915_simulation_optimized.go) | Go 1.14 x64 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.078 s | 9548 KB | 11308605 |
+| [1915_simulation_optimized.java](1915_simulation_optimized.java) | Java 1.8 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.250 s | 8448 KB | 11308601 |
+| [1915_simulation_optimized.py](1915_simulation_optimized.py) | PyPy 3.10 x64 | simulation | O(L+n+P) time; O(n+P+B) space | AC | 0.359 s | 37668 KB | 11309401 |
+| [1915_simulation_optimized.rs](1915_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.062 s | 7856 KB | 11308602 |

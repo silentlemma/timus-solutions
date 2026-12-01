@@ -29,22 +29,24 @@ n，1≤n≤1 000 000，随后 n 行，每行一个整数 x：
 ## 样例
 
 ```
-8
-3
-4
+10
+2
+5
+0
+-1
+7
 0
 -1
 -1
 -1
--1
-1
+9
 ```
 
 ```
-4
-3
-4
-3
+5
+7
+2
+5
 ```
 
 ## 解法
@@ -80,8 +82,7 @@ n，1≤n≤1 000 000，随后 n 行，每行一个整数 x：
 因此所有复制量之和等于 P 减去增加大小的入栈次数，至多 P。
 时间 `O(n)`，空间 `O(n)`。即使连续大量复制，也不会产生重复的大量工作。
 
-样例中 [3,4] 变为 [3,4,3,4]，弹出顺序为 4,3,4,3。
-最后一次入栈不再影响输出。
+自编样例复制 [2,5] 得 [2,5,2,5]，先弹出5。再压入7并复制，随后弹出7,2,5。第一次弹出后逻辑容量3小于物理4，满入栈须移底并写逻辑末尾。最后压入9不影响输出。
 
 复制保持顺序，不会反转。补入的是原栈后缀，位置在保留部分下方。
 逻辑容量只随弹出缩小。r<P 时，满容量入栈必须先删底部再向
@@ -90,7 +91,9 @@ n，1≤n≤1 000 000，随后 n 行，每行一个整数 x：
 
 ## 优化解法
 
-按已证明的收缩环不变量，只保留可能影响剩余弹出的栈顶部分。弹出硬币分块输出，不复制到完整答案数组。热路径的取余改为条件回绕。复杂度统计整个执行中的复制元素总量，而非逐命令分别计数。Python 使用 Accepted 行注明的实际解释器。
+各版都用同一收缩环和摊还界。C++/Go/Java/Rust 基础版保存完整 P 答案，替代版将弹出值直接写入有界缓冲。C++ 保留环下标取余，换用4096字节 C 输入输出。Go 同样保留取余，以流式 ReadByte 代替完整 ReadAll。Java 读取和取余相同，主要移去答案数组。Rust 从完整 String/答案 Vec 改成4096字节流式输入及缓冲输出，仍用取余。
+
+Python 不同：基础版已经以生成器和8192值分块输出，操作及环用紧凑 array('i')。替代版保留分块，却改用普通列表、文件描述符及热路径条件回绕。其他基础版复制循环也已有条件回绕，不能说是所有优化版的新改动。下方 Python 内存增加、Rust 时间增加仍作为实测取舍保留。
 
 - `1915_simulation_optimized.cpp`: 0.062 s / 7492 KB; 基础版 `1915_simulation.cpp`: 0.187 s / 11640 KB; 相对基础版的变化: 时间 -66.8%, 内存 -35.6%.
 - `1915_simulation_optimized.go`: 0.078 s / 9548 KB; 基础版 `1915_simulation.go`: 0.093 s / 21804 KB; 相对基础版的变化: 时间 -16.1%, 内存 -56.2%.
@@ -100,17 +103,13 @@ n，1≤n≤1 000 000，随后 n 行，每行一个整数 x：
 
 ## 语言说明
 
-使用 2026 年 11 月 1–2 日保存的快照。C++ 要求时间和内存同时进入前 15% 或前 10 名；其他语言族要求两项均第一。相同结果共享名次，无竞争记录的样本只表示形式覆盖。
+L 为输入字节，时间 O(L+n+P)=O(L+n)，至最后弹出为止复制后缀总长≤P。所有版本存 n 操作及≤P环，工作空间 O(n+P)。C++/Go/Java/Rust 基础版另存 P 答案，Go/Rust 基础还留完整输入，总 O(L+n+P)。其余流式读取。Python 基础用32位紧凑数组，替代用列表，常数开销不同；两者均8192值分块而非完整答案。币值≤10⁹，环算术≤2P≤2·10⁶，适合有符号32位。P=0在取余前返回，有效弹出保证不下溢；复制目标为空闲区，不覆盖源，结尾刷新缓冲。十份源码、注释及 Accepted 配对未改。 Python 的 readline 临时空间另为 O(B)，B 是最长输入行长度；通常有界数字写法的 B 为常数。
 
-- C++: 优先教学基础版 `1915_simulation.cpp`; 覆盖实现 `1915_simulation_optimized.cpp`; 时间/内存名次 4/9, 其他作者记录 45/45.
+[统一标准](../../RATING_CRITERIA.md) 各族前十/前15%，精确编译器1–10对手改参考及时钟步容差。排除他人低于.015秒；本方严格不足1024KB才不比内存。此处全部超过1024，两项都比。无额外第一名、30%豁免或空组自动名次。均保存组而非实时排名。
 
-- Go: 优先教学基础版 `1915_simulation.go`; 覆盖实现 `1915_simulation.go`; 时间/内存名次 1/1, 其他作者记录 0/0.
+C++45当前对手，优化时间4/46、内存9/46过前十，基础5/46、25/46不过内存但保留教学。Java35，基础10/36、3/36过，优化3/36、1/36过。Go唯一精确1.14 #9118309 .593秒/31644KB，限.68195秒/36390.60KB，基础.093秒/21804KB和替代.078秒/9548KB两项过。PyPy三条精确3.10选第三#10993139 .796秒/48372KB，限.91540秒/55627.80KB，基础.515秒/16716KB及替代.359秒/37668KB两项过。Rust无当前对手，明确回退两条旧1.25/1.58，时间均1/3，基础内存2/3、替代1/3均过普通前十。小精确组描述名次不替代参考，Rust回退不冒充精确1.75。各族教学优先仍基础版，C++快速覆盖由独立优化版提供。
 
-- Java: 优先教学基础版 `1915_simulation.java`; 覆盖实现 `1915_simulation_optimized.java`; 时间/内存名次 1/1, 其他作者记录 2/2.
-
-- Python/PyPy: 优先教学基础版 `1915_simulation.py`; 覆盖实现 `1915_simulation_optimized.py`; 时间/内存名次 1/1, 其他作者记录 2/2.
-
-- Rust: 优先教学基础版 `1915_simulation.rs`; 覆盖实现 `1915_simulation.rs`; 时间/内存名次 1/1, 其他作者记录 0/0.
+独立验证从操作末尾反向追踪未来输出所需深度，合并相同请求，不用源码环。小输入另以完整物理栈检查；百万输入覆盖复制风暴、收缩容量、环跨界及输出块边界。
 
 ## 解答
 
@@ -120,18 +119,18 @@ n，1≤n≤1 000 000，随后 n 行，每行一个整数 x：
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1915_simulation.cpp](1915_simulation.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.187 s | 11640 KB | 11291421 |
-| [1915_simulation.go](1915_simulation.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.093 s | 21804 KB | 11291424 |
-| [1915_simulation.java](1915_simulation.java) | Java 1.8 | simulation | O(n) | AC | 0.390 s | 12292 KB | 11309214 |
-| [1915_simulation.py](1915_simulation.py) | PyPy 3.10 x64 | simulation | O(n) | AC | 0.515 s | 16716 KB | 11291425 |
-| [1915_simulation.rs](1915_simulation.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.046 s | 16904 KB | 11291432 |
+| [1915_simulation.cpp](1915_simulation.cpp) | G++ 13.2 x64 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.187 s | 11640 KB | 11291421 |
+| [1915_simulation.go](1915_simulation.go) | Go 1.14 x64 | simulation | O(L+n+P) time; O(L+n+P) space | AC | 0.093 s | 21804 KB | 11291424 |
+| [1915_simulation.java](1915_simulation.java) | Java 1.8 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.390 s | 12292 KB | 11309214 |
+| [1915_simulation.py](1915_simulation.py) | PyPy 3.10 x64 | simulation | O(L+n+P) time; O(n+P+B) space | AC | 0.515 s | 16716 KB | 11291425 |
+| [1915_simulation.rs](1915_simulation.rs) | Rust 1.75 x64 | simulation | O(L+n+P) time; O(L+n+P) space | AC | 0.046 s | 16904 KB | 11291432 |
 
 ### 优化版本
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1915_simulation_optimized.cpp](1915_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(N+P) | AC | 0.062 s | 7492 KB | 11308596 |
-| [1915_simulation_optimized.go](1915_simulation_optimized.go) | Go 1.14 x64 | simulation | O(N+P) | AC | 0.078 s | 9548 KB | 11308605 |
-| [1915_simulation_optimized.java](1915_simulation_optimized.java) | Java 1.8 | simulation | O(N+P) | AC | 0.250 s | 8448 KB | 11308601 |
-| [1915_simulation_optimized.py](1915_simulation_optimized.py) | PyPy 3.10 x64 | simulation | O(N+P) | AC | 0.359 s | 37668 KB | 11309401 |
-| [1915_simulation_optimized.rs](1915_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(N+P) | AC | 0.062 s | 7856 KB | 11308602 |
+| [1915_simulation_optimized.cpp](1915_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.062 s | 7492 KB | 11308596 |
+| [1915_simulation_optimized.go](1915_simulation_optimized.go) | Go 1.14 x64 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.078 s | 9548 KB | 11308605 |
+| [1915_simulation_optimized.java](1915_simulation_optimized.java) | Java 1.8 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.250 s | 8448 KB | 11308601 |
+| [1915_simulation_optimized.py](1915_simulation_optimized.py) | PyPy 3.10 x64 | simulation | O(L+n+P) time; O(n+P+B) space | AC | 0.359 s | 37668 KB | 11309401 |
+| [1915_simulation_optimized.rs](1915_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(L+n+P) time; O(n+P) space | AC | 0.062 s | 7856 KB | 11308602 |
