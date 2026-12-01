@@ -69,6 +69,15 @@ por los puntos `(k·a/g, k·b/g)`, así que encuentra exactamente `g − 1`
 esquinas interiores, con `g = gcd(a, b)`. En total
 `1 + (a − 1) + (b − 1) − (g − 1) = a + b − gcd(a, b)`. `O(log min(a, b))`.
 
+La fórmula mantiene un número constante de palabras enteras acotadas.
+C++/Go/Python usan estado numérico constante para gcd; Java/Rust
+simples lo llaman recursivamente, con O(log min(a,b)) marcos, sin
+asumir eliminación de recursión de cola. Las optimizadas iterativas
+quitan esa pila. Rust simple retiene I bytes de entrada y Python la
+línea; Python optimizado lee toda la entrada bruta, con pico O(I)
+de lectura/split. Leer I bytes añade O(I) tiempo. La E/S nativa
+optimizada directa usa estado acotado; el resultado es un entero acotado.
+
 Detalles a tener en cuenta:
 
 - la entrada cuenta líneas, no manzanas: hay que restar uno a cada una;
@@ -90,20 +99,34 @@ Frente a `1139_number_theory.py`: tiempo 0.078 s → 0.125 s; memoria 400 KB →
 
 Frente a `1139_number_theory.rs`: tiempo 0.015 s → 0.031 s; memoria 248 KB → 56 KB.
 
-La solución optimizada en Java lee los dos números byte a byte con
-`System.in.read` en lugar de `Scanner` y calcula el mcd con un bucle en
-lugar de recursión. La fórmula es la misma; la solución ocupa 360 KB en
-lugar de 1592 KB, con el mismo tiempo.
+Java optimizado conserva la fórmula, cambia Scanner por lectura
+byte a byte System.in.read y gcd recursivo por un bucle. Los pares
+Accepted exactos son base 0.109 s / 1592 KB y optimizado
+0.093 s / 360 KB: reducción registrada de un tick, no el mismo
+tiempo registrado ni aceleración garantizada.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1139_number_theory_optimized.py`: puesto de tiempo 47/57 y de memoria 1/57 en esta muestra comparable.
+`1139_number_theory_optimized.py`: puesto de tiempo 47/57 y de memoria 1/57 en esta muestra comparable. Instantánea histórica del 18 de noviembre de 2026.
 
-`1139_number_theory_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1139_number_theory_optimized.rs`: la caché exacta actual tiene
+rivales elegibles y confirma puesto temporal ordinario con 56 KB.
+La reducción de memoria es medida pareada, no exención de admisión.
+Rust/C++/Python simples cumplen solo tiempo bajo 1 MiB; Go simple
+ambas métricas pequeñas. Java simple falla y queda cubierto por
+su optimizado apto por tiempo. PyPy alternativo falla tiempo y
+conserva asterisco; la base CPython cubre Python.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 

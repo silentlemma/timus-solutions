@@ -69,6 +69,16 @@ and enters only one new block. The diagonal passes through the points
 `g = gcd(a, b)`. In total
 `1 + (a − 1) + (b − 1) − (g − 1) = a + b − gcd(a, b)`. `O(log min(a, b))`.
 
+The formula holds a constant number of bounded integer words.
+C++/Go/Python use constant numeric working state for gcd; simple
+Java/Rust call gcd recursively, with O(log min(a,b)) frames, without
+assuming compiler tail-call elimination. Their iterative optimized
+versions remove that call stack. Separately, Rust simple retains I
+input bytes and Python retains its input line (optimized Python reads
+all raw input); read/split peaks are O(I). Reading I bytes adds O(I)
+time to the arithmetic bound. Direct native optimized I/O uses bounded
+state; the result is one bounded integer.
+
 Pitfalls:
 
 - the input counts lines, not blocks: subtract one from each;
@@ -90,20 +100,34 @@ Compared with `1139_number_theory.py`: time 0.078 s → 0.125 s; memory 400 KB �
 
 Compared with `1139_number_theory.rs`: time 0.015 s → 0.031 s; memory 248 KB → 56 KB.
 
-The optimized Java solution reads the two numbers byte by byte with
-`System.in.read` instead of `Scanner` and computes the gcd in a loop
-instead of by recursion. The formula is the same; the solution takes
-360 KB instead of 1592 KB, with the same time.
+The optimized Java solution keeps the formula, replaces Scanner with
+bytewise System.in.read and recursive gcd with a loop. Exact paired
+Accepted figures are 0.109 s / 1592 KB for the base and
+0.093 s / 360 KB for the optimized file: a one-tick recorded time
+reduction, not the same recorded time or a guaranteed speedup.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1139_number_theory_optimized.py`: time place 47/57, memory place 1/57 in this comparable sample.
+`1139_number_theory_optimized.py`: time place 47/57, memory place 1/57 in this comparable sample. Historical snapshot of 18 November 2026.
 
-`1139_number_theory_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1139_number_theory_optimized.rs`: the current exact-source cache has
+eligible rivals and confirms ordinary time-rank admission at 56 KB.
+Memory reduction is a paired measurement, not an admission exemption.
+Simple Rust/C++/Python pass time only below 1 MiB; simple Go passes
+both small-cohort metrics. Simple Java fails and is covered by its
+optimized time-qualified source. The PyPy alternative still fails
+time and retains its optimized star; the CPython base covers Python.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
