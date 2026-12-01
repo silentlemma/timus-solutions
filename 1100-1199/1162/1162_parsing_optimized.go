@@ -138,7 +138,7 @@ func nextByte() int {
 	return int(ch)
 }
 
-// Read the single input stream once and convert tokens without fmt reflection.
+// Parse integers from bounded input blocks without fmt reflection.
 // Parse decimal input directly to avoid fmt's reflection and token allocations.
 func integer() int {
 	position, length := inputPosition, inputLength
@@ -200,7 +200,7 @@ func token() string {
 	return string(bytes)
 }
 
-// Reuse one output buffer; io.Writer cannot retain it after Write returns.
+// Write the supplied bytes to stdout, handling partial writes.
 func writeBytes(data []byte) {
 	for len(data) > 0 {
 		count, err := os.Stdout.Write(data)

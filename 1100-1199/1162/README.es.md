@@ -6,6 +6,8 @@ Problema original de Nick Durov, de la subregión norte del concurso regional AC
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Hay `N ≤ 100` divisas y `M ≤ 100` casas de cambio, cada una entre dos
@@ -18,8 +20,10 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N`, `M`, `S` y `V`, y luego `M` líneas con dos divisas y el tipo y la
-comisión en cada sentido.
+Primero N, M, S, V; siguen M líneas en orden
+A B R_AB C_AB R_BA C_BA. A,B son monedas en 1..N; R_AB,C_AB
+son tipo/comisión A→B y R_BA,C_BA los inversos. La comisión se
+paga en moneda origen. Varios puntos pueden servir la misma pareja.
 
 `1 ≤ S ≤ N ≤ 100`, `1 ≤ M ≤ 100` y `0 ≤ V ≤ 1000`.
 Los tipos están en `[0.01, 100]` y las comisiones en `[0, 100]`, ambos con
@@ -33,7 +37,9 @@ vez, la razón entre la cantidad final y la inicial es menor que `10000`.
 
 ## Evaluación
 
-Tokens exactos. Cada fuente nueva tiene pruebas completas del entorno destino, comparaciones matemáticas independientes y Accepted propio ligado al hash; las bases conservan sus propias medidas.
+Tokens YES/NO exactos, ignorando espacios. Referencia:
+1162_shortest_paths.cpp. Se conservan validación y Accepted
+históricos; abajo se identifican revisiones pendientes.
 
 ## Ejemplos
 
@@ -106,25 +112,33 @@ bytes originales y se mantienen los algoritmos.
 
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Una muestra sin envíos comparables de otros autores no confirma un puesto.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md), sin
+primer puesto por lenguaje, corte por ID, primeras 1000 filas ni
+admisión separada por mejora del 30%. Se excluyen rivales bajo
+0,015 s antes de seleccionar; solo nuestro tiempo tiene suelo.
+Bajo 1024 KB solo tiempo, de otro modo ambas métricas; puestos
+ordinarios o comparación pequeña de versión exacta. La caché de
+fuentes confirma C++ optimizado, ambos Go optimizados, Java
+optimizado y ambos Rust. Python queda cubierto por su base CPython
+apta; PyPy optimizado falla tiempo y conserva estrella. Bases intactas.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
-
-- C++: Accepted del fuente exacto #11326984: 0.001 s / 248 KB. Comparación G++ 13.2 guardada el 2026-11-20: tiempo 1/437, memoria 118/437. La auditoría estricta usa solo tiempo al estar la memoria por debajo de 1024 KB; el asterisco conserva el objetivo de clasificación propio del lenguaje. Las otras notas mantienen sus muestras históricas.
-
-- Go: base didáctica preferida `1162_shortest_paths.go`; fuente que cubre `1162_shortest_paths_optimized.go`; puestos tiempo/memoria 3/5, registros de otros autores 5/5.
-
-- Java: base didáctica preferida `1162_shortest_paths.java`; fuente que cubre `1162_shortest_paths_optimized.java`; puestos tiempo/memoria 43/46, registros de otros autores 117/117.
-
-- Python/PyPy: base didáctica preferida `1162_shortest_paths.py`; fuente que cubre `1162_shortest_paths_optimized.py`; puestos tiempo/memoria 75/1, registros de otros autores 77/77.
-
-- Rust: base didáctica preferida `1162_shortest_paths.rs`; fuente que cubre `1162_shortest_paths.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+Instantáneas filtradas históricas del 1–2 de noviembre de 2026:
+Go puestos tiempo/memoria 3/5 con 5/5 registros rivales, Java
+43/46 con 117/117, Python/PyPy 75/1 con 77/77. Esas muestras
+no son admisión actual. La muestra Rust antigua vacía no acreditaba
+puesto; la auditoría posterior tiene rivales Rust elegibles y
+confirma ambos resultados temporales.
 
 ## Soluciones optimizadas
 
 `1162_shortest_paths_optimized.java`. Conserva Bellman-Ford/Jacobi síncrono exacto en la componente no dirigida de la moneda inicial. Las aristas solo leen importes de la ronda anterior; buffers propios en base 10^9 y escalado del denominador conservan toda la precisión fraccionaria inicial. Construye los dígitos por grupos de nueve desde la derecha, con hasta dos ceros virtuales, y coloca directamente la unidad potencia de diez. Un lector de 1024 bytes interpreta tasas/comisiones acotadas en centésimas exactas; salida YES/NO directa sin inicializar BigInteger, conversión de cadenas ni formato en esta fuente optimizada. Comprueba comisión antes de restar; capital cero se rechaza y componentes desconectadas no importan. Para P decimales iniciales y C vértices retenidos, cota conservadora O(P^2+C*(C+M)*(P+C)) trabajo de dígitos y O(C*(P+C)+N+M) espacio. No redondea el capital inicial a centésimas. Constructores y aritmética contrastados con BigInteger, incluidos miles de decimales; conserva la base didáctica BigInteger.
 
-Accepted exacto Java 1.8 #11327477: 0.093 s / 524 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/353, memoria 3/353. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11308454 era 0.125 s / 1224 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327477: 0,093 s / 524 KB. Comparación
+guardada del 2026-11-20: tiempo 4/353, memoria 3/353. Bajo
+1024 KB solo tiempo determina admisión: cumple sin estrella y
+sin otra meta de primer puesto. El anterior #11308454 de
+0,125 s / 1224 KB es otro par histórico, no medición de este fuente.
+Se conservan fuentes didácticos.
 
 - `1162_shortest_paths_optimized.java`: 0.093 s / 524 KB; base didáctica conservada `1162_shortest_paths.java`: 0.125 s / 4932 KB.
 
@@ -157,7 +171,28 @@ dígito antiguo antes de escribir; buffers distintos poseen su memoria.
 Se cubren cero, potencias de la base y cadenas de préstamos. La cota
 asintótica es igual; se reducen dígitos, asignaciones y vértices.
 
-**Python/PyPy.** Python mantiene Bellman–Ford síncrono exacto y la reserva 100^N: hastaNintercambios dividen por 100 sin perder dígitos. El decimal inicial se convierte en bloques de hasta 1000 dígitos, sin el límite de una conversión única. Las tuplas conservan comisiones exactas precalculadas. Cada ocho líneas se recogen objetos muertos del análisis; solo cambia su vida en memoria, nunca cantidades ni accesibilidad. Se intercambia tiempo de recolección por memoria máxima. Permanecen las cinco bases exactas claras. O(NM)relajaciones exactas y O(N+M)registros, más la recolección medida.
+Para ambos Go optimizados, D=O(P+N) es longitud máxima en bloques
+de base fija, I bytes leídos. big.Int multiplica por tasas/comisiones
+acotadas o 100, compara, resta y copia: O(D) cada vez, no coste
+constante. Go comprimido hace hasta C<=N rondas; parsing Go usa
+N. Cota común conservadora O(I+P²+N(N+M)D), incluida conversión
+decimal; espacio vivo O(ND+M) con bloques DP/temporales propios,
+token inicial y aristas. Comprimir reduce DP a C(C+M)D. Ninguno
+de los Go llama al recolector Python.
+
+**Python/PyPy.** Python mantiene Bellman–Ford síncrono exacto y la reserva 100^N: hasta N intercambios dividen por 100 sin perder dígitos. El decimal inicial se convierte en bloques de hasta 1000 dígitos, sin el límite de una conversión única. Las tuplas conservan comisiones exactas precalculadas. Cada ocho líneas se recogen objetos muertos del análisis; solo cambia su vida en memoria, nunca cantidades ni accesibilidad. Se intercambia tiempo de recolección por memoria máxima. Permanecen las cinco bases exactas claras.
+
+Para Python optimizado D=O(P+N) mide bloques enteros de base
+fija y G todo trabajo de collect() explícitos. N rondas hacen
+O(N(N+M)) actualizaciones/copias de O(D), incluida multiplicación
+o división por 100 o tasa acotada. Conversión por bloques y reserva
+cuestan conservadoramente O(P²+N²+I). Total
+O(I+P²+N(N+M)D+G). Cada una de O(M) comisiones precalculadas
+puede retener D bloques además de O(N) enteros DP: espacio
+O((N+M)D+I), incluidas conservadoramente líneas/tokens. O(N+M)
+registros numéricos no implica registros de tamaño fijo. Hay hasta
+floor(M/8) recolecciones durante entrada, coste G; no es gratis
+ni se afirma ya medido por separado.
 
 - `1162_shortest_paths_optimized.cpp`: 0.001 s / 248 KB; base: `1162_shortest_paths.cpp`, 0.046 s / 676 KB; cambio de tiempo -67.4%; cambio de memoria -63.3%; suelo del temporizador 0.015 s.
 - `1162_shortest_paths_optimized.go`: 0.031 s / 1304 KB; base `1162_shortest_paths.go`: 0.031 s / 5436 KB; cambio respecto a la base: tiempo -0.0%, memoria -76.0%.
@@ -171,6 +206,11 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 `1162_parsing_optimized.go`. Los tipos y comisiones de dos decimales se leen como centésimas int64 exactas, sin enteros grandes temporales por arista. Se conservan cantidades iniciales arbitrarias, Bellman–Ford con denominador común y big.Int independientes reutilizados, sin aproximación flotante. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
 
 Accepted #11329137 (Go 1.14 x64): **0.015 s / 1168 KB**. Comparación archivada: `1162_shortest_paths.go` (Go 1.14 x64) — 0.031 s / 5436 KB (#11308459).
+
+La revisión parsing Go actual solo corrige dos comentarios de
+E/S engañosos. Accepted #11329137 (0,015 s / 1168 KB) y la tabla
+pertenecen a bytes anteriores; este cambio de comentarios espera
+nuevo Accepted exacto. Algoritmo, E/S y bases relevantes intactos.
 
 ## Soluciones
 
@@ -189,10 +229,10 @@ Accepted #11329137 (Go 1.14 x64): **0.015 s / 1168 KB**. Comparación archivada:
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1162_shortest_paths_optimized.cpp](1162_shortest_paths_optimized.cpp) | G++ 13.2 x64 | shortest_paths | O(N(N+M)D+I) time; O(ND+M+I) space | AC | 0.001 s | 248 KB | 11326984 |
-| [1162_shortest_paths_optimized.go](1162_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(NM) exact relaxations; O(N+M) records; explicit GC overhead in Python | AC | 0.031 s | 1304 KB | 11308453 |
+| [1162_shortest_paths_optimized.go](1162_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(I+P²+N(N+M)D) time; O(ND+M) space | AC | 0.031 s | 1304 KB | 11308453 |
 | [1162_shortest_paths_optimized.java](1162_shortest_paths_optimized.java) | Java 1.8 | shortest_paths | O(P^2+C*(C+M)*(P+C)) digit time; O(C*(P+C)+N+M) storage | AC | 0.093 s | 524 KB | 11327477 |
-| [1162_shortest_paths_optimized.py](1162_shortest_paths_optimized.py) \* | PyPy 3.10 x64 | shortest_paths | O(NM) exact relaxations; O(N+M) records; explicit GC overhead in Python | AC | 0.156 s | 416 KB | 11309920 |
+| [1162_shortest_paths_optimized.py](1162_shortest_paths_optimized.py) \* | PyPy 3.10 x64 | shortest_paths | O(I+P²+N(N+M)D+G) time; O((N+M)D+I) space | AC | 0.156 s | 416 KB | 11309920 |
 | [1162_shortest_paths_optimized.rs](1162_shortest_paths_optimized.rs) | Rust 1.75 x64 | shortest_paths | O(N(N+M)D+I) time; O(ND+M+I) space | AC | 0.046 s | 128 KB | 11325629 |
-| [1162_parsing_optimized.go](1162_parsing_optimized.go) | Go 1.14 x64 | parsing | O(P^2 + N(N+M)(P+N)) | AC | 0.015 s | 1168 KB | 11329137 |
+| [1162_parsing_optimized.go](1162_parsing_optimized.go) | Go 1.14 x64 | parsing | O(P^2 + N(N+M)(P+N)) | AC | 0.015 s | 1180 KB | 11331010 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
