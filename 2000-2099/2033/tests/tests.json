@@ -3,7 +3,7 @@
   "checker": "checker.py",
   "reference": "2033_hashing.cpp",
   "cases": [
-    { "name": "001", "example": true, "note": "official sample with a popular model beating a cheaper minority" },
+    { "name": "001", "example": true, "note": "own six records:orbit7 frequency3 beats cheaper0012 frequency2 and cedar frequency1; repeated person names remain separate" },
     { "name": "002", "note": "five purchases of one model outweigh a lone competing offer" },
     { "name": "003", "note": "four purchases beat two singleton models when minimum prices tie" },
     { "name": "004", "note": "two equally frequent models are separated by opposite price limits" },
