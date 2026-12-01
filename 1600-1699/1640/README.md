@@ -8,17 +8,13 @@ Original problem by Dmitry Ivankov (prepared by Alexander Ipatov), from the USU 
 
 ## Task
 
-Demons stand at n lattice points. Sandro may teleport to any point that
-holds no demon and cast a ring of ice of radius at most 10000 centred
-there. The ring must kill at least one demon (one lying on the circle),
-and every demon left alive must be inside it. Output a centre and a
-radius.
+Given n distinct lattice points, none at the origin, construct a circle with radius at most 10000 metres. Its centre must differ from every input point, all input points must lie inside or on the circle, and at least one must lie on its boundary. There is no requirement to minimize the radius. Any valid centre and radius are accepted; a solution is guaranteed.
+
+Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-n (1 ≤ n ≤ 100), then the coordinates of the demons, integers up to
-1000 in absolute value, measured from Sandro's current position. All
-demons are at distinct points, none at Sandro's.
+The first line contains n, 1≤n≤100. The next n lines each contain integer coordinates x,y in metres, |x|,|y|≤1000. Points are pairwise distinct and (0,0) is excluded.
 
 ## Output
 
@@ -27,7 +23,7 @@ accepted.
 
 ## Checking
 
-The repository uses a semantic checker and accepts any output satisfying these conditions. The repository checker requires exactly three finite numbers x,y,r, with 0<=r<=10000+1e-6. The centre must be at least 1e-6 from every demon, every demon must be within r+1e-6, and at least one distance must differ from r by at most 1e-6. This is the repository tolerance; the statement separately requests 1e-9 accuracy.
+The repository uses `judging: checker`, not exact comparison with the example circle. It requires exactly three finite numbers x,y,r with 0≤r≤10000+10⁻⁶. The centre must be at least 10⁻⁶ from each input point; all distances must be ≤r+10⁻⁶ and at least one must differ from r by ≤10⁻⁶. These are the local checker tolerances; the output contract separately requests 10⁻⁹ accuracy. Whitespace and equivalent numeric spellings may differ, but extra/missing tokens, nonfinite numbers and invalid circles fail.
 
 ## Examples
 
@@ -36,20 +32,18 @@ The repository uses a semantic checker and accepts any output satisfying these c
 Input:
 
 ```
-7
+5
+3 4
+-3 4
+0 -5
 1 1
-1 5
-3 6
-5 3
-8 0
-9 5
-5 9
+-2 0
 ```
 
 Output:
 
 ```
-5 4 5
+0 0 5
 ```
 
 ### Example 2
@@ -58,58 +52,31 @@ Input:
 
 ```
 2
-0 2
-2 0
+1 1
+-1 -1
 ```
 
 Output:
 
 ```
-1 1 1.41421356237309
+0 0 1.4142135624
 ```
 
 ## Solution
 
-No teleport is needed. Sandro's own position holds no demon, and the
-circle around it through the farthest demon kills that demon and
-encloses all the others. Its radius is at most 1000 · √2, well within
-10000. `O(n)`.
-
-Pitfalls:
-
-- the centre must not be a demon's point, so the centre of the smallest
-  enclosing circle is not always allowed; the start point always is;
-- several valid answers exist, so a checker accepts any circle that
-  meets the rules.
+Choose the origin, which is guaranteed not to be an input point. Set the radius to the maximum distance of a point from it. A farthest point is on the boundary and all others are inside or on it. The radius is at most 1000·√2<10000, so the construction is always valid. Scan the n points once in O(n) numerical work; reading arbitrary raw text of length I adds O(I) parsing. The centre of a minimum enclosing circle is not needed and might coincide with an input point.
 
 ## Optimized solutions
 
-The optimized Java solution prints the same circle, but reads the
-numbers by hand from 4 KB blocks of bytes instead of with `Scanner`,
-whose regular expressions take time and memory to set up:
-{1640_geometry_optimized.java}.
+Java [1640_geometry_optimized.java](1640_geometry_optimized.java) reads signed integers through a refillable 4096-byte buffer instead of Scanner. It still calls Math.hypot per point and uses String.format with Locale.US and ten fractional places; the output was not replaced with a custom formatter. Its paired #11307283 is 0.093 s / 916 KB versus #11288469 at 0.140 s / 2032 KB: historical reductions of 33.57% time and 54.92% memory. Those measurements are observations, not a separate admission rule.
 
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1640_geometry_optimized.java`: time reduction +33.57%; memory
-  reduction +54.92%; base: `1640_geometry.java`.
-
-`1640_geometry_optimized.rs`. Keep the circle centred at the origin, which is guaranteed demon-free. Read integer coordinates one pair at a time, track max(x*x+y*y) exactly in i64, and take one square root at the end instead of one hypot per point. Coordinates of absolute value at most 1000 keep these squares safely bounded. Emit the radius with ten fractional digits. Time O(n), auxiliary state O(1), without the vector of all floating-point input values. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1640_geometry.rs`: time 0.062 s → 0.031 s; memory 268 KB → 96 KB.
+Rust [1640_geometry_optimized.rs](1640_geometry_optimized.rs) reads integer pairs through C getchar, tracks max(x²+y²) exactly in i64, and computes one square root at the end. Since the square sum is at most 2000000, it and its conversion to f64 are exact. C printf emits ten fractional digits without a decoded input String or a formatted Rust String. Numerical state is O(1), time O(n); C library buffers remain. #11325103 is 0.031 s / 96 KB, while teaching #11304017 is 0.062 s / 268 KB. All simple sources remain available.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Teaching C++/Go/Java stream points and keep only the largest radius, O(1) numerical storage plus library buffers. Python retains all split input tokens, O(I); teaching Rust retains both the whole String and a Vec<f64>, O(I+n). Java’s alternative has a fixed 4096-byte buffer and still uses locale-fixed general formatting. Rust’s alternative avoids the full-input/vector allocations and n hypot calls; its signed i64 squares and ten-place output are safe at the bounds.
 
-`1640_geometry_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The 18 November 2026 snapshot was historical: it lacked a comparable Rust result, so it did not establish a numerical rank then. That absence and measured base improvement are not current admission grounds. The current cached audit finds qualifying teaching C++, Go, Python and Rust; both optimized alternatives qualify, including Java coverage. Simple Java remains for clarity without the optimized speed requirement. Apply the common [rating criteria](../../RATING_CRITERIA.md), with time only strictly below 1024 KB, documented small-cohort/tick handling and no separate first-place or 30% improvement rule. All seven exact source files, substantive comments and paired Accepted table measurements are unchanged.
 
 ## Solutions
 
