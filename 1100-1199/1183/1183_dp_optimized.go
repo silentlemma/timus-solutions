@@ -76,6 +76,8 @@ func main() {
 	fastPrint(os.Stdout, true, true, out.String())
 }
 
+const floatBitSize = 64
+
 var fastOutputBuffer = make([]byte, 0, 64)
 
 // Reuse one output buffer; io.Writer cannot retain it after Write returns.
@@ -97,7 +99,7 @@ func fastPrint(writer io.Writer, spaced, newline bool, values ...interface{}) (i
 		case uint64:
 			buffer = strconv.AppendUint(buffer, value, 10)
 		case float64:
-			buffer = strconv.AppendFloat(buffer, value, 'g', -1, 64)
+			buffer = strconv.AppendFloat(buffer, value, 'g', -1, floatBitSize)
 		case bool:
 			buffer = strconv.AppendBool(buffer, value)
 		default:

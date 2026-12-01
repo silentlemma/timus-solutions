@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1183_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "four brackets, two to add" },
+    { "name": "01", "example": true, "note": "own five brackets requiring three insertions, checked by exhaustive balanced completions" },
     { "name": "02", "note": "an empty line" },
     { "name": "03", "note": "a single closing bracket" },
     { "name": "04", "note": "crossed pairs" },

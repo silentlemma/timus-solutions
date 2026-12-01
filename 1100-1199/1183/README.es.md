@@ -6,11 +6,19 @@ Problema original de Andrew Stankevich, del concurso regional ACM ICPC del nores
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Dados hasta 100 caracteres de `(`, `)`, `[`, `]`, hay que imprimir una
 secuencia correcta de paréntesis lo más corta posible que los contenga
 como subsecuencia.
+
+Una secuencia regular es vacía, concatenación de secuencias regulares,
+o una regular rodeada de () o [] del mismo tipo. Cada apertura
+se cierra con su tipo y anidamiento correcto. Una subsecuencia
+se obtiene borrando caracteres sin reordenar los retenidos; aquí
+solo se insertan caracteres.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
@@ -33,13 +41,13 @@ Verificar equilibrio por tipos, entrada como subsecuencia y longitud mínima añ
 Entrada:
 
 ```
-([(]
+][(][
 ```
 
 Salida:
 
 ```
-()[()]
+[][()][]
 ```
 
 ## Solución
@@ -78,15 +86,45 @@ Se mantiene la DP de inserciones mínimas. C++ guarda costes en bytes, corta las
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1183_dp_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
+`1183_dp_optimized.go`: ambas fuentes Go leen una línea con
+bufio.Reader.ReadString y recortan blancos extremos. No cambia
+el análisis de entrada ni se añade almacenamiento de toda ella.
+La DP de intervalos, decisiones y reconstrucción recursiva con
+strings.Builder son iguales. Solo fmt.Println cambia a fastPrint,
+que añade cadena ya construida y salto a un búfer reutilizable
+y escribe. Esta llamada no ejecuta conversiones decimales del
+auxiliar genérico. Se conserva la base.
 
 Accepted #11328515 (Go 1.14 x64): **0.015 s / 1124 KB**. Comparación archivada: `1183_dp.go` (Go 1.14 x64) — 0.031 s / 1232 KB (#11283344).
 
+La revisión Go optimizada solo nombra el modo de salida flotante
+de 64 bits intacto del auxiliar genérico para el linter. Esta
+tarea imprime una cadena y no usa esa rama. Accepted #11328515
+(0.015 s / 1124 KB), comparaciones y tabla son de bytes previos.
+Espera Accepted exacto propio; Go sencillo y algoritmos se conservan.
+
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+La cobertura actual usa los [criterios compartidos](../../RATING_CRITERIA.md)
+y la caché ligada a fuentes, no el perfil viejo de abajo. C++
+básico/optimizado y Python básico cumplen tiempo, bajo 1024 KB.
+Java lo cubre la base 0.078 s / 616 KB, puesto temporal 1/50;
+la variante distinta 0.109 s / 416 KB queda 14/50, fuera tanto
+de top-10 como top-15%, conservando su asterisco. Ambos Go cumplen
+tiempo y memoria contra tres rivales exactos: límites 0.031 s /
+2737 KB. Rust carece de rivales actuales, pero recurre a uno
+Rust 1.58: tiempo base 1/2, optimizado 2/2, ambos top-10. El
+0.001 s crudo se conserva; se compara como 0.015 s. Una muestra
+vacía o desconocida no demuestra primer puesto. Bases aptas no
+se duplican; filas didácticas sin estrellas. No se exige primer
+puesto ni ganancia independiente del 30%.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+Solo perfil histórico, sustituido por los criterios compartidos: Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+
+Solo perfil histórico, sustituido por los criterios compartidos: Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+
+Las selecciones y puestos de las notas archivadas siguientes
+son históricos, no la asignación actual de fuente que cubre.
 
 - C++: base didáctica preferida `1183_dp.cpp`; fuente que cubre `1183_dp_optimized.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 89/89.
 
@@ -117,6 +155,6 @@ Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registr
 | [1183_dp_optimized.cpp](1183_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N^3) time; O(N^2) space | AC | 0.015 s | 80 KB | 11308418 |
 | [1183_dp_optimized.java](1183_dp_optimized.java) \* | Java 1.8 | dp | O(N^3) time; O(N^2) space | AC | 0.109 s | 416 KB | 11309557 |
 | [1183_dp_optimized.rs](1183_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N³) time; O(N²) space | AC | 0.031 s | 80 KB | 11325520 |
-| [1183_dp_optimized.go](1183_dp_optimized.go) | Go 1.14 x64 | dp | O(N^3) time; O(N^2) space | AC | 0.015 s | 1124 KB | 11328515 |
+| [1183_dp_optimized.go](1183_dp_optimized.go) | Go 1.14 x64 | dp | O(N^3) time; O(N^2) space | AC | 0.031 s | 1116 KB | 11331012 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
