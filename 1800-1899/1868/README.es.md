@@ -15,6 +15,8 @@ y Vadik paga cinco dólares a cada veterano con más aciertos. Dados los
 doce medallistas en el orden de sus puestos y todos los pronósticos,
 ¿cuánto paga Vadik?
 
+Límite de tiempo: 1.0 segundo. Límite de memoria: 64 MB.
+
 ## Entrada
 
 Doce nombres de equipos del primer puesto al duodécimo, luego n
@@ -28,6 +30,10 @@ número y apuesta va en su propia línea.
 ## Salida
 
 Lo que paga Vadik, en dólares.
+
+## Evaluación
+
+Las pruebas comparan exactamente un token entero de respuesta. Puede variar el espacio alrededor; otro entero, notación decimal, tokens adicionales o salida vacía fallan. No hay tolerancia flotante ni comprobador personalizado.
 
 ## Ejemplos
 
@@ -72,90 +78,33 @@ Salida:
 
 ## Solución
 
-Los nombres no tienen espacios, así que la entrada es una secuencia de
-palabras: doce nombres y, por cada apuesta, un nombre, dos puntos y una
-medalla. Un diccionario de los doce nombres a sus medallas (puestos 1–4
-oro, 5–8 plata, 9–12 bronce) dice si una apuesta acierta; un equipo que
-no está en él no ganó nada. Se cuentan los aciertos de cada veterano y
-se pagan cinco dólares a cada veterano con la cuenta más alta.
-`O(n·k)` consultas al diccionario.
+Los puestos 1–4 son gold,5–8 silver y 9–12 bronze. Solo acierta una apuesta si coinciden el nombre completo sensible a mayúsculas Y la medalla real. Equipos desconocidos y medallas incorrectas aportan cero. Se pagan 5dólares a cada pronosticador con puntuación máxima. Si todas son cero, ganan los n.
 
-En el ejemplo cada veterano tiene tres aciertos, así que ganan los tres
-y Vadik paga 15 dólares.
+k_i es el tamaño del pronóstico i, k=max(k_i), K=sum(k_i), I los bytes de entrada. Consistencia permite cuatro medallas de cada tipo y una por equipo, luego 0≤k_i≤12. Aun con K=0 hay n encabezados. Todos tardan O(I+n+K): solo doce medallistas y nombres de hasta 30 caracteres, por lo que búsqueda ordenada, colisiones hash acotadas y comparación directa con doce tienen cota constante aquí. O(nk) solo no define k y omite pronósticos vacíos.
 
-Trampas:
+C++/Go sencillos leen tokens en flujo pero guardan n puntuaciones: O(n) auxiliar más doce nombres cortos. Java sencillo junta TODO en StringBuilder y crea UN StringTokenizer para el texto completo, no uno por línea. Python sencillo divide toda la entrada, Rust retiene String completo; esos tres tienen máximo O(n+I) incluidos puntuaciones y entrada/tokens.
 
-- la medalla sale del puesto: los nombres van en orden, así que los
-  cuatro primeros son oro, y así sucesivamente;
-- un pronóstico puede nombrar equipos que no ganaron ninguna medalla;
-- los nombres distinguen mayúsculas y pueden constar solo de puntos y
-  comas;
-- si nadie acierta nada, todos los veteranos empatan con cero y cobran
-  todos.
+C++/Java compactos usan O(1) de almacenamiento algorítmico vivo bajo doce nombres de 30 caracteres: apuesta actual, máximo, empates y búferes/mapa acotados. Python/Rust por líneas guardan doce nombres y línea actual/reutilizada, O(B+1) para longitud máxima B; una línea canónica de apuesta ocupa hasta 40 bytes con salto. Python de bytes sigue leyendo y separando TODO: espacio O(I+1), no memoria constante de entrada. Los compactos no guardan n puntuaciones.
 
-Las cantidades coinciden con una implementación aceptada independiente
-en 150 concursos aleatorios.
+El ejemplo propio existente tiene puntuaciones 3,3,0; no empatan tres. Ganan los dos primeros y se pagan 10dólares; el tercero falla medallas y nombra un extraño. Nombres solo de puntuación son legales, importa el caso y las medallas siguen puestos, no orden alfabético. Puntuación 0..12, ganadores 1..100, pago 5..500 caben en enteros ordinarios.
 
 ## Soluciones optimizadas
 
-`1868_implementation_optimized.java`. Mantiene la igualdad exacta de medallistas/premios y solo la mejor puntuación y sus empates. Un analizador ASCII de 1024 bytes sustituye StringTokenizer por línea. El nuevo envío da 0.078 s / 956 KB: más rápido que el anterior optimizado de 0.109 s / 900 KB, con algo más de memoria. La base Java conservada da 0.093 s / 1196 KB; no se afirma ahorro de memoria frente a la revisión optimizada anterior.
+Java compacto usa búfer ASCII recargable de 1024 bytes y conversión directa en vez de TODO el StringBuilder y UN StringTokenizer del sencillo. Mantiene HashMap de doce, igualdad completa y máximo/empates en una pasada. Sigue creando String cortos por token: no se afirma análisis sin asignaciones. Un máximo nuevo reinicia ganadores a 1, igualdad incrementa. Ese invariante vale en los demás compactos; best=0 inicial cuenta correctamente empates de pronósticos vacíos.
 
-Accepted de fuente exacto Java 1.8 #11326969: 0.078 s / 956 KB. Comparación guardada de Java actual, 2026-11-20: tiempo 2/57, memoria 9/57. Al usar menos de 1024 KB, la admisión estricta usa solo tiempo.
+C++ compacto usa doce arreglos char de 31 bytes y búferes de 31/7, scanf con límites 30/6 y strcmp contra hasta doce nombres, en lugar de mapa ordenado. Rust compacto reutiliza String, posee doce nombres en Vec y busca con .any(); no es arreglo fijo de pila. Python de texto usa readline() y diccionario de doce. Evitan lista completa de tokens y n puntuaciones. Python de bytes utiliza claves bytes y puntuación en una pasada pero retiene toda la entrada separada; vacía stdout/stderr antes de os._exit(0), cambiando cierre, no coincidencias ni complejidad.
 
-- `1868_implementation_optimized.java`: 0.078 s / 956 KB; base didáctica conservada `1868_implementation.java`: 0.093 s / 1196 KB; cambio de tiempo -16.1%; cambio de memoria -20.1%.
-
-La solución optimizada en C++ guarda los doce nombres en arreglos fijos
-de `char` de 31 bytes, ya que un nombre tiene como mucho 30 caracteres,
-lee cada apuesta con `scanf` en búferes de 31 y 7 bytes (el nombre de
-una medalla tiene como mucho 6 letras) y la compara con los doce nombres
-mediante `strcmp` en lugar de un `map` de `string`. Lleva sobre la
-marcha el mejor número de aciertos y cuántos veteranos lo alcanzan en
-lugar de un `vector` con todos los recuentos, y usa `stdio` en lugar de
-`iostream`: {1868_implementation_optimized.cpp}.
-
-La solución optimizada en Python lee la entrada línea a línea, ya que
-cada nombre, número y apuesta va en su propia línea, en lugar de partir
-toda la entrada en una lista de palabras; lleva sobre la marcha el mejor
-número de aciertos y cuántos veteranos lo alcanzan en lugar de una lista
-con todos los recuentos: {1868_implementation_optimized.py}.
-
-La solución optimizada en Rust lee la entrada línea a línea en un mismo
-`String` reutilizado, ya que cada nombre, número y apuesta va en su
-propia línea, en lugar de leer toda la entrada; compara cada apuesta
-directamente con los doce nombres guardados en lugar de usar un
-`HashMap` y lleva sobre la marcha el mejor número de aciertos y cuántos
-veteranos lo alcanzan en lugar de un vector con todos los recuentos:
-{1868_implementation_optimized.rs}.
-
-### Mejora medida
-
-Cada versión optimizada conservada tiene Accepted. Cumple por situarse entre las diez primeras o el 15% superior en ambas métricas, por estar en el 30% superior en ambas y mejorar la posición base en al menos una, o por reducir al menos un 30% el tiempo o la memoria respecto a la base del mismo lenguaje. Una reducción negativa indica mayor coste. El asterisco se refiere al objetivo de clasificación específico del lenguaje.
-
-- `1868_implementation_optimized.cpp`: reducción de tiempo +0.00%;
-  reducción de memoria +75.45%; base: `1868_implementation.cpp`.
-
-- `1868_implementation_optimized.py`: reducción de tiempo -19.23%;
-  reducción de memoria +42.20%; base: `1868_implementation.py`.
-
-- `1868_implementation_optimized.rs`: reducción de tiempo +0.00%;
-  reducción de memoria +60.45%; base: `1868_implementation.rs`.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1868_implementation_parsing_optimized.py`. Los nombres de medallas se leen como bytes y se obtiene la mejor puntuación y el número de ganadores en una pasada, evitando conversiones y recorridos repetidos. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
-
-Accepted #11329012 (Python 3.12 x64): **0.062 s / 912 KB**. Comparación archivada: `1868_implementation.py` (Python 3.12 x64) — 0.078 s / 692 KB (#11290928).
+Pares históricos: C++0.015 s/440 KB → 0.015 s/108 KB; Rust0.015 s/536 KB → 0.015 s/212 KB; Java0.093 s/1196 KB → 0.078 s/956 KB. CPython antiguo por líneas 0.093 s/400 KB frente a base 0.078 s/692 KB es menor pero más lento. El otro CPython de bytes 0.062 s/912 KB es más rápido en esa pareja pero mayor. No se deduce beneficio universal ni admisión separada 30%. Todos los sencillos y compactos distintos permanecen, bytes de fuentes y parejas Accepted intactos.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
+Se aplican [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior, solo tiempo bajo 1024 KB. Con 1–10 rivales elegibles del compilador exacto se usa referencia primera/segunda/tercera prescrita con 15% y al menos un tick mostrado en vez de puestos. Se excluyen tiempos ajenos menores de 0.015 s antes de seleccionar, y se declara el compilador histórico. No hay 30%, primer puesto separado ni mejora 30% sobre base como regla.
 
-- [1868_implementation.go](1868_implementation.go).
+C++ tiene 74 rivales actuales: ambos tiempo 1/75 con 440/108 KB pasan por tiempo. Go tiene uno exacto 9217640 de 0.062 s/1300 KB, límites 0.078 s/1495 KB; base intacta0.015 s/1220 KB pasa AMBAS y no necesita copia optimizada. Java tiene 56: sencillo6/57 tiempo pero23/57 memoria a 1196 KB falla; compacto2/57 a 956 KB pasa por tiempo.
+
+CPython tiene ocho exactos. Tercero 11125178 de 0.062 s/832 KB da max(0.07130,0.078)=0.078 s: base 0.078 s/692 KB y bytes 0.062 s/912 KB pasan; líneas 0.093 s/400 KB falla y conserva asterisco. Puesto familiar ordinario 7/22 no sustituye la regla exacta de muestra pequeña. Los tres Accepted usan CPython3.12, no PyPy.
+
+Rust no tiene rivales actuales, sí dos históricos Rust1.25 y 1.58 x64; ambos puestos temporales de recurso 1/3 con 536/212 KB pasan. Memoria pequeña no se compara, no se toma como cero. Fechas de descarga distintas y compiladores antiguos quedan explícitos. Porcentajes medidos anteriores describen parejas históricas y no reemplazan admisión vigente ni prueban que todos los compactos cumplan.
 
 ## Soluciones
 
@@ -163,20 +112,20 @@ implementación para alcanzar el objetivo.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1868_implementation.cpp](1868_implementation.cpp) | G++ 13.2 x64 | implementation | O(n k) | AC | 0.015 s | 440 KB | 11304080 |
-| [1868_implementation.go](1868_implementation.go) | Go 1.14 x64 | implementation | O(n k) | AC | 0.015 s | 1220 KB | 11290927 |
-| [1868_implementation.java](1868_implementation.java) | Java 1.8 | implementation | O(n k) | AC | 0.093 s | 1196 KB | 11290930 |
-| [1868_implementation.py](1868_implementation.py) | Python 3.12 x64 | implementation | O(n k) | AC | 0.078 s | 692 KB | 11290928 |
-| [1868_implementation.rs](1868_implementation.rs) | Rust 1.75 x64 | implementation | O(n k) | AC | 0.015 s | 536 KB | 11290931 |
+| [1868_implementation.cpp](1868_implementation.cpp) | G++ 13.2 x64 | implementation | O(I+n+K) time; O(n) space | AC | 0.015 s | 440 KB | 11304080 |
+| [1868_implementation.go](1868_implementation.go) | Go 1.14 x64 | implementation | O(I+n+K) time; O(n) space | AC | 0.015 s | 1220 KB | 11290927 |
+| [1868_implementation.java](1868_implementation.java) | Java 1.8 | implementation | O(I+n+K) time; O(n+I) space | AC | 0.093 s | 1196 KB | 11290930 |
+| [1868_implementation.py](1868_implementation.py) | Python 3.12 x64 | implementation | O(I+n+K) time; O(n+I) space | AC | 0.078 s | 692 KB | 11290928 |
+| [1868_implementation.rs](1868_implementation.rs) | Rust 1.75 x64 | implementation | O(I+n+K) time; O(n+I) space | AC | 0.015 s | 536 KB | 11290931 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1868_implementation_optimized.cpp](1868_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n k) | AC | 0.015 s | 108 KB | 11305924 |
-| [1868_implementation_optimized.py](1868_implementation_optimized.py) \* | Python 3.12 x64 | implementation | O(n k) | AC | 0.093 s | 400 KB | 11305927 |
-| [1868_implementation_optimized.rs](1868_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n k) | AC | 0.015 s | 212 KB | 11305928 |
-| [1868_implementation_optimized.java](1868_implementation_optimized.java) | Java 1.8 | implementation | O(n k) | AC | 0.078 s | 956 KB | 11326969 |
-| [1868_implementation_parsing_optimized.py](1868_implementation_parsing_optimized.py) | Python 3.12 x64 | implementation, parsing | O(n k) | AC | 0.062 s | 912 KB | 11329012 |
+| [1868_implementation_optimized.cpp](1868_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+n+K) time; O(1) space | AC | 0.015 s | 108 KB | 11305924 |
+| [1868_implementation_optimized.py](1868_implementation_optimized.py) \* | Python 3.12 x64 | implementation | O(I+n+K) time; O(B+1) space | AC | 0.093 s | 400 KB | 11305927 |
+| [1868_implementation_optimized.rs](1868_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I+n+K) time; O(B+1) space | AC | 0.015 s | 212 KB | 11305928 |
+| [1868_implementation_optimized.java](1868_implementation_optimized.java) | Java 1.8 | implementation | O(I+n+K) time; O(1) space | AC | 0.078 s | 956 KB | 11326969 |
+| [1868_implementation_parsing_optimized.py](1868_implementation_parsing_optimized.py) | Python 3.12 x64 | implementation, parsing | O(I+n+K) time; O(n+I) space | AC | 0.062 s | 912 KB | 11329012 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
