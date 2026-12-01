@@ -13,7 +13,8 @@ characters long, with folder names separated by backslashes. A name has 1
 to 8 characters: capital letters, digits and the special characters
 ``!#$%&'()-@^_`{}~``. Print the folder tree: every folder on its own line,
 indented by one space per level, with the subfolders of each folder right
-after it and the folders of every level in lexicographic order.
+after it. Sort only siblings of the same parent lexicographically,
+then print each sibling together with its entire subtree before the next.
 
 Time limit: 2 seconds. Memory limit: 64 MB.
 
@@ -72,6 +73,15 @@ prints each folder with as many spaces as its depth, visiting the
 subfolders in sorted order. With a sorted map in every folder the order
 comes for free. `O(L log N)` for the total length `L` of the paths.
 
+Let D be maximum path depth and P the output byte length. The trie
+stores O(L) name characters and nodes; DFS adds O(D) frames and sorting
+keys within child groups uses at most O(L) references in total. C++/Java/
+Python/Rust bases that accumulate the output also retain O(P) bytes;
+Go streams through a bounded writer. Sorted-path alternatives store
+O(L+N) path data and sorting workspace, then stream output; Python
+additionally prepares the full input. Include input bytes separately
+where retained, rather than treating indentation as free.
+
 Pitfalls:
 
 - sorting the full paths as strings is not enough: the backslash sits in
@@ -90,7 +100,11 @@ of names: a folder then comes right before its whole subtree.
 
 C++ and Python sort paths by their sequences of directory names. C++ replaces each separator with a zero byte, which sorts before every legal name character. Python sorts tuples of byte strings. All paths sharing a directory prefix are consecutive, so print only the components beyond the prefix shared with the previous path. P is the number of output bytes, including indentation.
 
-The accepted base implementations [1067_trees_sorting.go](1067_trees_sorting.go), [1067_trees_sorting.java](1067_trees_sorting.java), [1067_trees_sorting.rs](1067_trees_sorting.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The current cached audit confirms the Go, Java and Rust bases under the
+shared [rating criteria](../../RATING_CRITERIA.md), without duplicates.
+Java uses ordinary time/memory ranks; Go/Rust use exact-compiler small-
+cohort references on both metrics. Optimized C++/Python are below 1 MiB
+and qualify by time rank only. All teaching sources are kept unstarred.
 
 ## Language notes
 
@@ -111,10 +125,10 @@ These notes describe the simple implementations.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1067_trees_sorting.cpp](1067_trees_sorting.cpp) | G++ 13.2 x64 | trees, sorting | O(L log N) | AC | 0.015 s | 3472 KB | 11278872 |
-| [1067_trees_sorting.go](1067_trees_sorting.go) \* | Go 1.14 x64 | trees, sorting | O(L log N) | AC | 0.015 s | 8376 KB | 11278874 |
-| [1067_trees_sorting.java](1067_trees_sorting.java) \* | Java 1.8 | trees, sorting | O(L log N) | AC | 0.093 s | 7380 KB | 11278879 |
+| [1067_trees_sorting.go](1067_trees_sorting.go) | Go 1.14 x64 | trees, sorting | O(L log N) | AC | 0.015 s | 8376 KB | 11278874 |
+| [1067_trees_sorting.java](1067_trees_sorting.java) | Java 1.8 | trees, sorting | O(L log N) | AC | 0.093 s | 7380 KB | 11278879 |
 | [1067_trees_sorting.py](1067_trees_sorting.py) | Python 3.12 x64 | trees, sorting | O(L log N) | AC | 0.078 s | 6692 KB | 11278877 |
-| [1067_trees_sorting.rs](1067_trees_sorting.rs) \* | Rust 1.75 x64 | trees, sorting | O(L log N) | AC | 0.031 s | 12116 KB | 11278881 |
+| [1067_trees_sorting.rs](1067_trees_sorting.rs) | Rust 1.75 x64 | trees, sorting | O(L log N) | AC | 0.031 s | 12116 KB | 11278881 |
 
 ### Optimized
 
@@ -122,5 +136,3 @@ These notes describe the simple implementations.
 |---|---|---|---|---|---|---|---|
 | [1067_sorting.cpp](1067_sorting.cpp) | G++ 13.2 x64 | sorting | O(L log N + P) | AC | 0.015 s | 484 KB | 11310423 |
 | [1067_sorting.py](1067_sorting.py) | Python 3.12 x64 | sorting | O(L log N + P) | AC | 0.078 s | 740 KB | 11310426 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
