@@ -42,6 +42,7 @@ def perfect(rng, n, m):
     grid = [["#"] * n for _ in range(m)]
     grid[1][1] = "."
     stack = [(1, 1)]
+    free_cells = 1
     while stack:
         r, c = stack[-1]
         options = [
@@ -56,7 +57,12 @@ def perfect(rng, n, m):
             continue
         nr, nc, wr, wc = rng.choice(options)
         grid[wr][wc] = grid[nr][nc] = "."
+        free_cells += 2
         stack.append((nr, nc))
+    # A one-vertex odd-cell lattice still needs a second free cell.
+    # The adjacent border cell is legal and cannot introduce a cycle.
+    if free_cells == 1:
+        grid[1][2] = "."
     return grid
 
 

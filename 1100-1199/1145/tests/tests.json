@@ -12,7 +12,7 @@
     { "name": "big3", "generator": "3 820 820 2", "note": "one snake through the whole maze: the longest thread" },
     { "name": "big4", "generator": "4 820 820 3", "note": "a comb of long teeth" },
     { "name": "big5", "generator": "5 3 820 2", "note": "a narrow maze" },
-    { "name": "06", "note": "a single free cell in the last grid position needs zero thread" },
+    { "name": "06", "note": "minimum legal two-cell corridor at the last grid position needs one thread unit" },
     { "name": "07", "note": "the first free cell is the midpoint of a bent path with equally distant endpoints" },
     { "name": "08", "generator": "1145 820 3 0", "note": "a seeded random tree at maximum width and minimum height" }
   ]
