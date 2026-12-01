@@ -76,9 +76,12 @@
 因此查询恰好计入所需的之前点；先查询再插入可排除当前点。
 同一 `y` 下也要立即插入，不能延迟到整组末尾，因为同一行之前的点同样应被计入。
 
-时间为 `O(N log C)`，`C = 32001`，树与直方图占 `O(C + N)` 个单元。
+时间为 `O(C + N log C)`，`C = 32001`，树与直方图占 `O(C + N)` 个单元。
 还保留原 C++ 线段树：查询 `[0, x + 1)` 并插入 `x`，使用相同的顺序证明，
 渐近界相同但树更大。六份原始 Accepted 源码均逐字节保留。
+
+`C` 项计入处理点之前对树的清零。本题 `C` 固定；把坐标域作为参数时，
+展开的界明确表示这部分初始化工作。
 
 ## 优化解法
 
@@ -89,11 +92,13 @@
 
 C++ 采用小块输入缓冲与标准缓冲输出。Python 流式处理输入标记，处理后删除生成器，
 但仍构造最终输出字符串。Rust 保留输入文本，但惰性解析，不再保存全部数值标记向量，
-并通过缓冲写出。时间仍为 `O(N log C)`，计数存储仍为 `O(C + N)`，是实现和内存优化。
+并通过缓冲写出。时间仍为 `O(C + N log C)`，计数存储仍为 `O(C + N)`，是实现和内存优化。
 
 相对同语言原 Fenwick，实测内存：C++ 348 → 224 KB（减少 35.6%），
 Python 3644 → 1576 KB（减少 56.8%），Rust 1076 → 580 KB（减少 46.1%）。
-三份均有各自 Accepted，并按内存改善准入。Python 较慢，为 0.156 秒对 0.109 秒；
+三份均有各自 Accepted。这些减少是配对测量；准入使用统一的
+[排名标准](../../RATING_CRITERIA.md)。优化 C++ 为 224 KB、Rust 为
+580 KB，均只比较时间；Python 为 1576 KB，比较时间和内存。Python 较慢，为 0.156 秒对 0.109 秒；
 Rust 均为 0.031 秒。C++ 记录为 0.015 秒对 0.031 秒，但单个计时刻度不作为可靠加速证据。
 C++ 比较基线明确为原 Fenwick，而非内存更多的线段树。
 
@@ -104,10 +109,11 @@ Python 与直接二维支配计数比较了 811 组小点集，包括 3 × 3 坐
 覆盖直方图计数 15000 与最大 Fenwick 计数。
 三份实际候选程序还各自在 Docker 中通过仓库的 14 组输入。
 
-排名快照为 2026 年 11 月 2 日。C++ 在 235 个筛选后的其他作者记录中，时间第 1、
-内存第 2，达到目标。Rust 对两个记录两项均第 1。Python 对 19 个记录为时间第 5、
-内存第 3，因此保留星号。原 Java 对五个记录两项均第 1。Go 比较样本为空，
-其形式覆盖不证明竞争优势。
+2026 年 11 月 2 日的历史筛选快照记录：C++ 对 235 条提交的时间/内存
+名次为 1/2，Rust 对两条为 1/1，Python 对 19 条为 5/3，Java 对五条
+为 1/1。当时 Go 样本为空，不能证明数值名次或自动满足要求。这些历史
+名次不决定当前星号。当前缓存审计确认优化 Python 两项所需指标均通过，
+所以该行无星号；Go 通过精确编译器的小样本比较。
 
 ## 解答
 
@@ -115,17 +121,17 @@ Python 与直接二维支配计数比较了 811 组小点集，包括 3 × 3 坐
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1028_fenwick.cpp](1028_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(N log C), C = 32001 | AC | 0.031 s | 348 KB | 11278320 |
-| [1028_fenwick.go](1028_fenwick.go) | Go 1.14 x64 | fenwick | O(N log C), C = 32001 | AC | 0.046 s | 1512 KB | 11278322 |
-| [1028_fenwick.java](1028_fenwick.java) | Java 1.8 | fenwick | O(N log C), C = 32001 | AC | 0.093 s | 888 KB | 11278326 |
-| [1028_fenwick.py](1028_fenwick.py) | Python 3.12 x64 | fenwick | O(N log C), C = 32001 | AC | 0.109 s | 3644 KB | 11278325 |
-| [1028_fenwick.rs](1028_fenwick.rs) | Rust 1.75 x64 | fenwick | O(N log C), C = 32001 | AC | 0.031 s | 1076 KB | 11278327 |
-| [1028_segment_tree.cpp](1028_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | O(N log C), C = 32001 | AC | 0.031 s | 472 KB | 11278321 |
+| [1028_fenwick.cpp](1028_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.031 s | 348 KB | 11278320 |
+| [1028_fenwick.go](1028_fenwick.go) | Go 1.14 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.046 s | 1512 KB | 11278322 |
+| [1028_fenwick.java](1028_fenwick.java) | Java 1.8 | fenwick | O(C + N log C), C = 32001 | AC | 0.093 s | 888 KB | 11278326 |
+| [1028_fenwick.py](1028_fenwick.py) | Python 3.12 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.109 s | 3644 KB | 11278325 |
+| [1028_fenwick.rs](1028_fenwick.rs) | Rust 1.75 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.031 s | 1076 KB | 11278327 |
+| [1028_segment_tree.cpp](1028_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | O(C + N log C), C = 32001 | AC | 0.031 s | 472 KB | 11278321 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1028_fenwick_optimized.cpp](1028_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(N log C), C = 32001 | AC | 0.015 s | 224 KB | 11308209 |
-| [1028_fenwick_optimized.py](1028_fenwick_optimized.py) | Python 3.12 x64 | fenwick | O(N log C), C = 32001 | AC | 0.156 s | 1576 KB | 11308208 |
-| [1028_fenwick_optimized.rs](1028_fenwick_optimized.rs) | Rust 1.75 x64 | fenwick | O(N log C), C = 32001 | AC | 0.031 s | 580 KB | 11308211 |
+| [1028_fenwick_optimized.cpp](1028_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.015 s | 224 KB | 11308209 |
+| [1028_fenwick_optimized.py](1028_fenwick_optimized.py) | Python 3.12 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.156 s | 1576 KB | 11308208 |
+| [1028_fenwick_optimized.rs](1028_fenwick_optimized.rs) | Rust 1.75 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.031 s | 580 KB | 11308211 |
