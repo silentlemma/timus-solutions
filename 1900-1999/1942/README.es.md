@@ -100,9 +100,7 @@ El test 35 usa n=0008: leer la cantidad en decimal, sin inferir base octal.
 C++, Go y Java normalizan restos negativos; Python con módulo positivo
 y Rust rem_euclid ya dan ese rango. Los analizadores conservan residuos exactos incluso
 para fracciones negativas con parte entera cero. Python y Go usan
-frecuencias compactas de 32 bits; Java fija la configuración regional.
-Se imprimen nueve decimales, error de redondeo≤5·10⁻¹⁰. Solo la raíz final
-usa flotantes; pertenencia de clase y desempates son exactos.
+frecuencias compactas de 32 bits; Java sencillo fija Locale.US. Todos los archivos salvo Java optimizado imprimen nueve decimales, añadiendo como máximo 5·10⁻¹⁰ de error de redondeo. Java optimizado usa System.out.println y la conversión predeterminada de double a texto: la cantidad de decimales varía, y cero se escribe como 0.0. Esa representación permite recuperar el mismo double y también satisface la tolerancia absoluta de 10⁻⁵. Solo la raíz final y la división por la escala usan flotantes; la agrupación y los desempates siguen siendo exactos.
 
 ## Soluciones optimizadas
 
@@ -110,7 +108,7 @@ La versión en C++ codifica cada par de residuos en un entero. Ordena las claves
 
 La versión para Java 1.8 también codifica cada par con un entero y cuenta los grupos tras ordenarlos. El envío 11317110 tardó 0.109 s y usó 804 KB frente a 0.125 s y 6036 KB de la base.
 
-La versión para Python 3.12 x64 también codifica cada par con un entero y cuenta los grupos tras ordenarlos. El envío 11317108 tardó 0.203 s y usó 3384 KB frente a 0.281 s y 11584 KB de la base.
+La versión para Python 3.12 x64 también codifica cada par con un entero y cuenta los grupos tras ordenarlos. Además de O(N) para claves y almacenamiento de ordenación, lee y divide una línea de entrada completa. Por ello usa O(N + M) espacio auxiliar, donde M es la longitud en bytes de la línea más larga, incluida la del número de puntos. Los ceros iniciales o espacios horizontales adicionales pueden hacer M arbitrariamente grande pese a las coordenadas acotadas. La cota O(N) de C++, Go, Java y Rust que leen en flujo no incluye este búfer de línea de Python. Con tokens de longitud acotada y espacios habituales, Python también usa O(N) espacio. El tiempo sigue siendo O(L + N log N). El envío 11317108 tardó 0.203 s y usó 3384 KB frente a 0.281 s y 11584 KB de la base.
 
 La versión para Rust 1.75 x64 también codifica cada par con un entero y cuenta los grupos tras ordenarlos. El envío 11317104 tardó 0.015 s y usó 412 KB frente a 0.031 s y 6016 KB de la base.
 

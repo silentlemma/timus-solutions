@@ -104,9 +104,7 @@ Normalize negative remainders explicitly in C++, Go and Java; Python's
 positive-modulus remainder and Rust rem_euclid already do this. All
 parsers preserve coordinate residues exactly, including negative fractions
 whose integer part is zero. Python and Go use packed signed 32-bit counts.
-Java fixes the output locale. Each program prints nine fractional digits,
-introducing at most 5·10⁻¹⁰ rounding error. Only the final square root uses
-floating point; group membership and tie comparisons are exact.
+Simple Java fixes Locale.US. Every file except optimized Java prints nine fractional digits, adding at most 5·10⁻¹⁰ rounding error. Optimized Java instead uses System.out.println with the default double-to-string conversion: the number of fractional digits varies (zero is written as 0.0). Its round-trip double representation is also precise enough for the absolute 10⁻⁵ tolerance. Only the final square root and scaling use floating point; group membership and tie comparisons are exact.
 
 ## Optimized solutions
 
@@ -114,7 +112,7 @@ The C++ version packs each pair of residues into one integer. It sorts these key
 
 Java 1.8 also packs each pair into an integer and counts runs after sorting. Submission 11317110 took 0.109 s and 804 KB; the base took 0.125 s and 6036 KB.
 
-Python 3.12 x64 also packs each pair into an integer and counts runs after sorting. Submission 11317108 took 0.203 s and 3384 KB; the base took 0.281 s and 11584 KB.
+Python 3.12 x64 also packs each pair into an integer and counts runs after sorting. It reads and splits a whole input line, in addition to retaining O(N) keys and sorting storage. Its auxiliary space is O(N + M), where M is the longest input line in bytes, including the count line. Leading zeros or extra horizontal whitespace can make M arbitrarily large despite the bounded coordinate values. The O(N) bound of the streaming C++, Go, Java and Rust versions does not include this Python line buffer. With bounded-width tokens and ordinary spacing, Python also uses O(N) space. Time remains O(L + N log N). Submission 11317108 took 0.203 s and 3384 KB; the base took 0.281 s and 11584 KB.
 
 Rust 1.75 x64 also packs each pair into an integer and counts runs after sorting. Submission 11317104 took 0.015 s and 412 KB; the base took 0.031 s and 6016 KB.
 
