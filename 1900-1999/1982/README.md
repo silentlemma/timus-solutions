@@ -35,18 +35,19 @@ Outputs are compared token by token.
 Input:
 
 ```
-4 2
-1 4
-0 2 4 3
-2 0 5 2
-4 5 0 1
-3 2 1 0
+5 2
+2 5
+0 4 1 9 8
+4 0 7 8 10
+1 7 0 2 9
+9 8 2 0 3
+8 10 9 3 0
 ```
 
 Output:
 
 ```
-3
+6
 ```
 
 ## Solution
@@ -79,8 +80,7 @@ separating two of them and keep both sides supplied. Thus an optimum can
 have exactly `k` components and `n−k` paid edges. When `k=n`, its cost
 is zero.
 
-In the example, choose edge 1–2 of cost 2 and edge 3–4 of cost 1. Both
-components contain a supplied vertex, and the total is 3.
+In the own example, edges 1–3, 3–4 and 4–5 cost 1, 2 and 3. They form a component supplied by vertex 5; the other supplied vertex, 2, stays isolated. The total is 6. Any feasible forest needs at least n−k=3 edges, and no three distinct edges can cost less than 1+2+3, so this is optimal.
 
 There are `n` minimum-key scans and `n` row relaxations, each taking
 `O(n)`, so time is `O(n²)`. Storing the input matrix takes `O(n²)`
@@ -99,7 +99,7 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1982_greedy_optimized.py`. Keep dense Prim with zero initial keys for already supplied vertices. Select the minimum only among remaining vertices using native min(key=best.__getitem__), remove the chosen vertex, and relax only remaining cells. Retain line-token input and 32-bit unsigned matrix rows; costs<=100000 fit array("I"). Replacing the Python selection loop does not change Prim’s invariant or O(N²) time/O(N²) matrix space. The run uses 536 KB versus 520 KB previously, with lower time; preserve the teaching implementation.
+`1982_greedy_optimized.py` keeps the same dense Prim invariant and O(n²) time. The simple file selects from a generator of (key, vertex) tuples over all vertices and retains a used array; the optimized file uses min(remaining, key=best.__getitem__), removes the selected vertex and relaxes only remaining vertices. Removing from the list still costs O(n), so this changes constants rather than asymptotics. It also reads one line of tokens at a time instead of retaining all split input bytes and stores matrix rows as 32-bit unsigned array("I") values rather than Python integer lists. Costs at most 100000 fit those elements. Exact-source submissions 11326676 and 11292338 both recorded 0.078 s, with 536 KB and 1492 KB respectively: this pair supports lower measured memory, not a measured time improvement. The previous 520 KB mention had no identified paired time or source and is not used as comparison evidence. The teaching version remains.
 
 Exact-source CPython 3.12 Accepted #11326676: 0.078 s / 536 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 3/134, memory rank 1/134. Below 1024 KB, strict admission uses time only.
 
@@ -121,10 +121,7 @@ as infinity: {1982_greedy_optimized.rs}.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The following paired Accepted measurements describe time/memory tradeoffs, not a separate admission rule. Retained simple sources remain available. Negative reduction means an increased measured cost. Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md); a 30% reduction is not an alternative to those criteria.
 
 - `1982_greedy_optimized.cpp`: time reduction +0.00%; memory reduction
   +76.61%; base: `1982_greedy.cpp`.
@@ -136,16 +133,11 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
+The retained Go base qualifies in the cached exact Go 1.14 comparison: five foreign submissions select the third, 9596857 (0.031 s, 1500 KB). The limits are 0.046 s and 1725 KB. Our 0.031 s / 1260 KB passes both; memory is compared because our use is at least 1024 KB. No duplicate optimized Go file is needed.
 
 - [1982_greedy.go](1982_greedy.go).
 
-All five versions use the same dense Prim algorithm with integer costs.
-The input matrix is stored completely. C++, Go, Java and Rust use wide
-integer totals and keys; Python uses exact integers.
+All eight sources use dense Prim with integer costs and retain the matrix. In the five simple implementations, C++, Go and Java use signed 64-bit keys/totals, Rust uses u64, and Python uses exact integers. The optimized C++/Rust narrow types and optimized Python array rows are described above.
 
 ## Solutions
 
