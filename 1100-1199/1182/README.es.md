@@ -17,8 +17,11 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego, para cada persona, la lista de las personas que conoce,
-terminada en 0.
+Primera línea: entero N, 2<=N<=100. Identificadores 1..N. Las
+siguientes N líneas van en orden de persona; línea i contiene
+identificadores distintos en 1..N excepto i, en cualquier orden,
+y termina en 0. Puede estar vacía (solo 0). Que i enumere j
+no implica que j enumere i.
 
 ## Salida
 
@@ -39,12 +42,11 @@ guardada.
 Entrada:
 
 ```
-5
-3 4 5 0
-1 3 5 0
-2 1 4 5 0
-2 3 5 0
-1 2 3 4 0
+4
+3 4 0
+1 4 0
+2 4 0
+1 2 3 0
 ```
 
 Salida:
@@ -58,19 +60,20 @@ No solution
 Entrada:
 
 ```
-5
-2 3 5 0
-1 4 5 3 0
-1 2 5 0
-1 2 3 0
-4 3 2 1 0
+6
+3 4 5 6 0
+1 4 5 6 0
+1 2 5 6 0
+2 3 5 6 0
+1 2 3 4 6 0
+1 2 3 4 5 0
 ```
 
 Salida:
 
 ```
 3 1 3 5
-2 2 4
+3 2 4 6
 ```
 
 ## Solución
@@ -88,6 +91,19 @@ componentes pueden dar exactamente `s` personas al primer equipo, y
 recuerda el lado usado. Se toma el `s` alcanzable más cercano a `N/2` y
 se recorre hacia atrás para formar los equipos. `O(N²)`.
 
+Sea C el número de componentes incompatibles. Las versiones
+escalares, incluido Java con búfer, usan O(N²+CN)=O(N²) memoria
+viva para matriz y tabla/historia de reconstrucción; miembros,
+colas BFS y equipos suman O(N). Python también conserva tokens
+de entrada; Rust conserva I bytes. La salida puede ocupar
+O(N log(N+1)) caracteres. Go/Rust empaquetados usan O(N) registros
+fijos de 128 bits para filas, componentes e historia, válido solo
+con N<=100. Reservan realmente para U=100 incluso con N pequeño,
+más 512 bytes de entrada y 1024 de salida: capacidad O(U).
+Tiempo escalar O(N²+CN), empaquetado O(N²), dominado por entrada
+y construcción de parejas mutuas; sumar O(I) contando todos los
+bytes, no solo identificadores acotados.
+
 Detalles a tener en cuenta:
 
 - conocer es unidireccional en la entrada, así que un par cuenta como
@@ -104,21 +120,46 @@ cada reparto impreso pasó el comprobador.
 
 ## Soluciones optimizadas
 
-Go y Rust conservan bipartición y mochila de orientaciones. Una pareja es incompatible salvo conocimiento en ambas direcciones. Cada fila usa dos palabras64 en Go o u128 en Rust. BFS detecta conflicto por intersección con su color y enumera solo vecinos nuevos con ceros finales. Cada componente guarda dos máscaras y tamaños a,b; tamaños alcanzables (old<<a)|(old<<b), una historia por capa. Al intercambiar los nombres de los equipos se puede tomar el primer tamaño s≤floor(N/2). La diferencia es N−2s, así que se elige el mayor s alcanzable con s≥1. Si no existe, no hay dos equipos no vacíos. Las orientaciones se recuperan con la historia anterior. N≤100 cabe en 128 bits. Tiempo O(N²), dominado por entrada y parejas; máscaras sustituyen matrices. Se conservan bases; las otras familias reutilizan las admitidas.
+La aprobación cualitativa anterior de `1182_graphs_bitmask.go` se ha revalidado individualmente frente a `1182_graphs.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
-Las implementaciones base aceptadas [1182_graphs.cpp](1182_graphs.cpp), [1182_graphs.java](1182_graphs.java), [1182_graphs.py](1182_graphs.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Go y Rust conservan bipartición y mochila de orientaciones. Una pareja es incompatible salvo conocimiento en ambas direcciones. Cada fila usa dos palabras64 en Go o u128 en Rust. BFS detecta conflicto por intersección con su color y enumera solo vecinos nuevos con ceros finales. Cada componente guarda dos máscaras y tamaños a,b; tamaños alcanzables (old<<a)|(old<<b), una historia por capa. Al intercambiar los nombres de los equipos se puede tomar el primer tamaño s≤floor(N/2). La diferencia es N−2s, así que se elige el mayor s alcanzable con s≥1. Si no existe, no hay dos equipos no vacíos. Las orientaciones se recuperan con la historia anterior. N≤100 cabe en 128 bits. Tiempo O(N²), dominado por entrada y parejas; máscaras sustituyen matrices. Se conservan bases. C++/Python reutilizan bases aptas; Java tiene la versión distinta con búfer indicada abajo.
+
+La caché ligada a fuentes confirma bases C++ y Python: cubren
+el conjunto rápido sin copias. Java simple 0.171 s / 5732 KB no
+cumple comparación exacta; Java con búfer 0.109 s / 652 KB sí,
+solo tiempo bajo 1024 KB. Rust básico y empaquetado cumplen
+el recurso histórico al mismo lenguaje. Go empaquetado carece
+de rivales ajenos en todas las versiones: puesto desconocido.
+Su revisión asistida por modelo ligada a fuentes es aparte del
+puesto, con adjudicación manual de excepciones del lote, no
+prueba independiente de cada fuente. La Entrada ampliada requiere
+renovar el vínculo del enunciado en la auditoría final. Se conserva
+marca histórica sin afirmar fracaso conocido; bases didácticas
+sin estrellas. Rigen los [criterios compartidos](../../RATING_CRITERIA.md),
+no requisito separado del 30% ni de primer puesto.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1182_graphs_optimized.java`. Se conserva el algoritmo y se sustituye Scanner por entrada de bytes con búfer. Cuando basta la conversión numérica normal, la salida evita Formatter. El fin de archivo funciona también sin salto de línea final; se conserva la versión sencilla.
+`1182_graphs_optimized.java`: misma matriz, BFS y mochila escalar;
+Scanner se cambia por lector de bytes con búfer reutilizable.
+Ambos Java ya construyen la salida con StringBuilder y la imprimen
+una vez: no hay cambio de Formatter a salida ordinaria en esta
+pareja. Admite EOF sin salto final; se conserva la base.
 
 Accepted #11328638 (Java 1.8): **0.109 s / 652 KB**. Comparación archivada: `1182_graphs.java` (Java 1.8) — 0.171 s / 5732 KB (#11283340).
 
 ## Notas por lenguaje
 
-Las bases usan matriz y mochila escalar. Go/Rust nuevos usan filas e historias empaquetadas; Go maneja desplazamientos sobre64 bits y Rust u128. La recuperación conserva miembros y excluye equipos vacíos.
+Las bases y Java con búfer usan matriz dirigida y mochila escalar
+de orientaciones. Se comprueban ambas direcciones al construir/
+recorrer conflictos, antes de reconstruir. Go/Rust empaquetados
+usan máscaras de filas/historia; Go maneja cruces de palabras
+de 64 bits, Rust usa u128. El retroceso elige orientación según
+la alcanzabilidad anterior, no vuelve a comprobar conocidos.
+El tamaño alcanzable más cercano a N/2 con N>=2 excluye equipos
+vacíos.
 
 ## Soluciones
 
@@ -140,4 +181,4 @@ Las bases usan matriz y mochila escalar. Go/Rust nuevos usan filas e historias e
 | [1182_graphs_bitmask.rs](1182_graphs_bitmask.rs) | Rust 1.75 x64 | graphs, bitmask | O(N²) | AC | 0.015 s | 204 KB | 11315493 |
 | [1182_graphs_optimized.java](1182_graphs_optimized.java) | Java 1.8 | graphs | O(N²) | AC | 0.109 s | 652 KB | 11328638 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Marca Go histórica conservada con puesto numérico desconocido; la revisión cualitativa y la renovación pendiente del vínculo son comprobaciones aparte.

@@ -2,9 +2,10 @@
 conflict graph and a mode. Persons are spread over groups, each group is
 split into two sides, and some pairs across sides of a group do not know
 each other (at least one way); everybody else knows everybody. Mode 0
-keeps the conflicts bipartite, mode 1 adds one conflict inside a side,
-which may make an odd cycle, mode 2 makes every group a single conflict
-pair or a lone person."""
+keeps the conflicts bipartite. Mode 1 enforces a conflict on an arbitrary
+pair of distinct persons, possibly already in conflict and not necessarily
+in the same group or side; it may create an odd cycle. Mode 2 permits only
+disjoint conflict pairs or lone persons."""
 
 import random
 import sys

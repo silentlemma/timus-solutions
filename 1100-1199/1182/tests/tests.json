@@ -2,8 +2,8 @@
   "judging": "checker",
   "reference": "1182_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "an odd cycle of strangers, no solution" },
-    { "name": "02", "example": true, "note": "three and two" },
+    { "name": "01", "example": true, "note": "own four-person example with a one-way conflict triangle" },
+    { "name": "02", "example": true, "note": "own six-person one-way conflict cycle with a balanced split" },
     { "name": "03", "note": "two persons who know nobody" },
     { "name": "04", "note": "two persons who know each other, still split" },
     { "name": "05", "note": "two strangers share a mutual acquaintance" },
