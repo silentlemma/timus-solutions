@@ -1,16 +1,8 @@
-5
-Abramovich London 15000000000
-Deripaska Moscow 10000000000
-Potanin Moscow 5000000000
-Berezovsky London 2500000000
-Khodorkovsky Chita 1000000000
-25 9
-1 Abramovich Anadyr
-5 Potanin Courchevel
-10 Abramovich Moscow
-11 Abramovich London
-11 Deripaska StPetersburg
-15 Potanin Norilsk
-20 Berezovsky Tbilisi
-21 Potanin StPetersburg
-22 Berezovsky London
+3
+Ada Alpha 10
+Ben Beta 10
+Cyd Gamma 5
+5 3
+1 Cyd Alpha
+2 Ada Beta
+4 Ben Gamma
