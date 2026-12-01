@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "2056_implementation.cpp",
   "cases": [
-    { "name": "001", "note": "two fives followed by a four earn a high scholarship", "example": true },
-    { "name": "002", "note": "all three exams graded three give no scholarship", "example": true },
+    { "name": "001", "note": "own six grades5,4,4,5,5,4 average exactly4.5 ->High", "example": true },
+    { "name": "002", "note": "own five grades5,5,3,5,5 average4.6 but three overrides ->None", "example": true },
     { "name": "003", "note": "a single grade of three disqualifies the student" },
     { "name": "004", "note": "one exam graded four earns a common scholarship" },
     { "name": "005", "note": "a five on the only exam earns a named scholarship" },
@@ -21,6 +21,8 @@
     { "name": "017", "note": "a lone final four rules out a named scholarship while preserving a high scholarship" },
     { "name": "018", "note": "one five after nine fours is insufficient for a high scholarship" },
     { "name": "019", "note": "a three disqualifies mixed grades even when the average exceeds 4.5" },
-    { "name": "020", "note": "five fives and four fours put an odd exam count just above the threshold" }
+    { "name": "020", "note": "five fives and four fours put an odd exam count just above the threshold" },
+    { "name": "021", "note": "numeric plus/leading-zero grades across256-byte refills, plus byte255, exact4.5 ->High" },
+    { "name": "022", "note": "plus byte255 and long zero-prefixed three ->None before later grades" }
   ]
 }

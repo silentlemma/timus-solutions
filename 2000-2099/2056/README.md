@@ -6,9 +6,11 @@ Folklore problem, from the Ural Sport Programming Championship 2015.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
-A student passed n exams with grades from 3 to 5. Name the scholarship:
+A student passed n exams with integer grades from 3 through 5, inclusive. Name the scholarship:
 `None` if there is any 3, otherwise `Named` if all grades are 5,
 otherwise `High` if the average is at least 4.5, and `Common` in all
 other cases. The limits are 1 second and 64 MB.
@@ -28,7 +30,10 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-3
+6
+5
+4
+4
 5
 5
 4
@@ -39,20 +44,19 @@ High
 ```
 
 ```
+5
+5
+5
 3
-3
-3
-3
+5
+5
 ```
 
 ```
 None
 ```
 
-For the first example the sum is fourteen and `2·14≥9·3`, so the average
-exceeds 4.5. There is no three and not every grade is five, hence
-`High`. In the second example a three is present, so the
-highest-priority rule gives `None`.
+Our first example has six grades totaling 27, so the average is exactly 4.5: High. It includes fours, so it is not Named. In the second, four fives and a three average 4.6, but the three takes priority and gives None.
 
 ## Solution
 
@@ -60,6 +64,8 @@ Read the grades keeping their sum S and their minimum. Then apply the
 rules in order: a 3 anywhere gives `None`; all fives give `Named`; an
 average of at least 4.5 gives `High`, checked in integers as 2S ≥ 9n;
 everything else is `Common`. `O(n)`.
+
+The classification scan takes O(n) time and O(1) aggregate state. Let I be the input-text size and T the longest token or input line. Both Python files retain the whole input and split tokens, and the simple Rust file retains an input String: their auxiliary storage is O(I). The C++, Go and Java simple files process grades incrementally; apart from input buffering and a temporary token/line bounded by O(T), their retained state is constant. With ordinary bounded-size integer spellings, T is constant and these ports use O(1) auxiliary space. The custom Go parser keeps only its fixed 256-byte refill buffer and numeric accumulator, O(1) auxiliary space across refills. Reading actual text costs O(I); O(n) classification assumes bounded-size grade tokens.
 
 Pitfalls:
 
@@ -81,9 +87,11 @@ the same time.
 
 Accepted #11329388 (Go 1.14 x64): **0.015 s / 260 KB**.
 
+The current Go revision only corrects the write-loop comment; executable code is unchanged. It requires a fresh exact-source Accepted. Submission #11329388 and its 0.015 s / 260 KB row remain historical evidence for the previous bytes, not a receipt for this comment revision.
+
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 discussion used a saved snapshot without submission-ID or date cutoffs; named paired Accepted observations retain their historical meaning. Under the current shared policy, exclude foreign results below 0.015 s before counting or selecting cohorts, and floor only our own faster times. Equal eligible results share a rank. These are cached comparisons, not a fresh leaderboard fetch.
 
 `2056_implementation_optimized.py`: time place 272/297, memory place 1/297 in this comparable sample.
 
@@ -107,6 +115,6 @@ Current admission and asterisks follow the shared [rating criteria](../../RATING
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [2056_implementation_optimized.cpp](2056_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 116 KB | 11303966 |
 | [2056_implementation_optimized.py](2056_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(n) time; O(I) space | AC | 0.125 s | 228 KB | 11325602 |
-| [2056_parsing_optimized.go](2056_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) auxiliary space | AC | 0.015 s | 260 KB | 11329388 |
+| [2056_parsing_optimized.go](2056_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) auxiliary space | AC | 0.015 s | 268 KB | 11333017 |
 
 \* Accepted; the rating target is not yet met. This version may be optimized further.

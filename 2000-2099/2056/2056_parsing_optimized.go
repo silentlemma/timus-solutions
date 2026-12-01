@@ -97,7 +97,7 @@ func integer() int {
 	}
 }
 
-// Reuse one output buffer; io.Writer cannot retain it after Write returns.
+// Advance past bytes written; stop if the system call errors or makes no progress.
 func writeBytes(data []byte) {
 	for len(data) > 0 {
 		count, err := syscall.Write(syscall.Stdout, data)
