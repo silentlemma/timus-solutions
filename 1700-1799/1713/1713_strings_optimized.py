@@ -13,6 +13,8 @@ def shortest_keys(words):
     width = max(map(len, words))
     top = LETTER_BITS * (width - 1)
     first_letter = ord("a") - 1
+    # Zero-pad 5-bit letters (1..26) so integer order equals suffix order.
+    # Reserve 17 low bits for owner and start; these only break equal-text ties.
     suffixes = []
     for owner, word in enumerate(words):
         position = owner << OFFSET_BITS
@@ -34,6 +36,7 @@ def shortest_keys(words):
         position = current & POSITION_MASK
         positions[i] = position
         owner, past_owner = position >> OFFSET_BITS, (past & POSITION_MASK) >> OFFSET_BITS
+        # Ignore position bits; the highest differing digit ends the common prefix.
         distinct_bits = ((current ^ past) >> POSITION_BITS).bit_length()
         if distinct_bits:
             common = width - (distinct_bits + LETTER_BITS - 1) // LETTER_BITS

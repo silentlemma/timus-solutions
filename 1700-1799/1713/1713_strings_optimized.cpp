@@ -22,6 +22,7 @@ int main() {
         std::cin >> word;
         total += word.size();
     }
+    // Pack each owner and its at-most-99 start offset into one 32-bit index.
     std::vector<std::uint32_t> suffixes;
     suffixes.reserve(total);
     for (std::uint32_t i = 0; i < words.size(); ++i)
@@ -33,6 +34,7 @@ int main() {
     };
     std::sort(suffixes.begin(), suffixes.end(),
               [&](auto a, auto b) { return std::strcmp(text(a), text(b)) < 0; });
+    // The minimum adjacent LCP reaches the nearest suffix of another command.
     std::vector<std::uint8_t> adjacent(total), left(total);
     for (std::size_t i = 1; i < total; ++i) {
         const auto a = suffixes[i - 1], b = suffixes[i];
