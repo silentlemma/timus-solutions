@@ -32,13 +32,14 @@ La salida se compara token a token; los espacios en blanco extra no importan.
 Entrada:
 
 ```
-6
-7 122
-8 139
-9 156
-10 173
-11 190
--100 1
+7
+0 -7
+3 0
+-2 -33
+2 19
+-4 8
+-1 -20
+1 6
 ```
 
 Salida:
@@ -99,14 +100,20 @@ Con tablas hash, el tiempo esperado es `O(N² log C)` y el espacio de trabajo
 ordenado, por lo que su cota es `O(N²(log N+log C))`. No se supone coste
 constante para la peor búsqueda de una tabla hash.
 
-La fuente Python de direcciones, sin cambios, se clasifica como
-optimizada frente a la nueva base: su Accepted CPython es 0,078 s y 508 KB,
-frente a 0,250 s y 2840 KB del PyPy sencillo. Ahorra un 68,8% de tiempo
-y un 82,1% de memoria. La comparación incluye algoritmo e intérprete,
-ambos identificados en la tabla. Las fuentes nativas anteriores se
-conservan como otros algoritmos aceptados, pero no muestran una ventaja
-del 30% frente a la nueva base del mismo lenguaje. Un tick no justifica
-la admisión.
+Python por direcciones tiene Accepted CPython 0.078 s / 508 KB frente
+a PyPy cúbico 0.250 s / 2840 KB: 68.8% menos tiempo y 82.1% menos memoria.
+Incluye algoritmo e intérprete, no un cambio aislado. Los mapas nativos
+anteriores siguen como algoritmos Accepted distintos. C++ registra
+0.001 s / 208 KB frente a 0.015 s / 108 KB cúbicos; Go, 0.015 s / 3264 KB
+frente a 0.031 s / 1076 KB. Menos tiempo registrado y más memoria,
+y la admisión se comprueba por separado.
+
+La admisión usa los [criterios compartidos](../../RATING_CRITERIA.md).
+Un tick solo no prueba aceleración estable. Sin embargo, la muestra pequeña
+permite el mayor margen entre 15% y un tick mostrado al comparar tiempo,
+conservando la condición de memoria cuando corresponde. La caché confirma
+los mapas C++/Rust; los antiguos Go/Java no cumplen. Go simple y Java
+optimizado cubren sus familias.
 
 La nueva fuente Rust `geometry_sorting` normaliza exactamente las mismas
 direcciones, ordena un arreglo fijo y cuenta tramos iguales. Sustituye la
@@ -116,8 +123,9 @@ El primer punto de una recta óptima ve todos los demás; si quedan como máximo
 Dos arreglos de 200 pares y búferes de E/S acotados no usan el heap; la entrada
 con ABI C evita el arranque y formato de Rust que no se utilizan.
 Su Accepted propio es 0,015 s / 52 KB, frente a 0,031 s / 212 KB de la base
-cúbica Rust: reduce memoria un 75,5%. La diferencia de tiempo es un solo tick
-y no justifica la admisión. Además de los tests del repositorio, los 466
+cúbica Rust: reduce memoria un 75,5%. Un tick de diferencia no prueba una aceleración estable aislada.
+La admisión Rust actual usa la referencia de tiempo de muestra pequeña
+del compilador exacto; no compara memoria inferior a 1 MiB. Además de los tests del repositorio, los 466
 subconjuntos de al menos dos puntos de una cuadrícula con signo 3×3 se
 contrastaron con un oráculo independiente basado en productos cruzados.
 

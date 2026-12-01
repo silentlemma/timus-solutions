@@ -33,13 +33,14 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-6
-7 122
-8 139
-9 156
-10 173
-11 190
--100 1
+7
+0 -7
+3 0
+-2 -33
+2 19
+-4 8
+-1 -20
+1 6
 ```
 
 Output:
@@ -101,14 +102,20 @@ where `C=4000` bounds coordinate differences. C++ uses an ordered map,
 so its bound is `O(N²(log N+log C))`, including map operations. Hash-table
 worst-case lookup costs are not claimed constant.
 
-The unchanged Python direction-counting source is classified as
-optimized relative to the new simple base: its CPython Accepted is
-0.078 s and 508 KB, against the simple PyPy Accepted's 0.250 s and 2840 KB.
-That is 68.8% less time and 82.1% less memory. This comparison includes
-both algorithm and interpreter; the table names the accepted runtime.
-The old native direction maps are preserved as additional accepted
-algorithms, but have no measured 30% advantage over the new simple source
-in the same language. A one-tick timer difference is not an admission.
+Python direction counting has CPython Accepted 0.078 s / 508 KB versus
+cubic PyPy 0.250 s / 2840 KB: 68.8% less time and 82.1% less memory.
+This includes algorithm and interpreter effects, not an isolated change.
+The earlier native direction maps remain distinct Accepted alternatives.
+C++ records 0.001 s / 208 KB versus cubic 0.015 s / 108 KB; Go records
+0.015 s / 3264 KB versus 0.031 s / 1076 KB. They have lower recorded time
+and higher memory; admission is checked separately below.
+
+Admission follows the shared [rating criteria](../../RATING_CRITERIA.md).
+A timing tick alone does not prove a stable speedup. The small-cohort rule
+nevertheless allows the larger of 15% and one displayed tick as a time
+comparison margin, with the applicable memory condition still required.
+The cached audit confirms the C++ and Rust map alternatives; old Go/Java
+maps do not qualify, while simple Go and optimized Java cover their families.
 
 The new Rust `geometry_sorting` source reduces directions in the same exact way,
 then sorts a fixed array and counts equal runs. This replaces the former
@@ -118,8 +125,9 @@ at most `best` later points including the anchor remain, no improvement is possi
 Two arrays of 200 coordinate/direction pairs and bounded raw I/O use no heap.
 The C entry avoids unused Rust startup and formatting facilities.
 Its own Accepted is 0.015 s / 52 KB, versus the preferred cubic Rust's
-0.031 s / 212 KB: memory is reduced by 75.5%. The time difference is one
-judge tick and is not used to justify admission. All 466 distinct subsets
+0.031 s / 212 KB: memory is reduced by 75.5%. The one-tick difference is not proof of a stable isolated speedup.
+Current Rust admission uses its exact-compiler small-cohort time reference;
+below 1 MiB memory is not compared. All 466 distinct subsets
 of at least two points from a signed 3×3 grid matched an independent
 pair-cross-product oracle, in addition to the repository tests.
 
