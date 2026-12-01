@@ -14,6 +14,8 @@ cualquier programador sin grupo y se va añadiendo al colega nombrado por
 el último añadido mientras ese colega esté libre. Hallar el menor y el
 mayor número de grupos que puede salir.
 
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
+
 ## Entrada
 
 n (1 ≤ n ≤ 10⁵) y luego el número nombrado por cada programador.
@@ -22,6 +24,10 @@ n (1 ≤ n ≤ 10⁵) y luego el número nombrado por cada programador.
 
 El menor y el mayor número de grupos.
 
+## Evaluación
+
+Se comparan exactamente dos tokens enteros: mínimo y después máximo. Se ignoran espacios, pero deben coincidir la escritura numérica y el número de tokens. No hay tolerancia ni testigo.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -29,17 +35,19 @@ El menor y el mayor número de grupos.
 Entrada:
 
 ```
-4
-2
+6
 3
+3
+3
+5
 4
-2
+6
 ```
 
 Salida:
 
 ```
-1 2
+4 5
 ```
 
 ## Solución
@@ -63,8 +71,7 @@ a los que nadie apunta) y (programadores fuera de los ciclos) +
 (ciclos). Seguir las flechas desde cada programador nuevo marcando el
 recorrido encuentra cada ciclo una vez. `O(n)`.
 
-En el ejemplo, 2 → 3 → 4 → 2 es un ciclo y 1 apunta a él: empezando por
-1 se lleva a todos, mientras que empezando en el ciclo 1 queda solo.
+En nuestro ejemplo, 1 y 2 apuntan al bucle de 3; 4 y 5 forman un ciclo aparte y 6 se nombra a sí mismo. Dos vértices de grado entrante cero y dos ciclos aislados dan mínimo 4; dos vértices fuera de ciclos y tres ciclos dan máximo 5.
 
 Trampas:
 
@@ -74,9 +81,7 @@ Trampas:
 - los recorridos deben hacerse con un bucle y no con recursión, porque
   una cadena puede medir 10⁵.
 
-Las respuestas coinciden con una búsqueda sobre todos los órdenes de
-elección en 300 grafos aleatorios de hasta 8 programadores, y con una
-implementación aceptada independiente en las pruebas grandes.
+Las pruebas fijas y generadas actuales se contrastan con un oráculo independiente de eliminación por grado entrante cero; en grafos pequeños se enumeran todas las elecciones legales de inicios de grupos. Todos los fuentes conservados pasan la batería completa.
 
 ## Soluciones optimizadas
 
@@ -90,7 +95,13 @@ Las versiones compactas limitan a dos el contador de aristas entrantes. Cero ide
 
 Rust optimizado / base didáctica conservada: Accepted #11310368 0.031 s / 2088 KB; Accepted #11327493 0.031 s / 5168 KB.
 
-Los fuentes didácticos Accepted conservados [1742_graphs.java](1742_graphs.java), [1742_graphs.py](1742_graphs.py) cumplen diez primeros o 15% superior en las métricas exigidas de la comparación guardada. La tabla contiene sus pares actuales exactos, incluidas revisiones solo de formato. Algoritmos intactos y sin copias optimizadas idénticas; el asterisco indica la meta propia del lenguaje.
+Todas las bases necesitan O(n) espacio auxiliar para sucesores, grados de entrada, estados y camino actual. path.index y la porción del ciclo en Python recorren caminos/ciclos terminados disjuntos: O(n) total, no O(n²). Python de lectura completa y Rust sencillo también conservan I bytes físicos y valores analizados: máximo O(I+n). C++/Go/Rust compactos eliminan el camino: sucesores de 32 bits y dos arrays de un byte ocupan unos 6(n+1) bytes de datos, aparte de búferes y gastos del asignador/runtime. IDs hasta 100000 caben en uint32; saturar el grado a dos conserva cero, uno y varios. Un ciclo aislado tiene grado uno en cada vértice, pues el predecesor del ciclo ya aporta una arista. Rust compacto libera la cadena antes del recorrido, aunque el análisis cuenta en el máximo. No hay recursión.
+
+## Notas por lenguaje
+
+Go sencillo usa fmt.Fscan, arrays int nativos y un camino. El compacto usa bufio.Scanner/ScanWords, búfer y máximo explícitos de 4096 bytes, strconv.Atoi, sucesores uint32, grados/estados de bytes y segundo recorrido sin guardar el camino. Los tokens decimales legales tienen hasta seis dígitos. strconv.AppendInt monta ambas respuestas en un array fijo de 24 bytes y escribe una vez; con respuestas hasta 100000 bastan 14 bytes incluido separador/salto. Cambian análisis y almacenamiento, no fórmula ni tiempo O(n). Java sencillo usa DataInputStream sobre BufferedInputStream y arrays int; Python split completo y listas; C++ scanf en la base y fread en el compacto.
+
+Se aplican los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15%, solo tiempo bajo 1024 KB, y referencia escasa en lugar de puestos con 1–10 rivales del compilador exacto. Se excluyen tiempos ajenos inferiores a 0.015 s y se toma el mayor límite relativo o de un tick. En caché C++ tiene 52 rivales: base falla tiempo 35/53 y memoria 17/53; compacto de 532 KB pasa tiempo 1/53. Java tiene 26: base pasa tiempo 7/27 y memoria 2/27. Python tiene 12 rivales actuales de la familia, incluidos 11 CPython exactos: base pasa tiempo 3/13 y memoria 4/13. Estas bases Java/Python cubren sus lenguajes sin copias ni asteriscos. Go y Rust no tienen rivales actuales, pero al ampliar a la familia cada uno tiene un rival antiguo; todas sus versiones pasan métricas aplicables con 1/2. Son comparaciones numéricas, no aprobaciones cualitativas sin rivales. Los ocho fuentes y sus propios pares Accepted/tiempo/memoria se conservan.
 
 ## Soluciones
 
@@ -100,8 +111,8 @@ Los fuentes didácticos Accepted conservados [1742_graphs.java](1742_graphs.java
 |---|---|---|---|---|---|---|---|
 | [1742_graphs.cpp](1742_graphs.cpp) | G++ 13.2 x64 | graphs | O(n) | AC | 0.093 s | 2324 KB | 11327489 |
 | [1742_graphs.go](1742_graphs.go) | Go 1.14 x64 | graphs | O(n) | AC | 0.078 s | 8728 KB | 11289503 |
-| [1742_graphs.java](1742_graphs.java) \* | Java 1.8 | graphs | O(n) | AC | 0.140 s | 2020 KB | 11289505 |
-| [1742_graphs.py](1742_graphs.py) \* | Python 3.12 x64 | graphs | O(n) | AC | 0.156 s | 13532 KB | 11327491 |
+| [1742_graphs.java](1742_graphs.java) | Java 1.8 | graphs | O(n) | AC | 0.140 s | 2020 KB | 11289505 |
+| [1742_graphs.py](1742_graphs.py) | Python 3.12 x64 | graphs | O(n) | AC | 0.156 s | 13532 KB | 11327491 |
 | [1742_graphs.rs](1742_graphs.rs) | Rust 1.75 x64 | graphs | O(n) | AC | 0.031 s | 5168 KB | 11327493 |
 
 ### Optimizadas
@@ -111,5 +122,3 @@ Los fuentes didácticos Accepted conservados [1742_graphs.java](1742_graphs.java
 | [1742_graphs_optimized.cpp](1742_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(n) | AC | 0.015 s | 532 KB | 11326976 |
 | [1742_graphs_optimized.go](1742_graphs_optimized.go) | Go 1.14 x64 | graphs | O(n) | AC | 0.046 s | 2084 KB | 11310371 |
 | [1742_graphs_optimized.rs](1742_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(n) | AC | 0.031 s | 2088 KB | 11310368 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
