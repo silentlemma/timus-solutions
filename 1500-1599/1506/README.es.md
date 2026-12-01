@@ -20,11 +20,11 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y K, y luego los N números.
+La primera línea contiene enteros N y K: 1 ≤ N ≤ 100, 1 ≤ K ≤ N. La segunda contiene N enteros de [0, 999]. Se garantiza una tabla con exactamente K columnas no vacías.
 
 ## Salida
 
-La tabla.
+Imprima la tabla alineada descrita. Termine cada fila no vacía con un salto de línea, sin espacios después del último número.
 
 ## Evaluación
 
@@ -37,16 +37,16 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-7 3
-1 2 30 40 50 600 700
+8 3
+0 9 90 123 4 56 789 8
 ```
 
 Salida:
 
 ```
-   1  40 700
-   2  50
-  30 600
+   0 123 789
+   9   4   8
+  90  56
 ```
 
 ## Solución
@@ -72,9 +72,11 @@ Detalles a tener en cuenta:
   al menos un número (prueba 06); no todo par con 1 ≤ K ≤ N es viable;
 - K = N da una sola fila y K = 1 una sola columna (pruebas 03, 04).
 
+Cada valor se visita una vez: O(N) para números acotados de tres cifras, más O(I) para leer I bytes. C++ y Go sencillos guardan O(N) valores y emiten filas. Java sencillo también guarda O(N) caracteres de salida; Rust y Python sencillos retienen O(I) texto/tokens y O(N) valores o salida. C++ y Rust de capacidad fija reservan 100 valores; Java y Python optimizados conservan O(N) espacio. Ninguno necesita otra tabla rectangular.
+
 ## Soluciones optimizadas
 
-`1506_implementation_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327027 mide 0.046 s / 720 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 1/291, memoria 285/291. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11325476, 0.125 s / 248 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+`1506_implementation_optimized.py` sigue idéntico byte por byte. El Accepted exacto elegido en CPython 3.12 #11327027 mide 0.046 s / 720 KB; la muestra actual guardada da puestos 1/291 en tiempo y 285/291 en memoria. Por debajo de 1024 KB solo cuenta el tiempo: cumple el criterio común vigente y correctamente no tiene asterisco. El mismo archivo obtuvo antes Accepted #11325476 en PyPy 3.10 con 0.125 s / 248 KB. Cada par pertenece a su propia ejecución: CPython aporta el tiempo elegido; la observación anterior sobre ahorro de memoria corresponde a PyPy. Se conservan las versiones docentes.
 
 `1506_implementation_optimized.py`. Mantiene height=ceil(n/k) y distribución por columnas. Analiza números una vez y recorre row,row+height,..., emitiendo una fila de campos de ancho cuatro alineados a la derecha. Elimina todas las filas formateadas acumuladas y la lista cortada de textos numéricos. Conserva la lista de enteros: O(n) tiempo y espacio. El relleno inicial y los saltos son significativos. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
 
@@ -94,10 +96,7 @@ espacio delante: {1506_implementation_optimized.java}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Son comparaciones históricas de mediciones emparejadas, no otra regla de admisión. Se conservan las bases. Una reducción negativa indica mayor coste; un solo tick no demuestra aceleración computacional. La admisión actual sigue los criterios comunes siguientes.
 
 - `1506_implementation_optimized.cpp`: reducción de tiempo +0.00%;
   reducción de memoria +48.98%; base: `1506_implementation.cpp`.
@@ -111,13 +110,9 @@ Frente a `1506_implementation.rs`: tiempo 0.015 s → 0.031 s; memoria 252 KB �
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-Comparación PyPy anterior: `1506_implementation_optimized.py`: puesto de tiempo 279/291 y de memoria 2/291 en esta muestra comparable.
-
-`1506_implementation_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La caché incluye otros autores sin corte por ID o fecha. Python usa la familia actual: CPython elegido ocupa 1/291 en tiempo. Comparación histórica PyPy: 279/291 en tiempo y 2/291 en memoria. Rust carece de rivales actuales, por lo que se usan dos antiguos (1.25 y 1.58); el optimizado ocupa 2/3 en tiempo y 1/3 en memoria y cumple por tiempo, no por una excepción de mejora. Son comparaciones guardadas, no recién descargadas. Las métricas Accepted siguen emparejadas con sus fuentes exactas.
 
 ## Soluciones
 

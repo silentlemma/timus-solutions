@@ -19,11 +19,11 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N and K, then the N numbers.
+The first line contains integers N and K, with 1 ≤ N ≤ 100 and 1 ≤ K ≤ N. The second contains N integers in [0, 999]. The guaranteed feasible layout has exactly K nonempty columns.
 
 ## Output
 
-The table.
+Print the aligned table described above. End every nonempty row with a newline, with no spaces after its final number.
 
 ## Checking
 
@@ -36,16 +36,16 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-7 3
-1 2 30 40 50 600 700
+8 3
+0 9 90 123 4 56 789 8
 ```
 
 Output:
 
 ```
-   1  40 700
-   2  50
-  30 600
+   0 123 789
+   9   4   8
+  90  56
 ```
 
 ## Solution
@@ -70,9 +70,11 @@ Pitfalls:
   least one number (test 06); not every pair with 1 ≤ K ≤ N is feasible;
 - K = N gives a single row and K = 1 a single column (tests 03, 04).
 
+The layout visits each input value exactly once, so its work is O(N) for bounded three-digit values, plus O(I) to scan I input bytes. The simple C++ and Go programs retain O(N) values and stream the rows. Simple Java also retains O(N) output characters; simple Rust and Python retain O(I) input text/tokens and O(N) values or output. Fixed-capacity C++ and Rust variants reserve 100 values, while optimized Java and Python still use O(N) storage. No version needs a separate rectangular table.
+
 ## Optimized solutions
 
-`1506_implementation_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327027 measures 0.046 s / 720 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 1/291, memory rank 285/291. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11325476, 0.125 s / 248 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
+`1506_implementation_optimized.py` remains byte-for-byte unchanged. Its selected exact-source CPython 3.12 Accepted #11327027 measures 0.046 s / 720 KB; the saved current-family cohort gives time rank 1/291 and memory rank 285/291. Below 1024 KB only time counts, so it meets the current shared criterion and correctly has no asterisk. The same file has an earlier PyPy 3.10 Accepted #11325476 at 0.125 s / 248 KB. Keep each run's measurements paired: CPython supplies the selected time result; the earlier memory-saving observation concerns PyPy. All teaching sources are preserved.
 
 `1506_implementation_optimized.py`. Keep height=ceil(n/k) and the same column-major layout. Parse the numbers once and visit indices row,row+height,... directly, emitting one right-justified width-four row at a time. This removes the list of all formatted output rows and the sliced string-number list. The numeric input list remains: O(n) time and O(n) storage. Leading padding and line breaks are meaningful. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
 
@@ -92,10 +94,7 @@ at most three digits, so every cell gets at least one space in front:
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+These are historical paired-run comparisons, not a separate admission rule. The base sources are retained. A negative reduction means increased cost; one timer tick alone does not establish a computational speedup. Current admission uses the shared rating criteria below.
 
 - `1506_implementation_optimized.cpp`: time reduction +0.00%; memory
   reduction +48.98%; base: `1506_implementation.cpp`.
@@ -109,13 +108,9 @@ Compared with `1506_implementation.rs`: time 0.015 s → 0.031 s; memory 252 KB 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-Earlier PyPy comparison: `1506_implementation_optimized.py`: time place 279/291, memory place 2/291 in this comparable sample.
-
-`1506_implementation_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The saved cache covers other authors without a submission-ID or date cutoff. Python uses the current-family cohort: its selected CPython run is 1/291 by time. Historical PyPy comparison: 279/291 by time and 2/291 by memory. Rust has no current-compiler rivals, so the auditor falls back to two older Rust rivals (1.25 and 1.58); the optimized source is 2/3 by time and 1/3 by memory and passes by time, rather than by an improvement-only exception. These are cached comparisons, not newly fetched rankings. Accepted metrics in the tables remain paired with their exact sources.
 
 ## Solutions
 
