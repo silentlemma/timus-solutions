@@ -62,7 +62,12 @@
 
 `W` 用按位的动态规划求出：`ways[k][t]` 是数字和为 `t` 的 `k` 位数字串个数，`ways[k + 1][t]` 是对数字
 `d = 0..9` 求 `ways[k][t − d]` 之和。只需要不超过 `S / 2` 的和；若 `S / 2 > 9N`，答案直接是 `0`。共
-`O(N · S)` 次加法。
+`O(N · (S+1))` 次加法。
+
+令 `T = S / 2`。简单 DP 需要 `O(N·(T+1))` 次大整数加法、两行
+`O(T+1)` 个大整数槽位，最后再做一次大整数平方。这也包含合法的
+`S = 0`：数组只有一个元素，但数字循环仍执行 `N` 次。这里计数的是
+操作和槽位；字节及位运算成本还取决于整数长度。
 
 这些数放不进 64 位：`W` 可达约 `10^48`，答案可达约 `10^97`，所以动态规划和最后的平方都要用高精度整数。
 
@@ -80,7 +85,10 @@
 
 Rust 1.75 x64 的实测时间从 0.015 秒增至 0.046 秒。
 
-已通过评测的基础实现 [1036_dp.java](1036_dp.java), [1036_dp.py](1036_dp.py) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+简单 Python 也覆盖快速版本：512 KB 低于 1 MiB，统一
+[排名标准](../../RATING_CRITERIA.md) 只比较时间，当前缓存审计确认通过。
+简单 Java 保留为教学版；其独立优化版本覆盖快速集合，并通过时间及
+内存指标。Python 复用一个文件，无需重复副本。
 
 `1036_dp_optimized.java`. Java 保留使用 BigInteger 的精确数位和 DP。总和为奇数或半边目标不可达时直接返回零。将每位 d 替换为 9-d，给出和为 T 与 9N-T 的双射，因此取较小目标。每个新状态是十个相邻旧状态之和，用滑动 BigInteger 和加入进入项、减去离开项。复用两个数组，最后把一半的方案数平方，得到两个独立半边的组合数。进行 O(N·(T+1)) 次大整数加减，使用 O(T+1) 个大整数槽位，也涵盖零目标情况，算术保持精确。
 
@@ -99,19 +107,17 @@ Rust 1.75 x64 的实测时间从 0.015 秒增至 0.046 秒。
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1036_dp.cpp](1036_dp.cpp) | G++ 13.2 x64 | dp | O(N·S) big additions | AC | 0.031 s | 280 KB | 11278472 |
-| [1036_dp.go](1036_dp.go) | Go 1.14 x64 | dp | O(N·S) big additions | AC | 0.015 s | 2728 KB | 11278473 |
-| [1036_dp.java](1036_dp.java) \* | Java 1.8 | dp | O(N·S) big additions | AC | 0.140 s | 5728 KB | 11278476 |
-| [1036_dp.py](1036_dp.py) \* | Python 3.12 x64 | dp | O(N·S) big additions | AC | 0.093 s | 512 KB | 11278474 |
-| [1036_dp.rs](1036_dp.rs) | Rust 1.75 x64 | dp | O(N·S) big additions | AC | 0.015 s | 336 KB | 11278477 |
+| [1036_dp.cpp](1036_dp.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big additions | AC | 0.031 s | 280 KB | 11278472 |
+| [1036_dp.go](1036_dp.go) | Go 1.14 x64 | dp | O(N·(S+1)) big additions | AC | 0.015 s | 2728 KB | 11278473 |
+| [1036_dp.java](1036_dp.java) | Java 1.8 | dp | O(N·(S+1)) big additions | AC | 0.140 s | 5728 KB | 11278476 |
+| [1036_dp.py](1036_dp.py) | Python 3.12 x64 | dp | O(N·(S+1)) big additions | AC | 0.093 s | 512 KB | 11278474 |
+| [1036_dp.rs](1036_dp.rs) | Rust 1.75 x64 | dp | O(N·(S+1)) big additions | AC | 0.015 s | 336 KB | 11278477 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·S) big integer operations | AC | 0.015 s | 116 KB | 11310337 |
+| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.015 s | 116 KB | 11310337 |
 | [1036_combinatorics.go](1036_combinatorics.go) | Go 1.14 x64 | combinatorics | O(N²) big integer operations | AC | 0.015 s | 1204 KB | 11310374 |
-| [1036_dp_optimized.rs](1036_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N·S) big integer operations | AC | 0.046 s | 220 KB | 11310376 |
+| [1036_dp_optimized.rs](1036_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.046 s | 220 KB | 11310376 |
 | [1036_dp_optimized.java](1036_dp_optimized.java) | Java 1.8 | dp | O(N·(T+1)) big additions; T=min(S/2,9N-S/2) | AC | 0.109 s | 1524 KB | 11324788 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。

@@ -68,7 +68,14 @@ mitades se eligen de forma independiente.
 `W` sale de una DP sobre las cifras: `ways[k][t]` es el número de cadenas
 de `k` cifras con suma `t`, y `ways[k + 1][t]` es la suma de
 `ways[k][t − d]` para las cifras `d = 0..9`. Solo hacen falta las sumas
-hasta `S / 2`, y `S / 2 > 9N` da `0` de inmediato. Son `O(N · S)` sumas.
+hasta `S / 2`, y `S / 2 > 9N` da `0` de inmediato. Son `O(N · (S+1))` sumas.
+
+Con `T = S / 2`, la DP simple usa `O(N·(T+1))` sumas de enteros
+grandes y `O(T+1)` posiciones de enteros grandes en dos filas rodantes,
+seguidas de un cuadrado de entero grande. Incluye el caso válido `S = 0`:
+una celda, pero todavía `N` iteraciones de dígitos. Son cuentas de
+operaciones y posiciones; bytes y operaciones de bits dependen de la
+longitud de los enteros.
 
 Los números no caben en 64 bits: `W` llega a unos `10^48` y la respuesta a
 unos `10^97`, así que la DP y el cuadrado final usan enteros grandes.
@@ -90,7 +97,11 @@ Las tres variantes complementan cada dígito a nueve y trabajan con la menor de 
 
 El tiempo medido en Rust 1.75 x64 aumenta de 0.015 a 0.046 s.
 
-Las implementaciones base aceptadas [1036_dp.java](1036_dp.java), [1036_dp.py](1036_dp.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Python simple también cubre su conjunto rápido: con 512 KB los
+[criterios compartidos](../../RATING_CRITERIA.md) comparan solo tiempo,
+y la auditoría actual en caché confirma que cumple. Java simple queda
+didáctico; su fuente optimizado distinto cubre el conjunto rápido y
+cumple tiempo y memoria. Python reutiliza un archivo sin duplicarlo.
 
 `1036_dp_optimized.java`. Java mantiene la DP exacta de suma de cifras con BigInteger. Rechaza un total impar o una suma de mitad imposible. Sustituir cada cifra d por 9-d establece una biyección entre sumas T y 9N-T, de modo que se usa el menor objetivo. Cada nueva celda suma diez celdas antiguas consecutivas; una suma deslizante BigInteger añade el término que entra y resta el que sale. Reutiliza dos arreglos y eleva al cuadrado el conteo final para las dos mitades independientes. Realiza O(N·(T+1)) sumas/restas de enteros grandes y usa O(T+1) posiciones para ellos, incluyendo el objetivo cero, con aritmética exacta.
 
@@ -111,19 +122,17 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1036_dp.cpp](1036_dp.cpp) | G++ 13.2 x64 | dp | O(N·S) big additions | AC | 0.031 s | 280 KB | 11278472 |
-| [1036_dp.go](1036_dp.go) | Go 1.14 x64 | dp | O(N·S) big additions | AC | 0.015 s | 2728 KB | 11278473 |
-| [1036_dp.java](1036_dp.java) \* | Java 1.8 | dp | O(N·S) big additions | AC | 0.140 s | 5728 KB | 11278476 |
-| [1036_dp.py](1036_dp.py) \* | Python 3.12 x64 | dp | O(N·S) big additions | AC | 0.093 s | 512 KB | 11278474 |
-| [1036_dp.rs](1036_dp.rs) | Rust 1.75 x64 | dp | O(N·S) big additions | AC | 0.015 s | 336 KB | 11278477 |
+| [1036_dp.cpp](1036_dp.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big additions | AC | 0.031 s | 280 KB | 11278472 |
+| [1036_dp.go](1036_dp.go) | Go 1.14 x64 | dp | O(N·(S+1)) big additions | AC | 0.015 s | 2728 KB | 11278473 |
+| [1036_dp.java](1036_dp.java) | Java 1.8 | dp | O(N·(S+1)) big additions | AC | 0.140 s | 5728 KB | 11278476 |
+| [1036_dp.py](1036_dp.py) | Python 3.12 x64 | dp | O(N·(S+1)) big additions | AC | 0.093 s | 512 KB | 11278474 |
+| [1036_dp.rs](1036_dp.rs) | Rust 1.75 x64 | dp | O(N·(S+1)) big additions | AC | 0.015 s | 336 KB | 11278477 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·S) big integer operations | AC | 0.015 s | 116 KB | 11310337 |
+| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.015 s | 116 KB | 11310337 |
 | [1036_combinatorics.go](1036_combinatorics.go) | Go 1.14 x64 | combinatorics | O(N²) big integer operations | AC | 0.015 s | 1204 KB | 11310374 |
-| [1036_dp_optimized.rs](1036_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N·S) big integer operations | AC | 0.046 s | 220 KB | 11310376 |
+| [1036_dp_optimized.rs](1036_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.046 s | 220 KB | 11310376 |
 | [1036_dp_optimized.java](1036_dp_optimized.java) | Java 1.8 | dp | O(N·(T+1)) big additions; T=min(S/2,9N-S/2) | AC | 0.109 s | 1524 KB | 11324788 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
