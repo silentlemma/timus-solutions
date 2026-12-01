@@ -13,6 +13,7 @@ const (
 	contestMinutes   = 300
 )
 
+// A small refill buffer and direct decimal parsing avoid fmt setup for one bounded integer.
 func nextInt(reader *bufio.Reader) int {
 	c, err := reader.ReadByte()
 	for err == nil && c <= ' ' {

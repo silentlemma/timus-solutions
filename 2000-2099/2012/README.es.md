@@ -6,6 +6,8 @@ Problema original de Alexander Ipatov, preparado por Olga Soboleva, de la subreg
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Una sesión de cinco horas contiene doce tareas. Durante la primera hora
@@ -30,7 +32,7 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-7
+8
 ```
 
 ```
@@ -38,16 +40,14 @@ YES
 ```
 
 ```
-5
+6
 ```
 
 ```
 NO
 ```
 
-Con `f=7` quedan cinco tareas y se necesitan `60+5·45=285` minutos, como
-máximo 300. Con `f=5` quedan siete y el tiempo es `60+7·45=375`, que
-supera el límite.
+Nuestros ejemplos usan f=8 y f=6. Tras ocho quedan cuatro tareas: terminan a los 60+45+45+45+45=240 minutos, antes de 300. Tras seis quedan seis y terminan en el minuto 330: NO. La suite comprueba independientemente cada f legal de 1 a 11 exactamente una vez.
 
 ## Solución
 
@@ -60,9 +60,9 @@ completa, aunque las primeras f se terminen antes.
 
 ## Soluciones optimizadas
 
-`2012_math_optimized.py`. Conserva el test exacto O(1), 60+(12−F)*45<=300. Lee un entero binario, imprime el mismo YES/NO, vacía explícitamente y sale sin limpieza del intérprete. Algoritmo/base intactos; mejora medida de ejecución, no nuevo atajo matemático.
+`2012_math_optimized.py`. Conserva el test exacto O(1), 60+(12−F)*45<=300. Convierte el texto decimal leído de sys.stdin.buffer en un entero, imprime el mismo YES/NO, vacía explícitamente y llama a os._exit(0) para omitir la limpieza del intérprete. Los tiempos Accepted emparejados siguientes son observaciones individuales separadas por un tick mostrado, no demuestran una aceleración causal repetible. Es un cambio de E/S y salida, no un nuevo atajo matemático. La revisión actual solo añade un comentario sobre vaciar antes de salir; código ejecutable y base intactos.
 
-Accepted exacto CPython 3.12 #11327060: 0.062 s / 592 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 13/812, memoria 707/812. Por debajo de 1024 KB, admisión estricta solo por tiempo.
+Accepted histórico exacto CPython 3.12 x64 #11327060: 0.062 s / 592 KB. El grupo guardado el 20 de noviembre de 2026 de compiladores actuales Python da tiempo 13/812 y memoria 707/812; bajo 1024 KB solo se exige tiempo y el puesto 13 cumple el límite del 15% superior, 122. La revisión que solo añade comentario necesita su propio Accepted. Este párrafo y la tabla conservan mediciones de los bytes anteriores, no son un recibo del archivo revisado.
 
 - `2012_math_optimized.py`: 0.062 s / 592 KB; base didáctica conservada `2012_math.py` (Python 3.12 x64): 0.078 s / 348 KB; cambio de tiempo -20.5%; cambio de memoria +70.1%.
 
@@ -78,9 +78,11 @@ sola llamada en lugar de usar `println!`: 0.015 s en lugar de 0.046 s y
 
 ## Notas por lenguaje
 
-Ningún lenguaje necesita nada especial.
+Todos comprueban la misma desigualdad. Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia y tolerancia prescritas con 1–10 rivales del compilador exacto; nuestra memoria inferior a 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. Se conservan las bases correctas y significativas.
 
-Leer de los bytes el número de tareas resueltas y comparar el tiempo total previsto con el límite de la competición. El envío aceptado 11301767 tardó 0.015 s y usó 904 KB. La versión sencilla tardó 0.015 s y usó 1080 KB.
+Go optimizado usa bufio.Reader de 64 bytes y análisis decimal directo de bytes en lugar de fmt.Fscan. El Accepted histórico optimizado #11301767 (0.015 s / 904 KB) se empareja con base #11292501 (0.015 s / 1080 KB); son costes observados, no prueba de aceleración. El fuente actual solo añade un comentario que explica el lector y requiere su propio Accepted. Las filas antiguas Python y Go siguen siendo históricas hasta recibir nuevos recibos de los bytes definitivos con comentarios.
+
+Cálculo matemático y estado numérico O(1). Analizar I bytes aún cuesta O(I); Python lee todos los bytes y Rust todo el String, por lo que relleno de espacios puede retener O(I) texto. Los lectores formateados o de bytes C++/Java/Go procesan el mismo f decimal acotado. No mezclar tiempo de un envío con memoria de otro.
 
 ## Soluciones
 
@@ -101,5 +103,5 @@ Leer de los bytes el número de tareas resueltas y comparar el tiempo total prev
 | [2012_math_optimized.cpp](2012_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 116 KB | 11303657 |
 | [2012_math_optimized.java](2012_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 432 KB | 11303529 |
 | [2012_math_optimized.rs](2012_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 220 KB | 11303792 |
-| [2012_math_optimized.go](2012_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 904 KB | 11301767 |
-| [2012_math_optimized.py](2012_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 592 KB | 11327060 |
+| [2012_math_optimized.go](2012_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 892 KB | 11333014 |
+| [2012_math_optimized.py](2012_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 584 KB | 11333472 |

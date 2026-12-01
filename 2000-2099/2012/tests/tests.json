@@ -4,12 +4,12 @@
   "cases": [
     {
       "name": "01",
-      "note": "smallest feasible first-hour count leaves fifteen minutes to spare",
+      "note": "own example: eight completed tasks leave four forty-five-minute tasks, finishing after four hours",
       "example": true
     },
     {
       "name": "02",
-      "note": "sample failure with seven tasks still unsolved",
+      "note": "own example: six completed tasks leave six later tasks and miss the deadline by thirty minutes",
       "example": true
     },
     {
@@ -30,11 +30,11 @@
     },
     {
       "name": "07",
-      "note": "one below the success threshold misses the deadline by thirty minutes"
+      "note": "exhaustive-domain value five: seven later tasks finish at minute375"
     },
     {
       "name": "08",
-      "note": "four later tasks leave one hour unused"
+      "note": "exhaustive-domain threshold seven: five later tasks finish at minute285"
     },
     {
       "name": "09",
