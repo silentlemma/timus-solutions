@@ -98,8 +98,11 @@ word in a hash table. Multiple words with the same spelling need only
 one representative. At each reachable position, look up substrings of
 lengths 1 through `W = 50`; longer words cannot occur. With phone length
 `P` and total dictionary length `T`, expected time is `O(T + P W²)` when
-substring construction/hashing is counted; storage depends on dictionary
-payload. These five Accepted hashing versions are retained unchanged.
+substring construction/hashing is counted. Per-case auxiliary storage is
+`O(T + P)` for dictionary words/keys and DP/reconstruction arrays. Python
+and Rust additionally retain the whole input and accumulated output; these
+buffers add `O(I + O)` space, where `I` and `O` are the total input and output
+lengths. These five Accepted hashing versions are retained unchanged.
 
 ## Optimized solutions
 
@@ -126,9 +129,11 @@ cases. Go and Rust stream words; Java reuses a token buffer but accumulates
 output lines. Python uses a flat integer transition array. The trie has
 different algorithm tags, `dp, strings`, rather than an `_optimized` suffix.
 
-All five qualify by measured memory reduction against the corresponding
-unchanged hashing version. Timing differences near one timer tick are
-not treated as reliable evidence of a speedup.
+The five trie versions qualify under the shared
+[rating criteria](../../RATING_CRITERIA.md), as verified by the cached audit.
+The reductions below compare actual measurements with each unchanged
+hashing version; they are not a separate admission rule. Timing differences
+near one timer tick are not reliable evidence of a speedup.
 
 Measured memory reductions: C++ 83.1%, Go 57.0%, Java 89.9%, Python 82.5%, Rust 76.7%. Every source has its own Accepted ID in the table.
 
@@ -152,9 +157,11 @@ normal total-file bound; it is an additional reset/semantics test, not a
 claimed legal 300 KB input. Each of the five actual programs also passed
 14 repository test inputs in Docker.
 
-The following filtered rating snapshot is from 2 November 2026. Stars
-mark a remaining ranking target despite a genuine admitted improvement.
-An empty comparison sample provides no competitive ranking evidence.
+The following filtered rating snapshot is historical, from 2 November 2026.
+Current qualification follows the shared criteria, including the different
+comparison for small exact-compiler cohorts. These historical places do not
+define a separate current target. An empty sample provides no numerical
+ranking evidence.
 
 | Language | Time place | Memory place | Other-author entries (time / memory) |
 |---|---|---|---|

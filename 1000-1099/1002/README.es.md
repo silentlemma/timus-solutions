@@ -96,8 +96,11 @@ Las versiones sencillas guardan un mapa hash de codificación a una palabra
 representativa; para codificaciones iguales basta cualquier representante.
 Se consultan subcadenas de longitudes 1 a `W = 50`. Con longitud del número
 `P` y total de letras del diccionario `T`, el tiempo esperado es
-`O(T + P W²)` contando construcción y hashing de subcadenas; la memoria
-depende del diccionario. Las cinco fuentes Accepted se conservan intactas.
+`O(T + P W²)` contando construcción y hashing de subcadenas. El espacio
+auxiliar por caso es `O(T + P)` para palabras, claves y arreglos de DP y
+reconstrucción. Python y Rust también conservan toda la entrada y la salida
+acumulada: esos búferes añaden `O(I + O)`, donde `I` y `O` son las longitudes
+totales de entrada y salida. Las cinco fuentes Accepted se conservan intactas.
 
 ## Soluciones optimizadas
 
@@ -122,9 +125,11 @@ Java reutiliza el búfer de tokens, pero acumula líneas de salida. Python
 usa transiciones enteras planas. Es otro algoritmo, con etiquetas
 `dp, strings`, sin el sufijo `_optimized`.
 
-Las cinco versiones cumplen por reducción medida de memoria frente al
-hashing original del mismo lenguaje. Las diferencias cercanas a un tick
-del temporizador no se consideran prueba fiable de aceleración.
+Las cinco versiones con trie cumplen los
+[criterios compartidos](../../RATING_CRITERIA.md), según la auditoría en caché.
+Las reducciones siguientes comparan mediciones con la versión hash intacta
+del mismo lenguaje; no constituyen otra regla de admisión. Una diferencia
+cercana a un tick no demuestra una aceleración fiable.
 
 Reducción medida de memoria: C++ 83.1%, Go 57.0%, Java 89.9%, Python 82.5%, Rust 76.7%. Cada fuente tiene su propio Accepted con ID en la tabla.
 
@@ -148,9 +153,11 @@ total normal: es una prueba adicional de reinicio y semántica, no una
 entrada declarada válida de 300 KB. Los cinco programas reales también
 superaron 14 entradas del repositorio en Docker.
 
-La tabla muestra la instantánea filtrada del 2 de noviembre de 2026.
-Un asterisco indica objetivo de clasificación pendiente pese a una mejora
-real. Una muestra vacía no demuestra superioridad competitiva.
+La tabla muestra una instantánea histórica filtrada del 2 de noviembre de 2026.
+La admisión actual sigue los criterios compartidos, incluida la comparación
+especial para muestras pequeñas del compilador exacto. Estos puestos históricos
+no definen otro objetivo vigente. Una muestra vacía no aporta evidencia
+numérica de clasificación.
 
 | Lenguaje | Puesto en tiempo | Puesto en memoria | Registros de otros autores (tiempo / memoria) |
 |---|---|---|---|
