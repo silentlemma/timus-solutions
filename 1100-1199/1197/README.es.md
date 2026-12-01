@@ -16,12 +16,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego `N` casillas en notación de ajedrez: una letra de la `a` a la
-`h` para la columna y una cifra del `1` al `8` para la fila.
+La primera línea contiene N, 1 ≤ N ≤ 64. Cada una de las N líneas siguientes contiene una casilla: letra minúscula de columna a–h y cifra de fila 1–8.
 
 ## Salida
 
 Para cada casilla, el número de casillas atacadas en su propia línea.
+
+## Evaluación
+
+Las pruebas comparan exactamente los tokens de respuesta e ignoran blancos y saltos de línea. El enunciado sigue exigiendo una línea por consulta; el comprobador de tokens no impone por sí solo ese formato.
 
 ## Ejemplos
 
@@ -30,18 +33,20 @@ Para cada casilla, el número de casillas atacadas en su propia línea.
 Entrada:
 
 ```
-3
-a1
-d4
-g6
+4
+b1
+c2
+h8
+e5
 ```
 
 Salida:
 
 ```
+3
+6
 2
 8
-6
 ```
 
 ## Solución
@@ -65,7 +70,7 @@ casillas.
 
 `1197_implementation_optimized.java`. Java cuenta las mismas ocho jugadas de caballo factorizando elecciones independientes por eje. oneX/twoX cuentan los desplazamientos horizontales válidos de una/dos casillas; oneY/twoY hacen lo mismo en vertical. La respuesta es oneX*twoY+twoX*oneY y ambas formas son disjuntas. Elimina el bucle de saltos y arreglos bidimensionales sin una tabla de respuestas. Un búfer de 256 bytes lee coordenadas directamente. Cada respuesta tiene una cifra: el arreglo de salida ocupa exactamente 2*N bytes con saltos de línea. Tiempo O(N), almacenamiento de respuesta O(N), resto fijo. Conserva las bases de enumeración.
 
-Accepted exacto Java 1.8 #11327340: 0.078 s / 192 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 82/745, memoria 1/745. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303722 era 0.109 s / 296 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted de fuente exacta Java 1.8 #11327340: 0.078 s / 192 KB; comparación guardada del 2026-11-20: tiempo 82/745, memoria 1/745. Cumple el criterio temporal compartido bajo 1024 KB, sin regla separada de primer puesto ni marca Java. El anterior #11303722 es el par histórico 0.109 s / 296 KB, no la medida actual de la tabla.
 
 - `1197_implementation_optimized.java`: 0.078 s / 192 KB; base didáctica conservada `1197_implementation.java`: 0.093 s / 1576 KB.
 
@@ -78,6 +83,8 @@ dice cuántos de `p - s` y `p + s` quedan dentro del tablero. La solución
 ocupa 84 KB en lugar de 396 KB, con el mismo tiempo.
 
 ## Notas por lenguaje
+
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La auditoría guardada de fuentes exactas califica ambos C++/Go, Java optimizado, Python sencillo y Rust. Java sencillo falla el umbral numérico y sigue didáctico sin estrella; PyPy por tabla falla tiempo y conserva marca. Bajo 1024 KB solo cuenta tiempo; Go sencillo con 1072 KB necesita ambas métricas. Go usa referencia con seis rivales exactos. Rust carece de rivales exactos y recurre a todas sus versiones. Se excluyen rivales bajo 0.015 s; nuestros menores se acotan solo al comparar, conservando los valores crudos de tabla. No hay criterio separado de primer puesto o mejora del 30%.
 
 - Las soluciones sencillas guardan los ocho saltos en una tabla y la
   recorren.
@@ -107,4 +114,4 @@ Consultar la tabla del tablero fijo, generada por 1197_math_table.py a partir de
 | [1197_implementation_optimized.go](1197_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N) | AC | 0.001 s | 908 KB | 11301829 |
 | [1197_math.py](1197_math.py) \* | PyPy 3.10 x64 | math | O(N) | AC | 0.093 s | 200 KB | 11324662 |
 
-\* Las soluciones marcadas aún no alcanzan sus objetivos de tiempo y memoria en los compiladores admitidos y pueden optimizarse más.
+\* PyPy por tabla con 0.093 s falla el umbral temporal actual; CPython sencillo con 0.046 s cumple.

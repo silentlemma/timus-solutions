@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1197_implementation.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a corner, the centre and near an edge" },
+    { "name": "01", "example": true, "note": "own b1/c2/h8/e5 positions cover boundary and central counts" },
     { "name": "02", "note": "all 64 squares" },
     { "name": "03", "note": "the opposite corner" },
     { "name": "04", "note": "the corner a8: two jumps" },
@@ -13,6 +13,6 @@
     { "name": "09", "note": "the squares diagonal to the corners: four jumps each" },
     { "name": "10", "note": "the same centre square 64 times" },
     { "name": "11", "note": "all 64 squares in random order" },
-    { "name": "12", "note": "40 random squares, all on one line" }
+    { "name": "12", "note": "40 random squares on separate query lines" }
   ]
 }
