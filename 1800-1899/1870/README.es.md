@@ -13,14 +13,20 @@ pegada a la de abajo y la columna izquierda a la derecha, así que las
 diagonales dan la vuelta) de modo que ninguna ataque a otra, o decir
 que es imposible.
 
+Límite de tiempo: 1.0 segundo. Límite de memoria: 64 MB.
+
 ## Entrada
 
-n (4 ≤ n ≤ 10⁵).
+Un entero n (4≤n≤100000).
 
 ## Salida
 
 "Yes" y, para x = 1, …, n, la fila de la reina de la columna x; o "No".
 Se acepta cualquier colocación válida.
+
+## Evaluación
+
+El manifest usa checker.py, no comparación literal. La respuesta guardada o generada aporta existencia: No se acepta exactamente si la referencia dice No. Yes exige n enteros de filas, permutación 1..n, y todos los residuos(x+y) mod n y(x-y) mod n distintos. Acepta colocaciones diferentes, espacios variables y banderas sensibles a mayúsculas. Columnas desde 0 y filas desde 1 solo desplazan residuos diagonales, sin cambiar unicidad. Matemática y búsqueda pequeña independientes comprueban aparte los indicadores esperados, sin depender circularmente de la referencia.
 
 ## Ejemplos
 
@@ -29,14 +35,14 @@ Se acepta cualquier colocación válida.
 Entrada:
 
 ```
-5
+7
 ```
 
 Salida:
 
 ```
 Yes
-2 4 1 3 5
+2 4 6 1 3 5 7
 ```
 
 ### Ejemplo 2
@@ -44,7 +50,7 @@ Yes
 Entrada:
 
 ```
-8
+12
 ```
 
 Salida:
@@ -72,8 +78,7 @@ todos los restos cumple S + S ≡ 2S + 2S, es decir 2S ≡ 0 (mod n). Con
 S = (n − 1)n(2n − 1)/6 esto exige que 3 divida a (n − 1)(2n − 1), pero
 ambos factores dan 2 módulo 3. `O(n)`.
 
-Para el primer ejemplo las filas, contando desde 1, son 1, 3, 5, 2, 4,
-otra respuesta válida.
+En el ejemplo propio n=7, filas 2,4,6,1,3,5,7 usan desplazamiento cíclico. Los programas pueden dar 1,3,5,7,2,4,6, también válido. n=12 del segundo ejemplo es imposible.
 
 Trampas:
 
@@ -92,19 +97,25 @@ aceptada independiente.
 
 G++ 13.2 x64 №11321969 · Java 1.8 №11321970 · Go 1.14 x64 №11322301 · Python 3.12 x64 №11322302 · Rust 1.75 x64 №11322303.
 
+Para n factible, L es longitud de salida e I bytes de entrada. Cada versión convierte O(n) números; contando caracteres tarda O(I+L). Hasta seis cifras por valor bajo la cota, L=O(n), luego O(I+n). Los imposibles terminan tras O(I) lectura y aritmética constante. C++/Java sencillos acumulan salida completa, O(L) y O(I+L) de espacio máximo. Python materializa cadenas para join, O(n+L+I); Rust retiene Vec<String>, salida unida/formateada y String de entrada, O(n+L+I). Go sencillo ya transmite con bufio fijo, O(1) bajo token acotado. No se guarda tablero n×n.
+
 ## Soluciones optimizadas
 
-Las versiones optimizadas imprimen los números de fila impares y luego los pares mediante un búfer pequeño. Es el orden de 2i módulo n con numeración desde uno y no requiere guardar toda la disposición.
+Para n impar factible, filas numeradas desde uno de y=2i mod n son1,3,...,n,2,4,...,n-1. Todos compactos enumeran sin arreglo de colocación. C++ usa to_chars en 8192 bytes, reservando ROW_SPACE=8 antes del número para seis cifras, separador y salto final. Go usa bufio y seis bytes reutilizados de AppendInt. Java BufferedOutputStream y seis cifras reutilizadas; Rust BufWriter y seis bytes locales. Los búferes de salida no dependen de n.
 
-Rust 1.75 x64, envío 11322002. Tiempo 0,031 → 0,015 s, memoria 5812 → 200 KB.
+Python compacto une como máximo BATCH_SIZE=1024 números por lote y lo descarta. Espacio de salida O(BATCH_SIZE·D), D≤6, constante para esas constantes, no join completo. Java/Rust/Python leen toda la única línea, máximo O(I+1) si cuenta entrada arbitraria; C++/Go O(1) con token acotado. Entrada canónica I≤7, todos compactos tienen espacio auxiliar constante. Tiempo factible O(I+L), aquí O(I+n), impuesto por la propia salida.
 
-Python 3.12 x64, envío 11322003. Tiempo 0,093 → 0,109 s, memoria 6424 → 824 KB.
+Pares históricos: C++0.015 s/1504 KB → 0.015 s/112 KB; Go0.031 s/1632 KB → 0.031 s/924 KB; Java0.109 s/5368 KB → 0.093 s/504 KB; Python0.093 s/6424 KB → 0.109 s/824 KB; Rust0.031 s/5812 KB → 0.015 s/200 KB. Python es menor pero más lento; C++/Go empatan. No todos los compactos aceleran. Sencillos, comentarios, IDs Accepted y parejas de una misma ejecución se conservan.
 
-Go 1.14 x64, envío 11322004. Tiempo 0,031 → 0,031 s, memoria 1632 → 924 KB.
+## Notas por lenguaje
 
-Java 1.8, envío 11322005. Tiempo 0,109 → 0,093 s, memoria 5368 → 504 KB.
+Go sencillo ya transmite salida; compacto cambia sobrecostes de análisis/formato. Constructores C++/Java retienen respuesta completa, Python join consume cadenas numéricas, Rust guarda vector de cadenas y respuesta final. C++ compacto reserva espacio antes de convertir, Go/Java reutilizan cifras, Rust formatea bloques acotados y Python une hasta 1024 números. Orden impar/par y desplazamiento cíclico del ejemplo cumplen las mismas diagonales toroidales.
 
-G++ 13.2 x64, envío 11322006. Tiempo 0,015 → 0,015 s, memoria 1504 → 112 KB.
+Los [criterios comunes](../../RATING_CRITERIA.md) son diez primeros O 15% superior, solo tiempo bajo 1024 KB; con 1–10 rivales exactos se usa referencia primera/segunda/tercera prescrita,15% y mínimo un tick mostrado. Se excluyen tiempos ajenos menores de 0.015 s antes de seleccionar y se declara compilador antiguo. C++ tiene 16 actuales: base tiempo 1/17 pero memoria 14/17 a 1504 KB falla, compacto 1/17 a 112 KB pasa por tiempo. Java seis exactos, tercero 7168418 de 0.093 s/5180 KB da 0.109 s/5957 KB; base 0.109 s/5368 KB pasa ambas, compacto 0.093 s/504 KB solo tiempo.
+
+CPython tres exactos, tercero 10589248 de 0.281 s/788 KB da 0.32315 s/906.20 KB cuando cuenta memoria. Base 0.093 s/6424 KB falla memoria; compacto 0.109 s/824 KB pasa tiempo pese a pareja más lenta. Rust no tiene rivales actuales, uno histórico Rust1.45 x64: base tiempo 1/2 y memoria 2/2 ordinarios pasan diez primeros; compacto 1/2 a 200 KB pasa tiempo. Se explicita el compilador antiguo.
+
+Go no tiene rivales elegibles en ninguna versión, su puesto numérico es desconocido. Conserva marcador histórico compacto y revisión individual ligada al código frente a compacto C++ Accepted intacto para cobertura cualitativa, sin puesto inventado ni excepción porcentual. Generadores 5/4 dan 99997 y 0/4 dan 99999, realmente máximo factible y máximo impar; notas ya correctas. El modo explícito es útil para límites de lotes, no requisito para semillas deterministas.
 
 ## Soluciones
 
@@ -112,20 +123,20 @@ G++ 13.2 x64, envío 11322006. Tiempo 0,015 → 0,015 s, memoria 1504 → 112 KB
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1870_constructive.cpp](1870_constructive.cpp) | G++ 13.2 x64 | constructive | O(n) | AC | 0.015 s | 1504 KB | 11321969 |
-| [1870_constructive.go](1870_constructive.go) | Go 1.14 x64 | constructive | O(n) | AC | 0.031 s | 1632 KB | 11322301 |
-| [1870_constructive.java](1870_constructive.java) | Java 1.8 | constructive | O(n) | AC | 0.109 s | 5368 KB | 11321970 |
-| [1870_constructive.py](1870_constructive.py) | Python 3.12 x64 | constructive | O(n) | AC | 0.093 s | 6424 KB | 11322302 |
-| [1870_constructive.rs](1870_constructive.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.031 s | 5812 KB | 11322303 |
+| [1870_constructive.cpp](1870_constructive.cpp) | G++ 13.2 x64 | constructive | O(I+L) time; O(L) space | AC | 0.015 s | 1504 KB | 11321969 |
+| [1870_constructive.go](1870_constructive.go) | Go 1.14 x64 | constructive | O(I+L) time; O(1) space | AC | 0.031 s | 1632 KB | 11322301 |
+| [1870_constructive.java](1870_constructive.java) | Java 1.8 | constructive | O(I+L) time; O(I+L) space | AC | 0.109 s | 5368 KB | 11321970 |
+| [1870_constructive.py](1870_constructive.py) | Python 3.12 x64 | constructive | O(I+L) time; O(n+L+I) space | AC | 0.093 s | 6424 KB | 11322302 |
+| [1870_constructive.rs](1870_constructive.rs) | Rust 1.75 x64 | constructive | O(I+L) time; O(n+L+I) space | AC | 0.031 s | 5812 KB | 11322303 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1870_constructive_optimized.rs](1870_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.015 s | 200 KB | 11322002 |
-| [1870_constructive_optimized.py](1870_constructive_optimized.py) | Python 3.12 x64 | constructive | O(n) | AC | 0.109 s | 824 KB | 11322003 |
-| [1870_constructive_optimized.go](1870_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(n) | AC | 0.031 s | 924 KB | 11322004 |
-| [1870_constructive_optimized.java](1870_constructive_optimized.java) | Java 1.8 | constructive | O(n) | AC | 0.093 s | 504 KB | 11322005 |
-| [1870_constructive_optimized.cpp](1870_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(n) | AC | 0.015 s | 112 KB | 11322006 |
+| [1870_constructive_optimized.rs](1870_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(I+L) time; O(I+1) space | AC | 0.015 s | 200 KB | 11322002 |
+| [1870_constructive_optimized.py](1870_constructive_optimized.py) | Python 3.12 x64 | constructive | O(I+L) time; O(I+1) space | AC | 0.109 s | 824 KB | 11322003 |
+| [1870_constructive_optimized.go](1870_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(I+L) time; O(1) space | AC | 0.031 s | 924 KB | 11322004 |
+| [1870_constructive_optimized.java](1870_constructive_optimized.java) | Java 1.8 | constructive | O(I+L) time; O(I+1) space | AC | 0.093 s | 504 KB | 11322005 |
+| [1870_constructive_optimized.cpp](1870_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(I+L) time; O(1) space | AC | 0.015 s | 112 KB | 11322006 |
 
-\* Las versiones marcadas aún pueden mejorar su clasificación.
+\* Go no tiene rivales elegibles: puesto numérico desconocido. Permanece el marcador histórico; el compacto Accepted intacto tiene cobertura cualitativa separada ligada al código.
