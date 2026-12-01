@@ -8,7 +8,7 @@ Problema original de Alexander Bikbaev, del Décimo Campeonato por Equipos de Pr
 
 ## Tarea
 
-N ≤ 100 ciudades son discos del mismo radio r con centros enteros
+1 ≤ N ≤ 100 ciudades son discos del mismo radio r con centros enteros
 distintos, |x|, |y| ≤ 10 000. Una bomba destruye todo a distancia R del
 punto donde cae, y una ciudad solo se destruye si queda entera dentro
 de ese disco. Hay que hallar cuántas ciudades puede destruir como mucho
@@ -18,11 +18,19 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, luego N líneas con los centros, luego R y r.
+Entero N, 1 ≤ N ≤ 100, seguido de N pares de coordenadas enteras,
+|x|, |y| ≤ 10000, sin centros coincidentes. La última línea contiene
+los enteros R y r, 1 ≤ R, r ≤ 10000.
 
 ## Salida
 
 El mayor número de ciudades destruidas.
+
+## Evaluación
+
+Comparación de tokens (`judging: tokens`): un entero entre 0 y N,
+el máximo de ciudades completamente destruidas. El espacio no importa;
+no se piden coordenadas ni un resultado real. La tangencia cuenta.
 
 ## Ejemplos
 
@@ -92,15 +100,31 @@ Detalles a tener en cuenta:
   en una circunferencia de radio 5 el código usa una tolerancia
   (pruebas 06 y gen3).
 
-Las respuestas se compararon con un barrido angular alrededor de cada
-centro en 400 casos pequeños aleatorios.
+Un oráculo exacto independiente enumera círculos envolventes
+apoyados en un punto, un diámetro de dos puntos o tres puntos, con
+centros racionales y distancias cuadradas enteras. No genera centros
+de radio fijo por parejas ni barre ángulos. En 300 casos pequeños
+con semilla fija, subconjuntos exhaustivos y viabilidad exacta de
+pares/tríos contrastan el óptimo, ejecutando ambos main Python reales.
+Todos los casos completos verifican círculos testigo exactos.
 
 ## Notas por lenguaje
 
-- Las cinco soluciones sencillas sencillas sencillas sencillas sencillas prueban los mismos lugares y comparan distancias
+Las cinco bases guardan hasta N+N(N−1) centros candidatos: espacio
+auxiliar `O(N²+B)`, no sólo la lista de ciudades. Python/Rust además
+retienen I bytes de entrada: `O(I+N²+B)`; B son búferes acotados.
+El barrido genera y ordena hasta 2(N−1) eventos para un solo ancla:
+tiempo `O(N² log N)` y espacio Go/Java `O(N+B)`, Python/Rust
+`O(I+N+B)` al guardar toda la entrada. La memoria de ordenación
+cabe en O(N), sin acumular eventos de anclas anteriores. Con centros
+distintos, D=0 destruye exactamente una ciudad y D<0 ninguna.
+
+- Las cinco soluciones sencillas prueban los mismos lugares y comparan distancias
   al cuadrado.
 
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1332_geometry_sorting.go` se ha revalidado individualmente frente a `1332_geometry.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 Fijamos una ciudad en el borde del disco. Cada otra ciudad a una distancia de hasta 2D determina un intervalo cerrado de ángulos en los que el disco la cubre. Al ordenar los extremos se obtiene el máximo solapamiento. Los intervalos que cruzan el ángulo cero se cuentan al inicio y, para ángulos iguales, los inicios se procesan primero.
 
@@ -137,4 +161,16 @@ G++ 13.2 x64 №11321855 · Go 1.14 x64 №11322297 · Java 1.8 №11322298 · P
 | [1332_geometry_sorting.java](1332_geometry_sorting.java) | Java 1.8 | geometry, sorting | O(N² log N) | AC | 0.125 s | 456 KB | 11318354 |
 | [1332_geometry_sorting.rs](1332_geometry_sorting.rs) | Rust 1.75 x64 | geometry, sorting | O(N² log N) | AC | 0.046 s | 220 KB | 11318359 |
 
-\* El objetivo de clasificación de Go sigue pendiente. El objetivo de clasificación de Java sigue pendiente. El objetivo de clasificación de Rust sigue pendiente.
+Los [criterios](../../RATING_CRITERIA.md) guardados admiten Java
+y Python rápidos por la tercera referencia entre ocho rivales en
+su versión exacta. Sus límites temporales son 0.14260 s y 0.14375 s,
+y ambos cumplen con menos de 1024 KB. Rust no tiene rivales actuales;
+el fallback guardado incluye un rival de versión antigua del mismo
+lenguaje, y ambas versiones Rust cumplen por puesto temporal. Sus
+objetivos no siguen pendientes. Go carece de rivales incluso tras
+fallback: su comparación numérica es desconocida. La aprobación
+cualitativa previa del lote asistido por modelo vincula el enunciado
+anterior; añadir límites y evaluación cambia esa huella y exige
+una nueva revisión efectiva.
+
+\* Go no tiene rival de referencia elegible: la calificación numérica es desconocida, no un fallo medido. La revisión cualitativa vinculada al enunciado anterior debe renovarse tras esta corrección.

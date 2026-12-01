@@ -8,7 +8,7 @@ Original problem by Alexander Bikbaev, from the Tenth Team Programming Champions
 
 ## Task
 
-N ≤ 100 cities are discs of the same radius r with different integer
+1 ≤ N ≤ 100 cities are discs of the same radius r with different integer
 centers, |x|, |y| ≤ 10 000. One bomb destroys everything within distance
 R of where it falls, and a city is destroyed only if it lies wholly in
 that disc. Find the most cities one bomb can destroy; 1 ≤ R, r ≤ 10 000.
@@ -17,11 +17,19 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then N lines with the centers, then R and r.
+Integer N, 1 ≤ N ≤ 100, then N pairs of integer coordinates with
+|x|, |y| ≤ 10000 and no coinciding centers. The last line contains
+integer R and r, 1 ≤ R, r ≤ 10000.
 
 ## Output
 
 The largest number of destroyed cities.
+
+## Checking
+
+Token comparison (`judging: tokens`): one integer from 0 through N,
+the maximum number of wholly destroyed cities. Whitespace is ignored;
+no coordinates or floating-point answer are required. Tangency counts.
 
 ## Examples
 
@@ -89,10 +97,25 @@ Pitfalls:
   on a circle of radius 5 the code uses a tolerance (tests 06 and
   gen3).
 
-The answers were compared with an angular sweep around each center on
-400 random small cases.
+An independent exact oracle enumerates enclosing circles supported
+by one point, a diameter pair or three points, with rational centers
+and integer squared-distance comparisons. It does not use fixed-radius
+pair centers or angular sweeps. On 300 seeded small cases, exhaustive
+subsets and exact pair/triple feasibility independently cross-check
+the optimum; both actual Python main functions are exercised. All
+full fixed/generated cases are checked with exact witness circles.
 
 ## Language notes
+
+The five simple versions retain up to N+N(N−1) candidate centers,
+so their auxiliary space is `O(N²+B)`, not just the city list. Python
+and Rust additionally retain I input bytes: `O(I+N²+B)`. Here B denotes
+bounded I/O storage. The angular sweeps build and sort at most 2(N−1)
+events for one anchor at a time: `O(N² log N)` time and `O(N+B)` space
+for Go/Java, `O(I+N+B)` for Python/Rust retaining their full input.
+Sorting scratch fits within O(N); previous anchors' events do not
+accumulate. For distinct centers, D=0 destroys exactly one city;
+D<0 destroys none.
 
 - The five simple solutions try the same places and compare squared
   distances.
@@ -115,6 +138,8 @@ G++ 13.2 x64 №11321855 · Go 1.14 x64 №11322297 · Java 1.8 №11322298 · P
 
 ## Solutions
 
+The earlier qualitative approval of `1332_geometry_sorting.go` has been individually revalidated against `1332_geometry.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
+
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
@@ -134,4 +159,15 @@ G++ 13.2 x64 №11321855 · Go 1.14 x64 №11322297 · Java 1.8 №11322298 · P
 | [1332_geometry_sorting.java](1332_geometry_sorting.java) | Java 1.8 | geometry, sorting | O(N² log N) | AC | 0.125 s | 456 KB | 11318354 |
 | [1332_geometry_sorting.rs](1332_geometry_sorting.rs) | Rust 1.75 x64 | geometry, sorting | O(N² log N) | AC | 0.046 s | 220 KB | 11318359 |
 
-\* The Go rating target remains open. The Java rating target remains open. The Rust rating target remains open.
+The saved [criteria](../../RATING_CRITERIA.md) admit Java and Python
+angular sweeps by their eight exact-version rivals and selected third
+references. Their time-only limits are 0.14260 s and 0.14375 s,
+respectively, and both pass below 1024 KB. Rust has no current-version
+rivals; its recorded same-language fallback has one older-compiler
+rival, and both Rust versions pass time-only rank checks. Their targets
+are not open. Go has zero eligible rivals even after fallback, so its
+numerical comparison is unknown. An earlier model-assisted batch
+approval binds the old statement; adding the missing bounds/checking
+changes that binding and requires an actual renewed review.
+
+\* Go has no eligible rival reference, so numerical qualification is unknown, not a measured failure. Its statement-bound qualitative review requires renewal after this documentation correction.
