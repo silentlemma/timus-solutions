@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1236_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a short text" },
+    { "name": "01", "example": true, "note": "own three-byte plaintext with zero and high key bytes" },
     { "name": "02", "note": "a single zero clear byte with a zero key" },
     { "name": "03", "note": "a single letter with all key bits set" },
     { "name": "gen1", "generator": "1 10000 1", "note": "the longest message, any bytes" },
