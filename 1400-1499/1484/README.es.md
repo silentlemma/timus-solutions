@@ -25,6 +25,10 @@ X, Y y N.
 
 El número de votos o «Impossible».
 
+## Comprobación
+
+Se compara toda la salida tras quitar únicamente el espacio en blanco final. Se imprime un entero o la palabra `Impossible` respetando las mayúsculas; no se admiten espacios iniciales, tokens extra ni otros caracteres.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -56,6 +60,8 @@ Como Y ≥ 1, 2y − 19 es positivo, así que el menor k es 0 si el lado
 derecho ya es negativo y (20S − (2y + 1)N) div (2y − 19) + 1 si no.
 `O(1)`.
 
+Estado algorítmico auxiliar O(1): tres escalares de entrada y cantidad fija de límites de suma/redondeo e intermedios aritméticos. Los N votos se representan por cantidad e intervalo de sumas, nunca por un arreglo. Lectores completos retienen además I bytes; búferes fijos y único resultado acotado se cuentan aparte del estado aritmético.
+
 Detalles a tener en cuenta:
 
 - una puntuación que N votos no pueden mostrar es «Impossible», aunque
@@ -67,9 +73,11 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Python representa las medias mostradas como décimas enteras. Calcula la suma original máxima compatible con el redondeo y usa el límite superior estricto para obtener el número de votos nuevos.
+Ambos archivos Python usan el mismo algoritmo de redondeo en décimas enteras y estado aritmético O(1). La versión sencilla analiza cada decimal con `partition`, calcula explícitamente la suma antigua mínima factible y separa imposibilidad, cero y respuesta positiva. La optimizada lee bytes, elimina los puntos bajo el formato especificado de un decimal, comprueba la factibilidad sin calcular ese límite inferior por separado y une los casos cero y positivo con `max(0, ...)`. No necesita otra comprobación del denominador porque Y >= 1 garantiza que es positivo. Son simplificaciones del análisis y las expresiones, no otro algoritmo ni una mejora asintótica; los tiempos registrados no aíslan el coste de cada cambio.
 
 El envío 11321720 en Python tardó 0.062 s y usó 420 KB. La versión sencilla tardó 0.078 s y usó 464 KB.
+
+## Notas por lenguaje
 
 **Envíos de las versiones sencillas en Timus**
 

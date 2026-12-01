@@ -24,6 +24,10 @@ X, Y and N.
 
 The number of votes, or "Impossible".
 
+## Checking
+
+Compare the complete output after removing trailing whitespace only. Print one integer or the exact case-sensitive word `Impossible`; leading whitespace, extra tokens and other characters are rejected.
+
 ## Examples
 
 ### Example 1
@@ -54,6 +58,8 @@ Since Y ≥ 1, 2y − 19 is positive, so the smallest k is 0 when the right
 side is already negative and (20S − (2y + 1)N) div (2y − 19) + 1
 otherwise. `O(1)`.
 
+Auxiliary algorithm state is O(1): three input scalars and a fixed number of sum/rounding bounds and arithmetic intermediates. N votes are represented by their count and possible sum interval, never by an array of votes. Whole-input readers additionally retain I input bytes; fixed parser/output buffers and the single bounded result are separate from that arithmetic state.
+
 Pitfalls:
 
 - a rating that N votes cannot show is "Impossible", even if the target
@@ -65,9 +71,11 @@ Pitfalls:
 
 ## Optimized solutions
 
-Python represents displayed averages as integer tenths. It finds the greatest original vote sum allowed by rounding, then uses the strict upper rounding bound to compute the number of new votes.
+Both Python files use the same integer-tenths rounding algorithm and O(1) arithmetic state. The simple source parses each decimal token with `partition`, explicitly computes the least feasible old sum, and branches for impossibility, zero and positive answers. The optimized source reads bytes, removes the decimal dots under the specified one-decimal input format, checks feasibility without computing that lower bound separately, and combines the zero/positive cases in `max(0, ...)`. The additional denominator guard in the simple source is unnecessary because Y >= 1 makes it positive. These are parsing and expression simplifications, not a different algorithm or asymptotic improvement; the recorded timings alone do not isolate the cost of each change.
 
 Python submission 11321720 took 0.062 s and used 420 KB. The simple version took 0.078 s and used 464 KB.
+
+## Language notes
 
 **Timus submissions for the simple versions**
 
