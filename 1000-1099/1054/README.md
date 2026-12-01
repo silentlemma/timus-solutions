@@ -27,7 +27,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then the rods `D1 … DN` of disks `1 … N`, one per line.
+`N`, then the rods `D1 … DN` of disks `1 … N`, one per line. `1 ≤ Di ≤ 3`.
 
 ## Output
 
@@ -86,6 +86,12 @@ the first `2^(k−1) − 1` moves (those take disks `1 … k − 1` to `c`). So:
 
 Adding the `2^(k−1)` of every disk found on its target rod gives the
 step. `O(N)`.
+
+Every simple version retains the disk positions: O(N) words, plus
+O(I) input preparation where the complete input is read, with I its byte
+length. The descending scan adds only three rod roles and the move count,
+O(1) machine words for N≤31, and does not allocate a recursion stack.
+Fixed-capacity optimized buffers are sized for the stated limit of 31 disks.
 
 Pitfalls:
 

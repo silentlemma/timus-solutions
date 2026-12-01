@@ -27,7 +27,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego las varillas `D1 … DN` de los discos `1 … N`, una por línea.
+`N` y luego las varillas `D1 … DN` de los discos `1 … N`, una por línea. `1 ≤ Di ≤ 3`.
 
 ## Salida
 
@@ -87,6 +87,12 @@ mueve exactamente una vez, tras los primeros `2^(k−1) − 1` movimientos
 
 La suma de `2^(k−1)` de todos los discos que están en su varilla de
 destino da el número de paso. `O(N)`.
+
+Cada base guarda posiciones de discos: O(N) palabras, más O(I) donde
+se lee toda la entrada, siendo I su longitud en bytes. El recorrido
+inverso solo añade tres roles de varillas y el contador: O(1) palabras
+bajo N≤31, sin pila recursiva. Los búferes optimizados fijos corresponden
+al límite declarado de 31 discos.
 
 Detalles a tener en cuenta:
 
