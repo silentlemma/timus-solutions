@@ -23,15 +23,11 @@ The first line contains n and s, with 1 ≤ n ≤ 100 000 and
 
 ## Output
 
-Print the maximum trip count, then all n weights in a queue producing
-that count. Preserve the input multiset, including repeated weights.
-Any optimal queue is accepted.
+Print the maximum trip count on the first line and all n weights in a queue producing that count on the second. Preserve the input multiset, including repeated weights. Any optimal queue is accepted.
 
 ## Checking
 
-A checker verifies the multiset, simulates the boarding rules, and
-checks that the stated trip count equals both the simulation and the
-optimal objective. The order need not match the example.
+The repository checker converts output tokens to integers, requires exactly n+1 of them, checks multiset equality including duplicates, and simulates the given boarding rules. The claimed count must equal that simulation and the FIRST token of the supplied reference answer. The checker does not itself optimize: the reference objective needs independent validation. Different optimal queues, whitespace layouts and numeric spellings such as leading zeros are accepted. Requested presentation remains count on the first line and the queue on the second.
 
 ## Examples
 
@@ -40,15 +36,15 @@ optimal objective. The order need not match the example.
 Input:
 
 ```
-6 6
-1 2 3 3 4 5
+9 10
+1 1 2 2 3 4 7 8 9
 ```
 
 Output:
 
 ```
-5
-2 5 1 3 4 3
+7
+1 1 2 2 3 9 4 8 7
 ```
 
 ## Solution
@@ -106,12 +102,9 @@ were adjacent, one universal endpoint suffices. Endpoint and empty
 cases are immediate. The remainder still uses only single trips.
 Thus both greedy choices preserve an optimum.
 
-Sorting costs `O(n log n)` time, and the scan costs `O(n)`. Input and
-the constructed queue use `O(n)` memory.
+With an O(n log n) comparison sort, the algorithm takes O(n log n) time and an O(n) scan; the values and constructed queue occupy O(n). The Java 8 library-sort qualification and complete-input storage are described in the language notes.
 
-In the example the groups are [2], [5, 1], [3], [4], [3], giving five
-trips. One shared trip is unavoidable, since weight 1 is compatible
-with every other value.
+The own example uses [1,1], [2,2], [3], [9], [4], [8], [7]: seven trips. The independent lower-bound criterion below rules out at most one shared trip: for q=1 and i=2, x[4]+x[8]=2+8=10 is not incompatible. The displayed queue uses two shared trips and attains 9−2=7.
 
 Pitfalls:
 
@@ -120,22 +113,25 @@ Pitfalls:
 - the objective is the maximum, not the usual minimum number of trips;
 - duplicate weights must appear with their original multiplicities.
 
-The greedy agrees with a search over all 2 601 556 queues of 4 998 small
-multisets, and with a separate DP on 5003 random cases.
+Independent verification uses a subset/pending-passenger DP that chooses every possible next person on small inputs, and a separate threshold-graph path certificate for large inputs. For sorted values x, the tail after removing 2q smallest has an incompatible Hamiltonian path exactly when x[2q+i]+x[n−i+1]>s for all i up to half the tail (indices here are one-based). The least feasible q gives n−q trips; a failed inequality for q−1 supplies a lower-bound obstruction. This validates the count without repeating the source greedy choices. The reconstructed queue is separately checked by direct boarding simulation and multiset equality.
 
 ## Optimized solutions
 
 Rust retains the sorted two-pointer greedy and its original exchange argument. If the smallest and largest remaining values cannot share the lift, emit them and count two trips; otherwise emit the two smallest and count one. A final employee takes one trip. First run the choices without emitting to obtain the trip count, then repeat the O(n) scan while streaming the queue. This adds one linear scan and removes the separate n-element recovered queue. Fixed input and output buffers use 4096 and 8192 bytes. Values are parsed and formatted as decimal digits. Values and capacity≤10⁹ make a pair sum≤2·10⁹ safe in u32. The only large array is the sorted values; total time O(n log n), storage O(n). All simple programs remain; the other four families reuse admitted bases.
 
-The accepted base implementations [1901_greedy.cpp](1901_greedy.cpp), [1901_greedy.go](1901_greedy.go), [1901_greedy.java](1901_greedy.java), [1901_greedy.py](1901_greedy.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The existing C++, Go, Java and Python bases already provide qualifying implementations and are reused without identical copies. C++/Java pass ordinary rank, Python passes an explicitly different-interpreter family comparison, and Go passes the mandatory one-rival exact-compiler reference comparison below. They do not all use ordinary top-ten/top-15% admission. The Java/Python stars are removed because both have verified passing assessments; simple-source status alone is not the reason.
 
 ## Language notes
 
-These notes describe the simple implementations.
+The five base sources sort once and store a separate recovered queue. Go/Python/Rust also retain whole input bytes/tokens/String: with L input bytes their conservative total space is O(L+n), not merely the queue's O(n). C++/Java stream input and use O(n) working/output storage; Java buffers input in 65536 bytes and builds output text. Compact Rust reads 4096-byte blocks, drops the input wrapper, sorts one Vec<u32>, counts with a no-output scan, then repeats the scan while writing through 8192 bytes. It has no n-element recovered queue and uses O(n) space. Both Rust Accepted times are 0.031 s; memory 2108→588 KB is the observed tradeoff, not a claim of measured time gain.
 
-All versions sort once and buffer the constructed queue. Python uses
-CPython 3.12. Even the sum of two maximum input weights fits a signed
-32-bit integer, while the trip count never exceeds n.
+All weights/capacity ≤10⁹, pair sums ≤2·10⁹ and trips≤100000 fit the source signed-32/u32 types. Compact output reserves 12 bytes before a number: at most one separator, ten digits and a later newline fit. Mid-line flush preserves the next separator; newline resets the first-token state. Final output is explicitly flushed. The input accumulator survives a 4096-byte split and EOF, including decimal leading zeros. All large queue/output fixtures cross buffer boundaries.
+
+The Java row uses [Java 8 Arrays.sort(int[])](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-int:A-), whose implementation note describes dual-pivot quicksort and performance on many datasets, not an unconditional O(n log n) worst-case promise. Its table therefore labels that time typical and gives a conservative O(n²) upper bound. This qualifies the library dependency; the greedy after sorting remains linear. Other comparison-sort ports keep the stated O(n log n) bound. Including scanning adds O(L).
+
+Under the [shared policy](../../RATING_CRITERIA.md), all families use top ten or top 15%, except 1–10 exact-compiler rivals replace ranks with a selected-reference test. Exclude foreign sub-0.015 s results first. Own memory strictly below 1024 KB excludes memory; otherwise compare both metrics. There is no separate first-place language target or 30% improvement waiver.
+
+The complete saved C++ cohort has 26 current rivals: time 1/27, memory 3/27 passes. Java has 21: 1/22 and 3/22 passes. Python has no exact CPython 3.12 rival but five current PyPy 3.10 entries: ordinary family ranks 6/6 time and 1/6 memory pass top ten; this is an explicit different-interpreter comparison, not an exact-compiler sparse override. Their memory values exceed 1024 KB, so both metrics matter. Go has ONE exact rival #10802823 at 0.093 s / 11260 KB. The time allowance is 0.109 s (larger than 15%), memory limit 12949 KB; our 0.046 s / 5640 KB passes both. Descriptive ranks 1/2 do not replace that override. Rust has no current rival and explicitly falls back to one Rust 1.58 entry. Both times rank 1/2 and pass ordinary top ten; the 2108 KB base compares both metrics, while compact 588 KB compares only time. No qualitative exception is used. These are saved positions; every Accepted compiler/ID/time/memory pair and all six source bytes remain unchanged.
 
 ## Solutions
 
@@ -143,16 +139,14 @@ CPython 3.12. Even the sum of two maximum input weights fits a signed
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1901_greedy.cpp](1901_greedy.cpp) | G++ 13.2 x64 | greedy | O(n log n) | AC | 0.031 s | 1200 KB | 11328318 |
-| [1901_greedy.go](1901_greedy.go) | Go 1.14 x64 | greedy | O(n log n) | AC | 0.046 s | 5640 KB | 11291215 |
-| [1901_greedy.java](1901_greedy.java) \* | Java 1.8 | greedy | O(n log n) | AC | 0.125 s | 6444 KB | 11291218 |
-| [1901_greedy.py](1901_greedy.py) \* | Python 3.12 x64 | greedy | O(n log n) | AC | 0.281 s | 11644 KB | 11291216 |
-| [1901_greedy.rs](1901_greedy.rs) | Rust 1.75 x64 | greedy | O(n log n) | AC | 0.031 s | 2108 KB | 11291219 |
+| [1901_greedy.cpp](1901_greedy.cpp) | G++ 13.2 x64 | greedy | O(L + n log n) time; O(n) space | AC | 0.031 s | 1200 KB | 11328318 |
+| [1901_greedy.go](1901_greedy.go) | Go 1.14 x64 | greedy | O(L + n log n) time; O(L + n) total space | AC | 0.046 s | 5640 KB | 11291215 |
+| [1901_greedy.java](1901_greedy.java) | Java 1.8 | greedy | O(L + n log n) typical; O(L + n^2) conservative upper; O(n) space | AC | 0.125 s | 6444 KB | 11291218 |
+| [1901_greedy.py](1901_greedy.py) | Python 3.12 x64 | greedy | O(L + n log n) time; O(L + n) total space | AC | 0.281 s | 11644 KB | 11291216 |
+| [1901_greedy.rs](1901_greedy.rs) | Rust 1.75 x64 | greedy | O(L + n log n) time; O(L + n) total space | AC | 0.031 s | 2108 KB | 11291219 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1901_greedy_optimized.rs](1901_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(n log n) | AC | 0.031 s | 588 KB | 11315515 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1901_greedy_optimized.rs](1901_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(L + n log n) time; O(n) space | AC | 0.031 s | 588 KB | 11315515 |
