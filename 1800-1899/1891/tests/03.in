@@ -1,9 +1,8 @@
 3
-ReadInt() : int
-ReadReal() : real
-SumRealInt(real, int) : real
-4
-auto x = ReadInt()
-auto y = ReadReal()
-real z = SumRealInt(y, x)
-real q = SumRealInt(x, y)
+MakeInt() : int
+MakeText() : string
+Combine(string, int) : real
+3
+auto number = MakeInt()
+auto text = MakeText()
+real result = Combine(number, text)

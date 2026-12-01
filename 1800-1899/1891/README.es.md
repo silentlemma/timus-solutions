@@ -74,20 +74,22 @@ Las salidas se comparan como secuencias de tokens.
 Entrada:
 
 ```
-2
-ReadInt() : int
-IntToReal(int) : real
 3
-auto a = ReadInt()
-auto b = IntToReal(a)
-int c = ReadInt()
+Digit() : int
+Promote(int) : real
+Echo(real) : string
+4
+auto count = Digit()
+real value = Promote(count)
+auto label = Echo(value)
+int saved = Digit()
 ```
 
 Salida:
 
 ```
-a : int
-b : real
+count : int
+label : string
 ```
 
 ### Ejemplo 2
@@ -96,10 +98,10 @@ Entrada:
 
 ```
 1
-ReadInt() : int
+Fresh() : string
 2
-int x = ReadInt()
-int x = ReadInt()
+auto item = Fresh()
+int item = Missing(later)
 ```
 
 Salida:
@@ -114,20 +116,19 @@ Entrada:
 
 ```
 3
-ReadInt() : int
-ReadReal() : real
-SumRealInt(real, int) : real
-4
-auto x = ReadInt()
-auto y = ReadReal()
-real z = SumRealInt(y, x)
-real q = SumRealInt(x, y)
+MakeInt() : int
+MakeText() : string
+Combine(string, int) : real
+3
+auto number = MakeInt()
+auto text = MakeText()
+real result = Combine(number, text)
 ```
 
 Salida:
 
 ```
-Error on line 4: No such function
+Error on line 3: No such function
 ```
 
 ## Solución
@@ -161,12 +162,7 @@ Sea L la longitud total de la entrada. Con tablas hash, el análisis,
 la construcción de firmas y las búsquedas cuestan `O(L)` esperado,
 con memoria `O(L)`.
 
-En el primer ejemplo, `a` obtiene el tipo `int` y `b` el tipo `real`;
-la declaración explícita de `c` no aparece en la salida. El segundo
-ejemplo vuelve a declarar `x` en la línea de declaración 2. En el tercero,
-`SumRealInt(y, x)` coincide con `(real, int)`, pero `(int, real)` en la
-línea 4 no coincide. Aunque los tipos de `x` e `y` se infirieron antes,
-no se imprimen porque el programa contiene un error.
+En el primer ejemplo propio count es int y label string; se omiten value y saved explícitos. En el segundo se repite item en línea 2: Double declaration prevalece sobre argumento y función desconocidos. En el tercero Combine requiere (string, int), pero recibe (int, string); el error de línea 3 suprime también ambos tipos anteriores.
 
 Trampas:
 
@@ -178,26 +174,27 @@ Trampas:
 - no convertir `int` a `real` implícitamente;
 - son válidas las funciones sin argumentos y la salida vacía de un programa correcto.
 
-Las respuestas coinciden con un intérprete aparte de las reglas en 237
-casos que cubren programas válidos y los cuatro tipos de error.
+La verificación independiente analiza gramática con puntuación y coincidencia completa para construir AST, recorre listas de funciones/variables y elige el error prioritario entre las infracciones encontradas. No usa firmas empaquetadas ni claves hash de firma. Cubre alternativas finales con nombres conocidos/desconocidos/autorreferencia/duplicación, orden y cantidad de argumentos, mayúsculas, salida vacía, nombres máximos, colisiones y errores tras auto anteriores.
 
 ## Soluciones optimizadas
 
-Se codifica cada tipo de argumento en dos bits y se busca la sobrecarga por el nombre de la función y la firma empaquetada. Los identificadores se leen directamente de cada línea y se conserva el orden de comprobación de errores.
+Solo C++, Go y Rust optimizados codifican argumentos en dos bits. Códigos no nulos 1/2/3 conservan orden y aridad; diez argumentos ocupan como máximo 20 bits. Vacío vale cero. El retorno se guarda aparte y no elige sobrecarga. C++ lee identificadores string_view de cada línea, conserva nombre string y usa mapa anidado para código de argumentos.
 
-El envío 11317599 en C++ tardó 0.015 s y usó 444 KB. La versión sencilla tardó 0.015 s y usó 512 KB.
+Go codifica exactamente cada nombre en dos uint64; Rust en un u128. Cada letra es dígito no nulo de seis bits 1..52, veinte letras ocupan hasta 120 bits, distinguiendo longitud, mayúsculas y prefijos. Funciones y variables tienen tablas separadas. Se comparan claves completas al sondear: colisión de hash no iguala nombres. Cada tabla Go tiene 256 casillas y Rust 128, con hasta 100 entradas: siempre queda alguna vacía. Argumentos caben en uint32/u32. Tipo cero señala casilla vacía; auto adquiere tipo concreto antes de insertarse.
 
-Go codifica cada nombre sin pérdidas en dos palabras y resuelve declaraciones y sobrecargas con tablas hash de tamaño fijo. Go 1.14 x64, envío 11322931. Tiempo 0,015 → 0,031 s, memoria 1300 → 332 KB.
+Python en cambio lee líneas de bytes, traduce puntuación a espacios y usa tuplas de cadenas de bytes: nombre y tipos de argumentos. No usa argumentos de dos bits ni identificadores empaquetados. Python sencillo divide toda entrada mediante expresión regular y usa tuplas de strings. Todas las versiones respetan prioridad de errores y aplazan la salida inferida hasta el éxito total.
 
-Rust codifica cada identificador exactamente en 128 bits y usa tablas hash de capacidad fija para variables y sobrecargas. Rust 1.75 x64, envío 11323109. Tiempo 0,031 → 0,046 s, memoria 480 → 212 KB.
+C++ #11317599: 0.015 s / 444 KB, base #11321281: 0.015 s / 512 KB, tiempo mostrado empatado y menos memoria. Go #11322931: 0.031 s / 332 KB frente a #11322077: 0.015 s / 1300 KB; Rust #11323109: 0.046 s / 212 KB frente a #11322078: 0.031 s / 480 KB. Compactas Go/Rust ahorran memoria pero muestran más tiempo: no son mejoras temporales medidas. Python #11322360: 0.078 s / 576 KB frente a #11321164: 0.093 s / 652 KB; un tick observado no demuestra aceleración causal estable. Se conservan bases significativas, incluida única Java #11321204. Cada par procede de su propia ejecución Accepted.
 
-**Envíos de las versiones sencillas en Timus**
+## Notas por lenguaje
 
-G++ 13.2 x64 №11321281 · Java 1.8 №11321204 · Python 3.12 x64 №11321164 · Go 1.14 x64 №11322077 · Rust 1.75 x64 №11322078.
+Sean L los bytes de entrada, f/n cabeceras/declaraciones, M línea más larga y U bytes de salida inferida acumulada. Los mapas hash habituales dan tiempo esperado O(L) con nombres/diez argumentos acotados; no garantía constante del hash en peor caso. Cota común conservadora de espacio O(L). Python/Rust básicos retienen entrada completa; C++/Go/Java y Python rápido procesan líneas con mapas y respuesta: O(f+n+M+U) bajo los límites de identificadores y argumentos.
 
-Python sustituye la puntuación por espacios en cada cadena de bytes y usa tuplas con el nombre y los tipos de los argumentos como claves de sobrecarga.
+Go/Rust fijos usan sondeo lineal determinista, no garantía aleatoria. Con T casillas (256/128), peor tiempo O(L+(f+n)T), absorbiendo hasta diez búsquedas de argumento por declaración. Espacio O(T+M+U) y búferes fijos, sin guardar toda entrada. Go lee syscall de 4096 bytes y reintenta EINTR; su búfer inicial de línea de 512 bytes puede crecer mediante append. Rust usa BufRead bloqueado/read_until y Vec inicialmente de 512 bytes. Con espacios prescritos una declaración ocupa hasta 370 caracteres antes del salto. Ambos búferes inferidos caben 100·(20+3+6+1)=3000 bytes. Go avanza escrituras parciales y reintenta EINTR; Rust escribe solo prefijo usado del Cursor al éxito. Ante error tardío Go reinicia prefijo y Rust no lo escribe. Las pruebas llenan 3000 bytes, fuerzan 100 claves de 20 letras al mismo slot y fallan aparte en declaración 100 tras 99 auto. Identificadores cruzan límites de 4096/8192 bytes sin espacios ajenos a la gramática válida.
 
-El envío 11322360 en Python tardó 0.078 s y usó 576 KB. La versión sencilla tardó 0.093 s y usó 652 KB.
+Los [criterios comunes](../../RATING_CRITERIA.md) comparan solo tiempo estrictamente bajo 1024 KB, ambas métricas en otro caso. Grupos exactos de 1–10 sustituyen puestos por rival seleccionado y tolerancia temporal prescrita. C++ tiene 16 actuales tras excluir cuatro resultados bajo 0.015 s: ambos tiempos 1/17 pasan. Java nueve exactos: tercero #6682630 a 0.124 s / 1948 KB permite 0.14260 s / 2240.20 KB; propio 0.109 s / 1224 KB pasa ambas. Python tiene cuatro CPython exactos entre siete familiares actuales: tercero #10889211 a 0.093 s / 800 KB permite 0.109 s, ambos 0.093/0.078 pasan solo tiempo. Rust sin actuales, fallback explícito a uno Rust 1.45; ambos tiempos 2/2 pasan top diez ordinario, sin comparar memoria bajo 1024 KB.
+
+La caché familiar completa Go no contiene rivales elegibles: objetivo numérico compacto desconocido, no fallo medido. Se mantiene asterisco previo y se explica incertidumbre. Go básico intacto y referencia C++ Accepted apoyan revisión cualitativa individual en libro privado, cubriendo lenguaje sin asignar puestos numéricos a Go ni exención por mejora del 30%. Se conserva aparte procedencia anterior de lote asistido por modelo. Son instantáneas guardadas, no consulta nueva; bytes fuente y pares de métricas/IDs Accepted intactos.
 
 ## Soluciones
 
@@ -205,19 +202,19 @@ El envío 11322360 en Python tardó 0.078 s y usó 576 KB. La versión sencilla 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1891_parsing.cpp](1891_parsing.cpp) | G++ 13.2 x64 | parsing | O(L) | AC | 0.015 s | 512 KB | 11321281 |
-| [1891_parsing.go](1891_parsing.go) | Go 1.14 x64 | parsing | O(L) | AC | 0.015 s | 1300 KB | 11322077 |
-| [1891_parsing.java](1891_parsing.java) | Java 1.8 | parsing | O(L) | AC | 0.109 s | 1224 KB | 11321204 |
-| [1891_parsing.py](1891_parsing.py) | Python 3.12 x64 | parsing | O(L) | AC | 0.093 s | 652 KB | 11321164 |
-| [1891_parsing.rs](1891_parsing.rs) | Rust 1.75 x64 | parsing | O(L) | AC | 0.031 s | 480 KB | 11322078 |
+| [1891_parsing.cpp](1891_parsing.cpp) | G++ 13.2 x64 | parsing | O(L) expected time; O(L) space | AC | 0.015 s | 512 KB | 11321281 |
+| [1891_parsing.go](1891_parsing.go) | Go 1.14 x64 | parsing | O(L) expected time; O(L) space | AC | 0.015 s | 1300 KB | 11322077 |
+| [1891_parsing.java](1891_parsing.java) | Java 1.8 | parsing | O(L) expected time; O(L) space | AC | 0.109 s | 1224 KB | 11321204 |
+| [1891_parsing.py](1891_parsing.py) | Python 3.12 x64 | parsing | O(L) expected time; O(L) space | AC | 0.093 s | 652 KB | 11321164 |
+| [1891_parsing.rs](1891_parsing.rs) | Rust 1.75 x64 | parsing | O(L) expected time; O(L) space | AC | 0.031 s | 480 KB | 11322078 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1891_parsing_optimized.cpp](1891_parsing_optimized.cpp) | G++ 13.2 x64 | parsing | O(L) | AC | 0.015 s | 444 KB | 11317599 |
-| [1891_parsing_optimized.go](1891_parsing_optimized.go) \* | Go 1.14 x64 | parsing | O(L) | AC | 0.031 s | 332 KB | 11322931 |
-| [1891_parsing_optimized.rs](1891_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(L) | AC | 0.046 s | 212 KB | 11323109 |
-| [1891_parsing_optimized.py](1891_parsing_optimized.py) | Python 3.12 x64 | parsing | O(L) | AC | 0.078 s | 576 KB | 11322360 |
+| [1891_parsing_optimized.cpp](1891_parsing_optimized.cpp) | G++ 13.2 x64 | parsing | O(L) expected time; O(L) space | AC | 0.015 s | 444 KB | 11317599 |
+| [1891_parsing_optimized.go](1891_parsing_optimized.go) \* | Go 1.14 x64 | parsing | O(L + (f + n) T) worst time; O(T + M + U) space | AC | 0.031 s | 332 KB | 11322931 |
+| [1891_parsing_optimized.rs](1891_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(L + (f + n) T) worst time; O(T + M + U) space | AC | 0.046 s | 212 KB | 11323109 |
+| [1891_parsing_optimized.py](1891_parsing_optimized.py) | Python 3.12 x64 | parsing | O(L) expected time; O(L) space | AC | 0.078 s | 576 KB | 11322360 |
 
-\* Las soluciones marcadas aún pueden mejorar en la clasificación objetivo.
+\* Go: Accepted, pero sin rivales elegibles no se establece ranking numérico. La marca existente indica desconocimiento, no fallo medido; cobertura cualitativa usa la base intacta revisada aparte.

@@ -1,7 +1,9 @@
-2
-ReadInt() : int
-IntToReal(int) : real
 3
-auto a = ReadInt()
-auto b = IntToReal(a)
-int c = ReadInt()
+Digit() : int
+Promote(int) : real
+Echo(real) : string
+4
+auto count = Digit()
+real value = Promote(count)
+auto label = Echo(value)
+int saved = Digit()

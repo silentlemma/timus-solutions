@@ -1,5 +1,5 @@
 1
-ReadInt() : int
+Fresh() : string
 2
-int x = ReadInt()
-int x = ReadInt()
+auto item = Fresh()
+int item = Missing(later)

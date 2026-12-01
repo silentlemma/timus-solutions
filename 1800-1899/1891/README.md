@@ -68,20 +68,22 @@ Outputs are compared token by token.
 Input:
 
 ```
-2
-ReadInt() : int
-IntToReal(int) : real
 3
-auto a = ReadInt()
-auto b = IntToReal(a)
-int c = ReadInt()
+Digit() : int
+Promote(int) : real
+Echo(real) : string
+4
+auto count = Digit()
+real value = Promote(count)
+auto label = Echo(value)
+int saved = Digit()
 ```
 
 Output:
 
 ```
-a : int
-b : real
+count : int
+label : string
 ```
 
 ### Example 2
@@ -90,10 +92,10 @@ Input:
 
 ```
 1
-ReadInt() : int
+Fresh() : string
 2
-int x = ReadInt()
-int x = ReadInt()
+auto item = Fresh()
+int item = Missing(later)
 ```
 
 Output:
@@ -108,20 +110,19 @@ Input:
 
 ```
 3
-ReadInt() : int
-ReadReal() : real
-SumRealInt(real, int) : real
-4
-auto x = ReadInt()
-auto y = ReadReal()
-real z = SumRealInt(y, x)
-real q = SumRealInt(x, y)
+MakeInt() : int
+MakeText() : string
+Combine(string, int) : real
+3
+auto number = MakeInt()
+auto text = MakeText()
+real result = Combine(number, text)
 ```
 
 Output:
 
 ```
-Error on line 4: No such function
+Error on line 3: No such function
 ```
 
 ## Solution
@@ -154,12 +155,7 @@ error on the earliest erroneous line.
 Let L be the total input length. With hash maps, parsing, signature
 construction and lookup take `O(L)` expected time, with `O(L)` memory.
 
-In the first example, `a` becomes `int` and `b` becomes `real`; the
-explicit declaration of `c` is omitted from the output. The second
-example redeclares `x` on declaration line 2. In the third example,
-`SumRealInt(y, x)` matches `(real, int)`, but `(int, real)` on line 4
-does not. Although `x` and `y` were inferred earlier, their types must
-not be printed because the program contains an error.
+In the first own example, count is inferred as int and label as string; the explicit value and saved are omitted. In the second, item is declared twice on line 2, so Double declaration wins even though the argument and function are also unknown. In the third, Combine expects (string, int), not (int, string); the error on line 3 suppresses both earlier inferred types.
 
 Pitfalls:
 
@@ -171,26 +167,27 @@ Pitfalls:
 - do not convert `int` to `real` implicitly;
 - zero-argument functions and empty successful output are both valid.
 
-The answers agree with a separate interpreter of the rules on 237 cases
-covering valid programs and all four kinds of errors.
+Independent verification parses an anchored punctuation-aware grammar into an AST, scans function and variable lists linearly, and selects the highest-priority error after establishing the possible violations. It uses no packed signatures or signature hash keys. Probes cover all final-declaration alternatives over known, unknown, self and duplicate variables, argument order/count, case-sensitive names, empty output, maximum identifiers, colliding table slots and a late error after earlier auto declarations.
 
 ## Optimized solutions
 
-Encode each argument type in two bits and use the packed signature with the function name to find its overload. Read identifiers directly from each line and preserve the original error order.
+Only optimized C++, Go and Rust encode argument types in two bits. Codes 1/2/3 are nonzero, so concatenation preserves both order and arity; up to ten arguments occupy at most 20 bits. Empty arguments have code zero. Return type is kept separately and never participates in overload selection. C++ reads string_view identifiers from each line, keeps the name as a string and uses a nested map for its packed argument code.
 
-C++ submission 11317599 took 0.015 s and used 444 KB. The simple version took 0.015 s and used 512 KB.
+Go packs each case-sensitive name into two uint64 words, Rust into one u128. A letter uses a nonzero six-bit digit (1..52); twenty letters occupy at most 120 bits, so both encodings are exact and distinguish length, case and prefixes. Each has separate fixed tables for functions and variables. Exact encoded keys are compared while probing: a hash collision does not equate names. Go has 256 slots per table, Rust 128; each stores at most 100 entries, so an empty slot always exists. Two-bit argument codes fit uint32/u32. The type-zero sentinel means empty, not a stored auto type: successful auto declarations acquire a concrete type before insertion.
 
-Go packs each name exactly into two words and resolves declarations and overloads with fixed hash tables. Go 1.14 x64, submission 11322931. Time 0.015 → 0.031 s, memory 1300 → 332 KB.
+Python instead streams byte lines, translates punctuation to spaces, and stores byte-string tuple keys (function name followed by argument types). It does not use the two-bit argument encoding or packed identifiers. The simple Python version uses regular-expression tokens from the entire input and string tuple keys. All versions preserve the semantic error order and delay inferred output until complete success.
 
-Rust encodes identifiers exactly in 128 bits and uses fixed hash tables for variables and overloads. Rust 1.75 x64, submission 11323109. Time 0.031 → 0.046 s, memory 480 → 212 KB.
+C++ #11317599 is 0.015 s / 444 KB versus simple #11321281 at 0.015 s / 512 KB: tied displayed time, less memory. Go #11322931 is 0.031 s / 332 KB versus #11322077 at 0.015 s / 1300 KB; Rust #11323109 is 0.046 s / 212 KB versus #11322078 at 0.031 s / 480 KB. These compact Go/Rust runs use less memory but have higher displayed times, so do not call them measured time improvements. Python #11322360 is 0.078 s / 576 KB versus #11321164 at 0.093 s / 652 KB; one observed clock step does not prove a stable causal speedup. Meaningful simple sources remain, including the single Java implementation #11321204. Every pair is from its own Accepted run.
 
-**Timus submissions for the simple versions**
+## Language notes
 
-G++ 13.2 x64 №11321281 · Java 1.8 №11321204 · Python 3.12 x64 №11321164 · Go 1.14 x64 №11322077 · Rust 1.75 x64 №11322078.
+Let L be total input bytes, f/n header/declaration counts, M the longest line and U buffered inferred-output bytes. Standard hash-map versions take expected O(L) time with bounded names/ten arguments; the worst-case hash cost is not claimed constant. A common conservative space bound is O(L). More specifically, basic Python and Rust retain the complete input, while C++/Go/Java and optimized Python process lines with maps and inferred output, O(f+n+M+U) under the identifier/argument bounds.
 
-Python replaces punctuation with spaces in each byte string and uses tuples of names and argument types as overload keys.
+Fixed Go/Rust tables are deterministic linear probing, not randomized expected-cost guarantees. With T slots (256/128), a worst-case bound is O(L+(f+n)T), absorbing at most ten argument lookups per declaration. Their space is O(T+M+U) plus fixed I/O buffers; the whole input is not retained. Go uses 4096-byte syscall reads and retries EINTR; its 512-byte initial line buffer can grow with append. Rust uses locked BufRead/read_until and an initial 512-byte Vec. With the prescribed spacing a declaration is at most 370 characters before newline, within that initial capacity. Both inferred-output buffers hold 100·(20+3+6+1)=3000 bytes. Go advances partial writes and retries EINTR; Rust writes the used Cursor prefix only on success. A later error emits only its error, with Go resetting its buffered prefix and Rust leaving it unwritten. Tests fill all 3000 bytes and force 100 colliding 20-letter keys in each table, then separately fail on declaration 100 after 99 inferred lines. Identifiers cross 4096/8192-byte input boundaries without inventing spacing outside the valid grammar.
 
-Python submission 11322360 took 0.078 s and used 576 KB. The simple version took 0.093 s and used 652 KB.
+The [shared criteria](../../RATING_CRITERIA.md) compare time only below 1024 KB, both metrics otherwise; exact-compiler groups of 1–10 override ordinary rank with the selected rival plus the prescribed time allowance. C++ has 16 eligible current rivals after excluding four sub-0.015 s records: both times rank 1/17 and pass. Java has nine exact rivals; third #6682630 at 0.124 s / 1948 KB permits 0.14260 s / 2240.20 KB, so 0.109 s / 1224 KB passes both. Python has four exact CPython rivals among seven current-family entries: third #10889211 at 0.093 s / 800 KB permits 0.109 s, so both 0.093 and 0.078 pass time only. Rust has no current rival and explicitly falls back to one Rust 1.45 entry; both time places 2/2 pass ordinary top ten, with memory below 1024 KB excluded.
+
+The complete Go family cache contains no eligible rivals: the compact source's numerical target is unknown, not a measured failure. Preserve its existing asterisk and explain that uncertainty. The unchanged simple Go and Accepted C++ reference support an individual qualitative review in the private ledger; this covers the language without assigning either Go source a numerical rank or using a 30% improvement waiver. Previous model-assisted batch provenance is retained separately. These are saved snapshots, not live positions; no source or Accepted metric/ID pair changed.
 
 ## Solutions
 
@@ -198,19 +195,19 @@ Python submission 11322360 took 0.078 s and used 576 KB. The simple version took
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
-| [1891_parsing.cpp](1891_parsing.cpp) | G++ 13.2 x64 | parsing | O(L) | AC | 0.015 s | 512 KB | 11321281 |
-| [1891_parsing.go](1891_parsing.go) | Go 1.14 x64 | parsing | O(L) | AC | 0.015 s | 1300 KB | 11322077 |
-| [1891_parsing.java](1891_parsing.java) | Java 1.8 | parsing | O(L) | AC | 0.109 s | 1224 KB | 11321204 |
-| [1891_parsing.py](1891_parsing.py) | Python 3.12 x64 | parsing | O(L) | AC | 0.093 s | 652 KB | 11321164 |
-| [1891_parsing.rs](1891_parsing.rs) | Rust 1.75 x64 | parsing | O(L) | AC | 0.031 s | 480 KB | 11322078 |
+| [1891_parsing.cpp](1891_parsing.cpp) | G++ 13.2 x64 | parsing | O(L) expected time; O(L) space | AC | 0.015 s | 512 KB | 11321281 |
+| [1891_parsing.go](1891_parsing.go) | Go 1.14 x64 | parsing | O(L) expected time; O(L) space | AC | 0.015 s | 1300 KB | 11322077 |
+| [1891_parsing.java](1891_parsing.java) | Java 1.8 | parsing | O(L) expected time; O(L) space | AC | 0.109 s | 1224 KB | 11321204 |
+| [1891_parsing.py](1891_parsing.py) | Python 3.12 x64 | parsing | O(L) expected time; O(L) space | AC | 0.093 s | 652 KB | 11321164 |
+| [1891_parsing.rs](1891_parsing.rs) | Rust 1.75 x64 | parsing | O(L) expected time; O(L) space | AC | 0.031 s | 480 KB | 11322078 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
-| [1891_parsing_optimized.cpp](1891_parsing_optimized.cpp) | G++ 13.2 x64 | parsing | O(L) | AC | 0.015 s | 444 KB | 11317599 |
-| [1891_parsing_optimized.go](1891_parsing_optimized.go) \* | Go 1.14 x64 | parsing | O(L) | AC | 0.031 s | 332 KB | 11322931 |
-| [1891_parsing_optimized.rs](1891_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(L) | AC | 0.046 s | 212 KB | 11323109 |
-| [1891_parsing_optimized.py](1891_parsing_optimized.py) | Python 3.12 x64 | parsing | O(L) | AC | 0.078 s | 576 KB | 11322360 |
+| [1891_parsing_optimized.cpp](1891_parsing_optimized.cpp) | G++ 13.2 x64 | parsing | O(L) expected time; O(L) space | AC | 0.015 s | 444 KB | 11317599 |
+| [1891_parsing_optimized.go](1891_parsing_optimized.go) \* | Go 1.14 x64 | parsing | O(L + (f + n) T) worst time; O(T + M + U) space | AC | 0.031 s | 332 KB | 11322931 |
+| [1891_parsing_optimized.rs](1891_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(L + (f + n) T) worst time; O(T + M + U) space | AC | 0.046 s | 212 KB | 11323109 |
+| [1891_parsing_optimized.py](1891_parsing_optimized.py) | Python 3.12 x64 | parsing | O(L) expected time; O(L) space | AC | 0.078 s | 576 KB | 11322360 |
 
-\* The marked solutions can improve their target rankings.
+\* Go: Accepted, but no eligible rivals establish a numerical rating. The existing marker records that unknown state, not a measured failure; qualitative coverage uses the separately reviewed unchanged basic source.

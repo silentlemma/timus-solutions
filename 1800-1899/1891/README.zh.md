@@ -60,20 +60,22 @@
 输入：
 
 ```
-2
-ReadInt() : int
-IntToReal(int) : real
 3
-auto a = ReadInt()
-auto b = IntToReal(a)
-int c = ReadInt()
+Digit() : int
+Promote(int) : real
+Echo(real) : string
+4
+auto count = Digit()
+real value = Promote(count)
+auto label = Echo(value)
+int saved = Digit()
 ```
 
 输出：
 
 ```
-a : int
-b : real
+count : int
+label : string
 ```
 
 ### 样例 2
@@ -82,10 +84,10 @@ b : real
 
 ```
 1
-ReadInt() : int
+Fresh() : string
 2
-int x = ReadInt()
-int x = ReadInt()
+auto item = Fresh()
+int item = Missing(later)
 ```
 
 输出：
@@ -100,20 +102,19 @@ Error on line 2: Double declaration
 
 ```
 3
-ReadInt() : int
-ReadReal() : real
-SumRealInt(real, int) : real
-4
-auto x = ReadInt()
-auto y = ReadReal()
-real z = SumRealInt(y, x)
-real q = SumRealInt(x, y)
+MakeInt() : int
+MakeText() : string
+Combine(string, int) : real
+3
+auto number = MakeInt()
+auto text = MakeText()
+real result = Combine(number, text)
 ```
 
 输出：
 
 ```
-Error on line 4: No such function
+Error on line 3: No such function
 ```
 
 ## 解法
@@ -139,10 +140,7 @@ Error on line 4: No such function
 设 L 为输入总长度。使用哈希表时，解析、构造签名和查找的期望时间
 为 `O(L)`，空间为 `O(L)`。
 
-第一个样例中，`a` 的类型为 `int`，`b` 的类型为 `real`，显式声明的
-`c` 不输出。第二个样例在第 2 个声明中重复声明了 `x`。第三个样例中，
-`SumRealInt(y, x)` 匹配 `(real, int)`，但第 4 行的 `(int, real)`
-不匹配。虽然此前已推断 `x` 和 `y` 的类型，但程序有错误，不能输出它们。
+第一个自编例推断 count 为 int、label 为 string，显式的 value、saved 不输出。第二例第 2 行重复声明 item，Double declaration 优先于未知实参及未知函数。第三例 Combine 要求 (string, int)，却传入 (int, string)，第 3 行报错，之前两个推断类型也不输出。
 
 注意事项：
 
@@ -154,25 +152,27 @@ Error on line 4: No such function
 - 不要把 `int` 隐式转换为 `real`；
 - 无参数函数以及正确程序的空输出都是合法情况。
 
-在 237 个测试上，答案与按规则单独编写的解释器一致，测试涵盖合法程序和全部四种错误。
+独立验证用保留标点的锚定语法生成 AST，线性搜索函数/变量列表，确定可能错误后按优先级选取。判定器不使用打包签名或签名哈希键。覆盖最后一条声明的已知/未知/自身/重复名字、参数顺序/数量、大小写、空输出、最长名字、槽冲突及若干 auto 后的错误。
 
 ## 优化解法
 
-每个参数类型用两位编码，通过函数名和打包的签名查找重载。直接从每一行读取标识符，并保持原有的错误检查顺序。
+只有优化 C++、Go、Rust 将参数类型编码为两位。非零代码 1/2/3 保留顺序及长度，最多十参数占 20 位，空参数为零。返回类型另存，不用于重载选择。C++ 从当前行读取 string_view 名字，名字仍用字符串，参数编码放在嵌套映射中。
 
-C++ 提交 11317599 耗时 0.015 秒，使用 444 KB。简单版本耗时 0.015 s，使用 512 KB。
+Go 把名字精确装入两个 uint64，Rust 装入一个 u128。每字母是非零六位数字 1..52，二十字母最多 120 位，区分长度、大小写、前缀。函数和变量各有独立固定表，探测时比较完整键，哈希碰撞不等于名字相等。Go 每表 256 槽，Rust 128，最多 100 条，必有空槽。参数编码适合 uint32/u32。类型零为空槽；成功 auto 先取得具体类型再插入，不保存 auto 类型。
 
-Go 把每个名字无损地编码为两个机器字，并用定长哈希表处理声明和重载。 Go 1.14 x64（提交 11322931）的运行时间从 0.015 秒变为 0.031 秒，内存从 1300 KB 变为 332 KB。
+Python 则逐行读字节串，标点翻译为空格，以函数名及参数类型的字节串元组为键，不使用两位参数编码或打包名字。基础 Python 对全部输入用正则分词，键为字符串元组。所有版本保留错误优先级，并仅在全程序成功后输出推断列表。
 
-Rust 将标识符精确编码为 128 位整数，并用固定容量的哈希表查找变量和重载。 Rust 1.75 x64（提交 11323109）的运行时间从 0.031 秒变为 0.046 秒，内存从 480 KB 变为 212 KB。
+C++ #11317599 为 0.015 s / 444 KB，基础 #11321281 为 0.015 s / 512 KB：显示时间相同，内存更少。Go #11322931 为 0.031 s / 332 KB，基础 #11322077 为 0.015 s / 1300 KB；Rust #11323109 为 0.046 s / 212 KB，基础 #11322078 为 0.031 s / 480 KB。紧凑 Go/Rust 内存下降，但显示时间上升，不能称为实测时间加速。Python #11322360 为 0.078 s / 576 KB，基础 #11321164 为 0.093 s / 652 KB；一次时钟步长差异不证明稳定因果加速。保留有意义的基础版本，包括唯一 Java #11321204。每对指标来自各自同一次 Accepted。
 
-**简单版本的 Timus 提交记录**
+## 各语言说明
 
-G++ 13.2 x64 №11321281 · Java 1.8 №11321204 · Python 3.12 x64 №11321164 · Go 1.14 x64 №11322077 · Rust 1.75 x64 №11322078.
+设 L 为输入字节数，f/n 为函数/声明数，M 为最长行，U 为延迟输出字节数。名字/十参数有界时普通哈希版本期望 O(L)，不保证哈希最坏常数。统一保守空间 O(L)。基础 Python、Rust 保留全输入；C++/Go/Java 和优化 Python 逐行处理，存映射及输出，在名字/参数边界下占 O(f+n+M+U)。
 
-Python 将每行字节串中的标点替换为空格，并用函数名和参数类型组成的元组查找重载。
+固定 Go/Rust 是确定性的线性探测，不是随机期望保证。设槽数 T（256/128），最坏时间 O(L+(f+n)T)，每声明最多十次实参查找计入常数。空间 O(T+M+U) 加固定 I/O 缓冲，不保存全部输入。Go 用 4096 字节 syscall 读取并重试 EINTR，初始 512 字节行缓冲可 append 扩大。Rust 用锁定 BufRead/read_until、初始 512 容量 Vec。规定空格下每声明换行前最多 370 字符。两者输出容量为 100·(20+3+6+1)=3000 字节。Go 部分写入后前移并重试 EINTR，Rust 成功才写 Cursor 使用的前缀。后续错误只输出错误：Go 重置前缀，Rust 不发送暂存结果。测试填满 3000 字节，制造 100 个同槽的 20 字母键，并在另例第 100 行错误前保留 99 条 auto；标识符跨 4096/8192 输入边界，未引入不合法空格。
 
-Python 提交 11322360 耗时 0.078 秒，使用 576 KB。简单版本耗时 0.093 s，使用 652 KB。
+[统一标准](../../RATING_CRITERIA.md)：本方严格低于 1024 KB 只比时间，否则两项；精确 1–10 小组使用选定参考及规定时间容差，替代普通排名。C++ 排除四条低于 0.015 s 后有 16 当前对手，两版时间 1/17 通过。Java 九条精确对手，第三 #6682630 为 0.124 s / 1948 KB，允许 0.14260 s / 2240.20 KB，本方 0.109 s / 1224 KB 两项通过。Python 七条当前族内有四条精确 CPython，第三 #10889211 为 0.093 s / 800 KB，限 0.109 s，两版 0.093/0.078 只比时间都过。Rust 无当前对手，明确回退一条 Rust 1.45，两版时间 2/2 按普通前十通过，不比较低于 1024 KB 的内存。
+
+Go 完整族缓存没有合格对手：紧凑版数值排名未知，并非实测失败。保留原星号并解释未知状态。未变基础 Go 和 Accepted C++ 参考支持私有账本中的逐份人工定性复核，覆盖语言但不给任一 Go 虚构名次，也不用 30% 改进豁免。此前模型辅助批次的来源另保留。均为保存快照，非新实时查询；源字节及 Accepted 指标/ID 配对未改。
 
 ## 解答
 
@@ -180,19 +180,19 @@ Python 提交 11322360 耗时 0.078 秒，使用 576 KB。简单版本耗时 0.0
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1891_parsing.cpp](1891_parsing.cpp) | G++ 13.2 x64 | parsing | O(L) | AC | 0.015 s | 512 KB | 11321281 |
-| [1891_parsing.go](1891_parsing.go) | Go 1.14 x64 | parsing | O(L) | AC | 0.015 s | 1300 KB | 11322077 |
-| [1891_parsing.java](1891_parsing.java) | Java 1.8 | parsing | O(L) | AC | 0.109 s | 1224 KB | 11321204 |
-| [1891_parsing.py](1891_parsing.py) | Python 3.12 x64 | parsing | O(L) | AC | 0.093 s | 652 KB | 11321164 |
-| [1891_parsing.rs](1891_parsing.rs) | Rust 1.75 x64 | parsing | O(L) | AC | 0.031 s | 480 KB | 11322078 |
+| [1891_parsing.cpp](1891_parsing.cpp) | G++ 13.2 x64 | parsing | O(L) expected time; O(L) space | AC | 0.015 s | 512 KB | 11321281 |
+| [1891_parsing.go](1891_parsing.go) | Go 1.14 x64 | parsing | O(L) expected time; O(L) space | AC | 0.015 s | 1300 KB | 11322077 |
+| [1891_parsing.java](1891_parsing.java) | Java 1.8 | parsing | O(L) expected time; O(L) space | AC | 0.109 s | 1224 KB | 11321204 |
+| [1891_parsing.py](1891_parsing.py) | Python 3.12 x64 | parsing | O(L) expected time; O(L) space | AC | 0.093 s | 652 KB | 11321164 |
+| [1891_parsing.rs](1891_parsing.rs) | Rust 1.75 x64 | parsing | O(L) expected time; O(L) space | AC | 0.031 s | 480 KB | 11322078 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1891_parsing_optimized.cpp](1891_parsing_optimized.cpp) | G++ 13.2 x64 | parsing | O(L) | AC | 0.015 s | 444 KB | 11317599 |
-| [1891_parsing_optimized.go](1891_parsing_optimized.go) \* | Go 1.14 x64 | parsing | O(L) | AC | 0.031 s | 332 KB | 11322931 |
-| [1891_parsing_optimized.rs](1891_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(L) | AC | 0.046 s | 212 KB | 11323109 |
-| [1891_parsing_optimized.py](1891_parsing_optimized.py) | Python 3.12 x64 | parsing | O(L) | AC | 0.078 s | 576 KB | 11322360 |
+| [1891_parsing_optimized.cpp](1891_parsing_optimized.cpp) | G++ 13.2 x64 | parsing | O(L) expected time; O(L) space | AC | 0.015 s | 444 KB | 11317599 |
+| [1891_parsing_optimized.go](1891_parsing_optimized.go) \* | Go 1.14 x64 | parsing | O(L + (f + n) T) worst time; O(T + M + U) space | AC | 0.031 s | 332 KB | 11322931 |
+| [1891_parsing_optimized.rs](1891_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(L + (f + n) T) worst time; O(T + M + U) space | AC | 0.046 s | 212 KB | 11323109 |
+| [1891_parsing_optimized.py](1891_parsing_optimized.py) | Python 3.12 x64 | parsing | O(L) expected time; O(L) space | AC | 0.078 s | 576 KB | 11322360 |
 
-\* 带星号的解法尚未达到目标排名，仍可优化。
+\* Go：Accepted，但没有合格对手建立数值排名。保留星号表示未知，不是实测失败；定性覆盖使用另行复核的未变基础源码。
