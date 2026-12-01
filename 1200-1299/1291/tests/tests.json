@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1291_bfs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a small tree with signs alternating by depth" },
+    { "name": "01", "example": true, "note": "own example: one-sided path, interior drive, reduced fractions and an idle gear" },
     { "name": "02", "note": "a single gear" },
     { "name": "03", "note": "gears outside the driven tree stand still: 0/1" },
     { "name": "04", "note": "every link listed at one end only" },

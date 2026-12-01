@@ -8,7 +8,7 @@ Problema original de Pavel Egorov, de la Novena Competición Abierta por Equipos
 
 ## Tarea
 
-N ≤ 1000 engranajes, cada uno con 1 a 1000 dientes, engranan por
+1 ≤ N ≤ 1000 engranajes, cada uno con 1 a 1000 dientes, engranan por
 parejas, y las uniones no forman ciclos. Un engranaje gira en sentido
 antihorario a una velocidad de 1 a 1000. Hay que imprimir la velocidad
 de cada engranaje como fracción irreducible: positiva en sentido
@@ -25,7 +25,14 @@ motor y su velocidad.
 ## Salida
 
 N líneas con las velocidades como `p/q`, con el signo menos delante de
-p.
+p. Los valores absolutos del numerador y denominador reducidos son
+como máximo `10⁶`.
+
+## Comprobación
+
+Comparación por tokens (`judging: tokens` en `tests/tests.json`). Cada engranaje
+aporta un token `p/q`: importan la barra y el signo; los separadores blancos
+entre respuestas no afectan la comparación.
 
 ## Ejemplos
 
@@ -34,21 +41,23 @@ p.
 Entrada:
 
 ```
-4
-10 2 3 0
-20 1 0
-40 1 4 0
-100 3 0
-1 6
+5
+12 2 0
+18 3 0
+8 4 0
+25 0
+30 0
+3 9
 ```
 
 Salida:
 
 ```
 6/1
--3/1
--3/2
-3/5
+-4/1
+9/1
+-72/25
+0/1
 ```
 
 ## Solución
@@ -66,7 +75,16 @@ impar. Como no hay ciclos, la distancia está bien definida, y una
 búsqueda en anchura desde r da su paridad. Los engranajes no alcanzados
 están quietos. Cada fracción se reduce con el mcd de
 velocidad · dientes(r) ≤ 10⁶ y dientes(j), que cabe en 32 bits.
-`O(N + L)`, con L el número de uniones listadas.
+Tiempo `O(N+L)`, con L el número de uniones listadas y límite fijo
+de 1000 dientes. Con límite variable T, el mcd añade `O(N log T)`.
+Sean `I` y `Z` los bytes de entrada/salida y `B` los búferes acotados.
+Arrays BFS, adyacencias y cola ocupan espacio auxiliar `O(N+L)`.
+C++ y Go sencillos procesan flujos: `O(N+L+B)`. Java retiene el
+constructor de salida: `O(N+L+Z+B)`. Python retiene tokens de entrada
+y cadenas de salida: `O(N+L+I+Z)`. Rust retiene entrada pero escribe
+por flujo: `O(N+L+I+B)`. Con números de longitud acotada en el formato
+especificado, todos son `O(N+L+B)`. El mcd recursivo de Java/Rust
+añade solo `O(log T)` espacio de pila.
 
 Detalles a tener en cuenta:
 
@@ -75,14 +93,30 @@ Detalles a tener en cuenta:
   que cada unión se guarda en los dos sentidos (prueba 04);
 - las fracciones deben reducirse (prueba 05).
 
-Las respuestas se compararon con una propagación directa de fracciones
-exactas en 40 bosques aleatorios.
+Ecuaciones racionales exactas por arista verifican independientemente
+cada respuesta fija/generada. Comprobaciones adicionales en el host
+ejecutan main de Python intacto en todos los bosques etiquetados de
+hasta cuatro vértices y 200 bosques aleatorios con semilla fija.
 
 ## Soluciones optimizadas
 
 Go procesa los engranajes al leerlos con unión de conjuntos y paridad del sentido de giro. Una entrada negativa de 16 bits guarda el tamaño del componente raíz; las demás empaquetan el padre y un bit de sentido relativo. La compresión de caminos y unión por tamaño evitan listas de adyacencia. Dentro del componente impulsado las velocidades de los dientes tienen igual magnitud, así que cada velocidad angular es ±speed·teeth[driven]/teeth[gear], reducida con el máximo común divisor. Los otros componentes quedan inmóviles. Usa búferes fijos de bytes. El envío aceptado usa 800 KB frente a 1192 KB del BFS, un 32,9% menos; ambos tardan 0,015 s. Se conservan las versiones sencillas con búsqueda en anchura.
 
-Las implementaciones base aceptadas [1291_bfs.cpp](1291_bfs.cpp), [1291_bfs.java](1291_bfs.java), [1291_bfs.py](1291_bfs.py), [1291_bfs.rs](1291_bfs.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md): por debajo
+de 1024 KB solo se exige tiempo. La auditoría guardada y ligada a
+fuentes exactos admite C++, Java y Python por ranking ordinario de
+tiempo. Python #11284582 (`0.078 s / 988 KB`) es sexto de 22 y cumple
+los diez primeros; su asterisco era obsoleto. Rust cumple la comparación
+de tiempo con el único rival válido del mismo compilador. Ambos Go
+cumplen el ranking ordinario guardado: BFS exige tiempo y memoria,
+DSU solo tiempo. Se reutilizan los fuentes sencillos aceptados como
+rápidos sin copias idénticas. Medidas emparejadas y bytes siguen intactos.
+
+DSU usa arrays de capacidad fija `W = 1000` y dos búferes de 4096
+bytes: espacio `O(W+B)`, o `O(N+B)` si la capacidad escala con N.
+Antes de comprimir caminos, find recursivo tiene pila `O(log N)`
+gracias a unir por tamaño. Padre/paridad empaquetados valen como
+máximo 2001 y los tamaños negativos como mínimo −1000: caben en `int16`.
 
 ## Notas por lenguaje
 
@@ -100,7 +134,7 @@ Estas notas describen las implementaciones sencillas.
 | [1291_bfs.cpp](1291_bfs.cpp) | G++ 13.2 x64 | bfs | O(N + L) | AC | 0.015 s | 248 KB | 11284578 |
 | [1291_bfs.go](1291_bfs.go) | Go 1.14 x64 | bfs | O(N + L) | AC | 0.015 s | 1192 KB | 11284580 |
 | [1291_bfs.java](1291_bfs.java) | Java 1.8 | bfs | O(N + L) | AC | 0.078 s | 784 KB | 11284584 |
-| [1291_bfs.py](1291_bfs.py) \* | Python 3.12 x64 | bfs | O(N + L) | AC | 0.078 s | 988 KB | 11284582 |
+| [1291_bfs.py](1291_bfs.py) | Python 3.12 x64 | bfs | O(N + L) | AC | 0.078 s | 988 KB | 11284582 |
 | [1291_bfs.rs](1291_bfs.rs) | Rust 1.75 x64 | bfs | O(N + L) | AC | 0.015 s | 264 KB | 11284587 |
 
 ### Optimizadas
@@ -108,5 +142,3 @@ Estas notas describen las implementaciones sencillas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1291_dsu.go](1291_dsu.go) | Go 1.14 x64 | dsu | O((N + L) α(N)) | AC | 0.015 s | 800 KB | 11310858 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
