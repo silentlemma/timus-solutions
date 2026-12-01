@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "2091_bruteforce.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example; any optimal pair is accepted" },
+    { "name": "01", "example": true, "note": "own nine programs and five courses; unique optimum is columns2and5, duplicates retain multiplicity" },
     { "name": "02", "note": "no program has any course" },
     { "name": "03", "note": "a pair that splits the programs one by one" },
     { "name": "gen1", "generator": "1 1", "note": "a small table" },

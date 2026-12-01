@@ -16,11 +16,11 @@ n 和 m（4 ≤ n, m ≤ 100），然后是 n 行，每行 m 个 0 或 1。
 
 ## 输出
 
-最大组的最小可能大小，然后是两门课。
+第一行输出最大组大小的最小可能值。第二行输出两个不同课程编号 A、B，均在 1..m，使用原始列从 1 开始的编号。任意最优对及任意顺序均可。
 
 ## 评测方式
 
-仓库检查器验证最优值及路线/课程对合法性，不要求字面相同。
+本地 checker 读取三个以空白分隔、仅由数字组成的整数：大小及两个不同的 1..m 索引。先与预期输出第一个数比较，再扫描输入验证该对确实取得该大小。它不独立搜索最优值，预期值是可信前提。允许任意最优对、交换顺序和任意空白分隔；拒绝符号、多余数、非法索引或不同大小。以下检查次数是具名文件的历史记录，不是对所有当前源码版本的新证明。
 
 - `2091_bitmask.cpp` (G++ 13.2 x64): 13个仓库测试.
 
@@ -39,37 +39,42 @@ n 和 m（4 ≤ n, m ≤ 100），然后是 n 行，每行 m 个 0 或 1。
 输入：
 
 ```
-6 4
-0 0 0 1
-0 0 1 0
-0 1 1 1
-1 1 1 1
-0 0 0 0
-1 0 0 1
+9 5
+0 0 0 0 0
+0 0 0 0 0
+0 0 0 0 0
+0 0 0 0 1
+0 0 0 0 1
+0 1 0 0 0
+0 1 0 0 0
+0 1 0 0 1
+0 1 0 0 1
 ```
 
 输出：
 
 ```
-2
-1 3
+3
+2 5
 ```
 
 ## 解法
 
 课程对少于 5000 个，一对课程的分组只需扫一遍方案，组号为 2·[A] + [B]。枚举所有对的代价是 O(m² n)，五十万步。
 
-样例中课程 1 和 3 给出分组 {4}、{6}、{2, 3} 和 {1, 5}，最大的一组有 2 个方案。
+自编例中课程2、5分组为两门都有={8,9}、仅2={6,7}、仅5={4,5}、都没有={1,2,3}。最大3等于ceil(9/4)，故最优。其他列均为常量；重复行仍算不同培养方案。
+
+I为输入字节，n,m≤100。所有简单文件存nm个值：时间O(I+nm²)，空间O(nm)，Python/Rust另保留O(I)完整输入。快速原生版读入后至多检查4950对，每对两次64位交集/popcount：时间O(I+nm+m²)。Python掩码至多100位，在实际界内时间相同。快速C++/Go/旧Java数值状态O(m)，另有固定I/O缓冲；Python/Rust另保留O(I)输入。新Java额外分配O(n)桶头，所以工作空间O(m+n)，并非只有O(m)。每列下界ceil(max(c,n−c)/2)正确，因为列的每一侧最多再分成两组；下界升序使剪枝只排除不能改善当前最优的对。
 
 ## 优化解法
 
-`2091_bitmask_optimized.java`. N≤100 时每列保留两个 long 掩码，精确 popcount 四组。含 c 个一的列为所有包含它的列对提供下界 ceil(max(c,N−c)/2)。按下界稳定桶排序，下界不能改善最优时单调停止。ceil(N/4) 全局最优提前返回及原列号保持精确。最坏 O(NM+M²) 时间、O(M) 机器字，剪枝不宣称降低最坏上界。
+`2091_bitmask_optimized.java`. N≤100 时每列保留两个 long 掩码，精确 popcount 四组。含 c 个一的列为所有包含它的列对提供下界 ceil(max(c,N−c)/2)。按下界稳定桶排序，下界不能改善最优时单调停止。ceil(N/4) 全局最优提前返回及原列号保持精确。最坏 O(NM+M²) 时间、O(M+N) 机器字，剪枝不宣称降低最坏上界。
 
 精确源码：Java 1.8 Accepted #11327755: 0.078 s / 468 KB。2026-11-20 保存的编译器组排名，时间然后内存：1/43; 1/43。严格收录采用低于 1024 KB 只看时间：前十或前 15%，同值共享名次，百分比向上取整。两项第一，无需星号。保留的旧版本有自己的配对指标 #11308008 (Java 1.8): 0.125 s / 400 KB，不混合测量或运行时。教学源码保持不变。
 
 - `2091_bitmask_optimized.java`: 0.078 s / 468 KB; 保留教学版 `2091_bruteforce.java` (Java 1.8): 0.125 s / 5664 KB.
 
-保留逐课程对、逐项目枚举。快速bitmask源码按课程编码项目。两列计数ca、cb，交集数t时，四组大小为t、ca-t、cb-t、N-ca-cb+t。交集及位计数代替每对扫描N个项目。枚举不同课程对并最小化最大组；ceil(N/4)是通用下界，达到即可有证明地提前退出。重复项目行必须保留为不同位，不能丢失重数。N<=100，原生每课程用两个64位字，Python用大整数。数值状态O(M ceil(N/W))字，Python/Rust另保留O(NM)输入。时间O(NM+M² ceil(N/W))，实际原生至多两字。检查器接受任意达到最优值的课程对。
+保留逐课程对、逐项目枚举。快速bitmask源码按课程编码项目。两列计数ca、cb，交集数t时，四组大小为t、ca-t、cb-t、N-ca-cb+t。交集及位计数代替每对扫描N个项目。枚举不同课程对并最小化最大组；ceil(N/4)是通用下界，达到即可有证明地提前退出。重复项目行必须保留为不同位，不能丢失重数。N<=100，原生每课程用两个64位字，Python用大整数。成员掩码占O(M ceil(N/W))字；新Java另加O(N)桶头。Python/Rust还保留O(I)输入字节，常规分隔时为O(NM)。时间O(NM+M² ceil(N/W))，实际原生至多两字。检查器接受任意达到最优值的课程对。
 
 - `2091_bitmask.cpp`: 0.015 s / 112 KB; 基础 `2091_bruteforce.cpp`: 0.015 s / 228 KB; 相对变化: 时间 -0.0%, 内存 -50.9%.
 - `2091_bitmask.go`: 0.015 s / 304 KB; 基础 `2091_bruteforce.go`: 0.031 s / 1200 KB; 相对变化: 时间 -51.6%, 内存 -74.7%.
@@ -78,6 +83,10 @@ n 和 m（4 ≤ n, m ≤ 100），然后是 n 行，每行 m 个 0 或 1。
 - `2091_bitmask.rs`: 0.015 s / 220 KB; 基础 `2091_bruteforce.rs`: 0.015 s / 464 KB; 相对变化: 时间 -0.0%, 内存 -52.6%.
 
 ## 各语言说明
+
+共同[准则](../../RATING_CRITERIA.md)适用于全部语言：普通样本前10或前15%；精确版本有1–10个外部提交时改用指定第1/2/3参考、15%容差及至少一时钟的时间余量。自身内存<1024KB只比时间，否则两项。选择样本前排除自身作者和外部<0.015s时间，自身更小时间以该下限比较。没有ID截止或1000行内存上限。无对手意味着数值未知，须另有绑定的明确算法人工批准。当前缓存：C++两版时间1/57（快版内存1/57、基础4/57）均只看时间通过；Go有3个精确对手，第3个#10231443为0.046s/1624KB，限值0.062s/1867.60KB，基础0.031s/1200KB两项通过，快版0.015s/304KB只看时间。新Java#11327755时间1/43通过，旧#11308008时间28/43、400KB是已知未达标，保留星号。Java教学版0.125s/5664KB因正确性保留。Python有10个精确CPython对手，第3个#11186416为0.140s/832KB，上限0.1610s；基础0.125s/676KB、快版0.078s/592KB均只看时间通过。Rust有1个精确对手#11251278为0.031s/320KB，上限0.046s，两版0.015s只看时间通过。CPython与PyPy是不同精确解释器。
+
+仅作历史记录，2026年11月1–2日：以下两段及五个条目保留旧的第一名、ID截止、内存行数限制及旧排名，不决定当前收录、编译器组、覆盖文件或星号。当前Java由`2091_bitmask_optimized.java`覆盖，并非旧标记版。表中成对指标仍各自绑定Accepted源码；省内存或差一个时钟不证明可重复的加速。
 
 保存的排名快照为 2026 年 11 月 1–2 日。C++ 要求时间和内存均前 15% 或前十名；其他语言均要求两项第一。相等结果并列。空竞争样本只表示形式覆盖。
 
@@ -99,21 +108,21 @@ n 和 m（4 ≤ n, m ≤ 100），然后是 n 行，每行 m 个 0 或 1。
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2091_bruteforce.cpp](2091_bruteforce.cpp) | G++ 13.2 x64 | bruteforce | O(m^2 n) | AC | 0.015 s | 228 KB | 11308118 |
-| [2091_bruteforce.go](2091_bruteforce.go) | Go 1.14 x64 | bruteforce | O(m^2 n) | AC | 0.031 s | 1200 KB | 11294643 |
-| [2091_bruteforce.java](2091_bruteforce.java) | Java 1.8 | bruteforce | O(m^2 n) | AC | 0.125 s | 5664 KB | 11308125 |
-| [2091_bruteforce.py](2091_bruteforce.py) | Python 3.12 x64 | bruteforce | O(m^2 n) | AC | 0.125 s | 676 KB | 11308827 |
-| [2091_bruteforce.rs](2091_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(m^2 n) | AC | 0.015 s | 464 KB | 11308829 |
+| [2091_bruteforce.cpp](2091_bruteforce.cpp) | G++ 13.2 x64 | bruteforce | O(I+nm²) time; O(nm) space | AC | 0.015 s | 228 KB | 11308118 |
+| [2091_bruteforce.go](2091_bruteforce.go) | Go 1.14 x64 | bruteforce | O(I+nm²) time; O(nm) space | AC | 0.031 s | 1200 KB | 11294643 |
+| [2091_bruteforce.java](2091_bruteforce.java) | Java 1.8 | bruteforce | O(I+nm²) time; O(nm) space | AC | 0.125 s | 5664 KB | 11308125 |
+| [2091_bruteforce.py](2091_bruteforce.py) | Python 3.12 x64 | bruteforce | O(I+nm²) time; O(I+nm) space | AC | 0.125 s | 676 KB | 11308827 |
+| [2091_bruteforce.rs](2091_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(I+nm²) time; O(I+nm) space | AC | 0.015 s | 464 KB | 11308829 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2091_bitmask.cpp](2091_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(NM+M²) time; O(M) words for N≤100 | AC | 0.015 s | 112 KB | 11308002 |
-| [2091_bitmask.go](2091_bitmask.go) | Go 1.14 x64 | bitmask | O(NM+M²) time; O(M) words for N≤100 | AC | 0.015 s | 304 KB | 11309740 |
-| [2091_bitmask.java](2091_bitmask.java) \* | Java 1.8 | bitmask | O(NM+M²) time; O(M) words for N≤100 | AC | 0.125 s | 400 KB | 11308008 |
-| [2091_bitmask_optimized.java](2091_bitmask_optimized.java) | Java 1.8 | bitmask | O(NM+M²) time; O(M) words for N≤100 | AC | 0.078 s | 468 KB | 11327755 |
-| [2091_bitmask.py](2091_bitmask.py) | Python 3.12 x64 | bitmask | O(NM+M² ceil(N/W)) time; O(NM+M ceil(N/W)) space | AC | 0.078 s | 592 KB | 11308000 |
-| [2091_bitmask.rs](2091_bitmask.rs) | Rust 1.75 x64 | bitmask | O(NM+M² ceil(N/W)) time; O(NM+M ceil(N/W)) space | AC | 0.015 s | 220 KB | 11308009 |
+| [2091_bitmask.cpp](2091_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(I+nm+m²) time; O(m) words for n≤100 | AC | 0.015 s | 112 KB | 11308002 |
+| [2091_bitmask.go](2091_bitmask.go) | Go 1.14 x64 | bitmask | O(I+nm+m²) time; O(m) words for n≤100 | AC | 0.015 s | 304 KB | 11309740 |
+| [2091_bitmask.java](2091_bitmask.java) \* | Java 1.8 | bitmask | O(I+nm+m²) time; O(m) words for n≤100 | AC | 0.125 s | 400 KB | 11308008 |
+| [2091_bitmask_optimized.java](2091_bitmask_optimized.java) | Java 1.8 | bitmask | O(I+nm+m²) time; O(m+n) space | AC | 0.078 s | 468 KB | 11327755 |
+| [2091_bitmask.py](2091_bitmask.py) | Python 3.12 x64 | bitmask | O(I+nm+m²) time; O(I+m) space for n≤100 | AC | 0.078 s | 592 KB | 11308000 |
+| [2091_bitmask.rs](2091_bitmask.rs) | Rust 1.75 x64 | bitmask | O(I+nm+m²) time; O(I+m) space for n≤100 | AC | 0.015 s | 220 KB | 11308009 |
 
 \* 已接受；尚未达到排名目标，此版本仍可继续优化。
