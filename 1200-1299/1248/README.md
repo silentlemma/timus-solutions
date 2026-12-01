@@ -22,6 +22,10 @@ N, then the N numbers, one per line.
 
 The sum, as `d.ddddddddddddddddddeE`.
 
+## Checking
+
+`tests/tests.json` uses exact `tokens`, not a floating-point tolerance: one token must equal the stored canonical 19-significant-digit result. It has one mantissa digit, a dot and 18 fractional digits, lowercase e and a bare exponent without plus or leading zeroes. Equivalent spellings such as e+2 or fewer trailing zeroes fail locally; surrounding whitespace is ignored. Tests cover half-up ties, just-below ties, a rounding carry and summing exactly before rounding once.
+
 ## Examples
 
 ### Example 1
@@ -29,15 +33,16 @@ The sum, as `d.ddddddddddddddddddeE`.
 Input:
 
 ```
-2
-1.5e3
-1.5e-3
+3
+1.234567890123456789e2
+7.500000000000000000e-1
+2.500000000000000000e-1
 ```
 
 Output:
 
 ```
-1.500001500000000000e3
+1.244567890123456789e2
 ```
 
 ## Solution
@@ -60,6 +65,8 @@ Pitfalls:
   rounding can carry into a new power of ten (test 08);
 - the exponent is printed bare, `e3` and `e-100`, without a plus sign or
   leading zeros.
+
+Let I be input bytes, H the current token/line length and L the decimal accumulator span (the column implementations reserve 450 positions). Simple C++ retains O(L+H) state plus bounded I/O; simple Go uses a constant number of big integers and current token, O(L+H) numeric/token storage. Simple Python retains all input words, Java the whole input StringBuilder/tokenizer, and Rust the entire input string, giving O(I+L) storage rather than O(L) alone. Fast Go reserves 450 integer columns; fast Rust uses 113 base 10000 blocks, copies of bounded accumulators, 1024 input bytes, 64 token bytes and 32 output bytes: O(L+H+B). Fast Python streams lines and scales by 10^118, retaining O(L+H+B), without N stored terms. Fast Java streams input but caches P distinct powers of ten: up to 450 references and O(P·L) digit payload, with P≤min(N,450), not just one accumulator. Its total is O(P·L+L+H+B). The retained Java 1932 KB variant still fails its required memory ranking; unchanged Java 1696 KB covers the family. Others use their applicable shared criteria, with memory below 1024 KB ignored.
 
 ## Language notes
 

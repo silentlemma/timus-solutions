@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1248_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "numbers six orders apart" },
+    { "name": "01", "example": true, "note": "own nineteen-digit mantissa plus two fractions summing to one" },
     { "name": "02", "note": "the smallest number alone" },
     { "name": "03", "note": "two terms below the upper bound round to twice the upper bound" },
     { "name": "04", "note": "a tie at the 20th digit rounds up" },

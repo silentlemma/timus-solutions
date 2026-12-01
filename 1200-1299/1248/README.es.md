@@ -22,6 +22,10 @@ N y luego los N números, uno por línea.
 
 La suma, como `d.ddddddddddddddddddeE`.
 
+## Evaluación
+
+`tests/tests.json` usa `tokens` exactos, sin tolerancia flotante: un token igual al resultado canónico de 19 cifras significativas. Una cifra entera, punto, 18 fraccionarias, e minúscula y exponente sin más ni ceros iniciales. Escrituras equivalentes como e+2 o menos ceros finales fallan localmente; blancos externos se ignoran. Se cubren empates HALF_UP, justo por debajo, acarreo y suma exacta antes de redondear una vez.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -29,15 +33,16 @@ La suma, como `d.ddddddddddddddddddeE`.
 Entrada:
 
 ```
-2
-1.5e3
-1.5e-3
+3
+1.234567890123456789e2
+7.500000000000000000e-1
+2.500000000000000000e-1
 ```
 
 Salida:
 
 ```
-1.500001500000000000e3
+1.244567890123456789e2
 ```
 
 ## Solución
@@ -62,6 +67,8 @@ Detalles a tener en cuenta:
   (prueba 03); el redondeo puede pasar a una nueva potencia de diez (prueba 08);
 - el exponente se imprime tal cual, `e3` y `e-100`, sin signo más ni ceros
   a la izquierda.
+
+I son bytes de entrada, H longitud del token/línea y L amplitud decimal (versiones por columnas reservan 450 posiciones). C++ sencillo guarda O(L+H) más E/S acotada; Go un número constante de enteros grandes y token O(L+H). Python sencillo retiene todas las palabras, Java todo el StringBuilder/tokenizer y Rust toda la entrada: O(I+L). Go rápido reserva 450 columnas enteras; Rust usa 113 bloques base 10000, copias acotadas del acumulador, 1024 bytes de entrada, 64 de token y 32 de salida: O(L+H+B). Python rápido lee líneas con escala 10^118 y guarda O(L+H+B), sin N términos. Java rápido lee en flujo pero guarda P potencias distintas, hasta 450 referencias y O(P·L) dígitos, P≤min(N,450): total O(P·L+L+H+B), no solo un acumulador. Java 1932 KB aún falla clasificación de memoria exigida; Java 1696 KB intacto cubre el lenguaje. Resto según criterios compartidos, sin comparar memoria por debajo de 1024 KB.
 
 ## Notas por lenguaje
 
