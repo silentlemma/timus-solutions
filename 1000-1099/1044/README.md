@@ -63,6 +63,12 @@ below `10^(N/2)` have digit sum `s`: at most 10000 numbers to look at.
 A balanced ticket is a pair of halves with the same sum, so the answer is
 the sum of `ways[s]^2` over all `s`. `O(10^(N/2) · N)`.
 
+The enumeration stores one count for each possible half-sum,
+`0..9N/2`: `O(N)` counters, without retaining all enumerated halves.
+Python's temporary decimal representation also has `O(N)` length.
+Optimized C++ reserves the fixed maximum of 37 counters; the DP versions
+keep two `O(N)` distributions. Bounds count machine words under `N ≤ 8`.
+
 For `N = 8` the answer is 4816030, which fits in 32 bits, but outside
 Python the squares are summed in 64-bit integers anyway.
 
@@ -94,10 +100,18 @@ Source-matched Accepted runs: base 0.046 s / 1080 KB; this version 0.031 s / 804
 
 ### Measured gains
 
-Every retained optimized version has Accepted. It qualifies through top-ten or top-15% ranks on both metrics, top-30% ranks on both metrics with an improvement over the base in at least one, or at least a 30% reduction in time or memory against the same-language base. Negative reduction means increased cost. A star concerns the separate language rating target.
+Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md).
+All optimized measurements here are below 1 MiB, so only time applies.
+Go and Rust use exact-compiler small-cohort references; C++, Java and
+Python use time ranks in the current cached audit. Percentage changes
+below describe paired measurements, not additional admission rules.
 
-- `1044_bruteforce_optimized.cpp`: time reduction +0.00%; memory
-  reduction +36.73%; base: `1044_bruteforce.cpp`.
+- `1044_bruteforce_optimized.cpp`: recorded time 0.015 s → 0.001 s;
+  memory reduction +36.73%; base: `1044_bruteforce.cpp`.
+
+For rating comparison both C++ times are floored to 0.015 s. Their raw
+recorded values still differ; the coarse timer does not prove a stable
+isolated speedup.
 
 - `1044_dp.go`: time reduction +32.61%; memory reduction +25.56%; base:
   `1044_bruteforce.go`.
@@ -107,10 +121,9 @@ Every retained optimized version has Accepted. It qualifies through top-ten or t
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
+The snapshot of 2026-10-31 below is historical. Rust's base remains a
+covering source under the current cached audit, using the exact-compiler
+small-cohort reference on time alone at 216 KB. It needs no duplicate file.
 
 - [1044_bruteforce.rs](1044_bruteforce.rs).
 

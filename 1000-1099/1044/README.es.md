@@ -65,6 +65,12 @@ como mucho 10000 números. Un billete equilibrado es un par de mitades con
 la misma suma, así que la respuesta es la suma de `ways[s]^2` sobre todos
 los `s`. `O(10^(N/2) · N)`.
 
+La enumeración guarda un contador por suma de mitad, `0..9N/2`:
+`O(N)` contadores, sin guardar todas las mitades enumeradas. La cadena
+decimal temporal de Python también mide `O(N)`. C++ optimizado reserva
+el máximo fijo de 37 contadores; las DP mantienen dos distribuciones
+`O(N)`. Bajo `N ≤ 8` las cotas cuentan palabras de máquina.
+
 Para `N = 8` la respuesta es 4816030, que cabe en 32 bits, pero fuera de
 Python los cuadrados se suman igualmente en enteros de 64 bits.
 
@@ -98,10 +104,18 @@ Ejecuciones Accepted correspondientes al código: versión básica 0.046 s / 108
 
 ### Mejora medida
 
-Cada versión optimizada conservada tiene Accepted. Cumple por situarse entre las diez primeras o el 15% superior en ambas métricas, por estar en el 30% superior en ambas y mejorar la posición base en al menos una, o por reducir al menos un 30% el tiempo o la memoria respecto a la base del mismo lenguaje. Una reducción negativa indica mayor coste. El asterisco se refiere al objetivo de clasificación específico del lenguaje.
+La admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md).
+Todas las mediciones optimizadas aquí son inferiores a 1 MiB: solo tiempo.
+Go y Rust usan referencias pequeñas del compilador exacto; C++, Java y
+Python, puestos de tiempo de la auditoría actual en caché. Los porcentajes
+siguientes describen mediciones pareadas, no reglas de admisión adicionales.
 
-- `1044_bruteforce_optimized.cpp`: reducción de tiempo +0.00%; reducción
-  de memoria +36.73%; base: `1044_bruteforce.cpp`.
+- `1044_bruteforce_optimized.cpp`: tiempo registrado 0.015 s → 0.001 s;
+  reducción de memoria +36.73%; base: `1044_bruteforce.cpp`.
+
+Para comparar puestos ambos tiempos C++ se elevan a 0.015 s. Los valores
+registrados siguen distintos; el reloj grueso no prueba una aceleración
+estable del cálculo aislado.
 
 - `1044_dp.go`: reducción de tiempo +32.61%; reducción de memoria
   +25.56%; base: `1044_bruteforce.go`.
@@ -111,10 +125,9 @@ Cada versión optimizada conservada tiene Accepted. Cumple por situarse entre la
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
+La instantánea de 2026-10-31 de abajo es histórica. La auditoría actual
+en caché confirma la base Rust mediante referencia pequeña del compilador
+exacto, solo por tiempo con 216 KB. No hace falta duplicar el archivo.
 
 - [1044_bruteforce.rs](1044_bruteforce.rs).
 
