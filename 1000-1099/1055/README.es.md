@@ -70,6 +70,12 @@ así que `p` divide a `C(N, M)` exactamente cuando
 primos hasta `N`, y cada primo cuesta `O(log N)` divisiones:
 `O(N log log N)` en total.
 
+La criba simple guarda O(N) marcas; los bucles de exponentes y conteo
+usan estado constante. La asignación de segmento Python crea además una
+cadena temporal O(N), manteniendo espacio total O(N). La criba impar de
+bits Go reserva 391 palabras (3128 bytes) para el límite fijo 50000,
+en lugar de un byte por valor.
+
 Detalles a tener en cuenta:
 
 - los factoriales desbordan enseguida: se trabaja solo con exponentes;
@@ -86,7 +92,16 @@ coeficiente exacto.
 
 Go conserva la criba y la comparación de exponentes de Legendre. Trata el primo 2 aparte y guarda un bit por impar, marcando múltiplos desde p² con paso 2p. Para N≤50000, los 391 bloques ocupan 3128 bytes; un impar x corresponde al bit x/2. Un primo se cuenta una vez si su exponente en N! supera la suma de los de M! y (N−M)!. El tiempo sigue siendo O(N log log N); los manejadores estándar sustituyen fmt sin cambiar las matemáticas. Se conservan las bases y las otras cuatro también cubren el conjunto rápido.
 
-Las implementaciones base aceptadas [1055_number_theory.cpp](1055_number_theory.cpp), [1055_number_theory.java](1055_number_theory.java), [1055_number_theory.py](1055_number_theory.py), [1055_number_theory.rs](1055_number_theory.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Accepted pareados de Go mantienen 0.015 s y bajan de 1112 a 352 KB
+(68.3% menos memoria). Es ahorro medido con igual tiempo registrado,
+no una aceleración medida.
+
+Con los [criterios compartidos](../../RATING_CRITERIA.md), la caché
+confirma las bases C++, Python y Rust solo por tiempo bajo 1 MiB. Rust
+usa referencia pequeña del compilador exacto y C++/Python, puestos.
+Java simple no cumple ambas métricas; Java optimizado distinto, de
+520 KB, cumple solo en tiempo. Go base y criba de bits usan la muestra
+pequeña del compilador exacto.
 
 `1055_number_theory_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
 
@@ -108,8 +123,8 @@ Estas notas describen las implementaciones sencillas.
 | [1055_number_theory.cpp](1055_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(N log log N) | AC | 0.015 s | 184 KB | 11278720 |
 | [1055_number_theory.go](1055_number_theory.go) | Go 1.14 x64 | number_theory | O(N log log N) | AC | 0.015 s | 1112 KB | 11278721 |
 | [1055_number_theory.java](1055_number_theory.java) | Java 1.8 | number_theory | O(N log log N) | AC | 0.093 s | 1680 KB | 11278729 |
-| [1055_number_theory.py](1055_number_theory.py) \* | Python 3.12 x64 | number_theory | O(N log log N) | AC | 0.078 s | 580 KB | 11278723 |
-| [1055_number_theory.rs](1055_number_theory.rs) \* | Rust 1.75 x64 | number_theory | O(N log log N) | AC | 0.031 s | 268 KB | 11278731 |
+| [1055_number_theory.py](1055_number_theory.py) | Python 3.12 x64 | number_theory | O(N log log N) | AC | 0.078 s | 580 KB | 11278723 |
+| [1055_number_theory.rs](1055_number_theory.rs) | Rust 1.75 x64 | number_theory | O(N log log N) | AC | 0.031 s | 268 KB | 11278731 |
 
 ### Optimizadas
 
@@ -117,5 +132,3 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1055_number_theory_optimized.go](1055_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(N log log N) | AC | 0.015 s | 352 KB | 11314956 |
 | [1055_number_theory_optimized.java](1055_number_theory_optimized.java) | Java 1.8 | number_theory | O(N log log N) | AC | 0.109 s | 520 KB | 11324817 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

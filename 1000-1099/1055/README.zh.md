@@ -66,6 +66,10 @@ e_p(x!) = ⌊x/p⌋ + ⌊x/p²⌋ + ⌊x/p³⌋ + …
 所以 `p` 整除 `C(N, M)` 当且仅当 `e_p(N!) − e_p(M!) − e_p((N − M)!) > 0`。用埃拉托斯特尼筛法列出不超过 `N` 的
 素数，每个素数需要 `O(log N)` 次除法：总计 `O(N log log N)`。
 
+简单筛保存 O(N) 个合数标记；指数和计数循环只需常数状态。Python
+切片赋值还会构造 O(N) 的临时标记串，总辅助空间仍为 O(N)。优化
+Go 奇数位筛为上限 50000 预留 391 个字（3128 字节），不再逐值占字节。
+
 注意事项：
 
 - 阶乘本身立刻就会溢出：只处理指数；
@@ -79,7 +83,14 @@ e_p(x!) = ⌊x/p⌋ + ⌊x/p²⌋ + ⌊x/p³⌋ + …
 
 新 Go 版保留筛法与勒让德阶乘指数比较。单独处理素数 2，每个奇数只存一位合数标记，从 p² 开始以 2p 为步长标记。N≤50000，固定 391 个机器字共 3128 字节。奇数 x 对应位下标 x/2。若素数在 N! 中的指数大于在 M! 与 (N−M)! 中指数之和，就计一次。时间仍为 O(N log log N)，标准句柄代替 fmt 而不改变数学。保留全部原始版本，其他四种语言的合格基础版也覆盖快速集合。
 
-已通过评测的基础实现 [1055_number_theory.cpp](1055_number_theory.cpp), [1055_number_theory.java](1055_number_theory.java), [1055_number_theory.py](1055_number_theory.py), [1055_number_theory.rs](1055_number_theory.rs) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+Go 配对 Accepted 均为 0.015 s，内存从 1112 降至 352 KB（减少
+68.3%）。这是同记录时间下的内存节省，不是测得的加速。
+
+统一[排名标准](../../RATING_CRITERIA.md)下，当前缓存审计确认
+C++、Python、Rust 基础版低于 1 MiB，只按时间通过。Rust 使用精确
+编译器小样本参考，C++/Python 使用普通名次。简单 Java 未通过所需
+两项；独立优化 Java 为 520 KB，仅按时间通过。Go 基础版及位筛版
+均使用精确编译器小样本规则。
 
 `1055_number_theory_optimized.java`. Java 保留简单版本所述的算法和数据结构。固定字节缓冲区与 FastInput 替代 Scanner 及其正则表达式、区域设置处理。整数记号直接解析；需要字符串时仍进行 UTF-8 解码，十进制记号仍显式转换为数值。仅在需要前瞻时保存一个记号，输出算法不变。这样减少通用解析开销；表中列出算法工作量，输入扫描与字节数成正比，并使用有界输入缓冲区。
 
@@ -100,8 +111,8 @@ e_p(x!) = ⌊x/p⌋ + ⌊x/p²⌋ + ⌊x/p³⌋ + …
 | [1055_number_theory.cpp](1055_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(N log log N) | AC | 0.015 s | 184 KB | 11278720 |
 | [1055_number_theory.go](1055_number_theory.go) | Go 1.14 x64 | number_theory | O(N log log N) | AC | 0.015 s | 1112 KB | 11278721 |
 | [1055_number_theory.java](1055_number_theory.java) | Java 1.8 | number_theory | O(N log log N) | AC | 0.093 s | 1680 KB | 11278729 |
-| [1055_number_theory.py](1055_number_theory.py) \* | Python 3.12 x64 | number_theory | O(N log log N) | AC | 0.078 s | 580 KB | 11278723 |
-| [1055_number_theory.rs](1055_number_theory.rs) \* | Rust 1.75 x64 | number_theory | O(N log log N) | AC | 0.031 s | 268 KB | 11278731 |
+| [1055_number_theory.py](1055_number_theory.py) | Python 3.12 x64 | number_theory | O(N log log N) | AC | 0.078 s | 580 KB | 11278723 |
+| [1055_number_theory.rs](1055_number_theory.rs) | Rust 1.75 x64 | number_theory | O(N log log N) | AC | 0.031 s | 268 KB | 11278731 |
 
 ### 优化版本
 
@@ -109,5 +120,3 @@ e_p(x!) = ⌊x/p⌋ + ⌊x/p²⌋ + ⌊x/p³⌋ + …
 |---|---|---|---|---|---|---|---|
 | [1055_number_theory_optimized.go](1055_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(N log log N) | AC | 0.015 s | 352 KB | 11314956 |
 | [1055_number_theory_optimized.java](1055_number_theory_optimized.java) | Java 1.8 | number_theory | O(N log log N) | AC | 0.109 s | 520 KB | 11324817 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
