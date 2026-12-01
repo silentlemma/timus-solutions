@@ -103,8 +103,7 @@ vacíos y eventos consecutivos siguen las mismas fórmulas.
 
 Tiempo `O(n+m)` y memoria `O(n+m)` con la entrada almacenada en todos
 los lenguajes; tablas auxiliares `O(n)`. Las sumas no superan `10^9`; la
-respuesta está acotada por `max(t)+n≤1000100000`. Los programas nativos
-usan 64 bits para sumas y tiempos. El intervalo se convierte a índice
+respuesta está acotada por `max(t)+n≤1000100000`. Los C++, Go, Java y Rust sencillos usan sumas y tiempos de 64 bits. C++ optimizado usa int para la suma del sufijo y los tiempos, y uint16_t para pesos; Java optimizado usa prefijos int, con tiempos y límite long. Es seguro porque 1000100000 es menor que el máximo de 32 bits con signo. Go y Rust optimizados mantienen sumas y tiempos de 64 bits, y Python usa enteros exactos. El intervalo se convierte a índice
 solo tras verificar que es menor que el número de objetos pendientes.
 
 Superar el umbral, no solo alcanzarlo. El segundo interrumpido no eleva
@@ -121,7 +120,7 @@ Frente a `1998_two_pointers.java`: tiempo 0.125 s → 0.093 s; memoria 3104 KB �
 
 La versión optimizada de C++ conserva el algoritmo de dos punteros. Al leer los pesos, mantiene el total del sufijo actual y retira su primer objeto mientras el resto aún supere estrictamente el límite. Cada peso ocupa 16 bits. Las interrupciones se procesan a medida que se leen y la lectura se detiene en cuanto se puede terminar. El tiempo es O(n+m) y el espacio adicional es O(n). El envío aceptado usó 672 KB en lugar de 2740 KB, con el mismo tiempo de 0,015 s.
 
-Las bases aceptadas conservadas [1998_two_pointers.go](1998_two_pointers.go), [1998_two_pointers.py](1998_two_pointers.py), [1998_two_pointers.rs](1998_two_pointers.rs) también cumplen la admisión estricta del conjunto rápido en la comparación guardada: diez primeros puestos o 15% superior en las métricas requeridas. Se reutilizan sin copias idénticas. Java utiliza el fuente optimizado separado de arriba y conserva el didáctico. Un asterisco indica el objetivo de clasificación propio del lenguaje.
+La base Python conservada #11292425 (0.156 s, 27000 KB) cubre su conjunto rápido sin copia. Sus cuatro rivales del CPython 3.12 exacto seleccionan el tercer resultado #11168559 (0.453 s, 25680 KB), con límites de 0.52095 s y 29532.00 KB. Go usa el optimizado #11328615 (0.046 s, 8976 KB): frente al único rival del Go 1.14 exacto #10858961, los límites son 0.062 s y 10253.40 KB. Rust usa el optimizado #11328961 (0.031 s, 2644 KB): el único rival del Rust 1.75 exacto #10853134 da límites de 0.078 s y 3174.00 KB. Se comparan ambas métricas en estos tres casos. Go sencillo #11292424 (0.125 s) no cumple el tiempo; Rust sencillo #11292427 (6272 KB) no cumple la memoria, y ambos se conservan como versiones didácticas correctas. C++ y Java usan sus fuentes optimizados distintos de arriba; se conservan todas las versiones sencillas significativas.
 
 ### Nuevas versiones aceptadas
 
@@ -141,11 +140,11 @@ Accepted #11328961 (Rust 1.75 x64): **0.031 s / 2644 KB**. Comparación archivad
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Conserva los algoritmos didácticos. Las filas básicas revalidadas usan sus nuevas métricas e IDs de Accepted de fuente exacta; estas pruebas no cuentan como optimizaciones.
+Los anchos de enteros siguen las cotas anteriores, sin una regla uniforme para todos los puertos. C++ optimizado reemplaza el arreglo de prefijos por una suma de sufijo y guarda pesos de 16 bits. Java optimizado mantiene prefijos e índices de retorno de 32 bits y lee eventos al llegar. Rust optimizado guarda índices de retorno u32, pero conserva arreglos de pesos/eventos y sumas i64; su lector acotado no elimina esos arreglos. Rust ordinario también conserva toda la entrada String. Python lee y divide toda la entrada; Go optimizado retiene el búfer completo de bytes junto a sus arreglos de pesos, eventos, prefijos y retornos. Go sencillo lee tokens mediante fmt, pero también guarda los arreglos. Todos usan la misma condición estricta de liberación y saltos entre interrupciones.
 
-Accepted del fuente exacto #11326586: 0.093 s / 1152 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 1/40, de memoria 2/40. El asterisco sigue indicando el objetivo de clasificación propio del lenguaje.
+Las discusiones anteriores citaron instantáneas del 18 y 20 de noviembre de 2026; sus mediciones siguen siendo observaciones históricas. El Accepted exacto Java #11326586 es 0.093 s / 1152 KB, con puestos Java 1.8 guardados el 20 de noviembre de 2026 de tiempo 1/40 y memoria 2/40; también cumplen la clasificación ordinaria compartida.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md) para las cinco familias. La memoria propia menor de 1024 KB se exime; en otro caso se exigen ambas métricas. Con 1–10 rivales del compilador exacto se usa la referencia prescrita y el límite temporal que contempla ticks, en vez del puesto. No hay exigencia separada de primer puesto ni regla de mejora del 30%. Las versiones sencillas separadas necesitan corrección; una base que cubre el conjunto rápido también debe cumplir los criterios de clasificación aplicables.
 
 ## Soluciones
 

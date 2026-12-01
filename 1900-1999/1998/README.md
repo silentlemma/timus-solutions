@@ -108,8 +108,7 @@ consecutive interruptions need no special simulation loop.
 
 Time `O(n+m)` and memory `O(n+m)` including stored input, on all five
 languages. Auxiliary tables use `O(n)`. Prefix sums are at most `10^9`;
-completion is at most `max(t)+n≤1000100000`. Native ports use 64-bit
-sums and times. A time gap is converted to an index only after checking
+completion is at most `max(t)+n≤1000100000`. The simple C++, Go, Java and Rust files use 64-bit sums and times. Optimized C++ uses int for its running suffix sum and times and uint16_t for weights; optimized Java uses int prefixes with long times and limit. These choices are safe because 1000100000 is below the signed 32-bit maximum. Optimized Go and Rust keep 64-bit sums and times, and Python uses exact integers. A time gap is converted to an index only after checking
 that it is smaller than the number of missing objects.
 
 Release until the weight is strictly greater, not merely equal. The
@@ -127,7 +126,7 @@ Compared with `1998_two_pointers.java`: time 0.125 s → 0.093 s; memory 3104 KB
 
 The optimized C++ version keeps the two-pointer algorithm. While reading the weights, it maintains the weight of the current suffix and discards its first item whenever the remaining suffix still exceeds the threshold. The weights fit in 16 bits. Interruption times are processed as they arrive, and reading stops once the final lift is possible. The running time is O(n+m) and extra space is O(n). The Accepted run used 672 KB instead of 2740 KB, with the same 0.015 s runtime.
 
-The retained accepted base implementations [1998_two_pointers.go](1998_two_pointers.go), [1998_two_pointers.py](1998_two_pointers.py), [1998_two_pointers.rs](1998_two_pointers.rs) also meet strict fast-set admission in the saved comparison: top ten or top 15% for the required metrics. They are reused without identical copies. Java uses the separate optimized source above; its teaching source remains. A star marks the separate language rating target.
+Python’s retained base #11292425 (0.156 s, 27000 KB) covers its fast set without a copy. Its four exact CPython 3.12 rivals select the third result #11168559 (0.453 s, 25680 KB), giving time and memory limits 0.52095 s and 29532.00 KB. Go uses optimized #11328615 (0.046 s, 8976 KB): against the single exact Go 1.14 rival #10858961, the limits are 0.062 s and 10253.40 KB. Rust uses optimized #11328961 (0.031 s, 2644 KB): its single exact Rust 1.75 rival #10853134 gives limits 0.078 s and 3174.00 KB. Both metrics are required for these three sources. Simple Go #11292424 (0.125 s) fails the time limit; simple Rust #11292427 (6272 KB) fails the memory limit. They remain correct teaching versions. C++ and Java use their distinct optimized sources above; all meaningful simple files remain.
 
 ### Accepted source update
 
@@ -147,11 +146,11 @@ Accepted #11328961 (Rust 1.75 x64): **0.031 s / 2644 KB**. Archived comparison: 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
+Integer widths follow the bounds above, rather than a uniform porting rule. The optimized C++ suffix accumulator replaces a prefix-sum array, with weights stored in 16 bits. Optimized Java keeps 32-bit prefixes and retreat indices and reads events as they arrive. Optimized Rust stores retreat indices in u32 but retains i64 weight/event arrays and sums; its bounded token reader does not make those arrays disappear. The ordinary Rust file also retains the input String. Python reads and splits the whole input; optimized Go retains the entire input byte buffer as well as its weight, event, prefix and retreat arrays. Basic Go streams tokens through fmt but still stores the arrays. All versions use the same strict release condition and jump between interruptions.
 
-Exact-source Accepted #11326586: 0.093 s / 1152 KB. In the saved Java 1.8 sample of 2026-11-20: time rank 1/40, memory rank 2/40. The asterisk still denotes the separate language rating target.
+Earlier discussions cited snapshots of 18 and 20 November 2026; their measurements remain historical observations. Exact-source Java Accepted #11326586 is 0.093 s / 1152 KB, with saved Java 1.8 ranks 1/40 in time and 2/40 in memory on 20 November 2026. Those ranks also pass the ordinary shared ranking rule.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md) for all five families. Memory below 1024 KB is waived; otherwise both metrics are required. Exact-compiler cohorts of 1–10 rivals use the prescribed reference and tick-aware time allowance instead of rank. There is no separate first-place requirement or 30% improvement rule. Separate simple versions need correctness; a base covering the fast set must also pass the applicable rating criteria.
 
 ## Solutions
 
