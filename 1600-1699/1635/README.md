@@ -12,14 +12,15 @@ Split a string of lowercase letters into the fewest palindromes and
 print their number and the pieces in order. Any optimal split is
 accepted.
 
+Time limit: 1 second. Memory limit: 64 MB.
+
 ## Input
 
 One non-empty string of lowercase Latin letters, at most 4000 long.
 
 ## Output
 
-The least number of palindromes, then the pieces of an optimal split
-separated by spaces.
+Print the minimum number of palindromes on the first line. On the second line, print the nonempty pieces of any optimal partition in their original order, separated by spaces.
 
 ## Examples
 
@@ -28,14 +29,14 @@ separated by spaces.
 Input:
 
 ```
-pasoib
+aab
 ```
 
 Output:
 
 ```
-6
-p a s o i b
+2
+aa b
 ```
 
 ### Example 2
@@ -43,14 +44,14 @@ p a s o i b
 Input:
 
 ```
-zzzqxx
+abbaxyz
 ```
 
 Output:
 
 ```
-3
-zzz q xx
+4
+abba x y z
 ```
 
 ### Example 3
@@ -58,14 +59,14 @@ zzz q xx
 Input:
 
 ```
-wasitacatisaw
+abacdc
 ```
 
 Output:
 
 ```
-1
-wasitacatisaw
+2
+aba cdc
 ```
 
 ## Solution
@@ -120,6 +121,10 @@ speedup is claimed. Both C++ versions remain available.
 
 ## Checking
 
+The repository uses `judging: checker`. Its checker splits whitespace, reads a nonnegative decimal count, requires that it equal the reference optimum, then checks exactly that many nonempty palindromic tokens whose concatenation is the input. It accepts a different optimal partition and does not enforce the two-line layout; programs should still follow the output format above. The checker uses the trusted reference count, rather than recomputing the optimum itself. Extra pieces, a wrong count, a nonpalindrome or a different concatenation fail.
+
+Historical validation of the unchanged optimized C++ source (the suite then had 15 inputs):
+
 An answer checker must validate the count, that all pieces are
 palindromes and concatenate to the original string, and that the count
 is minimal; different optimal partitions are allowed. The actual new C++
@@ -134,12 +139,9 @@ actual C++ runs, not executions of a new Python candidate.
 
 ## Language notes
 
-All five existing Accepted sources are preserved byte for byte.
-The new C++ comparison is against its own C++ base. The snapshot uses
-the agreed C++ top-15%-or-first-ten rule in both metrics; other families
-require first place in both. An empty filtered competitor sample gives
-formal coverage, not evidence of superiority. A below-target admitted
-version would retain a star and the translated explanation.
+All six Accepted sources and their paired measurements remain unchanged. The C++, Go, Java and Rust teaching implementations use centre expansion and O(n) DP/reconstruction storage; C++/Java substring copies and Go/Rust slices or joined output add at most linear storage. Rust reads the entire input, adding O(I) bytes for raw input length I. Python uses line input, arbitrary-precision bitsets and reconstructed substring copies: the level masks can occupy O(n²) bits, plus O(n) objects/indices and O(I) input. Its O(n²/w+n) time counts big-integer limb operations, not constant-time unbounded integers. The optimized C++ uses arrays sized for the fixed limit 4000; its storage is O(MAX_LENGTH), and the palindrome shortcut improves that case to O(n) without changing the quadratic worst case.
+
+The current cached audit finds a qualifying teaching version for all five families; the distinct optimized C++ also qualifies. Apply the shared [rating criteria](../../RATING_CRITERIA.md): the same policy for every family, time only strictly below 1024 KB, the documented small-cohort/tick override otherwise, and no invented rank when there are no rivals. No separate first-place requirement applies. The 79.3% memory reduction above compares two actual C++ Accepted runs; it is a historical observation, not an additional admission rule.
 
 ## Solutions
 

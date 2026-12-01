@@ -12,14 +12,15 @@ Partir una cadena de letras minúsculas en la menor cantidad de
 palíndromos e imprimir cuántos son y los trozos en orden. Se acepta
 cualquier partición óptima.
 
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
+
 ## Entrada
 
 Una cadena no vacía de letras latinas minúsculas, de longitud hasta 4000.
 
 ## Salida
 
-El menor número de palíndromos y luego los trozos de una partición
-óptima separados por espacios.
+Imprime el mínimo número de palíndromos en la primera línea. En la segunda, imprime las piezas no vacías de cualquier partición óptima, en el orden original y separadas por espacios.
 
 ## Ejemplos
 
@@ -28,14 +29,14 @@ El menor número de palíndromos y luego los trozos de una partición
 Entrada:
 
 ```
-pasoib
+aab
 ```
 
 Salida:
 
 ```
-6
-p a s o i b
+2
+aa b
 ```
 
 ### Ejemplo 2
@@ -43,14 +44,14 @@ p a s o i b
 Entrada:
 
 ```
-zzzqxx
+abbaxyz
 ```
 
 Salida:
 
 ```
-3
-zzz q xx
+4
+abba x y z
 ```
 
 ### Ejemplo 3
@@ -58,14 +59,14 @@ zzz q xx
 Entrada:
 
 ```
-wasitacatisaw
+abacdc
 ```
 
 Salida:
 
 ```
-1
-wasitacatisaw
+2
+aba cdc
 ```
 
 ## Solución
@@ -116,6 +117,10 @@ una aceleración medida. Se conservan ambas versiones.
 
 ## Evaluación
 
+El repositorio usa `judging: checker`. Separa por blancos, lee una cantidad decimal no negativa, exige el óptimo de referencia y exactamente esa cantidad de tokens palindrómicos no vacíos cuya concatenación sea la entrada. Admite otra partición óptima y no impone las dos líneas, aunque los programas deben respetar el formato indicado. Usa la cantidad de referencia fiable en lugar de recalcular el óptimo. Rechaza piezas extra, cantidad incorrecta, piezas no palíndromas o concatenación distinta.
+
+Validación histórica del C++ optimizado intacto (la batería tenía entonces 15 entradas):
+
 El verificador comprueba cantidad, palíndromos, concatenación igual
 a la entrada y minimalidad; distintas particiones óptimas son válidas.
 El nuevo C++ real pasó 693 entradas extra independientes: las 510 cadenas
@@ -129,12 +134,9 @@ de la fuente exacta. Las 693 son ejecuciones C++, no de un nuevo Python.
 
 ## Notas por lenguaje
 
-Se conservan byte por byte las cinco fuentes Accepted anteriores.
-Se compara el nuevo C++ con su base C++. La muestra usa la regla acordada:
-C++ en el 15% superior o primeros diez puestos de ambas métricas; las otras
-familias, primero en ambas. Una muestra filtrada vacía solo da cobertura
-formal, no superioridad competitiva. Una versión admitida bajo el objetivo
-conservaría asterisco y explicación traducida.
+Las seis fuentes Accepted y sus mediciones emparejadas permanecen intactas. Las versiones didácticas C++, Go, Java y Rust usan expansión de centros y O(n) de DP/reconstrucción; copias de subcadenas C++/Java, segmentos Go/Rust y salida unida añaden a lo sumo espacio lineal. Rust lee toda la entrada, añadiendo O(I) bytes de texto bruto. Python lee una línea y usa bitsets arbitrarios y copias de piezas: las máscaras de niveles pueden ocupar O(n²) bits, más O(n) objetos/índices y O(I) de entrada. Su tiempo O(n²/w+n) cuenta operaciones de bloques, no enteros ilimitados de coste constante. El C++ optimizado reserva arreglos para el límite fijo 4000: O(MAX_LENGTH) de espacio. El atajo de palíndromo completo da O(n) en ese caso, conservando el peor caso cuadrático.
+
+La auditoría actual en caché encuentra una versión didáctica apta para las cinco familias; el C++ optimizado distinto también cumple. Rigen los mismos [criterios de clasificación](../../RATING_CRITERIA.md): solo tiempo con memoria estrictamente menor que 1024 KB, reglas documentadas para muestras pequeñas y ticks, y ningún puesto inventado sin rivales. No se exige por separado el primer puesto. El ahorro del 79,3% compara dos Accepted reales de C++; es una observación histórica, no otra regla de admisión.
 
 ## Soluciones
 
