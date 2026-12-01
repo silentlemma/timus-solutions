@@ -22,6 +22,13 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 Una línea por consulta: las raíces separadas por espacios, o `No root`.
 
+## Evaluación
+
+Las pruebas comparan tokens exactamente según `tests/tests.json`.
+Cada consulta aporta raíces ordenadas o `No root`; el espacio en
+blanco es irrelevante. No se acepta cualquier orden de raíces ni se
+usa comparación de coma flotante.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -63,7 +70,20 @@ cumple `r² = a·t`. Mientras `t ≠ 1`, se busca el menor `i` con
 `t ← t·b²`, `c ← b²`, `s ← i`. Cada paso baja el orden de `t`, así que en
 como mucho `s` pasos `t = 1` y `r² = a`. El menor no residuo de cada
 primo se busca una vez y se guarda. Para `n ≡ 3 (mod 4)` el bucle no se
-ejecuta y `r = a^((n+1)/4)`. `O(log² n)` por consulta.
+ejecuta y `r = a^((n+1)/4)`. `O(log² n)` tras preparar la caché por consulta.
+
+O(log² n) presupone el no residuo en caché. Para cada primo que
+necesita raíz por primera vez, sea T_p la cantidad de candidatos
+probados desde 2 hasta el primer no residuo inclusive. Cada prueba
+de Euler usa O(log p) multiplicaciones modulares: preparar ese primo
+cuesta O(T_p log p), una sola vez. Para las cinco bases Tonelli–Shanks,
+Z_b=ΣT_p y P=32768, límite de módulos de caché. La cota total con
+aritmética de palabra es O(P+K log² P+Z_b log P). Python usa diccionario
+en vez de poner P celdas a cero y omite P (coste esperado del
+diccionario). Los bytes de entrada/salida añaden su coste de lectura/
+escritura. Es una cota determinista por número de ensayos, sin asumir
+búsqueda constante ni aleatoria. El C++ separado de tablas de cuadrados
+tiene su O(K log K+Σp); las ramas optimizadas usan el Z definido abajo.
 
 Detalles a tener en cuenta:
 
@@ -83,7 +103,13 @@ Los nuevos C++/Go/Rust mantienen Tonelli–Shanks. Para p≡3 mod4 calculan a^((
 
 El envío aceptado en Rust 1.75 x64 tarda 0.062 s frente a 0.015 s de la base y usa 108 KB frente a 4068 KB.
 
-Las implementaciones base aceptadas [1132_number_theory.java](1132_number_theory.java), [1132_number_theory.py](1132_number_theory.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché exacta confirma Java simple por puestos ordinarios y Python
+simple por referencia de muestra pequeña, ambas métricas. Se reutilizan
+sin copias optimizadas idénticas. Go/Rust simples también cumplen;
+los dos C++ simples fallan la meta y siguen como alternativas didácticas.
+Los tres Tonelli–Shanks optimizados cumplen solo tiempo bajo 1 MiB.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md); bases
+sin asteriscos y sin objetivo aparte de primer puesto por lenguaje.
 
 ## Notas por lenguaje
 
@@ -95,11 +121,11 @@ Los originales guardan un no residuo por primo. C++, Go y Rust optimizados guard
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1132_number_theory.cpp](1132_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(K log² n) | AC | 0.203 s | 2196 KB | 11279382 |
-| [1132_number_theory.go](1132_number_theory.go) | Go 1.14 x64 | number_theory | O(K log² n) | AC | 0.093 s | 1668 KB | 11279383 |
-| [1132_number_theory.java](1132_number_theory.java) \* | Java 1.8 | number_theory | O(K log² n) | AC | 0.281 s | 5908 KB | 11279386 |
-| [1132_number_theory.py](1132_number_theory.py) \* | Python 3.12 x64 | number_theory | O(K log² n) | AC | 0.468 s | 19404 KB | 11279385 |
-| [1132_number_theory.rs](1132_number_theory.rs) | Rust 1.75 x64 | number_theory | O(K log² n) | AC | 0.015 s | 4068 KB | 11279388 |
+| [1132_number_theory.cpp](1132_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(P+K log² P+Z_b log P) | AC | 0.203 s | 2196 KB | 11279382 |
+| [1132_number_theory.go](1132_number_theory.go) | Go 1.14 x64 | number_theory | O(P+K log² P+Z_b log P) | AC | 0.093 s | 1668 KB | 11279383 |
+| [1132_number_theory.java](1132_number_theory.java) | Java 1.8 | number_theory | O(P+K log² P+Z_b log P) | AC | 0.281 s | 5908 KB | 11279386 |
+| [1132_number_theory.py](1132_number_theory.py) | Python 3.12 x64 | number_theory | O(K log² P+Z_b log P) | AC | 0.468 s | 19404 KB | 11279385 |
+| [1132_number_theory.rs](1132_number_theory.rs) | Rust 1.75 x64 | number_theory | O(P+K log² P+Z_b log P) | AC | 0.015 s | 4068 KB | 11279388 |
 | [1132_math.cpp](1132_math.cpp) | G++ 13.2 x64 | math | O(K log K + Σp) | AC | 0.171 s | 6056 KB | 11315928 |
 
 ### Optimizadas
@@ -109,5 +135,3 @@ Los originales guardan un no residuo por primo. C++, Go y Rust optimizados guard
 | [1132_number_theory_optimized.cpp](1132_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(P + K log² P + Z log P) | AC | 0.031 s | 140 KB | 11315759 |
 | [1132_number_theory_optimized.go](1132_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(P + K log² P + Z log P) | AC | 0.015 s | 992 KB | 11315760 |
 | [1132_number_theory_optimized.rs](1132_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(P + K log² P + Z log P) | AC | 0.062 s | 108 KB | 11315763 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
