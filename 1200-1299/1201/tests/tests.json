@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "1201_implementation.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a two-digit date in the middle" },
-    { "name": "02", "example": true, "note": "a one-digit date in the first column" },
+    { "name": "01", "example": true, "note": "own one-digit February 2024 date in brackets" },
+    { "name": "02", "example": true, "note": "own last day of non-leap February in century year 2100" },
     { "name": "03", "note": "the first day of the range, six columns" },
     { "name": "04", "note": "the last day of the range, in the last column" },
     { "name": "05", "note": "the leap day of a century year" },

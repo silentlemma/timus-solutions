@@ -12,11 +12,13 @@ Given a date between the years 1600 and 2400, print the calendar of its
 month: seven rows, Monday to Sunday, with one column per week and the
 given date in square brackets. Leap years follow the Gregorian rule.
 
+A year is leap exactly when it is divisible by 4 and either not divisible by 100 or also divisible by 400.
+
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The day, the month and the year.
+The input is a valid date given as three integers: day d (1 ≤ d ≤ 31), month m (1 ≤ m ≤ 12) and year y (1600 ≤ y ≤ 2400).
 
 ## Output
 
@@ -37,19 +39,19 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-16 3 2002
+9 2 2024
 ```
 
 Output:
 
 ```
-mon        4   11   18   25
-tue        5   12   19   26
-wed        6   13   20   27
-thu        7   14   21   28
-fri   1    8   15   22   29
-sat   2    9  [16]  23   30
-sun   3   10   17   24   31
+mon        5   12   19   26
+tue        6   13   20   27
+wed        7   14   21   28
+thu   1    8   15   22   29
+fri   2  [ 9]  16   23     
+sat   3   10   17   24     
+sun   4   11   18   25     
 ```
 
 ### Example 2
@@ -57,19 +59,19 @@ sun   3   10   17   24   31
 Input:
 
 ```
-1 3 2002
+28 2 2100
 ```
 
 Output:
 
 ```
-mon        4   11   18   25
-tue        5   12   19   26
-wed        6   13   20   27
-thu        7   14   21   28
-fri [ 1]   8   15   22   29
-sat   2    9   16   23   30
-sun   3   10   17   24   31
+mon   1    8   15   22
+tue   2    9   16   23
+wed   3   10   17   24
+thu   4   11   18   25
+fri   5   12   19   26
+sat   6   13   20   27
+sun   7   14   21  [28]
 ```
 
 ## Solution
@@ -102,9 +104,9 @@ dates, among them the ends of the range and several Februaries.
 
 C++ and Go compute the first weekday with the Gregorian leap-year formula and render calendar cells directly into fixed-size byte buffers. Each cell preserves the required spacing and brackets around the selected day. C++ writes one weekday row at a time. Go prepares the seven rows in one output buffer and parses the date from a fixed byte buffer. It uses standard handles directly and completes short writes.
 
-The accepted base implementations [1201_implementation.java](1201_implementation.java), [1201_implementation.py](1201_implementation.py), [1201_implementation.rs](1201_implementation.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The source-bound cached audit qualifies the reused Python and Rust bases under the shared [rating criteria](../../RATING_CRITERIA.md). Java base #11283552 at 0.125 s / 1752 KB misses the numerical target: its fast coverage comes from the distinct `1201_implementation_optimized.java` at 0.109 s / 920 KB, not from reusing Scanner. Optimized C++, Go and Rust also qualify; simple Go qualifies through the same-language compiler fallback. Simple C++/Java remain unstarred teaching versions. Below 1024 KB compare time only; simple Go requires both metrics. Applicable small exact-compiler samples use reference comparison with the one-tick time allowance; an empty exact-version sample uses other compiler versions of the same language. All Accepted pairs and meaningful simple implementations are retained without duplicate files.
 
-`1201_implementation_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+`1201_implementation_optimized.java` retains the calendar calculation and cell rendering. It reads the three integer date fields with a fixed 1024-byte FastInput buffer instead of Scanner, avoiding general-purpose scanner setup; unused generic token-reader methods are not part of the calendar algorithm. Rendering is unchanged. The bounded date, at most twelve month lengths and seven rows of at most six cells give O(1) algorithmic time and storage; reading adds work linear in input bytes.
 
 Compared with `1201_implementation.java`: time 0.125 s → 0.109 s; memory 1752 KB → 920 KB.
 

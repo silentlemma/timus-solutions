@@ -13,11 +13,13 @@ calendario de su mes: siete filas, de lunes a domingo, una columna por
 semana y la fecha dada entre corchetes. Los años bisiestos siguen la
 regla gregoriana.
 
+Un año es bisiesto exactamente si es divisible por 4 y además no lo es por 100 o también lo es por 400.
+
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-El día, el mes y el año.
+La entrada es una fecha válida de tres enteros: día d (1 ≤ d ≤ 31), mes m (1 ≤ m ≤ 12) y año y (1600 ≤ y ≤ 2400).
 
 ## Salida
 
@@ -39,19 +41,19 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-16 3 2002
+9 2 2024
 ```
 
 Salida:
 
 ```
-mon        4   11   18   25
-tue        5   12   19   26
-wed        6   13   20   27
-thu        7   14   21   28
-fri   1    8   15   22   29
-sat   2    9  [16]  23   30
-sun   3   10   17   24   31
+mon        5   12   19   26
+tue        6   13   20   27
+wed        7   14   21   28
+thu   1    8   15   22   29
+fri   2  [ 9]  16   23     
+sat   3   10   17   24     
+sun   4   11   18   25     
 ```
 
 ### Ejemplo 2
@@ -59,19 +61,19 @@ sun   3   10   17   24   31
 Entrada:
 
 ```
-1 3 2002
+28 2 2100
 ```
 
 Salida:
 
 ```
-mon        4   11   18   25
-tue        5   12   19   26
-wed        6   13   20   27
-thu        7   14   21   28
-fri [ 1]   8   15   22   29
-sat   2    9   16   23   30
-sun   3   10   17   24   31
+mon   1    8   15   22
+tue   2    9   16   23
+wed   3   10   17   24
+thu   4   11   18   25
+fri   5   12   19   26
+sat   6   13   20   27
+sun   7   14   21  [28]
 ```
 
 ## Solución
@@ -106,9 +108,9 @@ fechas, entre ellas los extremos del rango y varios febreros.
 
 C++ y Go calculan el primer día de la semana con la fórmula gregoriana de años bisiestos y generan las celdas directamente en búferes de bytes de tamaño fijo. Conservan los espacios y los corchetes del día elegido. C++ escribe una fila por vez. Go prepara las siete filas en un búfer y lee la fecha en un búfer fijo de bytes. Usa los descriptores estándar directamente y completa las escrituras parciales.
 
-Las implementaciones base aceptadas [1201_implementation.java](1201_implementation.java), [1201_implementation.py](1201_implementation.py), [1201_implementation.rs](1201_implementation.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La auditoría guardada ligada a fuentes califica las bases reutilizadas Python y Rust según los [criterios compartidos](../../RATING_CRITERIA.md). Java base #11283552 con 0.125 s / 1752 KB falla el umbral numérico: la cobertura rápida corresponde al archivo distinto `1201_implementation_optimized.java`, 0.109 s / 920 KB, no a reutilizar Scanner. También cumplen C++, Go y Rust optimizados; Go sencillo cumple mediante la alternativa de todas las versiones del mismo lenguaje sin rivales exactos. C++/Java sencillos quedan didácticos sin estrella. Bajo 1024 KB solo cuenta tiempo; Go sencillo requiere ambas métricas. Las muestras exactas pequeñas usan referencia y margen de un tic temporal; una muestra exacta vacía recurre a otras versiones del mismo lenguaje. Todos los pares Accepted y bases significativas se conservan sin copias idénticas.
 
-`1201_implementation_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
+`1201_implementation_optimized.java` conserva el cálculo del calendario y sus celdas. Lee los tres enteros de fecha con FastInput y un búfer fijo de 1024 bytes en lugar de Scanner, evitando su inicialización general; los métodos genéricos de tokens no usados no forman parte del algoritmo del calendario. La construcción de salida no cambia. Fecha acotada, hasta doce longitudes mensuales y siete filas de hasta seis celdas dan tiempo y espacio algorítmico O(1); la lectura añade trabajo lineal en bytes de entrada.
 
 Frente a `1201_implementation.java`: tiempo 0.125 s → 0.109 s; memoria 1752 KB → 920 KB.
 
