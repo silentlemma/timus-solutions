@@ -26,6 +26,10 @@ N.
 
 K, then the K starting hummocks. Any correct sequence is accepted.
 
+## Checking
+
+The semantic checker reads K and exactly K starting hummocks, checks the move cap, then replays from the original board. Every move must move a frog forward into the current hole by one square, or by two over exactly one opposite-colour frog. The final board must have black frogs on the left, white on the right and the central hole. Any legal sequence is accepted; it need not equal the example.
+
 ## Examples
 
 ### Example 1
@@ -85,7 +89,17 @@ Rust 1.75 x64, submission 11320607. Time 0.031 → 0.015 s, memory 14900 → 248
 
 G++ 13.2 x64 №11322266 · Go 1.14 x64 №11322267 · Java 1.8 №11322268 · Python 3.12 x64 №11322269 · Rust 1.75 x64 №11322270.
 
+## Language notes
+
+Simple versions retain O(N²) move indices plus O(N) board/run state; formatting a whole answer can additionally retain O(N² log N) characters. Optimized versions stream moves and cache decimal tokens for O(N) positions, using O(N log N) characters plus bounded I/O buffers; Python also builds at most one O(N log N) run string. The O(N²) table time counts emitted indices/word operations. Counting decimal output bytes gives O(N² log N); with N<=499 each index has at most three digits, so the bounded-domain byte cost is O(N²).
+
+Run legality follows the alternating-block invariant. During growing runs the untouched outer parts are white on the left and black on the right; the active middle alternates colours and the hole is at its end. Jumps cross opposite-colour frogs along that block, and the final slide extends it using an untouched frog. Once all frogs alternate, the central all-jump run moves the hole to the other end. Shrinking runs slide first, then jump through the remaining alternating block, extending the already swapped outer parts until only the central hole remains. This inductive construction explains legality; the earlier all-1..499 replay is historical evidence, not a new run here.
+
+Cached decimal tokens and buffered output avoid per-move conversion/whole-answer storage. Shared [criteria](../../RATING_CRITERIA.md) apply. Go has no eligible peer ranking, so its star means unknown numeric qualification.
+
 ## Solutions
+
+The earlier qualitative approval of `1474_constructive_optimized.go` has been individually revalidated against `1474_constructive_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -107,4 +121,4 @@ G++ 13.2 x64 №11322266 · Go 1.14 x64 №11322267 · Java 1.8 №11322268 · P
 | [1474_constructive_optimized.py](1474_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N^2) | AC | 0.109 s | 2044 KB | 11320580 |
 | [1474_constructive_optimized.rs](1474_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(N^2) | AC | 0.015 s | 248 KB | 11320607 |
 
-\* The marked versions have room to improve in the ratings.
+\* Accepted; the numerical ranking remains unknown because there are no eligible peers. The separate source-specific qualitative assessment is described above.

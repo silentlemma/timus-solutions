@@ -28,6 +28,10 @@ N.
 K y luego los K montículos de salida. Se acepta cualquier secuencia
 correcta.
 
+## Evaluación
+
+El checker semántico lee K y exactamente K posiciones iniciales, comprueba límite de movimientos y reproduce el tablero. Cada paso avanza al hueco actual una casilla o dos saltando exactamente una rana opuesta. Al final negras a la izquierda, blancas a la derecha y hueco central. Vale cualquier secuencia legal, no sólo el ejemplo.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -73,6 +77,8 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1474_constructive_optimized.go` se ha revalidado individualmente frente a `1474_constructive_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 Las versiones optimizadas calculan directamente la siguiente posición del hueco. El paso corto cierra cada tanda creciente y abre cada tanda decreciente. La tanda central contiene solo saltos. Se reutiliza la representación decimal de cada posición.
 
 G++ 13.2 x64, envío 11320508. Tiempo 0,031 → 0,015 s, memoria 1524 → 224 KB.
@@ -88,6 +94,14 @@ Rust 1.75 x64, envío 11320607. Tiempo 0,031 → 0,015 s, memoria 14900 → 248 
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11322266 · Go 1.14 x64 №11322267 · Java 1.8 №11322268 · Python 3.12 x64 №11322269 · Rust 1.75 x64 №11322270.
+
+## Notas por lenguaje
+
+Las bases retienen O(N²) índices y O(N) tablero/rachas; formatear toda la respuesta puede retener O(N² log N) caracteres. Optimizadas emiten por flujo y guardan tokens decimales para O(N) posiciones: O(N log N) caracteres más búferes acotados; Python construye como máximo una racha O(N log N). O(N²) de tabla cuenta índices/operaciones de palabra; bytes decimales cuestan O(N² log N). Con N<=499 cada índice tiene hasta tres dígitos, por lo que coste de bytes acotado es O(N²).
+
+La legalidad sigue el invariante de bloque alternante. Durante crecimiento quedan blancas exteriores a la izquierda y negras a la derecha; el centro alterna colores y el hueco está en su extremo. Saltos cruzan ranas opuestas a lo largo del bloque y el deslizamiento final lo amplía con una rana intacta. Cuando todas alternan, la racha central de saltos lleva el hueco al otro extremo. Rachas decrecientes deslizan primero y saltan por el bloque restante, extendiendo exteriores ya intercambiados hasta dejar hueco central. Es una construcción inductiva; la reproducción previa de todos1..499 es histórica, no repetida aquí.
+
+Tokens decimales y salida con búfer evitan conversión por movimiento/respuesta completa. Rigen los [criterios comunes](../../RATING_CRITERIA.md). Go no tiene rivales elegibles, estrella significa ranking desconocido. Fuentes intactos, sin renovar aprobación ni editar registro privado.
 
 ## Soluciones
 
@@ -111,4 +125,4 @@ G++ 13.2 x64 №11322266 · Go 1.14 x64 №11322267 · Java 1.8 №11322268 · P
 | [1474_constructive_optimized.py](1474_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N^2) | AC | 0.109 s | 2044 KB | 11320580 |
 | [1474_constructive_optimized.rs](1474_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(N^2) | AC | 0.015 s | 248 KB | 11320607 |
 
-\* Las versiones marcadas aún pueden mejorar su clasificación.
+\* Accepted; el ranking numérico sigue siendo desconocido por falta de rivales elegibles. La evaluación cualitativa separada del fuente concreto se describe arriba.
