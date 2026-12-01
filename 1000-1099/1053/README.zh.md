@@ -69,6 +69,11 @@
 的集合。过程最终只剩一根，而一个数的最大公约数就是它本身，所以无论怎样选择，最后一根总是初始长度的最大
 公约数。答案永远不是 `IMPOSSIBLE`。`O(N log L)`。
 
+迭代版本的 gcd 累积本身只有常数状态。C++/Go 流式读取；简单
+Java/Rust 保存 O(I) 输入字节，Python 另存 O(N) 个长度，共 O(I+N)。
+简单 Rust 的递归 gcd 另需 O(log L) 栈帧，优化 Rust 则用循环。
+I 为输入长度。数学状态恒定不代表每个简单实现的总空间恒定。
+
 这正是同时作用于多个数的减法形式的欧几里得算法。
 
 注意事项：
@@ -83,7 +88,10 @@ Go 和 Rust 每读入一个长度就更新当前最大公约数。一旦变为�
 
 通过评测的 Rust 1.75 x64 版本耗时 0.031 秒，基础版为 0.015 秒，内存为 68 KB，基础版为 244 KB。
 
-在先前的比较快照中，基础实现 [1053_number_theory.cpp](1053_number_theory.cpp), [1053_number_theory.java](1053_number_theory.java), [1053_number_theory.py](1053_number_theory.py) 的时间和内存均符合前 15% 或前十名的收录规则。其测量结果保留在简单版本表中。
+当前缓存审计按统一[排名标准](../../RATING_CRITERIA.md)确认
+C++/Java/Python 基础版：均低于 1 MiB，只检查时间。Java、Python
+行不加星号。独立优化版仍与简单版一并保留；测得的内存减少不是
+独立准入标准。
 
 ## 各语言说明
 
@@ -91,7 +99,7 @@ Go 和 Rust 每读入一个长度就更新当前最大公约数。一旦变为�
 
 - 各语言都用欧几里得算法依次合并各长度。
 
-直接从字节缓冲区读取长度，最大公约数达到一时即可停止。通过的提交 11324215 用时 0.109 秒、占用 356 KB；简单版用时 0.093 秒、占用 776 KB。记录的运行时间高于简单版。
+`1053_number_theory_optimized.java`. 直接从字节缓冲区读取长度，最大公约数达到一时即可停止。通过的提交 11324215 用时 0.109 秒、占用 356 KB；简单版用时 0.093 秒、占用 776 KB。记录的运行时间高于简单版。
 
 ## 解答
 
@@ -101,8 +109,8 @@ Go 和 Rust 每读入一个长度就更新当前最大公约数。一旦变为�
 |---|---|---|---|---|---|---|---|
 | [1053_number_theory.cpp](1053_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(N log L) | AC | 0.015 s | 132 KB | 11278705 |
 | [1053_number_theory.go](1053_number_theory.go) | Go 1.14 x64 | number_theory | O(N log L) | AC | 0.015 s | 1100 KB | 11278706 |
-| [1053_number_theory.java](1053_number_theory.java) \* | Java 1.8 | number_theory | O(N log L) | AC | 0.093 s | 776 KB | 11278708 |
-| [1053_number_theory.py](1053_number_theory.py) \* | Python 3.12 x64 | number_theory | O(N log L) | AC | 0.078 s | 488 KB | 11278707 |
+| [1053_number_theory.java](1053_number_theory.java) | Java 1.8 | number_theory | O(N log L) | AC | 0.093 s | 776 KB | 11278708 |
+| [1053_number_theory.py](1053_number_theory.py) | Python 3.12 x64 | number_theory | O(N log L) | AC | 0.078 s | 488 KB | 11278707 |
 | [1053_number_theory.rs](1053_number_theory.rs) | Rust 1.75 x64 | number_theory | O(N log L) | AC | 0.015 s | 244 KB | 11278709 |
 
 ### 优化版本
@@ -112,5 +120,3 @@ Go 和 Rust 每读入一个长度就更新当前最大公约数。一旦变为�
 | [1053_number_theory_optimized.go](1053_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(N log L) | AC | 0.015 s | 296 KB | 11311219 |
 | [1053_number_theory_optimized.rs](1053_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(N log L) | AC | 0.031 s | 68 KB | 11311238 |
 | [1053_number_theory_optimized.java](1053_number_theory_optimized.java) | Java 1.8 | number_theory | O(N log L) | AC | 0.109 s | 356 KB | 11324215 |
-
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。
