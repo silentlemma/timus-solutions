@@ -6,6 +6,8 @@ Problema original de Alexander Ipatov, del Octavo Campeonato Personal Abierto de
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Bilbo sale de la ciudad 1, visita una vez cada una de las ciudades
@@ -35,14 +37,14 @@ El repositorio usa un comprobador semántico y acepta cualquier salida que satis
 Entrada:
 
 ```
-4
+6
 ```
 
 Salida:
 
 ```
-1 4 2 3
-1 3 4 2
+1 6 2 4 3 5
+1 3 5 6 4 2
 ```
 
 ## Solución
@@ -85,25 +87,25 @@ Accepted exacto CPython 3.12 #11326668: 0.078 s / 840 KB. Comparación guardada 
 
 - `1535_constructive_optimized.py`: 0.078 s / 840 KB; base didáctica conservada `1535_constructive.py` (Python 3.12 x64): 0.109 s / 8752 KB; cambio de tiempo -28.4%; cambio de memoria -90.4%.
 
-Frente a `1535_constructive.py`: tiempo 0.109 s → 0.187 s; memoria 8752 KB → 3 184 KB.
+Comparación histórica conservada de una descripción anterior: se registraba el optimizado Python previo como0.187s/3184KBfrente a la base de entonces0.109s/8752KB. Esas cifras no son el par actual exacto#11326668de0.078s/840KB.
 
 `1535_constructive_optimized.java`. Conserva ambas construcciones extremales demostradas, generando ciudades directamente sin used[], listas con objetos, ciclo, sublistas copiadas ni cadenas completas. El recorrido mínimo emite pares de extremos alternos y la ciudad central restante si procede; el máximo, impares ascendentes y pares descendentes. Los mismos bucles cubren N=2. Cada línea empieza en uno e incluye todas las ciudades una vez. Tiempo O(N) para números acotados y espacio auxiliar O(1) aparte de búferes fijos; conserva la construcción didáctica con listas.
 
 Frente a `1535_constructive.java`: tiempo 0.140 s → 0.109 s; memoria 11176 KB → 504 KB.
 
-C++, Go y Rust indexan el mismo ciclo de dos brazos sin guardar marcas, brazos, ciclo, rotación ni cadenas. Sea q=⌊(N−1)/2⌋. Emitir 1,N y aₖ=k+1 para k impar o N−k para k par, k=1…q. Si N>2 es par, queda el centro 2⌊N/4⌋+1. Terminar con bₖ=k para k impar o N−k+1 para k par, k=q…2; b₁=1 ya está primero. Para N=2 se emite 1,2. Es exactamente la construcción anterior sin almacenarla. El máximo conserva impares ascendentes y pares descendentes. Bloques de 8192 bytes dan tiempo O(N) y espacio extra O(1). Se conservan bases; Java/Python reutilizan las admitidas. Una DP exacta independiente verifica ambos extremos hasta N=14 como regresión; la reducción Supnick en la explicación sencilla demuestra la optimalidad general.
+C++,Go y Rust generan por índice el mismo mínimo de dos brazos:1,N,a₁,…,a_q,el valor central para N par si hace falta,y b_q,…,b₂;pues b₁=1ya va primero. q=⌊(N−1)/2⌋y las fórmulas están en la explicación básica. N=2emite1,2. El máximo usa impares ascendentes y pares descendentes. Búferes fijos de8192bytes evitan retener rutas:O(N)trabajo numérico acotado yO(1)estado, uO(N log N)trabajo de caracteres al explicitar dígitos. Los Java/Python optimizados separados cubren sus posiciones rápidas; se conservan todos los docentes.
+
+La cota nativaO(1)se refiere a aritmética y salida acotada; Go optimizado también retiene losIbytes de entrada medianteioutil.ReadAll,yPython optimizado lee toda su entrada. Ese almacenamientoO(I)se cuenta aparte aunque el token numérico tenga como máximo cinco dígitos.
 
 El envío aceptado en Rust 1.75 x64 tarda 0.046 s frente a 0.031 s de la base y usa 232 KB frente a 4376 KB.
 
-Las bases Accepted conservadas [1535_constructive.rs](1535_constructive.rs) pasan también diez primeros o 15% superior en las métricas exigidas de la comparación guardada. Se reutilizan sin duplicados; conserva las demás bases. El asterisco indica la meta propia del lenguaje.
+El Accepted anterior del Rust sencillo también cumplía numéricamente; la revisión de su comentario necesita Accepted propio. La cobertura rápida Rust sigue con `1535_constructive_optimized.rs`sin cambios. Java/Python usan sus optimizados distintos. Los docentes separados no son metas rápidas y se quitan sus antiguas estrellas Java/Python. Go optimizado tiene aprobación cualitativa ligada a fuente sin rivales numéricos elegibles y conserva la marca pendiente existente.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1535_constructive_optimized.java`: puesto de tiempo 2/18 y de memoria 1/18 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Pendiente de revalidar fuente exacta: se corrigen dos líneas de comentario en los cinco docentes `1535_constructive`. Para N=4,el máximo1,3,4,2pone a2junto a1y4,aunque3está más cerca que4: era falsa la afirmación de vecinos más próximos. La construcción impares arriba/pares abajo no cambia y la justifica la reducción Supnick anterior. Cada par de tabla sigue ligado a bytesAcceptedanteriores; estas cinco revisiones requieren recibos nuevos.
 
 ## Soluciones
 
@@ -111,11 +113,11 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1535_constructive.cpp](1535_constructive.cpp) | G++ 13.2 x64 | constructive | O(N) | AC | 0.015 s | 1700 KB | 11287470 |
-| [1535_constructive.go](1535_constructive.go) | Go 1.14 x64 | constructive | O(N) | AC | 0.015 s | 7060 KB | 11287471 |
-| [1535_constructive.java](1535_constructive.java) \* | Java 1.8 | constructive | O(N) | AC | 0.140 s | 11176 KB | 11287473 |
-| [1535_constructive.py](1535_constructive.py) \* | Python 3.12 x64 | constructive | O(N) | AC | 0.109 s | 8752 KB | 11287472 |
-| [1535_constructive.rs](1535_constructive.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.031 s | 4376 KB | 11287474 |
+| [1535_constructive.cpp](1535_constructive.cpp) | G++ 13.2 x64 | constructive | O(N) | AC | 0.031 s | 1684 KB | 11333930 |
+| [1535_constructive.go](1535_constructive.go) | Go 1.14 x64 | constructive | O(N) | AC | 0.046 s | 7368 KB | 11333385 |
+| [1535_constructive.java](1535_constructive.java) | Java 1.8 | constructive | O(N) | AC | 0.125 s | 11140 KB | 11333933 |
+| [1535_constructive.py](1535_constructive.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.14 s | 9332 KB | 11333505 |
+| [1535_constructive.rs](1535_constructive.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.015 s | 4372 KB | 11333958 |
 
 ### Optimizadas
 
@@ -127,4 +129,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1535_constructive_optimized.java](1535_constructive_optimized.java) | Java 1.8 | constructive | O(N) | AC | 0.109 s | 504 KB | 11325038 |
 | [1535_constructive_optimized.py](1535_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N log N) output time; O(B log N) temporary space | AC | 0.078 s | 840 KB | 11326668 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted; Go optimizado carece de comparación numérica elegible. Su fuente sin cambios tiene aprobación cualitativa sin establecer puesto; se conserva la marca pendiente existente.

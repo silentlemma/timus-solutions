@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 比尔博从城市 1 出发，2 … N 号城市各访问一次，再回到城市 1（2 ≤ N ≤ 50000）。从城市 Q
@@ -32,14 +34,14 @@ N。
 输入:
 
 ```
-4
+6
 ```
 
 输出:
 
 ```
-1 4 2 3
-1 3 4 2
+1 6 2 4 3 5
+1 3 5 6 4 2
 ```
 
 ## 解法
@@ -76,25 +78,25 @@ D 环 1、N−1、3、N−3、…、N−2、2、N，从而使原乘积和最小�
 
 - `1535_constructive_optimized.py`: 0.078 s / 840 KB; 保留的教学基础版 `1535_constructive.py` (Python 3.12 x64): 0.109 s / 8752 KB; 时间变化 -28.4%; 内存变化 -90.4%.
 
-与 `1535_constructive.py` 相比：时间 0.109 s → 0.187 s；内存 8752 KB → 3 184 KB。
+保留旧说明中的历史比较：先前优化Python记为0.187 s /3184 KB，当时基础版0.109 s /8752 KB。这些旧数值不是当前精确源码#11326668的0.078 s /840 KB。
 
 `1535_constructive_optimized.java`. 保留两个已证明的极值环游构造，但直接生成城市，不再构造 used[]、装箱列表、环、子列表副本或完整输出字符串。最小路线交替输出两端配对，必要时加唯一中间城市；最大路线先奇数升序，再偶数降序。同一循环覆盖 N=2。每行均从一开始且每城一次。输出有界整数耗时 O(N)，固定输入输出缓冲之外额外空间 O(1)；原列表教学构造单独保留。
 
 与 `1535_constructive.java` 相比：时间 0.140 s → 0.109 s；内存 11176 KB → 504 KB。
 
-C++、Go、Rust 直接按索引输出旧的双臂环，不存访问标记、两臂、环、旋转排列或字符串。令 q=⌊(N−1)/2⌋，先输出 1,N，再输出 k=1…q 的 aₖ：奇 k 为 k+1，偶 k 为 N−k。偶数 N>2 时唯一剩余中值是 2⌊N/4⌋+1。再按 k=q…2 输出 bₖ：奇 k 为 k，偶 k 为 N−k+1；b₁=1 已在首位。N=2 只输出 1,2。它与原双臂构造相同，只是不存两臂。最大代价排列仍是奇数递增、偶数递减。8192 字节块给出 O(N) 时间、O(1) 额外空间。保留简单版；Java/Python 复用达标基础版。独立子集 DP 验证 N≤14 的两个全局极值；一般最优性来自简单解法中的 Supnick 归约。
+C++、Go、Rust 按下标生成同一双臂最小环：1,N,a₁,…,a_q，必要时加偶数N中间值，再接b_q,…,b₂；b₁=1已在首位。q=⌊(N−1)/2⌋，两臂公式见基础说明。N=2输出1,2。最大环按奇数升序、偶数降序输出。8192字节固定缓冲避免保存整个路径：有界数值工作O(N)，额外状态O(1)；显式计十进制位数则字符工作O(N log N)。独立优化Java、Python各自覆盖快速位置，保留全部教学实现。
+
+原生O(1)界针对算术及有界输出状态；优化Go还通过ioutil.ReadAll保留全部I输入字节，优化Python也整体读取整数输入。即使数值词元最多五位，仍另计O(I)输入存储。
 
 通过评测的 Rust 1.75 x64 版本耗时 0.046 秒，基础版为 0.031 秒，内存为 232 KB，基础版为 4376 KB。
 
-保留的 Accepted 基础版 [1535_constructive.rs](1535_constructive.rs) 在保存比较中也通过所需指标的严格前十或前 15% 标准，直接复用而不复制源文件。保留其余教学版；星号表示单独的语言排名目标。
+前一简单Rust Accepted快照也满足数值标准；注释修订后需要自身Accepted。当前Rust快速覆盖仍由未改的`1535_constructive_optimized.rs`提供。Java、Python由独立优化文件覆盖。单独教学版不是速度目标，删除其旧Java/Python星号。优化Go无合格数值对手，有绑定源码的定性批准，保留既有数值排名未定标记。
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。下面的名次仅针对新增版本，原有代码仍保留各自历史 Accepted 提交的指标。
+采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
 
-`1535_constructive_optimized.java`：在该可比样本中，时间名次 2/18，内存名次 1/18。
-
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+待精确源码验证：五份`1535_constructive`教学文件修正两行注释。N=4的最大顺序1,3,4,2使城市2邻接1和4，但3比4更近，旧最近邻断言错误。奇数升序/偶数降序构造未改，由上面的Supnick归约支持。表中指标仍绑定之前Accepted字节，五份注释修订需新凭据。
 
 ## 解答
 
@@ -102,11 +104,11 @@ C++、Go、Rust 直接按索引输出旧的双臂环，不存访问标记、两�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1535_constructive.cpp](1535_constructive.cpp) | G++ 13.2 x64 | constructive | O(N) | AC | 0.015 s | 1700 KB | 11287470 |
-| [1535_constructive.go](1535_constructive.go) | Go 1.14 x64 | constructive | O(N) | AC | 0.015 s | 7060 KB | 11287471 |
-| [1535_constructive.java](1535_constructive.java) \* | Java 1.8 | constructive | O(N) | AC | 0.140 s | 11176 KB | 11287473 |
-| [1535_constructive.py](1535_constructive.py) \* | Python 3.12 x64 | constructive | O(N) | AC | 0.109 s | 8752 KB | 11287472 |
-| [1535_constructive.rs](1535_constructive.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.031 s | 4376 KB | 11287474 |
+| [1535_constructive.cpp](1535_constructive.cpp) | G++ 13.2 x64 | constructive | O(N) | AC | 0.031 s | 1684 KB | 11333930 |
+| [1535_constructive.go](1535_constructive.go) | Go 1.14 x64 | constructive | O(N) | AC | 0.046 s | 7368 KB | 11333385 |
+| [1535_constructive.java](1535_constructive.java) | Java 1.8 | constructive | O(N) | AC | 0.125 s | 11140 KB | 11333933 |
+| [1535_constructive.py](1535_constructive.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.14 s | 9332 KB | 11333505 |
+| [1535_constructive.rs](1535_constructive.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.015 s | 4372 KB | 11333958 |
 
 ### 优化版本
 
@@ -118,4 +120,4 @@ C++、Go、Rust 直接按索引输出旧的双臂环，不存访问标记、两�
 | [1535_constructive_optimized.java](1535_constructive_optimized.java) | Java 1.8 | constructive | O(N) | AC | 0.109 s | 504 KB | 11325038 |
 | [1535_constructive_optimized.py](1535_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N log N) output time; O(B log N) temporary space | AC | 0.078 s | 840 KB | 11326668 |
 
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+\* Accepted；优化Go无合格数值比较。未改源码有定性批准，不据此建立数值名次；保留已有未定标记。

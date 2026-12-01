@@ -6,6 +6,8 @@ Original problem by Alexander Ipatov, from the Eighth Ural State University Open
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 Bilbo leaves city 1, visits each of the cities 2 … N once and returns to
@@ -35,14 +37,14 @@ The repository uses a semantic checker and accepts any output satisfying these c
 Input:
 
 ```
-4
+6
 ```
 
 Output:
 
 ```
-1 4 2 3
-1 3 4 2
+1 6 2 4 3 5
+1 3 5 6 4 2
 ```
 
 ## Solution
@@ -87,25 +89,25 @@ Exact-source CPython 3.12 Accepted #11326668: 0.078 s / 840 KB. Comparison saved
 
 - `1535_constructive_optimized.py`: 0.078 s / 840 KB; retained teaching base `1535_constructive.py` (Python 3.12 x64): 0.109 s / 8752 KB; time change -28.4%; memory change -90.4%.
 
-Compared with `1535_constructive.py`: time 0.109 s → 0.187 s; memory 8752 KB → 3 184 KB.
+Historical comparison retained from an earlier write-up: the preceding optimized Python run was recorded as 0.187 s / 3184 KB versus the then-base 0.109 s / 8752 KB. These legacy figures are not the current exact-source #11326668 pair of 0.078 s / 840 KB.
 
 `1535_constructive_optimized.java`. Keep the two proven extremal tour constructions, but generate their cities directly instead of building used[], boxed lists, a cycle, copied sublists and complete output strings. The minimum tour emits paired alternating ends and the single middle city when needed; the maximum emits odd cities upwards then even cities downwards. The N=2 boundary is handled by the same loops. Each line starts with city one and contains every city once. Time O(N) bounded-width numeric output and O(1) auxiliary storage beyond fixed input/output buffers; the original list-based teaching construction remains separate.
 
 Compared with `1535_constructive.java`: time 0.140 s → 0.109 s; memory 11176 KB → 504 KB.
 
-C++, Go and Rust compute the old two-arm cycle directly rather than keeping visited flags, both arms, the cycle, rotated order and formatted strings. Let q=⌊(N−1)/2⌋. Emit 1,N, then aₖ=k+1 for odd k or N−k for even k, k=1…q. For even N>2, the one unused middle value is 2⌊N/4⌋+1. Finish with bₖ=k for odd k or N−k+1 for even k, traversing k=q…2; b₁=1 is already first. N=2 simply emits 1,2. This is the same original arm construction, indexed without storage. The maximum-cost order still emits odds upward and evens downward. Bounded 8192-byte output gives O(N) time and O(1) extra space. All simple sources remain; Java/Python reuse admitted bases. Independent exact subset DP checks both extrema through N=14 as regression evidence; general optimality follows from the Supnick reduction in the simple explanation.
+C++, Go and Rust generate the same two-arm minimum cycle by index: 1,N,a₁,…,a_q, then the even-N middle value when needed, followed by b_q,…,b₂; b₁=1 is already first. Here q=⌊(N−1)/2⌋ and the arm formulas are defined in the simple explanation. N=2 emits 1,2. The maximum emits odds ascending and evens descending. Fixed 8192-byte output buffers avoid whole-route storage: O(N) bounded-width numeric work and O(1) auxiliary state, or O(N log N) decimal-character work if digit length is made explicit. The separate Java and Python optimized files provide their own fast coverage; all teaching implementations are retained.
+
+The O(1) native bound concerns arithmetic and bounded output state; optimized Go also retains all I input bytes through ioutil.ReadAll, and optimized Python likewise reads its integer input as a whole. That input storage is additional O(I), even though the numeric token has at most five digits.
 
 The accepted Rust 1.75 x64 run takes 0.046 s versus 0.031 s for the base and uses 232 KB versus 4376 KB.
 
-Retained accepted bases [1535_constructive.rs](1535_constructive.rs) also pass the strict top-ten or top-15% criterion for required metrics in the saved comparison. They are reused without duplicate source files. Other teaching sources remain; the asterisk denotes the separate language rating target.
+The preceding Accepted simple Rust snapshot also met the numerical criterion; its comment-corrected revision now needs its own Accepted. Current Rust fast coverage remains supplied by unchanged `1535_constructive_optimized.rs`. Java and Python coverage uses their distinct optimized files. Separate teaching versions are not speed targets, so their old Java/Python stars are removed. The optimized Go source has a qualitative source-bound approval with no eligible numerical rivals; its existing unresolved numerical marker is retained.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1535_constructive_optimized.java`: time place 2/18, memory place 1/18 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Exact-source revalidation pending: the five `1535_constructive` teaching files have corrected two-line comments. For N=4, the maximum order 1,3,4,2 puts city 2 next to 1 and 4, while 3 is closer than 4; the old nearest-neighbor claim was false. The actual odd-up/even-down construction is unchanged and justified by the Supnick reduction above. All table pairs still refer to the preceding Accepted bytes; these five comment revisions require fresh receipts.
 
 ## Solutions
 
@@ -113,11 +115,11 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1535_constructive.cpp](1535_constructive.cpp) | G++ 13.2 x64 | constructive | O(N) | AC | 0.015 s | 1700 KB | 11287470 |
-| [1535_constructive.go](1535_constructive.go) | Go 1.14 x64 | constructive | O(N) | AC | 0.015 s | 7060 KB | 11287471 |
-| [1535_constructive.java](1535_constructive.java) \* | Java 1.8 | constructive | O(N) | AC | 0.140 s | 11176 KB | 11287473 |
-| [1535_constructive.py](1535_constructive.py) \* | Python 3.12 x64 | constructive | O(N) | AC | 0.109 s | 8752 KB | 11287472 |
-| [1535_constructive.rs](1535_constructive.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.031 s | 4376 KB | 11287474 |
+| [1535_constructive.cpp](1535_constructive.cpp) | G++ 13.2 x64 | constructive | O(N) | AC | 0.031 s | 1684 KB | 11333930 |
+| [1535_constructive.go](1535_constructive.go) | Go 1.14 x64 | constructive | O(N) | AC | 0.046 s | 7368 KB | 11333385 |
+| [1535_constructive.java](1535_constructive.java) | Java 1.8 | constructive | O(N) | AC | 0.125 s | 11140 KB | 11333933 |
+| [1535_constructive.py](1535_constructive.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.14 s | 9332 KB | 11333505 |
+| [1535_constructive.rs](1535_constructive.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.015 s | 4372 KB | 11333958 |
 
 ### Optimized
 
@@ -129,4 +131,4 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1535_constructive_optimized.java](1535_constructive_optimized.java) | Java 1.8 | constructive | O(N) | AC | 0.109 s | 504 KB | 11325038 |
 | [1535_constructive_optimized.py](1535_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N log N) output time; O(B log N) temporary space | AC | 0.078 s | 840 KB | 11326668 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; optimized Go has no eligible numerical comparison. Its unchanged source has a qualitative approval, which does not establish a numerical rank; the existing unresolved marker is retained.

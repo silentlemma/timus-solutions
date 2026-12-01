@@ -49,8 +49,8 @@ func main() {
 		cycle = append(cycle, otherSide[i])
 	}
 	cheap := append([]int{cycle[len(cycle)-1]}, cycle[:len(cycle)-1]...)
-	// the dearest: odd numbers up, then even numbers down, so that every
-	// city is next to the two closest in size
+	// The maximum tour lists odd cities upwards, then even cities downwards.
+	// The Supnick reduction in the write-up justifies this extremal order.
 	var dear []int
 	for v := 1; v <= n; v += 2 {
 		dear = append(dear, v)

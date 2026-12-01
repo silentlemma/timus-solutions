@@ -43,8 +43,8 @@ fn main() {
     cycle.extend(other_side.iter().rev());
     let mut cheap = vec![*cycle.last().unwrap()];
     cheap.extend(&cycle[..cycle.len() - 1]);
-    // the dearest: odd numbers up, then even numbers down, so that every
-    // city is next to the two closest in size
+    // The maximum tour lists odd cities upwards, then even cities downwards.
+    // The Supnick reduction in the write-up justifies this extremal order.
     let dear: Vec<usize> = (1..=n)
         .step_by(2)
         .chain((2..=n - n % 2).rev().step_by(2))

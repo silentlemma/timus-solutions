@@ -19,8 +19,8 @@ def main():
     # at most one city is left, where the two sides meet
     middle = [v for v in range(1, n) if not used[v]]
     cycle = [n] + one_side + middle + other_side[::-1]
-    # the dearest: odd numbers up, then even numbers down, so that every
-    # city is next to the two closest in size
+    # The maximum tour lists odd cities upwards, then even cities downwards.
+    # The Supnick reduction in the write-up justifies this extremal order.
     dear = list(range(1, n + 1, 2)) + list(range(n - n % 2, 1, -2))
     print(" ".join(map(str, cycle[-1:] + cycle[:-1])))
     print(" ".join(map(str, dear)))

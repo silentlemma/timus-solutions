@@ -37,8 +37,8 @@ int main() {
     cycle.insert(cycle.end(), otherSide.rbegin(), otherSide.rend());
     vector<int> cheap = {cycle.back()};
     cheap.insert(cheap.end(), cycle.begin(), cycle.end() - 1);
-    // the dearest: odd numbers up, then even numbers down, so that every
-    // city is next to the two closest in size
+    // The maximum tour lists odd cities upwards, then even cities downwards.
+    // The Supnick reduction in the write-up justifies this extremal order.
     vector<int> dear;
     for (int v = 1; v <= n; v += 2)
         dear.push_back(v);
