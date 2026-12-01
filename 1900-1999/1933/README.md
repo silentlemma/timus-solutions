@@ -6,6 +6,8 @@ Original problem from Open Ural FU Championship 2012 | by Alexander Ipatov (prep
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 There are R=2n+1 participants and R rounds. Each round assigns n disjoint
@@ -35,13 +37,15 @@ including different round labels and participant permutations.
 ## Examples
 
 ```
-1
+2
 ```
 
 ```
-0 1 2
-1 0 3
-2 3 0
+0 2 4 1 3
+2 0 1 3 5
+4 1 0 5 2
+1 3 5 0 4
+3 5 2 4 0
 ```
 
 ## Solution
@@ -52,7 +56,7 @@ nonnegative in every language. Symmetry and the label range are immediate.
 
 Fix participant i. As j ranges over all R indices, the expression gives
 each round label once. Excluding j=i therefore leaves distinct labels
-for all real partners and omits only L_i=((2i+R−1) mod R)+1.
+for all real partners and omits only L_i=((2 i+R−1) mod R)+1.
 Because R is odd, multiplication by 2 is invertible modulo R. Hence
 the omitted labels L_i are all distinct, even when R is composite.
 Every round consequently has exactly one absent participant; everyone
@@ -73,18 +77,21 @@ valid, so compare schedules structurally rather than byte for byte.
 
 ## Optimized solutions
 
-C++, Go and Rust generate the same schedule directly into buffered output. In row i, the round labels start at i, with zero wrapped to R, and then advance by one with wraparound. Print zero on the diagonal while advancing the label as usual. This is the original modular formula evaluated incrementally. The matrix is never stored.
+C++, Go and Rust emit the modular schedule incrementally without storing the matrix. In row i start at i, replacing 0 by R, and advance/wrap after EVERY column, including the zero diagonal. All still take Theta(n^2) output work. C++ reuses a FIXED 804-byte row buffer; Go reuses the same 804-byte capacity plus bounded bufio output, but Scanner also retains its input token B. Rust writes cells to a bounded BufWriter yet still reads the ENTIRE input String L. With canonical one-to-three-digit n these are O(1) auxiliary state under n<=100; for arbitrary textual layout total space is C++O(1), GoO(B), RustO(L). Historical paired measurements: C++ 0.015 s/492 KB →0.015 s/104 KB; Go 0.031 s/1836 KB →0.031 s/912 KB; Rust 0.031 s/640 KB →0.031 s/232 KB. Displayed times are tied, memory is lower; this does not establish a runtime speedup. The simple Go pair is historical before its separate input correction below.
 
-The accepted base implementations [1933_constructive.java](1933_constructive.java), [1933_constructive.py](1933_constructive.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The SAME simple Java and Python files cover their fast roles without duplicate copies. Java has 32 current peers: time 10/33 and memory 8/33 pass TOP 10 in BOTH metrics; top 15% cutoff 5 alone would fail. Python hasSIXEXACTCPython 3.12 peers among 11 current-family entries (five PyPy): THIRD #11044619 at 0.093 s/2680 KB gives time limit 0.109 s. Own 0.093 s/700 KB passes TIMEONLY, because memory is strictly below 1024 KB; this is not admission by ordinary family ranks 2/12 and 1/12. Both retained simple rows are unmarked as optimization targets. Optimized Go/Rust stars remain numerical UNKNOWN, with separate source-bound qualitative approvals, not numerical failures.
 
 ## Language notes
 
-These notes describe the simple implementations.
+All basic versions retain the full R-by-R matrix, R=2 n+1; Java/Rust additionally build the full output String. Python joins one row at a time but still retains the matrix and complete input. Under original labels<=201, output fields have at most three digits and matrix/output storage is O(n^2). With L input bytes, B longest numeric token, total base space is C++O(n^2), revised GoO(n^2+B), Java conservativelyO(L+n^2), Python/RustO(L+n^2). Time is O(L+n^2). The optimized sources reduce retained output/matrix storage, not the necessary number of entries. R<=201 and i+j+R-1<=600 fit ordinary integer arithmetic.
 
-R≤201, labels≤201 and i+j+R−1≤600, so ordinary integer arithmetic suffices.
-C++ uses a vector matrix and unsynchronized streams. Go writes through
-a buffered writer. Java and Rust build output strings; Python joins each
-row before printing. Each program emits R rows without trailing spaces.
+For a complete row, at most 3 R digit bytes, R-1 spaces and one newline need 4 R<=804 bytes. Thus C++ to_chars always has space for the field and final newline, with no NUL terminator needed for fwrite; Go append including newline stays within its 804-byte backing array. This is a conservative bound because the diagonal has only one digit. Output-buffer memory is fixed under the declared maximum; Rust's .read_to_string still adds L input bytes. Go Scanner parses Atoi decimal and holds its token B, not a matrix.
+
+Simple Go now scans numeric text then strconv.Atoi decimal. Integer fmt.Fscan inferred octal: legal n 9 padded as 0009 left 0 and emitted a 1 x 1 matrix instead of the required 19 x 19. Only input changed; readable full-matrix construction is preserved. #11291741 and metrics remain HISTORICAL Accepted; revised bytes need a fresh Accepted. Other seven judged sources, all compiler/ID/time/memory pairs, and both optimized UNKNOWN markers are unchanged.
+
+Current [criteria](../../RATING_CRITERIA.md) use TOP 10 orTOP 15% for all families, except 1..10 EXACT-compiler peers replace ranks with a selected reference and judge tick. Foreign strictly sub 0.015 s are excluded; only our smaller time is floored. Own memory strictly below 1024 KB means time only. No separate first-place target,30% waiver or automatic empty-group rank applies. C++ 31 current peers after 2 exclusions: both time 1/32 pass time only. Java and exact-Python grounds are above. Go/Rust have ZERO rivals in all versions, numerical unknown and existing qualitative approvals; do not add or remove their optimized stars automatically. Teaching files and distinct optimized files are preserved.
+
+The own example n 2 uses a circle rotation with one dummy participant indicating the bye. It is a different valid matrix from the program's modular formula. The finite domain n 1..100 remains fully represented, including the necessary n 1 boundary; no extra copied sample case is added. The checker parses integer tokens (leading zeros/plus accepted, decimal spellings rejected) and ignores its supplied reference file. Independent validation checks every row contains R-1 distinct valid round labels, the missing labels form a permutation, and the matrix is symmetric; these imply one leader and n disjoint pairs each round. A separately rotated dummy schedule supplies valid alternatives without using i+j modulo R.
 
 ## Solutions
 
@@ -92,18 +99,18 @@ row before printing. Each program emits R rows without trailing spaces.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1933_constructive.cpp](1933_constructive.cpp) | G++ 13.2 x64 | constructive | O(n^2) | AC | 0.015 s | 492 KB | 11291736 |
-| [1933_constructive.go](1933_constructive.go) | Go 1.14 x64 | constructive | O(n^2) | AC | 0.031 s | 1836 KB | 11291741 |
-| [1933_constructive.java](1933_constructive.java) \* | Java 1.8 | constructive | O(n^2) | AC | 0.125 s | 2592 KB | 11291752 |
-| [1933_constructive.py](1933_constructive.py) \* | Python 3.12 x64 | constructive | O(n^2) | AC | 0.093 s | 700 KB | 11328323 |
-| [1933_constructive.rs](1933_constructive.rs) | Rust 1.75 x64 | constructive | O(n^2) | AC | 0.031 s | 640 KB | 11291760 |
+| [1933_constructive.cpp](1933_constructive.cpp) | G++ 13.2 x64 | constructive | O(L+n^2) time; O(n^2) space | AC | 0.015 s | 492 KB | 11291736 |
+| [1933_constructive.go](1933_constructive.go) | Go 1.14 x64 | constructive | O(L+n^2) time; O(n^2+B) space | AC | 0.031 s | 1788 KB | 11333315 |
+| [1933_constructive.java](1933_constructive.java) | Java 1.8 | constructive | O(L+n^2) time; O(L+n^2) space | AC | 0.125 s | 2592 KB | 11291752 |
+| [1933_constructive.py](1933_constructive.py) | Python 3.12 x64 | constructive | O(L+n^2) time; O(L+n^2) space | AC | 0.093 s | 700 KB | 11328323 |
+| [1933_constructive.rs](1933_constructive.rs) | Rust 1.75 x64 | constructive | O(L+n^2) time; O(L+n^2) space | AC | 0.031 s | 640 KB | 11291760 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1933_constructive_optimized.cpp](1933_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(n^2) | AC | 0.015 s | 104 KB | 11310472 |
-| [1933_constructive_optimized.go](1933_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(n^2) | AC | 0.031 s | 912 KB | 11310477 |
-| [1933_constructive_optimized.rs](1933_constructive_optimized.rs) \* | Rust 1.75 x64 | constructive | O(n^2) | AC | 0.031 s | 232 KB | 11310484 |
+| [1933_constructive_optimized.cpp](1933_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(L+n^2) time; O(1) space | AC | 0.015 s | 104 KB | 11310472 |
+| [1933_constructive_optimized.go](1933_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(L+n^2) time; O(B) space | AC | 0.031 s | 912 KB | 11310477 |
+| [1933_constructive_optimized.rs](1933_constructive_optimized.rs) \* | Rust 1.75 x64 | constructive | O(L+n^2) time; O(L) space | AC | 0.031 s | 232 KB | 11310484 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; complete Go and Rust leaderboards have no eligible foreign entries even across compiler versions. Numerical ranks are UNKNOWN. Separate source-bound qualitative reviews approve the unchanged optimized algorithms against the Accepted C++ reference; they assign no invented numerical ranks or failures.

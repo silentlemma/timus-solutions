@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 func buildSchedule(cannons int) [][]int {
@@ -23,8 +24,9 @@ func buildSchedule(cannons int) [][]int {
 func main() {
 	input, output := bufio.NewReader(os.Stdin), bufio.NewWriter(os.Stdout)
 	defer output.Flush()
-	var cannons int
-	fmt.Fscan(input, &cannons)
+	var token string
+	fmt.Fscan(input, &token)
+	cannons, _ := strconv.Atoi(token)
 	for _, row := range buildSchedule(cannons) {
 		for column, value := range row {
 			if column > 0 {
