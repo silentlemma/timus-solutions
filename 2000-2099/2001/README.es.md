@@ -2,7 +2,7 @@
 
 [Timus 2001](https://acm.timus.ru/problem.aspx?space=1&num=2001) · dificultad 22 · math
 
-Problema original de Oleg Merkurev. (Prepared by Kirill Devyatkin), del Concurso Regional Escolar de Programación de los Urales 2013.
+Problema original de Oleg Merkurev, preparado por Kirill Devyatkin; Concurso Regional por Equipos de Programación de los Urales 2013.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -31,18 +31,16 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-1 2
-2 1
-0 3
+10 7
+12 5
+3 14
 ```
 
 ```
-1 1
+7 2
 ```
 
-La primera cesta está vacía en la última lectura, pesando 0. La segunda
-está vacía en la intermedia, pesando 1. Restar esas masas de las
-lecturas iniciales 1 y 2 da 1 y 1.
+En el ejemplo propio las cestas vacías pesan 3 y 5, con masas iniciales de bayas 7 y 2: las primeras lecturas son 10 y 7. Pasar todas las bayas a la primera da 12 y 5, y pasarlas a la segunda da 3 y 14. Restar los pesos de cestas vacías de las lecturas iniciales recupera 7 y 2. Cada pesada suma 17.
 
 ## Solución
 
@@ -56,7 +54,7 @@ falta. `O(1)`.
 
 `2001_math_optimized.java`. Lee los seis valores y conserva diferencias exactas a1−a3 y b1−b2. O(1) aritmética y búferes fijos. Consume todos los campos numéricos usados antes de emitir. Reutiliza un arreglo de 256 bytes primero para entrada y luego salida, reservando doce bytes por int con signo y revirtiendo solo los dígitos nuevos. Elimina arreglos separados sin sobrescribir datos aún necesarios. Análisis/salida lineales en bytes consumidos, búfer fijo.
 
-Accepted exacto Java 1.8 #11327769: 0.078 s / 364 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 3/1109, memoria 7/1109. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303655 era 0.125 s / 344 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327769: 0.078 s / 364 KB. La comparación del compilador guardada el 20 de noviembre de 2026 da tiempo 3/1109 y memoria 7/1109. Bajo 1024 KB solo se exige tiempo: el puesto 3 cumple la regla compartida de los diez primeros o el 15% superior y la fila correctamente no tiene asterisco. No hay meta separada de primer puesto. El anterior optimizado #11303655 (0.125 s / 344 KB) sigue como par histórico distinto, no la medición actual de este fuente. Las bases didácticas se conservan.
 
 - `2001_math_optimized.java`: 0.078 s / 364 KB; base didáctica conservada `2001_math.java`: 0.156 s / 1608 KB.
 
@@ -67,9 +65,17 @@ tiempo. Java analiza los números a mano desde `System.in` en lugar de
 usar `Scanner`: 0.125 s en lugar de 0.156 s y 344 KB en lugar de
 1608 KB.
 
-Leer los seis valores con un búfer de bytes y escribir directamente las dos diferencias. El envío aceptado 11301801 tardó 0.015 s y usó 916 KB. La versión sencilla tardó 0.031 s y usó 1088 KB.
+`2001_math_optimized.go` conserva las dos diferencias, reemplazando fmt por un bufio.Reader de 64 bytes y conversión decimal manual; escribe mediante un slice de 32 bytes y strconv.AppendInt. Lee los seis campos y descarta las dos lecturas combinadas. Accepted #11301801: 0.015 s / 916 KB; Go sencillo conservado: 0.031 s / 1088 KB. Son pares observados, no otro algoritmo asintótico.
 
-Leer los seis valores desde bytes y usar solo los cuatro necesarios para las dos diferencias. El envío aceptado 11301805 tardó 0.078 s y usó 364 KB. La versión sencilla tardó 0.093 s y usó 384 KB.
+`2001_math_optimized.py` y `2001_math.py` usan el mismo sys.stdin.buffer.read().split(), map(int, ...) y desempaquetado de seis valores. El optimizado imprime directamente a1−a3 y b1−b2 a nivel de módulo; el sencillo llama a main y a una función que devuelve las diferencias. Entrada y aritmética son iguales. Accepted #11301805: 0.078 s / 364 KB frente a 0.093 s / 384 KB del sencillo; una diferencia observada de un tick no demuestra que quitar esas llamadas causara el cambio.
+
+## Notas por lenguaje
+
+C++ sencillo usa iostream y una función que devuelve un par; el optimizado usa scanf con %*d para a2 y b3, consumiendo los campos sin asignarlos. Go sencillo usa fmt con lector almacenado en búfer; su parser de bytes y slice de salida se describen arriba. Java sencillo usa Scanner; el optimizado lee seis valores antes de reutilizar el mismo arreglo de entrada de 256 bytes para salida, reservando doce bytes por int con signo e invirtiendo solo dígitos nuevos. Ambos Python leen/dividen/convierten/desempaquetan igual; imprimir directamente cambia trabajo constante. Rust lee una String, analiza los cuatro campos útiles como i32 y omite los dos tokens restantes; el mismo Rust sencillo cubre el conjunto rápido sin copia. Cada lectura y masa válida de bayas es como máximo 10000, segura para estos enteros.
+
+Siempre hay seis lecturas y dos restas, con trabajo y almacenamiento aritmético O(1). Si I cuenta bytes de entrada, incluidos espacios, leer cuesta O(I); Python y Rust retienen toda la entrada, mientras los búferes de bytes Go/Java optimizados tienen tamaño fijo. El O(1) de la tabla se refiere al número fijo de lecturas acotadas, no a coste nulo de E/S.
+
+La admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md), incluida la exención de memoria menor de 1024 KB, referencia de muestra pequeña del compilador exacto y límite temporal que contempla ticks. Se conservan fuentes sencillos separados por claridad aunque no cubran el conjunto rápido. Las mediciones históricas anteriores no definen otra regla de admisión.
 
 ## Soluciones
 

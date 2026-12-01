@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2001_math.cpp",
   "cases": [
-    { "name": "001", "note": "equal berry portions in the sample with a weightless first basket", "example": true },
+    { "name": "001", "note": "own example: different positive empty-basket weights and unequal berry masses, conserved total seventeen", "example": true },
     { "name": "002", "note": "all readings at the lower limit" },
     { "name": "003", "note": "equal berry masses with only the second basket contributing weight" },
     { "name": "004", "note": "a heavier second basket containing fewer berries" },
