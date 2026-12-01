@@ -54,9 +54,10 @@ Pitfalls:
 - `N` may be zero or negative: then the interval runs from `N` up to 1, and
   `N(N + 1)/2` gives a wrong answer, for example 0 instead of 1 for
   `N = 0`;
-- the sum reaches about `5 · 10^7` in absolute value, which fits 32-bit
-  integers; the solutions still multiply in 64 bits (Python in its
-  unbounded integers).
+- the sum is about 5·10^7 in magnitude and fits signed 32 bits. Optimized
+  Java also multiplies in int: the intermediate product stays below
+  1.01·10^8 in magnitude. Wider teaching arithmetic is preserved, and
+  Python uses unbounded integers.
 
 The answers were checked against adding the numbers one by one.
 
@@ -64,7 +65,7 @@ The answers were checked against adding the numbers one by one.
 
 `1068_math_optimized.java`. Keep the inclusive arithmetic-progression sum (1+N)*(abs(N-1)+1)/2, including zero and negative N. For |N|<=10000 the intermediate product fits int. A 256-byte input buffer, 128-byte output buffer and reusable digit array replace per-byte input calls and general decimal printing. Constant arithmetic work and auxiliary storage; the readable base remains.
 
-Exact-source Java 1.8 Accepted #11327461: 0.062 s / 364 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/1616, memory 20/1616. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303705 was 0.125 s / 368 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327461: 0.062 s / 364 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/1616, memory 20/1616. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The cached audit confirms time-only admission, matching the unstarred Java row; no separate first-place target applies. The previously documented optimized run #11303705 was 0.125 s / 368 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
 - `1068_math_optimized.java`: 0.062 s / 364 KB; retained teaching base `1068_math.java`: 0.109 s / 1568 KB.
 
@@ -78,11 +79,19 @@ Compared with `1068_math.py`: time 0.078 s → 0.109 s; memory 448 KB → 196 KB
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 entries below are historical comparison notes.
+For current comparisons, exclude rival times below 0.015 s before choosing
+the cohort. Our own smaller recorded times are floored to 0.015 s only
+for comparison; they are not discarded as rival rows. Accepted table
+measurements remain raw paired values.
 
 `1068_math_optimized.py`: time place 644/739, memory place 1/739 in this comparable sample.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md),
+with no separate first-place language target or 30% improvement gate.
+Sub-1-MiB sources compare time only. The cached audit confirms optimized
+Java and Go and the simple Python base. Optimized PyPy still fails its
+time threshold and keeps its marker; lower memory alone does not qualify it.
 
 ## Solutions
 

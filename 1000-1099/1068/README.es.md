@@ -56,9 +56,10 @@ Detalles a tener en cuenta:
 - `N` puede ser cero o negativo: entonces el intervalo va de `N` hasta 1, y
   `N(N + 1)/2` da una respuesta errónea, por ejemplo 0 en lugar de 1 para
   `N = 0`;
-- la suma llega a unos `5 · 10^7` en valor absoluto, que cabe en enteros de
-  32 bits; aun así las soluciones multiplican en 64 bits (Python, en sus
-  enteros sin límite).
+- la suma, de magnitud cercana a 5·10^7, cabe en 32 bits con signo.
+  Java optimizado también multiplica en int: producto intermedio de
+  magnitud menor que 1.01·10^8. Se conserva la aritmética didáctica más
+  amplia; Python usa enteros sin límite.
 
 Las respuestas se comprobaron sumando los números uno a uno.
 
@@ -66,7 +67,7 @@ Las respuestas se comprobaron sumando los números uno a uno.
 
 `1068_math_optimized.java`. Conserva la suma inclusiva (1+N)*(abs(N-1)+1)/2, también con cero y N negativo. Para |N|<=10000 el producto intermedio cabe en int. Usa entrada de 256 bytes, salida de 128 y arreglo de dígitos reutilizado, sin llamadas de entrada por byte ni impresión decimal general. Trabajo aritmético y espacio auxiliar O(1); conserva la base legible.
 
-Accepted exacto Java 1.8 #11327461: 0.062 s / 364 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/1616, memoria 20/1616. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303705 era 0.125 s / 368 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327461: 0.062 s / 364 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/1616, memoria 20/1616. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. La caché confirma admisión solo por tiempo, coherente con Java sin asterisco; no hay meta separada de primer puesto. El registro optimizado documentado antes #11303705 era 0.125 s / 368 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
 - `1068_math_optimized.java`: 0.062 s / 364 KB; base didáctica conservada `1068_math.java`: 0.109 s / 1568 KB.
 
@@ -80,11 +81,19 @@ Frente a `1068_math.py`: tiempo 0.078 s → 0.109 s; memoria 448 KB → 196 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las entradas del 18 de noviembre de 2026 de abajo son comparaciones
+históricas. Hoy se excluyen tiempos rivales inferiores a 0.015 s antes
+de elegir cohorte. Nuestros tiempos registrados menores se elevan a
+0.015 s solo para comparar, no se descartan como filas rivales. Las tablas
+Accepted conservan sus mediciones pareadas originales.
 
 `1068_math_optimized.py`: puesto de tiempo 644/739 y de memoria 1/739 en esta muestra comparable.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md),
+sin meta propia de primer puesto ni regla de mejora del 30%. Bajo 1 MiB
+solo se compara tiempo. La caché confirma Java/Go optimizados y Python
+simple; PyPy optimizado aún falla su tiempo y conserva asterisco.
+Ahorrar memoria por sí solo no basta.
 
 ## Soluciones
 
