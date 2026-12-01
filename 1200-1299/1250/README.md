@@ -19,12 +19,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-W, H, X and Y separated by one or more spaces, then H lines of W
-characters.
+Integers `1 ≤ W,H ≤ 500`, `1 ≤ X ≤ W`, `1 ≤ Y ≤ H`, separated by one or more spaces. Coordinates are 1-based from the top-left: X is the column, Y the row of the selected sea cell. Next come H rows of exactly W symbols, `.` sea or `#` land.
 
 ## Output
 
 The number of such islands.
+
+## Checking
+
+`tests/tests.json` uses exact `tokens`: one decimal token equal to the island count. Whitespace/newlines around it are ignored; extra tokens or a different numeral spelling fail. Sea connectivity uses 8 neighbours; island connectivity uses 4. Border-touching land is excluded, even if the selected sea is nearby. The two own examples select the outer sea and the inner lake of the same map.
 
 ## Examples
 
@@ -33,20 +36,20 @@ The number of such islands.
 Input:
 
 ```
-9 7 1 1
-........#
-.#######.
-.#.....#.
-.#.#.#.#.
-.#.....#.
-.#######.
-#........
+7 7 1 1
+.......
+.#####.
+.#...#.
+.#.#.#.
+.#...#.
+.#####.
+.......
 ```
 
 Output:
 
 ```
-3
+2
 ```
 
 ### Example 2
@@ -54,20 +57,20 @@ Output:
 Input:
 
 ```
-9 7 3 3
-........#
-.#######.
-.#.....#.
-.#.#.#.#.
-.#.....#.
-.#######.
-#........
+7 7 3 3
+.......
+.#####.
+.#...#.
+.#.#.#.
+.#...#.
+.#####.
+.......
 ```
 
 Output:
 
 ```
-2
+1
 ```
 
 ## Solution
@@ -88,12 +91,11 @@ explicit stack to avoid deep recursion on large maps.
 
 Pitfalls:
 
-- islands nested inside lakes of sacred islands count too: in the first
-  example the ring and both islands inside it (test 06 has a lake);
+- the outer own example counts the land ring and its one inner island; selecting its inner lake counts only the central island;
 - land touching only at a corner forms separate islands (test 08);
-- the first line may hold several spaces between numbers, so the map is
-  read as the next W·H characters `.` and `#`, whatever lies between
-  them.
+- one or more header spaces are legal; implementations then consume W·H map symbols without treating leftover separators as cells.
+
+Let P be the padded cell count, Θ(W·H), and I input bytes. All versions need O(P) map/state and an explicit stack with up to O(P) cell indices; a one-byte state per cell is not a one-byte-per-cell total-memory claim. Simple C++/Java/Rust also retain reached-cell collections or arrays alongside their stacks. Simple Go keeps separate land/sacred/outside/seen arrays; Python retains several byte arrays plus Python integer lists. Simple/fast Python and Rust and fast Go retain whole input, so count O(I+P) total storage. Simple C++/Go/Java and fast Java read through bounded I/O buffers, O(P) auxiliary storage. Fast native stacks use 32-bit indices; Python stacks contain boxed integers. Every flood marks before pushing, so each phase processes each cell at most once: O(I+P) time including input, or O(W·H) for compact map text.
 
 The counts were compared with a second solution that builds the tree of
 seas and islands, on 1500 random small maps.
@@ -102,6 +104,8 @@ seas and islands, on 1500 random small maps.
 
 - Python floods with byte arrays standing for "still free" cells, which
   the flood clears as it goes.
+
+The saved exact-source cache qualifies C++, simple Java, fast Python and both Rust versions under shared [criteria](../../RATING_CRITERIA.md). Simple Python remains teaching; fast Java still misses its numerical target. Go has no external entries after the same-language fallback: its legacy star denotes unknown ranking, not proved numerical failure. No empty-sample numerical rank or new approval is invented.
 
 ## Optimized solutions
 
@@ -120,6 +124,8 @@ Java 1.8, submission 11318433. Time 0.093 → 0.125 s, memory 3184 → 1620 KB.
 G++ 13.2 x64 №11321900 · Go 1.14 x64 №11322182 · Java 1.8 №11322183 · Python 3.12 x64 №11322184 · Rust 1.75 x64 №11322185.
 
 ## Solutions
+
+The earlier qualitative approval of `1250_graphs_optimized.go` has been individually revalidated against `1250_graphs.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 

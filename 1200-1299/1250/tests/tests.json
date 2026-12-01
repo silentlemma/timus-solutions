@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1250_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the outer sea: a ring and two islands inside it" },
-    { "name": "02", "example": true, "note": "the sea inside the ring" },
+    { "name": "01", "example": true, "note": "own outer sea: a ring and its central island" },
+    { "name": "02", "example": true, "note": "own inner lake: only its central island" },
     { "name": "03", "note": "several spaces in the first line, the point in a corner" },
     { "name": "04", "note": "a map of one sea cell" },
     { "name": "05", "note": "a lake inside an island that touches the border" },

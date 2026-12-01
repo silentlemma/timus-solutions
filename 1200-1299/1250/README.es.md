@@ -20,12 +20,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-W, H, X e Y separados por uno o más espacios, y luego H líneas de W
-caracteres.
+Enteros `1 ≤ W,H ≤ 500`, `1 ≤ X ≤ W`, `1 ≤ Y ≤ H`, separados por uno o más espacios. Coordenadas desde 1 en la esquina superior izquierda: X columna, Y fila del mar elegido. Siguen H filas de exactamente W símbolos: `.` mar, `#` tierra.
 
 ## Salida
 
 El número de esas islas.
+
+## Evaluación
+
+`tests/tests.json` usa `tokens` exactos: un token decimal del número de islas. Blancos/saltos alrededor se ignoran; tokens extra u otra escritura numeral fallan. Mar usa 8 vecinos, islas 4; tierra que toca el borde se excluye. Los ejemplos propios eligen mar exterior y lago interior del mismo mapa.
 
 ## Ejemplos
 
@@ -34,20 +37,20 @@ El número de esas islas.
 Entrada:
 
 ```
-9 7 1 1
-........#
-.#######.
-.#.....#.
-.#.#.#.#.
-.#.....#.
-.#######.
-#........
+7 7 1 1
+.......
+.#####.
+.#...#.
+.#.#.#.
+.#...#.
+.#####.
+.......
 ```
 
 Salida:
 
 ```
-3
+2
 ```
 
 ### Ejemplo 2
@@ -55,20 +58,20 @@ Salida:
 Entrada:
 
 ```
-9 7 3 3
-........#
-.#######.
-.#.....#.
-.#.#.#.#.
-.#.....#.
-.#######.
-#........
+7 7 3 3
+.......
+.#####.
+.#...#.
+.#.#.#.
+.#...#.
+.#####.
+.......
 ```
 
 Salida:
 
 ```
-2
+1
 ```
 
 ## Solución
@@ -90,14 +93,11 @@ mapas grandes. `O(W·H)`.
 
 Detalles a tener en cuenta:
 
-- las islas anidadas en lagos de islas sagradas también cuentan: en el
-  primer ejemplo, el anillo y las dos islas de dentro (la prueba 06 tiene
-  un lago);
-- la tierra que solo se toca por una esquina forma islas distintas
-  (prueba 08);
-- la primera línea puede llevar varios espacios entre los números, así
-  que el mapa se lee como los siguientes W·H caracteres `.` y `#`, haya lo
-  que haya entre ellos.
+- el ejemplo exterior cuenta el anillo y una isla interior; elegir su lago cuenta solo la isla central;
+- contacto solo por esquina no une islas (prueba 08);
+- se admiten varios espacios de cabecera y luego se consumen W·H símbolos de mapa, no separadores sobrantes.
+
+P son celdas con marco Θ(W·H), I bytes de entrada. Todas guardan O(P) mapa/estado y pila de hasta O(P) índices; estado de un byte no significa memoria total de un byte por celda. C++/Java/Rust sencillos también guardan celdas alcanzadas; Go separa land/sacred/outside/seen y Python varias bytearray y listas de enteros. Python/Rust sencillos/rápidos y Go rápido retienen entrada completa, O(I+P). C++/Go/Java sencillos y Java rápido leen con búfer acotado, O(P). Pilas nativas rápidas usan 32 bits; Python enteros empaquetados en objetos. Marcar antes de apilar limita cada fase a una visita por celda: O(I+P), o O(W·H) con texto compacto.
 
 Los recuentos se compararon con una segunda solución que construye el
 árbol de mares e islas, en 1500 mapas pequeños aleatorios.
@@ -107,7 +107,11 @@ Los recuentos se compararon con una segunda solución que construye el
 - Python inunda con arreglos de bytes de casillas «aún libres», que la
   inundación va borrando.
 
+La caché exacta admite C++, Java sencillo, Python rápido y ambos Rust según [criterios compartidos](../../RATING_CRITERIA.md). Python sencillo sigue docente, Java rápido falla objetivo numérico. Go no tiene rivales ni tras ampliar compiladores: la marca antigua es clasificación desconocida, no fallo probado. Sin inventar puestos con muestra vacía ni nueva aprobación.
+
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1250_graphs_optimized.go` se ha revalidado individualmente frente a `1250_graphs.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 Las inundaciones comparten un byte de estado por casilla. Un borde protector impide salir del mapa, por lo que cada vecina se obtiene con un desplazamiento fijo sin comprobar los límites de fila y columna en cada paso.
 
