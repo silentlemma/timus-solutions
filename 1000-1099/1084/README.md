@@ -25,8 +25,11 @@ The eaten area.
 
 ## Checking
 
-Numbers are compared with an absolute error of 0.0011: the answers are
-printed with three decimals, so the last digit may differ by one.
+The repository float:0.0011 mode requires finite numbers and checks
+abs(actual-expected) <= 0.0011 * max(1, abs(expected)). This includes
+both an absolute floor and relative tolerance; it is not a guarantee
+that only the last printed digit may differ. The task still asks for
+three digits after the decimal point.
 
 ## Examples
 
@@ -91,7 +94,10 @@ asterisk concerns the rating target only.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1084_geometry_parsing_optimized.rs`. Replace scanf with bounded integer byte input, preserving the circle-area formula.
+`1084_geometry_parsing_optimized.rs`. Replace the simple Rust full-input
+read_to_string, token splitting and f64 parsing with bounded integer
+byte input. Keep the same circle-area formula; format the result through
+printf rather than Rust formatting. The base never used scanf.
 
 Accepted #11328987 (Rust 1.75 x64): **0.015 s / 88 KB**. Archived comparison: `1084_geometry.rs` (Rust 1.75 x64) — 0.031 s / 268 KB (#11279037).
 

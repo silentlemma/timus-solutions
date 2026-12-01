@@ -23,7 +23,10 @@
 
 ## 评测方式
 
-数值按绝对误差 0.0011 比较：答案以三位小数输出，最后一位可能相差 1。
+仓库 float:0.0011 模式要求有限数，并检查
+abs(actual-expected) <= 0.0011 * max(1, abs(expected))。这同时包含
+绝对下限和相对容差，并非仅允许最后一位小数不同。题目仍要求
+小数点后三位。
 
 ## 样例
 
@@ -75,7 +78,9 @@
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-`1084_geometry_parsing_optimized.rs`. 用有界整数按字节读取替代 scanf，保留圆面积公式。
+`1084_geometry_parsing_optimized.rs` 把简单 Rust 的完整
+read_to_string、分词及 f64 解析改为有界整数按字节输入。面积公式
+相同，用 printf 代替 Rust 格式化；基础版从未使用 scanf。
 
 Accepted #11328987 (Rust 1.75 x64): **0.015 s / 88 KB**. 历史对照: `1084_geometry.rs` (Rust 1.75 x64) — 0.031 s / 268 KB (#11279037).
 

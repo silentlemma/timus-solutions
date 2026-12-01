@@ -25,9 +25,10 @@ El área comida.
 
 ## Evaluación
 
-Los números se comparan con un error absoluto de 0.0011: las respuestas
-se imprimen con tres decimales, así que la última cifra puede diferir en
-uno.
+El modo float:0.0011 del repositorio exige números finitos y comprueba
+abs(actual-expected) <= 0.0011 * max(1, abs(expected)). Incluye suelo
+absoluto y tolerancia relativa, sin garantizar que solo pueda diferir
+la última cifra impresa. El problema sigue pidiendo tres decimales.
 
 ## Ejemplos
 
@@ -92,7 +93,10 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1084_geometry_parsing_optimized.rs`. Se sustituye scanf por lectura entera de bytes acotada, conservando la fórmula del área.
+`1084_geometry_parsing_optimized.rs` sustituye read_to_string completo,
+separación de tokens y análisis f64 de la base Rust por entrada entera
+de bytes acotada. Conserva la fórmula y usa printf en vez de formato
+Rust. La base no usaba scanf.
 
 Accepted #11328987 (Rust 1.75 x64): **0.015 s / 88 KB**. Comparación archivada: `1084_geometry.rs` (Rust 1.75 x64) — 0.031 s / 268 KB (#11279037).
 
