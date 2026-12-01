@@ -30,12 +30,12 @@ de la entrada; o `NO`.
 
 ## Evaluación
 
-Se acepta cualquier asignación válida. El comprobador resume cada
-multiconjunto como la suma de pesos aleatorios de 64 bits de sus
-elementos: un multiconjunto a una eliminación de otro, o dos
-multiconjuntos a un cambio de distancia, comparten entonces el resumen de
-un multiconjunto con un elemento menos, y ese par no puede estar en un
-mismo grupo.
+Se acepta cualquier asignación válida. El comprobador suma pesos
+aleatorios de 64 bits módulo 2^64 dentro de cada grupo. Para una
+eliminación compara el hash completo del multiconjunto menor con el
+hash del mayor tras quitar un elemento. Para un reemplazo compara
+hashes tras quitar un elemento de cada multiconjunto. Una colisión
+puede rechazar una asignación válida: no es una prueba exacta de identidad.
 
 ## Ejemplos
 
@@ -44,27 +44,15 @@ mismo grupo.
 Entrada:
 
 ```
-8 20 12
-5 1 3 5 6 4
-5 1 3 5 6 3
-4 5 6 3 3
-4 5 6 3 4
-4 4 6 5 8
-4 7 7 7 7
-3 7 7 7
-2 2 2
-3 2 2 7
-3 1 2 3
-3 1 2 4
-10 1 2 3 4 5 6 7 8 7 6
-10 8 7 6 5 4 3 2 1 2 1
-20 1 2 3 4 5 6 7 8 1 2 3 4 5 6 7 8 1 3 5 7
-5 4 6 4 6 4
-5 6 4 6 4 6
-6 6 6 6 6 6 6
-3 6 6 6
+3 8 4
 1 1
 1 2
+1 3
+2 1 1
+2 1 2
+2 2 2
+2 1 3
+3 1 1 2
 ```
 
 Salida:
@@ -72,25 +60,13 @@ Salida:
 ```
 YES
 2
-1
-9
-1
-6
-2
-4
-5
 3
-7
-8
-5
 4
-8
-7
-9
-1
-1
-2
 3
+4
+1
+1
+1
 ```
 
 ## Solución
@@ -101,6 +77,15 @@ cambia la suma en su valor, `1..N`; cambiar un artículo por otro la
 cambia en una cantidad no nula entre `−(N − 1)` y `N − 1`. Ningún cambio
 es múltiplo de `N + 1`, así que los multiconjuntos parecidos siempre
 reciben grupos distintos. `O(tamaño total)`.
+
+Sean I los bytes de entrada, P los de salida y B la línea más larga
+de una colección. C++/Java simples acumulan O(P) salida con búferes de
+entrada fijos; Go simple usa flujos con búferes fijos en ambos sentidos.
+Rust simple retiene O(I+P) bytes. Python simple conserva todas las líneas
+y grupos, más tokens de la línea actual: O(I+K+B+P) espacio. Ninguna
+versión guarda todos los artículos como enteros. C++/Go/Rust optimizados
+usan O(1) espacio auxiliar respecto de I y K; Python optimizado usa
+O(B+P). Los grupos no superan 100, de modo que P=O(K).
 
 Detalles a tener en cuenta:
 

@@ -29,11 +29,12 @@ separated by single spaces.
 
 ## Checking
 
-Any valid assignment is accepted. The checker hashes every multiset as a
-sum of random 64-bit weights of its elements: a multiset one removal away
-from another, or two multisets one replacement apart, then share the hash
-of a multiset with one element removed, and such a pair must not be in
-one group.
+Any valid assignment is accepted. The checker sums random 64-bit
+weights modulo 2^64 within each group. For a removal pair, it compares
+the whole hash of the smaller multiset with a one-removal hash of the
+larger. For a replacement pair, it compares one-removal hashes of both
+multisets. Hash collisions can falsely reject a valid assignment; this
+randomized check is not an exact identity proof.
 
 ## Examples
 
@@ -42,27 +43,15 @@ one group.
 Input:
 
 ```
-8 20 12
-5 1 3 5 6 4
-5 1 3 5 6 3
-4 5 6 3 3
-4 5 6 3 4
-4 4 6 5 8
-4 7 7 7 7
-3 7 7 7
-2 2 2
-3 2 2 7
-3 1 2 3
-3 1 2 4
-10 1 2 3 4 5 6 7 8 7 6
-10 8 7 6 5 4 3 2 1 2 1
-20 1 2 3 4 5 6 7 8 1 2 3 4 5 6 7 8 1 3 5 7
-5 4 6 4 6 4
-5 6 4 6 4 6
-6 6 6 6 6 6 6
-3 6 6 6
+3 8 4
 1 1
 1 2
+1 3
+2 1 1
+2 1 2
+2 2 2
+2 1 3
+3 1 1 2
 ```
 
 Output:
@@ -70,25 +59,13 @@ Output:
 ```
 YES
 2
-1
-9
-1
-6
-2
-4
-5
 3
-7
-8
-5
 4
-8
-7
-9
-1
-1
-2
 3
+4
+1
+1
+1
 ```
 
 ## Solution
@@ -99,6 +76,15 @@ element changes the sum by its value, `1..N`; replacing one item with
 another changes it by a nonzero amount between `−(N − 1)` and `N − 1`.
 Neither change is a multiple of `N + 1`, so similar multisets always get
 different groups. `O(total size)`.
+
+Let I be input bytes, P output bytes, and B the longest collection
+line. Simple C++/Java accumulate O(P) output with fixed input buffers;
+simple Go streams both directions with fixed buffers. Simple Rust
+retains O(I+P) bytes. Simple Python retains all input lines and output
+labels plus current-line tokens: O(I+K+B+P) storage. None retains all
+items as integers. The optimized bounded-buffer C++/Go/Rust versions
+use O(1) auxiliary storage relative to I and K; optimized Python uses
+O(B+P). Since group labels are at most 100, P=O(K).
 
 Pitfalls:
 

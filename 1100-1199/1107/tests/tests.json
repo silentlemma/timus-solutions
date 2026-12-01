@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1107_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "twenty sets from the statement" },
+    { "name": "01", "example": true, "note": "own eight multisets: replacements, removals and allowed equal-sum groups" },
     { "name": "02", "note": "one kind of item: each set is one removal from the next" },
     { "name": "03", "note": "a single set" },
     { "name": "04", "note": "five one-item sets, all similar, with exactly N + 1 shops" },

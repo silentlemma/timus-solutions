@@ -1,7 +1,6 @@
-"""Checker: YES and one shop from 1 to M per set, with no two similar sets
-in one shop. Multisets are compared through a random additive hash: a set
-and the sets one removal or one replacement away share the hash of the
-set with one item removed. An answer always exists, so NO is rejected."""
+"""Checker: accept YES and one group in 1..M per multiset; NO is impossible.
+Compare whole-versus-removal hashes for deletion and removal-versus-removal for replacement.
+Random additive 64-bit hashes can collide; they do not prove multiset identity."""
 
 import random
 import sys
