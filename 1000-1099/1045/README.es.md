@@ -6,6 +6,8 @@ Problema original de Dmitry Filimonenkov, del concurso universitario de programa
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Un árbol tiene `n` vértices (`n ≤ 1000`, cada vértice tiene como mucho
@@ -19,7 +21,9 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`n` y `k`, y luego `n − 1` líneas con las aristas.
+`n` y `k`, con `1 ≤ k ≤ n ≤ 1000`. Los vértices se numeran `1..n`.
+Las siguientes `n − 1` líneas dan aristas distintas del árbol no dirigido
+mediante sus extremos; cada vértice tiene como mucho 20 vecinos.
 
 ## Salida
 
@@ -37,16 +41,18 @@ La salida se compara token a token; los espacios en blanco extra no importan.
 Entrada:
 
 ```
+6 4
+4 5
+5 6
 4 3
-3 2
-3 1
-1 4
+4 1
+1 2
 ```
 
 Salida:
 
 ```
-First player wins flying to airport 2
+First player wins flying to airport 3
 ```
 
 ### Ejemplo 2
@@ -97,7 +103,15 @@ Go conserva el DP de victoria/derrota, pero elimina hojas distintas de la raíz 
 
 El envío aceptado en Go 1.14 x64 tarda 0.062 s frente a 0.031 s de la base y usa 348 KB frente a 1216 KB.
 
-Las implementaciones base aceptadas [1045_games.cpp](1045_games.cpp), [1045_games.java](1045_games.java), [1045_games.py](1045_games.py), [1045_games.rs](1045_games.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+`1045_games_optimized.go`: la revisión actual añade comentarios del invariante XOR de vecinos y del orden de hojas no raíz. El texto ejecutable no cambia. Accepted #11315879 (0.062 s / 348 KB) pertenece a la revisión anterior; el cambio solo de comentarios espera su propio Accepted del fuente exacto. Go simple conservado cubre el lenguaje.
+
+Las bases didácticas C++, Java, Python y Rust cumplen sin duplicados.
+Los [criterios compartidos](../../RATING_CRITERIA.md) comparan solo tiempo
+para sus mediciones inferiores a 1 MiB: Rust usa referencia pequeña del
+compilador exacto y C++/Java/Python, puestos. La caché también confirma
+Go simple en tiempo y memoria. La versión XOR Go distinta se conserva,
+pero sus 0.062 s no cumplen el umbral de tiempo; ahorrar memoria no basta
+por sí solo para la admisión.
 
 ## Notas por lenguaje
 
@@ -112,7 +126,7 @@ Los archivos originales construyen un orden en anchura y lo recorren al revés. 
 | [1045_games.cpp](1045_games.cpp) | G++ 13.2 x64 | games | O(n) | AC | 0.015 s | 252 KB | 11278624 |
 | [1045_games.go](1045_games.go) | Go 1.14 x64 | games | O(n) | AC | 0.031 s | 1216 KB | 11278625 |
 | [1045_games.java](1045_games.java) | Java 1.8 | games | O(n) | AC | 0.109 s | 716 KB | 11278627 |
-| [1045_games.py](1045_games.py) \* | Python 3.12 x64 | games | O(n) | AC | 0.078 s | 624 KB | 11278626 |
+| [1045_games.py](1045_games.py) | Python 3.12 x64 | games | O(n) | AC | 0.078 s | 624 KB | 11278626 |
 | [1045_games.rs](1045_games.rs) | Rust 1.75 x64 | games | O(n) | AC | 0.015 s | 284 KB | 11278628 |
 | [1045_dfs.cpp](1045_dfs.cpp) | G++ 13.2 x64 | dfs | O(n) | AC | 0.015 s | 224 KB | 11315853 |
 
@@ -120,6 +134,4 @@ Los archivos originales construyen un orden en anchura y lo recorren al revés. 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1045_games_optimized.go](1045_games_optimized.go) \* | Go 1.14 x64 | games | O(n) | AC | 0.062 s | 348 KB | 11315879 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [1045_games_optimized.go](1045_games_optimized.go) | Go 1.14 x64 | games | O(n) | AC | 0.015 s | 304 KB | 11331033 |

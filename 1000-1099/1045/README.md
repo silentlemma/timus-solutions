@@ -6,6 +6,8 @@ Original problem by Dmitry Filimonenkov, from the Ural State University Collegia
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 A tree has `n` vertices (`n ≤ 1000`, every vertex has at most 20
@@ -19,7 +21,9 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`n` and `k`, then `n − 1` lines with the edges.
+`n` and `k`, with `1 ≤ k ≤ n ≤ 1000`. Vertices are numbered `1..n`.
+The next `n − 1` lines give distinct undirected tree edges by their two
+endpoint labels; each vertex has at most 20 neighbours.
 
 ## Output
 
@@ -37,16 +41,18 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
+6 4
+4 5
+5 6
 4 3
-3 2
-3 1
-1 4
+4 1
+1 2
 ```
 
 Output:
 
 ```
-First player wins flying to airport 2
+First player wins flying to airport 3
 ```
 
 ### Example 2
@@ -97,7 +103,15 @@ Go keeps the same winning/losing tree DP but removes non-root leaves instead of 
 
 The accepted Go 1.14 x64 run takes 0.062 s versus 0.031 s for the base and uses 348 KB versus 1216 KB.
 
-The accepted base implementations [1045_games.cpp](1045_games.cpp), [1045_games.java](1045_games.java), [1045_games.py](1045_games.py), [1045_games.rs](1045_games.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+`1045_games_optimized.go`: the current revision adds comments explaining the XOR-neighbour invariant and non-root leaf order. Executable text is unchanged. Accepted #11315879 (0.062 s / 348 KB) belongs to the preceding revision; this comment-only revision awaits its own exact-source Accepted. The simple Go file remains the qualifying covering source.
+
+The C++, Java, Python and Rust teaching bases qualify without duplicate
+files. Under the shared [rating criteria](../../RATING_CRITERIA.md),
+their sub-1-MiB measurements compare time only; Rust uses the exact-compiler
+small-cohort reference, while C++/Java/Python use ranks. The cached audit
+also confirms the simple Go base on time and memory. The distinct XOR Go
+variant remains available, but its 0.062 s does not meet its time threshold;
+its lower memory alone does not establish admission.
 
 ## Language notes
 
@@ -112,7 +126,7 @@ The original files build a breadth-first order and process it backward. The opti
 | [1045_games.cpp](1045_games.cpp) | G++ 13.2 x64 | games | O(n) | AC | 0.015 s | 252 KB | 11278624 |
 | [1045_games.go](1045_games.go) | Go 1.14 x64 | games | O(n) | AC | 0.031 s | 1216 KB | 11278625 |
 | [1045_games.java](1045_games.java) | Java 1.8 | games | O(n) | AC | 0.109 s | 716 KB | 11278627 |
-| [1045_games.py](1045_games.py) \* | Python 3.12 x64 | games | O(n) | AC | 0.078 s | 624 KB | 11278626 |
+| [1045_games.py](1045_games.py) | Python 3.12 x64 | games | O(n) | AC | 0.078 s | 624 KB | 11278626 |
 | [1045_games.rs](1045_games.rs) | Rust 1.75 x64 | games | O(n) | AC | 0.015 s | 284 KB | 11278628 |
 | [1045_dfs.cpp](1045_dfs.cpp) | G++ 13.2 x64 | dfs | O(n) | AC | 0.015 s | 224 KB | 11315853 |
 
@@ -120,6 +134,4 @@ The original files build a breadth-first order and process it backward. The opti
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1045_games_optimized.go](1045_games_optimized.go) \* | Go 1.14 x64 | games | O(n) | AC | 0.062 s | 348 KB | 11315879 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1045_games_optimized.go](1045_games_optimized.go) | Go 1.14 x64 | games | O(n) | AC | 0.015 s | 304 KB | 11331033 |

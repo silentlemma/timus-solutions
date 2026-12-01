@@ -6,6 +6,7 @@ const inputSize = 256
 const decimalBase = 10
 const maxVertices = 1000
 
+// neighbour is the XOR of all neighbours not removed yet.
 type vertex struct {
 	neighbour uint16
 	degree    uint8
@@ -58,6 +59,7 @@ func main() {
 		nodes[a].degree++
 		nodes[b].degree++
 	}
+	// Keep the root until the end; non-root leaves become ready after their children.
 	length := 0
 	for v := 1; v <= n; v++ {
 		if v != root && nodes[v].degree == 1 {
@@ -68,7 +70,9 @@ func main() {
 	best := 0
 	for head := 0; head < length; head++ {
 		v := queue[head]
+		// A queued vertex has degree one, so its XOR identifies the remaining parent.
 		parent := nodes[v].neighbour
+		// A losing child is a winning move for its parent; minimize the root's move.
 		if !nodes[v].winning {
 			nodes[parent].winning = true
 			if int(parent) == root && (best == 0 || int(v) < best) {
