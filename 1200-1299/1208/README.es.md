@@ -33,14 +33,13 @@ Tokens exactos. Cada fuente nueva tiene pruebas completas del entorno destino, c
 Entrada:
 
 ```
-7
-gerostratos scorpio shamgshamg
-zaitsev silverberg cousteau
-zaitsev petersen shamgshamg
-clipper petersen shamgshamg
-clipper bakirelli vasiliadi
-silverberg atn dolly
-knuth dijkstra bellman
+6
+ada bob cyan
+bob dana ember
+dana finn gray
+finn ada haze
+elm fir oak
+pine ash birch
 ```
 
 Salida:
@@ -95,8 +94,7 @@ Tiempo máximo `O(K 2^K + K²)`, porque elegir el siguiente equipo examina
 hasta `K` bits por nodo. El espacio de búsqueda es `O(K)` para máscaras
 y pila, además de los nombres; no hay tabla exponencial. Las máscaras
 caben en 32 bits. Cambia el algoritmo de búsqueda, de ahí el nombre
-`backtracking_bitmask`, sin crear copias con `_optimized`. Las cuatro
-versiones publicadas se admiten por memoria. Java registra mayor tiempo,
+`backtracking_bitmask`, sin crear copias con `_optimized`. Las cuatro registran menos memoria que sus bases DP; esa comparación histórica no establece por sí sola la admisión actual. Java registra mayor tiempo,
 0,125 s frente a 0,109 s, pero ahorra 83,3% de memoria; un solo tic no
 prueba de forma fiable un cambio de CPU.
 
@@ -110,19 +108,9 @@ prueba de forma fiable un cambio de CPU.
 
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché de fuentes exactas. Cumplen ambos C++, Go optimizado, Java optimizado nuevo #11326964 con 0.093 s / 456 KB y ambas Python. Go/Java sencillos fallan y quedan didácticos sin estrella. Java por búsqueda anterior #11308200 con 0.125 s / 448 KB falla tiempo y mantiene marca pese al gran ahorro de memoria. Bajo 1024 KB solo cuenta tiempo; Go optimizado con 1104 KB necesita ambas métricas. Go y la alternativa PyPy usan referencias exactas aplicables. No hay primer puesto, mejora del 30%, corte antiguo por ID ni admisión por muestra vacía separados.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
-
-- C++: base didáctica preferida `1208_bitmask.cpp`; fuente que cubre `1208_backtracking_bitmask.cpp`; puestos tiempo/memoria 1/27, registros de otros autores 109/109.
-
-- Go: base didáctica preferida `1208_bitmask.go`; fuente que cubre `1208_backtracking_bitmask.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
-
-- Java: base didáctica preferida `1208_bitmask.java`; fuente que cubre `1208_backtracking_bitmask.java`; puestos tiempo/memoria 2/1, registros de otros autores 4/4.
-
-- Python/PyPy: base didáctica preferida `1208_bitmask.py`; fuente que cubre `1208_bitmask_dp.py`; puestos tiempo/memoria 4/2, registros de otros autores 21/21.
-
-- Rust: base didáctica preferida `1208_bitmask.rs`; fuente que cubre `1208_backtracking_bitmask.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+Rust no tiene rivales en ninguna versión; no hay puesto numérico establecido. Su cobertura rápida procede de la revisión guardada ligada al fuente por búsqueda: análisis asistido por modelo y adjudicación manual de excepciones del lote, no prueba individual independiente ni admisión solo por ahorrar memoria. Los bytes candidato/referencia y el vínculo Task/Input/Output/Checking no cambian con estas notas/ejemplos. Todas las versiones significativas y pares Accepted se conservan.
 
 ## Soluciones
 
@@ -147,4 +135,4 @@ Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registr
 | [1208_backtracking_bitmask.rs](1208_backtracking_bitmask.rs) | Rust 1.75 x64 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.015 s | 224 KB | 11308202 |
 | [1208_bitmask_dp.py](1208_bitmask_dp.py) | PyPy 3.10 x64 | bitmask, dp | O(K^2 + 2^(K/2)) time, O(2^(K/2)+K) memory | AC | 0.125 s | 296 KB | 11309782 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Java por búsqueda anterior con 0.125 s falla el umbral temporal actual; el Java optimizado nuevo con 0.093 s cumple.

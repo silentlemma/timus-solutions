@@ -31,14 +31,13 @@
 输入：
 
 ```
-7
-gerostratos scorpio shamgshamg
-zaitsev silverberg cousteau
-zaitsev petersen shamgshamg
-clipper petersen shamgshamg
-clipper bakirelli vasiliadi
-silverberg atn dolly
-knuth dijkstra bellman
+6
+ada bob cyan
+bob dana ember
+dana finn gray
+finn ada haze
+elm fir oak
+pine ash birch
 ```
 
 输出：
@@ -82,7 +81,7 @@ knuth dijkstra bellman
 最坏时间 `O(K 2^K + K²)`，因为每个节点选择下一队时扫描至多 `K` 位。
 除输入姓名外，搜索空间为冲突掩码和递归栈的 `O(K)`，没有指数表。
 掩码可放入 32 位。搜索算法已改变，因此命名 `backtracking_bitmask`，
-不创建带 `_optimized` 的重复源码。四份发布版本均按内存改善准入。
+不创建带 `_optimized` 的重复源码。四份记录内存均低于各自 DP 基础版，但该历史比较本身不确立当前准入。
 Java 记录时间较高，为 0.125 秒对 0.109 秒，但内存减少 83.3%；
 单个计时刻度不足以可靠证明 CPU 改变。
 
@@ -96,19 +95,9 @@ Java 记录时间较高，为 0.125 秒对 0.109 秒，但内存减少 83.3%；
 
 ## 各语言说明
 
-保存的排名快照为 2026 年 11 月 1–2 日。C++ 要求时间和内存均前 15% 或前十名；其他语言均要求两项第一。相等结果并列。空竞争样本只表示形式覆盖。
+采用统一[排名标准](../../RATING_CRITERIA.md)及精确源码缓存。两份 C++、优化 Go、新优化 Java #11326964 的 0.093 s / 456 KB、两份 Python 通过数值标准。基础 Go/Java 未过，仍教学保留且不标星。较早回溯 Java #11308200 的 0.125 s / 448 KB 未过时间门槛，虽大幅省内存仍保留标记。低于 1024 KB 只计时间；1104 KB 的优化 Go 需两项。Go、PyPy 替代版采用适用的精确编译器参照比较。无独立第一名、30% 改进、旧 ID 截断或空样本准入。
 
-使用保存的当前编译器筛选，排除本作者及耗时低于0.015秒的旧记录；非C++还要求提交ID≥10770000。C++内存只比较前1000条符合条件的记录。本方低于0.015秒的耗时按0.015秒计算。ID界限是固定比较规则，不是精确的日历筛选。
-
-- C++: 首选教学基础 `1208_bitmask.cpp`; 覆盖源码 `1208_backtracking_bitmask.cpp`; 时间/内存名次 1/27, 其他作者记录 109/109.
-
-- Go: 首选教学基础 `1208_bitmask.go`; 覆盖源码 `1208_backtracking_bitmask.go`; 时间/内存名次 1/1, 其他作者记录 0/0.
-
-- Java: 首选教学基础 `1208_bitmask.java`; 覆盖源码 `1208_backtracking_bitmask.java`; 时间/内存名次 2/1, 其他作者记录 4/4.
-
-- Python/PyPy: 首选教学基础 `1208_bitmask.py`; 覆盖源码 `1208_bitmask_dp.py`; 时间/内存名次 4/2, 其他作者记录 21/21.
-
-- Rust: 首选教学基础 `1208_bitmask.rs`; 覆盖源码 `1208_backtracking_bitmask.rs`; 时间/内存名次 1/1, 其他作者记录 0/0.
+Rust 所有版本无对手，数值名次未确立。快速覆盖来自另存的回溯源码绑定复核：模型辅助分析及人工批次异常裁定，并非逐文件独立证明或仅凭省内存准入。候选/参照字节与 Task/Input/Output/Checking 绑定不被此次说明和样例改变。所有有意义版本及 Accepted 指标对保留。
 
 ## 解答
 
@@ -133,4 +122,4 @@ Java 记录时间较高，为 0.125 秒对 0.109 秒，但内存减少 83.3%；
 | [1208_backtracking_bitmask.rs](1208_backtracking_bitmask.rs) | Rust 1.75 x64 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.015 s | 224 KB | 11308202 |
 | [1208_bitmask_dp.py](1208_bitmask_dp.py) | PyPy 3.10 x64 | bitmask, dp | O(K^2 + 2^(K/2)) time, O(2^(K/2)+K) memory | AC | 0.125 s | 296 KB | 11309782 |
 
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。
+\* 较早回溯 Java 的 0.125 s 未过当前时间门槛；新优化 Java 的 0.093 s 通过。

@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1208_bitmask.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "seven teams, four can play" },
+    { "name": "01", "example": true, "note": "own four-team conflict cycle plus two disjoint teams allows four" },
     { "name": "02", "note": "a single team" },
     { "name": "03", "note": "three teams clashing in a ring" },
     { "name": "04", "note": "the longest name shared by two teams" },
