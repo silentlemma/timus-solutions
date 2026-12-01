@@ -91,7 +91,18 @@ Pitfalls:
 
 ## Optimized solutions
 
-The maximum absolute chord slope is attained by adjacent points. The optimized scan keeps only the previous value and the first greatest difference, so it never retains all values or a difference array. Strict improvement preserves the required first tie; subtract in 64-bit arithmetic before taking the absolute value. Buffered native input and line-by-line Python input reduce overhead without changing this proof.
+The adjacent-point proof and strict-improvement tie rule are unchanged.
+The simple C++ and Java programs already retain only the previous value
+and best difference, so their optimized versions do not remove an array.
+C++ replaces `scanf` with a custom 16 KiB `fread` buffer. Simple Java
+already has a 64 KiB buffered `DataInputStream`; optimized Java reads
+`System.in` into an 8 KiB byte buffer, parses signed `int` values directly
+and widens before subtracting. Python makes the storage change: the base
+keeps input tokens, all values and all differences, whereas the optimized
+version reads one value per line and tracks only the previous value and
+first maximum. Its state is constant-sized, plus the current input line.
+All versions compute differences safely in 64-bit arithmetic or Python
+integers and keep the first maximum.
 
 - `1010_math_optimized.cpp`: 0.015 s / 88 KB; base `1010_math.cpp`: 0.046 s / 136 KB; relative change: time -67.4%, memory -35.3%.
 - `1010_math_optimized.java`: 0.093 s / 388 KB; base `1010_math.java`: 0.109 s / 580 KB; relative change: time -14.7%, memory -33.1%.
@@ -99,17 +110,25 @@ The maximum absolute chord slope is attained by adjacent points. The optimized s
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+The notes below retain the historical comparison from 1–2 November 2026;
+those places do not establish the current admission rule. All families use
+the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15%,
+replaced by the exact-compiler comparison for 1–10 rivals, with time only
+below 1024 KB. An empty sample provides no numerical rank or automatic
+coverage. The current cached audit verifies the Go base against one
+Go 1.14 rival and the Rust base using the same-language fallback with
+seven eligible older-compiler entries; the zero counts below belong to
+the historical snapshot.
 
 - C++: preferred teaching base `1010_math.cpp`; covering source `1010_math_optimized.cpp`; time/memory places 1/1, other-author entries 73/73.
 
-- Go: preferred teaching base `1010_math.go`; covering source `1010_math.go`; time/memory places 1/1, other-author entries 0/0.
+- Go: preferred teaching base `1010_math.go`; covering source `1010_math.go`; no numerical place in the empty historical sample, other-author entries 0/0.
 
 - Java: preferred teaching base `1010_math.java`; covering source `1010_math_optimized.java`; time/memory places 3/1, other-author entries 9/9.
 
 - Python/PyPy: preferred teaching base `1010_math.py`; covering source `1010_math_optimized.py`; time/memory places 1/1, other-author entries 12/12.
 
-- Rust: preferred teaching base `1010_math.rs`; covering source `1010_math.rs`; time/memory places 1/1, other-author entries 0/0.
+- Rust: preferred teaching base `1010_math.rs`; covering source `1010_math.rs`; no numerical place in the empty historical sample, other-author entries 0/0.
 
 ## Solutions
 
