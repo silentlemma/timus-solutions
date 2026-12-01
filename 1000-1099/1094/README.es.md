@@ -58,6 +58,11 @@ Se guarda un arreglo de 80 caracteres y la posición del cursor. Con `<` y
 derecha. Tras cada pulsación, un cursor fuera de `0 … 79` vuelve a 0.
 `O(L)` para `L` pulsaciones.
 
+Las bases guardan línea de entrada, 80 celdas y cursor: O(L+80)
+espacio, aparte de búferes generales. Lectores incrementales optimizados
+solo conservan O(80) estado y búferes acotados. Con anchura fija es
+O(L) frente a O(1) espacio auxiliar según la longitud de entrada.
+
 Detalles a tener en cuenta:
 
 - el borde izquierdo también manda el cursor a la posición más a la
@@ -76,7 +81,11 @@ casillas escritas en un diccionario.
 
 C++, Go y Rust consumen las teclas como flujo, conservando solo las 80 celdas y el cursor. La izquierda desde cero queda en cero; avanzar o escribir en la última celda vuelve a cero. Los espacios son escrituras normales. Se termina al primer fin de línea o EOF y se imprimen las 80 celdas, incluidos blancos finales. Tiempo O(L), espacio O(80) con entrada Go acotada. C++/Rust usan caracteres del C runtime, Rust con entrada C; Go manejadores estándar. Se conservan las bases; Java/Python reutilizan las admitidas.
 
-Las implementaciones base aceptadas [1094_simulation.java](1094_simulation.java), [1094_simulation.py](1094_simulation.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché confirma la base Java intacta por puesto temporal ordinario
+y Python por referencia temporal pequeña del compilador exacto. Ambas
+usan menos de 1 MiB y no requieren memoria. Se reutilizan como rápidas
+sin copias según los [criterios compartidos](../../RATING_CRITERIA.md),
+sin meta separada de primer puesto en ambas métricas.
 
 ### Nuevas versiones aceptadas
 

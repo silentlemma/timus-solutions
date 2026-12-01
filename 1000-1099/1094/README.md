@@ -56,6 +56,12 @@ Keep an array of 80 characters and the cursor position. For `<` and `>`
 move the cursor; for any other key write it and move right. After every
 key, a cursor outside `0 … 79` is set back to 0. `O(L)` for `L` keys.
 
+The simple implementations store the input line plus 80 cells and a
+cursor: O(L+80) storage, with ordinary I/O buffers separate. Optimized
+incremental readers retain only O(80) display state and bounded buffers.
+The display width is fixed, so this is O(L) versus O(1) auxiliary space
+when expressed only in terms of input length.
+
 Pitfalls:
 
 - the left edge also sends the cursor to the leftmost position, which is
@@ -73,7 +79,12 @@ written cells in a dictionary.
 
 The new C++, Go and Rust sources consume keys incrementally and keep only the 80 display cells and cursor, instead of retaining the entire input line. A left move at zero stays at zero; a right move or write at the last cell wraps to zero. Spaces remain ordinary writes. Stop at the first line ending or EOF and print all 80 cells, including trailing blanks. Time stays O(L), auxiliary storage O(80) with a bounded Go input buffer. C++/Rust use C-runtime character I/O, Rust with a C entry point; Go uses standard handles. All simple sources remain; Java/Python reuse their admitted bases.
 
-The accepted base implementations [1094_simulation.java](1094_simulation.java), [1094_simulation.py](1094_simulation.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The cached audit confirms unchanged Java base by ordinary time rank
+and Python base by exact-compiler small-cohort time reference. Both use
+less than 1 MiB, so memory is not a required comparison. Reuse these
+sources as the fast versions without copies, following the shared
+[rating criteria](../../RATING_CRITERIA.md); there is no separate
+first-place-in-both language requirement.
 
 ### Accepted source update
 
