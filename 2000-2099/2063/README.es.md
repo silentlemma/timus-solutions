@@ -2,7 +2,7 @@
 
 [Timus 2063](https://acm.timus.ru/problem.aspx?space=1&num=2063) · dificultad 432 · constructive
 
-Problema original de Alexey Danilyuk, del Concurso Regional Escolar de Programación de los Urales 2015.
+Problema original de Alexey Danilyuk, del Concurso Regional de Programación por Equipos de los Urales 2015.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -24,9 +24,7 @@ límites son 1 segundo y 64 MB.
 
 ## Entrada
 
-El número de partidas m (99 en todas las pruebas salvo la primera) y
-después las filas iniciales codificadas, que el programa no debe
-intentar leer.
+Primero m partidas (99 fuera de la primera prueba), después las filas iniciales. La primera prueba las muestra en claro y las demás las codifican. No se deben descodificar esas disposiciones. Leer sus bytes crudos es opcional y está permitido: estos programas leen y calculan el hash de cada byte sin interpretar las disposiciones.
 
 ## Salida
 
@@ -47,20 +45,18 @@ Entrada:
 
 ```
 2
-01
-101
+10
+011
 ```
 
 Salida:
 
 ```
 ? 1 2
-? 2 1
-? 1 2
-! 2 1
-? 1 2
-? 3 1
 ! 1 2
+? 3 1
+? 2 3
+! 1 3
 ```
 
 ## Solución
@@ -94,8 +90,7 @@ aleatorio ideal y no es una garantía para estos programas.
 La prueba 01 solo comprueba el formato, pero el comando debe ser
 exactamente `?` o `!`; se debe rechazar el comando inválido `?!`.
 
-El ejemplo solo muestra el formato: en la primera partida la afirmación
-(2, 1) es errónea y en la segunda es correcta.
+El ejemplo propio muestra el formato: la primera fila 10 pasa a 01 tras intercambiar y su afirmación (1,2) es falsa. La segunda sigue 011→110→101; las posiciones 1 y 3 son negras y la afirmación no adyacente es verdadera. Esta ilustración de dos partidas solo exige formato.
 
 ## Soluciones optimizadas
 
@@ -115,7 +110,7 @@ Accepted de fuente exacto Java 1.8 #11326597: 0.109 s / 604 KB. Comparación gua
 
 Accepted del fuente exacto #11326647: 0.015 s / 124 KB. Grupo guardado de compiladores C/C++ actuales, 2026-11-20: tiempo 1/56, memoria 1/56.
 
-`2063_constructive_optimized.java`. Conserva la estrategia probabilística y su semilla determinista derivada de entrada. Recorre los B bytes con el mismo FNV-1a, leyendo solo la cuenta inicial; no decodifica disposiciones. Splitmix64 y la red completa de comparación-intercambio no cambian: mismos bytes producen las mismas afirmaciones adyacentes. Tras ordenar hay como máximo una frontera desigual, pero una afirmación puede fallar: no garantiza cada partida. El juez de99 partidas exige80 aciertos. Para tamaños2..100 emite166650 consultas y99 afirmaciones, menos de500000 líneas. Tiempo O(B+Σ nᵢ²), espacio O(1) de búferes fijos, sin copias completas ni constructor creciente.
+`2063_constructive_optimized.java`. Conserva la estrategia probabilística y su semilla determinista derivada de entrada. Recorre los I bytes con el mismo FNV-1a, leyendo solo la cuenta inicial; no decodifica disposiciones. Splitmix64 y la red completa de comparación-intercambio no cambian: mismos bytes producen las mismas afirmaciones adyacentes. Tras ordenar hay como máximo una frontera desigual, pero una afirmación puede fallar: no garantiza cada partida. El juez de99 partidas exige80 aciertos. Para tamaños2..100 emite166650 consultas y99 afirmaciones, menos de500000 líneas. Tiempo O(I+Σ nᵢ²), espacio O(1) de búferes fijos, sin copias completas ni constructor creciente.
 
 Frente a `2063_constructive.java`: tiempo 0.14 s → 0.156 s; memoria 9 992 KB → 580 KB.
 
@@ -131,13 +126,15 @@ Las bases Java y Python quedan para aprendizaje. Las variantes nuevas separadas 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Conserva los algoritmos didácticos. Las filas básicas revalidadas usan sus nuevas métricas e IDs de Accepted de fuente exacta; estas pruebas no cuentan como optimizaciones.
+La comparación del 18 de noviembre de 2026 es una instantánea histórica sin corte por ID/fecha. La admisión y los marcadores actuales siguen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior para todas las familias; ambas métricas con memoria>=1024 KB y solo tiempo por debajo. Con 1–10 rivales del compilador exacto se reemplazan los puestos por la referencia min(3,count), con 15% de margen y al menos un tick mostrado para tiempo; se toma el mayor límite, no su suma. Se excluyen resultados AJENOS inferiores a 0.015 s antes de formar grupos; solo NUESTRO tiempo se limita inferiormente a 0.015 s. Se prefieren compiladores actuales; si no hay rivales, se registra el recurso a versiones históricas del mismo lenguaje. Ni exigir primer puesto a otras familias ni mejorar 30% constituye ya admisión. Se conservan bases didácticas y sus propias parejas Accepted.
 
 `2063_constructive_optimized.java`: puesto de tiempo 13/25 y de memoria 1/25 en esta muestra comparable.
 
 `2063_constructive_optimized.py`: puesto de tiempo 3/46 y de memoria 22/46 en esta muestra comparable.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+I son todos los bytes de entrada, n_i los tamaños de las m partidas, Q_b=Σ n_i² y Q_s=Σ n_i log² n_i. Con n_i<=100, los índices tienen como máximo tres cifras y cada comando ocupa texto acotado. Todas las bases toman O(I+Q_b) tiempo total, no solo O(n²) consultas por partida. C++, Java, Python y Rust básicos retienen entrada y salida completas: O(I+Q_b) espacio auxiliar; Python guarda además cadenas de consultas y referencias en la lista de salida. Go básico retiene entrada/tokenización, pero transmite salida por búfer fijo: O(I) espacio. Rust sorting retiene entrada y todos los comandos: O(I+Q_s) tiempo y espacio, incluida recursión. Go sorting transmite entrada y salida: O(I+Q_s) tiempo y O(log n_max) recursión más búferes fijos. Las cotas de C++/Java/Python transmitidos ya incluyen hash y salida. En Java compacto de burbuja I es longitud de entrada; en Python compacto B es el bloque fijo de 4096 bytes y sus cotas con log(m+2) permiten texto decimal de ancho variable.
+
+La cobertura actual guardada usa sorting para C++/Java/Python; Java sorting 604 KB y Python sorting 1008 KB cumplen solo por tiempo. Java compacto de burbuja 580 KB ocupa 13/25 en tiempo y falla; PyPy compacto 2776 KB ocupa 3/46 en tiempo pero 22/46 en memoria y falla. Go no tiene rivales actuales y recurre a un envío Go 1.3: se aplica ranking ordinario de tiempo; ambos archivos usan menos de 1024 KB y cumplen. Rust carece de rivales aun tras recurrir a versiones antiguas; su base sin cambios tiene aprobación cualitativa vinculada al código frente a C++ sorting, sin puesto numérico. Se quitan marcadores de Java/Python sencillos, conservados solo para enseñanza. Se mantienen el marcador desconocido de Rust sorting y los dos fallos conocidos de Java/Python compactos.
 
 ## Soluciones
 
@@ -145,22 +142,22 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2063_constructive.cpp](2063_constructive.cpp) | G++ 13.2 x64 | constructive | O(n^2) | AC | 0.046 s | 3084 KB | 11325591 |
-| [2063_constructive.go](2063_constructive.go) | Go 1.14 x64 | constructive | O(n^2) | AC | 0.046 s | 980 KB | 11294278 |
-| [2063_constructive.java](2063_constructive.java) \* | Java 1.8 | constructive | O(n^2) | AC | 0.14 s | 9992 KB | 11325570 |
-| [2063_constructive.py](2063_constructive.py) \* | Python 3.12 x64 | constructive | O(n^2) | AC | 0.125 s | 8008 KB | 11294295 |
-| [2063_constructive.rs](2063_constructive.rs) | Rust 1.75 x64 | constructive | O(n^2) | AC | 0.031 s | 3208 KB | 11325615 |
+| [2063_constructive.cpp](2063_constructive.cpp) | G++ 13.2 x64 | constructive | O(I+Q_b) time; O(I+Q_b) space | AC | 0.046 s | 3084 KB | 11325591 |
+| [2063_constructive.go](2063_constructive.go) | Go 1.14 x64 | constructive | O(I+Q_b) time; O(I) space | AC | 0.046 s | 980 KB | 11294278 |
+| [2063_constructive.java](2063_constructive.java) | Java 1.8 | constructive | O(I+Q_b) time; O(I+Q_b) space | AC | 0.14 s | 9992 KB | 11325570 |
+| [2063_constructive.py](2063_constructive.py) | Python 3.12 x64 | constructive | O(I+Q_b) time; O(I+Q_b) space | AC | 0.125 s | 8008 KB | 11294295 |
+| [2063_constructive.rs](2063_constructive.rs) | Rust 1.75 x64 | constructive | O(I+Q_b) time; O(I+Q_b) space | AC | 0.031 s | 3208 KB | 11325615 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [2063_constructive_sorting.cpp](2063_constructive_sorting.cpp) | G++ 13.2 x64 | constructive, sorting | O(I+Σ nᵢ log² nᵢ) time; O(log n_max) space | AC | 0.015 s | 124 KB | 11326647 |
-| [2063_constructive_sorting.rs](2063_constructive_sorting.rs) \* | Rust 1.75 x64 | constructive, sorting | O(n log² n) | AC | 0.046 s | 1124 KB | 11315037 |
-| [2063_constructive_sorting.go](2063_constructive_sorting.go) | Go 1.14 x64 | constructive, sorting | O(n log² n) | AC | 0.031 s | 300 KB | 11315319 |
+| [2063_constructive_sorting.rs](2063_constructive_sorting.rs) \* | Rust 1.75 x64 | constructive, sorting | O(I+Q_s) time; O(I+Q_s) space | AC | 0.046 s | 1124 KB | 11315037 |
+| [2063_constructive_sorting.go](2063_constructive_sorting.go) | Go 1.14 x64 | constructive, sorting | O(I+Q_s) time; O(log n_max) space | AC | 0.031 s | 300 KB | 11315319 |
 | [2063_constructive_sorting.java](2063_constructive_sorting.java) | Java 1.8 | constructive, sorting | O(I+Σ nᵢ log² nᵢ) time; O(log n_max) space | AC | 0.109 s | 604 KB | 11326597 |
-| [2063_constructive_optimized.java](2063_constructive_optimized.java) \* | Java 1.8 | constructive | O(B+Σ nᵢ²) | AC | 0.156 s | 580 KB | 11325124 |
+| [2063_constructive_optimized.java](2063_constructive_optimized.java) \* | Java 1.8 | constructive | O(I+Q_b) time; O(1) space | AC | 0.156 s | 580 KB | 11325124 |
 | [2063_constructive_sorting.py](2063_constructive_sorting.py) | Python 3.12 x64 | constructive, sorting | O(I+Σ nᵢ log² nᵢ) time; O(B+log n_max) space | AC | 0.14 s | 1008 KB | 11326665 |
 | [2063_constructive_optimized.py](2063_constructive_optimized.py) \* | PyPy 3.10 x64 | constructive | O(I+m³ log(m+2)) time; O(B+m log(m+2)) space | AC | 0.187 s | 2776 KB | 11325494 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted. Java/Python compactos no cumplen el umbral numérico aplicable. Rust sorting tiene puesto numérico desconocido: no hay rivales ni tras recurrir a otras versiones; eso solo no añade ni elimina su marcador. Rust sencillo sin cambios cubre el lenguaje mediante revisión cualitativa explícita frente a C++ sorting, sin asignar puesto numérico. Las bases didácticas no son objetivos de optimización.

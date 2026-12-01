@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "2063_constructive.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example: only the format is checked" },
+    { "name": "01", "example": true, "note": "own two-game illustration checks format, including a valid nonadjacent claim" },
     { "name": "gen1", "generator": "1 1", "note": "random rows" },
     { "name": "gen2", "generator": "2 2", "note": "every row has both colours" },
     { "name": "gen3", "generator": "3 3", "note": "black balls first, then white" },

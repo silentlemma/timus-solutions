@@ -2,7 +2,7 @@
 
 [Timus 2063](https://acm.timus.ru/problem.aspx?space=1&num=2063) · 难度 432 · constructive
 
-原题作者 Alexey Danilyuk，出自 2015 年乌拉尔地区中学生程序设计竞赛。
+原题作者 Alexey Danilyuk，出自 2015 年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
@@ -14,7 +14,7 @@
 
 ## 输入
 
-游戏局数 m（除第一个测试外都是 99），然后是编码后的初始排列，程序不应尝试读取。
+先给出游戏数 m（首个测试外均为99），然后给出初始排列。首个测试明文展示，其他测试编码。禁止尝试解码这些排列；读取原始字节是允许但非必需的。这些程序读取并哈希每个字节，不解释排列。
 
 ## 输出
 
@@ -32,20 +32,18 @@ m 局游戏的描述：每局若干行 `? v u`，最后一行 `! v u`，其中 1
 
 ```
 2
-01
-101
+10
+011
 ```
 
 输出：
 
 ```
 ? 1 2
-? 2 1
-? 1 2
-! 2 1
-? 1 2
-? 3 1
 ! 1 2
+? 3 1
+? 2 3
+! 1 3
 ```
 
 ## 解法
@@ -58,7 +56,7 @@ m 局游戏的描述：每局若干行 `? v u`，最后一行 `! v u`，其中 1
 
 测试 01 虽然只检查格式，命令仍须恰好是 `?` 或 `!`；必须拒绝无效命令 `?!`。
 
-样例只展示格式：第一局的断言 (2, 1) 错误，第二局正确。
+自编例子只展示格式：第一局10经交换变为01，声明(1,2)错误。第二局011→110→101，位置1、3均为黑球，非相邻声明正确。这个两局演示仅要求格式。
 
 ## 优化解法
 
@@ -78,7 +76,7 @@ m 局游戏的描述：每局若干行 `? v u`，最后一行 `! v u`，其中 1
 
 精确源代码 Accepted #11326647：0.015 s / 124 KB。2026-11-20 保存的当前 C/C++ 编译器组：时间排名 1/56，内存排名 1/56。
 
-`2063_constructive_optimized.java`. 保留原概率策略及由输入确定的种子。流式对全部 B 字节做同样 FNV-1a 更新，只解析开头游戏数，不解码布局。Splitmix64 和完整冒泡比较交换网络不变，因此相同输入字节产生与旧版相同的相邻对断言。排序后至多一个异色相邻边界，但断言仍可能失败，并非每局确定成功。99局评测要求至少80次成功。尺寸2..100 共166650次询问加99次断言，低于500000行。时间 O(B+Σ nᵢ²)，空间为 O(1) 固定输入输出缓冲，不复制全部输入或构造增长答案。
+`2063_constructive_optimized.java`. 保留原概率策略及由输入确定的种子。流式对全部 I 字节做同样 FNV-1a 更新，只解析开头游戏数，不解码布局。Splitmix64 和完整冒泡比较交换网络不变，因此相同输入字节产生与旧版相同的相邻对断言。排序后至多一个异色相邻边界，但断言仍可能失败，并非每局确定成功。99局评测要求至少80次成功。尺寸2..100 共166650次询问加99次断言，低于500000行。时间 O(I+Σ nᵢ²)，空间为 O(1) 固定输入输出缓冲，不复制全部输入或构造增长答案。
 
 与 `2063_constructive.java` 相比：时间 0.14 s → 0.156 s；内存 9 992 KB → 580 KB。
 
@@ -94,13 +92,15 @@ C++、Go、Rust 用 [Batcher 奇偶归并排序网络](https://doi.org/10.1145/1
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。保留教学算法。复查的基础代码行使用其自身新精确源代码 Accepted 的指标与 ID；这些检查不算优化。
+2026-11-18 的比较是无 ID／日期截断的历史快照。当前收录及标记遵循统一[评级规则](../../RATING_CRITERIA.md)：所有语言前十或前15%，内存>=1024 KB 时查两项，低于1024 KB 只查时间。精确编译器对手1–10个时，以第 min(3,count) 个参考替代名次比较；允许15%，时间至少容许一个显示计时刻度，两种时间上限取较大值而非相加。外部提交低于0.015秒先排除，仅我方时间按0.015秒下限比较。优先当前编译器，无对手时明确回退到同语言历史版本。不再以其他语言必须第一或30%改善作为收录路线。保留教学文件及各自成对 Accepted 指标。
 
 `2063_constructive_optimized.java`：在该可比样本中，时间名次 13/25，内存名次 1/25。
 
 `2063_constructive_optimized.py`：在该可比样本中，时间名次 3/46，内存名次 22/46。
 
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+I 是全部输入字节，n_i 为各局大小，Q_b=Σ n_i²，Q_s=Σ n_i log² n_i。原题 n_i<=100，每个下标最多三位，一条命令的文本长度有常数界。所有基础文件全程序时间 O(I+Q_b)，不只是单局 O(n²) 次询问。基础 C++、Java、Python、Rust 保留输入和全部输出，辅助空间 O(I+Q_b)；Python 还保存各大小的查询字符串及输出列表引用。基础 Go 保留输入／分词结果，但固定缓冲流式输出，空间 O(I)。Rust sorting 保留输入和全部网络命令，含递归的时间／空间 O(I+Q_s)。Go sorting 输入输出均流式，时间 O(I+Q_s)，递归 O(log n_max) 加固定缓冲。上文流式 C++／Java／Python 界已计入哈希和输出。紧凑 Java 冒泡描述中 I 为输入长度；紧凑 Python 中 B 是固定4096字节块，log(m+2) 界还容许变化的十进制宽度。
+
+当前保存的 C++／Java／Python 覆盖使用 sorting 文件；Java sorting604 KB、Python sorting1008 KB 仅查时间并通过。紧凑 Java 冒泡580 KB 时间13/25失败；紧凑 PyPy2776 KB 时间3/46但内存22/46失败。Go 无当前编译器对手，回退到一个 Go1.3 结果，使用普通时间名次；两文件均低于1024 KB 且通过。Rust 即使回退仍无合格对手；未修改的简单文件对 C++ sorting 有源码绑定定性批准，而非数值名次。删除简单 Java／Python 标记，因为它们仅供教学而非优化目标。保留 Rust sorting 的未知标记及紧凑 Java／Python 的已知失败标记。
 
 ## 解答
 
@@ -108,22 +108,22 @@ C++、Go、Rust 用 [Batcher 奇偶归并排序网络](https://doi.org/10.1145/1
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2063_constructive.cpp](2063_constructive.cpp) | G++ 13.2 x64 | constructive | O(n^2) | AC | 0.046 s | 3084 KB | 11325591 |
-| [2063_constructive.go](2063_constructive.go) | Go 1.14 x64 | constructive | O(n^2) | AC | 0.046 s | 980 KB | 11294278 |
-| [2063_constructive.java](2063_constructive.java) \* | Java 1.8 | constructive | O(n^2) | AC | 0.14 s | 9992 KB | 11325570 |
-| [2063_constructive.py](2063_constructive.py) \* | Python 3.12 x64 | constructive | O(n^2) | AC | 0.125 s | 8008 KB | 11294295 |
-| [2063_constructive.rs](2063_constructive.rs) | Rust 1.75 x64 | constructive | O(n^2) | AC | 0.031 s | 3208 KB | 11325615 |
+| [2063_constructive.cpp](2063_constructive.cpp) | G++ 13.2 x64 | constructive | O(I+Q_b) time; O(I+Q_b) space | AC | 0.046 s | 3084 KB | 11325591 |
+| [2063_constructive.go](2063_constructive.go) | Go 1.14 x64 | constructive | O(I+Q_b) time; O(I) space | AC | 0.046 s | 980 KB | 11294278 |
+| [2063_constructive.java](2063_constructive.java) | Java 1.8 | constructive | O(I+Q_b) time; O(I+Q_b) space | AC | 0.14 s | 9992 KB | 11325570 |
+| [2063_constructive.py](2063_constructive.py) | Python 3.12 x64 | constructive | O(I+Q_b) time; O(I+Q_b) space | AC | 0.125 s | 8008 KB | 11294295 |
+| [2063_constructive.rs](2063_constructive.rs) | Rust 1.75 x64 | constructive | O(I+Q_b) time; O(I+Q_b) space | AC | 0.031 s | 3208 KB | 11325615 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [2063_constructive_sorting.cpp](2063_constructive_sorting.cpp) | G++ 13.2 x64 | constructive, sorting | O(I+Σ nᵢ log² nᵢ) time; O(log n_max) space | AC | 0.015 s | 124 KB | 11326647 |
-| [2063_constructive_sorting.rs](2063_constructive_sorting.rs) \* | Rust 1.75 x64 | constructive, sorting | O(n log² n) | AC | 0.046 s | 1124 KB | 11315037 |
-| [2063_constructive_sorting.go](2063_constructive_sorting.go) | Go 1.14 x64 | constructive, sorting | O(n log² n) | AC | 0.031 s | 300 KB | 11315319 |
+| [2063_constructive_sorting.rs](2063_constructive_sorting.rs) \* | Rust 1.75 x64 | constructive, sorting | O(I+Q_s) time; O(I+Q_s) space | AC | 0.046 s | 1124 KB | 11315037 |
+| [2063_constructive_sorting.go](2063_constructive_sorting.go) | Go 1.14 x64 | constructive, sorting | O(I+Q_s) time; O(log n_max) space | AC | 0.031 s | 300 KB | 11315319 |
 | [2063_constructive_sorting.java](2063_constructive_sorting.java) | Java 1.8 | constructive, sorting | O(I+Σ nᵢ log² nᵢ) time; O(log n_max) space | AC | 0.109 s | 604 KB | 11326597 |
-| [2063_constructive_optimized.java](2063_constructive_optimized.java) \* | Java 1.8 | constructive | O(B+Σ nᵢ²) | AC | 0.156 s | 580 KB | 11325124 |
+| [2063_constructive_optimized.java](2063_constructive_optimized.java) \* | Java 1.8 | constructive | O(I+Q_b) time; O(1) space | AC | 0.156 s | 580 KB | 11325124 |
 | [2063_constructive_sorting.py](2063_constructive_sorting.py) | Python 3.12 x64 | constructive, sorting | O(I+Σ nᵢ log² nᵢ) time; O(B+log n_max) space | AC | 0.14 s | 1008 KB | 11326665 |
 | [2063_constructive_optimized.py](2063_constructive_optimized.py) \* | PyPy 3.10 x64 | constructive | O(I+m³ log(m+2)) time; O(B+m log(m+2)) space | AC | 0.187 s | 2776 KB | 11325494 |
 
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+\* Accepted。紧凑 Java／Python 未达到适用数值门槛；Rust sorting 因回退后仍无对手，数值名次未知，不因此增删标记。未修改的简单 Rust 通过相对 C++ sorting 的明确算法审查覆盖该语言，不赋予数值名次。简单教学文件不是优化目标。
