@@ -14,6 +14,8 @@ empleado j». El empleado 0, Vasili, gana 0, y nadie más gana más de
 afirmaciones, o el número de la primera afirmación que no puede
 cumplirse junto con las anteriores.
 
+Límite de tiempo: 2 segundos. Memoria: 64 MB.
+
 ## Entrada
 
 n y m (1 ≤ n, m ≤ 50000), y luego m afirmaciones i j d
@@ -21,8 +23,11 @@ n y m (1 ≤ n, m ≤ 50000), y luego m afirmaciones i j d
 
 ## Salida
 
-Possible y los n salarios, o «Impossible after i statements». Se acepta
-cualquier conjunto de salarios válido.
+Si las m afirmaciones son factibles, Possible en la primera línea y n salarios enteros, uno por línea en orden 0..n−1. Todos en[0,10^9], empleado 0 recibe 0; cualquier asignación válida sirve. Si no, solo Impossible after i statements, con i desde 1 como primer prefijo inviable; las i−1 anteriores aún deben ser viables.
+
+## Evaluación
+
+El manifiesto usa `judging: checker`. Para Possible exige n enteros, empleado 0 igual 0, límites y todas las igualdades. Puede variar el blanco entre salarios aunque el enunciado pide uno por línea. Para Impossible confía en la primera línea esperada para el primer índice inviable, la compara tras quitar blancos externos y ahora rechaza toda línea adicional no vacía; blancos finales son inocuos. No resuelve prefijos independientemente ni ejecuta un Accepted. `python tests/checker.py --self-test` cubre ambas ramas y el antiguo hueco de salida extra. Tres ejemplos propios; anteriores conservados 13–15.
 
 ## Ejemplos
 
@@ -31,13 +36,10 @@ cualquier conjunto de salarios válido.
 Entrada:
 
 ```
-5 6
-3 4 1200
-4 1 -5500
-2 3 4300
-3 0 8200
-0 4 -7000
-2 1 0
+4 3
+1 2 4
+2 0 7
+3 1 -2
 ```
 
 Salida:
@@ -45,10 +47,9 @@ Salida:
 ```
 Possible
 0
-12500
-12500
-8200
-7000
+11
+7
+9
 ```
 
 ### Ejemplo 2
@@ -56,12 +57,10 @@ Possible
 Entrada:
 
 ```
-3 5
-1 2 5
-0 2 0
-1 0 -5
-1 2 5
-2 2 0
+2 3
+1 0 6
+0 1 -6
+1 0 5
 ```
 
 Salida:
@@ -76,8 +75,8 @@ Entrada:
 
 ```
 3 2
-1 0 871
-1 2 903
+1 2 7
+1 0 6
 ```
 
 Salida:
@@ -103,6 +102,12 @@ rango vacío significa que la afirmación lo rompe todo. Al final cada
 raíz toma el menor valor de su rango y todos los salarios salen de los
 desplazamientos. `O((n + m) α(n))`.
 
+Espacio auxiliar: DSU didáctica guarda cinco arreglos n(parent,size,offset,low,high). C++ dos int/tres long long; Go x64 actual dos int nativos/tres int64; Java dos int/tres long:32 n/40 n/32 n bytes de contenido, antes de contenedores/búferes. C++/Go/Rust didácticos guardan camino temporal O(log(n+1)) por unión por tamaño; Java hace pasadas escalares y Python lista temporal. C++/Java acumulan B caracteres, Go escribe con búfer.
+
+Python didáctico lee 3 m+2 tokens bytes y guarda cinco listas, valores boxed y salida: O(I+m+n+B). Rust didáctico retiene entrada y 3 m+2 i64, cinco arreglos n y salida completa, O(I+m+n+B). DSU O(n) no implica memoria total O(n).
+
+C++/Go/Rust optimizados usan cuatro campos 32 bits por empleado, Java cuatro arrays int:16 n bytes, más I/O y find recursivo de profundidad logarítmica. C++ parser 8192, Go búferes/10 dígitos, Rust línea reutilizada/`BufWriter`, Java flujos/10 dígitos. Python optimizado lee en streaming con cuatro listas y path halving escalar; join consume su generador y materializa O(n) cadenas y B caracteres. Contar línea actual/búferes. Salarios≤10 dígitos dan B≤9+11 n, salida O(n) aquí. Sin matriz n×n.
+
 Trampas:
 
 - una afirmación puede contradecir solo los límites, no las demás
@@ -116,9 +121,7 @@ Trampas:
 - las búsquedas comprimen caminos sin recursión; la unión por tamaño
   mantiene poca profundidad.
 
-El verificador comprueba el 0 de Vasili, los rangos y cada afirmación,
-o la línea Impossible exacta; una implementación aceptada independiente
-lo pasa con las mismas pruebas.
+Pruebas independientes reconstruyen el grafo de igualdades, asignan potenciales por recorrido e intersecan límites por componente, localizando primer prefijo inviable sin DSU ponderada. El checker depende del índice Impossible esperado.
 
 ## Soluciones optimizadas
 
@@ -135,6 +138,12 @@ Java analiza las comparaciones desde un búfer de bytes y guarda los datos de lo
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11318326 · Java 1.8 №11318331 · Python 3.12 x64 №11318337 · Rust 1.75 x64 №11318346.
+
+## Notas por lenguaje
+
+Se usan [criterios comunes](../../RATING_CRITERIA.md). Solo C++928 KB/Rust 992 KB optimizados comparan tiempo; otras ocho filas ambas. C++ cubre con registros(tiempo 1/36), didáctico 17/36/12/36 falla. Java cinco rivales exactos, tercero #7639002(0.280 s /5068 KB), límites 0.3220 s /5828.20 KB: optimizado 0.125 s /1320 KB cumple ambos, didáctico 0.140 s /6400 KB falla memoria.
+
+CPython siete exactos, tercero #11125593(0.312 s /15584 KB), límites 0.35880 s /17921.60 KB: optimizado 0.234 s /7652 KB cumple ambos, didáctico 0.343 s /18168 KB falla memoria. Top diez ordinario no sustituye muestras pequeñas. Rust sin rival actual pero uno antiguo Rust 1.45 tras ampliar versiones: ambas fuentes cumplen puestos ordinarios. Go sin rival elegible ni ampliando versiones: numérico desconocido. Aprobación cualitativa de Go optimizado exacto frente a C++ Accepted revalidada privadamente; conservar marca y explicación desconocida. No se afirma fallo medido para optimizados Python/Rust/Java. Pares Accepted y sencillos conservados.
 
 ## Soluciones
 
@@ -158,4 +167,4 @@ G++ 13.2 x64 №11318326 · Java 1.8 №11318331 · Python 3.12 x64 №11318337 
 | [1701_dsu_optimized.py](1701_dsu_optimized.py) | Python 3.12 x64 | dsu | O((n + m) α(n)) | AC | 0.234 s | 7652 KB | 11317043 |
 | [1701_dsu_optimized.rs](1701_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O((n + m) α(n)) | AC | 0.046 s | 992 KB | 11317269 |
 
-\* Aceptada. Aún queda por alcanzar el objetivo de clasificación de Python. El objetivo de clasificación de Rust sigue pendiente. El objetivo de clasificación de Go sigue pendiente. El objetivo de clasificación de Java sigue pendiente.
+\* Accepted. Go no tiene rival elegible: clasificación numérica desconocida. Aprobación cualitativa privada ligada al código; conservar marca no afirma fallo medido.

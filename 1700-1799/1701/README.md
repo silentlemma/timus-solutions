@@ -14,6 +14,8 @@ less than 0). Find salaries that fit every statement, or the number of
 the first statement that cannot be fitted together with the earlier
 ones.
 
+Time limit: 2 seconds. Memory limit: 64 MB.
+
 ## Input
 
 n and m (1 ≤ n, m ≤ 50000), then m statements i j d
@@ -21,8 +23,11 @@ n and m (1 ≤ n, m ≤ 50000), then m statements i j d
 
 ## Output
 
-Possible and the n salaries, or "Impossible after i statements". Any
-fitting salaries are accepted.
+If all m statements are feasible, print Possible on the first line, then n integer salaries, one per line in employee order 0..n−1. Every salary is in[0,10^9], and employee 0 must receive 0. Any valid assignment is allowed. Otherwise print only Impossible after i statements, where i is the 1-based first infeasible prefix length; the preceding i−1 statements must still be feasible.
+
+## Checking
+
+The manifest uses `judging: checker`. For Possible the checker requires n integer salaries, employee 0 equal to 0, all bounds and every input equality. Whitespace between salaries may vary even though the statement requests one per line. For Impossible it trusts the first line of the supplied expected output for the earliest failing index, compares that line exactly after stripping outer whitespace, and now rejects every additional nonempty output line; trailing blank lines are harmless. It does not independently solve prefix feasibility or execute an Accepted program. `python tests/checker.py --self-test` covers both branches, including the former extra-output hole. The three examples are our own; the former ones remain tests 13–15.
 
 ## Examples
 
@@ -31,13 +36,10 @@ fitting salaries are accepted.
 Input:
 
 ```
-5 6
-3 4 1200
-4 1 -5500
-2 3 4300
-3 0 8200
-0 4 -7000
-2 1 0
+4 3
+1 2 4
+2 0 7
+3 1 -2
 ```
 
 Output:
@@ -45,10 +47,9 @@ Output:
 ```
 Possible
 0
-12500
-12500
-8200
-7000
+11
+7
+9
 ```
 
 ### Example 2
@@ -56,12 +57,10 @@ Possible
 Input:
 
 ```
-3 5
-1 2 5
-0 2 0
-1 0 -5
-1 2 5
-2 2 0
+2 3
+1 0 6
+0 1 -6
+1 0 5
 ```
 
 Output:
@@ -76,8 +75,8 @@ Input:
 
 ```
 3 2
-1 0 871
-1 2 903
+1 2 7
+1 0 6
 ```
 
 Output:
@@ -103,6 +102,12 @@ breaks things. At the end every root takes the lowest value of its
 range, and every salary follows from the offsets.
 `O((n + m) α(n))`.
 
+Auxiliary space: the teaching DSU stores five n-entry arrays (parent,size,offset,low,high). C++ uses two int arrays and three long-long arrays; current x64 Go uses two native-int and three int64 arrays; Java uses two int and three long arrays. Their payloads are respectively 32 n,40 n,32 n bytes before container/runtime buffers. C++/Go/Rust teaching finds temporarily store an O(log(n+1)) path under union by size; teaching Java makes scalar passes and Python uses a temporary path list. C++/Java also accumulate B output characters; Go streams through buffered output.
+
+Teaching Python reads all 3 m+2 input byte tokens and stores five lists, boxed values and output strings: O(I+m+n+B) space for input length I. Teaching Rust retains the raw input and 3 m+2 parsed i64 values, five n-entry arrays and accumulated output: O(I+m+n+B). These versions do not have total O(n) storage merely because the DSU does.
+
+Optimized C++/Go/Rust use four 32-bit fields per employee, and Java four int arrays:16 n payload bytes, plus buffered I/O and at most logarithmic recursive find depth. C++ has an 8192-byte parser, Go buffered input/output and 10 scratch digits, Rust reuses a line and `BufWriter`, Java uses buffered streams and 10 scratch digits. Python’s optimized solver streams statements into four lists and uses scalar path halving; its salary generator is consumed by join, which still materializes O(n) salary strings and B output characters. Include the current line/input buffering as well. Since each salary has at most 10 digits, B≤9+11 n, so output remains O(n) under these bounds. No solution stores an n-by-n constraint matrix.
+
 Pitfalls:
 
 - a statement can contradict only the bounds, not the other statements:
@@ -114,9 +119,7 @@ Pitfalls:
 - the finds use iterative path compression; union by size keeps the
   trees shallow.
 
-The checker verifies Vasily's 0, the ranges and every statement, or the
-exact Impossible line; an independent accepted implementation passes it
-on the same tests.
+Independent local checks rebuild the equality graph, assign potentials by traversal and intersect salary bounds for each component. They locate the first infeasible prefix without using a weighted DSU. The checker itself relies on the supplied expected Impossible index.
 
 ## Optimized solutions
 
@@ -133,6 +136,12 @@ Java parses comparisons directly from a byte buffer and stores the disjoint-set 
 **Timus submissions for the simple versions**
 
 G++ 13.2 x64 №11318326 · Java 1.8 №11318331 · Python 3.12 x64 №11318337 · Rust 1.75 x64 №11318346.
+
+## Language notes
+
+Apply the shared [rating criteria](../../RATING_CRITERIA.md). Only optimized C++928 KB and Rust 992 KB compare time alone; the other eight runs compare both metrics. C++ is covered by its record alternative (time 1/36), while teaching 17/36 time and 12/36 memory misses. Java has five exact-version rivals: third #7639002 (0.280 s /5068 KB), limits 0.3220 s /5828.20 KB. Optimized 0.125 s /1320 KB passes both; teaching 0.140 s /6400 KB misses memory.
+
+CPython has seven exact-version rivals: third #11125593 (0.312 s /15584 KB), limits 0.35880 s /17921.60 KB. Optimized 0.234 s /7652 KB passes both; teaching 0.343 s /18168 KB misses memory. Ordinary top-ten ranks cannot replace either sparse comparison. Rust has no current-version rival but one older Rust 1.45 rival after same-language fallback; ordinary ranks admit both teaching and optimized sources. Go has no eligible rival even after fallback, so its numerical rank is unknown. A source-bound qualitative approval of its optimized version against Accepted C++ is revalidated privately for this description; retain the existing Go asterisk with the unknown explanation below. No measured Python/Rust/Java failure is asserted for their optimized versions. All paired Accepted fields and meaningful simple versions remain.
 
 ## Solutions
 
@@ -156,4 +165,4 @@ G++ 13.2 x64 №11318326 · Java 1.8 №11318331 · Python 3.12 x64 №11318337 
 | [1701_dsu_optimized.py](1701_dsu_optimized.py) | Python 3.12 x64 | dsu | O((n + m) α(n)) | AC | 0.234 s | 7652 KB | 11317043 |
 | [1701_dsu_optimized.rs](1701_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O((n + m) α(n)) | AC | 0.046 s | 992 KB | 11317269 |
 
-\* Accepted. The Python rating target remains open. The Rust rating target remains open. The Go rating target remains open. The Java rating target remains open.
+\* Accepted. Go has no eligible rival, so numerical rating is unknown. A source-bound qualitative approval is recorded privately; retaining this marker does not assert a measured failure.
