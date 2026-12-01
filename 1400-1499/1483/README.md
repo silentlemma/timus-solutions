@@ -70,11 +70,17 @@ Pitfalls:
 
 Go keeps the same two formulas n−1 and floor(3(n−1)/2). It reads the team count into a small byte buffer and reuses that buffer to format both answers, avoiding general formatted input and output. It uses the standard handles through syscall.Read and syscall.Write, retrying interrupted calls and completing partial writes.
 
-The accepted base implementations [1483_math.cpp](1483_math.cpp), [1483_math.java](1483_math.java), [1483_math.py](1483_math.py), [1483_math.rs](1483_math.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The C++, Python and Rust bases qualify and are reused without duplicate files, but under the shared [criteria](../../RATING_CRITERIA.md), including time only strictly below 1024 KB. Python at 320 KB passes time 6/22; Rust at 232 KB passes its single-rival tick-adjusted time limit 0.031 s. Java base is a teaching version: time 6/14 passes but required memory 11/14 fails. Java coverage therefore uses `1483_math_optimized.java`, 0.078 s / 456 KB, passing time 1/14. Both Go implementations pass their recorded comparison.
 
 `1483_math_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
 
 Compared with `1483_math.java`: time 0.093 s → 0.078 s; memory 1588 KB → 456 KB.
+
+## Language notes
+
+Auxiliary algorithm state is O(1): the team count and two arithmetic results, with no tournament matrix or list. A source that retains its input text additionally uses I input bytes; parser buffers are separate. Output has two bounded integers (at most four digits each for N<=1000), so it is constant size on this domain.
+
+Simple teaching rows are not marked for performance; removing their stars does not make Java base qualify. C++ and Python qualify by ordinary time ranks 1/33 and 6/22; Rust uses its one-exact-rival reference/tick limit. Memory below 1024 KB is ignored. Historical Java paired measurements remain observations and each table row retains its own Accepted source evidence; no metrics are combined.
 
 ## Solutions
 
@@ -84,8 +90,8 @@ Compared with `1483_math.java`: time 0.093 s → 0.078 s; memory 1588 KB → 456
 |---|---|---|---|---|---|---|---|
 | [1483_math.cpp](1483_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.001 s | 128 KB | 11286749 |
 | [1483_math.go](1483_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1084 KB | 11286751 |
-| [1483_math.java](1483_math.java) \* | Java 1.8 | math | O(1) | AC | 0.093 s | 1588 KB | 11286754 |
-| [1483_math.py](1483_math.py) \* | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 320 KB | 11286753 |
+| [1483_math.java](1483_math.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 1588 KB | 11286754 |
+| [1483_math.py](1483_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 320 KB | 11286753 |
 | [1483_math.rs](1483_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 232 KB | 11286756 |
 
 ### Optimized
@@ -94,5 +100,3 @@ Compared with `1483_math.java`: time 0.093 s → 0.078 s; memory 1588 KB → 456
 |---|---|---|---|---|---|---|---|
 | [1483_math_optimized.go](1483_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 268 KB | 11311199 |
 | [1483_math_optimized.java](1483_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 456 KB | 11324807 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
