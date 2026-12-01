@@ -34,13 +34,13 @@ importan.
 Entrada:
 
 ```
-24 28
+32 36
 ```
 
 Salida:
 
 ```
-25
+35
 ```
 
 ## Solución
@@ -77,22 +77,39 @@ mayor hueco entre primos por debajo de un millón.
 
 `1118_number_theory_optimized.rs`. Mantiene comparación exacta de razones y desempate por menor número. Primalidad termina en primer divisor sin calcular suma completa. El mayor primo p puede salir si 3p>H: todo compuesto tiene suma propia al menos 3 y razón al menos 3/H, frente a 1/p del primo. Si no, recorre intervalo completo y guarda suma del mejor sin recalcularla. L=1 sigue dando uno. O((H-L+1)√H) peor caso, O(1) espacio; productos enteros evitan flotantes.
 
-Frente a `1118_number_theory.rs`: tiempo 0.031 s → 0.015 s; memoria 212 KB → 48 KB.
+Rust también cambia la ruta de ejecución: entrada C y getchar/putchar
+del runtime C mediante FFI. Lee extremos escalares y convierte salida
+en un arreglo fijo de 20 bytes, sin String de entrada ni constructor
+de respuesta. Son cambios de E/S además de la prueba de primalidad
+y suma de divisores.
+
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
 La solución optimizada en Java lee la entrada byte a byte en lugar de usar
 `Scanner` y une las dos pasadas en una: al bajar desde `J` guarda también
 el número con la menor razón visto hasta ahora, así que si llega a `I` sin
 encontrar un primo ya conoce la respuesta. Con razones iguales, el número
-menor, que aparece después, sustituye al anterior. La solución ocupa
-372 KB en lugar de 1552 KB, con el mismo tiempo.
+menor, que aparece después, sustituye al anterior.
+Java: 0.093 s / 372 KB frente a 0.109 s / 1552 KB.
 
 ## Notas por lenguaje
 
 Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
 
-`1118_number_theory_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+La caché del fuente exacto tiene rivales Rust elegibles y confirma
+admisión temporal ordinaria con 48 KB, excluyendo memoria. Su mejora
+frente a la base no es admisión independiente. C++/Python/Rust simples
+y Java optimizado también cumplen tiempo; Go cumple ambas métricas
+pequeñas. Java simple permanece didáctico por debajo de la meta.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 

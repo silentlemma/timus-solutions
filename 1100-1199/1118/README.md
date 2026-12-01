@@ -33,13 +33,13 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-24 28
+32 36
 ```
 
 Output:
 
 ```
-25
+35
 ```
 
 ## Solution
@@ -74,22 +74,39 @@ below a million.
 
 `1118_number_theory_optimized.rs`. Retain exact divisor-sum ratio comparison and the smallest-number tie rule. Detect primes by stopping at the first divisor instead of computing their full divisor sums. A largest prime p may return early when 3p>H: every composite has proper-divisor sum at least 3, so its ratio is at least 3/H, while the prime’s is 1/p. Otherwise scan the entire interval and cache the best divisor sum, avoiding its repeated recomputation. L=1 still returns one. Worst-case O((H-L+1)√H), O(1) auxiliary space; integer cross-products avoid floating comparisons.
 
-Compared with `1118_number_theory.rs`: time 0.031 s → 0.015 s; memory 212 KB → 48 KB.
+The Rust implementation also changes the runtime path: it has a C
+entry point and reads/writes through C-runtime getchar/putchar via FFI.
+It parses endpoints into scalars and formats decimal output in a fixed
+20-byte scratch array, with no retained input String or output builder.
+These are I/O changes in addition to the prime-test/divisor-sum changes.
+
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
 The optimized Java solution reads the input byte by byte instead of
 using `Scanner` and merges the two passes into one: going down from `J`
 it also keeps the number with the smallest ratio seen so far, so when it
 reaches `I` without meeting a prime the answer is already known. On equal
-ratios the smaller number, met later, replaces the earlier one. The
-solution takes 372 KB instead of 1552 KB, with the same time.
+ratios the smaller number, met later, replaces the earlier one.
+Java: 0.093 s / 372 KB instead of 0.109 s / 1552 KB.
 
 ## Language notes
 
 The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
 
-`1118_number_theory_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+The current source-bound cache has eligible Rust rivals and confirms
+ordinary time-rank admission at 48 KB, with memory excluded. Its
+measured gain over the base is not a separate admission rule. Simple
+C++/Python/Rust and optimized Java also pass time rank; Go passes both
+small-cohort metrics. Simple Java remains a teaching version below target.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 

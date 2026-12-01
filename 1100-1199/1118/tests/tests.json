@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1118_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "no prime in range: a square of a prime wins" },
+    { "name": "01", "example": true, "note": "own prime-free range 32..36: product of distinct primes wins" },
     { "name": "02", "note": "the number 1 alone" },
     { "name": "03", "note": "the whole range: 1 wins" },
     { "name": "04", "note": "from 2 up: the largest prime below a million" },
