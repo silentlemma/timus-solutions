@@ -1,19 +1,129 @@
 {
   "judging": "tokens",
-  "reference": "1192_math.cpp",
+  "reference": "1192_math.py",
   "cases": [
-    { "name": "01", "example": true, "note": "a short throw with energy kept at 40% per bounce" },
-    { "name": "02", "note": "no speed at all" },
-    { "name": "03", "note": "the fastest throw at 45 degrees, losing almost nothing per bounce" },
-    { "name": "04", "note": "straight up: with the given pi the ball still drifts a little" },
-    { "name": "05", "note": "a throw along the ground" },
-    { "name": "06", "note": "a slow throw" },
-    { "name": "07", "note": "a fast throw at 30 degrees" },
-    { "name": "08", "note": "almost straight up, most energy lost at the first bounce" },
-    { "name": "09", "note": "a positive distance below half a centimetre rounds to zero" },
-    { "name": "10", "note": "a one-degree throw just above half a centimetre rounds up" },
-    { "name": "11", "note": "maximum speed at one degree keeps the squared speed beyond 32 bits" },
-    { "name": "12", "generator": "random 1192", "note": "seeded random speed, fractional angle, and moderate energy loss" },
-    { "name": "13", "generator": "elastic 1192", "note": "seeded small throw with K close to one needs many bounce contributions" }
+    {
+      "name": "01",
+      "example": true,
+      "note": "a short throw with energy kept at 40% per bounce"
+    },
+    {
+      "name": "02",
+      "note": "no speed at all"
+    },
+    {
+      "name": "03",
+      "note": "the fastest throw at 45 degrees, losing almost nothing per bounce"
+    },
+    {
+      "name": "04",
+      "note": "straight up: with the given pi the ball still drifts a little"
+    },
+    {
+      "name": "05",
+      "note": "a throw along the ground"
+    },
+    {
+      "name": "06",
+      "note": "a slow throw"
+    },
+    {
+      "name": "07",
+      "note": "a fast throw at 30 degrees"
+    },
+    {
+      "name": "08",
+      "note": "almost straight up, most energy lost at the first bounce"
+    },
+    {
+      "name": "09",
+      "note": "a positive distance below half a centimetre rounds to zero"
+    },
+    {
+      "name": "10",
+      "note": "a one-degree throw just above half a centimetre rounds up"
+    },
+    {
+      "name": "11",
+      "note": "maximum speed at one degree keeps the squared speed beyond 32 bits"
+    },
+    {
+      "name": "12",
+      "generator": "random 1192",
+      "note": "seeded random integer speed and angle, with moderate energy loss"
+    },
+    {
+      "name": "13",
+      "generator": "elastic 1192",
+      "note": "seeded small throw with K close to one needs many bounce contributions"
+    },
+    {
+      "name": "14",
+      "note": "K rounds to one in binary64"
+    },
+    {
+      "name": "15",
+      "note": "same near-one K in scientific notation"
+    },
+    {
+      "name": "16",
+      "note": "zero speed returns zero before tiny-loss division"
+    },
+    {
+      "name": "17",
+      "note": "zero angle returns zero before tiny-loss division"
+    },
+    {
+      "name": "18",
+      "note": "retention larger than binary64 range"
+    },
+    {
+      "name": "19",
+      "note": "400-digit loss requires a many-hundred-digit answer"
+    },
+    {
+      "name": "20",
+      "note": "zero speed with huge retention"
+    },
+    {
+      "name": "21",
+      "note": "specified pi and near-one loss require high precision even at ninety degrees"
+    },
+    {
+      "name": "22",
+      "note": "positive sign, omitted integer part and uppercase exponent"
+    },
+    {
+      "name": "23",
+      "note": "leading zeroes preserve the tiny loss"
+    },
+    {
+      "name": "24",
+      "note": "large ordinary first-flight distance with huge retention"
+    },
+    {
+      "name": "25",
+      "note": "positive ninety-degree drift still rounds to zero at low speed"
+    },
+    {
+      "name": "26",
+      "note": "the fixed pi makes the exact result strictly below the apparent 0.125 tie"
+    },
+    {
+      "name": "27",
+      "note": "the fixed pi makes the exact result strictly below the apparent 0.105 tie"
+    },
+    {
+      "name": "28",
+      "note": "80-decimal K immediately below a half-cent threshold needs adaptive refinement"
+    },
+    {
+      "name": "29",
+      "note": "80-decimal K immediately above that threshold must round the other way"
+    },
+    {
+      "name": "30",
+      "note": "exponent does not fit a machine integer; K>=10^400 bounds the rounded result by 0.10"
+    }
   ]
 }

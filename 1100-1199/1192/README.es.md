@@ -28,7 +28,7 @@ La distancia en metros, redondeada a dos decimales.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan exactamente los tokens de salida; los espacios entre tokens no son significativos. Los casos guardados comprueban el número emitido con dos decimales usando las constantes del enunciado.
+Las pruebas comparan tokens exactamente, ignorando separadores en blanco, sin tolerancia numérica. Se exige el decimal correctamente redondeado a dos cifras. Las respuestas guardadas, incluida la prueba 03 corregida, se certifican con cotas racionales independientes de Taylor. `python tests/gen.py oracle` lee un lanzamiento de stdin y reproduce ese cálculo; se conservan los modos generadores.
 
 ## Ejemplos
 
@@ -48,73 +48,56 @@ Salida:
 
 ## Solución
 
-Un vuelo a velocidad `v` y ángulo `a` recorre `v²·sin(2a)/g`. Un rebote
-mantiene el ángulo y divide la energía cinética, es decir `v²`, entre `K`.
-Los vuelos forman una serie geométrica de razón `1/K`, cuya suma es el
-primer vuelo por `K/(K − 1)`. `O(1)`.
+Un vuelo recorre `V² sin(a*pi/90)/10`. Cada rebote conserva el ángulo y divide energía y velocidad al cuadrado por K. La serie geométrica de razón 1/K suma
 
-Detalles a tener en cuenta:
+`L = V² sin(a*pi/90) * K / (10*(K-1))`.
 
-- pi debe ser el `3.1415926535` dado: con él, un lanzamiento en vertical a
-  la mayor velocidad aún se desplaza unos metros, y las respuestas
-  esperadas lo incluyen;
-- el resultado puede llegar a unos `2.5·10¹⁴` cuando `K` es cercano a 1,
-  pero un double ya no distingue centésimas a esa escala;
-- `V = 0` o `a = 0` dan `0.00`.
+La fórmula es sencilla, pero binary64 no garantiza centésimas en todo el dominio: K no tiene límite de precisión y puede acercarse arbitrariamente a uno. Se analiza exactamente el token decimal/científico, se conserva `pi=3.1415926535` y se usan enteros no negativos arbitrarios. Velocidad o ángulo cero da `0.00`. No tratar 90 grados como cero: con el pi dado su seno es pequeño y positivo.
 
-Las respuestas se compararon con una solución escrita aparte en todas las
-pruebas.
+Se inicia escala S=10^32 y se acota S*sin(theta), theta=a*31415926535/900000000000, con enteros. Magnitudes de Taylor cumplen `t[j+1]=t[j]*theta²/((2j+2)(2j+3))` con signos alternos; cada división redondea hacia fuera. Tras el segundo término decrecen; cuando la siguiente cota superior es como máximo una unidad escalada, una unidad adicional cubre la cola alternante. Sumas positivas y negativas se acotan por separado.
+
+Se acota `S*K/(K-1)` mediante suelo/techo de división racional exacta, restando uno antes de redondear. Para exponente positivo enorme, K>=100S coloca el factor escalado entre S y S+1 sin expandir una potencia gigantesca. El análisis del exponente satura sólo fuera del rango necesario para demostrar esa cota, conservando formas ordinarias/cercanas a uno.
+
+Multiplicar cotas no negativas encierra la distancia en centésimas. Si ambos extremos redondean exactamente con mitades hacia arriba al mismo entero, es el resultado. Si no, se duplica precisión decimal y recalcula. Cada respuesta se certifica por inclusión, no mediante epsilon ni precisión fija adivinada.
+
+Las cotas convergen. Para entrada no nula, el resultado es múltiplo racional no nulo de sin(racional no nulo), por tanto trascendente y nunca una mitad racional exacta de centésima. Esta consecuencia estándar de Hermite–Lindemann explica terminación sin límite arbitrario de precisión; ceros se tratan aparte.
+
+Sean k caracteres de entrada, h dígitos de salida, P precisión decimal final, R intentos, T máximo de términos y n=k+h+P+1. Cota conservadora con aritmética escolar: `O(k+h+R*(T+log(n+1))*n²)` tiempo. Estado explícito O(n), más espacio de trabajo W(n) de la biblioteca; el código propio C++/Rust/Go optimizado también usa O(n) de trabajo. Tablas abrevian estas cotas. No es programa binary64 de tiempo/espacio constante.
+
+Regresiones incluyen `500000 45 1.0001` -> `250025000000000.00`, `1 45 1.00000000000000001` -> `10000000000000000.10`, ceros, exponentes enormes y pérdida en el decimal 400. Dos K a lados de un umbral difieren en su decimal 80. Con el pi fijado, `1 45 5` queda estrictamente bajo la aparente mitad 0.125 y redondea a `0.12`.
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java reúne los tres números de `System.in`
-carácter a carácter y los convierte con `Double.parseDouble` en lugar de
-crear un `Scanner`, cuya preparación cuesta más que todo el cálculo; la
-fórmula y la salida son las mismas: {1192_math_optimized.java}.
+Las ocho fuentes comparten matemáticas certificadas, sin una ruta rápida binary64 que las evite. Se conservan versiones sencillas: flujos C++, fmt con math/big de Go, Scanner Java y entrada textual estándar Rust. Java optimizado construye tokens desde System.in y Rust optimizado usa getchar/puts del C runtime. Preservan los dígitos de K y el mismo redondeo exacto.
 
-### Mejora medida
+Python usa enteros arbitrarios, Go sencillo math/big y Java BigInteger. C++, Rust y Go optimizado incluyen naturales de base 10^9, multiplicación escolar y división larga exacta. Un divisor de una palabra tiene ruta directa; la división larga busca cada palabra del cociente por bisección y el invariante del resto garantiza que sea menor que la base. Productos y acarreos son menores de 10^18 y caben en 64 bits sin signo. Estas implementaciones no requieren una biblioteca aritmética externa.
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1192_math_optimized.java`: reducción de tiempo +25.60%; reducción de
-  memoria +50.42%; base: `1192_math.java`.
-
-`1192_math_optimized.rs`. Conserva la serie geométrica y las constantes PI y gravedad del enunciado. Lee velocidad y ángulo mediante C y guarda el token K en bytes. Velocidad o ángulo cero producen 0.00 antes de dividir. Si K se redondea a 1.0, resta la unidad en la escritura decimal antes de convertir K-1; admite notación científica. Para K enorme evita infinito/infinito y el desbordamiento del numerador. Las entradas finitas habituales mantienen el orden original de evaluación f64. Con k caracteres, lectura y almacenamiento del token cuestan O(k); la geometría usa O(1) operaciones. El rango y la precisión de f64 siguen limitando respuestas muy grandes. La fuente sencilla aceptada no cambia.
-
-Frente a `1192_math.rs`: tiempo 0.031 s → 0.015 s; memoria 248 KB → 152 KB.
+Go optimizado lee toda la entrada con ioutil.ReadAll y bytes.Fields y escribe un búfer de bytes mediante os.Stdout, sin E/S propia basada en syscall. Conserva las cotas adaptativas del seno y del factor K. Entrada, salida y estado aritmético ocupan O(n), ya incluido en la cota anterior. Accepted #11331459 mide 0.031 s y 984 KB, frente al Go sencillo #11330998 de 0.031 s y 1212 KB: los envíos seleccionados empatan en tiempo y el nuevo usa 228 KB menos (18,8%). Se conserva la implementación sencilla con fmt/math/big.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
+Python desactiva el límite de conversión decimal cuando existe para imprimir respuestas largas. Tokens K admiten signo del exponente, ceros iniciales y E mayúscula; análisis entero conserva K-1 y pi dado sigue racional, sin sustituirlo por constante de biblioteca.
 
-- [1192_math.cpp](1192_math.cpp).
-- [1192_math.go](1192_math.go).
-- [1192_math.rs](1192_math.rs).
-
-- Java imprime con la configuración regional de EE. UU. para que el
-  separador decimal sea un punto.
+Hay 30 casos. Los ocho programas tienen Accepted propio ligado a sus fuentes actuales. Go optimizado también pasó los 30 casos del repositorio y 175 comprobaciones diferenciales con Go 1.14.15 para Windows x64; la referencia racional independiente y las pruebas aritméticas añaden evidencia. Según los [criterios comunes](../../RATING_CRITERIA.md), 984 KB es menor que 1024 KB, por lo que Go optimizado se evalúa solo por tiempo. Cumple la comparación con la referencia guardada del mismo compilador. Las versiones didácticas separadas deben ser correctas; cada lenguaje requerido tiene una implementación que cumple el criterio.
 
 ## Soluciones
+
+Las medidas siguientes corresponden a los fuentes actuales exactos tras la reparación de precisión. Cada par de tiempo y memoria y cada identificador pertenecen a un mismo Accepted; las medidas históricas de binary64 no sirven de evidencia para estas implementaciones enteras.
 
 ### Sencillas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1192_math.cpp](1192_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 152 KB | 11283452 |
-| [1192_math.go](1192_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1096 KB | 11283453 |
-| [1192_math.java](1192_math.java) | Java 1.8 | math | O(1) | AC | 0.125 s | 1920 KB | 11283457 |
-| [1192_math.py](1192_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 416 KB | 11283454 |
-| [1192_math.rs](1192_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 248 KB | 11283458 |
+| [1192_math.cpp](1192_math.cpp) | G++ 13.2 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 408 KB | 11331134 |
+| [1192_math.go](1192_math.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.031 s | 1212 KB | 11330998 |
+| [1192_math.java](1192_math.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.109 s | 1744 KB | 11331038 |
+| [1192_math.py](1192_math.py) | Python 3.12 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.078 s | 708 KB | 11331060 |
+| [1192_math.rs](1192_math.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.062 s | 248 KB | 11331097 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1192_math_optimized.java](1192_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 952 KB | 11304273 |
-| [1192_math_optimized.rs](1192_math_optimized.rs) | Rust 1.75 x64 | math | O(k) | AC | 0.015 s | 152 KB | 11326303 |
+| [1192_math_optimized.go](1192_math_optimized.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n) | AC | 0.031 s | 984 KB | 11331459 |
+| [1192_math_optimized.java](1192_math_optimized.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.093 s | 844 KB | 11331040 |
+| [1192_math_optimized.rs](1192_math_optimized.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 128 KB | 11331098 |
