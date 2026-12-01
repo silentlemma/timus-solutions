@@ -22,6 +22,10 @@ N, then the N numbers.
 
 The lengths and values of the runs, in order, on one line.
 
+## Checking
+
+Repository tests compare the complete output after stripping trailing whitespace only. Print run-length/value pairs in order on one line, separated by single spaces. Leading whitespace, changed internal spacing, missing pairs and extra tokens remain significant.
+
 ## Examples
 
 ### Example 1
@@ -29,14 +33,14 @@ The lengths and values of the runs, in order, on one line.
 Input:
 
 ```
-8
-1 1 2 3 3 3 10 10
+9
+10 10 1 1 1 10 2 2 10
 ```
 
 Output:
 
 ```
-2 1 1 2 3 3 2 10
+2 10 3 1 1 10 2 2 1 10
 ```
 
 ## Solution
@@ -50,24 +54,17 @@ Pitfalls:
 - equal numbers that are not neighbours make separate runs (test 04);
 - 10 is one number, so read numbers, not characters.
 
+All teaching files retain O(N) numbers. C++ prints directly; Go/Java/Python/Rust also collect O(N) output data, and whole-input Python/Rust retain O(I) input text. Python materializes one run at a time with list(run), at most N elements. The streaming Java/Rust algorithms keep O(1) numeric state: Java still accumulates O(N) answer characters with a fixed 1024-byte input buffer, while Rust streams through a fixed 1024-byte BufWriter. The separate Go parsing variant still stores the O(N) numbers and output strings; its 8192-byte refillable input does not make its total memory constant. Every variant does O(N) processing (plus O(I) input scan).
+
 ## Optimized solutions
 
-The optimized solutions (Java, Rust) do not store the numbers: they
-compare each number with the previous one while reading and finish a run
-as soon as it ends; Java appends it to a `StringBuilder` with the whole
-answer, Rust writes it to a `BufWriter`. The numbers are parsed by hand,
-in Java from a 1 KB buffer instead of `Scanner`, in Rust from the bytes
-of the input instead of splitting a `String`. Java: 0.093 s instead of
-0.125 s and 436 KB instead of 2404 KB; Rust: 208 KB instead of 308 KB,
-with the same time.
+Java and Rust stream runs instead of storing the sequence. Java uses hand parsing with a 1024-byte input buffer and an accumulated StringBuilder; Rust parses locked input bytes and writes through BufWriter. Java Accepted #11303624 is 0.093 s / 436 KB versus #11287900 at 0.125 s / 2404 KB. Rust #11303625 is 0.031 s / 208 KB versus #11303373 at 0.015 s / 308 KB: 100 KB less memory, but one displayed timer tick slower. Keep both distinct files and their own measurement pairs; this is not equal-time evidence.
 
-### Accepted source update
+## Language notes
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1581_implementation_parsing_optimized.go`. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Use an 8192-byte refillable input buffer instead of retaining the entire input. Tokens and partial/EOF reads retain their original meaning.
-
-Accepted #11328906 (Go 1.14 x64): **0.015 s / 1044 KB**. Archived comparison: `1581_implementation.go` (Go 1.14 x64) — 0.031 s / 1268 KB (#11287898).
+The simple C++, Go, Python and Rust files already supply current qualifying coverage; Java uses its distinct streaming source. Go parsing specializes integer input and string output but retains the ordinary numbers/output collections. Its exact #11328906 pair remains 0.015 s / 1044 KB against simple Go #11287898 at 0.031 s / 1268 KB. Both retained Rust versions use less than 1024 KB and meet the time criterion; smaller memory alone does not mean faster computation.
 
 ## Solutions
 

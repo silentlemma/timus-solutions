@@ -22,6 +22,10 @@ N y luego los N números.
 
 Las longitudes y los valores de los tramos, en orden, en una línea.
 
+## Evaluación
+
+Las pruebas comparan la salida completa quitando solo blancos finales. Emita pares longitud/valor en orden, en una línea y con un espacio entre números. Blancos iniciales, espaciado interno, pares ausentes y tokens extra siguen siendo significativos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -29,14 +33,14 @@ Las longitudes y los valores de los tramos, en orden, en una línea.
 Entrada:
 
 ```
-8
-1 1 2 3 3 3 10 10
+9
+10 10 1 1 1 10 2 2 10
 ```
 
 Salida:
 
 ```
-2 1 1 2 3 3 2 10
+2 10 3 1 1 10 2 2 1 10
 ```
 
 ## Solución
@@ -52,24 +56,17 @@ Detalles a tener en cuenta:
   (prueba 04);
 - 10 es un solo número, así que hay que leer números y no caracteres.
 
+Todos los docentes conservan O(N) números. C++ imprime directamente; Go/Java/Python/Rust también reúnen O(N) datos de salida, y Python/Rust leen O(I) texto completo. Python materializa un grupo con list(run), como máximo N elementos. Java/Rust de flujo guardan O(1) estado numérico: Java aún acumula O(N) caracteres y usa búfer fijo de 1024 bytes; Rust escribe mediante BufWriter fijo de 1024 bytes. El Go de parsing aún almacena O(N) números y cadenas de salida; su búfer recargable de 8192 bytes no hace constante la memoria total. Todos procesan O(N), más O(I) de lectura.
+
 ## Soluciones optimizadas
 
-Las soluciones optimizadas (Java, Rust) no guardan los números: comparan
-cada número con el anterior mientras leen y cierran una racha en cuanto
-termina; Java la añade a un `StringBuilder` con toda la respuesta, Rust
-la escribe en un `BufWriter`. Los números se analizan a mano, en Java
-desde un búfer de 1 KB en lugar de `Scanner`, en Rust desde los bytes de
-la entrada en lugar de partir un `String`. Java: 0.093 s en lugar de
-0.125 s y 436 KB en lugar de 2404 KB; Rust: 208 KB en lugar de 308 KB,
-con el mismo tiempo.
+Java y Rust procesan rachas en flujo sin guardar la secuencia. Java analiza a mano un búfer de 1024 bytes y acumula StringBuilder; Rust lee bytes de entrada bloqueada y escribe con BufWriter. Java Accepted #11303624: 0.093 s / 436 KB frente a #11287900 con 0.125 s / 2404 KB. Rust #11303625: 0.031 s / 208 KB frente a #11303373 con 0.015 s / 308 KB: ahorra 100 KB, pero tarda un tick mostrado más. Se conservan fuentes distintas con sus propios pares; los datos no muestran igual tiempo.
 
-### Nuevas versiones aceptadas
+## Notas por lenguaje
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1581_implementation_parsing_optimized.go`. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Un búfer recargable de 8192 bytes sustituye el almacenamiento de toda la entrada, manteniendo tokens, lecturas parciales y fin de archivo.
-
-Accepted #11328906 (Go 1.14 x64): **0.015 s / 1044 KB**. Comparación archivada: `1581_implementation.go` (Go 1.14 x64) — 0.031 s / 1268 KB (#11287898).
+C++, Go, Python y Rust sencillos ya dan cobertura vigente; Java usa su fuente de flujo distinta. Go especializa entrada entera y salida de cadenas, conservando colecciones de números/respuesta. Su par exacto #11328906 sigue en 0.015 s / 1044 KB frente al sencillo #11287898 con 0.031 s / 1268 KB. Ambos Rust usan menos de 1024 KB y cumplen el criterio temporal; menos memoria por sí sola no implica cálculos más rápidos.
 
 ## Soluciones
 
