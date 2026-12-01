@@ -8,7 +8,7 @@ Problema original con idea de Stanislav Vasiliev, preparado por Stanislav Vasili
 
 ## Tarea
 
-Dada una imagen N × N (N ≤ 100), hay que imprimir sus píxeles por
+Dada una imagen N × N (1 ≤ N ≤ 100), hay que imprimir sus píxeles por
 diagonales: empezando en la esquina superior izquierda, una diagonal
 tras otra, cada una desde su extremo inferior izquierdo hasta el
 superior derecho. El ejemplo muestra el orden.
@@ -17,11 +17,17 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego N filas de N números naturales, cada uno a lo sumo 100.
+Un entero N, 1 ≤ N ≤ 100, y N filas de N enteros entre 1 y 100.
 
 ## Salida
 
 Los N² números en orden de diagonales, en una línea.
+
+## Comprobación
+
+Comparación por tokens (`judging: tokens` en `tests/tests.json`): exactamente
+N² píxeles en el orden requerido; los espacios y saltos no afectan la
+comparación. El formato solicitado es una sola línea.
 
 ## Ejemplos
 
@@ -30,17 +36,16 @@ Los N² números en orden de diagonales, en una línea.
 Entrada:
 
 ```
-4
-1 3 6 10
-2 5 9 13
-4 8 12 15
-7 11 14 16
+3
+5 11 17
+23 29 31
+37 41 43
 ```
 
 Salida:
 
 ```
-1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
+5 23 11 37 29 17 41 31 43
 ```
 
 ## Solución
@@ -50,6 +55,18 @@ de 0 a 2N − 2. Recorrer una diagonal desde su casilla más baja hacia
 arriba es tomar la fila i desde min(s, N − 1) hasta max(0, s − N + 1),
 con columna s − i. `O(N²)`.
 
+Todas guardan la matriz o referencias a sus tokens, sin recorrido en
+flujo de espacio constante. Sean I los bytes de entrada, T los bytes
+de tokens retenidos, Z la salida, H la línea más larga y B los búferes
+acotados. C++ usa `O(N²+B)` y salida en flujo; Go sencillo usa
+`O(N²+T+Z+B)`, Java `O(N²+T+Z+H+B)`. Python sencillo y ambos Rust
+guardan toda la entrada, matriz de tokens/referencias y salida unida:
+`O(I+N²+Z+B)`. Go rápido guarda entrada completa, fields y salida:
+`O(I+N²+Z+B)`. Java rápido usa `O(N²+B)` con matriz de bytes y búferes
+fijos. Python rápido usa `O(N²+H+Z+B)` con matriz de bytes, línea actual
+y split, tabla de colores acotada y respuesta. Con números de ancho
+habitual acotado todas usan `O(N²)`. Incluyendo E/S, tiempo `O(I+N²+Z)`.
+
 Detalles a tener en cuenta:
 
 - las diagonales de la mitad inferior derecha son más cortas y terminan
@@ -58,33 +75,42 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los números a mano en lugar de
-`StringTokenizer`, guarda la imagen en un solo arreglo plano de `byte`,
-ya que cada número es a lo sumo 100, y escribe los números cifra a cifra
-en un búfer de salida de 1 KB: 392 KB en lugar de 1176 KB, con el mismo
-tiempo. El recorrido por las diagonales es el mismo.
+Java rápido sustituye `StringTokenizer` y la matriz String por análisis
+numérico manual y una matriz plana de bytes, y escribe cifras en un
+búfer de 1 KB. Accepted pareados de fuentes exactos: base #11284908
+`0.078 s / 1176 KB`; rápido #11303592 `0.093 s / 392 KB`.
+Baja la memoria, pero esta medición es más lenta. El recorrido no cambia.
 
-La solución optimizada en Python guarda los colores, a lo sumo 100, en
-un `bytearray`, prepara el texto de cada color una sola vez y construye
-la respuesta como bytes: 484 KB en lugar de 1892 KB, con el mismo
-tiempo.
+Python rápido usa matriz bytearray, prepara una vez el texto de cada
+color y construye la respuesta en bytes. Accepted pareados de fuentes
+exactos: base #11284907 `0.046 s / 1892 KB`; rápido #11303739
+`0.062 s / 484 KB`. La medición usa menos memoria y más tiempo.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1313_implementation_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
+`1313_implementation_optimized.go`. La base ya usa Scanner, strings
+de píxeles y strings.Join, no fmt. Esta versión lee todo mediante
+ioutil.ReadAll/bytes.Fields, convierte solo N, indexa un slice plano
+de tokens y añade sus bytes a un único búfer de salida. No convierte
+numéricamente los píxeles y conserva el recorrido.
 
 Accepted #11328649 (Go 1.14 x64): **0.001 s / 1248 KB**. Comparación archivada: `1313_implementation.go` (Go 1.14 x64) — 0.046 s / 1352 KB (#11303290).
 
-`1313_implementation_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
+`1313_implementation_optimized.rs`. Solo N pasa del analizador general
+a parse_integer::<usize>; el N válido es positivo. Los píxeles siguen
+como &str prestados en ambas versiones. Se conservan la String completa,
+la matriz de referencias, el vector de salida y join. La rama negativa
+del analizador genérico no se usa en esta tarea.
 
 Accepted #11328537 (Rust 1.75 x64): **0.015 s / 580 KB**. Comparación archivada: `1313_implementation.rs` (Rust 1.75 x64) — 0.031 s / 588 KB (#11284910).
 
 ## Notas por lenguaje
 
-- Salvo en C++ y en las soluciones optimizadas en Java y Python, los
-  números se copian como texto: nunca hacen falta como enteros.
+- Todas convierten N a entero. Solo los píxeles quedan como texto en
+  Go, Java y Python sencillos, ambos Rust y Go rápido. C++ y Java/Python
+  rápidos convierten también los píxeles a números.
 
 ## Soluciones
 

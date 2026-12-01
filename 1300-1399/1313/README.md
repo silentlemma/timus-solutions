@@ -8,7 +8,7 @@ Original problem: idea by Stanislav Vasiliev, prepared by Stanislav Vasiliev and
 
 ## Task
 
-Given an N × N image (N ≤ 100), print its pixels along the diagonals:
+Given an N × N image (1 ≤ N ≤ 100), print its pixels along the diagonals:
 starting at the top left corner, one diagonal after another, each
 diagonal from its lower left end up to its upper right end. The example
 shows the order.
@@ -17,11 +17,17 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-N, then N rows of N natural numbers, each at most 100.
+An integer N, 1 ≤ N ≤ 100, then N rows of N integers from 1 through 100.
 
 ## Output
 
 The N² numbers in diagonal order, on one line.
+
+## Checking
+
+Token comparison (`judging: tokens` in `tests/tests.json`): exactly N²
+pixel values in the required order; surrounding/inter-token whitespace
+does not affect comparison. The specified output layout is one line.
 
 ## Examples
 
@@ -30,17 +36,16 @@ The N² numbers in diagonal order, on one line.
 Input:
 
 ```
-4
-1 3 6 10
-2 5 9 13
-4 8 12 15
-7 11 14 16
+3
+5 11 17
+23 29 31
+37 41 43
 ```
 
 Output:
 
 ```
-1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
+5 23 11 37 29 17 41 31 43
 ```
 
 ## Solution
@@ -50,6 +55,19 @@ Diagonal s holds the cells whose row and column add up to s, for s from
 the row i from min(s, N − 1) down to max(0, s − N + 1), with column
 s − i. `O(N²)`.
 
+All versions retain the matrix or its token references: there is no
+constant-space streaming traversal. Let I be input bytes, T retained
+pixel-token bytes, Z output bytes, H longest input line and B bounded
+I/O buffers. C++ uses `O(N²+B)` and streams output; simple Go uses
+`O(N²+T+Z+B)`, Java `O(N²+T+Z+H+B)`. Simple Python and both Rust files
+retain full input, token/reference grids and joined output:
+`O(I+N²+Z+B)`. Optimized Go retains full input, fields and output:
+`O(I+N²+Z+B)`. Optimized Java uses `O(N²+B)` with a byte grid and
+fixed input/output buffers. Optimized Python uses `O(N²+H+Z+B)`
+with a byte grid, current line/split words, bounded colour table and
+byte answer. With ordinary bounded-width colours these are `O(N²)`.
+Including input and output byte work, time is `O(I+N²+Z)`.
+
 Pitfalls:
 
 - the diagonals of the lower right half are shorter and stop before
@@ -58,32 +76,43 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized Java solution parses the numbers by hand instead of
-`StringTokenizer`, keeps the picture in one flat `byte` array, since
-every number is at most 100, and writes the numbers digit by digit into
-a 1 KB output buffer: 392 KB instead of 1176 KB, with the same time. The
-walk along the diagonals is the same.
+The optimized Java solution replaces `StringTokenizer` and a String
+matrix with manual numeric parsing and a flat byte grid. It emits
+decimal digits into a 1 KB output buffer. Paired exact Accepted:
+base #11284908 `0.078 s / 1176 KB`; optimized #11303592
+`0.093 s / 392 KB`. Memory decreases, but this recorded run is slower.
+The diagonal traversal is unchanged.
 
-The optimized Python solution keeps the colours, at most 100, in a
-`bytearray`, makes the text of each colour once and builds the answer as
-bytes: 484 KB instead of 1892 KB, with the same time.
+Optimized Python uses a bytearray grid, constructs each colour's text
+once and builds a byte answer. Paired exact Accepted: base #11284907
+`0.046 s / 1892 KB`; optimized #11303739 `0.062 s / 484 KB`.
+This recorded run uses less memory and more time.
 
 ### Accepted source update
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1313_implementation_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
+`1313_implementation_optimized.go`. The base already uses Scanner,
+stored pixel strings and strings.Join, not fmt. This version reads all
+input with ioutil.ReadAll/bytes.Fields, parses only N, indexes a flat
+pixel-token slice and appends token bytes into one output buffer.
+Pixel tokens are not numerically converted; traversal is unchanged.
 
 Accepted #11328649 (Go 1.14 x64): **0.001 s / 1248 KB**. Archived comparison: `1313_implementation.go` (Go 1.14 x64) — 0.046 s / 1352 KB (#11303290).
 
-`1313_implementation_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
+`1313_implementation_optimized.rs`. Only N switches from the general
+string parser to parse_integer::<usize>; valid N is positive. Pixel
+tokens remain borrowed &str in both versions. The full input String,
+nested reference grid, output reference vector and joined output remain.
+The generic parser's negative branch is unused for this task.
 
 Accepted #11328537 (Rust 1.75 x64): **0.015 s / 580 KB**. Archived comparison: `1313_implementation.rs` (Rust 1.75 x64) — 0.031 s / 588 KB (#11284910).
 
 ## Language notes
 
-- Except in C++ and in the optimized Java and Python solutions, the
-  numbers are copied through as text: they are never needed as integers.
+- Every version parses N as an integer. Only pixel values stay as text
+  in simple Go, Java, Python, both Rust files and optimized Go. C++
+  and optimized Java/Python parse the pixels numerically.
 
 ## Solutions
 
