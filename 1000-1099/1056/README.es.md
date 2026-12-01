@@ -82,6 +82,12 @@ de longitud `D`; sus vértices número `D / 2` y `(D + 1) / 2` contando
 desde `v` son los centros: un vértice si `D` es par, dos vecinos si es
 impar. `O(N)`.
 
+La adyacencia contiene exactamente 2(N−1) entradas dirigidas. Distancias,
+predecesores, colas BFS y ruta del diámetro usan O(N) cada uno; un número
+constante de arreglos mantiene espacio total O(N). Las lecturas completas
+añaden O(I) entrada, siendo I bytes de entrada. No hay pila recursiva
+proporcional a la profundidad.
+
 Detalles a tener en cuenta:
 
 - si hay dos centros, se imprimen ambos, en orden creciente;
@@ -129,4 +135,9 @@ G++ 13.2 x64 №11321750 · Java 1.8 №11321752 · Rust 1.75 x64 №11321755 ·
 | [1056_trees.py](1056_trees.py) \* | Python 3.12 x64 | trees | O(N) | AC | 0.093 s | 1532 KB | 11316948 |
 | [1056_trees.go](1056_trees.go) | Go 1.14 x64 | trees | O(N) | AC | 0.031 s | 1196 KB | 11317158 |
 
-\* Aceptado; aún no se alcanza la meta de clasificación de Python. El corte de clasificación no contiene envíos comparables en Go de otros autores.
+\* La versión de árbol Python marcada tiene Accepted pero falla el umbral
+actual de tiempo de muestra pequeña; BFS simple ya cubre Python. La caché
+actual tiene un rival Go elegible del compilador exacto; ambas versiones
+Go cumplen la referencia en tiempo y memoria. La admisión sigue los
+[criterios compartidos](../../RATING_CRITERIA.md); la antigua muestra Go
+vacía no es la evidencia actual.

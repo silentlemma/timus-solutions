@@ -81,6 +81,12 @@ predecessors gives the path of length `D`; its vertices number `D / 2` and
 `(D + 1) / 2` from `v` are the centers — one vertex if `D` is even, two
 neighbours if it is odd. `O(N)`.
 
+The adjacency lists contain exactly 2(N−1) directed neighbour entries.
+Distances, predecessor arrays, BFS queues and any reconstructed diameter
+path each take O(N) storage; a constant number of BFS arrays keeps total
+auxiliary space O(N). Whole-input readers also retain O(I) input bytes,
+where I is input length. No depth-proportional recursion stack is used.
+
 Pitfalls:
 
 - two centers must both be printed, in increasing order;
@@ -127,4 +133,9 @@ G++ 13.2 x64 №11321750 · Java 1.8 №11321752 · Rust 1.75 x64 №11321755 ·
 | [1056_trees.py](1056_trees.py) \* | Python 3.12 x64 | trees | O(N) | AC | 0.093 s | 1532 KB | 11316948 |
 | [1056_trees.go](1056_trees.go) | Go 1.14 x64 | trees | O(N) | AC | 0.031 s | 1196 KB | 11317158 |
 
-\* Accepted; the Python rating target is still open. The saved rating has no comparable Go submissions from other authors.
+\* The marked Python tree variant is Accepted but fails the current
+small-cohort time threshold; the qualifying simple Python BFS already
+covers Python. The cached audit has one eligible exact-compiler Go rival,
+and both Go sources pass its reference comparison on time and memory.
+Admission follows the shared [rating criteria](../../RATING_CRITERIA.md);
+the old empty Go sample is not the current evidence.
