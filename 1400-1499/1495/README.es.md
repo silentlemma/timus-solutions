@@ -22,6 +22,10 @@ N.
 
 El número, o «Impossible».
 
+## Comprobación
+
+El repositorio compara toda la salida tras quitar solo el espacio en blanco final. Los espacios iniciales, cambios del espaciado interno y tokens extra son significativos: es comparación exacta de texto, no de tokens.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -65,6 +69,8 @@ N restos se guarda una vez con su última cifra y su padre, y la
 respuesta se reconstruye por los padres en cuanto aparece el resto 0.
 Los números dejan de crecer a las 30 cifras. `O(N)`.
 
+Tiempo y memoria auxiliar son O(N): cada resto se encola como máximo una vez; las versiones sencillas guardan predecesor, última cifra, profundidad y cola. La reconstrucción usa hasta 30 cifras. Las compactas combinan predecesor/cifra en un uint32 e infieren profundidad mediante capas de cola, pero mantienen O(N) estado. Los restos admiten aritmética fija; la respuesta decimal completa se reconstruye como texto, no como entero de máquina.
+
 Detalles a tener en cuenta:
 
 - un número de unos y doses nunca acaba en 0 ni en 5, así que los
@@ -85,7 +91,11 @@ Accepted exacto PyPy 3.10 #11326708: 0.14 s / 11808 KB. Comparación guardada 20
 
 Las versiones en C++, Go y Python usan la misma búsqueda en anchura. Cada resto ocupa una entrada de 32 bits. Cero indica que aún no se ha visitado. En las demás entradas, los bits superiores guardan el predecesor más uno y el bit inferior guarda el dígito menos uno. La cola también usa entradas de 32 bits y los límites de cada nivel dan la longitud.
 
-Las bases Accepted conservadas [1495_bfs.go](1495_bfs.go), [1495_bfs.java](1495_bfs.java), [1495_bfs.rs](1495_bfs.rs) pasan también diez primeros o 15% superior en las métricas exigidas de la comparación guardada. Se reutilizan sin duplicados; conserva las demás bases. El asterisco indica la meta propia del lenguaje.
+## Notas por lenguaje
+
+C++ y Go optimizados conservan el BFS de restos y orden de cifras, compactan predecesor/cifra en una celda de 32 bits y usan cola de 32 bits. Las capas sustituyen el arreglo de profundidades y la divisibilidad por cinco evita búsquedas imposibles. Las parejas muestran C++ 0.046 s / 14636 KB → 0.015 s / 7004 KB y Go 0.093 s / 32440 KB → 0.046 s / 8964 KB. El espacio sigue siendo O(N); son observaciones emparejadas, no una garantía de esa razón temporal. La comparación Python también cambia intérprete, como ya se indica.
+
+La auditoría exacta confirma Java sencillo por el criterio ordinario de diez primeros. Go y Rust tienen un único rival elegible del mismo compilador; sus bases cumplen la regla relativa y de tick respecto a la referencia robusta, no un puesto de muestra pequeña. Ambas usan al menos 1024 KB, así que se comparan tiempo y memoria. No necesitan archivos duplicados. Se quita el asterisco Java porque cumple el mismo [criterio actual](../../RATING_CRITERIA.md), sin otra meta lingüística de primer puesto.
 
 ## Soluciones
 
@@ -95,7 +105,7 @@ Las bases Accepted conservadas [1495_bfs.go](1495_bfs.go), [1495_bfs.java](1495_
 |---|---|---|---|---|---|---|---|
 | [1495_bfs.cpp](1495_bfs.cpp) | G++ 13.2 x64 | bfs | O(N) | AC | 0.046 s | 14636 KB | 11287220 |
 | [1495_bfs.go](1495_bfs.go) | Go 1.14 x64 | bfs | O(N) | AC | 0.093 s | 32440 KB | 11287221 |
-| [1495_bfs.java](1495_bfs.java) \* | Java 1.8 | bfs | O(N) | AC | 0.156 s | 17324 KB | 11287225 |
+| [1495_bfs.java](1495_bfs.java) | Java 1.8 | bfs | O(N) | AC | 0.156 s | 17324 KB | 11287225 |
 | [1495_bfs.py](1495_bfs.py) | Python 3.12 x64 | bfs | O(N) | AC | 0.906 s | 62744 KB | 11287224 |
 | [1495_bfs.rs](1495_bfs.rs) | Rust 1.75 x64 | bfs | O(N) | AC | 0.062 s | 26080 KB | 11287226 |
 
@@ -106,5 +116,3 @@ Las bases Accepted conservadas [1495_bfs.go](1495_bfs.go), [1495_bfs.java](1495_
 | [1495_bfs_optimized.cpp](1495_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(N) | AC | 0.015 s | 7004 KB | 11310407 |
 | [1495_bfs_optimized.go](1495_bfs_optimized.go) | Go 1.14 x64 | bfs | O(N) | AC | 0.046 s | 8964 KB | 11310363 |
 | [1495_bfs_optimized.py](1495_bfs_optimized.py) | PyPy 3.10 x64 | bfs | O(N) | AC | 0.14 s | 11808 KB | 11326708 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
