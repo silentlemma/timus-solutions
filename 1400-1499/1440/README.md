@@ -8,7 +8,7 @@ Original problem by Ekaterina Vasilyeva (idea and text) and Stanislav Vasiliev (
 
 ## Task
 
-The Gryffindor quidditch team trains on fixed days of the week, for
+A team trains on fixed days of the week, for
 example every Friday and Sunday. Training may take place from September
 2 up to the day before the first match, and the match is between
 September 2 and December 24. There must be from A to B trainings
@@ -27,6 +27,10 @@ The weekday of September 1 in English, the date of the match as
 
 "Impossible", or the number of chosen weekdays followed by their names,
 one per line, in any order. Any fitting set is accepted.
+
+## Checking
+
+Repository tests use a semantic checker. Impossible must be the sole token exactly when no valid schedule exists. Otherwise give a count and exactly that many distinct English weekday names; their occurrences from September 2 through the eve of the match must sum to a value in [A,B]. Any valid set and order is accepted, not only the sample or reference choice.
 
 ## Examples
 
@@ -90,6 +94,8 @@ counts, and there are only 127 non-empty sets, so try them all and print
 the first whose sum lies between A and B. `O(D + 2⁷ · 7)` for D days
 before the match.
 
+Auxiliary algorithm storage is O(7)=O(1) for both searches: weekday counts and at most seven selected names, or full-week/remainder counters in the formula version. No array of D calendar days is retained. Versions reading the complete input additionally retain its I bytes; output contains at most seven names.
+
 Pitfalls:
 
 - a match on September 2 leaves no training day at all (test 04);
@@ -111,13 +117,19 @@ Java submission 11317578 took 0.078 s and used 512 KB. The simple version took 0
 
 `1440_math.rs` (Rust 1.75 x64) №11317560.
 
-Python splits the calendar into complete weeks and a remainder. For each possible number of weekdays, it checks how many must come from the remainder. The saved ranking puts both metrics in the top ten, with higher measured memory than the simple version. Python 3.12 x64, submission 11321075. Time 0.093 → 0.078 s, memory 468 → 548 KB.
+Python splits the calendar into complete weeks and a remainder. For each possible number of weekdays, it checks how many must come from the remainder. The saved time rank is 3/36 and memory rank 11/36; only time is required because 548 KB is strictly below 1024 KB. Measured memory exceeds the simple version. Python 3.12 x64, submission 11321075. Time 0.093 → 0.078 s, memory 468 → 548 KB.
 
 **Timus submissions for the simple versions**
 
 G++ 13.2 x64 №11322309 · Go 1.14 x64 №11322310 · Java 1.8 №11322311 · Python 3.12 x64 №11322312 · Rust 1.75 x64 №11322313.
 
+## Language notes
+
+The shared [criteria](../../RATING_CRITERIA.md) govern qualification, with time only strictly below 1024 KB. The optimized Python time rank 3/36 qualifies; its memory rank 11/36 is reported but not required. Optimized Go has no eligible peer ranking: its star means unknown numeric qualification, not measured failure. The old model-assisted batch review covered `1440_math.go`, but neutralizing Task and adding Checking changes its English statement binding.
+
 ## Solutions
+
+The earlier qualitative approval of `1440_math.go` has been individually revalidated against `1440_math.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -139,4 +151,4 @@ G++ 13.2 x64 №11322309 · Go 1.14 x64 №11322310 · Java 1.8 №11322311 · P
 | [1440_math.java](1440_math.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 512 KB | 11317578 |
 | [1440_math.py](1440_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 548 KB | 11321075 |
 
-\* The marked solutions can improve their target rankings.
+\* Accepted; optimized Go has unknown numeric ranking, with earlier batch statement approval pending revalidation.
