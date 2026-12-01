@@ -19,11 +19,15 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-n y k, y luego la fila como una cadena de `0` y `1`.
+La primera línea contiene los enteros n y k, 1 ≤ n ≤ 10000 y 0 ≤ k ≤ 50. La segunda tiene exactamente n símbolos 0/1: el símbolo i describe al revisor original i y 1 significa bueno. Las posiciones originales y finales empiezan en 1. Insertar amigos conserva el orden relativo de todos los revisores originales.
 
 ## Salida
 
-El menor número de esas multas, luego m y los m puestos de los amigos.
+Imprime en la primera línea el mínimo total de amigos multados más revisores buenos multados. En la segunda imprime m, 0 ≤ m ≤ k, y m posiciones enteras distintas de 1..n+m que ocupan amigos en la fila final. Son posiciones finales, no IDs de revisores originales. Los puestos restantes contienen los revisores originales en orden; una multa en un múltiplo de 10 solo cuenta para un amigo o un revisor bueno. Vale cualquier colocación mínima y no hace falta usar los k amigos.
+
+## Comprobación
+
+El verificador separa por blancos, analiza el total, m y las posiciones de amigos, y compara el total con el primer entero de referencia. Exige 0 ≤ m ≤ k y exactamente m posiciones distintas en 1..n+m. Reconstruye la fila completa con los revisores originales en orden en los otros puestos y recalcula las multas pertinentes en cada décimo puesto; deben sumar el óptimo impreso. El orden de la lista y los blancos no importan; no se compara la colocación de referencia. Se rechazan tokens extra o ausentes, puestos repetidos o fuera de rango, demasiados amigos, un óptimo incorrecto o una colocación con otra suma de multas. El primer entero esperado aporta la optimalidad; el verificador no vuelve a optimizar.
 
 ## Ejemplos
 
@@ -32,15 +36,15 @@ El menor número de esas multas, luego m y los m puestos de los amigos.
 Entrada:
 
 ```
-10 2
-0000000001
+11 2
+11111111011
 ```
 
 Salida:
 
 ```
 0
-2 5 12
+1 1
 ```
 
 ### Ejemplo 2
@@ -48,14 +52,14 @@ Salida:
 Entrada:
 
 ```
-10 2
-1111111111
+9 1
+111111111
 ```
 
 Salida:
 
 ```
-1
+0
 0
 ```
 
@@ -66,8 +70,8 @@ la siguiente persona está en el puesto i + j + 1, sea quien sea. Así que
 cost[i][j], el menor número de multas hasta ahí, tiene dos movimientos:
 entra un amigo, multado si ese puesto es múltiplo de 10, o entra el
 revisor i + 1, que suma una multa solo si es bueno y está en un puesto
-así. Los amigos tras el último revisor solo podrían recibir multas, así
-que nunca hacen falta. La respuesta es el menor cost[n][j] con j ≤ k, y
+así. Los amigos tras el último revisor no reducen multas anteriores, así
+que siempre existe un óptimo sin ellos. La respuesta es el menor cost[n][j] con j ≤ k, y
 recorrer la tabla hacia atrás da los puestos de los amigos: `O(n·(k + 1))`.
 
 Las pruebas usan un verificador que reconstruye la fila a partir de los
@@ -81,8 +85,7 @@ Detalles a tener en cuenta:
   buenos (prueba 05), y un segundo amigo puede solo añadir una multa;
 - los propios amigos se multan en los puestos décimos, y la fila más
   larga puede alcanzar un nuevo puesto décimo (prueba 08);
-- la respuesta no es única: en el primer ejemplo se ponen dos amigos,
-  pero uno delante es igual de bueno.
+- la respuesta no es única: en el primer ejemplo, un amigo en el puesto final 1 o 2 desplaza al revisor malo al puesto 10 y da cero multas contadas.
 
 ## Soluciones optimizadas
 
@@ -101,6 +104,14 @@ G++ 13.2 x64 №11321890 · Go 1.14 x64 №11322096 · Rust 1.75 x64 №11321891
 La versión compacta guarda una fila de costes y un bit por estado para reconstruir la colocación. Rust 1.75 x64, envío 11322342. Tiempo 0,046 → 0,046 s, memoria 4520 → 224 KB.
 
 La versión compacta guarda una fila de costes y un bit por estado para reconstruir la colocación. G++ 13.2 x64, envío 11322343. Tiempo 0,015 → 0,015 s, memoria 2412 → 204 KB.
+
+## Notas de lenguaje
+
+Los cinco archivos didácticos guardan la tabla completa (n+1)×(k+1): O(n(k+1)) celdas numéricas y O(n+k) entrada/reconstrucción. Su tiempo O(n(k+1)) incluye k=0. Java/Python añaden objetos y filas; Rust didáctico usa usize, a diferencia de los costes optimizados u16. Se conservan por claridad. Según la caché, C++, Go, Python y Rust didácticos ya cumplen; las variantes optimizadas cumplen en las cinco familias y aportan cobertura Java. Rige la política común: con memoria estrictamente menor que 1024 KB solo cuenta el tiempo. Fuentes y pares Accepted/compilador/tiempo/memoria no cambian.
+
+Para DP por bloques en Go/Java/Python, sea B=⌊(n+k)/10⌋. Dos filas y la ventana monótona usan O(k+1) espacio numérico; B(k+1) bytes de predecesores más contenedores y O(n+k) entrada/salida dan O(n+k+B(k+1)) espacio. El tiempo, incluida entrada y reconstrucción, es O(n+k+B(k+1)), dentro de la cota amplia O((n+k)(k+1)) de la tabla. Si el bloque termina en amigo, el número anterior de amigos está en[j−10,j−1] y añade una multa; si termina en revisor, está en[j−9,j] y añade su indicador bueno. Cada elemento entra y sale una vez de la cola. El byte guarda 2·parent+flag ≤ 101 con k≤50, también válido para byte con signo de Java. Una cola final de menos de diez revisores no añade multas; n<10 admite cero amigos y cero multas.
+
+C++/Rust compactos guardan k+1 costes u16 y una máscara u64 de predecesores por fila de revisor: un bit útil por estado de amigos, con bits 1..50 en una palabra. La multa total es como máximo⌊(n+k)/10⌋≤1005, que cabe en u16. Rust reserva n+1 máscaras: O(n+k) palabras fijas más texto de entrada de longitud I. C++ reserva arrays máximos fijos de 10001 caracteres,10001 máscaras u64,51 costes u16 y 50 posiciones enteras incluso para entradas pequeñas. Su tiempo sigue en O(n(k+1)); empaquetar ahorra representación sin cambiar transiciones. Python y Rust didáctico/compacto retienen toda la entrada y añaden O(I) espacio. Los amigos tras el último revisor no reducen multas anteriores, por lo que existe un óptimo sin ellos, aunque el verificador acepta cualquier colocación óptima válida.
 
 ## Soluciones
 
