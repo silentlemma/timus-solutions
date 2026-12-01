@@ -75,6 +75,12 @@ Tiempo `O(N^2)`, como máximo 125 250 actualizaciones. Los números crecen
 deprisa: para `N = 500` la respuesta ronda `7.3 · 10^14`, así que hacen
 falta enteros de 64 bits.
 
+La DP unidimensional guarda `N + 1` contadores: espacio auxiliar `O(N)`
+palabras para todas las bases y Java optimizado. Con `N <= 500`, los valores
+caben en 64 bits, también los enteros de Python. C++ optimizado reserva
+exactamente 501 entradas, independientemente de `N`. La memoización alternativa
+de dos parámetros puede guardar `O(N^2)` estados y una pila `O(N)`.
+
 Otra vía: `f(n, k)`, las particiones de `n` en partes distintas no menores
 que `k`, cumple `f(n, k) = f(n, k + 1) + f(n - k, k + 1)`, lo que con
 memoización da los mismos números.

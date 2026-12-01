@@ -73,6 +73,12 @@ repeats). After all sizes, the answer is `ways[N] - 1`.
 `N = 500` the answer is about `7.3 · 10^14`, so 64-bit integers are
 needed.
 
+The one-dimensional DP keeps `N + 1` counts: auxiliary space is `O(N)`
+words for all teaching versions and optimized Java. Under `N <= 500` these
+counts fit in 64 bits, including Python's integer values. Optimized C++
+reserves exactly 501 entries regardless of the actual `N`. The alternative
+two-parameter memoization can retain `O(N^2)` states and an `O(N)` call stack.
+
 Alternatively, `f(n, k)` — partitions of `n` into distinct parts not smaller
 than `k` — satisfies `f(n, k) = f(n, k + 1) + f(n - k, k + 1)`, which gives
 the same numbers with memoization.
