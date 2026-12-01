@@ -70,6 +70,14 @@ Walk the cycles with a `seen` array (every element is visited once, `O(N)`)
 and fold the lengths with `lcm(a, b) = a / gcd(a, b) · b` — dividing first
 keeps the intermediate value small.
 
+The teaching sources store the permutation and visited flags in `O(N)`
+auxiliary words. Python and Rust also retain input, adding `O(I)` bytes
+for input preparation, with `I` the input length. Optimized Go reserves
+1001 16-bit entries and fixed 64-byte input/16-byte output buffers,
+regardless of the actual `N <= 1000`; it reuses the permutation as visited
+state. Optimized Java retains `O(N)` algorithmic storage plus fixed input
+buffering.
+
 Pitfalls:
 
 - the product of the cycle lengths is not the answer: lengths 4 and 6 give
@@ -82,7 +90,17 @@ Pitfalls:
 
 Go stores permutation entries in a fixed array of 16-bit indices. Each visited entry is replaced with zero, which lies outside the permutation, so a separate visited array is unnecessary. Combine the cycle lengths with lcm by dividing by the gcd before multiplying. Fixed byte buffers are read and written through the standard handles.
 
-The accepted base implementations [1024_math.cpp](1024_math.cpp), [1024_math.java](1024_math.java), [1024_math.py](1024_math.py), [1024_math.rs](1024_math.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Paired Go measurements: both programs record 0.015 s; memory falls from
+1100 KB to 288 KB, about 73.8% less. These measurements establish the
+memory tradeoff, rather than a demonstrated time improvement.
+
+The cached audit verifies the C++ base by ordinary time ranking and the
+Python/Rust bases by exact-compiler small-cohort time comparisons; all
+three use less than 1024 KB. The Java and Go bases miss their current
+comparisons, and their distinct optimized sources provide coverage. The
+shared [rating criteria](../../RATING_CRITERIA.md) apply to all families.
+All meaningful teaching files remain; they are not marked as optimization
+targets or copied under new names.
 
 `1024_math_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
 
@@ -103,9 +121,9 @@ have the lcm in the standard library.
 |---|---|---|---|---|---|---|---|
 | [1024_math.cpp](1024_math.cpp) | G++ 13.2 x64 | math | O(N log N) | AC | 0.015 s | 200 KB | 11278283 |
 | [1024_math.go](1024_math.go) | Go 1.14 x64 | math | O(N log N) | AC | 0.015 s | 1100 KB | 11278286 |
-| [1024_math.java](1024_math.java) \* | Java 1.8 | math | O(N log N) | AC | 0.140 s | 2400 KB | 11278291 |
-| [1024_math.py](1024_math.py) \* | Python 3.12 x64 | math | O(N log N) | AC | 0.078 s | 524 KB | 11278287 |
-| [1024_math.rs](1024_math.rs) \* | Rust 1.75 x64 | math | O(N log N) | AC | 0.046 s | 224 KB | 11278294 |
+| [1024_math.java](1024_math.java) | Java 1.8 | math | O(N log N) | AC | 0.140 s | 2400 KB | 11278291 |
+| [1024_math.py](1024_math.py) | Python 3.12 x64 | math | O(N log N) | AC | 0.078 s | 524 KB | 11278287 |
+| [1024_math.rs](1024_math.rs) | Rust 1.75 x64 | math | O(N log N) | AC | 0.046 s | 224 KB | 11278294 |
 
 ### Optimized
 
@@ -113,5 +131,3 @@ have the lcm in the standard library.
 |---|---|---|---|---|---|---|---|
 | [1024_math_optimized.go](1024_math_optimized.go) | Go 1.14 x64 | math | O(N log N) | AC | 0.015 s | 288 KB | 11311221 |
 | [1024_math_optimized.java](1024_math_optimized.java) | Java 1.8 | math | O(N log N) | AC | 0.093 s | 468 KB | 11325004 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
