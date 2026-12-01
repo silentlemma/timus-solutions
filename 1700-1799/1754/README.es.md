@@ -8,12 +8,9 @@ Problema original de Alexander Ipatov, del XI Concurso Individual Abierto de la 
 
 ## Tarea
 
-Una pirámide triangular hueca tiene las esquinas de la base en
-(x₁, y₁, 0), (x₂, y₂, 0), (x₃, y₃, 0) y el vértice en (x₄, y₄, H). Un
-liche sube de (x₀, y₀, 0) a (x₀, y₀, h), lo que cuesta h de maná, y crea
-alrededor de ese punto un campo esférico que cuesta su radio en maná.
-La pirámide se derrumba si el campo toca una pared o el suelo. Con m de
-maná, ¿puede el liche derrumbarla?
+Un tetraedro tiene vértices de base (x₁,y₁,0), (x₂,y₂,0), (x₃,y₃,0) y ápice (x₄,y₄,H). P=(x₀,y₀,h) está estrictamente dentro. Del presupuesto total m se pagan primero h; cada unidad restante compra una unidad de radio para una esfera centrada en P. Decidir si puede alcanzar cualquier cara, incluida la base.
+
+Límite de tiempo: 0.5 segundos. Memoria: 64 MB.
 
 ## Entrada
 
@@ -21,9 +18,15 @@ m, h y H (1 ≤ m, h, H ≤ 1000) y luego los cinco puntos xᵢ, yᵢ
 (−1000 ≤ xᵢ, yᵢ ≤ 1000). El punto (x₀, y₀, h) está estrictamente dentro
 de la pirámide.
 
+Los 13 valores de entrada son enteros.
+
 ## Salida
 
 `YES` o `NO`.
+
+## Evaluación
+
+Se exige exactamente un token YES o NO en mayúsculas. Se ignoran espacios/saltos, pero importan caso y tokens extra/ausentes. Sin tolerancia numérica ni testigo geométrico.
 
 ## Ejemplos
 
@@ -32,11 +35,11 @@ de la pirámide.
 Entrada:
 
 ```
-13 6 30
-6 6
+13 8 40
+5 5
 0 0
-0 30
-30 0
+0 40
+40 0
 0 0
 ```
 
@@ -51,11 +54,11 @@ YES
 Entrada:
 
 ```
-11 6 30
-6 6
+12 8 40
+5 5
 0 0
-0 30
-30 0
+0 40
+40 0
 0 0
 ```
 
@@ -81,36 +84,32 @@ así que se compara sin redondeo: |n·(P − A)| ≤ k·|n| pasa a ser
 1,6·10¹⁹, más de 64 bits con signo, así que los productos se hacen en 128 bits, o
 con números grandes donde el lenguaje no ofrece otra cosa. `O(1)`.
 
-En los ejemplos el suelo y las dos paredes verticales x = 0 e y = 0
-están a 6 y la pared inclinada a unos 6,93, así que hacen falta
-6 + 6 = 12 de maná: 13 basta, 11 no.
+En nuestros ejemplos P=(5,5,8): distancia 8 a la base, 5 a cada pared vertical y 22/√3 a x+y+z=40. El coste total mínimo es 8+5=13; presupuesto 13 alcanza contacto exacto, 12 deja radio 4 y falla.
 
 Trampas:
 
-- con m < h el liche ni siquiera puede subir;
+- con m < h no se puede pagar el coste inicial de altura;
 - la coma flotante con tolerancia puede equivocarse con una distancia
   que se queda justo por encima de m − h;
 - las esquinas de la base pueden venir en cualquier sentido.
 
-Las respuestas coinciden con una implementación aceptada independiente
-en 450 pirámides aleatorias, un tercio de ellas con paredes verticales a
-distancias enteras y el maná cerca del umbral.
+Un oráculo racional independiente invierte la matriz de coordenadas de vértices para obtener las cuatro desigualdades de caras y compara distancias al cuadrado exactas. Verifica interior estricto, pruebas actuales y reordenaciones de base, aparte de las fórmulas de producto vectorial. Todos los fuentes pasan la batería completa; no se afirma nueva comparación con Accepted ajeno.
 
 ## Soluciones optimizadas
 
-Las versiones optimizadas calculan directamente las coordenadas de la normal de cada cara lateral y comparan los cuadrados de los productos para comprobar el alcance restante.
+Bases y compactos usan la misma prueba geométrica exacta. En el tetraedro convexo la esfera permanece en todos los semiespacios de apoyo hasta tocar un plano de cara; el más cercano determina la frontera. Todos ya comparan productos al cuadrado, sin sqrt, división ni epsilon. Go/Java/Python/Rust compactos retornan NO con k=m−h≤0 (interior estricto), YES con k≥h (base alcanzada) y, en otro caso, paran en la primera cara lateral alcanzable. C++ ya cumple ambos papeles, sin copia.
 
-Python 3.12 x64, envío 11318516. Tiempo 0,078 → 0,109 s, memoria 592 → 508 KB.
+Python base crea tuplas 3D, listas de diferencias y tuplas normales; compacto usa 13 argumentos escalares y fórmulas directas de tres aristas, con menos objetos temporales. Ambos leen/split toda la entrada y usan enteros exactos. Compacto #11318516: 0.109 s/508 KB frente a base #11321956: 0.078 s/592 KB; ahorra memoria medida pero tarda más, sin garantía de aceleración.
 
-**Envíos de las versiones sencillas en Timus**
+Go base ya usa math/bits.Mul64 para los dos productos completos de 128 bits. Compacto conserva esa aritmética, cambiando fmt por entrada syscall rellenable de 256 bytes y bucle de escritura directa corta, con tres puntos fijos. Java base usa Scanner y productos BigInteger por cara; compacto usa BufferedInputStream y camino long con comprobación: deben caber tanto numerador² como radio²·norma², o mantiene BigInteger. La salida temprana con radio positivo hace segura la división por radio² en el control de desbordamiento. Rust base ya usa i128; compacto conserva i128 y sustituye String/Vec completo y formato por C main, parser rellenable de 128 bytes para 13 enteros con signo y YES/NO estáticos.
 
-G++ 13.2 x64 №11321958 · Java 1.8 №11321955 · Python 3.12 x64 №11321956 · Rust 1.75 x64 №11321957 · Go 1.14 x64 №11322211.
+Cuatro caras y 13 enteros acotados dan tiempo/estado aritmético O(1). Diferencias≤2000 implican |nx|,|ny|≤2000000, |nz|≤8000000, |reach|≤16000000000 y norma²≤72000000000000: intermediarios previos caben en signed64. Productos finales pueden excederlo: ampliar o usar Mul64/BigInteger antes de multiplicar. Las cotas conservadoras caben en 128 bits. Python completo y Rust sencillo añaden máximo O(I) para I bytes físicos. Búferes fijos y BigInteger acotados no predicen RSS. Parejas de tabla conservadas.
 
-Go comprueba cada cara de la pirámide mediante comparaciones enteras exactas de las distancias pertinentes. Go 1.14 x64, envío 11322932. Tiempo 0,015 → 0,015 s, memoria 1092 → 276 KB.
+## Notas por lenguaje
 
-Java 1.8, envío 11321993. Tiempo 0,14 → 0,125 s, memoria 1664 → 376 KB.
+Los [criterios comunes](../../RATING_CRITERIA.md) se aplican a todas las familias: top 10 O top 15%, solo tiempo bajo 1024 KB y referencia escasa con 1–10 rivales exactos. Se excluyen tiempos ajenos menores de 0.015 s y se toma el mayor límite relativo/de un tick. Una base apta cubre su lenguaje sin copiarla.
 
-Rust compara las distancias al cuadrado al plano sin dividir por la longitud de su vector normal. Rust 1.75 x64, envío 11323317. Tiempo 0,031 → 0,046 s, memoria 224 → 48 KB.
+Caché: C++ tiene 31 rivales; base de 108 KB pasa tiempo 1/32. Go amplía de cero actuales a un Go 1.3: base pasa tiempo 1/2 y memoria 2/2; compacto de 276 KB solo tiempo 1/2. Java tiene nueve exactos: tercero #6581151 (0.109 s/412 KB) limita a 0.12535 s/473.80 KB; base 0.14 s/1664 KB falla ambos, compacto 0.125 s/376 KB pasa solo tiempo. CPython tiene seis exactos, no las 11 entradas Python/PyPy: tercero #10935936 (0.078 s/960 KB) da límite 0.093 s. Base 0.078 s/592 KB pasa y cubre Python; compacto 0.109 s/508 KB falla tiempo, por lo que conserva su asterisco como brecha numérica conocida. Rust usa un rival Rust 1.45 tras ampliar: base de 224 KB pasa tiempo 1/2 y compacto de 48 KB tiempo 2/2. No se usan aprobaciones cualitativas por falta de rivales; se conservan bases y variantes distintas.
 
 ## Soluciones
 
