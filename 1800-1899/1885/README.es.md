@@ -14,10 +14,11 @@ bajar antes de llegar a h. A los pasajeros se les tapan los oídos
 exactamente mientras el avión sube a más de x metros por segundo. Hay
 que hallar el menor y el mayor tiempo posible con los oídos tapados.
 
+Tiempo:1 segundo. Memoria:64 MB. La velocidad cambia instantáneamente. Antes de h la velocidad vertical es no negativa; puede alcanzar h antes y seguir nivelado. El umbral es estricto: exactamente x no tapa los oídos.
+
 ## Entrada
 
-h, t, v, x (5000 ≤ h ≤ 12 000, 50 ≤ t ≤ 1200, 1 ≤ x < v ≤ 100,
-h ≤ t·v).
+Una línea con cuatro enteros h,t,v,x:5000≤h≤12000,50≤t≤1200,1≤x<v≤100,h≤t·v. Altura en metros, tiempo en segundos, velocidades verticales en metros por segundo.
 
 ## Salida
 
@@ -25,7 +26,7 @@ El menor y el mayor tiempo, cada uno con error absoluto o relativo de como mucho
 
 ## Evaluación
 
-Comparar dos reales con tolerancia absoluta o relativa 1e-6. El nuevo Python pasó 6953 casos de destino, incluidas fronteras del repositorio; la cota analítica demuestra el redondeo para todas las entradas.
+El manifiesto usa float:1 e-6. El ejecutor exige igual número de tokens, valores finitos y abs(actual−expected)≤10⁻⁶·max(1,abs(expected)) por token. Se requieren dos respuestas mínimo/máximo; no se comprueba ancho de formato. La validación independiente usa vértices racionales exactos de una región lineal de dos variables, no la respuesta flotante C++, y exige error absoluto≤10⁻⁶. CPython y el PyPy indicado se verifican aparte.
 
 ## Ejemplos
 
@@ -34,67 +35,48 @@ Comparar dos reales con tolerancia absoluta o relativa 1e-6. El nuevo Python pas
 Entrada:
 
 ```
-10000 500 50 10
+7500 300 60 15
 ```
 
 Salida:
 
 ```
-125.0 500.0
+66.666667 300.000000
 ```
 
 ## Solución
 
-El menor: cada segundo a velocidad x o menos no cuenta, y en cada uno se
-ganan como mucho x metros. Si t·x ≥ h, el avión sube a x y los oídos
-nunca se tapan. Si no, debe subir a x todos los segundos menos τ, y a v
-durante τ, con τ·v + (t − τ)·x = h, así que τ = (h − t·x)/(v − x).
-Hacer los segundos rápidos a menos de v solo los alarga.
+Sean B la duración de velocidades estrictamente superiores a x y Z la altura ganada en ellas. El tiempo restante gana como mucho x metros por segundo, así que h≤v·B+x·(t−B) y B≥max(0,h−t·x)/(v−x). Si h≤t·x, ascender a h/t≤x da cero. Si no, B segundos a v y t−B a x alcanzan el límite; los cambios instantáneos hacen legal el horario.
 
-El mayor: los oídos solo se tapan al subir, así que como mucho t
-segundos y como mucho h/x segundos. Subir un poco por encima de x
-se aproxima a este último límite, o, si
-h/x > t, el avión sube a h/t > x durante los t segundos. La respuesta es
-min(t, h/x). `O(1)`.
+Por arriba B≤t y x·B<h si B>0, pues la velocidad rápida es estrictamente mayor. El extremo numérico pedido es min(t,h/x). Si h/t>x, todo t a h/t alcanza t. Si h≤t·x es solo supremo: subir a x+ε≤v durante h/(x+ε) y después nivelarse. Al tender ε a cero positivo se aproxima h/x (también cuando h/x=t) sin alcanzarlo. La distinción estricta no cambia el extremo numérico solicitado.
 
-En el ejemplo t·x = 5000 < 10 000, así que hacen falta 5000/40 = 125
-segundos a 50 m/s, y subir a h/t = 20 > 10 m/s durante los 500 segundos
-mantiene los oídos tapados todo el tiempo.
+En nuestro ejemplo h−t·x=3000 y v−x=45, mínimo 200/3 segundos redondeado a 66.666667. h/t=25 supera 15 y es menor que 60, de modo que el máximo 300 se alcanza. Velocidad exactamente 15 no contaría.
 
-Trampas:
+Un oráculo independiente enumera intersecciones de 0≤B≤t,x·B≤Z≤v·B,0≤h−Z≤x·(t−B) y toma mínimos/máximos B de vértices factibles con fracciones exactas. Igualdad con x en el grupo rápido es un cierre para el supremo, no afirma oídos tapados a x. Los vértices generan horarios de dos velocidades o familias límite. Se cubren h=t·v,h=t·x, un metro a cada lado, denominadores 1..99 y todo el rango legal de pares de velocidad.
 
-- el mayor tiempo es un límite: subir exactamente a x no tapa los
-  oídos, pero cualquier velocidad mayor sí, así que la respuesta es min(t, h/x);
-- cuando t·x ≥ h el menor tiempo es 0;
-- subir a menos de x no cuenta, así que mezclar velocidades lentas
-  nunca mejora una subida a x.
-
-Las respuestas coinciden con una implementación aceptada independiente
-en todas las pruebas.
+La aritmética usa un número constante de operaciones acotadas. Con I bytes, leer tarda O(I), incluido en tablas. Ambos Python conservan la línea completa: O(I) espacio; Rust básico conserva String y cuatro doubles: O(I). Scanner Java y lectores C++/Go tienen cota conservadora O(I) de tokens. Java compacto 1024 bytes de entrada/64 salida y estado fijo C-I/O Rust usan O(1) auxiliar. Con entrada canónica acotada los ocho son O(1) tiempo/espacio.
 
 ## Soluciones optimizadas
 
-`1885_math_optimized.java`. Java conserva las fórmulas del mínimo y del límite superior, max(0,h-t*x)/(v-x) y min(t,h/x), con numeradores y denominadores enteros exactos. La división larga emite doce decimales directamente en 64 bytes, sin conversión double, Locale.US ni formato general. El error de truncado es menor que 1e-12 y cumple la tolerancia 1e-6. x<v hace positivo el primer denominador; los denominadores no superan 99, cada resto multiplicado por diez es menor que 1000 y cada respuesta es como máximo t<=1200, por lo que caben ambas. Los límites fijos y doce cifras dan tiempo y espacio auxiliar O(1). Las bases de coma flotante y la implementación independiente de Rust permanecen intactas.
+Java usa numeradores/denominadores exactos y división larga para 12 decimales directos. Error absoluto de truncado<10⁻¹². Denominadores 1..99(o 1 al limitar a t), resto×10≤980. Cada respuesta≤t≤1200 usa como mucho 4 dígitos enteros; dos salidas con puntos/separadores≤36 bytes caben en 64. El lector 1024 bytes escanea entrada. Sin double,Locale.US ni formato general.
 
-Accepted exacto Java 1.8 #11327530: 0.078 s / 336 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 2/41, memoria 1/41. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11324784 era 0.125 s / 976 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted #11327530:0.078 s/336 KB. El auditor verifica el fuente descargado tras normalizar finales de línea; no se afirma identidad de bytes descargados antes de normalizar. El fuente actual no cambió. Base #11291097:0.109 s/1788 KB; antiguo optimizado #11324784:0.125 s/976 KB es par histórico aparte. Java actual cumple meta común, correctamente sin estrella.
 
-- `1885_math_optimized.java`: 0.078 s / 336 KB; base didáctica conservada `1885_math.java`: 0.109 s / 1788 KB.
+Rust compacto lee cuatro doubles con scanf C comprobado/static %lf, luego printf estático de seis decimales. Punteros `f64` vivos y argumentos promovidos coinciden con declaraciones; no hay formato variable. `no_main` retorna por runtime C. Evita String/vector/formato Rust de la base, no las fórmulas. Ambos 0.046 s, base 248 KB y compacto 104 KB: representación de memoria/ejecución, no aceleración medida.
 
-`1885_math_optimized.rs`. Mantiene exactamente max(0,h-t*x)/(v-x) y min(t,h/x), aritmética double y seis decimales. Rust lee cuatro doubles con scanf comprobado e imprime con printf, sin String de entrada, vector ni formato de Rust. Los formatos C estáticos corresponden a punteros f64 válidos y argumentos double promovidos; no hay formatos variables. Mejora E/S y ejecución, sin cambiar el algoritmo matemático: tiempo y espacio auxiliar O(1). x<v hace positivo el denominador; conserva tolerancia numérica 1e-6.
+Python compacto PyPy usa numeradores enteros y S=10⁶, redondeando divisiones no negativas mediante floor((a·S+floor(b/2))/b) a 6 cifras. Error≤0.5·10⁻⁶, recortar máximo a t no lo aumenta; h−t·x se limita a cero. h≤12000 acota intermedios escalados por 12000000049, bajo 64 bits con signo; t·S≤1200000000. Imprime enteros y fracciones rellenadas sin formato porcentual general ni resultado concatenado. #11309564:0.109 s/272 KB en PyPy 3.10; base #11291095:0.078 s/392 KB en CPython 3.12. Memoria menor, tiempo registrado mayor, se guardan ambas.
 
-Frente a `1885_math.rs`: tiempo 0.046 s → 0.046 s; memoria 248 KB → 104 KB.
-
-Se conservan las fórmulas del mínimo y supremo. Calcular numeradores exactos y redondear divisiones no negativas a seis decimales con `S=10^6`: `floor((a*S+floor(b/2))/b)`. El error máximo es media unidad decimal, `0.5·10^-6`, dentro de la tolerancia. Limitar el mínimo por cero y el máximo por t. Emitir partes enteras y fraccionarias rellenadas directamente, sin conversión flotante, formateador general ni concatenar el resultado. Los intermedios caben en 64 bits con signo; Python está aceptado con PyPy 3.10. Cambia la representación, no las fórmulas; se conservan las bases flotantes cortas. Tiempo y espacio adicional constantes.
-
-- `1885_math_optimized.py`: 0.109 s / 272 KB; base `1885_math.py`: 0.078 s / 392 KB; cambio respecto a la base: tiempo +39.7%, memoria -30.6%.
+En flotantes, enteros de entrada, t·x≤118800, resta y denominador positivo≤99 son exactos en `binary64`. El mínimo y los cocientes mostrados sin recorte son≤1200; error de división≤2⁻⁴³segundos. h/x intermedio puede alcanzar 12000, pero por encima de t se elige el entero exacto t. La distancia racional no nula a t es al menos 1/99, muy superior al error flotante, sin rama incorrecta de recorte. Imprimir 6 decimales añade≤0.5·10⁻⁶, total<10⁻⁶. Tiempo local no sustituye métricas del juez.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Los ocho fuentes preservan mínimo/supremo. Java básico usa Scanner.nextInt y double; Go escanea `float64`, por lo que ceros iniciales no activan el camino entero de base automática. Python usa numeradores enteros antes de dividir, Rust básico analiza cuatro `f64` del String completo. Bases C++/Go/Python/Rust ya cumplen, sin copias optimizadas idénticas; Java básica queda didáctica.
 
-`1885_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+La [política común](../../RATING_CRITERIA.md) usa solo tiempo estrictamente bajo 1024 KB, ambas métricas en otro caso; excluye rivales inferiores a 0.015 s, aplica referencia exacta escasa con mínimo un tick mostrado e identifica fallback antiguo. Sin primer lugar separado ni admisión por mejora 30%de base.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+C++:106 rivales actuales tras excluir 159 sub 0.015 s, tiempo 1/107 a 132 KB pasa. Go: único exacto #10212910 a 0.015 s/960 KB, límites 0.031 s/1104 KB; nuestros 0.015 s/1088 KB cumplen ambos. Java 40 rivales: compacto tiempo 2/41 a 336 KB pasa, memoria 1/41 no requerida; base 1788 KB con tiempo 13/41 y memoria 27/41 falla, se conserva didáctica. La afirmación solo china 28/41,14/41 sin vínculo de envío se elimina como obsoleta, sin adjudicarla a un histórico sin pruebas.
+
+Python 16 CPython y 12 PyPy exactos entre 28 rivales actuales familiares. Base CPython tiempo 3/29 a 392 KB pasa; compacto PyPy 17/29 supera top 10 y techo 15%=5, conserva estrella pese a memoria 1/29. Rust no tiene actuales: fallback explícito a dos antiguos Rust 1.45 x64 y 1.58 x64; ambos tiempo 3/3 bajo 1024 KB cumplen top 10 ordinario. Es fallback numérico, no ranking desconocido ni mejora relativa. Caché y pares de cada Accepted no se mezclan.
 
 ## Soluciones
 
@@ -102,18 +84,18 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1885_math.cpp](1885_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 132 KB | 11308434 |
-| [1885_math.go](1885_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1088 KB | 11291093 |
-| [1885_math.java](1885_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 1788 KB | 11291097 |
-| [1885_math.py](1885_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 392 KB | 11291095 |
-| [1885_math.rs](1885_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 248 KB | 11308435 |
+| [1885_math.cpp](1885_math.cpp) | G++ 13.2 x64 | math | O(I) including input; O(I) space | AC | 0.015 s | 132 KB | 11308434 |
+| [1885_math.go](1885_math.go) | Go 1.14 x64 | math | O(I) including input; O(I) space | AC | 0.015 s | 1088 KB | 11291093 |
+| [1885_math.java](1885_math.java) | Java 1.8 | math | O(I) including input; O(I) space | AC | 0.109 s | 1788 KB | 11291097 |
+| [1885_math.py](1885_math.py) | Python 3.12 x64 | math | O(I) including input; O(I) space | AC | 0.078 s | 392 KB | 11291095 |
+| [1885_math.rs](1885_math.rs) | Rust 1.75 x64 | math | O(I) including input; O(I) space | AC | 0.046 s | 248 KB | 11308435 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1885_math_optimized.py](1885_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 272 KB | 11309564 |
-| [1885_math_optimized.java](1885_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 336 KB | 11327530 |
-| [1885_math_optimized.rs](1885_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 104 KB | 11325115 |
+| [1885_math_optimized.py](1885_math_optimized.py) \* | PyPy 3.10 x64 | math | O(I) including input; O(I) space | AC | 0.109 s | 272 KB | 11309564 |
+| [1885_math_optimized.java](1885_math_optimized.java) | Java 1.8 | math | O(I) including input; O(1) space | AC | 0.078 s | 336 KB | 11327530 |
+| [1885_math_optimized.rs](1885_math_optimized.rs) | Rust 1.75 x64 | math | O(I) including input; O(1) space | AC | 0.046 s | 104 KB | 11325115 |
 
 \* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
