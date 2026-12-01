@@ -2,7 +2,7 @@
 
 [Timus 1930](https://acm.timus.ru/problem.aspx?space=1&num=1930) · difficulty 162 · shortest_paths
 
-Original problem from Ural Regional School Programming Contest 2012 | by Grigoriy Nazarov (prepared by Bulat Zaynullin).
+Original problem from Ural Regional Team Programming Contest 2012 | by Grigoriy Nazarov (prepared by Bulat Zaynullin).
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
