@@ -38,19 +38,19 @@ importan.
 Entrada:
 
 ```
-WWWW
-WBBW
-WBWW
-WWWW
-101
+BBWW
+BWWW
+WWBW
+WWWB
+100
+011
 010
-101
 ```
 
 Salida:
 
 ```
-Impossible
+2
 ```
 
 ## Solución
@@ -63,6 +63,14 @@ conjuntos: se calcula el volteo combinado de cada conjunto a partir del
 conjunto sin su casilla más baja, `flips[s] = flips[s − baja] ^ move[baja]`,
 y se toma el menor conjunto cuyo volteo es igual al tablero (todo blanco)
 o al tablero con todos los bits invertidos (todo negro). `O(2^16)`.
+
+Las bases exhaustivas guardan un efecto por cada uno de los 2^16
+subconjuntos y 16 máscaras: O(2^16) palabras auxiliares. Recorrerlos
+en orden no evita esa tabla. La entrada son siete líneas cortas y
+la salida un token acotado. Mitad-en-mitad retiene hasta 2^8 efectos
+izquierdos de coste mínimo y recorre la derecha en Gray con escalares:
+O(2^8) entradas más 16 máscaras, contando el contenedor hash. El tablero
+fijo 4x4 hace numéricamente constantes estas cotas.
 
 Detalles a tener en cuenta:
 
@@ -102,7 +110,11 @@ con algoritmos independientes sobre el espacio de estados.
 
 ## Notas por lenguaje
 
-Las cinco fuentes base enumeran los `2^16` conjuntos; Python usa bit_length y conteo de bits. Las cinco nuevas fuentes usan tablas hash y dos mitades de ocho movimientos.
+Las cinco bases enumeran los 2^16 subconjuntos; Python usa bit_length
+y bin(...).count("1"). Las cinco rápidas guardan un mapa de efectos
+izquierdos y lo consultan al recorrer la mitad derecha, sin dos tablas
+completas. Java además sustituye Scanner de la base por un lector
+propio de 4096 bytes: también cambia E/S, además del algoritmo.
 
 ## Soluciones
 

@@ -37,19 +37,19 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-WWWW
-WBBW
-WBWW
-WWWW
-101
+BBWW
+BWWW
+WWBW
+WWWB
+100
+011
 010
-101
 ```
 
 Output:
 
 ```
-Impossible
+2
 ```
 
 ## Solution
@@ -61,6 +61,15 @@ are only `2^16` sets: compute the combined flip of every set from the set
 without its lowest cell, `flips[s] = flips[s − lowest] ^ move[lowest]`,
 and keep the smallest set whose flip equals the board (all white) or the
 board with every bit inverted (all black). `O(2^16)`.
+
+The exhaustive bases retain one flip effect for each of 2^16 subsets
+and 16 move masks: O(2^16) auxiliary words. This table is required even
+though subsets are scanned in order. Input is only seven fixed short
+lines and output is one bounded token. Meet-in-the-middle retains at
+most 2^8 cheapest left effects, scanning right effects in Gray order
+with scalar state: O(2^8) entries plus the 16 move masks, including hash
+container overhead. The fixed 4x4 board is the reason these bounds
+are numerically constant.
 
 Pitfalls:
 
@@ -97,7 +106,12 @@ versions were also checked against independent state-space oracles.
 
 ## Language notes
 
-The five base sources enumerate all `2^16` sets; Python uses bit_length and bit counts. The five new sources use two hash-table searches over eight moves each.
+All five bases enumerate the 2^16 subsets; Python uses bit_length
+and bin(...).count("1"). All five fast variants retain a left-effect
+hash map and probe it while scanning the right half, rather than
+retaining two complete tables. Java also replaces the base Scanner
+with its own 4096-byte reader; its difference includes I/O as well
+as the changed search algorithm.
 
 ## Solutions
 

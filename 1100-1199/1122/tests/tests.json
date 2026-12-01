@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1122_bitmask.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a diagonal pattern that cannot clear the board" },
+    { "name": "01", "example": true, "note": "own asymmetric clipped pattern: opposite corner moves clear five black counters" },
     { "name": "02", "note": "already all black: no moves" },
     { "name": "03", "note": "the classic cross pattern, one move" },
     { "name": "04", "note": "an empty pattern and an odd board: impossible" },
