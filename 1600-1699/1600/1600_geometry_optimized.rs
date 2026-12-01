@@ -5,8 +5,6 @@ const DIM: usize = 3;
 const COMPONENTS: usize = 2 * DIM;
 const LIMB_DIGITS: usize = 9;
 const BASE: i64 = 1_000_000_000;
-const RATIO_LIMBS: usize = 3;
-const OUTPUT_PRECISION: usize = 3;
 // Coordinate differences are at most 10^9. The quadratic coefficients
 // have magnitude at most 3 * 10^18, so the discriminant fits in i128.
 const FIXED_LIMIT: i64 = 500_000_000;
@@ -90,24 +88,6 @@ impl Integer {
         Self::new(result, self.negative != other.negative)
     }
 
-    fn leading(&self) -> (f64, i32) {
-        let start = self.limbs.len().saturating_sub(RATIO_LIMBS);
-        let value = self.limbs[start..]
-            .iter()
-            .rev()
-            .fold(0.0, |acc, digit| acc * BASE as f64 + *digit as f64);
-        (value, start as i32)
-    }
-
-    fn absolute_ratio(&self, denominator: &Self) -> f64 {
-        if self.is_zero() {
-            return 0.0;
-        }
-        let (a, i) = self.leading();
-        let (b, j) = denominator.leading();
-        a / b * (BASE as f64).powi(i - j)
-    }
-
     fn fixed(&self) -> Option<i128> {
         if self.limbs.len() > 1 {
             return None;
@@ -118,6 +98,120 @@ impl Integer {
         }
         Some(i128::from(if self.negative { -value } else { value }))
     }
+}
+
+const MILLISECONDS: i128 = 1000;
+
+#[derive(Clone)]
+struct Root {
+    a: Integer,
+    b: Integer,
+    c: Integer,
+}
+
+fn integer(value: i128) -> Integer {
+    let mut magnitude = value.unsigned_abs();
+    let mut limbs = Vec::new();
+    while magnitude != 0 {
+        limbs.push((magnitude % BASE as u128) as i64);
+        magnitude /= BASE as u128;
+    }
+    Integer::new(limbs, value < 0)
+}
+
+fn sign(value: &Integer) -> i32 {
+    if value.is_zero() {
+        0
+    } else if value.negative {
+        -1
+    } else {
+        1
+    }
+}
+
+fn half(value: Integer) -> Integer {
+    let mut limbs = value.limbs;
+    let mut carry = 0;
+    for digit in limbs.iter_mut().rev() {
+        let current = carry * BASE + *digit;
+        *digit = current / 2;
+        carry = current % 2;
+    }
+    Integer::new(limbs, false)
+}
+
+fn compare_rational(root: &Root, numerator: &Integer, denominator: &Integer) -> i32 {
+    if numerator.negative {
+        return 1;
+    }
+    let vertex = root.a.mul(numerator).add(&root.b.mul(denominator));
+    if !vertex.negative {
+        let disc = root.b.mul(&root.b).sub(&root.a.mul(&root.c));
+        return if vertex.is_zero() && disc.is_zero() {
+            0
+        } else {
+            -1
+        };
+    }
+    sign(
+        &root
+            .a
+            .mul(numerator)
+            .add(&root.b.add(&root.b).mul(denominator))
+            .mul(numerator)
+            .add(&root.c.mul(denominator).mul(denominator)),
+    )
+}
+
+fn compare_roots(left: &Root, right: &Root) -> i32 {
+    if compare_rational(right, &Integer::default().sub(&left.b), &left.a) > 0 {
+        return -1;
+    }
+    let slope = left.b.mul(&right.a).sub(&left.a.mul(&right.b));
+    let slope = slope.add(&slope);
+    let intercept = left.c.mul(&right.a).sub(&left.a.mul(&right.c));
+    if slope.is_zero() {
+        return sign(&intercept);
+    }
+    if slope.negative {
+        -compare_rational(right, &intercept, &Integer::default().sub(&slope))
+    } else {
+        compare_rational(right, &Integer::default().sub(&intercept), &slope)
+    }
+}
+
+fn floor_time(root: &Root, scale: i128) -> Integer {
+    let one = integer(1);
+    let denominator = integer(scale);
+    let mut low = Integer::default();
+    let mut high = one.clone();
+    while compare_rational(root, &high, &denominator) >= 0 {
+        low = high.clone();
+        high = high.add(&high);
+    }
+    while sign(&high.sub(&low).sub(&one)) > 0 {
+        let middle = half(low.add(&high));
+        if compare_rational(root, &middle, &denominator) >= 0 {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    low
+}
+
+fn time_text(root: &Root) -> String {
+    // Exact half-up rounding does not lose decimals at an enormous time.
+    let ticks = half(floor_time(root, 2 * MILLISECONDS).add(&integer(1)));
+    let mut text = ticks.limbs.last().unwrap_or(&0).to_string();
+    for digit in ticks.limbs.iter().rev().skip(1) {
+        text.push_str(&format!("{digit:0LIMB_DIGITS$}"));
+    }
+    if text.len() < 4 {
+        text = format!("{text:0>4}");
+    }
+    text.insert(text.len() - 3, '.');
+    text
 }
 
 struct Decimal {
@@ -170,7 +264,7 @@ impl Decimal {
     }
 }
 
-fn arrival(a: &[Integer; COMPONENTS], b: &[Integer; COMPONENTS], limit: &Integer) -> Option<f64> {
+fn arrival(a: &[Integer; COMPONENTS], b: &[Integer; COMPONENTS], limit: &Integer) -> Option<Root> {
     let (mut projection, mut speed) = (Integer::default(), Integer::default());
     let mut gap = Integer::default().sub(limit);
     for k in 0..DIM {
@@ -188,12 +282,15 @@ fn arrival(a: &[Integer; COMPONENTS], b: &[Integer; COMPONENTS], limit: &Integer
     if discriminant.negative {
         return None;
     }
-    // With the sign settled exactly, the stable smaller root needs only ratios.
-    let root = discriminant.absolute_ratio(&square).sqrt();
-    Some(gap.absolute_ratio(&projection) / (1.0 + root))
+    // Keep the normalized smaller root exact for ordering and final rounding.
+    Some(Root {
+        a: speed,
+        b: projection,
+        c: gap,
+    })
 }
 
-fn fixed_arrival(a: &[i128; COMPONENTS], b: &[i128; COMPONENTS], limit: i128) -> Option<f64> {
+fn fixed_arrival(a: &[i128; COMPONENTS], b: &[i128; COMPONENTS], limit: i128) -> Option<Root> {
     let (mut projection, mut speed, mut gap) = (0, 0, -limit);
     for k in 0..DIM {
         let p = b[k] - a[k];
@@ -206,24 +303,32 @@ fn fixed_arrival(a: &[i128; COMPONENTS], b: &[i128; COMPONENTS], limit: i128) ->
     if projection >= 0 || discriminant < 0 {
         return None;
     }
-    Some(gap as f64 / (-projection as f64 + (discriminant as f64).sqrt()))
+    // Bounded i128 settles the sign; widened coefficients keep root ordering exact.
+    Some(Root {
+        a: integer(speed),
+        b: integer(projection),
+        c: integer(gap),
+    })
 }
 
-fn search<T>(objects: &[T], collision: impl Fn(&T, &T) -> Option<f64>) {
-    let mut best = f64::INFINITY;
+fn search<T>(objects: &[T], collision: impl Fn(&T, &T) -> Option<Root>) {
+    let mut best: Option<Root> = None;
     let mut pair = None;
     for (i, a) in objects.iter().enumerate() {
         for (j, b) in objects.iter().enumerate().skip(i + 1) {
             if let Some(time) = collision(a, b) {
-                if time < best {
-                    best = time;
+                if best
+                    .as_ref()
+                    .map_or(true, |value| compare_roots(&time, value) < 0)
+                {
+                    best = Some(time);
                     pair = Some((i + 1, j + 1));
                 }
             }
         }
     }
     match pair {
-        Some((a, b)) => println!("ALARM!\n{best:.OUTPUT_PRECISION$} {a} {b}"),
+        Some((a, b)) => println!("ALARM!\n{} {a} {b}", time_text(best.as_ref().unwrap())),
         None => println!("OK"),
     }
 }

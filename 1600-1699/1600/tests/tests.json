@@ -2,24 +2,116 @@
   "judging": "checker",
   "reference": "1600_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
-    { "name": "02", "note": "two objects flying apart" },
-    { "name": "03", "note": "two objects with the same velocity" },
-    { "name": "04", "note": "a pass at exactly distance d: the touch counts" },
-    { "name": "05", "note": "three objects, only one pair ever meets" },
-    { "name": "06", "note": "head-on along the x axis from opposite coordinate limits" },
-    { "name": "07", "note": "a tiny relative speed: almost a million seconds" },
-    { "name": "08", "note": "four objects converging: four pairs tie, any of them is accepted" },
-    { "name": "gen1", "generator": "1 1", "note": "a random fleet of 500 objects" },
-    { "name": "gen2", "generator": "2 2", "note": "outward flight from the centre by 500 objects" },
-    { "name": "gen3", "generator": "3 3", "note": "varied headings and speeds with no future alarm" },
-    { "name": "gen4", "generator": "4 4", "note": "a few objects and a large d" },
-    { "name": "gen5", "generator": "5 5", "note": "slow motion among 500 objects" },
-    { "name": "09", "note": "one object at coordinate and speed limits cannot form a pair" },
-    { "name": "10", "note": "approaching paths miss by a z separation just above d" },
-    { "name": "11", "note": "minimum d and an initially safe gap give a positive alarm time rounding to zero" },
-    { "name": "12", "note": "maximum d with three different future alarms requires the earliest entry time" },
-    { "name": "13", "note": "seeded small random fleet whose first alarm is not the initially nearest pair" },
-    { "name": "gen6", "generator": "1600 6", "note": "common drift in a fleet of 500 objects with the only alarm between objects 499 and 500" }
+    {
+      "name": "01",
+      "example": true,
+      "note": "own head-on example: distance 10 decreases by 2 each second until distance 2"
+    },
+    {
+      "name": "02",
+      "note": "two objects flying apart"
+    },
+    {
+      "name": "03",
+      "note": "two objects with the same velocity"
+    },
+    {
+      "name": "04",
+      "note": "a pass at exactly distance d: the touch counts"
+    },
+    {
+      "name": "05",
+      "note": "three objects, only one pair ever meets"
+    },
+    {
+      "name": "06",
+      "note": "head-on along the x axis from opposite coordinate limits"
+    },
+    {
+      "name": "07",
+      "note": "a tiny relative speed: almost a million seconds"
+    },
+    {
+      "name": "08",
+      "note": "four objects converging: four pairs tie, any of them is accepted"
+    },
+    {
+      "name": "gen1",
+      "generator": "1 1",
+      "note": "a random fleet of 500 objects"
+    },
+    {
+      "name": "gen2",
+      "generator": "2 2",
+      "note": "outward flight from the centre by 500 objects"
+    },
+    {
+      "name": "gen3",
+      "generator": "3 3",
+      "note": "varied headings and speeds with no future alarm"
+    },
+    {
+      "name": "gen4",
+      "generator": "4 4",
+      "note": "a few objects and a large d"
+    },
+    {
+      "name": "gen5",
+      "generator": "5 5",
+      "note": "slow motion among 500 objects"
+    },
+    {
+      "name": "09",
+      "note": "one object at coordinate and speed limits cannot form a pair"
+    },
+    {
+      "name": "10",
+      "note": "approaching paths miss by a z separation just above d"
+    },
+    {
+      "name": "11",
+      "note": "minimum d and an initially safe gap give a positive alarm time rounding to zero"
+    },
+    {
+      "name": "12",
+      "note": "maximum d with three different future alarms requires the earliest entry time"
+    },
+    {
+      "name": "13",
+      "note": "seeded small random fleet whose first alarm is not the initially nearest pair"
+    },
+    {
+      "name": "gen6",
+      "generator": "1600 6",
+      "note": "common drift in a fleet of 500 objects with the only alarm between objects 499 and 500"
+    },
+    {
+      "name": "15",
+      "note": "exact decimal near miss: minimum separation 1+1e-40 is strictly greater than d=1"
+    },
+    {
+      "name": "16",
+      "note": "legal 163-character decimal token with trailing zero padding still means ten"
+    },
+    {
+      "name": "17",
+      "note": "entry time9e40 requires exact decimal output"
+    },
+    {
+      "name": "18",
+      "note": "two enormous entry times differ by1second; earliestpair1,3 must not be lost to a float tie"
+    },
+    {
+      "name": "19",
+      "note": "entry time9e200 remains finite and must retain exact millisecond output"
+    },
+    {
+      "name": "20",
+      "note": "70decimal near-tangent true intersection distinguishes exact signs from input rounding"
+    },
+    {
+      "name": "21",
+      "note": "true intersection at speed5e-160: float discriminant -5e-324 must not be certified negative with a zero underflowed error budget"
+    }
   ]
 }

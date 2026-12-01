@@ -13,8 +13,6 @@ constexpr int dimensions = 3;
 constexpr int decimal_base = 10;
 constexpr int limb_digits = 9;
 constexpr std::uint32_t limb_base = 1000000000;
-constexpr std::size_t ratio_limbs = 3;
-constexpr int output_precision = 3;
 
 struct Integer {
     std::vector<std::uint32_t> digits;
@@ -150,23 +148,81 @@ Integer scale(Decimal number, int exponent) {
     return result;
 }
 
-// Take the leading limbs of positive operands. The exact sign tests use all limbs.
-long double ratio(const Integer &a, const Integer &b) {
-    if (a.sign == 0) {
-        return 0;
+// All limbs participate in ordering and final rounding; no leading-limb float ratio.
+constexpr std::uint32_t milliseconds = 1000;
+
+Integer natural(std::uint32_t value) { return value == 0 ? Integer{} : Integer{{value}, 1}; }
+
+Integer half(Integer value) {
+    std::uint64_t carry = 0;
+    for (std::size_t i = value.digits.size(); i-- > 0;) {
+        const std::uint64_t digit = carry * limb_base + value.digits[i];
+        value.digits[i] = digit / 2;
+        carry = digit % 2;
     }
-    const auto leading = [](const Integer &value) {
-        long double sum = 0;
-        const std::size_t end = value.digits.size();
-        const std::size_t first = end - std::min(end, ratio_limbs);
-        for (std::size_t i = end; i-- > first;) {
-            sum = sum * limb_base + value.digits[i];
-        }
-        return std::pair{sum, static_cast<long double>(first)};
-    };
-    const auto [left, left_power] = leading(a);
-    const auto [right, right_power] = leading(b);
-    return left / right * std::pow(static_cast<long double>(limb_base), left_power - right_power);
+    value.normalize(1);
+    return value;
+}
+
+struct Root {
+    Integer a, b, c;
+};
+
+int compare_rational(const Root &root, const Integer &numerator, const Integer &denominator) {
+    if (numerator.sign < 0)
+        return 1;
+    const Integer vertex = root.a * numerator + root.b * denominator;
+    if (vertex.sign >= 0) {
+        const Integer discriminant = root.b * root.b - root.a * root.c;
+        return vertex.sign == 0 && discriminant.sign == 0 ? 0 : -1;
+    }
+    return ((root.a * numerator + (root.b + root.b) * denominator) * numerator +
+            root.c * denominator * denominator)
+        .sign;
+}
+
+int compare_roots(const Root &left, const Root &right) {
+    if (compare_rational(right, Integer{} - left.b, left.a) > 0)
+        return -1;
+    Integer slope = left.b * right.a - left.a * right.b;
+    slope = slope + slope;
+    const Integer intercept = left.c * right.a - left.a * right.c;
+    if (slope.sign == 0)
+        return intercept.sign;
+    return slope.sign > 0 ? compare_rational(right, Integer{} - intercept, slope)
+                          : -compare_rational(right, intercept, Integer{} - slope);
+}
+
+Integer floor_time(const Root &root, std::uint32_t scale) {
+    const Integer one = natural(1), denominator = natural(scale);
+    Integer low, high = one;
+    while (compare_rational(root, high, denominator) >= 0) {
+        low = high;
+        high = high + high;
+    }
+    while (compare_magnitudes(high - low, one) > 0) {
+        const Integer middle = half(low + high);
+        if (compare_rational(root, middle, denominator) >= 0)
+            low = middle;
+        else
+            high = middle;
+    }
+    return low;
+}
+
+std::string time_text(const Root &root) {
+    // Exact half-up rounding at a half millisecond, including enormous times.
+    const Integer value = half(floor_time(root, 2 * milliseconds) + natural(1));
+    std::string text = value.sign == 0 ? "0" : std::to_string(value.digits.back());
+    for (std::size_t i = value.digits.size(); i > 1;) {
+        const std::string chunk = std::to_string(value.digits[--i - 1]);
+        text.append(limb_digits - chunk.size(), '0');
+        text += chunk;
+    }
+    if (text.size() < 4)
+        text.insert(0, 4 - text.size(), '0');
+    text.insert(text.size() - 3, ".");
+    return text;
 }
 
 int main() {
@@ -197,7 +253,7 @@ int main() {
     }
     const Integer radius = scale(distance, exponent);
     const Integer limit = radius * radius;
-    long double best = std::numeric_limits<long double>::infinity();
+    Root best;
     int first = 0, second = 0;
     for (int i = 0; i < count; ++i) {
         for (int j = i + 1; j < count; ++j) {
@@ -215,10 +271,9 @@ int main() {
             const Integer projection_squared = projection * projection;
             const Integer discriminant = projection_squared - speed * gap;
             if (discriminant.sign >= 0) {
-                const long double time = ratio(gap, projection) /
-                                         (1 + std::sqrt(ratio(discriminant, projection_squared)));
-                if (time < best) {
-                    best = time;
+                Root candidate{speed, projection, gap};
+                if (first == 0 || compare_roots(candidate, best) < 0) {
+                    best = std::move(candidate);
                     first = i + 1;
                     second = j + 1;
                 }
@@ -228,8 +283,6 @@ int main() {
     if (first == 0) {
         std::cout << "OK\n";
     } else {
-        std::cout << "ALARM!\n"
-                  << std::fixed << std::setprecision(output_precision) << best << ' ' << first
-                  << ' ' << second << '\n';
+        std::cout << "ALARM!\n" << time_text(best) << ' ' << first << ' ' << second << '\n';
     }
 }

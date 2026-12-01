@@ -3,7 +3,6 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"math"
 	"math/big"
 	"os"
 )
@@ -15,10 +14,84 @@ const (
 
 type object [components]big.Int
 
-func ratio(numerator, denominator *big.Int) float64 {
-	var fraction big.Rat
-	value, _ := fraction.SetFrac(numerator, denominator).Float64()
+const milliseconds = 1000
+
+type root struct {
+	a, b, c big.Int
+}
+
+func newRoot(a, b, c *big.Int) *root {
+	value := new(root)
+	value.a.Set(a)
+	value.b.Set(b)
+	value.c.Set(c)
 	return value
+}
+
+func compareRational(value *root, numerator, denominator *big.Int) int {
+	if numerator.Sign() < 0 {
+		return 1
+	}
+	vertex := new(big.Int).Add(
+		new(big.Int).Mul(&value.a, numerator),
+		new(big.Int).Mul(&value.b, denominator),
+	)
+	if vertex.Sign() >= 0 {
+		disc := new(big.Int).Sub(
+			new(big.Int).Mul(&value.b, &value.b), new(big.Int).Mul(&value.a, &value.c),
+		)
+		if vertex.Sign() == 0 && disc.Sign() == 0 {
+			return 0
+		}
+		return -1
+	}
+	linear := new(big.Int).Add(
+		new(big.Int).Mul(&value.a, numerator),
+		new(big.Int).Mul(new(big.Int).Lsh(&value.b, 1), denominator),
+	)
+	linear.Mul(linear, numerator)
+	square := new(big.Int).Mul(denominator, denominator)
+	return linear.Add(linear, new(big.Int).Mul(&value.c, square)).Sign()
+}
+
+func compareRoots(left, right *root) int {
+	if compareRational(right, new(big.Int).Neg(&left.b), &left.a) > 0 {
+		return -1
+	}
+	slope := new(big.Int).Sub(
+		new(big.Int).Mul(&left.b, &right.a), new(big.Int).Mul(&left.a, &right.b),
+	)
+	slope.Lsh(slope, 1)
+	intercept := new(big.Int).Sub(
+		new(big.Int).Mul(&left.c, &right.a), new(big.Int).Mul(&left.a, &right.c),
+	)
+	if slope.Sign() == 0 {
+		return intercept.Sign()
+	}
+	if slope.Sign() > 0 {
+		return compareRational(right, intercept.Neg(intercept), slope)
+	}
+	return -compareRational(right, intercept, slope.Neg(slope))
+}
+
+func timeText(value *root) string {
+	scale := big.NewInt(2 * milliseconds)
+	disc := new(big.Int).Sub(
+		new(big.Int).Mul(&value.b, &value.b), new(big.Int).Mul(&value.a, &value.c),
+	)
+	radical := new(big.Int).Sqrt(disc.Mul(disc, new(big.Int).Mul(scale, scale)))
+	ticks := new(big.Int).Sub(
+		new(big.Int).Mul(new(big.Int).Neg(&value.b), scale), radical,
+	)
+	ticks.Quo(ticks, &value.a)
+	if compareRational(value, ticks, scale) < 0 {
+		ticks.Sub(ticks, big.NewInt(1))
+	}
+	// Integer half-up rounding preserves decimals even for an enormous time.
+	ticks.Add(ticks, big.NewInt(1)).Rsh(ticks, 1)
+	var remainder big.Int
+	ticks.QuoRem(ticks, big.NewInt(milliseconds), &remainder)
+	return fmt.Sprintf("%s.%03d", ticks.String(), remainder.Int64())
 }
 
 func main() {
@@ -56,7 +129,7 @@ func main() {
 		}
 	}
 
-	best := math.Inf(1)
+	var best *root
 	first, second := 0, 0
 	var position, velocity, term, projection, speed, gap, projectionSquared, discriminant big.Int
 	for i := range objects {
@@ -79,17 +152,16 @@ func main() {
 			if discriminant.Sign() < 0 {
 				continue
 			}
-			// Normalize after the exact sign test and use the stable smaller root.
-			root := math.Sqrt(ratio(&discriminant, &projectionSquared))
-			time := ratio(&gap, projection.Neg(&projection)) / (1 + root)
-			if time < best {
-				best, first, second = time, i+1, j+1
+			// Keep the normalized smaller-root calculation exact through output rounding.
+			candidate := newRoot(&speed, &projection, &gap)
+			if best == nil || compareRoots(candidate, best) < 0 {
+				best, first, second = candidate, i+1, j+1
 			}
 		}
 	}
 	if first == 0 {
 		fmt.Println("OK")
 	} else {
-		fmt.Printf("ALARM!\n%.3f %d %d\n", best, first, second)
+		fmt.Printf("ALARM!\n%s %d %d\n", timeText(best), first, second)
 	}
 }
