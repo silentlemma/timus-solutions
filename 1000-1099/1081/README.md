@@ -24,6 +24,10 @@ The string, or `-1`.
 
 ## Checking
 
+Repository judging compares output token by token; extra whitespace is ignored.
+The binary word must still contain exactly N characters, including leading zeros,
+or be the token -1 for an out-of-range rank.
+
 Compare the N-character binary word, or -1 for an out-of-range rank. The new exact Python source passed 15 repository fixtures under PyPy 3.10. Also 239 exhaustive short binary-string/rank checks. Other retained native variants keep their own saved target-runtime checks and exact Accepted receipts. Compare output according to the problem checker, not by choosing one historical formatting.
 
 ## Examples
@@ -56,11 +60,20 @@ after this one (the 0 does not restrict the next character). If
 `K ≤ count[rest]`, write 0; otherwise subtract `count[rest]` from `K` and
 write 1. If `K > count[N]` from the start, print `-1`. `O(N)`.
 
+Teaching versions use O(N) count words and O(N) answer characters.
+Compact Java uses O(1) count words but still stores its O(N) char answer.
+Compact Python uses O(1) count variables and an O(N)-bit packed answer
+plus its formatted string; this is not O(1) total bit storage. Rust
+optimized uses a fixed 44-cell count array and emits bits directly.
+All are iterative; input/output buffers are counted separately. Counts
+fit signed 32 bits at N<=43, though teaching native versions use wider
+counts and Python integers are unbounded.
+
 Pitfalls:
 
-- `count[43] = 1 134 903 170` is larger than any `K`, so for `N = 43`
-  there is always an answer; the counts are kept in 64-bit integers
-  anyway;
+- count[43] = 1 134 903 170 exceeds every allowed K, so N=43 always
+  has an answer. The largest count fits signed 32 bits; wider teaching
+  integer types are preserved.
 - after a 1 the next character is forced and `K` is not changed;
 - the strings are counted from `K = 1`, the all-zero string.
 
@@ -70,7 +83,14 @@ from a memoised count.
 
 ## Optimized solutions
 
-`1081_dp_optimized.py`. Keep the exact binary-string counting and rank-unranking DP, including rejection of an out-of-range rank. Only binary input and explicit flushed exit change; recurrence, rank subtraction and emitted bits remain unchanged. This is a runtime-overhead revision, not a new asymptotic algorithm. The readable DP is retained.
+`1081_dp_optimized.py`. Replace the count list with two adjacent Fibonacci
+counts and reverse the recurrence while unranking a zero-based residual
+rank. Test the zero-prefix block before subtracting it for a one; the
+next count forces a zero after a one. Pack emitted bits into an integer
+and format exactly N positions, including leading zeros. Binary input
+and flushed os._exit are additional runtime changes. Rejection of an
+out-of-range rank is retained, but storage and control flow differ from
+the readable table/list version. O(N) bounded-word arithmetic steps.
 
 Exact-source CPython 3.12 Accepted #11327009: 0.078 s / 660 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 3/31, memory rank 21/31. Below 1024 KB, strict admission uses time only.
 
@@ -87,11 +107,20 @@ Keep the readable Fibonacci-count table. The compact versions retain only two ad
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1081_dp_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1081_dp_optimized.rs`: the current cached audit has eligible rivals
+and confirms ordinary time-rank admission below 1 MiB. Its memory gain
+over the simple source is a measurement, not an alternative admission gate.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 

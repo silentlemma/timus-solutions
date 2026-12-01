@@ -24,6 +24,10 @@ La cadena, o `-1`.
 
 ## Evaluación
 
+El repositorio compara tokens e ignora espacio adicional. La palabra
+binaria debe tener exactamente N caracteres con ceros iniciales, o ser
+el token -1 si el rango excede el total.
+
 Comparar la cadena binaria de N caracteres, o -1 si el rango no existe. El nuevo código Python exacto pasó 15 pruebas del repositorio con PyPy 3.10. Además 239 comprobaciones exhaustivas de cadenas cortas y rangos. Las otras variantes conservan sus propias pruebas de destino y Accepted exactos. La salida se compara según el verificador del problema.
 
 ## Ejemplos
@@ -56,11 +60,19 @@ posiciones después de esta (el 0 no restringe el siguiente carácter). Si
 `K ≤ count[rest]`, se escribe 0; si no, se resta `count[rest]` a `K` y se
 escribe 1. Si desde el principio `K > count[N]`, se imprime `-1`. `O(N)`.
 
+Las bases usan O(N) palabras de conteo y O(N) caracteres de respuesta.
+Java compacto usa O(1) palabras de conteo pero conserva O(N) caracteres.
+Python compacto usa O(1) variables de conteo y O(N) bits de respuesta
+empaquetada más su cadena; no es O(1) espacio total en bits. Rust
+optimizado usa 44 celdas fijas y emite bits directamente. Son iterativos;
+búferes se cuentan aparte. Con N<=43 el conteo cabe en 32 bits con signo,
+aunque las bases nativas usan tipos más amplios y Python enteros sin límite.
+
 Detalles a tener en cuenta:
 
-- `count[43] = 1 134 903 170` es mayor que cualquier `K`, así que para
-  `N = 43` siempre hay respuesta; aun así los conteos se guardan en
-  enteros de 64 bits;
+- count[43] = 1 134 903 170 supera cualquier K permitido: N=43
+  siempre tiene respuesta. El mayor conteo cabe en 32 bits con signo;
+  se conservan los tipos didácticos más amplios.
 - tras un 1 el siguiente carácter es forzoso y `K` no cambia;
 - las cadenas se cuentan desde `K = 1`, la cadena de solo ceros.
 
@@ -70,7 +82,14 @@ posición de la respuesta con un conteo memorizado.
 
 ## Soluciones optimizadas
 
-`1081_dp_optimized.py`. Conserva el DP exacto de contar cadenas binarias y reconstruir por rango, incluido rechazo fuera de rango. Solo cambia entrada binaria y salida directa tras vaciar; recurrencia, restas y bits no cambian. Revisión de sobrecarga, no nuevo algoritmo asintótico; mantiene la base legible.
+`1081_dp_optimized.py` cambia la lista de conteos por dos Fibonacci
+adyacentes e invierte la recurrencia al reconstruir con rango residual
+desde cero. Prueba el bloque con cero antes de restarlo al elegir uno;
+el siguiente conteo fuerza cero después de uno. Empaqueta los bits en
+un entero y formatea exactamente N posiciones con ceros iniciales.
+Entrada binaria y os._exit tras vaciar son cambios adicionales. Rechaza
+rango excesivo, pero memoria y control difieren de la tabla/lista base.
+O(N) pasos aritméticos de palabra acotada.
 
 Accepted exacto CPython 3.12 #11327009: 0.078 s / 660 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 3/31, memoria 21/31. Por debajo de 1024 KB, admisión estricta solo por tiempo.
 
@@ -87,11 +106,20 @@ Se conserva la tabla clara de Fibonacci. Las variantes compactas retienen dos co
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1081_dp_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1081_dp_optimized.rs`: la caché actual sí tiene rivales elegibles y
+confirma admisión por puesto temporal ordinario bajo 1 MiB. La mejora
+de memoria medida no es un criterio alternativo de admisión.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 
