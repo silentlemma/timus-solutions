@@ -8,6 +8,8 @@ Original problem by Ivan Burmistrov (prepared by Olga Soboleva), from the Ural R
 
 ## Task
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 Every substring of a given word is a spell, and its strength is the
 number of times it occurs in the word, overlaps included. Print a
 strongest spell.
@@ -20,6 +22,10 @@ A nonempty word of at most 50 lowercase Latin letters.
 
 Any strongest spell.
 
+## Checking
+
+The manifest uses a custom checker. Output exactly one nonempty word token that is a substring of the input. The checker counts occurrences at every starting position, including overlaps, and requires the same count as the expected answer. Any tied strongest substring is valid, not only a single letter; leading/trailing whitespace is ignored, extra tokens fail, and there is no numerical tolerance. The checker trusts the reference substring rather than independently proving its optimality. Separate exhaustive substring enumeration checks the reference strength and the programs.
+
 ## Examples
 
 ### Example 1
@@ -27,47 +33,32 @@ Any strongest spell.
 Input:
 
 ```
-tebidohtebidoh
+pqrpqrpqr
 ```
 
 Output:
 
 ```
-tebidoh
+pqr
 ```
 
 ## Solution
 
-Each occurrence of a spell begins with an occurrence of its first
-letter, and different occurrences begin at different places. So no
-spell is stronger than its first letter alone, and a most frequent
-letter is a strongest spell. `O(n)`.
+Each occurrence of a nonempty substring starts at a distinct occurrence of its first letter. Its frequency cannot exceed that letter's frequency, so a most frequent letter attains the maximum over all substrings. Count the 26 letters and return any maximum. Overlaps do not invalidate this injection: `aba` occurs three times in `abababa`, but `a` occurs four times. In our example `pqr` occurs three times, tying `p`, `q` and `r`; it is also a valid strongest answer.
 
-In the example every letter occurs twice, so `t` is as strong as
-`tebidoh`.
-
-Pitfalls:
-
-- occurrences may overlap: `aba` occurs three times in `abababa`, but
-  `a` occurs four times;
-- any strongest spell is accepted, so the tests use a checker.
-
-The checker counts the occurrences of the answer, overlaps included,
-and compares them with the expected answer's. A most frequent letter
-matches an exhaustive search over all substrings on 300 random words.
+Let n≤50 be the word length, A=26 the fixed alphabet, and I the physical input size. The teaching counters take O(n+A) time; table O(n) treats A as constant and compact input as I=O(n). C++/Go store the word plus A counters, O(n+A) storage. Java Scanner retains the word and creates a temporary n-character array in toCharArray(), O(n+A) peak algorithmic storage, in addition to library/runtime buffers. Python Counter builds from a temporary input string and stores at most A entries; most_common(1) selects one maximum, not a full sort. Its O(n+A) storage includes the input, while the counter alone is O(A). Rust retains its whole input String and A counters, O(I+A). Output is one letter plus a newline, constant storage. These payload bounds are not judge RSS predictions.
 
 ## Optimized solutions
 
-`1723_strings_optimized.java`. Keep counting the 26 lowercase letters and returning any most frequent letter, which is also a strongest spell. The entire word has at most fifty letters, so signed byte counters cannot overflow. Update the current maximum during the input scan; write the answer letter and newline as two bytes. No stored word, Scanner or final count scan. O(N) time and 26 byte counters plus constant state; a different equally frequent letter is valid.
+C++ counts letters while reading getchar() and keeps no word: O(I+A) time, O(A) auxiliary storage plus fixed standard I/O buffering. Java similarly scans System.in.read(), updates the maximum online, and outputs two bytes. Its 26 signed byte counters fit because every count≤50<128; O(I+A) time and O(A) storage without Scanner, a stored word or toCharArray(). Python keeps stripped input bytes and calls word.count for all 26 letters: O(I+An) time, O(I+n+A) peak including read/strip bytes, so O(n) for compact input and constant A. It replaces Counter allocation with C-level byte scans, rather than becoming a streaming constant-space algorithm. max preserves the first alphabetical maximum; other versions may choose a different tied letter.
 
-Exact-source Java 1.8 Accepted #11327830: 0.109 s / 308 KB. Saved 2026-11-20 compiler-cohort comparison: time 36/246, memory 1/246. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303774 was 0.14 s / 348 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Paired Accepted evidence is unchanged: C++ #11303504 (0.015 s /352 KB) versus #11303635 (0.015 s /84 KB), 268 KB less and tied displayed time. Java teaching #11303505 (0.125 s /1556 KB) versus exact optimized #11327830 (0.109 s /308 KB), 1248 KB less. Python #11289349 (0.078 s /404 KB) versus #11302183 (0.078 s /392 KB), 12 KB less and tied time. The Java one-tick difference alone is not proof of an algorithmic speedup. Earlier Java run #11303774 (0.14 s /348 KB) is a separate historical pair, not a measurement of the current optimized source. All meaningful teaching files remain.
 
-- `1723_strings_optimized.java`: 0.109 s / 308 KB; retained teaching base `1723_strings.java`: 0.125 s / 1556 KB.
+## Language notes
 
-The optimized C++ solution counts the letters as they are read with
-`getchar`, without storing the string: 84 KB instead of 352 KB.
+C++/Go use ordinary word input; Java teaching uses Scanner and a temporary char array. Python teaching uses Counter, optimized Python byte counting; Rust retains full stdin and trims line endings. Streaming C++/Java ignore nonletter input separators. These choices agree for the legal lowercase word, CRLF or EOF ending; byte indices are safe for ASCII lowercase. A tied answer may be a longer substring, even though every program prints one letter. No duplicate optimized Go/Rust file is needed because their existing teaching sources qualify.
 
-Count occurrences of each lowercase letter with the built-in byte count and keep the first maximum. Accepted submission 11302183 took 0.078 s and used 392 KB. The simple version took 0.078 s and used 404 KB.
+Use the shared [rating criteria](../../RATING_CRITERIA.md), with no separate first-place target. In the cached cohort, C++ both versions compare time alone (<1024 KB), rank 1/186; Python both compare time alone, rank 6/162. Java optimized 308 KB compares only time: rank 36/246≤ceil(15%×246)=37, so it qualifies and has no star. Teaching Java is retained for clarity; rank 143/246 time and 117/246 memory does not qualify, and the optimized file covers the language. Go has four exact-version rivals; third #9156510 (0.031 s /972 KB) gives limits 0.046 s and 1117.80 KB: our 0.031 s /1068 KB passes both. Rust has two exact rivals, uses the second #11261410 (0.031 s /508 KB), and our 228 KB compares time alone against 0.046 s. Every family is covered; measurements and table markers are unchanged.
 
 ## Solutions
 
