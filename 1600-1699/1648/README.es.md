@@ -15,14 +15,15 @@ adelantado, pero guardar uno durante un mes cuesta un lingote de oro. Hay
 que hallar el mayor número de yates que se pueden vender en n meses y el
 menor gasto de almacenaje para vender tantos.
 
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
+
 ## Entrada
 
-n y d (1 ≤ n ≤ 20000, 1 ≤ d ≤ 100000) y luego a₁ … aₙ
-(0 ≤ aᵢ ≤ 100000).
+La primera línea contiene enteros n y d, 1≤n≤20000 y 1≤d≤100000. La segunda da exactamente n enteros a_i, 0≤a_i≤100000, por orden mensual. No hay inventario inicial; lo producido en un mes está disponible para sus compradores al final de ese mes. Quien se marcha no se atiende después.
 
 ## Salida
 
-El mayor número de yates vendidos y el menor oro gastado en almacenaje.
+Imprime dos enteros decimales separados por espacio: ventas totales máximas y después almacenamiento mínimo entre planes con ese total. Un yate que cruza una frontera mensual cuesta un lingote; producir y vender en el mismo mes no cuesta almacenaje.
 
 ## Ejemplos
 
@@ -31,14 +32,14 @@ El mayor número de yates vendidos y el menor oro gastado en almacenaje.
 Entrada:
 
 ```
-3 5
-6 1 7
+4 2
+3 0 5 1
 ```
 
 Salida:
 
 ```
-13 2
+7 2
 ```
 
 ## Solución
@@ -69,28 +70,31 @@ Detalles a tener en cuenta:
 - los compradores agrupados al final obligan a almacenar mucho tiempo
   (pruebas 04, 05), más allá de los enteros de 32 bits (gen3).
 
-Las respuestas coinciden con una implementación aceptada independiente
-en 120 pruebas aleatorias y con una búsqueda exhaustiva en las pequeñas.
+Un oráculo independiente enumera toda decisión de producción y venta:
+2340 entradas pequeñas y 120 aleatorias contra cada main real de Python.
+Los ocho programas intactos también pasan 64 entradas independientes cada
+uno, incluidos cinco casos máximos con respuesta demostrada, y las 13 pruebas
+actuales del repositorio. Verifican corrección, no nuevos tiempos del juez.
+
+El vector de ventas también minimiza costo entre planes de ventas máximas. Si se rechaza a un comprador anterior pese a existir capacidad disponible hasta entonces, traslada una venta posterior a ese comprador (o añádela si no desplaza ninguna), usando un hueco de producción anterior disponible. No disminuyen las ventas ni aumenta la espera. Repetir da el voraz hacia delante. Fijadas las ventas, el arrastre inverso es el mínimo inventario que debe cruzar la siguiente frontera, porque después solo se producen d unidades por mes. Producir lo más tarde posible alcanza todas esas cotas. La capacidad ociosa no obliga a construir yates sin vender. Costo≤d·n·(n−1)/2 < 2·10^13: bastan enteros con signo de 64 bits y 32 bytes de salida final; ventas≤2·10^9.
+
+## Evaluación
+
+El repositorio usa `judging: tokens`: exactamente dos tokens enteros en el orden indicado, con escritura decimal exacta. Ignora blancos; rechaza campos invertidos, tokens extra/ausentes, ceros iniciales y punto decimal. El oráculo independiente pequeño enumera toda producción y venta mensual permitida, guarda el costo mínimo por estado (inventario,ventas acumuladas) y al final maximiza ventas antes de minimizar costo. No usa ninguna recurrencia voraz. La muestra publicada anterior queda en 07; 08 obliga a inventarios 2,4,6 en tres fronteras y costo 12. Los generadores cubren n máximo y costos mayores que 32 bits.
 
 ## Soluciones optimizadas
 
-`1648_greedy_optimized.cpp`. Mismo voraz de dos pasadas en coordenadas de déficit. Ventas acumuladas máximas S_i dan B_i=i·d−S_i=max(0,B_(i−1)+d−a_i). Ventas totales N·d−B_N. Inventario tras mes i es B_i−min(B_j,j≥i); suma mediante mínimos sufijos hacia atrás. Un arreglo int sustituye representación de ventas; costo en 64 bits y misma E/S. O(N) tiempo/espacio. Simplificación algebraica del mismo voraz, sin relajar objetivo.
+C++ `1648_greedy_optimized.cpp` guarda capacidad acumulada no usada `B_i=i*d-S_i`, no existencias físicas; `B_i=max(0,B_(i-1)+d-a_i)`. El inventario necesario tras mes i es `B_i-min(B_j,j>=i)`; sumar diferencias con mínimos sufijos da costo mínimo. Incluir j=i asegura no negatividad; el último mes aporta cero. El arreglo fijo de 20000 int contiene 80000 bytes de elementos; entrada de 16384 bytes más centinela, salida de 128 bytes y veinte de dígitos. Déficit más capacidad cabe en 32 bits con signo; costo usa 64. Mismo objetivo y voraz lineal, otras coordenadas. #11327771: 0,015 s / 168 KB. Los puestos 1/35 en ambas métricas del 20 de noviembre de 2026 son históricos; no existe objetivo actual distinto para C++. El anterior #11310644, 0,031 s / 208 KB, es otro par histórico.
 
-Accepted exacto G++ 13.2 x64 #11327771: 0.015 s / 168 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/35, memoria 1/35. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Cumple también la meta propia de C++ en ambas, sin asterisco. El registro optimizado documentado antes #11310644 era 0.031 s / 208 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Go `1648_greedy_optimized.go` mantiene ventas mensuales con arreglo fijo de 20000 int32, entrada de 4096 bytes y salida de 32. Ventas/capacidad acumuladas≤2000000000 y ventas más una demanda≤2000100000, bajo el límite int32. Arrastre inverso y costo son int64. #11311107: 0,031 s / 876 KB, frente al didáctico #11288507: 0,062 s / 1584 KB.
 
-- `1648_greedy_optimized.cpp`: 0.015 s / 168 KB; base didáctica conservada `1648_greedy.cpp`: 0.031 s / 360 KB.
+Ambos Python actuales leen y dividen toda la entrada en bytes. El didáctico materializa todos los enteros más un corte de compradores; `1648_greedy_implementation_optimized.py` retiene iterador de tokens en bytes y convierte un entero cada vez, sin esas listas. Usa comparaciones explícitas en vez de min/max. El antiguo auxiliar de flujo `words()` sigue presente, pero main no lo llama y no limita el almacenamiento de esta entrada. Ambos guardan ventas y dos pasadas voraces. La ruta independiente optimizada vacía stdout/stderr antes de os._exit(0), tras la respuesta completa, sin cambiar objetivo matemático. #11329019 exacto: 0,093 s / 2692 KB; didáctico #11328284: 0,109 s / 2968 KB. La comparación con generadores de flujo se refería a una revisión anterior, no al sencillo actual.
 
-Descripción y mediciones históricas de la revisión anterior: C++ y Go guardan solo el vector de ventas. La pasada hacia delante lee la demanda mensual y limita inmediatamente las ventas acumuladas por la producción acumulada. La pasada hacia atrás retrasa la producción todo lo posible y suma las existencias que cruzan cada límite mensual. Las ventas usan enteros de 32 bits y el almacenamiento total usa 64 bits. Go usa un vector fijo de ventas y entrada y salida directa de bytes.
+## Notas por lenguaje
 
-Las implementaciones base aceptadas [1648_greedy.java](1648_greedy.java), [1648_greedy.py](1648_greedy.py), [1648_greedy.rs](1648_greedy.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+C++/Go/Java didácticos guardan n ventas en elementos de 64 bits, con entrada stdio/bufio o BufferedReader/StreamTokenizer. Rust retiene String de entrada, vector i64 analizado y ventas. Python sencillo guarda enteros completos, corte de referencias de compradores y ventas; el optimizado aún retiene tokens de bytes, no tiene espacio constante. Versiones dinámicas: O(n) almacenamiento numérico más O(I) para entrada retenida de I bytes; C++/Go fijos reservan MAX_MONTHS=20000 incluso para un mes. O(n) operaciones numéricas más O(I) análisis es óptimo en orden para inspeccionar toda demanda.
 
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1648_greedy_implementation_optimized.py`. Se analizan todos los números con split/map sobre bytes, sustituyendo generadores anidados. Se intercambia almacenamiento de toda la entrada por menos sobrecarga del intérprete; no cambian las dos pasadas voraces. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
-
-Accepted #11329019 (Python 3.12 x64): **0.093 s / 2692 KB**. Comparación archivada: `1648_greedy.py` (Python 3.12 x64) — 0.109 s / 2968 KB (#11328284).
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md): solo tiempo estrictamente bajo 1024 KB, ambas métricas en otro caso; referencia y tick sustituyen puestos para muestra pequeña del compilador exacto. La caché actual admite C++ optimizado, ambos Go, Java, ambos Python y Rust. C++ didáctico se conserva por claridad/corrección pese a su puesto temporal más lento. Python tiene seis rivales exactos: tercero #11243152, 0,093 s / 4260 KB; límite temporal 0,109 s incluido un tick, memoria 4899 KB. Pasan ambos pares. Rust tiene un rival #10811215 a 0,015 s; sus 0,031 s pasan un tick, sin comparar memoria. No necesita igualar el tick del primero. Las viejas descripciones de diez primeros/15% en ambas métricas no dan admisión actual. Se conservan bases útiles, ocho fuentes exactas y todos los pares Accepted/compilador/tiempo/memoria; una base admitida no necesita copia rápida idéntica.
 
 ## Soluciones
 

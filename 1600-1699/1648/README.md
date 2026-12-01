@@ -15,14 +15,15 @@ but keeping one for a month costs one gold bar. Find the largest number
 of yachts that can be sold in n months, and the least storage cost for
 selling that many.
 
+Time limit: 1 second. Memory limit: 64 MB.
+
 ## Input
 
-n and d (1 ≤ n ≤ 20000, 1 ≤ d ≤ 100000), then a₁ … aₙ
-(0 ≤ aᵢ ≤ 100000).
+The first line contains integers n and d, 1≤n≤20000 and 1≤d≤100000. The second contains exactly n integers a_i, 0≤a_i≤100000, in month order. Initially no yachts are stored; production in a month is available for that month's end-of-month buyers. Unsatisfied buyers cannot be served later.
 
 ## Output
 
-The most yachts sold and the least gold spent on storage.
+Print two space-separated decimal integers: maximum total sales, then minimum storage cost among schedules attaining that sales total. One yacht crossing one month boundary costs one gold bar; production and sale in the same month incur no storage cost.
 
 ## Examples
 
@@ -31,14 +32,14 @@ The most yachts sold and the least gold spent on storage.
 Input:
 
 ```
-3 5
-6 1 7
+4 2
+3 0 5 1
 ```
 
 Output:
 
 ```
-13 2
+7 2
 ```
 
 ## Solution
@@ -66,28 +67,31 @@ Pitfalls:
 - buyers bunched at the end force long storage (tests 04, 05), past
   32-bit integers (gen3).
 
-The answers match an independent accepted implementation on 120 random
-tests and an exhaustive search on small ones.
+An independent exhaustive schedule oracle checks every production and sales
+choice on 2340 small inputs plus 120 random inputs against each actual Python
+main. All eight unmodified programs also pass 64 independent process inputs
+each, including five maximum-size cases with proved answers, and all 13 current
+repository fixtures. These are correctness checks, not new judge timings.
+
+The sales vector also minimizes cost among all maximum-sales plans. If a plan leaves an earlier buyer unserved despite sufficient production capacity up to then, move a later sale to that buyer (or add it if none is displaced), using an available earlier production slot. This never decreases total sales or increases holding time. Repeating gives the forward greedy sales. For these sales, the backward carry is the minimum number of units that must already exist across the next month boundary, since later production is capped by d. Building those units as late as possible attains every boundary lower bound. Unused capacity need not produce unsold yachts. Storage is bounded by d·n·(n−1)/2 < 2·10^13, so signed 64-bit arithmetic and a 32-byte final output buffer suffice; total sales are at most 2·10^9.
+
+## Checking
+
+The repository uses `judging: tokens`: exactly two integer tokens in the stated order, matching the expected decimal spelling. Whitespace layout is ignored; swapped fields, extra/missing tokens, leading zeros and decimal-point notation fail. The local small-instance oracle enumerates every allowed monthly production quantity and sales choice, retains the minimum cost for each (inventory,total sales) state, and finally maximizes sales before minimizing cost. It does not use either greedy recurrence. The former published sample remains test 07; test 08 forces inventory 2,4,6 across three boundaries and cost 12. Generator cases cover maximum n and storage beyond 32 bits.
 
 ## Optimized solutions
 
-`1648_greedy_optimized.cpp`. Keep the same two-pass greedy in deficit coordinates. If S_i is maximum cumulative sales by month i, B_i=i·d−S_i obeys B_i=max(0,B_(i−1)+d−a_i). Total sales are N·d−B_N. Inventory needed after month i is B_i−min(B_j,j≥i); sum these by a backward suffix-minimum scan. One int array replaces the sales representation, with 64-bit total storage cost and unchanged sentinel input/raw output. O(N) time and O(N) array storage. This is an algebraic simplification of the same greedy, not a relaxed objective.
+C++ `1648_greedy_optimized.cpp` stores unused cumulative production capacity `B_i=i*d-S_i`, not physical stock. Its recurrence is `B_i=max(0,B_(i-1)+d-a_i)`. Required inventory after month i is `B_i-min(B_j,j>=i)`; summing these differences in a suffix-minimum scan gives minimum cost. Including j=i makes it nonnegative, and the final month contributes zero. The fixed 20000-element int array has 80000 bytes of element payload. Input uses a 16384-byte block plus sentinel; output uses 128 bytes and 20 digit bytes. Intermediate deficits plus capacity fit signed 32 bits; storage uses 64 bits. Same linear greedy objective, different coordinates. #11327771 is 0.015 s / 168 KB. Saved 20 November 2026 ranks 1/35 in both metrics are historical; there is no separate current C++ target. The earlier #11310644 at 0.031 s / 208 KB is another historical measurement pair.
 
-Exact-source G++ 13.2 x64 Accepted #11327771: 0.015 s / 168 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/35, memory 1/35. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The separate C++ target also passes in both metrics; no asterisk. The previously documented optimized run #11310644 was 0.031 s / 208 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Go `1648_greedy_optimized.go` retains the per-month sales algorithm in a fixed 20000-element int32 array, 4096-byte input and 32-byte output buffers. Cumulative sales/capacity are at most 2000000000, and total plus one demand is at most 2000100000, safely below the int32 limit. Backward carry and summed cost use int64. #11311107 is 0.031 s / 876 KB versus teaching #11288507 at 0.062 s / 1584 KB.
 
-- `1648_greedy_optimized.cpp`: 0.015 s / 168 KB; retained teaching base `1648_greedy.cpp`: 0.031 s / 360 KB.
+Both current Python files already read and split the complete byte input. The teaching file materializes all integers plus a buyers slice; `1648_greedy_implementation_optimized.py` instead retains the byte-token iterator and converts one integer at a time, without those integer/buyer lists. It uses explicit comparisons rather than min/max in the loops. The old `words()` streaming helper is still present but is not called by main; it does not bound this program's input storage. Both versions keep a sales list and two greedy passes. The optimized standalone path flushes stdout/stderr before os._exit(0), after the complete answer. It does not change the optimization objective. Exact-source #11329019 is 0.093 s / 2692 KB; teaching #11328284 is 0.109 s / 2968 KB. The old streaming-generator comparison described a prior revision, not the current simple source.
 
-Historical previous-revision description and measurements: C++ and Go keep only the sales array. The forward pass reads each month's demand and immediately caps cumulative sales by cumulative production. The backward pass schedules production as late as possible and adds the carried stock at every month boundary. Sales use 32-bit integers, while total storage uses 64 bits. Go uses a fixed sales array and direct byte input and output.
+## Language notes
 
-The accepted base implementations [1648_greedy.java](1648_greedy.java), [1648_greedy.py](1648_greedy.py), [1648_greedy.rs](1648_greedy.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Teaching C++/Go/Java store n sales in 64-bit elements, with stdio/bufio or BufferedReader/StreamTokenizer input. Rust retains the input String, parsed i64 vector and sales vector. Python teaching storage includes the integer input list, buyers reference slice and sales list; optimized Python still retains split byte tokens, so its memory is not constant. Dynamic versions use O(n) numerical storage plus O(I) for any retained raw input of I bytes; the fixed C++/Go alternatives allocate for MAX_MONTHS=20000 even on a one-month input. Work is O(n) numerical operations plus O(I) input parsing, asymptotically optimal to inspect every demand.
 
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1648_greedy_implementation_optimized.py`. Parse all numeric tokens with the built-in bytes split/map path instead of nested streaming generators. This trades full-input storage for less interpreter overhead; the two greedy passes are unchanged. The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
-
-Accepted #11329019 (Python 3.12 x64): **0.093 s / 2692 KB**. Archived comparison: `1648_greedy.py` (Python 3.12 x64) — 0.109 s / 2968 KB (#11328284).
+Use the shared [rating criteria](../../RATING_CRITERIA.md) for every family: time only strictly below 1024 KB, otherwise both metrics; exact-compiler small-cohort reference and timer-tick rules override ranks where applicable. The current cached audit confirms optimized C++, both Go versions, Java, both Python versions and Rust. The teaching C++ is retained for correctness/clarity despite its slower rank. Python has six exact-version rivals and selects their third result #11243152, 0.093 s / 4260 KB: the time limit is 0.109 s including the one-tick allowance, memory limit 4899 KB. Both current Python pairs pass. Rust has one exact-version rival #10811215 at 0.015 s; its 0.031 s time passes the one-tick allowance, with memory excluded. Thus Rust does not need to match the first-place tick. Historical blanket top-ten/top-15%-both-metrics descriptions are not current admission grounds. Meaningful bases, all eight exact sources and every paired Accepted/compiler/time/memory table entry are preserved; qualifying bases need no duplicate fast file.
 
 ## Solutions
 
