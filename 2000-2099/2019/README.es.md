@@ -38,17 +38,17 @@ existe emparejamiento. Se acepta cualquier emparejamiento válido.
 ## Ejemplos
 
 ```
-2
-AbBa
+3
+cCBaAb
 ```
 
 ```
-2 1
+1 3 2
 ```
 
 ```
 2
-AbaB
+abAB
 ```
 
 ```
@@ -57,7 +57,7 @@ Impossible
 
 ```
 1
-Ab
+Cd
 ```
 
 ```
@@ -97,10 +97,7 @@ Un residuo no vacío demuestra imposibilidad. Si se vacía, las parejas
 registradas son anidadas o separadas, compatibles por tipo y cubren todos
 los extremos una vez, lo que demuestra corrección.
 
-En `AbBa` se cancela primero `bB` y luego `Aa`, dando `2 1`.
-En `AbaB`, las únicas parejas compatibles alternan sus extremos y se cruzan.
-En `Ab` los tipos no coinciden. Tener cantidades equilibradas por tipo
-no basta: `ABab` también es imposible.
+En cCBaAb se empareja cC, después aA y Bb. Las mayúsculas C,B,A tienen IDs 1,2,3 y las minúsculas c,a,b también: los destinos son 1,3,2, con una pareja separada y dos anidadas. En abAB las únicas cuerdas compatibles alternan extremos y se cruzan. En Cd los dos tipos difieren.
 
 Cada extremo se apila como máximo una vez y se retira como máximo una vez.
 Tiempo `O(n)` y espacio `O(n)`, con hasta `2n ≤ 10 000` extremos en la pila.
@@ -122,15 +119,15 @@ Frente a `2019_greedy.java`: tiempo 0.109 s → 0.125 s; memoria 876 KB → 608 
 
 C++ y Go usan la misma regla de cancelación con pila, con vectores separados para letras e índices de 16 bits. C++ lee letra por letra. Go reutiliza la parte ya procesada del búfer de entrada como pila de letras. Una inserción no escribe más allá de la posición actual, de modo que las letras aún sin leer quedan intactas.
 
-Las implementaciones base aceptadas [2019_greedy.java](2019_greedy.java), [2019_greedy.py](2019_greedy.py), [2019_greedy.rs](2019_greedy.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Parejas Accepted identificadas: C++ base #11292657, 0.015 s / 468 KB, frente a optimizado #11310619, 0.015 s / 148 KB: 320 KB menos (68.4%). Go base #11292663, 0.031 s / 1412 KB, frente a optimizado #11310515, 0.031 s / 960 KB: 452 KB menos (32.0%). Los tiempos mostrados coinciden en cada pareja; no prueban aceleración repetible ni otro algoritmo asintótico. Ambos conservan O(n) tiempo y espacio. C++ cambia estructuras dinámicas y palabra completa por arreglos fijos de letras/uint16 y E/S C. Go retiene el búfer Scanner, reutiliza el prefijo procesado y reduce los IDs; debe mantener el invariante de alias indicado arriba. Gestionar explícitamente búferes e índices es el coste de la representación menor. Se conservan las bases.
+
+Las bases aceptadas [2019_greedy.java](2019_greedy.java), [2019_greedy.py](2019_greedy.py) y [2019_greedy.rs](2019_greedy.rs) cubren sus conjuntos rápidos sin copias mediante sus ramas reales. Java #11325565 (0.109 s / 876 KB) cumple la regla ordinaria temporal con puesto guardado 1/76; memoria bajo 1024 KB exenta y fila sencilla sin objetivo de optimización. Python 3.12 x64 #11292667 (0.109 s / 1200 KB) tiene un rival exacto #10614633 (0.125 s / 3196 KB): comparación obligatoria con límites 0.14375 s y 3675.40 KB, ambas métricas exigidas y cumplidas. Rust 1.75 x64 #11292677 (0.046 s / 396 KB) tiene un rival #11042756 (0.062 s / 736 KB), límite temporal 0.078 s, memoria exenta. Go tiene rival exacto #9095193 (0.031 s / 1960 KB), límites 0.046 s / 2254.00 KB: base1412 KB cumple ambos, optimizado960 KB solo necesita tiempo. Los puestos mostrados no sustituyen comparaciones obligatorias de muestra pequeña.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Conserva los algoritmos didácticos. Las filas básicas revalidadas usan sus nuevas métricas e IDs de Accepted de fuente exacta; estas pruebas no cuentan como optimizaciones.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%. La discusión antigua usaba la instantánea del 18 de noviembre de 2026 sin corte por ID o fecha; se conservan separadas las parejas históricas Accepted identificadas. Las bases retienen sus propios IDs y medidas vinculadas a fuentes.
 
-`2019_greedy_optimized.java`: puesto de tiempo 16/76 y de memoria 1/76 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Java optimizado #11325031 (0.125 s / 608 KB) tiene tiempo guardado 16/76 y memoria 1/76. La memoria queda exenta, pero el tiempo incumple diez primeros y el límite del 15% superior, 12, por lo que conserva su marcador. La base más rápida y apta ya cubre Java. Se conserva la pareja medida 0.109 s / 876 KB → 0.125 s / 608 KB: menos memoria y un tick mostrado más de tiempo, sin afirmar desaceleración causal estable. La base C++ tiempo 1/34 también cumple sin necesitar copia.
 
 ## Soluciones
 
@@ -140,7 +137,7 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [2019_greedy.cpp](2019_greedy.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.015 s | 468 KB | 11292657 |
 | [2019_greedy.go](2019_greedy.go) | Go 1.14 x64 | greedy | O(n) | AC | 0.031 s | 1412 KB | 11292663 |
-| [2019_greedy.java](2019_greedy.java) \* | Java 1.8 | greedy | O(n) | AC | 0.109 s | 876 KB | 11325565 |
+| [2019_greedy.java](2019_greedy.java) | Java 1.8 | greedy | O(n) | AC | 0.109 s | 876 KB | 11325565 |
 | [2019_greedy.py](2019_greedy.py) | Python 3.12 x64 | greedy | O(n) | AC | 0.109 s | 1200 KB | 11292667 |
 | [2019_greedy.rs](2019_greedy.rs) | Rust 1.75 x64 | greedy | O(n) | AC | 0.046 s | 396 KB | 11292677 |
 
@@ -152,4 +149,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [2019_greedy_optimized.go](2019_greedy_optimized.go) | Go 1.14 x64 | greedy | O(n) | AC | 0.031 s | 960 KB | 11310515 |
 | [2019_greedy_optimized.java](2019_greedy_optimized.java) \* | Java 1.8 | greedy | O(n) | AC | 0.125 s | 608 KB | 11325031 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted; Java optimizado tiene puesto temporal guardado 16/76, fuera de diez primeros y del límite del 15% superior, 12. Su memoria608 KB queda exenta. Esta implementación distinta puede mejorarse; Java sencillo apto cubre el conjunto rápido.
