@@ -24,6 +24,10 @@ n, n чисел, q, затем q строк `l r x`, где 1 ≤ l ≤ r ≤ n 
 
 Строка ответов.
 
+## Проверка
+
+Локальные тесты используют `judging: tokens`: токены вывода, разделённые пробельными символами, сравниваются с эталонными как строки. Ответ — один токен ровно из q двоичных цифр в порядке запросов. Начальные/конечные пробелы не учитываются; разделение цифр на несколько токенов, лишний токен, другая цифра или длина отклоняются. Числовой нормализации и вещественного допуска нет.
+
 ## Примеры
 
 ### Пример 1
@@ -31,20 +35,22 @@ n, n чисел, q, затем q строк `l r x`, где 1 ≤ l ≤ r ≤ n 
 Ввод:
 
 ```
-5
-1234567 666666 3141593 666666 4343434
-5
-1 5 3141593
-1 5 578202
-2 4 666666
-4 4 7135610
-1 1 1234567
+6
+8 3 8 5 3 9
+7
+1 6 8
+2 2 8
+2 5 3
+4 6 8
+3 3 8
+1 6 10
+6 6 9
 ```
 
 Вывод:
 
 ```
-10101
+1010101
 ```
 
 ## Решение
@@ -52,7 +58,7 @@ n, n чисел, q, затем q строк `l r x`, где 1 ≤ l ≤ r ≤ n 
 Отсортируем пары (число, номер города). Города с числом x тогда идут
 одним блоком, по возрастанию номеров. Для запроса двоичный поиск
 находит первую пару, не меньшую (x, l): ответ «да», если её число равно
-x, а город не больше r. `O((n + q) log n)`.
+x, а город не больше r. `O((n + q) log(n + 1))`.
 
 Подводные камни:
 
@@ -69,7 +75,7 @@ x, а город не больше r. `O((n + q) log n)`.
 сортируется как обычные числа, запрос — это один `lower_bound` для
 `(x << 17) + l` и сравнение с `(x << 17) + r`, а каждый ответ выводится
 через `putchar`, а не собирается в `std::string`:
-{1613_binary_search_optimized.cpp}.
+[1613_binary_search_optimized.cpp](1613_binary_search_optimized.cpp).
 
 Оптимизированное решение на Go разбирает числа побайтно из
 `bufio.Reader` вместо `bufio.Scanner` с буфером на 1 МБ и `strconv.Atoi`
@@ -78,26 +84,26 @@ x, а город не больше r. `O((n + q) log n)`.
 10⁹ < 2³⁰, над 17 битами номера города, так как `n ≤ 69 999 < 2¹⁷`.
 Запрос — это один `sort.Search` для `(x << 17) + l` и сравнение с
 `(x << 17) + r`, а ответы пишутся прямо в `bufio.Writer`:
-{1613_binary_search_optimized.go}.
+[1613_binary_search_optimized.go](1613_binary_search_optimized.go).
 
 Оптимизированное решение на Java разбирает числа вручную из буфера на
 64 КБ вместо `StreamTokenizer` и упаковывает каждую пару в один `long`,
 число пассажиров над 17 битами номера города (`n ≤ 69 999 < 2¹⁷`).
 Сортировке простого массива `long` не нужны ни объект `int[]` на каждый
 город, ни компаратор, а запрос — это один `Arrays.binarySearch` для
-`(x << 17) | l`: {1613_binary_search_optimized.java}.
+`(x << 17) | l`: [1613_binary_search_optimized.java](1613_binary_search_optimized.java).
 
 Оптимизированное решение на Python читает ввод кусками по 8 КБ и
 преобразует токены кусок за куском, а не разбивает весь ввод сразу.
 Каждая пара упакована в одно целое, число пассажиров над 17 битами
 номера города (`n ≤ 69 999 < 2¹⁷`), так что отсортированный список
 хранит простые целые вместо кортежей, а ответы собираются в `bytearray`
-вместо списка строк: {1613_binary_search_optimized.py}.
+вместо списка строк: [1613_binary_search_optimized.py](1613_binary_search_optimized.py).
 
 Оптимизированное решение на Rust разбирает числа вручную из буфера на
 4 КБ, а не читает весь ввод, примерно до 2 МБ, в `String`;
 отсортированные пары и двоичный поиск те же:
-{1613_binary_search_optimized.rs}.
+[1613_binary_search_optimized.rs](1613_binary_search_optimized.rs).
 
 ### Измеренный выигрыш
 
@@ -121,24 +127,34 @@ x, а город не больше r. `O((n + q) log n)`.
 - `1613_binary_search_optimized.rs`: сокращение времени +0.00%;
   сокращение памяти +79.96%; база: `1613_binary_search.rs`.
 
+## Особенности языков
+
+Пусть I — длина исходного входа. Сортировка требует O(n log(n+1)), запрос — O(log(n+1)), всего с вводом/выводом O(I+(n+q)log(n+1)) времени. При ограниченной длине чисел I=O(n+q); таблица использует O((n+q)log(n+1)), учитывая n=1, когда q запросов и цифр вывода всё равно требуют линейной работы. Отсортированные пары уникальны благодаря разным номерам городов даже при одинаковом числе пассажиров. Поэтому binarySearch Java находит уникальный точный ключ либо позицию вставки lower_bound. Поле города из 17 бит различает все 69999 номеров; 30 бит числа пассажиров дают ключ меньше 2^47, положительный в long Java и помещающийся в uint64.
+
+Учебные C++/Java хранят O(n) пар и O(q) вывода; Java также выделяет int[] для каждого города и рабочую память объектной сортировки. Учебный Go выделяет четыре int-среза по n элементов, q байтов ответа и фиксированный буфер Scanner 1МиБ. Учебный Python хранит все входные токены, n кортежей и q строк ответа, O(I+n+q) памяти; учебный Rust — входной String, n пар и q байтов ответа, тоже O(I+n+q). Рабочая память/стек сортировки входят в оценки. Все учебные версии и содержательные комментарии сохранены.
+
+Компактный Go хранит n ключей uint64 и выводит ответы фиксированным буфером: O(n) числовой памяти плюс буферы и O(log(n+1)) стека сортировки. C++ резервирует фиксированные 69999 ключей, 559992 байта, плюс 4096 байт ввода и стек независимо от n; массива ответа на q нет. Быстрая Java держит n long, q char и копию выходного String, плюс буфер 64КиБ: O(n+q). Быстрый Python держит n упакованных целых, q байтов ответа, блок 8192 байта и ограниченные незавершённый токен/токены блока; временная память сортировки и копии вывода остаются O(n+q). Весь вход не сохраняется даже при одной длинной строке. Быстрый Rust по-прежнему использует n пар (u32,u32), q байтов ответа и блок 4096 байт: O(n+q), без полного входного String.
+
+По текущему кэшу все оптимизированные строки проходят, как и учебные Go, Java, Rust. C++ и Python закрываются быстрыми альтернативами. Действуют общие [рейтинговые критерии](../../RATING_CRITERIA.md): при памяти строго меньше 1024КБ учитывается только время. Выигрыши выше — парные исторические наблюдения Accepted, а не отдельный допуск за 30% улучшения. Все исходники и пары компилятор/Accepted/время/память сохранены.
+
 ## Решения
 
 ### Простые
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1613_binary_search.cpp](1613_binary_search.cpp) | G++ 13.2 x64 | binary_search | O((n + q) log n) | AC | 0.171 s | 748 KB | 11288259 |
-| [1613_binary_search.go](1613_binary_search.go) | Go 1.14 x64 | binary_search | O((n + q) log n) | AC | 0.062 s | 5876 KB | 11288261 |
-| [1613_binary_search.java](1613_binary_search.java) | Java 1.8 | binary_search | O((n + q) log n) | AC | 0.156 s | 3388 KB | 11304478 |
-| [1613_binary_search.py](1613_binary_search.py) | Python 3.12 x64 | binary_search | O((n + q) log n) | AC | 0.343 s | 26612 KB | 11288262 |
-| [1613_binary_search.rs](1613_binary_search.rs) | Rust 1.75 x64 | binary_search | O((n + q) log n) | AC | 0.062 s | 3692 KB | 11288265 |
+| [1613_binary_search.cpp](1613_binary_search.cpp) | G++ 13.2 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.171 s | 748 KB | 11288259 |
+| [1613_binary_search.go](1613_binary_search.go) | Go 1.14 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.062 s | 5876 KB | 11288261 |
+| [1613_binary_search.java](1613_binary_search.java) | Java 1.8 | binary_search | O((n + q) log(n + 1)) | AC | 0.156 s | 3388 KB | 11304478 |
+| [1613_binary_search.py](1613_binary_search.py) | Python 3.12 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.343 s | 26612 KB | 11288262 |
+| [1613_binary_search.rs](1613_binary_search.rs) | Rust 1.75 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.062 s | 3692 KB | 11288265 |
 
 ### Оптимизированные
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1613_binary_search_optimized.cpp](1613_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O((n + q) log n) | AC | 0.031 s | 612 KB | 11304474 |
-| [1613_binary_search_optimized.go](1613_binary_search_optimized.go) | Go 1.14 x64 | binary_search | O((n + q) log n) | AC | 0.046 s | 1500 KB | 11304475 |
-| [1613_binary_search_optimized.java](1613_binary_search_optimized.java) | Java 1.8 | binary_search | O((n + q) log n) | AC | 0.109 s | 1856 KB | 11304479 |
-| [1613_binary_search_optimized.py](1613_binary_search_optimized.py) | Python 3.12 x64 | binary_search | O((n + q) log n) | AC | 0.234 s | 4344 KB | 11304476 |
-| [1613_binary_search_optimized.rs](1613_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O((n + q) log n) | AC | 0.062 s | 740 KB | 11304477 |
+| [1613_binary_search_optimized.cpp](1613_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.031 s | 612 KB | 11304474 |
+| [1613_binary_search_optimized.go](1613_binary_search_optimized.go) | Go 1.14 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.046 s | 1500 KB | 11304475 |
+| [1613_binary_search_optimized.java](1613_binary_search_optimized.java) | Java 1.8 | binary_search | O((n + q) log(n + 1)) | AC | 0.109 s | 1856 KB | 11304479 |
+| [1613_binary_search_optimized.py](1613_binary_search_optimized.py) | Python 3.12 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.234 s | 4344 KB | 11304476 |
+| [1613_binary_search_optimized.rs](1613_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.062 s | 740 KB | 11304477 |

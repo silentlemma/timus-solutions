@@ -3,7 +3,8 @@ Mode 1 draws counts from a few values, mode 2 from all values up to
 10^9 - 1 with queries asking for counts that exist somewhere, mode 3
 gives every city the same count, mode 4 is a small test. Mode 5 uses
 24 random cities with counts 1 through 8 and asks every interval about
-each count 1 through 10, in shuffled query order."""
+each count 1 through 10, in shuffled query order. Mode 6 uses one city
+with 69999 alternating matching and nonmatching queries."""
 
 import random
 import sys
@@ -16,6 +17,14 @@ FEW = 30
 def main():
     seed, mode = (int(x) for x in sys.argv[1:3])
     rng = random.Random(seed)
+    if mode == 6:
+        # One city, but the maximum number of alternating hit/miss queries.
+        print(1)
+        print(TOP)
+        print(MOST)
+        for index in range(MOST):
+            print(1, 1, TOP - index % 2)
+        return
     if mode == 5:
         n = 24
         counts = [rng.randint(1, 8) for _ in range(n)]
