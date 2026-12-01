@@ -12,6 +12,8 @@ The complexity of a number is the number of its divisors. For each
 given n, find the most complex number from 1 to n, the smallest one if
 several tie, and its complexity.
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 ## Input
 
 t (1 ≤ t ≤ 100), then t numbers n (1 ≤ n ≤ 10¹⁸).
@@ -22,7 +24,7 @@ For each n, the number and its number of divisors.
 
 ## Checking
 
-Compare output tokens; extra whitespace does not matter.
+Compare exactly 2T tokens: each selected number and its divisor count, in query order. Whitespace is ignored; integer spelling and token count must match. There is no numerical tolerance or alternative tied answer: the smallest number is required.
 
 ## Examples
 
@@ -31,22 +33,24 @@ Compare output tokens; extra whitespace does not matter.
 Input:
 
 ```
-5
-1
-10
-100
-1000
-10000
+6
+2
+15
+50
+500
+5000
+50000
 ```
 
 Output:
 
 ```
-1 1
-6 4
-60 12
-840 32
-7560 64
+2 2
+12 6
+48 10
+360 24
+2520 48
+45360 100
 ```
 
 ## Solution
@@ -56,14 +60,17 @@ depends only on the exponents. Putting the largest exponents on the
 smallest primes gives the smallest number with those exponents, so the
 answer is always of the form 2^a · 3^b · 5^c · … with
 a ≥ b ≥ c ≥ … on consecutive primes. There are only a few tens of
-thousands of such numbers up to 10¹⁸, and the primes needed stop
-before 53, since 2 · 3 · … · 53 is already above 10¹⁸.
+thousands of such numbers up to 10¹⁸, and positive exponents can use only the first 15 primes, through 47. Their product is 614889782588491410≤10¹⁸; multiplying by the next prime 53 gives 32589158477190044730>10¹⁸. The source arrays include 53, but the multiplication guard never admits it.
 
 List them all by a search over the exponents, sort them, and walk up
 keeping the best so far: a number replaces the best only with strictly
 more divisors, which keeps the smallest on ties. Each query is then a
 binary search for the last listed number not above n.
 `O(K log K + t log K)` for the K = 32 749 listed numbers.
+
+The simple versions retain K candidates, sorted values and prefix-best data: O(K) storage. C++/Go stream queries and answers; Java/Python/Rust also retain O(T) output or query data. Recursion in C++/Go/Java/Rust uses at most 16 active frames including the root; the Python base instead has an explicit pending stack bounded by K. Sorting scratch is no larger than O(K). If I is the physical input size, whole-input Python/Rust additionally use O(I), so their peak is O(I+K+T). Fixed library buffers and object/allocator overhead are separate. The bound assumes fixed-width arithmetic for n≤10¹⁸; a division guard precedes multiplication. The enumerated candidates have at most 103680 divisors, fitting the compact 32-bit counters; values need 64 bits. Python integers remain arbitrary precision.
+
+The compact versions retain only the frontier and the T queries, plus bounded recursion and O(T) buffered output where used: O(R+T) algorithmic storage, or O(I+R+T) with whole-input Python/Rust. R means the largest frontier during enumeration, not just its final length. C++/Go/Rust keep typed record vectors; Java keeps separate long/int arrays, and Python two lists of integer objects. Array growth and shifts may need O(R) temporary space. C++ reserves a fixed 100-query array, and Java uses a fixed 4096-byte input buffer; compact Go still uses fmt scanning/printing. The compact time bound O(CR+T log R) includes shifting records at insertion; C still counts all generated candidates, even rejected ones. Historical paired measurements below are observations, not universal speed guarantees.
 
 For n = 100 the answer is 60 = 2² · 3 · 5 with 3 · 2 · 2 = 12 divisors.
 
@@ -73,9 +80,7 @@ Pitfalls:
   division before multiplying;
 - on ties the smaller number wins: 2 and 3 both have two divisors.
 
-The answers match a sieve of divisor counts for every query of 100
-random numbers up to 20 000, and an independent accepted implementation
-on 30 random tests up to 10¹⁸ and around record holders.
+A direct divisor-count sieve independently checks every bound through 50000. All current stored/generated inputs and expected tokens are checked, and every retained source passes the full fixture suite; larger reference answers use exact bounded exponent enumeration. This is local correctness evidence, separate from Accepted timing.
 
 ## Optimized solutions
 
@@ -91,17 +96,11 @@ Here C counts generated exponent candidates, R is the largest frontier size and 
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+Use the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% for every family, time alone below 1024 KB, and reference comparison instead of ranks for 1–10 exact-compiler rivals. Exclude foreign times below 0.015 s; take the greater relative or one-tick time allowance. No other-family first-place rule or empty-cohort admission applies.
 
-- C++: preferred teaching base `1748_number_theory.cpp`; covering source `1748_number_theory_optimized.cpp`; time/memory places 1/2, other-author entries 71/71.
+Current cached comparisons: C++ has 71 rivals; its base passes time 1/72 but fails memory 67/72, while the compact 168 KB source passes time alone at 1/72. Java has 19 rivals: base 12/20 time and 19/20 memory fail, compact 488 KB passes time alone at 4/20. CPython has six exact rivals, not all 11 current Python/PyPy entries. Third #11125478 (0.125 s/6360 KB) gives time limit 0.14375 s and, when needed, memory limit 7314 KB: base 0.187 s/6476 KB fails time, compact 0.093 s/536 KB passes time alone.
 
-- Go: preferred teaching base `1748_number_theory.go`; covering source `1748_number_theory.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1748_number_theory.java`; covering source `1748_number_theory_optimized.java`; time/memory places 1/1, other-author entries 3/3.
-
-- Python/PyPy: preferred teaching base `1748_number_theory.py`; covering source `1748_number_theory_optimized.py`; time/memory places 1/1, other-author entries 8/8.
-
-- Rust: preferred teaching base `1748_number_theory.rs`; covering source `1748_number_theory.rs`; time/memory places 1/1, other-author entries 0/0.
+Go has no current-compiler rivals, but one Go 1.3 rival after same-language fallback: both retained versions pass time and memory at 2/2. Rust similarly falls back to one Rust 1.45 result: its base passes both at 1/2 and compact 224 KB passes time alone at 1/2. These numerical comparisons cover the languages without peerless qualitative reviews. The simple files remain the teaching bases; all five distinct compact files are retained, and every table ID/time/memory pair is unchanged.
 
 ## Solutions
 
