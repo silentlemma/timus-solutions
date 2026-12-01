@@ -110,7 +110,7 @@ Detalles a tener en cuenta:
 
 Go calcula los mismos primeros200 Grundy y conserva el plegado periódico de la base Accepted. Un arreglo booleano256 sustituye el mapa por mex. Hasta200 posiciones hay hasta200 movimientos: mex≤200 y XOR de bytes≤255. Todo se calcula al ejecutar, sin lista de ganadores ni hipótesis periódica nueva. E/S acotada sustituye fmt. La precomputación fija no depende de N: consulta y espacio O(1).
 
-Las implementaciones base aceptadas [1465_games.cpp](1465_games.cpp), [1465_games.py](1465_games.py), [1465_games.rs](1465_games.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Se reutiliza C++ base sin copia. Python/Rust base también cumplen por los [criterios comunes](../../RATING_CRITERIA.md), no por top diez incondicional en ambas métricas: memoria bajo 1024 KB exige sólo tiempo. Cinco rivales CPython dan límite 0.109 s; dos Rust, 0.046 s con tolerancia de tick, ambos cumplidos. Se conservan bases y fuentes optimizados distintos.
 
 `1465_games_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
 
@@ -128,12 +128,15 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 Accepted #11328554 (Python 3.12 x64): **0.093 s / 672 KB**. Comparación archivada: `1465_games.py` (Python 3.12 x64) — 0.109 s / 444 KB (#11286512).
 
-
-`1465_implementation_parsing_optimized.rs`. El tamaño se lee directamente. Se conservan la recurrencia exacta de Grundy con épocas y el periodo establecido, sin añadir tablas de respuestas precalculadas. La salida directa se especializa a los tipos usados, evitando despacho genérico y cadenas temporales. El texto fijo usa escrituras nativas y los números se convierten exactamente con el signo requerido. Se conservan decisiones matemáticas y versiones simples.
+`1465_implementation_parsing_optimized.rs`. Frente al HashSet para mex de la base, usa arreglo reutilizable marcado por épocas sin limpiar por longitud. Conserva recurrencia Grundy hasta 200 y plegado periódico. NativeNumbers analiza el único ancho en entero con búfer fijo. native_write_all escribe sólo bytes fijos White/Black; no hay escritores numéricos ni cadenas de respuesta formateadas.
 
 Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
 
-Accepted #11329333 (Rust 1.75 x64): **0.031 s / 72 KB**.
+Instantánea previa: Accepted #11329333 (Rust 1.75 x64), 0.031 s / 72 KB. Fuente exacto actual: Accepted #11330232, **0.046 s / 68 KB**, como la tabla. No combinar métricas de ambos ensayos.
+
+## Notas por lenguaje
+
+Son medidas Accepted emparejadas del fuente exacto según criterios comunes. C++ base cumple tiempo 1/51; Go base/optimizado cumplen comparación de un rival. Cubre Java `1465_games_bitmask.java`, 0.093 s / 340 KB, tiempo 1/25. Java con búfer 0.14 s conserva estrella porque tiempo 17/25 falla. Python/Rust pueden usar bases calificadas o versiones distintas; bajo 1024 KB memoria no decide admisión. Cohortes exactas pequeñas usan referencia/tick, sin alternativa por rango top diez.
 
 ## Soluciones
 

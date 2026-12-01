@@ -107,7 +107,7 @@ Pitfalls:
 
 Go computes the same first200 Grundy values and keeps the same period folding as the ordinary accepted implementation. A fixed 256-entry boolean array replaces a new map for each mex. At size≤200 there are at most200 moves, hence mex≤200; byte-valued Grundy numbers have XOR at most255, so both arrays are safe. All values are computed at runtime, with no stored winner list and no new periodicity assumption. Bounded standard-handle I/O replaces fmt. The fixed precomputation is independent of N, giving O(1) query time/storage.
 
-The accepted base implementations [1465_games.cpp](1465_games.cpp), [1465_games.py](1465_games.py), [1465_games.rs](1465_games.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+C++ base is reused without a duplicate. Python and Rust bases also qualify, but the reason is the shared [criteria](../../RATING_CRITERIA.md), not an unconditional top-ten/both-metrics claim: their memory is below 1024 KB, so compare time only. CPython has five exact-version rivals and passes its selected-reference limit 0.109 s; Rust has two and passes 0.046 s, including the timer-tick allowance. Distinct optimized sources and simple versions remain available.
 
 `1465_games_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
 
@@ -125,12 +125,15 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 Accepted #11328554 (Python 3.12 x64): **0.093 s / 672 KB**. Archived comparison: `1465_games.py` (Python 3.12 x64) — 0.109 s / 444 KB (#11286512).
 
-
-`1465_implementation_parsing_optimized.rs`. Read the position size directly. Keep the exact epoch-marked Grundy recurrence and the established period; no precomputed answer table is added. Specialize direct output to the answer types actually used, avoiding generic formatting dispatch and temporary answer strings. Fixed text uses native writes; numeric writers handle the required signed or unsigned magnitudes exactly. Mathematical decisions and archived simple versions are preserved.
+`1465_implementation_parsing_optimized.rs`. Unlike the simple HashSet-based mex, this version uses a reusable epoch-marked array and avoids clearing it for each row. The same Grundy recurrence through 200 and period folding are retained. NativeNumbers parses the single width into an integer using a fixed input buffer. native_write_all writes only the fixed White/Black byte string; there are no numeric output writers or formatted answer strings in this source.
 
 This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
 
-Accepted #11329333 (Rust 1.75 x64): **0.031 s / 72 KB**.
+Earlier source snapshot: Accepted #11329333 (Rust 1.75 x64), 0.031 s / 72 KB. Current exact source: Accepted #11330232, **0.046 s / 68 KB**, as in the table; do not combine metrics from those runs.
+
+## Language notes
+
+All measurements remain paired exact-source Accepted evidence under the shared criteria. C++ base passes time 1/51; Go base and optimized pass their one-rival comparison. Java coverage uses `1465_games_bitmask.java` at 0.093 s / 340 KB, time 1/25. The retained buffered Java at 0.14 s is correctly marked because time 17/25 misses the goal. Python and Rust may use their qualifying bases or distinct optimized implementations; below 1024 KB memory does not determine admission. Small exact-compiler cohorts use reference/tick limits, not ordinary top-ten rank as an alternative.
 
 ## Solutions
 
