@@ -35,6 +35,9 @@ if sys.argv[1] == "comb":
     sys.exit()
 
 seed, n, span, cover = (int(x) for x in sys.argv[1:5])
+assert 1 <= n <= 5000
+assert 2 <= span < END
+assert cover in (0, 1)
 rng = random.Random(seed)
 lines = [str(n)]
 if cover:

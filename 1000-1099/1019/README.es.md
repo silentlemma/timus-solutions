@@ -75,7 +75,11 @@ Las variantes DSU procesan los repintados al revés. Una estructura de sucesores
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1019_sorting_implementation_optimized.rs`. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
+`1019_sorting_implementation_optimized.rs`. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual. También sustituye la conversión estándar de cadenas a enteros por un
+analizador decimal propio, acumulando el valor con signo sin un valor
+absoluto que pueda desbordarse. Conserva la cadena completa de entrada, la
+compresión de coordenadas y el repintado directo; no cambia a E/S en flujo
+ni a DSU.
 
 Accepted #11328969 (Rust 1.75 x64): **0.015 s / 624 KB**. Comparación archivada: `1019_sorting.rs` (Rust 1.75 x64) — 0.046 s / 692 KB (#11278240).
 

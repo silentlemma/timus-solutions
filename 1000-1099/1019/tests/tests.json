@@ -10,7 +10,7 @@
     { "name": "06", "note": "only the two ends stay white, of length 1 each: the left one" },
     { "name": "07", "note": "nested repaintings: the last one covering a point wins" },
     { "name": "08", "note": "random repaintings over a black interior test overlapping colour changes" },
-    { "name": "big1", "generator": "1 5000 1000000000 1", "note": "random repaintings across the full coordinate range at the operation limit" },
+    { "name": "big1", "generator": "1 5000 999999999 1", "note": "random repaintings across the full coordinate range at the operation limit" },
     { "name": "big2", "generator": "2 5000 20000 1", "note": "many shared endpoints in a narrow coordinate range" },
     { "name": "big3", "generator": "3 5000 999999999 0", "note": "a maximum-length repainting sequence with no initial black cover" },
     { "name": "09", "note": "one unit of black at the largest legal right endpoint leaves the longest prefix" },

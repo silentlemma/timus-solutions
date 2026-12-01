@@ -75,7 +75,11 @@ The DSU variants process repaintings backwards. A successor structure finds the 
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1019_sorting_implementation_optimized.rs`. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
+`1019_sorting_implementation_optimized.rs`. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available. It also replaces standard string-to-integer conversion with a custom
+decimal token parser, accumulating signed values without taking an
+overflowing absolute value. It still retains the input string and uses the
+same coordinate compression and direct repainting algorithm; this is not
+a streaming-input or DSU change.
 
 Accepted #11328969 (Rust 1.75 x64): **0.015 s / 624 KB**. Archived comparison: `1019_sorting.rs` (Rust 1.75 x64) — 0.046 s / 692 KB (#11278240).
 
