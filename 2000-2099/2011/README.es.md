@@ -2,7 +2,7 @@
 
 [Timus 2011](https://acm.timus.ru/problem.aspx?space=1&num=2011) · dificultad 103 · combinatorics
 
-Problema original de Alexey Kungurtsev, del Concurso Regional Escolar de Programación de los Urales 2013.
+Problema original de Alexey Kungurtsev, del Concurso Regional por Equipos de Programación de los Urales 2013.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -33,15 +33,14 @@ Las salidas se comparan token a token.
 
 ```
 6
-1 2 2 3 3 3
+2 2 2 2 2 3
 ```
 
 ```
 Yes
 ```
 
-Las multiplicidades son 1, 2 y 3. Hay `6!/(1!·2!·3!)=60` palabras
-distintas, de modo que la respuesta es `Yes`.
+Las cinco copias del tipo 2 son indistinguibles. El único símbolo de tipo 3 puede ocupar cualquiera de las seis posiciones: hay exactamente seis palabras y se cumple el umbral inclusivo. El método incremental llega a seis por primera vez en el último símbolo.
 
 ## Solución
 
@@ -64,7 +63,7 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`2011_combinatorics_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327046 mide 0.078 s / 732 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 1/52, memoria 41/52. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11325480, 0.156 s / 264 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+`2011_combinatorics_optimized.py` tiene Accepted exacto CPython 3.12 x64 #11327046, 0.078 s / 732 KB. El grupo guardado el 20 de noviembre de 2026 de compiladores actuales de la familia Python da tiempo 1/52 y memoria 41/52. Bajo 1024 KB solo se exige tiempo: el puesto 1 cumple la regla compartida y la fila correctamente no tiene asterisco, sin meta separada de primer puesto. Los mismos bytes exactos tienen también el Accepted histórico PyPy 3.10 x64 #11325480, 0.156 s / 264 KB. Se conservan las dos parejas por separado: la tabla elige CPython y la comparación antigua de memoria siguiente pertenece a PyPy. No se añade otra copia Python ni otro algoritmo; se conservan las bases.
 
 `2011_combinatorics_optimized.py`. Mantiene la recurrencia multinomial exacta ways=ways*length/count[value] y termina al llegar a seis. Analiza bloques de 4096 bytes a tres frecuencias sin materializar todos los enteros antes de salir. Añadir un elemento no reduce las permutaciones, por lo que el sufijo no leído no anula el éxito. O(n) tiempo peor caso y O(B) espacio para tokens acotados y bloque B. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
 
@@ -78,9 +77,7 @@ Frente a `2011_combinatorics.java`: tiempo 0.125 s → 0.109 s; memoria 1668 KB 
 
 Frente a `2011_combinatorics.rs`: tiempo 0.062 s → 0.046 s; memoria 232 KB → 64 KB.
 
-La solución optimizada en C++ cuenta los valores al leerlos con `scanf`
-en lugar de `iostream` y un vector, e imprime la respuesta en cuanto la
-conoce: 116 KB en lugar de 380 KB, con el mismo tiempo.
+El C++ optimizado cuenta al leer con scanf y termina al alcanzar seis, sustituyendo iostream y el vector de n valores de la base. Pareja Accepted identificada: base #11292493, 0.031 s / 380 KB; optimizado #11303791, 0.015 s / 116 KB. Los tiempos mostrados difieren en un tick; esta observación emparejada no demuestra una aceleración estable ni otro algoritmo asintótico.
 
 ### Nuevas versiones aceptadas
 
@@ -92,15 +89,13 @@ Accepted #11328617 (Go 1.14 x64): **0.031 s / 964 KB**. Comparación archivada: 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia y tolerancia de ticks prescritas con 1–10 rivales del compilador exacto. Nuestra memoria inferior a 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay meta separada de primer puesto ni admisión por mejora del 30%. Se conservan las bases correctas y significativas.
 
-`2011_combinatorics_optimized.java`: puesto de tiempo 8/127 y de memoria 10/127 en esta muestra comparable.
+Java optimizado #11324782 (0.109 s / 496 KB) tiene puestos guardados tiempo 8/127 y memoria 10/127: solo tiempo basta. La comparación histórica PyPy #11325480 (0.156 s / 264 KB) es tiempo 47/52, memoria 1/52, distinta de la pareja CPython seleccionada arriba. Go tiene dos rivales exactos Go 1.14: el segundo, #9192439 (0.031 s / 1236 KB), fija límite temporal 0.046 s y, cuando se exige memoria, 1421.40 KB. Cumplen tanto base #11292495 (0.046 s / 1112 KB) como optimizado #11328617 (0.031 s / 964 KB).
 
-Comparación PyPy anterior: `2011_combinatorics_optimized.py`: puesto de tiempo 47/52 y de memoria 1/52 en esta muestra comparable.
+Rust carece de envíos rivales elegibles en compiladores actuales y antiguos: su clasificación numérica es desconocida, no un fallo medido. La auditoría aplica aparte una aprobación cualitativa del algoritmo vinculada al Rust optimizado #11324869, al C++ optimizado #11303791 y al enunciado inglés intacto. El registro existente procede de revisión asistida por modelo y adjudicación manual de excepciones; no afirma una prueba manual individual ni un puesto numérico. El cambio medido 0.062 s / 232 KB → 0.046 s / 64 KB es descriptivo, no una regla de admisión. Se conserva el marcador Rust mientras faltan datos numéricos. C++ optimizado cumple con tiempo 1/114.
 
-`2011_combinatorics_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Todos usan la misma recurrencia multinomial exacta por prefijos, multiplican antes de dividir y dejan de actualizar al llegar a seis. Las bases C++/Go/Python/Rust materializan n valores antes de resolver; Java básico ya lee incrementalmente y puede parar pronto. C++/Java/Rust optimizados leen tokens en flujo con estado numérico fijo. Python divide bloques de 4096 bytes y puede preleer un sufijo antes de detener consumo de tokens; retiene O(B) para tokens acotados y B=4096. Go optimizado aún lee todos los bytes y guarda n valores: reduce coste de fmt, no introduce flujo ni otra recurrencia. Con I bytes de entrada, leer cuesta O(I); las bases Python/Rust y Go optimizado retienen además O(I) bytes si el relleno de espacios no está acotado.
 
 ## Soluciones
 
@@ -124,4 +119,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [2011_combinatorics_optimized.py](2011_combinatorics_optimized.py) | Python 3.12 x64 | combinatorics | O(n) time; O(B) space | AC | 0.078 s | 732 KB | 11327046 |
 | [2011_combinatorics_optimized.go](2011_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(n) | AC | 0.031 s | 964 KB | 11328617 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Accepted; la clasificación numérica de esta versión Rust es desconocida, no un fallo medido. La auditoría registra una aprobación cualitativa del algoritmo, que no establece un puesto numérico. Se conserva el marcador existente mientras faltan datos numéricos comparables.

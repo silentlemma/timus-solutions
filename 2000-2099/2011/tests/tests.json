@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2011_combinatorics.cpp",
   "cases": [
-    { "name": "001", "note": "sample multiplicities of one, two and three give sixty arrangements", "example": true },
+    { "name": "001", "note": "own six-symbol example: the lone three has exactly six positions after five twos, reaching the inclusive threshold only at the end", "example": true },
     { "name": "002", "note": "a lone three has only one possible position" },
     { "name": "003", "note": "the middle symbol type alone cannot reach six words" },
     { "name": "004", "note": "minimum length input containing a one is rejected" },
