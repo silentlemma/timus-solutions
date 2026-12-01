@@ -31,6 +31,7 @@ func main() {
 	}
 }
 
+const halfDigits = 3
 const inputBufferBytes = 256
 
 var inputBuffer [inputBufferBytes]byte
@@ -88,7 +89,7 @@ func integer() int {
 	}
 }
 
-// Reuse one output buffer; io.Writer cannot retain it after Write returns.
+// Write the chosen answer, advancing past the bytes consumed by partial writes.
 func writeBytes(data []byte) {
 	for len(data) > 0 {
 		count, err := os.Stdout.Write(data)
@@ -121,7 +122,7 @@ func neighborLucky(number int) bool {
 	}
 	if number > 0 {
 		if lower == 0 {
-			if digitSum(upper-1) == 3*(base-1) {
+			if digitSum(upper-1) == halfDigits*(base-1) {
 				return true
 			}
 		} else {

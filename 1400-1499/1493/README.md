@@ -6,6 +6,8 @@ Original problem by Vladimir Yakovlev, from the Thirteenth Team Programming Cham
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 A ticket has a six-digit number, leading zeros included; it is lucky if
@@ -22,6 +24,10 @@ The six digits of the ticket.
 ## Output
 
 "Yes" or "No".
+
+## Checking
+
+Compare the complete output after trimming trailing whitespace only. The answer is the case-sensitive word `Yes` or `No`; leading whitespace, extra tokens and other characters are rejected.
 
 ## Examples
 
@@ -69,12 +75,7 @@ Yes
 
 ## Solution
 
-Check the two neighbours directly: take the number minus one and plus
-one, write each with six digits, and compare the sums of the halves.
-The sums of the given ticket differ, so it is neither 000000 nor 999999,
-and both neighbours are real tickets. Carries can change several digits
-at once, which is why the neighbours are recomputed rather than
-adjusted by one digit. `O(1)`.
+Check the previous and next integer ticket numbers and compare each pair of three-digit sums. Leading zeroes contribute zero. The original sums differ, so the input is neither 000000 nor 999999 and both neighbours are valid tickets. Recomputing the neighbour sums handles every carry and borrow. The simple Python file formats each neighbour with six digits; C++, Go, Java and Rust compute sums by division and remainders. Time and auxiliary arithmetic state are O(1) for fixed six-digit tickets: at most two neighbours, six digits and bounded result text. Python and Rust whole-input readers additionally retain I input bytes; their two-element containers and Python six-character strings are bounded, not arrays proportional to the ticket value.
 
 Pitfalls:
 
@@ -101,9 +102,15 @@ Calculate the digit sums by division and remainders, without constructing decima
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1493_math_parsing_optimized.go`. Compute the digit sums of both three-digit halves once. Update the neighboring sums with exact carry/borrow counts and guard the six-digit endpoints, avoiding two repeated full neighbor digit sums. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
+`1493_math_parsing_optimized.go` computes both half sums once and updates neighbouring sums with exact carry/borrow counts and endpoint guards. A bounded refill buffer parses the decimal integer directly. Output is the selected `Yes`/`No` byte slice, with a loop advancing over any partial writes; there is no general numeric-output formatter or reusable answer buffer. This changes constant factors of the same fixed-width ticket test.
 
 Accepted #11329147 (Go 1.14 x64): **0.015 s / 792 KB**. Archived comparison: `1493_implementation.go` (Go 1.14 x64) — 0.031 s / 1064 KB (#11287207).
+
+## Language notes
+
+The simple Python implementation uses six-character strings; the arithmetic variants avoid those temporary strings. Java replaces Scanner with byte input; optimized Rust omits redundant range guards and writes literal bytes. These implementation details do not change the O(1) fixed-width algorithm. Preserve the paired timings below, including the optimized Python run that is slower than its simple counterpart.
+
+Pending exact-source revalidation: `1493_math_parsing_optimized.go` has a corrected output comment and a named constant for the existing three-digit half width. Numeric values and algorithm branches are unchanged. Accepted #11329147 and its table metrics belong to the preceding source bytes; this revision requires a fresh Accepted.
 
 ## Solutions
 
@@ -124,4 +131,4 @@ Accepted #11329147 (Go 1.14 x64): **0.015 s / 792 KB**. Archived comparison: `14
 | [1493_implementation_optimized.java](1493_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.078 s | 308 KB | 11303750 |
 | [1493_implementation_optimized.rs](1493_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.031 s | 224 KB | 11303611 |
 | [1493_implementation_optimized.py](1493_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 372 KB | 11302025 |
-| [1493_math_parsing_optimized.go](1493_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11329147 |
+| [1493_math_parsing_optimized.go](1493_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 788 KB | 11333018 |

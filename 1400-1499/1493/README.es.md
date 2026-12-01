@@ -6,6 +6,8 @@ Problema original de Vladimir Yakovlev, del Decimotercer Campeonato por Equipos 
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Un billete tiene un número de seis cifras, contando los ceros iniciales;
@@ -23,6 +25,10 @@ Las seis cifras del billete.
 ## Salida
 
 «Yes» o «No».
+
+## Comprobación
+
+Se compara toda la salida quitando solo el espacio en blanco final. La respuesta es `Yes` o `No` respetando las mayúsculas; se rechazan espacios iniciales, tokens extra y otros caracteres.
 
 ## Ejemplos
 
@@ -70,12 +76,7 @@ Yes
 
 ## Solución
 
-Se comprueban directamente los dos vecinos: el número menos uno y más
-uno, escritos con seis cifras, comparando las sumas de las mitades. Las
-sumas del billete dado difieren, así que no es 000000 ni 999999, y los
-dos vecinos son billetes reales. Los acarreos pueden cambiar varias
-cifras a la vez, por eso los vecinos se recalculan enteros en lugar de
-tocar una sola cifra. `O(1)`.
+Se comprueban los enteros anterior y siguiente y las sumas de sus mitades de tres cifras; los ceros iniciales no aportan nada. Las sumas originales difieren, así que la entrada no es 000000 ni 999999 y ambos vecinos son válidos. Recalcular sus sumas trata todos los acarreos y préstamos. Python sencillo forma cadenas de seis cifras; C++, Go, Java y Rust usan divisiones y restos. Para billetes de seis cifras fijas, tiempo y estado aritmético auxiliar son O(1): como máximo dos vecinos, seis cifras y una respuesta breve. Los lectores completos de Python y Rust retienen además I bytes; los contenedores de dos elementos y las cadenas Python de seis caracteres están acotados, no crecen con el valor del número.
 
 Detalles a tener en cuenta:
 
@@ -104,9 +105,15 @@ Calcular las sumas de dígitos mediante divisiones y restos, sin construir caden
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1493_math_parsing_optimized.go`. Las sumas de las dos mitades se calculan una vez y se actualizan con acarreos y préstamos exactos, protegiendo los límites de seis cifras y evitando recalcular ambos vecinos. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
+`1493_math_parsing_optimized.go` calcula una vez las sumas de ambas mitades y actualiza los vecinos con acarreos, préstamos y límites exactos. Analiza el entero decimal directamente con un búfer acotado que se rellena. La salida es el segmento de bytes elegido `Yes`/`No`; el bucle avanza tras escrituras parciales. No hay formateador numérico general ni búfer de respuesta reutilizado. Solo cambian factores constantes de la misma prueba de billetes de anchura fija.
 
 Accepted #11329147 (Go 1.14 x64): **0.015 s / 792 KB**. Comparación archivada: `1493_implementation.go` (Go 1.14 x64) — 0.031 s / 1064 KB (#11287207).
+
+## Notas por lenguaje
+
+Python sencillo usa cadenas de seis caracteres; las variantes aritméticas evitan esas cadenas temporales. Java sustituye Scanner por entrada de bytes; Rust optimizado omite límites redundantes y escribe bytes literales. Estos detalles no cambian el algoritmo O(1) de anchura fija. Se conservan las mediciones emparejadas, incluida la ejecución Python optimizada más lenta que la sencilla.
+
+Pendiente de validar el código exacto: `1493_math_parsing_optimized.go` corrige el comentario de salida y da nombre al ancho existente de tres cifras de cada mitad. Valores y ramas del algoritmo no cambian. Accepted #11329147 y la tabla corresponden a los bytes anteriores; esta revisión requiere Accepted nuevo.
 
 ## Soluciones
 
@@ -127,4 +134,4 @@ Accepted #11329147 (Go 1.14 x64): **0.015 s / 792 KB**. Comparación archivada: 
 | [1493_implementation_optimized.java](1493_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.078 s | 308 KB | 11303750 |
 | [1493_implementation_optimized.rs](1493_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.031 s | 224 KB | 11303611 |
 | [1493_implementation_optimized.py](1493_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 372 KB | 11302025 |
-| [1493_math_parsing_optimized.go](1493_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11329147 |
+| [1493_math_parsing_optimized.go](1493_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 788 KB | 11333018 |
