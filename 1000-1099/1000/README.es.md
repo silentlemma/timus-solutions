@@ -61,7 +61,16 @@ Salida:
 
 ## Solución
 
-Leer los dos números e imprimir su suma. Tiempo y memoria `O(1)`.
+Leer los dos números e imprimir su suma. Para operandos de 64 bits, la suma
+usa tiempo y espacio `O(1)`; esta es la cota aritmética de las tablas.
+
+Incluyendo la entrada, sea `L` su longitud. Para operandos de 64 bits, leer
+e imprimir requiere tiempo `O(L)`. Ambas versiones de Python y la versión
+sencilla de Rust conservan toda la entrada y usan espacio `O(L)`; las
+versiones que procesan el flujo usan almacenamiento de tamaño constante.
+Python también admite enteros mayores: sumar operandos de hasta `D` dígitos
+requiere tiempo y espacio `O(D)`, y la conversión decimal añade un coste
+que depende del tamaño de los números.
 
 Detalles a tener en cuenta:
 
@@ -87,9 +96,10 @@ reduce el tiempo un 41.0%, aunque la memoria sube de 132 KB a 656 KB.
 Se conserva también la base breve y legible. La variante de Rust analiza e
 imprime enteros con signo mediante el entorno de C, sin cadenas de entrada
 o salida ni formato de Rust: baja de 228 KB a 52 KB, un 77.2% menos.
-Ambas mantienen la suma y el espacio auxiliar constante. La nueva fila de
-Python lleva asterisco porque no alcanza la meta de clasificación más estricta
-del lenguaje; se admite por su mejora de tiempo.
+Ambas mantienen la suma, con el coste de almacenamiento descrito arriba.
+La versión optimizada de Python cumple los [criterios comunes de clasificación](../../RATING_CRITERIA.md) según la auditoría en caché y no lleva asterisco.
+Su memoria es inferior a 1024 KB, por lo que solo se compara su clasificación
+por tiempo; la mejora medida de tiempo es una observación aparte.
 
 ## Notas por lenguaje
 

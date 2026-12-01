@@ -60,7 +60,15 @@ Output:
 
 ## Solution
 
-Read the two numbers and print their sum. Time and memory are `O(1)`.
+Read the two numbers and print their sum. The addition uses `O(1)` time and
+space for 64-bit operands; this is the arithmetic bound shown in the tables.
+
+Including input processing, let `L` be the input length. For bounded 64-bit
+operands, reading and writing take `O(L)` time. Both Python versions and the
+simple Rust version keep the whole input and use `O(L)` space; the streaming
+versions use constant-sized storage. Python also accepts larger integers:
+adding operands of at most `D` digits takes `O(D)` time and space, and decimal
+conversion has an additional size-dependent cost.
 
 Pitfalls:
 
@@ -86,8 +94,10 @@ a 41.0% time reduction; memory rises from 132 KB to 656 KB. Keep the small,
 readable base as well. The Rust variant parses and prints signed integers
 through the C runtime without Rust input/output strings or formatting: memory
 falls from 228 KB to 52 KB, a 77.2% reduction. Both retain the addition algorithm
-and constant auxiliary space. The new Python row is starred because it does
-not reach the stricter language rating target; admission follows its time gain.
+with the input-storage costs described above. The optimized Python version
+meets the shared [rating criteria](../../RATING_CRITERIA.md) in the cached
+audit and is therefore unstarred. Its memory is below 1024 KB, so only its
+time ranking is compared; the measured time gain is a separate observation.
 
 ## Language notes
 
