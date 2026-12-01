@@ -17,7 +17,7 @@ public class Main {
     static int nextInt() throws java.io.IOException { return (int)nextLong(); }
     static final int MONEY = 100;
 
-    // buffered tokens avoid scanner regex initialization and temporary match objects.
+    // Direct integer parsing avoids Scanner regex initialization and temporary match objects.
     public static void main(String[] args) throws java.io.IOException {
         int n = (int)nextLong();
         int[] bought = new int[n];
