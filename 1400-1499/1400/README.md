@@ -20,12 +20,16 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N and M.
+Integers N and M with 1 ≤ N ≤ 256 and 1 ≤ M ≤ min(N,20).
 
 ## Output
 
 "Mean = X" with two digits after the point, then the N numbers of key
 presses, M per line. Any best starting cell is accepted.
+
+## Checking
+
+The semantic checker requires `Mean = X`, with X equal to the minimum distance sum divided by N, formatted from binary64 to two decimal places. It then checks N integer distances, M per row except a short final row. The distances must be exactly one shortest-distance vector from an optimal start; other optimal starts are accepted. It does not require the particular example vector.
 
 ## Examples
 
@@ -34,15 +38,15 @@ presses, M per line. Any best starting cell is accepted.
 Input:
 
 ```
-5 3
+6 4
 ```
 
 Output:
 
 ```
-Mean = 1.00
-1 0 1
-2 1
+Mean = 1.17
+0 1 2 2
+1 1
 ```
 
 ## Solution
@@ -67,9 +71,9 @@ for distances that come from some starting cell with that mean.
 
 ## Optimized solutions
 
-Go keeps the all-start BFS method but reuses one256-byte distance row, one256-byte queue and a256×4 byte neighbor table. The horizontal edges contain the N-cycle, so distances≤floor(N/2)≤128;255 safely marks unseen and vertex indices≤255 fit a byte. Reversal v↦N−1−v preserves horizontal and valid vertical edges, so equal-sum starts come in mirrored pairs. Search only ceil(N/2) starts, remember the best index, then rerun BFS once for its displayed row. The two decimal mean uses the same binary64 division and formatting as the base, including halfway rounding. Time O(N²), bounded O(N) working storage under N≤256; no new distance/queue allocation per start, fmt or string joins. The simpler Go file remains; other families reuse qualifying originals.
+Go keeps the all-start BFS method but reuses one256-byte distance row, one256-byte queue and a256×4 byte neighbor table. The horizontal edges contain the N-cycle, so distances≤floor(N/2)≤128;255 safely marks unseen and vertex indices≤255 fit a byte. Reversal v↦N−1−v preserves horizontal and valid vertical edges, so equal-sum starts come in mirrored pairs. Search only ceil(N/2) starts, remember the best index, then rerun BFS once for its displayed row. The two decimal mean uses the same binary64 division and formatting as the base, including halfway rounding. Time O(N²), bounded O(N) working storage under N≤256; no new distance/queue allocation per start, fmt or string joins. The simpler Go file remains; C++/Java/Python reuse qualifying originals; Rust uses its separate optimized source.
 
-The accepted base implementations [1400_graphs.cpp](1400_graphs.cpp), [1400_graphs.java](1400_graphs.java), [1400_graphs.py](1400_graphs.py), [1400_graphs.rs](1400_graphs.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Reuse the C++/Java/Python bases, not the Rust base. Rust has one exact-compiler rival with time limit 0.046 s, memory excluded below 1024 KB: optimized #11328701, 0.031 s / 264 KB, passes; base #11286020, 0.062 s / 324 KB, fails time. Java has ten exact-compiler rivals: the third reference gives limits 0.12535 s / 5280.80 KB, both passed by 0.125 s / 4384 KB. Python has five exact CPython rivals and a third-reference 0.52095 s limit, passed by 0.125 s / 516 KB. C++ time 1/29 passes. Go's one exact rival gives 0.046 s / 6053.60 KB; its base passes both, its 916 KB fast variant compares time only. Shared [criteria](../../RATING_CRITERIA.md) exclude memory only strictly below 1024 KB; exactly 1024 KB requires both. Exclude rivals below 0.015 s and floor only our time. Simple files and paired Accepted metrics remain.
 
 ### Accepted source update
 
@@ -78,6 +82,12 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 `1400_graphs_optimized.rs`. Reflection v → n−1−v preserves both cyclic horizontal edges and valid vertical edges. Therefore only half the start cells need BFS. Reuse its distance/queue buffers and accumulate each distance when discovered; the first minimum remains a valid optimal start.
 
 Accepted #11328701 (Rust 1.75 x64): **0.031 s / 264 KB**. Archived comparison: `1400_graphs.rs` (Rust 1.75 x64) — 0.062 s / 324 KB (#11286020).
+
+## Language notes
+
+Java reads with Scanner and rounds the exact binary64 mean through BigDecimal with HALF_EVEN, matching the intended two-place printf-style result. Optimized Rust still uses standard-input/output Strings; it reuses BFS distance/queue buffers and searches only mirrored-start representatives. Go's compact variant uses byte-sized vertices/distances under the 256-cell cap.
+
+Case06 (N=100,M=46) is explicitly supplemental robustness coverage outside the printed M≤20 bound. It does not change the legal input promise; the other fixtures follow the printed constraints.
 
 ## Solutions
 
