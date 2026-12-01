@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1172_combinatorics.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "two cities on each island" },
+    { "name": "01", "example": true, "note": "own seven-city-per-island example checked by exhaustive island-word enumeration" },
     { "name": "02", "note": "one city per island, a single triangle" },
     { "name": "03", "note": "small tour count checked by enumerating every city order" },
     { "name": "04", "note": "city permutations producing a six-digit answer" },

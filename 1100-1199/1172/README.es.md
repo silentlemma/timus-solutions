@@ -8,7 +8,7 @@ Problema original de Mugurel Ionut Andreica, del Romanian Open Contest de diciem
 
 ## Tarea
 
-Tres islas tienen `N ≤ 30` ciudades cada una. Hay barcos entre cualquier
+Tres islas tienen `1 ≤ N ≤ 30` ciudades cada una. Hay barcos entre cualquier
 par de ciudades de islas distintas y no se puede viajar dentro de una
 isla. Empezando en una ciudad dada, hay que contar los viajes circulares
 que visitan cada otra ciudad exactamente una vez y vuelven; un viaje y el
@@ -18,11 +18,20 @@ Límite de tiempo: 1 segundo. Límite de memoria: 16 MB.
 
 ## Entrada
 
-`N`.
+Un entero N, 1<=N<=30.
 
 ## Salida
 
 El número de viajes, con hasta 121 dígitos.
+
+## Evaluación
+
+Comparación del único entero por tokens separados por espacios
+según tests.json; referencia: 1172_combinatorics.cpp. Ejemplo
+propio de siete ciudades por isla: enumeración de patrones y
+asignación de etiquetas distintas. Para N=3 también se enumeraron
+todos los órdenes de ciudades etiquetadas. Son comprobaciones
+finitas independientes, no demostración mediante pruebas.
 
 ## Ejemplos
 
@@ -31,13 +40,13 @@ El número de viajes, con hasta 121 dígitos.
 Entrada:
 
 ```
-2
+7
 ```
 
 Salida:
 
 ```
-16
+732443959296000
 ```
 
 ## Solución
@@ -59,6 +68,21 @@ completas que no terminan en la isla 0. Solo se guardan dos planos de `a`
 fijo, así que hay pocos números grandes a la vez. `O(N³)`
 sumas de números grandes.
 
+DP conserva dos planos de 3(N+1)² contadores: O(N²) objetos,
+no O(N³). D>=1 es máxima longitud del conteo de patrones en bloques
+de base fija; F longitud máxima de respuesta final/intermedia.
+Cada suma cuesta O(D): DP O(N³D) trabajo y O(N²D) bloques vivos.
+Asignar ciudades y dividir entre dos añade O(F). Una cota total
+conservadora con aritmética escolar de factoriales/productos es
+O(I+N³D+NF²) tiempo, O(N²D+F+I) espacio vivo, incluidos I bytes
+retenidos. Multiplicaciones nativas por factor pequeño cuestan
+menos, O(NF). Python didáctico con diccionario tiene mismos límites
+con acceso hash esperado O(1). Aquí N<=30: hasta tres bloques
+base-10^9 para patrones y catorce para el intermedio final; Go
+optimizado usa bloques fijos. Dos planos de 31×31 reservan 69192
+bytes incluso con N pequeño. Capacidad y coste GC son distintos
+del número de contadores vivos.
+
 Detalles a tener en cuenta:
 
 - el ciclo también prohíbe que la última ciudad esté en la isla de
@@ -77,7 +101,13 @@ La versión didáctica en Python construye los patrones una posición a la vez. 
 
 Go mantiene la DP de dos planos, pero guarda cada conteo en tres dígitos de base 10⁹ en vez de asignar objetos math/big por celda. Fijada la isla inicial, como máximo 90 posiciones producen a lo sumo 2⁸⁹ palabras de islas, menos de 10²⁷; tres dígitos bastan también para los valores intermedios. Los dos planos fijos ocupan 69192 bytes de dígitos. Las multiplicaciones factoriales finales usan catorce dígitos: 126 cifras cubren las hasta 122 anteriores a dividir entre dos. El multiplicador máximo es 30²·29, por lo que bastan productos y acarreos de 64 bits. Todo se calcula, sin tabla de respuestas. El tiempo sigue siendo O(N³) sumas de longitud fija. Se usan manejadores estándar en lugar de fmt y se conservan la base math/big y las otras cuatro versiones aceptadas.
 
-Las implementaciones base aceptadas [1172_combinatorics.cpp](1172_combinatorics.cpp), [1172_combinatorics.java](1172_combinatorics.java), [1172_combinatorics.py](1172_combinatorics.py), [1172_combinatorics.rs](1172_combinatorics.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La caché
+ligada a fuentes confirma bases combinatorias C++/Java/Python/
+Rust y ambos Go. Bajo 1024 KB solo tiempo; Java y Go simple
+necesitan ambas métricas. Rust usa comparación pequeña de versión
+exacta, no top10/top15% ordinario. Python didáctico con diccionario
+falla tiempo pero permanece simple sin estrella. Las bases aptas
+no requieren copias optimizadas idénticas.
 
 ## Notas por lenguaje
 
@@ -93,17 +123,15 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1172_combinatorics.cpp](1172_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(N³) big additions | AC | 0.015 s | 376 KB | 11283141 |
-| [1172_combinatorics.go](1172_combinatorics.go) | Go 1.14 x64 | combinatorics | O(N³) big additions | AC | 0.015 s | 6024 KB | 11283143 |
-| [1172_combinatorics.java](1172_combinatorics.java) | Java 1.8 | combinatorics | O(N³) big additions | AC | 0.125 s | 4580 KB | 11283148 |
-| [1172_combinatorics.py](1172_combinatorics.py) \* | Python 3.12 x64 | combinatorics | O(N³) big additions | AC | 0.093 s | 884 KB | 11283145 |
-| [1172_combinatorics.rs](1172_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(N³) big additions | AC | 0.031 s | 568 KB | 11283151 |
-| [1172_dp.py](1172_dp.py) | Python 3.12 x64 | dp | O(N³) big additions | AC | 0.14 s | 920 KB | 11315936 |
+| [1172_combinatorics.cpp](1172_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.015 s | 376 KB | 11283141 |
+| [1172_combinatorics.go](1172_combinatorics.go) | Go 1.14 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.015 s | 6024 KB | 11283143 |
+| [1172_combinatorics.java](1172_combinatorics.java) | Java 1.8 | combinatorics | O(I+N³D+NF²) | AC | 0.125 s | 4580 KB | 11283148 |
+| [1172_combinatorics.py](1172_combinatorics.py) | Python 3.12 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.093 s | 884 KB | 11283145 |
+| [1172_combinatorics.rs](1172_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.031 s | 568 KB | 11283151 |
+| [1172_dp.py](1172_dp.py) | Python 3.12 x64 | dp | expected O(I+N³D+NF²) | AC | 0.14 s | 920 KB | 11315936 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1172_combinatorics_optimized.go](1172_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(N³) big additions | AC | 0.015 s | 404 KB | 11314877 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [1172_combinatorics_optimized.go](1172_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+N³) fixed-limb work | AC | 0.015 s | 404 KB | 11314877 |

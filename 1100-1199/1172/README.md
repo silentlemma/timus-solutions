@@ -8,7 +8,7 @@ Original problem by Mugurel Ionut Andreica, from the Romanian Open Contest, Dece
 
 ## Task
 
-Three islands have `N ≤ 30` cities each. Ships connect every two cities
+Three islands have `1 ≤ N ≤ 30` cities each. Ships connect every two cities
 on different islands, and there is no travel within an island. Starting
 from a given city, count the round trips that visit every other city
 exactly once and return; a trip and the same trip read backwards count
@@ -18,11 +18,20 @@ Time limit: 1 second. Memory limit: 16 MB.
 
 ## Input
 
-`N`.
+One integer N, 1<=N<=30.
 
 ## Output
 
 The number of trips, with up to 121 digits.
+
+## Checking
+
+Compare the unique integer answer by whitespace-separated tokens
+according to tests.json; reference: 1172_combinatorics.cpp. The
+repository example uses seven cities per island and was derived
+by enumerating island words and assigning distinct city labels.
+The smaller N=3 count was also checked by enumerating all labelled
+city orders. These are finite independent checks, not a proof by tests.
 
 ## Examples
 
@@ -31,13 +40,13 @@ The number of trips, with up to 121 digits.
 Input:
 
 ```
-2
+7
 ```
 
 Output:
 
 ```
-16
+732443959296000
 ```
 
 ## Solution
@@ -58,6 +67,22 @@ ending elsewhere. The answer counts the full sequences that do not end on
 island 0. Only two planes of fixed `a` are kept, which keeps the big
 numbers few. `O(N³)` big-number additions.
 
+The DP retains two planes with 3(N+1)² counters each, O(N²)
+objects rather than O(N³). Let D>=1 be the maximum pattern-count
+length in fixed-base limbs and F the maximum final/intermediate
+answer length. Each big-number addition costs O(D), so DP work is
+O(N³D) and live digit storage O(N²D). Final city assignment and
+halving need extra O(F) digits; a conservative total bound allowing
+schoolbook factorial/product arithmetic is O(I+N³D+NF²) time and
+O(N²D+F+I) live space, including retained input I bytes. Native
+small-factor multiplications are cheaper, O(NF). The dictionary
+teaching Python has the same state/digit bounds with expected O(1)
+hash access. Here N<=30 gives at most three base-10^9 limbs for
+patterns and fourteen for the final intermediate, so optimized Go
+uses fixed-limb work. Its two 31-by-31 planes reserve 69192 bytes
+even for small N; reused capacity and GC overhead are separate
+from live counter counts.
+
 Pitfalls:
 
 - the cycle also forbids the last city being on the home island;
@@ -75,7 +100,14 @@ The teaching Python version builds island patterns one position at a time. A dic
 
 The Go version keeps the same two-plane DP but stores pattern counts in three base-10⁹ limbs rather than allocating math/big objects for every cell. After fixing the starting island, a walk of at most 90 positions has at most 2⁸⁹ possible island words; this is below 10²⁷, so three limbs suffice even for intermediate counts. The two fixed planes occupy 69192 bytes of digit storage. The final factorial multiplications use fourteen limbs: 126 decimal digits cover the at-most-122-digit value before halving. Each small multiplier is at most 30²·29, so 64-bit products and carries suffice. All values are computed; there is no answer table. Time remains O(N³) fixed-limb additions. Standard handles replace fmt I/O, while the ordinary math/big base and the other four accepted language versions are preserved.
 
-The accepted base implementations [1172_combinatorics.cpp](1172_combinatorics.cpp), [1172_combinatorics.java](1172_combinatorics.java), [1172_combinatorics.py](1172_combinatorics.py), [1172_combinatorics.rs](1172_combinatorics.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Use the shared [rating criteria](../../RATING_CRITERIA.md). The
+source-bound cache confirms the C++/Java/Python/Rust combinatorics
+bases and both Go sources. Below 1024 KB compare time only; Java
+and simple Go require both metrics. Rust uses its exact-version
+small-cohort rule, so ordinary top-ten/top-15% is not its admission
+basis. The dictionary Python teaching alternative misses time but
+is kept simple and unstarred. No identical optimized copies are
+needed for qualifying bases.
 
 ## Language notes
 
@@ -91,17 +123,15 @@ These notes describe the simple implementations.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1172_combinatorics.cpp](1172_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(N³) big additions | AC | 0.015 s | 376 KB | 11283141 |
-| [1172_combinatorics.go](1172_combinatorics.go) | Go 1.14 x64 | combinatorics | O(N³) big additions | AC | 0.015 s | 6024 KB | 11283143 |
-| [1172_combinatorics.java](1172_combinatorics.java) | Java 1.8 | combinatorics | O(N³) big additions | AC | 0.125 s | 4580 KB | 11283148 |
-| [1172_combinatorics.py](1172_combinatorics.py) \* | Python 3.12 x64 | combinatorics | O(N³) big additions | AC | 0.093 s | 884 KB | 11283145 |
-| [1172_combinatorics.rs](1172_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(N³) big additions | AC | 0.031 s | 568 KB | 11283151 |
-| [1172_dp.py](1172_dp.py) | Python 3.12 x64 | dp | O(N³) big additions | AC | 0.14 s | 920 KB | 11315936 |
+| [1172_combinatorics.cpp](1172_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.015 s | 376 KB | 11283141 |
+| [1172_combinatorics.go](1172_combinatorics.go) | Go 1.14 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.015 s | 6024 KB | 11283143 |
+| [1172_combinatorics.java](1172_combinatorics.java) | Java 1.8 | combinatorics | O(I+N³D+NF²) | AC | 0.125 s | 4580 KB | 11283148 |
+| [1172_combinatorics.py](1172_combinatorics.py) | Python 3.12 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.093 s | 884 KB | 11283145 |
+| [1172_combinatorics.rs](1172_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.031 s | 568 KB | 11283151 |
+| [1172_dp.py](1172_dp.py) | Python 3.12 x64 | dp | expected O(I+N³D+NF²) | AC | 0.14 s | 920 KB | 11315936 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1172_combinatorics_optimized.go](1172_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(N³) big additions | AC | 0.015 s | 404 KB | 11314877 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1172_combinatorics_optimized.go](1172_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+N³) fixed-limb work | AC | 0.015 s | 404 KB | 11314877 |

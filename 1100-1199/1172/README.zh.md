@@ -8,7 +8,7 @@
 
 ## 任务
 
-三个岛各有 `N ≤ 30` 座城市。任意两座不同岛上的城市之间都有船，同一岛内不能
+三个岛各有 `1 ≤ N ≤ 30` 座城市。任意两座不同岛上的城市之间都有船，同一岛内不能
 通行。从指定城市出发，统计恰好访问其他每座城市一次并返回的环游路线数；一条路线
 和它反向读出的路线算作同一条。
 
@@ -16,11 +16,18 @@
 
 ## 输入
 
-`N`。
+一个整数 N，1<=N<=30。
 
 ## 输出
 
 路线数，最多有 121 位。
+
+## 评测方式
+
+按 tests.json 比较空白分隔的唯一整数词元，参考为
+1172_combinatorics.cpp。自制样例为每岛七城，通过枚举岛屿
+序列并分配不同城市标签得到。N=3 另枚举所有带标签城市
+顺序交叉验证。这些是有限独立检查，不是测试代替证明。
 
 ## 样例
 
@@ -29,13 +36,13 @@
 输入：
 
 ```
-2
+7
 ```
 
 输出：
 
 ```
-16
+732443959296000
 ```
 
 ## 解法
@@ -50,6 +57,17 @@
 位置、以岛 `i` 结尾的序列数。每个值等于岛 `i` 少一个位置、以其他岛结尾的两个值
 之和。答案统计不以岛 0 结尾的完整序列。只保留 `a` 固定的两层平面，因此大整数
 的个数不多。共 `O(N³)` 次大整数加法。
+
+DP 仅留两平面，每平面 3(N+1)² 个计数器，共 O(N²) 对象，
+不是 O(N³)。D>=1 为模式计数的最大定进制位段数，F 为最终/
+中间答案的最大位段数。每次加法 O(D)，DP 工作 O(N³D)，
+活跃数位空间 O(N²D)。分配城市和除二另用 O(F) 位段；允许
+学校式阶乘/乘法的保守总时间 O(I+N³D+NF²)、活跃空间
+O(N²D+F+I)，含保留输入 I 字节。原生小因子乘法更便宜，
+O(NF)。字典教学 Python 在期望 O(1) 哈希访问下有相同状态/
+数位界。此题 N<=30，模式最多三段 base-10^9，最终中间值
+十四段，故优化 Go 用定长段。两块 31×31 平面即使小 N 也
+预留 69192 字节；分配容量、GC 开销与活跃计数器数目分开。
 
 注意事项：
 
@@ -66,7 +84,11 @@ Python 教学版逐个位置构造岛屿序列。字典按三座岛已用的城�
 
 Go 仍使用双层 DP，但每格用三个 10⁹ 进制数位保存模式数量，不再逐格分配 math/big 对象。固定起始岛后，最多 90 个位置的岛屿序列不超过 2⁸⁹ 个，小于 10²⁷，三个数位足以容纳中间值。两个固定层的数位存储共 69192 字节。最终阶乘乘法使用十四个数位，126 位十进制容量足以容纳除以二前至多 122 位的值。小乘数至多 30²·29，64 位乘积与进位足够。所有值现场计算，无答案表。时间仍为 O(N³) 次定长加法。标准句柄代替 fmt 输入输出；保留普通 math/big 基础版和另外四种语言的 Accepted 实现。
 
-已通过评测的基础实现 [1172_combinatorics.cpp](1172_combinatorics.cpp), [1172_combinatorics.java](1172_combinatorics.java), [1172_combinatorics.py](1172_combinatorics.py), [1172_combinatorics.rs](1172_combinatorics.rs) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+采用统一[排名标准](../../RATING_CRITERIA.md)。源码绑定缓存
+确认 C++/Java/Python/Rust 组合基础版及两个 Go。低于 1024 KB
+仅计时间，Java 与简单 Go 需两项。Rust 使用精确版本小样本
+规则，不是普通前十/前15%。字典教学 Python 未达时间仍保持
+简单，无星号。合格基础版无需相同优化副本。
 
 ## 各语言说明
 
@@ -81,17 +103,15 @@ Go 仍使用双层 DP，但每格用三个 10⁹ 进制数位保存模式数量�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1172_combinatorics.cpp](1172_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(N³) big additions | AC | 0.015 s | 376 KB | 11283141 |
-| [1172_combinatorics.go](1172_combinatorics.go) | Go 1.14 x64 | combinatorics | O(N³) big additions | AC | 0.015 s | 6024 KB | 11283143 |
-| [1172_combinatorics.java](1172_combinatorics.java) | Java 1.8 | combinatorics | O(N³) big additions | AC | 0.125 s | 4580 KB | 11283148 |
-| [1172_combinatorics.py](1172_combinatorics.py) \* | Python 3.12 x64 | combinatorics | O(N³) big additions | AC | 0.093 s | 884 KB | 11283145 |
-| [1172_combinatorics.rs](1172_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(N³) big additions | AC | 0.031 s | 568 KB | 11283151 |
-| [1172_dp.py](1172_dp.py) | Python 3.12 x64 | dp | O(N³) big additions | AC | 0.14 s | 920 KB | 11315936 |
+| [1172_combinatorics.cpp](1172_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.015 s | 376 KB | 11283141 |
+| [1172_combinatorics.go](1172_combinatorics.go) | Go 1.14 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.015 s | 6024 KB | 11283143 |
+| [1172_combinatorics.java](1172_combinatorics.java) | Java 1.8 | combinatorics | O(I+N³D+NF²) | AC | 0.125 s | 4580 KB | 11283148 |
+| [1172_combinatorics.py](1172_combinatorics.py) | Python 3.12 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.093 s | 884 KB | 11283145 |
+| [1172_combinatorics.rs](1172_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(I+N³D+NF²) | AC | 0.031 s | 568 KB | 11283151 |
+| [1172_dp.py](1172_dp.py) | Python 3.12 x64 | dp | expected O(I+N³D+NF²) | AC | 0.14 s | 920 KB | 11315936 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1172_combinatorics_optimized.go](1172_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(N³) big additions | AC | 0.015 s | 404 KB | 11314877 |
-
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。
+| [1172_combinatorics_optimized.go](1172_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+N³) fixed-limb work | AC | 0.015 s | 404 KB | 11314877 |
