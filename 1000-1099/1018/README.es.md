@@ -91,6 +91,12 @@ La respuesta es `best_1[Q]`. Cortando cada tabla a `Q + 1` entradas, las
 combinaciones cuestan en total `O(N · Q^2)`, como mucho unos `10^6` pasos;
 con tablas del tamaño del subárbol es incluso `O(N^2)`.
 
+Una cota conservadora del espacio auxiliar es `O(N*(Q + 1))` palabras
+para vectores DP/mezcla vivos en la recursión, incluida adyacencia y pila
+`O(N)`. Python y Rust leen toda la entrada, añadiendo `O(I)` bytes para
+su preparación, con `I` igual a la longitud de entrada. La cota DP cuenta
+datos de trabajo alcanzables, no todas las mezclas asignadas durante la ejecución.
+
 Por qué se mantiene la conexión: una rama bajo `c` solo se cuenta junto con
 la arista `v–c` (el caso `j ≥ 1`), así que ninguna rama conservada queda en
 el aire.
@@ -132,19 +138,37 @@ Accepted #11328891 (Go 1.14 x64): **0.015 s / 996 KB**. Comparación archivada: 
 
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Las notas conservan instantáneas históricas del 1–2 de noviembre de 2026.
+La admisión vigente de todas las familias sigue los
+[criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior,
+sustituidos por la comparación del compilador exacto con 1–10 rivales;
+solo tiempo bajo 1024 KB. No existe una meta independiente de primer puesto.
+Una muestra vacía no demuestra clasificación numérica y necesita una revisión
+de algoritmo registrada, no cobertura automática.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+Las viñetas históricas indican fuentes elegidas entonces, no la admisión
+vigente. En la auditoría actual en caché, Java queda cubierto por
+`1018_dp_graphs_optimized.java`; el antiguo `1018_dp_graphs.java` no cumple
+la meta temporal actual. C++, Go, Python y Rust ya tienen bases didácticas
+que cumplen. Se conservan esas fuentes y las alternativas Accepted distintas.
+
+Los filtros históricos de esas instantáneas incluían ID mínimo 10770000
+fuera de C++ y las primeras 1000 filas para memoria C++. No son reglas de
+admisión vigentes ni filtros de calendario exactos. La auditoría actual usa
+el grupo de compiladores registrado y el respaldo del mismo lenguaje,
+excluye nuestros envíos y tiempos rivales inferiores a 0.015 s, y aplica
+el mínimo temporal solo a nuestro tiempo. Conserva las mediciones
+históricas pareadas.
 
 - C++: base didáctica preferida `1018_dp_trees.cpp`; fuente que cubre `1018_dp_trees.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 126/126.
 
-- Go: base didáctica preferida `1018_dp_trees.go`; fuente que cubre `1018_dp_trees.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+- Go: base didáctica preferida `1018_dp_trees.go`; fuente que cubre `1018_dp_trees.go`; sin puesto numérico en la muestra histórica vacía, registros de otros autores 0/0.
 
 - Java: base didáctica preferida `1018_dp_trees.java`; fuente que cubre `1018_dp_graphs.java`; puestos tiempo/memoria 4/1, registros de otros autores 4/4.
 
 - Python/PyPy: base didáctica preferida `1018_dp_trees.py`; fuente que cubre `1018_dp_graphs.py`; puestos tiempo/memoria 11/1, registros de otros autores 13/13.
 
-- Rust: base didáctica preferida `1018_dp_trees.rs`; fuente que cubre `1018_dp_trees.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+- Rust: base didáctica preferida `1018_dp_trees.rs`; fuente que cubre `1018_dp_trees.rs`; sin puesto numérico en la muestra histórica vacía, registros de otros autores 0/0.
 
 ## Soluciones
 

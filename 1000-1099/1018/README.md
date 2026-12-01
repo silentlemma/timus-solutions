@@ -90,6 +90,12 @@ The answer is `best_1[Q]`. Cutting every table at `Q + 1` entries, the merges
 cost `O(N · Q^2)` in total — at most about `10^6` steps; with the tables
 limited to the subtree sizes it is even `O(N^2)`.
 
+A conservative auxiliary-space bound is `O(N*(Q + 1))` words for live
+recursive DP/merge vectors, including `O(N)` adjacency and call-stack
+storage. Python and Rust read the complete input, adding `O(I)` bytes for
+input preparation, where `I` is the input length. The DP bound counts
+reachable working data rather than a table of every merge ever allocated.
+
 Why connectivity is kept: a branch below `c` is counted only together with
 the edge `v–c` (the case `j ≥ 1`), so no kept branch hangs in the air.
 
@@ -129,19 +135,35 @@ Accepted #11328891 (Go 1.14 x64): **0.015 s / 996 KB**. Archived comparison: `10
 
 ## Language notes
 
-Saved snapshots: 1–2 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
+The comparison notes retain historical snapshots from 1–2 November 2026.
+Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md)
+for every family: top ten or top 15%, replaced by the exact-compiler
+comparison for 1–10 rivals; below 1024 KB only time is compared. There is no
+separate first-place target. An empty sample proves no numerical rank and
+needs a recorded algorithm review rather than automatic coverage.
 
-Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
+The historical bullets identify then-selected sources, not current
+qualification. In the current cached audit Java coverage comes from
+`1018_dp_graphs_optimized.java`; the older `1018_dp_graphs.java` does not
+meet the current time target. C++, Go, Python and Rust already have qualifying
+teaching bases. Keep those sources and all distinct accepted alternatives.
+
+Historical filters for those snapshots included a fixed submission-ID
+cutoff of 10770000 outside C++ and a first-1000-row C++ memory comparison.
+Those are not current admission rules or precise calendar filters. The
+current audit uses its recorded compiler cohort and same-language fallback,
+excludes our submissions and rival times below 0.015 s, and floors only our
+own time for comparison. All paired historical measurements remain intact.
 
 - C++: preferred teaching base `1018_dp_trees.cpp`; covering source `1018_dp_trees.cpp`; time/memory places 1/1, other-author entries 126/126.
 
-- Go: preferred teaching base `1018_dp_trees.go`; covering source `1018_dp_trees.go`; time/memory places 1/1, other-author entries 0/0.
+- Go: preferred teaching base `1018_dp_trees.go`; covering source `1018_dp_trees.go`; no numerical place in the empty historical sample, other-author entries 0/0.
 
 - Java: preferred teaching base `1018_dp_trees.java`; covering source `1018_dp_graphs.java`; time/memory places 4/1, other-author entries 4/4.
 
 - Python/PyPy: preferred teaching base `1018_dp_trees.py`; covering source `1018_dp_graphs.py`; time/memory places 11/1, other-author entries 13/13.
 
-- Rust: preferred teaching base `1018_dp_trees.rs`; covering source `1018_dp_trees.rs`; time/memory places 1/1, other-author entries 0/0.
+- Rust: preferred teaching base `1018_dp_trees.rs`; covering source `1018_dp_trees.rs`; no numerical place in the empty historical sample, other-author entries 0/0.
 
 ## Solutions
 
