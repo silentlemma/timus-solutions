@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1254_shortest_paths.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a diagonal past a building's corner" },
+    { "name": "01", "example": true, "note": "own two diagonal walks between building corners, then a horizontal walk" },
     { "name": "02", "note": "one cell, the bomb under John's feet" },
     { "name": "03", "note": "a bomb walled off: skipped, then the start again" },
     { "name": "04", "note": "a diagonal between two buildings touching at a corner, at low speed" },

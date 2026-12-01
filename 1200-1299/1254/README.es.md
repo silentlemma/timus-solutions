@@ -18,12 +18,15 @@ Límite de tiempo: 5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, M, K y V; el mapa como M líneas de N caracteres; el inicio; las K
-bombas como `x y`.
+Primera línea N M K V: 1 ≤ N, M ≤ 75, 1 ≤ K ≤ 1000 y 0.01 < V < 10.00. Siguen M filas de N símbolos (`.` libre, `#` edificio), inicio x₀ y₀ y K posiciones x y en orden. x=1..N indica columna, y=1..M fila; ninguna bomba está en un edificio. Un paso lateral mide 1 y diagonal √2; basta que el destino esté libre, incluso entre esquinas de dos edificios. Saltar una bomba conserva la posición; desactivar no consume tiempo.
 
 ## Salida
 
 El menor tiempo, con dos cifras tras el punto.
+
+## Evaluación
+
+`tests/tests.json` usa `tokens` exactos: un token decimal de tiempo con dos cifras fraccionarias. Ignora blancos alrededor; tokens extra u otra escritura, como `2.410` por `2.41`, fallan. El comparador local no tiene tolerancia numérica. Sumar todos los caminos, dividir por V y redondear una sola vez al final.
 
 ## Ejemplos
 
@@ -32,20 +35,20 @@ El menor tiempo, con dos cifras tras el punto.
 Entrada:
 
 ```
-4 3 3 1.23
-....
-##..
-....
+3 3 3 2.00
+.#.
+#..
+...
 1 1
+2 2
+3 3
 1 3
-4 1
-4 3
 ```
 
 Salida:
 
 ```
-8.66
+2.41
 ```
 
 ## Solución
@@ -54,7 +57,7 @@ Desactivar es instantáneo y el orden está fijado, así que el total es la
 suma de los caminos más cortos desde cada posición hasta la siguiente
 bomba alcanzable, dividida entre V. Un paso por un lado mide 1 y uno en
 diagonal √2; un paso en diagonal puede pasar por la esquina de un
-edificio, cosa que el ejemplo necesita al pasar junto a `##`.
+edificio, como el primer paso diagonal del ejemplo entre dos edificios.
 
 Hacen falta hasta 1000 búsquedas de camino mínimo sobre 5625 casillas.
 Tres cosas las abaratan:
@@ -82,6 +85,8 @@ Detalles a tener en cuenta:
 Los totales se compararon con un Dijkstra simple en 300 ciudades
 pequeñas aleatorias con edificios y bombas inalcanzables.
 
+Sean P=(N+2)(M+2)=Θ(NM), U≤K pares no almacenados e I bytes de entrada. Mapa, componentes, pila, distancias y montículo O(P); caché O(K), sin matriz P×P. Bases guardan hasta dos entradas dirigidas por camino, rápidos Go/Java una clave no ordenada. Python retiene entrada dividida y Rust toda la entrada: O(I+P+K); Java base guarda texto restante de coordenadas, O(P+K+Icoords). C++/Go por flujo y Java rápido O(P+K+B), búfer B acotado. Montículo indexado Java: máximo una entrada por celda; otros admiten entradas caducadas, aún O(P) por grado acotado y heurística octil consistente. Búsquedas O(U·P log(P+1)), preparación/entrada O(P+I), mapas hash O(K) esperado; map ordenado C++ añade O(K log(K+1)). Las tablas resumen búsquedas; lectura, caché y caso de una celda tienen además estos costes.
+
 ## Notas por lenguaje
 
 - Python es aquí el más lento: alrededor de 1.5 s en la calle sinuosa
@@ -92,6 +97,8 @@ pequeñas aleatorias con edificios y bombas inalcanzables.
 Go usa un montículo de tipo específico para A* y reutiliza el montículo y los arreglos de distancias entre búsquedas. El número de búsqueda distingue las distancias anteriores. En una ciudad sin edificios, la distancia octil es exacta y se usa directamente. El envío 11317201 tardó 0,171 s y usó 1376 KB frente a 0,359 s y 6564 KB en la base.
 
 Java guarda las posiciones de las celdas en un montículo indexado. Si aparece una ruta más corta, actualiza directamente la prioridad de la celda en la cola. Reutiliza los arreglos de tipos primitivos entre búsquedas. El envío 11317202 tardó 0,218 s y usó 1980 KB frente a 0,375 s y 7200 KB en la base.
+
+Java también cuenta celdas tras liberar el inicio. Si las N·M están libres, `Search.walk` devuelve directamente la distancia octil exacta, igual que Go rápido. Si no, avanza generación, reutiliza arrays primitivos y actualiza el montículo indexado. Ambos rápidos saltan objetivos iguales a la posición actual y guardan una clave canónica no ordenada por par.
 
 **Envíos de las versiones sencillas en Timus**
 
