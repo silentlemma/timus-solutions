@@ -2,7 +2,7 @@
 
 [Timus 1020](https://acm.timus.ru/problem.aspx?space=1&num=1020) · dificultad 100 · geometry
 
-Problema original de la Segunda Competición por Equipos de Programación para Escolares de la Región de Sverdlovsk, 7 de octubre de 2000.
+Problema original de la Segunda Competición por Equipos de Programación para Escolares de la Región de Sverdlovsk, 7 de octubre de 2000. Autores originales: Alexander Petrov y Nikita Shamgunov.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -27,8 +27,11 @@ La longitud del hilo con dos decimales.
 
 ## Evaluación
 
-La salida se compara token a token; los números pueden diferir como mucho en
-0.01.
+El enunciado exige redondear a dos decimales. Las pruebas locales comparan
+un token numérico finito con
+`abs(actual - expected) <= 0.01 * max(1, abs(expected))`, ignorando espacios
+en blanco extra. Esta es la regla local `float:0.01`, no una afirmación
+de tolerancia absoluta fija del juez original.
 
 ## Ejemplos
 
@@ -77,6 +80,15 @@ radio `R`.
 
 Respuesta: el perímetro del polígono más `2πR`, `O(N)`.
 
+La cota `O(N)` cuenta operaciones geométricas sobre coordenadas flotantes.
+Las bases guardan `O(N)` coordenadas; C++ y Java optimizados solo conservan
+el primer punto y el anterior, con estado geométrico `O(1)`. Python y Rust
+guardan toda la entrada, añadiendo `O(I)` bytes para prepararla, donde `I`
+es su longitud. Java optimizado también tiene un búfer creciente del token
+actual `O(T)`, con `T` igual al token más largo, más búferes fijos. Leer
+procesa `O(I)` bytes; convertir tokens numéricos tiene un coste adicional
+según su longitud. Aquí `N <= 16`.
+
 Detalles a tener en cuenta:
 
 - `N = 1`: el hilo es solo la circunferencia `2πR`; `N = 2`: el «perímetro»
@@ -90,7 +102,11 @@ La versión C++ optimizada recorre el polígono al leer, sin guardar los vértic
 
 `1020_geometry_optimized.java`. Conserva el cálculo del perímetro al leer los vértices. Un arreglo char reutilizable y ampliable recoge cada token; Double.parseDouble sigue recibiendo un String nuevo, sin un analizador flotante aproximado propio. Elimina las capas de constructor, decodificador y arreglo temporal de bytes por token, manteniendo el búfer de entrada de 1 KB. La salida conserva BigDecimal.valueOf(length), dos decimales, HALF_UP y toPlainString. Se mantiene la versión Java simple.
 
-Accepted del fuente exacto #11326599: 0.093 s / 796 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 15/424, de memoria 9/424. El asterisco sigue indicando el objetivo de clasificación propio del lenguaje.
+Accepted del fuente exacto #11326599: 0.093 s / 796 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 15/424, de memoria 9/424.
+
+Esta fila Java sin asterisco cumple los
+[criterios compartidos](../../RATING_CRITERIA.md); sus 796 KB de memoria
+hacen que solo se compare tiempo. No hay una meta propia del lenguaje.
 
 Frente a `1020_geometry.java`: tiempo 0.109 s → 0.093 s; memoria 2096 KB → 796 KB.
 
