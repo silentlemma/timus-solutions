@@ -27,6 +27,10 @@ N y luego 2N líneas: el nombre y la casa de cada estudiante.
 
 Las cuatro listas.
 
+## Evaluación
+
+Se compara toda la salida exactamente, quitando sólo espacio en blanco al final de la salida completa. Deben coincidir orden de casas, dos puntos, nombres y espacios, orden de ceremonia por casa y líneas vacías entre listas. No es comparación de tokens ni recorte por línea.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -77,6 +81,8 @@ cada nombre se añade a la lista de su casa; luego se imprimen las listas
 en el orden pedido. Del nombre solo se quita el salto de línea, así que
 los espacios interiores quedan tal cual. `O(N)` líneas.
 
+Espacio auxiliar sencillo O(N+S), donde S es el total de caracteres de nombres: se conservan nombres y entradas de listas hasta imprimir. Lectores de toda la entrada retienen además I bytes. Procesar cuesta O(I+O) operaciones de bytes; O(N) de la tabla considera constante el límite de 200 caracteres.
+
 Detalles a tener en cuenta:
 
 - leer por palabras parte los nombres (pruebas 01, 03, 04);
@@ -99,6 +105,10 @@ de su casa: 492 KB en lugar de 980 KB, con el mismo tiempo.
 El `1446_implementation_optimized.java` conservado lee bloques 4 KB, identifica casas por inicial distinta y copia bytes a un flujo por casa sin String. Conserva su medida de 0.062 s / 1180 KB frente a base Java 0.125 s / 2324 KB. La agrupación Python actual y sus métricas separadas se explican arriba.
 
 Guardar los nombres en arreglos de caracteres de tamaño fijo y agrupar sus punteros por casa. El envío aceptado 11303747 tardó 0.001 s y usó 416 KB. La versión sencilla tardó 0.031 s y usó 520 KB.
+
+## Notas por lenguaje
+
+Se leen nombres como líneas completas. Versiones de bytes preservan espacios/guiones y agrupan nombres originales; las sencillas usan cadenas y contenedores legibles. Cada medida Accepted emparejada anterior pertenece a su fuente exacto. Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB y aplican suelo de 0.015 s sólo a nuestro tiempo. La medida C++ 0.001 s se conserva como observada, no sustituye el suelo de comparación.
 
 ## Soluciones
 

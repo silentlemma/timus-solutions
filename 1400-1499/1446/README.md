@@ -26,6 +26,10 @@ N, then 2N lines: a name and a house for each student.
 
 The four lists.
 
+## Checking
+
+Tests compare the complete output exactly, removing only whitespace at the very end of the output. House order, colons, name spelling and spaces, ceremony order within each house, and blank lines between houses must match; this is not token comparison or per-line trimming.
+
 ## Examples
 
 ### Example 1
@@ -76,6 +80,8 @@ name to the list of its house; then print the lists in the required
 order. Only the line break is removed from a name, so spaces inside it
 stay as they are. `O(N)` lines.
 
+Simple auxiliary storage is O(N+S), where S is the total number of name characters: retain each name and its house-list entry until output. Versions reading the entire input also retain I input bytes. Processing takes O(I+O) byte operations; O(N) in the table treats the 200-character name bound as constant.
+
 Pitfalls:
 
 - reading by words splits names apart (tests 01, 03, 04);
@@ -98,6 +104,10 @@ of four, and appends each name straight to the byte buffer of its house:
 The retained `1446_implementation_optimized.java` reads 4 KB blocks, recognizes each house by its distinct first letter, and copies names as bytes into a per-house stream without String objects. Its own measurement remains 0.062 s / 1180 KB versus the Java base 0.125 s / 2324 KB. The current Python grouping and its separate metrics are described above.
 
 Store names in fixed character arrays and group pointers to the names by house. Accepted submission 11303747 took 0.001 s and used 416 KB. The simple version took 0.031 s and used 520 KB.
+
+## Language notes
+
+Names are read as whole lines; byte-oriented variants preserve spaces and hyphens and group raw names, while the simple versions favor readable strings and containers. Exact-source paired measurements above remain separate for each source. The shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB and floor only our time at 0.015 s; the displayed 0.001 s C++ measurement is retained as measured, not substituted for the comparison floor.
 
 ## Solutions
 
