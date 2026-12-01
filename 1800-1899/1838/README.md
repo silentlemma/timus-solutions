@@ -13,15 +13,19 @@ into two parts, and a part falls unless its centre of mass lies between
 two supports under it. Find the total length of the points where a cut
 makes at least one part fall, rounded up.
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 ## Input
 
-l and n (3 ≤ l ≤ 10⁹, 2 ≤ n ≤ 10⁵), then the n distinct support
-positions in increasing order, all strictly between 0 and l. The whole
-stalk lies stably.
+Integer length l and integer count n (3≤l≤10⁹, 2≤n≤10⁵), then n distinct integer coordinates 0<s₁<…<sₙ<l. The initial stalk is stable: 2s₁≤l≤2sₙ.
 
 ## Output
 
 The total length of the points where a part falls, rounded up.
+
+## Checking
+
+Repository tests compare whitespace-separated tokens exactly. The answer is one integer token; decimal notation such as 8.0, extra tokens or a different integer fails. Whitespace around that token may vary. All interval endpoints are integral, so the requested ceiling needs no floating-point tolerance.
 
 ## Examples
 
@@ -30,14 +34,14 @@ The total length of the points where a part falls, rounded up.
 Input:
 
 ```
-5 4
-1 2 3 4
+12 4
+1 4 8 11
 ```
 
 Output:
 
 ```
-4
+8
 ```
 
 ## Solution
@@ -54,9 +58,9 @@ safe lengths over the n − 1 gaps and subtracting from l gives the
 answer. Every bound is an integer, so the rounding never changes it.
 `O(n)`.
 
-In the example only the gap (2, 3) is safe: there the left centre x/2
-is between 1 and 2, and the right centre (x + 5)/2 between 3 and 4. So
-4 of the 5 units are painted.
+Every submitted version stores O(n) support values or input tokens. Both Python versions retain the whole split input, and simple Rust retains its input String and parsed vector, adding O(I) peak input storage for I bytes. The compact Rust parser is streaming but still builds a support Vec; compact Python keeps bytes tokens and converts them on demand instead of a full extra integer list. Reading costs O(I), while gap processing is O(n) worst case and O(1) extra work after support storage. Canonical bounded integer input has I=O(n).
+
+In the own example only (4,8) is safe. There x/2 lies within [1,4] and (x+12)/2 within [8,11]. Its length is 4, so the unsafe total is 12−4=8.
 
 Pitfalls:
 
@@ -66,27 +70,25 @@ Pitfalls:
   not matter;
 - 2sₙ stays below 2·10⁹ and fits in signed 32-bit integers.
 
-The answers agree with a fine-grid count of the falling cuts on a few
-hundred small stalks and with an independent accepted implementation
-on the large tests.
+Current validation uses an exact equilibrium oracle: split the cut axis at support coordinates and at 2s or 2s−l, then evaluate both parts at each open-interval midpoint. Membership and equilibrium cannot change inside one interval. Because these event points are integers, small stalks can also be checked exactly at every unit-cell midpoint, rather than by an approximate fine grid.
 
 ## Optimized solutions
 
-The optimized versions use the first and last supports to restrict the range of cuts to check. They stop scanning gaps once the left endpoint reaches the upper bound of that range.
+Both parts can be stable only inside [L,H]=[2s₁,2sₙ−l]. If L≥H, safe length is zero. Otherwise each remaining support gap is clipped by the same centre-of-mass inequalities as in the simple proof. Once its left support reaches H, every later gap contributes zero. This skips useless gap calculations, not input: every implementation first reads all n supports or tokens.
 
-Python 3.12 x64, submission 11319948. Time 0.156 → 0.156 s, memory 10892 → 8196 KB.
+C++ uses upper_bound, Go sort.Search for the first support strictly greater than L, and Rust partition_point followed by saturating_sub(1). They start with the gap containing L. Since L=2s₁>s₁, the predecessor in C++/Go is valid whenever a next support exists; a search returning the end simply gives no contributing gap. Java and Python scan from the start, test right>L, and stop at left≥H. There is no binary search in those two files. Worst-case total time remains O(n), including input; locating the starting gap adds O(log n) only in C++/Go/Rust.
 
-Rust 1.75 x64, submission 11319998. Time 0.015 → 0.015 s, memory 2664 → 596 KB.
+Selected runs are Python 0.156 s/10892 KB→0.156 s/8196 KB, Rust 0.015 s/2664 KB→0.015 s/596 KB, Go 0.078 s/3336 KB→0.031 s/1320 KB, C++ 0.093 s/968 KB→0.015 s/520 KB and Java 0.109 s/1268 KB→0.125 s/828 KB. Python/Rust tie in displayed time; Java is smaller but slower. Keep all simple versions; these pairs do not prove every compact port is faster.
 
-Go 1.14 x64, submission 11320023. Time 0.078 → 0.031 s, memory 3336 → 1320 KB.
+## Language notes
 
-G++ 13.2 x64, submission 11320066. Time 0.093 → 0.015 s, memory 968 → 520 KB.
+Simple C++/Go/Java use 64-bit support arrays and standard scanf/Fscan/StreamTokenizer. Simple Rust parses the entire String into i64 values; simple Python builds an integer list and a support slice. Compact C++/Java use 8192-byte input buffers and 32-bit support arrays; compact Go uses bufio.Reader.ReadByte and []int32, Rust a buffered byte iterator and Vec<i32>. Compact Python retains raw bytes tokens, without a separate complete integer array. These representation/parser changes matter even though all algorithms still store O(n) input. Values, doubled supports and differences stay strictly between −2·10⁹ and 2·10⁹, and accumulated disjoint safe length is at most l, so 32-bit compact arithmetic is safe.
 
-**Timus submissions for the simple versions**
+Apply the common [rating criteria](../../RATING_CRITERIA.md), including time alone below 1024 KB. The cached C++ cohort has 25 current rivals; compact time 1/26 at 520 KB passes, teaching time 21/26 at 968 KB does not reach the fast target but is retained. Java has two exact rivals: second reference 6770902 at 0.452 s/8028 KB gives time limit 0.51980 s and memory 9232.20 KB when applicable; both teaching 0.109 s/1268 KB and compact 0.125 s/828 KB pass, the latter by time alone.
 
-G++ 13.2 x64 №11321963 · Java 1.8 №11321964 · Python 3.12 x64 №11321965 · Rust 1.75 x64 №11321966 · Go 1.14 x64 №11322291.
+CPython has five exact rivals; third reference 11125255 at 0.343 s/25376 KB gives caps 0.39445 s and 29182.40 KB. Both Python runs pass both metrics under that reference rule. Rust has no current rivals and falls back to one Rust 1.45 entry: ordinary time/memory ranks 1/2 let the 2664 KB teaching version pass both, and the 596 KB compact version needs time alone. This fallback is not the exact-compiler small-cohort override.
 
-Java 1.8, submission 11322007. Time 0.109 → 0.125 s, memory 1268 → 828 KB.
+Go has no eligible foreign submission even across compiler versions, so its numerical rank is unknown. Its historical compact marker remains; a separate individual algorithm review against the Accepted C++ compact reference closes qualitative coverage without a numerical place. All sources, Accepted IDs and measurements are preserved.
 
 ## Solutions
 
@@ -110,4 +112,4 @@ Java 1.8, submission 11322007. Time 0.109 → 0.125 s, memory 1268 → 828 KB.
 | [1838_math_optimized.cpp](1838_math_optimized.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.015 s | 520 KB | 11320066 |
 | [1838_math_optimized.java](1838_math_optimized.java) | Java 1.8 | math | O(n) | AC | 0.125 s | 828 KB | 11322007 |
 
-\* The marked versions have room to improve in the ratings.
+\* Accepted compact Go with unknown numerical rank because no eligible rivals exist. The historical marker remains; a separate source-bound review closes qualitative coverage.

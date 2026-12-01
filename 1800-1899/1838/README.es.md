@@ -14,16 +14,20 @@ quede entre dos apoyos bajo ella. Hallar la longitud total de los
 puntos donde un corte hace caer al menos una parte, redondeada hacia
 arriba.
 
+Tiempo límite: 0.5 segundos. Memoria límite: 64 MB.
+
 ## Entrada
 
-l y n (3 ≤ l ≤ 10⁹, 2 ≤ n ≤ 10⁵), luego las n posiciones distintas de
-los apoyos en orden creciente, todas estrictamente entre 0 y l. El
-tallo entero está estable.
+Longitud entera l y cantidad entera n (3≤l≤10⁹, 2≤n≤10⁵), luego n coordenadas enteras distintas 0<s₁<…<sₙ<l. El tallo inicial es estable: 2s₁≤l≤2sₙ.
 
 ## Salida
 
 La longitud total de los puntos donde cae una parte, redondeada hacia
 arriba.
+
+## Evaluación
+
+Las pruebas comparan exactamente tokens separados por blancos. Se exige un token entero: 8.0, tokens extra u otro entero fallan. Puede variar el blanco alrededor. Los extremos de intervalos son enteros; el techo solicitado no necesita tolerancia flotante.
 
 ## Ejemplos
 
@@ -32,14 +36,14 @@ arriba.
 Entrada:
 
 ```
-5 4
-1 2 3 4
+12 4
+1 4 8 11
 ```
 
 Salida:
 
 ```
-4
+8
 ```
 
 ## Solución
@@ -57,9 +61,9 @@ una parte. Sumando las longitudes seguras de los n − 1 huecos y
 restándolas de l se obtiene la respuesta. Todos los extremos son
 enteros, así que el redondeo nunca la cambia. `O(n)`.
 
-En el ejemplo solo es seguro el hueco (2, 3): allí el centro izquierdo
-x/2 está entre 1 y 2, y el derecho (x + 5)/2 entre 3 y 4. Así que se
-pintan 4 de las 5 unidades.
+Cada versión enviada almacena O(n) apoyos o tokens. Ambos Python retienen toda la entrada dividida; Rust sencillo conserva String y vector de enteros: O(I) adicional en el pico para I bytes. Rust compacto analiza por flujo pero construye Vec de apoyos; Python compacto convierte tokens bytes bajo demanda, sin otro listado entero completo. Leer cuesta O(I), procesar huecos O(n) en el peor caso y O(1) extra tras almacenar apoyos. Tokens enteros acotados ordinarios dan I=O(n).
+
+En el ejemplo propio solo (4,8) es seguro: x/2 queda en [1,4] y (x+12)/2 en [8,11]. Mide 4, así que son inseguros 12−4=8.
 
 Trampas:
 
@@ -69,27 +73,25 @@ Trampas:
   longitud y no importan;
 - 2sₙ es menor que 2·10⁹ y cabe en enteros de 32 bits con signo.
 
-Las respuestas coinciden con un recuento de los cortes que hacen caer
-una parte sobre una malla fina en unos cientos de tallos pequeños y con
-una implementación aceptada independiente en las pruebas grandes.
+La validación actual usa equilibrio exacto: divide el eje de corte en coordenadas de apoyo y puntos 2s o 2s−l, comprobando ambas partes en cada punto medio abierto. Pertenencia y equilibrio no cambian dentro. Como los eventos son enteros, también se comprueban tallos pequeños exactamente en cada punto medio de celda unitaria, sin malla fina aproximada.
 
 ## Soluciones optimizadas
 
-Las versiones optimizadas usan el primer y el último apoyo para acotar los cortes que deben examinarse. Dejan de recorrer los intervalos cuando el extremo izquierdo alcanza el límite superior.
+Ambas partes solo pueden sostenerse en [L,H]=[2s₁,2sₙ−l]. Si L≥H, la longitud segura es cero. Cada hueco restante se recorta por las mismas desigualdades del centro de masas de la prueba sencilla. Al llegar el apoyo izquierdo a H, los siguientes no contribuyen. Se ahorra trabajo de huecos, no lectura: todos leen primero los n apoyos o tokens.
 
-Python 3.12 x64, envío 11319948. Tiempo 0,156 → 0,156 s, memoria 10892 → 8196 KB.
+C++ usa upper_bound, Go sort.Search del primer apoyo estrictamente mayor que L, Rust partition_point y saturating_sub(1). Comienzan por el hueco que contiene L. Puesto que L=2s₁>s₁, el predecesor C++/Go existe si hay sucesor; buscar hasta el final no deja hueco contribuyente. Java y Python recorren desde el inicio, prueban right>L y paran en left≥H: no hacen búsqueda binaria. El total peor sigue O(n) incluida lectura; localizar inicio solo añade O(log n) en C++/Go/Rust.
 
-Rust 1.75 x64, envío 11319998. Tiempo 0,015 → 0,015 s, memoria 2664 → 596 KB.
+Pares: Python 0.156 s/10892 KB→0.156 s/8196 KB; Rust 0.015 s/2664 KB→0.015 s/596 KB; Go 0.078 s/3336 KB→0.031 s/1320 KB; C++ 0.093 s/968 KB→0.015 s/520 KB; Java 0.109 s/1268 KB→0.125 s/828 KB. Python/Rust empatan tiempo mostrado; Java usa menos memoria pero es más lento. Se conservan sencillos; no se afirma que todos los compactos aceleren.
 
-Go 1.14 x64, envío 11320023. Tiempo 0,078 → 0,031 s, memoria 3336 → 1320 KB.
+## Notas por lenguaje
 
-G++ 13.2 x64, envío 11320066. Tiempo 0,093 → 0,015 s, memoria 968 → 520 KB.
+C++/Go/Java sencillos usan apoyos de 64 bits y scanf/Fscan/StreamTokenizer; Rust sencillo analiza String completo a i64, Python crea enteros y corte de apoyos. C++/Java compactos usan entrada de 8192 bytes y arreglos de 32 bits; Go bufio.Reader.ReadByte/[]int32, Rust iterador de bytes con búfer/Vec<i32>. Python compacto retiene tokens bytes sin otro arreglo entero completo. Cambian representación y parser, pero permanece O(n) de almacenamiento. Valores, dobles coordenadas y diferencias están estrictamente entre −2·10⁹ y 2·10⁹; suma segura disjunta≤l, así que 32 bits bastan.
 
-**Envíos de las versiones sencillas en Timus**
+Rigen los [criterios comunes](../../RATING_CRITERIA.md), solo tiempo bajo 1024 KB. C++ tiene 25 rivales actuales: compacto tiempo 1/26 con 520 KB pasa, didáctico 21/26 con 968 KB falla meta rápida pero se conserva. Java tiene dos exactos: segunda referencia 6770902 de 0.452 s/8028 KB da límite temporal 0.51980 s y memoria 9232.20 KB cuando cuenta. Didáctico 0.109 s/1268 KB y compacto 0.125 s/828 KB pasan, el segundo solo por tiempo.
 
-G++ 13.2 x64 №11321963 · Java 1.8 №11321964 · Python 3.12 x64 №11321965 · Rust 1.75 x64 №11321966 · Go 1.14 x64 №11322291.
+CPython tiene cinco exactos; tercera referencia 11125255 de 0.343 s/25376 KB da 0.39445 s y 29182.40 KB. Ambos Python pasan ambas métricas. Rust no tiene actuales y recurre a un Rust 1.45: puestos ordinarios tiempo/memoria 1/2 admiten el didáctico de 2664 KB por ambas, compacto 596 KB solo por tiempo. Es respaldo, no comparación pequeña del compilador exacto.
 
-Java 1.8, envío 11322007. Tiempo 0,109 → 0,125 s, memoria 1268 → 828 KB.
+Go no tiene envíos ajenos elegibles en ninguna versión y su puesto numérico es desconocido. Conserva marcador histórico del compacto; una revisión individual frente al C++ compacto aceptado cierra cobertura cualitativa sin inventar puesto. Se conservan todos los fuentes, ID Accepted y mediciones.
 
 ## Soluciones
 
@@ -113,4 +115,4 @@ Java 1.8, envío 11322007. Tiempo 0,109 → 0,125 s, memoria 1268 → 828 KB.
 | [1838_math_optimized.cpp](1838_math_optimized.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.015 s | 520 KB | 11320066 |
 | [1838_math_optimized.java](1838_math_optimized.java) | Java 1.8 | math | O(n) | AC | 0.125 s | 828 KB | 11322007 |
 
-\* Las versiones marcadas aún pueden mejorar su clasificación.
+\* Go compacto aceptado con puesto numérico desconocido por falta de rivales. Conserva el marcador histórico; una revisión del algoritmo ligada a fuentes cierra cobertura cualitativa.
