@@ -2,7 +2,7 @@
 
 [Timus 2062](https://acm.timus.ru/problem.aspx?space=1&num=2062) · dificultad 296 · fenwick
 
-Problema original de Alexey Danilyuk, preparado por Nikita Sivukhin, del Concurso Regional Escolar de Programación de los Urales 2015.
+Problema original de Alexey Danilyuk, preparado por Nikita Sivukhin, del Concurso Regional de Programación por Equipos de los Urales 2015.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -33,43 +33,47 @@ Las salidas se comparan token a token.
 Cada bloque de entrada va seguido de su salida.
 
 ```
-3
-1 2 3
-2
-2 1 3 5
-1 2
-```
-
-```
-12
-```
-
-```
+4
+0 3 5 7
 6
-1 2 1 4 5 6
-5
-2 2 4 2
-1 3
+2 1 2 4
 1 4
-2 3 5 1
-1 5
+1 3
+2 2 4 3
+1 4
+1 1
 ```
 
 ```
-3
+15
+9
+21
+4
+```
+
+```
+9
+0 1 2 3 4 5 6 7 8
+7
+1 9
+2 3 9 2
+1 9
+2 1 3 1
+1 9
+2 1 9 0
+1 9
+```
+
+```
 8
-6
+12
+14
+14
 ```
 
-En el primer experimento, irradiar `[1,3]` con potencia cinco llega a la
-partícula dos desde las fuentes uno y dos. Su carga es `2+5+5=12`. Las
-cargas iniciales no son por sí mismas fuentes de radiación.
+En el primer ejemplo, actualizar [1,2] añade ocho a la partícula cuatro y cuatro a la tres: 15 y9. Actualizar después [2,4] añade otros seis a la cuatro mediante las fuentes dos y cuatro:21. La partícula uno solo recibió cuatro de la fuente uno.
 
-En el segundo, la primera actualización deja potencia dos en las fuentes
-de `[2,4]`. La partícula tres recibe solo la fuente tres: `1+2=3`. La
-cuatro recibe las fuentes dos y cuatro: `4+2+2=8`. La siguiente
-actualización de `[3,5]` añade uno a la fuente cinco y su carga pasa a
-`5+1=6`.
+En el segundo ejemplo, la partícula nueve empieza en ocho. Las fuentes tres y nueve añaden dos cada una:12. La actualización [1,3] añade uno mediante cada fuente uno y tres:14. La potencia cero mantiene la respuesta repetida. La fuente tres es la raíz cuadrada de nueve y se cuenta una sola vez.
 
 ## Solución
 
@@ -129,7 +133,7 @@ C++ y Go rellenan cada tramo de divisores hacia atrás. Así, el desplazamiento 
 
 El envío aceptado en G++ 13.2 x64 tarda 0.453 s frente a 0.437 s de la base y usa 8 152 KB frente a 10720 KB.
 
-Las implementaciones base aceptadas [2062_fenwick.java](2062_fenwick.java), [2062_fenwick.rs](2062_fenwick.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La base Java sin cambios [2062_fenwick.java](2062_fenwick.java) cubre el conjunto rápido: puestos guardados de tiempo y memoria 1/22 y 2/22. Rust utiliza el archivo distinto [2062_fenwick_parsing_optimized.rs](2062_fenwick_parsing_optimized.rs), no la base. Con un rival exactamente en Rust1.75, los límites relativos obligatorios son 1.04190 s / 22981.60 KB: optimizado #11328996 (0.39 s / 10716 KB) cumple ambos; base #11294065 (0.406 s / 27256 KB) excede memoria. Con un rival exactamente en PyPy3.10, los límites son 1.49040 s / 49615.60 KB: optimizado #11310432 cumple, pero Python base excede tiempo. C++ optimizado ocupa 4/51 en tiempo y 8/51 en memoria; la base ocupa 11/51 en memoria y no cumple la regla aplicable de diez primeros/15% superior. Son comparaciones guardadas, no mediciones nuevas. Las nueve versiones usan al menos1024 KB, por lo que se comprueban ambas métricas. Se conservan las bases para explicar; una base adecuada se reutiliza sin copias idénticas.
 
 ### Nuevas versiones aceptadas
 
@@ -180,4 +184,4 @@ porque CPython es demasiado lento en las pruebas más grandes.
 | [2062_fenwick_optimized.py](2062_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(n log log n + q tau_max log n) | AC | 1.234 s | 16884 KB | 11310432 |
 | [2062_fenwick_parsing_optimized.rs](2062_fenwick_parsing_optimized.rs) | Rust 1.75 x64 | fenwick, parsing | O(n log n + q tau_max log n) | AC | 0.39 s | 10716 KB | 11328996 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Accepted. El marcador Go conservado corresponde a clasificación numérica desconocida: las tablas completas guardadas no contienen envíos ajenos elegibles, ni al recurrir a todas las versiones de Go. Go optimizado #11310366 tiene aprobación cualitativa existente vinculada al código exacto frente a C++ #11294050, mediante revisión asistida por modelo, comprobación manual adicional y3590 verificaciones aleatorias registradas. No asigna puesto numérico ni demuestra un fallo medido de clasificación. Un puesto desconocido por sí solo no añade ni elimina marcadores.

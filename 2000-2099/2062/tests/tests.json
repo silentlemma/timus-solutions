@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "2062_fenwick.cpp",
   "cases": [
-    { "name": "001", "note": "full range irradiation adds both divisor contributions to particle two", "example": true },
-    { "name": "002", "note": "overlapping source ranges contribute separately to composite particles", "example": true },
+    { "name": "001", "note": "own four-particle example separates initial charge, source power and overlapping intervals", "example": true },
+    { "name": "002", "note": "own square query checks root deduplication, repeated measurements and zero power", "example": true },
     { "name": "003", "note": "a single uncharged particle is queried without updates" },
     { "name": "004", "note": "a zero power update produces no output on a single particle" },
     { "name": "005", "note": "queries without irradiation return each initial charge unchanged" },

@@ -2,7 +2,7 @@
 
 [Timus 2062](https://acm.timus.ru/problem.aspx?space=1&num=2062) · difficulty 296 · fenwick
 
-Original problem by Alexey Danilyuk, prepared by Nikita Sivukhin, from the Ural Regional School Programming Contest 2015.
+Original problem by Alexey Danilyuk, prepared by Nikita Sivukhin, from the Ural Regional Team Programming Contest 2015.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -33,44 +33,47 @@ Outputs are compared token by token.
 Each input block below is followed by its output.
 
 ```
-3
-1 2 3
-2
-2 1 3 5
-1 2
-```
-
-```
-12
-```
-
-```
+4
+0 3 5 7
 6
-1 2 1 4 5 6
-5
-2 2 4 2
-1 3
+2 1 2 4
 1 4
-2 3 5 1
-1 5
+1 3
+2 2 4 3
+1 4
+1 1
 ```
 
 ```
-3
+15
+9
+21
+4
+```
+
+```
+9
+0 1 2 3 4 5 6 7 8
+7
+1 9
+2 3 9 2
+1 9
+2 1 3 1
+1 9
+2 1 9 0
+1 9
+```
+
+```
 8
-6
+12
+14
+14
 ```
 
-In the first experiment, irradiating `[1,3]` with power five contributes
-from sources one and two to particle two. Its initial charge is two, so
-the measured value is `2+5+5=12`. Initial charges are not themselves
-radiation sources.
+In the first example, the initial [1,2] update adds eight to particle four and four to particle three, giving 15 and 9. Updating [2,4] next adds six more to particle four through sources two and four, giving 21. Particle one has received only four from source one.
 
-In the second experiment, the first update gives each source in `[2,4]`
-power two. Particle three receives only source three, giving `1+2=3`.
-Particle four receives sources two and four, giving `4+2+2=8`. The next
-update on `[3,5]` adds power one to source five; particle five therefore
-becomes `5+1=6`.
+In the second example, particle nine starts at eight. Sources three and nine add two each, giving 12; the later [1,3] update adds one through each of sources one and three, giving 14. The zero-power update leaves the repeated answer unchanged. Source three is the square root of nine and is counted once.
 
 ## Solution
 
@@ -131,7 +134,7 @@ C++ and Go fill the divisor slices backwards, turning each end offset into a sta
 
 The accepted G++ 13.2 x64 run takes 0.453 s versus 0.437 s for the base and uses 8 152 KB versus 10720 KB.
 
-The accepted base implementations [2062_fenwick.java](2062_fenwick.java), [2062_fenwick.rs](2062_fenwick.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The unchanged Java base [2062_fenwick.java](2062_fenwick.java) covers its fast set: its saved time and memory ranks are 1/22 and 2/22. Rust uses the distinct [2062_fenwick_parsing_optimized.rs](2062_fenwick_parsing_optimized.rs), not the simple Rust file. With one rival on exactly Rust 1.75, the mandatory relative limits are 1.04190 s / 22981.60 KB: optimized #11328996 (0.39 s / 10716 KB) passes both, while simple #11294065 (0.406 s / 27256 KB) exceeds memory. Similarly, with one exact PyPy 3.10 rival the limits are 1.49040 s / 49615.60 KB: optimized #11310432 passes, but the simple Python file exceeds time. The optimized C++ file has time/memory ranks 4/51 and 8/51; its simple counterpart has memory rank 11/51 and fails the applicable top-ten/top-15% rule. These are saved comparisons, not new measurements. All nine versions use at least 1024 KB, so both metrics apply. Retain the simple files for explanation; a suitable base is reused without an identical copy.
 
 ### Accepted source update
 
@@ -183,4 +186,4 @@ too slow for the largest tests.
 | [2062_fenwick_optimized.py](2062_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(n log log n + q tau_max log n) | AC | 1.234 s | 16884 KB | 11310432 |
 | [2062_fenwick_parsing_optimized.rs](2062_fenwick_parsing_optimized.rs) | Rust 1.75 x64 | fenwick, parsing | O(n log n + q tau_max log n) | AC | 0.39 s | 10716 KB | 11328996 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Accepted. The retained Go marker concerns an unknown numerical ranking: complete cached tables contain no eligible foreign submission, even after fallback to all Go compiler versions. Optimized Go #11310366 has an existing source-bound qualitative approval against C++ #11294050, from model-assisted review with an additional manual spot check and 3590 recorded randomized checks. This assigns no numerical place and is not evidence of a measured ranking failure. Unknown ranking alone neither adds nor removes a marker.
