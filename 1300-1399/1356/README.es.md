@@ -22,6 +22,10 @@ T, luego T líneas con N.
 Para cada N, una línea con los primos. Se acepta cualquier suma con el
 menor número de términos.
 
+## Comprobación
+
+Verificador propio (`judging: checker`): T líneas no vacías en orden, cada una con el mínimo número de primos cuya suma sea N. Acepta otras descomposiciones mínimas y separadores blancos; ignora líneas vacías. T=0 no tiene líneas de respuesta.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -29,26 +33,28 @@ menor número de términos.
 Entrada:
 
 ```
-7
-2
-27
-85
-192
-14983
-3
-7
+8
+11
+4
+21
+35
+42
+49
+9
+25
 ```
 
 Salida:
 
 ```
-2
-23 2 2
-2 83
-11 181
-14983
-3
-7
+11
+2 2
+2 19
+3 3 29
+5 37
+2 47
+2 7
+2 23
 ```
 
 ## Solución
@@ -63,17 +69,14 @@ Salida:
 - Si no, hacen falta tres y bastan: se toma el mayor primo p ≤ N − 4. El
   resto N − p es par y al menos 4, y se parte en dos primos como antes.
 
-La primalidad se comprueba con Miller–Rabin en las bases 2, 3, 5, 7, que
-es exacto para todo número menor que 3,2·10⁹. Los huecos entre primos
-por debajo de 10⁹ miden menos de 300, y en 200 000 números pares justo
-por debajo de 10⁹ el menor primo de Goldbach nunca pasó de 919, así que
-cada respuesta necesita solo unos cientos de pruebas.
-`O(T · g · log N)`, con g la cantidad de candidatos probados.
+Para N ≤ 10⁹ se usa Miller–Rabin con bases fijas 2,3,5,7. Las comprobaciones históricas informaron huecos menores que 300 y primo mínimo de Goldbach no mayor que 919 sobre 200000 pares cerca de 10⁹. La muestra no acota toda consulta. Sea g el máximo de candidatos probados en todas las ramas de una consulta: O(Tg log N) operaciones modulares, conservadoramente O(TN log N) en peor caso, contando multiplicación/resto de palabra acotada como constantes.
+
+Estado de primalidad y hasta tres términos: O(1) palabras. C++/Go sencillos transmiten salida con búferes acotados; Java retiene O(T log N) caracteres. Python/Rust guardan entrada y respuestas, O(I+T log N) bytes para I bytes de entrada. Go/Rust rápidos tienen arreglos fijos de entrada64 y salida1024 bytes, O(1) con T≤20,N≤10⁹; caben hasta660 bytes de salida. Leer todos los bytes añade O(I).
 
 Detalles a tener en cuenta:
 
 - un N impar nunca se parte en dos primos impares, así que el caso con
-  2 debe comprobarse aparte (`85 = 2 + 83` en el ejemplo);
+  2 debe comprobarse aparte (`21 = 2 + 19` en el ejemplo);
 - 4 = 2 + 2 es la única partición par que usa el 2 (prueba 03);
 - el resto tras el mayor primo debe ser al menos 4, porque 2 no es suma
   de dos primos;
@@ -87,11 +90,11 @@ verificador que acepta cualquier suma mínima.
 
 ## Soluciones optimizadas
 
-Go y Rust conservan las pruebas deterministas de Miller–Rabin con bases 2, 3, 5 y 7 para N ≤ 10⁹ y la misma búsqueda del mínimo número de sumandos primos. Leen bloques de bytes de tamaño fijo y escriben las cifras de uno, dos o tres sumandos directamente en un búfer fijo de salida, sin cadenas formateadas temporales. Go usa los descriptores estándar directamente y completa las escrituras parciales. Rust arranca mediante C main y transfiere los búferes con la biblioteca de C.
+Go/Rust conservan primalidad y la distinción del mínimo de términos, pero cambian ambas búsquedas. La base prueba candidatos consecutivos para pares y, para tres términos, busca hacia abajo el mayor primo que deje al menos cuatro. Las rápidas tratan 4=2+2 aparte; después sólo candidatos impares desde3. Si N impar no admite uno o dos términos, fijan3 y dividen el par N−3≥4. La paridad excluye los pares omitidos con2 salvo N=4. La misma premisa de Goldbach en el rango acotado garantiza el par restante y mantiene tres términos mínimos. Búferes fijos sustituyen cadenas formateadas; Go completa escrituras cortas y Rust usa entrada C e I/O por bytes CRT/POSIX.
 
 El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 60 KB frente a 224 KB.
 
-Las implementaciones base aceptadas [1356_number_theory.cpp](1356_number_theory.cpp), [1356_number_theory.java](1356_number_theory.java), [1356_number_theory.py](1356_number_theory.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Se reutilizan bases C++/Java/Python válidas sin copias idénticas. Los [criterios comunes](../../RATING_CRITERIA.md) excluyen memoria sólo estrictamente bajo1024KB, exigen ambas exactamente1024KB, excluyen rivales bajo0.015s y sólo nuestro tiempo usa suelo. C++ tiempo1/49 y Java10/26 cumplen top10. Python tiene cuatro rivales CPython exactos: la tercera referencia da límite0.50255s, cumplido por #11285276,0.109s/664KB; se quita su asterisco obsoleto. Go/Rust usan fallback a compiladores antiguos del mismo lenguaje; todas las versiones indicadas cumplen. Sin primer puesto separado ni admisión por mejora.
 
 ## Notas por lenguaje
 
@@ -109,7 +112,7 @@ Estas notas describen las implementaciones sencillas.
 | [1356_number_theory.cpp](1356_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(T·g·log N) | AC | 0.015 s | 192 KB | 11285274 |
 | [1356_number_theory.go](1356_number_theory.go) | Go 1.14 x64 | number_theory | O(T·g·log N) | AC | 0.031 s | 1100 KB | 11285275 |
 | [1356_number_theory.java](1356_number_theory.java) | Java 1.8 | number_theory | O(T·g·log N) | AC | 0.109 s | 516 KB | 11285277 |
-| [1356_number_theory.py](1356_number_theory.py) \* | Python 3.12 x64 | number_theory | O(T·g·log N) | AC | 0.109 s | 664 KB | 11285276 |
+| [1356_number_theory.py](1356_number_theory.py) | Python 3.12 x64 | number_theory | O(T·g·log N) | AC | 0.109 s | 664 KB | 11285276 |
 | [1356_number_theory.rs](1356_number_theory.rs) | Rust 1.75 x64 | number_theory | O(T·g·log N) | AC | 0.015 s | 224 KB | 11285279 |
 
 ### Optimizadas
@@ -118,5 +121,3 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1356_number_theory_optimized.go](1356_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(T·g·log N) | AC | 0.015 s | 308 KB | 11311220 |
 | [1356_number_theory_optimized.rs](1356_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T·g·log N) | AC | 0.031 s | 60 KB | 11311225 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
