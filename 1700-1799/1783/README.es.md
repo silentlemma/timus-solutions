@@ -16,6 +16,8 @@ mantendría al nivel del plan o por encima al final de cada uno. Solo se
 hace el cambio de ese mes; al mes siguiente se vuelve a elegir.
 Imprimir x₁, …, xₙ.
 
+Límite de tiempo: 0.5 segundos. Memoria: 64 MB.
+
 ## Entrada
 
 n y m (1 ≤ n ≤ 10000, 1 ≤ m ≤ 50) y luego a₁, …, aₙ₊ₘ₋₁
@@ -23,7 +25,11 @@ n y m (1 ≤ n ≤ 10000, 1 ≤ m ≤ 50) y luego a₁, …, aₙ₊ₘ₋₁
 
 ## Salida
 
-x₁, …, xₙ.
+Imprimir exactamente n órdenes enteras con signo x₁..xₙ en orden mensual, separadas por espacios. Negativos significan eliminación; solo se ejecuta mes actual.
+
+## Evaluación
+
+Comparación exacta de tokens: secuencia única de n órdenes enteras mínimas, no cualquier plan factible. Espacios irrelevantes; negativos canónicos permitidos, ceros iniciales, plus explícito, fracciones, valores incorrectos y tokens extra/ausentes fallan si difieren del esperado. Sin tolerancia numérica.
 
 ## Ejemplos
 
@@ -32,60 +38,41 @@ x₁, …, xₙ.
 Entrada:
 
 ```
-4 3
-0 0 4 2 1 0
+5 3
+4 0 9 0 0 1 0
 ```
 
 Salida:
 
 ```
-2 1 1 -1
+4 3 2 -2 -2
 ```
 
 ## Solución
 
-Con existencias s al comienzo del mes i, tras t meses del mismo cambio
-x las existencias son s + t·x, que debe ser al menos aᵢ₊ₜ₋₁. Así que x es
-el mayor de ⌈(aᵢ₊ₜ₋₁ − s)/t⌉ para t = 1…m. Después las existencias crecen
-en x y el mes siguiente se repite. El redondeo debe ser hacia arriba
-también con números negativos, donde la división entera de muchos
-lenguajes redondea hacia cero. `O(n·m)`.
+Con stock real s en mes i, orden hipotética constante x debe cumplir s+t·x≥aᵢ₊ₜ₋₁ para todo t = 1..m. Cada restricción exige x≥ceil((aᵢ₊ₜ₋₁−s)/t); su máximo es factible y único mínimo. Aplicar SOLO s←s+x, replanificando al siguiente mes, no m copias de orden hipotética anterior.
 
-En el ejemplo la primera orden debe llegar a 4 en tres meses: 2. Con 2
-en existencias, los planes siguientes 0, 4, 2 piden ⌈2/2⌉ = 1; luego,
-con 3, los planes 4, 2, 1 piden 1; y con 4 los planes 2, 1, 0 permiten
-−1.
+Delta no negativo usa(delta+t−1)/t; negativo truncado hacia cero en C++/Go ya es techo, no aplicar fórmula positiva ciegamente. Java −floorDiv(s−target, t), Python −((s−target)//t), Rust −(s−target).div_euclid(t), t positivo, sin redondeo float.
 
-Trampas:
+El stock real permanece 0..100000 por inducción: x≥aᵢ−s da s+x≥0; cada techo≤100000−s, una cota factible no negativa, da s+x≤100000. Órdenes y deltas en −100000..100000. Cota de stock mensual real, no de todos los futuros hipotéticos. Tiempo O(nm), ≤500000 evaluaciones. Las bases C++/Go guardan n+m−1 planes y emiten en flujo: O(n+m)planes más búferes fijos. Java/Python/Rust añaden salidaO(n), texto/tokens completos añadenO(I)físico. Python también listas de tokens/enteros, Rust cadenas/unión, Java StringBuilder entrada/salida; ninguna base soloO(m).
 
-- las órdenes pueden ser negativas cuando los planes bajan;
-- ⌈−3/2⌉ es −1, no −2 ni 0, así que la división debe redondear hacia
-  arriba de forma explícita;
-- cada vez solo se lleva a cabo el primero de los meses planeados.
-
-Las respuestas coinciden con una implementación aceptada independiente
-en 60 casos aleatorios, desde unos pocos meses hasta 10000 meses de
-planes aleatorios, ondulados y con picos raros.
+Ejemplo propio órdenes 4, 3, 2, −2, −2 y stocks 4, 7, 9, 7, 5, con techos negativos correctos. Búsqueda monótona independiente encuentra mínimo x factible y rechaza x−1, sin reutilizar fórmula techo. Casos de máximos n/m, m=1, mitades negativas, última previsión, ceros/mesetas/picos y anchura máxima con signo.
 
 ## Soluciones optimizadas
 
-Revisiones Accepted solo de formato: `1783_simulation.java` #11327472, `1783_simulation.cpp` #11327473, `1783_simulation.py` #11327474, `1783_simulation.rs` #11327475. Cada fila usa esa revisión exacta y su propio par tiempo/memoria; no se atribuye una mejora de rendimiento al formato.
+Tres compactos conservan solo ventana m. Leer m objetivos; tras mes i sustituir más antiguo y avanzar cabeza solo si queda otro mes de salida: exactamente m+n−1 objetivos. C++/Go recorren índice circular, Rust plan[first..] seguido de plan[..first] en orden temporal. O(nm)tiempo, O(m)planes más I/O acotada, sin conservar toda la entrada ni toda la respuesta.
 
-`1783_simulation_optimized.cpp`. Conserva el máximo exacto de techos con signo sobre el mismo anillo de hasta 50 planes futuros. Solo divide delta/t si delta>best*t: para best entero equivale a ceil(delta/t)>best, incluso con delta negativo. Usa (delta+t-1)/t para no negativos y truncamiento hacia cero para negativos. Planes y existencias en 0..100000, t<=50: best*t cabe en int con signo. Búferes de entrada/salida de 16 KiB, mismo algoritmo O(nm) y espacio de planes O(m).
+C++ inicia best con t=1 y solo divide t≥2 si delta>best·t, equivalente a ceil(delta/t)>best para best entero, incluso negativos. |best|≤100000, t≤50 implica |best·t|≤5000000 cabe signed 32-bit integers, numerador positivo≤100049. Go calcula todos los techos. C++ entrada/salida 16 KiB cada uno, Go 8192 cada uno y reserva 8 bytes antes de número con signo/separador. Magnitud≤100000 requiere 6 cifras, más menos opcional/separador: ≤8 bytes. Rust entrada 4096/salida 8192/temporal 20 dígitos, escrituras parciales nativas y modo binario Windows. Salida en flujo≤8 nbytes.
 
-Accepted exacto G++ 13.2 x64 #11326998: 0.015 s / 104 KB. Comparación guardada del 2026-11-20: tiempo 1/43, memoria 1/43; ambas metas de diez primeros cumplidas, sin asterisco. Bajo 1024 KB la admisión estricta usa solo tiempo. Ejecución optimizada anterior #11315303: 0.031 s / 88 KB. Son pares independientes; la memoria registrada nueva es mayor. El C++ didáctico conservado tiene su propio Accepted actual #11327473: 0.031 s / 264 KB, sin cambiar su algoritmo.
+Revisiones base Accepted solo de formato Java#11327472, C++#11327473, Python#11327474, Rust#11327475 mantienen sus pares sin atribuir aceleración. C++ compacto#11326998 es 0.015 s/104 KB; anterior#11315303 0.031 s/88 KB, par histórico distinto con menos memoria. C++ didáctico actual#11327473 0.031 s/264 KB. Go compacto#11315305 0.031 s/300 KB frente base 0.031 s/1384 KB. Rust compacto#11329204 0.015 s/72 KB frente base#11327475 0.031 s/828 KB. Todas bases legibles conservadas.
 
-C++/Go conservan el máximo exacto de m techos, pero leen los planes en un anillo de hasta50 enteros. Tras cada orden real se sustituye el elemento vencido y avanza la cabeza, conservando la ventana exacta. El índice se envuelve por límite, sin resto por elemento. Delta no negativo usa (delta+t−1)/t; negativo usa truncamiento hacia cero, su techo. Planes y existencias permanecen en0…100000: bastan32 bits con signo. Tiempo O(nm), planes O(m) frente a O(n+m), E/S acotada. Se conservan bases; Java, Python y Rust reutilizan las admitidas.
+## Notas por lenguaje
 
-Los fuentes didácticos Accepted conservados [1783_simulation.java](1783_simulation.java), [1783_simulation.py](1783_simulation.py), [1783_simulation.rs](1783_simulation.rs) cumplen diez primeros o 15% superior en las métricas exigidas de la comparación guardada. La tabla contiene sus pares actuales exactos, incluidas revisiones solo de formato. Algoritmos intactos y sin copias optimizadas idénticas; el asterisco indica la meta propia del lenguaje.
+[Criterios comunes](../../RATING_CRITERIA.md):top10 O top15%,solo tiempo bajo1024KB,referencia escasa para1–10pares EXACTOS,mayor límite relativo/de un tick,excluir tiempos ajenos menores0.015s. Sin objetivo separado primer puesto o30%mejora.
 
-### Nuevas versiones aceptadas
+Caché: C++42: base 264 KB tiempo 25/43 falla, compacto 104 KB solo tiempo 1/43 pasa; base didáctica no cobertura rápida. Java 15: base 2388 KB tiempo 7/16 memoria 4/16 ambas pasan. CPython DOS exactos, segundo#11125404(0.203 s/2516 KB) da 0.23345 s/2893.40 KB: base 0.187 s/2584 KB pasa AMBAS, no simple top 10 familiar. Rust un exacto#11251266(0.015 s/928 KB), límite 0.031 s por tick: base 828 KB 0.031 s y compacto 72 KB 0.015 s pasan solo tiempo.
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1783_implementation_parsing_optimized.rs`. Solo se guarda una ventana de m valores en un anillo. Sus dos tramos se recorren en orden mensual y se sustituye el más antiguo. Se conserva el techo exacto incluso para cambios negativos y se escriben las órdenes directamente, usando O(m) en vez de vectores completos. La salida directa se especializa a los tipos usados, evitando despacho genérico y cadenas temporales. El texto fijo usa escrituras nativas y los números se convierten exactamente con el signo requerido. Se conservan decisiones matemáticas y versiones simples.
-
-Accepted #11329204 (Rust 1.75 x64): **0.015 s / 72 KB**. Comparación archivada: `1783_simulation.rs` (Rust 1.75 x64) — 0.031 s / 828 KB (#11327475).
+Go sin rivales ni ampliando al lenguaje. Compacto intacto revisado individualmente contra C++ compacto Accepted exacto: techos con signo, anillo, trabajo/stock/escrituras acotados. Admisión cualitativa, no puesto ni fracaso numérico inventado. Revisión antigua de modelo conservada literal bajo nueva individual; quitar estrella y nota obsoletas. Base Go permanece con Accepted propio/O(n+m)planes.
 
 ## Soluciones
 
@@ -104,7 +91,5 @@ Accepted #11329204 (Rust 1.75 x64): **0.015 s / 72 KB**. Comparación archivada:
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1783_simulation_optimized.cpp](1783_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n·m) | AC | 0.015 s | 104 KB | 11326998 |
-| [1783_simulation_optimized.go](1783_simulation_optimized.go) \* | Go 1.14 x64 | simulation | O(n·m) | AC | 0.031 s | 300 KB | 11315305 |
+| [1783_simulation_optimized.go](1783_simulation_optimized.go) | Go 1.14 x64 | simulation | O(n·m) | AC | 0.031 s | 300 KB | 11315305 |
 | [1783_implementation_parsing_optimized.rs](1783_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(nm) time; O(m) space + bounded I/O buffers | AC | 0.015 s | 72 KB | 11329204 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

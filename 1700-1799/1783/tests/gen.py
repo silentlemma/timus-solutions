@@ -2,7 +2,8 @@
 plans, mode 2 10 000 months looking 50 ahead with any plans, mode 3
 plans that rise and fall in long waves, mode 4 plans of zero but for
 rare spikes, mode 5 all-zero plans at both size limits, mode 6 a bounded
-random walk starting at the largest plan (also at both size limits)."""
+random walk starting at the largest plan (also at both size limits),
+mode 7 maximum-width alternating signed orders with lookahead one."""
 
 import math
 import random
@@ -23,6 +24,9 @@ def main():
     if mode == 1:
         n, m = rng.randint(1, FEW), rng.randint(1, FEW)
         plan = [rng.randint(0, SMALL) for _ in range(n + m - 1)]
+    elif mode == 7:
+        n, m = MONTHS, 1
+        plan = [MOST if i % 2 == 0 else 0 for i in range(n)]
     else:
         n, m = MONTHS, AHEAD
         count = n + m - 1
