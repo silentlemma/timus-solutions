@@ -33,15 +33,15 @@ Integer answers are compared as whitespace-separated tokens.
 Input:
 
 ```
-5 4
-2 2
-5 3
+4 6
+1 6
+3 3
 ```
 
 Output:
 
 ```
-6
+17
 ```
 
 ## Solution
@@ -69,23 +69,13 @@ testing the edges in that order. For a final single row or column use `c`
 or `r` instead. This counts every cell once in spiral order; subtract the
 two indices and take the absolute value. Time and extra space are `O(1)`.
 
-The unchanged simulation programs remain the simple versions. The new
-formula reduces memory by 57.8% in C++, 73.4% in Java and 50.2% in Python;
-Go time falls from 0.046 s to 0.015 s (67.4%). C++ and Java meet the ranking
-goal in the snapshot of 1 November 2026. Python is third by time and first
-by memory, missing the stricter first-place target for this language, so
-its row is starred. Go has no competitors in the filtered sample. Rust's
-formula saves only 25% memory and one timer tick: it is not added as an
-optimized source. All layer formulas were checked against a separately
-generated spiral, including final strips and every cell of small grids.
+Historical 1 November 2026 notes reported formula memory reductions of 57.8% in C++, 73.4% in Java and 50.2% in Python, and Go time 0.046 s → 0.015 s (67.4%). They described C++/Java meeting that snapshot's goal, Python third by time and first by memory under an earlier first-place target, and no Go rivals in that filtered sample. Their old Rust observation of 25% less memory and one timer tick, with no added file then, does not describe the current source. The current `1377_math.rs` is present with exact Accepted #11325548, 0.046 s / 52 KB, versus the retained base's 0.031 s / 272 KB. Current Python is qualifying and unstarred. Earlier layer-formula comparisons against a separately generated spiral, including final strips and small grids, remain historical checks.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The Java simulation uses Scanner, while `1377_math.java` uses StreamTokenizer over BufferedReader. The Rust simulation reads a full String through standard input; `1377_math.rs` starts at a C entry point and uses C-runtime character input/output, without that String or simulated grid.
 
-`1377_math.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Use shared [criteria](../../RATING_CRITERIA.md), without separate first-place or 30% improvement admission. Only memory strictly below 1024 KB excludes memory; exactly 1024 KB requires both. Exclude rival times below 0.015 s and floor only our own time, including the base C++ 0.001 s receipt. C++ time ranks 1/41 pass. Java math time 2/32 passes; its simulation fails both ranks 19/32 and 21/32. Python simulation/math time 6/26 and 4/26 pass without stars. Go has one exact-compiler rival giving limits 0.031 s / 1168.40 KB: math 0.015 s / 1052 KB passes both, simulation 0.046 s / 1172 KB fails both. Rust has one eligible older-compiler rival in the same-language fallback; both time ranks 2/2 pass, not an empty cohort or improvement admission. Preserve paired measurements and meaningful simulations.
 
 ## Solutions
 

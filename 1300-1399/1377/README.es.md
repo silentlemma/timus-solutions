@@ -33,15 +33,15 @@ Se comparan los enteros como tokens separados por espacios.
 Entrada:
 
 ```
-5 4
-2 2
-5 3
+4 6
+1 6
+3 3
 ```
 
 Salida:
 
 ```
-6
+17
 ```
 
 ## Solución
@@ -68,23 +68,13 @@ izquierda, el desplazamiento es `c`, `w−1+r`, `w−1+h−1+w−1−c` o
 o `r`. Cada celda recibe un índice único en orden espiral; la respuesta
 es la diferencia absoluta de los dos índices. Tiempo y espacio `O(1)`.
 
-Se conservan las simulaciones como versiones sencillas. La fórmula reduce
-la memoria un 57,8% en C++, 73,4% en Java y 50,2% en Python; Go pasa de
-0,046 a 0,015 s (67,4% menos). C++ y Java cumplen la meta en la instantánea
-del 1 de noviembre de 2026. Python ocupa el tercer puesto por tiempo y el
-primero por memoria: no logra la meta más estricta de ser primero en ambas
-para este lenguaje y lleva asterisco. Go no tiene competidores en la muestra
-filtrada. Rust ahorra solo un 25% de memoria y un tick: no se añade como
-fuente optimizada. Las fórmulas se contrastaron con una espiral generada
-independientemente, incluidas franjas finales y todas las celdas pequeñas.
+Las notas históricas del 1 de noviembre de 2026 informaban reducciones de memoria de la fórmula del 57.8% en C++, 73.4% en Java y 50.2% en Python, y tiempo Go 0.046 s → 0.015 s (67.4%). En aquel corte C++/Java cumplían su objetivo, Python era tercera en tiempo y primera en memoria bajo la antigua meta de primer puesto, y Go no tenía rivales filtrados. La observación de la antigua nota Rust, 25% menos memoria y un tick sin archivo añadido entonces, no describe la fuente actual. Ahora `1377_math.rs` sí existe con Accepted exacto #11325548, 0.046 s / 52 KB, frente a base 0.031 s / 272 KB. Python actual cumple sin asterisco. Las comparaciones previas de fórmulas con espiral generada aparte, tiras finales y rejillas pequeñas permanecen como comprobaciones históricas.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La simulación Java usa Scanner; `1377_math.java` usa StreamTokenizer sobre BufferedReader. La simulación Rust lee una String completa por entrada estándar; `1377_math.rs` arranca en C y usa caracteres del runtime C, sin esa String ni rejilla simulada.
 
-`1377_math.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni admisión por mejora del 30%. Sólo memoria estrictamente bajo 1024 KB se excluye; exactamente 1024 KB requiere ambas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo, incluido el Accepted base C++ de 0.001 s. C++ cumple tiempo 1/41. Java math cumple tiempo 2/32; simulación incumple ambas 19/32 y 21/32. Python simulación/math cumplen tiempo 6/26 y 4/26 sin asteriscos. Go tiene un rival exacto con límites 0.031 s / 1168.40 KB: math 0.015 s / 1052 KB cumple ambas, simulación 0.046 s / 1172 KB no. Rust tiene un rival antiguo elegible del mismo lenguaje en fallback: ambos tiempos 2/2 cumplen, sin muestra vacía ni admisión por mejora. Se conservan medidas emparejadas y simulaciones útiles.
 
 ## Soluciones
 
