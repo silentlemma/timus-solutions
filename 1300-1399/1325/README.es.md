@@ -8,7 +8,7 @@ Problema original con idea de Stanislav Vasiliev, preparado por Stanislav Vasili
 
 ## Tarea
 
-Un piso es una cuadrícula de N × M (N, M ≤ 500) con celdas limpias (1),
+Un piso es una cuadrícula de N × M (1 ≤ N, M ≤ 500) con celdas limpias (1),
 sucias (2) y paredes (0). Desde una celda se puede pasar a cualquiera
 de las ocho celdas que comparten un vértice con ella, y cada paso entre
 una celda limpia y una sucia obliga a cambiarse de calzado. Hay que
@@ -21,13 +21,21 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y M, la fila y la columna del ordenador, la fila y la columna de la
-nevera, y luego N filas de M cifras. La celda superior izquierda es
-(1, 1).
+Enteros N y M, 1 ≤ N,M ≤ 500; fila/columna del ordenador y de la
+nevera, luego N filas de exactamente M cifras 0,1,2. Las filas van
+de 1 a N, columnas de 1 a M, con (1,1) arriba a la izquierda. Ambos
+extremos son celdas no nulas garantizadas.
 
 ## Salida
 
 La longitud del camino en celdas y el número de cambios.
+
+## Comprobación
+
+Comparación por tokens (`judging: tokens` en `tests/tests.json`): dos enteros,
+primero celdas y luego cambios; el espacio alrededor no influye. Primero
+se minimizan cambios y después celdas contando ambos extremos. El mismo
+extremo da 1 0 y la inaccesibilidad 0 0.
 
 ## Ejemplos
 
@@ -36,18 +44,19 @@ La longitud del camino en celdas y el número de cambios.
 Entrada:
 
 ```
-3 7
+4 4
 1 1
-3 7
-1200121
-1212020
-1112021
+4 4
+1122
+1022
+1102
+1112
 ```
 
 Salida:
 
 ```
-8 4
+5 1
 ```
 
 ### Ejemplo 2
@@ -55,14 +64,12 @@ Salida:
 Entrada:
 
 ```
-5 5
-1 5
-5 1
-00001
-00000
-00000
-00000
-20000
+3 3
+1 1
+3 3
+100
+000
+002
 ```
 
 Salida:
@@ -103,16 +110,39 @@ Detalles a tener en cuenta:
   hasta ocho veces, lo que en un piso de 500 × 500 gasta demasiada
   memoria.
 
-Las respuestas se compararon con el algoritmo de Dijkstra sobre el par
-(cambios, pasos) en 500 pisos aleatorios de hasta 8 × 8 celdas.
+Un oráculo independiente de camino mínimo escalar pesa un cambio
+como V+1 y un paso como 1, representando el orden de objetivos. Se
+contrasta con todos los caminos simples en rejillas pequeñas legales.
+El main Python real también se ejecuta sobre 500 pisos pequeños con
+semilla fija. Los casos completos guardan certificados de ruta/cota;
+el Python archivado se prueba con su entorno Accepted de PyPy.
+
+Con V=N·M y dimensiones positivas, el borde da `(N+2)(M+2)=O(V)`.
+Las versiones por capas guardan rejilla, steps, marcas seeded, dos
+fronteras y dos lotes de semillas: espacio vivo `O(V)`. Cada celda
+finalizada mira ocho vecinos, así que las semillas pendientes también
+totalizan `O(V)`. C++/Go leen filas con búfer: pico `O(V+B)`. Java
+acumula texto, Python lee/split y Rust retiene String/vistas de filas;
+I bytes añaden espacio `O(I+V+B)`. El C++ Dijkstra didáctico usa
+`O(V+B)`, con inserciones exitosas en heap acotadas por O(V) aristas.
+La lectura añade `O(I)` tiempo; la respuesta tiene tamaño acotado.
 
 La versión didáctica en C++ aplica Dijkstra a pares (cambios, pasos). Moverse sobre el mismo tipo de suelo suma (0,1) y cambiarlo suma (1,1). Sumar el mismo par conserva el orden lexicográfico y todo movimiento aumenta el coste. La primera entrada vigente del destino da el par óptimo. Se suma uno a los pasos para contar la casilla inicial. Un marco de paredes permite los mismos ocho desplazamientos en cada casilla. Con V=N·M hay O(V) aristas, tiempo O(V log V) y espacio O(V).
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1325_graphs_bfs.go` se ha revalidado individualmente frente a `1325_bfs.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 Go separa los objetivos en dos pasadas. Primero, BFS 0–1 calcula los cambios mínimos, con coste 0 para el mismo suelo y 1 al cambiar. Al procesar la distancia d, una celda nueva recibe d o d + 1. Su etiqueta puede bajar una vez, de d + 1 a d, antes de quedar fijada. Basta una cola doble circular con 2NM + 1 índices uint32. Luego BFS unitario solo sigue changes[v]=changes[u]+edgeCost: costes telescopan al mínimo final. Todo prefijo de una ruta de cambios mínimos también es óptimo, pues reemplazarlo mejoraría la ruta. La segunda pasada minimiza longitud entre esas rutas. Reutilizar deque como FIFO, una etiqueta uint32 por celda y bit visitado en rejilla byte elimina semillas dinámicas y arreglo de pasos. Marco de paredes, ocho vecinos incluyendo paso diagonal entre esquinas. Contar inicio: mismo punto 1 0, imposible0 0. Tiempo/espacio O(NM). Se conservan bases; las otras familias reutilizan las admitidas.
 
-Las implementaciones base aceptadas [1325_bfs.cpp](1325_bfs.cpp), [1325_bfs.java](1325_bfs.java), [1325_bfs.py](1325_bfs.py), [1325_bfs.rs](1325_bfs.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La comparación guardada admite C++ por capas (tiempo 1/67, memoria
+4/67), C++ Dijkstra (6/67 ambas) y Java (1/13 ambas) por top-10 normal.
+Python usa su Accepted real PyPy 3.10 `0.250 s / 16492 KB`, un rival
+de la misma versión y límites `0.48415 s / 26537.40 KB`. Rust
+`0.046 s / 7628 KB` también usa un rival exacto y límites
+`0.23345 s / 29720.60 KB`. Estos criterios de grupo pequeño sustituyen
+las reglas de puesto y exigen ambas métricas. Las bases ya cubren esos
+lenguajes sin duplicar fuentes. Véanse los [criterios](../../RATING_CRITERIA.md).
 
 ## Notas por lenguaje
 
@@ -137,4 +167,4 @@ Go nuevo usa búferes tipados compactos y E/S numérica; Go anterior conserva ca
 |---|---|---|---|---|---|---|---|
 | [1325_graphs_bfs.go](1325_graphs_bfs.go) \* | Go 1.14 x64 | graphs, bfs | O(N·M) | AC | 0.031 s | 3572 KB | 11315686 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Go no tiene rivales elegibles en la tabla completa guardada: su puesto numérico es desconocido, no un fallo medido. La revisión algorítmica asistida por modelo previa estaba vinculada al enunciado antiguo; aclarar límites y Checking invalida el vínculo hasta renovarla.
