@@ -2,7 +2,7 @@
 
 [Timus 2142](https://acm.timus.ru/problem.aspx?space=1&num=2142) · difficulty 127 · greedy
 
-Original problem by Valentin Zuev, from the Ural School Programming Contest 2019.
+Original problem by Valentin Zuev, from the Ural Team Programming Contest 2019.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -15,7 +15,7 @@ enough. The limits are 1 second and 256 MB.
 
 ## Input
 
-A, B, C, then X, Y, Z, all between 0 and 10⁹.
+First line:three INTEGERS A,B,C; second line:three INTEGERS X,Y,Z. Every value is in 0..10⁹ inclusive. Each land supplies at most one mana, and different dual lands may choose different colors.
 
 ## Output
 
@@ -33,8 +33,8 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-3 3 1
-2 2 1
+2 1 3
+3 2 1
 ```
 
 Output:
@@ -48,8 +48,8 @@ It is a kind of magic
 Input:
 
 ```
-5 6 5
-6 5 6
+2 1 2
+3 1 2
 ```
 
 Output:
@@ -65,55 +65,26 @@ since any land can pay the any-color part. What they leave unpaid,
 max(0, X − A) + max(0, Y − B), has to come from the dual lands. After
 that every remaining land of any kind can pay for the Z mana of any
 color, so the second condition is A + B + C ≥ X + Y + Z. Both together
-are necessary and sufficient. The sums reach 3 · 10⁹, beyond 32-bit
+are necessary and sufficient. The sums reach 3 · 10⁹, beyond signed 32-bit
 integers.
 
-Pitfall (test 02, the second example): covering both colors is not enough.
-Red needs 6 − 5 = 1 dual land, but in total 16 lands face 17 mana.
+In own example 1, two dual lands cover one red and one blue deficit; the remaining land covers Z=1, exactly six mana in total. In example 2, red can be covered with one dual land, but total lands 5 cannot pay total cost 6. Covering both colors alone is insufficient.
+
+Six values bounded by 10⁹ make the arithmetic O(1) time/words. With I input bytes, complete programs take O(I+1), as in the tables; canonical two-line input is at most 66 bytes. C++/Go/Java stream with bounded buffers under these fixed token widths; optimized Go uses 4096-byte input AND output arrays. Simple Python temporarily holds each input line, O(W) peak for longest line W. Both Rust sources retain the complete String, O(I) bytes; optimized Python reads/splits the complete input, O(I) peak. These bounds become O(1) for canonical legal fields. Sums reach 3·10⁹, beyond SIGNED 32-bit range; native long long/int64/long/i64 and Python exact integers are safe.
 
 ## Optimized solutions
 
-`2142_greedy_optimized.go`. Keep both necessary and sufficient mana checks: dual lands cover max(0,X-A)+max(0,Y-B), then total lands must cover X+Y+Z. After colored deficits are paid, any remaining land can supply neutral mana. Preserve both exact output phrases, including the all-zero instance. Sums can reach 3·10^9, so Go uses int64 throughout and Python exact integers. Time and state O(1); byte input and direct output replace the basic input wrappers. Portable os.Stdin.Read/os.Stdout.Write and direct integer conversion use fixed 4096-byte input and output buffers. Partial writes are handled before reusing the output buffer. The original simple Accepted source is preserved.
+All nine Accepted source files remain byte-for-byte unchanged, with five simple implementations preserved. Go optimized uses its actual portable os.Stdin.Read/os.Stdout.Write, two 4096-byte arrays and direct decimal parsing; output retries partial writes before resetting the buffer. Compared with Go basic:0.031 s/1088 KB →0.031 s/840 KB.
 
-Compared with `2142_greedy.go`: time 0.031 s → 0.031 s; memory 1088 KB → 840 KB.
+The optimized [Java source](2142_greedy_optimized.java) reads six nonnegative values directly from System.in instead of Scanner, and keeps long arithmetic. Its paired measurements are 0.125 s/1560 KB →0.109 s/364 KB (12.80% time and 76.67% memory reduction). They are observations, not a separate resource-improvement admission rule or proof about all runtimes.
 
-`2142_greedy_optimized.py`. Keep both necessary and sufficient mana checks: dual lands cover max(0,X-A)+max(0,Y-B), then total lands must cover X+Y+Z. After colored deficits are paid, any remaining land can supply neutral mana. Preserve both exact output phrases, including the all-zero instance. Sums can reach 3·10^9, so Go uses int64 throughout and Python exact integers. Time and state O(1); byte input and direct output replace the basic input wrappers. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `2142_greedy.py`: time 0.078 s → 0.125 s; memory 416 KB → 208 KB.
-
-The optimized Java solution reads the six numbers byte by byte from
-`System.in` instead of creating a `Scanner`, whose regular expressions
-and locale data are the main cost of a program that makes two
-comparisons; the sums still use `long`, since they reach 3 · 10⁹:
-{2142_greedy_optimized.java}.
-
-### Measured gains
-
-Each optimized version has Accepted and meets a ranking or resource-improvement
-admission criterion. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `2142_greedy_optimized.java`: time reduction +12.80%; memory reduction
-  +76.67%; base: `2142_greedy.java`.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`2142_greedy_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
-
-Accepted #11328634 (Rust 1.75 x64): **0.015 s / 196 KB**. Archived comparison: `2142_greedy.rs` (Rust 1.75 x64) — 0.046 s / 228 KB (#11304056).
+Python optimized reads all input, prints, explicitly flushes STDOUT and calls os._exit(0). Its own Accepted#11324931 is PyPy 3.10:0.125 s/208 KB; the basic CPython 3.12 file is 0.078 s/416 KB. This is a cross-interpreter comparison, not evidence that the exit change accelerates the program. The basic is faster in these saved runs and already covers Python. Rust optimized converts decimal tokens directly into i64; the generic signed branch exists but legal input is nonnegative. Both versions retain full input. Rust paired observations:#11304056 at 0.046 s/228 KB →#11328634 at 0.015 s/196 KB. Distinct implementations remain available; the below-target PyPy star is retained.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md):ordinary top 10 OR top 15% for all families, ties sharing ranks and percentages rounded up. With EXACT-compiler 1–10 foreign entries, reference 1/2/3 plus 15% and at least one displayed tick REPLACES ranks. OUR memory<1024 KB waives memory; otherwise BOTH metrics apply. Exclude our author and foreign times below 0.015 s BEFORE selecting a cohort; floor only our faster times. The November 18 snapshot is dated evidence, with no separate first-place,30%-gain or ID/date rule.
 
-`2142_greedy_optimized.go`: time place 5/12, memory place 3/12 in this comparable sample.
-
-`2142_greedy_optimized.py`: time place 66/79, memory place 1/79 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current C++ basic 124 KB passes time 1/160. Go has ELEVEN exact 1.14 rivals, so ordinary ranks apply:optimized 840 KB passes time 5/12; basic 1088 KB has time 5/12 but memory 11/12 and fails BOTH. Java optimized 364 KB passes time 3/69; basic 1560 KB has time 13/69 and memory 15/69 and remains for teaching. Python basic 416 KB passes time 5/79; starred PyPy 208 KB fails time 66/79 even though memory 1/79. Memory alone cannot admit it. Rust has TWO exact 1.75 rivals:SECOND#11187932 at 0.015 s/476 KB gives time cap 0.031 s. Both our memories are below 1024 KB; optimized 0.015 passes, basic 0.046 fails time. Thus C++ andPython basics already cover their fast sets without duplicates; Go/Java/Rust have distinct qualifying optimized sources. No empty-cohort exception or new manual review is needed.
 
 ## Solutions
 
@@ -121,19 +92,19 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2142_greedy.cpp](2142_greedy.cpp) | G++ 13.2 x64 | greedy | O(1) | AC | 0.015 s | 124 KB | 11294928 |
-| [2142_greedy.go](2142_greedy.go) | Go 1.14 x64 | greedy | O(1) | AC | 0.031 s | 1088 KB | 11294929 |
-| [2142_greedy.java](2142_greedy.java) | Java 1.8 | greedy | O(1) | AC | 0.125 s | 1560 KB | 11304055 |
-| [2142_greedy.py](2142_greedy.py) | Python 3.12 x64 | greedy | O(1) | AC | 0.078 s | 416 KB | 11294930 |
-| [2142_greedy.rs](2142_greedy.rs) | Rust 1.75 x64 | greedy | O(1) | AC | 0.046 s | 228 KB | 11304056 |
+| [2142_greedy.cpp](2142_greedy.cpp) | G++ 13.2 x64 | greedy | O(I+1) | AC | 0.015 s | 124 KB | 11294928 |
+| [2142_greedy.go](2142_greedy.go) | Go 1.14 x64 | greedy | O(I+1) | AC | 0.031 s | 1088 KB | 11294929 |
+| [2142_greedy.java](2142_greedy.java) | Java 1.8 | greedy | O(I+1) | AC | 0.125 s | 1560 KB | 11304055 |
+| [2142_greedy.py](2142_greedy.py) | Python 3.12 x64 | greedy | O(I+1) | AC | 0.078 s | 416 KB | 11294930 |
+| [2142_greedy.rs](2142_greedy.rs) | Rust 1.75 x64 | greedy | O(I+1) | AC | 0.046 s | 228 KB | 11304056 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2142_greedy_optimized.java](2142_greedy_optimized.java) | Java 1.8 | greedy | O(1) | AC | 0.109 s | 364 KB | 11304424 |
-| [2142_greedy_optimized.go](2142_greedy_optimized.go) | Go 1.14 x64 | greedy | O(1) | AC | 0.031 s | 840 KB | 11328343 |
-| [2142_greedy_optimized.py](2142_greedy_optimized.py) \* | PyPy 3.10 x64 | greedy | O(1) | AC | 0.125 s | 208 KB | 11324931 |
-| [2142_greedy_optimized.rs](2142_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(1) | AC | 0.015 s | 196 KB | 11328634 |
+| [2142_greedy_optimized.java](2142_greedy_optimized.java) | Java 1.8 | greedy | O(I+1) | AC | 0.109 s | 364 KB | 11304424 |
+| [2142_greedy_optimized.go](2142_greedy_optimized.go) | Go 1.14 x64 | greedy | O(I+1) | AC | 0.031 s | 840 KB | 11328343 |
+| [2142_greedy_optimized.py](2142_greedy_optimized.py) \* | PyPy 3.10 x64 | greedy | O(I+1) | AC | 0.125 s | 208 KB | 11324931 |
+| [2142_greedy_optimized.rs](2142_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(I+1) | AC | 0.015 s | 196 KB | 11328634 |
 
 \* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
