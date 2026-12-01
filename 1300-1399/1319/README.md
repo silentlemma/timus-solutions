@@ -17,11 +17,17 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The number N.
+One integer N, 1 ≤ N ≤ 100.
 
 ## Output
 
 N lines of N numbers separated by spaces.
+
+## Checking
+
+Token comparison (`judging: tokens` in `tests/tests.json`): exactly N²
+numbers in row-major order; whitespace around/between tokens does not
+affect comparison. The requested layout is N rows of N entries.
 
 ## Examples
 
@@ -30,15 +36,16 @@ N lines of N numbers separated by spaces.
 Input:
 
 ```
-3
+4
 ```
 
 Output:
 
 ```
-4 2 1
-7 5 3
-9 8 6
+7 4 2 1
+11 8 5 3
+14 12 9 6
+16 15 13 10
 ```
 
 ## Solution
@@ -47,6 +54,21 @@ The cells of one diagonal have the same difference column − row. Going
 through that difference from N − 1 down to −(N − 1), and through the
 rows of each diagonal from the top, gives the cells in numbering order.
 `O(N²)`.
+
+All simple versions retain an `O(N²)` integer matrix. Let I be input
+bytes, H the input line, Z the full formatted output, L the longest
+formatted row and B bounded I/O storage. C++ and Go stream output:
+`O(N²+B)` space. Java retains its full StringBuilder, with input
+machinery conservatively bounded by I: `O(N²+Z+I+B)`. Simple Python
+joins the full output and reads one line: `O(N²+Z+H+B)`; simple Rust
+retains full input/output and temporary row strings: `O(N²+I+Z+B)`.
+Formula C++ uses `O(B)` space, and formula Rust also uses `O(B)`
+including its 1024-byte writer. Formula Java keeps one reusable row
+builder: `O(L+B)`. Formula Python reads the whole integer input while
+converting N, then builds N strings and a joined row at a time:
+peak `O(I+N+L+B)`. Thus under ordinary bounded-width input/output,
+simple space is `O(N²)`, formula C++/Rust `O(1)`, Java/Python `O(N)`.
+Arithmetic takes `O(N²)` time; actual byte processing adds `O(I+Z)`.
 
 Pitfalls:
 
@@ -66,12 +88,21 @@ numbers, and the cell is number `r + 1` on its own, so it holds
 the later diagonals and the rest of its own leave
 `N² − len·(len + 1)/2 + c + 1`. Java and Rust also read `N` byte by
 byte. Java needs 0.062 s instead of 0.093 s and 508 KB instead of
-2008 KB; C++ and Rust need less memory with the same time, 124 KB
-instead of 244 KB and 200 KB instead of 364 KB.
+2008 KB. Paired C++ Accepted #11284938 and #11303594 record
+`0.015 s / 244 KB` and `0.001 s / 124 KB`: both displayed costs
+decrease. Rust #11284942 and #11303597 keep `0.001 s`, with memory
+`364 KB → 200 KB`. These are recorded raw measurements; ranking uses
+the shared 0.015 s time floor, not a claimed portable speed guarantee.
 
 The formula is written in Python as well, printing each line as it is
 computed: 296 KB instead of 888 KB, although the time grows from 0.046 s
 to 0.078 s.
+
+An independent traversal starts rays at top-edge columns right to
+left, then left-edge rows top to bottom, moving down-right. For every
+N from 1 through 100 it visits every cell exactly once, assigning all
+values 1..N². Both actual Python main functions are checked for every
+N; all stored/generated language outputs are checked against these rays.
 
 ## Language notes
 
@@ -99,5 +130,4 @@ to 0.078 s.
 | [1319_math.py](1319_math.py) \* | Python 3.12 x64 | math | O(N^2) | AC | 0.078 s | 296 KB | 11303740 |
 | [1319_math.rs](1319_math.rs) | Rust 1.75 x64 | math | O(N^2) | AC | 0.001 s | 200 KB | 11303597 |
 
-\* Not in the top 10 or the top 15% of the solutions in its language on
-the current judge; it may be optimized further.
+\* In the saved snapshot, formula Python is time rank 31/118, outside top ten/top 15%; memory is excluded below 1024 KB. Simple Python ranks 1/118 in time and already qualifies. Its teaching source remains without duplication.
