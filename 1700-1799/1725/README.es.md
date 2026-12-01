@@ -2,11 +2,13 @@
 
 [Timus 1725](https://acm.timus.ru/problem.aspx?space=1&num=1725) · dificultad 142 · math
 
-Problema original de Denis Dublennykh (preparado por Oleg Dolgorukov), del Concurso Regional Escolar de Programación de los Urales 2009.
+Problema original de Denis Dublennykh (preparado por Oleg Dolgorukov), del Concurso Regional de Programación por Equipos de los Urales 2009.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
 ## Tarea
+
+Límite de tiempo: 0.5 segundos. Memoria: 64 MB.
 
 Vasya se sienta primero en una fila de n asientos, en el asiento k; los
 demás llegan uno a uno hasta llenar la fila. Cada uno entra por el
@@ -24,7 +26,7 @@ El mayor número de personas que tropiezan con Vasya.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan exactamente los tokens de salida; los espacios entre tokens no son significativos.
+El manifiesto compara tokens exactos: un entero decimal no negativo, no plan de llegada. Ignora blancos extremos y salto final; tokens extra/ausentes, signo más o ceros iniciales no coinciden con la escritura canónica. Sin tolerancia numérica. Verificación local independiente por DP de subconjuntos cubre todos los órdenes para cada n par≤16 y cada k, contando asientos ocupados y aplicando extremo cercano en empate.
 
 ## Ejemplos
 
@@ -33,13 +35,13 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-4 1
+10 4
 ```
 
 Salida:
 
 ```
-1
+4
 ```
 
 ## Solución
@@ -64,8 +66,7 @@ lado ya está mucho más lleno que el lejano, y entonces la gente del
 lado lejano encuentra demasiada gente del lado de Vasya y deja de
 tropezar. Nunca sale a cuenta.
 
-En el ejemplo el lado lejano tiene tres asientos, así que tropieza una
-persona: la del asiento 2, después de ocuparse los asientos 3 y 4.
+Ejemplo propio tiene seis asientos a la derecha del 4. Ocupar 10 y 9, después 8, 7, 6 y 5: los últimos cuatro pasan al primer espectador. Respuesta 4.
 
 Trampas:
 
@@ -73,51 +74,21 @@ Trampas:
   no un número negativo;
 - el lado lejano puede estar a cualquier lado de Vasya.
 
-La fórmula coincide con una búsqueda exhaustiva de todos los órdenes de
-llegada para todo n par hasta 16 y todo k.
+Los programas calculan la misma fórmula acotada sin simular llegadas: O(1) aritmética/escalares. Valores≤50 y respuesta≤47 caben en enteros normales; limitar a cero evita negativos. Con entrada compacta las tablas O(1) son correctas. Si I cuenta bytes físicos con separadores, parsing O(I); Python read/split y Rust didáctico read_to_string retienen O(I), lectores por carácter estado constante más búferes runtime. Cotas de datos, no RSS del juez. DP independiente guarda máximo por máscara ocupada, comprimiendo historias con iguales decisiones futuras en vez de enumerar literalmente factoriales permutaciones.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ lee los dos números con `scanf` e imprime
-con `printf` en lugar de `std::cin` y `std::cout`, así que el programa
-prescinde de la biblioteca `iostream` y sus búferes; la fórmula es la
-misma: {1725_math_optimized.cpp}.
+Variantes conservan fórmula y bases distintas. C++ scanf/printf evita inicio iostream; Java lee dos tokens decimales pequeños sin signo mediante System.in.read, sin Scanner. Rust compacto usa runtime C, entrada C y búfer fijo de dígitos, conserva límite cero; parser con signo más general que datos positivos legales, sin retener String completo ni salida formateada. Python independiente lee bytes, imprime, hace flush explícito de stdout y os._exit(0), omitiendo limpieza normal del intérprete. Es para proceso separado del juez, sin cambiar asintótica ni garantía portable de rapidez.
 
-La solución optimizada en Java lee los dos números byte a byte con
-`System.in.read` en lugar de crear un `Scanner`, así que la JVM no carga
-el escáner ni sus expresiones regulares; la fórmula es la misma:
-{1725_math_optimized.java}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1725_math_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +74.75%; base: `1725_math.cpp`.
-
-- `1725_math_optimized.java`: reducción de tiempo +25.60%; reducción de
-  memoria +77.89%; base: `1725_math.java`.
-
-`1725_math_optimized.py`. Conserva max(0,max(k-1,n-k)-2): elige el lado más lejano y excluye sus dos asientos seguros del extremo. No busca órdenes de llegada. Los datos no superan 50; aritmética acotada y espacio O(1). Analiza los dos tokens enteros como bytes y conserva la fórmula directa. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a `1725_math.py`: tiempo 0.062 s → 0.125 s; memoria 340 KB → 188 KB.
-
-`1725_math_optimized.rs`. Conserva max(0,max(k-1,n-k)-2): elige el lado más lejano y excluye sus dos asientos seguros del extremo. No busca órdenes de llegada. Los datos no superan 50; aritmética acotada y espacio O(1). Lee solo dos valores con signo, sin String completo; mantiene el límite inferior cero. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1725_math.rs`: tiempo 0.031 s → 0.015 s; memoria 244 KB → 60 KB.
+Pares Accepted: C++#11289360 (0.015 s /396 KB)→#11304482 (0.015 s /100 KB), tiempo empatado y 296 KB menos (74.75%). Java#11289365 (0.125 s /1592 KB)→#11304483 (0.093 s /352 KB), 25.60% menos tiempo y 1240 KB menos (77.89%). Base CPython#11289363 (0.062 s /340 KB) frente PyPy#11324909 (0.125 s /188 KB), 152 KB menos pero tiempo medido más lento en intérprete distinto; no experimento controlado del mismo intérprete para atribuirlo a os._exit. Rust#11304071 (0.031 s /244 KB)→#11325107 (0.015 s /60 KB), 184 KB menos; un tick no prueba aceleración fiable. Porcentajes describen pares históricos, no regla de admisión del 30%; cada par pertenece al Accepted y fuente indicados.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Aplicar [criterios comunes](../../RATING_CRITERIA.md) a todas las familias: top diez o 15%, excepción de 1–10 rivales en compilador exacto, memoria ignorada bajo 1024 KB. Tiempos ajenos menores de 0.015 s se excluyen, no se convierten al mínimo para formar cohorte; empates comparten puesto. Sin rival actual se recurre a otras versiones de la misma familia. Ganar 30% sobre base y meta separada de primer puesto no son reglas de admisión.
 
-`1725_math_optimized.py`: puesto de tiempo 27/34 y de memoria 1/34 en esta muestra comparable.
+Caché: ambos C++ bajo 1024 KB solo tiempo 1/94. Go un rival exacto #9197275 (0.031 s /1008 KB), límites0.046 s/1159.20 KB, nuestro0.031 s/1060 KB cumple ambas. Java rápido352 KB solo tiempo3/111 cumple; base tiempo66/111/memoria55/111 queda por claridad, rápido cubre lenguaje. Base CPython340 KB solo tiempo1/34 cubre Python. PyPy rápido188 KB también solo tiempo, pero27/34 excede top10 y corte15% de6; se conserva estrella previa. Se retiene PyPy de menor memoria con fallo temporal explícito.
 
-`1725_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rust sin rival actual recurre a dos históricos(Rust1.25/1.9). Tras fallback puestos ordinarios: rápido tiempo1/3, base3/3; ambos bajo1024 KB solo tiempo, cumplen top10. Rust queda verificado numéricamente, no deducido de ahorro. Medidas/marcas intactas; bases Go/CPython aptas no necesitan duplicados idénticos.
 
 ## Soluciones
 

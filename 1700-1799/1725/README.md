@@ -2,11 +2,13 @@
 
 [Timus 1725](https://acm.timus.ru/problem.aspx?space=1&num=1725) · difficulty 142 · math
 
-Original problem by Denis Dublennykh (prepared by Oleg Dolgorukov), from the Ural Regional School Programming Contest 2009.
+Original problem by Denis Dublennykh (prepared by Oleg Dolgorukov), from the Ural Regional Team Programming Contest 2009.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
 ## Task
+
+Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 Vasya sits first in a row of n seats, at seat k; the others come one by
 one until the row is full. Each enters from the end with fewer people
@@ -24,7 +26,7 @@ The largest number of people who trip over Vasya.
 
 ## Checking
 
-Repository tests compare the output tokens exactly; whitespace between tokens is insignificant.
+The manifest compares tokens exactly: one nonnegative decimal integer, not an arrival plan. Surrounding whitespace and a final newline are ignored; extra or missing tokens, a leading plus sign or leading zeroes do not match the canonical expected spelling. There is no numerical tolerance. For local verification, subset dynamic programming explores every arrival order for all even n≤16 and every k, using the actual occupied-seat counts and the nearer-end tie rule.
 
 ## Examples
 
@@ -33,13 +35,13 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-4 1
+10 4
 ```
 
 Output:
 
 ```
-1
+4
 ```
 
 ## Solution
@@ -62,8 +64,7 @@ already much fuller than the far side, and then far-side people find
 too many people on Vasya's side and stop tripping. This never pays
 off.
 
-In the example the far side has three seats, so one person trips: the
-one at seat 2, after seats 3 and 4 are taken.
+Our example has six seats to the right of seat 4. Occupy 10 and 9, then 8, 7, 6 and 5: those last four arrivals pass the first sitter. The answer is 4.
 
 Pitfalls:
 
@@ -71,51 +72,21 @@ Pitfalls:
   a negative number;
 - the far side may be on either side of Vasya.
 
-The formula matches an exhaustive search over all arrival orders for
-every even n up to 16 and every k.
+The stored programs evaluate the same bounded formula without simulating arrivals: O(1) arithmetic and scalar storage. Values are at most 50 and the answer is at most 47, so the ordinary integer types are sufficient and the clamp prevents negative output. For compact input, all table bounds are O(1). If I denotes physical input bytes including separators, parsing takes O(I); Python read/split and teaching Rust read_to_string retain O(I) input storage, while the character readers keep constant algorithmic state plus runtime I/O buffers. These are payload bounds, not judge RSS claims. The independent subset DP keeps the maximum trips for each occupied-seat mask; it compresses histories with identical future choices, rather than literally enumerating factorially many permutations.
 
 ## Optimized solutions
 
-The optimized C++ solution reads the two numbers with `scanf` and prints
-with `printf` instead of `std::cin` and `std::cout`, so the program does
-without the `iostream` library and its buffers; the formula is the same:
-{1725_math_optimized.cpp}.
+All variants retain the same seat-count formula and meaningful teaching sources. C++ scanf/printf avoids iostream setup; Java reads two small unsigned decimal tokens with System.in.read instead of constructing Scanner. The compact Rust source uses the C runtime, a C entry point and constant digit buffer, preserving the zero clamp. Its signed parser is more general than the legal positive inputs; no full decoded String or formatted output String is retained. The standalone Python variant reads byte tokens, prints, explicitly flushes stdout, then calls os._exit(0). This exit path skips normal interpreter teardown and is specific to a standalone judge process; it changes no asymptotic bound and is not a portable speed guarantee.
 
-The optimized Java solution reads the two numbers byte by byte with
-`System.in.read` instead of creating a `Scanner`, so the JVM does not
-load the scanner and its regular expressions; the formula is the same:
-{1725_math_optimized.java}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1725_math_optimized.cpp`: time reduction +0.00%; memory reduction
-  +74.75%; base: `1725_math.cpp`.
-
-- `1725_math_optimized.java`: time reduction +25.60%; memory reduction
-  +77.89%; base: `1725_math.java`.
-
-`1725_math_optimized.py`. Keep the same seat-count formula max(0,max(k-1,n-k)-2): choose the farther side and exclude its two safe end seats. No arrival-order search is added. All input values are at most 50, so bounded arithmetic and storage are O(1). Parse the two integer tokens as bytes, preserving the original direct formula. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1725_math.py`: time 0.062 s → 0.125 s; memory 340 KB → 188 KB.
-
-`1725_math_optimized.rs`. Keep the same seat-count formula max(0,max(k-1,n-k)-2): choose the farther side and exclude its two safe end seats. No arrival-order search is added. All input values are at most 50, so bounded arithmetic and storage are O(1). Read only the two signed values, without a full input String; the clamp to zero is preserved. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1725_math.rs`: time 0.031 s → 0.015 s; memory 244 KB → 60 KB.
+Paired Accepted evidence: C++ #11289360 (0.015 s /396 KB) to #11304482 (0.015 s /100 KB): tied time, 296 KB less (74.75%). Java #11289365 (0.125 s /1592 KB) to #11304483 (0.093 s /352 KB): 25.60% lower time and 1240 KB less (77.89%). CPython teaching #11289363 (0.062 s /340 KB) versus PyPy #11324909 (0.125 s /188 KB): 152 KB less, but slower measured time on a different interpreter. This is not a controlled same-interpreter attribution of the gain to os._exit. Rust #11304071 (0.031 s /244 KB) to #11325107 (0.015 s /60 KB): 184 KB less; a one-tick timing difference alone does not establish a reliable speedup. These percentages describe paired historical measurements, not a 30% admission rule. Every time/memory pair belongs to its stated Accepted source.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Apply the shared [rating criteria](../../RATING_CRITERIA.md) to every family: top ten or top 15%, with the exact-compiler 1–10-rival override and memory ignored below 1024 KB. Eligible foreign times below 0.015 s are excluded, not clamped into the rival cohort; ties share a rank. If the current compiler family has no rival, use other versions of that family. A 30% gain over our base and a separate first-place target are not admission rules.
 
-`1725_math_optimized.py`: time place 27/34, memory place 1/34 in this comparable sample.
+Cached comparison: C++ both <1024 KB compare time alone, rank 1/94. Go has one exact rival #9197275 (0.031 s /1008 KB); limits 0.046 s /1159.20 KB, our 0.031 s /1060 KB passes both. Java optimized 352 KB compares only time, rank 3/111, and passes; teaching Java ranks 66/111 time and 55/111 memory, remains for clarity and is covered by the optimized file. CPython base 340 KB compares time alone, rank 1/34, covering Python. PyPy optimized 188 KB also compares time alone, but rank 27/34 exceeds top ten and the top-15% cutoff 6; its existing star remains. The lower-memory PyPy source is retained and its nonqualifying time is explicit.
 
-`1725_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has no current rival and falls back to two historical rival submissions (Rust 1.25 and 1.9). Ordinary ranks apply after this fallback: optimized time 1/3, teaching time 3/3; both use <1024 KB and compare time alone, so both pass top ten. The Rust target is therefore verified numerically, not inferred from its memory improvement. All table metrics and markers are preserved. Existing qualifying Go and CPython bases need no identical optimized copy.
 
 ## Solutions
 
