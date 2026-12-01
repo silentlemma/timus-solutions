@@ -2,7 +2,7 @@
 
 [Timus 1873](https://acm.timus.ru/problem.aspx?space=1&num=1873) · difficulty 365 · implementation
 
-Original problem by Mikhail Rubinchik, from the Ural Regional School Programming Contest 2011.
+Original problem by Mikhail Rubinchik, from the Ural Regional Team Programming Contest 2011.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -14,9 +14,11 @@ players are numbered from 0 to 13. Given a player's number, print how
 many contests that player played for the team. The warm-up round of
 the last Ural championship does not count.
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 ## Input
 
-A player number from 0 to 13.
+One integer from 0 to 13: the player identifier.
 
 ## Output
 
@@ -33,13 +35,13 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-1
+2
 ```
 
 Output:
 
 ```
-21
+12
 ```
 
 ### Example 2
@@ -47,13 +49,13 @@ Output:
 Input:
 
 ```
-11
+7
 ```
 
 Output:
 
 ```
-0
+1
 ```
 
 ## Solution
@@ -88,28 +90,25 @@ Pitfalls:
   and a selection round without player 1;
 - the SWERC contest from the end of the story counts too.
 
-The table agrees with an independent accepted implementation for all
-fourteen players.
+The thirteen grouped rows above expand to 22 counted contests. Counting each player occurrence gives 63 player appearances and the fourteen-entry answer table; player 11 has no counted appearance. This includes SWERC and excludes the last warm-up. Tests enumerate every identifier 0..13, so the original example identifiers also occur as unavoidable members of the full domain, rather than being the displayed examples. Our own displayed identifiers are 2 (12 contests) and 7 (one contest).
+
+The table lookup, table storage and at most two output digits take O(1) work and storage. Counting I input bytes, complete parsing takes O(I) time, as reflected in the tables. Basic Python reads one whole line, basic Rust reads the whole input, and compact PyPy reads the whole input as bytes: each can use O(I) input storage. C++/Go use bounded conversion state; compact Go has a 16-byte reused array and compact Java a 1024-byte buffer, O(1) auxiliary storage for this bounded token. Scanner may retain an input-sized delimiter/token buffer, so a safe bound for basic Java is O(I). No offline search or inferred unknown table entries are involved: the source comments identify the statement story as the data source.
 
 ## Optimized solutions
 
-`1873_implementation_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+All versions use the same fourteen-entry table. Compact Java replaces Scanner with FastInput and its 1024-byte buffer. Main calls only nextInt→nextLong, which skips whitespace and accumulates the bounded integer directly; UTF-8/string/decimal/lookahead helpers are present but unused by this task. Output remains System.out.println of the selected count. The recorded pair is 0.109 s/1584 KB→0.093 s/460 KB.
 
-Compared with `1873_implementation.java`: time 0.109 s → 0.093 s; memory 1584 KB → 460 KB.
+Compact Go reads with syscall.Read into 16 bytes, carries the identifier across partial reads, retries EINTR, then reuses the array for at most two digits and a newline. writeAll handles partial writes and interrupted calls. Its pair is 0.031 s/1072 KB→0.015 s/288 KB. Compact PyPy opens standard descriptors as unbuffered binary streams, reads all input, and selects a pre-encoded answer. It retains O(I) bytes and its accepted 0.140 s/208 KB run is smaller but slower than the basic CPython 0.078 s/388 KB run; this is not proof of acceleration across interpreters.
 
-Go and Python preserve the same fourteen-entry contest count table. Go reads the identifier directly into a fixed byte buffer and reuses it for the answer. Go accesses standard handles through syscall.Read and syscall.Write, handling interrupted calls and partial writes. The PyPy version uses unbuffered binary streams to read the identifier and write the pre-encoded answer without text formatting.
-
-The accepted PyPy 3.10 x64 run takes 0.14 s versus 0.078 s for the base and uses 208 KB versus 388 KB.
-
-The accepted base implementations [1873_implementation.cpp](1873_implementation.cpp), [1873_implementation.java](1873_implementation.java), [1873_implementation.rs](1873_implementation.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Basic C++, Go, Python and Rust already meet their applicable current targets, so the same files cover those families without identical copies. Basic Java is retained for clarity; the distinct compact Java source supplies its qualifying version. The optional compact PyPy source remains a smaller historical alternative with a known missed time target. Teaching-only basic Java is not an optimization task; its asterisk is removed. Rust is a combined basic/qualifying file and passes its exact-compiler rule, so its obsolete asterisk is removed too.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten OR top 15% for all families; strictly below 1024 KB compare only time. For 1–10 exact-compiler rivals use the prescribed first/second/third reference with 15% tolerance and at least one displayed time tick. Exclude foreign times below 0.015 s before selecting cohorts; disclose old-compiler fallback. The previous first-place/non-C++ and 30%-improvement wording was a historical profile, not the present rule; all historical Accepted pairs and IDs stay unchanged.
 
-`1873_implementation_optimized.java`: time place 4/28, memory place 1/28 in this comparable sample.
+The saved data have 34 current C++ rivals, giving time 1/35 at 112 KB (time alone). Go has 0 current and one Go 1.3 rival: ordinary fallback gives base time 2/2 and memory 1/2 at 1072 KB; compact time 1/2 at 288 KB. Both qualify. Java has 27 current rivals: base time 15/28 and memory 22/28 at 1584 KB fails; compact time 4/28 at 460 KB passes time alone. Its memory 1/28 is descriptive, not a required comparison below 1024 KB.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+CPython has seven exact rivals; the third 11230519 at 0.078 s/380 KB gives a 0.093 s tick-based cap. Base 0.078 s/388 KB passes time alone. PyPy has 17 exact rivals, so the ordinary rule applies: compact time 21/25 in the current combined family snapshot misses both top ten and top 15%; memory 1/25 cannot waive that. Rust has two exact Rust 1.75 rivals; the second 10823345 at 0.015 s/240 KB gives a 0.031 s time cap. Base 0.015 s/240 KB passes time alone; memory rank 2/3 does not disqualify it. No separate optimized Rust copy is needed. These are cached cohorts, not a claimed newly fetched 18 November calendar slice.
 
 ## Solutions
 
@@ -117,18 +116,18 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1873_implementation.cpp](1873_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 112 KB | 11325583 |
-| [1873_implementation.go](1873_implementation.go) | Go 1.14 x64 | implementation | O(1) | AC | 0.031 s | 1072 KB | 11290961 |
-| [1873_implementation.java](1873_implementation.java) \* | Java 1.8 | implementation | O(1) | AC | 0.109 s | 1584 KB | 11290964 |
-| [1873_implementation.py](1873_implementation.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 388 KB | 11290962 |
-| [1873_implementation.rs](1873_implementation.rs) \* | Rust 1.75 x64 | implementation | O(1) | AC | 0.015 s | 240 KB | 11290966 |
+| [1873_implementation.cpp](1873_implementation.cpp) | G++ 13.2 x64 | implementation | O(I) | AC | 0.015 s | 112 KB | 11325583 |
+| [1873_implementation.go](1873_implementation.go) | Go 1.14 x64 | implementation | O(I) | AC | 0.031 s | 1072 KB | 11290961 |
+| [1873_implementation.java](1873_implementation.java) | Java 1.8 | implementation | O(I) | AC | 0.109 s | 1584 KB | 11290964 |
+| [1873_implementation.py](1873_implementation.py) | Python 3.12 x64 | implementation | O(I) | AC | 0.078 s | 388 KB | 11290962 |
+| [1873_implementation.rs](1873_implementation.rs) | Rust 1.75 x64 | implementation | O(I) | AC | 0.015 s | 240 KB | 11290966 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1873_implementation_optimized.go](1873_implementation_optimized.go) | Go 1.14 x64 | implementation | O(1) | AC | 0.015 s | 288 KB | 11311200 |
-| [1873_implementation_optimized.py](1873_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(1) | AC | 0.14 s | 208 KB | 11311240 |
-| [1873_implementation_optimized.java](1873_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.093 s | 460 KB | 11324804 |
+| [1873_implementation_optimized.go](1873_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I) | AC | 0.015 s | 288 KB | 11311200 |
+| [1873_implementation_optimized.py](1873_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(I) | AC | 0.14 s | 208 KB | 11311240 |
+| [1873_implementation_optimized.java](1873_implementation_optimized.java) | Java 1.8 | implementation | O(I) | AC | 0.093 s | 460 KB | 11324804 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* The optional compact PyPy version is Accepted but misses its numerical time target. The separate simple CPython source already covers this language family; basic Java is retained for teaching and compact Java qualifies.

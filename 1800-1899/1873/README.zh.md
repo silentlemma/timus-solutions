@@ -2,7 +2,7 @@
 
 [Timus 1873](https://acm.timus.ru/problem.aspx?space=1&num=1873) · 难度 365 · implementation
 
-原题作者 Mikhail Rubinchik，出自 2011 年乌拉尔地区中学生程序设计竞赛。
+原题作者 Mikhail Rubinchik，出自 2011 年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
@@ -10,9 +10,11 @@
 
 题面按比赛逐场讲述了 Alarm 队（后来的 Team.GOV）的漫长历史，以及阵容的每次变化。队员编号为 0 到 13。给出队员编号，输出该队员代表这支队伍参加了多少场比赛。最后一次乌拉尔锦标赛的热身赛不计入。
 
+时间限制：0.5 秒。内存限制：64 MB。
+
 ## 输入
 
-队员编号，0 到 13。
+一个 0 到 13 的整数，表示队员编号。
 
 ## 输出
 
@@ -29,13 +31,13 @@
 输入：
 
 ```
-1
+2
 ```
 
 输出：
 
 ```
-21
+12
 ```
 
 ### 样例 2
@@ -43,13 +45,13 @@
 输入：
 
 ```
-11
+7
 ```
 
 输出：
 
 ```
-0
+1
 ```
 
 ## 解法
@@ -80,27 +82,25 @@
 - 有些比赛只有两人参加：2008 年校赛缺 3 号，一次乌拉尔锦标赛缺 2 号，一次选拔赛缺 1 号；
 - 故事结尾的 SWERC 也要算。
 
-对全部十四名队员，表格与一个独立的已通过实现一致。
+上面十三组行展开为 22 场计入的比赛。逐场统计队员出现次数共 63 人次，得到十四项表；11 号没有计入的出场。包含 SWERC，排除最后热身赛。测试枚举全部编号 0..13，因此原样例编号也必然作为完整定义域成员出现，但不再作为展示样例。自制展示样例为 2（12 场）和 7（一场）。
+
+查表、表本身及至多两位数字输出为 O(1) 工作和存储。计入 I 个输入字节时解析耗时 O(I)，表格列出这一界。基础 Python 读整行、基础 Rust 读完整输入、紧凑 PyPy 读全部字节，各可占 O(I) 输入存储。C++/Go 只需有界转换状态；紧凑 Go 复用16字节数组，Java 用1024字节缓冲，在有界整数 token 下额外空间 O(1)。Scanner 可能保留输入大小的分隔符/token 缓冲，基础 Java 的安全界为 O(I)。没有离线搜索或猜测未知表项，代码注释注明数据来自题面故事。
 
 ## 优化解法
 
-`1873_implementation_optimized.java`. Java 保留简单版本所述的算法和数据结构。固定字节缓冲区与 FastInput 替代 Scanner 及其正则表达式、区域设置处理。整数记号直接解析；需要字符串时仍进行 UTF-8 解码，十进制记号仍显式转换为数值。仅在需要前瞻时保存一个记号，输出算法不变。这样减少通用解析开销；表中列出算法工作量，输入扫描与字节数成正比，并使用有界输入缓冲区。
+全部版本使用同一十四项表。紧凑 Java 用1024字节 FastInput 替代 Scanner。Main 只调用 nextInt→nextLong，跳过空白并直接累计有界整数；UTF-8/字符串/小数/前瞻方法存在，但本题不调用。输出仍是对选中值的 System.out.println。历史配对0.109秒/1584KB→0.093秒/460KB。
 
-与 `1873_implementation.java` 相比：时间 0.109 s → 0.093 s；内存 1584 KB → 460 KB。
+紧凑 Go 用 syscall.Read 读入16字节数组，在部分读取之间保留编号状态，重试 EINTR，再复用数组写至多两位数字及换行。writeAll 处理部分写入与中断。配对0.031秒/1072KB→0.015秒/288KB。紧凑 PyPy 以无缓冲二进制流打开标准描述符，读全部输入并选预编码答案，输入存储 O(I)。其 Accepted0.140秒/208KB 比基础 CPython0.078秒/388KB 小而慢，不能称跨解释器加速。
 
-Go 和 Python 保留相同的十四项参赛次数表。Go 直接用固定字节缓冲区读取编号，并复用缓冲区输出答案。Go 通过 syscall.Read 和 syscall.Write 使用标准句柄，重试中断调用并完成部分写入。PyPy 版本用无缓冲二进制流读取编号并输出预编码答案，避免文本格式化。
-
-通过评测的 PyPy 3.10 x64 版本耗时 0.14 秒，基础版为 0.078 秒，内存为 208 KB，基础版为 388 KB。
-
-已通过评测的基础实现 [1873_implementation.cpp](1873_implementation.cpp), [1873_implementation.java](1873_implementation.java), [1873_implementation.rs](1873_implementation.rs) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+基础 C++、Go、Python、Rust 已满足各自现行标准，同一文件兼任快速覆盖，不复制相同源码。基础 Java 留作教学，另一紧凑 Java 提供达标版本。可选紧凑 PyPy 是较小的历史替代，但已知时间未达标。教学 Java 不要求优化，移除其星号；Rust 兼任基础及达标文件，满足精确编译器标准，也移除旧星号。
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。保留教学算法。复查的基础代码行使用其自身新精确源代码 Accepted 的指标与 ID；这些检查不算优化。
+统一[标准](../../RATING_CRITERIA.md)：全部语言前十或前15%，严格小于1024KB仅时间。1–10精确对手用指定第一/第二/第三参考、15%及至少一个显示时间 tick。选择比较组前排除低于0.015秒的他人成绩，说明旧编译器回退。原先非C++须第一及30%改善收录是历史规则，并非现行标准；Accepted配对和ID全部不变。
 
-`1873_implementation_optimized.java`：在该可比样本中，时间名次 4/28，内存名次 1/28。
+缓存 C++ 有34当前对手，112KB、时间1/35仅时间通过。Go 无当前对手，有一个 Go1.3，普通回退基础1072KB时间2/2内存1/2，紧凑288KB时间1/2，均达标。Java有27当前对手：基础1584KB时间15/28内存22/28不达标，紧凑460KB时间4/28达标；内存1/28仅供描述，低于1024KB不要求。
 
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+CPython七个精确对手，第三11230519为0.078秒/380KB，tick上限0.093秒；基础0.078秒/388KB仅时间通过。PyPy有17精确对手，用普通规则，紧凑时间在当前家族合并快照为21/25，不进前十或前15%，内存1/25不能豁免。Rust有两个精确Rust1.75对手，第二10823345为0.015秒/240KB，时间上限0.031秒；基础0.015秒/240KB仅时间通过，内存2/3不影响，无需另一复制文件。这些是缓存比较组，不声称新取了11月18日的精确日历切片。
 
 ## 解答
 
@@ -108,18 +108,18 @@ Go 和 Python 保留相同的十四项参赛次数表。Go 直接用固定字节
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1873_implementation.cpp](1873_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 112 KB | 11325583 |
-| [1873_implementation.go](1873_implementation.go) | Go 1.14 x64 | implementation | O(1) | AC | 0.031 s | 1072 KB | 11290961 |
-| [1873_implementation.java](1873_implementation.java) \* | Java 1.8 | implementation | O(1) | AC | 0.109 s | 1584 KB | 11290964 |
-| [1873_implementation.py](1873_implementation.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 388 KB | 11290962 |
-| [1873_implementation.rs](1873_implementation.rs) \* | Rust 1.75 x64 | implementation | O(1) | AC | 0.015 s | 240 KB | 11290966 |
+| [1873_implementation.cpp](1873_implementation.cpp) | G++ 13.2 x64 | implementation | O(I) | AC | 0.015 s | 112 KB | 11325583 |
+| [1873_implementation.go](1873_implementation.go) | Go 1.14 x64 | implementation | O(I) | AC | 0.031 s | 1072 KB | 11290961 |
+| [1873_implementation.java](1873_implementation.java) | Java 1.8 | implementation | O(I) | AC | 0.109 s | 1584 KB | 11290964 |
+| [1873_implementation.py](1873_implementation.py) | Python 3.12 x64 | implementation | O(I) | AC | 0.078 s | 388 KB | 11290962 |
+| [1873_implementation.rs](1873_implementation.rs) | Rust 1.75 x64 | implementation | O(I) | AC | 0.015 s | 240 KB | 11290966 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1873_implementation_optimized.go](1873_implementation_optimized.go) | Go 1.14 x64 | implementation | O(1) | AC | 0.015 s | 288 KB | 11311200 |
-| [1873_implementation_optimized.py](1873_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(1) | AC | 0.14 s | 208 KB | 11311240 |
-| [1873_implementation_optimized.java](1873_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.093 s | 460 KB | 11324804 |
+| [1873_implementation_optimized.go](1873_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I) | AC | 0.015 s | 288 KB | 11311200 |
+| [1873_implementation_optimized.py](1873_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(I) | AC | 0.14 s | 208 KB | 11311240 |
+| [1873_implementation_optimized.java](1873_implementation_optimized.java) | Java 1.8 | implementation | O(I) | AC | 0.093 s | 460 KB | 11324804 |
 
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+\* 可选紧凑 PyPy 为 Accepted，但未达数值时间标准。独立基础 CPython 已覆盖该语言；基础 Java 留作教学，紧凑 Java 达标。
