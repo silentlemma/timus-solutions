@@ -18,11 +18,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, luego N líneas `K M`.
+La primera línea contiene el entero N, número de casos, con N≤2004. Cada una de las N líneas siguientes contiene dos enteros K,M con 0≤K,M≤10000, los totales de monedas de un euro del mayor y del menor.
 
 ## Salida
 
 Las probabilidades, una por línea.
+
+## Comprobación
+
+El modo local `judging: float:1e-6` separa por blancos y exige exactamente N tokens. Los valores reales y esperados deben ser finitos. Comprueba |actual−expected|≤10⁻⁶·max(1,|expected|); las referencias válidas están en [0,1], así que aquí la tolerancia es absoluta de 10⁻⁶. Se aceptan notación decimal/científica equivalente y otros blancos; se rechazan tokens extra o ausentes, NaN, infinito y exceso de error. No exige exactamente ocho decimales ni comprueba aparte el rango de probabilidad. El formato pedido sigue siendo una probabilidad por línea.
 
 ## Ejemplos
 
@@ -31,17 +35,19 @@ Las probabilidades, una por línea.
 Entrada:
 
 ```
-3
-1 0
-0 1
+4
+3 1
+2 4
+0 0
 1 1
 ```
 
 Salida:
 
 ```
-1
+0.75
 0
+1
 0.5
 ```
 
@@ -69,7 +75,7 @@ La fórmula coincide con contar todos los órdenes para todo K, M ≤ 8.
 
 ## Soluciones optimizadas
 
-Se leen los enteros de la entrada con búfer y se escribe cada probabilidad con ocho decimales. El tiempo sigue siendo lineal en el número de parejas.
+Todos los archivos usan la misma fórmula de reflexión, sin simulación, factoriales ni coeficientes binomiales. Los didácticos formatean probabilidades no nulas con diez cifras decimales y coma flotante. Go/Java optimizados calculan floor((K−M+1)·10⁸/(K+1)) con enteros de 64 bits y emiten ocho cifras fraccionarias con ceros, tratando M>K como 0 y M=0 como 1 aparte. En la fracción propia 0<M≤K, el valor es menor que 1 y el error absoluto de truncar es estrictamente inferior a 10⁻⁸, dentro de 10⁻⁶. El producto no supera 10001·10⁸ y cabe en 64 bits con signo. Java sustituye StreamTokenizer/String.format(Locale.ROOT) por análisis ASCII con búfer y un array reutilizable de ocho cifras; Go cambia fmt por búferes syscall. Python optimizado difiere: omite la cabecera, analiza cada línea K M no vacía y escribe inmediatamente el flotante redondeado a ocho decimales, sin conservar todos los tokens y respuestas. Todos procesan los casos válidos declarados; Python depende de una pareja por línea.
 
 El envío 11321910 en Go tardó 0.015 s y usó 328 KB. La versión sencilla tardó 0.015 s y usó 1184 KB.
 
@@ -80,6 +86,12 @@ El envío 11317944 en Python tardó 0.062 s y usó 372 KB. La versión sencilla 
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11321893 · Rust 1.75 x64 №11321911 · Go 1.14 x64 №11322083 · Java 1.8 №11322084 · Python 3.12 x64 №11322085.
+
+## Notas de lenguaje
+
+Cada caso usa O(1) aritmética; en total O(N) trabajo y salida acotados, más analizar I bytes. C++/Go didácticos usan búferes fijos y estado numérico O(1). Java didáctico acumula O(N) salida; Python conserva tokens completos y una lista de N respuestas, O(I+N) espacio; Rust guarda Strings de entrada y salida, también O(I+N). Java optimizado aún almacena O(N) salida en StringBuilder, ocho char de cifras y BufferedInputStream acotado. Python optimizado solo retiene su línea actual de longitud L y búferes fijos, O(L) entrada auxiliar, sin acumular N respuestas. Go optimizado reserva 4096 bytes de entrada y un array fijo de 2004×11=22044 bytes de salida aunque N sea pequeño. Una fracción ocupa 11 bytes con salto y los literales 0/1 dos, por lo que cabe el lote máximo declarado.
+
+Según la caché, C++/Python/Rust didácticos y Java optimizado aportan cobertura numérica. El Accepted Rust conserva su medida de 0.001 s; la política compara nuestros tiempos inferiores a 0.015 s como 0.015 s. Go no tiene rivales válidos tras ampliar al lenguaje, así que el rango numérico es desconocido, no un fallo medido. Su optimizado Accepted exacto tiene aprobación cualitativa separada, ligada al fuente y contrastada con C++, sin inventar puesto. Su marca anterior se aclara abajo. Se aplica la [política común](../../RATING_CRITERIA.md), solo tiempo si la memoria es estrictamente menor que 1024 KB. Se conservan los ocho fuentes, comentarios sustanciales y pares compilador/Accepted/tiempo/memoria. Con M=0 no hay órdenes malos y la fórmula da 1 sin evaluar un coeficiente de índice inferior−1.
 
 ## Soluciones
 
@@ -101,4 +113,4 @@ G++ 13.2 x64 №11321893 · Rust 1.75 x64 №11321911 · Go 1.14 x64 №11322083
 | [1619_math_optimized.java](1619_math_optimized.java) | Java 1.8 | math | O(N) | AC | 0.062 s | 500 KB | 11317935 |
 | [1619_math_optimized.py](1619_math_optimized.py) | Python 3.12 x64 | math | O(N) | AC | 0.062 s | 372 KB | 11317944 |
 
-\* Las soluciones marcadas aún pueden mejorar en la clasificación objetivo.
+\* Marca Go conservada: falta referencia numérica válida, de modo que la clasificación es desconocida, no un fallo de rendimiento probado. La aprobación cualitativa del fuente exacto no crea un puesto medido ni quita automáticamente la marca.
