@@ -15,7 +15,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then the `N` positions.
+The first line contains integer `1 ≤ N ≤ 65535`. Each of the next `N` lines contains one integer position `1 ≤ K ≤ 2³¹ − 1`.
 
 ## Output
 
@@ -28,17 +28,21 @@ The `N` digits separated by spaces.
 Input:
 
 ```
-4
+8
+1
+2
 3
-14
-7
-6
+4
+10
+11
+15
+16
 ```
 
 Output:
 
 ```
-0 0 1 0
+1 1 0 1 0 1 0 1
 ```
 
 ## Solution
@@ -48,6 +52,8 @@ starts at position `1 + (1 + 2 + … + (m − 1)) = 1 + m(m − 1)/2`, and that
 is where the only 1 in it stands. Position `K` holds a 1 exactly when
 `K − 1 = m(m − 1)/2` for some `m`, that is when `8(K − 1) + 1 = (2m − 1)²`
 is a perfect square. `O(1)` per position.
+
+For all queries the arithmetic takes `O(N)` time on the bounded input integers. Let `I` be the input length in bytes. Simple C++ and Java retain `O(N)` answer characters; simple Go streams through bounded library buffers. Simple Python and Rust retain the whole input and use `O(I + N)` space. Optimized C++ and Rust stream with bounded I/O buffers; optimized Python uses 4096-byte input/output chunks and an unfinished token, also bounded for legal positions. These storage costs are separate from the `O(1)` arithmetic per query.
 
 Pitfalls:
 
@@ -61,15 +67,11 @@ the ones.
 
 ## Optimized solutions
 
-`1209_math_optimized.py`. Keep the exact isqrt test: K is selected iff 8*(K-1)+1 is a perfect square. The reader now uses 4096-byte blocks and carries incomplete tokens. Extend an output bytearray with a digit and separator together, flushing at 4096 bytes; do not retain all queries or answers. A final newline also handles an exactly full output block. Bounded input integers give O(Q) arithmetic work with bounded I/O buffers; no floating-point rounding or answer table. Raw output and os._exit(0) are inside main.
+`1209_math_optimized.py`. Keep the exact isqrt test: K is selected iff 8*(K-1)+1 is a perfect square. The reader now uses 4096-byte blocks and carries incomplete tokens. Extend an output bytearray with a digit and separator together, flushing at 4096 bytes; do not retain all queries or answers. A final newline also handles an exactly full output block. Bounded input integers give O(N) arithmetic work with bounded I/O buffers; no floating-point rounding or answer table. Raw output and os._exit(0) are inside main.
 
-Exact-source Python 3.12 x64 Accepted #11327504: 0.125 s / 748 KB. Saved 2026-11-20 compiler-cohort comparison: time 7/209, memory 23/209. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11326663 (Python 3.12 x64) was 0.156 s / 1076 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Current exact-source CPython 3.12 x64 Accepted #11327504 records 0.125 s / 748 KB. The saved 2026-11-20 comparison gives time rank 7/209 and memory rank 23/209; below 1024 KB only time is required. It qualifies under the shared [rating criteria](../../RATING_CRITERIA.md), with no separate first-place target or retained asterisk. The preserved simple Python #11283626 also takes 0.125 s, with 6556 KB: the current optimized run ties its time and lowers recorded memory.
 
-- `1209_math_optimized.py`: 0.125 s / 748 KB; retained teaching base `1209_math.py`: 0.125 s / 6556 KB.
-
-Exact-source CPython 3.12 Accepted #11326663: 0.156 s / 1076 KB. Saved current-compiler comparison, 2026-11-20: time rank 21/209, memory rank 32/209. Both required metrics pass the strict top-ten or top-15% rule, with percentage cutoffs rounded up. The asterisk tracks Python's separate first-place target in both metrics.
-
-The previously documented optimized run #11303724 (Python 3.12 x64) recorded 0.218 s / 492 KB. The current CPython 3.12 run has lower recorded time and higher memory. These are separate paired judge measurements; interpreter choice and judge variability are part of the comparison. The retained simple run is faster at 0.125 s; this version favors lower memory.
+Historical optimized CPython 3.12 runs are separate pairs: #11326663 at 0.156 s / 1076 KB (saved time rank 21/209, memory rank 32/209), and #11303724 at 0.218 s / 492 KB. They are not the measurement or exact-source receipt of the currently published file. Do not combine their best time and memory into a new pair or infer a speed guarantee from judge variation.
 
 The optimized solutions (C++, Rust) parse the positions by hand and
 write each answer as two bytes, a digit and a separator, instead of
@@ -83,22 +85,28 @@ C++: 0.031 s instead of 0.062 s and 84 KB instead of 388 KB; Rust:
 - Python uses `math.isqrt`, which is exact; the other languages correct
   the floating-point root with integer comparisons.
 
+The cached exact-source audit qualifies optimized C++, Python and Rust, and simple Go/Java. Simple C++, Python and Rust remain unstarred teaching sources even where they miss the numerical target. Go/Java require both metrics at their recorded memory; optimized C++/Python/Rust require time only. Go and Rust use the applicable exact-compiler reference comparisons from the shared policy.
+
+## Checking
+
+`tests/tests.json` uses `tokens`: compare the N output digits in order, ignoring whitespace and line breaks; extra or missing tokens fail. The own example covers both digits and adjacent block starts. Other fixtures cover maximum query counts, large discriminants, repeated queries, all small positions and long zero runs.
+
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1209_math.cpp](1209_math.cpp) | G++ 13.2 x64 | math | O(1) per position | AC | 0.062 s | 388 KB | 11283621 |
-| [1209_math.go](1209_math.go) | Go 1.14 x64 | math | O(1) per position | AC | 0.062 s | 2664 KB | 11283625 |
-| [1209_math.java](1209_math.java) | Java 1.8 | math | O(1) per position | AC | 0.062 s | 1372 KB | 11283627 |
-| [1209_math.py](1209_math.py) | Python 3.12 x64 | math | O(1) per position | AC | 0.125 s | 6556 KB | 11283626 |
-| [1209_math.rs](1209_math.rs) | Rust 1.75 x64 | math | O(1) per position | AC | 0.015 s | 3160 KB | 11283628 |
+| [1209_math.cpp](1209_math.cpp) | G++ 13.2 x64 | math | O(N) time; O(N) output | AC | 0.062 s | 388 KB | 11283621 |
+| [1209_math.go](1209_math.go) | Go 1.14 x64 | math | O(N) time; bounded I/O buffers | AC | 0.062 s | 2664 KB | 11283625 |
+| [1209_math.java](1209_math.java) | Java 1.8 | math | O(N) time; O(N) output | AC | 0.062 s | 1372 KB | 11283627 |
+| [1209_math.py](1209_math.py) | Python 3.12 x64 | math | O(N) time; O(I + N) space | AC | 0.125 s | 6556 KB | 11283626 |
+| [1209_math.rs](1209_math.rs) | Rust 1.75 x64 | math | O(N) time; O(I + N) space | AC | 0.015 s | 3160 KB | 11283628 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1209_math_optimized.cpp](1209_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) per position | AC | 0.031 s | 84 KB | 11303960 |
-| [1209_math_optimized.py](1209_math_optimized.py) | Python 3.12 x64 | math | O(Q) time; bounded I/O buffers | AC | 0.125 s | 748 KB | 11327504 |
-| [1209_math_optimized.rs](1209_math_optimized.rs) | Rust 1.75 x64 | math | O(1) per position | AC | 0.015 s | 188 KB | 11303961 |
+| [1209_math_optimized.cpp](1209_math_optimized.cpp) | G++ 13.2 x64 | math | O(N) time; bounded I/O buffers | AC | 0.031 s | 84 KB | 11303960 |
+| [1209_math_optimized.py](1209_math_optimized.py) | Python 3.12 x64 | math | O(N) time; bounded I/O buffers | AC | 0.125 s | 748 KB | 11327504 |
+| [1209_math_optimized.rs](1209_math_optimized.rs) | Rust 1.75 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 188 KB | 11303961 |
