@@ -19,6 +19,8 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 `N` y luego `N` líneas: la línea `i` enumera los vecinos del vértice `i`
 y termina en `0`. Las listas son simétricas.
 
+Los vértices se numeran de 1 a N; 0 solo termina cada lista.
+
 ## Salida
 
 El tamaño del primer grupo y, en la segunda línea, sus vértices
@@ -64,6 +66,15 @@ ese vecino es su hijo en el árbol, a profundidad 1. Solo importan las
 aristas del árbol, así que los ciclos impares no molestan. `O(N + M)`
 para `M` amistades.
 
+Todas las versiones guardan O(N+M) entradas de adyacencia, lados y
+celdas de cola; usar bytes reduce constantes sin cambiar la cota.
+La entrada completa añade I bytes en Python/Rust simples; Python
+conserva también tokens separados. Python optimizado solo retiene
+la línea actual y sus tokens. Los IDs del grupo usan O(N) palabras;
+las cadenas de salida acumuladas añaden P bytes, como máximo
+O(N log(N+1)) para los números de vértice. Los búferes de flujo
+fijos añaden espacio constante.
+
 Detalles a tener en cuenta:
 
 - no es una comprobación de bipartición: un triángulo no se puede
@@ -91,8 +102,8 @@ lugar de 0.125 s y 420 KB en lugar de 748 KB.
 
 La solución optimizada en Python analiza la entrada línea a línea,
 guarda las listas de adyacencia y los lados en `bytearray` (hay a lo
-sumo 100 vértices) y recorre una lista simple como cola: 548 KB en lugar
-de 964 KB, con el mismo tiempo.
+sumo 100 vértices) y recorre una lista simple como cola: 0.078 s / 548 KB en lugar
+de 0.093 s / 964 KB.
 
 ## Notas por lenguaje
 

@@ -20,6 +20,8 @@ Time limit: 1 second. Memory limit: 64 MB.
 `N`, then `N` lines: line `i` lists the neighbours of vertex `i` and ends
 with `0`. The lists are symmetric.
 
+Vertices are numbered from 1 to N; 0 is only the list terminator.
+
 ## Output
 
 The size of the first group, then its vertices on the second line,
@@ -64,6 +66,14 @@ side from its parent; a root has at least one neighbour, and that
 neighbour is its child in the tree, at depth 1. Only tree edges matter,
 so odd cycles do no harm. `O(N + M)` for `M` friendships.
 
+All versions store O(N+M) adjacency entries, sides and queue cells;
+byte-sized entries reduce constants without changing this bound.
+Retained full input adds I bytes in simple Python/Rust; Python also
+keeps split tokens. Optimized Python retains only the current input
+line and its split tokens. Stored group IDs use O(N) words; collected
+output strings add P bytes, at most O(N log(N+1)) for vertex labels.
+Fixed streaming I/O buffers are additional constant storage.
+
 Pitfalls:
 
 - this is not a bipartite check: a triangle cannot be 2-coloured
@@ -90,8 +100,8 @@ of 748 KB.
 
 The optimized Python solution parses the input line by line, keeps the
 adjacency lists and the sides in `bytearray`s (there are at most 100
-vertices) and walks a plain list as the queue: 548 KB instead of 964 KB,
-with the same time.
+vertices) and walks a plain list as the queue: 0.078 s / 548 KB instead of
+0.093 s / 964 KB.
 
 ## Language notes
 
