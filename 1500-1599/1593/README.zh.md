@@ -21,6 +21,10 @@
 
 和为 N 的最少平方数个数。
 
+## 评测方式
+
+仓库仅去掉末尾空白后比较完整输出。输出一个1至4的十进制整数，即正整数平方的最少个数。前导空白、内部文本变化及多余词元有意义。
+
 ## 样例
 
 ### 样例 1
@@ -28,13 +32,13 @@
 输入:
 
 ```
-344
+28
 ```
 
 输出:
 
 ```
-3
+4
 ```
 
 ## 解法
@@ -61,9 +65,15 @@ Python 的复杂度是随机 ρ 方法的期望估计；由于可能重试，没
 - 试除后剩下的因子也要检查：若 N 本身是形如 4k + 3 的素数，√N 以内没有任何因子（测试 08）；素数 2 从不影响结果，因为 2 = 1 + 1。
 - 生成的数据也必须满足 N ≤ 10¹⁵：生成器模式 2 的素数搜索必须有上界，模式 4 在乘以 4ᵃ 之前必须为 +7 留出空间。这两个边界问题均未影响已保存的编号测试。
 
+试除C++/Go/Java/Rust只用O(1)活跃数值状态，无到N的表或全部试除数列表。Rust另保留O(I)全文，逐行读取版临时存输入行，I为原始字节。因数分解的因子/奇偶项及递归帧O(log N)：非平凡拆分缩小操作数，含重数素因子至多floor(log₂N)。单次rho游走仅O(1)余数，批处理积累乘积而非点列表。简单Python另存因子列表，优化集合仅保留有关奇奇偶项。此处对N≤10¹⁵以有界机器字计，范围外任意精度位运算需另分析。
+
 ## 优化解法
 
 优化版本先检查完全平方数和勒让德条件，再进行因数分解。Miller–Rabin 检验识别素因子，Pollard rho 方法分解剩余的合数。完全平方因子的指数均为偶数，可以略去。
+
+rho估计假设模最小素因子p的伪随机映射行为：生日碰撞模型预示O(√p)步，对平衡合数即O(N^(1/4))。这是启发式模型，参见[Pollard](https://pages.cs.wisc.edu/~cs812-1/pollardrho.pdf)及[Brent](https://maths-people.anu.edu.au/brent/pd/rpb051a.pdf)。
+
+优化实现实际上确定地尝试c=1,2,…，周期倍增、64步一批、单次周期上限65536，但外层重试次数无界。简单Python先试除1000以下再随机选参数。二者均无已证明的确定性最坏时间保证。表中O(N^(1/4) log N)是含gcd/判素开销的常见字运算启发式估计，不是固定参数序列的定理或位复杂度。固定十二个Miller–Rabin底数每次判素需O(log N)模乘。平方/勒让德/余数早检常能避免分解，但不改变重试保证。
 
 G++ 13.2 x64（提交 11322019）的运行时间从 0.171 秒变为 0.031 秒，内存从 116 KB 变为 172 KB。
 
@@ -79,6 +89,12 @@ Rust 1.75 x64（提交 11322024）的运行时间从 0.156 秒变为 0.046 秒�
 
 G++ 13.2 x64 №11322314 · Go 1.14 x64 №11322315 · Java 1.8 №11322316 · Python 3.12 x64 №11322319 · Rust 1.75 x64 №11322320.
 
+## 各语言说明
+
+采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
+
+保留有意义试除及分解版。C++/Java/Rust有达标优化精确源码；Python基础及优化均少于1024 KB按时间达标。Go经编译器/语言回退无合格对手，未改优化源码对照未改优化C++逐项复核，以绑定源码的定性批准覆盖，不造数值排名；保留既有数值未知星号。C++/Rust用扩展128位模乘，Go用`Mul64`/`Div64`，Java用有界strictfp商/余数过程，Python用精确整数。各源码/编译器/Accepted指标仍为自身观察。
+
 ## 解答
 
 ### 简单版本
@@ -88,17 +104,17 @@ G++ 13.2 x64 №11322314 · Go 1.14 x64 №11322315 · Java 1.8 №11322316 · P
 | [1593_math.cpp](1593_math.cpp) | G++ 13.2 x64 | math | O(√N) | AC | 0.171 s | 116 KB | 11322314 |
 | [1593_math.go](1593_math.go) | Go 1.14 x64 | math | O(√N) | AC | 0.203 s | 1072 KB | 11322315 |
 | [1593_math.java](1593_math.java) | Java 1.8 | math | O(√N) | AC | 0.578 s | 1624 KB | 11322316 |
-| [1593_math.py](1593_math.py) | Python 3.12 x64 | math | O(√N) expected | AC | 0.109 s | 944 KB | 11322319 |
+| [1593_math.py](1593_math.py) | Python 3.12 x64 | math | O(N^(1/4) log N) heuristic | AC | 0.109 s | 944 KB | 11322319 |
 | [1593_math.rs](1593_math.rs) | Rust 1.75 x64 | math | O(√N) | AC | 0.156 s | 220 KB | 11322320 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1593_math_optimized.cpp](1593_math_optimized.cpp) | G++ 13.2 x64 | math | O(n^1/4 log n) expected | AC | 0.031 s | 172 KB | 11322019 |
-| [1593_math_optimized.go](1593_math_optimized.go) \* | Go 1.14 x64 | math | O(n^1/4 log n) expected | AC | 0.031 s | 1104 KB | 11322020 |
-| [1593_math_optimized.java](1593_math_optimized.java) | Java 1.8 | math | O(n^1/4 log n) expected | AC | 0.109 s | 524 KB | 11322021 |
-| [1593_math_optimized.py](1593_math_optimized.py) | Python 3.12 x64 | math | O(n^1/4 log n) expected | AC | 0.093 s | 780 KB | 11322023 |
-| [1593_math_optimized.rs](1593_math_optimized.rs) | Rust 1.75 x64 | math | O(n^1/4 log n) expected | AC | 0.046 s | 216 KB | 11322024 |
+| [1593_math_optimized.cpp](1593_math_optimized.cpp) | G++ 13.2 x64 | math | O(N^(1/4) log N) heuristic | AC | 0.031 s | 172 KB | 11322019 |
+| [1593_math_optimized.go](1593_math_optimized.go) \* | Go 1.14 x64 | math | O(N^(1/4) log N) heuristic | AC | 0.031 s | 1104 KB | 11322020 |
+| [1593_math_optimized.java](1593_math_optimized.java) | Java 1.8 | math | O(N^(1/4) log N) heuristic | AC | 0.109 s | 524 KB | 11322021 |
+| [1593_math_optimized.py](1593_math_optimized.py) | Python 3.12 x64 | math | O(N^(1/4) log N) heuristic | AC | 0.093 s | 780 KB | 11322023 |
+| [1593_math_optimized.rs](1593_math_optimized.rs) | Rust 1.75 x64 | math | O(N^(1/4) log N) heuristic | AC | 0.046 s | 216 KB | 11322024 |
 
-\* 带星号的版本仍有提升排名的空间。
+\* Accepted；Go无合格数值比较。未改源码对照C++已定性批准，保留既有数值未知标记。
