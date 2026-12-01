@@ -4,7 +4,7 @@
   "cases": [
     {
       "name": "01",
-      "note": "statement example",
+      "note": "own asymmetric two-country floods, five legal turns and return to an earlier alliance",
       "example": true
     },
     {
@@ -103,6 +103,10 @@
       "name": "stress9",
       "generator": "10009 9",
       "note": "100 legal alternating moves; mode 9"
+    },
+    {
+      "name": "15",
+      "note": "decimal move9 with leading zeros; numeric count crosses256/4096-byte refill boundaries"
     }
   ]
 }

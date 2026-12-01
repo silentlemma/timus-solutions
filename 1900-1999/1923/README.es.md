@@ -2,9 +2,11 @@
 
 [Timus 1923](https://acm.timus.ru/problem.aspx?space=1&num=1923) · difficulty 545 · bfs
 
-Problema original de folclore, preparado por Dmitry Karpenko; concurso escolar regional de los Urales de 2012.
+Problema original de folclore, preparado por Dmitry Karpenko; concurso regional por equipos de programación de los Urales de 2012.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -35,20 +37,17 @@ Comparación exacta de los dos tokens enteros, en ese orden.
 ## Ejemplos
 
 ```
-6 12
-000233434133
-000233434143
-001223434133
-101023434143
-101223434133
-110233434143
-4
-0 4 2 1
+3 4
+2293
+2093
+1190
+5
+2 9 3 0 1
 ```
 
 ```
-23
-18
+5
+7
 ```
 
 ## Solución
@@ -97,25 +96,27 @@ excluir ambos colores actuales.
 
 Las nuevas versiones C++, Go y Rust mantienen una cola de frontera por bando y color original. Al conquistar una celda, ofrecen sus vecinos neutrales a las colas de sus colores. Cada movimiento consume solo el color elegido, incluidas las entradas añadidas durante esa expansión. Los cursores persistentes procesan cada entrada una vez; comprobar el dueño descarta duplicados y celdas del rival. Cada celda ofrece como máximo cuatro vecinos: tiempo total O(n·m+l) y espacio O(n·m), sin recorrer todo el territorio en cada turno. Se expanden ambos países iniciales completos antes de los movimientos. Los identificadores caben en 16 bits para hasta 2500 celdas; colores y dueños, en bytes. Go usa manejadores estándar y Rust E/S acotada del C runtime con entrada C. Se conservan todas las bases; Java y Python también reutilizan sus bases ya admitidas para el conjunto rápido.
 
-Las implementaciones base aceptadas [1923_bfs.java](1923_bfs.java), [1923_bfs.py](1923_bfs.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Los mismos archivos legibles Java/Python cubren también el conjunto rápido, sin copias. Los motivos difieren: Java usa solo tiempo por sus 656 KB estrictamente bajo 1024 KB; Python compara ambas métricas con la referencia del intérprete exacto. Véanse los grupos guardados abajo. Un asterisco también puede indicar clasificación numérica DESCONOCIDA; aprobación cualitativa es otra evaluación, no fallo ni puesto inventado.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1923_dfs_optimized.rs`. Pilas enlazadas acotadas sustituyen vectores separados por color; se conservan las marcas, el cierre de inundación y las áreas.
+`1923_dfs_optimized.rs` sustituye vectores por pilas enlazadas fijas y AÑADE marcas de oferta por bando. BFS vectorial no tiene marcas: admite entradas repetidas y descarta por propietario. El bit 1<<side permite ofrecer cada celda neutral una vez a cada lado; next[side][cell] enlaza su pila. Al extraer se conquista si sigue neutral; la marca permanente no pierde una celda pendiente. Nuevas entradas del color actual se procesan en la misma expansión. Se conservan cierre y áreas; las marcas de deduplicación son nuevas.
 
-Accepted #11328990 (Rust 1.75 x64): **0.015 s / 80 KB**. Comparación archivada: `1923_bfs_optimized.rs` (Rust 1.75 x64) — 0.046 s / 80 KB (#11314872).
+Accepted #11328990 (Rust 1.75 x 64): **0.015 s / 80 KB**. Comparación archivada: `1923_bfs_optimized.rs` (Rust 1.75 x 64) — 0.046 s / 80 KB (#11314872).
 
 ## Notas por lenguaje
 
-Estas notas describen las implementaciones sencillas.
+Todas las bases recorren el territorio creciente en cada turno, con hasta cuatro vecinos precalculados por celda. Java usa arrays de territorio con capacidad fija, las demás listas/vectores; Python visita añadidos en la misma iteración. No hay recursión. Con L bytes de entrada, tiempo O(L+(l+1)nm). C++ guarda O(nm+l); Go revisado/Java además el token máximo B. Python/Rust retienen toda entrada: O(L+nm+l). Rápidas C++/Go/Rust procesan turnos al leerlos: O(L+nm+l) tiempo y O(nm) estado bajo límite fijo 50 x 50, sin guardar l turnos. Arrays máximos reservan 2500 celdas incluso en mapas pequeños.
 
-La celda (r,c) se codifica como r·m+c desde cero. C++, Go, Java y Rust
-usan un cursor cuyo límite sigue el crecimiento de la lista. La iteración
-de listas Python visita las celdas añadidas en la misma pasada.
-Java usa dos arreglos planos de capacidad suficiente; las demás versiones,
-listas o vectores dinámicos. Todos los recorridos son iterativos.
+Fronteras vectoriales admiten duplicados; cada celda conquistada ofrece hasta cuatro vecinos, a lo sumo 4 nm entradas ENTRE AMBOS bandos. Cursor persistente consume cada una una vez: trabajo amortizado lineal sin marcas. Rust enlazado limita a 2 nm ofertas con dos bits de offered[cell]. IDs 0..2499 caben en u16/i16 y -1 sirve de fin de lista. Colores/dueños/bits caben en bytes. Áreas 1..2500, suma≤nm. Salida Go/Rust 64 bytes y dígitos temporales 20 bastan para dos líneas≤10 bytes. Entrada Go/Rust vector 256 bytes, Rust enlazado 4096. Rust C-entry completa escrituras parciales; Go syscall también trata EINTR.
+
+Go sencillo ahora lee cadenas numéricas y strconv.Atoi decimal. fmt.Fscan entero infería octal con cero inicial: color legal 0009 daba 9/3 en lugar de 5/7. Solo cambia I/O numérica, conservando algoritmo legible. #11291514 y métricas son Accepted HISTÓRICO; bytes nuevos requieren nuevo Accepted. Otros ocho fuentes, todos los pares compilador/ID/tiempo/memoria y asteriscos intactos.
+
+[Criterio común](../../RATING_CRITERIA.md): top diez/top 15%;1..10 rivales exactos sustituyen puestos por referencia y paso del juez. Memoria propia estrictamente bajo 1024 KB solo tiempo; excluir ajenos bajo 0.015 s. Sin primer puesto ni exención 30%. C++ 30 actuales tras 48 exclusiones, ambos tiempos 1/31 pasan solo tiempo. Java 12 actuales,4/13 pasa SOLOtop 10 (corte 15%=2),656 KB no se compara. Python SIETE exactosCPython 3.12 entre 10 actuales (tresPyPy): TERCERO #11125078,0.125 s/1464 KB, límites 0.14375 s/1683.60 KB. Propia 0.078 s/1308 KB pasa AMBAS. Puestos descriptivos 1/11 y 4/11 no sustituyen referencia exacta. Rust ÚNICO exacto 1.75#10564916,0.031 s/464 KB, límite 0.046 s: vector 0.046/80 y enlazado 0.015/80 pasan solo tiempo; didáctico 0.062/396 falla tiempo pero queda. Go CERO rivales de todas versiones, numéricamente desconocido; fuente rápida intacta tiene aprobación cualitativa aparte. No inventamos rango ni fallo.
+
+Ejemplo propio 3 x 4: países iniciales{(3,1),(3,2)} y{(1,4),(2,4)}; turnos legales 2,9,3,0,1 producen áreas 5 y 7. Último turno no roba celdas rivales por su color original. Oráculo independiente contrae países por union-find y cierra aristas del grafo; otro modelo literal repinta todo el imperio antes de hallar componente de color. No son colas persistentes de frontera. Comprobación compara texto de tokens: espacios flexibles, tokens extra y otras grafías numéricas no coinciden.
 
 ## Soluciones
 
@@ -123,19 +124,19 @@ listas o vectores dinámicos. Todos los recorridos son iterativos.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1923_bfs.cpp](1923_bfs.cpp) | G++ 13.2 x64 | bfs | O(l*n*m) | AC | 0.015 s | 544 KB | 11291513 |
-| [1923_bfs.go](1923_bfs.go) | Go 1.14 x64 | bfs | O(l*n*m) | AC | 0.015 s | 1404 KB | 11291514 |
-| [1923_bfs.java](1923_bfs.java) | Java 1.8 | bfs | O(l*n*m) | AC | 0.109 s | 656 KB | 11328322 |
-| [1923_bfs.py](1923_bfs.py) | Python 3.12 x64 | bfs | O(l*n*m) | AC | 0.078 s | 1308 KB | 11291518 |
-| [1923_bfs.rs](1923_bfs.rs) | Rust 1.75 x64 | bfs | O(l*n*m) | AC | 0.062 s | 396 KB | 11291522 |
+| [1923_bfs.cpp](1923_bfs.cpp) | G++ 13.2 x64 | bfs | O(L+(l+1)nm) time; O(nm+l) space | AC | 0.015 s | 544 KB | 11291513 |
+| [1923_bfs.go](1923_bfs.go) | Go 1.14 x64 | bfs | O(L+(l+1)nm) time; O(nm+l+B) space | AC | 0.015 s | 1396 KB | 11333404 |
+| [1923_bfs.java](1923_bfs.java) | Java 1.8 | bfs | O(L+(l+1)nm) time; O(nm+l+B) space | AC | 0.109 s | 656 KB | 11328322 |
+| [1923_bfs.py](1923_bfs.py) | Python 3.12 x64 | bfs | O(L+(l+1)nm) time; O(L+nm+l) space | AC | 0.078 s | 1308 KB | 11291518 |
+| [1923_bfs.rs](1923_bfs.rs) | Rust 1.75 x64 | bfs | O(L+(l+1)nm) time; O(L+nm+l) space | AC | 0.062 s | 396 KB | 11291522 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1923_bfs_optimized.cpp](1923_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(n·m + l) | AC | 0.015 s | 200 KB | 11314868 |
-| [1923_bfs_optimized.go](1923_bfs_optimized.go) \* | Go 1.14 x64 | bfs | O(n·m + l) | AC | 0.015 s | 384 KB | 11314870 |
-| [1923_bfs_optimized.rs](1923_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(n·m + l) | AC | 0.046 s | 80 KB | 11314872 |
-| [1923_dfs_optimized.rs](1923_dfs_optimized.rs) | Rust 1.75 x64 | dfs | O(n·m + l) | AC | 0.015 s | 80 KB | 11328990 |
+| [1923_bfs_optimized.cpp](1923_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(L+nm+l) time; O(nm) space | AC | 0.015 s | 200 KB | 11314868 |
+| [1923_bfs_optimized.go](1923_bfs_optimized.go) \* | Go 1.14 x64 | bfs | O(L+nm+l) time; O(nm) space | AC | 0.015 s | 384 KB | 11314870 |
+| [1923_bfs_optimized.rs](1923_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(L+nm+l) time; O(nm) space | AC | 0.046 s | 80 KB | 11314872 |
+| [1923_dfs_optimized.rs](1923_dfs_optimized.rs) | Rust 1.75 x64 | dfs | O(L+nm+l) time; O(nm) space | AC | 0.015 s | 80 KB | 11328990 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Accepted; la clasificación Go completa guardada no tiene envíos ajenos, tampoco de compiladores antiguos. El objetivo numérico es DESCONOCIDO, no un fallo confirmado. Una revisión cualitativa ligada a fuentes aprueba el algoritmo de frontera frente al C++ Accepted, sin asignar puesto numérico.

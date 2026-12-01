@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 )
 
 func territorySizes(board []string, moves []int) (int, int) {
@@ -58,21 +59,26 @@ func territorySizes(board []string, moves []int) (int, int) {
 	return len(territories[0]), len(territories[1])
 }
 
+func number(input *bufio.Reader) int {
+	var token string
+	fmt.Fscan(input, &token)
+	value, _ := strconv.Atoi(token)
+	return value
+}
+
 func main() {
 	input := bufio.NewReader(os.Stdin)
 	output := bufio.NewWriter(os.Stdout)
 	defer output.Flush()
-	var rows, columns int
-	fmt.Fscan(input, &rows, &columns)
+	rows, _ := number(input), number(input)
 	board := make([]string, rows)
 	for row := range board {
 		fmt.Fscan(input, &board[row])
 	}
-	var count int
-	fmt.Fscan(input, &count)
+	count := number(input)
 	moves := make([]int, count)
 	for index := range moves {
-		fmt.Fscan(input, &moves[index])
+		moves[index] = number(input)
 	}
 	first, second := territorySizes(board, moves)
 	fmt.Fprintln(output, first)
