@@ -8,6 +8,8 @@ Original problem by Alexander Ipatov, from the XIV Open USU Championship.
 
 ## Task
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 List, in alphabetical order, all words of length n over the letters a,
 b and c that have no palindromic substring of two or more letters. If
 they would take more than 100 000 letters in total, print `TOO LONG`.
@@ -22,7 +24,7 @@ The words, one per line, or `TOO LONG`.
 
 ## Checking
 
-Compare the complete output exactly, including spaces and line breaks.
+The manifest selects exact comparison. The runner compares output.rstrip() with expected.rstrip(): whitespace at the end of the entire output is ignored, while internal spaces, line breaks, word order, missing words and case remain significant. The listed words must therefore be in lexicographic order, one per line. Newlines do not count toward the statement limit of 100000 letters: n=16666 has 99996 letters but 100002 output bytes including six LF characters, and still must be listed; n=16667 prints TOO LONG.
 
 ## Examples
 
@@ -31,18 +33,18 @@ Compare the complete output exactly, including spaces and line breaks.
 Input:
 
 ```
-2
+8
 ```
 
 Output:
 
 ```
-ab
-ac
-ba
-bc
-ca
-cb
+abcabcab
+acbacbac
+bacbacba
+bcabcabc
+cabcabca
+cbacbacb
 ```
 
 ## Solution
@@ -56,6 +58,10 @@ of a, b and c repeated. So there are three words for n = 1 and six for
 every longer n, and the answer is `TOO LONG` when 6n > 100 000, that is
 from n = 16 667 on. `O(n)`.
 
+All five simple implementations construct and retain up to six length-n strings before checking the length limit. Their time and auxiliary space are O(n), including on the TOO LONG branch; a constant number of strings does not mean constant bytes. Sets/maps remove duplicates for n=1 and order the result, while Java also builds a complete output StringBuilder. The optimized sources decide the output limit first. Go/Java/Rust use a 3072-byte period-aligned block and a 4096-byte output buffer: constant output state; Go/Rust and both optimized Python versions additionally read the complete physical input I, hence O(I) peak input storage. C++ retains a fixed 100006-byte complete-answer array plus a 257-byte sentinel input array, not a small streaming block. The text Python variant holds one length-n word, O(n) peak output storage. The binary Python variant retains six byte strings and their joined block, O(output size); it trades this storage for one write and standalone flush/os._exit. Startup and one-tick changes are not portable speed guarantees. The displayed relative percentages below remain historical measurements; the binary 0.062 s/736 KB pair uses 292 KB more than the text 0.093 s/444 KB pair.
+
+Our example n=8 repeats each distinct three-letter order twice, then takes its first two letters. All six outputs are distinct and already sorted; they contain 48 letters in total.
+
 Pitfalls:
 
 - for n = 1 the six orders give only three different words;
@@ -68,7 +74,7 @@ to 9.
 
 `1737_strings_optimized.cpp`. Keep lexicographic generation of the six period-three words for n>=2, with three one-letter words handled separately and TOO LONG when 6*n>100000. For each distinct first/second letter, seed up to three bytes, then double-copy the existing prefix with memcpy. Every prefix that must be repeated has length divisible by three; the last shorter copy needs no further repetition. take<=filled makes source and destination ranges nonoverlapping. Accumulate all six words and newlines in a fixed 100006-byte buffer and write once: at n=16666 the used length is 100002. This version retains the bounded complete output, not a streaming output block. Time O(output size), fixed O(100006) buffer storage. A 256-byte sentinel reader replaces formatted input. Independent enumeration checked all words through length nine, with exact output-limit boundaries; teaching generation remains.
 
-Exact-source G++ 13.2 x64 Accepted #11327410: 0.015 s / 172 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/50, memory 2/50. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The separate C++ target also passes: both metrics are in the top ten or top 15%; no asterisk. The previously documented optimized run #11308823 was 0.031 s / 112 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source G++ 13.2 x64 Accepted #11327410 is 0.015 s/172 KB. The saved 2026-11-20 comparison reported time 1/50 and memory 2/50; this is a historical snapshot. Current admission follows the shared policy for every family, with time alone below 1024 KB, and this source passes without an asterisk. There is no separate C++ target. The older #11308823 pair, 0.031 s/112 KB, remains a separate historical run, not the current source measurement. Teaching sources remain unchanged.
 
 - `1737_strings_optimized.cpp`: 0.015 s / 172 KB; retained teaching base `1737_strings.cpp`: 0.031 s / 232 KB.
 
@@ -89,17 +95,11 @@ Accepted #11329036 (Python 3.12 x64): **0.062 s / 736 KB**. Archived comparison:
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+Use the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in applicable metrics; our memory below 1024 KB means time alone. Exact-compiler cohorts of 1–10 rivals use the sparse-reference override. Foreign times below 0.015 s are excluded; absence of rivals does not prove formal coverage. A qualifying base covers its family without duplication. All teaching sources and distinct versions remain.
 
-- C++: preferred teaching base `1737_strings.cpp`; covering source `1737_strings_optimized.cpp`; time/memory places 42/1, other-author entries 48/48.
+In the cached current cohorts, C++ has 48 rivals: base time 42/49 fails, compact time 1/49 passes (both below 1024 KB). Java has 17 rivals: base time 5/18 passes but memory 15/18 fails; compact 388 KB uses time alone at 1/18 and passes. CPython has nine exact rivals, not all 19 current Python/PyPy entries. Third #11195186 (0.078 s/732 KB) gives time limit 0.093 s. All our Python versions are below 1024 KB: base 0.109 s fails despite ordinary rank 7/20, text compact 0.093 s and binary compact 0.062 s pass.
 
-- Go: preferred teaching base `1737_strings.go`; covering source `1737_strings.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1737_strings.java`; covering source `1737_strings_optimized.java`; time/memory places 1/1, other-author entries 3/3.
-
-- Python/PyPy: preferred teaching base `1737_strings.py`; covering source `1737_strings_optimized.py`; time/memory places 5/7, other-author entries 15/15.
-
-- Rust: preferred teaching base `1737_strings.rs`; covering source `1737_strings.rs`; time/memory places 1/1, other-author entries 0/0.
+Go has no current-compiler rivals, but two Go 1.3 results after same-family fallback: base time 1/3 and memory 2/3 pass, compact 964 KB passes time alone at 1/3. Rust similarly falls back to one Rust 1.45 result; both sources below 1024 KB pass time at 1/2. Neither is peerless, and no individual qualitative override is needed. Paired Accepted IDs/time/memory, source bytes and existing table markers are unchanged.
 
 ## Solutions
 
