@@ -51,6 +51,8 @@ nine digits, ways[S] counts the numbers from 0 to 999 999 999 with sum
 S. Zero has sum 0, so it is never counted, and 10⁹ itself, with digit
 sum 1, adds one when S = 1. `O(9 · 81 · 10)`.
 
+Simple DP retains two rows, O(M) auxiliary space for M=81, a bounded constant for nine decimal digits. Rust also retains O(I) input bytes; the optimized read-all Python files use O(I) input space separately from their DP state.
+
 Pitfalls:
 
 - 10⁹ is in the range: S = 1 gives 10, not 9 (test 01);
@@ -66,11 +68,11 @@ digit sums of every number up to 10⁶.
 
 `1353_combinatorics.py`. Replace digit-sum DP with inclusion-exclusion on nine decimal digits. Complement digits to reduce S to min(S,81−S). For each excluded digit set, C(r+8,8) equals (a+8)(a+14)(a+18)(a+20)/8!, with a=r(r+9); update C(9,j) exactly. Add the separate number 10^9 only when S=1. For this fixed nine-digit problem there are at most five terms, using exact integers and no answer table. Different algorithm is named combinatorics; both DP versions remain.
 
-Exact-source Python 3.12 x64 Accepted #11327779: 0.078 s / 748 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 1/97; 57/97. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. An asterisk remains for the separate first-place-in-both language target. The preserved previous variant has its own paired receipt #11325475 (PyPy 3.10 x64): 0.125 s / 228 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Exact-source Python 3.12 x64 Accepted #11327779: 0.078 s / 748 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 1/97; 57/97. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. This combinatorics source qualifies by time; the separate PyPy DP star marks its unmet time target. The preserved previous variant has its own paired receipt #11325475 (PyPy 3.10 x64): 0.125 s / 228 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
 
 - `1353_combinatorics.py`: 0.078 s / 748 KB; retained teaching base `1353_dp.py` (Python 3.12 x64): 0.093 s / 496 KB.
 
-`1353_dp_optimized.java`. Retain the nine-digit DP and the extra number 10^9 when S=1. Replace ten digit transitions per sum by a sliding sum of ten previous states, reusing two long arrays of S+1 cells. The one input integer is parsed through a 1024-byte buffer instead of Scanner. Time O(9S), auxiliary space O(S); the basic ten-transition DP remains unchanged. Admission follows the own Accepted memory measurements, not a first-place claim.
+`1353_dp_optimized.java`. Retain the nine-digit DP and the extra number 10^9 when S=1. Replace ten digit transitions per sum by a sliding sum of ten previous states, reusing two long arrays of S+1 cells. The one input integer is parsed through a 1024-byte buffer instead of Scanner. Time O(9S), auxiliary space O(S); the basic ten-transition DP remains unchanged. Java qualifies by verified time rank 4/94; memory is excluded at 476 KB.
 
 Compared with `1353_dp.java`: time 0.125 s → 0.093 s; memory 1 576 KB → 476 KB.
 
@@ -84,15 +86,9 @@ Compared with `1353_dp.rs`: time 0.062 s → 0.062 s; memory 216 KB → 60 KB.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The five simple source files are unchanged. Their table rows now use the new exact-source Accepted rechecks, including both measurements and the submission ID; the original README tables are retained in the integration backup. These rechecks are not optimization claims.
+Use the shared [criteria](../../RATING_CRITERIA.md), without a separate first-place or 30% improvement admission rule. Only memory strictly below 1024 KB is excluded; exactly 1024 KB requires both metrics. Exclude rivals below 0.015 s; floor only our own time. Paired snapshot measurements remain historical evidence.
 
-`1353_dp_optimized.java`: time place 4/94, memory place 10/94 in this comparable sample.
-
-`1353_dp_optimized.py`: time place 71/97, memory place 1/97 in this comparable sample.
-
-`1353_dp_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Java optimized #11324972, 0.093 s / 476 KB, qualifies by time 4/94; the teaching base fails both metrics at ranks 53/94 and 46/94. Python combinatorics #11327779, 0.078 s / 748 KB, qualifies by time 1/97; base DP 28/97 and PyPy DP 71/97 miss the time cutoff 15. Keep the PyPy star. Rust has one eligible older-compiler same-language rival in the fallback; base and optimized time ranks 1/2 both pass, not an empty sample or improvement admission. Go has four exact-compiler rivals: the third reference gives limits 0.046 s / 1467.40 KB; 0.031 s / 1096 KB requires and passes both. C++ time 1/187 passes. Preserve meaningful simple versions and each receipt's paired metrics.
 
 ## Solutions
 

@@ -52,6 +52,8 @@ ways[s] a s + d. Tras nueve cifras, ways[S] cuenta los números de 0 a
 propio 10⁹, con suma de cifras 1, suma uno cuando S = 1.
 `O(9 · 81 · 10)`.
 
+El DP sencillo retiene dos filas: O(M) espacio auxiliar con M=81, constante acotada para nueve dígitos decimales. Rust también retiene O(I) bytes de entrada; los Python rápidos que leen todo añaden O(I) de entrada aparte del estado DP.
+
 Detalles a tener en cuenta:
 
 - 10⁹ está en el rango: S = 1 da 10, no 9 (prueba 01);
@@ -67,11 +69,11 @@ de cifras de todos los números hasta 10⁶.
 
 `1353_combinatorics.py`. Sustituye DP de suma por inclusión-exclusión de nueve dígitos. Complementa a min(S,81−S). Cada C(r+8,8) es (a+8)(a+14)(a+18)(a+20)/8!, a=r(r+9); actualiza C(9,j) exacto. Añade 10^9 solo con S=1. Para nueve dígitos fijos son hasta cinco términos enteros, sin tabla. Algoritmo distinto llamado combinatorics; conserva ambas DP.
 
-Fuente exacto: Python 3.12 x64 Accepted #11327779: 0.078 s / 748 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 1/97; 57/97. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11325475 (PyPy 3.10 x64): 0.125 s / 228 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Fuente exacto: Python 3.12 x64 Accepted #11327779: 0.078 s / 748 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 1/97; 57/97. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. La fuente combinatoria cumple por tiempo; el asterisco del DP PyPy separado marca tiempo pendiente. La variante anterior conservada tiene su par propio #11325475 (PyPy 3.10 x64): 0.125 s / 228 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
 - `1353_combinatorics.py`: 0.078 s / 748 KB; base didáctica conservada `1353_dp.py` (Python 3.12 x64): 0.093 s / 496 KB.
 
-`1353_dp_optimized.java`. Conserva el DP de nueve dígitos y añade 10^9 si S=1. Sustituye diez transiciones por suma por una ventana de diez estados previos, reutilizando dos arreglos long de S+1 celdas. Lee el único entero con un búfer de 1024 bytes en vez de Scanner. Tiempo O(9S), espacio auxiliar O(S); conserva intacto el DP sencillo. Se admite por la memoria medida de su propio Accepted, sin afirmar primer puesto.
+`1353_dp_optimized.java`. Conserva el DP de nueve dígitos y añade 10^9 si S=1. Sustituye diez transiciones por suma por una ventana de diez estados previos, reutilizando dos arreglos long de S+1 celdas. Lee el único entero con un búfer de 1024 bytes en vez de Scanner. Tiempo O(9S), espacio auxiliar O(S); conserva intacto el DP sencillo. Java cumple por el puesto temporal verificado 4/94; con 476 KB se excluye memoria.
 
 Frente a `1353_dp.java`: tiempo 0.125 s → 0.093 s; memoria 1 576 KB → 476 KB.
 
@@ -85,15 +87,9 @@ Frente a `1353_dp.rs`: tiempo 0.062 s → 0.062 s; memoria 216 KB → 60 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Las cinco fuentes sencillas permanecen intactas. Sus filas usan los nuevos Accepted de la fuente exacta, con ambas medidas y el ID de una misma entrega; las tablas README originales se guardan en la copia de integración. Estas comprobaciones no cuentan como optimizaciones.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni admisión por mejora del 30%. Sólo memoria estrictamente menor que 1024 KB excluye su comparación; exactamente 1024 KB requiere ambas. Se excluyen rivales bajo 0.015 s; sólo nuestro tiempo usa suelo. Las medidas emparejadas se conservan como historia del corte.
 
-`1353_dp_optimized.java`: puesto de tiempo 4/94 y de memoria 10/94 en esta muestra comparable.
-
-`1353_dp_optimized.py`: puesto de tiempo 71/97 y de memoria 1/97 en esta muestra comparable.
-
-`1353_dp_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Java rápido #11324972, 0.093 s / 476 KB, cumple tiempo 4/94; la base didáctica incumple ambas métricas con puestos 53/94 y 46/94. Python combinatorio #11327779, 0.078 s / 748 KB, cumple tiempo 1/97; DP base 28/97 y DP PyPy 71/97 incumplen el corte temporal 15. Se conserva el asterisco PyPy. Rust tiene un rival elegible antiguo del mismo lenguaje en el fallback; base y rápido cumplen tiempo 1/2, sin muestra vacía ni admisión por mejora. Go tiene cuatro rivales del compilador exacto: la tercera referencia da límites 0.046 s / 1467.40 KB; 0.031 s / 1096 KB exige y cumple ambas. C++ cumple tiempo 1/187. Se conservan versiones sencillas útiles y medidas emparejadas de cada entrega.
 
 ## Soluciones
 
