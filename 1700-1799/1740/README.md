@@ -107,7 +107,7 @@ Rust has no eligible foreign results even after same-family fallback. Its unchan
 | [1740_math.cpp](1740_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.001 s | 388 KB | 11333873 |
 | [1740_math.go](1740_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1068 KB | 11333033 |
 | [1740_math.java](1740_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 1760 KB | 11333875 |
-| [1740_math.py](1740_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 352 KB | 11333480 |
+| [1740_math.py](1740_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 336 KB | 11334373 |
 | [1740_math.rs](1740_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 252 KB | 11333948 |
 
 ### Optimized
