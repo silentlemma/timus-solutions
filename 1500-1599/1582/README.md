@@ -16,6 +16,8 @@ the nearest integer.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
+Stakes x₁,x₂,x₃ are nonnegative real amounts summing to 1000; stakes and payouts may be fractional, with no integer or currency-unit restriction. Round the final positive payout to the nearest integer, with an exact half rounded upward.
+
 ## Input
 
 k₁, k₂ and k₃.
@@ -35,13 +37,13 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-3.5 3.5 3.5
+6 6 6
 ```
 
 Output:
 
 ```
-1167
+2000
 ```
 
 ### Example 2
@@ -49,13 +51,13 @@ Output:
 Input:
 
 ```
-1.25 10.0 5.75
+0.03 0.03 0.09
 ```
 
 Output:
 
 ```
-931
+13
 ```
 
 ## Solution
@@ -70,7 +72,7 @@ P = 1000 / (1/k₁ + 1/k₂ + 1/k₃).
 Read each decimal exactly as a / 10ˢ. Starting with N = 1 and D = 0,
 for each odd update D = D·a + N·10ˢ, then N = N·a. Now P = 1000·N / D.
 Use arbitrary-length integers and binary-search the largest integer m
-such that 2·1000·N ≥ (2m − 1)·D; this rounds exact halves up without
+such that 2·1000·N ≥ (2 m − 1)·D; this rounds exact halves up without
 floating-point error. The answer is at most ⌊1000·100 / 3⌋, so the search
 takes a constant number of steps. With L decimal digits in the input
 (after expanding any exponent), time is `O(L^2)` and space is `O(L)`.
@@ -91,43 +93,38 @@ Pitfalls:
 
 `1582_math_optimized.py`. Keep the exact rational harmonic payout, but round it directly as floor((2*1000*numerator+denominator)/(2*denominator)) instead of binary-searching payouts. Parse decimal/scientific notation from bytes, remove zero padding before constructing powers, and build coefficient integers in nine-digit chunks. Chunking avoids the coefficient conversion digit limit without weakening precision or half-up rounding. The recorded Accepted is on PyPy 3.10. The exponent still uses int(), so an excessively zero-padded exponent can hit the conversion limit on CPython; unrestricted CPython input support is not claimed. I is input size and D the size of normalized integer operands; storage O(I+D), with big-integer operation costs depending on D. Positive odds and all three outcomes remain unchanged; flush before the standalone exit.
 
+For this accepted PyPy source, let I be raw input bytes and W the maximum decimal width of normalized integer operands, including coefficients, powers and products. A conservative schoolbook upper bound is O(I+W²) time and O(I+W) space. Scanning/removing padding costs O(I); building a W-digit coefficient in nine-digit chunks costs O(W²) in total, and only three odds and a constant number of power/product/quotient operations are needed. Schoolbook multiplication and division give O(W²) bounds; faster built-ins may improve this. For valid odds in [0.01,100], the numerical exponent magnitude is bounded by mantissa length plus a constant, so parsing its zero padding does not require exponentially large integer state. The separate CPython exponent-conversion limitation above still applies.
+
 Compared with `1582_math.py`: time 0.078 s → 0.109 s; memory 532 KB → 292 KB.
 
 The optimized Java solution reads the three odds with `BufferedReader`
 and `StringTokenizer` instead of a `Scanner`, avoiding its regular
 expressions and locale data. The arithmetic stays exact, with the odds
 in `BigDecimal` and the comparisons in `BigInteger`, so only reading the
-input gets cheaper: {1582_math_optimized.java}.
+input gets cheaper: `1582_math_optimized.java`.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The following are observed Accepted comparisons, with each source/compiler pair kept intact. Percentage changes are descriptive, not a separate 30% admission rule. Meaningful simple and distinct earlier implementations remain available. The Python comparison crosses runtimes: base #11304014 is CPython 3.12, while #11325490 is PyPy 3.10, so it does not isolate an algorithmic speedup.
 
 - `1582_math_optimized.java`: time reduction +14.68%; memory reduction
   +57.08%; base: `1582_math.java`.
 
-`1582_math_optimized.cpp`. Keep exact rational arithmetic and half-up rounding, with no floating-point epsilon. Store nonnegative integers in base-10^9 u32 limbs; normalize leading/trailing decimal padding and scientific scale before constructing the limb arrays. Accumulate N,D for P=1000N/D, then binary-search the bounded rounded answer using 2000N >= (2m-1)D and small-factor products. Exact halves round upward. Let B be raw input length and Q the normalized decimal precision needed by the odds and their products: schoolbook work is O(B+Q²), with O(B+Q) storage. The raw digit buffer still costs O(B); padding is not expanded into large limb arrays.
+`1582_math_optimized.cpp`. Keep exact rational arithmetic and half-up rounding, with no floating-point epsilon. Store nonnegative integers in base-10^9 u32 limbs; normalize leading/trailing decimal padding and scientific scale before constructing the limb arrays. Accumulate N,D for P=1000 N/D, then binary-search the bounded rounded answer using 2000 N >= (2 m-1)D and small-factor products. Exact halves round upward. Let B be raw input length and Q the normalized decimal precision needed by the odds and their products: schoolbook work is O(B+Q²), with O(B+Q) storage. The raw digit buffer still costs O(B); padding is not expanded into large limb arrays.
 
 Compared with `1582_math.cpp`: time 0.031 s → 0.015 s; memory 388 KB → 156 KB.
 
-`1582_math_optimized.rs`. Keep exact rational arithmetic and half-up rounding, with no floating-point epsilon. Store nonnegative integers in base-10^9 u32 limbs; normalize leading/trailing decimal padding and scientific scale before constructing the limb arrays. Accumulate N,D for P=1000N/D, then binary-search the bounded rounded answer using 2000N >= (2m-1)D and small-factor products. Exact halves round upward. Let B be raw input length and Q the normalized decimal precision needed by the odds and their products: schoolbook work is O(B+Q²), with O(B+Q) storage. The raw digit buffer still costs O(B); padding is not expanded into large limb arrays.
+`1582_math_optimized.rs`. Keep exact rational arithmetic and half-up rounding, with no floating-point epsilon. Store nonnegative integers in base-10^9 u32 limbs; normalize leading/trailing decimal padding and scientific scale before constructing the limb arrays. Accumulate N,D for P=1000 N/D, then binary-search the bounded rounded answer using 2000 N >= (2 m-1)D and small-factor products. Exact halves round upward. Let B be raw input length and Q the normalized decimal precision needed by the odds and their products: schoolbook work is O(B+Q²), with O(B+Q) storage. The raw digit buffer still costs O(B); padding is not expanded into large limb arrays.
 
 Compared with `1582_math.rs`: time 0.046 s → 0.015 s; memory 212 KB → 64 KB.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1582_math_optimized.cpp`: time place 1/103, memory place 7/103 in this comparable sample.
+Historical comparison, 18 November 2026, under the earlier comparator: optimized C++ was recorded at time 1/103 and memory 7/103; optimized Python at time 23/34 and memory 1/34. These archived places are not recomputed here and are not the current admission test. The earlier lack of a Rust comparison does not describe the current cached cohort.
 
-`1582_math_optimized.py`: time place 23/34, memory place 1/34 in this comparable sample.
-
-`1582_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current coverage uses optimized C++ and Java, the existing Go and CPython bases, and qualifying Rust files. Below 1024 KB only time counts. The distinct PyPy direct-rounding source remains Accepted but misses the current numerical time target; keep its existing star and its own 0.109 s / 292 KB pair. The CPython base already covers Python, so no duplicate optimized copy is needed. Neither the PyPy memory saving nor a historical 30% improvement establishes current admission.
 
 ## Solutions
 
@@ -148,6 +145,6 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1582_math_optimized.java](1582_math_optimized.java) | Java 1.8 | math | O(L^2) | AC | 0.093 s | 764 KB | 11304379 |
 | [1582_math_optimized.cpp](1582_math_optimized.cpp) | G++ 13.2 x64 | math | O(B+Q²) | AC | 0.015 s | 156 KB | 11325058 |
 | [1582_math_optimized.rs](1582_math_optimized.rs) | Rust 1.75 x64 | math | O(B+Q²) | AC | 0.015 s | 64 KB | 11325102 |
-| [1582_math_optimized.py](1582_math_optimized.py) \* | PyPy 3.10 x64 | math | Exact integer arithmetic; O(I+D) storage | AC | 0.109 s | 292 KB | 11325490 |
+| [1582_math_optimized.py](1582_math_optimized.py) \* | PyPy 3.10 x64 | math | O(I+W²); O(I+W) space | AC | 0.109 s | 292 KB | 11325490 |
 
 \* Accepted; the rating target is not yet met. This version may be optimized further.

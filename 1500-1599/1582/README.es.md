@@ -16,6 +16,8 @@ peor caso, e imprimir esa cantidad redondeada al entero más cercano.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
+Las apuestas x₁,x₂,x₃ son reales no negativas y suman 1000; apuestas y pagos pueden ser fraccionarios, sin restricción de enteros ni unidad monetaria. Solo el pago positivo final se redondea al entero más cercano, con mitades exactas hacia arriba.
+
 ## Entrada
 
 k₁, k₂ y k₃.
@@ -35,13 +37,13 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-3.5 3.5 3.5
+6 6 6
 ```
 
 Salida:
 
 ```
-1167
+2000
 ```
 
 ### Ejemplo 2
@@ -49,13 +51,13 @@ Salida:
 Entrada:
 
 ```
-1.25 10.0 5.75
+0.03 0.03 0.09
 ```
 
 Salida:
 
 ```
-931
+13
 ```
 
 ## Solución
@@ -72,7 +74,7 @@ Se lee cada decimal exactamente como a / 10ˢ. Partiendo de N = 1 y
 D = 0, para cada cuota se actualiza D = D·a + N·10ˢ y luego N = N·a.
 Así, P = 1000·N / D. Con enteros de precisión arbitraria, se busca
 por búsqueda binaria el mayor entero m que cumple
-2·1000·N ≥ (2m − 1)·D; las mitades exactas se redondean hacia arriba
+2·1000·N ≥ (2 m − 1)·D; las mitades exactas se redondean hacia arriba
 sin errores de coma flotante. La respuesta no supera ⌊1000·100 / 3⌋,
 por lo que la búsqueda tiene un número constante de pasos. Para L
 dígitos decimales de entrada (tras expandir cualquier exponente),
@@ -94,6 +96,8 @@ Detalles a tener en cuenta:
 
 `1582_math_optimized.py`. Mantiene el pago racional exacto y redondea directamente como floor((2*1000*numerator+denominator)/(2*denominator)), sin búsqueda binaria. Analiza notación decimal/científica desde bytes, elimina ceros de relleno antes de las potencias y construye los coeficientes enteros en grupos de nueve cifras. La agrupación evita el límite de conversión del coeficiente sin perder precisión ni redondeo de mitad hacia arriba. El Accepted registrado corresponde a PyPy 3.10. El exponente aún usa int(): un exponente con relleno excesivo de ceros puede alcanzar el límite de conversión en CPython; no se afirma compatibilidad irrestricta con ese caso. I es el tamaño de entrada y D el de los operandos normalizados; espacio O(I+D), con coste aritmético dependiente de D. Los coeficientes positivos y los tres resultados se conservan; vacía la salida antes de salir.
 
+Para este PyPy Accepted, I son bytes crudos y W la anchura decimal máxima de operandos enteros normalizados, incluidos coeficientes, potencias y productos. Una cota escolar conservadora es O(I+W²) tiempo y O(I+W) espacio. Escanear/quitar relleno cuesta O(I); construir un coeficiente de W cifras en grupos de nueve cuesta O(W²) total. Solo hay tres cuotas y un número constante de potencias/productos/cocientes. Multiplicación y división escolares dan O(W²); los algoritmos internos más rápidos pueden mejorarla. Con cuotas válidas [0.01,100], la magnitud numérica del exponente se acota por longitud de mantisa más constante: su relleno no exige estado entero exponencial. Se mantiene la limitación de conversión del exponente en CPython indicada arriba.
+
 Frente a `1582_math.py`: tiempo 0.078 s → 0.109 s; memoria 532 KB → 292 KB.
 
 La solución optimizada en Java lee las tres cuotas con `BufferedReader`
@@ -101,37 +105,30 @@ y `StringTokenizer` en lugar de un `Scanner`, y se ahorra sus
 expresiones regulares y datos de configuración regional. La aritmética
 sigue siendo exacta, con las cuotas en `BigDecimal` y las comparaciones
 en `BigInteger`, así que solo se abarata la lectura de la entrada:
-{1582_math_optimized.java}.
+`1582_math_optimized.java`.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Son comparaciones Accepted observadas, conservando cada par fuente/compilador. Los porcentajes describen cambios, no una vía independiente de admisión del 30%. Se conservan versiones sencillas y anteriores distintas. Python cruza runtimes: base #11304014 en CPython 3.12 y #11325490 en PyPy 3.10, sin aislar una aceleración algorítmica.
 
 - `1582_math_optimized.java`: reducción de tiempo +14.68%; reducción de
   memoria +57.08%; base: `1582_math.java`.
 
-`1582_math_optimized.cpp`. Conserva aritmética racional exacta y redondeo de mitades hacia arriba, sin epsilon de coma flotante. Guarda enteros no negativos en dígitos u32 de base 10^9 y normaliza ceros iniciales/finales y escala científica antes de formar los arreglos. Acumula N,D para P=1000N/D y busca binariamente la respuesta redondeada acotada con 2000N >= (2m-1)D y productos por factores pequeños. Las mitades exactas suben. Si B es la longitud de entrada cruda y Q la precisión decimal normalizada de las cuotas y sus productos, el trabajo escolar es O(B+Q²), con O(B+Q) almacenamiento. El búfer de cifras crudas aún cuesta O(B); los ceros de relleno no se expanden en grandes arreglos de dígitos.
+`1582_math_optimized.cpp`. Conserva aritmética racional exacta y redondeo de mitades hacia arriba, sin epsilon de coma flotante. Guarda enteros no negativos en dígitos u32 de base 10^9 y normaliza ceros iniciales/finales y escala científica antes de formar los arreglos. Acumula N,D para P=1000 N/D y busca binariamente la respuesta redondeada acotada con 2000 N >= (2 m-1)D y productos por factores pequeños. Las mitades exactas suben. Si B es la longitud de entrada cruda y Q la precisión decimal normalizada de las cuotas y sus productos, el trabajo escolar es O(B+Q²), con O(B+Q) almacenamiento. El búfer de cifras crudas aún cuesta O(B); los ceros de relleno no se expanden en grandes arreglos de dígitos.
 
 Frente a `1582_math.cpp`: tiempo 0.031 s → 0.015 s; memoria 388 KB → 156 KB.
 
-`1582_math_optimized.rs`. Conserva aritmética racional exacta y redondeo de mitades hacia arriba, sin epsilon de coma flotante. Guarda enteros no negativos en dígitos u32 de base 10^9 y normaliza ceros iniciales/finales y escala científica antes de formar los arreglos. Acumula N,D para P=1000N/D y busca binariamente la respuesta redondeada acotada con 2000N >= (2m-1)D y productos por factores pequeños. Las mitades exactas suben. Si B es la longitud de entrada cruda y Q la precisión decimal normalizada de las cuotas y sus productos, el trabajo escolar es O(B+Q²), con O(B+Q) almacenamiento. El búfer de cifras crudas aún cuesta O(B); los ceros de relleno no se expanden en grandes arreglos de dígitos.
+`1582_math_optimized.rs`. Conserva aritmética racional exacta y redondeo de mitades hacia arriba, sin epsilon de coma flotante. Guarda enteros no negativos en dígitos u32 de base 10^9 y normaliza ceros iniciales/finales y escala científica antes de formar los arreglos. Acumula N,D para P=1000 N/D y busca binariamente la respuesta redondeada acotada con 2000 N >= (2 m-1)D y productos por factores pequeños. Las mitades exactas suben. Si B es la longitud de entrada cruda y Q la precisión decimal normalizada de las cuotas y sus productos, el trabajo escolar es O(B+Q²), con O(B+Q) almacenamiento. El búfer de cifras crudas aún cuesta O(B); los ceros de relleno no se expanden en grandes arreglos de dígitos.
 
 Frente a `1582_math.rs`: tiempo 0.046 s → 0.015 s; memoria 212 KB → 64 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1582_math_optimized.cpp`: puesto de tiempo 1/103 y de memoria 7/103 en esta muestra comparable.
+Comparación histórica del 18 de noviembre de 2026 con el comparador anterior: C++ optimizado figuraba 1/103 en tiempo y 7/103 en memoria; Python optimizado 23/34 y 1/34. No se recalculan aquí esos puestos archivados ni constituyen la admisión actual. La antigua falta de comparación Rust no describe la muestra guardada vigente.
 
-`1582_math_optimized.py`: puesto de tiempo 23/34 y de memoria 1/34 en esta muestra comparable.
-
-`1582_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La cobertura actual usa C++/Java optimizados, bases existentes Go/CPython y Rust que cumple. Con menos de 1024 KB solo cuenta el tiempo. PyPy de redondeo directo sigue Accepted pero incumple el objetivo temporal numérico actual; conserva estrella y su par 0.109 s / 292 KB. La base CPython ya cubre Python sin duplicado. Ni ahorro de memoria PyPy ni mejora histórica del 30% conceden admisión actual.
 
 ## Soluciones
 
@@ -152,6 +149,6 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1582_math_optimized.java](1582_math_optimized.java) | Java 1.8 | math | O(L^2) | AC | 0.093 s | 764 KB | 11304379 |
 | [1582_math_optimized.cpp](1582_math_optimized.cpp) | G++ 13.2 x64 | math | O(B+Q²) | AC | 0.015 s | 156 KB | 11325058 |
 | [1582_math_optimized.rs](1582_math_optimized.rs) | Rust 1.75 x64 | math | O(B+Q²) | AC | 0.015 s | 64 KB | 11325102 |
-| [1582_math_optimized.py](1582_math_optimized.py) \* | PyPy 3.10 x64 | math | Exact integer arithmetic; O(I+D) storage | AC | 0.109 s | 292 KB | 11325490 |
+| [1582_math_optimized.py](1582_math_optimized.py) \* | PyPy 3.10 x64 | math | O(I+W²); O(I+W) space | AC | 0.109 s | 292 KB | 11325490 |
 
 \* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
