@@ -8,15 +8,16 @@ Problema original de Evgeny Bryzgalov, del campeonato de programación por equip
 
 ## Tarea
 
-Hay que repartir `2N` problemas, `N ≤ 50`, en dos rondas de `N`
-problemas. `M ≤ 100` pares de problemas son parecidos y no pueden estar en
+Hay que repartir `2N` problemas, `1 ≤ N ≤ 50`, en dos rondas de `N`
+problemas. `0 ≤ M ≤ 100` pares de problemas son parecidos y no pueden estar en
 la misma ronda. Imprime las dos rondas, o `IMPOSSIBLE`.
 
 Límite de tiempo: 2 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y `M`, y luego `M` pares de problemas parecidos.
+Enteros N,M con 1<=N<=50 y 0<=M<=100, seguidos de M pares de
+problemas similares. M=0 está permitido.
 
 ## Salida
 
@@ -65,6 +66,16 @@ primeras `k` componentes, y un recorrido hacia atrás desde `N` recupera la
 elección. Hay como mucho `2N = 100` componentes y tamaños hasta `N`, así
 que la tabla es diminuta.
 
+Sea C<=2N el número de componentes. Adyacencias, colores, miembros
+y pilas explícitas usan O(N+M) palabras. Las bases nativas conservan
+(C+1)(N+1) celdas para reconstruir; Python simple hasta N+1 entradas
+por cada una de C+1 filas. Espacio auxiliar O(N+M+CN), como máximo
+O(N²+M), no solo la fila actual. Python/Rust añaden I bytes de
+entrada retenida. C++/Rust optimizados guardan C+1 palabras de bits;
+Rust reserva capacidad de 100 vértices/200 arcos. Python bitmask
+guarda C+1 enteros de hasta 2N+1 bits al no truncar sumas mayores
+que N: O(CN) bits DP más O(N+M) palabras de grafo. Sin pila recursiva.
+
 Detalles a tener en cuenta:
 
 - colorear no basta: los tamaños de las clases deben sumar `N`;
@@ -79,11 +90,20 @@ la posibilidad del reparto se comparó con probar todas las elecciones de
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1156_graphs.rs` se ha revalidado individualmente frente a `1156_graphs.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 C++ y Rust guardan la adyacencia en vectores planos y colorean cada componente por búsqueda en anchura. Cada fila de la programación dinámica de tamaños cabe en una palabra de 64 bits porque una ronda tiene como máximo 50 problemas. Desplazar la fila anterior por el tamaño de cada clase de color da la siguiente. Se guardan esas palabras para reconstruir la clase elegida comprobando la fila anterior. Con hasta 100 vértices y 200 aristas dirigidas, Rust guarda índices y enlaces en bytes. Rust arranca mediante C main y usa búferes fijos a través de la biblioteca de C, completando las escrituras parciales.
 
 El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 64 KB frente a 244 KB.
 
-En la instantánea de comparación anterior, las implementaciones base [1156_graphs.go](1156_graphs.go), [1156_graphs.java](1156_graphs.java), [1156_graphs.py](1156_graphs.py) cumplían la regla de inclusión del 15% superior o de las diez primeras posiciones en ambas métricas. Sus mediciones se conservan en la tabla de versiones sencillas.
+La caché exacta confirma Java y ambos Python por puestos temporales
+ordinarios bajo 1 MiB, sin estrellas didácticas. Go cumple ambas
+métricas pequeñas y ambos C++ puestos temporales ordinarios. Rust
+carece de rivales elegibles incluso tras ampliar compiladores:
+resultado numérico desconocido, no fallo medido. La revisión
+cualitativa guardada de Rust simple es distinta del ranking. Rigen
+los [criterios compartidos](../../RATING_CRITERIA.md), reutilizando
+bases aptas sin copias idénticas.
 
 ## Notas por lenguaje
 
@@ -103,8 +123,8 @@ Guardar los tamaños alcanzables en conjuntos de bits. Cada componente actualiza
 |---|---|---|---|---|---|---|---|
 | [1156_graphs.cpp](1156_graphs.cpp) | G++ 13.2 x64 | graphs | O(N·(N + M)) | AC | 0.001 s | 224 KB | 11281228 |
 | [1156_graphs.go](1156_graphs.go) | Go 1.14 x64 | graphs | O(N·(N + M)) | AC | 0.015 s | 1136 KB | 11281244 |
-| [1156_graphs.java](1156_graphs.java) \* | Java 1.8 | graphs | O(N·(N + M)) | AC | 0.093 s | 616 KB | 11281275 |
-| [1156_graphs.py](1156_graphs.py) \* | Python 3.12 x64 | graphs | O(N·(N + M)) | AC | 0.078 s | 892 KB | 11281259 |
+| [1156_graphs.java](1156_graphs.java) | Java 1.8 | graphs | O(N·(N + M)) | AC | 0.093 s | 616 KB | 11281275 |
+| [1156_graphs.py](1156_graphs.py) | Python 3.12 x64 | graphs | O(N·(N + M)) | AC | 0.078 s | 892 KB | 11281259 |
 | [1156_graphs.rs](1156_graphs.rs) | Rust 1.75 x64 | graphs | O(N·(N + M)) | AC | 0.015 s | 244 KB | 11281295 |
 
 ### Optimizadas
@@ -115,4 +135,8 @@ Guardar los tamaños alcanzables en conjuntos de bits. Cada componente actualiza
 | [1156_graphs_optimized.rs](1156_graphs_optimized.rs) \* | Rust 1.75 x64 | graphs | O(N + M), N ≤ 50 | AC | 0.031 s | 64 KB | 11311218 |
 | [1156_graphs_bitmask.py](1156_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O(N + M + N²) | AC | 0.078 s | 712 KB | 11324223 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* El marcador Rust optimizado existente corresponde a meta numérica
+desconocida, no fallo confirmado. Sin rivales elegibles; con 64 KB
+solo contaría tiempo si hubiera clasificación. La política no cambia
+marcadores automáticamente por desconocimiento o revisión guardada
+de la base. No implica primer puesto ni regresión medida.

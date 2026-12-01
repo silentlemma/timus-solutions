@@ -8,15 +8,16 @@ Original problem by Evgeny Bryzgalov, from the Ural Team Programming Championshi
 
 ## Task
 
-`2N` problems, `N ≤ 50`, must be split into two rounds of `N` problems
-each. `M ≤ 100` pairs of problems are similar and must not be in the same
+`2N` problems, `1 ≤ N ≤ 50`, must be split into two rounds of `N` problems
+each. `0 ≤ M ≤ 100` pairs of problems are similar and must not be in the same
 round. Print the two rounds, or `IMPOSSIBLE`.
 
 Time limit: 2 seconds. Memory limit: 64 MB.
 
 ## Input
 
-`N` and `M`, then `M` pairs of similar problems.
+Integers N,M with 1<=N<=50 and 0<=M<=100, then M pairs of similar
+problem IDs. M=0 is allowed.
 
 ## Output
 
@@ -65,6 +66,18 @@ components can give, and a walk back from `N` recovers the choice. There
 are at most `2N = 100` components and sizes up to `N`, so the table is
 tiny.
 
+Let C<=2N be the component count. Adjacency, colours, members and
+search stacks use O(N+M) words. Simple native reachability tables
+keep (C+1)(N+1) cells for reconstruction; simple Python keeps up to
+N+1 set entries for each of C+1 rows. Auxiliary storage is
+O(N+M+CN), at most O(N²+M), not just the current row. Input retained
+by Python/Rust adds I bytes. Optimized C++/Rust keep C+1 fixed-width
+reachability words instead; Rust reserves arrays to the stated
+100-vertex/200-directed-edge capacities. Bitmask Python keeps C+1
+integers with at most 2N+1 bits each because it does not truncate
+sums above N: O(CN) DP bits plus O(N+M) graph words. No recursive
+search stack is used.
+
 Pitfalls:
 
 - colouring alone is not enough: the class sizes must also add up to `N`;
@@ -83,7 +96,14 @@ C++ and Rust store adjacency in flat arrays and colour each component with bread
 
 The accepted Rust 1.75 x64 run takes 0.031 s versus 0.015 s for the base and uses 64 KB versus 244 KB.
 
-In the earlier comparison snapshot, the base implementations [1156_graphs.go](1156_graphs.go), [1156_graphs.java](1156_graphs.java), [1156_graphs.py](1156_graphs.py) met the top-15% or top-ten admission rule on both metrics. Their measured results are kept in the Simple table.
+The exact-source cache confirms Java and both Python sources by
+ordinary time ranks below 1 MiB; teaching rows stay unstarred. Go
+passes both small-cohort metrics. Both C++ versions pass ordinary
+time ranks. Rust has no eligible rivals even after compiler fallback:
+its numerical result is unknown, not a measured failure. A saved
+qualitative review applies to the simple Rust source separately from
+ranking evidence. Shared [rating criteria](../../RATING_CRITERIA.md)
+govern current admission; qualifying bases need no identical copies.
 
 ## Language notes
 
@@ -96,14 +116,16 @@ Store the reachable group sizes as bitsets. Each connected component updates the
 
 ## Solutions
 
+The earlier qualitative approval of `1156_graphs.rs` has been individually revalidated against `1156_graphs.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
+
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1156_graphs.cpp](1156_graphs.cpp) | G++ 13.2 x64 | graphs | O(N·(N + M)) | AC | 0.001 s | 224 KB | 11281228 |
 | [1156_graphs.go](1156_graphs.go) | Go 1.14 x64 | graphs | O(N·(N + M)) | AC | 0.015 s | 1136 KB | 11281244 |
-| [1156_graphs.java](1156_graphs.java) \* | Java 1.8 | graphs | O(N·(N + M)) | AC | 0.093 s | 616 KB | 11281275 |
-| [1156_graphs.py](1156_graphs.py) \* | Python 3.12 x64 | graphs | O(N·(N + M)) | AC | 0.078 s | 892 KB | 11281259 |
+| [1156_graphs.java](1156_graphs.java) | Java 1.8 | graphs | O(N·(N + M)) | AC | 0.093 s | 616 KB | 11281275 |
+| [1156_graphs.py](1156_graphs.py) | Python 3.12 x64 | graphs | O(N·(N + M)) | AC | 0.078 s | 892 KB | 11281259 |
 | [1156_graphs.rs](1156_graphs.rs) | Rust 1.75 x64 | graphs | O(N·(N + M)) | AC | 0.015 s | 244 KB | 11281295 |
 
 ### Optimized
@@ -114,4 +136,9 @@ Store the reachable group sizes as bitsets. Each connected component updates the
 | [1156_graphs_optimized.rs](1156_graphs_optimized.rs) \* | Rust 1.75 x64 | graphs | O(N + M), N ≤ 50 | AC | 0.031 s | 64 KB | 11311218 |
 | [1156_graphs_bitmask.py](1156_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O(N + M + N²) | AC | 0.078 s | 712 KB | 11324223 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* The existing optimized Rust marker concerns an unknown numerical
+target, not a verified missed threshold. No eligible Rust rivals are
+available; 64 KB makes time the only applicable metric if a ranking
+becomes available. An unknown result or the saved simple-source
+algorithm review does not automatically add/remove a marker under
+the shared policy. Do not infer a first place or a measured failure.
