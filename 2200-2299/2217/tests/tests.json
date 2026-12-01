@@ -2,9 +2,9 @@
   "judging": "exact",
   "reference": "2217_prefix_sums.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "first example" },
-    { "name": "02", "example": true, "note": "second example" },
-    { "name": "03", "example": true, "note": "third example" },
+    { "name": "01", "example": true, "note": "own descending suffix can reach100001" },
+    { "name": "02", "example": true, "note": "own odd palindrome needs zero operations" },
+    { "name": "03", "example": true, "note": "own even counts but zeros cannot move right" },
     { "name": "04", "note": "one zero" },
     { "name": "05", "note": "two zeros" },
     { "name": "06", "note": "two ones" },

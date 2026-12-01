@@ -14,11 +14,15 @@ palindrome? The limits are 1 second and 256 MB.
 
 ## Input
 
-N, 1 ≤ N ≤ 10⁵, then S.
+Two lines: integer N,1≤N≤100000, then a string S of exactly N characters, each 0 or1. One operation chooses a NONEMPTY contiguous substring with1≤l≤r≤N and sorts its characters in nondecreasing order. Any number of operations, INCLUDING ZERO, is allowed. In particular N=1 and strings already palindromic answer YES.
 
 ## Output
 
 YES or NO.
+
+## Checking
+
+The manifest uses exact comparison: run_tests.py compares whole output strings after rstrip() on both sides. Only trailing whitespace is ignored. Output exactly uppercase YES or NO; leading whitespace, other capitalization and extra tokens are not normalized.
 
 ## Examples
 
@@ -27,8 +31,8 @@ YES or NO.
 Input:
 
 ```
-12
-010110110100
+6
+110000
 ```
 
 Output:
@@ -42,8 +46,8 @@ YES
 Input:
 
 ```
-1
-1
+5
+10101
 ```
 
 Output:
@@ -57,8 +61,8 @@ YES
 Input:
 
 ```
-2
-10
+4
+0011
 ```
 
 Output:
@@ -101,21 +105,26 @@ For S = "1001", the answer is YES because S is already a palindrome,
 but "0110", with zeros placed as far left as pairing permits, is
 unreachable: its first three characters contain fewer zeros than the first three of S.
 
-In the third example "10" has one zero, an odd count on an even length,
-so the answer is NO.
+With I input bytes, complete time O(I+N). The parity count and two-ended scan use only O(1) additional counters, but every program retains its N-character input, so whole-program auxiliary storage is not O(1). C++ stores a string; Go stores a string read through bufio.Reader/fmt.Fscan; Java reads the TWO lines through BufferedReader/InputStreamReader and stores a String, counting zeroes before scanning. Rust retains a complete input String and borrows the token bytes; Python retains the complete read().split() data and the binary bytes token. Thus C++/Go/Java use O(N) plus bounded readers, Python/Rust O(I+N) including arbitrary input padding. No arrays of all prefix counts or simulation of sorting operations are built. Counts≤100000 and balance magnitude≤50000 fit signed32-bit values.
 
-This takes O(N).
+Own example1:110000 can reach100001 by sorting its suffix positions2…6, so YES. Example2:10101 is already a palindrome, so zero operations give YES. Example3:0011 has even symbol counts, but zeros can never move right; both possible two-zero palindromes0110 and1001 require such a move, so NO. This tests reachability separately from parity.
+
+## Language notes
+
+All five unchanged Accepted sources serve as both simple and fast versions; no duplicate optimized files are needed. Every source binding is the existing verified Accepted archive, not a newly invented exact submission receipt. The paired IDs/compilers/time/memory remain unchanged.
+
+The shared [rating criteria](../../RATING_CRITERIA.md) govern BOTH admission and the rating target. Ordinary top10 OR top15% uses shared ties/rounded-up percentages. For1–10 eligible rivals on the EXACT compiler, the first/second/third reference REPLACES ranks, allowing15% and at least one displayed timer tick. Our memory<1024KB is excluded; otherwise BOTH metrics apply. Exclude our author and foreign times<0.015s before choosing cohorts; floor only our faster times. There is no separate first-place, language-specific target,30%-gain or absent-rival shortcut.
+
+C++436KB passes TIME1/45. Go has ONE exact1.14 reference#11235386:limits0.109s/2249.40KB; ours0.031s/1552KB passes BOTH. Java has THREE exact1.8 rivals, THIRD#11172752:time limit0.14375s; ours0.109s/996KB passes TIME only. Python has FIVE exactCPython3.12 rivals (plus4 currentPyPy), THIRD#11277619:effective limit0.109s; ours0.093s/388KB passes TIME only. Rust has TWO exact1.75 rivals, SECOND#11163214:effective limit0.046s; ours0.031s/244KB passes TIME only. Therefore the old Rust star and obsolete footnote are removed consistently from all four write-ups. This is a saved-cache comparison, not a live rank.
 
 ## Solutions
 
-The existing Accepted implementations cover all five language families in the fast set: each meets the top-15% or top-ten admission rule for both time and memory in the saved comparison snapshot. The same source files serve as the simple and fast versions; no identical optimized copies are added. A star marks an implementation that has not yet reached its language-specific rating target. Admission and that target are separate checks.
+The existing five source files cover both roles under the shared criteria; their historical Accepted observations are preserved.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2217_prefix_sums.cpp](2217_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(N) | AC | 0.015 s | 436 KB | 11295832 |
-| [2217_prefix_sums.go](2217_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(N) | AC | 0.031 s | 1552 KB | 11295835 |
-| [2217_prefix_sums.java](2217_prefix_sums.java) | Java 1.8 | prefix_sums | O(N) | AC | 0.109 s | 996 KB | 11295838 |
-| [2217_prefix_sums.py](2217_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(N) | AC | 0.093 s | 388 KB | 11295836 |
-| [2217_prefix_sums.rs](2217_prefix_sums.rs) \* | Rust 1.75 x64 | prefix_sums | O(N) | AC | 0.031 s | 244 KB | 11295841 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [2217_prefix_sums.cpp](2217_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(I+N) | AC | 0.015 s | 436 KB | 11295832 |
+| [2217_prefix_sums.go](2217_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(I+N) | AC | 0.031 s | 1552 KB | 11295835 |
+| [2217_prefix_sums.java](2217_prefix_sums.java) | Java 1.8 | prefix_sums | O(I+N) | AC | 0.109 s | 996 KB | 11295838 |
+| [2217_prefix_sums.py](2217_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(I+N) | AC | 0.093 s | 388 KB | 11295836 |
+| [2217_prefix_sums.rs](2217_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(I+N) | AC | 0.031 s | 244 KB | 11295841 |

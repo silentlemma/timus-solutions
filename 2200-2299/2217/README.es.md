@@ -14,11 +14,15 @@ convertirse en palíndromo? Los límites son 1 segundo y 256 MB.
 
 ## Entrada
 
-N, 1 ≤ N ≤ 10⁵, y luego S.
+Dos líneas:enteroN,1≤N≤100000,y S de exactamenteN caracteres0o1. Operación escoge subcadena continua NO VACÍA1≤l≤r≤N y ordena no decreciente. Cualquier número de operaciones,INCLUIDAS CERO. N=1 y cadenas ya palíndromas danYES.
 
 ## Salida
 
 YES o NO.
+
+## Evaluación
+
+Manifiesto exact:run_tests.py compara cadenas completas tras rstrip() en ambas. Solo blancos finales ignorados. Imprimir exactamenteYES oNO en mayúsculas;no se normalizan blancos iniciales,otras mayúsculas/minúsculas ni tokens extra.
 
 ## Ejemplos
 
@@ -27,8 +31,8 @@ YES o NO.
 Entrada:
 
 ```
-12
-010110110100
+6
+110000
 ```
 
 Salida:
@@ -42,8 +46,8 @@ YES
 Entrada:
 
 ```
-1
-1
+5
+10101
 ```
 
 Salida:
@@ -57,8 +61,8 @@ YES
 Entrada:
 
 ```
-2
-10
+4
+0011
 ```
 
 Salida:
@@ -103,21 +107,26 @@ S ya es un palíndromo, pero "0110", con los ceros lo más a la izquierda
 que permite el emparejamiento, es inalcanzable: sus tres primeros
 caracteres contienen menos ceros que los tres primeros de S.
 
-En el tercer ejemplo "10" tiene un cero, una cuenta impar con longitud
-par, así que la respuesta es NO.
+I bytes entrada,tiempo completoO(I+N). Conteo/paridad y recorrido de extremos usanO(1)contadores adicionales,pero todos conservan entradaN caracteres,no espacio totalO(1). C++ string;Go bufio.Reader/fmt.Fscan guarda string;Java BufferedReader/InputStreamReader lee DOS líneas/String y cuenta ceros antes. Rust conserva String de toda entrada y toma bytes prestados;Python conserva read().split() completo/tokenbytes. C++/Go/Java O(N)+lectores acotados,Python/Rust O(I+N)incluidos espacios arbitrarios. No arreglos de todos los prefijos ni simulación de ordenaciones. Conteos≤100000/balance absoluto≤50000,caben32bits con signo.
 
-Esto cuesta O(N).
+Ejemplos propios:110000 ordenando sufijo posiciones2…6 llega100001,YES;10101 ya palíndromo,cero operacionesYES;0011 tiene cuentas pares,pero ceros no pueden moverse a derecha y ambos palíndromos con dos ceros0110/1001 requieren eso,NO. Prueba alcance separado de paridad.
+
+## Notas por lenguaje
+
+Cinco Accepted intactos cubren versiones sencillas y rápidas,sin duplicadosoptimized. Vinculación es archivoAccepted ya verificado,no nuevo recibo exacto inventado. ParesID/compilador/tiempo/memoria intactos.
+
+[Criterios comunes](../../RATING_CRITERIA.md)definen TANTO admisión COMO objetivo. Ordinario top10 O top15%,empates/porcentaje arriba;1–10 rivales compiladorEXACTO sustituyen puestos por primera/segunda/tercera referencia,15% y mínimo un tick mostrado. Nuestra memoria<1024KB omitida,si no AMBAS. Excluir autor propio/tiempos ajenos<0.015s antes de cohorte;suelo solo nuestros menores. Sin primer puesto independiente,objetivo por lenguaje,ganancia30% ni admisión sin rivales.
+
+C++436KB soloTIEMPO1/45. Go UN exacto1.14,#11235386 límites0.109s/2249.40KB,nuestro0.031s/1552KB AMBAS. Java TRES exactos1.8,TERCERO#11172752 límite0.14375s,nuestro0.109s/996KB soloTIEMPO. Python CINCO exactosCPython3.12(más4PyPyactuales),TERCERO#11277619 límite0.109s,nuestro0.093s/388KB soloTIEMPO. Rust DOS exactos1.75,SEGUNDO#11163214 límite0.046s,nuestro0.031s/244KB soloTIEMPO. Por ello se elimina estrellaRust y nota obsoleta en cuatroREADME. Comparación del caché,no clasificación en vivo.
 
 ## Soluciones
 
-Las implementaciones existentes con Accepted cubren las cinco familias de lenguajes del conjunto rápido: en la instantánea de comparación guardada, cada una está en el 15% superior o entre las diez primeras tanto en tiempo como en memoria. Los mismos archivos sirven como versiones sencillas y rápidas, sin copias optimized idénticas. Un asterisco indica que una implementación aún no alcanza el objetivo específico de su lenguaje; la inclusión y ese objetivo se comprueban por separado.
+Los cinco archivos existentes cubren ambos papeles según criterios comunes;observacionesAccepted históricas preservadas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2217_prefix_sums.cpp](2217_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(N) | AC | 0.015 s | 436 KB | 11295832 |
-| [2217_prefix_sums.go](2217_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(N) | AC | 0.031 s | 1552 KB | 11295835 |
-| [2217_prefix_sums.java](2217_prefix_sums.java) | Java 1.8 | prefix_sums | O(N) | AC | 0.109 s | 996 KB | 11295838 |
-| [2217_prefix_sums.py](2217_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(N) | AC | 0.093 s | 388 KB | 11295836 |
-| [2217_prefix_sums.rs](2217_prefix_sums.rs) \* | Rust 1.75 x64 | prefix_sums | O(N) | AC | 0.031 s | 244 KB | 11295841 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [2217_prefix_sums.cpp](2217_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(I+N) | AC | 0.015 s | 436 KB | 11295832 |
+| [2217_prefix_sums.go](2217_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(I+N) | AC | 0.031 s | 1552 KB | 11295835 |
+| [2217_prefix_sums.java](2217_prefix_sums.java) | Java 1.8 | prefix_sums | O(I+N) | AC | 0.109 s | 996 KB | 11295838 |
+| [2217_prefix_sums.py](2217_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(I+N) | AC | 0.093 s | 388 KB | 11295836 |
+| [2217_prefix_sums.rs](2217_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(I+N) | AC | 0.031 s | 244 KB | 11295841 |
