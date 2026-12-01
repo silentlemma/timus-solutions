@@ -15,11 +15,15 @@
 
 ## 输入
 
-N，然后 N 行，每行一个单词及其频率，然后是 M 和 M 个前缀，每行一个。
+首行1 ≤ N ≤ 100000。接下来N行各含一个不同的非空小写拉丁单词（长度至多15）及1到1000000的整数频率。然后是1 ≤ M ≤ 15000，随后M行各含一个长度至多15的非空小写拉丁前缀。查询可重复。
 
 ## 输出
 
 每个前缀的补全结果，每行一个；相邻前缀的列表之间用空行分隔。
+
+## 评测方式
+
+仓库测试只去掉末尾空白后比较完整文本。保留建议顺序，相邻查询块间一行空行，包括位于后续非空块之前的空块。仅整体末尾空白被忽略，开头或中间空行及多余单词仍有意义。
 
 ## 样例
 
@@ -28,39 +32,56 @@ N，然后 N 行，每行一个单词及其频率，然后是 M 和 M 个前缀�
 输入:
 
 ```
-5
-kare 10
-kanojo 20
-karetachi 1
-korosu 7
-sakura 3
-3
-k
-ka
-kar
+8
+maple 12
+mango 12
+marble 4
+mask 7
+meadow 3
+melon 7
+mint 2
+zinnia 12
+6
+m
+ma
+mel
+zz
+ma
+z
 ```
 
 输出:
 
 ```
-kanojo
-kare
-korosu
-karetachi
+mango
+maple
+mask
+melon
+marble
+meadow
+mint
 
-kanojo
-kare
-karetachi
+mango
+maple
+mask
+marble
 
-kare
-karetachi
+melon
+
+
+mango
+maple
+mask
+marble
+
+zinnia
 ```
 
 ## 解法
 
 先把单词按频率降序、再按字母顺序排序一次。把每个不同的查询放进哈希表，对应一个空列表。然
 后依次处理排好序的单词：对单词的至多 15 个前缀中属于查询的那些，若其列表还不满十个就把单词
-追加进去。由于单词已按要求的顺序到来，每个列表最终恰好就是答案。总时间为 `O(N log N + 15·N + M)`，
+追加进去。由于单词已按要求的顺序到来，每个列表最终恰好就是答案。总时间为 `O(I + N log N + 15N + M + Z)`，
 重复的查询共用同一个列表。
 
 注意事项：
@@ -68,6 +89,8 @@ karetachi
 - 没有单词的前缀在输出中仍占一个位置：一个空块，开头或结尾也一样（测试 02）；
 - 频率相同时按字母顺序，所以 a 在 ab 之前（测试 03）；
 - 查询可能恰好等于某个单词，也可能比所有单词都长（测试 05）。
+
+哈希表界是期望值，并非确定性最坏情况保证。设不同查询数U ≤ M，输入字节数I，输出字节数Z；词和前缀长至多15。含输出的期望总时间O(I + N log N + 15N + M + Z)。词典、查询及每个不同查询至多十个引用或短词占O(15N + 15M + 150U)存储。整段保留输入时另加O(I)，整段缓冲输出时另加O(Z)。流式输出避免O(Z)缓冲，但重复查询仍输出重复块。
 
 ## 优化解法
 
@@ -87,9 +110,15 @@ Go 使用定长记录保存单词，只查找请求中的前缀长度，并通�
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-`1542_sorting_optimized.java`. 算法不变，用带缓冲的字节输入替代 Scanner；能使用普通数值转换时避免 Formatter。即使末尾没有换行，也能稳定处理 EOF。简单版本保持不变。
+`1542_sorting_optimized.java`保留排序算法与装箱索引排序。简单源码使用BufferedReader上的StreamTokenizer，而非Scanner。独立版使用4096字节输入缓冲及BufferedWriter输出词行和块分隔符，不再用StringBuilder积累全部输出；没有数字输出需格式化。记录的0.531 s /23760 KB比简单版0.484 s /36648 KB内存低、时间高；两对指标均未改动。
 
 Accepted #11328642 (Java 1.8): **0.531 s / 23760 KB**. 历史对照: `1542_sorting.java` (Java 1.8) — 0.484 s / 36648 KB (#11321814).
+
+## 语言说明
+
+采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
+
+各版先按频率及同频字母序排序，仅为查询前缀建立前十列表。独立Python和Rust使用紧凑排序键；C++和Go采用定长单词记录且只检查查询过的长度。Java保留索引排序和哈希映射算法，输入输出变化如上。每个语言族都有达标的精确Accepted源码；独立教学版即使指标未达快速目标也保留。排名规则不保证哈希表最坏情况时间。
 
 ## 解答
 
@@ -97,18 +126,18 @@ Accepted #11328642 (Java 1.8): **0.531 s / 23760 KB**. 历史对照: `1542_sorti
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1542_sorting.cpp](1542_sorting.cpp) | G++ 13.2 x64 | sorting | O(N log N + 15 N + M) | AC | 0.171 s | 11168 KB | 11321809 |
-| [1542_sorting.go](1542_sorting.go) | Go 1.14 x64 | sorting | O(N log N + 15 N + M) | AC | 0.187 s | 11308 KB | 11321811 |
-| [1542_sorting.java](1542_sorting.java) | Java 1.8 | sorting | O(N log N + 15 N + M) | AC | 0.484 s | 36648 KB | 11321814 |
-| [1542_sorting.py](1542_sorting.py) | Python 3.12 x64 | sorting | O(N log N + 15 N + M) | AC | 0.656 s | 33184 KB | 11322065 |
-| [1542_sorting.rs](1542_sorting.rs) | Rust 1.75 x64 | sorting | O(N log N + 15 N + M) | AC | 0.109 s | 15020 KB | 11322067 |
+| [1542_sorting.cpp](1542_sorting.cpp) | G++ 13.2 x64 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.171 s | 11168 KB | 11321809 |
+| [1542_sorting.go](1542_sorting.go) | Go 1.14 x64 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.187 s | 11308 KB | 11321811 |
+| [1542_sorting.java](1542_sorting.java) | Java 1.8 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.484 s | 36648 KB | 11321814 |
+| [1542_sorting.py](1542_sorting.py) | Python 3.12 x64 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.656 s | 33184 KB | 11322065 |
+| [1542_sorting.rs](1542_sorting.rs) | Rust 1.75 x64 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.109 s | 15020 KB | 11322067 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1542_sorting_optimized.py](1542_sorting_optimized.py) | Python 3.12 x64 | sorting | O(N log N + 15 N + M) | AC | 0.562 s | 17632 KB | 11317220 |
-| [1542_sorting_optimized.rs](1542_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N log N + 15 N + M) | AC | 0.062 s | 9652 KB | 11317222 |
-| [1542_sorting_optimized.cpp](1542_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N log N + 15 N + M) | AC | 0.093 s | 4104 KB | 11322388 |
-| [1542_sorting_optimized.go](1542_sorting_optimized.go) | Go 1.14 x64 | sorting | O(N log N + 15 N + M) | AC | 0.109 s | 10108 KB | 11322389 |
-| [1542_sorting_optimized.java](1542_sorting_optimized.java) | Java 1.8 | sorting | O(N log N + 15 N + M) | AC | 0.531 s | 23760 KB | 11328642 |
+| [1542_sorting_optimized.py](1542_sorting_optimized.py) | Python 3.12 x64 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.562 s | 17632 KB | 11317220 |
+| [1542_sorting_optimized.rs](1542_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.062 s | 9652 KB | 11317222 |
+| [1542_sorting_optimized.cpp](1542_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.093 s | 4104 KB | 11322388 |
+| [1542_sorting_optimized.go](1542_sorting_optimized.go) | Go 1.14 x64 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.109 s | 10108 KB | 11322389 |
+| [1542_sorting_optimized.java](1542_sorting_optimized.java) | Java 1.8 | sorting | O(I + N log N + 15N + M + Z) | AC | 0.531 s | 23760 KB | 11328642 |
