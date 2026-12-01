@@ -85,28 +85,44 @@ Frente a `1142_combinatorics.py`: tiempo 0.031 s → 0.125 s; memoria 436 KB →
 
 Frente a `1142_combinatorics.rs`: tiempo 0.001 s → 0.001 s; memoria 220 KB → 44 KB.
 
-`1142_combinatorics_optimized.java`. Conserva la recurrencia de particiones ordenadas. Lee enteros con un búfer de bytes de 1 KB y guarda solo ways[0..L], L=10; genera cada coeficiente binomial por multiplicaciones y divisiones sucesivas, sin matriz de Pascal. Elimina StreamTokenizer, BufferedReader y PrintWriter. Acumula las respuestas en StringBuilder hasta una consulta negativa o EOF y luego las imprime juntas. Para Q consultas, tiempo O(L²+Q) y espacio O(L+Q), incluida la salida almacenada; ese espacio no es constante. Se conserva la versión simple.
+`1142_combinatorics_optimized.java`. Conserva la recurrencia de particiones ordenadas. Lee enteros con un búfer de bytes de 1 KB y guarda solo ways[0..L], L=10; genera cada coeficiente binomial por multiplicaciones y divisiones sucesivas, sin matriz de Pascal. La base realmente usa Scanner, sustituido por el lector de bytes;
+ambos conservan StringBuilder y System.out.print. StreamTokenizer,
+BufferedReader y PrintWriter no existían en esta base. Acumula las respuestas en StringBuilder hasta una consulta negativa o EOF y luego las imprime juntas. Para Q consultas, tiempo O(L²+Q) y espacio O(L+Q), incluida la salida almacenada; ese espacio no es constante. Se conserva la versión simple.
 
-Accepted del fuente exacto #11326631: 0.046 s / 336 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 3/44, de memoria 2/44. El asterisco sigue indicando el objetivo de clasificación propio del lenguaje.
+Accepted del fuente exacto #11326631: 0.046 s / 336 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 3/44, de memoria 2/44. Son puestos históricos, no otra meta por lenguaje. La admisión
+actual con 336 KB solo compara tiempo y cumple el puesto ordinario.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las ganancias siguientes son medidas Accepted pareadas, no admisión
+aparte por mejorar un 30%. Se conservan todas las bases; reducción
+negativa significa mayor coste registrado. Los criterios comunes
+definen estrellas optimizadas; bajo 1 MiB solo se compara tiempo.
 
 - `1142_combinatorics_optimized.java`: reducción de tiempo +50.54%; reducción de memoria +79.05%; base: `1142_combinatorics.java`.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1142_combinatorics_optimized.py`: puesto de tiempo 25/26 y de memoria 2/26 en esta muestra comparable.
+`1142_combinatorics_optimized.py`: puesto de tiempo 25/26 y de memoria 2/26 en esta muestra comparable. Instantánea histórica del 18 de noviembre de 2026.
 
-`1142_combinatorics_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1142_combinatorics_optimized.rs`: la caché exacta actual tiene rivales
+elegibles y confirma puesto temporal ordinario con 44 KB. Menor
+memoria es medida pareada, no exención. Rust/Python simples también
+cumplen puesto temporal; PyPy optimizado falla tiempo y guarda
+asterisco. C++ cumple referencia temporal pequeña, Go simple ambas
+métricas ordinarias y Go optimizado solo tiempo. Java simple falla
+y queda cubierto por su optimizado.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 

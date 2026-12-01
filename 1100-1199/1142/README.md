@@ -83,28 +83,45 @@ Compared with `1142_combinatorics.py`: time 0.031 s → 0.125 s; memory 436 KB �
 
 Compared with `1142_combinatorics.rs`: time 0.001 s → 0.001 s; memory 220 KB → 44 KB.
 
-`1142_combinatorics_optimized.java`. Keep the ordered-partition recurrence. Read integers from a 1 KB byte buffer and retain only ways[0..L], L=10; generate each binomial coefficient multiplicatively instead of keeping a Pascal matrix. This removes StreamTokenizer, BufferedReader and PrintWriter. Answers are accumulated in a StringBuilder until a negative query or EOF, then printed together. For Q queries, time is O(L²+Q) and storage O(L+Q), including the buffered output; output storage is not constant. The simple version remains.
+`1142_combinatorics_optimized.java`. Keep the ordered-partition recurrence. Read integers from a 1 KB byte buffer and retain only ways[0..L], L=10; generate each binomial coefficient multiplicatively instead of keeping a Pascal matrix. The simple source actually uses Scanner, which the byte reader
+replaces; both sources retain a StringBuilder and print it with
+System.out.print. StreamTokenizer, BufferedReader and PrintWriter
+were not present in this base. Answers are accumulated in a StringBuilder until a negative query or EOF, then printed together. For Q queries, time is O(L²+Q) and storage O(L+Q), including the buffered output; output storage is not constant. The simple version remains.
 
-Exact-source Accepted #11326631: 0.046 s / 336 KB. In the saved Java 1.8 sample of 2026-11-20: time rank 3/44, memory rank 2/44. The asterisk still denotes the separate language rating target.
+Exact-source Accepted #11326631: 0.046 s / 336 KB. In the saved Java 1.8 sample of 2026-11-20: time rank 3/44, memory rank 2/44. These are historical ranks, not a separate language target. Current
+admission at 336 KB uses only time and passes the ordinary rank rule.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The following gains describe paired Accepted measurements, not an
+independent 30%-improvement admission rule. All teaching sources are
+retained; negative reduction denotes increased recorded cost. Shared
+criteria determine optimized stars, comparing only time below 1 MiB.
 
 - `1142_combinatorics_optimized.java`: time reduction +50.54%; memory reduction +79.05%; base: `1142_combinatorics.java`.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1142_combinatorics_optimized.py`: time place 25/26, memory place 2/26 in this comparable sample.
+`1142_combinatorics_optimized.py`: time place 25/26, memory place 2/26 in this comparable sample. Historical snapshot of 18 November 2026.
 
-`1142_combinatorics_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1142_combinatorics_optimized.rs`: the current exact-source cache has
+eligible rivals and confirms ordinary time-rank admission at 44 KB.
+Its memory gain is a paired measurement, not an exemption. Simple
+Rust/Python also pass ordinary time ranks; the PyPy optimized source
+fails time and retains its star. C++ passes the applicable small-cohort
+time reference, Go base both ordinary metrics and Go optimized only
+time. Simple Java fails and is covered by its optimized source.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
