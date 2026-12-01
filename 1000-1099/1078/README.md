@@ -18,7 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then `N` lines with the left and right ends of a segment.
+`N`, then `N` lines with the left and right ends of a segment. Segments are numbered 1 through N in input order.
 
 ## Output
 
@@ -62,6 +62,12 @@ answer ends at the segment with the largest `best`, and following `prev`
 lists the chain from the outside in, so it is printed reversed.
 `O(N^2)`.
 
+The quadratic DP stores O(N) endpoints, order indices, best lengths,
+predecessors and reconstructed chain, not an N-by-N table. Sorting
+workspace and the temporary Python order slice are at most O(N). The
+sorting/subsequence alternatives also use O(N) keys, tails and parents.
+Retained input/output text adds its own byte lengths where applicable.
+
 Pitfalls:
 
 - common ends do not count: `[0, 1]` is not inside `[0, 3]`, and equal
@@ -79,13 +85,19 @@ segments and checks the listed chain.
 
 `1078_binary_search_sorting.java`. This alternative replaces quadratic containment DP with sorting and a strict decreasing-right-endpoint subsequence. Normalize endpoints, pack left, right and the original ID into a long, then sort primitive keys. Right endpoints increase within equal-left groups, preventing such a group from extending a strictly decreasing chain. Binary-search tails and retain parent IDs to reconstruct the innermost-to-outermost chain. N<=500 fits nine ID bits; coordinates are in [-10000,10000]. O(N log N) time, O(N) storage, with 4096-byte input/output. Its binary_search_sorting name distinguishes the algorithm from the retained readable and optimized DP versions.
 
-Exact-source Java 1.8 Accepted #11327521: 0.109 s / 428 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 6/44; 1/44. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. An asterisk remains for the separate first-place-in-both language target. The preserved previous variant has its own paired receipt #11324973 (Java 1.8): 0.156 s / 2768 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327521: 0.109 s / 428 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 6/44; 1/44. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. The current cached audit confirms time-only admission and the unstarred Java sorting/subsequence row; there is no separate first-place target. The preserved previous variant has its own paired receipt #11324973 (Java 1.8): 0.156 s / 2768 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
 
 - `1078_binary_search_sorting.java`: 0.109 s / 428 KB; retained teaching base `1078_dp.java` (Java 1.8): 0.14 s / 4608 KB.
 
 Go sorts by decreasing left endpoint and finds a strictly increasing subsequence of right endpoints. Equal left endpoints are ordered by decreasing right endpoint, so they cannot both be selected. Rust reverses both comparisons and finds a strictly decreasing subsequence instead. Each version binary-searches its array of best endpoints and records a predecessor to reconstruct the chain. Rust uses fixed arrays with 16-bit endpoints and indices, which fit the input bounds, plus byte buffers for input and output.
 
-The accepted base implementations [1078_dp.cpp](1078_dp.cpp), [1078_dp.java](1078_dp.java), [1078_dp.py](1078_dp.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The current cached audit confirms C++/Python/Rust bases by time rank
+only below 1 MiB. The teaching Java base and earlier optimized Java DP
+fail their required comparison, but the distinct Java sorting/subsequence
+source qualifies by time only. Optimized Go qualifies against its exact-
+compiler small-cohort time reference. Apply the shared
+[rating criteria](../../RATING_CRITERIA.md), reuse qualifying bases
+without duplicate files and keep all teaching rows unstarred.
 
 `1078_dp_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
 
@@ -107,8 +119,8 @@ These notes describe the simple implementations.
 |---|---|---|---|---|---|---|---|
 | [1078_dp.cpp](1078_dp.cpp) | G++ 13.2 x64 | dp | O(N^2) | AC | 0.015 s | 204 KB | 11278988 |
 | [1078_dp.go](1078_dp.go) | Go 1.14 x64 | dp | O(N^2) | AC | 0.031 s | 3448 KB | 11278990 |
-| [1078_dp.java](1078_dp.java) \* | Java 1.8 | dp | O(N^2) | AC | 0.140 s | 4608 KB | 11278994 |
-| [1078_dp.py](1078_dp.py) \* | Python 3.12 x64 | dp | O(N^2) | AC | 0.093 s | 888 KB | 11278993 |
+| [1078_dp.java](1078_dp.java) | Java 1.8 | dp | O(N^2) | AC | 0.140 s | 4608 KB | 11278994 |
+| [1078_dp.py](1078_dp.py) | Python 3.12 x64 | dp | O(N^2) | AC | 0.093 s | 888 KB | 11278993 |
 | [1078_dp.rs](1078_dp.rs) | Rust 1.75 x64 | dp | O(N^2) | AC | 0.031 s | 292 KB | 11278995 |
 
 ### Optimized
