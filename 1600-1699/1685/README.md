@@ -12,6 +12,8 @@ A text is encoded by writing its middle character (number (1 + n) div 2
 of n), then encoding the part to its left, then the part to its right.
 Given the encoded line, restore the text.
 
+Time limit: 0.5 seconds. Memory limit: 64 MB. The length n can be zero; for an even nonempty range choose its lower middle.
+
 ## Input
 
 One line of at most 20000 characters: Latin letters, spaces and
@@ -19,11 +21,11 @@ punctuation.
 
 ## Output
 
-The original text.
+Write the original text followed by a newline, including for an empty line. Preserve all original spaces, including at both ends.
 
 ## Checking
 
-Repository tests compare the complete output text, ignoring only trailing whitespace. Preserve meaningful spaces, line breaks, case and punctuation.
+The manifest uses `judging: exact`, implemented as `output.rstrip() == expected.rstrip()`. Leading and internal spaces, case and punctuation are compared, but all final whitespace is ignored: missing decoded trailing spaces or the required final newline can escape this check. They remain requirements of the problem. Separate byte-for-byte local round-trip tests check both. The two displayed examples are our own; the former examples are retained as tests 10 and 11.
 
 ## Examples
 
@@ -32,13 +34,13 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-kyaVs alisse uop.
+ aRed iths!
 ```
 
 Output:
 
 ```
-Vasya likes soup.
+Read  this!
 ```
 
 ### Example 2
@@ -46,13 +48,13 @@ Vasya likes soup.
 Input:
 
 ```
-gtorhoprahy
+   A,!B  
 ```
 
 Output:
 
 ```
-orthography
+  A, B!  
 ```
 
 ## Solution
@@ -64,14 +66,15 @@ the i-th visited position. With 0-based ranges lo..hi the middle is
 (lo + hi) div 2. An explicit stack replaces the recursion, though its
 depth is only about log n. `O(n)`.
 
+Auxiliary space: input and output occupy O(n) character storage. The pending ranges in the teaching stack occupy O(log(n+1)+1) entries, not O(n): right siblings are pending along one balanced root-to-leaf path. Empty ranges are also pushed, so `2n+1` ranges are processed overall, without all being live together. C++ uses a vector of integer pairs; Go uses pairs of native ints; Rust uses i64 pairs. Python also has n output-list references and the joined output string. Java allocates `2n+1` small int[] range objects over the whole run, while only logarithmically many are pending, plus its input/output character storage and final String. Rust `String::from_utf8` consumes the output Vec rather than requiring a second payload copy. All teaching versions take O(n) time and O(n+1) total auxiliary space, allowing the empty case.
+
 Pitfalls:
 
 - the line may begin or end with spaces, which are characters of the
   text: strip only the line break;
 - the text may hold several spaces in a row (test 05).
 
-The answers match an independent accepted implementation and decode
-the encoder's output back to random texts.
+Separate local checks encode known plaintext independently and compare the decoder output byte for byte, including spaces and the final newline.
 
 ## Optimized solutions
 
@@ -81,19 +84,18 @@ line feed and the terminating zero, and fills a static output array of
 20000 bytes printed with `fwrite`, instead of `std::string` and
 `iostream`. It replays the order with plain recursion over half-open
 ranges instead of a vector of pairs, since the depth is at most about
-15 for 20000 characters: {1685_strings_optimized.cpp}.
+15 for 20000 characters: [1685_strings_optimized.cpp](1685_strings_optimized.cpp).
 
 The optimized Java solution replays the order with plain recursion over
 half-open ranges, at most about 15 levels deep for 20000 characters,
 instead of an `ArrayDeque` that allocates two `int[]` ranges for every
-character: {1685_strings_optimized.java}.
+character: [1685_strings_optimized.java](1685_strings_optimized.java).
+
+For n≤20000 the balanced recursive implementations use at most 16 simultaneously active calls including an empty base call. C++ always reserves 20003+20000=40003 static payload bytes, even for a short line, plus O(log(n+1)+1) call frames and stdio storage. Java retains an input String and an n-character output array plus these recursive frames; println(char[]) avoids explicitly constructing a new output String. Rust always reserves two 20000-byte automatic arrays (40000 payload bytes) plus recursive frames. These fixed capacities follow the stated maximum and differ from actual-length dynamic storage. Every version preserves spaces and appends a newline.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The following paired measurements document historical resource differences; they do not define current admission criteria. The simple sources remain. A negative reduction means increased cost. Current coverage is explained below.
 
 - `1685_strings_optimized.cpp`: time reduction +0.00%; memory reduction
   +71.13%; base: `1685_strings.cpp`.
@@ -107,11 +109,9 @@ Compared with `1685_strings.rs`: time 0.062 s → 0.046 s; memory 248 KB → 88 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): no separate first-place or 30% improvement admission. All displayed runs except Go and teaching Java use less than 1024 KB and compare time alone. C++ teaching and optimized versions both qualify (time 1/68). Java is covered by its recursive alternative (time 4/125); teaching Java misses the joint ranking target but remains for correctness and clarity.
 
-`1685_strings_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Go has two exact-version rivals: the second, #10517455 (0.031 s / 1292 KB), sets limits 0.046 s / 1485.80 KB; our 0.031 s / 1228 KB passes both. CPython has eight exact-version rivals: third #11125646 (0.078 s / 832 KB) sets time limit 0.093 s; our 0.078 s / 536 KB passes time alone. Ordinary top-ten rank cannot replace either sparse comparison. Rust has no current-version rival, but three older-version rivals after same-language fallback; both Rust versions pass ordinary time rank 4/4, rather than an empty-cohort or improvement exception. Teaching C++/Go/Python/Rust can therefore cover without duplicate optimized files; distinct existing alternatives remain. All Accepted/compiler/time/memory pairs and markers are preserved.
 
 ## Solutions
 

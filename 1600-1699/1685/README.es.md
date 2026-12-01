@@ -12,6 +12,8 @@ Un texto se cifra escribiendo su carácter central (el número
 (1 + n) div 2 de n), luego cifrando la parte a su izquierda y después
 la parte a su derecha. Dada la línea cifrada, recuperar el texto.
 
+Límite de tiempo: 0,5 segundos. Memoria: 64 MB. La longitud n puede ser cero; en un intervalo no vacío de longitud par se toma el central izquierdo.
+
 ## Entrada
 
 Una línea de a lo sumo 20000 caracteres: letras latinas, espacios y
@@ -19,11 +21,11 @@ signos de puntuación.
 
 ## Salida
 
-El texto original.
+Escribir el texto original seguido de un salto de línea, también para una línea vacía. Conservar todos los espacios originales, incluidos los iniciales y finales.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el espacio en blanco final. Conserva los espacios significativos, los saltos de línea, las mayúsculas y la puntuación.
+El manifiesto usa `judging: exact`, implementado como `output.rstrip() == expected.rstrip()`. Compara espacios iniciales e internos, mayúsculas y puntuación, pero ignora todo blanco final: puede omitir espacios finales decodificados o el salto final obligatorio sin fallar. Siguen siendo requisitos del problema y se comprueban aparte con pruebas de ida y vuelta byte a byte. Los dos ejemplos son propios; los anteriores quedan como pruebas 10 y 11.
 
 ## Ejemplos
 
@@ -32,13 +34,13 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-kyaVs alisse uop.
+ aRed iths!
 ```
 
 Salida:
 
 ```
-Vasya likes soup.
+Read  this!
 ```
 
 ### Ejemplo 2
@@ -46,13 +48,13 @@ Vasya likes soup.
 Entrada:
 
 ```
-gtorhoprahy
+   A,!B  
 ```
 
 Salida:
 
 ```
-orthography
+  A, B!  
 ```
 
 ## Solución
@@ -64,14 +66,15 @@ cifrado en la i-ésima posición visitada. Con rangos lo..hi numerados
 desde 0, el centro es (lo + hi) div 2. Una pila explícita sustituye la
 recursión, aunque su profundidad es solo de unos log n. `O(n)`.
 
+Espacio auxiliar: entrada y salida contienen O(n) caracteres. La pila didáctica mantiene O(log(n+1)+1) intervalos, no O(n): hermanos derechos pendientes de un camino equilibrado. También apila vacíos, procesando `2n+1` intervalos en total sin tenerlos todos vivos. C++ usa vector de pares enteros, Go pares de int nativo, Rust pares i64. Python añade n referencias de la lista y la cadena join. Java asigna `2n+1` objetos int[] pequeños durante toda la ejecución, con solo un número logarítmico pendiente, además de entrada/salida y String final. Rust `String::from_utf8` consume el Vec de salida sin exigir otra copia del contenido. Tiempo didáctico O(n), espacio auxiliar total O(n+1), incluido el caso vacío.
+
 Trampas:
 
 - la línea puede empezar o acabar con espacios, que son caracteres del
   texto: solo se quita el salto de línea;
 - el texto puede contener varios espacios seguidos (test 05).
 
-Las respuestas coinciden con una implementación aceptada independiente
-y devuelven la salida del cifrador a textos aleatorios.
+Pruebas locales aparte codifican independientemente un texto conocido y comparan el resultado byte a byte, incluidos espacios y salto final.
 
 ## Soluciones optimizadas
 
@@ -82,19 +85,18 @@ salida de 20000 bytes que imprime con `fwrite`, en lugar de
 `std::string` e `iostream`. Reproduce el orden con recursión simple
 sobre intervalos semiabiertos en lugar de un vector de pares, ya que la
 profundidad es como mucho unos 15 niveles para 20000 caracteres:
-{1685_strings_optimized.cpp}.
+[1685_strings_optimized.cpp](1685_strings_optimized.cpp).
 
 La solución optimizada en Java reproduce el orden con recursión simple
 sobre intervalos semiabiertos, de como mucho unos 15 niveles para
 20000 caracteres, en lugar de un `ArrayDeque` que reserva dos rangos
-`int[]` por cada carácter: {1685_strings_optimized.java}.
+`int[]` por cada carácter: [1685_strings_optimized.java](1685_strings_optimized.java).
+
+Para n≤20000 la recursión equilibrada tiene como máximo 16 llamadas activas, incluida una base vacía. C++ reserva siempre 20003+20000=40003 bytes estáticos de contenido, incluso para líneas cortas, más O(log(n+1)+1) marcos y stdio. Java mantiene String de entrada, arreglo de n caracteres y marcos; println(char[]) evita construir explícitamente otro String de salida. Rust reserva siempre dos arreglos automáticos de 20000 bytes (40000 bytes de contenido) más marcos. Estas capacidades fijas siguen el máximo del enunciado y difieren de memoria dinámica de longitud real. Todas las versiones conservan espacios y añaden salto final.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las mediciones emparejadas describen diferencias históricas de recursos, sin definir admisión actual. Se conservan fuentes sencillas. Una reducción negativa indica mayor coste. La cobertura actual se explica abajo.
 
 - `1685_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
   memoria +71.13%; base: `1685_strings.cpp`.
@@ -108,11 +110,9 @@ Frente a `1685_strings.rs`: tiempo 0.062 s → 0.046 s; memoria 248 KB → 88 KB
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Se aplican [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto aparte ni admisión por mejora 30%. Salvo Go y Java didáctico, todas las filas usan menos de 1024 KB y comparan solo tiempo. Ambas C++ cumplen (tiempo 1/68); Java cubre con la alternativa recursiva (4/125). Java didáctico falla la meta conjunta de puestos y queda por claridad/corrección.
 
-`1685_strings_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Go tiene dos rivales de versión exacta: segundo #10517455 (0.031 s /1292 KB), límites 0.046 s /1485.80 KB; nuestros 0.031 s /1228 KB cumplen ambos. CPython tiene ocho: tercero #11125646 (0.078 s /832 KB), límite temporal 0.093 s; nuestros 0.078 s /536 KB cumplen solo tiempo. El top diez ordinario no sustituye estas comparaciones pequeñas. Rust no tiene rival actual, pero tres de versiones antiguas del mismo lenguaje; ambas versiones cumplen puesto temporal ordinario 4/4, sin excepción por muestra vacía o mejora. Bases C++/Go/Python/Rust cubren sin copias idénticas; alternativas distintas conservadas. Pares Accepted/compilador/tiempo/memoria y marcas intactos.
 
 ## Soluciones
 
