@@ -24,6 +24,9 @@ Time limit: 2 seconds. Memory limit: 64 MB.
 `N` and `M`; `M` lines with the length of a route and its stops; `K`;
 `K` lines with a friend's money, starting stop and 1 for a pass or 0.
 
+Each friend has an integer money amount from 1 through 1000 inclusive.
+All route stops and starting stops are numbered 1 through N.
+
 ## Output
 
 The stop and the total cost, or `0`.
@@ -39,20 +42,19 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-4 3
-2 1 2
-2 2 3
-2 3 4
+5 2
+3 1 2 3
+3 3 4 5
 3
-27 1 0
-15 4 0
-45 4 0
+8 1 0
+4 5 0
+1 2 1
 ```
 
 Output:
 
 ```
-4 12
+3 8
 ```
 
 ## Solution
@@ -71,6 +73,15 @@ friend with a pass pays nothing but still needs `t` to be reachable. Sum
 the costs over the friends, mark the stops that someone cannot reach or
 afford, and take the cheapest remaining stop with the smallest number.
 `O(K · (N + ΣL))`.
+
+The bases retain routes and stop-to-route incidence lists with O(ΣL)
+entries, plus O(N+M) distances, queue, opened-route flags and accumulated
+results, and at most O(K) friend records: O(N+M+ΣL+K) words in total.
+Each BFS reuses or replaces its temporary arrays rather than storing all
+K searches. Full retained input text/tokens add their own storage.
+Optimized masks store N masks of N bits, O(N^2) bits, and O(N) scalar
+state; with N<=100 each mask uses a bounded number of machine words.
+Optimized Rust reserves fixed arrays for the maximum N.
 
 Pitfalls:
 
@@ -120,4 +131,8 @@ Rust groups friends by starting stop and uses a 128-bit mask for each breadth-fi
 | [1085_bfs_optimized.py](1085_bfs_optimized.py) | Python 3.12 x64 | bfs | O(ΣL + U N) | AC | 0.078 s | 760 KB | 11318373 |
 | [1085_bfs_optimized.rs](1085_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(ΣL + U N) | AC | 0.015 s | 216 KB | 11322390 |
 
-\* The Java rating target remains open in the saved comparison. The Python rating target remains open in the saved comparison.
+\* Optimized Java remains below its time target in the current cached
+audit; its simple Java base already qualifies. Both unchanged Python
+sources qualify by time rank alone because each uses less than 1 MiB.
+Use the shared [rating criteria](../../RATING_CRITERIA.md); lower memory
+alone does not qualify the marked Java source.

@@ -25,6 +25,9 @@ Límite de tiempo: 2 segundos. Límite de memoria: 64 MB.
 `K` líneas con el dinero de un amigo, su parada de partida y 1 si tiene
 abono o 0.
 
+Cada amigo tiene una cantidad entera de dinero entre 1 y 1000, ambos
+incluidos. Paradas de rutas e iniciales se numeran del 1 al N.
+
 ## Salida
 
 La parada y el coste total, o `0`.
@@ -41,20 +44,19 @@ importan.
 Entrada:
 
 ```
-4 3
-2 1 2
-2 2 3
-2 3 4
+5 2
+3 1 2 3
+3 3 4 5
 3
-27 1 0
-15 4 0
-45 4 0
+8 1 0
+4 5 0
+1 2 1
 ```
 
 Salida:
 
 ```
-4 12
+3 8
 ```
 
 ## Solución
@@ -74,6 +76,14 @@ amigo con abono no paga nada, pero `t` debe ser alcanzable igualmente. Se
 suman los costes de los amigos, se marcan las paradas a las que alguien
 no puede llegar o no puede pagar, y se toma la más barata de las
 restantes con el menor número. `O(K · (N + ΣL))`.
+
+Las bases guardan O(ΣL) entradas de rutas e incidencias parada-ruta,
+O(N+M) distancias, cola, marcas y resultados, y hasta O(K) registros de
+amigos: O(N+M+ΣL+K) palabras. Cada BFS reutiliza o reemplaza temporales
+sin conservar las K búsquedas. Entrada completa/tokens retenidos van
+aparte. Las variantes optimizadas guardan N máscaras de N bits:
+O(N^2) bits y O(N) escalares. Con N<=100 cada máscara ocupa un número
+acotado de palabras; Rust optimizado reserva vectores fijos para N máximo.
 
 Detalles a tener en cuenta:
 
@@ -124,4 +134,8 @@ Rust agrupa a los pasajeros por parada de origen y representa cada nivel de la b
 | [1085_bfs_optimized.py](1085_bfs_optimized.py) | Python 3.12 x64 | bfs | O(ΣL + U N) | AC | 0.078 s | 760 KB | 11318373 |
 | [1085_bfs_optimized.rs](1085_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(ΣL + U N) | AC | 0.015 s | 216 KB | 11322390 |
 
-\* Java aún no alcanza el objetivo en la clasificación guardada. Python aún no alcanza el objetivo en la clasificación guardada.
+\* Java optimizado aún falla el umbral temporal de la caché actual;
+su base Java ya cumple. Ambos fuentes Python intactos cumplen solo por
+puesto temporal al usar menos de 1 MiB. Rigen los
+[criterios compartidos](../../RATING_CRITERIA.md); ahorrar memoria
+no admite por sí solo al Java marcado.
