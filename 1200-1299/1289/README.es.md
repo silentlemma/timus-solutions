@@ -27,6 +27,13 @@ El número par N.
 
 La cantidad, completa.
 
+## Comprobación
+
+Como en `tests.json`, se compara un único entero decimal no negativo
+completo y canónico. Los blancos alrededor no importan; ceros iniciales,
+tokens extra o cifras omitidas no coinciden. Se compara todo el número,
+incluso cuando tiene 200000 cifras.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -34,13 +41,13 @@ La cantidad, completa.
 Entrada:
 
 ```
-2
+8
 ```
 
 Salida:
 
 ```
-10
+11108890
 ```
 
 ## Solución
@@ -64,19 +71,47 @@ en 90:
 - m ≥ 2: m − 1 unos, un 0, m − 2 ochos y luego 90.
 
 Por ejemplo, N = 6 da 110890. La respuesta se imprime como texto,
-`O(N)`.
+`O(N+1)` de tiempo y espacio auxiliar: los cinco fuentes sencillos
+construyen la respuesta completa, incluidas cadenas repetidas temporales
+o builders. El `+1` incluye el resultado de una cifra con `N=0`. Texto
+de entrada y búferes de E/S se cuentan aparte: Python y Rust leen toda
+la entrada, Java su línea. Se construye texto, sin una operación sobre
+enteros gigantes que exija desactivar el límite de conversión de cifras.
 
 Detalles a tener en cuenta:
 
 - con N = 0 hay un compartimento, y cuenta (prueba 02);
-- N = 2 no sigue el patrón general (prueba 01);
+- N = 2 no sigue el patrón general (prueba gen4);
 - la respuesta para N = 200 000 tiene 200 000 cifras (prueba gen3).
 
 ## Soluciones optimizadas
 
-Go y Rust generan directamente las secuencias de cifras de la misma fórmula. Con h = floor(N/2), los casos h = 0 y h = 1 dan 1 y 10. En los demás casos se escriben h−1 unos, un cero, h−2 ochos y 90. Las cifras repetidas se escriben en bloques de hasta 1024 bytes, con espacio auxiliar constante.
+La aprobación cualitativa anterior de `1289_math_optimized.go` se ha revalidado individualmente frente a `1289_math.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
-Las implementaciones base aceptadas [1289_math.cpp](1289_math.cpp), [1289_math.java](1289_math.java), [1289_math.py](1289_math.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Go y Rust optimizados emiten las mismas secuencias en flujo: para
+`h=N/2`, `h=0` da 1 y `h=1` da 10; en otro caso son `h−1` unos,
+un cero, `h−2` ochos y 90. Tiempo `O(N+1)`, proporcional a la salida.
+Cada bloque repetido tiene hasta 1024 bytes: espacio de salida `O(B)`
+independiente de `N`, incluidos búferes fijos de E/S. Rust guarda además
+la línea de entrada de longitud `L`, total `O(B+L)`; el formato normal
+solo contiene un entero acotado. No almacenan toda la respuesta.
+
+Los fuentes base [1289_math.cpp](1289_math.cpp), [1289_math.java](1289_math.java)
+y [1289_math.py](1289_math.py) ya cubren posiciones rápidas sin duplicados.
+La auditoría guardada admite Java (`0.093 s / 1272 KB`) por ranking
+ordinario en ambas métricas; C++ (`0.001 s / 396 KB`), Python
+(`0.078 s / 648 KB`) y ambos Rust por ranking ordinario de tiempo.
+Por debajo de 1024 KB solo se exige tiempo. Se conservan las medidas
+crudas de 0.001 segundos: los [criterios compartidos](../../RATING_CRITERIA.md)
+elevan solo nuestro tiempo a 0.015 segundos para comparar, excluyendo
+los registros rivales más rápidos.
+
+Go no tiene referencia numérica. Su fuente optimizado intacto tiene una
+revisión cualitativa previa asistida por modelo; añadir Comprobación cambia
+su vínculo con el enunciado y requiere seguimiento explícito. Se conserva
+la marca Go, distinguiendo ranking desconocido de fallo. Las versiones
+sencillas significativas se conservan sin asteriscos de meta. Ningún
+fuente ni par de mediciones Accepted cambia.
 
 ## Notas por lenguaje
 
@@ -92,17 +127,17 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1289_math.cpp](1289_math.cpp) | G++ 13.2 x64 | math | O(N) | AC | 0.001 s | 396 KB | 11284549 |
-| [1289_math.go](1289_math.go) | Go 1.14 x64 | math | O(N) | AC | 0.015 s | 1688 KB | 11284552 |
-| [1289_math.java](1289_math.java) \* | Java 1.8 | math | O(N) | AC | 0.093 s | 1272 KB | 11284557 |
-| [1289_math.py](1289_math.py) \* | Python 3.12 x64 | math | O(N) | AC | 0.078 s | 648 KB | 11284553 |
-| [1289_math.rs](1289_math.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.001 s | 596 KB | 11284561 |
+| [1289_math.cpp](1289_math.cpp) | G++ 13.2 x64 | math | O(N+1) | AC | 0.001 s | 396 KB | 11284549 |
+| [1289_math.go](1289_math.go) | Go 1.14 x64 | math | O(N+1) | AC | 0.015 s | 1688 KB | 11284552 |
+| [1289_math.java](1289_math.java) | Java 1.8 | math | O(N+1) | AC | 0.093 s | 1272 KB | 11284557 |
+| [1289_math.py](1289_math.py) | Python 3.12 x64 | math | O(N+1) | AC | 0.078 s | 648 KB | 11284553 |
+| [1289_math.rs](1289_math.rs) | Rust 1.75 x64 | math | O(N+1) | AC | 0.001 s | 596 KB | 11284561 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1289_math_optimized.go](1289_math_optimized.go) \* | Go 1.14 x64 | math | O(N) | AC | 0.015 s | 904 KB | 11311103 |
-| [1289_math_optimized.rs](1289_math_optimized.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 180 KB | 11310566 |
+| [1289_math_optimized.go](1289_math_optimized.go) \* | Go 1.14 x64 | math | O(N+1) | AC | 0.015 s | 904 KB | 11311103 |
+| [1289_math_optimized.rs](1289_math_optimized.rs) | Rust 1.75 x64 | math | O(N+1) | AC | 0.015 s | 180 KB | 11310566 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Go tiene Accepted, sin referencia numérica de ranking. La revisión cualitativa previa requiere la comprobación de su vínculo con el enunciado indicada arriba; la marca no afirma un fallo medido.

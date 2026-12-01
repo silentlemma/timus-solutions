@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1289_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "two digits: the ten numbers with equal digits" },
+    { "name": "01", "example": true, "note": "own example: eight digits exercise both nonempty repeated runs" },
     { "name": "02", "note": "no digits at all: the single compartment counts" },
     { "name": "03", "note": "four digits: the first case of the general pattern" },
     { "name": "04", "note": "six digits: one eight in the middle" },
@@ -14,6 +14,7 @@
     { "name": "07", "note": "the first even length whose count exceeds unsigned 64-bit integers" },
     { "name": "08", "note": "the first even output length above Python's default integer conversion limit" },
     { "name": "09", "generator": "12332 2", "note": "seeded 65536-digit answer: output length crosses the 16-bit boundary" },
-    { "name": "10", "generator": "105422 2", "note": "seeded 199998 digits: the last legal size below the maximum checks the adjacent upper boundary" }
+    { "name": "10", "generator": "105422 2", "note": "seeded 199998 digits: the last legal size below the maximum checks the adjacent upper boundary" },
+    { "name": "gen4", "generator": "14 1", "note": "seeded smallest positive even length retains the special half equals one branch" }
   ]
 }
