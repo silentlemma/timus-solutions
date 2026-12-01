@@ -27,6 +27,10 @@ por último S y F en la última línea, donde 1 ≤ S, F ≤ N y S ≠ F.
 
 El mayor beneficio o «No solution».
 
+## Evaluación
+
+Se compara toda la salida exactamente tras quitar sólo espacio en blanco final. Imprimir el máximo beneficio decimal, o exactamente No solution si no hay ruta S–F. Espacios iniciales, tokens extra y otra capitalización fallan.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -151,6 +155,12 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 - `1450_dp_optimized.rs`: reducción de tiempo +67.39%; reducción de
   memoria +87.71%; base: `1450_dp.rs`.
+
+## Notas por lenguaje
+
+Las listas sencillas usan espacio O(N+M), incluidos grados, mejores valores y cola topológica. Lectores completos retienen además I bytes. Matrices usan espacio auxiliar O(N²+N) para ganancias y arreglos de vértices, más búferes acotados; con lectura de M aristas, tiempo total O(N²+M). El grafo disperso `1450_dp_graphs.py` retiene O(N+M) con campos de aristas empaquetados.
+
+Comparten la recurrencia DAG con almacenamiento distinto: listas legibles, matrices de 16 bits con recorrido de filas o arreglos dispersos forward-star. Beneficio máximo 4 990 000, dentro de entero con signo de 32 bits. Las medidas Python distinguen matriz CPython de recorrido disperso PyPy, sin mezclar tiempo/memoria. Los porcentajes históricos anteriores son observaciones; la admisión actual usa los [criterios comunes](../../RATING_CRITERIA.md), incluida excepción sólo de tiempo estrictamente bajo 1024 KB.
 
 ## Soluciones
 

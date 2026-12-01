@@ -26,6 +26,10 @@ then S and F on the last line, where 1 ≤ S, F ≤ N and S ≠ F.
 
 The largest profit, or "No solution".
 
+## Checking
+
+Repository tests compare complete output exactly after removing trailing whitespace only. Output the decimal maximum profit, or exactly No solution when no S-to-F route exists. Leading whitespace, extra tokens or changed capitalization fail.
+
 ## Examples
 
 ### Example 1
@@ -145,6 +149,12 @@ asterisk concerns the rating target only.
 
 - `1450_dp_optimized.rs`: time reduction +67.39%; memory reduction
   +87.71%; base: `1450_dp.rs`.
+
+## Language notes
+
+Simple adjacency-list storage is O(N+M), including indegrees, best values and the topological queue. Whole-input readers additionally retain I input bytes. Matrix variants use O(N²+N) auxiliary storage for profits and vertex arrays, plus their bounded I/O buffers; reading M edges gives O(N²+M) total time. The sparse `1450_dp_graphs.py` retains O(N+M) graph storage, with packed edge cells.
+
+The mathematical DAG recurrence is shared, while graph storage differs: readable adjacency lists, 16-bit matrices with full row scans, or packed sparse forward-star arrays. A maximum path profit is 4 990 000, within signed 32-bit range. Python measurements distinguish CPython matrix from PyPy sparse traversal; do not combine their time and memory. Historical percentage comparisons above are observations; current qualification uses the shared [criteria](../../RATING_CRITERIA.md), including the strict sub-1024-KB time-only exception.
 
 ## Solutions
 
