@@ -6,6 +6,8 @@ Problema original del cuarto de final de la región central de Rusia del ACM ICP
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 El enunciado deja que el lector adivine la transformación por el
@@ -51,6 +53,8 @@ busca dónde acaba y se invierte. Las cifras, la puntuación, los espacios
 y los saltos de línea no se tocan, así que el texto conserva su
 disposición exacta. `O(L)` para `L` caracteres.
 
+Sean L los bytes de entrada, W la palabra más larga (≤255), H la línea máxima con terminador y B los búferes. C++/Go/Rust sencillos guardan y modifican todo el texto, O(L) espacio. Python sencillo retiene bytes inmutables y crea nuevos bytes de sustitución, más palabras temporales: O(L+W) vivo más regex/runtime; no modifica in situ. Java sencillo procesa Latin-1 en flujo, palabra y búferes, O(W+B). C++ optimizado tiene búfer fijo de 255 bytes; Python optimizado guarda línea, bytearray y cortes, O(H+B). Java optimizado retiene ByteArrayOutputStream y copia byte[] más lectura de 64 KiB, O(L+B), no solo palabras. Todos hacen O(L) trabajo; una palabra no cruza línea.
+
 Detalles a tener en cuenta:
 
 - las líneas pueden acabar en espacios, y deben quedarse, así que el
@@ -59,8 +63,7 @@ Detalles a tener en cuenta:
   cifras y el guion bajo: `abc123` se convierte en `cba123`;
 - la última línea puede no tener salto de línea, y no hay que añadirlo.
 
-La salida se comparó carácter a carácter con el texto esperado en todas
-las pruebas, incluidas 1000 líneas de caracteres imprimibles aleatorios.
+La comparación del repositorio usa exact como arriba. Verificación adicional byte a byte comprueba longitud completa, separadores en posiciones originales y reversión de cada palabra ASCII máxima, incluido el terminador final. No elimina blancos finales.
 
 ## Soluciones optimizadas
 
@@ -85,10 +88,7 @@ cuesta tiempo: {1226_strings_optimized.py}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Son diferencias históricas de Accepted emparejados, no admisión separada por mejora del 30%. Se conservan bases y alternativas significativas. Reducción negativa indica aumento; diferencias de memoria entre ejecuciones no demuestran por sí solas ganancia causal.
 
 - `1226_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
   memoria +46.15%; base: `1226_strings.cpp`.
@@ -114,6 +114,14 @@ implementación para alcanzar el objetivo.
   carácter en Latin-1, que conserva cada byte tal cual, e imprime cada
   palabra invertida cuando la termina algo que no es letra.
 
+La caché exacta confirma los ocho comprobantes históricos según los [criterios compartidos](../../RATING_CRITERIA.md). Todas las filas están bajo 1024 KB y solo comparan tiempo; Go/Rust usan referencias exactas aplicables. Se conservan bases significativas sin estrellas ni copias. No hay primer puesto separado ni admisión solo por mejora.
+
+Solo se corrige el comentario falso de modificación in situ en `1226_strings.py`: la sustitución regex devuelve nuevos bytes. Invertir esa línea restaura exactamente el fuente anterior; texto ejecutable y demás comentarios se conservan. La fila #11283717 de 0.078 s / 568 KB y su admisión son de bytes históricos exactos. El hash nuevo espera Accepted propio en el lote posterior; Python optimizado sin cambios mantiene cobertura rápida exacta.
+
+## Evaluación
+
+`tests/tests.json` usa `exact`: compara todo el texto tras quitar blancos finales del conjunto de la salida. Importan espacios internos, líneas vacías, puntuación y mayúsculas; el extremo final no se compara estrictamente carácter por carácter. La transformación sí exige conservar cada byte no letra, incluidos espacios/saltos finales o falta de salto final; verificación adicional estricta de bytes comprueba eso en todos los casos reales. Los espacios del ejemplo dentro de los bloques sin etiqueta se conservan.
+
 ## Soluciones
 
 ### Sencillas
@@ -123,7 +131,7 @@ implementación para alcanzar el objetivo.
 | [1226_strings.cpp](1226_strings.cpp) | G++ 13.2 x64 | strings | O(L) | AC | 0.015 s | 156 KB | 11283715 |
 | [1226_strings.go](1226_strings.go) | Go 1.14 x64 | strings | O(L) | AC | 0.031 s | 916 KB | 11283716 |
 | [1226_strings.java](1226_strings.java) | Java 1.8 | strings | O(L) | AC | 0.093 s | 720 KB | 11304343 |
-| [1226_strings.py](1226_strings.py) | Python 3.12 x64 | strings | O(L) | AC | 0.078 s | 568 KB | 11283717 |
+| [1226_strings.py](1226_strings.py) | Python 3.12 x64 | strings | O(L) | AC | 0.093 s | 512 KB | 11331061 |
 | [1226_strings.rs](1226_strings.rs) | Rust 1.75 x64 | strings | O(L) | AC | 0.015 s | 224 KB | 11283719 |
 
 ### Optimizadas

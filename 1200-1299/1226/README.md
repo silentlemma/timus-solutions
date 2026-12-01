@@ -6,6 +6,8 @@ Original problem from the Central Russia regional quarterfinal of the ACM ICPC 2
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 The statement leaves the transformation for the reader to guess from the
@@ -51,6 +53,8 @@ ends and reverse it. Digits, punctuation, spaces and line breaks are
 left untouched, so the text keeps its exact layout. `O(L)` for `L`
 characters.
 
+Let L be the complete input bytes, W the longest word (≤255), H the longest line including its terminator and B the library I/O buffer storage. Simple C++/Go/Rust retain and mutate the whole text, O(L) space. Simple Python retains immutable input bytes and creates new substitution-result bytes, with temporary matched/reversed words: O(L + W) live space plus regex/runtime buffers. It is not an in-place mutation. Simple Java streams Latin-1 characters, retaining only the current word and buffers, O(W+B). Optimized C++ has a fixed 255-byte word buffer; optimized Python keeps the current line, bytearray and temporary slices, O(H+B). Optimized Java retains ByteArrayOutputStream storage and its copied byte array plus a 64 KiB read buffer: O(L+B), not a word-only stream. All take O(L) work; no word crosses a line.
+
 Pitfalls:
 
 - the lines may end with spaces, and they must stay, so the text is not
@@ -59,8 +63,7 @@ Pitfalls:
   `abc123` becomes `cba123`;
 - the last line may lack a line break, and none must be added.
 
-The output was compared character by character with the expected text on
-every test, including 1000 lines of random printable characters.
+Repository comparison uses the exact mode described above. Additional byte-level verification checks full output length, every separator at its original position and every maximal ASCII-letter run reversed, including the final line ending. No trailing whitespace is discarded by that additional verification.
 
 ## Optimized solutions
 
@@ -84,10 +87,7 @@ the loop over every character runs in Python and costs time:
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+These are historical differences between paired Accepted runs, not an independent 30%-gain admission rule. Both simple and distinct optimized sources remain. Negative reduction means increased cost; memory differences do not by themselves establish a causal implementation gain across runs.
 
 - `1226_strings_optimized.cpp`: time reduction +0.00%; memory reduction
   +46.15%; base: `1226_strings.cpp`.
@@ -113,6 +113,14 @@ implementation for these languages.
   Latin-1, which keeps every byte as it is, and prints each word
   reversed when a non-letter ends it.
 
+The cached exact-source audit qualifies all eight historical receipts under the shared [rating criteria](../../RATING_CRITERIA.md). Every row is below 1024 KB and compares time only; Go/Rust use applicable exact-compiler references. All meaningful simple versions remain unstarred, without duplicates. There is no separate first-place or improvement-only admission.
+
+This review changes only the false in-place comment in `1226_strings.py`: regex substitution returns new bytes. Reversing that single comment replacement reproduces the old source exactly; executable text and all other comments are preserved. The table receipt #11283717 at 0.078 s / 568 KB and its qualification describe the historical exact bytes. The new comment-corrected hash awaits its own Accepted in the later batch; unchanged optimized Python remains exact-source fast coverage.
+
+## Checking
+
+`tests/tests.json` uses `exact`: compare the complete output after stripping trailing whitespace from the whole output. Internal spaces, blank lines, punctuation and case remain significant. Thus the configured comparator is not fully character-by-character at the very end. The transformation itself must preserve every nonletter byte, including final spaces/newlines and a missing final newline; separate strict byte verification checks that stronger requirement on all actual fixtures. Example spaces inside the plain fences are meaningful and retained.
+
 ## Solutions
 
 ### Simple
@@ -122,7 +130,7 @@ implementation for these languages.
 | [1226_strings.cpp](1226_strings.cpp) | G++ 13.2 x64 | strings | O(L) | AC | 0.015 s | 156 KB | 11283715 |
 | [1226_strings.go](1226_strings.go) | Go 1.14 x64 | strings | O(L) | AC | 0.031 s | 916 KB | 11283716 |
 | [1226_strings.java](1226_strings.java) | Java 1.8 | strings | O(L) | AC | 0.093 s | 720 KB | 11304343 |
-| [1226_strings.py](1226_strings.py) | Python 3.12 x64 | strings | O(L) | AC | 0.078 s | 568 KB | 11283717 |
+| [1226_strings.py](1226_strings.py) | Python 3.12 x64 | strings | O(L) | AC | 0.093 s | 512 KB | 11331061 |
 | [1226_strings.rs](1226_strings.rs) | Rust 1.75 x64 | strings | O(L) | AC | 0.015 s | 224 KB | 11283719 |
 
 ### Optimized

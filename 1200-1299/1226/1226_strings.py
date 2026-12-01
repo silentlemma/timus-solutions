@@ -6,7 +6,7 @@ WORD = re.compile(rb"[A-Za-z]+")
 
 def main():
     text = sys.stdin.buffer.read()
-    # every run of Latin letters is reversed in place; everything else stays
+    # substitution returns new bytes with reversed letter runs; other bytes stay
     sys.stdout.buffer.write(WORD.sub(lambda m: m.group()[::-1], text))
 
 
