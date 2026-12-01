@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "2183_binary_search.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example: the minimum stays -1" },
-    { "name": "02", "example": true, "note": "the second example" },
+    { "name": "01", "example": true, "note": "own separated negatives around four: optimum remains minus one" },
+    { "name": "02", "example": true, "note": "own leading two caps the flip of minus six and minus nine" },
     { "name": "03", "note": "a single negative mood" },
     { "name": "04", "note": "two negative moods around a large one" },
     { "name": "05", "note": "the bounds: flipping -10^9 gives 10^9" },
