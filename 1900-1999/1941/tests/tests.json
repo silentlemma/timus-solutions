@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1941_two_pointers.cpp",
   "cases": [
-    { "name": "01", "note": "sample with overlapping permutations", "example": true },
+    { "name": "01", "note": "own example: repeated triplets, internal anagrams, and five overlapping matches", "example": true },
     { "name": "02", "note": "smallest equal words" },
     { "name": "03", "note": "pattern longer than text" },
     { "name": "04", "note": "one letter absent" },

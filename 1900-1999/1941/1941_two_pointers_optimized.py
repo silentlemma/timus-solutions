@@ -35,7 +35,7 @@ def main():
     source = sys.stdin.buffer
     pattern = source.readline().split()
     size = len(pattern)
-    # A list avoids boxing/unboxing a signed-short cell at every window update.
+    # A list avoids boxing/unboxing a signed-int cell at every window update.
     deficit = [0] * ALPHABET
     for token in pattern:
         deficit[encode(token)] += 1

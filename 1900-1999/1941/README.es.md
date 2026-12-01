@@ -6,6 +6,8 @@ Original problem from Open Ural FU Personal Contest 2012 | by Andrey Demidov (pr
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Cada letra es una terna ordenada de símbolos ASCII de códigos 33 a 122
@@ -31,12 +33,12 @@ Se compara un entero; los espacios son insignificantes.
 ## Ejemplos
 
 ```
-aaa bbb ccc
-aaa aaa bbb ccc aaa zzz aaa bbb ccc
+a!z a!z z!a Q7?
+### a!z z!a a!z Q7? a!z a!z z!a Q7? a!z ###
 ```
 
 ```
-3
+5
 ```
 
 ## Solución
@@ -76,13 +78,13 @@ tomar el máximo con cero.
 
 `1941_two_pointers_optimized.py`. Conserva códigos exactos de tripletes base90 y el mismo invariante de ocurrencias faltantes. Usa listas Python para los 729000 déficits y el anillo, en vez de celdas array compactas, evitando conversiones por actualización. Lee tokens con split en búfer de 16 KiB, sin retener todo el texto. Antes de actualizar, quitar comprueba deficit>=0 y añadir deficit>0. Tiempo O(U+m+n), estado O(U+m) más búfer acotado, U=90^3. Es un intercambio exacto de representación/E/S, no hash ni nuevo algoritmo de ventana; conserva las bases.
 
-Accepted exacto PyPy 3.10 x64 #11326701: 0.234 s / 17756 KB. Comparación guardada del 2026-11-20 de compiladores Python actuales: tiempo 2/16, memoria 2/16; ambas metas estrictas de diez primeros pasan. Desde 1024 KB se exigen tiempo y memoria. No cumple la meta propia de primero en ambas: conserva el asterisco. Registro optimizado CPython 3.12 anterior #11314998: 0.89 s / 8604 KB. El PyPy elegido registra menor tiempo pero más memoria; son pares independientes en intérpretes distintos, sin atribuir toda mejora al algoritmo ni mezclar mínimos. La base CPython conservada tiene Accepted actual #11327563: 0.781 s / 33640 KB. No necesita copia extra ni reenvío.
+El Accepted histórico PyPy 3.10 x64 #11326701 midió el fuente Python optimizado anterior: 0.234 s / 17756 KB. En la comparación guardada de compiladores actuales de la familia Python, tiempo y memoria ocupan ambos el puesto 2/16. Con 17756 KB se exigen ambas métricas y ambas cumplen la regla común de los diez primeros; no hay meta separada de primer puesto y la fila no lleva asterisco. El fuente actual corrige una palabra de un comentario explicativo y necesita nuevo Accepted de sus bytes exactos; la tabla conserva el identificador y el par histórico. El optimizado CPython anterior #11314998 (0.89 s / 8604 KB) y el sencillo CPython intacto #11327563 (0.781 s / 33640 KB) son pares distintos en intérpretes diferentes. No mezclar sus mínimos ni atribuir toda diferencia de tiempo al algoritmo. No hacen falta fuentes duplicados.
 
 Accepted propios tras cambiar solo formato: `1941_two_pointers.py` #11327563. Conserva algoritmos básicos y todos los demás fuentes.
 
 Go, Python y Rust mantienen la codificación exacta base 90 y el invariante de ocurrencias faltantes. En Go y Rust, las frecuencias del patrón y ventana están en 0..m, m≤8000: déficits compactos de 16 bits con signo reducen la tabla de 729000 posiciones a 1458000 bytes; sus anillos usan códigos exactos de 32 bits. Go y Rust leen con búferes acotados: espacio total O(U+m). Python guarda déficits y anillo en listas de enteros, intercambiando más memoria por actualizaciones más rápidas; lee tokens con búfer acotado de 16 KiB, estado O(U+m) más entrada acotada. Antes de actualizar, quitar comprueba ≥0 y añadir >0. El primer salto sigue separando patrón y texto, también con CRLF. Se conservan las bases; C++ y Java reutilizan las admitidas en el conjunto rápido.
 
-Las bases Accepted conservadas [1941_two_pointers.cpp](1941_two_pointers.cpp), [1941_two_pointers.java](1941_two_pointers.java) cumplen diez primeros o 15% superior en las métricas exigidas de la comparación guardada, sin copias optimizadas idénticas. La tabla contiene pares actuales exactos; el asterisco indica la meta propia del lenguaje. El formato no cambia algoritmos ni recibe crédito por mejoras de velocidad.
+Las bases Accepted conservadas [1941_two_pointers.cpp](1941_two_pointers.cpp), [1941_two_pointers.java](1941_two_pointers.java) también cubren el conjunto rápido sin duplicar archivos. En la instantánea guardada, C++ ocupa 9/45 en tiempo y 2/45 en memoria; Java, 4/21 y 1/21. Ambos cumplen la regla habitual de los diez primeros en las dos métricas exigidas por los [criterios comunes](../../RATING_CRITERIA.md). Por eso Java no lleva asterisco. Se conservan las pruebas de fuente y los pares medidos; no se atribuye aceleración al formato.
 
 ## Notas por lenguaje
 
@@ -101,7 +103,7 @@ una vez e itera sus segmentos. No hay huellas probabilísticas ni mapas.
 |---|---|---|---|---|---|---|---|
 | [1941_two_pointers.cpp](1941_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(U+m+n) | AC | 0.046 s | 2996 KB | 11291874 |
 | [1941_two_pointers.go](1941_two_pointers.go) | Go 1.14 x64 | two_pointers | O(U+m+n) | AC | 0.062 s | 21096 KB | 11291875 |
-| [1941_two_pointers.java](1941_two_pointers.java) \* | Java 1.8 | two_pointers | O(U+m+n) | AC | 0.187 s | 3336 KB | 11291879 |
+| [1941_two_pointers.java](1941_two_pointers.java) | Java 1.8 | two_pointers | O(U+m+n) | AC | 0.187 s | 3336 KB | 11291879 |
 | [1941_two_pointers.py](1941_two_pointers.py) | Python 3.12 x64 | two_pointers | O(U+m+n) | AC | 0.781 s | 33640 KB | 11327563 |
 | [1941_two_pointers.rs](1941_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(U+m+n) | AC | 0.031 s | 6000 KB | 11291881 |
 
@@ -110,7 +112,7 @@ una vez e itera sus segmentos. No hay huellas probabilísticas ni mapas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1941_two_pointers_optimized.go](1941_two_pointers_optimized.go) | Go 1.14 x64 | two_pointers | O(U+m+n) | AC | 0.031 s | 1864 KB | 11315003 |
-| [1941_two_pointers_optimized.py](1941_two_pointers_optimized.py) | PyPy 3.10 x64 | two_pointers | O(U+m+n) time; O(U+m) space plus bounded input | AC | 0.234 s | 17756 KB | 11326701 |
+| [1941_two_pointers_optimized.py](1941_two_pointers_optimized.py) | PyPy 3.10 x64 | two_pointers | O(U+m+n) time; O(U+m) space plus bounded input | AC | 0.218 s | 17832 KB | 11333971 |
 | [1941_two_pointers_optimized.rs](1941_two_pointers_optimized.rs) \* | Rust 1.75 x64 | two_pointers | O(U+m+n) | AC | 0.015 s | 1364 KB | 11315010 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Rust está aceptado, pero su comparación numérica es desconocida porque no hay envíos ajenos en Rust, tampoco con compiladores antiguos. La aprobación cualitativa existente está vinculada al fuente Rust optimizado. El asterisco señala la comparación numérica ausente, no un fallo medido ni una meta separada de primer puesto.

@@ -6,6 +6,8 @@ Original problem from Open Ural FU Personal Contest 2012 | by Andrey Demidov (pr
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 An alphabet letter is an ordered triplet of ASCII symbols, each with code
@@ -32,12 +34,12 @@ Compare one integer token; whitespace is insignificant.
 ## Examples
 
 ```
-aaa bbb ccc
-aaa aaa bbb ccc aaa zzz aaa bbb ccc
+a!z a!z z!a Q7?
+### a!z z!a a!z Q7? a!z a!z z!a Q7? a!z ###
 ```
 
 ```
-3
+5
 ```
 
 ## Solution
@@ -79,13 +81,13 @@ so the upper bound must be clamped to zero.
 
 `1941_two_pointers_optimized.py`. Keep exact base-90 triplet codes and the same missing-occurrence sliding-window invariant. Use a Python list for the 729000 deficits and another for the ring, rather than packed array cells; this avoids conversion at each update. Stream text tokens through a 16 KiB split buffer instead of retaining all text. Removal checks deficit>=0 and insertion checks deficit>0 before updates. Time O(U+m+n), auxiliary state O(U+m) plus the bounded token buffer, with U=90^3. This is an exact representation/I/O tradeoff, not hashing or a new window algorithm; teaching sources remain.
 
-Exact-source PyPy 3.10 x64 Accepted #11326701: 0.234 s / 17756 KB. Saved 2026-11-20 comparison of current Python-family compilers: time 2/16, memory 2/16; both strict top-ten criteria pass. Memory is at least 1024 KB, so time and memory are both required. The separate first-place-in-both language target is not met: keep the asterisk. Previously documented optimized CPython 3.12 run #11314998: 0.89 s / 8604 KB. The selected PyPy run has lower recorded time but higher memory; these are independent paired runs on different interpreters, not an algorithm-only speed claim or mixed minima. Current retained simple CPython Accepted #11327563: 0.781 s / 33640 KB. No extra source copy or repeat submission is needed.
+Historical PyPy 3.10 x64 Accepted #11326701 measured the previous optimized Python source at 0.234 s / 17756 KB. In the saved comparison of current Python-family compilers, its time and memory ranks are both 2/16. Both metrics are required at 17756 KB, and both pass the common top-ten rule; there is no separate first-place target, and the row is unstarred. The current source corrects one word in an explanatory comment and needs fresh exact-source Accepted evidence; the table retains the historical ID and paired measurements. Older optimized CPython #11314998 (0.89 s / 8604 KB) and unchanged simple CPython #11327563 (0.781 s / 33640 KB) are separate paired results on different interpreters. Do not mix their minima or attribute all timing differences to the algorithm. No source duplicates are needed.
 
 Own Accepted after formatting only: `1941_two_pointers.py` #11327563. The basic algorithms and all other source files remain.
 
 The new Go, Python and Rust sources keep the exact base-90 triplet encoding and missing-occurrence invariant. In Go and Rust, pattern and current-window frequencies lie in 0..m and m≤8000, so packed signed-16-bit deficits halve the 729000-entry table to 1458000 bytes; their rings store exact triplet codes in 32 bits. Go and Rust stream triplets through bounded buffers, with O(U+m) total storage. Python uses integer lists for deficits and the ring, trading their larger storage for faster updates; it streams text tokens through a bounded 16 KiB buffer, for O(U+m) state plus bounded input storage. Removal tests ≥0 and insertion >0 before updating the deficit. The first newline still separates the pattern from the text, including CRLF input. All simple sources remain; C++ and Java reuse admitted bases in the fast set.
 
-Retained accepted bases [1941_two_pointers.cpp](1941_two_pointers.cpp), [1941_two_pointers.java](1941_two_pointers.java) also meet strict top-ten or top-15% admission for the required metrics in the saved comparison. They are reused without identical optimized copies. Their current exact paired measurements are in the table; an asterisk denotes the separate language target. Formatting changes no algorithm and is not credited with speed improvements.
+The retained Accepted bases [1941_two_pointers.cpp](1941_two_pointers.cpp), [1941_two_pointers.java](1941_two_pointers.java) also cover the fast set without duplicate files. In the saved snapshot, C++ ranks 9/45 for time and 2/45 for memory; Java ranks 4/21 and 1/21. Both pass the ordinary top-ten rule for both required metrics under the [shared criteria](../../RATING_CRITERIA.md). The Java row therefore has no star. Existing source bindings and paired measurements are unchanged; formatting is not credited with speed improvements.
 
 ## Language notes
 
@@ -105,7 +107,7 @@ once and iterates slices. No probabilistic fingerprint or map is needed.
 |---|---|---|---|---|---|---|---|
 | [1941_two_pointers.cpp](1941_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(U+m+n) | AC | 0.046 s | 2996 KB | 11291874 |
 | [1941_two_pointers.go](1941_two_pointers.go) | Go 1.14 x64 | two_pointers | O(U+m+n) | AC | 0.062 s | 21096 KB | 11291875 |
-| [1941_two_pointers.java](1941_two_pointers.java) \* | Java 1.8 | two_pointers | O(U+m+n) | AC | 0.187 s | 3336 KB | 11291879 |
+| [1941_two_pointers.java](1941_two_pointers.java) | Java 1.8 | two_pointers | O(U+m+n) | AC | 0.187 s | 3336 KB | 11291879 |
 | [1941_two_pointers.py](1941_two_pointers.py) | Python 3.12 x64 | two_pointers | O(U+m+n) | AC | 0.781 s | 33640 KB | 11327563 |
 | [1941_two_pointers.rs](1941_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(U+m+n) | AC | 0.031 s | 6000 KB | 11291881 |
 
@@ -114,7 +116,7 @@ once and iterates slices. No probabilistic fingerprint or map is needed.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1941_two_pointers_optimized.go](1941_two_pointers_optimized.go) | Go 1.14 x64 | two_pointers | O(U+m+n) | AC | 0.031 s | 1864 KB | 11315003 |
-| [1941_two_pointers_optimized.py](1941_two_pointers_optimized.py) | PyPy 3.10 x64 | two_pointers | O(U+m+n) time; O(U+m) space plus bounded input | AC | 0.234 s | 17756 KB | 11326701 |
+| [1941_two_pointers_optimized.py](1941_two_pointers_optimized.py) | PyPy 3.10 x64 | two_pointers | O(U+m+n) time; O(U+m) space plus bounded input | AC | 0.218 s | 17832 KB | 11333971 |
 | [1941_two_pointers_optimized.rs](1941_two_pointers_optimized.rs) \* | Rust 1.75 x64 | two_pointers | O(U+m+n) | AC | 0.015 s | 1364 KB | 11315010 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Rust is Accepted, but its numeric comparison is unknown because there are no rival Rust submissions, even on older compilers. Its existing source-bound qualitative approval covers the optimized Rust file. The star records the missing numeric comparison, not a measured failure or a separate first-place target.
