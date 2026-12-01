@@ -18,11 +18,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-H and W, then X and Y, then R.
+Five real numbers: H and W on the first line, X and Y on the second, and R on the third. The strict bounds are 0 < H,W < 10000, |X| < W/2, |Y| < W/2 and 0 < R < W/2. The vertical cylindrical hole does not intersect any pyramid edge; thus its base disc lies within one face region. The base is centered at the origin and its sides are parallel to the coordinate axes.
 
 ## Output
 
 The volume.
+
+## Checking
+
+The statement requests accuracy 10⁻³. Repository tests use float:0.001: exactly one finite numeric token, accepted when |actual − expected| ≤ 0.001·max(1, |expected|). Thus the local comparator permits absolute or relative error 10⁻³ and ignores whitespace between tokens; this relative allowance is a local test rule, not a stronger claim about the judge. All programs print five fractional digits.
 
 ## Examples
 
@@ -31,15 +35,15 @@ The volume.
 Input:
 
 ```
-3.0 3.0
--1.00 -0.70
-0.1
+8 10
+3 0
+0.5
 ```
 
 Output:
 
 ```
-8.96858
+264.15339
 ```
 
 ## Solution
@@ -53,11 +57,9 @@ hole removes πR²·H·(1 − max(|X|, |Y|)/(W/2)). `O(1)`.
 
 Pitfalls:
 
-- the numbers may come without a decimal point (test 02);
-- the volume reaches about 3·10¹¹, which double precision still holds
-  to well under 10⁻³ (test 04);
-- C++ has no standard M_PI, and the judge's compiler lacks it, so the
-  C++ solution uses acos(−1).
+- M_PI is not an ISO C++ constant; this simple source obtains π with acos(−1).
+
+The geometry uses O(1) arithmetic operations and O(1) numeric state for five bounded real values. For I input bytes, reading/parsing takes O(I) in the usual numeric-parser model; input text retained by whole-input readers or long-token fallback paths can require O(I) storage. In particular, optimized Go and Rust start with 256-byte buffers but grow storage for longer input; Java retains its current decimal token. These input costs are separate from the constant-size volume formula and bounded five-place output.
 
 ## Optimized solutions
 
@@ -82,6 +84,14 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 `1550_geometry_parsing_optimized.py`. The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
 
 Accepted #11328762 (Python 3.12 x64): **0.062 s / 740 KB**. Archived comparison: `1550_geometry.py` (Python 3.12 x64) — 0.093 s / 444 KB (#11322278).
+
+## Language notes
+
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+
+Every language evaluates the same affine-height integral. Simple sources keep ordinary numeric I/O; distinct versions change input/output buffers or π representation, and the extra Python parsing version flushes before process exit. C++ optimized evaluates in long double; the other implementations use double/float64 or Python float. Decimal parsing preserves signs and fractional inputs. The original Rust fixed-buffer path has a growing fallback, not an unconditional 256-byte input limit. Source-bound table pairs describe observed runs and tradeoffs, not guaranteed timing improvements.
+
+C++, Java, Rust and Python have qualifying exact-source coverage; the faster Python coverage is the parsing variant, while the older distinct Python row retains its missed-target marker. Go has no numeric peer ranking and instead has an individually revalidated source-bound qualitative approval for its optimized program. Its numerical marker remains unresolved; no fictitious rank is assigned.
 
 ## Solutions
 

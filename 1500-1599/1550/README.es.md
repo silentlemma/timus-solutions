@@ -19,11 +19,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-H y W, luego X e Y, luego R.
+Cinco reales: H y W en la primera línea, X e Y en la segunda y R en la tercera. Las cotas estrictas son 0 < H,W < 10000, |X| < W/2, |Y| < W/2 y 0 < R < W/2. El agujero cilíndrico vertical no corta ninguna arista; su disco basal queda en la región de una sola cara. La base está centrada en el origen y sus lados son paralelos a los ejes.
 
 ## Salida
 
 El volumen.
+
+## Evaluación
+
+El enunciado pide precisión 10⁻³. Las pruebas usan float:0.001: exactamente un token numérico finito, aceptado si |actual − expected| ≤ 0.001·max(1, |expected|). El comparador local permite error absoluto o relativo 10⁻³ e ignora separadores blancos; la tolerancia relativa es una regla local, no una afirmación adicional sobre el juez. Todos imprimen cinco decimales.
 
 ## Ejemplos
 
@@ -32,15 +36,15 @@ El volumen.
 Entrada:
 
 ```
-3.0 3.0
--1.00 -0.70
-0.1
+8 10
+3 0
+0.5
 ```
 
 Salida:
 
 ```
-8.96858
+264.15339
 ```
 
 ## Solución
@@ -55,11 +59,9 @@ por el área, así que el agujero quita πR²·H·(1 − max(|X|, |Y|)/(W/2)).
 
 Detalles a tener en cuenta:
 
-- los números pueden venir sin punto decimal (prueba 02);
-- el volumen llega a unos 3·10¹¹, que la doble precisión aún guarda con
-  mucho menos de 10⁻³ de error (prueba 04);
-- C++ no tiene un M_PI estándar, y el compilador del juez no lo tiene,
-  así que la solución en C++ usa acos(−1).
+- M_PI no es una constante de ISO C++; el sencillo obtiene π con acos(−1).
+
+La geometría requiere O(1) operaciones aritméticas y O(1) estado numérico para cinco reales acotados. Con I bytes, leer y analizar cuesta O(I) en el modelo habitual de análisis numérico; retener toda la entrada o activar rutas para tokens largos puede ocupar O(I). Go y Rust optimizados empiezan con búferes de 256 bytes pero amplían memoria para entradas largas; Java retiene el token decimal actual. Son costes separados de la fórmula constante y la salida acotada de cinco decimales.
 
 ## Soluciones optimizadas
 
@@ -84,6 +86,14 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 `1550_geometry_parsing_optimized.py`. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
 
 Accepted #11328762 (Python 3.12 x64): **0.062 s / 740 KB**. Comparación archivada: `1550_geometry.py` (Python 3.12 x64) — 0.093 s / 444 KB (#11322278).
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+
+Todos calculan la misma integral de altura afín. Los sencillos usan I/O numérico habitual; los distintos cambian búferes o representación de π, y el Python parsing adicional vacía salida antes de terminar el proceso. C++ optimizado usa long double; los demás double/float64 o Python float. El análisis conserva signos y fracciones. Rust tiene una ruta ampliable tras su búfer fijo, no un límite incondicional de 256 bytes. Los pares describen ejecuciones y compromisos observados, no aceleraciones garantizadas.
+
+C++, Java, Rust y Python tienen cobertura exacta Accepted que cumple; Python la obtiene del parsing, mientras el optimizado anterior conserva su marca de objetivo incumplido. Go carece de clasificación numérica con rivales y tiene aprobación cualitativa ligada al optimizado, revalidada individualmente. Su marca numérica sigue sin resolver, sin inventar puesto.
 
 ## Soluciones
 
