@@ -99,11 +99,29 @@ in real arithmetic, within the problem's one-point requirement.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Current admission uses the shared [criteria](../../RATING_CRITERIA.md),
+not separate first-place or 30%-improvement rules. The saved snapshot
+is historical; eligible rival times below 0.015 s are excluded rather
+than raised to a floor. Ties share ranks. Below 1024 KB only our time
+is required; otherwise both metrics are required. With 1–10 rivals on
+the exact compiler, the selected min(3, count) reference replaces rank,
+using max(15% time regression, one displayed tick) and 15% for memory.
 
-`1333_geometry_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+Fast C++ passes at time rank 1/70 and fast Java at 2/45, both time only.
+Go has three exact-version rivals: its third reference sets
+`0.093 s / 1311.00 KB`; fast Go `0.015 s / 1116 KB` passes both.
+CPython 3.12 has four rivals: its third reference gives a time-only
+limit of 0.87975 s. Both Python versions pass; the faster 4096-strip
+version has no rating asterisk.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has no eligible rivals even after the same-language fallback:
+numerical qualification is unknown, never automatic first place.
+The current optimized file is present, Accepted #11325547, and has
+an existing statement/source-bound qualitative approval from a
+model-assisted batch with manual exception adjudication. That earlier
+approval remains applicable because its bound sections and hashes
+are unchanged; it is not a new individual manual proof or a numerical
+rank. Its lower memory alone is not a separate admission rule.
 
 ## Optimized solutions
 
@@ -111,12 +129,16 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 Compared with `1333_geometry.rs`: time 0.046 s → 0.031 s; memory 268 KB → 132 KB.
 
-Keep the same midpoint/interval-union algorithm, with S=4096.
+C++/Go/Java/Python keep the midpoint/interval-union algorithm with S=4096.
 The bound becomes `100·20/4096=0.48828125` percentage points, still below
 one. This uniform argument covers clipping, overlaps, narrow discs and
 tangencies; a good random-test result alone would not justify fewer
-strips. Six-decimal percentage output adds at most 0.0000005 point of
-decimal rounding. Use double precision, and compare the squared distance
+strips. C++/Go/Python print six fractional digits, adding at most
+0.0000005 percentage point of decimal rounding; optimized Rust also
+prints six digits on its separate 20000-strip grid. Optimized Java
+uses `System.out.println(double)`, not a fixed six-decimal format;
+its binary-to-decimal rendering introduces no six-digit quantization.
+Use double precision, and compare the squared distance
 before taking a square root; nonpositive radicands contribute nothing.
 
 Square each radius once. C++/Go/Java reuse bounded interval arrays and
@@ -125,13 +147,16 @@ insertion sort, avoiding per-strip allocation/object or reflection costs:
 `O(SN log N)` time, O(N) storage. These are implementation improvements
 of the same algorithm, so `_optimized` is appropriate.
 
-C++ is admitted by its 39.3% memory reduction; its 0.031→0.015 s change
-is one timer tick and is not reliable speed evidence. Go saves 67.4%
-time/81.2% memory, Java 50.3%/90.9%. Python saves 30.1% time (0.156→0.109 s)
-but uses 11.9% MORE memory (504→564 KB); it is admitted by time only and
-keeps a rating asterisk. Rust's candidate has unchanged time and only
-1.5% less memory (268→264 KB), so it is not added. The original Rust
-already satisfies formal coverage in an empty competitor sample.
+Historical paired gains remain useful descriptions: C++ uses 39.3%
+less memory; its 0.031→0.015 s is one displayed tick, not portable
+speed evidence. Go saves 67.4% time/81.2% memory, Java 50.3%/90.9%.
+Python saves 30.1% time (0.156→0.109 s) while using 11.9% MORE memory
+(504→564 KB). Current admission follows the references above, not
+these reduction percentages. An earlier rejected Rust trial kept its
+time and saved only 1.5% memory (268→264 KB); that trial is historical,
+not the current optimized source. The stored Rust #11325547 instead
+has its own paired `0.031 s / 132 KB`, versus base `0.046 s / 268 KB`.
+All meaningful simple files and their own measurements remain.
 
 ## Solutions
 
@@ -155,4 +180,4 @@ already satisfies formal coverage in an empty competitor sample.
 | [1333_geometry_optimized.py](1333_geometry_optimized.py) | Python 3.12 x64 | geometry | O(SN log N), S=4096 | AC | 0.109 s | 564 KB | 11308516 |
 | [1333_geometry_optimized.rs](1333_geometry_optimized.rs) \* | Rust 1.75 x64 | geometry | O(S(1+B²)+I) time; O(B+T) space | AC | 0.031 s | 132 KB | 11325547 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* No eligible Rust rival establishes a numerical target. The existing bound qualitative approval remains applicable; this marker denotes unknown numerical comparison, not a measured failure.
