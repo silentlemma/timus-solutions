@@ -4,15 +4,22 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 )
+
+func number(in *bufio.Reader) int {
+	var token string
+	fmt.Fscan(in, &token)
+	value, _ := strconv.Atoi(token)
+	return value
+}
 
 func main() {
 	in := bufio.NewReader(os.Stdin)
-	var n int
-	fmt.Fscan(in, &n)
+	n := number(in)
 	a := make([]int, n)
 	for i := range a {
-		fmt.Fscan(in, &a[i])
+		a[i] = number(in)
 	}
 	// try every section as the middle of the three
 	best, middle := 0, 0

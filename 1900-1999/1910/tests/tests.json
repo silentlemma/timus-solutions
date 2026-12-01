@@ -4,7 +4,7 @@
   "cases": [
     {
       "name": "01",
-      "note": "statement sample",
+      "note": "own seven values: sums13,19,21,26,18; maximum middle5",
       "example": true
     },
     {
@@ -98,6 +98,10 @@
       "name": "only",
       "note": "generated only",
       "generator": "191008 8"
+    },
+    {
+      "name": "15",
+      "note": "zero-padded decimal8/9/10; firstcountstraddles1024-byteJavainputboundary"
     }
   ]
 }
