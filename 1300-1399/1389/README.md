@@ -17,11 +17,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N and M = N − 1, then the M roads as pairs of cities.
+2 ≤ N ≤ 100000, M=N−1. The next M lines give road endpoints a,b in 1..N. Roads are undirected and form a connected tree.
 
 ## Output
 
 The number K of closed roads, then the K roads written as in the input.
+
+## Checking
+
+The semantic repository checker reads K and exactly 2K endpoint tokens. K must equal the expected maximum matching size; every selected road must retain its input orientation, appear in increasing input order, and share no city with another selected road. Other maximum matchings satisfying those conventions are accepted; whitespace differences do not matter.
 
 ## Examples
 
@@ -30,18 +34,21 @@ The number K of closed roads, then the K roads written as in the input.
 Input:
 
 ```
-4 3
-1 2
-2 3
-3 4
+6 5
+3 1
+1 4
+4 2
+4 5
+5 6
 ```
 
 Output:
 
 ```
-2
-1 2
-3 4
+3
+3 1
+4 2
+5 6
 ```
 
 ## Solution
@@ -74,9 +81,17 @@ C++/Go/Rust keep reverse-BFS leaf matching: a free deepest vertex can safely mat
 
 The accepted Rust 1.75 x64 run takes 0.078 s versus 0.031 s for the base and uses 2 768 KB versus 16272 KB.
 
-The accepted base implementations [1389_dp.java](1389_dp.java), [1389_dp.py](1389_dp.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Java reuses its base with both ranks 1/12. Python also reuses its base, under a different rule: six exact CPython rivals select the third reference with limits 0.62790 s / 53580.80 KB. Accepted #11285897, 0.343 s / 49940 KB, requires and passes both metrics, so its stale star is removed. Shared [criteria](../../RATING_CRITERIA.md) exclude memory only strictly below 1024 KB; exactly 1024 KB requires both. Rival times below 0.015 s are excluded and only our time is floored. C++ fast passes both ranks 1/50; Go base/fast pass their one older-compiler same-language rival. Meaningful simple versions remain without identical copies.
+
+## Language notes
+
+Java uses StreamTokenizer and a flat CSR-style road-index array; Python and simple Rust retain full input and formatted output. Optimized Rust instead uses C-entry character I/O and flat uint32 edge arrays, preserving input orientation by paired directed-edge indices.
+
+Rust has no eligible rival records, so numerical ranking is unknown, not a measured failure; retain the optimized Rust star for that unknown status. The previous model-assisted batch review was bound to simple `1389_dp.rs`, not `1389_dp_optimized.rs`.
 
 ## Solutions
+
+The earlier qualitative approval of `1389_dp.rs` has been individually revalidated against `1389_dp_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -85,7 +100,7 @@ The accepted base implementations [1389_dp.java](1389_dp.java), [1389_dp.py](138
 | [1389_dp.cpp](1389_dp.cpp) | G++ 13.2 x64 | dp | O(N) | AC | 0.156 s | 6968 KB | 11285891 |
 | [1389_dp.go](1389_dp.go) | Go 1.14 x64 | dp | O(N) | AC | 0.078 s | 16820 KB | 11285893 |
 | [1389_dp.java](1389_dp.java) | Java 1.8 | dp | O(N) | AC | 0.125 s | 7304 KB | 11285902 |
-| [1389_dp.py](1389_dp.py) \* | Python 3.12 x64 | dp | O(N) | AC | 0.343 s | 49940 KB | 11285897 |
+| [1389_dp.py](1389_dp.py) | Python 3.12 x64 | dp | O(N) | AC | 0.343 s | 49940 KB | 11285897 |
 | [1389_dp.rs](1389_dp.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.031 s | 16272 KB | 11285909 |
 
 ### Optimized
@@ -96,4 +111,4 @@ The accepted base implementations [1389_dp.java](1389_dp.java), [1389_dp.py](138
 | [1389_dp_optimized.go](1389_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.046 s | 3948 KB | 11315793 |
 | [1389_dp_optimized.rs](1389_dp_optimized.rs) \* | Rust 1.75 x64 | dp | O(N) | AC | 0.078 s | 2768 KB | 11315796 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; numerical ranking of optimized Rust is unknown because no eligible rival records exist. This is not a measured rating failure; the old simple-Rust review requires renewed statement binding.
