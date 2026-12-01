@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1229_constructive.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "two rows of flat bricks" },
+    { "name": "01", "example": true, "note": "own mixed vertical and horizontal four-row layer" },
     { "name": "02", "note": "the smallest field, standing bricks" },
     { "name": "03", "note": "the smallest field, flat bricks" },
     { "name": "gen1", "generator": "1 100 100 200000", "note": "the largest field, bricks flipped many times" },

@@ -19,17 +19,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y `M`, y luego `N` filas de `M` números: la primera capa.
+Enteros pares `2 ≤ N,M ≤ 100`, seguidos de N filas de M enteros que describen una primera capa válida. Cada ladrillo tiene una etiqueta distinta en `1..N*M/2`, escrita en sus dos casillas que comparten un lado. Los números se separan por uno o más espacios.
 
 ## Salida
 
-`N` filas de `M` números que describen la segunda capa, o `-1`.
+Imprima N filas de M etiquetas enteras en `1..N*M/2`, cada una en exactamente dos casillas que comparten lado. Ningún par puede coincidir con un ladrillo de la primera capa. Si no existe, imprima `-1`; la construcción demuestra que siempre existe en este dominio.
 
 ## Evaluación
 
-Sirven muchas segundas capas, así que se acepta cualquiera en la que cada
-número marque exactamente dos casillas vecinas y ningún ladrillo ocupe
-las mismas dos casillas que un ladrillo de la primera capa.
+`tests/tests.json` usa `checker`, no comparación con una única disposición guardada. Analiza exactamente N*M tokens enteros y comprueba rango `1..N*M/2`, dos casillas adyacentes por lado por etiqueta y ausencia de pares de la primera capa. Ignora el diseño de blancos, por lo que no exige filas localmente; las soluciones sí imprimen N filas. Rechaza `-1` porque siempre existe una capa. El antiguo caso 2×2 con etiquetas 7 y 3 era inválido y ahora usa 2 y 1.
 
 ## Ejemplos
 
@@ -38,16 +36,20 @@ las mismas dos casillas que un ladrillo de la primera capa.
 Entrada:
 
 ```
-2 4
-1 1 2 2
-3 3 4 4
+4 2
+1 2
+1 2
+3 3
+4 4
 ```
 
 Salida:
 
 ```
-2 1 1 4
-2 3 3 4
+1 1
+2 2
+3 4
+3 4
 ```
 
 ## Solución
@@ -72,15 +74,15 @@ Detalles a tener en cuenta:
 - la numeración de la segunda capa es libre; basta con numerar bloque a
   bloque.
 
-Cada salida se comprobó con el verificador, y las de una solución escrita
-aparte también lo pasan, en 100 primeras capas aleatorias obtenidas
-girando pares de ladrillos.
+El conjunto actual cubre capas horizontales, verticales, escalonadas y con ladrillos que cruzan bloques. La geometría se comprueba independientemente y con el verificador del repositorio; las respuestas guardadas son solo ejemplos de disposiciones válidas.
+
+Todas las versiones sencillas guardan ambas matrices N×M, O(NM) entradas enteras; C++/Go añaden búferes acotados. Python retiene además los tokens de entrada y construye la salida unida; Rust conserva la entrada completa y filas formateadas; Java acumula toda la salida en StringBuilder. Con I bytes de entrada y R caracteres de salida: O(NM+I+R) para Python/Rust y O(NM+R+B) para Java, con búfer B. Las etiquetas no superan 5000 y su anchura está acotada: O(NM) en el dominio dado. Tiempo O(NM), incluida E/S de anchura acotada; solo escribir exige Ω(NM).
 
 ## Soluciones optimizadas
 
-Go y Rust leen dos filas a la vez y guardan una bandera de orientación por bloque de 2 × 2. Si alguna fila contiene un ladrillo horizontal de la primera capa, los dos nuevos se colocan verticales. En caso contrario se colocan horizontales. Las dos filas de salida se generan directamente a partir de las banderas y los números de bloque. Go sustituye Scanner, las conversiones de cadenas y el writer por búferes fijos de entrada y salida de 1 KiB y conversión decimal directa. El espacio auxiliar es O(M).
+Go y Rust consumen dos filas, guardan una bandera por bloque alineado 2×2 y generan directamente dos filas de salida. Si alguna fila contiene un ladrillo horizontal dentro del bloque, ambos nuevos van verticales; en otro caso horizontales. Diseño en flujo O(M+B) con búferes B, aunque realmente se reserva un array fijo de 50 banderas incluso con M menor. Go reserva además entrada/salida de 1024 bytes cada una y cuatro dígitos; Rust usa stdin bloqueado y con búfer y BufWriter. Ninguna versión rápida guarda una matriz completa ni toda la salida.
 
-Las implementaciones base aceptadas [1229_constructive.cpp](1229_constructive.cpp), [1229_constructive.java](1229_constructive.java), [1229_constructive.py](1229_constructive.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La auditoría en caché ligada a los fuentes confirma las siete versiones según los [criterios compartidos](../../RATING_CRITERIA.md). C++ sencillo 296 KB y Java 960 KB solo exigen tiempo y pasan la regla ordinaria de puestos. Python sencillo 1384 KB exige ambas métricas y la tercera referencia entre tres rivales del compilador exacto. Ambos Go usan su único rival del compilador: sencillo 1304 KB exige ambas, rápido 800 KB solo tiempo. Ambos Rust exigen solo tiempo frente al único rival exacto; se conserva 0.001 s bruto y se aplica suelo 0.015 s al comparar. Las bases C++/Java/Python ya cubren el conjunto rápido sin duplicados. No se exige universalmente ambas clasificaciones ni primer puesto separado o mejora del 30%.
 
 ## Notas por lenguaje
 

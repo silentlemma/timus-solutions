@@ -18,17 +18,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N` and `M`, then `N` rows of `M` numbers: the first layer.
+Even integers `2 ≤ N,M ≤ 100`, then N rows of M integers describing a valid first layer. Each brick has a distinct label in `1..N*M/2`, written in both of its edge-adjacent cells. Numbers are separated by one or more spaces.
 
 ## Output
 
-`N` rows of `M` numbers describing the second layer, or `-1`.
+Print N rows of M integer labels in `1..N*M/2` for a second layer, each label occupying exactly two edge-adjacent cells. No pair may coincide with a first-layer brick. Print `-1` if no layer exists; the construction below proves one always exists for this input domain.
 
 ## Checking
 
-Many second layers work, so any is accepted if every number marks
-exactly two neighbouring cells and no brick covers the same two cells as
-a brick of the first layer.
+`tests/tests.json` uses `checker`, not comparison with one stored arrangement. The checker parses exactly N*M integer tokens, checks the label range `1..N*M/2`, two edge-adjacent cells per label and absence of first-layer pairs. It ignores whitespace layout, so row formatting is not enforced locally; solutions still print N rows. `-1` fails because a layer always exists. The former 2×2 test with labels 7 and 3 was outside the input domain and now uses the valid labels 2 and 1.
 
 ## Examples
 
@@ -37,16 +35,20 @@ a brick of the first layer.
 Input:
 
 ```
-2 4
-1 1 2 2
-3 3 4 4
+4 2
+1 2
+1 2
+3 3
+4 4
 ```
 
 Output:
 
 ```
-2 1 1 4
-2 3 3 4
+1 1
+2 2
+3 4
+3 4
 ```
 
 ## Solution
@@ -69,15 +71,15 @@ Pitfalls:
 - the numbering of the second layer is free; numbering block by block is
   enough.
 
-Every output was checked by the checker, and the outputs of a separately
-written solution pass it too, on 100 random first layers made by flipping
-pairs of bricks.
+The current test suite covers horizontal, vertical, staggered and cross-block first layers. Output geometry is checked independently as well as by the repository checker; stored expected arrangements are only examples of valid answers.
+
+All simple implementations store both N×M grids, O(NM) integer entries; C++/Go add bounded I/O buffers. Python also retains the split input tokens and builds the joined output; Rust retains the whole input and formatted rows; Java accumulates the whole output in a StringBuilder. Counting I input bytes and R output characters gives O(NM+I+R) storage for Python/Rust and O(NM+R+B) for Java with I/O buffer B. Labels are bounded by 5000, so their width is bounded and these simplify to O(NM) for the stated domain. Time is O(NM), including bounded-width input/output, and writing the answer alone requires Ω(NM).
 
 ## Optimized solutions
 
-Go and Rust read two rows at a time and keep one orientation flag per 2 × 2 block. A horizontal first-layer brick in either row makes both new bricks vertical. Otherwise both are horizontal. The two output rows are generated directly from those flags and block numbers. Go replaces the scanner, string conversions and buffered writer with fixed 1 KiB input and output buffers and direct decimal parsing/formatting. Auxiliary space is O(M).
+Go and Rust consume two rows at a time, retain one orientation flag per aligned 2×2 block and generate the two output rows directly. If either input row contains a horizontal brick inside the block, both output bricks stand; otherwise both lie flat. This is an O(M+B) streaming design with I/O buffer space B, but the actual implementations reserve a fixed 50-flag array even for smaller M. Go also reserves fixed 1024-byte input/output arrays and four decimal digits; Rust uses locked buffered standard input and BufWriter. Neither fast version stores a whole grid or whole output.
 
-The accepted base implementations [1229_constructive.cpp](1229_constructive.cpp), [1229_constructive.java](1229_constructive.java), [1229_constructive.py](1229_constructive.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The source-bound cached audit qualifies all seven versions under the shared [rating criteria](../../RATING_CRITERIA.md). Simple C++ 296 KB and Java 960 KB require time only and satisfy the ordinary ranking rule. Simple Python 1384 KB requires both metrics and uses the third reference among three exact-compiler peers. Both Go versions use their sole exact-compiler reference: simple Go 1304 KB requires both metrics, fast Go 800 KB only time. Both Rust versions require time only against their sole exact-compiler reference; raw 0.001 s is preserved, with comparison time floored to 0.015 s. Thus the C++/Java/Python bases already cover their fast sets without duplicate files. No blanket requirement to pass both rankings, separate first-place rule or 30% gain applies.
 
 ## Language notes
 
