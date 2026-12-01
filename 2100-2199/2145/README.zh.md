@@ -2,7 +2,7 @@
 
 [Timus 2145](https://acm.timus.ru/problem.aspx?space=1&num=2145) · 难度 375 · combinatorics, sorting
 
-原题作者 Valentin Zuev，出自 2019 年乌拉尔中学生程序设计竞赛。
+原题作者 Valentin Zuev，出自 2019 年乌拉尔团队程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
@@ -12,11 +12,15 @@ n 名学生的知识水平为 aᵢ，n 道题的难度为 bⱼ；当 aᵢ ≥ b�
 
 ## 输入
 
-n（1 ≤ n ≤ 10⁵），数值 aᵢ，数值 bⱼ，都在 0 到 10⁹ 之间，以及 p（1 ≤ p ≤ 10⁹）。
+恰好四行：整数n（1≤n≤100000）；n个整数知识值aᵢ；n个整数难度bⱼ；整数p。每个aᵢ,bⱼ在0..10⁹，1≤p≤10⁹。即使数值相同，学生和题目仍各自不同；统计双射，不仅是难度值的分配。
 
 ## 输出
 
 方式数对 p 取模。
+
+## 评测方式
+
+本地精确检查对完整字符串rstrip()后比较，只忽略整个输出末尾空白。开头/内部空白、正号、十进制前导零、小数记法和额外词元有区别。输出一个整数0≤答案<p，p=1时也为0。无浮点容差。
 
 ## 样例
 
@@ -25,10 +29,10 @@ n（1 ≤ n ≤ 10⁵），数值 aᵢ，数值 bⱼ，都在 0 到 10⁹ 之间
 输入：
 
 ```
-3
-1 2 3
-1 2 3
-100
+2
+0 5
+5 0
+7
 ```
 
 输出：
@@ -43,9 +47,9 @@ n（1 ≤ n ≤ 10⁵），数值 aᵢ，数值 bⱼ，都在 0 到 10⁹ 之间
 
 ```
 3
-3 3 3
-1 1 1
-100
+4 4 4
+0 2 4
+10
 ```
 
 输出：
@@ -58,23 +62,29 @@ n（1 ≤ n ≤ 10⁵），数值 aᵢ，数值 bⱼ，都在 0 到 10⁹ 之间
 
 把学生按知识水平排序，从最弱的学生开始分题。设 cᵢ 为第 i 名学生（从 0 开始计数）能解的题数。更弱的学生能解的题，第 i 名学生也都能解，而 i 名更弱的学生已经从第 i 名学生的 cᵢ 道题中拿走了 i 道不同的题。不论他们拿走了哪些，第 i 名学生恰好有 cᵢ − i 种选择，所以答案是各个 cᵢ − i 的乘积。一旦某个因子为 0，乘积就一直是 0。
 
-两个数组都排序后，cᵢ 随 i 增大，用一个指针扫描题目即可得到全部 cᵢ。每一步都对 p 取模，1 % p 处理了 p = 1 的情况。工作量 O(n log n)。
+自编样例1只有一个双射：知识0的学生只能取难度0，知识5再取难度5。样例2三个不同学生均能解三道不同题，即使知识相等，仍有3!=6模10种。
 
-第二个样例中每名学生都能解每道题，乘积为 3 · 2 · 1 = 6。
+cᵢ−i第一次不为正时先到0，因为cᵢ不降、i每次加1。因此继续计算的基础版遇到负因子之前ways早已为0，之后仍为0，不是在计负选择数。所有因子为正时，嵌套可解集合保证每个部分分配均有该数量的扩展。无须除法、p为质数或阶乘逆元。合数p可使存在方案时余数也为0，后续乘法仍为0。
+
+令I为输入字节。七个源码完整最坏时间O(I+n*log(n+1))。Java8对原始long[]两次Arrays.sort，固定JDK双轴快排递归无heap/depth回退，所以表中采用保守最坏上界O(I+n²)，不声称当前测试达到此界。排序后扫描线性。原生基础数组含排序栈/辅助空间O(n)；Python保留全部词元、两个排序整数数组和临时切片/列表，固定整数范围下峰值O(I+n)。Rust保留完整String和两向量，也是O(I+n)。优化Python的map/islice免去基础版显式切片列表，但活跃迭代器仍保留完整split输入词元，O(I+n)，并非流式O(n)。C++/Go事件缓冲另计如下。
+
+值≤10⁹编码事件≤2000000001，适合32位；事件数≤2n≤200000。取模累加器绝对值<p、选择因子绝对值≤n，乘积绝对值<10¹⁴适合有符号64位；无符号事件版用uint64。Java StreamTokenizer先精确表示每个≤10⁹词元再做long运算。八个源码、全部注释和五个简单实现不变。
 
 ## 优化解法
 
-C++ 和 Go 把题目与学生编码在同一个 32 位事件数组里。最低位区分类型，相同数值下题目先于学生。排序后，题目事件增加可选题目数；学生事件先用该数乘入答案，再消耗一个选择。乘积与扫描两个数组相同。
+优化C++/Go将题目记为2b、学生为2a+1，存入一个2n个uint32事件数组，替代两个n元素64位数组。同值时题目先出现，实现b≤a。题目增加free；学生乘入free后检查ways==0并在free--前退出，因此无可选项或p=1时不会无符号下溢。合数p下模零提前退出也正确。
 
-已通过评测的基础实现 [2145_combinatorics_sorting.java](2145_combinatorics_sorting.java), [2145_combinatorics_sorting.py](2145_combinatorics_sorting.py), [2145_combinatorics_sorting.rs](2145_combinatorics_sorting.rs) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+C++用实际16384字节fread补充缓冲解析替换scanf；Go用4096字节固定缓冲bufio.Scanner/ScanWords和直接十进制转换替代Fscan，以sort.Sort排序uint32事件，输出缓冲16字节。事件载荷8n字节，基础两数组16n，另加缓冲及排序栈。配对观测：C++#11328344为0.218秒/1740KB →#11310444为0.031秒/924KB；Go#11294962为0.203秒/5672KB →#11310447为0.078秒/1740KB。这些是保存运行，不是普遍时间保证。
 
-### 新的已通过版本
+优化Python#11328662仍是双数组，不是事件法。用共享map迭代器上的islice构造排序数组，积模p为0时停止。main打印后，独立guard在os._exit(0)前刷新stdout和stderr两个流。它改变进程清理，不改变数学复杂度。配对为基础#11328346、0.218秒/21620KB →优化0.203秒/20168KB；简单版保留。Java/Rust使用清晰双数组基础版，不要求复制或另建优化文件。
 
-以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
+## 各语言说明
 
-`2145_combinatorics_sorting_optimized.py`. 直接从输入的对应片段构建两个排序数组；匹配数模 p 变成零后立即停止，因为后续乘法不能改变零。 独立程序先刷新两个输出流，再调用 os._exit(0)，在完整答案写出后跳过解释器清理。这只改变进程结束方式，不改变数学算法；简单版本仍保留。
+统一[评级规则](../../RATING_CRITERIA.md)：普通前10或前15%适用所有族，并列共享名次，百分比向上取整。精确编译器有1–10条他人提交时，第1/2/3条参考值加15%且至少一个显示刻度替代名次。我们的内存<1024KB仅比较时间，否则两项都须通过。选择样本前排除本作者及快于0.015秒的他人记录，仅对我们更快时间设下限。无额外首名、30%改善或ID/日期准入规则。
 
-Accepted #11328662 (Python 3.12 x64): **0.203 s / 20168 KB**. 历史对照: `2145_combinatorics_sorting.py` (Python 3.12 x64) — 0.218 s / 21620 KB (#11328346).
+C++优化924KB时间1/62通过；基础1740KB时间48/62、内存24/62保留教学。Go恰有3条1.14对手，第3条#10061216为1.812秒/9116KB，上限2.08380秒/10483.40KB；基础0.203秒/5672KB与优化0.078秒/1740KB均两项通过。Java恰有9条1.8对手，第3条#8715571为0.187秒/1900KB，上限0.21505秒/2185.00KB；基础0.156秒/2112KB两项通过，并非靠普通名次。
+
+Python在17条当前语言族记录中恰有10条CPython3.12对手。第3条#11122468为0.187秒/24744KB，上限0.21505秒/28455.60KB替代名次，即使基础两项均9/18也一样。基础0.218秒时间失败，21620KB内存通过；优化0.203秒/20168KB两项通过。删除原先笼统称基础Python覆盖的说法。Rust恰有3条1.75对手，第3条#11232399为0.046秒/7528KB，上限0.062秒/8657.20KB，基础0.046秒/6260KB两项通过。Go/Java/Rust基础已覆盖快速集合，不复制；C++/Python有不同达标优化版。Accepted-ID、编译器、配对时间/内存不变，无星号或人工审核变化。
 
 ## 解答
 
@@ -82,16 +92,16 @@ Accepted #11328662 (Python 3.12 x64): **0.203 s / 20168 KB**. 历史对照: `214
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2145_combinatorics_sorting.cpp](2145_combinatorics_sorting.cpp) | G++ 13.2 x64 | combinatorics, sorting | O(n log n) | AC | 0.218 s | 1740 KB | 11328344 |
-| [2145_combinatorics_sorting.go](2145_combinatorics_sorting.go) | Go 1.14 x64 | combinatorics, sorting | O(n log n) | AC | 0.203 s | 5672 KB | 11294962 |
-| [2145_combinatorics_sorting.java](2145_combinatorics_sorting.java) | Java 1.8 | combinatorics, sorting | O(n log n) | AC | 0.156 s | 2112 KB | 11328345 |
-| [2145_combinatorics_sorting.py](2145_combinatorics_sorting.py) | Python 3.12 x64 | combinatorics, sorting | O(n log n) | AC | 0.218 s | 21620 KB | 11328346 |
-| [2145_combinatorics_sorting.rs](2145_combinatorics_sorting.rs) | Rust 1.75 x64 | combinatorics, sorting | O(n log n) | AC | 0.046 s | 6260 KB | 11328347 |
+| [2145_combinatorics_sorting.cpp](2145_combinatorics_sorting.cpp) | G++ 13.2 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.218 s | 1740 KB | 11328344 |
+| [2145_combinatorics_sorting.go](2145_combinatorics_sorting.go) | Go 1.14 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.203 s | 5672 KB | 11294962 |
+| [2145_combinatorics_sorting.java](2145_combinatorics_sorting.java) | Java 1.8 | combinatorics, sorting | O(I+n²) | AC | 0.156 s | 2112 KB | 11328345 |
+| [2145_combinatorics_sorting.py](2145_combinatorics_sorting.py) | Python 3.12 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.218 s | 21620 KB | 11328346 |
+| [2145_combinatorics_sorting.rs](2145_combinatorics_sorting.rs) | Rust 1.75 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.046 s | 6260 KB | 11328347 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2145_combinatorics_sorting_optimized.cpp](2145_combinatorics_sorting_optimized.cpp) | G++ 13.2 x64 | combinatorics, sorting | O(n log n) | AC | 0.031 s | 924 KB | 11310444 |
-| [2145_combinatorics_sorting_optimized.go](2145_combinatorics_sorting_optimized.go) | Go 1.14 x64 | combinatorics, sorting | O(n log n) | AC | 0.078 s | 1740 KB | 11310447 |
-| [2145_combinatorics_sorting_optimized.py](2145_combinatorics_sorting_optimized.py) | Python 3.12 x64 | combinatorics, sorting | O(n log n) | AC | 0.203 s | 20168 KB | 11328662 |
+| [2145_combinatorics_sorting_optimized.cpp](2145_combinatorics_sorting_optimized.cpp) | G++ 13.2 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.031 s | 924 KB | 11310444 |
+| [2145_combinatorics_sorting_optimized.go](2145_combinatorics_sorting_optimized.go) | Go 1.14 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.078 s | 1740 KB | 11310447 |
+| [2145_combinatorics_sorting_optimized.py](2145_combinatorics_sorting_optimized.py) | Python 3.12 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.203 s | 20168 KB | 11328662 |
