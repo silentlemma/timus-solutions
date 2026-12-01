@@ -16,8 +16,7 @@ encuentros. Los límites son 1 segundo y 64 MB.
 
 ## Entrada
 
-L ≤ 10⁹, T ≤ 10⁶, v_A, v_B ≤ 10³ y después n ≤ 10⁵ paradas: quién,
-inicio y duración; dos paradas de un mismo niño se intersecan a lo sumo en un punto.
+Primera línea: cuatro enteros L,T,v_A,v_B, longitud, duración y velocidades al moverse.1 ≤ L ≤ 10^9,1 ≤ T ≤ 10^6,1 ≤ v_A,v_B ≤ 1000. Segunda línea entero n,0 ≤ n ≤ 100000. Luego n líneas type,start,duration:type 1 Alice/type 2 Bob;0 ≤ start,duration ≤ T y start+duration ≤ T. Orden no decreciente por start. Dos intervalos cerrados del mismo ciclista se cruzan como máximo en un punto: duraciones positivas pueden tocarse sin solaparse. Paradas cero válidas incluso dentro de otra; ambos pueden parar simultáneamente.
 
 ## Salida
 
@@ -25,7 +24,7 @@ El número de encuentros.
 
 ## Evaluación
 
-Comparar un token entero exacto, ignorando espacios de formato. El nuevo código Python exacto pasó 13 pruebas del repositorio con PyPy 3.10. Las otras variantes conservan sus propias pruebas de destino y Accepted exactos. La salida se compara según el verificador del problema.
+Comparación local exacta: run_tests.same compara textos COMPLETOS real/esperado tras rstrip(). Solo ignora blanco final de toda la salida. Espacios iniciales/interiores, signo más, ceros iniciales y salida extra importan. Un entero no negativo, sin tolerancia flotante; salto final opcional. Prueba anterior PyPy registró13 casos: conteo histórico, no ejecución nueva. Cada fuente conserva Accepted exacto propio.
 
 ## Ejemplos
 
@@ -34,11 +33,12 @@ Comparar un token entero exacto, ignorando espacios de formato. El nuevo código
 Entrada:
 
 ```
-10 10 2 1
-3
-1 1 1
-1 2 2
-2 2 1
+8 9 3 1
+4
+1 1 2
+1 3 2
+2 4 1
+1 9 0
 ```
 
 Salida:
@@ -58,8 +58,9 @@ no cuenta. Dos paradas de un niño se intersecan a lo sumo en un punto, así que
 T menos la suma de sus paradas, y la respuesta es
 ⌊(v_A · ride_A + v_B · ride_B) / L⌋, con enteros de 64 bits (precisión arbitraria en Python).
 
-En el ejemplo Alice rueda 7 segundos y Bob 9, juntos 2 · 7 + 9 = 23
-metros en un camino de 10: dos encuentros.
+Ejemplo propio:Alice descansa 4 y rueda 5;Bob descansa 1 y rueda 8. Recorrido combinado 3*5+1*8=23 con longitud 8 da dos encuentros, en 21/4 y 29/4 segundos. Dos paradas Alice se tocan; parada cero enT=9 no cambia nada.
+
+Sea n número de paradas,I bytes de entrada y W línea más larga. Incluso n=0 procesa cabecera: O(I+n+1) tiempo, O(n+1) con campos canónicos acotados; no existe K indefinida. Estado numérico O(1). Python sencillo lee/divide toda entrada y materializa 3*n enteros restantes, espacio O(I+n). Rust sencillo guarda todo String y parsea perezoso,O(I). C++/Go sencillo/Java y Go/Rust rápidos usan búferes acotados O(1) para tokens canónicos. Python rápido usa readline por parada, temporal O(W), constante para líneas canónicas acotadas. Cabecera≤29 bytes LF/parada≤16; cota conservadora total 1600036 LF o 1700038 CRLF,no se afirma coexistencia de todas las líneas máximas bajo no-solapamiento. Cada descanso≤T, recorrido/resultado en[0,2000000000]; signed 64 seguro. Java StreamTokenizer convierte enteros de entrada≤10^9 desde double exactamente antes de aritmética long. Python exacto y aquí acotado. Salida≤10 dígitos más salto opcional.
 
 ## Soluciones optimizadas
 
@@ -77,11 +78,11 @@ La distancia relativa es monótona: (speedA+speedB)*T menos speed*duration de ca
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+[Criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% ordinario, empates comparten puesto y porcentaje redondea arriba.1–10 rivales del compilador EXACTO SUSTITUYEN puestos por referencia 1/2/3,margen 15% y mínimo un tic. Nuestra memoria<1024 KB exime memoria; si no, ambas. Excluir autor propio y tiempos externos bajo 0.015 s ANTES de cohorte; elevar solo nuestros inferiores al mínimo. Sin primer puesto separado, alternativa mejora 30% ni corteID/fecha. Pares históricos y bases conservados, incluso variantes optimizadas más lentas.
 
-`2105_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+Caché:C++tiempo 1/63 con 136 KB pasa sin memoria;Java tiempo 6/38 con 388 KB pasa sin memoria. CPython base tiempo 1/135 con 440 KB pasa;PyPy rápido tiempo 125/135 con 264 KB FALLA tiempo, conserva estrella. Ambos intérpretes exactos tienen más de 10 rivales, ranking ordinario actual del lenguaje. Go sin rivales exactos 1.14/actuales pero con UNO antiguo Go 1.3: fallback explícito todas versiones, puestos ordinarios NO excepción escasa exacta. Base tiempo 1/2 y memoria 2/2 pasan AMBAS top 10 con 1084 KB;rápido tiempo 2/2 con 284 KB pasa SOLO TIEMPO. Rust CERO rivales incluso fallback:rango numérico DESCONOCIDO. Base intacta aprobada individualmente frente a C++ Accepted intacto, no por mejora 30%. Rápido Rust distinto conserva marcador desconocido, no fallo medido.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Go rápido usa syscall.Read/Write con 256 entrada/64 salida/20 dígitos. Rust rápido usa C ABI getchar/putchar y 20 dígitos; retornar de main permite vaciado normal C. Solo probada salida válida, sin prometer recuperación arbitraria I/O. Go reintenta EINTR y avanza escrituras parciales por inspección, sin inyección de fallos. Ambos leen cada triple aunque descartan start. Python rápido lee cuatro campos primera línea,n segunda y n triples, sin salto final obligatorio. Viejos controles Linux/Windows son históricos; nuevos locales usan toolchains fijados. Cambios Input/Checking requieren renovar revisión Rust, bytes y pares Accepted intactos.
 
 ## Soluciones
 
@@ -89,18 +90,18 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2105_math.cpp](2105_math.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.015 s | 136 KB | 11294747 |
-| [2105_math.go](2105_math.go) | Go 1.14 x64 | math | O(n) | AC | 0.015 s | 1084 KB | 11294750 |
-| [2105_math.java](2105_math.java) | Java 1.8 | math | O(n) | AC | 0.093 s | 388 KB | 11309241 |
-| [2105_math.py](2105_math.py) | Python 3.12 x64 | math | O(n) | AC | 0.062 s | 440 KB | 11294751 |
-| [2105_math.rs](2105_math.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.015 s | 196 KB | 11309404 |
+| [2105_math.cpp](2105_math.cpp) | G++ 13.2 x64 | math | O(I+n+1) time; O(1) space | AC | 0.015 s | 136 KB | 11294747 |
+| [2105_math.go](2105_math.go) | Go 1.14 x64 | math | O(I+n+1) time; O(1) space | AC | 0.015 s | 1084 KB | 11294750 |
+| [2105_math.java](2105_math.java) | Java 1.8 | math | O(I+n+1) time; O(1) space | AC | 0.093 s | 388 KB | 11309241 |
+| [2105_math.py](2105_math.py) | Python 3.12 x64 | math | O(I+n+1) time; O(I+n) space | AC | 0.062 s | 440 KB | 11294751 |
+| [2105_math.rs](2105_math.rs) | Rust 1.75 x64 | math | O(I+n+1) time; O(I) space | AC | 0.015 s | 196 KB | 11309404 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2105_math_optimized.py](2105_math_optimized.py) \* | PyPy 3.10 x64 | math | O(K) | AC | 0.125 s | 264 KB | 11309678 |
-| [2105_math_optimized.rs](2105_math_optimized.rs) \* | Rust 1.75 x64 | math | O(n) time; O(1) space | AC | 0.031 s | 60 KB | 11325618 |
-| [2105_math_optimized.go](2105_math_optimized.go) | Go 1.14 x64 | math | O(n) time; O(1) space | AC | 0.031 s | 284 KB | 11325659 |
+| [2105_math_optimized.py](2105_math_optimized.py) \* | PyPy 3.10 x64 | math | O(I+n+1) time; O(W) space | AC | 0.125 s | 264 KB | 11309678 |
+| [2105_math_optimized.rs](2105_math_optimized.rs) \* | Rust 1.75 x64 | math | O(I+n+1) time; O(1) space | AC | 0.031 s | 60 KB | 11325618 |
+| [2105_math_optimized.go](2105_math_optimized.go) | Go 1.14 x64 | math | O(I+n+1) time; O(1) space | AC | 0.031 s | 284 KB | 11325659 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* PyPy falla meta temporal medida. Rust optimizado sin rivales tiene rango numérico desconocido, marcador conservado; base Rust tiene aprobación cualitativa individual separada, no primer puesto medido.
