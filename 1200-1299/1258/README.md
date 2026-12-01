@@ -27,6 +27,10 @@ empty).
 
 The length of the walk.
 
+## Checking
+
+`tests/tests.json` uses `float:0.0001`: one finite numeric token, with |actual−expected| ≤ 0.0001·max(1,|expected|). Whitespace is ignored; extra tokens, NaN and infinity fail. This is a combined absolute/relative local tolerance, not an exact four-digit string comparison. The required output remains the length rounded to four fractional digits.
+
 ## Examples
 
 ### Example 1
@@ -34,16 +38,16 @@ The length of the walk.
 Input:
 
 ```
-10 20
-9 1
-1 19
-FLRLRB
+8 5
+2 1
+3 3
+LBRFLB
 ```
 
 Output:
 
 ```
-52.8015
+26.4008
 ```
 
 ## Solution
@@ -78,11 +82,13 @@ The answers were compared with the length of the straight segment from
 which each random test was built (its crossings of the mirrored grid
 give the hits) on 200 cases.
 
+For K hits and I input bytes, simple C++/Go retain the two per-axis hit strings, O(K+B) space including bounded reader B. Simple Java retains the full input and axis builders/copies; Python retains split input, combined walls and filtered lists; Rust retains input plus combined/filtered vectors: O(I+K). All do O(I+K) reading/processing. Fast Rust replaces wall vectors with O(1) counts/first/last state, but still retains the whole input String, so total storage is O(I), not constant. Both reflected-endpoint Python variants retain tokenized input, O(I+K), and differ in shutdown only. The squared unfolded extents need 64-bit arithmetic; all sources use adequate types on their target runtimes.
+
 ## Optimized solutions
 
-The new Python implementation unfolds the path by reflecting its endpoint through the walls in reverse hit order: L maps x to −x, R to 2W−x, F maps y to −y and B to 2D−y. Each reflection undoes one bounce and preserves length, leaving one straight segment from the start. This removes the separate lists of horizontal and vertical hits and the math import; the square root uses exponent 0.5 and prints four decimals. Time is O(K), and the tokenized input occupies O(K) space. The ordinary Python implementation and all other language bases are preserved; the other four bases already cover the fast set.
+Python endpoint reflection removes the separate horizontal/vertical hit lists: process hits in reverse, L: x→−x, R: x→2W−x, F: y→−y, B: y→2D−y. Each is an isometry undoing one bounce, yielding the straight segment. This describes `1258_geometry_optimized.py` and the later flush+os._exit version, not a claim that all four other teaching bases qualify.
 
-The accepted base implementations [1258_geometry.cpp](1258_geometry.cpp), [1258_geometry.go](1258_geometry.go), [1258_geometry.java](1258_geometry.java), [1258_geometry.rs](1258_geometry.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The source-bound saved audit and shared [rating criteria](../../RATING_CRITERIA.md) admit base C++ by ordinary time ranking, base Go (1120 KB) by both sparse-reference metrics and base Java (1532 KB) by both ordinary rankings. Base Rust 0.046 s / 264 KB fails the applicable sparse time reference; fast Rust 0.015 s / 244 KB qualifies instead. Base Python 0.125 s / 504 KB and the earlier reflected 0.093 s / 396 KB fail time; the flush+exit source 0.062 s / 760 KB passes. Below 1024 KB only time is required. The raw C++ 0.001 s / 220 KB receipt is preserved; comparison floors our time at 0.015 s. Simple sources remain teaching files without duplicate copies; the existing star belongs only to the earlier distinct fast Python source that misses the time target.
 
 ### Accepted source update
 

@@ -2,7 +2,7 @@
   "judging": "float:0.0001",
   "reference": "1258_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "hits on all four walls" },
+    { "name": "01", "example": true, "note": "own unfolded displacement (-21,16), visiting all four walls" },
     { "name": "02", "note": "no hits: the fourth line is missing" },
     { "name": "03", "note": "only the front and back walls, starting with the back one" },
     { "name": "04", "note": "only the side walls, starting with the left one" },
