@@ -8,7 +8,7 @@ Original problem by Dmitry Filimonenkov, from the Sixth Ural State University Co
 
 ## Task
 
-There are `N ≤ 7163` children; every child has at most three enemies, and
+There are `1 ≤ N ≤ 7163` children; every child has at most three enemies, and
 enmity is mutual. Split the children into two groups so that every child
 has at most one enemy in its own group. Print the smaller group (at equal
 sizes, the one with child 1): its size, then its children. Print
@@ -68,6 +68,17 @@ stop, every child has at most one enemy on its side. A work list holds the
 children to check, and after a move only the moved child and its enemies
 are added. `O(N)`.
 
+The adjacency lists use O(N) words because degree is at most three.
+Side flags and the two candidate groups are O(N). The basic work stack
+may contain duplicates, but there are N initial pushes and at most
+four more per move; at most 3N/2 moves give O(N) pushes and peak space.
+Thus all bases and optimized variants use O(N) algorithmic words.
+Python retains split input tokens and Rust the full input String,
+adding I input bytes at the read/split peak; formatted answer storage
+adds P bytes where retained (P=O(N log(N+1)) with unbounded ID width).
+Here N<=7163 bounds the width by four decimal digits. The C++ optimized
+queue has N slots and does not change this asymptotic space bound.
+
 Pitfalls:
 
 - `NO SOLUTION` is never the answer: degree at most three always allows a
@@ -83,7 +94,14 @@ graphs, among them groups of four children who all quarrel.
 
 The C++ version caches each vertex’s count of enemies on its own side. Move a vertex when that count is at least two, updating only its at-most-three neighbours. Every move strictly decreases the number of same-side edges; the moved vertex has at most one same-side neighbour afterwards. Thus there are O(N) moves and O(N) total work. A queued flag bounds the circular work queue by N entries. Vertex identifiers fit uint16_t for N≤7163; counts, degrees and sides fit bytes. Choose the smaller side, breaking a size tie in favour of the side containing child 1. All ordinary versions remain, and the other four admitted bases also serve as fast coverage.
 
-The accepted base implementations [1128_greedy.go](1128_greedy.go), [1128_greedy.java](1128_greedy.java), [1128_greedy.py](1128_greedy.py), [1128_greedy.rs](1128_greedy.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The exact-source cached audit confirms all Go/Java/Python/Rust bases
+and all three optimized sources. Java simple passes ordinary time and
+memory ranks; Go, Python and Rust use the applicable small-cohort
+reference for both metrics, not a blanket top-ten/top-15% rule. The
+C++ base fails its time target, covered by optimized C++ by time only
+below 1 MiB. Other listed versions use at least 1024 KB and compare
+both metrics. Shared [rating criteria](../../RATING_CRITERIA.md) apply;
+qualifying bases are reused, and teaching rows stay unstarred.
 
 ### Accepted source update
 

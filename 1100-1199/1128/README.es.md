@@ -8,7 +8,7 @@ Problema original de Dmitry Filimonenkov, del sexto concurso universitario de pr
 
 ## Tarea
 
-Hay `N ≤ 7163` niños; cada niño tiene como mucho tres enemigos, y la
+Hay `1 ≤ N ≤ 7163` niños; cada niño tiene como mucho tres enemigos, y la
 enemistad es mutua. Divide a los niños en dos grupos de modo que cada
 niño tenga como mucho un enemigo en su propio grupo. Imprime el grupo
 menor (a igual tamaño, el que tiene al niño 1): su tamaño y luego sus
@@ -69,6 +69,17 @@ como mucho esos pasos, y cuando paran, cada niño tiene como mucho un
 enemigo en su lado. Una lista de trabajo guarda los niños por revisar, y
 tras un cambio solo se añaden el niño movido y sus enemigos. `O(N)`.
 
+Las adyacencias ocupan O(N) palabras por grado máximo tres; marcas
+y dos grupos candidatos también O(N). La pila básica admite repetidos,
+pero hay N inserciones iniciales y como máximo cuatro por movimiento.
+Con hasta 3N/2 movimientos, inserciones totales y espacio máximo son
+O(N). Todas las bases y optimizadas usan O(N) palabras algorítmicas.
+Python retiene tokens de entrada y Rust el String completo: I bytes
+adicionales en el pico de lectura/split. La respuesta formateada añade
+P bytes donde se retiene, P=O(N log(N+1)) sin acotar ancho de IDs.
+Aquí N<=7163 limita a cuatro cifras. La cola circular C++ optimizada
+tiene N posiciones sin cambiar la cota asintótica de espacio.
+
 Detalles a tener en cuenta:
 
 - `NO SOLUTION` nunca es la respuesta: con grado como mucho tres siempre
@@ -85,7 +96,14 @@ todos entre sí.
 
 C++ mantiene el número de enemigos de cada vértice en su mismo lado. Si hay al menos dos, mueve el vértice y actualiza solo sus hasta tres vecinos. Cada movimiento reduce estrictamente las aristas internas; el vértice movido queda con como máximo un enemigo del mismo lado. Hay O(N) movimientos y trabajo total O(N). Una marca de pertenencia limita la cola circular a N entradas. Los identificadores caben en uint16_t para N≤7163; conteos, grados y lados, en bytes. Se elige el lado menor; en empate, el que contiene al niño 1. Se conservan las bases y las otras cuatro también cubren el conjunto rápido.
 
-Las implementaciones base aceptadas [1128_greedy.go](1128_greedy.go), [1128_greedy.java](1128_greedy.java), [1128_greedy.py](1128_greedy.py), [1128_greedy.rs](1128_greedy.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché de fuentes exactos confirma bases Go/Java/Python/Rust y las
+tres optimizadas. Java simple cumple puestos ordinarios de tiempo y
+memoria; Go, Python y Rust usan la referencia aplicable de muestra
+pequeña para ambas métricas, no top diez/top 15% universalmente. C++
+simple falla tiempo; C++ optimizado lo cubre solo por tiempo bajo
+1 MiB. Las demás versiones listadas usan al menos 1024 KB y comparan
+ambas métricas. Rigen los [criterios compartidos](../../RATING_CRITERIA.md);
+se reutilizan bases aptas y se guardan las didácticas sin asteriscos.
 
 ### Nuevas versiones aceptadas
 
