@@ -23,6 +23,10 @@ N, luego las N sumas de filas, luego las N sumas de columnas.
 
 «NO», o «YES» y la matriz.
 
+## Comprobación
+
+El verificador semántico exige NO solo si la referencia dice inviable. En caso contrario exige YES y exactamente N² tokens enteros por orden de filas, todos en 0..100 y con cada suma original de fila y columna satisfecha. Se acepta cualquier matriz válida; espacio en blanco u otra construcción no requieren igualar el ejemplo.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -88,7 +92,13 @@ Exigir residuos cero antes de YES, sin matriz parcial al fallar. E/S C de caract
 
 El envío aceptado en Rust 1.75 x64 tarda 0.062 s frente a 0.031 s de la base y usa 84 KB frente a 336 KB.
 
-Las implementaciones base aceptadas [1421_greedy.cpp](1421_greedy.cpp), [1421_greedy.go](1421_greedy.go), [1421_greedy.java](1421_greedy.java), [1421_greedy.py](1421_greedy.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+El conjunto rápido reutiliza las bases C++/Go/Java/Python sin copias idénticas y conserva Rust compacto separado. Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB y usan referencias pequeñas del compilador exacto cuando existen. Python 0.171 s / 760 KB cumple el límite de tiempo 0.17940 s de su único rival, por lo que se elimina el viejo asterisco. No hay regla separada de primer puesto ni admisión por mejora.
+
+## Notas por lenguaje
+
+Las bases conservan una matriz entera N×N y O(N) residuos de filas/columnas, espacio algorítmico O(N²); las implementaciones de entrada completa/salida unida pueden retener además sus bytes. Java usa StreamTokenizer, Python lee todos los tokens y Rust una String completa; todos implementan la misma construcción por nivel. Define S=max(2, mayor suma inicial de columna) para incluir márgenes cero en O(N² log S). Rust compacto usa celdas fijas de bytes y sumas de 16 bits, omite filas nulas y transmite enteros; sus constantes y capacidades no son respuestas precalculadas.
+
+En la caché cumple C++ tiempo 1/45. Go usa la segunda de dos referencias exactas, límites 0.093 s / 7203.60 KB, ambas métricas exigidas y cumplidas con 1188 KB. Java tiene nueve rivales exactos, tercera referencia de tiempo 0.1610 s, sólo tiempo con 832 KB. El único rival Python da 0.17940 s, ignorando memoria con 760 KB. Rust sin rivales actuales usa tres resultados antiguos elegibles y ambas versiones cumplen tiempo 3/4. Se excluyen rivales menores de 0.015 s y sólo nuestros tiempos usan suelo. Los pares históricos originales siguen siendo observaciones.
 
 ## Soluciones
 
@@ -99,7 +109,7 @@ Las implementaciones base aceptadas [1421_greedy.cpp](1421_greedy.cpp), [1421_gr
 | [1421_greedy.cpp](1421_greedy.cpp) | G++ 13.2 x64 | greedy | O(N^2 log S) | AC | 0.015 s | 268 KB | 11286140 |
 | [1421_greedy.go](1421_greedy.go) | Go 1.14 x64 | greedy | O(N^2 log S) | AC | 0.031 s | 1188 KB | 11286141 |
 | [1421_greedy.java](1421_greedy.java) | Java 1.8 | greedy | O(N^2 log S) | AC | 0.093 s | 832 KB | 11286146 |
-| [1421_greedy.py](1421_greedy.py) \* | Python 3.12 x64 | greedy | O(N^2 log S) | AC | 0.171 s | 760 KB | 11286142 |
+| [1421_greedy.py](1421_greedy.py) | Python 3.12 x64 | greedy | O(N^2 log S) | AC | 0.171 s | 760 KB | 11286142 |
 | [1421_greedy.rs](1421_greedy.rs) | Rust 1.75 x64 | greedy | O(N^2 log S) | AC | 0.031 s | 336 KB | 11286147 |
 
 ### Optimizadas
@@ -107,5 +117,3 @@ Las implementaciones base aceptadas [1421_greedy.cpp](1421_greedy.cpp), [1421_gr
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1421_greedy_optimized.rs](1421_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N² log S) | AC | 0.062 s | 84 KB | 11315704 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

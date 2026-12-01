@@ -23,6 +23,10 @@ N, then the N row sums, then the N column sums.
 
 "NO", or "YES" and the matrix.
 
+## Checking
+
+The semantic checker requires NO alone when the reference says infeasible. Otherwise it requires YES followed by exactly N² integer tokens in row-major order, each in 0..100, with every original row and column sum satisfied. Any valid matrix is accepted; whitespace and a different construction do not require matching the example.
+
 ## Examples
 
 ### Example 1
@@ -84,7 +88,13 @@ Require all residual columns to vanish before printing YES; no partial matrix is
 
 The accepted Rust 1.75 x64 run takes 0.062 s versus 0.031 s for the base and uses 84 KB versus 336 KB.
 
-The accepted base implementations [1421_greedy.cpp](1421_greedy.cpp), [1421_greedy.go](1421_greedy.go), [1421_greedy.java](1421_greedy.java), [1421_greedy.py](1421_greedy.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The fast set reuses simple C++/Go/Java/Python without identical copies and retains the distinct compact Rust implementation. Shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB and use exact-compiler sparse references where available. Python 0.171 s / 760 KB passes its one-rival time limit 0.17940 s, so its stale star is removed. There is no separate first-place or improvement-based admission rule.
+
+## Language notes
+
+The simple versions retain an N×N integer matrix plus O(N) row/column residuals, O(N²) algorithmic storage; full-input and joined-output implementations may additionally retain input/output bytes. Java uses StreamTokenizer, Python reads all tokens and Rust reads a full input String; all implement the same water-level construction. Define S=max(2, largest initial column sum), so O(N² log S) includes zero-margin cases. Compact Rust instead uses fixed byte cells and 16-bit sums, skips zero rows and streams integer output; its mathematical constant/capacity choices are not stored answers.
+
+Saved comparisons: C++ time 1/45 passes. Go uses the second of two exact rivals with limits 0.093 s / 7203.60 KB, both required at 1188 KB and passed. Java has nine exact rivals, third-reference time limit 0.1610 s; at 832 KB only time is required. Python’s one exact rival gives 0.17940 s; at 760 KB memory is ignored. Rust has no current-compiler rival and falls back to three eligible older Rust results: both sources pass time 3/4. Rival times below 0.015 s are excluded and only our time is floored. Raw historical runtime/memory pairs remain observations.
 
 ## Solutions
 
@@ -95,7 +105,7 @@ The accepted base implementations [1421_greedy.cpp](1421_greedy.cpp), [1421_gree
 | [1421_greedy.cpp](1421_greedy.cpp) | G++ 13.2 x64 | greedy | O(N^2 log S) | AC | 0.015 s | 268 KB | 11286140 |
 | [1421_greedy.go](1421_greedy.go) | Go 1.14 x64 | greedy | O(N^2 log S) | AC | 0.031 s | 1188 KB | 11286141 |
 | [1421_greedy.java](1421_greedy.java) | Java 1.8 | greedy | O(N^2 log S) | AC | 0.093 s | 832 KB | 11286146 |
-| [1421_greedy.py](1421_greedy.py) \* | Python 3.12 x64 | greedy | O(N^2 log S) | AC | 0.171 s | 760 KB | 11286142 |
+| [1421_greedy.py](1421_greedy.py) | Python 3.12 x64 | greedy | O(N^2 log S) | AC | 0.171 s | 760 KB | 11286142 |
 | [1421_greedy.rs](1421_greedy.rs) | Rust 1.75 x64 | greedy | O(N^2 log S) | AC | 0.031 s | 336 KB | 11286147 |
 
 ### Optimized
@@ -103,5 +113,3 @@ The accepted base implementations [1421_greedy.cpp](1421_greedy.cpp), [1421_gree
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1421_greedy_optimized.rs](1421_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N² log S) | AC | 0.062 s | 84 KB | 11315704 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
