@@ -8,6 +8,8 @@ Original problem by Alex Samsonov, prepared by Igor Chevdar, from the NEERC 2009
 
 ## Task
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 Each of n problems has three candidate code names, and the problems
 of a set go in the alphabetical order of their names. Pick one name
 per problem so that the problems come in a given order, or report that
@@ -28,6 +30,8 @@ Any valid choice is accepted.
 
 The repository uses a semantic checker and accepts any output satisfying these conditions. The repository checker accepts IMPOSSIBLE exactly when the stored reference does. Otherwise it requires exactly n name tokens, each offered for the corresponding problem in the prescribed order, and strictly increasing names. Any valid choice is accepted; line breaks are not compared.
 
+The checker trusts the reference impossibility flag; it does not solve existence independently. Local validation separately enumerates all 3ⁿ choices for small inputs and checks every reported name against its original problem. Both displayed examples are our own; previous ones remain tests 10–11.
+
 ## Examples
 
 ### Example 1
@@ -35,35 +39,19 @@ The repository uses a semantic checker and accepts any output satisfying these c
 Input:
 
 ```
-11
-cipher grille kamkohob
-names codenames codes
-newtests rejudge timus
-size volume summit
-watchmen braineater twosides
-solution random yesorno
-keywords subversion commands
-bosses shooting shaitan
-game strategy playgame
-mnemonic palindromes bestname
-eligibility rectangle rules
-2 1 7 10 9 6 11 3 8 4 5
+3
+z zen zebra
+aa apple az
+a b beta
+3 2 1
 ```
 
 Output:
 
 ```
-codenames
-grille
-keywords
-mnemonic
-playgame
-random
-rectangle
-rejudge
-shaitan
-volume
-watchmen
+a
+aa
+z
 ```
 
 ### Example 2
@@ -71,11 +59,10 @@ watchmen
 Input:
 
 ```
-3
-problems in the
-first sample are
-ordered not randomly
-1 2 3
+2
+x y z
+a b c
+1 2
 ```
 
 Output:
@@ -110,11 +97,13 @@ Pitfalls:
   the place of each problem;
 - any valid answer is accepted, so the tests use a checker.
 
-The checker verifies that every name belongs to its problem and that
-the names increase. The answers match an independent accepted
-implementation on 600 random sets.
+Let L≤20 be the longest name and B the physical input size. Three choices per item make sorting or scanning a triple constant in count, but each comparison can inspect L characters. The teaching algorithm uses O(nL) character work plus input/output; O(n) in the tables treats L as bounded. All teaching versions store three names per item and up to n selected names/references, so auxiliary storage is O(nL), not O(1). C++ owns strings, including selected copies; Go stores strings with selected headers. Java also retains the whole input StringBuilder/tokenizer and an output StringBuilder. Python retains split tokens, sorted triples, n integer order entries and chosen references before joining the answer. Rust borrows name slices from its retained input String and joins selected slices for output. Whole-input Java/Python/Rust therefore use O(B+nL) total storage and O(B+nL) time; buffered C++/Go do not retain the physical input. The complete answer is at most n(L+1)≤336 bytes.
+
+Optimized Java uses`3nL` name bytes,`3n` lengths and n(L+1) output bytes, scanning triples without sorting; no full input copy is needed. Optimized Python and Go still retain the full input: Python keeps split byte tokens and a bytearray answer; Go keeps fastInputData plus owned name strings and writes through a reusable buffer. Their storage is O(B+nL), not just the parser cursor. Optimized C++ has fixed 1008 name bytes plus 16 integers and 16 chosen pointers. Optimized Rust stores 48 fixed 20-byte name payloads and 16 selected names with length/padding fields, a 4096-byte refill buffer and a 336-byte output array; no heap input/name/output allocation is needed. These fixed-capacity arrays have constant maximum size under n≤16, while the generalized name storage is O(nL).
 
 ## Optimized solutions
+
+The following measurement comparisons describe historical runs and source snapshots. Current exact-source Accepted IDs and paired measurements are in the tables; a historical percentage is not a separate inclusion rule.
 
 `1711_greedy_optimized.java`. Keep the same least-feasible-name greedy rule. Read ASCII bytes directly from the existing System.in stream, store the three names per item in one flat byte bank with separate lengths, and scan candidates instead of sorting String arrays. Compare only the common prefix and then the lengths, so proper prefixes remain ordered correctly. Buffer the complete answer in a byte array and use ordinary System.out.write plus flush; if a later item is impossible, discard the partial answer. With B input bytes and name length L<=20, time is O(B+nL) and auxiliary storage O(nL). Three additional runs of these exact source bytes returned (0.125 s, 384 KB), (0.093 s, 340 KB), and (0.125 s, 336 KB). The table uses the actual middle run: time and memory reductions are 33.57% and 34.11% against the retained Java baseline. The variation is shown explicitly; the selected 0.093 s is not paired with the third run's 336 KB.
 
@@ -134,10 +123,7 @@ remembers only pointers to the chosen names, and prints them with
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+Retain the meaningful teaching sources and distinct optimized implementations under [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Paired historical reductions below are measurements, not a universal 30% condition; repeated judge timings alone do not prove an algorithmic speedup.
 
 - `1711_greedy_optimized.cpp`: time reduction +51.61%; memory reduction
   +74.75%; base: `1711_greedy.cpp`.
@@ -153,17 +139,15 @@ Accepted #11328588 (Go 1.14 x64): **0.031 s / 976 KB**. Archived comparison: `17
 
 `1711_greedy_parsing_optimized.rs`. Use fixed stack storage for the allowed 16 records, three names per record and at most 20 bytes per name. Read names as bounded byte tokens, keep exact lexicographic min-above-previous selection and write the bounded answer once. No input, name or answer heap allocation is required.
 
-This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
+Historical Rust source snapshot and paired result follow. The current file is bound to #11330236 (0.015 s / 56 KB) in the table; do not transfer the older memory measurement to it.
 
 Accepted #11329353 (Rust 1.75 x64): **0.015 s / 60 KB**.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+One shared policy applies to all five families: top 10 or top 15% for required metrics, replaced by the reference comparison when 1–10 exact-version rivals exist. Rival times below 0.015 s are excluded; our time is floored there. Memory below 1024 KB means time only. There is no separate first-place or 30% improvement requirement.
 
-`1711_greedy_optimized.py`: time place 1/21, memory place 20/21 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Optimized C++100 KB passes time rank 1/88; teaching C++ rank 71/88 remains for clarity. Optimized Java 340 KB passes time 5/71, while teaching Java 50/71 does not need a speed pass. Go has one exact rival #9178875 (0.031 s / 1056 KB), time limit 0.046 s: optimized 0.031 s / 976 KB passes time only; teaching 0.062 s / 1148 KB misses time despite fitting its 1214.40 KB memory limit. CPython has 9 exact rivals; third #10751520 (0.078 s / 516 KB) gives time limit 0.093 s. Both Python sources below 1024 KB pass (0.093 and 0.062 s), regardless of the optimized source’s memory rank 20/21. Rust has one exact rival #11232410 (0.015 s / 228 KB), time limit 0.031 s: current optimized #11330236 (0.015 s / 56 KB) passes; teaching 0.046 s remains a simple version. Small-cohort limits replace ordinary ranks, not supplement them. No extra copy is needed where the base already qualifies.
 
 ## Solutions
 

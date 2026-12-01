@@ -8,6 +8,8 @@ Problema original de Alex Samsonov, preparado por Igor Chevdar, de la subregión
 
 ## Tarea
 
+Límite de tiempo: 0,5 segundos. Memoria: 64 MB.
+
 Cada uno de los n problemas tiene tres nombres en clave candidatos, y
 los problemas de un conjunto van en orden alfabético de sus nombres.
 Hay que elegir un nombre por problema para que los problemas queden en
@@ -28,6 +30,8 @@ Se acepta cualquier elección válida.
 
 El repositorio usa un comprobador semántico y acepta cualquier salida que satisfaga estas condiciones. El comprobador acepta IMPOSSIBLE exactamente si lo hace la referencia guardada. Si no, exige n tokens, cada nombre ofrecido para el problema en el orden dado, estrictamente crecientes. Acepta cualquier elección válida, sin comparar saltos de línea.
 
+El checker confía en el indicador imposible de referencia, no resuelve existencia por separado. Validación local enumera todas 3ⁿ elecciones pequeñas y verifica nombres por problema original. Ambos ejemplos propios; anteriores conservados 10–11.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -35,35 +39,19 @@ El repositorio usa un comprobador semántico y acepta cualquier salida que satis
 Entrada:
 
 ```
-11
-cipher grille kamkohob
-names codenames codes
-newtests rejudge timus
-size volume summit
-watchmen braineater twosides
-solution random yesorno
-keywords subversion commands
-bosses shooting shaitan
-game strategy playgame
-mnemonic palindromes bestname
-eligibility rectangle rules
-2 1 7 10 9 6 11 3 8 4 5
+3
+z zen zebra
+aa apple az
+a b beta
+3 2 1
 ```
 
 Salida:
 
 ```
-codenames
-grille
-keywords
-mnemonic
-playgame
-random
-rectangle
-rejudge
-shaitan
-volume
-watchmen
+a
+aa
+z
 ```
 
 ### Ejemplo 2
@@ -71,11 +59,10 @@ watchmen
 Entrada:
 
 ```
-3
-problems in the
-first sample are
-ordered not randomly
-1 2 3
+2
+x y z
+a b c
+1 2
 ```
 
 Salida:
@@ -111,11 +98,13 @@ Trampas:
 - se acepta cualquier respuesta válida, así que las pruebas usan un
   comprobador.
 
-El comprobador verifica que cada nombre pertenezca a su problema y que
-los nombres crezcan. Las respuestas coinciden con una implementación
-aceptada independiente en 600 conjuntos aleatorios.
+L≤20 es longitud máxima y B tamaño físico de entrada. Tres candidatos dan cantidad constante de comparaciones por grupo, pero cada comparación puede leer L caracteres. Trabajo didáctico O(nL) más E/S; O(n) de tablas considera L acotado. Todas las bases almacenan tres nombres por elemento y hasta n elecciones/referencias: espacio auxiliar O(nL), no O(1). C++ posee cadenas y copias elegidas; Go cadenas y cabeceras elegidas. Java además retiene entrada completa StringBuilder/tokenizador y salida StringBuilder. Python retiene tokens, ternas ordenadas, n enteros de orden y referencias antes de join. Rust presta nombres desde el String de entrada retenido y une salida. Java/Python/Rust de lectura completa usan O(B+nL) tiempo/espacio; C++/Go con búfer no retienen entrada física completa. Respuesta máxima n(L+1)≤336 bytes.
+
+Java rápida usa`3nL` bytes de nombres,`3n` longitudes y n(L+1) bytes de salida, sin ordenar ni copiar toda entrada. Python/Go rápidos retienen entrada: Python tokens de bytes y bytearray; Go fastInputData, cadenas propias y búfer reutilizado. Espacio O(B+nL). C++ rápido fija 1008 bytes de nombres,16 enteros y 16 punteros elegidos. Rust rápido almacena 48 cargas de 20 bytes y 16 nombres elegidos más longitudes/alineación, búfer 4096 bytes y salida 336 bytes; sin heap para entrada/nombres/salida. Capacidades máximas constantes bajo n≤16, almacenamiento generalizado O(nL).
 
 ## Soluciones optimizadas
+
+Las comparaciones siguientes describen ejecuciones y fuentes históricas. IDs Accepted y pares actuales del código exacto están en tablas; un porcentaje histórico no es otra regla de admisión.
 
 `1711_greedy_optimized.java`. Se conserva la regla voraz de elegir el menor nombre viable. Se leen bytes ASCII directamente del flujo System.in existente, se guardan los tres nombres de cada elemento en un banco plano de bytes con longitudes separadas y se examinan los candidatos sin ordenar arreglos de String. Se compara el prefijo común y después las longitudes, respetando el orden de los prefijos propios. La respuesta completa se acumula en un arreglo de bytes y se escribe con System.out.write y flush; si un elemento posterior resulta imposible, se descarta la respuesta parcial. Para B bytes de entrada y nombres de longitud L<=20, el tiempo es O(B+nL) y el espacio auxiliar O(nL). Tres ejecuciones adicionales del mismo archivo exacto dieron (0.125 s, 384 KB), (0.093 s, 340 KB) y (0.125 s, 336 KB). La tabla utiliza la segunda ejecución real: reduce el tiempo un 33.57% y la memoria un 34.11% respecto a la versión Java sencilla conservada. La variación se muestra explícitamente; no se combina 0.093 s de una ejecución con 336 KB de otra.
 
@@ -135,10 +124,7 @@ imprime con `puts`: {1711_greedy_optimized.cpp}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Se conservan bases y versiones rápidas distintas según [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Reducciones históricas emparejadas son mediciones, no condición universal del 30%; fluctuaciones del juez no prueban por sí solas mejora algorítmica.
 
 - `1711_greedy_optimized.cpp`: reducción de tiempo +51.61%; reducción de
   memoria +74.75%; base: `1711_greedy.cpp`.
@@ -154,17 +140,15 @@ Accepted #11328588 (Go 1.14 x64): **0.031 s / 976 KB**. Comparación archivada: 
 
 `1711_greedy_parsing_optimized.rs`. Se usa almacenamiento fijo en pila para 16 registros de tres nombres de hasta 20 bytes. Se leen tokens acotados, se conserva la selección lexicográfica exacta y se escribe la respuesta una vez, sin asignaciones de entrada, nombres ni salida en el montón.
 
-Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
+Sigue fuente Rust histórica y su par medido. Archivo actual ligado a #11330236 (0.015 s / 56 KB) en tabla; no trasladar memoria antigua.
 
 Accepted #11329353 (Rust 1.75 x64): **0.015 s / 60 KB**.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Política única para cinco familias: top 10 o top 15% en métricas necesarias; con 1–10 rivales de versión exacta sustituye puestos por referencia. Se excluyen rivales bajo 0.015 s; nuestro tiempo tiene ese mínimo. Memoria bajo 1024 KB implica solo tiempo. Sin requisito adicional de primer puesto ni 30% de mejora.
 
-`1711_greedy_optimized.py`: puesto de tiempo 1/21 y de memoria 20/21 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+C++ rápido 100 KB pasa tiempo 1/88; base 71/88 se conserva. Java rápida 340 KB pasa tiempo 5/71; base 50/71 no necesita velocidad. Go un rival exacto #9178875 (0.031 s / 1056 KB), límite 0.046 s: rápido 0.031 s / 976 KB pasa solo tiempo; base 0.062 s / 1148 KB falla tiempo aunque cumple 1214.40 KB. CPython 9 rivales exactos: tercero #10751520 (0.078 s / 516 KB), límite 0.093 s. Ambos Python bajo 1024 KB pasan 0.093/0.062 s, ignorando puesto de memoria 20/21 del rápido. Rust un rival exacto #11232410 (0.015 s / 228 KB), límite 0.031 s: rápido actual #11330236 (0.015 s / 56 KB) cumple; base 0.046 s queda didáctica. Cohorte pequeña reemplaza puestos, sin alternativa. Una base apta no requiere copia.
 
 ## Soluciones
 

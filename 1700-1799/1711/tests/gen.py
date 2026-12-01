@@ -1,5 +1,5 @@
 """One test from a seed and a mode: mode 1 names of one to three letters
-from "ab", often impossible, mode 2 16 problems with random names over a
+from "abc", often impossible, mode 2 16 problems with random names over a
 few letters, mode 3 16 problems built to have an answer, mode 4 long
 names sharing a prefix."""
 
