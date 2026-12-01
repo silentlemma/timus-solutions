@@ -21,6 +21,9 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 `N` and `K`, then the `N` states, 80 characters per line (the last line
 may be shorter).
 
+Buffers are numbered 1..N in input order, from left to right. L is
+that one-based index; 0 is reserved for the absence of a valid window.
+
 ## Output
 
 `L`, or `0`.
@@ -72,6 +75,12 @@ difference of the value sums. Checking all `N − K + 1` windows from left
 to right and keeping a strictly smaller value gives the smallest `L`
 among the cheapest. `O(N)`.
 
+All simple versions allocate two N+1 prefix arrays: O(N) words.
+Simple Python/Rust also retain O(N) state bytes and O(I) full-input
+preparation, where I is input length. Native streaming input does not
+remove the linear prefix arrays. The ring-buffer alternatives instead
+use O(K) state; the Python run-based alternative retains O(N) input/runs.
+
 Pitfalls:
 
 - `K > N`: no window at all, the answer is `0`;
@@ -83,10 +92,12 @@ Pitfalls:
 
 ## Language notes
 
-- **C++**, **Go**, **Java**: the states are read character by character
-  after the two numbers.
-- **Python**, **Rust**: the whole input is split into words and the rows
-  are joined.
+For the simple versions, C++/Go/Java consume state characters after the
+header, skipping line breaks. Python reads the complete input, splits
+words and joins state rows. Rust also reads the complete input but
+flattens token bytes directly into its state vector, without joining
+strings. Optimized native ring-buffer readers stream; optimized Python
+still reads the state text and splits it into unlocked runs.
 
 ## Optimized solutions
 

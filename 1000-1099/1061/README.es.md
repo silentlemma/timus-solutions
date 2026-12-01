@@ -20,6 +20,9 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 `N` y `K`, y luego los `N` estados, 80 caracteres por línea (la última
 puede ser más corta).
 
+Los búferes se numeran 1..N en orden de entrada, de izquierda a derecha.
+L usa ese índice desde uno; 0 indica que no existe ventana válida.
+
 ## Salida
 
 `L`, o `0`.
@@ -71,6 +74,12 @@ valor es una diferencia de las sumas de valores. Revisar las `N − K + 1`
 ventanas de izquierda a derecha y cambiar la mejor solo con un valor
 estrictamente menor da el menor `L` entre las más baratas. `O(N)`.
 
+Todas las bases guardan dos arreglos prefijos de N+1: O(N) palabras.
+Python/Rust simples añaden O(N) estados en bytes y O(I) preparación de
+entrada completa, siendo I su longitud. Leer en flujo no elimina los
+prefijos lineales. Las alternativas circulares usan O(K) estado; Python
+por tramos conserva O(N) entrada/tramos.
+
 Detalles a tener en cuenta:
 
 - `K > N`: no hay ninguna ventana, la respuesta es `0`;
@@ -82,10 +91,11 @@ Detalles a tener en cuenta:
 
 ## Notas por lenguaje
 
-- **C++**, **Go**, **Java**: los estados se leen carácter a carácter tras
-  los dos números.
-- **Python**, **Rust**: toda la entrada se separa en palabras y se unen
-  las filas.
+En las bases C++/Go/Java se leen caracteres tras la cabecera, omitiendo
+saltos de línea. Python lee todo, separa palabras y une filas. Rust también
+lee todo pero aplana bytes de tokens directamente al vector, sin unir
+cadenas. Las versiones nativas circulares optimizadas leen en flujo;
+Python optimizado conserva el texto y lo divide en tramos desbloqueados.
 
 ## Soluciones optimizadas
 
