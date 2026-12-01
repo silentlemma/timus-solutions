@@ -16,6 +16,10 @@ segment from `P` to a point of the square, so it is 0 when `P` lies
 inside. Print the square numbers sorted by distance, the smaller number
 first on ties.
 
+The original statement says precision 10^-14 is sufficient for
+comparing distances. Exact rational comparison avoids rounding and
+preserves the required input-index tie break.
+
 Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
@@ -52,12 +56,18 @@ Output:
 
 ## Solution
 
+Handle h=|D|²=0 first: the square is its single corner, with squared
+distance |q|²/4, and contains P only when q=(0,0). For h>0 the side
+directions are nonzero, so the two projection inequalities characterize
+containment, including the boundary. The formula dividing by 8h is
+used only in this nondegenerate branch.
+
 Look at each square from its centre `C`, with `D = (x2 − x1, y2 − y1)`
 the diagonal. Its sides run along `D` turned by `±45°`, that is along
 `D ± D⊥`, where `D⊥` is `D` turned by `90°`. With the doubled offset
 `q = 2P − (x1 + x2, y1 + y2)`, all integer, the projections of `q` on the
 two side directions are `s1 = |q · (D + D⊥)|` and `s2 = |q · (D − D⊥)|`,
-and `P` is inside exactly when both are at most `h = |D|²`. Outside, the
+and, for h>0, `P` is inside exactly when both are at most `h = |D|²`. Outside, the
 excess `a = max(0, s1 − h)` and `b = max(0, s2 − h)` give the squared
 distance `(a² + b²) / (8h)`, and a point square has `|q|² / 4`.
 
@@ -98,17 +108,40 @@ C++, Go and Rust preserve exact squared-distance fractions and sort by cross mul
 
 The accepted Go 1.14 x64 run takes 0.031 s versus 0.015 s for the base and uses 800 KB versus 1276 KB.
 
-The accepted base implementations [1111_geometry.java](1111_geometry.java), [1111_geometry.py](1111_geometry.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The current exact-source cache confirms simple Python by time only
+below 1 MiB, but simple Java fails its applicable metrics. The distinct
+optimized Java source qualifies by time and covers Java. Simple C++/Rust
+and optimized C++/Rust also qualify. Both Go versions currently miss
+their time target; retain the optimized Go star. Keep meaningful simple
+versions without optimization-target stars and do not claim that both
+Java/Python bases cover the fast set.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
+- Simple C++/Rust use signed multiword integers; Go uses math/big.Int,
+  Java BigInteger, and Python native integers with its decimal input
+  length cap disabled. All use the same projections and exact fraction
+  comparisons, then the original index.
+- Simple Go uses sort.Slice with an explicit index tie break rather
+  than requiring a stable sort.
 
-`1111_geometry_optimized.java`: time place 6/23, memory place 1/23 in this comparable sample.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Historical 18 November 2026 snapshot: optimized Java time place 6/23,
+memory place 1/23. These saved places are not refreshed by this edit.
+
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
+
+The earlier qualitative approval of `1111_geometry.go` has been individually revalidated against `1111_geometry_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -116,8 +149,8 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 |---|---|---|---|---|---|---|---|
 | [1111_geometry.cpp](1111_geometry.cpp) | G++ 13.2 x64 | geometry | O(n L² + n log n L) | AC | 0.015 s | 428 KB | 11325584 |
 | [1111_geometry.go](1111_geometry.go) | Go 1.14 x64 | geometry | O(n L² + n log n L) | AC | 0.015 s | 1276 KB | 11325574 |
-| [1111_geometry.java](1111_geometry.java) \* | Java 1.8 | geometry | O(n L² + n log n L) | AC | 0.125 s | 3916 KB | 11325557 |
-| [1111_geometry.py](1111_geometry.py) \* | Python 3.12 x64 | geometry | O(n L² + n log n L) | AC | 0.078 s | 624 KB | 11298025 |
+| [1111_geometry.java](1111_geometry.java) | Java 1.8 | geometry | O(n L² + n log n L) | AC | 0.125 s | 3916 KB | 11325557 |
+| [1111_geometry.py](1111_geometry.py) | Python 3.12 x64 | geometry | O(n L² + n log n L) | AC | 0.078 s | 624 KB | 11298025 |
 | [1111_geometry.rs](1111_geometry.rs) | Rust 1.75 x64 | geometry | O(n L² + n log n L) | AC | 0.031 s | 228 KB | 11325609 |
 
 ### Optimized
