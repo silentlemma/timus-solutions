@@ -12,6 +12,8 @@ Dadas una palabra y una segunda palabra, partir la segunda en trozos
 que sean cada uno un prefijo no vacío de la primera, o informar de que
 no se puede.
 
+Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
+
 ## Entrada
 
 Las dos palabras, una por línea, no vacías, de letras latinas
@@ -24,7 +26,7 @@ existe una partición; si no, Yes. Se acepta cualquier partición válida.
 
 ## Evaluación
 
-Se verifica que las piezas formen el texto y cada una sea prefijo del patrón; se acepta cualquier descomposición válida y se comprueba la imposibilidad.
+El repositorio usa `judging: checker`. El runner proporciona salida guardada para casos estáticos y la del C++ de referencia configurado para generados. El comprobador no ejecuta un Accepted independiente ni decide factibilidad: exige que el primer token coincida exactamente, incluidas mayúsculas, con el primero de referencia. Para Yes acepta solo ese token, confiando en la referencia. Para No comprueba prefijos no vacíos y concatenación exacta al texto, sin exigir piezas de referencia ni mínimo de piezas. Ignora blancos, incluso las dos líneas del formato. Rechaza piezas ausentes, letras cambiadas, caso del veredicto y extras tras Yes. Dos ejemplos propios sustituyen los anteriores conservados 08/09.
 
 ## Ejemplos
 
@@ -33,15 +35,15 @@ Se verifica que las piezas formen el texto y cada una sea prefijo del patrón; s
 Entrada:
 
 ```
-abracadabra
-abrabracada
+bba
+bbba
 ```
 
 Salida:
 
 ```
 No
-abr abracad a
+b bba
 ```
 
 ### Ejemplo 2
@@ -49,8 +51,8 @@ abr abracad a
 Entrada:
 
 ```
-abracadabra
-arbadacarba
+cab
+caba
 ```
 
 Salida:
@@ -71,6 +73,8 @@ mientras p ≤ reach y se extiende reach hasta p + z[p]. Cada corte q
 recién cubierto recuerda el p que lo cubrió, y seguir esos enlaces
 desde el final da los trozos.
 
+Espacio auxiliar: Z didáctico guarda m+n+1 valores Z y n+1 predecesores, O(m+n) enteros más entrada, cadena combinada y salida. Hasta n piezas contienen n caracteres en total; cabeceras y respuesta espaciada también O(n). C++/Java/Python copian contenido; slices Go y &str Rust toman prestado texto retenido. Java guarda texto completo/StringBuilder, Python cadenas separadas y listas de int boxed, Go slices int nativos, Rust vectores usize. Todos O(m+n) con alfabeto/límites dados, distintas constantes. Cada corte recibe predecesor una vez, así que el rango interno no vuelve cuadrático el algoritmo.
+
 Si el recorrido se detiene antes del final de la segunda palabra, la
 respuesta es Yes. `O(m + n)` para palabras de longitudes m y n.
 
@@ -80,16 +84,17 @@ Trampas:
   voraz aa deja ab, mientras que a + aab funciona (test 06);
 - las palabras de la respuesta están invertidas: No significa que hay
   partición;
-- la línea de salida tiene hasta 75000 trozos, conviene construirla de
-  una vez.
+- la respuesta puede tener 75000 piezas: reunirla o usar segmentos con búfer; no todas las versiones guardan toda la salida.
 
-El verificador compara el veredicto con una implementación aceptada
-independiente y comprueba que los trozos son prefijos que forman la
-palabra.
+El checker confía en el veredicto esperado y valida piezas para No; la factibilidad independiente pertenece a pruebas locales aparte, no a checker.py.
 
 ## Soluciones optimizadas
 
 El nuevo algoritmo usa función prefijo y elección voraz de la última pieza más larga, en lugar de Z y cortes alcanzables hacia delante. El diccionario contiene prefijos: extender la última pieza hacia la izquierda solo puede acortar un prefijo anterior válido, por lo que la elección es segura. Se guarda la longitud coincidente en cada extremo, se reconstruyen cortes hacia atrás y se emiten segmentos originales. Enlaces y longitudes compactos reemplazan el búfer Z combinado y las copias de salida.
+
+Salida/memoria: el matcher de prefijos registra el sufijo más largo que es prefijo del patrón para cada extremo. Al reconstruir hacia atrás marca bit 31 en matched[end]; longitud positiva≤75000 ocupa 17 bits y no toca la marca. El siguiente extremo es menor y aún sin marcar, sin lista aparte de cortes. C++/Go/Java/Rust escriben segmentos originales mediante stdio/búferes. Python crea bytearray, lo extiende copiando slices y escribe todo una vez: no streaming. Con p piezas mide n+p+3 bytes≤2 n+3, además de un slice temporal posible.
+
+Go/Rust guardan entrada completa, prefix[m]/matched[n+1] de 32 bits y búfer de salida 4096. Python usa array("I") de cuatro bytes y entradas bytes, más salida O(n). C++ reserva MAX_LENGTH=75000 incluso para casos pequeños: dos cadenas 75001 bytes,75000 prefijos y 75001 matches,750006 bytes de elementos antes de stdio/escalares. Java reserva dos buffers 75000 bytes, arrays int de longitud real y entrada/salida 4096. Son reservas fijas distintas de arrays dinámicos O(m+n). Todas las alternativas tardan O(m+n); salida reunida o por bloques.
 
 - `1684_greedy_strings.cpp`: 0.015 s / 836 KB; base `1684_strings.cpp`: 0.015 s / 6084 KB; cambio respecto a la base: tiempo -0.0%, memoria -86.3%.
 - `1684_greedy_strings.go`: 0.015 s / 2068 KB; base `1684_strings.go`: 0.031 s / 7368 KB; cambio respecto a la base: tiempo -51.6%, memoria -71.9%.
@@ -99,7 +104,13 @@ El nuevo algoritmo usa función prefijo y elección voraz de la última pieza m�
 
 ## Notas por lenguaje
 
-Se usa la instantánea guardada del 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en tiempo y memoria; las demás familias exigen el primer puesto en ambas métricas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+La cobertura usa [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto aparte ni admisión por mejora 30%. Solo C++ optimizado está bajo 1024 KB y compara tiempo; demás filas ambas. C++ cubre con voraz (tiempo 1/68), la base falla memoria. Java voraz 1/31 en ambas, Python voraz tiempo 8/41/memoria 1/41. Las bases Java/Python fallan tiempo y quedan por claridad/corrección.
+
+Go no tiene rival actual elegible, pero dos Go 1.3 al ampliar versiones del mismo lenguaje; Rust tiene cuatro antiguos. Se usan puestos ordinarios, no referencia exacta pequeña ni pase vacío. Ambas fuentes didácticas/voraces de esas dos familias cumplen: bases pueden cubrir sin copias idénticas, alternativas distintas de menor memoria quedan. No se necesitan aprobaciones manuales. Las etiquetas históricas de abajo solo preservan informe anterior. Diez fuentes, comentarios útiles, pares Accepted/compilador/tiempo/memoria y marcas intactos.
+
+### Muestra histórica: 1–2 de noviembre de 2026
+
+Se conservan mediciones y fuentes entonces de cobertura. El informe pedía primero fuera de C++, ambas métricas siempre y cobertura formal vacía. Reglas/etiquetas obsoletas no sustituyen el mapa actual.
 
 - C++: base didáctica preferida `1684_strings.cpp`; versión que cubre `1684_greedy_strings.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 67/67.
 
