@@ -31,17 +31,14 @@ and `Impossible` only when no sequence exists.
 ## Examples
 
 ```
-3
+5
 ```
 
 ```
-1 3 4
+2 4 6 6 4
 ```
 
-The first constrained prefix is `1+3=4`, with divisors `1,2,4`, so its
-last term is three. The next sum is `8`, with divisors `1,2,4,8`, so the
-last term is four. Another valid answer is `2 4 6`: the constrained sums
-are `6` and `12`, with four and six divisors.
+For 2 4 6 6 4, the constrained prefix sums are 6, 12, 18 and 22, with respectively four, six, six and four positive divisors. The first term has no separate constraint. A program may print any other valid five-term sequence.
 
 ## Solution
 
@@ -122,9 +119,9 @@ endpoint is at most this sum; the programs still use the complete cap
 
 ## Optimized solutions
 
-Go retains segmented factorization and the complete proven cap M=300n. Each computed uint16 divisor-count block becomes one immutable history chunk; reconstruction indexes chunk and offset instead of growing and copying a single history slice. Reuse one 65536-entry uint32 factor buffer; primes fit uint16 because sqrt(M)≤5477, counts fit uint16 because τ(s)<11000. The 301-entry depth ring uses uint32 for requested lengths up to100000, while returned terms fit uint16. Reading a predecessor before overwriting the ring keeps the original recurrence exact. Bounded command I/O replaces fmt calls per output term. Storage remains O(B+K+sqrt(M)+n) for scanned sum B and block size K, with no embedded witness or shortened cutoff. All ordinary files remain; the other four families reuse their admitted bases.
+Go retains segmented factorization and the complete proven cap M=300n. Each computed uint16 divisor-count block becomes one immutable history chunk; reconstruction indexes chunk and offset instead of growing and copying a single history slice. Reuse one 65536-entry uint32 factor buffer; primes fit uint16 because sqrt(M)≤5477, counts fit uint16 because τ(s)<11000. The 301-entry depth ring uses uint32 for requested lengths up to100000, while returned terms fit uint16. Reading a predecessor before overwriting the ring keeps the original recurrence exact. Bounded command I/O replaces fmt calls per output term. Storage remains O(B+K+sqrt(M)+n) for scanned sum B and block size K, with no embedded witness or shortened cutoff. All ordinary files remain. C++, Java and Rust reuse their qualifying bases; Python is covered by the distinct optimized file below, while its simple file remains for teaching.
 
-The accepted base implementations [2047_number_theory.cpp](2047_number_theory.cpp), [2047_number_theory.java](2047_number_theory.java), [2047_number_theory.py](2047_number_theory.py), [2047_number_theory.rs](2047_number_theory.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+In the saved comparison, Python is covered by 2047_number_theory_implementation_optimized.py #11329020 (PyPy 3.10, 0.359 s / 13156 KB), not the retained simple #11295874 (0.437 s / 11296 KB). Two exact PyPy rivals select the second #10975326 (0.375 s / 28652 KB): mandatory limits are 0.43125 s and 32949.80 KB. The optimized file passes both; the base misses time despite passing memory. Its family time rank 3/3 does not replace this comparison. C++ #11293483 has time 3/52 and memory 7/52; Java #11328339 has time 3/23 and memory 10/23, both qualifying by ordinary top ten. Rust #11293497 (0.093 s / 5644 KB) has one exact Rust 1.75 rival #11013680 (0.109 s / 12564 KB), giving mandatory limits 0.12535 s and 14448.60 KB, both satisfied. Go has no current rivals and explicitly falls back to one Go 1.3 rival; base #11293485 (0.140 s / 15940 KB) and optimized #11315346 (0.062 s / 4100 KB) both have time 1/2 and memory 2/2 and pass ordinary top-ten ranking. The old Go rival does not invent an exact Go 1.14 reference. All seven rows use at least 1024 KB, so both metrics are required. The five simple files remain without optimization markers, and no identical fast copies are introduced. Apply the shared [rating criteria](../../RATING_CRITERIA.md).
 
 ### Accepted source update
 

@@ -2,10 +2,10 @@
   "judging": "checker",
   "reference": "2047_number_theory.cpp",
   "cases": [
-    { "name": "001", "note": "official example: tau(4)=3 and tau(8)=4", "example": true },
+    { "name": "001", "note": "three-term regression with own alternate answer2,4,6 and prefix sums6,12" },
     { "name": "002", "note": "minimum length with only the second term constrained" },
     { "name": "003", "note": "four terms can use successive prime prefix sums" },
-    { "name": "004", "note": "small construction with an odd divisor count at a square prefix" },
+    { "name": "004", "example": true, "note": "own five-term example2,4,6,6,4 with constrained sums6,12,18,22" },
     { "name": "005", "note": "six-term witness reaches a prime sum after a composite prefix" },
     { "name": "006", "note": "short odd length permits consecutive prime sums at the end" },
     { "name": "007", "note": "eight-term witness alternates counts of two and four after its square prefix" },

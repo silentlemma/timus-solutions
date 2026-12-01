@@ -31,16 +31,14 @@ válida, e `Impossible` solo si no existe ninguna.
 ## Ejemplos
 
 ```
-3
+5
 ```
 
 ```
-1 3 4
+2 4 6 6 4
 ```
 
-`1+3=4` tiene divisores `1,2,4`, por lo que el segundo término es tres.
-La siguiente suma `8` tiene `1,2,4,8` y exige cuatro. Otra respuesta
-válida es `2 4 6`: las sumas `6` y `12` tienen cuatro y seis divisores.
+Para 2 4 6 6 4, las sumas prefijas restringidas son 6, 12, 18 y 22, con cuatro, seis, seis y cuatro divisores positivos respectivamente. El primer término no tiene condición separada. El programa puede imprimir cualquier otra secuencia válida de cinco términos.
 
 ## Solución
 
@@ -115,9 +113,9 @@ ni su extremo como corte fijo.
 
 ## Soluciones optimizadas
 
-Go conserva factorización segmentada y el límite probado completo M=300n. Cada bloque uint16 pasa a ser historia inmutable; la reconstrucción usa bloque y desplazamiento sin copiar un gran slice creciente. Se reutilizan 65536 restos uint32; primos caben en uint16 por sqrt(M)≤5477 y τ(s)<11000. El anillo301 usa profundidades uint32 hasta100000 y la respuesta términos uint16. Se lee el predecesor antes de sobrescribir, sin cambiar la recurrencia. E/S acotada sustituye fmt por término. Espacio O(B+K+sqrt(M)+n), sin testigo incrustado ni corte reducido. Se conservan bases; las otras cuatro familias reutilizan las admitidas.
+Go conserva factorización segmentada y el límite probado completo M=300n. Cada bloque uint16 pasa a ser historia inmutable; la reconstrucción usa bloque y desplazamiento sin copiar un gran slice creciente. Se reutilizan 65536 restos uint32; primos caben en uint16 por sqrt(M)≤5477 y τ(s)<11000. El anillo301 usa profundidades uint32 hasta100000 y la respuesta términos uint16. Se lee el predecesor antes de sobrescribir, sin cambiar la recurrencia. E/S acotada sustituye fmt por término. Espacio O(B+K+sqrt(M)+n), sin testigo incrustado ni corte reducido. Se conservan las bases. C++, Java y Rust reutilizan bases aptas; Python queda cubierto por el archivo optimizado distinto de abajo y conserva la base didáctica.
 
-Las implementaciones base aceptadas [2047_number_theory.cpp](2047_number_theory.cpp), [2047_number_theory.java](2047_number_theory.java), [2047_number_theory.py](2047_number_theory.py), [2047_number_theory.rs](2047_number_theory.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+En la comparación guardada, Python queda cubierto por 2047_number_theory_implementation_optimized.py #11329020 (PyPy 3.10, 0.359 s / 13156 KB), no por la base conservada #11295874 (0.437 s / 11296 KB). Dos rivales exactos PyPy seleccionan el segundo #10975326 (0.375 s / 28652 KB): límites obligatorios 0.43125 s y 32949.80 KB. El optimizado cumple ambos; la base incumple tiempo aunque cumple memoria. Su puesto temporal de familia 3/3 no sustituye la comparación. C++ #11293483 tiene tiempo 3/52 y memoria 7/52; Java #11328339, tiempo 3/23 y memoria 10/23, ambos cumplen diez primeros ordinarios. Rust #11293497 (0.093 s / 5644 KB) tiene un rival exacto Rust 1.75 #11013680 (0.109 s / 12564 KB), límites obligatorios 0.12535 s y 14448.60 KB, ambos cumplidos. Go no tiene rivales actuales y recurre explícitamente a uno Go 1.3: base #11293485 (0.140 s / 15940 KB) y optimizado #11315346 (0.062 s / 4100 KB) tienen tiempo 1/2 y memoria 2/2 y cumplen diez primeros ordinarios. El Go antiguo no crea referencia exacta Go 1.14. Las siete filas usan al menos 1024 KB y requieren ambas métricas. Se mantienen cinco bases sin marcadores de optimización ni copias rápidas idénticas. Rigen los [criterios compartidos](../../RATING_CRITERIA.md).
 
 ### Nuevas versiones aceptadas
 
