@@ -6,6 +6,8 @@ Problema original de Den Raskovalov (enunciado de Aleksandr Bikbaev), del Campeo
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 N ≤ 1000 ordenadores están unidos por N − 1 cables en una red conexa,
@@ -18,12 +20,16 @@ Límite de tiempo: 0,25 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, luego N − 1 líneas con los extremos a, b de cada cable.
+1 ≤ N ≤ 1000, seguido de N−1 aristas con extremos 1 ≤ a,b ≤ N. La red de entrada es un árbol conexo.
 
 ## Salida
 
 N líneas con las coordenadas de los ordenadores 1 a N. Se acepta
 cualquier colocación válida.
+
+## Comprobación
+
+Verificador propio (`judging: checker`): exactamente 2N tokens de coordenadas en orden de vértices. Decimales finitos, incluso notación científica, se leen como racionales exactos; los enteros permanecen enteros. Ningún epsilon ni redondeo binario cambia distancia estricta >1 y límites inclusivos ±1000. Los segmentos sólo se encuentran en su vértice común; se rechazan cruces, contactos ajenos y solapamiento con extremo común. Acepta otras colocaciones válidas.
 
 ## Ejemplos
 
@@ -32,17 +38,19 @@ cualquier colocación válida.
 Entrada:
 
 ```
-3
-1 2
+4
+2 1
 2 3
+2 4
 ```
 
 Salida:
 
 ```
 0 0
-10 0
-0 10
+3 2
+6 0
+3 5
 ```
 
 ## Solución
@@ -79,15 +87,15 @@ La versión didáctica en C++ asigna el punto al entrar en el vértice con un DF
 
 ## Soluciones optimizadas
 
-Go/Rust mantienen x=2·preorden−999, y=profundidad. Columnas distintas separadas por 2 garantizan una distancia mayor que 1. N ≤ 1000 da x∈[−999,999], y∈[0,999]. Cada arista queda entre dos niveles consecutivos y dentro del intervalo de columnas del subárbol del padre. Los padres de un mismo nivel tienen intervalos disjuntos. Las aristas de un padre llegan a puntos distintos de la siguiente fila y solo se tocan en el padre. Las nuevas versiones usan arreglos planos de 16 bits para las listas de adyacencia, el preorden, la profundidad y la pila. Los índices de arista llegan hasta 1998, y los vértices y la profundidad más uno, hasta 1000. Una profundidad de cero marca un vértice pendiente de visitar. Insertar al frente y luego LIFO conserva el orden de los hijos. Ambos usan arreglos fijos para 1000 vértices. Go lee y escribe con búferes fijos de 256 bytes y descriptores estándar. Rust usa entrada y salida de caracteres y un punto de entrada de C. Tiempo y espacio O(N). Se conservan bases; C++/Java/Python reutilizan admitidas.
+Go/Rust mantienen x=2·preorden−999, y=profundidad. Columnas distintas separadas por 2 garantizan una distancia mayor que 1. N ≤ 1000 da x∈[−999,999], y∈[0,999]. Cada arista queda entre dos niveles consecutivos y dentro del intervalo de columnas del subárbol del padre. Los padres de un mismo nivel tienen intervalos disjuntos. Las aristas de un padre llegan a puntos distintos de la siguiente fila y solo se tocan en el padre. Las nuevas versiones usan arreglos planos de 16 bits para las listas de adyacencia, el preorden, la profundidad y la pila. Los índices de arista llegan hasta 1998, y los vértices y la profundidad más uno, hasta 1000. Una profundidad de cero marca un vértice pendiente de visitar. Insertar al frente y luego LIFO conserva el orden de los hijos. Ambos usan arreglos fijos para 1000 vértices. Go lee y escribe con búferes fijos de 256 bytes y descriptores estándar. Rust usa entrada y salida de caracteres y un punto de entrada de C. Tiempo y espacio O(N). Se conservan bases; C++/Python reutilizan bases admitidas; Java usa su versión separada de análisis de bytes.
 
-Las implementaciones base aceptadas [1358_graphs.cpp](1358_graphs.cpp), [1358_graphs.java](1358_graphs.java), [1358_graphs.py](1358_graphs.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+El conjunto rápido reutiliza bases C++ y Python y usa Java optimizado separado. Los [criterios comunes](../../RATING_CRITERIA.md) excluyen memoria sólo estrictamente bajo 1024 KB; exactamente 1024 KB requiere ambas métricas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo. Java tiene diez rivales exactos: la tercera referencia da límite 0.12535 s. Optimizado #11328639, 0.109 s / 532 KB, cumple; base #11285343, 0.140 s / 624 KB, no. Python tiene ocho rivales CPython exactos: la tercera referencia da 0.093 s, cumplido por base 0.093 s / 820 KB y rápido 0.078 s / 964 KB. C++ cumple tiempo 1/39. Go cumple fallback antiguo del mismo lenguaje; Rust rápido 0.015 s cumple límite 0.031 s de su único rival exacto, la base didáctica 0.046 s no. Se conservan fuentes sencillas útiles y medidas Accepted emparejadas, sin copias idénticas ni regla separada de mejora.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1358_graphs_optimized.java`. Se conserva el algoritmo y se sustituye Scanner por entrada de bytes con búfer. Cuando basta la conversión numérica normal, la salida evita Formatter. El fin de archivo funciona también sin salto de línea final; se conserva la versión sencilla.
+`1358_graphs_optimized.java`. Conserva la construcción del grafo y sustituye StreamTokenizer sobre BufferedReader por análisis de bytes con búfer. Ambos Java ya construyen salida con StringBuilder; no sustituye Formatter. Maneja EOF sin salto final y conserva la fuente sencilla.
 
 Accepted #11328639 (Java 1.8): **0.109 s / 532 KB**. Comparación archivada: `1358_graphs.java` (Java 1.8) — 0.14 s / 624 KB (#11285343).
 
@@ -107,6 +115,8 @@ Estas notas describen las implementaciones sencillas.
   misma colocación; el verificador también acepta otras respuestas válidas.
 - Java guarda las listas de adyacencia en arreglos planos para caber en
   el corto límite de tiempo.
+
+En `1358_graphs_parsing_optimized.py` sólo se nombran constantes exigidas por el lint; valores, algoritmo y comentarios no cambian. Accepted #11329233 y sus medidas corresponden a los bytes exactos previos. La revisión espera Accepted propio en el próximo lote grande.
 
 ## Soluciones
 
@@ -128,4 +138,4 @@ Estas notas describen las implementaciones sencillas.
 | [1358_graphs_optimized.rs](1358_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N) | AC | 0.015 s | 56 KB | 11315908 |
 | [1358_graphs_optimized.go](1358_graphs_optimized.go) | Go 1.14 x64 | graphs | O(N) | AC | 0.015 s | 324 KB | 11315964 |
 | [1358_graphs_optimized.java](1358_graphs_optimized.java) | Java 1.8 | graphs | O(N) | AC | 0.109 s | 532 KB | 11328639 |
-| [1358_graphs_parsing_optimized.py](1358_graphs_parsing_optimized.py) | Python 3.12 x64 | graphs, parsing | O(N) | AC | 0.078 s | 964 KB | 11329233 |
+| [1358_graphs_parsing_optimized.py](1358_graphs_parsing_optimized.py) | Python 3.12 x64 | graphs, parsing | O(N) | AC | 0.062 s | 960 KB | 11331089 |

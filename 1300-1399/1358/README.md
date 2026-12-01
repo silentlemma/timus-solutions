@@ -6,6 +6,8 @@ Original problem by Den Raskovalov (statement by Aleksandr Bikbaev), from the Sc
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 N ≤ 1000 computers are joined by N − 1 cables into a connected network,
@@ -18,12 +20,16 @@ Time limit: 0.25 seconds. Memory limit: 64 MB.
 
 ## Input
 
-N, then N − 1 lines with the ends a, b of each cable.
+1 ≤ N ≤ 1000, followed by N−1 edges with endpoints 1 ≤ a,b ≤ N. The input network is a connected tree.
 
 ## Output
 
 N lines with the coordinates of computers 1 to N. Any valid placement
 is accepted.
+
+## Checking
+
+Custom checker (`judging: checker`): exactly 2N coordinate tokens in vertex order. Finite decimal/scientific coordinates are parsed as exact rationals, with integers kept as integers; no epsilon or binary-float rounding changes the strict distance >1 or inclusive coordinate bounds ±1000. Segments may meet only at their common vertex; crossing, touching elsewhere and shared-end overlap are rejected. Other valid placements are accepted.
 
 ## Examples
 
@@ -32,17 +38,19 @@ is accepted.
 Input:
 
 ```
-3
-1 2
+4
+2 1
 2 3
+2 4
 ```
 
 Output:
 
 ```
 0 0
-10 0
-0 10
+3 2
+6 0
+3 5
 ```
 
 ## Solution
@@ -76,15 +84,15 @@ The teaching C++ version assigns a point when the recursive DFS enters a vertex.
 
 ## Optimized solutions
 
-Go and Rust keep x=2·preorder−999 and y=depth. Each vertex has a distinct column spaced by 2, so every pair is farther than 1. N ≤ 1000 gives x in [−999,999] and y in [0,999]. An edge stays in the strip between consecutive depths and within its parent’s subtree columns. Different parents on the same row have disjoint column intervals. Edges from one parent have distinct endpoints on the next row and meet only at that parent. The new versions use flat 16-bit arrays for adjacency heads, destinations, next edges, preorder, depth and the stack. Edge indices are at most 1998, vertex IDs at most 1000, and stored depth plus one at most 1000. Zero depth means undiscovered, so a separate seen or parent array is unnecessary. Prepending input edges and pushing their chain onto LIFO retains the original child order. Both use fixed arrays for the 1000-vertex limit. Go reads and writes fixed 256-byte buffers through standard handles. Rust uses C-runtime character I/O and a C entry point. Time and space are O(N) under the fixed maximum. All simple files remain; C++/Java/Python reuse admitted bases.
+Go and Rust keep x=2·preorder−999 and y=depth. Each vertex has a distinct column spaced by 2, so every pair is farther than 1. N ≤ 1000 gives x in [−999,999] and y in [0,999]. An edge stays in the strip between consecutive depths and within its parent’s subtree columns. Different parents on the same row have disjoint column intervals. Edges from one parent have distinct endpoints on the next row and meet only at that parent. The new versions use flat 16-bit arrays for adjacency heads, destinations, next edges, preorder, depth and the stack. Edge indices are at most 1998, vertex IDs at most 1000, and stored depth plus one at most 1000. Zero depth means undiscovered, so a separate seen or parent array is unnecessary. Prepending input edges and pushing their chain onto LIFO retains the original child order. Both use fixed arrays for the 1000-vertex limit. Go reads and writes fixed 256-byte buffers through standard handles. Rust uses C-runtime character I/O and a C entry point. Time and space are O(N) under the fixed maximum. All simple files remain; C++/Python reuse admitted bases; Java uses its distinct byte-parsing source.
 
-The accepted base implementations [1358_graphs.cpp](1358_graphs.cpp), [1358_graphs.java](1358_graphs.java), [1358_graphs.py](1358_graphs.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The fast set reuses C++ and Python bases and uses the distinct optimized Java. Shared [criteria](../../RATING_CRITERIA.md) exclude memory only strictly below 1024 KB; exactly 1024 KB requires both metrics. Rival times below 0.015 s are excluded and only our time is floored. Java has ten exact-compiler rivals: the third reference gives a 0.12535 s limit. Optimized #11328639, 0.109 s / 532 KB, passes; base #11285343, 0.140 s / 624 KB, fails. Python has eight exact CPython rivals: the third reference gives a 0.093 s limit, passed by base 0.093 s / 820 KB and fast 0.078 s / 964 KB. C++ time 1/39 passes. Go passes its older-compiler same-language fallback; Rust fast 0.015 s passes its one exact rival's 0.031 s limit, while the 0.046 s teaching base does not. Meaningful simple sources and paired Accepted metrics remain; no identical copies or separate improvement rule.
 
 ### Accepted source update
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1358_graphs_optimized.java`. Retain the archived algorithm, replacing Scanner with buffered byte input. Output avoids Formatter where ordinary numeric conversion suffices. EOF is stable even without a final newline; the simple source remains unchanged.
+`1358_graphs_optimized.java`. Retain the archived graph construction, replacing StreamTokenizer over BufferedReader with buffered byte parsing. Both Java files already assemble output with StringBuilder; this is not a Formatter replacement. EOF is handled without a final newline; the simple source remains.
 
 Accepted #11328639 (Java 1.8): **0.109 s / 532 KB**. Archived comparison: `1358_graphs.java` (Java 1.8) — 0.14 s / 624 KB (#11285343).
 
@@ -104,6 +112,8 @@ These notes describe the simple implementations.
   placement; a checker accepts other valid answers too.
 - Java keeps the adjacency lists in flat arrays to stay within the
   short time limit.
+
+Only lint-required constants in `1358_graphs_parsing_optimized.py` were given names; their values, algorithm and comments are unchanged. Accepted #11329233 describes the preceding exact bytes and paired metrics. The constant-only revision awaits its own Accepted in the next large batch.
 
 ## Solutions
 
@@ -125,4 +135,4 @@ These notes describe the simple implementations.
 | [1358_graphs_optimized.rs](1358_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N) | AC | 0.015 s | 56 KB | 11315908 |
 | [1358_graphs_optimized.go](1358_graphs_optimized.go) | Go 1.14 x64 | graphs | O(N) | AC | 0.015 s | 324 KB | 11315964 |
 | [1358_graphs_optimized.java](1358_graphs_optimized.java) | Java 1.8 | graphs | O(N) | AC | 0.109 s | 532 KB | 11328639 |
-| [1358_graphs_parsing_optimized.py](1358_graphs_parsing_optimized.py) | Python 3.12 x64 | graphs, parsing | O(N) | AC | 0.078 s | 964 KB | 11329233 |
+| [1358_graphs_parsing_optimized.py](1358_graphs_parsing_optimized.py) | Python 3.12 x64 | graphs, parsing | O(N) | AC | 0.062 s | 960 KB | 11331089 |
