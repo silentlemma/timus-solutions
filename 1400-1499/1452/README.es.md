@@ -22,8 +22,11 @@ N y luego los N elementos.
 
 ## Salida
 
-La cantidad y luego los números de los elementos. Se acepta cualquier
-progresión más larga.
+La cantidad máxima y luego esa cantidad de índices originales distintos entre 1 y N inclusive, en cualquier orden. Se acepta cualquier progresión más larga.
+
+## Evaluación
+
+El checker semántico exige cantidad óptima, exactamente esa cantidad de índices distintos en 1..N y valores distintos que formen progresión aritmética creciente al ordenar. Los índices pueden ir en otro orden que la referencia; duplicar valores no añade términos.
 
 ## Ejemplos
 
@@ -97,13 +100,13 @@ Go usa una tabla hash de tamaño fijo con direccionamiento abierto y descarta la
 
 G++ 13.2 x64 №11322326 · Go 1.14 x64 №11322327 · Java 1.8 №11322328 · Python 3.12 x64 №11322330 · Rust 1.75 x64 №11322331.
 
-La versión optimizada en Python usa conjuntos de bits enteros cuando los valores ocupan un intervalo denso. Con valores dispersos comprueba en una tabla hash que existe el término final necesario antes de extender la progresión. El envío 11322818 tardó 0.109 s y usó 1884 KB, frente a 0.140 s y 1608 KB de la versión sencilla. Ocupa el primer puesto en ambas métricas en la clasificación pública de Python/PyPy.
+Python elimina duplicados y normaliza la rejilla con el gcd de diferencias respecto del mínimo, reconstruyendo valores/índices originales. Una racha de diferencias consecutivas iguales inicia la mejor longitud; si contiene todos los valores termina. En la rejilla normalizada, amplitud W<=min(24000,16m) selecciona intersecciones de bitsets enteros. En otro caso, longitud actual de al menos 64 selecciona grupos de residuos módulo esa longitud; con menor longitud usa hashing disperso, poda de extremos aislados y prueba del extremo necesario. Todas las ramas reconstruyen exactamente. Las cotas hash suponen sondeos constantes esperados, no peores colisiones. Operaciones densas no son constantes en W: cota conservadora en palabras de w bits O(N+m log m+(W+m) log(m+1) ceil((W+1)/w)), W limitado a 24000. El envío 11322818 tardó 0.109 s y usó 1884 KB, frente a 0.140 s y 1608 KB de la versión sencilla. Ocupa el primer puesto en ambas métricas en la clasificación pública de Python/PyPy.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1452_hashing_parsing_optimized.java`. Se conserva el algoritmo y se sustituye Scanner por entrada de bytes con búfer. Cuando basta la conversión numérica normal, la salida evita Formatter. El fin de archivo funciona también sin salto de línea final; se conserva la versión sencilla.
+`1452_hashing_parsing_optimized.java`. La base ya usa BufferedReader y StringTokenizer; la revisión los sustituye por tokens de bytes GoalInput. Conserva búsqueda abierta fija, podas, acumulación StringBuilder y System.out.print. No sustituye Scanner ni Formatter, ausentes en la base. Se conserva el fuente sencillo.
 
 Accepted #11328641 (Java 1.8): **0.171 s / 644 KB**. Comparación archivada: `1452_hashing.java` (Java 1.8) — 0.187 s / 924 KB (#11322328).
 
@@ -113,21 +116,21 @@ Accepted #11328641 (Java 1.8): **0.171 s / 644 KB**. Comparación archivada: `14
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1452_hashing.cpp](1452_hashing.cpp) | G++ 13.2 x64 | hashing | O(N + m^2) | AC | 0.093 s | 248 KB | 11322326 |
-| [1452_hashing.go](1452_hashing.go) | Go 1.14 x64 | hashing | O(N + m^2) | AC | 0.125 s | 1376 KB | 11322327 |
-| [1452_hashing.java](1452_hashing.java) | Java 1.8 | hashing | O(N + m^2) | AC | 0.187 s | 924 KB | 11322328 |
-| [1452_hashing.py](1452_hashing.py) | Python 3.12 x64 | hashing | O(N + m^2) | AC | 0.14 s | 1608 KB | 11322330 |
-| [1452_hashing.rs](1452_hashing.rs) | Rust 1.75 x64 | hashing | O(N + m^2) | AC | 0.093 s | 620 KB | 11322331 |
+| [1452_hashing.cpp](1452_hashing.cpp) | G++ 13.2 x64 | hashing | Expected O(N + m^2) | AC | 0.093 s | 248 KB | 11322326 |
+| [1452_hashing.go](1452_hashing.go) | Go 1.14 x64 | hashing | Expected O(N + m^2) | AC | 0.125 s | 1376 KB | 11322327 |
+| [1452_hashing.java](1452_hashing.java) | Java 1.8 | hashing | Expected O(N + m^2) | AC | 0.187 s | 924 KB | 11322328 |
+| [1452_hashing.py](1452_hashing.py) | Python 3.12 x64 | hashing | Expected O(N + m^2) | AC | 0.14 s | 1608 KB | 11322330 |
+| [1452_hashing.rs](1452_hashing.rs) | Rust 1.75 x64 | hashing | Expected O(N + m^2) | AC | 0.093 s | 620 KB | 11322331 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1452_hashing_optimized.cpp](1452_hashing_optimized.cpp) | G++ 13.2 x64 | hashing | O(N + m^2) | AC | 0.015 s | 168 KB | 11326982 |
-| [1452_hashing_optimized.rs](1452_hashing_optimized.rs) | Rust 1.75 x64 | hashing | O(N + m^2) | AC | 0.031 s | 292 KB | 11318214 |
-| [1452_hashing_optimized.go](1452_hashing_optimized.go) | Go 1.14 x64 | hashing | O(N + m^2) | AC | 0.062 s | 864 KB | 11321984 |
-| [1452_hashing_optimized.java](1452_hashing_optimized.java) \* | Java 1.8 | hashing | O(N + m^2) | AC | 0.187 s | 492 KB | 11318310 |
-| [1452_bitmask_hashing.py](1452_bitmask_hashing.py) | Python 3.12 x64 | bitmask, hashing | O(N + m^2) | AC | 0.109 s | 1884 KB | 11322818 |
-| [1452_hashing_parsing_optimized.java](1452_hashing_parsing_optimized.java) | Java 1.8 | hashing, parsing | O(N + m^2) | AC | 0.171 s | 644 KB | 11328641 |
+| [1452_hashing_optimized.cpp](1452_hashing_optimized.cpp) | G++ 13.2 x64 | hashing | Expected O(N + m^2) | AC | 0.015 s | 168 KB | 11326982 |
+| [1452_hashing_optimized.rs](1452_hashing_optimized.rs) | Rust 1.75 x64 | hashing | Expected O(N + m^2) | AC | 0.031 s | 292 KB | 11318214 |
+| [1452_hashing_optimized.go](1452_hashing_optimized.go) | Go 1.14 x64 | hashing | Expected O(N + m^2) | AC | 0.062 s | 864 KB | 11321984 |
+| [1452_hashing_optimized.java](1452_hashing_optimized.java) \* | Java 1.8 | hashing | Expected O(N + m^2) | AC | 0.187 s | 492 KB | 11318310 |
+| [1452_bitmask_hashing.py](1452_bitmask_hashing.py) | Python 3.12 x64 | bitmask, hashing | Expected O(N+m²) sparse; dense bound above | AC | 0.109 s | 1884 KB | 11322818 |
+| [1452_hashing_parsing_optimized.java](1452_hashing_parsing_optimized.java) | Java 1.8 | hashing, parsing | Expected O(N + m^2) | AC | 0.171 s | 644 KB | 11328641 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
