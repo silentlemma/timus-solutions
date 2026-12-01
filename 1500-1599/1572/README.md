@@ -71,13 +71,13 @@ Output:
 A cover held upright and pushed straight down meets the plane of the
 opening along parallel chords of itself, so it passes when, in some
 direction, its longest chord fits into the opening. The cover's best
-direction gives a circle's diameter 2r, a square's side a and a
+direction gives a circle's diameter 2 r, a square's side a and a
 triangle's height a·√3/2 (the chords parallel to a height). The opening
-holds segments up to its longest one: a circle's diameter 2R, a
+holds segments up to its longest one: a circle's diameter 2 R, a
 square's diagonal A·√2 and a triangle's side A.
 
-Squared and multiplied by 4, all these lengths are integers: 16r², 4a²
-and 3a² for the covers, 16R², 8A² and 4A² for the well, so the
+Squared and multiplied by 4, all these lengths are integers: 16 r², 4 a²
+and 3 a² for the covers, 16 R², 8 A² and 4 A² for the well, so the
 comparison is exact and a cover that just touches still passes. `O(N)`.
 The answers agree with an independent program for every pair of a well
 and a cover of any shape and size.
@@ -90,9 +90,11 @@ Pitfalls:
 - equal sizes pass: a square of side 10 goes through a circle of
   radius 5 (the second example), so floating-point comparisons need care.
 
+Geometric work is O(N) with O(1) numeric state: one scaled hole value, one cover pair and an answer count. Simple C++/Go/Java process covers as they arrive, with ordinary input buffers. Simple Python additionally retains all input tokens and an N-pair covers list, O(I+N) storage; simple Rust retains the input String and parsed numeric Vec, also O(I+N). Optimized Rust discards each parsed cover and keeps bounded buffers. Optimized Python likewise discards covers and tokenizes in 4096-byte chunks; its storage is O(B+T) for fixed chunk size B and the pending token length T, separate from constant geometric state. No source needs an N-cell geometric DP table.
+
 ## Optimized solutions
 
-`1572_geometry_optimized.py` is reused byte for byte. Its exact-source CPython 3.12 Accepted #11325457 records 0.078 s / 720 KB; the saved 2026-11-20 current Python-family compiler comparison gives time rank 4/28 and memory rank 18/28. Below 1024 KB, strict admission uses time only, so the top-ten criterion passes. The asterisk remains because the separate language target requires first place in both metrics. The unchanged source also has PyPy 3.10 Accepted #11325701, 0.14 s / 264 KB: PyPy uses less memory, while the selected CPython run has lower recorded time. These are paired measurements from different runs, not a combined result. No new source, algorithm or submission is needed; all teaching sources remain.
+`1572_geometry_optimized.py` remains byte-identical. Its exact CPython 3.12 Accepted #11325457 is 0.078 s / 720 KB. The saved 20 November 2026 comparison recorded time 4/28 and memory 18/28; memory below 1024 KB leaves time alone, so the top-ten target passes and there is no Python marker. The earlier PyPy 3.10 run #11325701 at 0.140 s / 264 KB is retained as a separate historical runtime comparison. These pairs belong to separate runs and are never combined; all teaching sources remain.
 
 `1572_geometry_optimized.py`. Keep exact squared-chord comparisons using NARROWEST/WIDEST shape coefficients, including equality. Read each cover, test its scaled integer square, then discard it instead of retaining the covers list. O(n) time and constant geometric state plus token buffers. Flush the single answer before direct interpreter exit; the simple geometric derivation remains.
 
@@ -110,18 +112,16 @@ comparison of the squared lengths is the same:
 
 ### Measured gains
 
-Each optimized version has Accepted and qualifies by the applicable ranking or improvement rule. The selected Python run qualifies by time rank; the Java reductions below describe its own paired metrics. The base sources are retained. Negative reduction means increased cost. The asterisk concerns the separate rating target only.
+Paired measurements describe each implementation’s own observed tradeoff. Current admission follows the shared rating policy, including time-only comparison below 1024 KB; a universal 30% gain is not required. The selected Python result meets its time target, and the Java percentages below retain their own comparison pairs. Negative reduction denotes increased cost.
 
 - `1572_geometry_optimized.java`: time reduction +44.29%; memory
   reduction +80.86%; base: `1572_geometry.java`.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1572_geometry_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current qualifying coverage uses unchanged simple C++/Go/Rust and distinct optimized Java/Python. Separate teaching Java/Python remain even though their own metrics miss the target. Rust has eligible numerical same-family evidence in the current audit; the old no-rival/improvement admission claim is obsolete. All source hashes, example/test bytes and Accepted measurement pairs remain unchanged.
 
 ## Solutions
 

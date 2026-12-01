@@ -71,13 +71,13 @@ Salida:
 Una tapa puesta de canto y empujada hacia abajo corta el plano de la
 boca a lo largo de cuerdas paralelas de sí misma, así que pasa cuando,
 en alguna dirección, su cuerda más larga cabe en la boca. La mejor
-dirección da para un círculo el diámetro 2r, para un cuadrado el lado a
+dirección da para un círculo el diámetro 2 r, para un cuadrado el lado a
 y para un triángulo la altura a·√3/2 (las cuerdas paralelas a una
 altura). La boca admite segmentos hasta el más largo suyo: el diámetro
-del círculo 2R, la diagonal del cuadrado A·√2 y el lado del triángulo A.
+del círculo 2 R, la diagonal del cuadrado A·√2 y el lado del triángulo A.
 
 Elevadas al cuadrado y multiplicadas por 4, todas estas longitudes son
-enteras: 16r², 4a² y 3a² para las tapas, 16R², 8A² y 4A² para el pozo,
+enteras: 16 r², 4 a² y 3 a² para las tapas, 16 R², 8 A² y 4 A² para el pozo,
 así que la comparación es exacta y una tapa que justo toca los bordes
 pasa. `O(N)`. Las respuestas coinciden con un programa independiente
 para cada par de pozo y tapa de cualquier forma y tamaño.
@@ -91,9 +91,11 @@ Detalles a tener en cuenta:
   de radio 5 (el segundo ejemplo), así que las comparaciones en coma
   flotante requieren cuidado.
 
+El trabajo geométrico es O(N) y el estado numérico O(1): valor del hueco, un par de tapa y contador. C++/Go/Java sencillos procesan al leer con búferes habituales. Python sencillo retiene tokens y lista de N pares, O(I+N); Rust sencillo retiene String y Vec numérico, también O(I+N). Rust optimizado descarta cada tapa y usa búferes acotados. Python optimizado también descarta tapas y analiza bloques de 4096 bytes; ocupa O(B+T), con bloque fijo B y token pendiente T, aparte de la geometría constante. No se necesita una tabla DP de N celdas.
+
 ## Soluciones optimizadas
 
-`1572_geometry_optimized.py` se reutiliza byte por byte. Su Accepted exacto en CPython 3.12 #11325457 registra 0.078 s / 720 KB; la comparación guardada de compiladores actuales de la familia Python del 2026-11-20 da tiempo 4/28 y memoria 18/28. Bajo 1024 KB la admisión estricta solo considera tiempo, por lo que cumple los diez primeros. Conserva el asterisco: la meta propia del lenguaje exige primer puesto en ambas métricas. El mismo fuente intacto tiene también Accepted PyPy 3.10 #11325701, 0.14 s / 264 KB: usa menos memoria, mientras la ejecución CPython elegida tiene menor tiempo registrado. Son pares medidos en ejecuciones distintas, sin combinarlos. No se necesita otro fuente, algoritmo ni envío; se conservan todas las versiones didácticas.
+`1572_geometry_optimized.py` sigue idéntico. Su Accepted exacto CPython 3.12 #11325457 es 0.078 s / 720 KB. El corte guardado 20 de noviembre de 2026 registraba tiempo 4/28 y memoria 18/28; bajo 1024 KB solo cuenta tiempo, cumple los diez primeros y no hay marca Python. El PyPy 3.10 anterior #11325701 con 0.140 s / 264 KB se conserva como comparación histórica separada. Son pares de ejecuciones distintas y no se combinan; se conservan los docentes.
 
 `1572_geometry_optimized.py`. Conserva comparación exacta de cuerdas cuadradas por NARROWEST/WIDEST, incluida igualdad. Lee, compara cuadrado escalado y descarta cada tapa, sin lista. O(n) tiempo y estado geométrico constante más buffers. Vacía respuesta antes de salir del intérprete; conserva derivación sencilla.
 
@@ -111,18 +113,16 @@ comparación de las longitudes al cuadrado es la misma:
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y cumple la regla aplicable de clasificación o mejora. El registro Python elegido cumple por puesto temporal; las reducciones Java de abajo corresponden a sus propios pares medidos. Se conservan las bases. Una reducción negativa indica mayor coste; el asterisco solo expresa la meta de clasificación propia del lenguaje.
+Los pares describen el compromiso observado de cada implementación. La admisión actual sigue la política común, solo tiempo bajo 1024 KB; no exige una mejora universal del 30%. El Python elegido cumple tiempo y los porcentajes Java siguientes mantienen sus propios pares. Una reducción negativa indica mayor coste.
 
 - `1572_geometry_optimized.java`: reducción de tiempo +44.29%; reducción
   de memoria +80.86%; base: `1572_geometry.java`.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1572_geometry_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La cobertura actual usa C++/Go/Rust sencillos sin cambios y Java/Python optimizados distintos. Los docentes Java/Python siguen aunque sus propias métricas no cumplan. Rust tiene evidencia numérica elegible de su familia; la antigua admisión sin rivales por mejora está obsoleta. No cambian hashes, ejemplos / pruebas ni pares Accepted.
 
 ## Soluciones
 
