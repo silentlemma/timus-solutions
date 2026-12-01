@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1262_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the sample combines additive tens with subtractive hundreds and units" },
+    { "name": "01", "example": true, "note": "own2468: additive2/6/8 places and subtractive4, total10symbols" },
     { "name": "02", "note": "the smallest N" },
     { "name": "03", "note": "the largest N, 10^2003: one letter" },
     { "name": "04", "note": "four written as a subtractive pair" },

@@ -8,26 +8,21 @@ Problema original de Alexander Ipatov, de la Competición Abierta por Equipos de
 
 ## Tarea
 
-Las cifras pseudorromanas valen 1, 5, 10, 50, 100, 500, 1000 y así
-sin fin. El enunciado da reglas para escribir un número con ellas,
-parecidas a las romanas de siempre: como mucho tres potencias de diez
-iguales seguidas y como mucho dos "cincos" iguales seguidos; una cifra menor
-puede ir delante de una mayor solo si es potencia de diez y la mayor es
-como mucho diez veces más grande; como mucho una cifra menor delante de
-una cifra y una mayor detrás; y una regla sobre cada tres vecinas. Una
-cifra delante de otra mayor se resta y, si no, se suma. Hay que hallar
-cuántas cifras tiene la notación pseudorromana de N
-(1 ≤ N ≤ 10²⁰⁰³).
+Los símbolos valen 10ᵏ o 5·10ᵏ para k≥0. Dado N decimal,1≤N≤10²⁰⁰³, contar símbolos de su forma canónica por posiciones. Reglas impresas: prohibidos cuatro símbolos iguales consecutivos de potencias de diez y aun dos iguales consecutivos de otros valores. Vecinos a, b: a≥b, o a<b≤10 a con a potencia de diez. Antes de un símbolo como máximo uno menor, después como máximo uno mayor. Cada terna consecutiva a, b, c: a≥b≥c, o c<a<b, o b<c≤a. Se resta un símbolo anterior a vecino mayor; los demás, incluido último, se suman. Las reglas literales tienen ambigüedad de unicidad explicada abajo; fuentes Accepted conservadas usan convención canónica por posiciones.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N.
+Un entero decimal N,1≤N≤10²⁰⁰³, máximo 2004 cifras; único valor permitido de 2004 cifras es 1 seguido de 2003 ceros. Leer caracteres sin convertir a entero nativo.
 
 ## Salida
 
 El número de cifras.
+
+## Evaluación
+
+`tests/tests.json` usa `tokens` exactos: un token decimal de cantidad de símbolos. Ignora blancos alrededor; tokens extra u otra escritura fallan. Respuesta de forma canónica por posiciones, no longitud arbitrariamente mayor permitida por reglas locales impresas.
 
 ## Ejemplos
 
@@ -36,13 +31,13 @@ El número de cifras.
 Entrada:
 
 ```
-1939
+2468
 ```
 
 Salida:
 
 ```
-8
+10
 ```
 
 ## Solución
@@ -64,14 +59,17 @@ Detalles a tener en cuenta:
 - los ceros no cuestan nada, así que 10²⁰⁰³ es una sola letra
   (prueba 03).
 
-Dos "cincos" iguales tienen el mismo valor que una cifra de la siguiente
-potencia de diez, así que permitir esa pareja no acorta la forma habitual.
+Corrección de repetición sustancial: VV está prohibido, no permitido como par de cincos. VIV muestra otra ambigüedad: vale 9 y cumple restricciones impresas, mientras IX canónico mide 2. El archivo usa interpretación canónica avalada por Accepted exactos; no afirma que las reglas impresas solas prueben unicidad.
+
+D cifras decimales, I bytes consumidos. O(D) sumas más lectura, sin construir cadena romana. Bases C++/Go retienen número O(D+B), lector B acotado; Java añade char[] O(D+B); Python cadena/generador O(D); Rust String completo O(I). C++ rápido por flujo O(1) auxiliar acotado; Go rápido entrada 64 bytes, salida 8, tabla 10, O(1). Máximo 4 D símbolos, cota holgada 8016, enteros nativos bastan; máximo exacto 8012 con 2003 ochos.
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1262_strings_optimized.go` se ha revalidado individualmente frente a `1262_strings_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 C++ y Go suman los símbolos romanos de cada cifra decimal con una tabla fija de diez entradas. C++ consume las cifras directamente del flujo de entrada. Go procesa bloques de bytes de tamaño fijo sin guardar el número y formatea la respuesta directamente en un pequeño búfer de bytes. Go usa los descriptores estándar directamente, reintenta llamadas interrumpidas y completa escrituras parciales. No se construye la representación romana como cadena.
 
-Las implementaciones base aceptadas [1262_strings.java](1262_strings.java), [1262_strings.py](1262_strings.py), [1262_strings.rs](1262_strings.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Caché ligada a fuente: Java/Python base pasan tiempo ordinario, Rust referencia escasa exacta de tiempo. Todos bajo 1024 KB, sin requisito de memoria. C++ sencillo falla tiempo, rápido por flujo pasa. Go no tiene referencia numérica; ninguna versión prueba fallo numérico ni puesto. Revisión anterior de lote asistida por modelo aprobó algoritmoGo rápido, evidencia cualitativa, no puesto. Conservar ambosGo, marcador heredado y parejas Accepted; muestras vacías no prueban pase/fallo.
 
 ## Notas por lenguaje
 
@@ -99,4 +97,4 @@ Estas notas describen las implementaciones sencillas.
 | [1262_strings_optimized.cpp](1262_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(log N) | AC | 0.015 s | 84 KB | 11310628 |
 | [1262_strings_optimized.go](1262_strings_optimized.go) \* | Go 1.14 x64 | strings | O(log N) | AC | 0.015 s | 272 KB | 11311217 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Marcador heredado: ranking numéricoGo desconocido en caché. Existe revisión cualitativa anterior separada; marcador no demuestra fallo de umbral numérico.
