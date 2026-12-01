@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "2005_bruteforce.cpp",
   "cases": [
-    { "name": "001", "note": "published example where the cheapest unrestricted route puts location 3 penultimate", "example": true },
+    { "name": "001", "note": "own collinear metric: unrestricted length nine is forbidden, unique allowed optimum is fifteen via 1 4 3 2 5", "example": true },
     { "name": "002", "note": "all distances vanish and every allowed route has zero cost" },
     { "name": "003", "note": "free travel from location 4 to the finish gives two optimal routes" },
     { "name": "004", "note": "three allowed orders tie while visiting location 3 second can cost more" },

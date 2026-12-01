@@ -2,7 +2,7 @@
 
 [Timus 2005](https://acm.timus.ru/problem.aspx?space=1&num=2005) · dificultad 94 · bruteforce
 
-Problema original de Mikhail Rubinchik. (Prepared by Oleg Merkurev), del Concurso Regional Escolar de Programación de los Urales 2013.
+Problema original de Mikhail Rubinchik, preparado por Oleg Merkurev; Concurso Regional por Equipos de Programación de los Urales 2013.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -34,20 +34,19 @@ impresa es la suya y que es óptima; se acepta cualquier ruta óptima.
 ## Ejemplos
 
 ```
-0 2600 3800 2600 2500
-2600 0 5300 3900 4400
-3800 5300 0 1900 4500
-2600 3900 1900 0 3700
-2500 4400 4500 3700 0
+0 3 6 1 9
+3 0 3 2 6
+6 3 0 5 3
+1 2 5 0 8
+9 6 3 8 0
 ```
 
 ```
-13500
-1 2 3 4 5
+15
+1 4 3 2 5
 ```
 
-La ruta mostrada cuesta `2600+5300+1900+3700=13500`; su penúltima parada
-es 4, por lo que cumple la restricción.
+La matriz propia procede de coordenadas sobre una línea [0,3,6,1,9], garantizando simetría, diagonal cero y desigualdad triangular. La ruta monótona sin restricción 1 4 2 3 5 cuesta 9, pero está prohibida al tener 3 penúltimo. La ruta legal mostrada 1 4 3 2 5 cuesta 1+5+3+6=15; todas las demás legales cuestan 19 y el óptimo es único.
 
 ## Solución
 
@@ -64,15 +63,15 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`2005_bruteforce_optimized.py`. Python conserva la búsqueda exhaustiva de las cuatro rutas legales. itertools.permutations genera en C los seis órdenes de tres puntos intermedios y descarta los dos con penúltimo punto prohibido; la matriz sigue plana con 25 enteros. Esta versión vuelve deliberadamente a tuplas de permutaciones en lugar de los bucles Python anteriores, sin copiar filas de la matriz didáctica ni guardar estado a nivel de módulo. Emite cualquier ruta óptima empatada en un bloque binario y sale dentro de main. Para cinco puntos fijos, tiempo y espacio O(1), sin respuestas de rutas precalculadas; conserva las bases.
+`2005_bruteforce.py` y `2005_bruteforce_optimized.py` usan ambos itertools.permutations para los seis órdenes de los tres puntos intermedios, descartando los dos finales prohibidos. El optimizado no reemplaza bucles Python de enumeración: ese contraste no describe la base actual. Cambia a una lista plana de 25 enteros sin cinco copias de filas, entrada binaria y un bloque binario de salida, con estado de búsqueda local a main en vez de variables de módulo. Llama a os._exit(0) antes de retornar main. Ambos suman las mismas cuatro rutas; se acepta cualquier empate óptimo. La búsqueda y almacenamiento numérico son O(1) para cinco puntos fijos, sin tabla de respuestas por entrada. Se conserva la base.
 
-Accepted exacto Python 3.12 x64 #11327537: 0.078 s / 732 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 7/50, memoria 43/50. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11325492 (PyPy 3.10 x64) era 0.109 s / 212 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Python 3.12 x64 #11327537: 0.078 s / 732 KB. La comparación guardada el 20 de noviembre de 2026 da tiempo 7/50 y memoria 43/50. Bajo 1024 KB solo se exige tiempo: el puesto 7 cumple la regla compartida de los diez primeros o el 15% superior y la fila correctamente no tiene asterisco. El anterior #11325492 en PyPy 3.10 x64 (0.109 s / 212 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases.
 
 - `2005_bruteforce_optimized.py`: 0.078 s / 732 KB; base didáctica conservada `2005_bruteforce.py`: 0.093 s / 432 KB.
 
 `2005_bruteforce_optimized.java`. Java sigue enumerando todas las rutas permitidas entre cinco puntos. Elige el penúltimo vértice c, con índices desde cero, en {1,3}, luego cualquiera de los otros dos como a; el vértice intermedio restante es b=6-a-c. Genera exactamente las cuatro rutas legales sin filtrar 27 ternas. Una matriz plana de 25 int sustituye los arreglos anidados; durante la búsqueda conserva solo el coste ganador y tres índices, y crea un único arreglo de resultado al final. Entrada y salida de bytes sustituyen el análisis y formato generales. Cualquier testigo óptimo empatado es válido. Tiempo y espacio O(1) para estos cinco puntos fijos.
 
-Accepted exacto Java 1.8 #11327443: 0.078 s / 360 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/170, memoria 3/170. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11324781 era 0.125 s / 496 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327443: 0.078 s / 360 KB. La comparación guardada el 20 de noviembre de 2026 da tiempo 1/170 y memoria 3/170. Bajo 1024 KB solo se exige tiempo: el puesto 1 cumple la regla compartida y la fila correctamente no tiene asterisco, sin meta separada de primer puesto. El anterior #11324781 (0.125 s / 496 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases.
 
 - `2005_bruteforce_optimized.java`: 0.078 s / 360 KB; base didáctica conservada `2005_bruteforce.java`: 0.125 s / 1616 KB.
 
@@ -82,11 +81,13 @@ Frente a `2005_bruteforce.rs`: tiempo 0.031 s → 0.015 s; memoria 236 KB → 48
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+C++, Go, Java y Rust sencillos prueban triples de índices intermedios y rechazan repeticiones y finales prohibidos. Ambos Python ya enumeran permutaciones; sus cambios de matriz/estado/E/S se describen arriba. Java optimizado elige primero el penúltimo índice legal y deriva el tercero, y Rust optimizado obtiene el restante a partir de dos. Java usa arreglo int plano y E/S de bytes; Rust un arreglo i64 fijo y getchar/putchar nativos, en vez del vector de números leídos y cadenas formateadas de la base. El coste máximo es 40000 y ya cabe en 32 bits; el acumulador más ancho Rust es seguro. Búsqueda y matrices numéricas tienen tamaño constante. Leer aún cuesta O(I) bytes, y Python/Rust sencillo pueden retener I bytes si el relleno de espacios no está acotado.
 
-`2005_bruteforce_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+Rust #11325508 (0.015 s / 48 KB) tiene una aprobación numérica conocida: puesto temporal 1/3, sin comparar memoria bajo 1024 KB. Se registra expresamente la alternativa entre compiladores del mismo lenguaje: no hay rivales en compiladores actuales, dos elegibles usan Rust 1.25 y Rust 1.45 x64 y se excluye otro inferior a 0.015 s. Ningún rival del Rust 1.75 exacto activa la muestra pequeña; se usa puesto ordinario. El par sencillo 0.031 s / 236 KB describe una diferencia, no una regla independiente de admisión por mejora. Las bases C++ y Go también cubren el conjunto rápido sin copias.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Las discusiones anteriores citaron la instantánea del 18 de noviembre de 2026. Los puestos actuales Python/Java indicados arriba están ligados a sus propios Accepted identificados; los puestos adicionales antiguos sin soporte no describen esos archivos. Se conservan por separado los pares históricos identificados Java/PyPy.
+
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior ordinario, referencia/tolerancia de ticks prescritas con 1–10 rivales del compilador exacto y tiempo solo bajo 1024 KB. No hay requisito separado de primer puesto ni regla de mejora del 30%. Se excluyen rivales más rápidos que 0.015 s antes de contar/elegir el grupo; solo nuestros tiempos menores se normalizan a 0.015 s. Se conservan versiones sencillas significativas junto a optimizadas distintas.
 
 ## Soluciones
 
