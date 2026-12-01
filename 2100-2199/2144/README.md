@@ -2,7 +2,7 @@
 
 [Timus 2144](https://acm.timus.ru/problem.aspx?space=1&num=2144) · difficulty 221 · sorting
 
-Original problem by Ivan Smirnov, from the Ural School Programming Contest 2019.
+Original problem by Ivan Smirnov, from the Ural Team Programming Contest 2019.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -15,8 +15,7 @@ are 0.5 seconds and 256 MB.
 
 ## Input
 
-n, 1 ≤ n ≤ 100, then for every box kᵢ, 1 ≤ kᵢ ≤ 100, and its sizes,
-1 ≤ aᵢⱼ ≤ 10⁴.
+The first line contains integer n,1≤n≤100. Each of the next n lines contains integer kᵢ,1≤kᵢ≤100, then exactly kᵢ integer sizes 1≤aᵢⱼ≤10000 in their fixed internal order. Boxes cannot be opened, reordered internally or reversed.
 
 ## Output
 
@@ -24,7 +23,7 @@ YES or NO.
 
 ## Checking
 
-Compare the complete output exactly, including spaces and line breaks.
+Local exact judging compares COMPLETE output strings after rstrip(). Only trailing whitespace at the end of the whole output is ignored. Leading/internal spaces, case, extra tokens or punctuation remain significant. Print YES or NO; no numeric or floating tolerance.
 
 ## Examples
 
@@ -34,9 +33,9 @@ Input:
 
 ```
 3
-2 1 2
-3 7 7 7
-1 5
+2 4 5
+1 2
+2 5 8
 ```
 
 Output:
@@ -51,8 +50,8 @@ Input:
 
 ```
 2
-2 1 3
-1 2
+2 2 6
+2 4 5
 ```
 
 Output:
@@ -63,22 +62,17 @@ NO
 
 ## Solution
 
-Every box must be non-decreasing inside. After that only its first size
-f and last size l matter, and a valid order needs l of each box to be at
-most f of the next one.
+Every box must be non-decreasing internally. Only then may it be replaced by its endpoints (f,l). Adjacent boxes require l≤next f. In any valid order, first values are non-decreasing because f≤l≤next f. For equal first f, every box except possibly the last must have l=f. Sorting by BOTH (f,l) therefore puts constant boxes first and yields a valid order whenever any exists; checking neighbors is necessary and sufficient. Equality is allowed.
 
-In any valid order the first sizes do not decrease, since f ≤ l ≤ f of
-the next box. Among boxes with the same first size f, all but the last
-one have l ≤ f, so l = f. Therefore sorting the boxes by (f, l) gives a
-valid order whenever one exists, and it is enough to check the
-neighbours in that order. The work is O(Σ kᵢ + n log n).
+Own example 1 has intervals(4,5),(2,2),(5,8); order(2,2),(4,5),(5,8) fits, including equal boundary 5. Example 2 has nested(2,6),(4,5), so neither order works. One internally decreasing box makes the entire answer NO, regardless of its endpoints.
 
-In the first example the boxes (1, 2), (5, 5) and (7, 7) fit in this
-order; in the second (1, 3) and (2, 2) overlap.
+Let M=Σkᵢ,K=max kᵢ,I=input bytes,W=longest input line. Seven comparison-sort implementations take O(I+M+n*log(n+1)) complete worst-case time. Optimized Java instead calls Java 8 Arrays.sort(int[]) on packed primitive keys; its dual-pivot recursion has no heap/depth fallback in the pinned JDK. We state the CONSERVATIVE worst bound O(I+M+n²), not a claim that these n≤100 fixtures attain quadratic behavior. The basic Java long[][] uses the OBJECT/comparator sort, not the primitive-key overload. All table variables are defined here.
+
+Native C++/Go/Java basic sources stream each box and retain only O(n) endpoints/order arrays, including sorting scratch. Simple Python retains full input tokens, one box list plus slices and n pairs:O(I+n+K) peak in the fixed-width integer domain. Basic Rust retains its full String, a temporary Vec of K sizes and n pairs/stable-sort scratch:O(I+n+K). Optimized Python retains a split CURRENT LINE and generator frame until tokens is deleted, plus n packed keys/sort scratch:O(W+n), not input-independent O(n); canonical kᵢ≤100 bounds W. Optimized Java and C-stdio Rust store O(n) keys/pairs plus bounded token/parser storage; sort stack/scratch is included. Five simple versions/comments and all eight Accepted source bytes are preserved.
 
 ## Optimized solutions
 
-Stream each box's contents, rejecting an internal inversion as soon as it is found. A valid box then needs only its two endpoint values. Pack the bounded endpoints into one integer so ordinary numeric sorting gives the required lexicographic interval order; recover the endpoints for the same neighboring-interval check as in the simple proof. Java uses primitive keys rather than boxed arrays and a comparator; Python avoids the full input list and temporary endpoint tuples.
+Only optimized Java and Python pack endpoints:with 14-bit fields, key=(f<<14)|l;1..10000<16384, so numeric order equals lexicographic(f,l), and key≤163850000 fits signed 32 bits. Java StreamTokenizer converts these bounded integers exactly before int arithmetic. Both reject an internal inversion immediately. Python reads line by line rather than retaining the whole input, but keeps the active split line as counted above. Rust optimized stores ordinary endpoint PAIRS, sets okay=false on inversion, continues consuming input, sorts pairs with sort_unstable, then checks neighbors. It neither packs keys nor returns immediately on that inversion. Its C getchar/putchar wrapper and no_main entry preserve the simple algorithm; negative parser support is unused on legal positive fields.
 
 - `2144_sorting_optimized.java`: 0.109 s / 2064 KB; base `2144_sorting.java`: 0.187 s / 6916 KB; relative change: time -41.7%, memory -70.2%.
 - `2144_sorting_optimized.py`: 0.078 s / 420 KB; base `2144_sorting.py`: 0.093 s / 1040 KB; relative change: time -16.1%, memory -59.6%.
@@ -89,11 +83,11 @@ Compared with `2144_sorting.rs`: time 0.015 s → 0.015 s; memory 320 KB → 76 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md):ordinary top 10 OR top 15% across all families, ties sharing ranks and percentages rounded up. For EXACT-compiler 1–10 foreign submissions, reference 1/2/3 plus 15% and at least one displayed tick REPLACES ranks. OUR memory<1024 KB waives memory, otherwise BOTH metrics apply. Exclude our author and foreign times below 0.015 s BEFORE cohort selection; floor only our faster times. No separate first-place,30%-improvement,ID/date or peerless-admission rule. November 18 is dated evidence; paired measurements above are observations, not an alternative rule.
 
-`2144_sorting_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+Current C++ basic 168 KB passes time 1/101. Go basic 1328 KB requires BOTH:EXACT 1.14 has FIVE rivals, THIRD#10229980 at 0.078 s/1676 KB gives limits 0.093 s/1927.40 KB; our 0.031 s/1328 KB passes. Java basic time 10/16 passes top 10 but memory 14/16 fails; optimized 2064 KB passes BOTH time 1/16 and memory 5/16. Python basic 1040 KB has time 55/105 and memory 70/105 and fails BOTH; optimized 420 KB uses time only,7/105 passes. These simple non-qualifying versions remain for teaching.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has NO current 1.75 rivals, but THREE older 1.45/1.58 rivals survive the foreign 0.015 s filter. Explicit all-version language fallback therefore uses ORDINARY ranks, NOT the exact-compiler sparse override or a qualitative exception:basic 320 KB and optimized 76 KB both pass time 1/4, with memory waived. This is numerical coverage, not admission by memory improvement. C++/Go/Rust basics already cover their fast sets without duplicate files; Java/Python have distinct qualifying optimized sources. Every table ID/compiler/paired time and memory remains unchanged; no marker changes.
 
 ## Solutions
 
@@ -103,16 +97,16 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2144_sorting.cpp](2144_sorting.cpp) | G++ 13.2 x64 | sorting | O(sum k + n log n) | AC | 0.015 s | 168 KB | 11309245 |
-| [2144_sorting.go](2144_sorting.go) | Go 1.14 x64 | sorting | O(sum k + n log n) | AC | 0.031 s | 1328 KB | 11294957 |
-| [2144_sorting.java](2144_sorting.java) | Java 1.8 | sorting | O(sum k + n log n) | AC | 0.187 s | 6916 KB | 11309246 |
-| [2144_sorting.py](2144_sorting.py) | Python 3.12 x64 | sorting | O(sum k + n log n) | AC | 0.093 s | 1040 KB | 11309247 |
-| [2144_sorting.rs](2144_sorting.rs) | Rust 1.75 x64 | sorting | O(sum k + n log n) | AC | 0.015 s | 320 KB | 11309248 |
+| [2144_sorting.cpp](2144_sorting.cpp) | G++ 13.2 x64 | sorting | O(I+M+n*log(n+1)) | AC | 0.015 s | 168 KB | 11309245 |
+| [2144_sorting.go](2144_sorting.go) | Go 1.14 x64 | sorting | O(I+M+n*log(n+1)) | AC | 0.031 s | 1328 KB | 11294957 |
+| [2144_sorting.java](2144_sorting.java) | Java 1.8 | sorting | O(I+M+n*log(n+1)) | AC | 0.187 s | 6916 KB | 11309246 |
+| [2144_sorting.py](2144_sorting.py) | Python 3.12 x64 | sorting | O(I+M+n*log(n+1)) | AC | 0.093 s | 1040 KB | 11309247 |
+| [2144_sorting.rs](2144_sorting.rs) | Rust 1.75 x64 | sorting | O(I+M+n*log(n+1)) | AC | 0.015 s | 320 KB | 11309248 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2144_sorting_optimized.java](2144_sorting_optimized.java) | Java 1.8 | sorting | O(total sizes+N log N) | AC | 0.109 s | 2064 KB | 11308445 |
-| [2144_sorting_optimized.py](2144_sorting_optimized.py) | Python 3.12 x64 | sorting | O(total sizes+N log N) | AC | 0.078 s | 420 KB | 11308442 |
-| [2144_sorting_optimized.rs](2144_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(Σk+n log n) | AC | 0.015 s | 76 KB | 11325121 |
+| [2144_sorting_optimized.java](2144_sorting_optimized.java) | Java 1.8 | sorting | O(I+M+n²) | AC | 0.109 s | 2064 KB | 11308445 |
+| [2144_sorting_optimized.py](2144_sorting_optimized.py) | Python 3.12 x64 | sorting | O(I+M+n*log(n+1)) | AC | 0.078 s | 420 KB | 11308442 |
+| [2144_sorting_optimized.rs](2144_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(I+M+n*log(n+1)) | AC | 0.015 s | 76 KB | 11325121 |
