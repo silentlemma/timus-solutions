@@ -113,7 +113,7 @@ whose regular expressions take time and memory to set up:
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
+These historical paired measurements describe tradeoffs, not an admission rule. Each optimized version has Accepted and reduces time or memory by at
 least 30% against the base version in the same language. The base
 sources are retained. Negative reduction means increased cost. The
 asterisk concerns the rating target only.
@@ -126,13 +126,13 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 snapshot belongs to the historical comparisons above. Current admission uses the [shared rating criteria](../../RATING_CRITERIA.md) and the saved audit, without a submission-ID or date cutoff. Exclude other authors' times below 0.015 s before selecting cohorts; keep exactly 0.015 s and floor only our own time. Compare current compiler versions of the same language family, falling back to older versions only when the current cohort has no rivals. Historical time/memory pairs remain unchanged.
 
-`1964_math_optimized.py`: time place 27/27, memory place 2/27 in this comparable sample.
+`1964_math_optimized.py`: the saved family ranks are time 27/27 and memory 2/27, but admission uses ten exact PyPy 3.10 x64 rivals. The third reference #11019507 takes 0.109 s, giving an effective time limit of 0.12535 s. Our 0.156 s exceeds it, so the existing star remains. Only time is required at our 256 KB. The unchanged simple CPython source uses 476 KB and qualifies by its ordinary time rank 1/27; it already closes the Python language position.
 
-`1964_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1964_math_optimized.rs`: no rival Rust 1.75 result is available, so the saved audit falls back to two older results, Rust 1.25 and 1.58 x64. Our shared time rank is 3/3. With our 64 KB, only time is required, and rank 3 passes the ordinary top-ten rule. The exact-compiler small-cohort override does not apply because there are zero rivals on our exact version. The measured memory reduction against the simple source is a historical tradeoff, not an admission rule.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+All language families use the same policy. Ordinary admission requires either shared ranks at most ten or ranks within the top 15% for every required metric. Our memory below 1024 KB makes time the only required metric; at 1024 KB or more, both time and memory count. When there are 1–10 rivals on the exact compiler, replace rank admission with reference position min(3, rival count), sorted by time then memory: allow 15% regression, with at least one displayed timer tick for time. A 30% improvement over our own base and a separate first-place target are not admission rules. A missing comparator is unknown and needs source-bound qualitative evidence rather than an invented rank. Existing asterisks and Accepted measurement pairs are preserved.
 
 ## Solutions
 

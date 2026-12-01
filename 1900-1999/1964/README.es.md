@@ -110,7 +110,7 @@ preparar: {1964_math_optimized.java}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
+Estas mediciones históricas emparejadas describen contrapartidas, no una regla de admisión. Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
 al menos un 30% frente a la versión básica del mismo lenguaje. Se
 conservan los fuentes básicos. Una reducción negativa indica mayor
 coste. El asterisco solo se refiere al objetivo de clasificación.
@@ -123,13 +123,13 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La instantánea del 18 de noviembre de 2026 pertenece a las comparaciones históricas anteriores. La admisión actual usa los [criterios comunes](../../RATING_CRITERIA.md) y la auditoría guardada, sin corte por identificador ni fecha. Se excluyen resultados ajenos inferiores a 0.015 s antes de seleccionar grupos; se mantiene exactamente 0.015 s y solo se aplica ese suelo a nuestro tiempo. Se comparan compiladores actuales de la misma familia de lenguaje y se recurre a versiones antiguas solo cuando no hay rivales actuales. Se conservan los pares históricos de tiempo y memoria.
 
-`1964_math_optimized.py`: puesto de tiempo 27/27 y de memoria 2/27 en esta muestra comparable.
+`1964_math_optimized.py`: los puestos guardados de la familia son 27/27 en tiempo y 2/27 en memoria, pero la admisión usa diez envíos ajenos en PyPy 3.10 x64 exacto. La tercera referencia #11019507 tarda 0,109 s y da un límite temporal efectivo de 0,12535 s. Nuestros 0,156 s lo superan, por lo que se mantiene el asterisco existente. Con nuestros 256 KB solo se exige tiempo. El CPython sencillo intacto usa 476 KB y cumple por su puesto temporal habitual 1/27; ya cubre la posición de Python.
 
-`1964_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1964_math_optimized.rs`: no hay resultados ajenos en Rust 1.75, así que la auditoría guardada recurre a dos resultados antiguos, Rust 1.25 y 1.58 x64. Nuestro puesto temporal compartido es 3/3. Con nuestros 64 KB solo se exige tiempo, y el puesto 3 cumple la regla habitual de los diez primeros. La regla de muestra pequeña del compilador exacto no se aplica porque no hay rivales en esa versión. La reducción de memoria medida frente al fuente sencillo es una contrapartida histórica, no una regla de admisión.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Todas las familias de lenguajes usan la misma política. La admisión habitual exige puestos compartidos entre los diez primeros o dentro del 15% superior en todas las métricas exigidas. Con memoria propia inferior a 1024 KB solo se exige tiempo; desde 1024 KB se exigen tiempo y memoria. Si hay 1–10 envíos ajenos en el compilador exacto, se sustituye la admisión por puesto por una referencia en posición min(3, número de rivales), ordenada por tiempo y luego memoria: se permite un 15% de regresión, con al menos un tick mostrado de margen temporal. Ni mejorar nuestra base un 30% ni una meta separada de primer puesto son reglas de admisión. Sin comparador, el resultado es desconocido y requiere evidencia cualitativa vinculada al fuente, no un puesto inventado. Se conservan los asteriscos existentes y los pares de Accepted.
 
 ## Soluciones
 
