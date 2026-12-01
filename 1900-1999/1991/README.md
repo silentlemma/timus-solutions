@@ -51,7 +51,9 @@ The groups leave `(unused,targets)` equal to `(0,3)`, `(2,0)`, `(0,0)`,
 
 Each group uses min(aᵢ, k) supplies on min(aᵢ, k) targets. So it leaves
 aᵢ − k unused supplies when aᵢ > k, and k − aᵢ remaining targets
-otherwise. Add these up over the groups. `O(n)`.
+otherwise. Add these up over the groups. `O(n)` time.
+
+The counting state uses O(1) auxiliary space. The streaming C++ (both files), Go and Java programs also use O(1) auxiliary storage for ordinary bounded-width input. Both Python files retain all split input tokens, so they use O(n) storage under that convention. Simple Python additionally materializes the integer list and a slice; optimized Python avoids those converted lists but is not a streaming parser. Both Rust files retain the complete input: a String in the simple version and a byte Vec in the optimized one. If L denotes actual input bytes, reading adds O(L) time and retained-input storage is O(L+n) for Python and O(L) for Rust; with bounded token widths and ordinary spacing, L=O(n).
 
 Pitfalls:
 
@@ -71,13 +73,13 @@ same.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1991_implementation_optimized.rs`. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
+`1991_implementation_optimized.rs` keeps the same per-group arithmetic and first reads the complete input into a byte Vec. It manually scans ASCII whitespace and folds decimal digits, rather than decoding a String and using split_ascii_whitespace/parse as in the simple Rust file. It writes the two totals backwards into a fixed 64-byte stack buffer and uses write_all, replacing println formatting. The C entry calls the solver directly and flushes Rust stdout before returning. The retained input still takes O(L) storage; the fixed output buffer is O(1). These changes affect setup/constants, not asymptotic time or space. The paired Accepted measurements below do not isolate the timing effect of each change. The ordinary-entry teaching implementation remains.
 
 Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. Archived comparison: `1991_implementation.rs` (Rust 1.75 x64) — 0.046 s / 480 KB (#11292387).
 
 ## Language notes
 
-No language needs anything special.
+All files use the same per-group arithmetic. The stated maximum unused total is 999,990,000 and the maximum remaining-target total is 100,000,000, both within signed 32-bit range. C++, Go and Java nevertheless accumulate in signed 64-bit types; simple Rust uses u64, optimized Rust uses signed 64-bit totals, and Python uses exact integers. Input-storage differences are described above.
 
 Accumulate the two totals while consuming the integer iterator, without materializing or slicing a list of integers. Accepted submission 11302034 took 0.078 s and used 984 KB. The simple version took 0.093 s and used 1380 KB.
 
