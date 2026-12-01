@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1190_greedy.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "40% for the third product leaves too much for the first two" },
+    { "name": "01", "example": true, "note": "own three-product label with unique feasible middle share3000" },
     { "name": "02", "note": "one product, nothing given" },
     { "name": "03", "note": "one product at 99.99%" },
     { "name": "04", "note": "half and the rest" },

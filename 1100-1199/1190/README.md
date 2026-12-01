@@ -40,17 +40,16 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-4
-Water 0
-Cocoa-butter 0
-Cocoa-powder 1 4000
-Lecithin 0
+3
+Alpha 1 6000
+Beta_mix 0
+Gamma 1 1000
 ```
 
 Output:
 
 ```
-NO
+YES
 ```
 
 ## Acceptance update
@@ -74,6 +73,17 @@ and so on; the list stays non-increasing all the way, and the total grows
 by one at each step. So the answer is `YES` exactly when the lowest total
 is at most 10000 and the highest total at least 10000. `O(N)`.
 
+Every simple version stores N given/unknown shares, so auxiliary
+algorithm storage is O(N), not constant. Python additionally keeps
+N-entry low/high arrays and split input tokens; Rust retains the
+full input string. With I input bytes their space is O(N+I). C++/
+Go/Java bases discard names after reading, keeping only a bounded
+current name beside the N shares. Streaming C++/Go/Java variants
+need O(1) run state and bounded I/O buffers: Java 1024 bytes,
+Go parser 32768 bytes. All have O(N) worst-case arithmetic work,
+or O(I+N) including parsing; names have at most 16 characters.
+Early NO can reduce actual input work, not the worst-case bound.
+
 Pitfalls:
 
 - an unknown share is still at least 1, which can push the lowest total
@@ -93,20 +103,41 @@ checked.
 
 `1190_greedy_optimized.java`. Java keeps the same minimum/maximum feasible-sum test, but closes each unknown block when the next printed share arrives. That value supplies the lower bound; the previous printed share supplies the upper bound, initially 10000. The trailing unknown block has lower bound one. Every integer total between the two bounds is attainable by a non-increasing assignment, so low<=10000<=high is exact. Skip ingredient names without allocating strings; retain only the last printed position/share and two long totals, instead of an N-element share array. Time O(N) for the bounded names, auxiliary space O(1) with a fixed 1024-byte input buffer.
 
-Exact-source Java 1.8 Accepted #11327329: 0.109 s / 476 KB. Saved 2026-11-20 compiler-cohort comparison: time 5/28, memory 1/28. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11324799 was 0.14 s / 1308 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Java 1.8 exact-source Accepted #11327329 is 0.109 s / 476 KB; saved
+cohort time 5/28, memory 1/28. Below 1024 KB only time matters, so
+top-10 already qualifies this source. There is no separate first-
+place language target and no failure star is required. Earlier
+optimized #11324799 at 0.14 s / 1308 KB is retained as a distinct
+historical run, not a replacement for the selected Accepted pair. The
+teaching Java source remains unchanged.
 
 - `1190_greedy_optimized.java`: 0.109 s / 476 KB; retained teaching base `1190_greedy.java`: 0.171 s / 6296 KB.
 
 C++ and Go process each run of unknown ingredient shares as soon as its next printed share is read. That share is the run's lower bound and the preceding printed share is its upper bound. The trailing run has lower bound one. Only the run length, preceding share and two total bounds are retained, so auxiliary space is constant.
 
-The accepted base implementations [1190_greedy.java](1190_greedy.java), [1190_greedy.py](1190_greedy.py), [1190_greedy.rs](1190_greedy.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and
+the source-bound cache. Python base 1372 KB qualifies on both
+metrics; Rust base 448 KB qualifies by time under its one-rival
+exact-version reference comparison. Java base 0.171 s / 6296 KB does
+not qualify; its distinct 0.109 s / 476 KB streamed version covers
+the language. C++ base misses time and its streamed version
+qualifies. Go base passes both required metrics, while both Go
+optimized sources use time only below 1024 KB and pass their
+one-rival comparison. Meaningful simple sources remain unstarred;
+qualifying bases are reused without copies. No first-place or
+separate 30% gain requirement applies.
 
 
 `1190_greedy_parsing_optimized.go`. Specialize decimal conversion to nonnegative tokens and process input in 32 KiB blocks. Keep the same lower and upper totals for runs of unknown shares; return NO as soon as the accumulated lower bound exceeds 10000. Complete output before explicit process exit.
 
 This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
 
-Accepted #11329530 (Go 1.14 x64): **0.015 s / 392 KB**.
+Current exact-source Accepted #11330225 (Go 1.14 x64):
+**0.031 s / 308 KB**, matching the table and saved source hash.
+Previously documented #11329530 at 0.015 s / 392 KB belongs to a
+historical run. Its exact-source binding is not established here,
+so the table uses the verified #11330225 pair. Older measurements
+are retained as history.
 
 ## Language notes
 
@@ -123,8 +154,8 @@ These notes describe the simple implementations.
 |---|---|---|---|---|---|---|---|
 | [1190_greedy.cpp](1190_greedy.cpp) | G++ 13.2 x64 | greedy | O(N) | AC | 0.031 s | 432 KB | 11283432 |
 | [1190_greedy.go](1190_greedy.go) | Go 1.14 x64 | greedy | O(N) | AC | 0.031 s | 1336 KB | 11283435 |
-| [1190_greedy.java](1190_greedy.java) \* | Java 1.8 | greedy | O(N) | AC | 0.171 s | 6296 KB | 11283438 |
-| [1190_greedy.py](1190_greedy.py) \* | Python 3.12 x64 | greedy | O(N) | AC | 0.062 s | 1372 KB | 11283437 |
+| [1190_greedy.java](1190_greedy.java) | Java 1.8 | greedy | O(N) | AC | 0.171 s | 6296 KB | 11283438 |
+| [1190_greedy.py](1190_greedy.py) | Python 3.12 x64 | greedy | O(N) | AC | 0.062 s | 1372 KB | 11283437 |
 | [1190_greedy.rs](1190_greedy.rs) | Rust 1.75 x64 | greedy | O(N) | AC | 0.015 s | 448 KB | 11283442 |
 
 ### Optimized
@@ -135,5 +166,3 @@ These notes describe the simple implementations.
 | [1190_greedy_optimized.go](1190_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N) | AC | 0.031 s | 908 KB | 11310591 |
 | [1190_greedy_optimized.java](1190_greedy_optimized.java) | Java 1.8 | greedy | O(N) time; O(1) auxiliary space | AC | 0.109 s | 476 KB | 11327329 |
 | [1190_greedy_parsing_optimized.go](1190_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(n) time; O(1) state + bounded I/O | AC | 0.031 s | 308 KB | 11330225 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
