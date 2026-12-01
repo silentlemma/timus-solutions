@@ -81,6 +81,13 @@ Se prueban todas las `N`: como mucho 14 pasos cada una,
 `O(10000 · log 10000)`, y se juntan las longitudes buenas consecutivas en
 tramos.
 
+Sea R el número de intervalos y M=10000 la longitud máxima. La simulación
+simple usa estado constante por longitud y O(R+1) palabras retenidas.
+El método ramificado añade ruta y pila de profundidad como máximo L:
+O(R+L) espacio algorítmico. La salida serializada retenida añade O(Q)
+bytes, siendo Q su longitud; leer todo añade O(I) entrada. No se requiere
+un arreglo de M elementos solo para simular índices.
+
 Detalles a tener en cuenta:
 
 - `i` debe ser un índice del arreglo: `N > i`;
@@ -90,7 +97,9 @@ Detalles a tener en cuenta:
 
 ## Notas por lenguaje
 
-- Todos los lenguajes simulan el mismo camino para cada longitud.
+Los archivos simples simulan la ruta forzada para cada longitud. Los
+binary_search optimizados dividen intervalos por pivotes monótonos de
+una ruta fija, evitando simular cada longitud.
 
 ## Soluciones optimizadas
 
@@ -138,4 +147,10 @@ Accepted #11328490 (Rust 1.75 x64): **0.015 s / 240 KB**. Comparación archivada
 | [1064_binary_search.rs](1064_binary_search.rs) | Rust 1.75 x64 | binary_search | O(2^L · L · log 10000) | AC | 0.031 s | 240 KB | 11322383 |
 | [1064_binary_search_optimized.rs](1064_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O(2^L · L · log 10000) | AC | 0.015 s | 240 KB | 11328490 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* Se conserva el marcador histórico: la tabla Go actual en caché no tiene
+rivales elegibles; su puesto numérico es desconocido, no un incumplimiento
+medido. La revisión asistida por modelo con adjudicación manual de
+excepciones aprueba el algoritmo sin asignar puesto ni afirmar prueba
+manual independiente individual. Los [criterios compartidos](../../RATING_CRITERIA.md)
+distinguen estas evidencias y no cambian automáticamente el marcador
+solo porque se desconoce el ranking.

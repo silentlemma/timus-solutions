@@ -79,6 +79,14 @@ the middle, stop if it is `i`, otherwise keep the half that contains `i`.
 Try every `N`: at most 14 steps each, `O(10000 · log 10000)`, and join
 consecutive good lengths into runs.
 
+Let R be the number of answer runs and M=10000 the maximum length.
+Simple simulation uses constant state per length and O(R+1) retained
+interval words. The branching method adds a path and a recursion stack
+of depth at most L, for O(R+L) algorithmic space. Retained serialized
+output adds O(Q) bytes where used (Q is output length); whole-input
+readers additionally retain O(I) input bytes. No M-element array is
+required merely to simulate the binary-search indices.
+
 Pitfalls:
 
 - `i` must be an index of the array: `N > i`;
@@ -88,7 +96,9 @@ Pitfalls:
 
 ## Language notes
 
-- All languages simulate the same path for every length.
+The simple files simulate the forced path for each candidate length.
+The optimized binary_search files partition intervals of lengths by
+monotone pivots along a fixed path, avoiding per-length simulation.
 
 ## Optimized solutions
 
@@ -136,4 +146,10 @@ Accepted #11328490 (Rust 1.75 x64): **0.015 s / 240 KB**. Archived comparison: `
 | [1064_binary_search.rs](1064_binary_search.rs) | Rust 1.75 x64 | binary_search | O(2^L · L · log 10000) | AC | 0.031 s | 240 KB | 11322383 |
 | [1064_binary_search_optimized.rs](1064_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O(2^L · L · log 10000) | AC | 0.015 s | 240 KB | 11328490 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* Historical marker retained: the current cached Go leaderboard has no
+eligible rivals, so its numerical rating is unknown, not a measured
+failure. A saved source-bound model-assisted review with manual exception
+adjudication approves the algorithm; it does not establish a rank or
+claim an independent individual manual proof. The shared
+[rating criteria](../../RATING_CRITERIA.md) keep this distinction and do
+not automatically change a marker solely because the ranking is unknown.
