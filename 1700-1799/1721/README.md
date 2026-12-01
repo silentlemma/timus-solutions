@@ -8,6 +8,8 @@ Original problem by Pavel Atnashev, from the NEERC 2009 Eastern Subregional Cont
 
 ## Task
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 Every problem is prepared by two people: one writes the statement, the
 other prepares the tests, and their ranks differ by exactly 2. Each
 person writes statements, prepares tests or can do both, and takes part
@@ -26,6 +28,10 @@ The largest number of problems, then for each problem the name of the
 statement writer and the name of the test preparer. Any best plan is
 accepted.
 
+## Checking
+
+The manifest uses a custom checker. It compares the first integer with the expected optimum, then requires exactly that many ordered writer/tester pairs. Names must exist, each person may appear only once, roles must be compatible, and ranks must differ by exactly 2. Pair order and the chosen optimum plan may vary; whitespace is tokenized. Extra tokens fail. The checker trusts the expected count: it does not independently solve the matching problem or validate the reference plan. Independent brute-force and residual-flow oracles check the optimum separately.
+
 ## Examples
 
 ### Example 1
@@ -34,57 +40,33 @@ Input:
 
 ```
 7
-Poll anything 8
-Tejat statements 6
-Mebsuta testdata 6
-Propus testdata 4
-Alzir anything 7
-Mekbuda anything 3
-Dirah testdata 9
+Alba anything 4
+Brin statements 6
+Cato testdata 6
+Dara statements 8
+Elio testdata 10
+Fara anything 3
+Galo anything 5
 ```
 
 Output:
 
 ```
 3
-Poll Mebsuta
-Tejat Propus
-Alzir Dirah
+Alba Cato
+Dara Elio
+Fara Galo
 ```
 
 ## Solution
 
-Join two people by an edge when their ranks differ by exactly 2 and one
-of them can write the statement while the other prepares the tests. A
-plan is a set of edges with no common person, so the task is a maximum
-matching.
+Connect compatible people of ranks exactly 2 apart. A feasible plan is precisely a matching. The parity of floor(rank/2) flips on every edge, giving a bipartition. Alternating paths increase the matching by one; if no free right vertex is reachable from any free left vertex, the matching is maximum. For each matched edge choose an allowed writer/tester orientation.
 
-The graph is bipartite. Along an edge ⌊rank/2⌋ changes by exactly 1, so
-its parity flips: the people with ⌊rank/2⌋ even form one side, those
-with it odd the other. Graph construction and Hopcroft–Karp take
-`O(n² + E √n)`, where E reaches 250 000 when 500 people have rank 3 and 500
-rank 5. For each matched pair choose a valid assignment of roles;
-when both can do both, either way works.
+The stored matching implementations use BFS levels and augmenting paths, but BFS explores beyond the first free-right layer and DFS may finish at any free right vertex. We therefore give the conservative bound O(n²+nE), not the textbook Hopcroft–Karp O(E√n) bound. There are at most n/2 augmentations and at most that many successful BFS phases. A failed DFS vertex is disabled for the rest of a phase; successful DFS calls lie on a successful augmentation. Across the run, each vertex is thus scanned O(n) times, yielding O(nE+n²). Python instead retains a next-edge cursor per phase and an explicit path stack; total cursor scans are O(nE), and path rewrites are O(n²). Graph construction is at most O(n²); E≤250000. These are upper bounds, not claims of tight running time or measured speed.
 
-In the example Poll (8) and Mebsuta (6), Tejat (6) and Propus (4), and
-Alzir (7) and Dirah (9) make three problems. Mekbuda (3) has nobody of
-rank 1 or 5 and stays out.
+Adjacency lists require O(n+E) auxiliary storage, plus names, input and output. Recursive C++/Go/Java/Rust search may use O(n) stack; Python matching uses explicit stacks. Compact name payload is at most 20n letters; Python and Rust retain their full input. The Python rank index avoids scanning unrelated ranks but compatible groups can still produce all 250000 edges.
 
-Pitfalls:
-
-- the ranks must differ by exactly 2, not by at most 2;
-- two `statements` specialists, or two `testdata` specialists, never
-  make a problem, even with ranks 2 apart;
-- the bipartite split lets Hopcroft–Karp find augmenting paths
-  without handling odd cycles;
-- the Python solution walks the augmenting paths with an explicit
-  stack, since a path can pass through hundreds of people.
-
-The checker verifies the count against the best one, that every pair
-can prepare a problem and that nobody takes part twice. The counts
-match an exhaustive search over all plans for 300 random sets of up to
-8 people, and an independent accepted implementation on 60 random sets
-of 1000.
+Our example attains floor(7/2)=3 pairs: Alba/Cato, Dara/Elio and Fara/Galo; Brin is unused. Reject equal ranks, gaps other than 2 and equal single-purpose specializations. Universal people can serve either role but only once.
 
 ## Optimized solutions
 
@@ -100,17 +82,29 @@ Rust submission 11317341 used 584 KB compared with 1780 KB for the simple versio
 
 G++ 13.2 x64 №11321920 · Go 1.14 x64 №11322071 · Java 1.8 №11321740 · Python 3.12 x64 №11321913 · Rust 1.75 x64 №11322072.
 
+Let g≤n be occupied (rank, specialization) groups, V=g+2 and E_g the grouped network edges including terminal edges (reverse residual edges only double storage). Each left group has at most six compatible neighboring groups, so E_g=O(g). Use generic Dinic O(V²E_g), with grouping costs shown in the tables: where table E means E_g, not individual-person edges. Integer capacities and total flow F≤floor(n/2) also bound flow and reconstruction by O(F(V+E_g)+n), before grouping costs: every successful send increases total flow by at least one, current-edge cursors skip failed edges once per phase, and there are at most F successful phases. This bounds actual work even when g is large. Reconstruction outputs exactly F pairs; terminal capacities guarantee enough unused names and every grouped edge represents a complete compatible bipartite block. No name is reused.
+
+Grouping costs O(n+R) in Go with its fixed (R+1)×3 index, R=1000; Python dictionaries give expected O(n), while Rust BTreeMap costs O(n log(g+1)). The Rust table explicitly includes its ordered-map preprocessing; Python hashing has expected preprocessing cost. Space is O(n+g+E_g), plus physical input and output; Go also has the fixed rank index, Python/Rust retain input, and Python raises its recursion limit to the network size plus a margin. Grouping reduces dense individual edges, but distinct rank/role combinations can leave g close to n; it is not a promise of universally constant network size.
+
+Paired Accepted times are Go 0.046→0.031 s, Python 0.171→0.109 s and Rust 0.015→0.015 s. Memory savings are respectively 2928, 1172 and 1196 KB using the paired submissions above. One displayed tick alone does not establish a timing improvement; Rust ties in time. The different algorithms preserve all teaching files.
+
+## Language notes
+
+C++/Go/Java/Rust matching explicitly scan cross-side pairs and use recursive augmentation. Python matching indexes right vertices by rank and uses iterative augmentation with per-phase cursors. Python flow uses recursive Dinic with an adjusted recursion limit; its parser targets CPython 3.12. Go uses a fixed rank/role index; Rust uses ordered maps and borrowed names. Java uses Java 8 library features only. Existing C++ and Java teaching files already qualify, so identical optimized copies are unnecessary.
+
+Under the shared [rating criteria](../../RATING_CRITERIA.md), C++ 916 KB compares time alone, rank 1/33. Java compares both metrics, rank 3/12 each. CPython has five exact-version rivals and uses the third, #11174637 (0.265 s /34440 KB): limits 0.30475 s and 39606 KB, both Python versions pass both metrics. Rust has no current rival and falls back to one Rust 1.45 rival: ordinary ranks apply after fallback, matching ranks 1/2 time and 2/2 memory; flow 584 KB compares time alone, rank 1/2. Both pass. Go has no eligible rival even after compiler fallback: its numerical rating is unknown. Its exact Accepted grouped-flow source has an individually revalidated qualitative approval against the exact Accepted C++ reference in the private ledger. Preserve the existing Go star for unknown ranking; it is not a measured failure. Rust has no star and is not an open target in this snapshot.
+
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
-| [1721_matching.cpp](1721_matching.cpp) | G++ 13.2 x64 | matching | O(n² + E √n) | AC | 0.015 s | 916 KB | 11321920 |
-| [1721_matching.go](1721_matching.go) | Go 1.14 x64 | matching | O(n² + E √n) | AC | 0.046 s | 4440 KB | 11322071 |
-| [1721_matching.java](1721_matching.java) | Java 1.8 | matching | O(n² + E √n) | AC | 0.156 s | 6104 KB | 11321740 |
-| [1721_matching.py](1721_matching.py) | Python 3.12 x64 | matching | O(n² + E √n) | AC | 0.171 s | 2840 KB | 11321913 |
-| [1721_matching.rs](1721_matching.rs) | Rust 1.75 x64 | matching | O(n² + E √n) | AC | 0.015 s | 1780 KB | 11322072 |
+| [1721_matching.cpp](1721_matching.cpp) | G++ 13.2 x64 | matching | O(n² + nE) | AC | 0.015 s | 916 KB | 11321920 |
+| [1721_matching.go](1721_matching.go) | Go 1.14 x64 | matching | O(n² + nE) | AC | 0.046 s | 4440 KB | 11322071 |
+| [1721_matching.java](1721_matching.java) | Java 1.8 | matching | O(n² + nE) | AC | 0.156 s | 6104 KB | 11321740 |
+| [1721_matching.py](1721_matching.py) | Python 3.12 x64 | matching | O(n² + nE) | AC | 0.171 s | 2840 KB | 11321913 |
+| [1721_matching.rs](1721_matching.rs) | Rust 1.75 x64 | matching | O(n² + nE) | AC | 0.015 s | 1780 KB | 11322072 |
 
 ### Optimized
 
@@ -118,6 +112,6 @@ G++ 13.2 x64 №11321920 · Go 1.14 x64 №11322071 · Java 1.8 №11321740 · P
 |----------|----------|----------|------------|---------|------|--------|---|
 | [1721_flow.go](1721_flow.go) \* | Go 1.14 x64 | flow | O(V^2 E + n) | AC | 0.031 s | 1512 KB | 11317338 |
 | [1721_flow.py](1721_flow.py) | Python 3.12 x64 | flow | O(V^2 E + n) | AC | 0.109 s | 1668 KB | 11317340 |
-| [1721_flow.rs](1721_flow.rs) | Rust 1.75 x64 | flow | O(V^2 E + n) | AC | 0.015 s | 584 KB | 11317341 |
+| [1721_flow.rs](1721_flow.rs) | Rust 1.75 x64 | flow | O(V^2 E + n log(g+1)) | AC | 0.015 s | 584 KB | 11317341 |
 
-\* The Go rating target remains open. The Rust rating target remains open.
+\* Accepted; Go has no eligible ranking rival, so its numerical target is unknown. Its individual qualitative approval is recorded separately; retain the existing Go marker.

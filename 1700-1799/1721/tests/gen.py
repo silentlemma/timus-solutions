@@ -1,6 +1,7 @@
 """One test from a seed and a mode: mode 1 a few people with ranks from 3
 to 12, mode 2 1000 people with any ranks, mode 3 1000 people with ranks 3
-and 5 only, so that every possible pair is an edge, mode 4 1000 people
+and 5 only, with mixed specializations and potentially dense edges;
+mode 4 1000 people
 with ranks from 3 to 20, so that long chains of ranks appear; mode 5 a
 descending 498-person path and 502 isolated testers, forcing a long
 augmenting path; mode 6 500 universal people at each of ranks 3 and 5,
