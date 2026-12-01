@@ -59,6 +59,7 @@ pub extern "C" fn main() -> i32 {
         let value = fib[i - 1] + fib[i - 2];
         fib[i] = if value >= MOD { value - MOD } else { value };
     }
+    // Store one bit per odd number; p/2 selects its bit, and prime 2 is separate.
     let mut composite = vec![0_u8; (n / 2 + BYTE_BITS) / BYTE_BITS];
     let mut answer = 1_u64;
     let mut p = 2;
@@ -71,6 +72,7 @@ pub extern "C" fn main() -> i32 {
                     composite[index / BYTE_BITS] |= 1_u8 << (index % BYTE_BITS);
                 }
             }
+            // Across all powers, at most n terms below MOD sum to less than n*MOD < 2^63.
             let mut exponent = 0_u64;
             let mut power = p;
             while power <= n {

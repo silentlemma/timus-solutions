@@ -15,6 +15,7 @@ int main() {
         uint32_t value = fib[i - 1] + fib[i - 2];
         fib[i] = value >= MOD ? value - MOD : value;
     }
+    // Store one bit per odd number; p/2 selects its bit, and prime 2 is separate.
     std::vector<uint8_t> composite((n / 2 + BYTE_BITS) / BYTE_BITS);
     uint64_t answer = 1;
     for (int p = 2; p <= n; p += p == 2 ? 1 : 2) {
@@ -27,6 +28,7 @@ int main() {
                 composite[index / BYTE_BITS] |= uint8_t(1U << (index % BYTE_BITS));
             }
         }
+        // Across all powers, at most n terms below MOD sum to less than n*MOD < 2^63.
         uint64_t exponent = 0;
         for (int power = p; power <= n;) {
             for (int k = power; k <= n; k += power)

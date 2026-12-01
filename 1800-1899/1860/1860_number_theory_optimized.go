@@ -99,6 +99,7 @@ func main() {
 		}
 		fib[i] = value
 	}
+	// Store one bit per odd number; p/2 selects its bit, and prime 2 is separate.
 	composite := make([]byte, (n/2+byteBits)/byteBits)
 	answer := uint64(1)
 	for p := 2; p <= n; {
@@ -110,6 +111,7 @@ func main() {
 					composite[index/byteBits] |= byte(1) << uint(index%byteBits)
 				}
 			}
+			// Across all powers, at most n terms below MOD sum to less than n*MOD < 2^63.
 			exponent := uint64(0)
 			for power := p; power <= n; {
 				for k := power; k <= n; k += power {
