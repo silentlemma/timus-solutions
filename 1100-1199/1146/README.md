@@ -8,7 +8,7 @@ Original problem on Timus; its author and source are not given.
 
 ## Task
 
-Given an `N × N` array, `N ≤ 100`, of integers from −127 to 127, find the
+Given an `N × N` array, `1 ≤ N ≤ 100`, of integers from −127 to 127, find the
 largest sum of a sub-rectangle, that is of a block of at least `1 × 1`
 neighbouring rows and columns.
 
@@ -21,6 +21,12 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 ## Output
 
 The largest sum.
+
+## Checking
+
+Repository tests use exact token comparison (`tests/tests.json`).
+One integer sum must match the reference; whitespace is insignificant.
+The rectangle is nonempty, so an all-negative input does not admit zero.
 
 ## Examples
 
@@ -70,20 +76,28 @@ of prefix sums on 150 random arrays up to `9 × 9`.
 
 `1146_dp_prefix_sums.py`. Use signed-short vertical prefix arrays: N≤100 and entries −127..127 keep each prefix within ±12700. Each row-band is obtained by subtracting two prefix rows, then Kadane finds its best nonempty interval. Sum of all positive cells in a band is a sound upper bound; skip only bands that cannot beat the incumbent, handling all-nonpositive matrices separately. Parse 512-byte chunks and release the final token batch/row. O(N³) worst-case time, O(N²) storage; no heuristic pruning or empty rectangle. The incremental-column DP remains.
 
-Exact-source Python 3.12 x64 Accepted #11327772: 0.14 s / 972 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 5/81; 22/81. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. An asterisk remains for the separate first-place-in-both language target. The preserved previous variant has its own paired receipt #11303714 (Python 3.12 x64): 0.171 s / 632 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Exact-source Python 3.12 x64 Accepted #11327772: 0.14 s / 972 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 5/81; 22/81. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. This source passes the current time-rank rule; there is no separate
+first-place-in-both language target. The preserved previous variant has its own paired receipt #11303714 (Python 3.12 x64): 0.171 s / 632 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
 
 - `1146_dp_prefix_sums.py`: 0.14 s / 972 KB; retained teaching base `1146_dp.py` (Python 3.12 x64): 0.187 s / 1372 KB.
 
-The optimized Python solution reads the input in 4 KB blocks, keeps each
-row in an `array` of bytes (every value is between −127 and 127) and
-adds a row to the column sums with `map` instead of a Python loop:
-632 KB instead of 1372 KB, with the same time. The optimized Rust
-solution parses the numbers by hand from `stdin().lock()`, keeps the
-matrix in one flat vector of `i8` and reuses one vector of column sums:
-212 KB instead of 372 KB, although the time grows from 0.015 s to
-0.046 s.
+`1146_dp_optimized.py` is the preserved earlier 4096-byte-reader
+variant, storing rows as signed-byte arrays and adding them to column
+sums via map. Its own #11303714 records 0.171 s / 632 KB, versus
+0.187 s / 1372 KB for the base: recorded time is lower, not equal.
+The distinct prefix-array source #11327772 uses a 512-byte reader
+and records 0.140 s / 972 KB; do not mix the two optimized revisions.
+Rust uses manual BufRead token parsing, a flat i8 matrix and a reused
+column-sum vector: 0.015 s / 372 KB base versus 0.046 s / 212 KB
+optimized. Packing changes storage constants, not the O(N²) matrix bound.
 
 ## Language notes
+
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 - All languages run the same scan.
 
@@ -107,5 +121,10 @@ matrix in one flat vector of `i8` and reuses one vector of column sums:
 | [1146_dp_prefix_sums.py](1146_dp_prefix_sums.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 972 KB | 11327772 |
 | [1146_dp_optimized.rs](1146_dp_optimized.rs) \* | Rust 1.75 x64 | dp | O(N³) | AC | 0.046 s | 212 KB | 11303715 |
 
-\* Not in the top 10 or the top 15% of the solutions in its language on
-the current judge; it may be optimized further.
+\* Both starred optimized alternatives are Accepted but miss current
+criteria: old Python misses its ordinary time rank; Rust misses the
+small-cohort time reference. Both use less than 1 MiB, so memory is
+not an admission metric. The prefix-array Python source passes by
+time. Retained Rust/C++/Java bases pass time-only comparisons, Go
+passes both small-cohort metrics; teaching Python remains unstarred
+despite missing its required metrics.

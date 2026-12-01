@@ -8,7 +8,7 @@ Problema original de Timus; no se indican autor ni fuente.
 
 ## Tarea
 
-Dado un array de `N × N`, `N ≤ 100`, de enteros de −127 a 127, halla la
+Dado un array de `N × N`, `1 ≤ N ≤ 100`, de enteros de −127 a 127, halla la
 mayor suma de un subrectángulo, es decir, de un bloque de al menos `1 × 1`
 de filas y columnas vecinas.
 
@@ -22,6 +22,12 @@ en blanco.
 ## Salida
 
 La mayor suma.
+
+## Evaluación
+
+Las pruebas comparan tokens exactamente (`tests/tests.json`). Una
+suma entera debe igualar la referencia; espacios irrelevantes. El
+rectángulo no es vacío: con todo negativo no se permite cero.
 
 ## Ejemplos
 
@@ -72,20 +78,28 @@ mediante una tabla de sumas prefijas en 150 arrays aleatorios de hasta
 
 `1146_dp_prefix_sums.py`. Prefijos verticales signed short: N≤100 y valores −127..127 limitan prefijos a ±12700. Resta dos filas prefijo y aplica Kadane no vacío. Suma de positivos es cota superior válida; omite solo bandas incapaces de mejorar, separando matriz no positiva. Lee bloques de 512 bytes y libera últimos tokens/fila. Peor caso O(N³), O(N²) espacio; sin poda heurística ni rectángulo vacío. Conserva DP anterior.
 
-Fuente exacto: Python 3.12 x64 Accepted #11327772: 0.14 s / 972 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 5/81; 22/81. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11303714 (Python 3.12 x64): 0.171 s / 632 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Fuente exacto: Python 3.12 x64 Accepted #11327772: 0.14 s / 972 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 5/81; 22/81. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Este fuente cumple el puesto temporal actual; no hay meta separada
+de primer puesto en ambas por lenguaje. La variante anterior conservada tiene su par propio #11303714 (Python 3.12 x64): 0.171 s / 632 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
 - `1146_dp_prefix_sums.py`: 0.14 s / 972 KB; base didáctica conservada `1146_dp.py` (Python 3.12 x64): 0.187 s / 1372 KB.
 
-La solución optimizada en Python lee la entrada en bloques de 4 KB,
-guarda cada fila en un `array` de bytes (todos los valores están entre
-−127 y 127) y suma una fila a las sumas de columnas con `map` en lugar
-de un bucle de Python: 632 KB en lugar de 1372 KB, con el mismo tiempo.
-La solución optimizada en Rust analiza los números a mano directamente
-desde `stdin().lock()`, guarda la matriz en un solo vector plano de `i8`
-y reutiliza un vector de sumas de columnas: 212 KB en lugar de 372 KB,
-aunque el tiempo sube de 0.015 s a 0.046 s.
+`1146_dp_optimized.py` es la variante anterior de lectura de 4096
+bytes, filas array de bytes con signo y sumas de columnas por map.
+Su #11303714 registra 0.171 s / 632 KB frente a 0.187 s / 1372 KB
+de la base: menos tiempo registrado, no igual. El fuente distinto
+de prefijos #11327772 usa bloques de 512 bytes y registra 0.140 s / 972 KB;
+no mezclar ambas revisiones. Rust parsea BufRead a mano, matriz plana
+i8 y vector de sumas reutilizado: base 0.015 s / 372 KB frente
+a optimizado 0.046 s / 212 KB. Empaquetar cambia constantes, no
+la cota matricial O(N²).
 
 ## Notas por lenguaje
+
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 - Todos los lenguajes hacen el mismo recorrido.
 
@@ -109,5 +123,9 @@ aunque el tiempo sube de 0.015 s a 0.046 s.
 | [1146_dp_prefix_sums.py](1146_dp_prefix_sums.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 972 KB | 11327772 |
 | [1146_dp_optimized.rs](1146_dp_optimized.rs) \* | Rust 1.75 x64 | dp | O(N³) | AC | 0.046 s | 212 KB | 11303715 |
 
-\* No está entre las 10 mejores ni en el 15% mejor de las soluciones de
-su lenguaje en el juez actual; quizá se pueda optimizar más.
+\* Ambas alternativas optimizadas con asterisco son Accepted, pero
+fallan criterios actuales: Python anterior falla puesto temporal
+ordinario; Rust falla referencia temporal pequeña. Ambas bajo 1 MiB,
+sin comparar memoria. Python de prefijos cumple tiempo. Bases
+Rust/C++/Java cumplen solo tiempo, Go ambas métricas pequeñas; Python
+didáctico queda sin estrella aunque no cumpla las métricas requeridas.
