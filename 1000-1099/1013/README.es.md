@@ -85,13 +85,25 @@ Tiene un Accepted propio y medidas nuevas; no se llama optimización del
 
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Las notas conservan instantáneas históricas del 1–2 de noviembre de 2026.
+La admisión vigente de todas las familias sigue los
+[criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior,
+sustituidos por la comparación del compilador exacto con 1–10 rivales;
+solo tiempo bajo 1024 KB. No existe una meta independiente de primer puesto.
+Una muestra vacía no demuestra clasificación numérica y necesita una revisión
+de algoritmo registrada, no cobertura automática.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+Los filtros históricos de esas instantáneas incluían ID mínimo 10770000
+fuera de C++ y las primeras 1000 filas para memoria C++. No son reglas de
+admisión vigentes ni filtros de calendario exactos. La auditoría actual usa
+el grupo de compiladores registrado y el respaldo del mismo lenguaje,
+excluye nuestros envíos y tiempos rivales inferiores a 0.015 s, y aplica
+el mínimo temporal solo a nuestro tiempo. Conserva las mediciones
+históricas pareadas.
 
 - C++: base didáctica preferida `1013_matrix.cpp`; fuente que cubre `1013_matrix.cpp`; puestos tiempo/memoria 1/2, registros de otros autores 89/89.
 
-- Go: base didáctica preferida `1013_matrix.go`; fuente que cubre `1013_matrix.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+- Go: base didáctica preferida `1013_matrix.go`; fuente que cubre `1013_matrix.go`; sin puesto numérico en la muestra histórica vacía, registros de otros autores 0/0.
 
 - Java: base didáctica preferida `1013_matrix.java`; fuente que cubre `1013_dp_math.java`; puestos tiempo/memoria 3/1, registros de otros autores 5/5.
 
@@ -107,7 +119,7 @@ Accepted de fuente exacto Java 1.8 #11326963: 0.109 s / 688 KB. Comparación gua
 
 - `1013_dp_math_optimized.java`: 0.109 s / 688 KB; base didáctica conservada `1013_matrix.java`: 0.125 s / 1868 KB; cambio de tiempo -12.8%; cambio de memoria -63.2%.
 
-Se conservan las cinco matrices educativas, incluida la simplificación Rust ya aceptada. Sea c=(K-1)mod M y representar aX+b módulo X²-cX-c. Al cuadrar, a'=c*a²+2ab,b'=c*a²+b²; al multiplicar por X, a'=ca+b,b'=ca. Recorrer los bits de N desde el mayor, empezando en 1, obtiene X^N. La respuesta a*c+b mod M coincide con la recurrencia de dos estados y primer dígito no nulo. No hay división modular: M compuesto y factores comunes son seguros. Rust amplía productos a 128 bits; toda suma previa < 3M²<2^122. Python usa enteros grandes y máscara entera, sin cadena binaria. O(log N) pasos modulares y cantidad constante de residuos de O(log M) bits. Rust usa E/S ABI C acotada sin heap/arranque. La base es la matriz Rust actual de 200 KB, no los 220 KB históricos.
+Se conservan las cinco matrices educativas, incluida la simplificación Rust ya aceptada. Sea c=(K-1)mod M y representar aX+b módulo X²-cX-c. Al cuadrar, a'=c*a²+2ab,b'=c*a²+b²; al multiplicar por X, a'=ca+b,b'=ca. Python y Rust recorren N desde el bit mayor, empezando con el polinomio constante 1. Ambas fuentes Java procesan primero el bit menor: mantienen un resultado inicialmente 1 y una potencia inicialmente X, multiplican el resultado por ella si el bit está activo, elevan la potencia al cuadrado y desplazan N a la derecha. Las dos direcciones calculan X^N. La respuesta a*c+b mod M coincide con la recurrencia de dos estados y primer dígito no nulo. No hay división modular: M compuesto y factores comunes son seguros. Rust amplía productos a 128 bits; toda suma previa < 3M²<2^122. Python usa enteros grandes y máscara entera, sin cadena binaria. O(log N) pasos modulares y cantidad constante de residuos de O(log M) bits. Rust usa E/S ABI C acotada sin heap/arranque. La base es la matriz Rust actual de 200 KB, no los 220 KB históricos.
 
 - `1013_dp_math.java`: 0.125 s / 752 KB; base `1013_matrix.java`: 0.125 s / 1868 KB; cambio respecto a la base: tiempo -0.0%, memoria -59.7%.
 - `1013_dp_math.py`: 0.109 s / 272 KB; base `1013_matrix.py`: 0.078 s / 400 KB; cambio respecto a la base: tiempo +39.7%, memoria -32.0%.

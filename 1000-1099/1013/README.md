@@ -86,13 +86,23 @@ The other four bases remain byte-exact, and the old Rust bytes are backed up.
 
 ## Language notes
 
-Saved snapshots: 1–2 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
+The comparison notes retain historical snapshots from 1–2 November 2026.
+Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md)
+for every family: top ten or top 15%, replaced by the exact-compiler
+comparison for 1–10 rivals; below 1024 KB only time is compared. There is no
+separate first-place target. An empty sample proves no numerical rank and
+needs a recorded algorithm review rather than automatic coverage.
 
-Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
+Historical filters for those snapshots included a fixed submission-ID
+cutoff of 10770000 outside C++ and a first-1000-row C++ memory comparison.
+Those are not current admission rules or precise calendar filters. The
+current audit uses its recorded compiler cohort and same-language fallback,
+excludes our submissions and rival times below 0.015 s, and floors only our
+own time for comparison. All paired historical measurements remain intact.
 
 - C++: preferred teaching base `1013_matrix.cpp`; covering source `1013_matrix.cpp`; time/memory places 1/2, other-author entries 89/89.
 
-- Go: preferred teaching base `1013_matrix.go`; covering source `1013_matrix.go`; time/memory places 1/1, other-author entries 0/0.
+- Go: preferred teaching base `1013_matrix.go`; covering source `1013_matrix.go`; no numerical place in the empty historical sample, other-author entries 0/0.
 
 - Java: preferred teaching base `1013_matrix.java`; covering source `1013_dp_math.java`; time/memory places 3/1, other-author entries 5/5.
 
@@ -108,7 +118,7 @@ Exact-source Java 1.8 Accepted #11326963: 0.109 s / 688 KB. Saved current-Java c
 
 - `1013_dp_math_optimized.java`: 0.109 s / 688 KB; retained teaching base `1013_matrix.java`: 0.125 s / 1868 KB; time change -12.8%; memory change -63.2%.
 
-Keep all five matrix teaching algorithms, including the already accepted Rust input simplification. Let c=(K-1) mod M and represent a polynomial by aX+b modulo X²-cX-c. Squaring gives a'=c*a²+2ab and b'=c*a²+b²; multiplying by X gives a'=ca+b,b'=ca. Scan the bits of N from most significant to least, starting with 1, to obtain X^N. The answer is a*c+b modulo M, exactly the two-state recurrence with the nonzero first digit. There is no modular division, so composite M and common factors are safe. Native Rust uses 128-bit products; every unreduced sum is below 3M² < 2^122. Python uses native big integers and an integer bit mask instead of constructing a binary string. There are O(log N) modular steps and a constant number of residues, whose bits depend on log M. Bounded Rust C-ABI I/O avoids heap/startup costs. Compare with the current accepted Rust matrix base at 200 KB, not its older 220 KB measurement.
+Keep all five matrix teaching algorithms, including the already accepted Rust input simplification. Let c=(K-1) mod M and represent a polynomial by aX+b modulo X²-cX-c. Squaring gives a'=c*a²+2ab and b'=c*a²+b²; multiplying by X gives a'=ca+b,b'=ca. Python and Rust scan N from the most significant bit down, starting with the constant polynomial 1. Both Java sources instead process the least significant bit first: keep a result initially 1 and a current power initially X, multiply the result by that power when the bit is set, square the power, then shift N right. Both directions compute X^N. The answer is a*c+b modulo M, exactly the two-state recurrence with the nonzero first digit. There is no modular division, so composite M and common factors are safe. Native Rust uses 128-bit products; every unreduced sum is below 3M² < 2^122. Python uses native big integers and an integer bit mask instead of constructing a binary string. There are O(log N) modular steps and a constant number of residues, whose bits depend on log M. Bounded Rust C-ABI I/O avoids heap/startup costs. Compare with the current accepted Rust matrix base at 200 KB, not its older 220 KB measurement.
 
 - `1013_dp_math.java`: 0.125 s / 752 KB; base `1013_matrix.java`: 0.125 s / 1868 KB; relative change: time -0.0%, memory -59.7%.
 - `1013_dp_math.py`: 0.109 s / 272 KB; base `1013_matrix.py`: 0.078 s / 400 KB; relative change: time +39.7%, memory -32.0%.
