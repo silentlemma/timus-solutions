@@ -40,8 +40,12 @@ func fits(phrases []string, size int) bool {
 
 func main() {
 	reader := bufio.NewReader(os.Stdin)
-	var n int
-	fmt.Fscan(reader, &n)
+	var countText string
+	fmt.Fscan(reader, &countText)
+	n, err := strconv.Atoi(countText)
+	if err != nil {
+		return
+	}
 	phrases := make([]string, n)
 	for i := range phrases {
 		fmt.Fscan(reader, &phrases[i])
