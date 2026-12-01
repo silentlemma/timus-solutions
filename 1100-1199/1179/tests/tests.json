@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1179_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a B splits the digits in base 11" },
+    { "name": "01", "example": true, "note": "own base-12 example with C and Z as separators" },
     { "name": "02", "note": "an empty line, the smallest base wins with no numbers" },
     { "name": "03", "note": "binary digits, the smallest base already counts everything" },
     { "name": "04", "note": "only base 36 can read Z" },

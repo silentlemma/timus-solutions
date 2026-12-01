@@ -35,14 +35,14 @@ Comparar los dos tokens enteros. Cada una de las siete fuentes nuevas tiene 13 p
 Entrada:
 
 ```
-01234B56789
-AZA
+B1CB1CB1
+ZBZ B
 ```
 
 Salida:
 
 ```
-11 4
+12 5
 ```
 
 ## Solución
@@ -71,12 +71,13 @@ eventos directamente al leer bloques acotados, conservando el último valor.
 Tiempo `O(L+37²)` para las tablas nativas y `O(L+36)` para las versiones
 por bloques; estas usan espacio independiente de L.
 
-El Python anterior traduce el texto completo y cuenta patrones mediante
-un número fijo de llamadas nativas: `O(37²L)` al hacer explícito el alfabeto,
-no `O(L+37²)`, y `O(L)` memoria. Se conserva como alternativa Accepted sin
-etiqueta rápida respecto a la nueva base. Ambos Java de eventos cumplen
-30% contra la base directa; el 29,93% de memoria del nuevo contra el viejo
-por sí solo no se redondea a 30%.
+El Python anterior transforma el texto completo y ejecuta un número
+fijo de conteos nativos de parejas: O(37²L) con alfabeto explícito,
+no O(L+37²), y O(L) memoria. Se conserva como alternativa Accepted.
+Ambos Java de eventos cumplen la política compartida frente a
+otros autores; se conserva la base didáctica directa. El cambio de
+memoria del Java de eventos viejo al nuevo es (588-412)/588,
+aproximadamente 29,93%. Es una medida, no otro umbral del 30%.
 
 - `1179_strings.cpp`: 0.031 s / 116 KB; base `1179_bruteforce_strings.cpp`: 0.171 s / 2836 KB; cambio respecto a la base: tiempo -81.9%, memoria -95.9%.
 - `1179_strings.go`: 0.015 s / 3160 KB; base `1179_bruteforce_strings.go`: 0.203 s / 3136 KB; cambio respecto a la base: tiempo -92.6%, memoria +0.8%.
@@ -90,11 +91,31 @@ Frente a `1179_bruteforce_strings.rs`: tiempo 0.031 s → 0.046 s; memoria 2128 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las comparaciones de caché son observaciones históricas, no una nueva
+descarga de clasificaciones. Excluyen nuestras fuentes. Se prefieren
+rivales del compilador actual; si no existen, se recurre a todas
+las versiones del mismo lenguaje. Se excluyen rivales bajo 0.015 s;
+nuestros tiempos menores se comparan como 0.015 s. Los empates
+comparten puesto; las tablas retienen las métricas crudas de cada
+fuente Accepted exacta.
 
-`1179_prefix_sums.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1179_prefix_sums.rs` tiene comparación numérica conocida en la
+instantánea: cero rivales Rust 1.75 activa el recurso al mismo
+lenguaje, con un rival Rust 1.45. Su puesto temporal es 1 de 2
+incluyendo nuestra fuente. A 56 KB solo cuenta tiempo y cumple
+el top-10 ordinario de ese grupo, no una excepción por mejora.
+Con cero rivales no aplica la regla pequeña del compilador exacto.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Todos los lenguajes usan los [criterios compartidos](../../RATING_CRITERIA.md):
+top-10 o top-15% en métricas necesarias; con 1–10 rivales de la
+versión exacta se compara con la referencia y margen temporal de
+15% o un tic. Bajo 1024 KB solo tiempo; si no, ambas métricas.
+La caché ligada a fuentes confirma todas las filas optimizadas,
+ambas alternativas y bases Python/Rust. Go optimizado cumple ambas
+frente al único rival exacto. Las bases directas C++/Go/Java siguen
+didácticas sin estrellas aunque no cumplan métricas. No se exige
+primer puesto ni mejora independiente del 30%; una base apta no
+necesita copia.
 
 ## Soluciones
 

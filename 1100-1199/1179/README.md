@@ -35,14 +35,14 @@ Compare the two integer tokens. All seven new sources have 13 repository and 159
 Input:
 
 ```
-01234B56789
-AZA
+B1CB1CB1
+ZBZ B
 ```
 
 Output:
 
 ```
-11 4
+12 5
 ```
 
 ## Solution
@@ -75,12 +75,13 @@ streamed versions; streamed storage is bounded by the input block and small
 tables, independent of L.
 
 The retained Python pair counter maps the whole text and performs a fixed
-number of C-level byte-pattern counts: `O(37²L)` time, not `O(L+37²)` when
-the alphabet size is explicit, and `O(L)` memory. It remains an Accepted
-alternative without an optimized label against the new teaching base.
-Java's old and new event versions both qualify against the direct base;
-the new version's 29.93% memory reduction against the old Java alone is
-not rounded up to 30%.
+number of C-level byte-pattern counts: O(37²L) time when the alphabet
+size is explicit, not O(L+37²), and O(L) memory. It remains a separate
+Accepted alternative. Both Java event implementations meet the shared
+rating policy against other authors; the direct teaching base is
+preserved. The memory change from the older Java event version to
+the newer one is exactly (588-412)/588, about 29.93%. This is a
+measurement, not a separate 30% qualification threshold.
 
 - `1179_strings.cpp`: 0.031 s / 116 KB; base `1179_bruteforce_strings.cpp`: 0.171 s / 2836 KB; relative change: time -81.9%, memory -95.9%.
 - `1179_strings.go`: 0.015 s / 3160 KB; base `1179_bruteforce_strings.go`: 0.203 s / 3136 KB; relative change: time -92.6%, memory +0.8%.
@@ -94,11 +95,30 @@ Compared with `1179_bruteforce_strings.rs`: time 0.031 s → 0.046 s; memory 212
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The cached comparisons are historical observations, not freshly fetched
+ratings. They exclude our submissions. Current-compiler rivals are used
+when available; otherwise the shared policy falls back to all compiler
+versions of the same language. Rival results below 0.015 s are excluded,
+while our smaller times are compared as 0.015 s. Ties share places;
+all table values remain the raw metrics of their own Accepted source.
 
-`1179_prefix_sums.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1179_prefix_sums.rs` has a known numerical comparison in the saved
+snapshot: zero Rust 1.75 rivals trigger same-language fallback to
+one Rust 1.45 rival. Its time rank is 1 of 2 including our source.
+At 56 KB only time applies, so it qualifies by the ordinary top-10
+rule in that fallback cohort, not by an improvement-only exception.
+The exact-compiler small-cohort rule is inapplicable with zero peers.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) for every
+language: top 10 or top 15% on required metrics; 1–10 exact-version
+rivals instead use the reference-result comparison with 15% or
+one-tick time allowance. Below 1024 KB compare time only; otherwise
+compare both time and memory. The source-bound cache confirms all
+optimized rows, both retained alternatives and Python/Rust bases.
+Go optimized passes its one-rival exact-version comparison in both
+metrics. C++/Go/Java direct bases remain unstarred teaching versions
+even when their metrics miss. No first-place or separate 30%-gain
+requirement applies; a qualifying base needs no duplicate.
 
 ## Solutions
 
