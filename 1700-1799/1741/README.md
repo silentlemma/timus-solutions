@@ -8,6 +8,8 @@ Original problem by Alex Samsonov (prepared by Marina Mukhacheva), from the XIV 
 
 ## Task
 
+Time limit: 1.0 second. Memory limit: 64 MB.
+
 A licensed client of version 1 has to reach version n. Each update
 takes version x to version y > x and has a size. A pirated update
 makes the client pirated for good; a cracked update installs on any
@@ -23,11 +25,11 @@ n and m (2 ≤ n ≤ 10⁴, 1 ≤ m ≤ 10⁴), then m updates `x y d s`
 
 ## Output
 
-`Online` and the least total size, or `Offline`.
+If reachable, print Online on the first line and the minimum integer traffic on the second; otherwise print the single line Offline.
 
 ## Checking
 
-Compare output tokens; extra whitespace does not matter.
+Tokens are compared exactly, ignoring whitespace. Online must be followed by exactly one decimal integer; Offline has no numeric token. Case, integer spelling and token counts matter. No floating tolerance or alternate path witness is used.
 
 ## Examples
 
@@ -36,18 +38,19 @@ Compare output tokens; extra whitespace does not matter.
 Input:
 
 ```
-3 4
-1 3 10 Licensed
+4 5
+1 4 15 Licensed
 1 2 2 Pirated
-2 3 3 Licensed
-2 3 6 Cracked
+2 4 1 Licensed
+2 3 3 Cracked
+3 4 4 Pirated
 ```
 
 Output:
 
 ```
 Online
-8
+9
 ```
 
 ### Example 2
@@ -55,8 +58,9 @@ Online
 Input:
 
 ```
-3 1
-1 2 10 Licensed
+4 2
+1 2 3 Pirated
+2 4 1 Licensed
 ```
 
 Output:
@@ -75,9 +79,11 @@ pirated state of its target, a cracked one keeps the state, and a
 licensed one is allowed only from the licensed state. The answer is
 the smaller of the two values at version n. `O(n + m)`.
 
-In the first example the pirated 1 → 2 for 2 and the cracked 2 → 3 for
-6 give 8, cheaper than the licensed 1 → 3 for 10; the licensed 2 → 3
-for 3 cannot follow the pirated update.
+The simple implementations store n+1 adjacency containers, m updates and two costs per version, giving O(n+m) auxiliary space as well as time. C++/Go/Rust use typed edge records, Java has per-edge long[] objects and per-vertex containers, and Python stores tuples, decoded kind strings and per-vertex lists: equal asymptotic bounds do not mean equal memory overhead. Simple Rust and the whole-input Python variants also retain/read I physical input bytes, for O(I+n+m) peak storage; the compact array Python parser processes lines instead. A legal path has at most n−1 updates and total size at most 9999·10⁶=9999000000, so costs need 64 bits while a single edge weight and all indices fit 32 bits. Python uses arbitrary-precision integers; its infinity sentinel does not convert finite costs to float.
+
+Compact C++/Java and array Python retain flat head/to/link/weight/kind arrays and two cost arrays: still O(n+m), with fewer objects and compact cells. The dedicated Go compact source similarly flattens edges, uses int32 indices and int64 weights, but retains its loop over the two license states; it does not branch just once per edge like those three versions. The newer parsing Python source retains adjacency tuples and whole-input token peak storage, while flattening only the two DP lists and keeping kinds as bytes; it is distinct from the compact-array implementation. Fixed I/O buffers and runtime/allocator overhead are separate. One displayed timer tick is not reliable acceleration evidence. All meaningful simple and distinct versions remain.
+
+In our first example, pirated 1→2, cracked 2→3 and pirated 3→4 cost 2+3+4=9, beating the direct licensed cost 15. The cheap licensed 2→4 cannot follow piracy. In the second, the only version path has that forbidden transition, so the answer is Offline.
 
 Pitfalls:
 
@@ -85,8 +91,7 @@ Pitfalls:
 - a cracked update keeps a licensed client licensed;
 - it does not matter whether version n ends up licensed.
 
-The answers match an independent accepted implementation, a shortest
-path search, on 200 random cases.
+Stored and generated fixtures are checked independently by Dijkstra on the expanded graph of version/license states, including the 9999-edge maximum-size chain; this is local verification, separate from Accepted measurements.
 
 ## Optimized solutions
 
@@ -94,7 +99,7 @@ path search, on 200 random cases.
 
 Compared with `1741_dp.go`: time 0.046 s → 0.031 s; memory 3284 KB → 1 184 KB.
 
-Keep the increasing-version DAG DP with clean and pirated license states. Flat edge arrays replace per-vertex containers and edge objects. A pirated update transfers the minimum of both states only to the pirated state; a cracked update preserves either state, and a licensed update accepts only the clean state. Branch once per update type. Path costs require 64-bit values, while vertex IDs and edge fields fit compact cells. No priority queue or Dijkstra traversal is needed.
+For C++, Java and compact-array Python: Keep the increasing-version DAG DP with clean and pirated license states. Flat edge arrays replace per-vertex containers and edge objects. A pirated update transfers the minimum of both states only to the pirated state; a cracked update preserves either state, and a licensed update accepts only the clean state. Branch once per update type. Path costs require 64-bit values, while vertex IDs and edge fields fit compact cells. No priority queue or Dijkstra traversal is needed.
 
 - `1741_dp_optimized.cpp`: 0.015 s / 196 KB; base `1741_dp.cpp`: 0.031 s / 1068 KB; relative change: time -51.6%, memory -81.6%.
 - `1741_dp_optimized.java`: 0.093 s / 748 KB; base `1741_dp.java`: 0.156 s / 5788 KB; relative change: time -40.4%, memory -87.1%.
@@ -110,11 +115,11 @@ Accepted #11328660 (Python 3.12 x64): **0.093 s / 5352 KB**. Archived comparison
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [criteria](../../RATING_CRITERIA.md) for all families: top 10 OR top 15% in applicable metrics, time alone below 1024 KB, and the sparse-reference override when the exact compiler has 1–10 rivals. Exclude foreign times below 0.015 s; take the larger relative or one-tick time allowance. No first-place-only or 30%-improvement admission rule applies. Historical paired changes above remain observations.
 
-`1741_dp_optimized.go`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+In the cached current cohorts, C++ has 56 rivals: base time 26/57 and memory 13/57 fail, compact 196 KB passes time alone at 1/57. Java has 19 rivals: base time 6/20 and memory 5/20 both pass top 10; compact 748 KB passes time at 1/20. Go has no current-compiler rivals, but two Go 1.3 results after same-family fallback: base time 1/3 and memory 2/3 pass, compact time/memory 1/3 pass. This is a numerical pass, not peerless qualitative admission.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+CPython has six exact rivals, not all ten current Python/PyPy entries. Third #11147770 (0.093 s/6632 KB) gives limits 0.109 s/7626.80 KB. Base 0.109 s/6872 KB and parsing 0.093 s/5352 KB pass both; compact-array 0.109 s/972 KB passes time alone. Rust has one exact Rust 1.75 rival, #11239456 (0.031 s/2568 KB), giving 0.046 s/2953.20 KB limits: the simple 0.015 s/2164 KB passes both and covers Rust without a duplicate. All source bytes, Accepted IDs and paired time/memory are unchanged; no new submission is needed.
 
 ## Solutions
 

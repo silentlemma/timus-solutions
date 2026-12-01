@@ -8,6 +8,8 @@ Problema original de Alex Samsonov (preparado por Marina Mukhacheva), del XIV Ca
 
 ## Tarea
 
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
+
 Un cliente con licencia de la versión 1 debe llegar a la versión n.
 Cada actualización lleva la versión x a la versión y > x y tiene un
 tamaño. Una actualización pirata vuelve pirata el cliente para
@@ -24,11 +26,11 @@ n y m (2 ≤ n ≤ 10⁴, 1 ≤ m ≤ 10⁴) y luego m actualizaciones `x y d s`
 
 ## Salida
 
-`Online` y el menor tamaño total, o `Offline`.
+Si es alcanzable, primera línea Online y segunda el tráfico entero mínimo; de lo contrario una sola línea Offline.
 
 ## Evaluación
 
-Se comparan los tokens; los espacios adicionales no importan.
+Tokens exactos ignorando blancos: Online seguido de un único entero decimal, Offline sin número. Importan mayúsculas, escritura entera y cantidad; sin tolerancia flotante ni testigo de camino.
 
 ## Ejemplos
 
@@ -37,18 +39,19 @@ Se comparan los tokens; los espacios adicionales no importan.
 Entrada:
 
 ```
-3 4
-1 3 10 Licensed
+4 5
+1 4 15 Licensed
 1 2 2 Pirated
-2 3 3 Licensed
-2 3 6 Cracked
+2 4 1 Licensed
+2 3 3 Cracked
+3 4 4 Pirated
 ```
 
 Salida:
 
 ```
 Online
-8
+9
 ```
 
 ### Ejemplo 2
@@ -56,8 +59,9 @@ Online
 Entrada:
 
 ```
-3 1
-1 2 10 Licensed
+4 2
+1 2 3 Pirated
+2 4 1 Licensed
 ```
 
 Salida:
@@ -76,9 +80,11 @@ pirata lleva al estado pirata de su destino, una crackeada conserva el
 estado y una con licencia solo se permite desde el estado con licencia.
 La respuesta es el menor de los dos valores de la versión n. `O(n + m)`.
 
-En el primer ejemplo la pirata 1 → 2 de 2 y la crackeada 2 → 3 de 6
-dan 8, más barato que la de licencia 1 → 3 de 10; la de licencia 2 → 3
-de 3 no puede ir tras la pirata.
+Las bases conservan n+1 contenedores de adyacencia, m actualizaciones y dos costes por versión: espacio auxiliar y tiempo O(n+m). C++/Go/Rust usan registros tipados, Java objetos long[] por arista y contenedores por vértice, Python tuplas, tipos decodificados y listas: igual cota no implica igual sobrecoste. Rust sencillo y Python de lectura completa también tienen O(I+n+m) máximo con I bytes físicos; Python compacto de arrays procesa líneas. Un camino tiene a lo sumo n−1 actualizaciones y coste 9999·10⁶=9999000000: costes de 64 bits, peso individual e índices de 32 bits. Python conserva enteros arbitrarios; el centinela infinito no convierte costes finitos a float.
+
+C++/Java compactos y Python de arrays usan head/to/link/weight/kind planos y dos arrays de costes: siguen O(n+m), con menos objetos. Go también aplana aristas, índices int32 y pesos int64, pero mantiene su bucle sobre dos estados, a diferencia de las otras tres versiones. La nueva parsing Python retiene tuplas de adyacencia y el máximo de tokens de lectura completa; aplana solo las dos listas DP y guarda tipos como bytes, distinta del compacto de arrays. Búferes fijos y gastos de runtime/asignador se cuentan aparte. Un tick no prueba aceleración fiable. Se conservan las versiones sencillas y distintas.
+
+En nuestro primer ejemplo, pirata 1→2, crackeada 2→3 y pirata 3→4 cuestan 2+3+4=9, menos que la licenciada directa de 15. La barata licenciada 2→4 no puede seguir a la piratería. En el segundo, la única ruta contiene esa transición prohibida: Offline.
 
 Trampas:
 
@@ -87,8 +93,7 @@ Trampas:
   licencia;
 - no importa si la versión n termina con licencia.
 
-Las respuestas coinciden con una implementación aceptada independiente,
-una búsqueda de caminos más cortos, en 200 casos aleatorios.
+Casos guardados y generados se verifican aparte con Dijkstra sobre el grafo expandido versión/licencia, incluida la cadena de 9999 aristas de peso máximo; es validación local, separada de métricas Accepted.
 
 ## Soluciones optimizadas
 
@@ -96,7 +101,7 @@ una búsqueda de caminos más cortos, en 200 casos aleatorios.
 
 Frente a `1741_dp.go`: tiempo 0.046 s → 0.031 s; memoria 3284 KB → 1 184 KB.
 
-Se mantiene la DP del DAG de versiones crecientes con estados de licencia limpia y pirateada. Arreglos planos reemplazan contenedores por vértice y objetos de arista. Una actualización pirata lleva el mínimo de ambos estados solo al pirata; una crackeada mantiene cada estado y una licenciada solo acepta el limpio. Se distingue el tipo una vez por actualización. Los costes usan 64 bits, con índices compactos. No se necesitan cola de prioridad ni Dijkstra.
+Para C++, Java y Python compacto de arrays: Se mantiene la DP del DAG de versiones crecientes con estados de licencia limpia y pirateada. Arreglos planos reemplazan contenedores por vértice y objetos de arista. Una actualización pirata lleva el mínimo de ambos estados solo al pirata; una crackeada mantiene cada estado y una licenciada solo acepta el limpio. Se distingue el tipo una vez por actualización. Los costes usan 64 bits, con índices compactos. No se necesitan cola de prioridad ni Dijkstra.
 
 - `1741_dp_optimized.cpp`: 0.015 s / 196 KB; base `1741_dp.cpp`: 0.031 s / 1068 KB; cambio respecto a la base: tiempo -51.6%, memoria -81.6%.
 - `1741_dp_optimized.java`: 0.093 s / 748 KB; base `1741_dp.java`: 0.156 s / 5788 KB; cambio respecto a la base: tiempo -40.4%, memoria -87.1%.
@@ -112,11 +117,11 @@ Accepted #11328660 (Python 3.12 x64): **0.093 s / 5352 KB**. Comparación archiv
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Todas las familias usan los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15%, solo tiempo bajo 1024 KB y referencia escasa en lugar de puestos con 1–10 rivales exactos. Se excluyen tiempos ajenos menores de 0.015 s; se toma el mayor límite relativo o de un tick. No hay primer puesto obligatorio ni admisión por mejora de 30%; las parejas anteriores siguen como observaciones históricas.
 
-`1741_dp_optimized.go`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+En caché C++ tiene 56 rivales actuales: base falla tiempo 26/57 y memoria 13/57; compacto de 196 KB pasa solo tiempo 1/57. Java tiene 19: base pasa top 10 por tiempo 6/20 y memoria 5/20; compacto de 748 KB pasa tiempo 1/20. Go carece de rivales actuales, pero al ampliar a la familia hay dos Go 1.3: base pasa tiempo 1/3 y memoria 2/3, compacto ambos 1/3. Es un pase numérico, no admisión cualitativa sin rivales.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+CPython tiene seis rivales exactos, no las diez entradas actuales Python/PyPy. Tercero #11147770 (0.093 s/6632 KB) da límites 0.109 s/7626.80 KB. Base 0.109 s/6872 KB y parsing 0.093 s/5352 KB pasan ambos; compacto de arrays 0.109 s/972 KB pasa solo tiempo. Rust tiene un rival exacto Rust 1.75, #11239456 (0.031 s/2568 KB), límites 0.046 s/2953.20 KB: sencillo 0.015 s/2164 KB pasa ambos y cubre Rust sin copia. Bytes fuente, IDs Accepted y parejas tiempo/memoria no cambian; no hace falta reenviar.
 
 ## Soluciones
 
