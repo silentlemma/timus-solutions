@@ -8,10 +8,9 @@ Problema original de Alexander Pronchenkov (preparado por Ivan Burmistrov), del 
 
 ## Tarea
 
-Dos jugadores parten por turnos una tableta de chocolate de m × n: cada
-movimiento toma cualquier trozo y lo parte en dos por las ranuras. Pierde
-quien no puede mover porque solo quedan trozos de 1 × 1. ¿Debe Karlsson
-mover primero o segundo para ganar con seguridad?
+Dos jugadores dividen por turnos una cuadrícula rectangular m×n de celdas unidad. Cada movimiento elige un rectángulo actual y lo parte en dos por una ranura completa. No se puede pasar; pierde quien no tiene movimiento, cuando solo quedan piezas 1×1. Decide si mover primero o segundo garantiza la victoria.
+
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
@@ -21,6 +20,10 @@ Dos enteros m y n (1 ≤ m, n ≤ 50).
 
 `[:=[first]` si gana quien mueve primero, y `[second]=:]` en otro caso.
 
+## Comprobación
+
+El repositorio usa `judging: tokens`: exige exactamente el token correspondiente `[:=[first]` o `[second]=:]`. Ignora blancos al principio/final. Mayúsculas, corchetes y puntuación importan; rechaza tokens extra/ausentes u otra escritura. No admite una estrategia ni testigo alternativo.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -28,7 +31,7 @@ Dos enteros m y n (1 ≤ m, n ≤ 50).
 Entrada:
 
 ```
-2 4
+3 6
 ```
 
 Salida:
@@ -42,7 +45,7 @@ Salida:
 Entrada:
 
 ```
-1 3
+5 7
 ```
 
 Salida:
@@ -72,28 +75,19 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los dos números a mano con
-`System.in.read` en lugar de usar `Scanner`: 372 KB en lugar de 1608 KB,
-con el mismo tiempo. Comprueba directamente la paridad de `m · n`, que
-es la contraria de la paridad del número de jugadas `m · n − 1`.
+Java lee los dos números a mano con `System.in.read` en lugar de Scanner y comprueba si m·n es par. #11303628 registra 0,109 s / 372 KB frente al didáctico #11288464 con 0,125 s / 1608 KB. Difieren aproximadamente un tick mostrado; ese par no prueba aceleración estable.
 
-Leer las dos dimensiones como bytes y comprobar directamente la paridad del número de piezas. El envío aceptado 11301875 tardó 0.078 s y usó 404 KB. La versión sencilla tardó 0.078 s y usó 412 KB.
+Python lee tokens de bytes y comprueba m·n: #11301875 registra 0,078 s / 404 KB frente a 0,078 s / 412 KB del didáctico. Se conservan ambos.
 
-### Nuevas versiones aceptadas
+Go [1639_games_optimized.go](1639_games_optimized.go) lee todo con ioutil.ReadAll, recorre bytes decimales por índice y llama a os.Stdout.WriteString con la respuesta fija elegida. No tiene un búfer de salida reutilizable ni conversión decimal de salida. #11328578 registra 0,031 s / 908 KB frente a #11288462 con 0,031 s / 1132 KB. Guardar toda la entrada sigue costando O(I).
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+Rust [1639_parsing_implementation_optimized.rs](1639_parsing_implementation_optimized.rs) usa un búfer nativo fijo de 4096 bytes y escribe la respuesta fija con un bucle que maneja escrituras parciales. Su fuente exacta actual #11330235 registra 0,031 s / 48 KB. El anterior #11329177 fue 0,031 s / 52 KB para la fuente precedente; el didáctico #11303478 es 0,046 s / 236 KB. Son pares distintos, sin mezclar métricas. Conserva las comprobaciones de seguridad/errores de llamadas nativas por plataforma.
 
-`1639_games_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
+## Notas de lenguaje
 
-Accepted #11328578 (Go 1.14 x64): **0.031 s / 908 KB**. Comparación archivada: `1639_games.go` (Go 1.14 x64) — 0.031 s / 1132 KB (#11288462).
+El invariante da O(1) de aritmética/estado acotado; m·n≤2500 cabe incluso en 16 bits sin signo. Leer I bytes cuesta O(I). C++/Go/Java didácticos procesan en flujo con estado numérico fijo; Python didáctico guarda una línea, Rust un String completo, y Python/Go optimizados leen todo, ocupando O(I). Rust nativo mantiene en cambio un búfer fijo y bytes de respuesta.
 
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1639_parsing_implementation_optimized.rs`. Los dos enteros se leen directamente con un búfer nativo acotado y la respuesta fija de paridad se escribe en bytes, sin almacenar toda la entrada.
-
-Accepted #11329177 (Rust 1.75 x64): **0.031 s / 52 KB**. Comparación archivada: `1639_games.rs` (Rust 1.75 x64) — 0.046 s / 236 KB (#11303478).
+La caché actual admite C++, Python y Rust didácticos, y Go/Java optimizados; cumplen las cuatro alternativas optimizadas. Se conservan Go/Java sencillos por claridad sin exigirles la meta optimizada. Los mismos [criterios](../../RATING_CRITERIA.md) rigen todas las familias, con solo tiempo bajo 1024 KB estrictamente y reglas de muestras pequeñas/ticks. No hace falta primer puesto por separado ni duplicar una base. Las nueve fuentes, comentarios útiles y mediciones emparejadas de tablas siguen intactos.
 
 ## Soluciones
 

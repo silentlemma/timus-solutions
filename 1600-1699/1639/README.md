@@ -8,10 +8,9 @@ Original problem by Alexander Pronchenkov (prepared by Ivan Burmistrov), from th
 
 ## Task
 
-Two players take turns breaking an m × n chocolate bar: a move takes any
-piece and breaks it into two along the grooves. The player who cannot
-move, because only 1 × 1 pieces remain, loses. Should Karlsson move
-first or second to win for sure?
+Two players alternately split a rectangular m×n grid of unit cells. A move chooses one current rectangular piece and breaks it into two along a full groove. Passing is forbidden; a player with no legal move loses, when all pieces are 1×1. Determine whether moving first or second guarantees victory.
+
+Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
@@ -21,6 +20,10 @@ Two integers m and n (1 ≤ m, n ≤ 50).
 
 `[:=[first]` if moving first wins, otherwise `[second]=:]`.
 
+## Checking
+
+The repository uses `judging: tokens`: require exactly one token equal to `[:=[first]` or `[second]=:]`, as appropriate. Leading/trailing whitespace is ignored. Case, brackets and punctuation are significant; extra or missing tokens and a different spelling fail. It does not accept a strategy or an alternative witness.
+
 ## Examples
 
 ### Example 1
@@ -28,7 +31,7 @@ Two integers m and n (1 ≤ m, n ≤ 50).
 Input:
 
 ```
-2 4
+3 6
 ```
 
 Output:
@@ -42,7 +45,7 @@ Output:
 Input:
 
 ```
-1 3
+5 7
 ```
 
 Output:
@@ -71,28 +74,19 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized Java solution parses the two numbers by hand with
-`System.in.read` instead of using `Scanner`: 372 KB instead of 1608 KB,
-with the same time. It tests the parity of `m · n` directly, which is
-the opposite of the parity of the number of moves `m · n − 1`.
+Java reads the two numbers manually with `System.in.read` instead of Scanner, and tests whether m·n is even. Accepted #11303628 is 0.109 s / 372 KB versus the teaching #11288464 at 0.125 s / 1608 KB. The times differ by about one displayed timer tick; this one pair does not prove a stable speedup.
 
-Read the two dimensions as bytes and check the parity of the piece count directly. Accepted submission 11301875 took 0.078 s and used 404 KB. The simple version took 0.078 s and used 412 KB.
+Python reads byte tokens and tests m·n directly: #11301875 is 0.078 s / 404 KB, versus 0.078 s / 412 KB for the teaching file. Both remain available.
 
-### Accepted source update
+Go [1639_games_optimized.go](1639_games_optimized.go) reads the whole input with ioutil.ReadAll, scans decimal bytes with an index and calls os.Stdout.WriteString with the chosen fixed answer. It has no reusable output buffer and performs no decimal output conversion. #11328578 is 0.031 s / 908 KB versus #11288462 at 0.031 s / 1132 KB. Full-input storage remains O(I).
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+Rust [1639_parsing_implementation_optimized.rs](1639_parsing_implementation_optimized.rs) reads through a fixed 4096-byte native buffer and writes the fixed answer with a loop handling partial writes. Its current exact-source #11330235 is 0.031 s / 48 KB. Earlier #11329177 was 0.031 s / 52 KB for the preceding snapshot; teaching #11303478 is 0.046 s / 236 KB. These are separate paired measurements, not mixed metrics. The platform-specific native calls keep their existing safety/error checks.
 
-`1639_games_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
+## Language notes
 
-Accepted #11328578 (Go 1.14 x64): **0.031 s / 908 KB**. Archived comparison: `1639_games.go` (Go 1.14 x64) — 0.031 s / 1132 KB (#11288462).
+The game invariant gives O(1) bounded arithmetic and state; m·n≤2500 fits even 16 unsigned bits. For I raw input bytes, parsing takes O(I). Teaching C++/Go/Java stream values with fixed numeric state; teaching Python holds a line, teaching Rust a complete String, and optimized Python/Go read all input, requiring O(I) storage. Native Rust keeps a fixed input buffer and fixed answer bytes instead.
 
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1639_parsing_implementation_optimized.rs`. Read the two required integers directly through a bounded native buffer and write the fixed parity answer as bytes, without a full-input allocation.
-
-Accepted #11329177 (Rust 1.75 x64): **0.031 s / 52 KB**. Archived comparison: `1639_games.rs` (Rust 1.75 x64) — 0.046 s / 236 KB (#11303478).
+The current cached audit finds qualifying teaching C++, Python and Rust and qualifying optimized Go/Java; all four optimized alternatives qualify. Preserve simple Go/Java for clarity without requiring the optimized speed target. The common [rating criteria](../../RATING_CRITERIA.md) apply to every family, including time only strictly below 1024 KB and the stated small-cohort/tick rules. No first-place-only requirement or duplicated base file is needed. All nine source files, meaningful comments and paired table measurements remain unchanged.
 
 ## Solutions
 
