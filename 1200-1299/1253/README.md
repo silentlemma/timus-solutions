@@ -8,23 +8,21 @@ Original problem by Leonid Volkov, from the Ural State University Open Team Cont
 
 ## Task
 
-There are N templates (N ≤ 9) of up to 1000 characters each, possibly
-spanning several lines. In a template, `*M` refers to template M (up to
-10 references each). Expand template 1, replacing every reference by the
-text of its template, again and again, until no references remain. Print
-the result if it is finite and at most 10⁶ characters long, and `#`
-otherwise.
+There are `1 ≤ N ≤ 9` templates numbered in input order. Each has at most 1000 characters, including embedded line breaks: Latin uppercase/lowercase letters, digits, punctuation and spaces. Each has at most 10 references `*M`, with `1 ≤ M ≤ N`; `*` appears only as a reference marker. Recursively replace every reference starting from template 1. Print the finite expanded text if its length, including spaces and line breaks, is at most 10^6; otherwise print `#`. Unreachable cycles do not affect template 1.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N on the first line; then the templates, each starting on a new line and
-ending with `#`.
+N on the first line, then N templates. Each starts on a new line and ends at the delimiter `#`, which is not part of its text. The line break separating that delimiter from the next template is not part of either text; embedded line breaks are literal characters. Templates may be empty. A reference consumes exactly `*` and one digit, so `*21` means reference 2 followed by literal 1.
 
 ## Output
 
 The expanded text, or `#`.
+
+## Checking
+
+`tests/tests.json` uses `exact`: the runner removes trailing whitespace from the whole actual/expected output before comparing, but preserves internal spaces and line breaks. This local comparator is weaker than exact text preservation; the additional byte certificate checks the full expansion plus the program's one final newline, retaining literal trailing spaces/newlines too. Reachable cycles or length above 10^6 require `#`; exactly 10^6 is printable, empty expansion is valid and unreachable cycles are harmless.
 
 ## Examples
 
@@ -33,24 +31,19 @@ The expanded text, or `#`.
 Input:
 
 ```
-7
-She w*7s *7 *2 wom*7n.
-*3#
-wonderful#
-Everyone loved her *5.
-We will miss her *5.#
-Some text *6#
-very much#
-Another text *4#
-a#
+4
+Start: *2
+Again: *3.#
+red *3#
+leaf#
+*4#
 ```
 
 Output:
 
 ```
-She was a wonderful woman.
-Everyone loved her very much.
-We will miss her very much.
+Start: red leaf
+Again: leaf.
 ```
 
 ## Solution
@@ -77,11 +70,17 @@ Pitfalls:
 - template numbers have one digit, so `*21` is a reference to template 2
   followed by the digit 1 (test 08).
 
+Let S be stored input/template text, L the finite expanded length and B bounded I/O buffers; recursion depth is at most N after cycle checking. Simple C++/Java/Rust store templates plus the complete output, O(S+L+N+B). Simple Go retains input/template slices but streams output, O(S+N+B), not O(L) output storage. Simple Python memoizes every reachable expanded template, up to O(N·L+S+N) live characters/state. Fast C++/Java/Rust stream spans and skip empty expansions: O(S+N+B), with Rust literal spans borrowing its input. Fast Python caches each expansion only up to 4096 bytes, O(S+N·4096+N+B). Fast Go uses fixed input/piece arrays, a 4096-byte output block and one shared 4096-byte expansion cache, not 4096 per template; those allocations remain fixed even for short input. A tiny output can still induce many empty recursive calls in older non-skipping versions; retained conservative time bounds account for that.
+
+Generator mode 3 now retains random forward-reference bodies while reserving one link per template, forming 1→2→…→N→1 (self-loop when N=1). Atomic reference tokens are capped to 1000 characters and ten references per template. The former generator merely appended *1 to the last random body: with arguments 0 3 2 0 it made an empty template 1 and *1 in template 2, so no cycle was reachable from 1. This generated case is now guaranteed to reject; no invalid judge input is introduced.
+
 ## Language notes
 
 - Python splits each template at `*` once and keeps memoised expansions;
   the other languages walk the characters and write the text straight
   into one buffer.
+
+The source-bound cache retains qualifying fast C++/Python/Rust, both Java versions, and separate Go qualitative evidence. Go has no numerical peers; its legacy star means unknown ranking, not a proved performance failure. Source files and all paired Accepted metrics remain unchanged.
 
 ## Optimized solutions
 
@@ -100,6 +99,8 @@ G++ 13.2 x64 №11322206 · Go 1.14 x64 №11322207 · Java 1.8 №11322208 · P
 Go computes expansion lengths before writing and streams literal spans and references. When the output is large, it caches expansions that fit in a fixed buffer. Go 1.14 x64, submission 11322833. Time 0.015 → 0.015 s, memory 940 → 400 KB.
 
 ## Solutions
+
+The earlier qualitative approval of `1253_strings_optimized.go` has been individually revalidated against `1253_strings_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 

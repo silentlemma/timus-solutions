@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1253_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "nested references across lines" },
+    { "name": "01", "example": true, "note": "own nested text with an unreachable self-cycle" },
     { "name": "02", "note": "two templates that refer to each other" },
     { "name": "03", "note": "a cycle the first template never reaches" },
     { "name": "06", "note": "a length far beyond the limit" },

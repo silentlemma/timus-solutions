@@ -1,9 +1,8 @@
-"""Templates: a seed, a mode and two numbers a and b. Mode 1 makes a
-random templates that only refer to later ones, each up to b characters
-with spaces and line breaks; mode 2 makes a chain where each of a
-templates refers ten times to the next and the last is one letter, with
-b more letters in the first, so the text has 10^a + b characters; mode 3
-is mode 1 with one reference back to the first template, a cycle."""
+"""Templates: seed, mode, a, b. Mode 1 generates a random forward-reference
+templates with up to b generation steps per body. Mode 2 chains a levels
+of ten references, ending in one letter, with b extra letters at the root.
+Mode 3 reserves links 1->2->...->a->1 while retaining random bodies; each
+body is capped at 1000 characters and ten references."""
 
 import random
 import string
@@ -30,6 +29,23 @@ def template(rng, i, n, size):
     return text
 
 
+def cycle_link(text, target):
+    """Reserve one complete reference without exceeding either template limit."""
+    parts = []
+    used = references = position = 0
+    while position < len(text):
+        token = text[position : position + 2] if text[position] == "*" else text[position]
+        position += len(token)
+        if token.startswith("*") and references == REFS - 1:
+            continue
+        if used + len(token) > 998:
+            break
+        parts.append(token)
+        used += len(token)
+        references += token.startswith("*")
+    return "".join(parts) + "*%d" % target
+
+
 def main():
     seed, mode, a, b = (int(x) for x in sys.argv[1:5])
     rng = random.Random(seed)
@@ -39,7 +55,7 @@ def main():
     else:
         texts = [template(rng, i, a, b) for i in range(1, a + 1)]
         if mode == 3:
-            texts[-1] += "*1"
+            texts = [cycle_link(text, (i + 1) % a + 1) for i, text in enumerate(texts)]
     lines = [str(len(texts))] + [t + "#" for t in texts]
     sys.stdout.write("\n".join(lines) + "\n")
 

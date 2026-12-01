@@ -8,23 +8,21 @@ Problema original de Leonid Volkov, del Concurso Abierto por Equipos de la Unive
 
 ## Tarea
 
-Hay N plantillas (N ≤ 9) de hasta 1000 caracteres cada una, quizá en
-varias líneas. En una plantilla, `*M` es una referencia a la plantilla M
-(hasta 10 referencias en cada una). Hay que desplegar la plantilla 1,
-sustituyendo cada referencia por el texto de su plantilla una y otra vez
-hasta que no quede ninguna. Se imprime el resultado si es finito y tiene
-como mucho 10⁶ caracteres, y `#` en otro caso.
+Hay `1 ≤ N ≤ 9` plantillas numeradas en orden de entrada. Cada una tiene hasta 1000 caracteres contando saltos internos: letras latinas mayúsculas/minúsculas, dígitos, puntuación y espacios. Hasta 10 referencias `*M`, `1 ≤ M ≤ N`; `*` solo marca referencias. Expandir desde plantilla 1: imprimir texto finito de longitud como máximo 10^6, con espacios/saltos incluidos, o `#`. Los ciclos inalcanzables desde 1 no afectan.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N en la primera línea y luego las plantillas, cada una empezando en una
-línea nueva y terminando con `#`.
+N en primera línea, luego N plantillas, cada una empieza en línea nueva y termina en delimitador `#`, fuera del texto. El salto entre delimitador y plantilla siguiente no pertenece al texto; saltos internos sí. Puede ser vacía. La referencia consume solo `*` y un dígito: `*21` es referencia 2 y carácter 1.
 
 ## Salida
 
 El texto desplegado, o `#`.
+
+## Evaluación
+
+`tests/tests.json` usa `exact`: runner elimina blancos finales de la salida/esperada completa antes de comparar, conservando espacios/saltos internos. Es más débil que texto íntegro; el certificado adicional compara todos los bytes de expansión más un salto final del programa, incluidos blancos finales literales. Ciclo alcanzable o longitud mayor que 10^6 exige `#`; exactamente 10^6 y texto vacío valen, ciclo inalcanzable no afecta.
 
 ## Ejemplos
 
@@ -33,24 +31,19 @@ El texto desplegado, o `#`.
 Entrada:
 
 ```
-7
-She w*7s *7 *2 wom*7n.
-*3#
-wonderful#
-Everyone loved her *5.
-We will miss her *5.#
-Some text *6#
-very much#
-Another text *4#
-a#
+4
+Start: *2
+Again: *3.#
+red *3#
+leaf#
+*4#
 ```
 
 Salida:
 
 ```
-She was a wonderful woman.
-Everyone loved her very much.
-We will miss her very much.
+Start: red leaf
+Again: leaf.
 ```
 
 ## Solución
@@ -78,13 +71,21 @@ Detalles a tener en cuenta:
 - los números de plantilla tienen una cifra, así que `*21` es una
   referencia a la plantilla 2 seguida de la cifra 1 (prueba 08).
 
+S es entrada/plantillas retenidas, L longitud finita y B búferes; tras detectar ciclos, profundidad≤N. C++/Java/Rust sencillos guardan resultado completo O(S+L+N+B); Go sencillo guarda entrada/slices y emite en flujo O(S+N+B), sin búfer O(L). Python sencillo memoriza expansiones completas alcanzables O(N·L+S+N). Rápidos C++/Java/Rust emiten spans y saltan vacíos, O(S+N+B), Rust toma prestados spans. Python rápido cachea hasta 4096 bytes por plantilla, O(S+N·4096+N+B). Go rápido tiene arrays fijos, bloque de salida 4096 y un único caché compartido 4096, no por plantilla; también se reservan con entrada corta. Las versiones antiguas sin saltar vacíos pueden efectuar muchas llamadas con salida pequeña; las cotas conservadoras de tiempo lo incluyen.
+
+Modo 3 conserva cuerpos aleatorios con referencias adelante y reserva un enlace por plantilla para formar 1→2→…→N→1, bucle propio si N=1. Tokens completos se limitan a 1000 caracteres y diez referencias. Antes solo añadía *1 al último cuerpo:0 3 2 0 producía plantilla 1 vacía y plantilla 2 *1, sin ciclo alcanzable desde 1. Ahora el modo garantiza rechazo sin invalidar entradas.
+
 ## Notas por lenguaje
 
 - Python parte cada plantilla por `*` una sola vez y guarda los
   despliegues ya hechos; los demás lenguajes recorren los caracteres y
   escriben el texto directamente en un búfer.
 
+La caché exacta admite rápidos C++/Python/Rust y ambos Java; evidencia cualitativa Go separada. Go no tiene rivales numéricos, su estrella antigua indica desconocido, no fallo probado. Fuentes de soluciones y pares Accepted intactos.
+
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1253_strings_optimized.go` se ha revalidado individualmente frente a `1253_strings_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 La versión en C++ calcula primero la longitud de la expansión y luego escribe los tramos literales en el búfer de salida. Omite las referencias cuya expansión es vacía y evita guardar el resultado completo. Con S caracteres de entrada, L de salida y N plantillas, el tiempo es O(S + NL) y el espacio adicional es O(S + N). Las métricas corresponden al envío 11317000.
 
