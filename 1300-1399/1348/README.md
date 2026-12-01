@@ -69,9 +69,10 @@ Pitfalls:
   end, not the projection (test 04);
 - a rope that is already long enough needs 0, not a negative number
   (test 05);
-- L may exceed both integer and floating-point ranges (tests 09–11): as
-  a floating-point number it becomes infinity, and both answers are 0,
-  while an integer type would overflow.
+- test 09 uses L=9223372036854775808: it exceeds signed 64-bit
+  integer range but is finite in binary64. Tests 10–11 use much larger
+  tokens that convert to positive infinity. All exceed every possible
+  geometric distance here, so both extensions are zero.
 
 ## Optimized solutions
 
@@ -89,15 +90,19 @@ Compared with `1348_geometry.java`: time 0.140 s → 0.109 s; memory 1856 KB →
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [criteria](../../RATING_CRITERIA.md), not a separate
+first-place target or 30% improvement rule. Exclude rival times below
+0.015 s; equal results share a rank. Below 1024 KB only time counts.
+Fast C++ passes at time rank 1/273. Fast Java uses 1072 KB, so both
+time 10/47 and memory 9/47 must pass; both are top ten.
 
-`1348_geometry_optimized.cpp`: time place 1/276, memory place 8/276 in this comparable sample.
-
-`1348_geometry_optimized.java`: time place 10/47, memory place 9/47 in this comparable sample.
-
-`1348_geometry_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Go has two exact-version rivals, second-reference limits
+0.046 s / 1182.20 KB; its 0.031 s / 1080 KB passes both. Python has
+seven exact CPython rivals, third-reference time limit 0.093 s;
+0.078 s / 496 KB passes time only. Rust has no current-version
+rivals but one older-compiler rival in its documented same-language
+fallback. Both Rust versions pass time-only rank 2/2; admission is
+not merely a memory-improvement claim.
 
 ## Solutions
 

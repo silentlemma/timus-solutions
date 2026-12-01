@@ -69,9 +69,10 @@ Detalles a tener en cuenta:
 - con C en la recta del bancal más allá de un extremo, el punto más
   cercano es ese extremo, no la proyección (prueba 04);
 - una cuerda que ya basta necesita 0, no un número negativo (prueba 05);
-- L puede superar los rangos enteros y de coma flotante (pruebas 09–11):
-  como número de coma flotante se vuelve infinito y ambas respuestas son
-  0, mientras que un tipo entero se desbordaría.
+- la prueba 09 usa L=9223372036854775808, fuera del entero con signo
+  de 64 bits pero finito en binary64. Las pruebas 10–11 usan valores
+  mucho mayores que se convierten en infinito positivo. Todos superan
+  las distancias posibles: ambas extensiones son cero.
 
 ## Soluciones optimizadas
 
@@ -89,15 +90,19 @@ Frente a `1348_geometry.java`: tiempo 0.140 s → 0.109 s; memoria 1856 KB → 1
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Se usan los [criterios comunes](../../RATING_CRITERIA.md), sin
+primer puesto separado ni admisión por mejora del 30%. Se excluyen
+rivales inferiores a 0.015 s; los empates comparten puesto. Bajo
+1024 KB sólo cuenta tiempo. C++ rápido cumple en 1/273. Java rápido
+usa 1072 KB: cuentan tiempo 10/47 y memoria 9/47, ambos top diez.
 
-`1348_geometry_optimized.cpp`: puesto de tiempo 1/276 y de memoria 8/276 en esta muestra comparable.
-
-`1348_geometry_optimized.java`: puesto de tiempo 10/47 y de memoria 9/47 en esta muestra comparable.
-
-`1348_geometry_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Go tiene dos rivales exactos; segunda referencia con límites
+0.046 s / 1182.20 KB, y 0.031 s / 1080 KB cumple ambos. Python tiene
+siete rivales exactos CPython, tercera referencia temporal 0.093 s;
+0.078 s / 496 KB cumple sólo por tiempo. Rust carece de rivales
+actuales, pero el fallback del mismo lenguaje tiene uno antiguo.
+Ambas versiones cumplen por puesto temporal 2/2, no sólo por la
+mejora medida de memoria.
 
 ## Soluciones
 
