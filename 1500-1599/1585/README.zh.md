@@ -8,7 +8,7 @@
 
 ## 任务
 
-笔记本里记了 N ≤ 1000 只企鹅，每只记为“Emperor Penguin”“Little Penguin”或“Macaroni Penguin”。输出出现次数最多的种类；
+笔记本里记了 1 ≤ N ≤ 1000 只企鹅，每只记为“Emperor Penguin”“Little Penguin”或“Macaroni Penguin”。输出出现次数最多的种类；
 它是唯一的。
 
 时间限制：1 秒。内存限制：64 MB。
@@ -21,6 +21,10 @@ N，然后每行一个种类。
 
 出现最多的种类。
 
+## 评测方式
+
+仓库仅去掉末尾空白后比较完整输出。精确输出Emperor Penguin、Little Penguin或Macaroni Penguin之一，保留大写及一个内部空格。前导空白、文本变化及多余词元有意义；最高次数保证唯一。
+
 ## 样例
 
 ### 样例 1
@@ -28,20 +32,21 @@ N，然后每行一个种类。
 输入:
 
 ```
-7
+8
+Emperor Penguin
+Little Penguin
 Emperor Penguin
 Macaroni Penguin
 Little Penguin
 Emperor Penguin
-Macaroni Penguin
-Macaroni Penguin
+Little Penguin
 Little Penguin
 ```
 
 输出:
 
 ```
-Macaroni Penguin
+Little Penguin
 ```
 
 ## 解法
@@ -53,6 +58,8 @@ Macaroni Penguin
 - 每条记录中间有空格，所以要么按整行读，要么按两个单词读；
 - 某个种类可能根本不出现（测试 03）。
 
+仅三种名称，计数器/映射及种类名为O(1)辅助状态。教学C++/Go/Java增量读取有界词元；Python保留O(I)全文/词元，Rust保留O(I)文本，I为输入字节。优化C++流式读字符，Java加固定256字节缓冲，Python保留O(I)原始字节并以bytes.count扫描三次。三个定长名称使有效输入上O(I)=O(N)工作，并不使Python/Rust输入存储恒定。
+
 ## 优化解法
 
 三种企鹅以不同的大写字母 E、L、M 开头，而单词“Penguin”和数字 `N` 都不含这些字
@@ -61,8 +68,13 @@ Macaroni Penguin
 不是 388 KB，时间不变。优化的 Java 解法在读取 256 字节块时统计这些字母：
 0.109 s，而不是 0.171 s；328 KB，而不是 4576 KB。
 
-优化的 Python 解法用 `bytes.count` 在原始字节中统计完整名称：348 KB，而不是
-512 KB，时间不变。
+独立Python字节计数版Accepted #11303762为0.078 s / 348 KB，对比同一CPython 3.12简单#11287941的0.062 s / 512 KB，少164 KB但观察时间多一个显示刻度。保留有意义简单版、独立历史源码及其当前星号；省内存不证明计算更快。
+
+## 各语言说明
+
+采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
+
+C++、Go、Python、Rust已有达标简单精确源码，Java用独立字符计数版。首词、全名及原始大写均统计同三类。Python基础少于1024 KB，0.062 s时间已足够，尽管内存名次靠后；0.078 s字节版亦少于1024 KB但未达当前时间目标。表中每对指标仍绑定自身Accepted。
 
 ## 解答
 

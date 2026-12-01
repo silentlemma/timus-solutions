@@ -8,7 +8,7 @@ Problema original de Vladimir Yakovlev, de la subregión oriental del NEERC del 
 
 ## Tarea
 
-Un cuaderno anota N ≤ 1000 pingüinos, cada uno como «Emperor Penguin»,
+Un cuaderno anota 1 ≤ N ≤ 1000 pingüinos, cada uno como «Emperor Penguin»,
 «Little Penguin» o «Macaroni Penguin». Hay que imprimir la especie que
 aparece más veces; es única.
 
@@ -22,6 +22,10 @@ N y luego una especie por línea.
 
 La especie más frecuente.
 
+## Evaluación
+
+Las pruebas comparan toda la salida quitando solo blancos finales. Emita exactamente Emperor Penguin, Little Penguin o Macaroni Penguin con sus mayúsculas y un espacio interno. Blancos iniciales, texto alterado y tokens extra son significativos; el máximo está garantizado único.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -29,20 +33,21 @@ La especie más frecuente.
 Entrada:
 
 ```
-7
+8
+Emperor Penguin
+Little Penguin
 Emperor Penguin
 Macaroni Penguin
 Little Penguin
 Emperor Penguin
-Macaroni Penguin
-Macaroni Penguin
+Little Penguin
 Little Penguin
 ```
 
 Salida:
 
 ```
-Macaroni Penguin
+Little Penguin
 ```
 
 ## Solución
@@ -56,6 +61,8 @@ Detalles a tener en cuenta:
   entera o como dos palabras;
 - puede faltar alguna especie por completo (prueba 03).
 
+Solo hay tres especies, así que contadores/mapas y nombres ocupan O(1) estado auxiliar. C++/Go/Java docentes leen incrementalmente tokens acotados; Python conserva O(I) texto/tokens completos y Rust O(I) texto, con I bytes de entrada. C++ optimizado lee caracteres con estado constante, Java añade búfer fijo de 256 bytes y Python conserva O(I) bytes y los recorre tres veces mediante bytes.count. Tres nombres fijos dan trabajo O(I)=O(N) en entrada válida, sin hacer constante el almacenamiento Python/Rust.
+
 ## Soluciones optimizadas
 
 Las tres especies empiezan por mayúsculas distintas, E, L y M, y ni la
@@ -67,9 +74,13 @@ letras con `getchar`, imprimiendo la respuesta con `puts` en lugar de
 optimizada en Java las cuenta mientras lee bloques de 256 bytes: 0.109 s
 en lugar de 0.171 s y 328 KB en lugar de 4576 KB.
 
-La solución optimizada en Python cuenta los nombres completos en los
-bytes crudos con `bytes.count`: 348 KB en lugar de 512 KB, con el mismo
-tiempo.
+El Python de conteo de bytes registra Accepted #11303762 con 0.078 s / 348 KB frente al sencillo #11287941 con 0.062 s / 512 KB, ambos CPython 3.12. Ahorra 164 KB pero su tiempo observado es un tick mostrado mayor. Se conservan el sencillo, esta fuente histórica distinta y su estrella actual; menos memoria no demuestra cálculos más rápidos.
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+
+C++, Go, Python y Rust ya tienen cobertura sencilla exacta que cumple; Java usa su conteo de caracteres distinto. Primeras palabras, nombres y mayúsculas crudas cuentan las mismas tres especies. La base Python usa menos de 1024 KB: basta su tiempo 0.062 s aunque su puesto de memoria sea lejano. La versión de 0.078 s también queda bajo 1024 KB pero incumple el objetivo temporal actual. Cada par se liga a su propio Accepted.
 
 ## Soluciones
 
