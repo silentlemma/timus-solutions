@@ -37,17 +37,18 @@ importan.
 Entrada:
 
 ```
-4 3
-1 3 1
-2 3 3
-1 2 2
-4 4 4
+5 2
+2 1
+1 2
+4 4
+5 5
+3 3
 ```
 
 Salida:
 
 ```
-6
+9
 ```
 
 ## Solución
@@ -62,7 +63,15 @@ llevando una pieza por cada arista y terminando cada traslado donde
 empieza el siguiente. Entre dos grupos la mano necesita un movimiento en
 vacío. Así que con `E` piezas mal colocadas en `G` grupos la respuesta es
 `E + G − 1`, y 0 si no hay ninguna mal colocada. Una unión de conjuntos
-disjuntos sobre las cajas halla los grupos. `O(M·N·log M)`.
+disjuntos sobre las cajas halla los grupos. `O(M·N·log M) amortized`.
+
+Las cinco bases usan path halving con enlaces arbitrarios de raíces.
+Para F=O(MN+M) operaciones la cota logarítmica es amortizada, no altura
+por find; véase [Tarjan–van Leeuwen](https://doi.org/10.1145/62.2160).
+Así O(MN log M) no exige rango/tamaño. Deduplicar raíces añade
+O(M log M) con árbol C++ o O(M) esperado con hash. Padres, marcas
+y raíces ocupan O(M) palabras; Python/Rust añaden I bytes de entrada
+y Python tokens separados. No se conserva la matriz M×N de piezas.
 
 Detalles a tener en cuenta:
 
@@ -77,7 +86,18 @@ calculada aparte.
 
 ## Soluciones optimizadas
 
-`1124_dsu_optimized.java`. Conserva piezas mal colocadas y componentes DSU, incluido cero movimientos. Sustituye HashSet<Integer> de raíces por counted[] booleano por raíz, contando cada componente sin objetos ni hash. find sigue reduciendo caminos a la mitad y las uniones no usan tamaño/rango; no atribuye cota de Ackermann inversa. Una cota directa conservadora carga hasta M enlaces por find en O(MN+M) operaciones: O(M²N) para N>=2; la compresión reduce mucho el trabajo real. Espacio O(M) más entrada fija; si hay piezas desplazadas, sigue moves+groups-1.
+`1124_dsu_optimized.java`. Conserva cuenta y path halving sin enlaces
+ponderados. Cambia HashSet de raíces por counted[] y StreamTokenizer
+por lector de 1024 bytes. Aplica la misma cota amortizada O(MN log M);
+O(M²N) era válida pero más holgada por find. Espacio O(M) más búferes
+acotados de tokens/entrada. No se atribuye cota inversa de Ackermann
+sin heurística de enlace.
+
+Go optimizado además cambia fmt.Fscan por bufio.Scanner/ScanWords y
+strconv.Atoi, formateando en un arreglo pequeño. Rust optimizado lee
+stdin.lock().bytes() sin String de entrada completo e imprime un entero.
+Acompañan sus arreglos compactos activos con unión por tamaño; los
+resultados no aíslan el efecto de un cambio individual.
 
 Frente a `1124_dsu.java`: tiempo 0.125 s → 0.093 s; memoria 480 KB → 472 KB.
 
@@ -85,15 +105,27 @@ Go y Rust combinan pertenencia, tamaño y activación de componentes en un vecto
 
 El envío aceptado en Rust 1.75 x64 tarda 0.046 s frente a 0.015 s de la base y usa 196 KB frente a 652 KB.
 
-Las implementaciones base aceptadas [1124_dsu.cpp](1124_dsu.cpp), [1124_dsu.java](1124_dsu.java), [1124_dsu.py](1124_dsu.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché exacta confirma bases C++/Python/Rust y las tres optimizadas.
+Java simple falla tiempo; Java optimizado cubre por tiempo bajo 1 MiB.
+Go simple cumple ambas métricas pequeñas; Go optimizado con 972 KB
+solo tiempo. Python simple con 1860 KB cumple ambas ordinarias.
+Se conservan bases sin asteriscos, sin copias idénticas ni afirmar
+universalmente que todas las bases cumplen ambas métricas.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
 `1124_dsu_optimized.java`: puesto de tiempo 2/24 y de memoria 1/24 en esta muestra comparable.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 
@@ -101,11 +133,11 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1124_dsu.cpp](1124_dsu.cpp) | G++ 13.2 x64 | dsu | O(M·N·log M) | AC | 0.015 s | 208 KB | 11279302 |
-| [1124_dsu.go](1124_dsu.go) | Go 1.14 x64 | dsu | O(M·N·log M) | AC | 0.046 s | 1520 KB | 11279303 |
-| [1124_dsu.java](1124_dsu.java) \* | Java 1.8 | dsu | O(M·N·log M) | AC | 0.125 s | 480 KB | 11279306 |
-| [1124_dsu.py](1124_dsu.py) \* | Python 3.12 x64 | dsu | O(M·N·log M) | AC | 0.078 s | 1860 KB | 11279305 |
-| [1124_dsu.rs](1124_dsu.rs) | Rust 1.75 x64 | dsu | O(M·N·log M) | AC | 0.015 s | 652 KB | 11279308 |
+| [1124_dsu.cpp](1124_dsu.cpp) | G++ 13.2 x64 | dsu | O(M·N·log M) amortized | AC | 0.015 s | 208 KB | 11279302 |
+| [1124_dsu.go](1124_dsu.go) | Go 1.14 x64 | dsu | O(M·N·log M) amortized | AC | 0.046 s | 1520 KB | 11279303 |
+| [1124_dsu.java](1124_dsu.java) | Java 1.8 | dsu | O(M·N·log M) amortized | AC | 0.125 s | 480 KB | 11279306 |
+| [1124_dsu.py](1124_dsu.py) | Python 3.12 x64 | dsu | O(M·N·log M) amortized | AC | 0.078 s | 1860 KB | 11279305 |
+| [1124_dsu.rs](1124_dsu.rs) | Rust 1.75 x64 | dsu | O(M·N·log M) amortized | AC | 0.015 s | 652 KB | 11279308 |
 
 ### Optimizadas
 
@@ -113,6 +145,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [1124_dsu_optimized.go](1124_dsu_optimized.go) | Go 1.14 x64 | dsu | O(M·N·α(M)) | AC | 0.031 s | 972 KB | 11311105 |
 | [1124_dsu_optimized.rs](1124_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O(M·N·α(M)) | AC | 0.046 s | 196 KB | 11310569 |
-| [1124_dsu_optimized.java](1124_dsu_optimized.java) | Java 1.8 | dsu | O(M²N) conservative worst case | AC | 0.093 s | 472 KB | 11325122 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [1124_dsu_optimized.java](1124_dsu_optimized.java) | Java 1.8 | dsu | O(M·N·log M) amortized | AC | 0.093 s | 472 KB | 11325122 |

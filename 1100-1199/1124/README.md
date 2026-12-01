@@ -36,17 +36,18 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-4 3
-1 3 1
-2 3 3
-1 2 2
-4 4 4
+5 2
+2 1
+1 2
+4 4
+5 5
+3 3
 ```
 
 Output:
 
 ```
-6
+9
 ```
 
 ## Solution
@@ -60,7 +61,16 @@ follow it, carrying one piece along each edge and ending each carry where
 the next one starts. Between two groups the hand needs one empty move.
 So with `E` misplaced pieces in `G` groups the answer is `E + G − 1`, and
 0 if nothing is misplaced. A disjoint-set union over the boxes finds the
-groups. `O(M·N·log M)`.
+groups. `O(M·N·log M) amortized`.
+
+All five bases use path halving with arbitrary root links. Across
+F=O(MN+M) operations its logarithmic bound is amortized, not a per-find
+height guarantee; see [Tarjan–van Leeuwen](https://doi.org/10.1145/62.2160).
+Thus O(MN log M) is justified without a size/rank heuristic. Root
+deduplication adds O(M log M) for the C++ tree set or expected O(M)
+for hash containers. DSU parents, touched flags and roots use O(M)
+words; Python/Rust additionally retain I input bytes, and Python
+keeps split tokens. No M-by-N piece matrix is retained.
 
 Pitfalls:
 
@@ -75,7 +85,18 @@ separately.
 
 ## Optimized solutions
 
-`1124_dsu_optimized.java`. Keep the same misplaced-piece count and disjoint-set components, including the zero-move case. Replace HashSet<Integer> of touched roots by a boolean counted[] array indexed by the root, so each component contributes once without boxed keys or hashing. The find operation still uses path halving and unions still lack a size/rank heuristic; no inverse-Ackermann bound is claimed. A direct conservative worst-case bound charges at most M parent steps per find across O(MN+M) operations, giving O(M²N) time for N>=2; path shortening makes actual work much smaller. Storage remains O(M), plus fixed byte input, and the combinatorial answer remains moves+groups-1 when any piece is misplaced.
+`1124_dsu_optimized.java`. Preserve misplaced counts and arbitrary-link
+path halving. Replace boxed HashSet roots with counted[] flags and
+StreamTokenizer with a 1024-byte input reader. The same amortized
+O(MN log M) DSU analysis applies; O(M²N) was a valid but looser
+per-find upper bound. Storage is O(M) plus bounded token/input buffers.
+Do not infer inverse-Ackermann time without a linking heuristic.
+
+Optimized Go also replaces fmt.Fscan with bufio.Scanner/ScanWords and
+strconv.Atoi; it formats the answer into a small byte array. Optimized
+Rust parses from stdin.lock().bytes() instead of a retained input
+String and prints one integer. These accompany their packed, active
+union-by-size arrays; measurements do not isolate any single change.
 
 Compared with `1124_dsu.java`: time 0.125 s → 0.093 s; memory 480 KB → 472 KB.
 
@@ -83,15 +104,27 @@ Go and Rust combine component membership, size and activation in one 16-bit arra
 
 The accepted Rust 1.75 x64 run takes 0.046 s versus 0.015 s for the base and uses 196 KB versus 652 KB.
 
-The accepted base implementations [1124_dsu.cpp](1124_dsu.cpp), [1124_dsu.java](1124_dsu.java), [1124_dsu.py](1124_dsu.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The source-bound cache confirms simple C++/Python/Rust and all three
+optimized sources. Simple Java fails time; optimized Java covers it
+by time only below 1 MiB. Simple Go passes both small-cohort metrics;
+optimized Go passes its time-only comparison at 972 KB. Python simple
+uses both ordinary metrics at 1860 KB. Keep teaching rows unstarred;
+no duplicate optimized copies or blanket two-metric base claim is needed.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
 `1124_dsu_optimized.java`: time place 2/24, memory place 1/24 in this comparable sample.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
@@ -99,11 +132,11 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1124_dsu.cpp](1124_dsu.cpp) | G++ 13.2 x64 | dsu | O(M·N·log M) | AC | 0.015 s | 208 KB | 11279302 |
-| [1124_dsu.go](1124_dsu.go) | Go 1.14 x64 | dsu | O(M·N·log M) | AC | 0.046 s | 1520 KB | 11279303 |
-| [1124_dsu.java](1124_dsu.java) \* | Java 1.8 | dsu | O(M·N·log M) | AC | 0.125 s | 480 KB | 11279306 |
-| [1124_dsu.py](1124_dsu.py) \* | Python 3.12 x64 | dsu | O(M·N·log M) | AC | 0.078 s | 1860 KB | 11279305 |
-| [1124_dsu.rs](1124_dsu.rs) | Rust 1.75 x64 | dsu | O(M·N·log M) | AC | 0.015 s | 652 KB | 11279308 |
+| [1124_dsu.cpp](1124_dsu.cpp) | G++ 13.2 x64 | dsu | O(M·N·log M) amortized | AC | 0.015 s | 208 KB | 11279302 |
+| [1124_dsu.go](1124_dsu.go) | Go 1.14 x64 | dsu | O(M·N·log M) amortized | AC | 0.046 s | 1520 KB | 11279303 |
+| [1124_dsu.java](1124_dsu.java) | Java 1.8 | dsu | O(M·N·log M) amortized | AC | 0.125 s | 480 KB | 11279306 |
+| [1124_dsu.py](1124_dsu.py) | Python 3.12 x64 | dsu | O(M·N·log M) amortized | AC | 0.078 s | 1860 KB | 11279305 |
+| [1124_dsu.rs](1124_dsu.rs) | Rust 1.75 x64 | dsu | O(M·N·log M) amortized | AC | 0.015 s | 652 KB | 11279308 |
 
 ### Optimized
 
@@ -111,6 +144,4 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 |---|---|---|---|---|---|---|---|
 | [1124_dsu_optimized.go](1124_dsu_optimized.go) | Go 1.14 x64 | dsu | O(M·N·α(M)) | AC | 0.031 s | 972 KB | 11311105 |
 | [1124_dsu_optimized.rs](1124_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O(M·N·α(M)) | AC | 0.046 s | 196 KB | 11310569 |
-| [1124_dsu_optimized.java](1124_dsu_optimized.java) | Java 1.8 | dsu | O(M²N) conservative worst case | AC | 0.093 s | 472 KB | 11325122 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1124_dsu_optimized.java](1124_dsu_optimized.java) | Java 1.8 | dsu | O(M·N·log M) amortized | AC | 0.093 s | 472 KB | 11325122 |
