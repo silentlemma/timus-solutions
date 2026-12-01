@@ -34,7 +34,8 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-12 7
+11 9
+0
 1
 2
 3
@@ -45,14 +46,12 @@ Input:
 8
 9
 0
-7
-7
 ```
 
 Output:
 
 ```
-8907712345
+9001234567
 ```
 
 ## Solution
@@ -89,13 +88,9 @@ Compared with `1370_implementation.rs`: time 0.015 s → 0.015 s; memory 244 KB 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [criteria](../../RATING_CRITERIA.md), without separate first-place or 30% improvement admission. Only memory strictly below 1024 KB excludes memory; exactly 1024 KB requires both metrics. Exclude rivals below 0.015 s and floor only our own time. C++ base/fast time 1/133 passes. Go has two exact-compiler rivals: the second reference gives limits 0.046 s / 1628.40 KB, both required and passed by 0.015 s / 1108 KB. Java fast time 14/165 passes the top-15% cutoff 25; its base fails both ranks 92/165 and 42/165. Python base time 5/179 passes, whereas PyPy fast time 170/179 misses cutoff 27 and keeps its star despite smaller memory. Rust has two eligible older-compiler rivals in the same-language fallback; both time ranks 1/3 pass, not an empty sample or improvement admission. Paired runtime-specific measurements and meaningful simple versions remain.
 
-`1370_implementation_optimized.py`: time place 170/179, memory place 1/179 in this comparable sample.
-
-`1370_implementation_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Reading all digits costs O(N), or O(I+N) including I input bytes; only the ten lookups after reading are O(1). Simple C++/Go/Java retain O(N) wheel data plus bounded I/O buffers; Python/Rust retain full input and wheel references, O(I+N). Fast Java retains O(N) bytes plus its fixed parser/output buffers. Fast C++ has a fixed 1000-byte array, O(MAX_N), constant for this cap. Fast Rust retains ten answer bytes and constant numeric state, O(1) storage. Fast Python retains ten answer bytes plus a bounded 65536-byte parser chunk, split tokens and an unfinished token, O(B+L) for chunk size B and partial-token length L; it does not retain the wheel.
 
 ## Solutions
 

@@ -35,7 +35,8 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-12 7
+11 9
+0
 1
 2
 3
@@ -46,14 +47,12 @@ Entrada:
 8
 9
 0
-7
-7
 ```
 
 Salida:
 
 ```
-8907712345
+9001234567
 ```
 
 ## Solución
@@ -91,13 +90,9 @@ Frente a `1370_implementation.rs`: tiempo 0.015 s → 0.015 s; memoria 244 KB �
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni admisión por mejora del 30%. Sólo memoria estrictamente menor que 1024 KB excluye su comparación; exactamente 1024 KB requiere ambas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo. C++ base/rápido cumple tiempo 1/133. Go tiene dos rivales exactos: la segunda referencia da límites 0.046 s / 1628.40 KB, requeridos y cumplidos por 0.015 s / 1108 KB. Java rápido cumple tiempo 14/165 con corte del 15% de 25; su base incumple ambas métricas 92/165 y 42/165. Python base cumple tiempo 5/179; PyPy rápido 170/179 incumple corte 27 y mantiene asterisco pese a menor memoria. Rust tiene dos rivales antiguos elegibles del mismo lenguaje: ambas versiones cumplen tiempo 1/3, sin muestra vacía ni admisión por mejora. Se conservan medidas emparejadas de cada runtime y fuentes sencillas útiles.
 
-`1370_implementation_optimized.py`: puesto de tiempo 170/179 y de memoria 1/179 en esta muestra comparable.
-
-`1370_implementation_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Leer todos los dígitos cuesta O(N), u O(I+N) incluyendo I bytes de entrada; sólo las diez consultas posteriores son O(1). C++/Go/Java sencillos retienen O(N) datos de rueda más búferes acotados; Python/Rust retienen entrada completa y referencias, O(I+N). Java rápido conserva O(N) bytes y búferes fijos. C++ rápido tiene arreglo fijo de 1000 bytes, O(MAX_N), constante para este límite. Rust rápido guarda diez bytes de respuesta y estado numérico constante, O(1). Python rápido guarda diez bytes, un bloque de 65536 bytes, sus tokens divididos y un token incompleto: O(B+L), bloque B y longitud parcial L, sin retener la rueda.
 
 ## Soluciones
 
