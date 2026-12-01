@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1215_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "an octagon, the nearest point on an edge" },
+    { "name": "01", "example": true, "note": "own rectangle with a 3-4-5 distance to its nearest corner, diameter ten" },
     { "name": "02", "note": "a shot inside the target" },
     { "name": "03", "note": "a shot on the boundary" },
     { "name": "04", "note": "the farthest shot from the smallest target" },

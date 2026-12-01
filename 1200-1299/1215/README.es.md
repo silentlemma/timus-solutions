@@ -35,21 +35,17 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-2 -1 8
-0 1
-1 0
-2 0
-3 1
-3 2
-2 3
-1 3
-0 2
+7 7 4
+0 0
+4 0
+4 3
+0 3
 ```
 
 Salida:
 
 ```
-2.000
+10.000
 ```
 
 ## Solución
@@ -63,6 +59,8 @@ exactitud productos vectoriales enteros. Si no, el punto más cercano del
 polígono está en su borde, así que la distancia es la menor distancia a
 una arista como segmento: al pie de la perpendicular si cae dentro del
 segmento y, si no, al extremo más cercano. `O(N)`.
+
+Todas las versiones hacen `O(N)` trabajo geométrico y `O(I)` procesamiento de bytes para entrada de longitud I. C++/Go/Java sencillos retienen dos arrays de coordenadas: espacio auxiliar `O(N)` más búferes. Python sencillo guarda toda la entrada separada, vértices y lista explícita de aristas; Rust sencillo, String de entrada, vector de enteros y vértices: ambos `O(I + N)` espacio. Java optimizado cambia el lector pero mantiene arrays, `O(N + B)` con búfer acotado B. Go/Rust optimizados solo retienen vértices primero/anterior, mejor fracción de distancia cuadrada y búferes fijos: `O(1)` espacio bajo los límites. La raíz corregida y redondeo finales usan enteros acotados, no precisión arbitraria.
 
 Detalles a tener en cuenta:
 
@@ -78,7 +76,9 @@ blancos aleatorios con disparos fuera, dentro y en los vértices.
 
 Go y Rust procesan las aristas al leer los vértices y conservan solo el primero y el anterior. Los productos cruzados enteros determinan el lado de cada arista y los escalares eligen el extremo más cercano o la proyección interior. Conservan las distancias al cuadrado como fracciones y las comparan por multiplicación cruzada con valores intermedios de 128 bits. Tras hallar el mínimo, corrigen la raíz con comprobaciones enteras y comparan exactamente con el umbral de media unidad para redondear el diámetro a tres decimales. Ambas versiones usan búferes fijos de bytes y espacio auxiliar constante. Go transfiere sus búferes directamente mediante los descriptores estándar.
 
-Las implementaciones base aceptadas [1215_geometry.cpp](1215_geometry.cpp), [1215_geometry.java](1215_geometry.java), [1215_geometry.py](1215_geometry.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché de fuentes exactos aplica los [criterios compartidos](../../RATING_CRITERIA.md). Cumplen C++ sencillo, CPython sencillo y ambos Rust; Java rápido está cubierto por `1215_geometry_optimized.java`, no por su base. Ambos Java tardan 0.109 s, pero el sencillo con 2004 KB también exige memoria y falla; el optimizado con 972 KB cumple solo por tiempo. Las bases significativas quedan didácticas sin estrella; no hacen falta copias idénticas. CPython usa referencia de compilador exacto, Rust el grupo del mismo lenguaje. Bajo 1024 KB no se compara memoria.
+
+Go no tiene rivales en ninguna versión ni puesto numérico establecido. Su fuente optimizado tiene comparación asistida por modelo guardada y ligada a enunciado/fuentes, con adjudicación manual de excepciones del lote, no prueba individual independiente. Estas notas y el ejemplo propio no cambian bytes candidato/referencia ni vínculo Task/Input/Output/Checking. La marca previa de Go optimizado se conserva neutralmente; una tabla vacía no prueba fallo numérico.
 
 `1215_geometry_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
 
@@ -100,8 +100,8 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1215_geometry.cpp](1215_geometry.cpp) | G++ 13.2 x64 | geometry | O(N) | AC | 0.015 s | 220 KB | 11283661 |
 | [1215_geometry.go](1215_geometry.go) | Go 1.14 x64 | geometry | O(N) | AC | 0.031 s | 1084 KB | 11283662 |
-| [1215_geometry.java](1215_geometry.java) \* | Java 1.8 | geometry | O(N) | AC | 0.109 s | 2004 KB | 11283664 |
-| [1215_geometry.py](1215_geometry.py) \* | Python 3.12 x64 | geometry | O(N) | AC | 0.078 s | 568 KB | 11283663 |
+| [1215_geometry.java](1215_geometry.java) | Java 1.8 | geometry | O(N) | AC | 0.109 s | 2004 KB | 11283664 |
+| [1215_geometry.py](1215_geometry.py) | Python 3.12 x64 | geometry | O(N) | AC | 0.078 s | 568 KB | 11283663 |
 | [1215_geometry.rs](1215_geometry.rs) | Rust 1.75 x64 | geometry | O(N) | AC | 0.031 s | 268 KB | 11283665 |
 
 ### Optimizadas
@@ -112,4 +112,4 @@ Estas notas describen las implementaciones sencillas.
 | [1215_geometry_optimized.rs](1215_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N) | AC | 0.015 s | 172 KB | 11311176 |
 | [1215_geometry_optimized.java](1215_geometry_optimized.java) | Java 1.8 | geometry | O(N) | AC | 0.109 s | 972 KB | 11324786 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Go optimizado conserva su marca histórica mientras el puesto numérico sea desconocido. Su revisión cualitativa ligada a enunciado/fuentes se explica arriba; faltar rivales no prueba incumplimiento.
