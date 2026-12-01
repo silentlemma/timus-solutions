@@ -17,7 +17,7 @@ Time limit: 3 seconds. Memory limit: 64 MB.
 
 ## Input
 
-N, the N − 1 tunnels, Q and the queries.
+The first line has 1 ≤ N ≤ 100000. The next N−1 lines contain tunnel endpoints a,b in 1…N and form a tree. Next comes the number Q of queries, at most 100000, followed by Q lines. I U V adds 0 ≤ V ≤ 10000 to vertex 1 ≤ U ≤ N. G U V asks the maximum over the inclusive path between vertices 1 ≤ U,V ≤ N. All levels initially equal zero; queries are processed in order. No G queries means empty output.
 
 ## Output
 
@@ -25,7 +25,7 @@ The answer to every G query, one per line.
 
 ## Checking
 
-Compare query answers in order. New Java passed 106 target main invocations: 100 random small trees checked by literal BFS paths, a 100000-vertex chain with 100000 operations, a 99999-vertex star and 4 repository cases. Include zero increments and answers up to 10^9.
+Repository tests compare the complete output after stripping trailing whitespace only. Print the required integer answer(s) in order, each on its own line. Leading whitespace, internal spacing changes and extra tokens remain significant.
 
 ## Examples
 
@@ -34,26 +34,32 @@ Compare query answers in order. New Java passed 106 target main invocations: 100
 Input:
 
 ```
-4
+5
 1 2
-2 3
-2 4
-6
-I 1 1
+1 3
+3 4
+3 5
+9
+G 2 4
+I 3 9
+G 2 4
+I 2 12
+G 4 5
+G 2 5
+I 3 0
+G 3 3
 G 1 1
-G 3 4
-I 2 3
-G 1 1
-G 3 4
 ```
 
 Output:
 
 ```
-1
 0
-1
-3
+9
+9
+12
+9
+0
 ```
 
 ## Solution
@@ -98,11 +104,9 @@ Java additionally reuses storage after the old meaning is dead: adjacency heads 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1553_trees_optimized.go`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+All implementations use iterative heavy-light decomposition and a segment tree. Per-source bounds in the table are O(N) preparation, O(log N) point update and O(log² N) path query, with O(N) numeric/tree storage; whole-input readers and retained output additionally use their input/answer bytes. Compact sources use safe 32-bit levels because Q·10000 ≤ 10^9. Separate teaching versions are retained. Go has no eligible numerical rival and is covered by an individually revalidated source-bound qualitative approval of its optimized file; this does not establish a numerical rank, so its existing unresolved marker is retained. Other families have qualifying exact-source coverage, with an explicit same-language fallback for Rust.
 
 ## Solutions
 

@@ -17,7 +17,7 @@ Límite de tiempo: 3 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, los N − 1 túneles, Q y las consultas.
+Primero 1 ≤ N ≤ 100000; siguen N−1 pares de extremos a,b en1…N que forman un árbol. Luego Q, como máximo100000, y Q líneas. I U V suma0 ≤ V ≤10000 al vértice1 ≤ U ≤ N. G U V consulta el máximo del camino inclusivo entre1 ≤ U,V ≤ N. Niveles inicialmente cero; las consultas se procesan en orden. Sin consultas G la salida es vacía.
 
 ## Salida
 
@@ -25,7 +25,7 @@ La respuesta a cada consulta G, una por línea.
 
 ## Evaluación
 
-Comparar respuestas en orden. Java pasó 106 main: 100 árboles aleatorios pequeños con BFS literal, cadena de 100000 vértices/100000 operaciones, estrella de 99999 y 4 casos del repositorio; incluir incrementos cero y valores hasta 10^9.
+Las pruebas comparan toda la salida quitando solo blancos finales. Emita los enteros pedidos en orden, uno por línea. Blancos iniciales, cambios de espaciado interno y tokens adicionales son significativos.
 
 ## Ejemplos
 
@@ -34,26 +34,32 @@ Comparar respuestas en orden. Java pasó 106 main: 100 árboles aleatorios peque
 Entrada:
 
 ```
-4
+5
 1 2
-2 3
-2 4
-6
-I 1 1
+1 3
+3 4
+3 5
+9
+G 2 4
+I 3 9
+G 2 4
+I 2 12
+G 4 5
+G 2 5
+I 3 0
+G 3 3
 G 1 1
-G 3 4
-I 2 3
-G 1 1
-G 3 4
 ```
 
 Salida:
 
 ```
-1
 0
-1
-3
+9
+9
+12
+9
+0
 ```
 
 ## Solución
@@ -101,11 +107,9 @@ Java reutiliza espacio al terminar su significado anterior: las cabeceras de ady
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1553_trees_optimized.go`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Todos usan descomposición pesada-ligera iterativa y árbol de segmentos. Las cotas son O(N) preparación, O(log N) actualización y O(log² N) consulta, con O(N) almacenamiento numérico; entrada o salida retenidas añaden sus bytes. Los compactos usan niveles de32bits con seguridad: Q·10000 ≤10^9. Se conservan los docentes separados. Go no tiene rivales numéricos elegibles y se cubre con aprobación cualitativa ligada al optimizado, revalidada individualmente; no establece puesto y conserva la marca pendiente. Las otras familias tienen cobertura exacta Accepted que cumple, con retroceso explícito de Rust a otras versiones de su lenguaje.
 
 ## Soluciones
 
