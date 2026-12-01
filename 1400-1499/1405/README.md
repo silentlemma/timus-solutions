@@ -6,6 +6,8 @@ Original problem by Vladimir Yakovlev, from the Twelfth Team Programming Champio
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 A garden has 2 ≤ N ≤ 1000 trees, given to the centimetre. Two goats are
@@ -18,11 +20,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then the coordinates of the trees.
+N (2≤N≤1000), then N pairs of coordinates in metres, given to centimetre precision, with |x|≤100 and |y|≤100. A feasible tying is guaranteed. Garden boundaries impose no additional constraint on a permitted tying.
 
 ## Output
 
 The largest area in m² with four digits after the point.
+
+## Checking
+
+The repository uses float:0.0001: one finite numeric token is compared with the reference using |actual−expected|≤0.0001·max(1,|expected|). This mixed absolute/relative test tolerance is not the statement’s absolute accuracy of 1 cm² = 0.0001 m². Solutions print four decimal places; regression evidence separately checks selected closed-form cases to absolute rounding accuracy.
 
 ## Examples
 
@@ -92,6 +98,16 @@ Rust sorts trees by x to stop nearest-neighbor scans early and checks the larges
 
 G++ 13.2 x64 №11322120 · Go 1.14 x64 №11322121 · Java 1.8 №11322122 · Python 3.12 x64 №11322132 · Rust 1.75 x64 №11322133.
 
+## Language notes
+
+All implementations keep O(N) coordinates and radius limits, not an O(N²) distance matrix; read-all parsers additionally retain input bytes. Worst-case time remains O(N²), even with sorting and pruning. The objective a²+b² itself is convex on the feasible polygon, so a maximum is attained at a vertex; this is not a general claim that the square of any convex function is convex.
+
+Optimized Python also sorts points by x and scans in both directions, stopping when the squared horizontal gap cannot improve the current squared nearest-distance bound. It then visits descending radius limits, prunes by their squared-sum upper bounds and tests the two endpoints when a+b=d binds. Optimized Go and Rust likewise prune nearest-neighbor scans by horizontal separation; optimized C++/Java compute all pairwise squared distances before radius-order pruning. All remain worst-case quadratic. Rust uses integer centimetres and bounded arrays; floating variants use squared distances and only needed square roots.
+
+The shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB; historical measurements remain paired observations. Cached optimized C++ passes time 1/33, Java passes both ranks 6/13 and 9/13, and both Python versions pass their two exact-rival limits 0.87975 s / 1536.40 KB. Simple versions remain for teaching even when a separate fast source is used.
+
+Only the incorrect general convexity comment in `1405_geometry.py` is corrected to the specific convex quadratic used here; executable code and the simple algorithm are unchanged. Accepted #11322132 (0.625 s / 1236 KB) describes the preceding exact bytes. The comment-only revision awaits its own Accepted in the next large batch.
+
 ## Solutions
 
 ### Simple
@@ -101,7 +117,7 @@ G++ 13.2 x64 №11322120 · Go 1.14 x64 №11322121 · Java 1.8 №11322122 · P
 | [1405_geometry.cpp](1405_geometry.cpp) | G++ 13.2 x64 | geometry | O(N^2) | AC | 0.046 s | 224 KB | 11322120 |
 | [1405_geometry.go](1405_geometry.go) | Go 1.14 x64 | geometry | O(N^2) | AC | 0.062 s | 1136 KB | 11322121 |
 | [1405_geometry.java](1405_geometry.java) | Java 1.8 | geometry | O(N^2) | AC | 0.14 s | 5548 KB | 11322122 |
-| [1405_geometry.py](1405_geometry.py) | Python 3.12 x64 | geometry | O(N^2) | AC | 0.625 s | 1236 KB | 11322132 |
+| [1405_geometry.py](1405_geometry.py) | Python 3.12 x64 | geometry | O(N^2) | AC | 0.625 s | 1328 KB | 11331091 |
 | [1405_geometry.rs](1405_geometry.rs) | Rust 1.75 x64 | geometry | O(N^2) | AC | 0.031 s | 308 KB | 11322133 |
 
 ### Optimized

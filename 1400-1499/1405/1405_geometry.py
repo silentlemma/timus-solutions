@@ -10,7 +10,7 @@ def best_pair(top_a, top_b, d):
     """The largest a^2 + b^2 with 1 <= a <= top_a, 1 <= b <= top_b, a + b <= d."""
     if top_a < SHORTEST - EPS or top_b < SHORTEST - EPS or d < 2 * SHORTEST - EPS:
         return -1.0
-    # the square of a convex function is largest at a corner of the region
+    # a^2 + b^2 is convex on the feasible polygon, so a vertex attains the maximum
     corners = [
         (top_a, top_b),
         (top_a, SHORTEST),
