@@ -42,7 +42,7 @@
 输入：
 
 ```
-3C
+4D
 ```
 
 输出：
@@ -56,7 +56,7 @@ aisle
 输入：
 
 ```
-64A
+18F
 ```
 
 输出：
@@ -70,7 +70,7 @@ window
 输入：
 
 ```
-21F
+42J
 ```
 
 输出：
@@ -97,25 +97,25 @@ neither
 - 排布在第 2 排和第 20 排之后改变；
 - 第 21–65 排没有座位 I。
 
+分类本身用 O(1) 时间和 O(1) 辅助空间：排号、字母和固定查找串不增长。规范有效编号最多三个字符，解析也为常数。若 L 表示全部输入字节，两份 Python 与 Rust 完整读取，用 O(L) 时间和 O(L) 文本/字节存储。C++/Go/Scanner Java 保留一个座位记号及库缓冲，连缓冲的保守总界为 O(L)，分类数据仍 O(1)。scanf C++ 和逐字节 Java 仅需标量状态。这区分固定题目范围与输入读取/存储。
+
 ## 优化解法
 
-`1893_implementation_optimized.py`. 保留三种布局与窗口优先规则。从字节解析行号，直接判断最后一个字节切片，不解码座位名。经济舱仍省略 I，窗口为 A/K。分类 O(1)，读取 L 字节需要 O(L) 时间和存储；保留易读文本版。
+三种优化均保留布局及靠窗优先。Python 读完整字节输入，从前缀解析排号，直接比较末尾单字节切片，不解码。正常退出解释器，保留易读文本版。自身 Accepted #11302157（CPython 3.12）为 0.078 s / 436 KB，基础 #11291157 为 0.109 s / 468 KB。这是未变代码的配对观测，不是新提交或跨平台保证；统一标准决定准入，没有独立语言目标。
 
-复用精确历史 CPython 3.12 Accepted #11302157：0.078 s / 436 KB。2026-11-20 保存的可比编译器组中，时间排名 1/91，内存排名 30/91。低于 1024 KB 时严格收录仅看时间，已通过；星号遵循单独的语言排名目标。这些是该源代码的成对测量，并非新提交或跨平台加速保证。本版正常结束解释器。
+C++ 用 scanf("%d%c") 和 puts 替代 iostream/string；按格式字母紧接数字。优化 #11303647 为 0.015 s / 120 KB，基础 #11291153 为 0.031 s / 348 KB。Java 用逐字节累积排号和下一字母替代 Scanner/string：#11303785 为 0.109 s / 380 KB，基础 #11291159 为 0.156 s / 1580 KB。每对取自一次 Accepted；时钟步长和负载不证明永久因果加速。没有提前退出技巧或表生成器。
 
-- `1893_implementation_optimized.py`: 0.078 s / 436 KB；保留教学版 `1893_implementation.py`（Python 3.12 x64）：0.109 s / 468 KB。即使某项增加，也明确保留基础版两项测量。
-
-优化的 C++ 解法用 `scanf("%d%c")` 读入座位、用 `puts` 输出，而不是使用
-`iostream` 和 `std::string`：120 KB，而不是 348 KB。座位排布不变。
-
-优化的 Java 解法逐字节读取座位：数字组成排号，下一个字节是字母，而不是读入字符串：
-0.109 s，而不是 0.156 s；380 KB，而不是 1580 KB。
+基础 Go/Rust 已覆盖快速要求，不复制相同优化文件。独立简单 C++/Java/Python 保留作教学，虽当前时间未达快速阈值。
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。下面的名次仅针对新增版本，原有代码仍保留各自历史 Accepted 提交的指标。
+所有语言用[统一标准](../../RATING_CRITERIA.md)：本方严格低于 1024 KB 仅比时间，否则两项。先排除其他作者低于 0.015 s 的记录，再计数；相同成绩并列。精确版本 1–10 小组用指定参考及较大的相对/时钟容差，替代普通名次。没有单独第一名、独立语言目标或 30% 改进豁免。这是保存的完整快照，不是新实时查询，不设 ID/日期门槛。
 
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+C++ 排除 57 条低于 0.015 s 后有 194 当前对手，紧凑时间 1/195 通过，基础 141/195 未过。两者均不足 1024 KB，内存名次不决定准入。Java 有 199 对手，紧凑时间 26/200 不超过 ceil(0.15·200)=30，380 KB 故只比时间。基础 0.156 s / 1580 KB 保留教学，不声称快速通过。
+
+Python 当前族有 90 条（61 CPython 3.12、29 PyPy 3.10），紧凑时间 1/91 通过，基础 52/91 未过。两者内存均低于 1024 KB；紧凑内存 30/91 只是描述，不要求它满足时间准入。Go 五条精确，第三 #10183271 为 0.031 s / 1016 KB，允许 0.046 s / 1168.40 KB；本方 0.031 s / 1104 KB 必须比较两项且通过。Rust 两条精确取第二 #11198684，0.046 s / 92 KB，允许 0.062 s，本方 0.046 s / 228 KB 仅比时间通过。没有编译器回退或定性例外。不向独立教学行添加星号，源字节及 Accepted 指标/ID 配对不变。
+
+独立验证从座位/过道图推导答案，不复制代码的字母集合，覆盖全部 566 个有效座位。最外位置即使邻近过道也优先靠窗。经济舱省 I，B/E/F/J 为 neither。LF、CRLF、末尾无换行以及全部现有测试均用此判定检查。
 
 ## 解答
 
@@ -123,16 +123,16 @@ neither
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1893_implementation.cpp](1893_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.031 s | 348 KB | 11291153 |
-| [1893_implementation.go](1893_implementation.go) | Go 1.14 x64 | implementation | O(1) | AC | 0.031 s | 1104 KB | 11291155 |
-| [1893_implementation.java](1893_implementation.java) | Java 1.8 | implementation | O(1) | AC | 0.156 s | 1580 KB | 11291159 |
-| [1893_implementation.py](1893_implementation.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.109 s | 468 KB | 11291157 |
-| [1893_implementation.rs](1893_implementation.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.046 s | 228 KB | 11291163 |
+| [1893_implementation.cpp](1893_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.031 s | 348 KB | 11291153 |
+| [1893_implementation.go](1893_implementation.go) | Go 1.14 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.031 s | 1104 KB | 11291155 |
+| [1893_implementation.java](1893_implementation.java) | Java 1.8 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.156 s | 1580 KB | 11291159 |
+| [1893_implementation.py](1893_implementation.py) | Python 3.12 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.109 s | 468 KB | 11291157 |
+| [1893_implementation.rs](1893_implementation.rs) | Rust 1.75 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.046 s | 228 KB | 11291163 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1893_implementation_optimized.cpp](1893_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 120 KB | 11303647 |
-| [1893_implementation_optimized.java](1893_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.109 s | 380 KB | 11303785 |
-| [1893_implementation_optimized.py](1893_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 436 KB | 11302157 |
+| [1893_implementation_optimized.cpp](1893_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) classification time/space; O(L) read upper bound | AC | 0.015 s | 120 KB | 11303647 |
+| [1893_implementation_optimized.java](1893_implementation_optimized.java) | Java 1.8 | implementation | O(1) classification time/space; O(L) read upper bound | AC | 0.109 s | 380 KB | 11303785 |
+| [1893_implementation_optimized.py](1893_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.078 s | 436 KB | 11302157 |

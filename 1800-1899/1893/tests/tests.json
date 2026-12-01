@@ -3,17 +3,17 @@
   "cases": [
     {
       "name": "01",
-      "note": "seat 3C: aisle",
+      "note": "own interior row 4D: aisle",
       "example": true
     },
     {
       "name": "02",
-      "note": "seat 64A: window",
+      "note": "own interior row 18F: window",
       "example": true
     },
     {
       "name": "03",
-      "note": "seat 21F: neither",
+      "note": "own interior row 42J: neither",
       "example": true
     },
     {

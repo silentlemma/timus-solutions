@@ -45,7 +45,7 @@ Outputs are compared token by token.
 Input:
 
 ```
-3C
+4D
 ```
 
 Output:
@@ -59,7 +59,7 @@ aisle
 Input:
 
 ```
-64A
+18F
 ```
 
 Output:
@@ -73,7 +73,7 @@ window
 Input:
 
 ```
-21F
+42J
 ```
 
 Output:
@@ -102,27 +102,25 @@ Pitfalls:
 - the layouts change after rows 2 and 20;
 - there is no seat I in rows 21–65.
 
+Classification uses O(1) time and O(1) auxiliary space: the row, seat letter and fixed lookup strings do not grow. A canonical valid designation has at most three characters, so parsing it also has constant bounds. If L denotes all input bytes, whole-input readers (both Python versions and Rust) take O(L) reading time and retain O(L) text/bytes. C++/Go/Scanner Java retain the one seat token plus library buffers; a conservative input-buffer-inclusive upper bound is O(L), while their classification data is constant. The scanf C++ and bytewise Java variants need only scalar classification state. This separates the constant problem domain from input transport/storage.
+
 ## Optimized solutions
 
-`1893_implementation_optimized.py`. Keep the three layouts and window-first precedence. Parse the row from bytes and classify the final one-byte slice without decoding the seat. Economy still omits I and has A/K windows. Classification is O(1); reading L input bytes takes O(L) time/storage. The readable text version remains.
+All three optimized sources retain exactly the same layouts and window-first rule. Python reads the entire input as bytes, obtains the row from the prefix and compares a final one-byte slice without decoding. It uses normal interpreter exit. The existing readable text version remains. Its own Accepted #11302157 (CPython 3.12) is 0.078 s / 436 KB, against base #11291157 at 0.109 s / 468 KB. These are paired observations of unchanged sources, not a new submission or a portable speed guarantee; the common rating policy, not a separate language target, decides qualification.
 
-Reused exact historical CPython 3.12 Accepted #11302157: 0.078 s / 436 KB. In the saved 2026-11-20 comparable compiler cohort: time rank 1/91, memory rank 30/91. Below 1024 KB, strict admission uses time only and passes. The asterisk follows the separate language rating target. These are paired measurements of this source, not a new submission or a guaranteed portable speedup. This version uses normal interpreter exit.
+C++ replaces iostream/string parsing with scanf("%d%c") and puts. The letter immediately follows the digits as guaranteed by the input. Optimized #11303647 is 0.015 s / 120 KB versus base #11291153 at 0.031 s / 348 KB. Java replaces Scanner/string parsing by scalar bytewise row accumulation and the immediately following seat letter: optimized #11303785 is 0.109 s / 380 KB versus base #11291159 at 0.156 s / 1580 KB. The observed pairs preserve both metrics from one Accepted each; judge clock/load noise does not establish a permanent causal gain. No early-exit trick or table generator is involved.
 
-- `1893_implementation_optimized.py`: 0.078 s / 436 KB; retained teaching base `1893_implementation.py` (Python 3.12 x64): 0.109 s / 468 KB. Both base time and memory remain documented even where one metric increases.
-
-The optimized C++ solution reads the seat with `scanf("%d%c")` and
-prints with `puts` instead of using `iostream` and `std::string`: 120 KB
-instead of 348 KB. The layouts are the same.
-
-The optimized Java solution reads the seat byte by byte, the digits
-making the row and the next byte the letter, instead of reading a
-string: 0.109 s instead of 0.156 s and 380 KB instead of 1580 KB.
+The basic Go and Rust already provide the qualifying version for those languages and are reused without identical optimized copies. The distinct simple C++/Java/Python sources remain for clarity even though their current times do not reach the fast threshold.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The [shared rating policy](../../RATING_CRITERIA.md) applies to all families: compare only time when our memory is strictly below 1024 KB, both metrics otherwise. Exclude foreign times below 0.015 s before counting rivals; ties share a place. Exact-compiler groups of 1–10 replace ordinary rank with the selected reference and the prescribed larger relative/tick time allowance. There is no separate first-place criterion, language target or 30% improvement waiver. These are complete saved cohorts, not a newly fetched live ranking; no ID/date cutoff is applied.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+C++ has 194 eligible current rivals after excluding 57 sub-0.015 s records. Compact time is 1/195 and qualifies; basic 141/195 does not. Both memory values are below 1024 KB, so memory places are irrelevant to admission. Java has 199 rivals: compact time 26/200 is within ceil(0.15·200)=30, and its 380 KB makes the check time-only. The basic 0.156 s / 1580 KB remains teaching code, not a claimed qualifying fast implementation.
+
+Python has 90 current-family rivals (61 CPython 3.12, 29 PyPy 3.10): compact time 1/91 qualifies, base time 52/91 does not. Both are below 1024 KB. The saved compact memory place 30/91 is descriptive and is not required for this time-only pass. Go has five exact rivals: third #10183271 at 0.031 s / 1016 KB permits 0.046 s / 1168.40 KB. Our 0.031 s / 1104 KB must compare both and passes. Rust has two exact rivals: second #11198684 at 0.046 s / 92 KB permits 0.062 s. Our 0.046 s / 228 KB passes time only. None uses a compiler fallback or qualitative exception. No stars need adding to separate teaching rows, and no source or Accepted metric/ID pair changes.
+
+Verification derives each answer from a physical seat/aisle drawing, rather than copying the code's aisle-letter sets, and checks all 566 valid seats. Outer seats take window priority even where adjacent to an aisle. The row-specific valid-letter set omits I in economy; B/E/F/J there are neither. LF, CRLF and missing-final-newline inputs and every retained fixture are checked against this independent classification.
 
 ## Solutions
 
@@ -130,16 +128,16 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1893_implementation.cpp](1893_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.031 s | 348 KB | 11291153 |
-| [1893_implementation.go](1893_implementation.go) | Go 1.14 x64 | implementation | O(1) | AC | 0.031 s | 1104 KB | 11291155 |
-| [1893_implementation.java](1893_implementation.java) | Java 1.8 | implementation | O(1) | AC | 0.156 s | 1580 KB | 11291159 |
-| [1893_implementation.py](1893_implementation.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.109 s | 468 KB | 11291157 |
-| [1893_implementation.rs](1893_implementation.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.046 s | 228 KB | 11291163 |
+| [1893_implementation.cpp](1893_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.031 s | 348 KB | 11291153 |
+| [1893_implementation.go](1893_implementation.go) | Go 1.14 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.031 s | 1104 KB | 11291155 |
+| [1893_implementation.java](1893_implementation.java) | Java 1.8 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.156 s | 1580 KB | 11291159 |
+| [1893_implementation.py](1893_implementation.py) | Python 3.12 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.109 s | 468 KB | 11291157 |
+| [1893_implementation.rs](1893_implementation.rs) | Rust 1.75 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.046 s | 228 KB | 11291163 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1893_implementation_optimized.cpp](1893_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 120 KB | 11303647 |
-| [1893_implementation_optimized.java](1893_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.109 s | 380 KB | 11303785 |
-| [1893_implementation_optimized.py](1893_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 436 KB | 11302157 |
+| [1893_implementation_optimized.cpp](1893_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) classification time/space; O(L) read upper bound | AC | 0.015 s | 120 KB | 11303647 |
+| [1893_implementation_optimized.java](1893_implementation_optimized.java) | Java 1.8 | implementation | O(1) classification time/space; O(L) read upper bound | AC | 0.109 s | 380 KB | 11303785 |
+| [1893_implementation_optimized.py](1893_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.078 s | 436 KB | 11302157 |

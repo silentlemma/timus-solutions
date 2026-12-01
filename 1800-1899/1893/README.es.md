@@ -47,7 +47,7 @@ Las salidas se comparan como secuencias de tokens.
 Entrada:
 
 ```
-3C
+4D
 ```
 
 Salida:
@@ -61,7 +61,7 @@ aisle
 Entrada:
 
 ```
-64A
+18F
 ```
 
 Salida:
@@ -75,7 +75,7 @@ window
 Entrada:
 
 ```
-21F
+42J
 ```
 
 Salida:
@@ -104,27 +104,25 @@ Detalles a tener en cuenta:
 - la disposición cambia después de las filas 2 y 20;
 - en las filas 21–65 no hay asiento I.
 
+La clasificación usa O(1) tiempo y O(1) espacio auxiliar: fila, letra y cadenas fijas no crecen. Una designación canónica válida tiene hasta tres caracteres, por lo que analizarla también tiene cotas constantes. Si L denota todos los bytes de entrada, ambos Python y Rust leen todo en O(L) y retienen O(L) texto/bytes. C++/Go/Java con Scanner guardan un token y búferes de biblioteca: cota total conservadora O(L), datos del clasificador O(1). C++ con scanf y Java byte a byte solo requieren estado escalar. Esto separa dominio fijo del problema de lectura/almacenamiento de entrada.
+
 ## Soluciones optimizadas
 
-`1893_implementation_optimized.py`. Conserva tres planos y prioridad de ventana. Analiza la fila desde bytes y clasifica el último byte sin decodificar el asiento. Turista omite I y conserva ventanas A/K. Clasificación O(1); leer L bytes cuesta O(L) tiempo/espacio. Conserva la versión textual legible.
+Las tres optimizaciones conservan planos y prioridad de ventana. Python lee toda entrada en bytes, analiza la fila del prefijo y compara un corte final de un byte sin decodificar. Usa salida normal del intérprete y conserva la base textual. Su Accepted #11302157 (CPython 3.12) es 0.078 s / 436 KB frente a base #11291157 a 0.109 s / 468 KB. Son observaciones emparejadas de fuentes intactos, no nuevo envío ni garantía portátil; decide la política común, sin meta separada de lenguaje.
 
-Reutiliza el fuente histórico exacto CPython 3.12 Accepted #11302157: 0.078 s / 436 KB. En el grupo comparable guardado el 2026-11-20: tiempo 1/91, memoria 30/91. Bajo 1024 KB, admisión estricta solo por tiempo, superada. El asterisco sigue la meta separada del lenguaje. Son medidas emparejadas de este fuente, no nuevo envío ni garantía portátil. Usa finalización normal del intérprete.
+C++ cambia iostream/string por scanf("%d%c") y puts; la letra sigue inmediatamente a las cifras según formato. Optimizada #11303647: 0.015 s / 120 KB, base #11291153: 0.031 s / 348 KB. Java acumula fila byte a byte y toma la letra siguiente, sustituyendo Scanner/string: #11303785 a 0.109 s / 380 KB frente a #11291159 a 0.156 s / 1580 KB. Cada par procede de un Accepted; reloj/carga no prueban aceleración causal permanente. Sin salida anticipada ni generador de tablas.
 
-- `1893_implementation_optimized.py`: 0.078 s / 436 KB; base didáctica conservada `1893_implementation.py` (Python 3.12 x64): 0.109 s / 468 KB. Ambas medidas de la base quedan explícitas aunque una aumente.
-
-La solución optimizada en C++ lee el asiento con `scanf("%d%c")` e
-imprime con `puts` en lugar de usar `iostream` y `std::string`: 120 KB
-en lugar de 348 KB. Las disposiciones son las mismas.
-
-La solución optimizada en Java lee el asiento byte a byte, las cifras
-dan la fila y el byte siguiente la letra, en lugar de leer una cadena:
-0.109 s en lugar de 0.156 s y 380 KB en lugar de 1580 KB.
+Go y Rust básicos ya cubren la versión rápida y se reutilizan sin copias optimizadas idénticas. Los C++/Java/Python sencillos distintos quedan por claridad, aunque sus tiempos actuales no superen el umbral rápido.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La [política común](../../RATING_CRITERIA.md) rige todas las familias: solo tiempo bajo 1024 KB estrictos, ambas métricas en otro caso. Se excluyen tiempos ajenos inferiores a 0.015 s antes del recuento; empates comparten puesto. Grupos exactos de 1–10 reemplazan ranking ordinario por referencia seleccionada y la mayor tolerancia relativa/de tick prescrita. No hay primer puesto aparte, meta propia del lenguaje ni dispensa por mejora del 30%. Son cohortes completas guardadas, no ranking recién consultado, sin corte por ID/fecha.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+C++ tiene 194 actuales tras excluir 57 registros sub-0.015 s. Compacta tiempo 1/195 pasa, base 141/195 falla. Ambas bajo 1024 KB: la memoria no determina admisión. Java tiene 199: compacta tiempo 26/200 cumple ceil(0.15·200)=30, y sus 380 KB implican solo tiempo. Base 0.156 s / 1580 KB queda docente, sin afirmar cobertura rápida.
+
+Python tiene 90 familiares actuales (61 CPython 3.12, 29 PyPy 3.10): compacta 1/91 pasa, base 52/91 falla en tiempo. Ambas bajo 1024 KB; el puesto de memoria compacto 30/91 es descriptivo, no obligatorio para pasar tiempo. Go tiene cinco exactos: tercero #10183271 a 0.031 s / 1016 KB permite 0.046 s / 1168.40 KB; nuestro 0.031 s / 1104 KB compara ambas y pasa. Rust tiene dos exactos: segundo #11198684 a 0.046 s / 92 KB permite 0.062 s; nuestro 0.046 s / 228 KB pasa solo tiempo. Sin fallback ni excepción cualitativa. No se añaden estrellas a bases docentes separadas; fuentes y pares de métricas/IDs Accepted intactos.
+
+La verificación deriva la respuesta del dibujo físico de asientos/pasillos, sin copiar conjuntos de letras del programa, y cubre los 566 asientos válidos. Los extremos dan ventana incluso junto al pasillo. Turista omite I y B/E/F/J son neither. Se verifican LF/CRLF/sin salto final y todos los casos guardados con este clasificador independiente.
 
 ## Soluciones
 
@@ -132,16 +130,16 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1893_implementation.cpp](1893_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.031 s | 348 KB | 11291153 |
-| [1893_implementation.go](1893_implementation.go) | Go 1.14 x64 | implementation | O(1) | AC | 0.031 s | 1104 KB | 11291155 |
-| [1893_implementation.java](1893_implementation.java) | Java 1.8 | implementation | O(1) | AC | 0.156 s | 1580 KB | 11291159 |
-| [1893_implementation.py](1893_implementation.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.109 s | 468 KB | 11291157 |
-| [1893_implementation.rs](1893_implementation.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.046 s | 228 KB | 11291163 |
+| [1893_implementation.cpp](1893_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.031 s | 348 KB | 11291153 |
+| [1893_implementation.go](1893_implementation.go) | Go 1.14 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.031 s | 1104 KB | 11291155 |
+| [1893_implementation.java](1893_implementation.java) | Java 1.8 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.156 s | 1580 KB | 11291159 |
+| [1893_implementation.py](1893_implementation.py) | Python 3.12 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.109 s | 468 KB | 11291157 |
+| [1893_implementation.rs](1893_implementation.rs) | Rust 1.75 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.046 s | 228 KB | 11291163 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1893_implementation_optimized.cpp](1893_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 120 KB | 11303647 |
-| [1893_implementation_optimized.java](1893_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.109 s | 380 KB | 11303785 |
-| [1893_implementation_optimized.py](1893_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 436 KB | 11302157 |
+| [1893_implementation_optimized.cpp](1893_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) classification time/space; O(L) read upper bound | AC | 0.015 s | 120 KB | 11303647 |
+| [1893_implementation_optimized.java](1893_implementation_optimized.java) | Java 1.8 | implementation | O(1) classification time/space; O(L) read upper bound | AC | 0.109 s | 380 KB | 11303785 |
+| [1893_implementation_optimized.py](1893_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) classification time/space; O(L) total upper bound | AC | 0.078 s | 436 KB | 11302157 |
