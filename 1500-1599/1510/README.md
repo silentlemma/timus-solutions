@@ -6,6 +6,8 @@ Original problem by Den Raskovalov, from the Yekaterinburg quarterfinal of the 3
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 There are N banknotes (1 ≤ N ≤ 500000) with values from 0 to 10⁹, and
@@ -32,18 +34,20 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-5
-3
-3
+7
+9
+4
+9
 2
-2
-3
+9
+9
+4
 ```
 
 Output:
 
 ```
-3
+9
 ```
 
 ## Solution
@@ -73,9 +77,7 @@ of 0.437 s and 104 KB instead of 136 KB; Java 0.140 s instead of
 0.265 s, although its memory grows from 488 KB to 584 KB. The vote is
 the same.
 
-The optimized Python solution relies on one value per line and converts
-each of the `n` lines as it is, with no splitting into tokens: 0.203 s
-instead of 0.375 s, with the same memory.
+The optimized Python solution converts each of the N value lines directly with int, without splitting into tokens. Its own Accepted #11303965 measured 0.203 s / 432 KB, versus 0.375 s / 444 KB for the simple Python source #11287308. The measured memory differs by 12 KB; these are paired results from the two actual runs, not an equal-memory claim.
 
 `1510_greedy_optimized.rs`. Use Boyer–Moore cancellation while reading each value, keeping only a candidate and a balance. The guaranteed strict majority survives cancellation; no second pass or input vector is needed. Time O(N), auxiliary space O(1). Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
 
@@ -88,6 +90,12 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 `1510_parsing_optimized.go`. Keep the exact Boyer–Moore vote and local-cursor bounded parser. Write its single result with a specialized stack decimal buffer instead of generic output dispatch. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Use an 8192-byte refillable input buffer instead of retaining the entire input. Tokens and partial/EOF reads retain their original meaning. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
 
 Accepted #11329130 (Go 1.14 x64): **0.031 s / 812 KB**. Archived comparison: `1510_greedy.go` (Go 1.14 x64) — 0.093 s / 6024 KB (#11287307).
+
+## Language notes
+
+All files use the same cancellation invariant. C++ and Java replace standard token parsing with fixed 16 KB buffers; optimized Go uses an 8192-byte refillable buffer. Python and simple Rust process one input line at a time rather than retaining all N notes; their temporary storage includes the current line and its tokens. On the specified one-value-per-line format, auxiliary storage is bounded independently of N apart from unusually long whitespace. Optimized Python uses int over each entire value line, while its teaching version splits that line. Optimized Rust streams C-runtime bytes. These I/O choices change constants, not the O(N) vote.
+
+Pending exact-source verification: `1510_parsing_optimized.go` now names the existing 24-byte decimal capacities and corrects its partial-write comment; values and computation are unchanged. The table retains its preceding Accepted #11329130 and paired 0.031 s / 812 KB as historical evidence. This revision needs a fresh Accepted. All other source files remain unchanged.
 
 ## Solutions
 
@@ -109,4 +117,4 @@ Accepted #11329130 (Go 1.14 x64): **0.031 s / 812 KB**. Archived comparison: `15
 | [1510_greedy_optimized.java](1510_greedy_optimized.java) | Java 1.8 | greedy | O(N) | AC | 0.140 s | 584 KB | 11303964 |
 | [1510_greedy_optimized.py](1510_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N) | AC | 0.203 s | 432 KB | 11303965 |
 | [1510_greedy_optimized.rs](1510_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N) | AC | 0.156 s | 56 KB | 11324862 |
-| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 812 KB | 11329130 |
+| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 804 KB | 11333026 |

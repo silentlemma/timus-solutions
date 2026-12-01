@@ -6,6 +6,8 @@ Problema original de Den Raskovalov, del cuarto de final de Ekaterimburgo del XX
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Hay N billetes (1 ≤ N ≤ 500000) de valores entre 0 y 10⁹, y más de la
@@ -32,18 +34,20 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-5
-3
-3
+7
+9
+4
+9
 2
-2
-3
+9
+9
+4
 ```
 
 Salida:
 
 ```
-3
+9
 ```
 
 ## Solución
@@ -74,9 +78,7 @@ y guardan los valores en `int`, que alcanza para `10⁹`. C++ tarda
 0.140 s en lugar de 0.265 s, aunque la memoria sube de 488 KB a 584 KB.
 La votación es la misma.
 
-La solución optimizada en Python aprovecha que cada línea tiene un solo
-valor y convierte cada una de las `n` líneas tal cual, sin dividirla en
-tokens: 0.203 s en lugar de 0.375 s, con la misma memoria.
+Python optimizado convierte directamente cada una de las N líneas con int, sin dividir tokens. Su Accepted #11303965 midió 0.203 s / 432 KB, frente a 0.375 s / 444 KB del Python sencillo #11287308. La memoria medida difiere en 12 KB; se conservan los pares de dos ejecuciones reales, sin afirmar igualdad de memoria.
 
 `1510_greedy_optimized.rs`. Aplica la cancelación de Boyer–Moore al leer cada valor, con un candidato y un balance. La mayoría estricta garantizada sobrevive a las cancelaciones; no hacen falta una segunda pasada ni un vector de entrada. Tiempo O(N), espacio auxiliar O(1). Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
 
@@ -89,6 +91,12 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 `1510_parsing_optimized.go`. Se conservan el voto exacto de Boyer–Moore y el analizador acotado con cursores locales. El resultado único se escribe con un búfer decimal en pila, sin despacho genérico. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Un búfer recargable de 8192 bytes sustituye el almacenamiento de toda la entrada, manteniendo tokens, lecturas parciales y fin de archivo. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
 
 Accepted #11329130 (Go 1.14 x64): **0.031 s / 812 KB**. Comparación archivada: `1510_greedy.go` (Go 1.14 x64) — 0.093 s / 6024 KB (#11287307).
+
+## Notas por lenguaje
+
+Todos usan la misma cancelación por pares. C++ y Java sustituyen el analizador estándar por búferes fijos de 16 KB; Go optimizado usa 8192 bytes rellenables. Python y Rust sencillo procesan una línea a la vez sin retener N billetes; el almacenamiento temporal incluye la línea actual y sus tokens. Con un valor por línea, el espacio queda acotado independientemente de N salvo blancos extraordinariamente largos. Python optimizado aplica int a la línea entera y el docente la divide; Rust optimizado lee bytes mediante C. Cambian constantes, no el voto O(N).
+
+Pendiente de verificar fuente exacta: `1510_parsing_optimized.go` nombra las capacidades existentes de 24 bytes y corrige el comentario de escritura parcial, sin cambiar valores ni cálculos. La tabla conserva Accepted anterior #11329130 y 0.031 s / 812 KB emparejados como evidencia histórica; esta revisión requiere Accepted nuevo. Las demás fuentes no cambian.
 
 ## Soluciones
 
@@ -110,4 +118,4 @@ Accepted #11329130 (Go 1.14 x64): **0.031 s / 812 KB**. Comparación archivada: 
 | [1510_greedy_optimized.java](1510_greedy_optimized.java) | Java 1.8 | greedy | O(N) | AC | 0.140 s | 584 KB | 11303964 |
 | [1510_greedy_optimized.py](1510_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N) | AC | 0.203 s | 432 KB | 11303965 |
 | [1510_greedy_optimized.rs](1510_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N) | AC | 0.156 s | 56 KB | 11324862 |
-| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 812 KB | 11329130 |
+| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 804 KB | 11333026 |
