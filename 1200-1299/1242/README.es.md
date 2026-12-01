@@ -14,12 +14,13 @@ hombre lobo, que nunca ataca a sus antepasados ni a sus descendientes.
 Dada la lista de víctimas, hay que imprimir en orden creciente a todos los
 que pueden ser el hombre lobo, o 0 si no puede serlo nadie.
 
+Cada línea ancestral es completa dentro de la aldea: si un antepasado de esa línea también vive allí, el antepasado inmediato de esa línea vive allí. Así los enlaces entre padres residentes describen la ascendencia residente, sin inferir generaciones intermedias ausentes.
+
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, luego líneas `hijo padre`, luego la palabra `BLOOD` y las víctimas, una
-por línea.
+Entero `2 ≤ N ≤ 1000`, habitantes numerados `1..N`. Siguen cero o más líneas `hijo padre`, ambos en ese rango. Datos válidos: como máximo dos padres distintos por persona y sin ciclos. Una línea `BLOOD` termina las relaciones; después viene un número de víctima por línea hasta EOF. La lista puede estar vacía; no se da otro límite de registros de víctimas ni prohibición explícita de números repetidos.
 
 ## Salida
 
@@ -77,13 +78,7 @@ cualquier antepasado de una víctima (la víctima sería descendiente del
 hombre lobo) y a cualquier descendiente de una víctima (la víctima sería
 su antepasado). Todos los demás son compatibles con cada ataque.
 
-Así que se sube por los enlaces a los padres desde todas las víctimas a
-la vez marcando a todos los que se alcanzan, y luego se baja igual por
-los enlaces a los hijos; quien queda sin marcar es sospechoso. Cada
-recorrido tiene su propio arreglo `seen` y añade a cada persona a través
-de enlaces como mucho una vez. Las entradas iniciales de víctimas en la
-pila pueden causar otro examen de sus enlaces, pero el trabajo total
-sigue siendo `O(N + enlaces)`.
+Se buscan por separado padres hacia arriba e hijos hacia abajo desde las víctimas, uniendo lo alcanzado, sin mezclar direcciones en una componente. Sean M registros de relaciones, V registros de víctimas, I bytes de entrada y Q caracteres de salida. Las bases descubren cada vértice por enlaces como máximo una vez por dirección, pero las entradas iniciales pueden volver a recorrer adyacencias. T suma longitudes de adyacencia padre/hijo sobre todos los registros de víctimas, incluidas repeticiones. Tiempo total O(I+N+M+T), con V leído dentro de I. Para víctimas distintas T≤2M y queda O(I+N+M); con registros repetidos no se puede omitir T. Grafos y recorridos ocupan O(N+M+V) entradas. C++/Go añaden búferes acotados; Python/Java/Rust retienen toda la entrada o tokens O(I) y salida O(Q), total O(I+N+M+V+Q). Caso 06 repite una víctima de grado alto sin cambiar la respuesta.
 
 Detalles a tener en cuenta:
 
@@ -98,7 +93,7 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1242_graphs_optimized.rs`. Conserva búsquedas separadas de ancestros y descendientes, sin mezclar direcciones. Listas planas con vértices u16 sustituyen vectores anidados, tokens/extremos y cadenas de salida. Reutiliza pila y reinicia visitados por dirección, manteniendo unión de descartados. N≤1000 cabe u16. O(N+M+I) tiempo, O(N+M) espacio para I bytes.
+`1242_graphs_optimized.rs` mantiene búsquedas independientes y listas forward-star con IDs u16. Lee en flujo mediante C I/O e imprime números directamente, sin guardar toda la entrada/tokens/salida. Pero conserva los V registros de víctimas y apila cada registro inicial; marcar seen antes no deduplica repeticiones. Tiempo O(I+N+M+T), espacio O(N+M+V) más E/S acotada. Con víctimas distintas se recupera O(I+N+M) / O(N+M). Se conservan fuente y versión docente.
 
 Frente a `1242_graphs.rs`: tiempo 0.031 s → 0.015 s; memoria 312 KB → 96 KB.
 
@@ -112,18 +107,15 @@ marcan como vistas antes de entrar en la pila, así que cada persona se
 apila como mucho una vez y la pila tiene `N` elementos:
 {1242_graphs_optimized.java}.
 
-La versión rápida de Python guarda cada conjunto de vecinos y de visitados como un bitset entero. Los cierres hacia arriba y hacia abajo siguen separados y excluyen solo antepasados y descendientes de las víctimas. El bit menos significativo elige el siguiente vértice y un OR añade sus vecinos. Con `B = ceil(N / W)` palabras de máquina por bitset, las cotas son `O((N + links) · B)` de tiempo y `O(N · B)` palabras de memoria. Las operaciones de bits reducen las listas y los objetos enteros de Python. El recorrido con listas de adyacencia se conserva como versión básica más sencilla.
+Python rápido usa bitsets enteros para adyacencia y visitados, con cierres independientes arriba/abajo. Con B=ceil(N/W) palabras por máscara, acumulación de entrada y recorridos cuestan O(I+(N+M+V)·B): incluso registros repetidos realizan operaciones de bits, aunque la máscara final deduplica. Máscaras de grafo ocupan O(N·B) palabras; lector por líneas retiene la línea H y cadenas de respuesta O(Q) caracteres. Estos búferes cuentan en el espacio total; no es un programa de espacio escalar. Se mantiene el recorrido por listas como versión sencilla.
 
 {1242_graphs_bitmask.py}.
 
-Ejecuciones Accepted correspondientes al código: versión básica 0.078 s / 912 KB; esta versión 0.062 s / 628 KB (envío 11307446). Aceptada con una mejora medida; aún no cumple el objetivo de clasificación en la instantánea del 2026-10-31.
+Se conservan pares Accepted ligados al fuente: Python base 0.078 s / 912 KB y bitset 0.062 s / 628 KB (#11307446). La afirmación de objetivo en 2026-10-31 es histórica; la caché actual admite ambos solo por tiempo.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Los porcentajes siguientes son observaciones de pares Accepted, no una regla de mejora del 30%. Las ocho versiones pasan los [criterios compartidos](../../RATING_CRITERIA.md). C++, ambos Python y ambos Rust solo exigen tiempo por debajo de 1024 KB; Rust amplía a todos los compiladores del lenguaje. Go 1120 KB compara ambas métricas con su único rival exacto. Java base 1100 KB pasa ambas clasificaciones ordinarias; rápido 732 KB solo exige tiempo. Se conservan bases significativas, variantes distintas y pares de medidas originales.
 
 - `1242_graphs_optimized.java`: reducción de tiempo +0.00%; reducción de
   memoria +33.45%; base: `1242_graphs.java`.
@@ -133,17 +125,7 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
-
-- [1242_graphs.go](1242_graphs.go).
-- [1242_graphs.rs](1242_graphs.rs).
-
-- Python y Rust leen toda la entrada y la parten en la palabra `BLOOD`;
-  Java también guarda toda la entrada antes de separarla en palabras.
-  C++ y Go leen palabra a palabra hasta `BLOOD`.
+C++/Go analizan palabras en flujo; Python/Rust sencillos retienen toda la entrada y tokens/extremos/víctimas, Java sencillo guarda toda la entrada antes de tokenizar. Java optimizado lee bloques de 4096 bytes, deduplica víctimas en array booleano y usa listas forward-star: O(I+N+M) tiempo y O(N+M+Q) espacio con StringBuilder de salida. Rust optimizado conserva vector de víctimas; las máscaras Python acumulan cada registro y deduplican el conjunto. Bases Go/Rust ya admitidas, sin copias rápidas idénticas.
 
 ## Soluciones
 
@@ -151,16 +133,16 @@ implementación para alcanzar el objetivo.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1242_graphs.cpp](1242_graphs.cpp) | G++ 13.2 x64 | graphs | O(N + links) | AC | 0.015 s | 232 KB | 11283878 |
-| [1242_graphs.go](1242_graphs.go) | Go 1.14 x64 | graphs | O(N + links) | AC | 0.015 s | 1120 KB | 11283881 |
-| [1242_graphs.java](1242_graphs.java) | Java 1.8 | graphs | O(N + links) | AC | 0.093 s | 1100 KB | 11283893 |
-| [1242_graphs.py](1242_graphs.py) | Python 3.12 x64 | graphs | O(N + links) | AC | 0.078 s | 912 KB | 11283888 |
-| [1242_graphs.rs](1242_graphs.rs) | Rust 1.75 x64 | graphs | O(N + links) | AC | 0.031 s | 312 KB | 11283897 |
+| [1242_graphs.cpp](1242_graphs.cpp) | G++ 13.2 x64 | graphs | O(I + N + M + T) | AC | 0.015 s | 232 KB | 11283878 |
+| [1242_graphs.go](1242_graphs.go) | Go 1.14 x64 | graphs | O(I + N + M + T) | AC | 0.015 s | 1120 KB | 11283881 |
+| [1242_graphs.java](1242_graphs.java) | Java 1.8 | graphs | O(I + N + M + T) | AC | 0.093 s | 1100 KB | 11283893 |
+| [1242_graphs.py](1242_graphs.py) | Python 3.12 x64 | graphs | O(I + N + M + T) | AC | 0.078 s | 912 KB | 11283888 |
+| [1242_graphs.rs](1242_graphs.rs) | Rust 1.75 x64 | graphs | O(I + N + M + T) | AC | 0.031 s | 312 KB | 11283897 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1242_graphs_optimized.java](1242_graphs_optimized.java) | Java 1.8 | graphs | O(N + links) | AC | 0.093 s | 732 KB | 11307268 |
-| [1242_graphs_bitmask.py](1242_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O((N + links) · B) | AC | 0.062 s | 628 KB | 11307446 |
-| [1242_graphs_optimized.rs](1242_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N+M+I) time; O(N+M) space | AC | 0.015 s | 96 KB | 11325526 |
+| [1242_graphs_optimized.java](1242_graphs_optimized.java) | Java 1.8 | graphs | O(I + N + M) | AC | 0.093 s | 732 KB | 11307268 |
+| [1242_graphs_bitmask.py](1242_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O(I + (N + M + V) · B) | AC | 0.062 s | 628 KB | 11307446 |
+| [1242_graphs_optimized.rs](1242_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(I + N + M + T) | AC | 0.015 s | 96 KB | 11325526 |

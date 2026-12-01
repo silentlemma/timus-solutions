@@ -7,6 +7,7 @@
     { "name": "03", "note": "two strangers, one victim" },
     { "name": "04", "note": "a parent and a child, the child a victim" },
     { "name": "05", "note": "a victim's cousins stay suspects" },
+    { "name": "06", "note": "repeated records of a high-degree victim leave the same unrelated suspect" },
     { "name": "gen1", "generator": "1 1000 1 5", "note": "1000 people, five victims" },
     { "name": "gen2", "generator": "2 1000 1 1", "note": "1000 people, one victim" },
     { "name": "gen3", "generator": "3 1000 2 1", "note": "one line of 1000 generations" },
