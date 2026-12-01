@@ -54,17 +54,30 @@ The preferred teaching version is C++ trial division. Fill the remaining digits 
 
 Compared with `1343_number_theory.java`: time 0.125 s → 0.093 s; memory 1752 KB → 500 KB.
 
-Miller–Rabin uses the six bases 2,3,5,7,11,13. After small-prime checks, write N−1=2ˢd with d odd. For each base, compute x=aᵈ mod N; accept that base if x is 1 or N−1, or if one of its next s−1 modular squares is N−1. Otherwise reject the candidate. [Jaeschke’s six-base bound](https://doi.org/10.1090/S0025-5718-1993-1192971-8) is 3474749660383, above every value here, so the test is deterministic in this task. It takes O(G log N) word operations for G candidates. The new Go and Rust sources use bounded I/O; Go multiplies via bits.Mul64/bits.Rem64 and Rust via u128. Java and Python reuse their already-admitted original files. C++ fast coverage shares the elementary [trial-division file](1343_bruteforce.cpp) listed under Simple: its exact Accepted receipt meets the inclusion rule, without a duplicate optimized copy. That measured admission does not claim better asymptotic complexity than Miller–Rabin. Original C++/Go/Rust Miller–Rabin bases are retained under Other Accepted approaches.
+Miller–Rabin uses the six bases 2,3,5,7,11,13. After small-prime checks, write N−1=2ˢd with d odd. For each base, compute x=aᵈ mod N; accept that base if x is 1 or N−1, or if one of its next s−1 modular squares is N−1. Otherwise reject the candidate. [Jaeschke’s six-base bound](https://doi.org/10.1090/S0025-5718-1993-1192971-8) is 3474749660383, above every value here, so the test is deterministic in this task. It takes O(G log N) word operations for G candidates. The new Go and Rust sources use bounded I/O; Go multiplies via bits.Mul64/bits.Rem64 and Rust via u128. Python reuses its qualifying original file; Java uses the separate buffered optimized variant. C++ fast coverage shares the elementary [trial-division file](1343_bruteforce.cpp) listed under Simple: its exact Accepted receipt meets the inclusion rule, without a duplicate optimized copy. That measured admission does not claim better asymptotic complexity than Miller–Rabin. Original C++/Go/Rust Miller–Rabin bases are retained under Other Accepted approaches.
 
-The accepted base implementations [1343_number_theory.java](1343_number_theory.java), [1343_number_theory.py](1343_number_theory.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Java coverage uses [1343_number_theory_optimized.java](1343_number_theory_optimized.java),
+Accepted #11325016 `0.093 s / 500 KB`, time rank 1/37. The earlier
+Java source `0.125 s / 1752 KB` has time/memory ranks 23/37 and19/37:
+it remains accepted but does not qualify. Python reuses its original
+file: six exact CPython 3.12 rivals trigger the selected third
+reference, time limit 0.109 s; its `0.078 s / 524 KB` passes.
+Neither qualifying version needs a duplicate file.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Apply the shared [criteria](../../RATING_CRITERIA.md). Rival results
+below 0.015 s are excluded, not raised to a floor; our own comparison
+time is floored. Equal values share a rank. Java's 500 KB and Python's
+524 KB activate time-only comparison; Java uses ordinary ranks,
+Python the exact-version small-cohort reference rule.
 
-`1343_number_theory_optimized.java`: time place 1/37, memory place 2/37 in this comparable sample.
-
-An asterisk marks a known missed performance goal under the shared [rating criteria](../../RATING_CRITERIA.md). All languages use the same rules: top ten or top 15%, with a separate reference comparison for small cohorts. Below 1024 KB, compare time only. If a complete leaderboard has no eligible rivals, an explicit source-bound algorithm review can close the assessment without claiming a numerical rank; neither first place nor a 30% improvement is required.
+Go has zero eligible rivals even after same-language fallback, so
+its numerical qualification is unknown, not a measured failure.
+The existing source/statement-bound model-assisted review includes
+individual manual adjudication of an invalid first answer. Its old
+approval remains applicable because the bound sections and hashes
+are unchanged; no new review or numerical first place is claimed.
 
 ## Solutions
 
@@ -92,4 +105,4 @@ An asterisk marks a known missed performance goal under the shared [rating crite
 | [1343_number_theory_optimized.rs](1343_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(G log N) | AC | 0.046 s | 56 KB | 11314929 |
 | [1343_number_theory_optimized.java](1343_number_theory_optimized.java) | Java 1.8 | number_theory | O(G·log P) | AC | 0.093 s | 500 KB | 11325016 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Earlier Java misses the known numerical target. Go has no numerical reference; its existing bound qualitative approval remains applicable.

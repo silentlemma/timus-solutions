@@ -52,17 +52,24 @@
 
 与 `1343_number_theory.java` 相比：时间 0.125 s → 0.093 s；内存 1752 KB → 500 KB。
 
-Miller–Rabin 使用六个底数 2,3,5,7,11,13。检查小素因子后写 N−1=2ˢd，d 为奇数。每个底数计算 x=aᵈ mod N；若 x 为 1、N−1，或接下来 s−1 次模平方之一为 N−1，则该底数通过，否则候选为合数。[Jaeschke 六底数界](https://doi.org/10.1090/S0025-5718-1993-1192971-8) 为 3474749660383，覆盖本题全部值，因此确定无误。G 个候选需 O(G log N) 次机器字操作。新 Go、Rust 使用有界输入输出；Go 用 bits.Mul64/bits.Rem64，Rust 用 u128。Java、Python 复用合格原文件。C++ 快速覆盖共享“简单版本”的[试除文件](1343_bruteforce.cpp)，其精确 Accepted 符合收录规则，不复制 optimized 文件；这不宣称试除渐进复杂度优于 Miller–Rabin。原 C++/Go/Rust Miller–Rabin 保留在其他 Accepted 实现中。
+Miller–Rabin 使用六个底数 2,3,5,7,11,13。检查小素因子后写 N−1=2ˢd，d 为奇数。每个底数计算 x=aᵈ mod N；若 x 为 1、N−1，或接下来 s−1 次模平方之一为 N−1，则该底数通过，否则候选为合数。[Jaeschke 六底数界](https://doi.org/10.1090/S0025-5718-1993-1192971-8) 为 3474749660383，覆盖本题全部值，因此确定无误。G 个候选需 O(G log N) 次机器字操作。新 Go、Rust 使用有界输入输出；Go 用 bits.Mul64/bits.Rem64，Rust 用 u128。Python 复用合格原文件，Java 使用单独的缓冲输入优化版。C++ 快速覆盖共享“简单版本”的[试除文件](1343_bruteforce.cpp)，其精确 Accepted 符合收录规则，不复制 optimized 文件；这不宣称试除渐进复杂度优于 Miller–Rabin。原 C++/Go/Rust Miller–Rabin 保留在其他 Accepted 实现中。
 
-已通过评测的基础实现 [1343_number_theory.java](1343_number_theory.java), [1343_number_theory.py](1343_number_theory.py) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+Java 由 [1343_number_theory_optimized.java](1343_number_theory_optimized.java)
+覆盖，Accepted #11325016 为 `0.093 s / 500 KB`，时间名次 1/37。旧 Java
+`0.125 s / 1752 KB` 时间/内存 23/37、19/37，保留 Accepted，但未通过标准。
+Python 复用原文件：CPython 3.12 有六个精确版本对手，第三参考给出时间
+上限 0.109 s，`0.078 s / 524 KB` 已通过。无需相同源码副本。
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。下面的名次仅针对新增版本，原有代码仍保留各自历史 Accepted 提交的指标。
+适用统一的[标准](../../RATING_CRITERIA.md)。快于 0.015 s 的对手被
+排除，不提高到下限；仅我们自己的比较时间取下限。同值并列。Java
+500 KB、Python 524 KB 均只比较时间：Java 用普通排名，Python 用精确
+版本小样本参考。
 
-`1343_number_theory_optimized.java`：在该可比样本中，时间名次 1/37，内存名次 2/37。
-
-星号表示已知未达到统一的[排名标准](../../RATING_CRITERIA.md)。所有语言均采用前十或前 15% 的规则，小样本则单独与参考提交比较。内存小于 1024 KB 时只比较时间。如果完整排行榜没有合格对手，明确绑定源文件的算法审查可以完成评估，但不赋予数值名次；不要求第一名或至少 30% 的改进。
+Go 在同语言回退后仍无合格对手，数值资格未知，不是实测失败。此前绑定
+题意/源码的模型辅助定性批准包含对无效首答的逐项手动裁决。绑定章节及
+哈希未变，故原批准仍适用；不宣称新的审查或数值第一名。
 
 ## 解答
 
@@ -90,4 +97,4 @@ Miller–Rabin 使用六个底数 2,3,5,7,11,13。检查小素因子后写 N−1
 | [1343_number_theory_optimized.rs](1343_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(G log N) | AC | 0.046 s | 56 KB | 11314929 |
 | [1343_number_theory_optimized.java](1343_number_theory_optimized.java) | Java 1.8 | number_theory | O(G·log P) | AC | 0.093 s | 500 KB | 11325016 |
 
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+\* 旧 Java 未满足已知数值目标。Go 没有数值参考，原有绑定的定性批准仍适用。

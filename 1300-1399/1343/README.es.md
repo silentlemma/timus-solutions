@@ -54,17 +54,29 @@ La base didáctica preferida es división de prueba en C++. Completa el prefijo 
 
 Frente a `1343_number_theory.java`: tiempo 0.125 s → 0.093 s; memoria 1752 KB → 500 KB.
 
-Miller–Rabin usa bases 2,3,5,7,11,13. Tras probar primos pequeños, escribe N−1=2ˢd con d impar. Calcula x=aᵈ mod N por base; pasa si x es 1 o N−1, o uno de sus s−1 cuadrados modulares siguientes es N−1; de lo contrario rechaza el candidato. [La cota de seis bases de Jaeschke](https://doi.org/10.1090/S0025-5718-1993-1192971-8), 3474749660383, cubre todo el dominio: aquí es determinista. G candidatos requieren O(G log N) operaciones de palabra. Go y Rust nuevos usan E/S acotada, con bits.Mul64/bits.Rem64 y u128 respectivamente. Java y Python reutilizan sus archivos admitidos. La cobertura rápida C++ comparte la [división de prueba](1343_bruteforce.cpp) de Sencillas: su Accepted exacto cumple la inclusión, sin copiar optimized. Esto no afirma que su complejidad sea mejor que Miller–Rabin. Las bases originales C++/Go/Rust permanecen en Otros enfoques Accepted.
+Miller–Rabin usa bases 2,3,5,7,11,13. Tras probar primos pequeños, escribe N−1=2ˢd con d impar. Calcula x=aᵈ mod N por base; pasa si x es 1 o N−1, o uno de sus s−1 cuadrados modulares siguientes es N−1; de lo contrario rechaza el candidato. [La cota de seis bases de Jaeschke](https://doi.org/10.1090/S0025-5718-1993-1192971-8), 3474749660383, cubre todo el dominio: aquí es determinista. G candidatos requieren O(G log N) operaciones de palabra. Go y Rust nuevos usan E/S acotada, con bits.Mul64/bits.Rem64 y u128 respectivamente. Python reutiliza el original que cumple; Java usa la variante optimizada separada con entrada búfer. La cobertura rápida C++ comparte la [división de prueba](1343_bruteforce.cpp) de Sencillas: su Accepted exacto cumple la inclusión, sin copiar optimized. Esto no afirma que su complejidad sea mejor que Miller–Rabin. Las bases originales C++/Go/Rust permanecen en Otros enfoques Accepted.
 
-Las implementaciones base aceptadas [1343_number_theory.java](1343_number_theory.java), [1343_number_theory.py](1343_number_theory.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Java se cubre con [1343_number_theory_optimized.java](1343_number_theory_optimized.java),
+Accepted #11325016 `0.093 s / 500 KB`, puesto temporal 1/37. Java
+anterior `0.125 s / 1752 KB` tiene puestos 23/37 y19/37: conserva
+Accepted pero no cumple. Python reutiliza el original: seis rivales
+exactos CPython 3.12 activan la tercera referencia, límite 0.109 s;
+`0.078 s / 524 KB` cumple. No se precisan copias idénticas.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md). Se excluyen
+tiempos rivales inferiores a 0.015 s, sin elevarlos al suelo; sólo
+nuestro tiempo usa ese mínimo. Los empates comparten puesto. Java
+500 KB y Python 524 KB sólo comparan tiempo: Java por ranking
+ordinario, Python por referencia de grupo pequeño exacto.
 
-`1343_number_theory_optimized.java`: puesto de tiempo 1/37 y de memoria 2/37 en esta muestra comparable.
-
-Un asterisco indica una meta de rendimiento que se sabe incumplida según los [criterios comunes](../../RATING_CRITERIA.md). Todos los lenguajes usan los diez primeros o el 15% superior, con una comparación de referencia especial para muestras pequeñas. Por debajo de 1024 KB solo se compara el tiempo. Si una tabla completa no tiene rivales elegibles, una revisión explícita del algoritmo vinculada a las fuentes puede cerrar la evaluación sin asignar un puesto numérico; no se exige el primer puesto ni una mejora del 30%.
+Go carece de rivales elegibles aun tras fallback del mismo lenguaje:
+estado numérico desconocido, no fallo medido. La aprobación previa
+vinculada a fuentes/enunciado procede de revisión asistida por modelo
+con adjudicación manual individual de una primera respuesta inválida.
+Secciones y hashes no cambian, por lo que sigue aplicable; no se
+afirma revisión nueva ni primer puesto numérico.
 
 ## Soluciones
 
@@ -92,4 +104,4 @@ Un asterisco indica una meta de rendimiento que se sabe incumplida según los [c
 | [1343_number_theory_optimized.rs](1343_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(G log N) | AC | 0.046 s | 56 KB | 11314929 |
 | [1343_number_theory_optimized.java](1343_number_theory_optimized.java) | Java 1.8 | number_theory | O(G·log P) | AC | 0.093 s | 500 KB | 11325016 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Java anterior no cumple la meta numérica conocida. Go no tiene referencia numérica; su aprobación cualitativa vinculada anterior sigue aplicable.
