@@ -8,6 +8,8 @@ Problema original de Alexander Ipatov, del XIII Campeonato de los Urales de Prog
 
 ## Tarea
 
+Límite de tiempo: 1 segundo. Memoria: 64 MB.
+
 Una aerolínea vuela entre algunos pares de n aeropuertos, dados por una
 matriz simétrica de 0 y 1. La nueva red debe unir cualquier par de
 aeropuertos, quizá con escalas, y usar tan pocos vuelos como cualquier
@@ -17,13 +19,15 @@ a en uno nuevo y 0 en el resto.
 
 ## Entrada
 
-n (2 ≤ n ≤ 100), luego d y a (1 ≤ d, a ≤ 10⁶) y luego las n filas de
-la matriz.
+Primera línea: n (2 ≤ n ≤ 100); segunda: precio d de cancelar y a de añadir (1 ≤ d, a ≤ 10⁶). Siguen n filas de n dígitos sin espacios. Matriz simétrica con diagonal cero:1 indica vuelo no dirigido existente;0, ausente.
 
 ## Salida
 
-La suma mínima y luego el plan de n × n, simétrico. Se acepta cualquier
-plan óptimo.
+Imprimir coste mínimo y después n filas de n caracteres. Matriz simétrica: `d` solo cancela un vuelo existente, `a` solo añade uno ausente, `0` deja igual, incluida la diagonal. Cada par no ordenado se paga una vez aunque aparezca dos veces. La red final debe ser un árbol generador. Se acepta cualquier plan de coste mínimo.
+
+## Evaluación
+
+El manifiesto usa `judging: checker`: exactamente n+1 tokens, coste entero y n filas compactas. Comprueba longitud, alfabeto, diagonal cero, simetría, legalidad de cambios, pago único por par y grafo final conexo con n−1 aristas. Compara el coste con el primer entero de referencia; no recalcula independientemente el óptimo ni compara la matriz de referencia. Pruebas locales separadas enumeran todos los árboles etiquetados pequeños y recorren grafos mayores, aceptando planes óptimos distintos. Ejemplo propio; anterior conservado 09.
 
 ## Ejemplos
 
@@ -32,26 +36,22 @@ plan óptimo.
 Entrada:
 
 ```
-6
-2 3
-011000
-101000
-110000
-000011
-000101
-000110
+4
+5 2
+0110
+1010
+1100
+0000
 ```
 
 Salida:
 
 ```
 7
-0d0000
-d00000
-000a00
-00a0d0
-000d00
-000000
+000a
+00d0
+0d00
+a000
 ```
 
 ## Solución
@@ -67,7 +67,7 @@ Así que se construye un bosque generador con unión de conjuntos
 disjuntos: un vuelo antiguo entre dos árboles distintos se conserva y
 cualquier otro se cancela. Después se unen los c árboles con c − 1
 vuelos nuevos desde el aeropuerto 1 hasta un aeropuerto de cada otro
-árbol. La suma es d(m − n + c) + a(c − 1). `O(n²)`.
+árbol. La suma es d(m − n + c) + a(c − 1).
 
 Trampas:
 
@@ -77,10 +77,11 @@ Trampas:
   vuelo antiguo ya los habría unido;
 - las filas de la matriz se escriben sin espacios.
 
-Un comprobador acepta cualquier plan óptimo. Revisa la suma, la
-simetría, que d y a estén solo en vuelos existentes y ausentes, y que
-el resultado sea un árbol generador. Las respuestas coinciden con una
-implementación aceptada independiente en 800 grafos aleatorios.
+Escanear e imprimir las matrices requiere Θ(n²) operaciones; hay O(n²) búsquedas y como máximo n−1 uniones exitosas. Todas usan división de caminos por mitades, sin rangos ni tamaños. Cota amortizada general conservadora O(n² log n), sin atribuir la inversa de Ackermann de rangos más compresión. Con F saltos reales de padres, cota directa O(n²+F).
+
+Las versiones sencillas retienen matriz original, plan n×n y O(n) padres: O(n²) espacio auxiliar. C++ cadenas de bytes; Go cadenas/filas de bytes; Java matriz char, entrada completa en StringBuilder/tokenizador y salida StringBuilder; Python n² referencias más tokens y salida unida; Rust entrada completa que respalda filas prestadas, plan de bytes y String de salida. Con longitudes físicas I,B, las de entrada completa usan O(n²+I+B), no solo O(n) del DSU. Formato compacto: I,B=O(n²). C++/Go escriben filas con búfer.
+
+C++ optimizado lee por fila y conserva todo el plan: 100×101=10100 bytes, 100 padres enteros y 101 bytes de fila, más stdio. La inicialización global a cero aporta terminadores para `puts`, incluso n=100. Ahorra segunda matriz y cadenas dinámicas; no elimina el plan. Espacio generalizado O(n²); arreglos fijos constantes respecto al n real dentro del límite 100.
 
 ## Soluciones optimizadas
 
@@ -92,25 +93,14 @@ en lugar de `iostream` y `std::string`: {1709_dsu_optimized.cpp}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Son mediciones Accepted emparejadas de fuentes conservadas, no condición general de admisión del 30%. Rige [RATING_CRITERIA.md](../../RATING_CRITERIA.md); se conserva la versión sencilla distinta por claridad aunque la rápida use menos memoria. Igual tiempo mostrado no prueba igual coste computacional. IDs y pares intactos.
 
 - `1709_dsu_optimized.cpp`: reducción de tiempo +0.00%; reducción de
   memoria +71.30%; base: `1709_dsu.cpp`.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
-
-- [1709_dsu.go](1709_dsu.go).
-- [1709_dsu.java](1709_dsu.java).
-- [1709_dsu.py](1709_dsu.py).
-- [1709_dsu.rs](1709_dsu.rs).
+Las cinco familias cumplen con tablas guardadas y fuentes verificadas; una base apta no necesita copia. Ambas C++ y Java bajo 1024 KB solo tiempo, puestos 1/148 y 1/71. Go 1188 KB compara ambas métricas: 2 rivales exactos, segundo #9461419 (0.671 s /9108 KB), límites 0.77165 s /10474.20 KB; nuestro par 0.031 s /1188 KB cumple. CPython 6 rivales exactos, tercero #11016838 (0.093 s /1280 KB), límite temporal 0.109 s; nuestros 636 KB solo tiempo, 0.078 s cumple. Rust 1 rival exacto #11235639 (0.031 s /356 KB), límite 0.046 s; 0.015 s /288 KB cumple solo tiempo. La comparación pequeña reemplaza puestos. Se conservan ambas C++; un archivo basta en cada otro lenguaje.
 
 ## Soluciones
 
@@ -118,14 +108,14 @@ implementación para alcanzar el objetivo.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1709_dsu.cpp](1709_dsu.cpp) | G++ 13.2 x64 | dsu | O(n²) | AC | 0.015 s | 460 KB | 11304077 |
-| [1709_dsu.go](1709_dsu.go) | Go 1.14 x64 | dsu | O(n²) | AC | 0.031 s | 1188 KB | 11289190 |
-| [1709_dsu.java](1709_dsu.java) | Java 1.8 | dsu | O(n²) | AC | 0.093 s | 796 KB | 11289192 |
-| [1709_dsu.py](1709_dsu.py) | Python 3.12 x64 | dsu | O(n²) | AC | 0.078 s | 636 KB | 11304078 |
-| [1709_dsu.rs](1709_dsu.rs) | Rust 1.75 x64 | dsu | O(n²) | AC | 0.015 s | 288 KB | 11289193 |
+| [1709_dsu.cpp](1709_dsu.cpp) | G++ 13.2 x64 | dsu | O(n² log n) time; O(n²) space | AC | 0.015 s | 460 KB | 11304077 |
+| [1709_dsu.go](1709_dsu.go) | Go 1.14 x64 | dsu | O(n² log n) time; O(n²) space | AC | 0.031 s | 1188 KB | 11289190 |
+| [1709_dsu.java](1709_dsu.java) | Java 1.8 | dsu | O(n² log n) time; O(n²) space | AC | 0.093 s | 796 KB | 11289192 |
+| [1709_dsu.py](1709_dsu.py) | Python 3.12 x64 | dsu | O(n² log n) time; O(n²) space | AC | 0.078 s | 636 KB | 11304078 |
+| [1709_dsu.rs](1709_dsu.rs) | Rust 1.75 x64 | dsu | O(n² log n) time; O(n²) space | AC | 0.015 s | 288 KB | 11289193 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1709_dsu_optimized.cpp](1709_dsu_optimized.cpp) | G++ 13.2 x64 | dsu | O(n²) | AC | 0.015 s | 132 KB | 11305852 |
+| [1709_dsu_optimized.cpp](1709_dsu_optimized.cpp) | G++ 13.2 x64 | dsu | O(n² log n) time; O(n²) space | AC | 0.015 s | 132 KB | 11305852 |
