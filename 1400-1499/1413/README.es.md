@@ -71,7 +71,7 @@ Detalles a tener en cuenta:
 
 `1413_simulation_optimized.java`. Java conserva contadores enteros de direcciones del teclado y se detiene en el primer cero, leyendo bloques de 4096 bytes. Cada coordenada es straight+diagonal/sqrt(2). Representa el coeficiente por C/10^18, C=707106781186547524=floor(10^18/sqrt(2)), y emite dieciocho decimales con enteros. Dividir C en 707106781*10^9+186547524 mantiene los productos en long; floorDiv/floorMod conservan signo y préstamo cerca de cero. Hasta 10^6 movimientos, el error es menor que 1e-12 frente al límite 1e-10, sin conversión double. Es una constante matemática definida, no respuestas guardadas. Tiempo O(I) en bytes leídos y almacenamiento auxiliar fijo. Conserva la base corta de coma flotante.
 
-Accepted exacto Java 1.8 #11327528: 0.093 s / 376 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 3/49, memoria 1/49. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11307336 era 0.109 s / 936 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327528: 0.093 s / 376 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 3/49, memoria 1/49. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Tiempo 3/49 cumple el criterio común de sólo tiempo; la fila sin asterisco es correcta, sin meta separada de primer puesto en ambas métricas. El registro optimizado documentado antes #11307336 era 0.109 s / 936 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
 - `1413_simulation_optimized.java`: 0.093 s / 376 KB; base didáctica conservada `1413_simulation.java`: 0.093 s / 5804 KB.
 
@@ -90,10 +90,7 @@ pulsaciones en un vector: {1413_simulation_optimized.rs}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las reducciones siguientes son observaciones históricas emparejadas, no una regla de admisión por mejora del 30%. Se conservan los pares originales y las bases. Una reducción negativa significa mayor coste; la admisión actual sigue los criterios comunes.
 
 - `1413_simulation_optimized.go`: reducción de tiempo +0.00%; reducción
   de memoria +68.46%; base: `1413_simulation.go`.
@@ -107,6 +104,14 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 `1413_simulation_optimized.cpp`. Cuenta las teclas de dirección en bloques reutilizables de 8 KB y deja de contar en el primer cero. Conserva los nueve contadores y combina una vez las contribuciones enteras axiales y diagonales, con factor sqrt(1/2) para las diagonales. Tiempo O(n), espacio auxiliar O(1), sin guardar toda la entrada en una cadena.
 
 Frente a `1413_simulation.cpp`: tiempo 0.015 s → 0.015 s; memoria 1832 KB → 92 KB.
+
+## Notas por lenguaje
+
+Todas las fuentes usan O(1) contadores de dirección, pero difiere la entrada retenida por las bases: C++/Go/Rust conservan palabra o flujo completo, Python entrada completa y prefijo anterior al cero, con pico O(I). Java conserva una línea, O(línea más larga), potencialmente O(I). Las optimizadas usan bloques acotados reutilizables, Go/Rust/Java de 4 KiB y C++/Python de 8 KiB, con espacio auxiliar O(1); el recorrido es O(I) en bytes leídos. Algunas siguen leyendo tras cero sin contar teclas posteriores.
+
+Las bases flotantes combinan contadores enteros axiales/diagonales una vez y redondean; contar no elimina el error final de cálculo/salida. Java optimizada usa el coeficiente fijo documentado y dieciocho decimales; los demás lenguajes optimizados mantienen coordenadas flotantes. Precisión numérica y admisión de clasificación son afirmaciones distintas.
+
+Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB, excluyen rivales menores de 0.015 s y sólo aplican suelo a nuestro tiempo. Cumplen C++ optimizado tiempo 1/62 y Java 3/49; las bases C++/Java incumplen memoria 24/62 y 21/49. Go tiene un rival exacto: optimizado de 1008 KB cumple tiempo 0.031 s, base de 3196 KB incumple memoria 1113.20 KB. Python tiene diez rivales exactos: ambos cumplen tiempo de tercera referencia 0.19665 s; base de 3072 KB también cumple memoria 3252.20 KB y optimizada de 524 KB ignora memoria. Rust sin rivales actuales usa comparación alternativa con dos resultados antiguos elegibles y ambas versiones cumplen. Los pares históricos no son excepciones por mejora.
 
 ## Soluciones
 

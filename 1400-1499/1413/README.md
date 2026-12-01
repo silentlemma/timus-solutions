@@ -70,7 +70,7 @@ Pitfalls:
 
 `1413_simulation_optimized.java`. Java keeps integer counts of keypad directions and stops at the first zero, reading 4096-byte blocks. Each coordinate is straight+diagonal/sqrt(2). It represents the diagonal coefficient by C/10^18 with C=707106781186547524=floor(10^18/sqrt(2)), then emits eighteen fractional digits using integer arithmetic. Splitting C into 707106781*10^9+186547524 keeps products in long; floorDiv/floorMod preserve signs and borrows even near zero. With at most 10^6 moves, coefficient error contributes less than 1e-12, below the required 1e-10; no double conversion is used. The coefficient is a defined mathematical constant, not stored answers. Time O(I) for bytes read, fixed auxiliary storage. The short floating-point base remains.
 
-Exact-source Java 1.8 Accepted #11327528: 0.093 s / 376 KB. Saved 2026-11-20 compiler-cohort comparison: time 3/49, memory 1/49. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11307336 was 0.109 s / 936 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327528: 0.093 s / 376 KB. Saved 2026-11-20 compiler-cohort comparison: time 3/49, memory 1/49. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The time rank 3/49 passes the shared time-only criterion, so the unstarred row is correct; there is no separate first-place-in-both target. The previously documented optimized run #11307336 was 0.109 s / 936 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
 - `1413_simulation_optimized.java`: 0.093 s / 376 KB; retained teaching base `1413_simulation.java`: 0.093 s / 5804 KB.
 
@@ -89,10 +89,7 @@ instead of reading all the up to 10⁶ keys into a vector at once:
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The reductions below are historical paired observations, not a 30%-improvement admission rule. Keep each raw time/memory pair and the simple sources. Negative reduction means increased cost; current qualification follows the shared criteria.
 
 - `1413_simulation_optimized.go`: time reduction +0.00%; memory
   reduction +68.46%; base: `1413_simulation.go`.
@@ -106,6 +103,14 @@ asterisk concerns the rating target only.
 `1413_simulation_optimized.cpp`. Count direction keys in reusable 8 KB blocks and stop counting at the first zero. Keep the nine counters and combine integer axis and diagonal contributions only once; the diagonal scale is sqrt(1/2). Time is O(n), auxiliary space O(1); no full input string is retained.
 
 Compared with `1413_simulation.cpp`: time 0.015 s → 0.015 s; memory 1832 KB → 92 KB.
+
+## Language notes
+
+All sources use O(1) direction counters, but simple-source input storage differs: C++/Go/Rust retain a word or full byte stream, Python retains full input and its prefix before zero, so their peak storage is O(I). Java retains one line, using O(longest line), potentially O(I). Optimized sources use bounded reusable blocks (Go/Rust/Java 4 KiB, C++/Python 8 KiB), so auxiliary storage is O(1); the scan is O(I) in bytes read. Some versions continue reading after zero without counting it or later keys.
+
+Simple floating-point sources combine integer axis/diagonal counts once, then round; counting does not remove final arithmetic/output error. Optimized Java instead uses its documented fixed-point coefficient and eighteen decimal places; other optimized languages still use floating-point coordinates. Numeric precision and rating qualification are separate claims.
+
+The shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB, exclude rival times below 0.015 s and floor only our time. Cached optimized C++ time 1/62 and Java time 3/49 pass; simple C++/Java fail memory ranks 24/62 and 21/49. Go has one exact rival: optimized 1008 KB passes time limit 0.031 s, while simple 3196 KB fails memory limit 1113.20 KB. Python has ten exact rivals: both sources pass third-reference time limit 0.19665 s; simple 3072 KB also passes memory 3252.20 KB, while optimized 524 KB ignores memory. Rust has no current-compiler rival and uses two eligible older Rust results as same-language fallback; both versions pass. Historical pairs remain observations, not improvement exceptions.
 
 ## Solutions
 
