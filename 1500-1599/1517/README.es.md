@@ -65,7 +65,7 @@ legibles se conservan sin cambios.
 
 `1517_suffix_structures_optimized.py`. Conserva el autómata de sufijos, con una fila densa de 26 índices de transición de 32 bits por cada uno de hasta 2N+1 estados. Longitudes y enlaces usan arrays compactos. El clon copia su fila antes de redirigir enlaces. Evita buscar listas de aristas y diccionarios, reservando 26 entradas por estado. Recorre la segunda cadena con retrocesos por enlaces y devuelve una subcadena común máxima. O(26N+M) tiempo, O(26N) estado más las dos cadenas; conserva la base con diccionarios.
 
-Accepted exacto PyPy 3.10 #11326700: 0.234 s / 25000 KB. Comparación guardada 2026-11-20 de compiladores actuales: tiempo 1/32, memoria 9/32. Ambas métricas exigidas pasan diez primeros o 15% superior, redondeando el corte porcentual hacia arriba. El asterisco sigue la meta separada Python de primer puesto en ambas.
+Accepted exacto PyPy 3.10 #11326700: 0.234 s / 25000 KB. La comparación guardada de la familia actual da tiempo1/32y memoria9/32. Ambas métricas cumplen los diez primeros comunes de [los criterios actuales](../../RATING_CRITERIA.md), por lo que la fila correctamente no tiene asterisco. No existe otra meta Python de primer puesto. Son comparaciones guardadas y medidas emparejadas de esta fuente/runtime exactos, no puestos recién descargados.
 
 El envío optimizado documentado antes #11308173 (Python 3.12 x64) registró 1.312 s / 9736 KB. El actual PyPy 3.10 registra menor tiempo y mayor memoria. Son medidas emparejadas de ejecuciones distintas; la comparación incluye elección de intérprete y variabilidad del juez.
 

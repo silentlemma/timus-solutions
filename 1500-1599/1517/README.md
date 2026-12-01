@@ -66,7 +66,7 @@ All five readable implementations remain unchanged.
 
 `1517_suffix_structures_optimized.py`. Keep the suffix automaton, but allocate a dense row of 26 signed 32-bit transition indices for each of at most 2N+1 states. Lengths and suffix links are packed integer arrays. A clone copies its transition row before redirecting links. This removes linked-edge scans and Python dictionaries at the cost of reserving all 26 entries per state. Scan the second string with suffix-link fallback and return one longest common substring. For lengths N and M, time O(26N+M), state O(26N) plus the two input strings. The dictionary-based teaching source remains.
 
-Exact-source PyPy 3.10 Accepted #11326700: 0.234 s / 25000 KB. Saved current-compiler comparison, 2026-11-20: time rank 1/32, memory rank 9/32. Both required metrics pass the strict top-ten or top-15% rule, with percentage cutoffs rounded up. The asterisk tracks Python's separate first-place target in both metrics.
+Exact-source PyPy 3.10 Accepted #11326700: 0.234 s / 25000 KB. The saved current-family comparison gives time rank 1/32 and memory rank 9/32. Both metrics meet the shared top-ten route in [the current criteria](../../RATING_CRITERIA.md), so the row correctly has no asterisk. There is no separate Python first-place target. These are cached comparisons and paired measurements of this exact source/runtime, not newly fetched rankings.
 
 The previously documented optimized run #11308173 (Python 3.12 x64) recorded 1.312 s / 9736 KB. The current PyPy 3.10 run has lower recorded time and higher memory. These are separate paired judge measurements; interpreter choice and judge variability are part of the comparison.
 
