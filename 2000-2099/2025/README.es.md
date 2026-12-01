@@ -2,7 +2,7 @@
 
 [Timus 2025](https://acm.timus.ru/problem.aspx?space=1&num=2025) · dificultad 60 · math
 
-Problema original de Alexey Danilyuk, del Concurso Regional Escolar de Programación de los Urales 2014.
+Problema original de Alexey Danilyuk, del Concurso Regional de Programación por Equipos de los Urales 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -34,15 +34,15 @@ Las salidas se comparan token a token.
 
 ```
 3
-6 3
-5 5
-4 2
+7 3
+8 4
+9 9
 ```
 
 ```
-12
-10
-4
+16
+24
+36
 ```
 
 ## Solución
@@ -56,7 +56,7 @@ a uno de tamaño b ≤ a − 2 reduce la suma de cuadrados. Así, r = n mod k
 grupos tienen q + 1 objetos y los otros k − r tienen q = n div k, y la
 respuesta es (n² − (k − r)·q² − r·(q + 1)²) / 2. `O(1)` por prueba.
 
-Para n = 6, k = 3 los grupos son 2, 2, 2 y la respuesta es 12.
+Para n=7, k=3, tamaños 3,2,2 dan 3·2+3·2+2·2=16 parejas. Para n=8, k=4, cuatro grupos de dos dan 24. Nueve grupos unitarios dan todas las C(9,2)=36 parejas.
 
 Detalles a tener en cuenta:
 
@@ -65,15 +65,15 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`2025_math_optimized.java`. Java conserva la fórmula de grupos equilibrados. Sean q=N/K y r=N%K: r grupos tienen q+1 personas y K-r tienen q. Calcula en long (N*N-((K-r)*q*q+r*(q+1)*(q+1)))/2. Con N<=10000, el resultado no supera 49995000 y la conversión final a int es exacta. Búferes directos de entrada y salida de 128 bytes evitan BufferedInputStream, StringBuilder y cadenas por respuesta. Hasta diez respuestas ocupan como máximo 90 bytes; el emisor también vacía el búfer de forma segura si se llena. Tiempo O(T), aritmética O(1) por caso y espacio auxiliar O(1).
+`2025_math_optimized.java`. Java conserva la fórmula de grupos equilibrados. Sean q=N/K y r=N%K: r grupos tienen q+1 personas y K-r tienen q. Calcula en long (N*N-((K-r)*q*q+r*(q+1)*(q+1)))/2. Con N<=10000, el resultado no supera 49995000 y la conversión final a int es exacta. Búferes directos de entrada y salida de 128 bytes reemplazan Scanner y StringBuilder de la versión sencilla con análisis numérico y salida directos. Hasta diez respuestas ocupan como máximo 90 bytes; el emisor también vacía el búfer de forma segura si se llena. Tiempo O(T), aritmética O(1) por caso y espacio auxiliar O(1).
 
-Accepted exacto Java 1.8 #11327424: 0.093 s / 344 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/650, memoria 4/650. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11302162 era 0.14 s / 372 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327424: 0.093 s / 344 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/650, memoria 4/650. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Cumple la meta compartida de solo tiempo, por lo que esta fila Java no lleva asterisco; no hay requisito separado de primer puesto. El registro optimizado documentado antes #11302162 era 0.14 s / 372 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
 - `2025_math_optimized.java`: 0.093 s / 344 KB; base didáctica conservada `2025_math.java`: 0.125 s / 1628 KB.
 
-`2025_math_optimized.cpp`. Conserva la fórmula de suma de cuadrados de grupos equilibrados con long long exacto. Sustituye scanf por entrada recargable de 256 bytes y un byte centinela; lee completos los números que cruzan recargas. Reúne respuestas en un búfer fijo de 128 bytes y escribe una vez, sin printf por caso. Como máximo diez respuestas de hasta 49995000 ocupan 90 bytes. Aritmética O(1) por caso, O(T) total y espacio auxiliar fijo; conserva la versión matemática simple.
+`2025_math_optimized.cpp`. Conserva la fórmula de suma de cuadrados de grupos equilibrados con long long exacto. Sustituye std::cin de la versión sencilla por entrada recargable de 256 bytes y un byte centinela; lee completos los números que cruzan recargas. Reúne respuestas en un búfer fijo de 128 bytes y escribe una vez, en vez de std::cout por caso. Como máximo diez respuestas de hasta 49995000 ocupan 90 bytes. Aritmética O(1) por caso, O(T) total y espacio auxiliar fijo; conserva la versión matemática simple.
 
-Accepted exacto G++ 13.2 x64 #11327412: 0.015 s / 76 KB. La clasificación pública completa descargada el 2026-11-21 contiene 3066 filas. Excluido nuestro autor y elegidos compiladores C/C++ actuales, el tiempo ocupa 1/463 y la memoria 2/463; empates comparten puesto y tiempos inferiores a 0.015 s usan ese mínimo. Ambas metas de diez primeros pasan, sin asterisco; bajo 1024 KB la admisión estricta permite tiempo solo. El registro optimizado anterior #11303661 era 0.031 s / 128 KB; la base C++ conservada #11292869 es 0.031 s / 444 KB. Son pares independientes, sin mezclar mínimos. No fue necesario reenviar.
+Accepted exacto G++ 13.2 x64 #11327412: 0.015 s / 76 KB. La antigua clasificación de 3066 filas descargada el 2026-11-21 informó tiempo 1/463 y memoria 2/463; se conserva como comparación histórica fechada. La auditoría actual en caché tiene 458 filas rivales elegibles en compiladores C/C++ actuales y puestos 1/459 y 2/459. La política compartida excluye rivales más rápidos que 0.015 s antes de contar o seleccionar grupos de compiladores; solo aplica el mínimo a nuestro tiempo inferior. Empates comparten puesto. Nuestros 76 KB eximen memoria, de modo que solo tiempo cumple diez primeros/15% superior y no hay estrella. El antiguo optimizado #11303661 (0.031 s / 128 KB) y el sencillo conservado #11292869 (0.031 s / 444 KB) son pares independientes, sin mínimos mezclados. Corregir documentación no requiere reenviar.
 
 ### Nuevas versiones aceptadas
 
@@ -87,7 +87,7 @@ Accepted #11328621 (Go 1.14 x64): **0.015 s / 980 KB**. Comparación archivada: 
 
 Ningún lenguaje necesita nada especial.
 
-Restar del total las parejas del mismo grupo. Contar por separado las parejas adicionales de los grupos mayores. El envío aceptado 11324249 tardó 0.140 s y usó 224 KB. La versión sencilla tardó 0.078 s y usó 448 KB. El tiempo registrado es mayor que el de la versión sencilla.
+Python queda cubierto por el sencillo CPython 3.12 #11292879 (0.078 s / 448 KB), tiempo 8/219 y memoria exenta. El distinto PyPy 3.10 #11324249 (0.140 s / 224 KB) resta parejas internas mediante k·q·(q−1)/2+r·q; su tiempo guardado 206/219 incumple diez primeros y el límite del 15% superior, 33, por lo que conserva su estrella. Son ejecuciones separadas en intérpretes distintos, no una prueba controlada de que la transformación matemática sea más lenta.
 
 ## Soluciones
 

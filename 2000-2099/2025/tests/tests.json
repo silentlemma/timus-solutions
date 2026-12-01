@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2025_math.cpp",
   "cases": [
-    { "name": "001", "note": "exact official sample", "example": true },
+    { "name": "001", "note": "own three-case example: remainder groups3,2,2; equal groups2,2,2,2; nine singletons", "example": true },
     { "name": "002", "note": "minimum input with two singleton groups and one contributing pair" },
     { "name": "003", "note": "even and odd object counts with the minimum number of groups" },
     { "name": "004", "note": "every legal group count for two or three objects" },
@@ -33,7 +33,7 @@
     { "name": "029", "note": "almost singleton grouping of 752 objects mixed with groups as large as 31" },
     { "name": "030", "note": "a remainder of 46 after splitting 8005 objects into 2653 groups" },
     { "name": "031", "note": "near-singleton cases mixed with an uneven split into groups of forty or forty-one" },
-    { "name": "032", "note": "sample partitions followed by maximum-size and odd-size boundary checks" },
+    { "name": "032", "note": "own remainder/equal/singleton examples followed by unchanged maximum-size and odd-size boundary checks" },
     { "name": "033", "note": "maximum object count around divisor boundaries and the halfway group threshold" },
     { "name": "gen_all_singletons", "generator": "20255000 all_singletons", "note": "repeated maximum-size singleton partitions attaining the largest possible pair count" },
     { "name": "gen_two_equal_groups", "generator": "20255001 two_equal_groups", "note": "ten identical maximum-size inputs split into two equal halves" },

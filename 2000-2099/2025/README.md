@@ -2,7 +2,7 @@
 
 [Timus 2025](https://acm.timus.ru/problem.aspx?space=1&num=2025) · difficulty 60 · math
 
-Original problem by Alexey Danilyuk, from the Ural Regional School Programming Contest 2014.
+Original problem by Alexey Danilyuk, from the Ural Regional Team Programming Contest 2014.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -33,15 +33,15 @@ Outputs are compared token by token.
 
 ```
 3
-6 3
-5 5
-4 2
+7 3
+8 4
+9 9
 ```
 
 ```
-12
-10
-4
+16
+24
+36
 ```
 
 ## Solution
@@ -56,7 +56,7 @@ r = n mod k groups get q + 1 objects and the other k − r get
 q = n div k, and the answer is (n² − (k − r)·q² − r·(q + 1)²) / 2.
 `O(1)` per test.
 
-For n = 6, k = 3 the groups are 2, 2, 2 and the answer is 12.
+For n=7, k=3, group sizes 3,2,2 give 3·2+3·2+2·2=16 pairs. For n=8, k=4, four size-2 groups give 24 pairs. Nine singleton groups give all C(9,2)=36 pairs.
 
 Pitfalls:
 
@@ -65,15 +65,15 @@ Pitfalls:
 
 ## Optimized solutions
 
-`2025_math_optimized.java`. Java keeps the balanced-group formula. Let q=N/K and r=N%K; r groups have q+1 people and K-r have q. The answer is (N*N-((K-r)*q*q+r*(q+1)*(q+1)))/2, computed in long. With N<=10000 it is at most 49995000, so the final int conversion is exact. Raw 128-byte input/output buffers avoid BufferedInputStream, StringBuilder and per-answer strings. At most ten answers use at most 90 bytes; the output helper also flushes safely if full. Time O(T), auxiliary space O(1), with O(1) arithmetic per test.
+`2025_math_optimized.java`. Java keeps the balanced-group formula. Let q=N/K and r=N%K; r groups have q+1 people and K-r have q. The answer is (N*N-((K-r)*q*q+r*(q+1)*(q+1)))/2, computed in long. With N<=10000 it is at most 49995000, so the final int conversion is exact. Raw 128-byte input/output buffers replace the simple source's Scanner and StringBuilder with direct numeric parsing and output. At most ten answers use at most 90 bytes; the output helper also flushes safely if full. Time O(T), auxiliary space O(1), with O(1) arithmetic per test.
 
-Exact-source Java 1.8 Accepted #11327424: 0.093 s / 344 KB. Saved 2026-11-20 compiler-cohort comparison: time 4/650, memory 4/650. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11302162 was 0.14 s / 372 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327424: 0.093 s / 344 KB. Saved 2026-11-20 compiler-cohort comparison: time 4/650, memory 4/650. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The shared time-only target is met, so this Java row has no asterisk; there is no separate first-place requirement. The previously documented optimized run #11302162 was 0.14 s / 372 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
 - `2025_math_optimized.java`: 0.093 s / 344 KB; retained teaching base `2025_math.java`: 0.125 s / 1628 KB.
 
-`2025_math_optimized.cpp`. Keep the balanced-group sum-of-squares formula with exact long long arithmetic. Replace scanf with a 256-byte refillable input buffer plus a sentinel byte; tokens crossing a refill are still read fully. Collect answers in a fixed 128-byte output buffer and write once instead of calling printf for every test. At most ten answers are needed, each at most 49995000, so at most 90 output bytes fit. O(1) arithmetic per test, O(T) total and fixed auxiliary storage. The simple mathematical version remains unchanged.
+`2025_math_optimized.cpp`. Keep the balanced-group sum-of-squares formula with exact long long arithmetic. Replace the simple version's std::cin with a 256-byte refillable input buffer plus a sentinel byte; tokens crossing a refill are still read fully. Collect answers in a fixed 128-byte output buffer and write once instead of writing each answer through std::cout. At most ten answers are needed, each at most 49995000, so at most 90 output bytes fit. O(1) arithmetic per test, O(T) total and fixed auxiliary storage. The simple mathematical version remains unchanged.
 
-Exact-source G++ 13.2 x64 Accepted #11327412: 0.015 s / 76 KB. The complete public rating downloaded on 2026-11-21 contains 3066 rows. After excluding our author and selecting current C/C++ compilers, time rank is 1/463 and memory rank 2/463; equal measurements share a rank and times below 0.015 s use the 0.015 s floor. Both top-ten targets pass, so no asterisk. With memory below 1024 KB, strict admission also permits time only. The prior optimized run #11303661 was 0.031 s / 128 KB; the retained simple C++ run #11292869 is 0.031 s / 444 KB. These are separate paired measurements, not mixed minima. No repeat submission was needed.
+Exact-source G++ 13.2 x64 Accepted #11327412 is 0.015 s / 76 KB. The earlier 3066-row leaderboard downloaded on 2026-11-21 reported time rank 1/463 and memory rank 2/463; retain that dated comparison as historical evidence. The current cached audit has 458 eligible rival rows on current C/C++ compilers and reports 1/459 and 2/459. Under the shared policy, exclude rival submissions faster than 0.015 s before counting or selecting compiler cohorts; floor only our own faster time. Ties share rank. Our 76 KB excludes memory, so time alone qualifies under the shared top-ten/top-15% rule and this row has no star. The prior optimized run #11303661 (0.031 s / 128 KB) and retained simple #11292869 (0.031 s / 444 KB) are separate paired measurements, not mixed minima. This documentation correction needs no repeated submission.
 
 ### Accepted source update
 
@@ -87,7 +87,7 @@ Accepted #11328621 (Go 1.14 x64): **0.015 s / 980 KB**. Archived comparison: `20
 
 No language needs anything special.
 
-Subtract the within-group pairs from the total. Count the extra pairs contributed by the larger groups separately. Accepted submission 11324249 took 0.140 s and used 224 KB. The simple version took 0.078 s and used 448 KB. The recorded runtime is higher than for the simple version.
+Python’s fast set is covered by the simple CPython 3.12 source #11292879 (0.078 s / 448 KB), time rank 8/219 with memory waived. The distinct PyPy 3.10 source #11324249 (0.140 s / 224 KB) subtracts within-group pairs using k·q·(q−1)/2+r·q; its saved time rank 206/219 misses top ten and the top-15% limit 33, so its existing star remains. These are separate runs on different interpreters, not a controlled proof that the mathematical rewrite is slower.
 
 ## Solutions
 
