@@ -15,12 +15,15 @@ of q routes print the visited vertex closest to the root. The limits are
 
 ## Input
 
-n, 1 ≤ n ≤ 2 · 10⁵, the n − 1 edges, then q, 0 ≤ q ≤ 10⁶, and the
-routes L ≤ R.
+The first line contains integer n,1 ≤ n ≤ 200000. Vertices are numbered 1..n; the root is 1. The next n-1 lines contain road endpoints u,v with 1 ≤ u,v ≤ n and u≠v; roads form an undirected tree, so every pair has exactly one path. Then integer q,0 ≤ q ≤ 1000000, and q route lines L,R with 1 ≤ L ≤ R ≤ n. Output answers in the ORIGINAL query order. For q=0 there are no answer lines.
 
 ## Output
 
 The answer for each route, one per line.
+
+## Checking
+
+Local judging is exact: run_tests.same compares COMPLETE actual and expected texts after rstrip(). Only whole-output trailing whitespace is ignored. Leading whitespace, internal spaces, wrong answer order, missing lines or extra answers remain significant. Print q integer vertex IDs, one per line; when q=0 output is empty (trailing whitespace alone is ignored). No floating tolerance.
 
 ## Examples
 
@@ -29,17 +32,19 @@ The answer for each route, one per line.
 Input:
 
 ```
-7
-1 2
-1 3
-2 4
-2 5
+9
+1 8
+8 2
 2 6
-3 7
+6 4
+2 5
+1 3
+3 9
+9 7
 3
 4 6
-3 4
-5 7
+2 3
+6 7
 ```
 
 Output:
@@ -55,17 +60,20 @@ Output:
 Input:
 
 ```
-7
-1 3
-3 5
-5 6
-7 5
-1 4
+10
+1 2
+2 3
 2 4
-3
-4 5
+1 5
 5 6
 6 7
+5 8
+8 9
+8 10
+3
+3 6
+6 9
+7 10
 ```
 
 Output:
@@ -96,8 +104,9 @@ sparse table, in O(1) each. L = R is answered by L itself.
 The search is iterative, since the tree can be a path of 2 · 10⁵
 vertices. The total time is O(n log n + q).
 
-In the first example the route 4 → 5 → 6 stays below vertex 2, and the
-routes 3 → 4 and 5 → 6 → 7 go through the root.
+In the own first example,4→5→6 stays in the subtree of 2, while 2→3 and 6→7 pass through root 1: answers 2,1,1. In the own second,3..6 crosses the root. Routes 6..9 and 7..10 join the two branches below 5, so both answer 5 even though 5 is outside those label intervals.
+
+Let H=1+floor(log 2(n)), I input bytes and Z output bytes. The sparse-table implementations take O(I+Z+n*H+q) time and O(n*H) graph/DFS/RMQ storage; singleton n=1 and q=0 are included. C++/Java base and optimized Go/Python stream queries and bounded output, so total auxiliary space stays O(n*H), independent of q. Simple Go and Rust read the whole input first: O(I+n*H) space. Simple Python retains split input tokens through its lazy map plus q output references and the joined answer text: O(I+n*H+q+Z) space. Canonical bounded tokens give O(n*H+q) for these retained-input/output versions. The distinct C++ segment-tree teaching source takes O(I+Z+(n+q)*H) time and O(n*H) space. Early q=0 skips DFS/RMQ in base C++/Python and both optimized ports; simple Go/Java/Rust still preprocess, without changing the upper bound. No implementation recursively traverses the tree.
 
 The teaching C++ version finds depths and parents by breadth-first search. It builds a table of ancestors at distances 1, 2, 4, and so on. To find LCA(i, i + 1), first lift the deeper vertex to the same depth. If they meet, that vertex is the LCA. Otherwise lift both with the largest jumps that keep them distinct, then take their parent. Put each adjacent pair’s LCA in a segment tree ordered by depth. The query [L, R] takes the minimum over pairs starting at L through R − 1. If L = R, the answer is L. The time is O((n + q) log(n + 1)) and space is O(n log(n + 1)).
 
@@ -107,7 +116,13 @@ Go and CPython retain the original iterative adjacent-city Tarjan/DSU preprocess
 
 The accepted Python 3.12 x64 run takes 2.984 s versus 2.875 s for the base and uses 19 348 KB versus 222288 KB.
 
-The accepted base implementations [2109_trees_dp.cpp](2109_trees_dp.cpp), [2109_trees_dp.java](2109_trees_dp.java), [2109_trees_dp.rs](2109_trees_dp.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Shared [rating criteria](../../RATING_CRITERIA.md): ordinary top 10 OR top 15%, ties share a rank and the percent cutoff rounds up. With 1–10 EXACT-compiler rivals, reference 1/2/3 plus 15% and at least one timer tick REPLACES ranks. Our memory<1024 KB waives memory; otherwise both metrics must pass. Every row here is≥1024 KB, so BOTH apply. Exclude our author and foreign times below 0.015 s BEFORE cohort selection; floor only our own faster times. No separate first-place goal,30%-improvement rule or ID/date cutoff. Preserve all meaningful teaching sources and paired measurements, including slower distinct versions.
+
+Current coverage: C++ sparse base time 8/50 and memory 2/50 passes BOTH top 10; its segment-tree teaching variant time 16/50 and memory 3/50 fails time and remains for clarity. Java has 8 EXACT 1.8 rivals: THIRD#7213549 at 2.230 s/112172 KB gives caps 2.5645 s/128997.80 KB; our 0.437 s/17600 KB passes BOTH via this override, not ordinary ranks. Rust has 1 EXACT 1.75 rival:#11117463 at 1.593 s/73292 KB gives caps 1.83195 s/84285.80 KB; our 0.359 s/77192 KB passes BOTH, so its stale simple-row star is removed. Go and Python have ZERO foreign rivals even after all-version fallback: numerical rankings are UNKNOWN. Individual source-bound algorithm reviews cover optimized Go and SIMPLE Python respectively, against the unchanged Accepted C++ sparse base. Existing optimized Go/Python markers remain as unknown-ranking annotations, not measured failures; the other Python variant does not inherit the simple source approval. No duplicate optimized files are needed for qualifying bases.
+
+## Language notes
+
+C++ base uses bounded 65536-byte input/output buffers. Java streams through BufferedInputStream plus an explicit 65536-byte input buffer, then BufferedOutputStream. Simple Go/Rust retain complete input; Python base also caches each preorder answer string, accumulates output references and finally joins them. Optimized Go uses uint 32 graph/table values, int 32 events,65536-byte input/output and bits.Len. Optimized Python uses array("I") and array("i"),65536-byte chunks with an unfinished-token carry and 8192-answer batches; canonical tokens have at most 7 digits and each answer at most 6 digits+newline. Array widths are checked on the pinned runtime. Temporary graph/DFS structures leave the optimized prepare functions before RMQ building, a logical lifetime statement rather than a promise about Go GC timing. At n=200000 the shrinking sparse rows contain 3337857 entries,13351428 bytes at 4 bytes each. Edge indices≤399998, event magnitudes≤200000 and stored RMQ positions≤199999 (1-based seen markers≤200000) fit the chosen 32-bit types; output≤7000000 bytes. EOF after the final number and partial input/output chunks are supported for valid streams.
 
 ## Solutions
 
@@ -115,18 +130,18 @@ The accepted base implementations [2109_trees_dp.cpp](2109_trees_dp.cpp), [2109_
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2109_trees_dp.cpp](2109_trees_dp.cpp) | G++ 13.2 x64 | trees, dp | O(n log n + q) | AC | 0.406 s | 26432 KB | 11294864 |
-| [2109_trees_dp.go](2109_trees_dp.go) | Go 1.14 x64 | trees, dp | O(n log n + q) | AC | 0.296 s | 98064 KB | 11294866 |
-| [2109_trees_dp.java](2109_trees_dp.java) | Java 1.8 | trees, dp | O(n log n + q) | AC | 0.437 s | 17600 KB | 11328341 |
-| [2109_trees_dp.py](2109_trees_dp.py) | Python 3.12 x64 | trees, dp | O(n log n + q) | AC | 2.875 s | 222288 KB | 11294869 |
-| [2109_trees_dp.rs](2109_trees_dp.rs) \* | Rust 1.75 x64 | trees, dp | O(n log n + q) | AC | 0.359 s | 77192 KB | 11294872 |
-| [2109_trees_segment_tree.cpp](2109_trees_segment_tree.cpp) | G++ 13.2 x64 | trees, segment_tree | O((n + q) log(n + 1)) | AC | 0.953 s | 29604 KB | 11315899 |
+| [2109_trees_dp.cpp](2109_trees_dp.cpp) | G++ 13.2 x64 | trees, dp | O(I+Z+n*H+q) time; O(n*H) space | AC | 0.406 s | 26432 KB | 11294864 |
+| [2109_trees_dp.go](2109_trees_dp.go) | Go 1.14 x64 | trees, dp | O(I+Z+n*H+q) time; O(I+n*H) space | AC | 0.296 s | 98064 KB | 11294866 |
+| [2109_trees_dp.java](2109_trees_dp.java) | Java 1.8 | trees, dp | O(I+Z+n*H+q) time; O(n*H) space | AC | 0.437 s | 17600 KB | 11328341 |
+| [2109_trees_dp.py](2109_trees_dp.py) | Python 3.12 x64 | trees, dp | O(I+Z+n*H+q) time; O(I+n*H+q+Z) space | AC | 2.875 s | 222288 KB | 11294869 |
+| [2109_trees_dp.rs](2109_trees_dp.rs) | Rust 1.75 x64 | trees, dp | O(I+Z+n*H+q) time; O(I+n*H) space | AC | 0.359 s | 77192 KB | 11294872 |
+| [2109_trees_segment_tree.cpp](2109_trees_segment_tree.cpp) | G++ 13.2 x64 | trees, segment_tree | O(I+Z+(n+q)*H) time; O(n*H) space | AC | 0.953 s | 29604 KB | 11315899 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2109_trees_dp_optimized.go](2109_trees_dp_optimized.go) \* | Go 1.14 x64 | trees, dp | O(n log n + q) | AC | 0.25 s | 21888 KB | 11315683 |
-| [2109_trees_dp_optimized.py](2109_trees_dp_optimized.py) \* | Python 3.12 x64 | trees, dp | O(n log n + q) | AC | 2.984 s | 19348 KB | 11315684 |
+| [2109_trees_dp_optimized.go](2109_trees_dp_optimized.go) \* | Go 1.14 x64 | trees, dp | O(I+Z+n*H+q) time; O(n*H) space | AC | 0.25 s | 21888 KB | 11315683 |
+| [2109_trees_dp_optimized.py](2109_trees_dp_optimized.py) \* | Python 3.12 x64 | trees, dp | O(I+Z+n*H+q) time; O(n*H) space | AC | 2.984 s | 19348 KB | 11315684 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Go/Python have no eligible foreign rivals, so numerical rankings are unknown. Their existing optimized markers are retained; individual qualitative approvals cover optimized Go and simple Python, not a measured ranking failure.
