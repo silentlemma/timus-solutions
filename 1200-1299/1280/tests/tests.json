@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1280_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a correct plan" },
-    { "name": "02", "example": true, "note": "a plan that breaks three rules" },
+    { "name": "01", "example": true, "note": "own example: a correct plan with interchangeable first subjects" },
+    { "name": "02", "example": true, "note": "own example: a plan that breaks exactly three rules" },
     { "name": "03", "note": "one subject, no rules" },
     { "name": "04", "note": "a rule from a subject to itself" },
     { "name": "05", "note": "rules in a cycle: no plan can be right" },
