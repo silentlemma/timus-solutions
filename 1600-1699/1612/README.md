@@ -35,8 +35,7 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-of course, tram is the best transport
-in the world!
+tram? tramway, tram!
 ```
 
 Output:
@@ -50,9 +49,8 @@ Tram driver
 Input:
 
 ```
-yes, yekaterinburg trams are the
-best trams in the world, but
-i like my trolleybus too.
+trolleybus-tram
+trams trolleybus.
 ```
 
 Output:
@@ -66,9 +64,8 @@ Trolleybus driver
 Input:
 
 ```
-read forum.tr.ru every day!
-you can learn much about tram 
-drivers and trolleybus drivers.
+tram:trolleybus
+tramway trolleybuses!
 ```
 
 Output:
@@ -86,8 +83,7 @@ implementation on generated messages.
 
 Pitfalls:
 
-- only whole words count: `trams`, `tramway` or the `tr` in
-  `forum.tr.ru` are not the word `tram` (examples 2 and 3);
+- only whole target words count: `trams`, `tramway` and `trolleybuses` are near misses in examples 2 and 3;
 - marks also separate words, so `tram-tram` holds two trams and
   `tram,trolleybus` one of each (tests 06 and 07);
 - equal counts, zero included, mean a bus driver.
@@ -102,20 +98,17 @@ The optimized C++ solution collects a word in a fixed `char` array of
 11 bytes instead of a `std::string`: only words of at most 10 letters,
 the length of `trolleybus`, can match, so letters after the tenth are
 only counted, not stored. It tests letters with a range check instead of
-`islower`: {1612_strings_optimized.cpp}.
+`islower`: [1612_strings_optimized.cpp](1612_strings_optimized.cpp).
 
 The optimized Java solution reads the bytes from a 4 KB buffer instead
 of collecting the whole message in a `StringBuilder` and splitting it
 with a regular expression. For the current word it only keeps its length
 and whether it is still a prefix of `tram` and of `trolleybus`, so no
-word is ever stored: {1612_strings_optimized.java}.
+word is ever stored: [1612_strings_optimized.java](1612_strings_optimized.java).
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The following C++ and Java reductions are historical paired observations against their listed bases, not a universal admission rule. All current optimized files have exact-source Accepted. Python #11328576 instead measures 0.078 s / 732 KB against base #11288253 at 0.093 s / 444 KB: time falls by about 16.13%, while memory increases by about 64.86%. It does not achieve a 30% reduction in either metric. It qualifies under the shared time-ranking rule because its memory is below 1024 KB. A reduction percentage or one noisy timing tick is not a portable speed guarantee. Base sources are retained.
 
 - `1612_strings_optimized.cpp`: time reduction +0.00%; memory reduction
   +56.41%; base: `1612_strings.cpp`.
@@ -133,13 +126,13 @@ Accepted #11328576 (Python 3.12 x64): **0.078 s / 732 KB**. Archived comparison:
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
+Let I be the number of ASCII input bytes (n in the O(n) table rows), L the longest word and W the number of words. Every version takes O(I) time, including finalizing the last word at EOF. Teaching C++ streams the input but retains one growing std::string: O(L) auxiliary storage and capacity up to the longest word, even after clear(). Optimized C++ stores at most ten letters in an 11-byte array and tracks the full length, so its auxiliary storage is O(1), even for a 10000-letter nonmatching word.
 
-- [1612_strings.go](1612_strings.go).
-- [1612_strings.rs](1612_strings.rs).
+Teaching Go keeps all input plus its string conversion and FieldsFunc slice of W substrings, O(I+W) space. Teaching Java retains StringBuilder, the copied String and regex split results, O(I+W) space. Teaching Python stores the regex findall word list, O(I+W); its optimized translation version still reads the whole input and allocates a translated byte string and split word list, also O(I+W), plus the 256-byte table. Byte translation and os._exit change constants/shutdown, not this space bound. Rust keeps the complete input String, O(I), but its split iterator borrows slices without a collected token vector, using O(1) scan state.
+
+Optimized Go uses 256-byte input and 64-byte output buffers plus two prefix flags and a length counter; optimized Java uses a 4096-byte input buffer with the same recognition state. Both have O(1) auxiliary storage. Only exact ASCII words match; longer words remain nonmatches, separators reset recognition, and EOF completes a word without a final newline. The new buffer-edge tests exercise 256/4096-byte boundaries.
+
+The archived 2026-10-31 note recorded Go/Rust base coverage. In the current cached audit C++, Go, Python and Rust bases qualify; Java uses its optimized stream implementation, and every optimized row qualifies. Apply the shared [rating criteria](../../RATING_CRITERIA.md), excluding memory when it is strictly below 1024 KB; teaching Go at 1124 KB still compares both metrics. No separate 30% admission rule is used. All sources, meaningful comments and paired compiler/Accepted/time/memory metadata are unchanged.
 
 ## Solutions
 
