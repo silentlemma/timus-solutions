@@ -2,7 +2,7 @@
 
 [Timus 1786](https://acm.timus.ru/problem.aspx?space=1&num=1786) · dificultad 110 · strings
 
-Problema original de Olga Soboleva, del Concurso Regional Escolar de Programación de los Urales 2010.
+Problema original de Olga Soboleva, del Concurso Regional por Equipos de Programación de los Urales 2010.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -11,6 +11,8 @@ Problema original de Olga Soboleva, del Concurso Regional Escolar de Programaci�
 Hay que cambiar un texto de letras latinas para que contenga la palabra
 "Sandro". Sustituir una letra por otra del mismo caso cuesta 5 monedas,
 y cambiar el caso de una letra también cuesta 5. Hallar el menor coste.
+
+Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
 
 ## Entrada
 
@@ -22,7 +24,7 @@ El menor número de monedas.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan exactamente los tokens de salida; los espacios entre tokens no son significativos.
+Se exige exactamente un token entero no negativo en escritura canónica. Se ignoran espacios; valores erróneos, otra escritura, fracciones y tokens extra o ausentes fallan. La respuesta es única, múltiplo de 5 entre 0 y 60, sin tolerancia numérica.
 
 ## Ejemplos
 
@@ -31,85 +33,40 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-MyNameIsAlexander
+xxsAndrqxx
 ```
 
 Salida:
 
 ```
-20
+15
 ```
 
 ## Solución
 
-Se prueban todas las posiciones para las seis letras del nombre. Una
-letra cuesta 5 si su caso es incorrecto y 5 más si es otra letra, así
-que una letra incorrecta en ambos sentidos cuesta 10. Se suman los seis
-costes en cada posición y se toma la menor suma. El recorrido tarda
-`O(n)`, pero Python copia el sufijo `text[start:]` en cada posición,
-por lo que esa implementación tarda `O(n^2)`. Todas las implementaciones
-usan `O(n)` memoria contando la entrada; la longitud máxima es solo 200.
+Para cada inicio entre 0 y n−6, convertir sus seis letras independientemente en Sandro. Cada posición cuesta 5 por otra letra ignorando el caso y otros 5 por caso distinto. Cada operación conserva la otra propiedad, por lo que las tarifas son necesarias y suficientes. Las posiciones son independientes: sumar en cada ventana y minimizar entre todas es óptimo. Cada suma es como máximo 60, con hasta 195 ventanas (1170 comparaciones).
 
-En el ejemplo la mejor posición es "xander": la x necesita otra letra y
-mayúscula, 10, mientras que e → r y r → o cuestan 5 cada una, 20 en
-total.
+Las bases C++/Go/Java/Rust tardan O(n) y retienen O(n) texto. Python base copia además text[start:] en cada inicio: Θ(n²) caracteres copiados en total, pero O(n) espacio vivo máximo, no O(n²). El coste existe aunque zip consuma solo seis caracteres. El estado de trabajo aparte del texto es O(1); leer toda la entrada en Python/Rust añade O(I) bytes físicos si se cuenta por separado el relleno de espacios.
 
-Trampas:
+C++ optimizado usa un arreglo fijo de 201 bytes, O(1) espacio auxiliar bajo el límite de 200 letras. Java optimizado aún retiene StringBuilder, O(n). Python optimizado traduce el texto con seis tablas de 256 bytes en seis flujos alineados de costes: O(n) tiempo y O(n) espacio de texto/flujos más tablas constantes. Rust optimizado retiene solo un anillo de seis bytes y un temporal decimal fijo: O(n) tiempo y O(1) espacio auxiliar más búferes de C. Por tanto, atribuir O(n) espacio a todas las implementaciones resulta impreciso.
 
-- una letra incorrecta con el caso incorrecto paga las dos tarifas;
-- en el test 03, `sANDRO`, las seis letras tienen el caso incorrecto y cuestan 30;
-- el nombre puede empezar en la primera letra o acabar en la última.
-
-Las respuestas de Python coinciden con un oráculo independiente basado
-en el grafo de operaciones permitidas en 2.000 textos cortos aleatorios,
-592 casos dirigidos, los 8 tests guardados y 64 casos generados.
+En el ejemplo propio la mejor ventana es sAndrq: s→S y A→a cuestan 5 cada una, q→o otros 5, total 15. sANDRO cuesta 30 y zZZZZZ el máximo 60. Las pruebas cubren ventanas inicial/final, longitud máxima y ambas tarifas. Un oráculo independiente de caminos mínimos en el grafo de operaciones de 52 letras verifica cambios individuales y textos completos sin asumir la fórmula.
 
 ## Soluciones optimizadas
 
-`1786_strings_optimized.py`. Mantiene coste de cambiar letra ASCII y caso a Sandro. Crea tabla de 256 bytes por posición, traduce texto en seis flujos alineados de costes y suma columnas. Elimina copias repetidas text[start:], cuadráticas en caracteres copiados, y llamadas Python por letra. Para seis letras fijas, O(L) tiempo y O(L) espacio de flujos, no constante. Esta variante no fuerza salida del intérprete. Se admite por clasificación de su propio Accepted aun sin mejora medida del 30%.
+Se conservan las cinco fuentes docentes y comentarios sustantivos. C++ optimizado usa scanf("%200s") acotado, arreglo de 201 bytes y comparaciones ASCII con 'Z' y desplazamiento 'a'−'A'. Accepted #11304276 es 0.015 s / 120 KB frente a #11304047, 0.015 s / 380 KB (68.42% menos memoria). Java usa las mismas comprobaciones ASCII y lee bytes de System.in conservando StringBuilder: #11304277, 0.078 s / 392 KB, frente a #11304048, 0.109 s / 1576 KB (28.44% menos tiempo, 75.13% menos memoria).
 
-Frente a `1786_strings.py`: tiempo 0.109 s → 0.078 s; memoria 408 KB → 400 KB.
+Python crea una tabla de 256 bytes por posición objetivo. En letras ASCII legales, bit32 distingue el caso y OR32 lo normaliza; los costes son 0,5,10. Traducir texto y cortar offset..offset+windows alinea un coste por posición; sumar columnas cubre las n−5 ventanas. #11325470 es 0.078 s / 400 KB frente a #11304049, 0.109 s / 408 KB; no fuerza salida del intérprete.
 
-La solución optimizada en C++ lee el texto con `scanf` en un búfer de
-201 bytes, suficiente para 200 letras y el cero final, en lugar de
-`std::cin` y `std::string`, y como el texto solo tiene letras latinas,
-distingue la caja comparando con `'Z'` y pasa una letra a minúscula
-sumando `'a' − 'A'` en lugar de llamar a `isupper` y `tolower`:
-{1786_strings_optimized.cpp}.
-
-La solución optimizada en Java lee el texto carácter a carácter
-directamente desde `System.in` en lugar de crear un `Scanner`, y como el
-texto solo tiene letras latinas, distingue la caja comparando con `'Z'`
-y pasa una letra a minúscula sumando `'a' − 'A'` en lugar de llamar a
-`Character.isUpperCase` y `Character.toLowerCase`:
-{1786_strings_optimized.java}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y cumple un criterio de clasificación
-o de mejora de recursos. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1786_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +68.42%; base: `1786_strings.cpp`.
-
-- `1786_strings_optimized.java`: reducción de tiempo +28.44%; reducción
-  de memoria +75.13%; base: `1786_strings.java`.
-
-`1786_strings_optimized.rs`. Guarda solo las seis últimas letras en un anillo. En cada ventana completa suma los costes independientes de cambiar mayúsculas/minúsculas y de cambiar la letra ignorando el caso para formar Sandro. Seis comparaciones por posición dan O(N) tiempo y O(1) espacio auxiliar, sin retener el texto ni crear segmentos. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a `1786_strings.rs`: tiempo 0.031 s → 0.062 s; memoria 216 KB → 64 KB.
+Rust lee mediante getchar de C y conserva las últimas seis letras en anillo. Tras incrementar size, (size+offset)%6 apunta a la más antigua y sus sucesoras. Cada ventana completa hace seis comprobaciones. putchar de C y un temporal decimal fijo de 20 bytes emiten la respuesta; retornar normalmente desde la entrada C vacía la salida del entorno. #11325109 es 0.062 s / 64 KB frente a #11289809, 0.031 s / 216 KB: más lento con menos memoria. Son pares distintos, no una ejecución combinada ni admisión por porcentaje de reducción.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Aplicar los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior en toda familia, solo tiempo bajo1024 KB; con1–10 rivales exactos, referencia escasa y mayor límite relativo/de un tick. Excluir tiempos ajenos inferiores a0.015 s. Primer puesto y reducción30% no son condiciones independientes.
 
-`1786_strings_optimized.py`: puesto de tiempo 2/32 y de memoria 7/32 en esta muestra comparable.
+Caché C++:87 rivales, ambas versiones tiempo1/88 pasan. Java:83, optimizada1/84 pasa, base docente falla tiempo19/84 y memoria47/84. Python:31 rivales actuales de familia(15 CPython,16 PyPy), optimizada2/32 pasa, base20/32 no; ambas bajo1024 KB ignoran memoria. Go tiene TRES rivales exactos: tercera referencia #9181619,0.031 s / 1012 KB, permite0.046 s / 1163.80 KB. Su única fuente legible0.031 s / 1088 KB pasa AMBAS, aunque memoria4/4.
 
-`1786_strings_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rust no tiene rival actual, pero ampliar al mismo lenguaje aporta una fuente Rust1.25. Ambas versiones actuales están en tiempo2/2 y pasan por puesto en esa ampliación, ignorando memoria bajo1024 KB. La referencia escasa del compilador exacto no se aplica a esta ampliación de versión antigua. Por tanto la admisión Rust es numérica, no desconocida ni por ahorro de memoria; no requiere excepción manual o duplicado de base. Los puestos son observaciones en caché y no cambian los pares Accepted.
 
 ## Soluciones
 

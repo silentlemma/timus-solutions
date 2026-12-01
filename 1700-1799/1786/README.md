@@ -2,7 +2,7 @@
 
 [Timus 1786](https://acm.timus.ru/problem.aspx?space=1&num=1786) · difficulty 110 · strings
 
-Original problem by Olga Soboleva, from the Ural Regional School Programming Contest 2010.
+Original problem by Olga Soboleva, from the Ural Regional Team Programming Contest 2010.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -12,6 +12,8 @@ A text of Latin letters must be changed so that it contains the word
 "Sandro". Replacing a letter by another letter of the same case costs
 5 coins, and so does changing the case of a letter. Find the smallest
 cost.
+
+Time limit: 1.0 second. Memory limit: 64 MB.
 
 ## Input
 
@@ -23,7 +25,7 @@ The smallest number of coins.
 
 ## Checking
 
-Repository tests compare the output tokens exactly; whitespace between tokens is insignificant.
+Exactly one canonical nonnegative integer token is required. Whitespace is ignored; wrong values, alternative spelling, fractions and extra/missing tokens fail. The answer is unique, a multiple of 5 between 0 and 60; no numerical tolerance applies.
 
 ## Examples
 
@@ -32,84 +34,40 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-MyNameIsAlexander
+xxsAndrqxx
 ```
 
 Output:
 
 ```
-20
+15
 ```
 
 ## Solution
 
-Try every place for the six letters of the name. A letter costs 5 if
-its case is wrong and 5 more if it is the wrong letter, so a letter
-that is wrong in both ways costs 10. Sum the six costs at each place
-and take the smallest sum. The scan takes `O(n)` time, but Python copies
-the suffix `text[start:]` at each place, so that implementation takes
-`O(n^2)` time. All implementations use `O(n)` memory including the input;
-the maximum input length is only 200.
+For each start from 0 through n−6, independently convert its six letters into Sandro. Each position costs 5 for a different letter ignoring case and another 5 for a different case. Either operation preserves the other property, so these fees are necessary and sufficient. Operations on different positions are independent; summing within a window and taking the minimum over every window is therefore optimal. Each sum is at most 60, and there are at most 195 windows (1170 character comparisons).
 
-In the example the best place is "xander": x needs a new letter and an
-uppercase, 10, while e → r and r → o cost 5 each, 20 in all.
+The C++/Go/Java/Rust bases take O(n) time and retain O(n) text. Python base additionally copies text[start:] at every start, so its total copied characters are Θ(n²), although peak live space remains O(n), not O(n²). This is an implementation cost even though zip consumes only six characters. All bases use O(1) working state beyond their retained text; Python/Rust whole-input reading adds O(I) physical input storage if padding is counted separately.
 
-Pitfalls:
+Optimized C++ uses a fixed 201-byte array and O(1) auxiliary storage under the stated 200-letter bound. Optimized Java still retains a StringBuilder, O(n) space. Optimized Python translates the text with six 256-byte tables into six aligned cost streams: O(n) time and O(n) retained cost/input space plus constant tables. Rust optimized retains just a six-byte ring and fixed decimal scratch, O(n) time and O(1) auxiliary space plus C runtime buffers. Thus a blanket O(n)-space claim for every implementation is misleading.
 
-- a wrong letter of the wrong case costs both fees;
-- test 03, `sANDRO`, has all six cases wrong, so it costs 30;
-- the name may start at the very first or end at the very last letter.
-
-The Python answers agree with an independent operation-graph oracle on
-2,000 random small texts, 592 directed cases, all 8 stored tests and 64
-generated cases.
+In our example the best window is sAndrq: s→S and A→a each cost 5, q→o costs 5, total 15. The text sANDRO costs 30; zZZZZZ costs the maximum 60. Tests cover first/last possible windows, maximum length and both letter/case fees. An independent shortest-path oracle on the 52-letter operation graph verifies individual edits before checking complete texts; it does not assume the fee formula.
 
 ## Optimized solutions
 
-`1786_strings_optimized.py`. Keep the cost of changing each ASCII letter and its case to the six letters of Sandro. Build one 256-byte translation table per target position and translate the whole text into six aligned cost streams; then sum each six-cost column. This removes repeated text[start:] suffix copies, which made the simple implementation quadratic in copied characters, as well as per-letter Python cost calls. Time becomes O(L) for the fixed six-letter target, with O(L) cost-stream storage; memory is not constant. There is no forced interpreter exit in this variant. Ranking admits the own Accepted result even without a 30% measurement gain.
+All five teaching sources and substantive comments remain. Optimized C++ uses bounded scanf("%200s") and the fixed 201-byte array; ASCII-only case checks use comparison with 'Z' and an offset of 'a'−'A'. Accepted #11304276 is 0.015 s / 120 KB versus base #11304047 at 0.015 s / 380 KB (68.42% less memory). Java uses the same ASCII cost checks and reads bytes directly from System.in, retaining its StringBuilder: #11304277 is 0.078 s / 392 KB versus #11304048 at 0.109 s / 1576 KB (28.44% less time, 75.13% less memory).
 
-Compared with `1786_strings.py`: time 0.109 s → 0.078 s; memory 408 KB → 400 KB.
+Python creates one 256-byte lookup table per target position. For legal ASCII letters, bit32 distinguishes case and OR32 normalizes case; table values are 0,5,10. Translating the text then slicing offset..offset+windows aligns exactly one cost from each target position. Summing columns covers all n−5 windows. #11325470 is 0.078 s / 400 KB versus base #11304049 at 0.109 s / 408 KB; no forced interpreter exit is used.
 
-The optimized C++ solution reads the text with `scanf` into a buffer of
-201 bytes, enough for 200 letters and the terminating zero, instead of
-`std::cin` and `std::string`, and since the text has only Latin letters
-it tells the case by comparing with `'Z'` and lowers a letter by adding
-`'a' − 'A'` instead of calling `isupper` and `tolower`:
-{1786_strings_optimized.cpp}.
-
-The optimized Java solution reads the text character by character
-straight from `System.in` instead of creating a `Scanner`, and since the
-text has only Latin letters it tells the case by comparing with `'Z'`
-and lowers a letter by adding `'a' − 'A'` instead of calling
-`Character.isUpperCase` and `Character.toLowerCase`:
-{1786_strings_optimized.java}.
-
-### Measured gains
-
-Each optimized version has Accepted and meets a ranking or resource-improvement
-admission criterion. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1786_strings_optimized.cpp`: time reduction +0.00%; memory reduction
-  +68.42%; base: `1786_strings.cpp`.
-
-- `1786_strings_optimized.java`: time reduction +28.44%; memory
-  reduction +75.13%; base: `1786_strings.java`.
-
-`1786_strings_optimized.rs`. Keep only the last six letters in a ring. For each complete window, sum the independent costs of changing case and changing the letter ignoring case to match Sandro. Six comparisons per position give O(N) time and O(1) auxiliary space without retaining the text or allocating slices. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
-
-Compared with `1786_strings.rs`: time 0.031 s → 0.062 s; memory 216 KB → 64 KB.
+Rust reads through C getchar and retains the last six letters in a ring. After size increments, (size+offset)%6 points to the oldest letter then its successors. Each complete window gets six independent cost checks. C putchar and a fixed 20-byte decimal scratch emit the answer; returning normally from the C entry flushes runtime output. #11325109 is 0.062 s / 64 KB versus base #11289809 at 0.031 s / 216 KB: slower, with less memory. These are paired measurements, not a combined run or an admission based on percentage reduction.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Apply the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in all families, time alone below 1024 KB; for 1–10 exact-compiler foreign entries, use the prescribed sparse reference and the larger relative/one-tick time allowance. Exclude foreign times below 0.015 s. First place and 30% resource reductions are not separate admission conditions.
 
-`1786_strings_optimized.py`: time place 2/32, memory place 7/32 in this comparable sample.
+Cached C++ has 87 peers: both versions time 1/88 pass. Java has 83: optimized time 1/84 passes, while the teaching base fails time 19/84 and memory 47/84. Python has 31 current-family peers (15 CPython,16 PyPy): optimized time 2/32 passes, base time20/32 does not; both use less than1024 KB, so memory is ignored. Go has THREE exact peers: the third reference #9181619 at 0.031 s / 1012 KB gives limits 0.046 s / 1163.80 KB. Its single readable source 0.031 s / 1088 KB passes BOTH, despite memory rank4/4.
 
-`1786_strings_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has no current-compiler foreign entry, but the same-language fallback contains one Rust1.25 result. Both current sources have time rank2/2 and pass the rank rule in this fallback, with memory ignored below1024 KB. The sparse exact-compiler reference rule does not apply to that older-compiler fallback. Rust admission is therefore numeric, not unknown or based on memory reduction; no manual exception or duplicate base is needed. All ranks are cached observations and leave the actual Accepted pairs unchanged.
 
 ## Solutions
 
