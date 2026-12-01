@@ -99,10 +99,7 @@ matrix to the power `n − 4`, computed by repeated squaring with at most
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The following percentages describe observed Accepted runs of the named source/compiler pairs. They are not a separate 30% admission rule. Negative reduction means increased cost. Meaningful simple and distinct optimized sources remain available under the shared rating policy.
 
 - `1586_dp_optimized.cpp`: time reduction +0.00%; memory reduction
   +47.06%; base: `1586_dp.cpp`.
@@ -118,11 +115,9 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1586_dp_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Compare each candidate with eligible other-author submissions: all submissions of our author are excluded from the rival cohort, regardless of source, date or ID. Apply exact-compiler selection and the documented same-language fallback before choosing a sparse reference. Candidate times below 0.015 s are floored, while rival times below 0.015 s are excluded; these are different operations. The former 18 November 2026 note about absent Rust comparisons and improvement-based admission is historical. Current cached numeric comparison admits both exact Rust sources by time alone (240 KB and 52 KB); no first-place-plus-memory or 30% alternative is needed. C++ and Go retain qualifying bases as well as distinct optimized implementations; Java uses its optimized DP and Python its matrix version. The table pairs and descriptive reductions above keep their own source/runtime identities.
 
 ## Solutions
 

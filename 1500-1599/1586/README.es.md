@@ -102,10 +102,7 @@ para `n ≤ 10000`, dan la respuesta, `O(16³ log n)` en total:
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Los porcentajes describen Accepted observados de cada fuente/compilador, sin una admisión independiente del 30%. Reducción negativa significa mayor coste. Se conservan sencillos y optimizados distintos bajo la política común.
 
 - `1586_dp_optimized.cpp`: reducción de tiempo +0.00%; reducción de
   memoria +47.06%; base: `1586_dp.cpp`.
@@ -121,11 +118,9 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1586_dp_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Cada candidato se compara con envíos elegibles de otros autores; todos los nuestros quedan fuera de rivales, sin importar fuente, fecha o ID. Se elige compilador exacto y fallback documentado del mismo lenguaje antes de referencia dispersa. El tiempo propio menor de 0.015 s se eleva; el rival menor de 0.015 s se excluye: operaciones distintas. La nota del 18 de noviembre de 2026 sobre ausencia de comparación Rust y admisión por mejora es histórica. Ahora la comparación numérica guardada admite ambos Rust exactos solo por tiempo (240 KB y 52 KB), sin primer puesto doble ni alternativa del 30%. C++ y Go conservan bases que cumplen e implementaciones optimizadas distintas; Java usa DP optimizado y Python matriz. Los pares y porcentajes descriptivos conservan su identidad fuente/runtime.
 
 ## Soluciones
 
