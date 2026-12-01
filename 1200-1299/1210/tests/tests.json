@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1210_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three levels, the best route earns a credit" },
+    { "name": "01", "example": true, "note": "own three-level map with unreachable negative branch and four complete routes" },
     { "name": "02", "note": "one level, one planet, the dearest link" },
     { "name": "03", "note": "one level with a choice, the most generous spirit" },
     { "name": "big1", "generator": "1 29 30 100 1", "note": "every link present between levels of varying widths" },

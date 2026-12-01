@@ -33,24 +33,24 @@
 
 ```
 3
-2
-1 15 0
-1 5 0
-*
 3
-1 -5 2 10 0
+1 8 0
 1 3 0
-2 40 0
+0
 *
 2
-1 1 2 5 3 -5 0
-2 -19 3 -20 0
+1 -4 2 7 0
+3 -100 0
+*
+2
+1 2 2 -30000 0
+1 -9 0
 ```
 
 输出：
 
 ```
--1
+-5
 ```
 
 ## 解法
@@ -58,7 +58,9 @@
 地图是分层的，每条通道都上升一层，所以没有环，负花费也无妨：到某颗行星的最便宜
 路线，就是到某颗连向它的行星的最便宜路线再加上这条通道。为当前层的每颗行星记录
 最小花费，家为 0，再根据下一层块中列出的入边算出下一层的花费。答案是第 `N` 层的
-最小花费。`L` 为通道数时为 `O(L)`。
+最小花费。
+
+令 `P` 为第 1..N 层的行星总数，`L` 为通道数，`W ≤ 30` 为最大层宽。即使没有入边，也需初始化并访问行星，因此有界整数 token 模型下时间为 `O(N + P + L)`。读取 I 字节输入还需 `O(I)` 字节处理。仅保存两层代价，DP 辅助空间 `O(W)`，不存整个图。基础 Python 保留切分后的全部输入，基础 Rust 保留输入 String，额外空间 `O(I)`。基础 Java 还保留当前行，其读取器额外用 `O(H + B)`，H 为最长行长度，B 为库缓冲大小。基础 C++/Go 使用有界缓冲和当前 token。优化 C++/Java/Rust 增加 4096 字节输入缓冲；优化 Python 保留块、拆分 token 和一个未完 token，空间 `O(B + T)`，B 为块大小，T 为最长 token，合法数值下均有界。
 
 注意事项：
 
@@ -93,9 +95,9 @@
 
 ### 实测改进
 
-每个优化版本均已获 Accepted，且相对同语言的基础版本，时间或内存至少降低 30%。基础源代码均保留。负的降低比例表示开销增加。星号只表示尚未达到排名目标。
+以下是表中成对 Accepted 测量的历史差异，并非单独准入规则或不同运行间的保证。基础源码保留。负的降低比例表示开销增加。C++ 比例使用原始 0.031 s 到 0.001 s；排名比较的时间下限不改写原始记录。
 
-- `1210_dp_optimized.cpp`: 时间降低 +51.61%; 内存降低 +65.62%; 基础版本: `1210_dp.cpp`.
+- `1210_dp_optimized.cpp`: 时间降低 +96.77%; 内存降低 +65.62%; 基础版本: `1210_dp.cpp`.
 
 - `1210_dp_optimized.java`: 时间降低 +22.14%; 内存降低 +92.73%; 基础版本: `1210_dp.java`.
 
@@ -105,11 +107,13 @@
 
 ## 各语言说明
 
-在 2026-10-31 的排名快照中，下列基础实现已达到时间和内存目标。保留现有基础解法文件；这些语言无需额外实现即可满足排名目标。
+精确源码缓存及统一[排名标准](../../RATING_CRITERIA.md)确认优化 C++/Java/Python、基础 Go 和两份 Rust 达标。基础 C++/Java/Python 作为不标星教学版保留。Go 的 1220 KB 需按精确编译器参照比较两项指标。达标优化版和两份 Rust 均低于 1024 KB，只要求时间；Rust 无精确编译器对手，回退同语言全部版本。没有独立第一名或改进 30% 准入。
 
-- [1210_dp.go](1210_dp.go).
+基础 C++/Go/Java 和两份 Python 显式丢弃字面 token `*`。基础 Rust 从保存的 String 中过滤这些 token 后惰性解析整数。优化 C++/Java/Rust 则从字节扫描带符号数，跳过包括 `*` 在内的非数值分隔符；优化 Rust 不过滤 token 流。
 
-- Python 和 Rust 从输入流中滤掉 `*`；其他语言在读数函数中跳过它们。
+## 检查
+
+`tests/tests.json` 使用 `tokens`：比较唯一整数，忽略空白和换行；多出或缺少 token 均失败。自制样例包含带诱人负边的不可达分支。其他测试覆盖代价边界、零代价平局、死路、乱序入边及最大层数。
 
 ## 解答
 
@@ -117,17 +121,17 @@
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1210_dp.cpp](1210_dp.cpp) | G++ 13.2 x64 | dp | O(L) | AC | 0.031 s | 384 KB | 11283629 |
-| [1210_dp.go](1210_dp.go) | Go 1.14 x64 | dp | O(L) | AC | 0.031 s | 1220 KB | 11283633 |
-| [1210_dp.java](1210_dp.java) | Java 1.8 | dp | O(L) | AC | 0.140 s | 5668 KB | 11283635 |
-| [1210_dp.py](1210_dp.py) | Python 3.12 x64 | dp | O(L) | AC | 0.125 s | 3276 KB | 11283634 |
-| [1210_dp.rs](1210_dp.rs) | Rust 1.75 x64 | dp | O(L) | AC | 0.046 s | 732 KB | 11283636 |
+| [1210_dp.cpp](1210_dp.cpp) | G++ 13.2 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.031 s | 384 KB | 11283629 |
+| [1210_dp.go](1210_dp.go) | Go 1.14 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.031 s | 1220 KB | 11283633 |
+| [1210_dp.java](1210_dp.java) | Java 1.8 | dp | O(N + P + L) time; see storage analysis | AC | 0.140 s | 5668 KB | 11283635 |
+| [1210_dp.py](1210_dp.py) | Python 3.12 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.125 s | 3276 KB | 11283634 |
+| [1210_dp.rs](1210_dp.rs) | Rust 1.75 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.046 s | 732 KB | 11283636 |
 
 ### 优化版本
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1210_dp_optimized.cpp](1210_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(L) | AC | 0.001 s | 132 KB | 11307238 |
-| [1210_dp_optimized.java](1210_dp_optimized.java) | Java 1.8 | dp | O(L) | AC | 0.109 s | 412 KB | 11307239 |
-| [1210_dp_optimized.py](1210_dp_optimized.py) | Python 3.12 x64 | dp | O(L) | AC | 0.093 s | 552 KB | 11307241 |
-| [1210_dp_optimized.rs](1210_dp_optimized.rs) | Rust 1.75 x64 | dp | O(L) | AC | 0.046 s | 184 KB | 11307240 |
+| [1210_dp_optimized.cpp](1210_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.001 s | 132 KB | 11307238 |
+| [1210_dp_optimized.java](1210_dp_optimized.java) | Java 1.8 | dp | O(N + P + L) time; see storage analysis | AC | 0.109 s | 412 KB | 11307239 |
+| [1210_dp_optimized.py](1210_dp_optimized.py) | Python 3.12 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.093 s | 552 KB | 11307241 |
+| [1210_dp_optimized.rs](1210_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.046 s | 184 KB | 11307240 |

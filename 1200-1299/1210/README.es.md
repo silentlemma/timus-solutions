@@ -37,24 +37,24 @@ Entrada:
 
 ```
 3
-2
-1 15 0
-1 5 0
-*
 3
-1 -5 2 10 0
+1 8 0
 1 3 0
-2 40 0
+0
 *
 2
-1 1 2 5 3 -5 0
-2 -19 3 -20 0
+1 -4 2 7 0
+3 -100 0
+*
+2
+1 2 2 -30000 0
+1 -9 0
 ```
 
 Salida:
 
 ```
--1
+-5
 ```
 
 ## Solución
@@ -65,7 +65,9 @@ el más barato a uno de los planetas que llevan a él más ese paso. Se
 guarda el menor coste de cada planeta del nivel actual, empezando con 0
 para la casa, y se construyen los costes del nivel siguiente a partir de
 los pasos de entrada listados en su bloque. La respuesta es el menor
-coste del nivel `N`. `O(L)` para `L` pasos.
+coste del nivel `N`.
+
+Sean `P` el total de planetas en niveles 1..N, `L` el número de enlaces y `W ≤ 30` la anchura máxima. Inicializar y visitar un planeta sin enlaces entrantes también cuesta: tiempo `O(N + P + L)` con tokens enteros acotados. Leer I bytes añade `O(I)` procesamiento de bytes. Solo se guardan costes de dos niveles, `O(W)` espacio auxiliar DP; no se almacena el grafo. Python sencillo retiene los tokens de toda la entrada y Rust sencillo su String, añadiendo `O(I)` espacio. Java sencillo también retiene la línea actual: su lector añade `O(H + B)` para longitud máxima de línea H y búfer de biblioteca B. C++/Go sencillos usan búferes acotados y tokens actuales. C++/Java/Rust optimizados añaden un búfer de entrada de 4096 bytes; Python optimizado guarda bloques, tokens separados y uno incompleto, `O(B + T)` para bloque B y token máximo T, acotados para números válidos.
 
 Detalles a tener en cuenta:
 
@@ -114,12 +116,9 @@ como mucho 32 768 en valor absoluto: {1210_dp_optimized.rs}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Son diferencias históricas entre mediciones Accepted emparejadas de las tablas, no una regla separada de admisión ni garantía entre ejecuciones. Se conservan las fuentes sencillas. Reducción negativa indica mayor coste. El porcentaje C++ usa el par original de 0.031 s a 0.001 s; el mínimo temporal de comparación no reescribe las mediciones registradas.
 
-- `1210_dp_optimized.cpp`: reducción de tiempo +51.61%; reducción de
+- `1210_dp_optimized.cpp`: reducción de tiempo +96.77%; reducción de
   memoria +65.62%; base: `1210_dp.cpp`.
 
 - `1210_dp_optimized.java`: reducción de tiempo +22.14%; reducción de
@@ -133,15 +132,13 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
+La caché de fuentes exactos y los [criterios compartidos](../../RATING_CRITERIA.md) confirman C++/Java/Python optimizados, Go sencillo y ambos Rust. C++/Java/Python sencillos quedan didácticos sin estrella. Go con 1220 KB exige tiempo y memoria frente a la referencia de compilador exacto. Las versiones optimizadas que cumplen y ambos Rust están bajo 1024 KB y solo exigen tiempo; Rust recurre al grupo del mismo lenguaje porque no tiene rivales de compilador exacto. No hay admisión separada por primer puesto o mejora del 30%.
 
-- [1210_dp.go](1210_dp.go).
+C++/Go/Java sencillos y ambos Python descartan explícitamente tokens literales `*`. Rust sencillo los filtra antes del análisis entero perezoso de su String retenido. C++/Java/Rust optimizados leen números con signo desde bytes y saltan separadores no numéricos, incluido `*`; Rust optimizado no filtra un flujo de tokens.
 
-- Python y Rust filtran los `*` del flujo de entrada; los demás lenguajes
-  los saltan en su lector de números.
+## Evaluación
+
+`tests/tests.json` usa `tokens`: compara el único entero ignorando espacios y saltos de línea; fallan tokens extra o ausentes. El ejemplo propio incluye una rama inalcanzable con enlaces negativos tentadores. Los demás casos cubren extremos de costes, empates de cero, callejones sin salida, enlaces desordenados y máximo de niveles.
 
 ## Soluciones
 
@@ -149,17 +146,17 @@ implementación para alcanzar el objetivo.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1210_dp.cpp](1210_dp.cpp) | G++ 13.2 x64 | dp | O(L) | AC | 0.031 s | 384 KB | 11283629 |
-| [1210_dp.go](1210_dp.go) | Go 1.14 x64 | dp | O(L) | AC | 0.031 s | 1220 KB | 11283633 |
-| [1210_dp.java](1210_dp.java) | Java 1.8 | dp | O(L) | AC | 0.140 s | 5668 KB | 11283635 |
-| [1210_dp.py](1210_dp.py) | Python 3.12 x64 | dp | O(L) | AC | 0.125 s | 3276 KB | 11283634 |
-| [1210_dp.rs](1210_dp.rs) | Rust 1.75 x64 | dp | O(L) | AC | 0.046 s | 732 KB | 11283636 |
+| [1210_dp.cpp](1210_dp.cpp) | G++ 13.2 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.031 s | 384 KB | 11283629 |
+| [1210_dp.go](1210_dp.go) | Go 1.14 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.031 s | 1220 KB | 11283633 |
+| [1210_dp.java](1210_dp.java) | Java 1.8 | dp | O(N + P + L) time; see storage analysis | AC | 0.140 s | 5668 KB | 11283635 |
+| [1210_dp.py](1210_dp.py) | Python 3.12 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.125 s | 3276 KB | 11283634 |
+| [1210_dp.rs](1210_dp.rs) | Rust 1.75 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.046 s | 732 KB | 11283636 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1210_dp_optimized.cpp](1210_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(L) | AC | 0.001 s | 132 KB | 11307238 |
-| [1210_dp_optimized.java](1210_dp_optimized.java) | Java 1.8 | dp | O(L) | AC | 0.109 s | 412 KB | 11307239 |
-| [1210_dp_optimized.py](1210_dp_optimized.py) | Python 3.12 x64 | dp | O(L) | AC | 0.093 s | 552 KB | 11307241 |
-| [1210_dp_optimized.rs](1210_dp_optimized.rs) | Rust 1.75 x64 | dp | O(L) | AC | 0.046 s | 184 KB | 11307240 |
+| [1210_dp_optimized.cpp](1210_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.001 s | 132 KB | 11307238 |
+| [1210_dp_optimized.java](1210_dp_optimized.java) | Java 1.8 | dp | O(N + P + L) time; see storage analysis | AC | 0.109 s | 412 KB | 11307239 |
+| [1210_dp_optimized.py](1210_dp_optimized.py) | Python 3.12 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.093 s | 552 KB | 11307241 |
+| [1210_dp_optimized.rs](1210_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.046 s | 184 KB | 11307240 |
