@@ -17,7 +17,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y `M`.
+Dos enteros positivos, en este orden: filas `1 ≤ N ≤ 2³¹ − 1` y columnas `1 ≤ M ≤ 2³¹ − 1`.
 
 ## Salida
 
@@ -34,13 +34,13 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-3 5
+5 2
 ```
 
 Salida:
 
 ```
-4
+3
 ```
 
 ## Actualización de envíos aceptados
@@ -71,29 +71,23 @@ pruebas.
 
 ## Soluciones optimizadas
 
-`1224_math_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327019 mide 0.062 s / 660 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 3/296, memoria 291/296. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11324840, 0.125 s / 196 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+El comprobante exacto CPython 3.12 actual de `1224_math_optimized.py` es #11327019 de 0.062 s / 660 KB. Puestos guardados 2026-11-20: tiempo 3/296, memoria 291/296. Cumple solo tiempo bajo 1024 KB sin meta separada ni estrella. Python sencillo actual #11330226 registra 0.078 s / 352 KB: el optimizado seleccionado usa menos tiempo y más memoria. PyPy 3.10 anterior #11324840 de 0.125 s / 196 KB es un par histórico distinto; no se combina su memoria con tiempo CPython ni se presenta como comprobante seleccionado actual.
 
 La solución optimizada en Java lee la entrada en bloques de 1 KB y
 analiza los dos números a mano en lugar de usar `Scanner`: 348 KB en
 lugar de 1564 KB, con el mismo tiempo.
 
-`1224_math_optimized.py`. Conserva la fórmula de giros: 2*(N-1) si N<=M, y 2*M-1 en otro caso. Incluye una fila o columna sin simulación. La respuesta puede superar 32 bits con signo, así que Rust usa i64 y Python enteros exactos. Aritmética acotada y espacio O(1). Lee las dos dimensiones de tokens de bytes crudos; no introduce otro algoritmo de espiral. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
+`1224_math_optimized.py` mantiene fórmula de giros, aritmética entera acotada y entrada de tokens byte. Vacía stdout antes de os._exit(0), sin nuevo algoritmo ni garantía portátil de aceleración al terminar. El PyPy histórico reducía memoria frente a la base anterior; el CPython seleccionado actual usa más que la base actual. Ambos Python retienen bytes/tokens de toda la entrada de dos dimensiones: espacio O(I) para I bytes, aparte del estado aritmético O(1).
 
-Frente a `1224_math.py`: tiempo 0.078 s → 0.125 s; memoria 372 KB → 196 KB.
+Comparación histórica: base Python anterior 0.078 s / 372 KB frente a PyPy optimizado 0.125 s / 196 KB. Son mediciones anteriores de fuente/runtime, no el par CPython sencillo/optimizado actual de tablas.
 
 `1224_math_optimized.rs`. Conserva la fórmula de giros: 2*(N-1) si N<=M, y 2*M-1 en otro caso. Incluye una fila o columna sin simulación. La respuesta puede superar 32 bits con signo, así que Rust usa i64 y Python enteros exactos. Aritmética acotada y espacio O(1). Guarda solo las dos dimensiones y la respuesta en vez del String de entrada y el vector. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
-Frente a `1224_math.rs`: tiempo 0.031 s → 0.015 s; memoria 208 KB → 56 KB.
+Comparación histórica: Rust sencillo anterior 0.031 s / 208 KB frente al optimizado 0.015 s / 56 KB. Rust sencillo actual #11330227 es 0.015 s / 212 KB y empata en tiempo con #11324853. Se mantienen distintos los tres pares; la base antigua no demuestra aceleración actual.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
-
-Comparación PyPy anterior: `1224_math_optimized.py`: puesto de tiempo 283/296 y de memoria 4/296 en esta muestra comparable.
-
-`1224_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Los [criterios compartidos](../../RATING_CRITERIA.md) y caché exacta confirman C++/Go sencillos, Java/Python optimizados y ambos Rust. Java/Python sencillos quedan didácticos sin estrella si fallan el umbral numérico. Toda fila que cumple salvo Go está bajo 1024 KB y exige solo tiempo; Go con 1076 KB requiere ambas y referencia exacta. Rust usa grupo del mismo lenguaje, no admisión por muestra vacía o ahorro de memoria. Los puestos PyPy anteriores 283/296 en tiempo y 4/296 en memoria son históricos. No hay primer puesto separado ni regla del 30%.
 
 ## Soluciones
 

@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1224_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three rows, five columns" },
+    { "name": "01", "example": true, "note": "own five-row two-column spiral, independently simulated cell by cell" },
     { "name": "02", "note": "a single cell, no turn" },
     { "name": "03", "note": "one long row, no turn" },
     { "name": "04", "note": "one long column, a single turn" },
