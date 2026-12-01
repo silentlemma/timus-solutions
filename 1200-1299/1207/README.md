@@ -22,7 +22,7 @@ of one point.
 
 ## Output
 
-The numbers of the two chosen points.
+Print the two distinct point numbers, using 1-based indices in input order: the first coordinate pair is point 1 and the last is point N. Their line must leave (N−2)/2 other points on each side.
 
 ## Checking
 
@@ -36,17 +36,19 @@ leaves `(N − 2)/2` points on each side.
 Input:
 
 ```
-4
-0 0
-1 0
-0 1
+6
+3 9
+-2 4
 1 1
+-3 9
+2 4
+-1 1
 ```
 
 Output:
 
 ```
-1 4
+1 6
 ```
 
 ## Solution
@@ -59,6 +61,8 @@ point before the `k`-th lies on one side of the line from the lowest
 point to the `k`-th, and every point after it on the other side. With
 `N − 1` other points, the one at index `(N − 2)/2` from zero has
 `(N − 2)/2` before and after it. `O(N log N)`.
+
+All versions store O(N) coordinates and point indices/keys. Simple Python/Rust also retain O(I) input bytes and O(N) token/value storage; the comparison wrappers or stable-sort workspaces remain O(N). C++/Go/Java bases read incrementally and need O(N) total algorithmic storage, including their sort workspace. The optimized Java primitive-index heapsort, Python keyed sort and Rust compact-point unstable sort all use O(N) total storage; keyed Python sorting still has O(N) keys and temporary references. Line-reading variants also retain a longest line of L bytes. The geometric sorts take O(N log N) operations on the bounded coordinates, with input parsing adding work in I bytes.
 
 Pitfalls:
 
@@ -100,10 +104,7 @@ and cross products in `i64`: {1207_geometry_optimized.rs}.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The following are historical differences of paired Accepted runs, not a separate 30%-gain admission rule. The simple sources remain available; negative reduction means increased cost.
 
 - `1207_geometry_optimized.java`: time reduction +36.26%; memory
   reduction +88.53%; base: `1207_geometry.java`.
@@ -116,12 +117,7 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
-
-- [1207_geometry.cpp](1207_geometry.cpp).
+Apply the shared [rating criteria](../../RATING_CRITERIA.md) and saved source-bound audit. C++/Go, both Java and both Rust sources qualify; Python coverage uses the keyed optimized source. Simple Python misses the numerical target and remains an unstarred teaching version. Below 1024 KB compare time only; Go, Java base and both Python rows require both metrics. Go/Rust use their applicable small exact-compiler reference comparisons with the one-tick time allowance. No independent first-place or relative-improvement rule replaces this policy. Every file and paired Accepted measurement is preserved.
 
 - Python sorts with `functools.cmp_to_key`; Java sorts boxed indices with
   a lambda that uses `Long.compare`.

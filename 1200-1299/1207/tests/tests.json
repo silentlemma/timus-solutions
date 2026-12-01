@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1207_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the corners of a square" },
+    { "name": "01", "example": true, "note": "own six shuffled parabola points, with balanced input indices 1 and 6" },
     { "name": "02", "note": "two points share the lowest height" },
     { "name": "03", "note": "coordinates at the ends of the range" },
     { "name": "big1", "generator": "1 10000 1", "note": "ten thousand points on a curve mod a prime" },

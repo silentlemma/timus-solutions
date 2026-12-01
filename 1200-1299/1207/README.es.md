@@ -22,7 +22,7 @@ coordenadas `x y` de un punto.
 
 ## Salida
 
-Los números de los dos puntos elegidos.
+Imprima dos índices de puntos distintos, numerados desde 1 en orden de entrada: el primer par es el punto 1 y el último el N. Su recta debe dejar (N−2)/2 puntos restantes a cada lado.
 
 ## Evaluación
 
@@ -36,17 +36,19 @@ si su recta deja `(N − 2)/2` puntos a cada lado.
 Entrada:
 
 ```
-4
-0 0
-1 0
-0 1
+6
+3 9
+-2 4
 1 1
+-3 9
+2 4
+-1 1
 ```
 
 Salida:
 
 ```
-1 4
+1 6
 ```
 
 ## Solución
@@ -60,6 +62,8 @@ a un lado de la recta del punto más bajo al `k`-ésimo, y todos los de
 después al otro. Con `N − 1` puntos restantes, el que ocupa el índice
 `(N − 2)/2` contando desde cero tiene `(N − 2)/2` antes y después.
 `O(N log N)`.
+
+Todas las versiones guardan O(N) coordenadas e índices/claves. Python/Rust sencillos conservan además O(I) bytes de entrada y O(N) tokens/valores; envolturas de comparación y trabajo de ordenación estable siguen O(N). Las bases C++/Go/Java leen en flujo y usan O(N) total, incluida ordenación. Java optimizado por heapsort de índices, Python por claves y Rust por puntos compactos/ordenación inestable también ocupan O(N); Python conserva O(N) claves y referencias temporales. Las versiones por líneas guardan asimismo una línea máxima de L bytes. La ordenación geométrica usa O(N log N) operaciones con coordenadas acotadas, más lectura de I bytes.
 
 Detalles a tener en cuenta:
 
@@ -104,10 +108,7 @@ una sola vez para que el pivote quede en el origen y los ordena con
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Son diferencias históricas de pares Accepted, no una admisión separada por mejora del 30%. Las bases se conservan; una reducción negativa indica aumento.
 
 - `1207_geometry_optimized.java`: reducción de tiempo +36.26%; reducción
   de memoria +88.53%; base: `1207_geometry.java`.
@@ -120,12 +121,7 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
-
-- [1207_geometry.cpp](1207_geometry.cpp).
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la auditoría guardada ligada a fuentes. Cumplen C++/Go, ambas Java y ambas Rust; Python se cubre con la fuente optimizada por claves. Python sencillo falla el umbral numérico y queda didáctico sin estrella. Bajo 1024 KB solo cuenta tiempo; Go, Java base y ambas Python necesitan ambas métricas. Go/Rust usan referencias exactas de muestras pequeñas aplicables con margen de un tic temporal. No hay primer puesto ni admisión por mejora relativa separados. Todos los archivos y pares Accepted permanecen.
 
 - Python ordena con `functools.cmp_to_key`; Java ordena índices
   envueltos con una lambda que usa `Long.compare`.
