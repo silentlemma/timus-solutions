@@ -23,7 +23,7 @@ sᵢ and rᵢ, −10⁸ ≤ sᵢ, rᵢ ≤ 10⁸. No two points coincide.
 
 The number of best pairs, then the pairs, one per line, as the numbers
 of their points in the input order. The pairs and the two numbers of a
-pair may come in any order.
+pair may come in any order. The original output guarantee is at most 10⁵ pairs. The geometric proof below gives the stronger bound of zero or one for these distinct points.
 
 ## Checking
 
@@ -37,16 +37,18 @@ two numbers of each pair in any order.
 Input:
 
 ```
-2
-2 3
-7 6
+4
+1 5
+-3 -3
+3 9
+0 3
 ```
 
 Output:
 
 ```
 1
-1 2
+3 2
 ```
 
 ### Example 2
@@ -54,10 +56,11 @@ Output:
 Input:
 
 ```
-3
+4
+0 0
+2 2
 5 5
-2 -4
--4 2
+6 7
 ```
 
 Output:
@@ -84,8 +87,7 @@ Collinearity is checked exactly with the cross product
 integers. The extremes are the smallest and the largest point in the
 order by s and then by r. Everything takes O(n), except Python's sort: O(n log n).
 
-In the second example the three points form a triangle, so the answer
-is 0.
+In the own examples, the first four points satisfy y=2x+3. Their endpoint IDs are 2 and 3; the shown reversed order 3 2 is valid. In the second input the first three points lie on y=x, but(6,7) does not, so no pair works.
 
 ## Optimized solutions
 
@@ -95,23 +97,23 @@ Compared with `2067_geometry.py`: time 0.421 s → 0.203 s; memory 62 116 KB →
 
 C++ and Go use the first two points to fix the line and process the remaining points as they are read. A nonzero cross product immediately rules out a best pair. Otherwise keep the indices with minimum and maximum x, or minimum and maximum y for a vertical line. This keeps O(n) time and uses O(1) extra space.
 
-The accepted base implementations [2067_geometry.java](2067_geometry.java), [2067_geometry.py](2067_geometry.py), [2067_geometry.rs](2067_geometry.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Only the listed Java base [2067_geometry.java](2067_geometry.java) directly closes its fast role, with saved time/memory ranks 3/45 and 3/45. The simple CPython source is retained for teaching: seven EXACT CPython 3.12 rivals select third #11152177 (0.359 s/57156 KB), limits 0.41285 s/65729.40 KB; its 0.421 s misses time. The distinct PyPy streaming source passes its own FIVE EXACT PyPy 3.10 comparison, third #10919719 (0.968 s/16652 KB), limits 1.11320 s/19149.80 KB; its 0.203 s/6124 KB passes both. The simple Rust source also stays for teaching: TWO EXACT Rust 1.75 rivals select SECOND #10820624 (0.25 s/5316 KB), limits 0.2875 s/6113.40 KB, so simple 0.046 s/10484 KB fails memory despite time rank 1/3. Rust parsing 0.031 s/60 KB passes time alone under that same reference. Suitable bases are reused without duplicate files; these conclusions come from saved snapshots, not new judge measurements.
 
 ### Accepted source update
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`2067_parsing_optimized.rs`. Specialize direct output to the answer types actually used, avoiding generic formatting dispatch and temporary answer strings. Fixed text uses native writes; numeric writers handle the required signed or unsigned magnitudes exactly. Mathematical decisions and archived simple versions are preserved. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
+`2067_parsing_optimized.rs`. NativeOutput provides only unsigned numeric formatting for the positive one-based endpoint IDs. The pair count is fixed text 1 or 0, with native writes; no signed output writer exists or is needed. Signed coordinates belong to NativeNumbers input parsing: negative accumulation supports the signed minimum, optional signs and EOF, scanning a complete digit run inside each checked 4096-byte block and committing the cursor at token/block boundaries. The geometric decision and its lazy point stream are unchanged; the 256-byte output buffer only holds at most 16 bytes for a valid answer, since IDs<=200000 have at most six digits. Distinguish this signed INPUT conversion from unsigned OUTPUT formatting; meaningful simple versions and their own receipts remain.
 
 Accepted #11329221 (Rust 1.75 x64): **0.031 s / 60 KB**. Archived comparison: `2067_geometry.rs` (Rust 1.75 x64) — 0.046 s / 10484 KB (#11325667).
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
+The 18 November 2026 comparison is historical, without ID/date cutoff. Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md): top ten OR top 15% for all required metrics in all families; below 1024 KB compare time alone. For 1–10 exact-compiler rivals, replace ranks with the selected reference min(3,count),15% allowance and at least one displayed time tick; take the larger time limit, not their sum. No separate first-place target or 30%-improvement route applies. Teaching algorithms and paired source-bound measurements are retained.
+
+FOREIGN submissions faster than 0.015 s are excluded BEFORE counting/selecting compiler cohorts or comparing memory; they are not raised to 0.015 s. Only OUR time is floored at 0.015 s. Prefer current compilers; if there are no rivals, record fallback to all versions of the same language. Here Go has ZERO current rivals and falls back to ONE Go 1.3 receipt: ordinary ranks apply, not an exact-Go 1.14 relative comparison. Its base 8768 KB passes time 1/2 and memory 2/2 under top ten; optimized 900 KB passes time 1/2 alone. C++ streaming 96 KB passes time 1/52; its 0.296 s teaching base fails. Rust/Python use the mandatory exact-version comparisons above, not ordinary small-denominator top-ten ranks.
 
 `2067_geometry_optimized.py`: time place 1/13, memory place 3/13 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
 
 ## Solutions
 

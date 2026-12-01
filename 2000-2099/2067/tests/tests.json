@@ -2,8 +2,8 @@
   "judging": "checker",
   "reference": "2067_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example: two friends" },
-    { "name": "02", "example": true, "note": "the second example: a triangle" },
+    { "name": "01", "example": true, "note": "own collinear four-point example has endpoint IDs2 and3, printed in reverse order" },
+    { "name": "02", "example": true, "note": "own four-point example has a final off-line witness after three collinear anchors" },
     { "name": "03", "note": "three points on a line, the middle one listed first" },
     { "name": "04", "note": "a vertical line" },
     { "name": "gen1", "generator": "1 1", "note": "a few random points" },
