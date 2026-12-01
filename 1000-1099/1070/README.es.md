@@ -24,7 +24,7 @@ en la forma `HH.MM`.
 
 ## Salida
 
-La diferencia en horas, un entero no negativo.
+La diferencia en horas, un entero no negativo sin ceros iniciales.
 
 ## Evaluación
 
@@ -76,12 +76,17 @@ comprobando el vuelo de vuelta; la diferencia resulta única.
 
 ## Notas por lenguaje
 
-- C++ lee cada hora con `scanf("%d.%d")`; los demás lenguajes parten el
-  token por el punto.
+- La base C++ usa scanf con campos separados de horas y minutos.
+  Go/Python/Rust didácticos separan por el punto; Java didáctico busca
+  su índice y toma subcadenas. Python optimizado corta posiciones HH.MM,
+  Go recoge relojes de cinco bytes y lee posiciones fijas, y Java
+  recorre dígitos de hora/minuto desde un flujo de bytes con búfer.
 - Python, Java (`Math.floorMod`) y Rust (`rem_euclid`) tienen un módulo
   que nunca es negativo; C++ y Go suman un día antes del segundo `%`.
 
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1070_math.go` se ha revalidado individualmente frente a `1070_bruteforce.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 Se restan las dos diferencias horarias y se reduce el resultado al intervalo de −12 a 12 horas. Se obtiene el doble del desfase horario más una diferencia de duración de hasta diez minutos. Se redondea el valor absoluto al múltiplo de dos horas más próximo.
 
@@ -115,4 +120,9 @@ La versión para PyPy lleva la diferencia entre las dos duraciones locales a un 
 | [1070_math.go](1070_math.go) \* | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 276 KB | 11322471 |
 | [1070_math.py](1070_math.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.14 s | 240 KB | 11322490 |
 
-\* Las soluciones marcadas aún pueden mejorar en la clasificación objetivo.
+\* Go no tiene rivales elegibles en la tabla completa guardada, por lo
+que su puesto numérico es desconocido. La revisión asistida por modelo
+aporta evidencia cualitativa separada, no admisión por puesto medido.
+PyPy optimizado falla el umbral temporal; CPython simple ya cumple solo
+por tiempo con memoria inferior a 1 MiB. Se conservan los marcadores;
+un puesto desconocido no se presenta como un fallo numérico.

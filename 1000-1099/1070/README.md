@@ -24,7 +24,7 @@ Two lines, one per flight, each with the departure and arrival times as
 
 ## Output
 
-The difference in hours, a non-negative integer.
+The difference in hours, a non-negative integer without leading zeros.
 
 ## Checking
 
@@ -74,8 +74,11 @@ return flight, with the shift found to be unique.
 
 ## Language notes
 
-- C++ reads each time with `scanf("%d.%d")`; the other languages split the
-  token at the dot.
+- The C++ base uses scanf with separate hour/minute fields. Teaching
+  Go/Python/Rust split at the dot; teaching Java finds its index and
+  takes substrings. Optimized Python slices fixed HH.MM positions, Go
+  collects five-byte clocks and reads fixed digit positions, and Java
+  scans hour/minute digits directly from a buffered byte stream.
 - Python, Java (`Math.floorMod`) and Rust (`rem_euclid`) have a modulo
   that is never negative; C++ and Go add a day before the second `%`.
 
@@ -95,6 +98,8 @@ The PyPy version reduces the difference of the two local durations to the interv
 
 ## Solutions
 
+The earlier qualitative approval of `1070_math.go` has been individually revalidated against `1070_bruteforce.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
+
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
@@ -113,4 +118,9 @@ The PyPy version reduces the difference of the two local durations to the interv
 | [1070_math.go](1070_math.go) \* | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 276 KB | 11322471 |
 | [1070_math.py](1070_math.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.14 s | 240 KB | 11322490 |
 
-\* The marked solutions can improve their target rankings.
+\* Go has no eligible rival rows in the complete cached leaderboard,
+so its numerical rank is unknown; a saved model-assisted algorithm review
+provides separate qualitative evidence, not a measured ranking pass.
+Optimized PyPy fails its time threshold. The simple CPython source
+already qualifies by time with memory below 1 MiB. Existing markers
+are retained; unknown rank is not asserted to be a numerical failure.
