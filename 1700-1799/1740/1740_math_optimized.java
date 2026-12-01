@@ -30,8 +30,8 @@ public class Main {
         int l = (int)nextLong();
         int k = (int)nextLong();
         int h = (int)nextLong();
-        // the time to reach x is x h / k plus a part that repeats every k km
-        // and lies between 0 and h, so the last l mod k km take 0 to h hours
+        // Each complete k-km stretch takes h hours; for r = l mod k,
+        // the remaining r km take between 0 and h hours (zero if r = 0).
         int whole = l / k, slowest = whole + (l % k > 0 ? 1 : 0);
         // both bounds are integers <= 1000000; literal zeroes avoid floating formatting.
         System.out.println(whole * h + ".00000000 " + slowest * h + ".00000000");
