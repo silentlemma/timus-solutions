@@ -66,6 +66,13 @@ by `M` in decreasing order. Since `M` takes only 101 values, a counting
 sort does it in one pass: put each team into the bucket of its score in
 input order, then print the buckets from 100 down to 0. `O(N)`.
 
+Stable buckets/prefix placement retain O(N+101) IDs, scores and counting
+state. Java may keep both input and reordered arrays, still O(N) words.
+Full input text and accumulated output add O(I+P) bytes in versions
+that retain them, especially simple Rust. Optimized buffered writers
+keep fixed I/O storage rather than the whole output. Python ID arrays
+remain O(N), while its output chunk size is bounded.
+
 Pitfalls:
 
 - an unstable sort mixes up teams with equal scores, which changes the
@@ -87,8 +94,7 @@ conversions between numbers and text take most of the time. The sort is
 the same counting sort; Java stores the scores as bytes, since they are at
 most 100. C++: 0.031 s instead of 0.265 s, with about the same memory
 (1388 KB against 1404 KB); Java: 0.109 s instead of 0.218 s and 1736 KB
-instead of 6844 KB; Rust: 1688 KB instead of 6528 KB, with the same
-time.
+instead of 6844 KB; Rust: 0.046 s / 1688 KB instead of 0.062 s / 6528 KB.
 
 ## Language notes
 

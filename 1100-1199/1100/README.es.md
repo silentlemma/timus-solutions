@@ -69,6 +69,13 @@ solo toma 101 valores, una ordenación por conteo lo hace en una pasada:
 cada equipo va al cubo de su puntuación en el orden de entrada, y luego
 se imprimen los cubos de 100 a 0. `O(N)`.
 
+Cubetas estables/colocación por prefijos guardan O(N+101) IDs, notas
+y conteos. Java puede retener entrada y arreglo reordenado, aún O(N)
+palabras. Texto completo de entrada y salida acumulada añaden O(I+P)
+bytes cuando se conservan, sobre todo en Rust simple. Escritores
+optimizados usan búfer fijo sin toda la salida. Los IDs Python usan
+O(N) y su lote de salida es acotado.
+
 Detalles a tener en cuenta:
 
 - una ordenación no estable mezcla los equipos con igual puntuación, y
@@ -91,8 +98,7 @@ líneas, la conversión entre números y texto ocupa la mayor parte del tiempo.
 La ordenación es el mismo conteo; Java guarda los problemas resueltos como
 bytes, ya que son a lo sumo 100. C++: 0.031 s en lugar de 0.265 s, con
 casi la misma memoria (1388 KB frente a 1404 KB); Java: 0.109 s en lugar
-de 0.218 s y 1736 KB en lugar de 6844 KB; Rust: 1688 KB en lugar de
-6528 KB, con el mismo tiempo.
+de 0.218 s y 1736 KB en lugar de 6844 KB; Rust: 0.046 s / 1688 KB en lugar de 0.062 s / 6528 KB.
 
 ## Notas por lenguaje
 
