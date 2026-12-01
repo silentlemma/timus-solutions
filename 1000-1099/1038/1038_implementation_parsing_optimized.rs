@@ -1,5 +1,9 @@
 #![no_main]
 
+const ASCII_CASE_BIT: u8 = b'a' ^ b'A';
+const ASCII_LETTERS: u8 = b'z' - b'a' + 1;
+const U64_DECIMAL_DIGITS: usize = 20;
+
 fn solve_entry() {
     let mut errors = 0;
     // a new sentence waits for its first letter; in_word: the previous character
@@ -7,8 +11,8 @@ fn solve_entry() {
     let (mut new_sentence, mut in_word) = (true, false);
     let mut input = NativeNumbers::new();
     while let Some(c) = input.byte() {
-        if (c | 32).wrapping_sub(b'a') < 26 {
-            let lower = c & 32 != 0;
+        if (c | ASCII_CASE_BIT).wrapping_sub(b'a') < ASCII_LETTERS {
+            let lower = c & ASCII_CASE_BIT != 0;
             if lower && new_sentence {
                 errors += 1;
             }
@@ -149,8 +153,7 @@ impl NativeNumbers {
     }
 }
 
-// SAFETY: the live writable array is passed with its bounded exact size.
-
+// NativeOutput owns a fixed initialized buffer; size bounds its readable prefix.
 struct NativeOutput {
     data: [u8; NATIVE_OUTPUT_BYTES],
     size: usize,
@@ -178,7 +181,7 @@ impl NativeOutput {
         }
     }
     fn unsigned(&mut self, mut value: u64) {
-        let mut digits = [0_u8; 20];
+        let mut digits = [0_u8; U64_DECIMAL_DIGITS];
         let mut first = digits.len();
         loop {
             first -= 1;

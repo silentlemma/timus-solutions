@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 一段不超过 10000 个字符的文本由拉丁字母、数字、标点 `. , ; : - ! ?` 和空白字符组成。单词是极长的连续字母
@@ -73,6 +75,11 @@ OK, fine.
 `new_sentence`、设置 `in_word`。其他字符清除 `in_word`，句末符号设置 `new_sentence`。长度为 `L` 的文本
 `O(L)`。
 
+扫描状态只有两个标志和计数器，为常数。总辅助空间由读取方式决定：简单
+Go/Python/Rust 保存全文，占 `O(L)`；C++ 使用 stdio，Java 使用固定大小
+BufferedInputStream，缓冲空间为与 `L` 无关的 `O(1)`。优化的分块读取
+也只保留固定缓冲和状态。
+
 注意事项：
 
 - 句子的第一个字母不一定在句子最开头：前面可能有数字、空格或其他标点（`2nd place.` 在 `n` 处有错误）；
@@ -85,15 +92,23 @@ Go/Python 保留两标志扫描，改读有界4096字节块，标志跨块保留
 
 通过评测的 Python 3.12 x64 版本耗时 0.078 秒，基础版为 0.109 秒，内存为 496 KB，基础版为 364 KB。
 
-已通过评测的基础实现 [1038_implementation.cpp](1038_implementation.cpp), [1038_implementation.java](1038_implementation.java), [1038_implementation.rs](1038_implementation.rs) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+C++、Java、Rust 保留符合要求的教学源码。统一
+[排名标准](../../RATING_CRITERIA.md) 对它们低于 1 MiB 的测量只比较
+时间；Rust 使用精确编译器小样本参考。这些基础版的历史测量与独立
+优化 Rust 的 Accepted 分开保留。
 
 ### 新的已通过版本
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-`1038_implementation_parsing_optimized.rs`. 读取原生输入块时统计大小写错误，仅跨块保留句子和单词状态。ASCII 字母及标点规则不变，不保存全文。 按实际答案类型专门化直接输出，避免通用格式分派和临时答案字符串。固定文本采用原生写出，数字输出精确处理所需有符号或无符号值。数学判定及归档简单版本保留。
+`1038_implementation_parsing_optimized.rs`：读取原生输入块，在补充缓冲
+时保留句首/单词标志，不保存全文。答案非负；源码仅有一个无符号
+`u64` 十进制输出函数和写换行的字节函数，没有有符号数值输出函数。
+输入、输出缓冲有界；返回前完成部分原生写入。ASCII 分类规则不变。
 
 Accepted #11329194 (Rust 1.75 x64): **0.015 s / 60 KB**. 历史对照: `1038_implementation.rs` (Rust 1.75 x64) — 0.031 s / 252 KB (#11278496).
+
+`1038_implementation_parsing_optimized.rs`：当前修订修正脱离调用位置的安全注释，并为不变的 ASCII 和十进制长度常量命名。Accepted #11329194（0.015 s / 60 KB）属于前一修订；注释及常量命名修改的当前源代码等待自己的精确源码 Accepted。
 
 ## 各语言说明
 
@@ -119,4 +134,4 @@ Accepted #11329194 (Rust 1.75 x64): **0.015 s / 60 KB**. 历史对照: `1038_imp
 |---|---|---|---|---|---|---|---|
 | [1038_implementation_optimized.go](1038_implementation_optimized.go) | Go 1.14 x64 | implementation | O(L) | AC | 0.015 s | 292 KB | 11315352 |
 | [1038_implementation_optimized.py](1038_implementation_optimized.py) | Python 3.12 x64 | implementation | O(L) | AC | 0.078 s | 496 KB | 11315358 |
-| [1038_implementation_parsing_optimized.rs](1038_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(text length) time; O(1) state + bounded I/O buffers | AC | 0.015 s | 60 KB | 11329194 |
+| [1038_implementation_parsing_optimized.rs](1038_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(text length) time; O(1) state + bounded I/O buffers | AC | 0.015 s | 48 KB | 11331129 |

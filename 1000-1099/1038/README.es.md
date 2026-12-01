@@ -6,6 +6,8 @@ Problema original de Alexander Galperin, del V Campeonato por Equipos de Program
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Un texto de como mucho 10000 caracteres consta de letras latinas, dígitos,
@@ -79,6 +81,12 @@ segundo tipo. Después se desactiva `new_sentence` y se activa `in_word`.
 Cualquier otro carácter desactiva `in_word`, y un final de oración activa
 `new_sentence`. `O(L)` para un texto de longitud `L`.
 
+El estado del escáner es constante: dos banderas y un contador. El espacio
+auxiliar total depende de la lectura. Go/Python/Rust simples guardan
+todo el texto y usan `O(L)`. C++ usa stdio y Java un BufferedInputStream
+de tamaño fijo: espacio de búfer `O(1)` independiente de `L`. Las versiones
+optimizadas por bloques también mantienen búferes y estado fijos.
+
 Detalles a tener en cuenta:
 
 - la primera letra de una oración no tiene por qué iniciarla: antes puede
@@ -91,19 +99,30 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Go/Python conservan las dos banderas leyendo bloques4096. El estado continúa entre bloques, incluso con palabras cortadas. Go compara rangos ASCII; Python traduce con una tabla256 de clases, no respuestas, y recorre clases enteras. Dígitos y blancos terminan palabras, solo .?! inicia frase. Tiempo O(L), espacio fijo. La admisión depende del juez real, especialmente del arranque Python. Se conservan bases; C++, Java y Rust reutilizan las admitidas.
+Go/Python conservan las dos banderas leyendo bloques de 4096 bytes. El estado continúa entre bloques, incluso con palabras cortadas. Go compara rangos ASCII; Python traduce con una tabla de 256 bytes de clases, no respuestas, y recorre clases enteras. Dígitos y blancos terminan palabras, solo .?! inicia frase. Tiempo O(L), espacio fijo. La admisión depende del juez real, especialmente del arranque Python. Se conservan bases; C++, Java y Rust reutilizan las admitidas.
 
 El envío aceptado en Python 3.12 x64 tarda 0.078 s frente a 0.109 s de la base y usa 496 KB frente a 364 KB.
 
-Las implementaciones base aceptadas [1038_implementation.cpp](1038_implementation.cpp), [1038_implementation.java](1038_implementation.java), [1038_implementation.rs](1038_implementation.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+C++, Java y Rust conservan sus fuentes didácticos válidos. Según los
+[criterios compartidos](../../RATING_CRITERIA.md), sus mediciones inferiores
+a 1 MiB comparan solo tiempo; Rust usa referencia pequeña del compilador
+exacto. Sus mediciones archivadas se conservan separadas del Accepted
+del Rust optimizado independiente.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1038_implementation_parsing_optimized.rs`. Los errores se cuentan al consumir bloques nativos, manteniendo solo el estado de frase y palabra entre recargas. No cambian las reglas ASCII y de puntuación; no se guarda todo el texto. La salida directa se especializa a los tipos usados, evitando despacho genérico y cadenas temporales. El texto fijo usa escrituras nativas y los números se convierten exactamente con el signo requerido. Se conservan decisiones matemáticas y versiones simples.
+`1038_implementation_parsing_optimized.rs`: lee bloques nativos y conserva
+las banderas de frase/palabra entre recargas, sin guardar todo el texto.
+La respuesta es no negativa; el fuente tiene un escritor decimal `u64`
+sin signo y otro de bytes para el salto de línea. No tiene escritor
+numérico con signo. Los búferes son acotados y completa las escrituras
+nativas parciales antes de volver. Conserva las reglas ASCII.
 
 Accepted #11329194 (Rust 1.75 x64): **0.015 s / 60 KB**. Comparación archivada: `1038_implementation.rs` (Rust 1.75 x64) — 0.031 s / 252 KB (#11278496).
+
+`1038_implementation_parsing_optimized.rs`: la revisión actual corrige el comentario de seguridad aislado y nombra constantes ASCII/decimales sin cambiar sus valores. Accepted #11329194 (0.015 s / 60 KB) pertenece a la revisión anterior. El cambio de comentario y nombres de constantes espera su propio Accepted del fuente exacto.
 
 ## Notas por lenguaje
 
@@ -130,4 +149,4 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1038_implementation_optimized.go](1038_implementation_optimized.go) | Go 1.14 x64 | implementation | O(L) | AC | 0.015 s | 292 KB | 11315352 |
 | [1038_implementation_optimized.py](1038_implementation_optimized.py) | Python 3.12 x64 | implementation | O(L) | AC | 0.078 s | 496 KB | 11315358 |
-| [1038_implementation_parsing_optimized.rs](1038_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(text length) time; O(1) state + bounded I/O buffers | AC | 0.015 s | 60 KB | 11329194 |
+| [1038_implementation_parsing_optimized.rs](1038_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(text length) time; O(1) state + bounded I/O buffers | AC | 0.015 s | 48 KB | 11331129 |

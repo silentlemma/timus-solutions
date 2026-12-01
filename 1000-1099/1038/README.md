@@ -6,6 +6,8 @@ Original problem by Alexander Galperin, from the Fifth Ural State University Tea
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 A text of at most 10000 characters consists of Latin letters, digits,
@@ -79,6 +81,12 @@ of the second kind. Then `new_sentence` is cleared and `in_word` set. Any
 other character clears `in_word`, and a sentence end sets `new_sentence`.
 `O(L)` for a text of length `L`.
 
+The scanner state is constant: two flags and a counter. Total auxiliary
+space depends on input handling. Simple Go/Python/Rust retain the whole
+text and need `O(L)` space. C++ reads through stdio and Java through a
+fixed-size BufferedInputStream, using `O(1)` buffered space independent
+of `L`. The optimized block readers also use fixed buffers and state.
+
 Pitfalls:
 
 - the first letter of a sentence need not start the sentence: digits,
@@ -94,15 +102,26 @@ Go/Python preserve the two-flag scan but read bounded 4096-byte chunks instead o
 
 The accepted Python 3.12 x64 run takes 0.078 s versus 0.109 s for the base and uses 496 KB versus 364 KB.
 
-The accepted base implementations [1038_implementation.cpp](1038_implementation.cpp), [1038_implementation.java](1038_implementation.java), [1038_implementation.rs](1038_implementation.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+C++, Java and Rust retain their qualifying teaching sources. Under the
+shared [rating criteria](../../RATING_CRITERIA.md), their sub-1-MiB
+measurements compare time only; Rust uses the exact-compiler small-cohort
+reference. Their archived measurements remain distinct from the optimized
+Rust source's receipt.
 
 ### Accepted source update
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1038_implementation_parsing_optimized.rs`. Count capitalization errors while consuming native input blocks, carrying only sentence and word state across refills. The original ASCII letter and punctuation rules are unchanged; the full text is not stored. Specialize direct output to the answer types actually used, avoiding generic formatting dispatch and temporary answer strings. Fixed text uses native writes; numeric writers handle the required signed or unsigned magnitudes exactly. Mathematical decisions and archived simple versions are preserved.
+`1038_implementation_parsing_optimized.rs`: scan native input blocks,
+carrying the sentence/word flags across refills and retaining no full text.
+The answer is nonnegative; the source has one unsigned `u64` decimal
+writer and a byte writer for the newline. It has no signed-number writer.
+Both input and output buffers are bounded; partial native writes are
+completed before returning. The ASCII classification rules are unchanged.
 
 Accepted #11329194 (Rust 1.75 x64): **0.015 s / 60 KB**. Archived comparison: `1038_implementation.rs` (Rust 1.75 x64) — 0.031 s / 252 KB (#11278496).
+
+`1038_implementation_parsing_optimized.rs`: the current revision corrects the detached safety comment and names unchanged ASCII/decimal constants. Accepted #11329194 (0.015 s / 60 KB) belongs to the preceding revision. The comment/constant revision awaits its own exact-source Accepted.
 
 ## Language notes
 
@@ -129,4 +148,4 @@ These notes describe the simple implementations.
 |---|---|---|---|---|---|---|---|
 | [1038_implementation_optimized.go](1038_implementation_optimized.go) | Go 1.14 x64 | implementation | O(L) | AC | 0.015 s | 292 KB | 11315352 |
 | [1038_implementation_optimized.py](1038_implementation_optimized.py) | Python 3.12 x64 | implementation | O(L) | AC | 0.078 s | 496 KB | 11315358 |
-| [1038_implementation_parsing_optimized.rs](1038_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(text length) time; O(1) state + bounded I/O buffers | AC | 0.015 s | 60 KB | 11329194 |
+| [1038_implementation_parsing_optimized.rs](1038_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(text length) time; O(1) state + bounded I/O buffers | AC | 0.015 s | 48 KB | 11331129 |
