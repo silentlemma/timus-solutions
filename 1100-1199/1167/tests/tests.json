@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1167_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "six horses in three stables" },
+    { "name": "01", "example": true, "note": "eight horses; optimal cuts after positions three and five" },
     { "name": "02", "note": "one horse, one stable" },
     { "name": "03", "note": "everything in one stable" },
     { "name": "04", "note": "one horse per stable" },

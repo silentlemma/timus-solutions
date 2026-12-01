@@ -8,7 +8,7 @@ Original problem by Mugurel Ionut Andreica, from the Romanian Open Contest, Dece
 
 ## Task
 
-`N ≤ 500` horses, each black or white, stand in a line. Split the line
+`1 ≤ N ≤ 500` horses, each black or white, stand in a line. Split the line
 into exactly `K` non-empty consecutive groups (`1 ≤ K ≤ N`), one per
 stable. A stable with `i` black and `j` white horses has unhappiness
 `i·j`. Find the least possible total unhappiness.
@@ -17,7 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N` and `K`, then `N` colours: `1` for black, `0` for white.
+Integer N and K, 1<=K<=N<=500, then N colours (1 black, 0 white).
 
 ## Output
 
@@ -34,19 +34,21 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-6 3
+8 3
+1
+0
+0
 1
 1
 0
 1
 0
-1
 ```
 
 Output:
 
 ```
-2
+4
 ```
 
 ## Solution
@@ -68,6 +70,16 @@ layer is filled by divide and conquer: find the best split for the middle
 only splits from it. Each layer costs `O(N log N)`, all of them
 `O(K·N log N)`.
 
+The recurrence can be evaluated with two rows and black-prefix
+counts: O(N) words, rather than retaining a full K-by-N table.
+Every published version already uses divide-and-conquer layers.
+Native recursion and Python depth-first work stacks hold O(log N)
+frames, so live DP/prefix/stack storage remains O(N). Python and
+Rust retain I input bytes/tokens as well, for O(N+I) total data.
+The fixed-array optimized C++ reserves three 501-element arrays
+regardless of actual N. Reusing rows reduces cumulative allocations,
+not the O(N) live-data bound.
+
 Pitfalls:
 
 - the stables must all be used, so `best[s][i]` only exists for `i ≥ s`;
@@ -87,20 +99,20 @@ The optimized C++ solution keeps the prefix counts and the two layers in
 fixed `int` arrays of 501 entries, enough since `N ≤ 500`, instead of
 vectors, and swaps the pointers to the two layers instead of assigning a
 fresh layer and copying it back after every stable:
-{1167_dp_optimized.cpp}.
+[1167_dp_optimized.cpp](1167_dp_optimized.cpp).
 
 The optimized Go solution allocates the two layers once and swaps them
 after every stable instead of making a new slice per stable. The stale
 values left in the reused layer do no harm, since layer `s` reads only
 the positions from `s − 1` on, which the previous layer has just
-written. The garbage collector then has nothing to collect:
-{1167_dp_optimized.go}.
+written. It removes the per-layer slice allocations:
+[1167_dp_optimized.go](1167_dp_optimized.go).
 
 The optimized Java solution allocates the two layers once and swaps them
 after every stable instead of creating a new array per stable. The stale
 values left in the reused layer do no harm, since layer `s` reads only
 the positions from `s − 1` on, which the previous layer has just
-written. The loop then allocates nothing: {1167_dp_optimized.java}.
+written. The loop then allocates nothing: [1167_dp_optimized.java](1167_dp_optimized.java).
 
 The optimized Python solution cuts the work of the interpreter. If `K`
 is at least the number of single-colour runs, it prints 0 at once: every
@@ -109,14 +121,17 @@ there are exactly `K` stables, which is possible since `K ≤ N`. The
 first layer is the cost of one stable, computed directly. Layer `s` only
 fills the positions up to `N − K + s`, since every later stable needs a
 horse of its own. The cost is inlined into the innermost loop, and empty
-ranges never go on the stack: {1167_dp_optimized.py}.
+ranges never go on the stack: [1167_dp_optimized.py](1167_dp_optimized.py).
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The paired changes below are recorded measurements, not an
+independent 30% admission rule. Use the shared
+[rating criteria](../../RATING_CRITERIA.md); the source-bound cache
+confirms all ten retained versions under their applicable metrics.
+Below 1024 KB only time is compared; simple Go/Java require both
+metrics. Simple versions remain unchanged. Negative reduction
+means increased cost.
 
 - `1167_dp_optimized.cpp`: time reduction +0.00%; memory reduction
   +44.90%; base: `1167_dp.cpp`.
@@ -132,10 +147,10 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
+The source-bound saved audit confirms both Rust versions and the
+other four families. Their existing Accepted files suffice for
+coverage; a qualifying base needs no identical optimized copy.
+Historical paired measurements remain separate from current policy.
 
 - [1167_dp.rs](1167_dp.rs).
 

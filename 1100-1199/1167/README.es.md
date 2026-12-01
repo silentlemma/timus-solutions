@@ -8,7 +8,7 @@ Problema original de Mugurel Ionut Andreica, del Romanian Open Contest de diciem
 
 ## Tarea
 
-`N ≤ 500` caballos, negros o blancos, están en fila. Hay que partir la
+`1 ≤ N ≤ 500` caballos, negros o blancos, están en fila. Hay que partir la
 fila en exactamente `K` tramos consecutivos no vacíos (`1 ≤ K ≤ N`), uno
 por establo. Un establo con `i` caballos negros y `j` blancos tiene
 descontento `i·j`. Hay que hallar el menor descontento total posible.
@@ -17,7 +17,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y `K`, y luego `N` colores: `1` para negro, `0` para blanco.
+Enteros N y K, 1<=K<=N<=500, seguidos de N colores (1 negro, 0 blanco).
 
 ## Salida
 
@@ -34,19 +34,21 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-6 3
+8 3
+1
+0
+0
 1
 1
 0
 1
 0
-1
 ```
 
 Salida:
 
 ```
-2
+4
 ```
 
 ## Solución
@@ -68,6 +70,15 @@ mejor corte para la `i` del medio, y luego la mitad izquierda solo busca
 cortes hasta él y la derecha solo desde él. Cada capa cuesta
 `O(N log N)`, todas juntas `O(K·N log N)`.
 
+La recurrencia solo necesita dos filas y prefijos negros: O(N)
+palabras, no una tabla completa K por N. Todos los publicados ya
+usan capas divide y vencerás. Recursión nativa y pila explícita
+Python en profundidad guardan O(log N) marcos, por lo que DP,
+prefijos y pila ocupan O(N) datos vivos. Python/Rust añaden I
+bytes/tokens de entrada: O(N+I) total. C++ optimizado reserva tres
+arreglos de 501 elementos independientemente de N. Reutilizar filas
+reduce asignaciones acumuladas, no el límite vivo O(N).
+
 Detalles a tener en cuenta:
 
 - hay que usar todos los establos, así que `best[s][i]` solo existe para
@@ -88,21 +99,20 @@ La solución optimizada en C++ guarda las sumas prefijas y las dos capas
 en arreglos `int` fijos de 501 elementos, suficientes porque `N ≤ 500`,
 en lugar de vectores, e intercambia los punteros a las dos capas en
 lugar de crear una capa nueva y copiarla de vuelta después de cada
-establo: {1167_dp_optimized.cpp}.
+establo: [1167_dp_optimized.cpp](1167_dp_optimized.cpp).
 
 La solución optimizada en Go reserva las dos capas una sola vez y las
 intercambia después de cada establo en lugar de crear un slice nuevo por
 establo. Los valores viejos que quedan en la capa reutilizada no
 estorban, porque la capa `s` solo lee las posiciones desde `s − 1`, que
-la capa anterior acaba de escribir. Así el recolector de basura no tiene
-nada que recoger: {1167_dp_optimized.go}.
+la capa anterior acaba de escribir. Esto elimina asignaciones de slice por capa: [1167_dp_optimized.go](1167_dp_optimized.go).
 
 La solución optimizada en Java reserva las dos capas una sola vez y las
 intercambia después de cada establo en lugar de crear un arreglo nuevo
 por establo. Los valores viejos que quedan en la capa reutilizada no
 estorban, porque la capa `s` solo lee las posiciones desde `s − 1`, que
 la capa anterior acaba de escribir. Así el bucle no reserva memoria:
-{1167_dp_optimized.java}.
+[1167_dp_optimized.java](1167_dp_optimized.java).
 
 La solución optimizada en Python reduce el trabajo del intérprete. Si
 `K` es al menos el número de tramos monocolor, imprime 0 de
@@ -112,14 +122,16 @@ es posible porque `K ≤ N`. La primera capa es el coste de un solo
 establo y se calcula directamente. La capa `s` solo rellena las
 posiciones hasta `N − K + s`, porque cada establo posterior necesita al
 menos un caballo. El coste va escrito dentro del bucle más interno, y
-los rangos vacíos nunca entran en la pila: {1167_dp_optimized.py}.
+los rangos vacíos nunca entran en la pila: [1167_dp_optimized.py](1167_dp_optimized.py).
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Los cambios pareados siguientes son medidas, no admisión
+independiente por mejora del 30%. Rigen los
+[criterios compartidos](../../RATING_CRITERIA.md); la caché ligada
+a fuentes confirma las diez versiones por sus métricas. Bajo
+1024 KB solo tiempo; Go/Java simples necesitan ambas métricas.
+Bases intactas. Reducción negativa significa mayor coste.
 
 - `1167_dp_optimized.cpp`: reducción de tiempo +0.00%; reducción de
   memoria +44.90%; base: `1167_dp.cpp`.
@@ -135,10 +147,10 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
+La auditoría guardada ligada a fuentes confirma ambos Rust y
+las otras cuatro familias. Bastan los archivos Accepted existentes;
+una base apta no necesita copia optimizada idéntica. Mediciones
+pareadas históricas separadas de la política actual.
 
 - [1167_dp.rs](1167_dp.rs).
 
