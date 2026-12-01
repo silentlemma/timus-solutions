@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1198_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a group of three that reaches everyone" },
+    { "name": "01", "example": true, "note": "own six-senator graph with source component 1, 4, 6" },
     { "name": "02", "note": "a single senator with an empty file" },
     { "name": "03", "note": "two senators who know nothing about each other" },
     { "name": "04", "note": "a cycle, so everyone is dangerous" },
