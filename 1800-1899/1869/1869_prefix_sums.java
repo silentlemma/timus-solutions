@@ -11,8 +11,8 @@ public class Main {
         StreamTokenizer in = new StreamTokenizer(reader);
         in.nextToken();
         int n = (int)in.nval;
-        // change[k] is how many people get on at station k minus how many get
-        // off there; the eastbound and westbound trains are counted apart
+        // Add at the lower endpoint and subtract at the higher, separately per direction.
+        // Ascending prefixes give leg loads; return differences are not physical boardings.
         long[] east = new long[n + 1];
         long[] west = new long[n + 1];
         for (int i = 0; i < n; i++) {

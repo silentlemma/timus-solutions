@@ -6,8 +6,8 @@ SEATS = 36
 def main():
     data = list(map(int, sys.stdin.read().split()))
     n = data[0]
-    # change[k] is how many people get on at station k minus how many get
-    # off there; the eastbound and westbound trains are counted apart
+    # Add at the lower endpoint and subtract at the higher, separately per direction.
+    # Ascending prefixes give leg loads; return differences are not physical boardings.
     east, west = [0] * (n + 1), [0] * (n + 1)
     for i in range(n):
         row = data[1 + i * n : 1 + (i + 1) * n]

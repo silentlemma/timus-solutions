@@ -6,13 +6,17 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 一列火车从符拉迪沃斯托克（1 号站）开往莫斯科（n 号站），依次停靠 1, …, n 号站，然后沿原路返回。有 aᵢⱼ 人买了从 i 站到 j 站的票：i < j 时乘去程列车，i > j 时乘返程列车。每节车厢有 36 个座位。列车需要多少节车厢才能让每个人都有座位？
 
+时间限制：1.0 秒。内存限制：64 MB。
+
 ## 输入
 
-n（2 ≤ n ≤ 100），然后是 n × n 矩阵 aᵢⱼ（0 ≤ aᵢⱼ ≤ 1000，aᵢᵢ = 0）。
+整数 n（2≤n≤100），随后 n 行、每行 n 个整数 a_ij（0≤a_ij≤1000，a_ii=0）。第 i 行是从站 i 到各目的地的需求，往返票分开计算。
 
 ## 输出
 
@@ -20,7 +24,7 @@ n（2 ≤ n ≤ 100），然后是 n × n 矩阵 aᵢⱼ（0 ≤ aᵢⱼ ≤ 100
 
 ## 评测方式
 
-精确比较答案词元。每个新源码有完整目标环境检查、独立数学比较及哈希绑定的自身Accepted；保留简单版本的各自测量。
+精确比较一个整数记号 ceil(peak/36)。前后空白可变，浮点记法、其他整数、多余记号或空输出均失败。局部证明与 Accepted绑定分别记录，即使只改注释也需最终字节的新 Accepted。
 
 ## 样例
 
@@ -29,55 +33,48 @@ n（2 ≤ n ≤ 100），然后是 n × n 矩阵 aᵢⱼ（0 ≤ aᵢⱼ ≤ 100
 输入：
 
 ```
-3
-0 180 180
-0 0 180
-360 0 0
+4
+0 36 0 37
+18 0 35 0
+0 1 0 36
+0 72 1 0
 ```
 
 输出：
 
 ```
-10
+3
 ```
 
 ## 解法
 
-列车必须容纳任一方向、任一区段上同时在车上的最多人数。对每个方向，在编号较小的站加上 aᵢⱼ，在编号较大的站减去它。按站号递增对这些变化求前缀和，就是每个区段的载客量。答案是最大载客量除以 36 向上取整。`O(n²)`。
+看站 k 与 k+1 间的切口。去程 i→j 在 i≤k<j 时跨过，返程在 j≤k<i 时跨过。每个方向都在较小端点加人数、较大端点减人数，再按编号递增求前缀，得到该方向的区段载量。返程这不等于实际上下车：乘客在较大站上车，但递增扫描区间从较小下标开始。方向分开，取最大值而不相加。峰值 P 需 (P+35)//36 节车厢，P=0时输出0。
 
-样例中去程两个区段都有 360 人（1 站到 3 站的 180 人，加上 1 站到 2 站或 2 站到 3 站的 180 人），返程全程有 360 人：10 节车厢。
+五个易读模拟把每个矩阵量加到所有经过区段，最坏时间 O(n³+I)，I为输入字节。空间因实现不同：C++用两个固定100项 int数组，在记录编译器上800字节加常数状态，固定容量下 O(1)。Go/Java分配 O(n)区段数组并流读；Python逐行读，载量及最大行长 B 共 O(n+B)。Rust保留完整输入 String，峰值 O(n+I)，不能只报 O(n)载量工作数组。
 
-注意事项：
+普通差分时间 O(n²+I)，载量 O(n)。C++/Go/Java流读，总辅助 O(n)；Python保留 n²整数及行切片，总 O(n²+I)；Rust保留全文及载量 O(n+I)。值域适合固定字长。标准矩阵行最多5n+1字节，整读和逐行仍须区分。
 
-- 两个方向是不同的行程，载客量不能相加；
-- 除法向上取整：37 人需要两节车厢；
-- 完全没有票时答案为 0。
-
-在 150 个随机矩阵上，答案与一个独立的已通过实现一致。
+自制样例去程73、72、73，返程18、73、73，峰值73需3节，不能把两程峰值相加。每方向切口至多 k(n-k)项，P≤1000floor(n²/4)≤2500000，差分绝对值≤100000；有符号32位足够，64位也安全，加35不溢出。保留教学版本及有意义注释。
 
 ## 优化解法
 
-`1869_prefix_sums_optimized.go`. 读矩阵时分别累计两个方向的上下车差分，再求两数组前缀和，取最大载客量向上除以 36。Go 保留原 O(n²) 差分算法，以固定缓冲整数输入替换格式扫描，并去掉未用哨兵格。Rust 相比保留的 O(n³) 直接模拟降为 O(n²)；另有原前缀和源文件仍保留，故新实现名为 prefix_sums_optimized。两版都流式消费矩阵，不保存矩阵或输入全文，以 O(n) 有符号 64 位数组存载量。n<=100、元素<=1000 时总量安全；零需求输出零。
+紧凑 Go/Rust流读进两个有符号64位差分数组，不保留矩阵或全文。Go用4096字节缓冲及完整写入，Rust用 C getchar/putchar正常返回并保留安全注释。时间 O(n²+I)、空间 O(n)，同样按较小端点加。五份普通前缀源文件只改两行解释注释，可执行记号未变；表格仍是旧 Accepted历史配对，最终字节需新 Accepted。紧凑候选与模拟源码未变。
 
-与 `1869_prefix_sums.go` 相比：时间 0.031 s → 0.015 s；内存 1244 KB → 816 KB。
+打包 Python每行用 Struct 读取 n 个小端 uint32，把 n 个无符号32位域看作 b=2^32进制整数。零基站 i 的 R、L是其严格右/左元素。floor(bR/(b-1))左移 i 个域，得到去程右后缀和。恒等式 b^(t+1)/(b-1)=1+b+...+b^t+1/(b-1) 中被丢弃的小数为行数字和/(b-1)，该和≤1000n≤100000<b-1，故小数小于1，不会多加最低域。
 
-`1869_prefix_sums_optimized.rs`. 读矩阵时分别累计两个方向的上下车差分，再求两数组前缀和，取最大载客量向上除以 36。Go 保留原 O(n²) 差分算法，以固定缓冲整数输入替换格式扫描，并去掉未用哨兵格。Rust 相比保留的 O(n³) 直接模拟降为 O(n²)；另有原前缀和源文件仍保留，故新实现名为 prefix_sums_optimized。两版都流式消费矩阵，不保存矩阵或输入全文，以 O(n) 有符号 64 位数组存载量。n<=100、元素<=1000 时总量安全；零需求输出零。
+返程 ((b^i-1)L)//(b-1)只保留低 i 域，等于 L(1+b+...+b^(i-1))在这些域的部分；域 k<i是本行目的地≤k的前缀和。它正是同一递增切口的返程载量。单行系数≤100000，累积域≤1000n²≤10000000<b，无跨域进位，最后未用域为零。代码以移位/减法/除固定32位 b-1实现重复1，不做一般大整数乘大整数。中间数最多约2n域，O(n)定长字；移位、加法、打包、固定长度除数的除法每行 O(n)。所以该字操作模型下时间 O(n²+I)、空间 O(n+B)，没有把大整数当 O(1)，整个整数也不必适合64位。
 
-与 `1869_simulation.rs` 相比：时间 0.046 s → 0.015 s；内存 320 KB → 64 KB。
-
-五种直接模拟把每张票计入经过的所有区间，时间为 O(N³)，空间为 O(N)。它们和原有的矩阵前缀解法一起保留。优化后的 Python 每次读入一站的数据。右侧后缀和给出正向区间的贡献，左侧前缀和给出反向区间的贡献。每个向量打包成由 32 位字段组成的整数。移位一个字段后除以 2^32−1 得到后缀和，乘以该进制下由多个 1 组成的数并截断得到前缀和。字段值不超过 1000N²，因此字段之间不会进位。取两个方向上的最大载荷，除以 36 后向上取整。算法时间为 O(N²)，工作空间为 O(N)。与直接模拟相比，运行时间更短，内存占用更高。
-
-- `1869_prefix_sums_optimized.py`: 0.062 s / 468 KB; 基础 `1869_simulation.py`: 0.093 s / 396 KB; 相对变化: 时间 -33.3%, 内存 +18.2%.
+历史配对：Go前缀0.031s/1244KB→紧凑0.015s/816KB；Rust模拟0.046s/320KB→紧凑0.015s/64KB；Python模拟0.093s/396KB→打包0.062s/468KB，Python更大。普通Rust前缀已是同一 O(n²)算法、0.015s/336KB，紧凑相对它减少开销而非渐近复杂度。指标只绑定原 Accepted字节。
 
 ## 各语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。下面的名次仅针对新增版本，原有代码仍保留各自历史 Accepted 提交的指标。
+统一[排名规则](../../RATING_CRITERIA.md)：前十或前15%，自身低于1024KB只比时间。同一精确编译器1–10个有效对手时，按规定第一/第二/第三参考、15%及至少一个显示刻度比较。选样前排除小于0.015s的他人时间，注明旧编译器回退。没有另设第一名或改善30%准入。
 
-`1869_prefix_sums_optimized.go`：没有足够可比的其他作者结果来证明排名；纳入依据为相对简单版本测得的改进。
+C++有45现代对手，模拟/普通前缀时间1/46、108/180KB按时间通过；后者改注释需新 Accepted。Java42对手，两版5/43、388/444KB按时间通过。CPython八个精确对手，第三11122076为0.078s/1144KB，界0.093s及需内存时1315.60KB。模拟0.093s/396KB和打包0.062s/468KB通过时间，普通前缀0.078s/1324KB内存失败，不是必需的快速代表。
 
-`1869_prefix_sums_optimized.rs`：没有足够可比的其他作者结果来证明排名；纳入依据为相对简单版本测得的改进。
+Rust无现代，但有两条旧对手 Rust1.25及1.45x64。普通回退模拟3/3、两前缀1/3均前十，320/336/64KB均低于1024KB。紧凑Rust是已知数值通过，不是无数据或30%例外，其 Accepted字节绑定不变。
 
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+Go任何编译器都无有效他人记录，数值排名未知，不是失败也不是第一。历史紧凑星号保留，另有基于未变 Accepted C++模拟的逐份算法审查，以当前源码/题面哈希定性覆盖，不是改善百分比例外。普通前缀改注释待新 Accepted，不转移旧指标。保留简单版本，未知数据不制造名次。
 
 ## 解答
 
@@ -85,28 +82,28 @@ n（2 ≤ n ≤ 100），然后是 n × n 矩阵 aᵢⱼ（0 ≤ aᵢⱼ ≤ 100
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1869_simulation.cpp](1869_simulation.cpp) | G++ 13.2 x64 | simulation | O(N^3) time; O(N) working loads | AC | 0.015 s | 108 KB | 11308691 |
-| [1869_simulation.go](1869_simulation.go) | Go 1.14 x64 | simulation | O(N^3) time; O(N) working loads | AC | 0.015 s | 1228 KB | 11308696 |
-| [1869_simulation.java](1869_simulation.java) | Java 1.8 | simulation | O(N^3) time; O(N) working loads | AC | 0.093 s | 388 KB | 11308693 |
-| [1869_simulation.py](1869_simulation.py) | Python 3.12 x64 | simulation | O(N^3) time; O(N) working loads | AC | 0.093 s | 396 KB | 11308701 |
-| [1869_simulation.rs](1869_simulation.rs) | Rust 1.75 x64 | simulation | O(N^3) time; O(N) working loads | AC | 0.046 s | 320 KB | 11308699 |
+| [1869_simulation.cpp](1869_simulation.cpp) | G++ 13.2 x64 | simulation | O(n³+I) time; O(1) space | AC | 0.015 s | 108 KB | 11308691 |
+| [1869_simulation.go](1869_simulation.go) | Go 1.14 x64 | simulation | O(n³+I) time; O(n) space | AC | 0.015 s | 1228 KB | 11308696 |
+| [1869_simulation.java](1869_simulation.java) | Java 1.8 | simulation | O(n³+I) time; O(n) space | AC | 0.093 s | 388 KB | 11308693 |
+| [1869_simulation.py](1869_simulation.py) | Python 3.12 x64 | simulation | O(n³+I) time; O(n+B) space | AC | 0.093 s | 396 KB | 11308701 |
+| [1869_simulation.rs](1869_simulation.rs) | Rust 1.75 x64 | simulation | O(n³+I) time; O(n+I) space | AC | 0.046 s | 320 KB | 11308699 |
 
 ### 其他 Accepted 实现
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1869_prefix_sums.cpp](1869_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(n^2) | AC | 0.015 s | 180 KB | 11309204 |
-| [1869_prefix_sums.go](1869_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(n^2) | AC | 0.031 s | 1244 KB | 11290934 |
-| [1869_prefix_sums.java](1869_prefix_sums.java) | Java 1.8 | prefix_sums | O(n^2) | AC | 0.093 s | 444 KB | 11309206 |
-| [1869_prefix_sums.py](1869_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(n^2) | AC | 0.078 s | 1324 KB | 11309207 |
-| [1869_prefix_sums.rs](1869_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(n^2) | AC | 0.015 s | 336 KB | 11309208 |
+| [1869_prefix_sums.cpp](1869_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 184 KB | 11333862 |
+| [1869_prefix_sums.go](1869_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 1232 KB | 11333037 |
+| [1869_prefix_sums.java](1869_prefix_sums.java) | Java 1.8 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.093 s | 456 KB | 11333865 |
+| [1869_prefix_sums.py](1869_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(n²+I) time; O(n²+I) space | AC | 0.093 s | 1460 KB | 11333861 |
+| [1869_prefix_sums.rs](1869_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(n²+I) time; O(n+I) space | AC | 0.046 s | 340 KB | 11333950 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1869_prefix_sums_optimized.py](1869_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(N^2) time, O(N) working space | AC | 0.062 s | 468 KB | 11310099 |
-| [1869_prefix_sums_optimized.go](1869_prefix_sums_optimized.go) \* | Go 1.14 x64 | prefix_sums | O(n^2) | AC | 0.015 s | 816 KB | 11328315 |
-| [1869_prefix_sums_optimized.rs](1869_prefix_sums_optimized.rs) | Rust 1.75 x64 | prefix_sums | O(n^2) | AC | 0.015 s | 64 KB | 11325130 |
+| [1869_prefix_sums_optimized.py](1869_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(n²+I) time; O(n+B) space | AC | 0.062 s | 468 KB | 11310099 |
+| [1869_prefix_sums_optimized.go](1869_prefix_sums_optimized.go) \* | Go 1.14 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 816 KB | 11328315 |
+| [1869_prefix_sums_optimized.rs](1869_prefix_sums_optimized.rs) | Rust 1.75 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 64 KB | 11325130 |
 
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+\* Go没有有效对手，数值排名未知。保留历史标记；未变紧凑Accepted由独立绑定源码的定性审查覆盖。

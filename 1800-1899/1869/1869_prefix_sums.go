@@ -12,8 +12,8 @@ func main() {
 	reader := bufio.NewReader(os.Stdin)
 	var n int
 	fmt.Fscan(reader, &n)
-	// change[k] is how many people get on at station k minus how many get
-	// off there; the eastbound and westbound trains are counted apart
+	// Add at the lower endpoint and subtract at the higher, separately per direction.
+	// Ascending prefixes give leg loads; return differences are not physical boardings.
 	east, west := make([]int64, n+1), make([]int64, n+1)
 	for i := 0; i < n; i++ {
 		for j := 0; j < n; j++ {

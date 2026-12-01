@@ -9,8 +9,8 @@ fn main() {
         .split_ascii_whitespace()
         .map(|t| t.parse::<i64>().unwrap());
     let n = it.next().unwrap() as usize;
-    // change[k] is how many people get on at station k minus how many get
-    // off there; the eastbound and westbound trains are counted apart
+    // Add at the lower endpoint and subtract at the higher, separately per direction.
+    // Ascending prefixes give leg loads; return differences are not physical boardings.
     let mut east = vec![0i64; n + 1];
     let mut west = vec![0i64; n + 1];
     for i in 0..n {
