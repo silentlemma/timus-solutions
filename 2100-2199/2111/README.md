@@ -8,19 +8,19 @@ Original problem by Anna Khanova, from the University Academic Olympiad in Infor
 
 ## Task
 
-n cities are joined to the capital by roads of lengths dᵢ, and city i
-needs dᵢ tons of cargo. A truck loaded once in the capital visits the
-cities in any order, always along the roads; carrying m tons over l
-kilometres costs m · l. Find the smallest total cost. The limits are
-1 second and 256 MB.
+There is exactly one road from the capital to each of n cities, of length dᵢ kilometres; there are NO other roads. City i needs exactly dᵢ tons. The truck loads all cargo ONCE in the capital, then may visit cities in any order and leave some cargo on each visit, travelling only along roads. Carrying m tons over l kilometres costs m·l. Find the minimum total tax for completing every delivery. Limits:1 second,256 MB.
 
 ## Input
 
-1 ≤ n ≤ 10⁵, then d₁ … dₙ with 1 ≤ dᵢ ≤ 10⁴.
+The first line contains integer n,1 ≤ n ≤ 10⁵. The second contains exactly n space-separated integers d₁,…,dₙ,1 ≤ dᵢ ≤ 10⁴, in city order. Each dᵢ is both a road length and that city's demand.
 
 ## Output
 
-The smallest cost.
+Print the minimum total tax as one integer on a single line.
+
+## Checking
+
+Local judging is exact: run_tests.same compares the COMPLETE actual and expected strings after rstrip(). Only whole-output trailing whitespace is ignored; leading/internal whitespace, a plus sign, leading zeroes, decimal notation and extra answers remain significant. There is no floating-point tolerance.
 
 ## Examples
 
@@ -29,8 +29,8 @@ The smallest cost.
 Input:
 
 ```
-3
-1 2 3
+4
+1 2 1 2
 ```
 
 Output:
@@ -41,38 +41,25 @@ Output:
 
 ## Solution
 
-Every visit goes from the capital to a city and back. With load L on the
-way there, the visit costs L·d and then (L − d)·d on the way back, that
-is (2L − d)·d. Here L is d plus the demand of the cities still to visit.
-Summing over the visits, each city contributes d² twice minus once, and
-each pair of cities contributes 2·dᵢ·dⱼ whichever of them comes first.
-So every order costs (Σ dᵢ)², which reaches 10¹⁸ and needs 64-bit
-integers.
+The star-shaped road network forces a return through the capital between different cities. With load L before visiting city i and delivering x tons there, the round trip costs (2 L−x)·dᵢ. The truck cannot deliver more than the city's total demand, so 0≤x≤dᵢ and this cost is at least (2 L−x)·x=L²−(L−x)². Summing these potential drops telescopes from S=Σdᵢ down to 0, so EVERY valid route, including split deliveries, costs at least S². Visiting each city once and delivering its full dᵢ attains equality. The last empty return costs 0 whether or not it is taken. Thus the minimum is exactly S² and every full-delivery order is optimal.
 
-In the example (1 + 2 + 3)² = 36.
+For the own example S=1+2+1+2=6 and the answer is 36.
+
+Let I be input bytes. All programs perform O(I+n) work, or O(n) for ordinary bounded-width decimal input, and use only a running sum besides input/output storage. Streaming C++/Go/Java bases and ALL optimized versions use O(1) auxiliary space under the stated numeric bounds and fixed buffer sizes. Simple Rust retains its O(I) input String; simple Python retains split tokens and a slice of references, O(I+n) space, canonically O(n). The formula needs no distance array. S≤10⁹ and S²≤10¹⁸ fit signed 64-bit integers.
 
 ## Optimized solutions
 
-The optimized C++ solution parses the numbers by hand from 8 KB blocks
-read with `fread` instead of calling `scanf` for each: 0.015 s instead
-of 0.078 s and 104 KB instead of 140 KB. The formula is the same.
+All versions use the SAME formula; the optimized ones change parsing and storage. Current paired Accepted measurements are: C++0.015 s/104 KB versus simple 0.078 s/140 KB; Python 0.093 s/916 KB versus 0.093 s/7368 KB; Rust 0.031 s/216 KB versus 0.046 s/2140 KB; Java 0.125 s/388 KB (#11302204) versus 0.156 s/488 KB (#11303535); Go 0.046 s/996 KB (#11328908) versus 0.062 s/2776 KB (#11294777). These are separate observed judge runs, not a promise of repeatable speedup. Meaningful simple versions and substantive comments remain unchanged.
 
-The optimized Python solution reads the input in 16 KB blocks and parses
-it lazily, so the list of all distances is never built: 916 KB instead
-of 7368 KB, with the same time. The optimized Rust solution parses the
-numbers by hand from the locked standard input instead of reading the
-whole input into a string: 216 KB instead of 2140 KB, with the same
-time.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply: ordinary top 10 OR top 15%, tied ranks and upward-rounded percentages; exact-compiler 1–10 foreign rivals REPLACE ranks with reference 1/2/3,15% slack and at least one timer tick. Our memory<1024 KB waives memory; otherwise both metrics apply. Exclude our author and foreign times below 0.015 s before choosing a cohort; floor only our faster times. No separate first-place/30%-improvement/ID-date cutoff. All optimized versions here use<1024 KB and pass on TIME: C++1/226,Java 8/140,Python 2/139; Go has 4 EXACT rivals, THIRD#9163554 at 0.078 s/2368 KB gives time cap 0.093 s; Rust has 1 EXACT rival#11187852 at 0.031 s/2484 KB, time cap 0.046 s. Simple Python passes both 2/139; simple Rust 0.046 s/2140 KB passes time cap 0.046 s and memory cap 2856.60 KB. Simple Go passes time but 2776 KB exceeds 2723.20 KB; simple C++100/226 and Java 25/140 fail time and remain teaching versions. No qualitative ledger approval is needed.
 
-Read the distances in fixed byte blocks, summing them as they arrive before squaring the total. Accepted submission 11302204 took 0.125 s and used 388 KB. The simple version took 0.156 s and used 488 KB.
+## Language notes
 
-### Accepted source update
+C++ uses long long; Go/Rust int 64/i 64; Java long; Python exact integers. Java's simple StreamTokenizer temporarily represents only n≤100000 and dᵢ≤10000 as double, both exact, then casts before summing and multiplying in long. No cost is computed in floating point.
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+Optimized C++ reads 8192-byte fread blocks; optimized Java uses 4096-byte System.in blocks; optimized Go refills 8192 bytes above a bounded bufio reader, has a 128-byte inline token area and 64-byte reusable output capacity. Rust parses through stdin().lock().fill_buf()/consume() without retaining all input. Their counters carry digits across refills and accept the last token at EOF. Simple Go's bufio/Fscan and simple Java's buffered tokenizer also stream, unlike simple Rust and Python.
 
-`2111_math_parsing_implementation_optimized.go`. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Use an 8192-byte refillable input buffer instead of retaining the entire input. Tokens and partial/EOF reads retain their original meaning.
-
-Accepted #11328908 (Go 1.14 x64): **0.046 s / 996 KB**. Archived comparison: `2111_math.go` (Go 1.14 x64) — 0.062 s / 2776 KB (#11294777).
+Optimized Python reads 16384-byte blocks and retains only that block's tokens and the unfinished token, not all distances. More generally its space is O(B+K), B=16384 and K=longest numeric token; under ordinary stated-width input K≤6, so bounded O(1). The unfinished token is joined to the next block before splitting; EOF yields it once. There is no per-city answer list. Maximum answer has 19 decimal digits and one newline. C++/Go/Java and optimized Rust iterate n distances; Python/Rust simple and Python optimized sum every token after the count, which is equivalent on the specified input with exactly n distances.
 
 ## Solutions
 
@@ -80,18 +67,18 @@ Accepted #11328908 (Go 1.14 x64): **0.046 s / 996 KB**. Archived comparison: `21
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [2111_math.cpp](2111_math.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.078 s | 140 KB | 11294774 |
-| [2111_math.go](2111_math.go) | Go 1.14 x64 | math | O(n) | AC | 0.062 s | 2776 KB | 11294777 |
-| [2111_math.java](2111_math.java) | Java 1.8 | math | O(n) | AC | 0.156 s | 488 KB | 11303535 |
-| [2111_math.py](2111_math.py) | Python 3.12 x64 | math | O(n) | AC | 0.093 s | 7368 KB | 11294779 |
-| [2111_math.rs](2111_math.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.046 s | 2140 KB | 11294783 |
+| [2111_math.cpp](2111_math.cpp) | G++ 13.2 x64 | math | O(I+n) | AC | 0.078 s | 140 KB | 11294774 |
+| [2111_math.go](2111_math.go) | Go 1.14 x64 | math | O(I+n) | AC | 0.062 s | 2776 KB | 11294777 |
+| [2111_math.java](2111_math.java) | Java 1.8 | math | O(I+n) | AC | 0.156 s | 488 KB | 11303535 |
+| [2111_math.py](2111_math.py) | Python 3.12 x64 | math | O(I+n) | AC | 0.093 s | 7368 KB | 11294779 |
+| [2111_math.rs](2111_math.rs) | Rust 1.75 x64 | math | O(I+n) | AC | 0.046 s | 2140 KB | 11294783 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [2111_math_optimized.cpp](2111_math_optimized.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.015 s | 104 KB | 11303673 |
-| [2111_math_optimized.py](2111_math_optimized.py) | Python 3.12 x64 | math | O(n) | AC | 0.093 s | 916 KB | 11303800 |
-| [2111_math_optimized.rs](2111_math_optimized.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.031 s | 216 KB | 11303801 |
-| [2111_math_optimized.java](2111_math_optimized.java) | Java 1.8 | math | O(n) | AC | 0.125 s | 388 KB | 11302204 |
-| [2111_math_parsing_implementation_optimized.go](2111_math_parsing_implementation_optimized.go) | Go 1.14 x64 | math, parsing, implementation | O(n) | AC | 0.046 s | 996 KB | 11328908 |
+| [2111_math_optimized.cpp](2111_math_optimized.cpp) | G++ 13.2 x64 | math | O(I+n) | AC | 0.015 s | 104 KB | 11303673 |
+| [2111_math_optimized.py](2111_math_optimized.py) | Python 3.12 x64 | math | O(I+n) | AC | 0.093 s | 916 KB | 11303800 |
+| [2111_math_optimized.rs](2111_math_optimized.rs) | Rust 1.75 x64 | math | O(I+n) | AC | 0.031 s | 216 KB | 11303801 |
+| [2111_math_optimized.java](2111_math_optimized.java) | Java 1.8 | math | O(I+n) | AC | 0.125 s | 388 KB | 11302204 |
+| [2111_math_parsing_implementation_optimized.go](2111_math_parsing_implementation_optimized.go) | Go 1.14 x64 | math, parsing, implementation | O(I+n) | AC | 0.046 s | 996 KB | 11328908 |

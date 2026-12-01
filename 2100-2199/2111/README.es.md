@@ -8,19 +8,19 @@ Problema original de Anna Khanova, de la Olimpiada Académica Universitaria de I
 
 ## Tarea
 
-n ciudades están unidas a la capital por carreteras de longitudes dᵢ, y
-la ciudad i necesita dᵢ toneladas de carga. Un camión cargado una vez en
-la capital visita las ciudades en cualquier orden, siempre por las
-carreteras; llevar m toneladas l kilómetros cuesta m · l. Hallar el
-menor coste total. Los límites son 1 segundo y 256 MB.
+Hay exactamente una carretera de la capital a cada una de n ciudades, de longitud dᵢ kilómetros; NO existen otras carreteras. La ciudad i necesita exactamente dᵢ toneladas. El camión carga toda la mercancía UNA vez en la capital; puede visitar ciudades en cualquier orden y dejar parte en cada visita, siempre por carreteras. Transportar m toneladas l kilómetros cuesta m·l. Hallar el impuesto mínimo para completar todas las entregas. Límites:1 segundo,256 MB.
 
 ## Entrada
 
-1 ≤ n ≤ 10⁵ y después d₁ … dₙ, con 1 ≤ dᵢ ≤ 10⁴.
+Primera línea entero n,1 ≤ n ≤ 10⁵. Segunda línea exactamente n enteros d₁,…,dₙ separados por espacios,1 ≤ dᵢ ≤ 10⁴, en orden de ciudades. Cada dᵢ es longitud y demanda.
 
 ## Salida
 
-El menor coste.
+Imprimir el impuesto mínimo como un entero en una única línea.
+
+## Evaluación
+
+Comparación local exacta: run_tests.same compara textos COMPLETOS tras rstrip(). Solo ignora blanco al final de toda la salida; espacios iniciales/interiores, signo más, ceros iniciales, notación decimal y respuestas extra importan. Sin tolerancia flotante.
 
 ## Ejemplos
 
@@ -29,8 +29,8 @@ El menor coste.
 Entrada:
 
 ```
-3
-1 2 3
+4
+1 2 1 2
 ```
 
 Salida:
@@ -41,38 +41,25 @@ Salida:
 
 ## Solución
 
-Cada visita va de la capital a una ciudad y vuelve. Con carga L a la
-ida, la visita cuesta L·d y luego (L − d)·d a la vuelta, es decir
-(2L − d)·d. Aquí L es d más la demanda de las ciudades aún por visitar.
-Sumando sobre las visitas, cada ciudad aporta d² dos veces menos una, y
-cada par de ciudades aporta 2·dᵢ·dⱼ sea cual sea la primera. Así que todo
-orden cuesta (Σ dᵢ)², que llega a 10¹⁸ y necesita enteros de 64 bits.
+La red estrella obliga a pasar por la capital entre ciudades distintas. Con carga L antes de visitar i y entregar x toneladas, la ida y vuelta cuesta (2 L−x)·dᵢ. Como 0≤x≤dᵢ, cuesta al menos(2 L−x)·x=L²−(L−x)². Estos descensos de potencial telescopan desde S=Σdᵢ hasta 0; CUALQUIER ruta, incluso entregas divididas, cuesta al menos S². Visitar cada ciudad una vez entregando sus dᵢ completos alcanza igualdad. El último regreso vacío cuesta 0, se haga o no. Mínimo S² y cualquier orden de entregas completas es óptimo.
 
-En el ejemplo (1 + 2 + 3)² = 36.
+En el ejemplo propio S=1+2+1+2=6, respuesta 36.
+
+Sea I bytes de entrada. Todos realizan O(I+n) trabajo, O(n) con decimales de ancho acotado, guardando solo suma aparte de E/S. Bases C++/Go/Java y TODAS optimizadas usan O(1) espacio auxiliar con límites numéricos/búferes fijos. Rust sencillo retiene String completo O(I); Python sencillo tokens y slice de referencias O(I+n), normalmente O(n). No hace falta array de distancias. S≤10⁹ y S²≤10¹⁸ caben en 64 bits con signo.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ analiza los números a mano desde bloques
-de 8 KB leídos con `fread`, en lugar de llamar a `scanf` para cada uno:
-0.015 s en lugar de 0.078 s y 104 KB en lugar de 140 KB. La fórmula es
-la misma.
+Misma fórmula en todos; cambia análisis/almacenamiento. Pares Accepted actuales: C++0.015 s/104 KB frente a base 0.078 s/140 KB; Python 0.093 s/916 KB frente a 0.093 s/7368 KB; Rust 0.031 s/216 KB frente a 0.046 s/2140 KB; Java 0.125 s/388 KB (#11302204) frente a 0.156 s/488 KB (#11303535); Go 0.046 s/996 KB (#11328908) frente a 0.062 s/2776 KB (#11294777). Son mediciones separadas, no garantía repetible. Versiones sencillas y comentarios sustanciales conservados.
 
-La solución optimizada en Python lee la entrada en bloques de 16 KB y la
-analiza a medida que la necesita, así que nunca construye la lista de
-todas las distancias: 916 KB en lugar de 7368 KB, con el mismo tiempo.
-La solución optimizada en Rust analiza los números a mano directamente
-desde `stdin().lock()` en lugar de leer toda la entrada en una cadena:
-216 KB en lugar de 2140 KB, con el mismo tiempo.
+[Criterios compartidos](../../RATING_CRITERIA.md): top 10 O top 15% ordinario, empates comparten puesto y porcentaje arriba;1–10 rivales EXACTOS SUSTITUYEN puestos por referencia 1/2/3,15% y mínimo un tic. Nuestra memoria<1024 KB exime memoria, si no ambas. Excluir autor propio y externos bajo 0.015 s ANTES de cohorte; elevar solo propios menores. Sin primer puesto/mejora 30%/corteID-fecha separados. Todas rápidas<1024 KB pasan por TIEMPO:C++1/226,Java 8/140,Python 2/139. Go 4 EXACTOS,TERCERO#9163554 a 0.078 s/2368 KB da tope 0.093 s; Rust 1 EXACTO#11187852 a 0.031 s/2484 KB da 0.046 s. Python base pasa ambas 2/139; Rust base 0.046 s/2140 KB pasa 0.046 s y 2856.60 KB. Go base pasa tiempo pero 2776 KB excede 2723.20 KB; bases C++100/226 y Java 25/140 fallan tiempo y quedan didácticas. No requiere aprobación cualitativa.
 
-Leer las distancias en bloques de bytes, acumularlas al leerlas y elevar el total al cuadrado. El envío aceptado 11302204 tardó 0.125 s y usó 388 KB. La versión sencilla tardó 0.156 s y usó 488 KB.
+## Notas por lenguaje
 
-### Nuevas versiones aceptadas
+C++ usa long long,Go/Rust int 64/i 64,Java long,Python enteros exactos. StreamTokenizer de Java sencillo representa temporalmente solo n≤100000 y dᵢ≤10000 en double, ambos exactos; convierte ANTES de sumar/multiplicar en long. Ningún coste usa flotante.
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+C++ optimizado fread 8192 bytes;Java System.in 4096;Go recarga 8192 sobre bufio acotado,token inline 128 y capacidad de salida reutilizada 64 bytes. Rust usa stdin().lock().fill_buf()/consume() sin guardar todo. Acumuladores cruzan recargas y EOF termina el último token. Bases Go bufio/Fscan y Java tokenizador también fluyen; Rust/Python sencillos retienen entrada.
 
-`2111_math_parsing_implementation_optimized.go`. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Un búfer recargable de 8192 bytes sustituye el almacenamiento de toda la entrada, manteniendo tokens, lecturas parciales y fin de archivo.
-
-Accepted #11328908 (Go 1.14 x64): **0.046 s / 996 KB**. Comparación archivada: `2111_math.go` (Go 1.14 x64) — 0.062 s / 2776 KB (#11294777).
+Python optimizado lee 16384 bytes y guarda tokens del bloque y token incompleto. En general O(B+K),B=16384,K longitud máxima de token numérico; representación habitual K≤6,por tanto O(1) acotado. Une resto al bloque siguiente antes de split y EOF lo emite una vez. No hay lista de respuestas por ciudad. Máximo 19 dígitos y salto de línea. C++/Go/Java/Rust rápido recorren n distancias; Python/Rust sencillos y Python rápido suman todos los tokens tras cantidad, equivalente con exactamente n distancias válidas.
 
 ## Soluciones
 
@@ -80,18 +67,18 @@ Accepted #11328908 (Go 1.14 x64): **0.046 s / 996 KB**. Comparación archivada: 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [2111_math.cpp](2111_math.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.078 s | 140 KB | 11294774 |
-| [2111_math.go](2111_math.go) | Go 1.14 x64 | math | O(n) | AC | 0.062 s | 2776 KB | 11294777 |
-| [2111_math.java](2111_math.java) | Java 1.8 | math | O(n) | AC | 0.156 s | 488 KB | 11303535 |
-| [2111_math.py](2111_math.py) | Python 3.12 x64 | math | O(n) | AC | 0.093 s | 7368 KB | 11294779 |
-| [2111_math.rs](2111_math.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.046 s | 2140 KB | 11294783 |
+| [2111_math.cpp](2111_math.cpp) | G++ 13.2 x64 | math | O(I+n) | AC | 0.078 s | 140 KB | 11294774 |
+| [2111_math.go](2111_math.go) | Go 1.14 x64 | math | O(I+n) | AC | 0.062 s | 2776 KB | 11294777 |
+| [2111_math.java](2111_math.java) | Java 1.8 | math | O(I+n) | AC | 0.156 s | 488 KB | 11303535 |
+| [2111_math.py](2111_math.py) | Python 3.12 x64 | math | O(I+n) | AC | 0.093 s | 7368 KB | 11294779 |
+| [2111_math.rs](2111_math.rs) | Rust 1.75 x64 | math | O(I+n) | AC | 0.046 s | 2140 KB | 11294783 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [2111_math_optimized.cpp](2111_math_optimized.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.015 s | 104 KB | 11303673 |
-| [2111_math_optimized.py](2111_math_optimized.py) | Python 3.12 x64 | math | O(n) | AC | 0.093 s | 916 KB | 11303800 |
-| [2111_math_optimized.rs](2111_math_optimized.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.031 s | 216 KB | 11303801 |
-| [2111_math_optimized.java](2111_math_optimized.java) | Java 1.8 | math | O(n) | AC | 0.125 s | 388 KB | 11302204 |
-| [2111_math_parsing_implementation_optimized.go](2111_math_parsing_implementation_optimized.go) | Go 1.14 x64 | math, parsing, implementation | O(n) | AC | 0.046 s | 996 KB | 11328908 |
+| [2111_math_optimized.cpp](2111_math_optimized.cpp) | G++ 13.2 x64 | math | O(I+n) | AC | 0.015 s | 104 KB | 11303673 |
+| [2111_math_optimized.py](2111_math_optimized.py) | Python 3.12 x64 | math | O(I+n) | AC | 0.093 s | 916 KB | 11303800 |
+| [2111_math_optimized.rs](2111_math_optimized.rs) | Rust 1.75 x64 | math | O(I+n) | AC | 0.031 s | 216 KB | 11303801 |
+| [2111_math_optimized.java](2111_math_optimized.java) | Java 1.8 | math | O(I+n) | AC | 0.125 s | 388 KB | 11302204 |
+| [2111_math_parsing_implementation_optimized.go](2111_math_parsing_implementation_optimized.go) | Go 1.14 x64 | math, parsing, implementation | O(I+n) | AC | 0.046 s | 996 KB | 11328908 |
