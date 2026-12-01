@@ -14,6 +14,8 @@ un impar mayor que 1, quizá distinto cada día. El dinero solo se paga
 en un día par y solo si esa tarde hay exactamente N solicitudes. Para
 cada N hay que decidir si esto puede ocurrir.
 
+Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
+
 ## Entrada
 
 T (1 ≤ T ≤ 100) y luego T números N (1 ≤ N ≤ 2²⁵ − 1).
@@ -33,10 +35,14 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
+8
+1
+2
 4
-4
-7
+8
 6
+18
+12
 30
 ```
 
@@ -46,6 +52,10 @@ Salida:
 NO
 YES
 NO
+YES
+NO
+YES
+YES
 YES
 ```
 
@@ -75,19 +85,17 @@ Detalles a tener en cuenta:
 - una potencia de dos de exponente impar por un primo es `NO` (6 en el
   ejemplo, 2²³ · 3 en la prueba 03).
 
-Las respuestas coinciden con una búsqueda exhaustiva de todas las
-sucesiones de factores para cada N hasta 3000 y con una implementación
-aceptada independiente.
+La verificación local propaga desde 1 todas las paridades alcanzables del número de factores usando cada multiplicador permitido para todo N≤10000, sin quitar doses ni clasificar primalidad. En el límite superior se prueban potencias de dos, primos grandes, cuadrados primos y partes impares compuestas. Se vincula a fuentes actuales intactas; las métricas del juez siguen siendo las filas Accepted.
 
 ## Soluciones optimizadas
 
-`1665_number_theory_optimized.java`. Conserva la clasificación por paridad del número de factores. Cuenta doses con numberOfTrailingZeros y desplaza para obtener la parte impar. Resuelve potencias puras de dos, exponente par y divisibilidad por3; solo el caso restante necesita división tentativa. Recorre6k-1/6k+1 con pasos2,4 y divisor<=odd/divisor, sin cuadrado. Misma decisión, no test probabilístico. Para N positivo hasta2^25-1, peor tiempo O(T sqrt N), estado O(1) y búferes; emite cada respuesta sin StringBuilder global.
+`1665_number_theory_optimized.java`. Conserva la clasificación por paridad del número de factores. Cuenta doses con numberOfTrailingZeros y desplaza para obtener la parte impar. Resuelve potencias puras de dos, exponente par y divisibilidad por 3; solo el caso restante necesita división tentativa. Recorre 6 k-1/6 k+1 con pasos 2,4 y divisor<=odd/divisor, sin cuadrado. Misma decisión, no test probabilístico. Para N positivo hasta 2^25-1, peor tiempo O(T sqrt N), estado O(1) y búferes; añade cada respuesta al búfer de bytes y hace flush al final, sin StringBuilder global.
 
 Frente a `1665_number_theory.java`: tiempo 0.14 s → 0.093 s; memoria 420 KB → 508 KB.
 
-Go mantiene la clasificación por paridad de factores y criba los primos impares una vez por lote. Solo prueba primalidad cuando el exponente de dos es impar: ya se quitó al menos un 2, dejando un impar menor que 2²⁴ y raíz menor que R=4096. Todo resto compuesto tiene un divisor primo en la lista. La prueba p²≤resto incluye cuadrados de primos. Las potencias puras de dos se tratan antes; una solicitud el primer día sigue dando NO. Criba y primos de 16 bits usan O(R), con O(R log log R+T·π(R)) trabajo. Se sustituye fmt por manejadores estándar. Se conservan las bases y las otras cuatro también cubren el conjunto rápido.
+Go mantiene la clasificación por paridad de factores y criba los primos impares una vez por lote. Solo prueba primalidad cuando el exponente de dos es impar: ya se quitó al menos un 2, dejando un impar menor que 2²⁴ y raíz menor que R=4096. Todo resto compuesto tiene un divisor primo en la lista. La prueba p²≤resto incluye cuadrados de primos. Las potencias puras de dos se tratan antes; una solicitud el primer día sigue dando NO. Criba y primos de 16 bits usan O(R), con O(R log log R+T·π(R)) trabajo. Se sustituye fmt por manejadores estándar. Se conservan las bases; Java necesita el optimizado, según se detalla abajo.
 
-Las implementaciones base aceptadas [1665_number_theory.cpp](1665_number_theory.cpp), [1665_number_theory.java](1665_number_theory.java), [1665_number_theory.py](1665_number_theory.py), [1665_number_theory.rs](1665_number_theory.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+C++/Python didácticos ya cubren sus familias sin copias optimizadas idénticas. Java sencillo se conserva por corrección y explicación; cubre el ranking el optimizado. Ambos Rust pasan con el tick actual. Las decisiones concretas aparecen en las notas por lenguaje.
 
 ### Nuevas versiones aceptadas
 
@@ -99,11 +107,17 @@ Accepted #11328584 (Rust 1.75 x64): **0.015 s / 216 KB**. Comparación archivada
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Conserva los algoritmos didácticos. Las filas básicas revalidadas usan sus nuevas métricas e IDs de Accepted de fuente exacta; estas pruebas no cuentan como optimizaciones.
+La cobertura actual sigue los [criterios comunes](../../RATING_CRITERIA.md) y Accepted de fuente exacta. No hay admisión aparte por primer puesto ni mejora del 30%. Estrictamente bajo 1024 KB solo se compara tiempo; desde 1024 KB se exigen ambas métricas. Los empates comparten puesto. Se excluyen rivales más rápidos que 0,015 s antes de elegir grupo; nuestros tiempos menores se elevarían a 0,015 s. Con 1–10 rivales del compilador exacto se elige primera, segunda o tercera referencia para uno, dos o al menos tres rivales, con tolerancia de tick.
+
+Cubren C++/Python didácticos, Java optimizado y cualquiera de las respectivas versiones para cada familia Go y Rust. C++ tiene puesto temporal 1/37 y Python 2/17; ambos bajo 1024 KB no necesitan rango de memoria. Java didáctico #11325559 a 0,14 s / 420 KB ocupa 12/13 en tiempo, fuera de los diez primeros y del 15%; se conserva por corrección y claridad pero no cubre el conjunto rápido. Java #11325020 a 0,093 s / 508 KB ocupa 3/13 y cubre sin exigir primer puesto. No hacen falta copias idénticas de bases que ya cumplen.
+
+Go no tiene rival elegible en Go 1.14, pero hay uno Go 1.3 al ampliar versiones del mismo lenguaje. Se usan puestos ordinarios, no muestra vacía ni referencia exacta pequeña. Go didáctico de 1084 KB cumple ambas; su alternativa distinta con criba y 288 KB solo compara tiempo. Rust tiene un rival exacto Rust 1.75, #10814623 a 0,031 s / 236 KB: límite max(0,03565 s, tick adicional mostrado hasta 0,046 s)=0,046 s. Rust didáctico a 0,046 s / 192 KB y alternativa de parser a 0,015 s / 216 KB pasan solo tiempo. No cambian ocho fuentes, comentarios ni pares Accepted/compilador/tiempo/memoria.
+
+### Muestra histórica: 18 de noviembre de 2026
+
+Se conservan debajo los puestos históricos de Java. El informe usaba primer puesto para familias distintas de C++ y admisión aparte por mejora del 30%; esas reglas antiguas ya no determinan cobertura. Se aplica el mapa actual anterior.
 
 `1665_number_theory_optimized.java`: puesto de tiempo 3/13 y de memoria 2/13 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
 
 ## Soluciones
 

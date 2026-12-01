@@ -15,6 +15,8 @@ Money is paid only on an even day, and only if exactly N applications
 lie on the table that evening. For each N, decide whether this can
 happen.
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 ## Input
 
 T (1 ≤ T ≤ 100), then T numbers N (1 ≤ N ≤ 2²⁵ − 1).
@@ -34,10 +36,14 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
+8
+1
+2
 4
-4
-7
+8
 6
+18
+12
 30
 ```
 
@@ -47,6 +53,10 @@ Output:
 NO
 YES
 NO
+YES
+NO
+YES
+YES
 YES
 ```
 
@@ -75,18 +85,17 @@ Pitfalls:
 - a power of two with odd exponent times a prime is `NO` (6 in the
   example, 2²³ · 3 in test 03).
 
-The answers match an exhaustive search over all factor sequences for
-every N up to 3000, and an independent accepted implementation.
+Local verification independently propagates reachable factor-count parities from 1 using every allowed multiplier for all N≤10000, without removing powers of two or calling a primality classifier. Upper-bound tests separately include powers of two, large primes, prime squares and composite odd parts. These checks are tied to the current unchanged source bytes; judge performance evidence remains the Accepted rows.
 
 ## Optimized solutions
 
-`1665_number_theory_optimized.java`. Keep the parity-of-factor-count classification. Count powers of two with numberOfTrailingZeros and obtain the odd part by shifting. Handle pure powers of two, an even power-of-two exponent and divisibility by 3 explicitly; only the remaining odd primality case needs trial division. Test the 6k-1/6k+1 wheel via alternating steps 2,4, with divisor<=odd/divisor instead of squaring the divisor. This preserves the decision, not a probabilistic prime test. For positive N<=2^25-1, time O(T sqrt N) worst case and O(1) state plus byte buffers. Emit each answer directly instead of building one output StringBuilder.
+`1665_number_theory_optimized.java`. Keep the parity-of-factor-count classification. Count powers of two with numberOfTrailingZeros and obtain the odd part by shifting. Handle pure powers of two, an even power-of-two exponent and divisibility by 3 explicitly; only the remaining odd primality case needs trial division. Test the 6 k-1/6 k+1 wheel via alternating steps 2,4, with divisor<=odd/divisor instead of squaring the divisor. This preserves the decision, not a probabilistic prime test. For positive N<=2^25-1, time O(T sqrt N) worst case and O(1) state plus byte buffers. Append each answer to the byte output buffer, flushing at the end, instead of building one output StringBuilder.
 
 Compared with `1665_number_theory.java`: time 0.14 s → 0.093 s; memory 420 KB → 508 KB.
 
-The new Go source keeps the factor-count parity classification but sieves odd trial primes once for the whole batch. Primality is needed only when the exponent of two is odd, hence at least one factor two was removed: the remaining odd value is below 2²⁴ and its square root below R=4096. Every composite residual therefore has a prime divisor in the prepared list. Compare p²≤residual so prime squares are classified correctly. A pure power of two is handled before this test; one application on day one still gives NO. The sieve and 16-bit prime list use O(R) storage, with O(R log log R+T·π(R)) work. Standard-handle I/O replaces fmt. All ordinary sources remain; the other four admitted bases also cover the fast set.
+The new Go source keeps the factor-count parity classification but sieves odd trial primes once for the whole batch. Primality is needed only when the exponent of two is odd, hence at least one factor two was removed: the remaining odd value is below 2²⁴ and its square root below R=4096. Every composite residual therefore has a prime divisor in the prepared list. Compare p²≤residual so prime squares are classified correctly. A pure power of two is handled before this test; one application on day one still gives NO. The sieve and 16-bit prime list use O(R) storage, with O(R log log R+T·π(R)) work. Standard-handle I/O replaces fmt. All ordinary sources remain; Java coverage requires its optimized source as detailed below.
 
-The accepted base implementations [1665_number_theory.cpp](1665_number_theory.cpp), [1665_number_theory.java](1665_number_theory.java), [1665_number_theory.py](1665_number_theory.py), [1665_number_theory.rs](1665_number_theory.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The teaching C++ and Python sources already cover their families and are reused without identical optimized copies. The teaching Java source is retained for correctness and explanation; optimized Java supplies its rating coverage. Both Rust versions qualify under the current timer-tick rule. The detailed current decisions are in Language notes below.
 
 ### Accepted source update
 
@@ -98,11 +107,17 @@ Accepted #11328584 (Rust 1.75 x64): **0.015 s / 216 KB**. Archived comparison: `
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
+Current coverage follows the shared [rating criteria](../../RATING_CRITERIA.md), applied to the exact-source Accepted entries below. Separate first-place and 30% improvement admissions no longer apply. Strictly below 1024 KB only time is compared; 1024 KB or more requires both metrics. Ties share places. Eligible rivals faster than 0.015 s are excluded before cohort selection, while our faster reported times would be floored to 0.015 s. Sparse comparison with 1–10 exact-compiler rivals uses the first, second or third fastest reference for one, two or at least three rivals, with the timer-tick allowance.
+
+The current covering files are C++ and Python teaching sources, optimized Java, and either respective version for each of Go and Rust. C++ takes time place 1/37; Python takes 2/17. Both use less than 1024 KB, so memory rank is not required. Java teaching #11325559 at 0.14 s / 420 KB has time place 12/13, outside top ten and top 15%; it remains a correct teaching version and does not cover the fast set. Java #11325020 at 0.093 s / 508 KB has time place 3/13 and covers Java without needing first place. No identical optimized copies of qualifying bases are needed.
+
+Go has no eligible rival on Go 1.14, but one Go 1.3 rival after same-language fallback. This is ordinary rank comparison, not an empty sample or an exact-version sparse reference. Teaching Go at 1084 KB qualifies in both metrics; its distinct 288 KB sieve version qualifies by time alone. Rust has one eligible exact Rust 1.75 rival, #10814623 at 0.031 s / 236 KB. The time limit is max(0.03565 s, one extra displayed tick at 0.046 s)=0.046 s. Teaching Rust at 0.046 s / 192 KB and its parser alternative at 0.015 s / 216 KB both pass time only. All eight source files, comments and Accepted/compiler/time/memory pairs are unchanged.
+
+### Historical snapshot: 18 November 2026
+
+The paragraph below preserves the historical Java places. The report then described first place for non-C++ families and a separate 30% improvement admission; those old policy clauses no longer determine coverage. Use the current mapping above.
 
 `1665_number_theory_optimized.java`: time place 3/13, memory place 2/13 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
 
 ## Solutions
 
