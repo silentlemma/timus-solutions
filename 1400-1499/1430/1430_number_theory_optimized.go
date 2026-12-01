@@ -98,14 +98,18 @@ func main() {
 	if swapped {
 		a, b = b, a
 	}
+	// For g=gcd(a,b), b/g copies of a exchange for a/g copies of b at equal cost.
+	// Thus x < b/g suffices, as well as the budget bound x <= n/a.
 	divisor := gcd(a, b)
 	limit := n / a
 	if b/divisor-1 < limit {
 		limit = b/divisor - 1
 	}
 	step, remainder := a%b, n%b
+	// Every spend is a multiple of g, so n%g is the best possible leftover.
 	best, bx, lower := remainder, int64(0), n%divisor
 	for x := int64(1); x <= limit && best > lower; x++ {
+		// Advance (n-x*a)%b by subtracting a%b with at most one wrap.
 		if remainder >= step {
 			remainder -= step
 		} else {

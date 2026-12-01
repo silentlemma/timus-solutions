@@ -20,10 +20,13 @@ int main() {
     if (swapped)
         std::swap(a, b);
     long long divisor = gcd(a, b);
+    // Swapping b/g copies of a for a/g copies of b preserves cost; x < b/g suffices.
     long long limit = std::min(n / a, b / divisor - 1);
     long long step = a % b, remainder = n % b, best = remainder, bx = 0;
+    // Every spend is a multiple of g, so n%g is the smallest possible leftover.
     long long lower_bound = n % divisor;
     for (long long x = 1; x <= limit && best > lower_bound; ++x) {
+        // Subtract a%b from the preceding (n-x*a)%b remainder, wrapping once.
         remainder = remainder >= step ? remainder - step : remainder + b - step;
         if (remainder < best) {
             best = remainder;

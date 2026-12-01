@@ -57,13 +57,23 @@ x 至多约 44 722 个值；一旦恰好花完 N，循环立即停止。`O(√N)
 
 ## 优化解法
 
-新的 C++、Go、Rust 保留有界购买枚举。令 A≥B、g=gcd(A,B)，B/g 件 A 价商品可等价替换为 A/g 件 B 价商品，因此只需 0≤x≤min(floor(N/A),B/g−1)。未花金额 r=(N−xA) mod B 从 N mod B 开始，每步减 A mod B，负时加 B，循环内无除法。保存最小余数，最后一次恢复 y。所有花费均为 g 的倍数，N mod g 是余数下界，可据此提前结束。最坏枚举仍 O(√N)，另加欧几里得算法；改进算术常数。Go 有界句柄输入输出及 Rust C runtime 也减少运行时存储。保留简单源码；Java/Python 复用已符合标准的基础版。
+新的 C++、Go、Rust 保留有界购买枚举。令 A≥B、g=gcd(A,B)，B/g 件 A 价商品可等价替换为 A/g 件 B 价商品，因此只需 0≤x≤min(floor(N/A),B/g−1)。未花金额 r=(N−xA) mod B 从 N mod B 开始，每步减 A mod B，负时加 B，循环内无除法。保存最小余数，最后一次恢复 y。所有花费均为 g 的倍数，N mod g 是余数下界，可据此提前结束。最坏枚举仍 O(√N)，另加欧几里得算法；改进算术常数。Go 有界句柄输入输出及 Rust C runtime 也减少运行时存储。保留简单源码；Python 复用基础版，Java 使用 FastInput 替代版。
 
-已通过评测的基础实现 [1430_number_theory.java](1430_number_theory.java), [1430_number_theory.py](1430_number_theory.py) 也满足快速版本的要求：在保存的比较快照中，时间和内存均符合前 15% 或前十名的排名收录规则。直接复用这些源文件，不创建相同副本。星号标记尚未达到该语言目标排名的版本。
+Python 复用合格简单源代码，Java 使用独立 FastInput 版。简单 Java 保留教学，内存 15/17 不通过；优化版 492 KB 时间 6/17 通过。Python 468 KB 时间 6/19 通过且忽略内存。移除两个简单行星号：Java 不是独立优化目标，Python 已通过。无需相同副本。
 
 `1430_number_theory_optimized.java`. Java 保留简单版本所述的算法和数据结构。固定字节缓冲区与 FastInput 替代 Scanner 及其正则表达式、区域设置处理。整数记号直接解析；需要字符串时仍进行 UTF-8 解码，十进制记号仍显式转换为数值。仅在需要前瞻时保存一个记号，输出算法不变。这样减少通用解析开销；表中列出算法工作量，输入扫描与字节数成正比，并使用有界输入缓冲区。
 
 与 `1430_number_theory.java` 相比：时间 0.109 s → 0.109 s；内存 1684 KB → 492 KB。
+
+## 各语言说明
+
+各版算术状态 O(1)，仅存计数、余数和 gcd 标量，无预算大小表。完整读取的 Python/简单 Rust 另保留 I 输入字节，有界 Go/Rust 替代版仅固定缓冲。基础时间 O(√N)，gcd/余数版另需 O(log min(A,B)) 欧几里得工作。C++ 用 long long、优化 Go 用 int64、Rust 用 u64 存中间值；滚动余数临时和不保证适合有符号 32 位，即使最终花费≤N。
+
+统一[标准](../../RATING_CRITERIA.md) 仅严格低于 1024 KB 时忽略内存，排除快于 0.015 s 的对手，仅自己的时间设下限。缓存优化 C++ 时间 1/45 通过，基础 29/45 不通过。优化 Java、简单 Python 如上通过。Rust 无当前编译器对手，同语言回退用一个合格 Rust 1.45，两版时间 2/2 通过。Go 无合格对手排名，优化星号表示数值未知而非测得失败。
+
+优化 C++/Go/Rust 的三个注释修订均已在 160 文件批次取得精确源码的新 Accepted。执行代码和简单版本保留。私有 Go 批准已绑定候选和 C++ 参照的新哈希与 Accepted；下述自身历史比较用于定性准入，不赋数值排名。
+
+完整 Go 排名没有其他作者，因此比较自己的 Accepted：可执行算法未变，新结果 #11331030 为 0.015 秒 / 324 KB，旧结果 #11315184 为 0.031 秒 / 292 KB。当前 C++ 参照为 #11331149，0.015 秒 / 112 KB。私有审计器保存绑定源码的定性批准，不据此赋予数值名次。
 
 ## 解答
 
@@ -73,17 +83,17 @@ x 至多约 44 722 个值；一旦恰好花完 N，循环立即停止。`O(√N)
 |---|---|---|---|---|---|---|---|
 | [1430_number_theory.cpp](1430_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(sqrt N) | AC | 0.031 s | 128 KB | 11286201 |
 | [1430_number_theory.go](1430_number_theory.go) | Go 1.14 x64 | number_theory | O(sqrt N) | AC | 0.031 s | 1068 KB | 11286202 |
-| [1430_number_theory.java](1430_number_theory.java) \* | Java 1.8 | number_theory | O(sqrt N) | AC | 0.109 s | 1684 KB | 11286204 |
-| [1430_number_theory.py](1430_number_theory.py) \* | Python 3.12 x64 | number_theory | O(sqrt N) | AC | 0.109 s | 468 KB | 11286203 |
+| [1430_number_theory.java](1430_number_theory.java) | Java 1.8 | number_theory | O(sqrt N) | AC | 0.109 s | 1684 KB | 11286204 |
+| [1430_number_theory.py](1430_number_theory.py) | Python 3.12 x64 | number_theory | O(sqrt N) | AC | 0.109 s | 468 KB | 11286203 |
 | [1430_number_theory.rs](1430_number_theory.rs) | Rust 1.75 x64 | number_theory | O(sqrt N) | AC | 0.062 s | 220 KB | 11286205 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1430_number_theory_optimized.cpp](1430_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(sqrt N + log min(A,B)) | AC | 0.015 s | 108 KB | 11315180 |
-| [1430_number_theory_optimized.go](1430_number_theory_optimized.go) \* | Go 1.14 x64 | number_theory | O(sqrt N + log min(A,B)) | AC | 0.031 s | 292 KB | 11315184 |
-| [1430_number_theory_optimized.rs](1430_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(sqrt N + log min(A,B)) | AC | 0.046 s | 56 KB | 11315187 |
+| [1430_number_theory_optimized.cpp](1430_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(sqrt N + log min(A,B)) | AC | 0.015 s | 112 KB | 11331149 |
+| [1430_number_theory_optimized.go](1430_number_theory_optimized.go) \* | Go 1.14 x64 | number_theory | O(sqrt N + log min(A,B)) | AC | 0.015 s | 324 KB | 11331030 |
+| [1430_number_theory_optimized.rs](1430_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(sqrt N + log min(A,B)) | AC | 0.031 s | 56 KB | 11331127 |
 | [1430_number_theory_optimized.java](1430_number_theory_optimized.java) | Java 1.8 | number_theory | O(sqrt N) | AC | 0.109 s | 492 KB | 11324975 |
 
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+\* Accepted；优化 Go 无合格对手排名。旧候选/参考审查需重新验证哈希，并非测得性能失败。

@@ -64,11 +64,14 @@ pub extern "C" fn main() -> i32 {
         std::mem::swap(&mut a, &mut b);
     }
     let divisor = gcd(a, b);
+    // Swapping b/g copies of a for a/g copies of b preserves cost; x < b/g suffices.
     let limit = (n / a).min(b / divisor - 1);
     let (step, mut remainder) = (a % b, n % b);
+    // Every spend is a multiple of g, so n%g is the best possible leftover.
     let (mut best, mut bx, lower) = (remainder, 0, n % divisor);
     let mut x = 1;
     while x <= limit && best > lower {
+        // Advance (n-x*a)%b by subtracting a%b with at most one wrap.
         remainder = if remainder >= step {
             remainder - step
         } else {
