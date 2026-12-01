@@ -26,7 +26,7 @@ Dos líneas de cuatro letras.
 
 ## Evaluación
 
-Comparar el token exacto en minúsculas equal o different. El nuevo código Python exacto pasó 12 pruebas del repositorio con PyPy 3.10. Además 1600 pares de colores con grupo de rotaciones independiente. Las otras variantes conservan sus propias pruebas de destino y Accepted exactos. La salida se compara según el verificador del problema.
+Las pruebas comparan exactamente la salida completa tras quitar sólo espacio en blanco final. El resultado es equal o different en minúsculas; espacios iniciales, tokens extra y otros caracteres fallan. Es modo exacto, no comparación de tokens.
 
 ## Ejemplos
 
@@ -66,6 +66,8 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1433_bruteforce.rs` se ha revalidado individualmente frente a `1433_math.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 `1433_combinatorics.rs`. Sustituye enumeración de permutaciones por prueba directa de rotación tetraédrica. Ordena cuatro colores para comparar multiconjuntos; repetición permite intercambiar caras indistinguibles y corregir paridad; si no, exige paridad par de la única permutación. Arrays de cuatro: tiempo/espacio constantes. Conserva búsqueda sencilla como otro algoritmo.
 
 Frente a `1433_bruteforce.rs`: tiempo 0.031 s → 0.046 s; memoria 224 KB → 60 KB.
@@ -78,19 +80,11 @@ Las bases siguen enumerando las doce rotaciones propias. Las variantes matemáti
 
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+Los [criterios comunes](../../RATING_CRITERIA.md) no usan corte de ID/fecha ni límite de memoria a las primeras 1000 filas. Se excluyen rivales menores de 0.015 s y sólo nuestros tiempos usan suelo; memoria se ignora sólo estrictamente bajo 1024 KB. Cohortes normales usan los diez primeros o el 15%, empates y corte redondeado arriba; pequeñas del compilador exacto usan referencia y fluctuación. Muestras vacías implican ranking numérico desconocido, no admisión automática.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+Comparaciones actuales guardadas: C++ base/matemático cumplen tiempo 1/49. El único rival Go da 0.046 s / 1196 KB, cumplidos por 0.031 s / 1084 KB. Java matemática de 348 KB cumple tiempo 2/20; Java didáctica incumple tiempo 13/20 y memoria 12/20. CPython sencilla cumple tiempo 0.078 s de nueve rivales; PyPy matemática cumple su límite independiente 0.12535 s de nueve rivales. Ambas ignoran memoria bajo 1024 KB. Los pares originales anteriores son observaciones históricas. La validación previa citó doce pruebas PyPy y 1600 pares de colores independientes; es un estudio anterior, no un nuevo ensayo de todos los lenguajes ni regla de clasificación.
 
-- C++: base didáctica preferida `1433_bruteforce.cpp`; fuente que cubre `1433_math.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 48/48.
-
-- Go: base didáctica preferida `1433_bruteforce.go`; fuente que cubre `1433_bruteforce.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
-
-- Java: base didáctica preferida `1433_bruteforce.java`; fuente que cubre `1433_math.java`; puestos tiempo/memoria 1/1, registros de otros autores 3/3.
-
-- Python/PyPy: base didáctica preferida `1433_bruteforce.py`; fuente que cubre `1433_math.py`; puestos tiempo/memoria 8/2, registros de otros autores 15/15.
-
-- Rust: base didáctica preferida `1433_bruteforce.rs`; fuente que cubre `1433_bruteforce.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+Rust no tiene ranking rival elegible, por lo que la estrella significa admisión numérica desconocida, no fallo. La revisión previa de lote asistida por modelo cubre sólo `1433_bruteforce.rs`, no `1433_combinatorics.rs`. Corregir Checking cambia la vinculación inglesa; hace falta revalidación antes de reutilizar la aprobación. Bytes de candidato/referencia intactos, sin renovar aprobación ni editar el registro privado.
 
 ## Soluciones
 
@@ -113,4 +107,4 @@ Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registr
 | [1433_math.py](1433_math.py) | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 284 KB | 11309683 |
 | [1433_combinatorics.rs](1433_combinatorics.rs) \* | Rust 1.75 x64 | combinatorics | O(1), four faces | AC | 0.046 s | 60 KB | 11325505 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted; Rust optimizado no tiene ranking rival elegible.

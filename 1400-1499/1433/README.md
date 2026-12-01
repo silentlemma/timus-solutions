@@ -1,4 +1,4 @@
-# 1433. Diamonds
+# 1433. Tetrahedra
 
 [Timus 1433](https://acm.timus.ru/problem.aspx?space=1&num=1433) · difficulty 264 · bruteforce, math
 
@@ -26,7 +26,7 @@ Two lines of four letters.
 
 ## Checking
 
-Compare the exact lowercase token equal or different. The new exact Python source passed 12 repository fixtures under PyPy 3.10. Also 1600 independent rotation-group colour pairs. Other retained native variants keep their own saved target-runtime checks and exact Accepted receipts. Compare output according to the problem checker, not by choosing one historical formatting.
+Repository tests compare the whole output exactly after removing trailing whitespace only. The result is the lowercase word equal or different; leading whitespace, extra tokens and any other characters fail. This is exact mode, not token comparison.
 
 ## Examples
 
@@ -77,21 +77,15 @@ The teaching versions still enumerate the twelve proper tetrahedron rotations. T
 
 ## Language notes
 
-Saved snapshots: 1–2 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
+The shared [criteria](../../RATING_CRITERIA.md) apply without a submission-ID/date cutoff or first-1000-row memory limit. Exclude rivals below 0.015 s and floor only our time. Memory is ignored only strictly below 1024 KB. Ordinary samples use top ten or top 15% with ties and upward-rounded cutoff; small exact-compiler samples use reference/jitter rules. Empty samples establish unknown numeric ranking, not automatic admission.
 
-Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
+Saved current comparisons: C++ base/math both pass time 1/49. Go’s one exact rival gives 0.046 s / 1196 KB, passed by 0.031 s / 1084 KB. Java math at 348 KB passes time 2/20; teaching Java fails time 13/20 and memory 12/20. Python base CPython passes its nine-rival time limit 0.078 s; mathematical PyPy passes its separate nine-rival limit 0.12535 s. Both ignore memory below 1024 KB. The raw paired measurements above remain historical observations. Earlier validation notes reported twelve PyPy fixtures and 1600 independent colour-pair checks; that earlier study is not a new all-language run or a rating rule.
 
-- C++: preferred teaching base `1433_bruteforce.cpp`; covering source `1433_math.cpp`; time/memory places 1/1, other-author entries 48/48.
-
-- Go: preferred teaching base `1433_bruteforce.go`; covering source `1433_bruteforce.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1433_bruteforce.java`; covering source `1433_math.java`; time/memory places 1/1, other-author entries 3/3.
-
-- Python/PyPy: preferred teaching base `1433_bruteforce.py`; covering source `1433_math.py`; time/memory places 8/2, other-author entries 15/15.
-
-- Rust: preferred teaching base `1433_bruteforce.rs`; covering source `1433_bruteforce.rs`; time/memory places 1/1, other-author entries 0/0.
+Rust has no eligible peer ranking, so its optimized star means numeric qualification is unknown, not failed. The old model-assisted batch review covers simple `1433_bruteforce.rs`, not `1433_combinatorics.rs`.
 
 ## Solutions
+
+The earlier qualitative approval of `1433_bruteforce.rs` has been individually revalidated against `1433_math.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -112,4 +106,4 @@ Use the saved current-compiler profile, exclude our own author and sub-0.015 s l
 | [1433_math.py](1433_math.py) | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 284 KB | 11309683 |
 | [1433_combinatorics.rs](1433_combinatorics.rs) \* | Rust 1.75 x64 | combinatorics | O(1), four faces | AC | 0.046 s | 60 KB | 11325505 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; optimized Rust has no eligible peer ranking.
