@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "2095_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own interval20..80; original surviving days27,39,49,63,79" },
     { "name": "02", "note": "the first day is quiet" },
     { "name": "03", "note": "the second day is a report" },
     { "name": "04", "note": "the whole range" },

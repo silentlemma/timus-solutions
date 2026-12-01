@@ -33,6 +33,8 @@ public class Main {
         while (value >= step) {
             int quotient = value / step;
             int remainder = value - quotient * step;
+            // At offset t, q stays fixed while 2*q*t <= remainder.
+            // Include the last valid offset before the quotient decreases.
             int jumps = remainder / (2 * quotient) + 1;
             value -= quotient * jumps;
             step += jumps;
@@ -49,6 +51,8 @@ public class Main {
             int upperQuotient = upper / step;
             int upperRemainder = upper - upperQuotient * step;
             int jumps = upperRemainder / (2 * upperQuotient) + 1;
+            // Use the shorter quotient block so both prefixes advance safely.
+            // A zero lower quotient stays zero as the step increases.
             int lowerQuotient = lower / step;
             if (lowerQuotient != 0) {
                 int lowerRemainder = lower - lowerQuotient * step;
@@ -65,6 +69,7 @@ public class Main {
 
     public static void main(String[] args) throws Exception {
         int left = nextInt(), right = nextInt(), answer = interval(left, right);
+        // Both bounds are consumed, so input storage can now hold the answer.
         int at = buffer.length;
         buffer[--at] = '\n';
         do {
@@ -73,6 +78,7 @@ public class Main {
         } while (answer != 0);
         System.out.write(buffer, at, buffer.length - at);
         System.out.flush();
+        // Flush the output before bypassing JVM shutdown hooks.
         Runtime.getRuntime().halt(0);
     }
 }
