@@ -8,6 +8,8 @@ Problema original de Alex Samsonov, preparado por Alexander Ipatov, de la subreg
 
 ## Tarea
 
+Límite de tiempo: 0,5 segundos. Memoria: 64 MB.
+
 Una rejilla de 4 × 4 tiene cuatro ventanas. Puesta sobre una hoja de
 4 × 4, deja ver cuatro casillas, y en ellas se escriben en orden de
 lectura las cuatro letras siguientes de una contraseña de 16 letras.
@@ -21,13 +23,15 @@ contraseña.
 Cuatro líneas de la rejilla, con X para una ventana y . para el papel,
 y luego cuatro líneas de la hoja: letras latinas de ambos tipos.
 
+Cada fila tiene cuatro caracteres sin espacios internos. Se garantiza rejilla válida: las cuatro orientaciones exponen cada celda exactamente una vez. El papel restante forma una sola pieza conexa por lados. Son garantías de entrada, no casos que el programa deba rechazar o reparar.
+
 ## Salida
 
 La contraseña, 16 letras.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan exactamente los tokens de salida; los espacios entre tokens no son significativos.
+Manifiesto `judging: tokens`: un único token de 16 letras con mayúsculas exactas. Ignora blancos exteriores; separar contraseña, cambiar caso o añadir token falla. Pruebas independientes plantan contraseñas mediante giros inversos y verifican todas las rejillas legales de papel conexo; generador también exige papel conexo. Ejemplo propio con huecos en esquina y letras mixtas distintas; anterior conservado 11.
 
 ## Ejemplos
 
@@ -36,20 +40,20 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
+XX..
+XX..
 ....
-X..X
-.X..
-...X
-Pwoo
-Khaa
-smrs
-odbk
+....
+AbEf
+CdGh
+MnIj
+OpKl
 ```
 
 Salida:
 
 ```
-KamkohobPassword
+AbCdEfGhIjKlMnOp
 ```
 
 ## Solución
@@ -69,16 +73,15 @@ Trampas:
 - la entrada no tiene espacios, así que leer por palabras funciona en
   cualquier lenguaje.
 
-Las respuestas coinciden con una implementación aceptada independiente
-en 300 rejillas válidas aleatorias.
+Validación independiente planta textos conocidos y prueba todas las rejillas válidas conexas; no afirma nueva ejecución de un Accepted archivado.
 
 ## Soluciones optimizadas
 
-`1712_implementation_optimized.java`. Codifica agujeros en máscara de 16 bits. Extrae el menor bit para visitarlos por filas y rota (r,c) a (c,3-r) con posiciones enteras. Cuatro rotaciones legales cubren dieciséis celdas y conservan orden. Lector de 64 bytes omite blancos; respuesta de 17 incluye salto. Caso fijo 4x4 da O(1) tiempo/espacio sin tabla de permutaciones/respuestas. Conserva recorrido didáctico.
+`1712_implementation_optimized.java`. Guarda agujeros en una máscara de 16 bits. Cada orientación recorre las dieciséis celdas en orden de lectura y construye la máscara rotada en el mismo paso, usando (r,c)->(c,3-r). La entrada omite blancos sin crear filas de texto; la salida es un arreglo de diecisiete bytes con salto, vaciado antes de terminar. Sin tabla de respuestas ni formato general. Tiempo/espacio O(1) para 4x4; recorrido didáctico separado.
 
-Accepted exacto Java 1.8 #11327758: 0.093 s / 384 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/90, memoria 7/90. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303503 era 0.109 s / 348 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Java históricas #11327758 (0.093 s / 384KB) y #11303503 (0.109 s / 348KB) corresponden a revisiones previas. El nuevo recorrido y E/S tienen Accepted propio #11334244: 0.093 s / 332 KB. Pasaron trece casos locales y las 184 rejillas legales conectadas; solo el resultado del juez acredita rendimiento.
 
-- `1712_implementation_optimized.java`: 0.093 s / 384 KB; base didáctica conservada `1712_implementation.java`: 0.14 s / 1568 KB.
+Accepted del código actual exacto #11334244: 0.093 s / 332 KB. Cumple la política común; con memoria menor de 1024KB solo se compara tiempo. Se conserva la base didáctica.
 
 `1712_implementation_optimized.py`. Conserva cuatro giros horarios, rotando solo coordenadas de huecos (r,c)->(c,3-r), sin reconstruir cuatro cadenas por giro. Ordena huecos antes de leer para mantener orden por filas y reúne bytes en bytearray. Con cuadrícula fija 4×4 tiempo y espacio son constantes; mantiene la garantía de rejilla válida. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
 
@@ -98,13 +101,11 @@ Frente a `1712_implementation.rs`: tiempo 0.031 s → 0.046 s; memoria 236 KB �
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Todas las familias siguen [RATING_CRITERIA.md](../../RATING_CRITERIA.md): top 10 o top 15% de métricas necesarias, sustituido por referencia con 1–10 envíos rivales de versión exacta. Se excluyen todos nuestros envíos antes de contar; varios envíos de otro autor cuentan separados, no se cuentan personas únicas. Se excluyen rivales bajo 0.015 s; nuestro tiempo tiene ese mínimo. Bajo 1024 KB solo tiempo. N envíos rivales dan denominador N+1 con candidato, empates comparten puesto. Sin regla del 30% ni primer puesto separado.
 
-`1712_implementation_optimized.py`: puesto de tiempo 36/43 y de memoria 1/43 en esta muestra comparable.
+Ambos C++ bajo 1024 KB pasan tiempo 1/107 con 106 envíos rivales actuales aptos. Go 3 rivales exactos, tercero #9181645 (0.046 s /980 KB), límites 0.062 s /1127 KB; nuestro 0.031 s /1076 KB cumple ambas. Accepted del código actual exacto #11334244: 0.093 s / 332 KB. Cumple la política común; con memoria menor de 1024KB solo se compara tiempo. Se conserva la base didáctica.
 
-`1712_implementation_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Base CPython 0.078 s /492 KB cubre Python, tiempo 1/43. PyPy distinta 0.140 s /256 KB tiempo 36/43 falla y mantiene asterisco; memoria 1/43 no rescata. Son pares de runtimes distintos, no prueba controlada del mismo intérprete. Rust sin rivales actuales tiene 3 envíos antiguos aptos del mismo lenguaje: 2 Rust 1.25 y 1 Rust 1.58. Fallback documentado da tiempo ordinario 3/4 a ambos Rust bajo 1024 KB, pasando top 10. Regla pequeña exacta no aplica a versiones antiguas. Rust pasa numéricamente por fallback, no por excepción de mejora sin rivales. Base apta no requiere copia.
 
 ## Soluciones
 
@@ -123,7 +124,7 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1712_implementation_optimized.cpp](1712_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 84 KB | 11303634 |
-| [1712_implementation_optimized.java](1712_implementation_optimized.java) | Java 1.8 | implementation | O(1), fixed 4x4 grille | AC | 0.093 s | 384 KB | 11327758 |
+| [1712_implementation_optimized.java](1712_implementation_optimized.java) | Java 1.8 | implementation | O(1), fixed 4x4 grille | AC | 0.093 s | 332 KB | 11334244 |
 | [1712_implementation_optimized.rs](1712_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.046 s | 52 KB | 11324863 |
 | [1712_implementation_optimized.py](1712_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(1), fixed 4×4 grid | AC | 0.14 s | 256 KB | 11325478 |
 

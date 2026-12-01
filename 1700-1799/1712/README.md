@@ -8,6 +8,8 @@ Original problem by Alex Samsonov, prepared by Alexander Ipatov, from the NEERC 
 
 ## Task
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 A 4 × 4 grille has four windows. Laid on a 4 × 4 sheet, it shows four
 cells, and the next four letters of a 16-letter password are written
 into them in reading order. Then the grille turns 90° clockwise, and
@@ -20,13 +22,15 @@ password.
 Four lines of the grille, with X for a window and . for paper, then
 four lines of the sheet: Latin letters of both cases.
 
+Each input row has exactly four characters with no internal spaces. The four holes form a valid grille: its four orientations expose every sheet cell exactly once. The remaining paper is one connected piece under side adjacency. These are input guarantees, not properties the programs must reject or repair.
+
 ## Output
 
 The password, 16 letters.
 
 ## Checking
 
-Repository tests compare the output tokens exactly; whitespace between tokens is insignificant.
+The manifest uses `judging: tokens`: require exactly one case-sensitive 16-letter password token. Surrounding whitespace is ignored; splitting the password, changing case or adding a token fails. Independent local checks plant known passwords using inverse rotations and verify all connected legal grilles; the generator also checks connected paper. Our displayed example uses a connected corner grille and distinct mixed-case letters; the former example remains test 11.
 
 ## Examples
 
@@ -35,20 +39,20 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
+XX..
+XX..
 ....
-X..X
-.X..
-...X
-Pwoo
-Khaa
-smrs
-odbk
+....
+AbEf
+CdGh
+MnIj
+OpKl
 ```
 
 Output:
 
 ```
-KamkohobPassword
+AbCdEfGhIjKlMnOp
 ```
 
 ## Solution
@@ -67,16 +71,15 @@ Pitfalls:
   a different order (test 04 has all four windows in one corner);
 - the input has no spaces, so reading words works in every language.
 
-The answers match an independent accepted implementation on 300 random
-valid grilles.
+Independent local validation constructs known plaintexts and checks every connected valid grille; it does not claim a new execution of an archived Accepted program.
 
 ## Optimized solutions
 
-`1712_implementation_optimized.java`. Encode grille holes as a 16-bit mask. Repeated trailing-zero extraction visits only holes in row-major order; rotate (r,c) to (c,3-r) with integer bit positions. Four legal rotations cover all sixteen cells and emit the same password order. A 64-byte reader skips whitespace, and a 17-byte answer includes newline. Fixed 4x4 problem gives O(1) time/storage, no stored permutation/answer table. The teaching grille traversal remains.
+`1712_implementation_optimized.java`. Store holes in a 16-bit mask. Each clockwise orientation scans the sixteen cells in reading order and builds the rotated mask in the same pass, using (r,c)->(c,3-r). Input skips whitespace without constructing text rows; output is a seventeen-byte array including newline, flushed before returning. No lookup table or general text formatter is used. Work and storage are O(1) for the fixed 4x4 problem; the teaching traversal remains separate.
 
-Exact-source Java 1.8 Accepted #11327758: 0.093 s / 384 KB. Saved 2026-11-20 compiler-cohort comparison: time 4/90, memory 7/90. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303503 was 0.109 s / 348 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Historical Java runs #11327758 (0.093 s / 384 KB) and #11303503 (0.109 s / 348 KB) belong to preceding revisions. The current mask traversal and I/O revision has its own receipt: #11334244, 0.093 s / 332 KB. Its thirteen fixtures and all 184 connected legal grilles passed locally; only the judge result is used as performance evidence.
 
-- `1712_implementation_optimized.java`: 0.093 s / 384 KB; retained teaching base `1712_implementation.java`: 0.14 s / 1568 KB.
+The current exact-source Accepted is #11334244: 0.093 s / 332 KB. Under the shared policy this result passes; memory below 1024 KB requires time only. The separate teaching source is preserved.
 
 `1712_implementation_optimized.py`. Keep the four clockwise grille rotations, but rotate only hole coordinates (r,c)->(c,3-r), not four newly constructed grid strings per turn. Sort the holes before each read to preserve row-major order and collect password bytes in one bytearray. For the fixed 4×4 input both work and storage are bounded constants; the valid-grille promise is unchanged. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
 
@@ -96,13 +99,11 @@ Compared with `1712_implementation.rs`: time 0.031 s → 0.046 s; memory 236 KB 
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use [RATING_CRITERIA.md](../../RATING_CRITERIA.md) for every family: top 10 or top 15% of required metrics, overridden by the reference rule for 1–10 exact-version rival submissions. Exclude all our submissions before counting rivals; multiple submissions by another author count separately, so these are submission cohorts, not counts of distinct people. Exclude rival times below 0.015 s rather than flooring them; our time is floored there. Memory below 1024 KB means time only. N rivals gives the displayed denominator N+1, including our candidate, with tied ranks shared. No 30% improvement rule or separate first-place target applies.
 
-`1712_implementation_optimized.py`: time place 36/43, memory place 1/43 in this comparable sample.
+C++ both sources below 1024 KB pass time 1/107 (106 eligible current-compiler rival submissions). Go has 3 exact rivals, selects third #9181645 (0.046 s /980 KB), limits 0.062 s and 1127 KB; our 0.031 s /1076 KB passes both. The current exact-source Accepted is #11334244: 0.093 s / 332 KB. Under the shared policy this result passes; memory below 1024 KB requires time only. The separate teaching source is preserved.
 
-`1712_implementation_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+CPython teaching 0.078 s /492 KB covers Python with time 1/43. The separate PyPy version 0.140 s /256 KB has time 36/43 and misses the goal, so its existing asterisk stays; memory rank 1/43 cannot rescue it. These are different paired runtimes, not a controlled same-interpreter speedup. Rust has no current-compiler rival but 3 eligible older same-family submissions: 2 Rust 1.25 and 1 Rust 1.58. Recorded compiler fallback gives ordinary time 3/4 for both Rust sources; both use less than 1024 KB and pass top 10. The exact-version sparse override does not apply to these older-version rivals. Rust admission is numerical under fallback, not a peerless improvement exception. Bases that qualify need no duplicate.
 
 ## Solutions
 
@@ -121,7 +122,7 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1712_implementation_optimized.cpp](1712_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 84 KB | 11303634 |
-| [1712_implementation_optimized.java](1712_implementation_optimized.java) | Java 1.8 | implementation | O(1), fixed 4x4 grille | AC | 0.093 s | 384 KB | 11327758 |
+| [1712_implementation_optimized.java](1712_implementation_optimized.java) | Java 1.8 | implementation | O(1), fixed 4x4 grille | AC | 0.093 s | 332 KB | 11334244 |
 | [1712_implementation_optimized.rs](1712_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.046 s | 52 KB | 11324863 |
 | [1712_implementation_optimized.py](1712_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(1), fixed 4×4 grid | AC | 0.14 s | 256 KB | 11325478 |
 
