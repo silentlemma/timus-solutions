@@ -6,6 +6,8 @@ Problema original de Kirill Meshcheryakov, del Concurso por Equipos de Programac
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Un tanque redondo tiene centro C y radio r. Dos jugadores A y B están
@@ -17,17 +19,15 @@ del tanque; un disparo rasante por una tangente no cuenta. Imprimir
 
 ## Entrada
 
-El centro y el radio, luego A y luego B, todos enteros con valor
-absoluto a lo sumo 3000.
+Tres líneas de enteros:cx cy r; ax ay; bx by. Coordenadas de valor absoluto≤3000, radio POSITIVO 1≤r≤3000. A y B son posiciones DISTINTAS estrictamente exteriores y equidistantes de C. Son garantías esenciales para la bisectriz y viabilidad estricta.
 
 ## Salida
 
-El punto, o "No way".
+Imprimir No way si imposible, o dos coordenadas finitas en una línea. Nueve decimales fijos NO son requisito del problema. Las cinco bases,C++ y Python optimizados emiten nueve; Java optimizado usa Double-to-string ordinario con otra cantidad de dígitos o notación científica. Todo formato debe cumplir tolerancias geométricas.
 
 ## Evaluación
 
-Un comprobador verifica la distancia al centro y los dos ángulos con
-precisión 10⁻⁶ y que ambos disparos queden fuera del tanque.
+checker.py local compara No way como dos tokens sensibles a mayúsculas si referencia/guardado declara imposible; esta rama NO prueba imposibilidad por sí sola. Un punto exige dos números finitos,error radial absoluto≤10⁻⁶,diferencia absoluta angular≤10⁻⁶ radianes,cosenos estrictamente positivos con normal exterior,ambos rayos fuera de tangente y direcciones de jugadores a lados opuestos de normal. Proyección exterior admite 10⁻⁶ de holgura; coseno estricto rechaza tangencia. Tokens son más permisivos que una línea original. Veredictos de referencia necesitan validación independiente; no se compara número de decimales.
 
 ## Ejemplos
 
@@ -36,9 +36,9 @@ precisión 10⁻⁶ y que ambos disparos queden fuera del tanque.
 Entrada:
 
 ```
-4 7 3
-0 0
-8 0
+4 6 2
+1 0
+7 0
 ```
 
 Salida:
@@ -53,8 +53,8 @@ Entrada:
 
 ```
 0 0 2
--5 0
--3 4
+-6 -2
+-2 6
 ```
 
 Salida:
@@ -80,28 +80,27 @@ visibles desde B otro alrededor de la de B, y cuando el punto de la
 bisectriz no está estrictamente dentro de ambos arcos, sus interiores no
 se solapan.
 
-La prueba usa solo enteros, elevando al cuadrado ambos lados cuando el
-izquierdo es positivo; los valores quedan muy por debajo de 64 bits. Las
-coordenadas de P se imprimen con nueve decimales.
+Primero viabilidad entera. Equidistancia da(A−C)·w=|w|²/2, equivalente estricto a|w|²>4 r²; igualdad es tangencia y w=0 oposición. Componente|w|≤12000,|w|²≤288000000,|(A−C)·w|≤144000000 y su cuadrado≤20736000000000000<2⁶³:enteros nativos seguros. Raíz solo en rama viable.
 
-En el primer ejemplo w = (0, −14) apunta hacia abajo desde C = (4, 7),
-así que P = (4, 4).
+El PUNTO MEDIO DE CUERDA AB es M=(A+B)/2, sobre la bisectriz; una bisectriz infinita no tiene ese punto medio,y M no es punto reflejado P. Si viable,|M−C|>r y P=C+r(M−C)/|M−C| está estrictamente entre C y M. Se corrige comentario inglés Python optimizado con ese hecho e identidad de producto escalar; AST ejecutable igual, pero nuevos bytes requieren nuevo Accepted exacto.
+
+Ejemplo propio 1:C=(4,6),r=2,A=(1,0),B=(7,0),w=(0,−12),P=(4,4). Ejemplo 2:A=(−6,−2),B=(−2,6),C=(0,0),r=2 produce respuesta válida guardada a seis decimales(−1.788854,0.894427). Ejemplos y programas pueden diferir en dígitos.
+
+I son bytes de entrada,tiempo completo O(I+1),geometría O(1) palabras. Lectores nativos de flujo tienen almacenamiento acotado para siete campos acotados; Java optimizado 4096 bytes entrada,C++64 salida. Python/Rust completos usan pico O(I),no constante ante relleno arbitrario de blancos. Con campos canónicos todo O(1). Cinco sencillas y comentarios explicativos preservados; solo un comentario inglés incorrecto cambia.
 
 ## Soluciones optimizadas
 
-C++ conserva el punto de reflexión de la bisectriz. Para a=A−C, b=B−C, w=a+b, las distancias iguales dan a·w=|w|²/2: la visibilidad estricta equivale a |w|²>4r². La prueba entera rechaza oposición y tangencia antes de la raíz. Se mantiene la escala r/|w|; redondear a 10⁻⁹ y emitir dígitos enteros evita el formateador flotante printf. Coordenadas escaladas hasta 6·10¹² caben en 64 bits con signo; bastan 64 bytes de salida. Tiempo y espacio O(1). Se conserva el C++ sencillo; las otras cuatro familias reutilizan las bases admitidas.
+C++/Python optimizados usan prueba estricta equivalente de longitud cuadrada antes de P. C++ redondea coordenadas por 10⁹ a 64 bits con signo y emite dígitos enteros/fraccionarios,sin printf flotante. |coordenada|≤|coordenada C|+r≤6000,escala≤6·10¹²,64 bytes bastan. Java optimizado conserva prueba básica dot/cuadrados,sustituye Scanner con lector real recargable 4096 bytes y String.format(Locale.US,...) por conversión ordinaria; EOF inmediatamente tras último dígito funciona.
 
-En la instantánea de comparación anterior, las implementaciones base [2148_geometry.go](2148_geometry.go), [2148_geometry.java](2148_geometry.java), [2148_geometry.py](2148_geometry.py), [2148_geometry.rs](2148_geometry.rs) cumplían la regla de inclusión del 15% superior o de las diez primeras posiciones en ambas métricas. Sus mediciones se conservan en la tabla de versiones sencillas.
+Base Java actual queda didáctica. Optimizado Accepted#11328635:0.109 s/504 KB; comparación histórica guardada base#11295013:0.14 s/1800 KB. Tabla simple ACTUAL registra aparte#11329309:0.14 s/1812 KB. Python optimizado histórico#11324242:0.093 s/444 KB frente a sencillo#11295012:0.093 s/524 KB; bytes del comentario nuevo esperan Accepted,no se renombran métricas anteriores como nueva prueba. C++ sencillo 0.031 s/144 KB y optimizado 0.015 s/100 KB mantienen IDs propios. Bases claras Go/Python/Rust ya cubren conjuntos rápidos sin duplicados.
 
-Usar la igualdad de distancias al centro para reducir la prueba de viabilidad a comparar longitudes al cuadrado. El envío aceptado 11324242 tardó 0.093 s y usó 444 KB. La versión sencilla tardó 0.093 s y usó 524 KB.
+## Notas por lenguaje
 
-### Nuevas versiones aceptadas
+Los [criterios compartidos](../../RATING_CRITERIA.md):top 10 O top 15% ordinario para toda familia,empates compartidos,porcentajes arriba. Con 1–10 rivales del compilador EXACTO,referencia 1/2/3 más 15% y al menos un tick mostrado SUSTITUYE puestos. Memoria NUESTRA<1024 KB omite memoria;si no,AMBAS. Excluir nuestro autor y tiempos ajenos<0.015 s ANTES de elegir cohorte;suelo solo a nuestros tiempos menores. Sin primer puesto aparte,30% de mejora,ID/fecha o admisión sin rivales.
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+Java tiene SIETE rivales exactos 1.8,TERCERO#9138124,0.140 s/1168 KB,límites 0.1610 s/1343.20 KB. Base#11329309 a 0.14 s/1812 KB cumple tiempo pero FALLA memoria;optimizado 504 KB solo tiempo cumple. Se elimina afirmación Java base admitida. Go tiene UN exacto 1.14,#10900137,0.031 s/1052 KB,límites 0.046 s/1209.80 KB;nuestro 0.031 s/1136 KB cumple AMBAS. Rust tiene UN exacto 1.75,#11166864,0.046 s/512 KB;límite temporal 0.062 s admite 0.015 s/248 KB,memoria omitida.
 
-`2148_geometry_optimized.java`. Se conserva el algoritmo y se sustituye Scanner por entrada de bytes con búfer. Cuando basta la conversión numérica normal, la salida evita Formatter. El fin de archivo funciona también sin salto de línea final; se conserva la versión sencilla.
-
-Accepted #11328635 (Java 1.8): **0.109 s / 504 KB**. Comparación archivada: `2148_geometry.java` (Java 1.8) — 0.14 s / 1800 KB (#11295013).
+C++ base 144 KB solo tiempo 40/56 falla,optimizado 100 KB tiempo 1/56 cumple. Python simple 524 KB ya cumple tiempo 5/25,memoria omitida pese a 15/25 en memoria. Optimizado anterior 444 KB también 5/25,pero comentario nuevo requiere nuevo Accepted exacto;la base cubre actualmente. No cambian estrellas ni registro cualitativo. Evidencia C++ optimizado es vínculo verificado con normalización de saltos;bases C++/Go/Python son archivos Accepted verificados,no nuevos recibos idénticos inventados.
 
 ## Soluciones
 
@@ -109,18 +108,18 @@ Accepted #11328635 (Java 1.8): **0.109 s / 504 KB**. Comparación archivada: `21
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2148_geometry.cpp](2148_geometry.cpp) | G++ 13.2 x64 | geometry | O(1) | AC | 0.031 s | 144 KB | 11295009 |
-| [2148_geometry.go](2148_geometry.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.031 s | 1136 KB | 11295011 |
-| [2148_geometry.java](2148_geometry.java) | Java 1.8 | geometry | O(1) | AC | 0.14 s | 1812 KB | 11329309 |
-| [2148_geometry.py](2148_geometry.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.093 s | 524 KB | 11295012 |
-| [2148_geometry.rs](2148_geometry.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.015 s | 248 KB | 11329298 |
+| [2148_geometry.cpp](2148_geometry.cpp) | G++ 13.2 x64 | geometry | O(I+1) | AC | 0.031 s | 144 KB | 11295009 |
+| [2148_geometry.go](2148_geometry.go) | Go 1.14 x64 | geometry | O(I+1) | AC | 0.031 s | 1136 KB | 11295011 |
+| [2148_geometry.java](2148_geometry.java) | Java 1.8 | geometry | O(I+1) | AC | 0.14 s | 1812 KB | 11329309 |
+| [2148_geometry.py](2148_geometry.py) | Python 3.12 x64 | geometry | O(I+1) | AC | 0.093 s | 524 KB | 11295012 |
+| [2148_geometry.rs](2148_geometry.rs) | Rust 1.75 x64 | geometry | O(I+1) | AC | 0.015 s | 248 KB | 11329298 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2148_geometry_optimized.cpp](2148_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(1) | AC | 0.015 s | 100 KB | 11315372 |
-| [2148_geometry_optimized.py](2148_geometry_optimized.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.093 s | 444 KB | 11324242 |
-| [2148_geometry_optimized.java](2148_geometry_optimized.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 504 KB | 11328635 |
+| [2148_geometry_optimized.cpp](2148_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(I+1) | AC | 0.015 s | 100 KB | 11315372 |
+| [2148_geometry_optimized.py](2148_geometry_optimized.py) | Python 3.12 x64 | geometry | O(I+1) | AC | 0.078 s | 492 KB | 11333501 |
+| [2148_geometry_optimized.java](2148_geometry_optimized.java) | Java 1.8 | geometry | O(I+1) | AC | 0.109 s | 504 KB | 11328635 |
 
-**Mediciones actuales.** Las tablas registran las últimas ejecuciones Accepted del código exacto conservado. Las comparaciones anteriores describen ejecuciones históricas; la admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md).
+**Procedencia de mediciones.** Se conservan pares ID/tiempo/memoria. Fila Python optimizada describe Accepted histórico anterior a corregir comentario y requiere Accepted exacto nuevo;AST ejecutable igual no sustituye juez. Otros siete archivos intactos;admisión actual sigue [criterios compartidos](../../RATING_CRITERIA.md).
