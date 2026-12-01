@@ -5,6 +5,9 @@ const SHAVES: usize = 2;
 const MAX_TIME: usize = 2000;
 const OUTPUT_RESERVE: usize = 1200;
 
+// With n <= 100 and B <= 199, there are at most 301 vertices and 40400
+// residual entries including two sentinels, so 16-bit indexes fit. Sink
+// capacities are clamped to 2*n <= 200; each residual pair preserves its total.
 #[derive(Clone, Copy, Default)]
 struct Edge {
     to: u16,

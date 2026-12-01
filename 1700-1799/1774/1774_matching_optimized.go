@@ -12,6 +12,9 @@ const inputSize = 4096
 const decimalBase = 10
 const outputReserve = 1200
 
+// With n <= 100 and B <= 199, there are at most 301 vertices and 40400
+// residual entries including two sentinels, so 16-bit indexes fit. Sink
+// capacities are clamped to 2*n <= 200; each residual pair preserves its total.
 type edge struct{ to, next, cap uint16 }
 type flow struct {
 	edges                  []edge
