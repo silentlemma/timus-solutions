@@ -14,12 +14,11 @@ turn around at every obstacle. For both starting directions, forward
 (increasing) and backward, find the distance walked before leaving, or
 report that the exit cannot be reached.
 
+Time limit: 1 second. Memory limit: 64 MB.
+
 ## Input
 
-n and x (0 ≤ n ≤ 100), then n distinct obstacle coordinates. All
-coordinates are non-zero, at most 1000 in absolute value, and no
-obstacle is at the exit. Whatever the direction, the walk meets the
-exit or an obstacle.
+The first line contains integers n,x, 0≤n≤100. The second contains n distinct integer obstacle coordinates. The exit and every obstacle are nonzero integers with absolute value at most 1000; no obstacle equals x. In either initial direction the walker is guaranteed eventually to encounter the exit or a barrier.
 
 ## Output
 
@@ -36,14 +35,14 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-3 -2
--10 -4 2
+3 4
+-6 -2 7
 ```
 
 Output:
 
 ```
-6 2
+4 8
 ```
 
 ### Example 2
@@ -51,8 +50,8 @@ Output:
 Input:
 
 ```
-3 -2
-10 -1 2
+4 5
+-8 9 2 -3
 ```
 
 Output:
@@ -87,13 +86,13 @@ lines.
 
 `1642_implementation_optimized.py`. Keep the nearest walls and the same exit distances. A wall strictly between zero and the exit makes escape impossible, permitting immediate termination. Otherwise only the nearest opposite wall is needed for the one-turn route; the promised obstacle guarantees it exists. Read/split the bounded input at once, then use os.write and os._exit(0). O(N) time and O(I) token storage plus constant geometric state; unlike the previous revision this is not a bounded-buffer streaming parser.
 
-Exact-source Python 3.12 x64 Accepted #11327790: 0.078 s / 744 KB. Saved 2026-11-20 compiler-cohort comparison: time 20/243, memory 225/243. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11325697 was 0.156 s / 252 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Python 3.12 x64 Accepted #11327790 is 0.078 s / 744 KB and qualifies under the current shared criteria; its table row has no asterisk. The saved 20 November 2026 cohort recorded time 20/243 and memory 225/243, historical ranks with time-only comparison below 1024 KB. The older optimized run #11325697 was 0.156 s / 252 KB, a separate pair for the preceding snapshot. Teaching files retain their own measurements.
 
 - `1642_implementation_optimized.py`: 0.078 s / 744 KB; retained teaching base `1642_implementation.py`: 0.093 s / 504 KB.
 
 `1642_implementation_optimized.java`. Java retains the nearest obstacle on each side of zero and the same two travel distances. Any obstacle strictly between zero and the exit makes escape impossible permanently, so the file prints Impossible and returns immediately. Otherwise, for exit x>0 the distances are x and x-2*left; for x<0 they are 2*right-x and -x. The promised obstacle on the opposite side makes the detour finite. Signed byte parsing and raw numeric/text output replace Scanner and concatenation. Worst-case time O(N), auxiliary space O(1); no obstacle list is stored.
 
-Exact-source Java 1.8 Accepted #11327458: 0.093 s / 416 KB. Saved 2026-11-20 compiler-cohort comparison: time 4/83, memory 6/83. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303629 was 0.125 s / 436 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Java 1.8 Accepted #11327458 is 0.093 s / 416 KB and qualifies under the current shared criteria; its table row has no asterisk. The saved 20 November 2026 cohort recorded time 4/83 and memory 6/83. The older optimized run #11303629 was 0.125 s / 436 KB, a separate historical pair. The actual source and teaching measurements are unchanged.
 
 - `1642_implementation_optimized.java`: 0.093 s / 416 KB; retained teaching base `1642_implementation.java`: 0.14 s / 1688 KB.
 
@@ -104,6 +103,14 @@ Compared with `1642_implementation.cpp`: time 0.031 s → 0.015 s; memory 124 KB
 `1642_implementation_optimized.rs`. Update both nearest-barrier bounds as each obstacle arrives instead of collecting the input and scanning its vector twice. The distance formulas remain unchanged. C-runtime numeric input/output and two bound variables give O(n) time and O(1) auxiliary space.
 
 Compared with `1642_implementation.rs`: time 0.031 s → 0.015 s; memory 228 KB → 48 KB.
+
+## Language notes
+
+Every version uses the same nearest-wall argument. Teaching C++/Go/Java stream values with bounded numerical storage; teaching Python retains the full input, integer list and a copied wall slice, and teaching Rust retains String plus Vec<i32>, O(I+n) storage. Optimized Python still reads/splits all I input bytes before its early decision; lazy map conversion does not make it a streaming parser. It writes directly with os.write before os._exit, so no Python buffered-print flush is needed. Optimized Java has fixed 1024-byte input/output arrays and a ten-byte digit array, and may return before reading all walls once impossibility is proved. C++ and Rust alternatives use C byte I/O and a 20-byte digit array; library buffers remain. Numerical work is O(n) worst-case, raw parsing O(I), and the streamed variants use O(1) explicit state.
+
+The promise supplies the opposite-side wall needed by a reachable detour, so distances are at most 3000 and the sentinel 2000 is never used as a real turning point. Although the numerical bound permits n=0, such an instance with nonzero x cannot satisfy the separate both-directions encounter promise. The algorithm relies on that promise.
+
+The current cached audit finds Go and teaching Rust qualifying and all four optimized files qualifying; C++/Java/Python use their optimized versions for coverage while retaining simple files for clarity. The same [rating criteria](../../RATING_CRITERIA.md) apply to all families, including time only strictly below 1024 KB and the documented small-cohort/tick override. There is no separate first-place target. All nine source files, substantive comments and paired table measurements remain unchanged.
 
 ## Solutions
 

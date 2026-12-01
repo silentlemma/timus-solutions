@@ -14,12 +14,11 @@ vuelta en cada obstáculo. Para las dos direcciones iniciales, hacia
 delante (creciente) y hacia atrás, hay que hallar la distancia recorrida
 antes de salir, o decir que la salida es inalcanzable.
 
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
+
 ## Entrada
 
-n y x (0 ≤ n ≤ 100), y luego n coordenadas distintas de obstáculos.
-Todas las coordenadas son no nulas, de valor absoluto hasta 1000, y no
-hay obstáculo en la salida. En cualquier dirección el camino encuentra
-la salida o un obstáculo.
+La primera línea contiene enteros n,x, 0≤n≤100. La segunda da n coordenadas enteras distintas de obstáculos. Salida y obstáculos son enteros no nulos de valor absoluto hasta 1000, sin obstáculo en x. En ambas direcciones iniciales se garantiza encontrar finalmente la salida o una barrera.
 
 ## Salida
 
@@ -36,14 +35,14 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-3 -2
--10 -4 2
+3 4
+-6 -2 7
 ```
 
 Salida:
 
 ```
-6 2
+4 8
 ```
 
 ### Ejemplo 2
@@ -51,8 +50,8 @@ Salida:
 Entrada:
 
 ```
-3 -2
-10 -1 2
+4 5
+-8 9 2 -3
 ```
 
 Salida:
@@ -91,13 +90,13 @@ en 300 rectas aleatorias.
 
 `1642_implementation_optimized.py`. Conserva paredes más cercanas y distancias. Pared estrictamente entre cero y salida impide escapar, permitiendo terminar inmediatamente. Si no, ruta con un giro usa pared opuesta más cercana, garantizada por contrato. Lee/split entrada acotada completa, os.write y os._exit(0). O(N) tiempo, O(I) tokens y estado geométrico constante; a diferencia anterior no analiza en streaming acotado.
 
-Accepted exacto Python 3.12 x64 #11327790: 0.078 s / 744 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 20/243, memoria 225/243. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11325697 era 0.156 s / 252 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Python 3.12 x64 Accepted #11327790 es 0,078 s / 744 KB y cumple los criterios actuales, sin asterisco en su fila. La muestra guardada del 20 de noviembre de 2026 dio tiempo 20/243 y memoria 225/243: puestos históricos, con solo tiempo bajo 1024 KB. El anterior #11325697 fue 0,156 s / 252 KB para la fuente precedente, otro par. Las fuentes didácticas conservan sus mediciones.
 
 - `1642_implementation_optimized.py`: 0.078 s / 744 KB; base didáctica conservada `1642_implementation.py`: 0.093 s / 504 KB.
 
 `1642_implementation_optimized.java`. Java conserva el obstáculo más próximo a cada lado de cero y las mismas dos distancias. Un obstáculo estrictamente entre cero y la salida impide escapar definitivamente, así que imprime Impossible y retorna. En otro caso, para x>0 las distancias son x y x-2*left; para x<0, 2*right-x y -x. El obstáculo prometido en el lado contrario hace finito el desvío. El análisis de bytes con signo y la salida directa sustituyen Scanner y la concatenación. Tiempo máximo O(N), espacio auxiliar O(1), sin guardar una lista de obstáculos.
 
-Accepted exacto Java 1.8 #11327458: 0.093 s / 416 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/83, memoria 6/83. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11303629 era 0.125 s / 436 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Java 1.8 Accepted #11327458 es 0,093 s / 416 KB y cumple la política actual, sin asterisco en su fila. La muestra del 20 de noviembre de 2026 dio tiempo 4/83 y memoria 6/83. El anterior #11303629 fue 0,125 s / 436 KB, otro par histórico. La fuente y las mediciones didácticas siguen intactas.
 
 - `1642_implementation_optimized.java`: 0.093 s / 416 KB; base didáctica conservada `1642_implementation.java`: 0.14 s / 1688 KB.
 
@@ -108,6 +107,14 @@ Frente a `1642_implementation.cpp`: tiempo 0.031 s → 0.015 s; memoria 124 KB �
 `1642_implementation_optimized.rs`. Actualiza ambos límites de barrera al leer cada obstáculo, en vez de reunir la entrada y recorrer dos veces su vector. Las fórmulas de distancia no cambian. La entrada/salida numérica de C y dos límites dan O(n) tiempo y O(1) espacio auxiliar.
 
 Frente a `1642_implementation.rs`: tiempo 0.031 s → 0.015 s; memoria 228 KB → 48 KB.
+
+## Notas de lenguaje
+
+Todas usan la misma prueba de paredes cercanas. C++/Go/Java didácticos procesan en flujo con estado numérico acotado; Python guarda entrada completa, lista de enteros y copia del segmento de paredes; Rust guarda String y Vec<i32>: O(I+n) de espacio. Python optimizado aún lee/divide todos los I bytes antes de decidir; map perezoso no es análisis en flujo. os.write precede a os._exit, sin necesitar vaciar print. Java optimizado usa arreglos fijos de entrada/salida de 1024 bytes y diez bytes de dígitos, pudiendo retornar sin leer más paredes al probar imposibilidad. C++/Rust alternativos usan E/S de bytes C y veinte bytes de dígitos; persisten búferes de biblioteca. Trabajo numérico peor O(n), análisis O(I), estado explícito de los programas en flujo O(1).
+
+La promesa aporta la pared opuesta necesaria al desvío alcanzable: distancias hasta 3000, sin usar el centinela 2000 como giro real. Aunque la cota numérica admite n=0, con x no nulo no cumple la promesa separada de encuentro en ambas direcciones. El algoritmo depende de ella.
+
+La caché actual admite Go, Rust didáctico y los cuatro optimizados; C++/Java/Python usan sus rápidos para cobertura, conservando los sencillos por claridad. Los [criterios comunes](../../RATING_CRITERIA.md) incluyen solo tiempo estrictamente bajo 1024 KB y sustitución de muestra pequeña/tick, sin meta de primer puesto separada. Las nueve fuentes, comentarios útiles y pares de mediciones de tablas siguen intactos.
 
 ## Soluciones
 
