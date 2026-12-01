@@ -73,8 +73,8 @@ Frente a `1120_math.py`: tiempo 0.078 s → 0.109 s; memoria 444 KB → 308 KB.
 
 La solución optimizada en Java analiza el número byte a byte desde
 `System.in` en lugar de usar `Scanner` y actualiza el resto para la
-siguiente longitud más corta en O(1): 368 KB en lugar de 1640 KB, con el
-mismo tiempo.
+siguiente longitud más corta en O(1).
+Java registra 0.093 s / 368 KB frente a 0.109 s / 1640 KB de la base.
 
 `1120_math_optimized.rs`. Busca por bisección entera la mayor longitud con N(N+1)/2<=S y prueba longitudes descendentes hasta que S-N(N-1)/2 sea divisible por N. Elimina la raíz flotante y conserva la búsqueda descendente. Para S<=10^9 todos los productos de la bisección caben en i64. Tiempo O(log S+√S)=O(√S), espacio auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
@@ -82,11 +82,23 @@ Frente a `1120_math.rs`: tiempo 0.046 s → 0.031 s; memoria 220 KB → 56 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1120_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+La caché del fuente exacto tiene rivales Rust elegibles y confirma
+puesto temporal ordinario con 56 KB, excluyendo memoria. Es admisión
+numérica, no excepción de mejora. C++/Python/Rust simples y Java
+optimizado también cumplen tiempo ordinario; Go cumple ambas métricas
+pequeñas. La alternativa PyPy de teoría de números falla tiempo y
+conserva asterisco; CPython simple cubre Python.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 

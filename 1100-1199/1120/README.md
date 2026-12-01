@@ -72,8 +72,8 @@ Compared with `1120_math.py`: time 0.078 s → 0.109 s; memory 444 KB → 308 KB
 
 The optimized Java solution parses the number byte by byte from
 `System.in` instead of using `Scanner` and updates the remainder for the
-next shorter length in O(1): 368 KB instead of 1640 KB, with the same
-time.
+next shorter length in O(1).
+Java records 0.093 s / 368 KB versus 0.109 s / 1640 KB for the base.
 
 `1120_math_optimized.rs`. Find the largest length satisfying N(N+1)/2<=S by integer binary search; then test lengths downwards until S-N(N-1)/2 is divisible by N. This removes floating-point square root without changing the descending search. Under S<=10^9 all binary-search products fit i64. Time O(log S+√S)=O(√S), auxiliary space O(1). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
@@ -81,11 +81,23 @@ Compared with `1120_math.rs`: time 0.046 s → 0.031 s; memory 220 KB → 56 KB.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1120_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+The current source-bound cache has eligible Rust rivals and confirms
+ordinary time rank at 56 KB, excluding memory. This is a numerical
+pass, not an admission by measured improvement. Simple C++/Python/Rust
+and optimized Java also pass ordinary time rank; Go passes both
+small-cohort metrics. The PyPy number-theory alternative still fails
+time and retains its star; the simple CPython source covers Python.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
