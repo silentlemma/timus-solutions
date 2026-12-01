@@ -2,8 +2,8 @@
   "judging": "checker",
   "reference": "1303_greedy.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "nothing starts at or before 0 and reaches past it" },
-    { "name": "02", "example": true, "note": "a segment that only touches 0 is useless" },
+    { "name": "01", "example": true, "note": "own example: a gap between two and three makes coverage impossible" },
+    { "name": "02", "example": true, "note": "own example: ignore an interval ending at zero, then choose two overlapping intervals" },
     { "name": "03", "note": "one segment covers everything" },
     { "name": "04", "note": "segments that only touch at an end still join up" },
     { "name": "05", "note": "the furthest-reaching choice at every step: 3 segments" },

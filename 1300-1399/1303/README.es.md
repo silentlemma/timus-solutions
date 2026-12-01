@@ -39,10 +39,10 @@ cobertura, la salida debe ser `No solution`.
 Entrada:
 
 ```
-1
--1 0
--5 -3
-2 5
+6
+-3 0
+0 2
+3 8
 0 0
 ```
 
@@ -57,17 +57,21 @@ No solution
 Entrada:
 
 ```
-1
--1 0
-0 1
+9
+-2 0
+-1 4
+0 3
+3 9
+4 7
 0 0
 ```
 
 Salida:
 
 ```
-1
-0 1
+2
+-1 4
+3 9
 ```
 
 ## Solución
@@ -85,8 +89,18 @@ por el nuestro mantiene la cobertura y la cantidad.
 Con los segmentos ordenados por extremo izquierdo, un puntero los
 recorre una sola vez, porque un segmento que se pasó una vez no puede
 ayudar después (su R no supera el c actual). Los segmentos elegidos
-salen solos en orden creciente de extremo izquierdo. `O(N log N)` por
-la ordenación.
+salen solos en orden creciente de extremo izquierdo. Ordenar cuesta
+`O(N log N)` tiempo y después se recorre linealmente. Sean K los
+segmentos elegidos, I/Z bytes de entrada/salida y B búferes acotados.
+Todas las bases guardan N segmentos y K selecciones/referencias.
+C++ y Go usan espacio auxiliar `O(N+K+B)`, incluida la pila de ordenar.
+Java retiene además constructor de salida y referencias temporales:
+`O(N+K+Z+B)`. Python guarda tokens, segmentos y cadenas formateadas:
+`O(I+N+K+Z+B)`. Rust retiene entrada y espacio de ordenación estable,
+pero escribe por flujo: `O(I+N+K+B)`. Cada elección avanza la frontera
+entera: `K ≤ min(N,M)`; con coordenadas acotadas Z es `O(K)`.
+La cota sencilla usual es `O(N)`; los cubos y respuesta guardada
+optimizados siguen usando `O(M)`.
 
 Detalles a tener en cuenta:
 
@@ -97,9 +111,12 @@ Detalles a tener en cuenta:
 - el par `0 0` es solo la marca de fin, porque todo segmento real
   tiene L < R.
 
-Las cantidades del voraz se compararon con una búsqueda en anchura
-sobre los extremos derechos alcanzables en 400 entradas aleatorias
-pequeñas.
+Una DP acíclica independiente sobre extremos derechos con mínimos
+por rango comprueba el óptimo de cada entrada fija/generada. Se
+contrasta con enumeración completa de subconjuntos en 400 entradas
+pequeñas con semilla fija; ambos main Python reales también se ejecutan.
+Cada salida se valida como su propia cobertura mínima, sin igualar
+el texto de distintas respuestas válidas.
 
 ## Soluciones optimizadas
 

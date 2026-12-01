@@ -38,10 +38,10 @@ output must be `No solution`.
 Input:
 
 ```
-1
--1 0
--5 -3
-2 5
+6
+-3 0
+0 2
+3 8
 0 0
 ```
 
@@ -56,17 +56,21 @@ No solution
 Input:
 
 ```
-1
--1 0
-0 1
+9
+-2 0
+-1 4
+0 3
+3 9
+4 7
 0 0
 ```
 
 Output:
 
 ```
-1
-0 1
+2
+-1 4
+3 9
 ```
 
 ## Solution
@@ -84,7 +88,19 @@ cover valid and the count the same.
 With the segments sorted by left end, one pointer moves through them
 once, since a segment passed over once cannot help later (its R is at
 most the current c). The chosen segments come out in increasing order
-of left ends automatically. `O(N log N)` for the sort.
+of left ends automatically. Sorting takes `O(N log N)` time, followed
+by a linear scan. Let K be the number chosen, I input bytes, Z output
+bytes and B bounded I/O buffers. All simple versions store N input
+segments and K selected segments/references. C++ and Go use
+`O(N+K+B)` auxiliary space; sorting stack is within this bound. Java
+also retains its output builder and sorting reference workspace:
+`O(N+K+Z+B)`. Python retains input tokens, segments and formatted
+answer strings: `O(I+N+K+Z+B)`. Rust retains the full input and uses
+stable-sort scratch space but streams output: `O(I+N+K+B)`.
+Every selected interval extends an integer frontier, so
+`K ≤ min(N,M)`; with bounded endpoint widths Z is `O(K)`. Thus
+the conventional simple-space bound is `O(N)`, and the optimized
+bucket/answer bounds remain `O(M)` including stored selections.
 
 Pitfalls:
 
@@ -95,8 +111,12 @@ Pitfalls:
 - the pair `0 0` is only the end marker, since every real segment has
   L < R.
 
-The greedy counts were compared with a breadth-first search over
-reachable right ends on 400 small random inputs.
+An independent acyclic endpoint DP with range-minimum queries checks
+the optimal count on every stored/generated input. It is verified
+against complete subset enumeration on 400 seeded small inputs;
+both actual Python main functions are also checked on those inputs.
+Each output is validated as its own minimal cover, not by comparing
+the text of different valid covers.
 
 ## Optimized solutions
 
