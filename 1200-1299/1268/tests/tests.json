@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1268_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "four small primes" },
+    { "name": "01", "example": true, "note": "own four distinct primes with a repeated13:11,14,15,21,11" },
     { "name": "02", "note": "the smallest allowed prime, 3" },
     { "name": "03", "note": "the largest prime below 65536" },
     { "name": "04", "note": "every prime from 3 to 65521" },

@@ -4,6 +4,7 @@ from math import isqrt
 import sys
 
 INPUT_BUFFER_BYTES = 4096
+SPACE_BYTE = ord(" ")
 
 
 FIRST_ODD_PRIME = 3
@@ -18,7 +19,7 @@ def words():
             break
         data = pending + block
         parts = data.split()
-        pending = parts.pop() if data[-1] > 32 else b""
+        pending = parts.pop() if data[-1] > SPACE_BYTE else b""
         yield from parts
     if pending:
         yield pending
