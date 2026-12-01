@@ -114,8 +114,13 @@ Which encoding is given: only the description ends with `.`, so it suffices
 to look at the last token. Reading whitespace-separated tokens also handles
 an empty line `,` (it is a token) and CRLF line ends.
 
-At most 100 pixels, so everything is `O(100)`; a grid with a border of empty
-cells (indices `0..11`) avoids bounds checks.
+Let `P` be the number of black pixels and `W = H = 10` the grid width
+and height (`P <= W*H`). BFS itself is `O(P)`; simple C++, Go, Python and
+Rust sort the decoded list in `O(P log P)` time. Grid-based versions also
+initialize/scan the grid; Java avoids sorting and uses `O(P + W*H)` time.
+The grid size is fixed here. Queues, retained input/output and, where used,
+the grid require at most `O(P + W*H)` auxiliary storage. A zero border
+(indices `0..11`) avoids bounds checks.
 
 Pitfalls:
 
@@ -127,7 +132,12 @@ Pitfalls:
 
 C++, Go and Rust encode each pixel as one index in a flat 12 × 12 bitmap with a zero border and use a queue of byte indices. Encoding clears a pixel when enqueuing it, so it is discovered once. Decoding marks pixels and scans the bitmap in coordinate order, avoiding a separate sort. S = 10 is the image side and P ≤ 100 is the number of black pixels. Go reads the header and subsequent tokens incrementally with a fixed byte buffer and writes decimal digits directly. It accesses standard handles directly, retrying interrupted calls and completing partial writes.
 
-The accepted base implementations [1008_bfs.java](1008_bfs.java), [1008_bfs.py](1008_bfs.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The accepted Java and Python bases already meet the shared
+[rating criteria](../../RATING_CRITERIA.md) in the cached audit. Their memory
+uses 536 KB and 624 KB respectively, both below 1024 KB, so only time is
+compared. Their existing files cover those language positions without
+identical copies. Retained simple versions are not marked as optimization
+targets.
 
 ## Language notes
 
@@ -146,7 +156,7 @@ without sorting.
 | [1008_bfs.cpp](1008_bfs.cpp) | G++ 13.2 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.015 s | 380 KB | 11277704 |
 | [1008_bfs.go](1008_bfs.go) | Go 1.14 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.015 s | 1112 KB | 11277706 |
 | [1008_bfs.java](1008_bfs.java) | Java 1.8 | bfs | O(P + W·H) | AC | 0.093 s | 536 KB | 11277711 |
-| [1008_bfs.py](1008_bfs.py) \* | Python 3.12 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.078 s | 624 KB | 11277709 |
+| [1008_bfs.py](1008_bfs.py) | Python 3.12 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.078 s | 624 KB | 11277709 |
 | [1008_bfs.rs](1008_bfs.rs) | Rust 1.75 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.046 s | 252 KB | 11277716 |
 
 ### Optimized
@@ -156,5 +166,3 @@ without sorting.
 | [1008_bfs_optimized.cpp](1008_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 124 KB | 11311046 |
 | [1008_bfs_optimized.go](1008_bfs_optimized.go) | Go 1.14 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 320 KB | 11311215 |
 | [1008_bfs_optimized.rs](1008_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 192 KB | 11310787 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

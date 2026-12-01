@@ -114,8 +114,13 @@ Qué codificación llega: solo la descripción termina en `.`, así que basta co
 mirar el último token. Leer tokens separados por espacios en blanco también
 resuelve la línea vacía `,` (es un token) y los finales de línea CRLF.
 
-Hay como mucho 100 píxeles, así que todo es `O(100)`; una cuadrícula con un
-borde de celdas vacías (índices `0..11`) evita comprobar los límites.
+Sea `P` el número de píxeles negros y `W = H = 10` el ancho y alto de la
+cuadrícula (`P <= W*H`). BFS cuesta `O(P)`; C++, Go, Python y Rust sencillos
+ordenan la lista decodificada en `O(P log P)`. Las versiones con cuadrícula
+también la inicializan/recorren; Java evita ordenar y tarda `O(P + W*H)`.
+El tamaño de cuadrícula es fijo aquí. Colas, entrada/salida conservada y
+cuadrícula, cuando se usa, requieren a lo sumo espacio auxiliar
+`O(P + W*H)`. Un borde vacío (índices `0..11`) evita comprobar límites.
 
 Detalles a tener en cuenta:
 
@@ -128,7 +133,12 @@ Detalles a tener en cuenta:
 
 C++, Go y Rust codifican cada píxel con un índice en un mapa plano de 12 × 12 con borde de ceros y usan una cola de índices de un byte. Al codificar, borran la marca al encolarlo para descubrirlo una sola vez. Al decodificar, marcan los píxeles y recorren el mapa en orden de coordenadas, sin ordenación adicional. S = 10 es el lado y P ≤ 100 el número de píxeles negros. Go lee la cabecera y los tokens de forma incremental con un búfer fijo de bytes y escribe las cifras decimales directamente. Accede directamente a los descriptores estándar, reintenta llamadas interrumpidas y completa las escrituras parciales.
 
-Las implementaciones base aceptadas [1008_bfs.java](1008_bfs.java), [1008_bfs.py](1008_bfs.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Las bases Accepted de Java y Python cumplen los
+[criterios compartidos](../../RATING_CRITERIA.md) según la auditoría en caché.
+Usan 536 KB y 624 KB respectivamente, ambos inferiores a 1024 KB, por lo
+que solo se compara el tiempo. Sus archivos cubren esos lenguajes sin copias
+idénticas. Las versiones sencillas conservadas no se marcan como objetivos
+de optimización.
 
 ## Notas por lenguaje
 
@@ -147,7 +157,7 @@ el orden correcto sin ordenar.
 | [1008_bfs.cpp](1008_bfs.cpp) | G++ 13.2 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.015 s | 380 KB | 11277704 |
 | [1008_bfs.go](1008_bfs.go) | Go 1.14 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.015 s | 1112 KB | 11277706 |
 | [1008_bfs.java](1008_bfs.java) | Java 1.8 | bfs | O(P + W·H) | AC | 0.093 s | 536 KB | 11277711 |
-| [1008_bfs.py](1008_bfs.py) \* | Python 3.12 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.078 s | 624 KB | 11277709 |
+| [1008_bfs.py](1008_bfs.py) | Python 3.12 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.078 s | 624 KB | 11277709 |
 | [1008_bfs.rs](1008_bfs.rs) | Rust 1.75 x64 | bfs | O(P log P), P ≤ 100 pixels | AC | 0.046 s | 252 KB | 11277716 |
 
 ### Optimizadas
@@ -157,5 +167,3 @@ el orden correcto sin ordenar.
 | [1008_bfs_optimized.cpp](1008_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 124 KB | 11311046 |
 | [1008_bfs_optimized.go](1008_bfs_optimized.go) | Go 1.14 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 320 KB | 11311215 |
 | [1008_bfs_optimized.rs](1008_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 192 KB | 11310787 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
