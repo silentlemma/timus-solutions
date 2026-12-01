@@ -18,13 +18,20 @@ Límite de tiempo: 3 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y los N precios sueltos, luego M y M líneas, cada una con el precio de
-un lote, el número de chapas que contiene y sus números. La última línea
-tiene el número de chapas deseadas y sus números.
+N, 1 ≤ N ≤ 20, y N precios individuales; luego M, 0 ≤ M ≤ 100,
+y M lotes: precio, cantidad e IDs. Cada ID está en 1..N y no se repite
+dentro del lote. Los precios son positivos y como mucho 1000. Al final
+K, 0 ≤ K ≤ N, y los IDs deseados; se pueden comprar extras, K=0 cuesta 0.
 
 ## Salida
 
 El menor precio total.
+
+## Comprobación
+
+Comparación por tokens (`judging: tokens` en `tests/tests.json`): un entero
+de coste mínimo, ignorando espacio alrededor. Sin chapas deseadas es 0;
+no se imprime lista de compras.
 
 ## Ejemplos
 
@@ -34,21 +41,20 @@ Entrada:
 
 ```
 4
+8
+9
 10
 11
-12
-13
-3
-17 2 1 3
-25 3 2 3 4
-15 2 3 4
+2
+12 2 1 2
+8 3 2 3 4
 3 1 3 4
 ```
 
 Salida:
 
 ```
-25
+16
 ```
 
 ## Solución
@@ -76,25 +82,51 @@ Detalles a tener en cuenta:
   es 0 (prueba 02);
 - puede no haber ningún lote (prueba 05).
 
-Las respuestas se compararon con probar todas las combinaciones de
-ofertas en 400 casos aleatorios de hasta 6 chapas y 7 lotes.
+Un DP independiente de selección 0/1 guarda máscaras sobre todas
+las N chapas, procesa cada oferta una vez y minimiza sobre superconjuntos
+de las deseadas, sin bit pendiente mínimo ni poda de dominancia. En 400
+casos pequeños con semilla fija coincide con enumerar todos los
+subconjuntos de ofertas y con el main Python real. Se verifican los
+casos completos guardados/generados, incluidos N=20 y M=100.
 
 ## Soluciones optimizadas
 
 Go y Rust restringen cada oferta a las tapas buscadas y descartan una oferta si otra cubre todas sus tapas por el mismo precio o menos. Entre ofertas idénticas conservan una. Las tapas con menos ofertas se colocan en los bits bajos, porque el menor bit pendiente determina las transiciones. Comprar las tapas por separado cuesta como máximo 20 000, así que la tabla de programación dinámica guarda costes de 16 bits.
 
-Las implementaciones base aceptadas [1326_bitmask.cpp](1326_bitmask.cpp), [1326_bitmask.java](1326_bitmask.java), [1326_bitmask.py](1326_bitmask.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La comparación normal guardada admite C++ (tiempo/memoria 2/76) y
+Java (1/13 ambas) por top-10. Python usa otro criterio: Accepted exacto
+PyPy 3.10 #11284978 `0.296 s / 11124 KB`, tres rivales de esa versión.
+La tercera referencia seleccionada fija `1.32940 s / 21238.20 KB` y
+cumple ambas. El criterio de grupo pequeño sustituye el de puestos;
+1/4 es descriptivo, no fundamento de admisión. Se reutilizan bases
+útiles sin copias; véanse los [criterios](../../RATING_CRITERIA.md).
 
 ## Notas por lenguaje
 
 Estas notas describen las implementaciones sencillas.
 
-- Python pone en los bits bajos las chapas que están en menos ofertas,
-  porque la chapa más baja de s decide qué ofertas se prueban. También
-  descarta cada oferta a la que gana otra con tantas chapas por no más
-  dinero. Aun así CPython necesita unos 4 segundos cuando los lotes
-  valen parecido, así que la solución en Python se envía con PyPy 3.10,
-  donde tarda unos 0,2 segundos.
+Python compara máscaras de chapas concretas, no cantidades. Tras
+intersectar con las deseadas, máscaras iguales conservan el menor
+precio. S se elimina solo si otra T contiene S (`T & S == S`) y no
+cuesta más. Conjuntos distintos de igual tamaño no son intercambiables.
+En el ejemplo, la chapa 1 suelta por 8 debe quedar junto al lote de dos
+chapas deseadas por 8: ese lote no contiene la 1. Las chapas presentes
+en menos ofertas originales reciben bits bajos. Python Accepted real
+es PyPy 3.10, tiempo 0.296 s, no predicción portable de un ensayo CPython.
+
+Sean L=N+M, K las chapas deseadas, I bytes y B búferes. C++/Go/Java/Rust
+sencillos construyen máscaras/transiciones en `O(LN+KL)` y hacen DP
+`O(2^K L)`. Python escanea listas por cada frecuencia (`O(KLN)`),
+forma máscaras (`O(LN)`) y elimina dominadas (`O(L²)`): total
+`O((K+1)NL+L²+2^K L)` más entrada. Go/Rust rápidos caben en
+`O(L²+2^K L)` tras leer; el término exponencial cubre ordenación y
+remapeo. La precomputación Python queda incluida.
+
+DP guarda `2^K` costes, hasta KL transiciones, ofertas y mapas. Las
+sencillas C++/Go/Java en flujo y Go rápido usan `O(2^K+KL+L+N+B)`;
+Rust añade entrada I. Python conserva tokens/listas originales:
+`O(I+LN+KL+2^K+B)`. Comprar sueltas limita el óptimo a 20000 y todo
+candidato precio+DP a 21000; sumar en u16 es seguro.
 
 ## Soluciones
 
@@ -102,11 +134,11 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1326_bitmask.cpp](1326_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(2^K·(N + M)) | AC | 0.078 s | 3884 KB | 11284976 |
-| [1326_bitmask.go](1326_bitmask.go) | Go 1.14 x64 | bitmask | O(2^K·(N + M)) | AC | 0.125 s | 10076 KB | 11284977 |
-| [1326_bitmask.java](1326_bitmask.java) | Java 1.8 | bitmask | O(2^K·(N + M)) | AC | 0.218 s | 4428 KB | 11284979 |
-| [1326_bitmask.py](1326_bitmask.py) | PyPy 3.10 x64 | bitmask | O(2^K·(N + M)) | AC | 0.296 s | 11124 KB | 11284978 |
-| [1326_bitmask.rs](1326_bitmask.rs) | Rust 1.75 x64 | bitmask | O(2^K·(N + M)) | AC | 0.078 s | 8308 KB | 11284980 |
+| [1326_bitmask.cpp](1326_bitmask.cpp) | G++ 13.2 x64 | bitmask | O(LN + 2^K L) | AC | 0.078 s | 3884 KB | 11284976 |
+| [1326_bitmask.go](1326_bitmask.go) | Go 1.14 x64 | bitmask | O(LN + 2^K L) | AC | 0.125 s | 10076 KB | 11284977 |
+| [1326_bitmask.java](1326_bitmask.java) | Java 1.8 | bitmask | O(LN + 2^K L) | AC | 0.218 s | 4428 KB | 11284979 |
+| [1326_bitmask.py](1326_bitmask.py) | PyPy 3.10 x64 | bitmask | O((K+1)NL + L^2 + 2^K L) | AC | 0.296 s | 11124 KB | 11284978 |
+| [1326_bitmask.rs](1326_bitmask.rs) | Rust 1.75 x64 | bitmask | O(LN + 2^K L) | AC | 0.078 s | 8308 KB | 11284980 |
 
 ### Optimizadas
 
