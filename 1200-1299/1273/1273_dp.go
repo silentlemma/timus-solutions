@@ -17,7 +17,8 @@ func main() {
 	}
 	sort.Slice(sleepers, func(a, b int) bool { return sleepers[a][0] < sleepers[b][0] })
 	// two sleepers cross when their ends come in opposite orders, so the
-	// kept ones form an increasing run of right ends
+	// kept ones form a strictly increasing subsequence of right ends.
+	// The kept sleepers need not be adjacent in the sorted order.
 	longest := make([]int, k)
 	best := 0
 	for i := range sleepers {

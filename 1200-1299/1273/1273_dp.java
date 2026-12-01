@@ -16,7 +16,8 @@ public class Main {
         }
         Arrays.sort(sleepers, (a, b) -> Integer.compare(a[0], b[0]));
         // two sleepers cross when their ends come in opposite orders, so the
-        // kept ones form an increasing run of right ends
+        // kept ones form a strictly increasing subsequence of right ends.
+        // The kept sleepers need not be adjacent in the sorted order.
         int[] longest = new int[k];
         int best = 0;
         for (int i = 0; i < k; i++) {

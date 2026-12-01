@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1273_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "one sleeper crosses the other two" },
+    { "name": "01", "example": true, "note": "own six sleepers: optimum keeps four with gaps, longest contiguous increase is two" },
     { "name": "02", "note": "no sleepers" },
     { "name": "03", "note": "one sleeper at the extreme coordinates" },
     { "name": "04", "note": "a hundred parallel sleepers" },

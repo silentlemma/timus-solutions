@@ -11,7 +11,8 @@ int main() {
         scanf("%d %d", &s.first, &s.second);
     std::sort(sleepers.begin(), sleepers.end());
     // two sleepers cross when their ends come in opposite orders, so the
-    // kept ones form an increasing run of right ends
+    // kept ones form a strictly increasing subsequence of right ends.
+    // The kept sleepers need not be adjacent in the sorted order.
     std::vector<int> longest(k, 1);
     int best = 0;
     for (int i = 0; i < k; i++) {

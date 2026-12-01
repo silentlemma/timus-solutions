@@ -9,7 +9,8 @@ def main():
     k = next(nums)
     sleepers = sorted((next(nums), next(nums)) for _ in range(k))
     # two sleepers cross when their ends come in opposite orders, so the
-    # kept ones form an increasing run of right ends
+    # kept ones form a strictly increasing subsequence of right ends.
+    # The kept sleepers need not be adjacent in the sorted order.
     tails = []
     for _, right in sleepers:
         index = bisect_left(tails, right)

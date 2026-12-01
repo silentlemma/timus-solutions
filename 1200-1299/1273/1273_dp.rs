@@ -12,7 +12,8 @@ fn main() {
         .collect();
     sleepers.sort();
     // two sleepers cross when their ends come in opposite orders, so the
-    // kept ones form an increasing run of right ends
+    // kept ones form a strictly increasing subsequence of right ends.
+    // The kept sleepers need not be adjacent in the sorted order.
     let mut longest = vec![1usize; k];
     for i in 0..k {
         for j in 0..i {
