@@ -36,23 +36,25 @@ importan.
 Entrada:
 
 ```
-6
-puton
-inonputin
-oneputonininputoutoutput
-oneininputwooutoutput
-outpu
-utput
+7
+outoneinput
+outputon
+inputoneputon
+oneput
+outoutp
+ininputone
+putonoutonee
 ```
 
 Salida:
 
 ```
 YES
-NO
+YES
 YES
 NO
 NO
+YES
 NO
 ```
 
@@ -65,6 +67,15 @@ Leídas hacia delante, las palabras se solapan mal: `out` empieza
 que en cada punto termina como mucho una palabra, y cortar la línea de
 forma voraz desde el final, palabra a palabra, o bien consume toda la
 línea o bien demuestra que no hay partición. `O(L)` para `L` letras.
+
+Sea B la línea más larga y T el total de letras. El recorrido voraz
+inverso usa O(1) estado pero guarda O(B) línea; Python además crea
+una copia invertida O(B). Java simple reserva 4.000.000 char fijos
+para el máximo total incluso con una línea corta. Búferes aparte;
+acumular respuestas YES/NO usa O(N) resultados cortos. Autómatas/DP
+circular no guardan líneas enteras: diccionario finito, estados y
+anillos de siete celdas no dependen de B ni T; búferes acotados y
+respuestas acumuladas O(N) se cuentan aparte.
 
 Detalles a tener en cuenta:
 

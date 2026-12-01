@@ -35,23 +35,25 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-6
-puton
-inonputin
-oneputonininputoutoutput
-oneininputwooutoutput
-outpu
-utput
+7
+outoneinput
+outputon
+inputoneputon
+oneput
+outoutp
+ininputone
+putonoutonee
 ```
 
 Output:
 
 ```
 YES
-NO
+YES
 YES
 NO
 NO
+YES
 NO
 ```
 
@@ -64,6 +66,16 @@ Read backwards, they become `tuo`, `tuptuo`, `notup`, `ni`, `tupni` and
 at most one word can end there, and cutting the line greedily from its
 end, one word at a time, either uses up the whole line or proves that no
 split exists. `O(L)` for `L` letters.
+
+Let B be the longest input line and T the total input letters. The
+backward greedy scan uses O(1) matching state but retains O(B) line
+storage; Python also constructs an O(B) reversed copy. Simple Java
+reserves a fixed 4,000,000-char array for the maximum total size, even
+for a short line. Buffered input is additional; versions collecting
+YES/NO answers retain O(N) short results. Automaton/rolling-DP versions
+do not retain whole lines: their finite dictionary, transition states
+and seven-cell DP rings are independent of B and T, with bounded I/O
+and any O(N) accumulated answers counted separately.
 
 Pitfalls:
 

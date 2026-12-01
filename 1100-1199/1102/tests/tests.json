@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1102_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "six lines, two of them dialogues" },
+    { "name": "01", "example": true, "note": "seven own lines: four dialogues, including the outputon ambiguity, and three incomplete forms" },
     { "name": "02", "note": "every one- and two-word dialogue and tricky near misses" },
     { "name": "03", "note": "every three-word dialogue" },
     { "name": "04", "note": "three hundred random lines mixing valid dialogues with corrupted strings" },

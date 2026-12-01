@@ -32,23 +32,25 @@
 输入：
 
 ```
-6
-puton
-inonputin
-oneputonininputoutoutput
-oneininputwooutoutput
-outpu
-utput
+7
+outoneinput
+outputon
+inputoneputon
+oneput
+outoutp
+ininputone
+putonoutonee
 ```
 
 输出：
 
 ```
 YES
-NO
+YES
 YES
 NO
 NO
+YES
 NO
 ```
 
@@ -58,6 +60,13 @@ NO
 `out` + `puton` + `e`。倒过来读，它们变成 `tuo`、`tuptuo`、`notup`、`ni`、`tupni` 和 `eno`，其中没有一个是另一个
 的开头。所以在每个位置最多只有一个单词在那里结束，从行尾开始一个一个地贪心切下单词，要么切完整行，要么证明不存在
 拆分。`L` 个字母需要 `O(L)`。
+
+设 B 为最长输入行，T 为总字母数。逆向贪心匹配状态 O(1)，但
+保留行需 O(B)；Python 另建 O(B) 逆序副本。简单 Java 总是预留
+4,000,000 个 char，即允许总量的最大值，不随当前短行缩小。
+输入缓冲另计；累计 YES/NO 答案占 O(N) 短结果。自动机/滚动 DP
+不保留整行：有限词典、转移状态与七格环不依赖 B 或 T，
+有界输入输出及可能累计的 O(N) 答案另计。
 
 注意事项：
 
