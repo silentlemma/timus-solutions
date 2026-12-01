@@ -6,6 +6,8 @@ Original problem from the Ural Team Programming Championship, Perm, April 2001, 
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 Eight chambers `A` to `H` sit at the corners of a cube (`A B C D` around
@@ -84,6 +86,19 @@ the triple "create on `x y`, destroy on `u x`, destroy on `y w`" removes
 one from each. The first pass takes at most 400 operations and the
 leftover at most `3·100`, so the 1000 limit is never reached.
 
+Let T be the initial total particles over eight chambers (0<=T<=800),
+and R the emitted operation count. The cube has fixed size, so its
+counts/neighbours require O(1) words. Each direct removal consumes
+two original particles and each residual triple consumes an opposite
+pair, hence R=O(T) and work O(T+1), including the empty/impossible
+case. Simple C++/Java/Rust/Python store the answer: O(R+1) extra
+characters/list entries. Simple Go already emits through a bounded
+writer. Optimized C++/Rust stream operations, while optimized Java
+still builds a StringBuilder and optimized Python retains byte blocks
+and their join, O(R+1) output space. Full-input Go optimized and
+Rust/Python readers additionally retain I input bytes. Do not confuse
+constant cube state with complete input/output storage.
+
 Pitfalls:
 
 - a pair can be destroyed only if both chambers hold a particle, so the
@@ -124,7 +139,17 @@ The optimized Python version uses a fixed table of cube edges and routes between
 
 ### Measured gains
 
-Each optimized version has Accepted and qualifies by ranking or by a reduction of at least 30% in time or memory against the base version. The base sources are retained. The asterisk concerns the rating target only.
+All optimized alternatives have Accepted, but a 30% gain is not an
+independent admission rule. Optimized C++ still misses time despite
+its lower memory; its qualifying simple source remains available.
+The other four optimized sources pass their applicable current time
+criteria below 1 MiB. The paired gains below remain measurements.
+
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 - `1155_constructive_optimized.cpp`: time reduction -106.67%; memory
   reduction +75.25%; base: `1155_constructive.cpp`.
@@ -140,14 +165,29 @@ Each optimized version has Accepted and qualifies by ranking or by a reduction o
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1155_constructive_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
+`1155_constructive_optimized.go`. Keep the original maps, edge order
+and construction. fastScan reads the input once into a byte buffer
+and converts tokens instead of fmt.Scan; fastPrint replaces only
+fmt.Println on the IMPOSSIBLE branch. Both Go files emit actual
+operations with the same bufio.Writer and four-byte-slice closure.
+The reusable fastPrint buffer does not replace that operation path;
+retaining I input bytes trades input memory for parsing overhead.
 
 Accepted #11328508 (Go 1.14 x64): **0.015 s / 984 KB**. Archived comparison: `1155_constructive.go` (Go 1.14 x64) — 0.031 s / 1116 KB (#11281106).
 
+The current Go revision only names the unchanged 64-bit width in
+strconv integer/float conversion helpers. Accepted #11328508
+(0.015 s / 984 KB) and its rating assessment concern the preceding
+bytes; this constant-only revision awaits fresh exact-source Accepted.
+The operation emitter, construction, simple files and comments remain.
+
 ## Language notes
 
-- All languages go over the edges in the same order and print the same
-  operations.
+- All versions use the bipartite invariant and edge elimination, but
+  their operation sequences need not be identical. For B=H=1 and all
+  other counts zero, simple Python uses the H-G-F-B path, optimized
+  Python the H-D-C-B path. Both valid three-operation routes are
+  accepted by replay; compare legality and final counts, not bytes.
 
 ## Solutions
 
@@ -155,20 +195,20 @@ Accepted #11328508 (Go 1.14 x64): **0.015 s / 984 KB**. Archived comparison: `11
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1155_constructive.cpp](1155_constructive.cpp) | G++ 13.2 x64 | constructive | O(total) | AC | 0.015 s | 404 KB | 11281010 |
-| [1155_constructive.go](1155_constructive.go) | Go 1.14 x64 | constructive | O(total) | AC | 0.031 s | 1116 KB | 11281106 |
-| [1155_constructive.java](1155_constructive.java) | Java 1.8 | constructive | O(total) | AC | 0.156 s | 3884 KB | 11281181 |
-| [1155_constructive.py](1155_constructive.py) | Python 3.12 x64 | constructive | O(total) | AC | 0.078 s | 612 KB | 11281128 |
-| [1155_constructive.rs](1155_constructive.rs) | Rust 1.75 x64 | constructive | O(total) | AC | 0.015 s | 436 KB | 11281207 |
+| [1155_constructive.cpp](1155_constructive.cpp) | G++ 13.2 x64 | constructive | O(T+1) | AC | 0.015 s | 404 KB | 11281010 |
+| [1155_constructive.go](1155_constructive.go) | Go 1.14 x64 | constructive | O(T+1) | AC | 0.031 s | 1116 KB | 11281106 |
+| [1155_constructive.java](1155_constructive.java) | Java 1.8 | constructive | O(T+1) | AC | 0.156 s | 3884 KB | 11281181 |
+| [1155_constructive.py](1155_constructive.py) | Python 3.12 x64 | constructive | O(T+1) | AC | 0.078 s | 612 KB | 11281128 |
+| [1155_constructive.rs](1155_constructive.rs) | Rust 1.75 x64 | constructive | O(T+1) | AC | 0.015 s | 436 KB | 11281207 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1155_constructive_optimized.cpp](1155_constructive_optimized.cpp) \* | G++ 13.2 x64 | constructive | O(total) | AC | 0.031 s | 100 KB | 11307258 |
-| [1155_constructive_optimized.java](1155_constructive_optimized.java) | Java 1.8 | constructive | O(total) | AC | 0.093 s | 456 KB | 11307261 |
-| [1155_constructive_optimized.rs](1155_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(total) | AC | 0.015 s | 216 KB | 11307262 |
-| [1155_constructive_optimized.py](1155_constructive_optimized.py) | Python 3.12 x64 | constructive | O(total) | AC | 0.078 s | 580 KB | 11323578 |
-| [1155_constructive_optimized.go](1155_constructive_optimized.go) | Go 1.14 x64 | constructive | O(total) | AC | 0.015 s | 984 KB | 11328508 |
+| [1155_constructive_optimized.cpp](1155_constructive_optimized.cpp) \* | G++ 13.2 x64 | constructive | O(T+1) | AC | 0.031 s | 100 KB | 11307258 |
+| [1155_constructive_optimized.java](1155_constructive_optimized.java) | Java 1.8 | constructive | O(T+1) | AC | 0.093 s | 456 KB | 11307261 |
+| [1155_constructive_optimized.rs](1155_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(T+1) | AC | 0.015 s | 216 KB | 11307262 |
+| [1155_constructive_optimized.py](1155_constructive_optimized.py) | Python 3.12 x64 | constructive | O(T+1) | AC | 0.078 s | 580 KB | 11323578 |
+| [1155_constructive_optimized.go](1155_constructive_optimized.go) | Go 1.14 x64 | constructive | O(T+1) | AC | 0.015 s | 948 KB | 11331195 |
 
 \* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

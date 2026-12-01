@@ -6,6 +6,8 @@ Problema original del campeonato de programación por equipos de los Urales, Per
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Ocho cámaras, de `A` a `H`, están en las esquinas de un cubo (`A B C D`
@@ -86,6 +88,18 @@ Están a tres aristas, `u x y w`, y el trío «crear en `x y`, destruir en
 como mucho 400 operaciones y el resto como mucho `3·100`, así que nunca se
 llega al límite de 1000.
 
+Sea T la cantidad inicial en ocho cámaras (0<=T<=800) y R las
+operaciones emitidas. El cubo tiene tamaño fijo: O(1) palabras de
+conteos/vecinos. Cada eliminación directa consume dos partículas
+originales; cada triple residual consume una pareja opuesta. Por
+ello R=O(T) y tiempo O(T+1), incluido vacío/imposible. C++/Java/Rust/
+Python simples guardan respuesta: O(R+1) caracteres/elementos; Go
+simple ya emite con writer acotado. C++/Rust optimizados transmiten
+operaciones, Java sigue con StringBuilder y Python guarda bloques
+byte y su unión, O(R+1) salida. Go optimizado y lectores Rust/Python
+añaden I bytes de entrada retenida. Estado fijo del cubo no implica
+memoria de E/S constante.
+
 Detalles a tener en cuenta:
 
 - un par solo se puede destruir si ambas cámaras tienen una partícula,
@@ -127,7 +141,17 @@ La versión optimizada de Python usa tablas fijas de aristas y de rutas entre v�
 
 ### Mejora medida
 
-Cada versión optimizada obtuvo Accepted y satisface el criterio de clasificación o reduce al menos un 30% el tiempo o la memoria frente a la versión básica. Se conservan los fuentes básicos. El asterisco solo se refiere al objetivo de clasificación.
+Todas las alternativas optimizadas tienen Accepted, pero mejorar
+un 30% no concede admisión independiente. C++ optimizado falla tiempo
+pese a menor memoria; se conserva su base apta. Las otras cuatro
+optimizadas cumplen los criterios temporales actuales aplicables
+bajo 1 MiB. Las ganancias pareadas siguientes siguen siendo medidas.
+
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 - `1155_constructive_optimized.cpp`: reducción de tiempo -106.67%;
   reducción de memoria +75.25%; base: `1155_constructive.cpp`.
@@ -143,14 +167,28 @@ Cada versión optimizada obtuvo Accepted y satisface el criterio de clasificaci�
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1155_constructive_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
+`1155_constructive_optimized.go`. Conserva mapas, orden de aristas
+y construcción. fastScan lee bytes completos y convierte tokens en
+vez de fmt.Scan; fastPrint sustituye solo fmt.Println en IMPOSSIBLE.
+Ambos Go emiten operaciones por el mismo bufio.Writer y cierre de
+cuatro bytes. El búfer fastPrint no reemplaza ese camino; retener
+I bytes intercambia memoria de entrada por menor coste del parser.
 
 Accepted #11328508 (Go 1.14 x64): **0.015 s / 984 KB**. Comparación archivada: `1155_constructive.go` (Go 1.14 x64) — 0.031 s / 1116 KB (#11281106).
 
+La revisión Go actual solo nombra el ancho intacto de 64 bits en
+conversiones enteras/flotantes de strconv. Accepted #11328508
+(0.015 s / 984 KB) y su evaluación pertenecen a bytes anteriores;
+el cambio de constante espera nuevo Accepted de fuente exacto.
+Emisión de operaciones, construcción, bases y comentarios permanecen.
+
 ## Notas por lenguaje
 
-- Todos los lenguajes recorren las aristas en el mismo orden e imprimen
-  las mismas operaciones.
+- Todos usan invariante bipartito y eliminación por aristas, pero las
+  operaciones pueden diferir. Con B=H=1 y lo demás cero, Python
+  simple usa H-G-F-B y optimizado H-D-C-B. Ambas rutas de tres pasos
+  son válidas; el checker reproduce legalidad y conteos finales,
+  sin exigir bytes idénticos.
 
 ## Soluciones
 
@@ -158,20 +196,20 @@ Accepted #11328508 (Go 1.14 x64): **0.015 s / 984 KB**. Comparación archivada: 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1155_constructive.cpp](1155_constructive.cpp) | G++ 13.2 x64 | constructive | O(total) | AC | 0.015 s | 404 KB | 11281010 |
-| [1155_constructive.go](1155_constructive.go) | Go 1.14 x64 | constructive | O(total) | AC | 0.031 s | 1116 KB | 11281106 |
-| [1155_constructive.java](1155_constructive.java) | Java 1.8 | constructive | O(total) | AC | 0.156 s | 3884 KB | 11281181 |
-| [1155_constructive.py](1155_constructive.py) | Python 3.12 x64 | constructive | O(total) | AC | 0.078 s | 612 KB | 11281128 |
-| [1155_constructive.rs](1155_constructive.rs) | Rust 1.75 x64 | constructive | O(total) | AC | 0.015 s | 436 KB | 11281207 |
+| [1155_constructive.cpp](1155_constructive.cpp) | G++ 13.2 x64 | constructive | O(T+1) | AC | 0.015 s | 404 KB | 11281010 |
+| [1155_constructive.go](1155_constructive.go) | Go 1.14 x64 | constructive | O(T+1) | AC | 0.031 s | 1116 KB | 11281106 |
+| [1155_constructive.java](1155_constructive.java) | Java 1.8 | constructive | O(T+1) | AC | 0.156 s | 3884 KB | 11281181 |
+| [1155_constructive.py](1155_constructive.py) | Python 3.12 x64 | constructive | O(T+1) | AC | 0.078 s | 612 KB | 11281128 |
+| [1155_constructive.rs](1155_constructive.rs) | Rust 1.75 x64 | constructive | O(T+1) | AC | 0.015 s | 436 KB | 11281207 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1155_constructive_optimized.cpp](1155_constructive_optimized.cpp) \* | G++ 13.2 x64 | constructive | O(total) | AC | 0.031 s | 100 KB | 11307258 |
-| [1155_constructive_optimized.java](1155_constructive_optimized.java) | Java 1.8 | constructive | O(total) | AC | 0.093 s | 456 KB | 11307261 |
-| [1155_constructive_optimized.rs](1155_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(total) | AC | 0.015 s | 216 KB | 11307262 |
-| [1155_constructive_optimized.py](1155_constructive_optimized.py) | Python 3.12 x64 | constructive | O(total) | AC | 0.078 s | 580 KB | 11323578 |
-| [1155_constructive_optimized.go](1155_constructive_optimized.go) | Go 1.14 x64 | constructive | O(total) | AC | 0.015 s | 984 KB | 11328508 |
+| [1155_constructive_optimized.cpp](1155_constructive_optimized.cpp) \* | G++ 13.2 x64 | constructive | O(T+1) | AC | 0.031 s | 100 KB | 11307258 |
+| [1155_constructive_optimized.java](1155_constructive_optimized.java) | Java 1.8 | constructive | O(T+1) | AC | 0.093 s | 456 KB | 11307261 |
+| [1155_constructive_optimized.rs](1155_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(T+1) | AC | 0.015 s | 216 KB | 11307262 |
+| [1155_constructive_optimized.py](1155_constructive_optimized.py) | Python 3.12 x64 | constructive | O(T+1) | AC | 0.078 s | 580 KB | 11323578 |
+| [1155_constructive_optimized.go](1155_constructive_optimized.go) | Go 1.14 x64 | constructive | O(T+1) | AC | 0.015 s | 948 KB | 11331195 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

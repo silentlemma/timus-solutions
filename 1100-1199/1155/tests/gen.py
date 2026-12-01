@@ -1,7 +1,6 @@
 """Duons in the eight chambers: a seed and a mode. Mode 0 draws counts and
-then evens out the two sides of the cube, mode 1 leaves the sides uneven,
-mode 2 puts everything into one pair of opposite corners and a few
-neighbours."""
+then evens out the two sides of the cube, mode 1 draws independent counts without rebalancing, and
+mode 2 puts everything into exactly one pair of opposite corners."""
 
 import random
 import sys
