@@ -25,8 +25,7 @@ func nextByte() int {
 	return int(value)
 }
 
-// Signed numeric input note:
-// Negative accumulation also handles the minimum signed 64-bit value.
+// Complete partial writes before reusing the shared output buffer.
 
 func flushOutput() {
 	for start := 0; start < outputSize; {
@@ -48,6 +47,7 @@ func writeByte(value byte) {
 }
 
 func writeNumber(value int64) {
+	// Convert signed output to an unsigned magnitude without negating MinInt64.
 	magnitude := uint64(value)
 	if value < 0 {
 		writeByte('-')

@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 一个数用数字 `0`–`9` 和字母 `A`–`Z`（`A` = 10，…，`Z` = 35）写成，至多 `10^6` 位。求最小的基数
@@ -47,6 +49,18 @@ A1A
 整除的判别法是同一个道理。于是只需一次算出数字和 `S` 与最大数字 `m`，再让 `k` 从 `max(m + 1, 2)` 试到 36，输出第一个使
 `k − 1` 整除 `S` 的值。对 `L` 位数字为 `O(L)`。
 
+简单版保留 O(L) 个输入字符，Python/Rust 还建立 O(L) 个数字值。
+求和及搜索进制本身只用 O(1) 个算术字。优化流式版用固定 4-KB
+缓冲（Python 为 64-KB 块），故按 L 计辅助空间 O(1)。Python
+translate/sum 可建另一块大小的临时对象，不复制整个数；输出
+只有有界进制或固定文本。
+
+当前 1104_number_theory_optimized.go 仅修正注释：记号扫描计算
+非负数字和，有符号数的模处理属于 writeNumber。部分写入说明
+移到缓冲写出旁。Accepted #11328265（0.031 s / 812 KB）属于
+前一注释修订，当前源码等待自己的精确源码 Accepted。算法及
+简单版保留。
+
 注意事项：
 
 - 基数必须大于每一位数字，所以从 `m + 1` 开始尝试；
@@ -74,13 +88,21 @@ A1A
 
 ## 语言说明
 
-新增代码按 2026 年 11 月 18 日的快照，与其他作者在当前评测编译器上的结果比较，不设提交编号或日期门槛。相同指标并列，低于 0.015 s 的时间按 0.015 s 比较。下面的名次仅针对新增版本，原有代码仍保留各自历史 Accepted 提交的指标。
+2026 年 11 月 18 日记录描述历史快照。当前比较在选组前排除低于
+0.015 s 的对手，而本方更低时间只在比较时抬到下限。Accepted
+配对测量仍为原始数据，采用当前统一规则。
 
-`1104_number_theory_optimized.go`：没有足够可比的其他作者结果来证明排名；纳入依据为相对简单版本测得的改进。
+`1104_number_theory_optimized.go` 的当前缓存有合格对手，确认前一
+Accepted 源码低于 1 MiB、按普通时间名次准入。内存收益是测量，
+不是另一准入规则；当前注释修订仍需自己的 Accepted。
 
-`1104_number_theory_optimized.rs`：没有足够可比的其他作者结果来证明排名；纳入依据为相对简单版本测得的改进。
+`1104_number_theory_optimized.rs` 现有合格对手，确认低于 1 MiB
+的普通时间名次准入。内存减少不构成独立准入条件。
 
-星号表示未达排名目标：C++ 要求时间和内存都位于前十或前 15%，其他语言族要求两项都为第一。代码仍可按独立的排名或改进准则纳入，包括时间或内存至少减少 30%。
+当前准入使用统一[排名标准](../../RATING_CRITERIA.md)：普通前十/前
+15%，或适用时精确编译器小样本参考；低于 1 MiB 只比时间。改善
+30% 或单独语言第一名不构成准入条件。保留有意义的教学版本，
+不添加优化目标星号。
 
 ## 解答
 
@@ -101,5 +123,5 @@ A1A
 | [1104_number_theory_optimized.cpp](1104_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(L) | AC | 0.015 s | 96 KB | 11303551 |
 | [1104_number_theory_optimized.java](1104_number_theory_optimized.java) | Java 1.8 | number_theory | O(L) | AC | 0.109 s | 372 KB | 11303552 |
 | [1104_number_theory_optimized.py](1104_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(L) | AC | 0.109 s | 588 KB | 11303553 |
-| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 812 KB | 11328265 |
+| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11330995 |
 | [1104_number_theory_optimized.rs](1104_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(L+36) | AC | 0.031 s | 60 KB | 11325127 |

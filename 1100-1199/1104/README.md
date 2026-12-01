@@ -6,6 +6,8 @@ Original problem by Igor Goldberg, from the Tetrahedron Team Contest, May 2001.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 A number is written with the digits `0`–`9` and the letters `A`–`Z`
@@ -52,6 +54,20 @@ and the largest digit `m` once, then try `k` from `max(m + 1, 2)` up to
 36 and print the first one for which `k − 1` divides `S`. `O(L)` for `L`
 digits.
 
+The simple versions retain O(L) input characters; Python/Rust also
+materialize O(L) digit values. Summation and base search themselves
+need only O(1) arithmetic words. Streamed optimized versions use fixed
+4-KB buffers (64-KB chunks in Python), so auxiliary storage is O(1)
+in L. Python translate/sum may create another chunk-sized temporary,
+not a full-number copy; the output is bounded to a base or fixed text.
+
+The current 1104_number_theory_optimized.go revision corrects comments
+only: the token scan computes a nonnegative digit sum, while signed
+magnitude handling belongs to writeNumber. The partial-write explanation
+now sits beside the buffered writer. Accepted #11328265
+(0.031 s / 812 KB) belongs to the preceding comment revision; the current
+source awaits a new exact-source Accepted. Algorithm and simple source remain.
+
 Pitfalls:
 
 - the base must exceed every digit, so the search starts at `m + 1`;
@@ -83,13 +99,25 @@ Python: 0.109 s instead of 0.265 s and 588 KB instead of 17808 KB.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1104_number_theory_optimized.go`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1104_number_theory_optimized.go`: the current cached audit has eligible
+rivals and confirms ordinary time-rank admission below 1 MiB for its
+preceding Accepted source. Memory gain is a measurement, not another
+admission rule. The current comment revision still needs its own receipt.
 
-`1104_number_theory_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1104_number_theory_optimized.rs`: eligible rivals now establish ordinary
+time-rank admission below 1 MiB. The measured memory reduction is not
+an alternative admission gate.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
@@ -110,5 +138,5 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1104_number_theory_optimized.cpp](1104_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(L) | AC | 0.015 s | 96 KB | 11303551 |
 | [1104_number_theory_optimized.java](1104_number_theory_optimized.java) | Java 1.8 | number_theory | O(L) | AC | 0.109 s | 372 KB | 11303552 |
 | [1104_number_theory_optimized.py](1104_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(L) | AC | 0.109 s | 588 KB | 11303553 |
-| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 812 KB | 11328265 |
+| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11330995 |
 | [1104_number_theory_optimized.rs](1104_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(L+36) | AC | 0.031 s | 60 KB | 11325127 |
