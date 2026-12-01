@@ -25,6 +25,10 @@ al menos cuatro casillas libres.
 
 El número de circuitos.
 
+## Evaluación
+
+Las pruebas comparan el texto completo quitando solo blancos finales. Emita un entero: circuitos cerrados no dirigidos, sin contar por separado el punto inicial ni el sentido de recorrido. Los blancos iniciales y tokens adicionales son significativos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -32,8 +36,7 @@ El número de circuitos.
 Entrada:
 
 ```
-4 4
-**..
+3 4
 ....
 ....
 ....
@@ -50,17 +53,17 @@ Salida:
 Entrada:
 
 ```
-4 4
-....
-....
-....
-....
+4 5
+.....
+.***.
+.***.
+.....
 ```
 
 Salida:
 
 ```
-6
+1
 ```
 
 ## Solución
@@ -100,6 +103,8 @@ Detalles a tener en cuenta:
   pruebas generadas recortan sobre todo bloques enteros de 2 × 2 (gen1,
   gen2, gen3).
 
+S es el máximo de estados simultáneos de una capa, no todos los visitados históricamente. Las bases usan mapas hash: O(N·M²·S) tiempo supone operaciones hash O(1) esperadas; buscar la pareja cuesta O(M). Guardan O(N·M + S) espacio vivo para tablero y un número constante de capas; Python y Rust retienen además O(I) bytes de entrada. No se conserva una capa por celda. Los nativos optimizados usan una tabla fija T = 65536 y dos capas compactas con capacidad C = O(max(16384, S)). Vaciar toda la tabla por celda cuesta O(T): la cota esperada completa es O(H·W·(W·S + T)) tiempo y O(H·W + T + C) espacio. Las capacidades iniciales y tabla existen incluso en casos pequeños. Python optimizado guarda O(H·W) datos del tablero/búsqueda, O(I) entrada y O(W·S) metadatos de parejas; recorre las combinaciones sin almacenarlas todas. Tiempo esperado O(H·W²·S + W·P), con P definido en las soluciones optimizadas. Se consideran claves acotadas y tamaños permitidos.
+
 ## Soluciones optimizadas
 
 Se mantienen las transiciones de paréntesis y el cierre solo en la última celda libre sin otros extremos. Se transpone si hace falta para tener altura H = max(N, M) y ancho W = min(N, M). C++, Go y Rust reutilizan dos arreglos densos de estados32 y conteos64, con una tabla de65536 posiciones16 para fusionar. El sondeo lineal compara las claves completas. El perfil tiene hasta 13 posiciones. Para t parejas se eligen 2t posiciones y se rellenan con una secuencia equilibrada. Al sumar binom(13, 2t) por el número de Catalan correspondiente se obtienen 41 835 estados. La capacidad inicial de 16 384 crece según se necesita. El desplazamiento de fila es inyectivo y modifica claves sin otro mapa. Python descarta desconexión, desequilibrio de colores y grado menor que dos, integra el emparejamiento y reutiliza dos diccionarios; condiciones necesarias, sin aproximar. Con un máximo de S estados por capa, el tiempo esperado es O(H·W²·S). Los arreglos reducen asignaciones. Se conservan las cinco bases; Java reutiliza la admitida. Python muestra el intérprete de su Accepted real.
@@ -108,7 +113,7 @@ La versión nueva usa CPython y la original usa PyPy. Se recortan los bordes for
 
 El envío aceptado en Python 3.12 x64 tarda 0.703 s frente a 0.609 s de la base y usa 4 880 KB frente a 10768 KB.
 
-Las implementaciones base aceptadas [1519_dp.java](1519_dp.java) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+El sencillo `1519_dp.java` sin cambios cubre también Java rápido sin duplicado idéntico. Su Accepted exacto #11287364 es 0.328 s / 18436 KB. Hay cinco rivales Java 1.8 elegibles guardados: se usa la tercera referencia en vez de puestos. #10290614 con 0.562 s / 23748 KB produce límites 0.64630 s / 27310.20 KB; cumple ambos y se quita el antiguo asterisco. Go y Python tienen aprobaciones cualitativas ligadas a fuentes al no haber rivales elegibles de la familia para comparación numérica, sin inventar puestos. Go se cubre con el optimizado compacto y Python con el sencillo PyPy; se conservan los demás marcadores existentes de clasificación numérica pendiente.
 
 ## Notas por lenguaje
 
@@ -120,19 +125,19 @@ La base Python fue Accepted con PyPy y excedió el límite con CPython en el tes
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1519_dp.cpp](1519_dp.cpp) | G++ 13.2 x64 | dp | O(N * M^2 * S) | AC | 0.203 s | 2076 KB | 11287360 |
-| [1519_dp.go](1519_dp.go) | Go 1.14 x64 | dp | O(N * M^2 * S) | AC | 0.203 s | 10420 KB | 11287361 |
-| [1519_dp.java](1519_dp.java) \* | Java 1.8 | dp | O(N * M^2 * S) | AC | 0.328 s | 18436 KB | 11287364 |
-| [1519_dp.py](1519_dp.py) | PyPy 3.10 x64 | dp | O(N * M^2 * S) | AC | 0.609 s | 10768 KB | 11287363 |
-| [1519_dp.rs](1519_dp.rs) | Rust 1.75 x64 | dp | O(N * M^2 * S) | AC | 0.062 s | 1600 KB | 11287365 |
+| [1519_dp.cpp](1519_dp.cpp) | G++ 13.2 x64 | dp | expected O(N*M^2*S) | AC | 0.203 s | 2076 KB | 11287360 |
+| [1519_dp.go](1519_dp.go) | Go 1.14 x64 | dp | expected O(N*M^2*S) | AC | 0.203 s | 10420 KB | 11287361 |
+| [1519_dp.java](1519_dp.java) | Java 1.8 | dp | expected O(N*M^2*S) | AC | 0.328 s | 18436 KB | 11287364 |
+| [1519_dp.py](1519_dp.py) | PyPy 3.10 x64 | dp | expected O(N*M^2*S) | AC | 0.609 s | 10768 KB | 11287363 |
+| [1519_dp.rs](1519_dp.rs) | Rust 1.75 x64 | dp | expected O(N*M^2*S) | AC | 0.062 s | 1600 KB | 11287365 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1519_dp_optimized.cpp](1519_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(H·W²·S) | AC | 0.031 s | 444 KB | 11315274 |
-| [1519_dp_optimized.go](1519_dp_optimized.go) \* | Go 1.14 x64 | dp | O(H·W²·S) | AC | 0.031 s | 848 KB | 11315276 |
-| [1519_dp_optimized.rs](1519_dp_optimized.rs) | Rust 1.75 x64 | dp | O(H·W²·S) | AC | 0.046 s | 440 KB | 11315281 |
-| [1519_dp_optimized.py](1519_dp_optimized.py) \* | Python 3.12 x64 | dp | O(H·W²·S + W·P) | AC | 0.703 s | 4880 KB | 11316056 |
+| [1519_dp_optimized.cpp](1519_dp_optimized.cpp) | G++ 13.2 x64 | dp | expected O(H·W·(W·S+T)) | AC | 0.031 s | 444 KB | 11315274 |
+| [1519_dp_optimized.go](1519_dp_optimized.go) \* | Go 1.14 x64 | dp | expected O(H·W·(W·S+T)) | AC | 0.031 s | 848 KB | 11315276 |
+| [1519_dp_optimized.rs](1519_dp_optimized.rs) | Rust 1.75 x64 | dp | expected O(H·W·(W·S+T)) | AC | 0.046 s | 440 KB | 11315281 |
+| [1519_dp_optimized.py](1519_dp_optimized.py) \* | Python 3.12 x64 | dp | expected O(H·W²·S + W·P) | AC | 0.703 s | 4880 KB | 11316056 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted; las marcas conservadas de Go/Python optimizados indican clasificación numérica pendiente. Las aprobaciones cualitativas cubren Go y PyPy sencillo; no establecen un puesto numérico para las filas marcadas.

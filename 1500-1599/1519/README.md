@@ -24,6 +24,10 @@ four cells are free.
 
 The number of tracks.
 
+## Checking
+
+Repository tests compare the complete text after removing trailing whitespace only. Print one integer: the number of undirected closed tracks, with neither starting cell nor traversal direction counted separately. Leading whitespace and extra tokens are significant.
+
 ## Examples
 
 ### Example 1
@@ -31,8 +35,7 @@ The number of tracks.
 Input:
 
 ```
-4 4
-**..
+3 4
 ....
 ....
 ....
@@ -49,17 +52,17 @@ Output:
 Input:
 
 ```
-4 4
-....
-....
-....
-....
+4 5
+.....
+.***.
+.***.
+.....
 ```
 
 Output:
 
 ```
-6
+1
 ```
 
 ## Solution
@@ -96,6 +99,8 @@ Pitfalls:
 - holes scattered one by one usually leave no track, so the generated
   tests mostly cut out whole 2 × 2 blocks (gen1, gen2, gen3).
 
+Here S is the largest number of simultaneously live profile states in either layer, not the number of all historical states. Simple implementations use hash maps, so O(N·M²·S) time assumes expected constant-time hash operations; partner search costs O(M). Their live auxiliary space is O(N·M + S) for the board and a constant number of map layers, with O(I) additional retained input in Python and Rust for I input bytes. There is no stored layer per cell. Native optimized files use a fixed table of T = 65536 slots and two packed layers with capacity C = O(max(16384, S)). Clearing the whole table for every cell costs O(T), so their fuller expected bound is O(H·W·(W·S + T)) time and O(H·W + T + C) space. The initial layer capacities and fixed table remain even on tiny inputs. Optimized Python stores O(H·W) board/search data, O(I) retained input and O(W·S) endpoint-pairing metadata for joining; pair combinations are traversed, not all stored. Its expected time remains O(H·W²·S + W·P) with P defined in the optimized discussion. These bounds use bounded profile keys and the supported board sizes.
+
 ## Optimized solutions
 
 All new versions keep the same balanced-bracket profile transitions and allow closing a cycle only at the last free cell with no remaining plugs. After transposing as needed, the height is H = max(N, M) and the profile width is W = min(N, M). C++, Go and Rust use two reusable dense arrays of 32-bit states and 64-bit counts, indexed during merging by one 65536-slot table of 16-bit positions. Linear probing compares full keys. A profile has at most 13 slots. For t pairs, choose the 2t occupied slots and fill them with a balanced bracket word. Summing binom(13, 2t) times the t-th Catalan number gives 41,835 states. Each layer starts with space for 16,384 entries and grows as needed. Row shifts are injective and change keys in place without another hash map. Python additionally rejects disconnected, colour-unbalanced or degree-below-two free graphs, inlines bracket matching and reuses two dictionaries. These necessary rejections do not approximate the count. With S the maximum number of states in a layer, expected transition work is O(H·W²·S). Native packed storage reduces allocation and key overhead. All five original files remain; Java reuses its admitted base. Each Python row reports its actual accepted runtime.
@@ -104,7 +109,7 @@ The new Python row uses CPython and the original row uses PyPy. The new implemen
 
 The accepted Python 3.12 x64 run takes 0.703 s versus 0.609 s for the base and uses 4 880 KB versus 10768 KB.
 
-The accepted base implementations [1519_dp.java](1519_dp.java) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The unchanged simple `1519_dp.java` also supplies the fast Java position, without an identical duplicate. Its exact Accepted #11287364 is 0.328 s / 18436 KB. The current saved Java 1.8 cohort has five eligible rivals, so the third reference replaces rank admission: #10290614 at 0.562 s / 23748 KB gives limits 0.64630 s / 27310.20 KB. The source meets both; its old asterisk is removed. Go and Python have source-bound qualitative approvals because no eligible same-family rivals establish a numerical comparison. That is not an invented rank. Go is covered by the packed optimized source; Python by the simple PyPy source. Their existing unresolved numerical markers are retained on the other marked rows.
 
 ## Language notes
 
@@ -116,19 +121,19 @@ The ordinary Python file was Accepted under PyPy; its CPython execution exceeded
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1519_dp.cpp](1519_dp.cpp) | G++ 13.2 x64 | dp | O(N * M^2 * S) | AC | 0.203 s | 2076 KB | 11287360 |
-| [1519_dp.go](1519_dp.go) | Go 1.14 x64 | dp | O(N * M^2 * S) | AC | 0.203 s | 10420 KB | 11287361 |
-| [1519_dp.java](1519_dp.java) \* | Java 1.8 | dp | O(N * M^2 * S) | AC | 0.328 s | 18436 KB | 11287364 |
-| [1519_dp.py](1519_dp.py) | PyPy 3.10 x64 | dp | O(N * M^2 * S) | AC | 0.609 s | 10768 KB | 11287363 |
-| [1519_dp.rs](1519_dp.rs) | Rust 1.75 x64 | dp | O(N * M^2 * S) | AC | 0.062 s | 1600 KB | 11287365 |
+| [1519_dp.cpp](1519_dp.cpp) | G++ 13.2 x64 | dp | expected O(N*M^2*S) | AC | 0.203 s | 2076 KB | 11287360 |
+| [1519_dp.go](1519_dp.go) | Go 1.14 x64 | dp | expected O(N*M^2*S) | AC | 0.203 s | 10420 KB | 11287361 |
+| [1519_dp.java](1519_dp.java) | Java 1.8 | dp | expected O(N*M^2*S) | AC | 0.328 s | 18436 KB | 11287364 |
+| [1519_dp.py](1519_dp.py) | PyPy 3.10 x64 | dp | expected O(N*M^2*S) | AC | 0.609 s | 10768 KB | 11287363 |
+| [1519_dp.rs](1519_dp.rs) | Rust 1.75 x64 | dp | expected O(N*M^2*S) | AC | 0.062 s | 1600 KB | 11287365 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1519_dp_optimized.cpp](1519_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(H·W²·S) | AC | 0.031 s | 444 KB | 11315274 |
-| [1519_dp_optimized.go](1519_dp_optimized.go) \* | Go 1.14 x64 | dp | O(H·W²·S) | AC | 0.031 s | 848 KB | 11315276 |
-| [1519_dp_optimized.rs](1519_dp_optimized.rs) | Rust 1.75 x64 | dp | O(H·W²·S) | AC | 0.046 s | 440 KB | 11315281 |
-| [1519_dp_optimized.py](1519_dp_optimized.py) \* | Python 3.12 x64 | dp | O(H·W²·S + W·P) | AC | 0.703 s | 4880 KB | 11316056 |
+| [1519_dp_optimized.cpp](1519_dp_optimized.cpp) | G++ 13.2 x64 | dp | expected O(H·W·(W·S+T)) | AC | 0.031 s | 444 KB | 11315274 |
+| [1519_dp_optimized.go](1519_dp_optimized.go) \* | Go 1.14 x64 | dp | expected O(H·W·(W·S+T)) | AC | 0.031 s | 848 KB | 11315276 |
+| [1519_dp_optimized.rs](1519_dp_optimized.rs) | Rust 1.75 x64 | dp | expected O(H·W·(W·S+T)) | AC | 0.046 s | 440 KB | 11315281 |
+| [1519_dp_optimized.py](1519_dp_optimized.py) \* | Python 3.12 x64 | dp | expected O(H·W²·S + W·P) | AC | 0.703 s | 4880 KB | 11316056 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; these retained markers on optimized Go/Python rows record unresolved numerical ranking. Source-specific qualitative approvals cover Go and the simple PyPy source; they do not establish a numerical place for either marked row.
