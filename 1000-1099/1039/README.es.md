@@ -100,6 +100,11 @@ usan recursión: un orden en anchura desde la raíz pone a cada jefe antes
 que a sus subordinados, y recorrerlo al revés termina cada subárbol antes
 que su raíz, sumando los dos valores en el jefe. `O(N)`.
 
+Los padres/hijos, el orden de recorrido o cola de hojas y dos puntuaciones
+por empleado requieren `O(N)` espacio auxiliar. Las versiones que guardan
+toda la entrada añaden `O(I)`, siendo `I` su longitud en bytes. La cola
+desde las hojas no hace constante el estado total por empleados.
+
 Detalles a tener en cuenta:
 
 - la profundidad llega a 6000: un DFS recursivo puede desbordar la pila;
@@ -112,7 +117,16 @@ Go y Rust calculan la programación dinámica del árbol desde las hojas. Cada e
 
 El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 276 KB frente a 528 KB.
 
-Las implementaciones base aceptadas [1039_dp.cpp](1039_dp.cpp), [1039_dp.java](1039_dp.java), [1039_dp.py](1039_dp.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Mediciones pareadas de Go: base didáctica 0.031 s / 1588 KB y fuente
+optimizado 0.031 s / 1060 KB. Igual tiempo registrado y 33.2% menos memoria.
+Ambas superan 1024 KB, por lo que se comparan ambas métricas; la auditoría
+actual en caché confirma la referencia pequeña del compilador exacto.
+
+Las bases aceptadas C++, Java y Python cubren el conjunto rápido sin
+copias idénticas. Los [criterios compartidos](../../RATING_CRITERIA.md)
+comparan solo tiempo para C++/Java inferiores a 1 MiB y ambas métricas
+para Python de 3120 KB. La auditoría actual en caché confirma las tres;
+las filas válidas no llevan asterisco.
 
 ## Notas por lenguaje
 
@@ -133,7 +147,7 @@ Estas notas describen las implementaciones sencillas.
 | [1039_dp.cpp](1039_dp.cpp) | G++ 13.2 x64 | dp | O(N) | AC | 0.015 s | 296 KB | 11278499 |
 | [1039_dp.go](1039_dp.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 1588 KB | 11278507 |
 | [1039_dp.java](1039_dp.java) | Java 1.8 | dp | O(N) | AC | 0.093 s | 656 KB | 11278510 |
-| [1039_dp.py](1039_dp.py) \* | Python 3.12 x64 | dp | O(N) | AC | 0.093 s | 3120 KB | 11278509 |
+| [1039_dp.py](1039_dp.py) | Python 3.12 x64 | dp | O(N) | AC | 0.093 s | 3120 KB | 11278509 |
 | [1039_dp.rs](1039_dp.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.015 s | 528 KB | 11278514 |
 
 ### Optimizadas
@@ -142,5 +156,3 @@ Estas notas describen las implementaciones sencillas.
 |---|---|---|---|---|---|---|---|
 | [1039_dp_optimized.go](1039_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 1060 KB | 11311108 |
 | [1039_dp_optimized.rs](1039_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.031 s | 276 KB | 11310577 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

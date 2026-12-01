@@ -100,6 +100,12 @@ a breadth-first order from the root lists every boss before the
 subordinates, and walking it backwards finishes every subtree before its
 root, adding the two values into the boss. `O(N)`.
 
+The parent/children representation, traversal order or leaf queue, and
+two scores per employee all require `O(N)` auxiliary storage. Versions
+that retain the complete input additionally use `O(I)` input storage,
+where `I` is its byte length; the leaf-first queue does not make the
+per-employee state constant-size overall.
+
 Pitfalls:
 
 - the depth can reach 6000: a recursive DFS may overflow the stack;
@@ -112,7 +118,16 @@ Go and Rust evaluate the tree DP from the leaves up. Each employee keeps a paren
 
 The accepted Rust 1.75 x64 run takes 0.031 s versus 0.015 s for the base and uses 276 KB versus 528 KB.
 
-The accepted base implementations [1039_dp.cpp](1039_dp.cpp), [1039_dp.java](1039_dp.java), [1039_dp.py](1039_dp.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The paired Go measurements are 0.031 s / 1588 KB for the teaching base
+and 0.031 s / 1060 KB for the optimized source: equal recorded time and
+33.2% less memory. Both exceed 1024 KB, so both metrics apply; the current
+cached audit confirms the exact-compiler small-cohort comparison.
+
+The accepted C++, Java and Python bases cover their fast set without
+identical copies. The shared [rating criteria](../../RATING_CRITERIA.md)
+compare time only for sub-1-MiB C++/Java and both metrics for Python
+at 3120 KB. The current cached audit confirms all three; their qualifying
+rows are unstarred.
 
 ## Language notes
 
@@ -132,7 +147,7 @@ These notes describe the simple implementations.
 | [1039_dp.cpp](1039_dp.cpp) | G++ 13.2 x64 | dp | O(N) | AC | 0.015 s | 296 KB | 11278499 |
 | [1039_dp.go](1039_dp.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 1588 KB | 11278507 |
 | [1039_dp.java](1039_dp.java) | Java 1.8 | dp | O(N) | AC | 0.093 s | 656 KB | 11278510 |
-| [1039_dp.py](1039_dp.py) \* | Python 3.12 x64 | dp | O(N) | AC | 0.093 s | 3120 KB | 11278509 |
+| [1039_dp.py](1039_dp.py) | Python 3.12 x64 | dp | O(N) | AC | 0.093 s | 3120 KB | 11278509 |
 | [1039_dp.rs](1039_dp.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.015 s | 528 KB | 11278514 |
 
 ### Optimized
@@ -141,5 +156,3 @@ These notes describe the simple implementations.
 |---|---|---|---|---|---|---|---|
 | [1039_dp_optimized.go](1039_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 1060 KB | 11311108 |
 | [1039_dp_optimized.rs](1039_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.031 s | 276 KB | 11310577 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
