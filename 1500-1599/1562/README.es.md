@@ -73,15 +73,23 @@ Detalles a tener en cuenta:
 - los trozos de los extremos de una piña larga y fina pesan solo
   centésimas de gramo, y también necesitan seis cifras (prueba 04).
 
+La fórmula requiere O(n) trabajo aritmético y O(1) estado numérico. La salida tiene Z = O(n) caracteres por dimensiones acotadas y precisión fija. Java y Rust sencillo retienen la respuesta O(Z); C++, Go y Python sencillos emiten con búferes habituales acotados. Go optimizado guarda la respuesta en2048bytes fijos, suficientes para100rodajas, y lee con256bytes rellenables. Los lectores completos Python/Rust añaden O(I) bytes retenidos. Procesar la entrada cuesta O(I), aparte de la fórmula.
+
 ## Soluciones optimizadas
 
 La versión Go normaliza la coordenada vertical al intervalo [−1, 1]. Para una rodaja de centro m y semiancho h, la media del cuadrado de la coordenada es m² + h²/3. Para obtener el peso, se resta esa media de uno y se multiplica por el grosor y por el área del disco central. Se redondea a microgramos enteros y se formatea con seis cifras decimales en un búfer fijo. syscall.Read y syscall.Write usan los descriptores estándar, repiten llamadas interrumpidas y completan escrituras parciales.
 
-Las implementaciones base aceptadas [1562_geometry.cpp](1562_geometry.cpp), [1562_geometry.java](1562_geometry.java), [1562_geometry.py](1562_geometry.py), [1562_geometry.rs](1562_geometry.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Compromiso medido de Go: sencillo#11287682 registra0.031s/1100KB; fórmula normalizada#11311208,0.031s/288KB. El tiempo registrado es igual y la memoria baja812KB. La fórmula del punto medio evita restar primitivas cercanas y el formato manual de microgramos evita formato general por línea; ambos mantienen O(n)trabajo. Estas ejecuciones no demuestran aceleración. Con memoria optimizada inferior a1024KB el criterio actual compara solo tiempo.
 
-`1562_geometry_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
+`1562_geometry_optimized.java` sustituye Scanner por FastInput de búfer fijo para dos dimensiones decimales y el número positivo de rodajas. Conserva la primitiva, String.format por rodaja y StringBuilder completo. Sus0.140s/1116KB frente a0.109s/2072KB muestran menos memoria y más tiempo, no aceleración computacional probada. Los ayudantes genéricos de enteros con signo no pertenecen al algoritmo geométrico.
 
 Frente a `1562_geometry.java`: tiempo 0.109 s → 0.14 s; memoria 2072 KB → 1 116 KB.
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+
+La cobertura actual reutiliza C++, Go, Python y Rust sencillos sin cambios; Java usa el optimizado distinto. El sencillo Java por sí solo no cumple el objetivo actual y se conserva para enseñar. Las filas docentes separadas no son objetivos adicionales de optimización y se quitan sus antiguas estrellas Java/Python/Rust. No se crean copias idénticas. Cada par de métricas sigue ligado a su propio Accepted exacto.
 
 ## Soluciones
 
@@ -91,9 +99,9 @@ Frente a `1562_geometry.java`: tiempo 0.109 s → 0.14 s; memoria 2072 KB → 1 
 |---|---|---|---|---|---|---|---|
 | [1562_geometry.cpp](1562_geometry.cpp) | G++ 13.2 x64 | geometry | O(n) | AC | 0.015 s | 156 KB | 11287681 |
 | [1562_geometry.go](1562_geometry.go) | Go 1.14 x64 | geometry | O(n) | AC | 0.031 s | 1100 KB | 11287682 |
-| [1562_geometry.java](1562_geometry.java) \* | Java 1.8 | geometry | O(n) | AC | 0.109 s | 2072 KB | 11287687 |
-| [1562_geometry.py](1562_geometry.py) \* | Python 3.12 x64 | geometry | O(n) | AC | 0.093 s | 424 KB | 11287683 |
-| [1562_geometry.rs](1562_geometry.rs) \* | Rust 1.75 x64 | geometry | O(n) | AC | 0.015 s | 268 KB | 11287689 |
+| [1562_geometry.java](1562_geometry.java) | Java 1.8 | geometry | O(n) | AC | 0.109 s | 2072 KB | 11287687 |
+| [1562_geometry.py](1562_geometry.py) | Python 3.12 x64 | geometry | O(n) | AC | 0.093 s | 424 KB | 11287683 |
+| [1562_geometry.rs](1562_geometry.rs) | Rust 1.75 x64 | geometry | O(n) | AC | 0.015 s | 268 KB | 11287689 |
 
 ### Optimizadas
 
@@ -101,5 +109,3 @@ Frente a `1562_geometry.java`: tiempo 0.109 s → 0.14 s; memoria 2072 KB → 1 
 |---|---|---|---|---|---|---|---|
 | [1562_geometry_optimized.go](1562_geometry_optimized.go) | Go 1.14 x64 | geometry | O(n) | AC | 0.031 s | 288 KB | 11311208 |
 | [1562_geometry_optimized.java](1562_geometry_optimized.java) | Java 1.8 | geometry | O(n) | AC | 0.14 s | 1116 KB | 11324813 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
