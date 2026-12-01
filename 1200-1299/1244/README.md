@@ -34,12 +34,12 @@ Integers are compared as whitespace-separated tokens. A unique answer lists the 
 Input:
 
 ```
-270
+11
 4
-100
-110
-170
-200
+2
+5
+9
+20
 ```
 
 Output:
@@ -53,12 +53,12 @@ Output:
 Input:
 
 ```
-270
+7
 4
-100
-110
-160
-170
+2
+5
+7
+11
 ```
 
 Output:
@@ -72,12 +72,12 @@ Output:
 Input:
 
 ```
-270
+9
 4
-100
-120
-160
-180
+4
+6
+10
+14
 ```
 
 Output:
@@ -110,6 +110,8 @@ Pitfalls:
 The answers were compared with checking every subset on 1500 random small
 decks.
 
+The simple native C++/Go/Java/Rust versions retain all N+1 prefix count rows, each with W+1 one-byte entries: O(N·W+N) storage including card and reconstruction arrays, not one rolling row. Java also builds the output string; Rust retains input bytes, parsed numbers and formatted output. With I input bytes and Q output characters their corresponding costs are O(I+N·W+N+Q). Simple Python retains two sequences of prefix bitsets, reachability and multiplicity: O(N·B_W+I+N+Q), with B_W defined below. Optimized native versions reduce the DP state to two S+1 byte arrays plus O(N) card/chosen state, O(S+N) excluding I/O; optimized Rust still retains input O(I), Java/Rust output adds O(Q). Fast Python retains one reachability bitset per prefix and one current multiplicity mask, O(N·B+I+N+Q).
+
 ## Optimized solutions
 
 Complementing subsets gives a bijection between the remaining cards
@@ -141,7 +143,7 @@ Python version uses the corresponding `B_W` prefix bitsets. The `C` term
 accounts for a shifted temporary before masking. The simple sources are
 all retained unchanged.
 
-Measured memory reductions against the unchanged Accepted simple sources: C++ 98.1%, Go 90.3%, Java 95.6%, Python 80.2%, Rust 97.7%. All five qualify by memory. A one-tick time difference is not treated as reliable acceleration. Ranking snapshot: 2 November 2026; starred rows still have room for optimization.
+Measured memory reductions remain paired observations: C++ 98.1%, Go 90.3%, Java 95.6%, Python 80.2%, Rust 97.7%. They are not a separate admission rule. The source-bound cache qualifies all five optimized versions under the shared [rating criteria](../../RATING_CRITERIA.md): C++ 184 KB and Java 560 KB use ordinary time ranking only; Python 564 KB uses time only against its sparse exact-compiler reference; Rust 220 KB also uses time only against its exact-compiler reference. Go 1128 KB alone still requires both time and memory against its sole exact-compiler peer. Simple Go/Rust already qualify with both metrics; simple C++/Java/Python miss required targets but remain unstarred teaching versions. Preserve all raw time/memory pairs; a single tick is not claimed as a portable speed gain.
 
 ## Language notes
 

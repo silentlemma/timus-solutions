@@ -34,12 +34,12 @@ Se comparan enteros separados por espacios o saltos de línea. La solución úni
 Entrada:
 
 ```
-270
+11
 4
-100
-110
-170
-200
+2
+5
+9
+20
 ```
 
 Salida:
@@ -53,12 +53,12 @@ Salida:
 Entrada:
 
 ```
-270
+7
 4
-100
-110
-160
-170
+2
+5
+7
+11
 ```
 
 Salida:
@@ -72,12 +72,12 @@ Salida:
 Entrada:
 
 ```
-270
+9
 4
-100
-120
-160
-180
+4
+6
+10
+14
 ```
 
 Salida:
@@ -110,6 +110,8 @@ Detalles a tener en cuenta:
 Las respuestas se compararon con la prueba de todos los subconjuntos en
 1500 barajas pequeñas aleatorias.
 
+C++/Go/Java/Rust sencillos retienen las N+1 filas de prefijos con W+1 entradas de un byte: O(N·W+N), incluidas cartas y reconstrucción, no una sola fila. Java construye además la salida; Rust retiene entrada, números analizados y salida formateada. Para I bytes y Q caracteres, los costes correspondientes son O(I+N·W+N+Q). Python sencillo guarda dos secuencias de bitsets de prefijos, alcanzabilidad y multiplicidad: O(N·B_W+I+N+Q), con B_W definido abajo. Nativos rápidos usan dos arrays de S+1 bytes y O(N) cartas/marcas: O(S+N) sin E/S; Rust aún retiene O(I) entrada y Java/Rust añaden O(Q) salida. Python rápido guarda todos los prefijos alcanzables y solo la multiplicidad actual: O(N·B+I+N+Q).
+
 ## Soluciones optimizadas
 
 Tomar el complemento establece una biyección entre las cartas
@@ -141,7 +143,7 @@ sencilla usa los prefijos correspondientes a `B_W`. El término `C` cubre
 el temporal desplazado antes de aplicar la máscara. Se conservan sin
 cambios las cinco fuentes sencillas.
 
-Ahorro medido de memoria frente a las fuentes sencillas Accepted inalteradas: C++ 98.1%, Go 90.3%, Java 95.6%, Python 80.2%, Rust 97.7%. Las cinco cumplen el umbral por memoria. Un tick de diferencia temporal no demuestra una aceleración fiable. Instantánea: 2 de noviembre de 2026; las filas con asterisco admiten más optimización.
+Se conservan reducciones medidas en pares: C++ 98.1%, Go 90.3%, Java 95.6%, Python 80.2%, Rust 97.7%; no son una regla separada de admisión. La caché exacta admite los cinco optimizados según los [criterios compartidos](../../RATING_CRITERIA.md): C++ 184 KB y Java 560 KB solo por clasificación ordinaria de tiempo; Python 564 KB solo por tiempo frente a su referencia exacta escasa; Rust 220 KB también solo tiempo frente a su referencia exacta. Solo Go 1128 KB exige aún tiempo y memoria ante su único rival exacto. Go/Rust sencillos ya cumplen ambas; C++/Java/Python sencillos fallan objetivos exigidos y quedan docentes sin estrella. Se conservan pares brutos; un tick de diferencia no promete aceleración portable.
 
 ## Notas por lenguaje
 
