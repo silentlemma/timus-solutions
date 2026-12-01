@@ -18,11 +18,15 @@ Límite de tiempo: 0.5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego b.
+N y luego el entero b, entre 0 y 100 inclusive.
 
 ## Salida
 
 La fila de lámparas. Se acepta cualquier fila válida.
+
+## Evaluación
+
+El checker semántico acepta un token separado por espacio en blanco con exactamente N dígitos binarios. Vale cualquier fila que cumpla la cota en todo intervalo continuo, no sólo el ejemplo o construcción con suelos. Con error prefijo E(k)=100P(k)-kb, la condición completa es max E-min E<=200, incluyendo prefijo vacío.
 
 ## Ejemplos
 
@@ -51,6 +55,8 @@ primeras hay ⌊k b / 100⌋ encendidas, así que un tramo de l a r tiene
 lámparas, porque sumar 100 a i suma exactamente b a ambas partes enteras.
 `O(N)`.
 
+Las bases retienen la respuesta completa de N caracteres: espacio auxiliar de salida O(N), más período fijo de 100 caracteres donde se use. Lectores completos retienen también I bytes. Versiones optimizadas por bloques usan búferes de salida fijos, espacio auxiliar O(1) respecto de N.
+
 Detalles a tener en cuenta:
 
 - con b = 0 y b = 100 la fila tiene cifras idénticas (pruebas 02, 03, 05,
@@ -60,6 +66,8 @@ Detalles a tener en cuenta:
 - la fila del ejemplo es solo una de muchas respuestas válidas.
 
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1448_constructive_optimized.go` se ha revalidado individualmente frente a `1448_constructive_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 La variante C++ genera un período manteniendo el resto módulo 100. Lo copia en un búfer fijo
 de longitud múltiplo de 100 e imprime bloques completos y el prefijo final. La secuencia es
@@ -76,6 +84,10 @@ Rust llena un bloque fijo duplicando el período de 100 lámparas y escribe los 
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11322145 · Go 1.14 x64 №11322146 · Java 1.8 №11322147 · Python 3.12 x64 №11322148 · Rust 1.75 x64 №11322149.
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md). Rust optimizado cumple por tiempo: 0.046 s satisface límite de un rival 0.046 s con tolerancia de tick; 204 KB es estrictamente menor de 1024 KB y memoria se ignora. No hay admisión separada por mejora de memoria. Se conservan medidas históricas emparejadas. Go no tiene rivales elegibles: estrella significa ranking numérico desconocido. Fuentes intactos, sin renovar aprobación ni editar registro privado.
 
 ## Soluciones
 
@@ -99,4 +111,4 @@ G++ 13.2 x64 №11322145 · Go 1.14 x64 №11322146 · Java 1.8 №11322147 · P
 | [1448_constructive_optimized.py](1448_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.078 s | 432 KB | 11317212 |
 | [1448_constructive_optimized.rs](1448_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.046 s | 204 KB | 11317214 |
 
-\* El corte de clasificación no contiene envíos comparables en Go de otros autores. En el corte de clasificación, Rust ocupa el segundo lugar en tiempo y el primero en memoria. La versión cumple el criterio de ahorro de memoria.
+\* Accepted; el ranking numérico sigue siendo desconocido por falta de rivales elegibles. La evaluación cualitativa separada del fuente concreto se describe arriba.

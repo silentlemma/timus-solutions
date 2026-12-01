@@ -18,11 +18,15 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-N, then b.
+N, then integer b (0 through 100 inclusive).
 
 ## Output
 
 The row of lamps. Any fitting row is accepted.
+
+## Checking
+
+A semantic checker accepts one whitespace-delimited token of exactly N binary digits. Any row satisfying every contiguous-interval brightness bound is valid, not only the example or floor construction. With prefix error E(k)=100P(k)-kb, the complete condition is max E-min E<=200, including the empty prefix.
 
 ## Examples
 
@@ -49,6 +53,8 @@ larger than ⌊i b / 100⌋. Then the lamps on among the first k number
 lamps, which differs from (r − l) b / 100 by less than 1, well within
 the allowed 2. The pattern repeats every 100 lamps, since adding 100 to
 i adds exactly b to both floors. `O(N)`.
+
+The simple sources retain the entire N-character answer, so auxiliary output storage is O(N), in addition to a fixed 100-character period where used. Whole-input readers also retain I input bytes. The block-streaming optimized versions instead use fixed-size output buffers, O(1) auxiliary space with respect to N.
 
 Pitfalls:
 
@@ -77,7 +83,13 @@ Rust fills a fixed-size block by doubling the 100-lamp period and writes the ful
 
 G++ 13.2 x64 №11322145 · Go 1.14 x64 №11322146 · Java 1.8 №11322147 · Python 3.12 x64 №11322148 · Rust 1.75 x64 №11322149.
 
+## Language notes
+
+The shared [criteria](../../RATING_CRITERIA.md) apply. Optimized Rust qualifies by time: 0.046 s meets the single-rival tick-adjusted limit 0.046 s, and 204 KB is strictly below 1024 KB so memory is ignored. There is no separate memory-improvement admission rule. Historical paired measurements above are retained. Go has no eligible peer ranking; the star means unknown numeric qualification.
+
 ## Solutions
+
+The earlier qualitative approval of `1448_constructive_optimized.go` has been individually revalidated against `1448_constructive_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -99,4 +111,4 @@ G++ 13.2 x64 №11322145 · Go 1.14 x64 №11322146 · Java 1.8 №11322147 · P
 | [1448_constructive_optimized.py](1448_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.078 s | 432 KB | 11317212 |
 | [1448_constructive_optimized.rs](1448_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.046 s | 204 KB | 11317214 |
 
-\* The saved rating has no comparable Go submissions from other authors. Rust ranks second by time and first by memory in the saved rating. It meets the memory improvement criterion.
+\* Accepted; optimized Go numeric ranking is unknown, with earlier statement review pending revalidation.
