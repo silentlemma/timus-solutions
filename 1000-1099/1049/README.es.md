@@ -90,6 +90,13 @@ número por división de prueba hasta su raíz cuadrada (como mucho 100
 pasos), se suman los exponentes de los primos iguales y se multiplican los
 `(e + 1)` módulo 10. `O(10 · √10000)`.
 
+Las bases guardan O(D) registros de primos/exponentes, donde D es el
+número de factores distintos en C=10 entradas, no un arreglo de V=10000.
+Los seis primos menores multiplican 30030: cada entrada aporta como mucho
+cinco primos distintos, D≤5C. C++ usa mapa ordenado y las otras bases,
+mapas hash. Python/Rust también guardan O(I) entrada, siendo I su longitud.
+Estos costes de espacio son distintos del trabajo de división.
+
 Detalles a tener en cuenta:
 
 - los exponentes deben sumarse sobre los diez números antes del `+ 1`:
@@ -102,13 +109,13 @@ Detalles a tener en cuenta:
 
 `1049_number_theory_optimized.java`. Guarda los diez valores como residuos. Para cada divisor de prueba elimina sus potencias de TODOS los residuos antes de multiplicar el exponente final más uno módulo diez. Actualiza el residuo máximo en ese recorrido; si el siguiente divisor al cuadrado lo supera, los residuos mayores que uno son primos y se agrupan los iguales. Los factores primos menores ya eliminados hacen inocuos los divisores compuestos. Si el producto módulo diez llega a cero tras completar un divisor, los factores independientes posteriores no lo cambian: puede terminar. No es seguro hacerlo con un exponente parcial de una sola entrada. No asigna una tabla de 10001 exponentes. Para C=10 y máximo inicial V≤10000: tiempo O(C sqrt(V)+C²), estado O(C), menos recorridos al reducir residuos. Analiza directamente la entrada breve, escribe y vacía dos bytes normalmente. El fuente exacto pasó 59 pruebas de proceso y 11007 comprobaciones independientes del main, incluidos los 10000 valores aislados y casos de primos repetidos. Conserva factorización didáctica y otros lenguajes.
 
-Accepted exacto Java 1.8 #11328052: 0.062 s / 316 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/77, memoria 1/77. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Ambas métricas son primeras; cumple también la meta propia del lenguaje, sin asterisco. El registro optimizado documentado antes #11308799 era 0.109 s / 368 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11328052: 0.062 s / 316 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/77, memoria 1/77. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Los puestos registrados cumplen los criterios compartidos, sin meta separada de primer puesto por lenguaje. El registro optimizado documentado antes #11308799 era 0.109 s / 368 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
 - `1049_number_theory_optimized.java`: 0.062 s / 316 KB; base didáctica conservada `1049_number_theory.java`: 0.14 s / 3880 KB.
 
 `1049_number_theory_optimized.py`. Conserva exponentes exactos y product(e+1) módulo diez. Extrae potencia de dos por bit menor: (value & −value).bit_length()−1, y desplaza. Elimina tres y prueba rueda 6k±1; residuo mayor que uno es primo. Diccionario/variables locales. Escribe dos bytes por archivo sin búfer, sin imports ni salida temprana. C=10,V≤10000: O(C sqrt(V)) pruebas, O(C log V) registros. CPython nuevo usa 572 KB frente a PyPy histórico 296 KB; no mezcla runtimes/pares, conserva factorización didáctica.
 
-Fuente exacto: Python 3.12 x64 Accepted #11327877: 0.062 s / 572 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 1/70; 34/70. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11309728 (PyPy 3.10 x64): 0.109 s / 296 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Fuente exacto: Python 3.12 x64 Accepted #11327877: 0.062 s / 572 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 1/70; 34/70. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. La caché confirma admisión solo por tiempo, coherente con la fila sin asterisco; no hay meta separada de primer puesto. La variante anterior conservada tiene su par propio #11309728 (PyPy 3.10 x64): 0.109 s / 296 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
 - `1049_number_theory_optimized.py`: 0.062 s / 572 KB; base didáctica conservada `1049_number_theory.py`: 0.078 s / 456 KB.
 
@@ -122,11 +129,21 @@ Frente a `1049_number_theory.rs`: tiempo 0.015 s → 0.015 s; memoria 416 KB →
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Se conservan las mediciones Accepted pareadas de cada fuente; la admisión
+actual de abajo usa criterios compartidos, no una meta propia del lenguaje.
 
-`1049_number_theory_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+La caché actual excluye rivales inferiores a 0.015 s antes de elegir
+cohorte. No hay rivales Rust 1.75 elegibles, pero una entrada Rust 1.25
+permite recurrir al mismo lenguaje. Ambas versiones Rust cumplen por
+puesto ordinario de tiempo; no se compara memoria inferior a 1 MiB.
+La mejora de memoria es una medición, no una regla de admisión.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+diez primeros o 15% superior en las métricas requeridas, o comparación
+con referencia pequeña del compilador exacto cuando corresponde. Bajo
+1024 KB solo se compara tiempo. No hay meta separada de primer puesto
+ni admisión por mejora del 30%; una muestra vacía no prueba cumplimiento.
 
 ## Soluciones
 
