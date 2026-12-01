@@ -24,18 +24,20 @@ def main():
         m[i][j] = rng.randint(1, TOP)
 
     if mode == 5:
-        groups = rng.randint(2, SMALL)
-        group = [i % groups for i in range(n)]
-        rng.shuffle(group)
+        # Equal classes let a cycle visit each class in turn and close exactly.
+        groups = rng.choice((2, 5))
+        order = list(range(n))
+        rng.shuffle(order)
+        group = [0] * n
+        for position, vertex in enumerate(order):
+            group[vertex] = position % groups
         for i in range(n):
             for j in range(n):
                 if group[j] == (group[i] + 1) % groups and rng.random() < SPARSE * 2:
                     put(i, j)
-        order = sorted(range(n), key=lambda i: (group[i], rng.random()))
         for k in range(n):
-            # a cycle through the groups in turn keeps the graph connected
-            i, j = order[k], order[(k + n // groups) % n]
-            put(i, j)
+            # The Hamiltonian cycle guarantees connectivity without breaking periodicity.
+            put(order[k], order[(k + 1) % n])
     else:
         density = rng.random() / 2 if mode == 4 else SPARSE
         for i in range(n):

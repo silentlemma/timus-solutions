@@ -22,6 +22,10 @@ n, then the n rows of A.
 
 "No" if B has a zero entry, otherwise "Yes".
 
+## Checking
+
+Repository tests compare the complete output text after stripping trailing whitespace only. Print exactly Yes or No with the stated capitalization; leading spaces and additional tokens are significant.
+
 ## Examples
 
 ### Example 1
@@ -29,9 +33,10 @@ n, then the n rows of A.
 Input:
 
 ```
-2
-0 7
-15 30
+3
+0 4 0
+0 0 9
+2 0 0
 ```
 
 Output:
@@ -45,10 +50,11 @@ Yes
 Input:
 
 ```
-3
-100 35 40
-0 22 0
-10 11 0
+4
+0 3 0 0
+0 0 5 0
+0 0 0 7
+0 0 0 1
 ```
 
 Output:

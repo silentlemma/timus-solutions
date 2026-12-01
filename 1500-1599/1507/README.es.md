@@ -23,6 +23,10 @@ n y luego las n filas de A.
 
 «No» si B tiene un elemento nulo; si no, «Yes».
 
+## Comprobación
+
+Las pruebas comparan el texto completo eliminando solo blancos finales. Imprima exactamente Yes o No respetando mayúsculas; los espacios iniciales y tokens adicionales son significativos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -30,9 +34,10 @@ n y luego las n filas de A.
 Entrada:
 
 ```
-2
-0 7
-15 30
+3
+0 4 0
+0 0 9
+2 0 0
 ```
 
 Salida:
@@ -46,10 +51,11 @@ Yes
 Entrada:
 
 ```
-3
-100 35 40
-0 22 0
-10 11 0
+4
+0 3 0 0
+0 0 5 0
+0 0 0 7
+0 0 0 1
 ```
 
 Salida:
