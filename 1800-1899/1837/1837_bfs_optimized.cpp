@@ -36,7 +36,7 @@ int main() {
         distance[source->second] = 0;
         queue.push_back(source->second);
     }
-    // a vertex is marked when it is queued, so repeated teams add no work
+    // Mark once on enqueue; duplicate adjacency entries are still scanned.
     for (std::size_t head = 0; head < queue.size(); ++head) {
         int current = queue[head];
         for (int next : mates[current]) {
