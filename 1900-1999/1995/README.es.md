@@ -107,7 +107,13 @@ implementación no los ejecuta.
 
 ## Soluciones optimizadas
 
-Las versiones optimizadas calculan los límites de cada bloque de pesos iguales y escriben los pesos por bloques sin guardar toda la secuencia.
+Los cuatro optimizados generan tramos de igual peso sin almacenar los n pesos. Sea D=n−k: el peso 1 ocupa [0,D). Si el peso w ocupa [s,e), el índice de la recurrencia sencilla es floor((p·i−1)/100). Es menor que e exactamente cuando p·i≤100e, o i≤floor(100e/p). Por tanto el siguiente tramo, de peso w+1, empieza en e y termina sin incluir min(n,floor(100e/p)+1). Su primer índice ya es al menos s por la fórmula del extremo anterior (o s=0 en los unos iniciales), así que referencia el tramo recién terminado. Esto prueba la regla por inducción. Como p≤100, cada extremo aumenta al menos en uno.
+
+Salvo la rama especial de Python indicada abajo, se recorren los tramos dos veces: primero se suma (end−start)·weight al total amplio y después se regeneran para emitirlos. Con r tramos, construir numéricamente cuesta O(r), pero escribir n enteros sigue siendo necesario. Con B caracteres de salida, el tiempo total es O(n+B), equivalente a O(n) para los anchos decimales acotados del enunciado. Java, Rust y Python sencillos además construyen todo el texto de salida junto al arreglo O(n); C++ y Go sencillos lo escriben en flujo desde el arreglo conservado.
+
+Para p=100 cada tramo posterior tiene un elemento: D unos seguidos de 2,3,…,k+1, con suma n+k(k+1)/2. Python usa esa fórmula y escribe la cola en grupos de hasta 1024 números. Sin embargo, su cadena inicial "1 "·D aún ocupa Θ(D) texto temporal. Para p<100 Python construye todo un tramo como texto antes de escribirlo y puede necesitar espacio proporcional a su longitud renderizada aunque no guarde el arreglo de pesos. Por tanto no usa espacio constante para la salida.
+
+Go, Rust y Java escriben pesos repetidos mediante búferes de salida acotados. Go reutiliza 24 bytes para dígitos, Rust seis bytes y Java crea una String/arreglo de bytes por peso de tramo, no un StringBuilder de toda la respuesta. El almacenamiento vivo de dígitos es O(log n) en general y acotado aquí; el búfer de salida no crece con n. Rust aún retiene I bytes de entrada en una String, mientras Go y Java leen flujos. Python también lee toda la entrada; una cota auxiliar segura es O(I+M), donde M es el mayor texto temporal de un tramo o del prefijo/lote final cuando p=100. Con los anchos indicados M=O(n), y el prefijo inicial puede llegar a Θ(n). Son cotas de almacenamiento y operaciones, no nuevas mediciones ni una atribución de toda la diferencia temporal a un cambio aislado.
 
 Python 3.12 x64, envío 11318477. Tiempo 0,109 → 0,078 s, memoria 11060 → 912 KB.
 

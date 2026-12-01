@@ -113,7 +113,13 @@ implementation does not perform the exchanges.
 
 ## Optimized solutions
 
-The optimized versions generate each run of equal weights from its endpoint and write the weights in batches without storing the full sequence.
+The four optimized files generate plateaus instead of storing the n weights. Put D=n−k. Weight 1 occupies [0,D). Suppose weight w occupies [s,e). In the simple recurrence the lookup index is floor((p·i−1)/100). It remains below e exactly when p·i≤100e, or i≤floor(100e/p). Therefore the next plateau, of weight w+1, starts at e and has exclusive endpoint min(n,floor(100e/p)+1). At its first position the index is already at least s by the preceding endpoint formula (or s=0 for the initial ones), so it refers to the just-completed plateau. This proves the endpoint rule inductively. Since p≤100, each endpoint increases by at least one.
+
+Except for Python’s special branch below, the files enumerate the plateaus twice: first add (end−start)·weight to the wide total, then regenerate and emit their elements. If there are r plateaus, numerical construction costs O(r); writing n integers is still required. With B output characters, total time is O(n+B), which is O(n) under the stated bounded decimal widths. The simple Java, Rust and Python files build whole output text in addition to their O(n) weight arrays; simple C++ and Go stream output from the stored array.
+
+For p=100 every later plateau has length one: D ones are followed by 2,3,…,k+1, and the total is n+k(k+1)/2. Python uses that closed form and writes the tail in groups of at most 1024 numbers. However, its initial "1 "·D string is still Θ(D) temporary text. For p<100 Python builds an entire plateau as text before writing it; this may require space proportional to that plateau’s rendered length, even though no weight array is stored. It is therefore not a constant-output-space implementation.
+
+Go, Rust and Java stream repeated weights through bounded output buffers. Go reuses a 24-byte digit buffer, Rust uses six digit bytes, and Java creates a number String/byte array per plateau, not a complete-answer StringBuilder. Their live digit storage is O(log n) in general and bounded here; output buffering does not grow with n. Rust still retains I input bytes as a String, whereas Go and Java read through streams. Python reads all input too; a safe auxiliary-space bound is O(I+M), where M is the largest temporary plateau text, or the p=100 prefix/tail-batch text. With the stated widths M=O(n), and the initial prefix can reach Θ(n). These are storage/operation bounds, not new measurements or a claim that one code change explains an entire paired timing difference.
 
 Python 3.12 x64, submission 11318477. Time 0.109 → 0.078 s, memory 11060 → 912 KB.
 
