@@ -50,30 +50,24 @@ and 17288 KB RSS, within 0.25 seconds/64 MB; judge metrics remain separate.
 Input:
 
 ```
-6 6
-BWBBWW
-BWBBWB
-BBWWBW
-BBBBBW
-BBWWWW
-BBWBBW
-2 0 12 46 2 0
-3 0 0 0 0 200
-4 2 1 1 4 2
-4 2 1 1 4 4
-0 0 0 0 0 0
-2 56 24 4 2 2
+4 5
+BWWBW
+WBBWB
+BBWWW
+WBWBW
+1999999999 2 0 8 2000000000
+0 4 6 0 2
+2 0 0 4 0
+0 0 2 8 0
 ```
 
 Output:
 
 ```
-WWBBWW
-WBWWBW
-WBBBBW
-WBWWBW
-WBWWBW
-WBWWBW
+WBBWB
+BBBWB
+WBWWW
+BBWBB
 ```
 
 ## Solution
@@ -146,11 +140,25 @@ affect the retained low `N` bits, and Java uses logical `>>>`.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1125_bitmask_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+All fourteen cached exact-source Accepted versions meet their
+applicable current metrics. C++/Java/Rust use ordinary time ranks below
+1 MiB; Go uses both small-cohort metrics, and Python uses small-cohort
+time only. Optimized Rust has eligible rivals and passes numerically;
+its raw 0.001 s is floored only for our rating comparison. No 30% gain
+over simulation or bitmask bases is a separate admission condition.
+The direct simulation is already a qualifying teaching implementation
+in every language; distinct row-mask variants remain available.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
@@ -175,14 +183,14 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 ### Optimized
 
-**Current improvements versus the preferred simulation**
+**Row-mask variants compared with the preferred simulation**
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1125_bitmask.py](1125_bitmask.py) | Python 3.12 x64 | bitmask | O(MN+MK), K ≤ 405 | AC | 0.046 s | 900 KB | 11279316 |
 | [1125_bitmask_optimized.py](1125_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(MN+MP), P ≤ 52 | AC | 0.046 s | 580 KB | 11308647 |
 
-**Historical bitmask-pair improvements; current 30% simulation criterion not met**
+**Other retained row-mask variants; paired gains are historical measurements**
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|

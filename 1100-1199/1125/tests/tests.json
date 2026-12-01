@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1125_bitmask.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a 6 by 6 field" },
+    { "name": "01", "example": true, "note": "own 4 by 5 field: near-limit odd/even visits, axes, origin and the (3,4) distance-five cell" },
     { "name": "02", "note": "an empty field" },
     { "name": "03", "note": "three rows of no cells" },
     { "name": "04", "note": "one cell visited an even number of times, near the limit" },

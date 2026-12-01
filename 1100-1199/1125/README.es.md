@@ -51,30 +51,24 @@ dentro de 0,25 s/64 MB; las métricas del juez se mantienen separadas.
 Entrada:
 
 ```
-6 6
-BWBBWW
-BWBBWB
-BBWWBW
-BBBBBW
-BBWWWW
-BBWBBW
-2 0 12 46 2 0
-3 0 0 0 0 200
-4 2 1 1 4 2
-4 2 1 1 4 4
-0 0 0 0 0 0
-2 56 24 4 2 2
+4 5
+BWWBW
+WBBWB
+BBWWW
+WBWBW
+1999999999 2 0 8 2000000000
+0 4 6 0 2
+2 0 0 4 0
+0 0 2 8 0
 ```
 
 Salida:
 
 ```
-WWBBWW
-WBWWBW
-WBBBBW
-WBWWBW
-WBWWBW
-WBWWBW
+WBBWB
+BBBWB
+WBWWW
+BBWBB
 ```
 
 ## Solución
@@ -145,11 +139,25 @@ Java utiliza `>>>` lógico.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1125_bitmask_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+Los catorce Accepted ligados al fuente exacto de la caché cumplen
+sus métricas actuales. C++/Java/Rust bajo 1 MiB usan puestos temporales
+ordinarios; Go ambas métricas pequeñas y Python solo tiempo pequeño.
+Rust optimizado tiene rivales y cumple numéricamente; su 0.001 s
+original solo se eleva para comparar nuestro ranking. Una mejora del
+30% frente a simulación o máscaras no es condición independiente.
+La simulación directa ya sirve como base que cumple en cada lenguaje;
+se conservan variantes distintas con máscaras por fila.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 
@@ -174,14 +182,14 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 
 ### Optimizadas
 
-**Mejoras actuales frente a la simulación preferida**
+**Variantes de máscaras comparadas con la simulación preferida**
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1125_bitmask.py](1125_bitmask.py) | Python 3.12 x64 | bitmask | O(MN+MK), K ≤ 405 | AC | 0.046 s | 900 KB | 11279316 |
 | [1125_bitmask_optimized.py](1125_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(MN+MP), P ≤ 52 | AC | 0.046 s | 580 KB | 11308647 |
 
-**Mejoras históricas del par de máscaras; sin cumplir el30% frente a la simulación actual**
+**Otras variantes retenidas; mejoras emparejadas como mediciones históricas**
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
