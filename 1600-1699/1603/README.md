@@ -17,7 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-Four rows of the grid, then n and the words.
+The first four lines contain four lowercase Latin letters `a`–`z` each. Then comes the dictionary size n≤100 and n lines of lowercase Latin words, each of length 1..16. A word may occur more than once; retain every occurrence in output.
 
 ## Output
 
@@ -25,7 +25,7 @@ Four rows of the grid, then n and the words.
 
 ## Checking
 
-Compare the complete output exactly, including spaces and line breaks.
+Repository `exact` mode compares the whole output after stripping trailing whitespace only. Leading/internal spaces, line breaks, word spelling and uppercase `YES`/`NO` remain significant. Output one `word: YES` or `word: NO` line for every input occurrence, in the original order, including duplicate words.
 
 ## Examples
 
@@ -34,23 +34,29 @@ Compare the complete output exactly, including spaces and line breaks.
 Input:
 
 ```
-abra
-adac
-babr
-arca
-3
-abracadabra
-ababaab
-ababaaba
+abcd
+efgh
+ijkl
+mnop
+5
+abcg
+af
+abca
+abcdhgfeijklponm
+abcg
 ```
 
 Output:
 
 ```
-abracadabra: YES
-ababaab: YES
-ababaaba: NO
+abcg: YES
+af: NO
+abca: NO
+abcdhgfeijklponm: YES
+abcg: YES
 ```
+
+The path `abcg` turns downward at c; `af` is diagonal, `abca` would reuse a, and the 16-letter word follows a snake through every cell. The duplicate is reported again. The former published example remains as test 08.
 
 ## Solution
 
@@ -81,9 +87,15 @@ Pitfalls:
 - a cell must not be used twice, and steps are only horizontal or
   vertical (test 03).
 
+Let C=16, L≤16, n≤100, D be the number of distinct query strings, I the input/output text size, and S=C·2^C. The teaching versions search every occurrence independently: O(I+nS) expected time with expected O(1) hash-set operations, and O(S) memo entries plus recursion depth at most L. This is an exponential subset bound, not polynomial in C. Java/Python and teaching Rust also buffer O(nL) output, while Python/Rust retain O(I) whole input. Board/letter/adjacency storage is fixed here. These are live-search storage bounds, not a guarantee about delayed garbage collection.
+
+The teaching Python recursive closure refers to itself, so its discarded failed-state set can survive in an unreachable cycle until cyclic garbage collection runs. If collection is delayed, retained memo storage can grow to O(nS) even though the current search needs O(S). The optimized Python file instead shares one large table between searches; old recursive closures do not capture separate large tables. The teaching file is preserved.
+
 ## Optimized solutions
 
-The search still follows neighboring cells without revisiting a cell. Memoize failed states by the current endpoint and visited-cell mask; the word position follows from the mask size, so it need not enlarge the key. Character domains and adjacency masks prune impossible continuations before branching. Repeated identical words reuse their result. The board is fixed and small, so the subset bound is explicit rather than a claim of polynomial search time.
+The optimized searches may reverse a word to start at the rarer endpoint letter: the grid is undirected, so reversing a valid path preserves existence. Checkerboard letter capacities reject impossible parity demands. Backward suffix domains allow reuse while testing adjacency, so they are only a necessary pruning condition; the final DFS still forbids reuse. Failed states are reset for each uncached word. C++/Go/Java/Rust pack the known-present endpoint out of the visited mask: 16·2^15 bits = 65536 bytes. Python uses 65536 unsigned 16-bit endpoint masks = 131072 bytes, shared between searches; its reset temporarily allocates another such array. Recursion remains at most L.
+
+Duplicate lookup is not free. C++, Java and Rust linearly scan earlier query strings, costing O(n²L) in the worst case and retaining at most n strings/results (C++ reserves 100 slots). Go/Python use result hash maps, normally O(nL) expected hashing/equality work, with a conservative O(n²L) collision bound. Each distinct word is searched once; dense-table allocation/reset and DFS cost O((D+1)S). Thus O(I+(D+1)S+n²L) bounds the complete optimized batch, including duplicate lookup and output. Extra storage is O(S+nL+I), with the concrete packed-table sizes above; S is reused, not multiplied by D. Test 09 repeats both successful and failed words, while test 10 has 100 distinct length-16 words with a common 14-letter prefix.
 
 - `1603_implementation_optimized.cpp`: 0.015 s / 176 KB; base `1603_implementation.cpp`: 0.031 s / 452 KB; relative change: time -51.6%, memory -61.1%.
 - `1603_implementation_optimized.go`: 0.031 s / 988 KB; base `1603_implementation.go`: 0.031 s / 5708 KB; relative change: time -0.0%, memory -82.7%.
@@ -93,17 +105,9 @@ The search still follows neighboring cells without revisiting a cell. Memoize fa
 
 ## Language notes
 
-The saved rating snapshot is from 1–2 November 2026. C++ requires the top 15% or the first 10 places in both time and memory; other families require first place in both. Equal results share a place. Empty competitor samples establish formal coverage only.
+All five optimized exact Accepted sources meet the current shared [rating criteria](../../RATING_CRITERIA.md); C++ teaching also qualifies. The other teaching sources remain for correctness and explanation, without a requirement to reach fast rankings. In particular Go is covered by `1603_implementation_optimized.go` (#11309252, 0.031 s / 988 KB), not its teaching source (#11288126, 0.031 s / 5708 KB): their measured time is equal, but only the optimized candidate is below 1024 KB and therefore assessed by time alone. The Python optimized row at 1128 KB still requires both applicable metrics. No family has a separate first-place requirement and an empty sample does not prove numerical admission.
 
-- C++: preferred teaching base `1603_implementation.cpp`; covering source `1603_implementation_optimized.cpp`; time/memory places 1/1, other-author entries 59/59.
-
-- Go: preferred teaching base `1603_implementation.go`; covering source `1603_implementation.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1603_implementation.java`; covering source `1603_implementation_optimized.java`; time/memory places 1/2, other-author entries 2/2.
-
-- Python/PyPy: preferred teaching base `1603_implementation.py`; covering source `1603_implementation_optimized.py`; time/memory places 1/1, other-author entries 3/3.
-
-- Rust: preferred teaching base `1603_implementation.rs`; covering source `1603_implementation_optimized.rs`; time/memory places 1/1, other-author entries 1/1.
+Historical snapshot, 1–2 November 2026: the former time/memory place pairs were C++ 1/1 (59/59 other-author entries), Go 1/1 (0/0), Java 1/2 (2/2), Python 1/1 (3/3), Rust 1/1 (1/1). These are archived observations under the former profile, not current ranks or admission rules; the empty historical Go cohort is not evidence for its current covering source. All original source/compiler/Accepted measurement pairs in the tables remain unchanged.
 
 ## Solutions
 
@@ -113,18 +117,18 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1603_implementation.cpp](1603_implementation.cpp) | G++ 13.2 x64 | implementation | O(n·16·2^16) | AC | 0.031 s | 452 KB | 11288124 |
-| [1603_implementation.go](1603_implementation.go) | Go 1.14 x64 | implementation | O(n·16·2^16) | AC | 0.031 s | 5708 KB | 11288126 |
-| [1603_implementation.java](1603_implementation.java) | Java 1.8 | implementation | O(n·16·2^16) | AC | 0.109 s | 5228 KB | 11288130 |
-| [1603_implementation.py](1603_implementation.py) | Python 3.12 x64 | implementation | O(n·16·2^16) | AC | 0.359 s | 21264 KB | 11288128 |
-| [1603_implementation.rs](1603_implementation.rs) | Rust 1.75 x64 | implementation | O(n·16·2^16) | AC | 0.062 s | 420 KB | 11288131 |
+| [1603_implementation.cpp](1603_implementation.cpp) | G++ 13.2 x64 | implementation | O(I + nS), expected | AC | 0.031 s | 452 KB | 11288124 |
+| [1603_implementation.go](1603_implementation.go) | Go 1.14 x64 | implementation | O(I + nS), expected | AC | 0.031 s | 5708 KB | 11288126 |
+| [1603_implementation.java](1603_implementation.java) | Java 1.8 | implementation | O(I + nS), expected | AC | 0.109 s | 5228 KB | 11288130 |
+| [1603_implementation.py](1603_implementation.py) | Python 3.12 x64 | implementation | O(I + nS), expected | AC | 0.359 s | 21264 KB | 11288128 |
+| [1603_implementation.rs](1603_implementation.rs) | Rust 1.75 x64 | implementation | O(I + nS), expected | AC | 0.062 s | 420 KB | 11288131 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1603_implementation_optimized.cpp](1603_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(16*2^16) per distinct word | AC | 0.015 s | 176 KB | 11309250 |
-| [1603_implementation_optimized.go](1603_implementation_optimized.go) | Go 1.14 x64 | implementation | O(16*2^16) per distinct word | AC | 0.031 s | 988 KB | 11309252 |
-| [1603_implementation_optimized.java](1603_implementation_optimized.java) | Java 1.8 | implementation | O(16*2^16) per distinct word | AC | 0.093 s | 620 KB | 11309251 |
-| [1603_implementation_optimized.py](1603_implementation_optimized.py) | Python 3.12 x64 | implementation | O(16*2^16) per distinct word | AC | 0.093 s | 1128 KB | 11309249 |
-| [1603_implementation_optimized.rs](1603_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(16*2^16) per distinct word | AC | 0.031 s | 292 KB | 11309253 |
+| [1603_implementation_optimized.cpp](1603_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.015 s | 176 KB | 11309250 |
+| [1603_implementation_optimized.go](1603_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.031 s | 988 KB | 11309252 |
+| [1603_implementation_optimized.java](1603_implementation_optimized.java) | Java 1.8 | implementation | O(I + (D+1)S + n²L) | AC | 0.093 s | 620 KB | 11309251 |
+| [1603_implementation_optimized.py](1603_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.093 s | 1128 KB | 11309249 |
+| [1603_implementation_optimized.rs](1603_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.031 s | 292 KB | 11309253 |
