@@ -6,6 +6,8 @@ Problema original de Den Raskovalov, del Décimo Campeonato por Equipos de Progr
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Hay que escribir un número entero n, 1 ≤ n ≤ 10⁹, como cociente de un
@@ -79,10 +81,11 @@ una sola multiplicación; n² sigue cabiendo en `long`, porque no pasa de
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las medidas emparejadas describen cada versión, no garantizan mejora
+universal del 30% ni crean otra admisión. Go actual pasa de 0.031 s /
+1068 KB a 0.015 s / 792 KB: memoria 25,84% menor, tiempo separado
+por un tick mostrado, sin prueba portátil de aceleración. Se conservan
+bases útiles y medidas emparejadas de cada ejecución.
 
 - `1336_math_optimized.java`: reducción de tiempo +0.00%; reducción de
   memoria +77.24%; base: `1336_math.java`.
@@ -105,13 +108,23 @@ Accepted #11329107 (Go 1.14 x64): **0.015 s / 792 KB**. Comparación archivada: 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer
+puesto separado ni admisión sólo por mejora. Se excluyen rivales
+inferiores a 0.015 s. Bajo 1024 KB sólo cuenta tiempo. Java rápido
+cumple en 7/81 y CPython base en 1/45. PyPy rápido tiene 25/45:
+supera diez y el corte top 15% de 7; conserva el asterisco pese a
+memoria 1/45. Go tiene dos rivales exactos, segunda referencia:
+límite temporal 0.031 s y memoria 1150 KB para la base de 1068 KB;
+Go rápido sólo compara tiempo.
 
-`1336_math_optimized.py`: puesto de tiempo 25/45 y de memoria 1/45 en esta muestra comparable.
+Rust carece de rivales aun tras fallback del mismo lenguaje: estado
+numérico desconocido. La base Rust conserva una aprobación anterior
+vinculada a enunciado/fuentes, del lote asistido por modelo con
+excepciones adjudicadas manualmente. Su vínculo no cambia, pero no
+aprueba la fuente rápida distinta ni crea primer puesto numérico.
+La memoria menor por sí sola no establece admisión.
 
-`1336_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+En `1336_parsing_optimized.go` sólo se nombran capacidades de búfer para el lint; valores, algoritmo y comentarios no cambian. Accepted #11329107 y sus medidas corresponden a los bytes exactos previos. La revisión espera Accepted propio en el próximo lote grande.
 
 ## Soluciones
 
@@ -132,6 +145,6 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1336_math_optimized.java](1336_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 356 KB | 11304378 |
 | [1336_math_optimized.py](1336_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 196 KB | 11324908 |
 | [1336_math_optimized.rs](1336_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 60 KB | 11324871 |
-| [1336_parsing_optimized.go](1336_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.015 s | 792 KB | 11329107 |
+| [1336_parsing_optimized.go](1336_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.015 s | 856 KB | 11331001 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+\* PyPy falla la meta temporal conocida; Rust rápido no tiene referencia numérica ni aprobación cualitativa propia vinculada. La aprobación anterior sólo corresponde al Rust sencillo conservado.

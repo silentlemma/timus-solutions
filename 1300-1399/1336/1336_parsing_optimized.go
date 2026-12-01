@@ -7,7 +7,7 @@ import (
 func main() {
 	n := int64(integer())
 	// (n^2)^2 = n^4 = n^3 * n
-	var bytes [48]byte
+	var bytes [outputBufferBytes]byte
 	out := appendInteger(bytes[:0], n*n)
 	out = append(out, '\n')
 	out = appendInteger(out, n)
@@ -16,6 +16,8 @@ func main() {
 }
 
 const inputBufferBytes = 256
+const integerScratchBytes = 24
+const outputBufferBytes = 48
 
 var inputBuffer [inputBufferBytes]byte
 var inputPosition, inputLength int
@@ -87,7 +89,7 @@ func writeBytes(data []byte) {
 	}
 }
 func appendInteger(out []byte, value int64) []byte {
-	var buffer [24]byte
+	var buffer [integerScratchBytes]byte
 	at := len(buffer)
 	negative := value < 0
 	var magnitude uint64

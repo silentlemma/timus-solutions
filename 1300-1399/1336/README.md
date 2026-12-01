@@ -6,6 +6,8 @@ Original problem by Den Raskovalov, from the Tenth Team Programming Championship
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 Write a whole number n, 1 ≤ n ≤ 10⁹, as the ratio of a square to a cube:
@@ -78,10 +80,11 @@ still fits in `long`, since it is at most 10¹⁸:
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+Paired measurements describe each version, not a universal 30% gain
+or a separate admission rule. Current Go changes from 0.031 s / 1068 KB
+to 0.015 s / 792 KB: memory falls 25.84%, while the time difference is
+one displayed tick, not portable speed evidence. Preserve meaningful
+bases and each run's paired measurements.
 
 - `1336_math_optimized.java`: time reduction +0.00%; memory reduction
   +77.24%; base: `1336_math.java`.
@@ -104,13 +107,23 @@ Accepted #11329107 (Go 1.14 x64): **0.015 s / 792 KB**. Archived comparison: `13
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [criteria](../../RATING_CRITERIA.md), with no separate
+first-place target or improvement-only admission. Exclude rival times
+below 0.015 s. Memory below 1024 KB activates time-only comparison.
+Java optimized passes time rank 7/81; base CPython passes 1/45. PyPy
+optimized has time rank 25/45, beyond ten and the top-15% cutoff 7:
+its star remains despite memory rank 1/45. Go has two exact-version
+rivals and uses the second reference: time limit 0.031 s, plus memory
+limit 1150 KB for the 1068 KB base; optimized Go uses time only.
 
-`1336_math_optimized.py`: time place 25/45, memory place 1/45 in this comparable sample.
+Rust has no eligible rival after same-language fallback, so numerical
+qualification is unknown. The base Rust has an existing statement/source-
+bound model-assisted batch approval with manual exception adjudication;
+its binding remains unchanged. This does not approve the distinct fast
+Rust source or create a numerical first place. Its lower memory alone
+is not an admission rule.
 
-`1336_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Only buffer capacities in `1336_parsing_optimized.go` were named for strict lint; their values, algorithm and comments are unchanged. Accepted #11329107 describes the preceding exact bytes and paired metrics. The constant-only revision awaits its own Accepted in the next large batch.
 
 ## Solutions
 
@@ -131,6 +144,6 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1336_math_optimized.java](1336_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 356 KB | 11304378 |
 | [1336_math_optimized.py](1336_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 196 KB | 11324908 |
 | [1336_math_optimized.rs](1336_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 60 KB | 11324871 |
-| [1336_parsing_optimized.go](1336_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.015 s | 792 KB | 11329107 |
+| [1336_parsing_optimized.go](1336_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.015 s | 856 KB | 11331001 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+\* PyPy misses the known time target; optimized Rust has no numerical reference or its own bound qualitative approval. The existing qualitative approval applies to the preserved simple Rust only.
