@@ -2,9 +2,9 @@
   "judging": "exact",
   "reference": "2194_bfs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example: six snakes in a row" },
-    { "name": "02", "example": true, "note": "the second example: a six then a four" },
-    { "name": "03", "example": true, "note": "a forced non-six opening makes the third example take two turns" },
+    { "name": "01", "example": true, "note": "own N=9 board: every intermediate cell returns directly to one" },
+    { "name": "02", "example": true, "note": "own N=8 empty board: six then one in a single turn" },
+    { "name": "03", "example": true, "note": "own N=9 board: first turn reaches two, then six to eight and one wins" },
     { "name": "04", "note": "two cells: any roll wins" },
     { "name": "05", "note": "an empty board: sixes keep the turn going" },
     { "name": "06", "note": "a single roll of six reaches the end" },
