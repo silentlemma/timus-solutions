@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1191_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the gap only shrinks to 3, never below an interval" },
-    { "name": "02", "example": true, "note": "the gap is below 13 before the third tram" },
+    { "name": "01", "example": true, "note": "own twelve-minute lead survives all three routes" },
+    { "name": "02", "example": true, "note": "own nine-minute lead can be caught at the third seven-minute route" },
     { "name": "03", "note": "a one-minute lead and trams every two minutes" },
     { "name": "04", "note": "trams every minute keep any gap" },
     { "name": "05", "note": "maximum stop count with one-minute intervals" },

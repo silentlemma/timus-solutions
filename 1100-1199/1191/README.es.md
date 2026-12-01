@@ -38,8 +38,8 @@ Tokens exactos. Cada fuente nueva tiene pruebas completas del entorno destino, c
 Entrada:
 
 ```
-8 3
-6 4 3
+12 3
+5 2 2
 ```
 
 Salida:
@@ -53,8 +53,8 @@ NO
 Entrada:
 
 ```
-15 4
-7 3 13 6
+9 3
+4 3 7
 ```
 
 Salida:
@@ -88,7 +88,7 @@ son positivos y el mínimo no crece: el resto entero es seguro y exacto.
 
 ## Soluciones optimizadas
 
-`1191_math_optimized.java`. Mantiene gap-=gap%interval hacia delante y YES inmediato al llegar a cero. El Java actual sustituye StreamTokenizer y decodificación por un analizador entero acotado de 1024 bytes. Aritmética, orden y retorno temprano no cambian. Tiempo O(N), espacio auxiliar O(1) y búfer fijo; no es el algoritmo inverso de Python.
+`1191_math_optimized.java`. Mantiene gap-=gap%interval hacia delante y YES inmediato al llegar a cero. El Java actual sustituye Scanner y decodificación por un analizador entero acotado de 1024 bytes. Aritmética, orden y retorno temprano no cambian. Tiempo O(N), espacio auxiliar O(1) y búfer fijo; no es el algoritmo inverso de Python.
 
 Accepted de fuente exacto Java 1.8 #11326955: 0.078 s / 340 KB. Comparación guardada de Java actual, 2026-11-20: tiempo 2/25, memoria 1/25. Al usar menos de 1024 KB, la admisión estricta usa solo tiempo.
 
@@ -102,11 +102,25 @@ Frente a `1191_math.rs`: tiempo 0.015 s → 0.015 s; memoria 212 KB → 52 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) con
+caché ligada a fuentes. Bases C++/Go, Java optimizado y ambos
+algoritmos Python cumplen. Bajo 1024 KB solo tiempo; Go 1060 KB
+necesita ambas y cumple frente al único rival exacto. Base Java
+0.125 s / 1636 KB falla, conservada didáctica sin estrella. Con 1–10
+rivales exactos se compara referencia en vez de puestos: mayor
+margen entre 15% y un tic temporal. Si no, top-10/top-15%, no
+primer puesto o 30% de ganancia separado. Se excluyen rivales
+bajo 0.015 s; nuestros menores se acotan solo para comparar,
+conservando valores crudos en tabla.
 
-`1191_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rust carece de rivales en todas las versiones; ninguna fuente
+tiene puesto numérico establecido. Su revisión optimizada guardada
+asistida por modelo y adjudicación manual de excepciones del lote
+es aparte del puesto, no excepción por mejora ni prueba individual
+independiente. Vínculos candidato/referencia y Task/Input/Output/
+Checking no cambian con estas notas/ejemplos. Se conserva marca
+histórica sin afirmar fracaso conocido. Bases y pares Accepted
+se conservan.
 
 ## Soluciones
 
@@ -128,4 +142,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1191_dp.py](1191_dp.py) | PyPy 3.10 x64 | dp | O(N) time, O(N) input integers | AC | 0.109 s | 236 KB | 11309781 |
 | [1191_math_optimized.rs](1191_math_optimized.rs) \* | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 52 KB | 11325089 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Marca Rust histórica conservada con puesto desconocido; no demuestra fracaso. La revisión cualitativa ligada a fuentes sigue intacta.

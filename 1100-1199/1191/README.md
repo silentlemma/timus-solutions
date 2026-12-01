@@ -37,8 +37,8 @@ Exact answer tokens. Each new source has its own full target-runtime checks, ind
 Input:
 
 ```
-8 3
-6 4 3
+12 3
+5 2 2
 ```
 
 Output:
@@ -52,8 +52,8 @@ NO
 Input:
 
 ```
-15 4
-7 3 13 6
+9 3
+4 3 7
 ```
 
 Output:
@@ -91,7 +91,7 @@ increases, so ordinary integer remainder is exact and safe.
 
 ## Optimized solutions
 
-`1191_math_optimized.java`. Keep the forward recurrence gap-=gap%interval and its immediate YES when gap becomes zero. The current Java revision uses a bounded 1024-byte primitive integer parser, replacing StreamTokenizer and character decoding. Arithmetic, interval order and early return are unchanged. Worst-case O(N) time, O(1) auxiliary space plus the fixed buffer; this is not the reverse Python algorithm.
+`1191_math_optimized.java`. Keep the forward recurrence gap-=gap%interval and its immediate YES when gap becomes zero. The current Java revision uses a bounded 1024-byte primitive integer parser, replacing Scanner and character decoding. Arithmetic, interval order and early return are unchanged. Worst-case O(N) time, O(1) auxiliary space plus the fixed buffer; this is not the reverse Python algorithm.
 
 Exact-source Java 1.8 Accepted #11326955: 0.078 s / 340 KB. Saved current-Java comparison, 2026-11-20: time rank 2/25, memory rank 1/25. With memory below 1024 KB, strict admission uses time only.
 
@@ -105,11 +105,26 @@ Compared with `1191_math.rs`: time 0.015 s → 0.015 s; memory 212 KB → 52 KB.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) with
+the saved source-bound cache. C++ base, Go base, Java optimized
+and both Python algorithms pass. Below 1024 KB compare time only;
+Go 1060 KB requires both metrics and passes its one-rival exact-
+version reference comparison. Java base 0.125 s / 1636 KB misses the
+target and remains an unstarred teaching version. Reference
+comparison replaces ranks for 1–10 exact-version rivals, with
+the greater of 15% and one tick allowed for time. Ordinary
+top-10/top-15% applies otherwise, not separate first-place or
+30%-gain rules. Rival times below 0.015 s are excluded; our smaller
+times are floored for comparison only, preserving raw table values.
 
-`1191_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has no rivals in any compiler version, so neither source
+has an established numerical rank. The saved optimized-Rust
+model-assisted review with manual batch-exception adjudication
+is separate, not an improvement-only ranking exception or an
+independent proof of every source. Its source/reference and
+Task/Input/Output/Checking bindings remain unchanged by these
+notes/examples. The historical marker is retained without claiming
+a known failure. All simple sources and Accepted pairs remain.
 
 ## Solutions
 
@@ -131,4 +146,4 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1191_dp.py](1191_dp.py) | PyPy 3.10 x64 | dp | O(N) time, O(N) input integers | AC | 0.109 s | 236 KB | 11309781 |
 | [1191_math_optimized.rs](1191_math_optimized.rs) \* | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 52 KB | 11325089 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Historical Rust marker retained while numerical ranking is unknown; it does not prove a failure. The separate source-bound qualitative review remains unchanged.
