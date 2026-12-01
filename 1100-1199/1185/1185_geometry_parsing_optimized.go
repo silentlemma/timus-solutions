@@ -60,6 +60,8 @@ func main() {
 	fastPrint(os.Stdout, true, true, int64(math.Round(length)))
 }
 
+const floatParseBits = 64
+
 var fastInputData []byte
 var fastInputPosition int
 var fastInputLoaded bool
@@ -128,7 +130,7 @@ func fastScan(reader io.Reader, targets ...interface{}) (int, error) {
 			}
 			*value = number
 		case *float64:
-			parsed, err := strconv.ParseFloat(string(word), 64)
+			parsed, err := strconv.ParseFloat(string(word), floatParseBits)
 			if err != nil {
 				return index, err
 			}

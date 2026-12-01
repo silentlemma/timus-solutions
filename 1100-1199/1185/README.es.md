@@ -6,6 +6,8 @@ Problema original de Sergey Volchenkov y Roman Elizarov, del concurso regional A
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Un castillo es un polígono simple con `3 ≤ N ≤ 1000` vértices enteros
@@ -17,7 +19,11 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y `L`, y luego los vértices.
+Primera línea: cantidad entera N de vértices y distancia entera L,
+3<=N<=1000 y 1<=L<=1000; solo L se mide en pies.
+Siguen N pares enteros (x,y), -10000<=x,y<=10000, también en pies.
+Vértices distintos en sentido horario; los lados solo se tocan
+en extremos comunes de lados adyacentes.
 
 ## Salida
 
@@ -34,22 +40,18 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-9 100
-200 400
-300 400
-300 300
-400 300
-400 400
-500 400
-500 200
-350 200
-200 200
+5 2
+0 0
+0 6
+8 6
+4 3
+8 0
 ```
 
 Salida:
 
 ```
-1628
+41
 ```
 
 ## Solución
@@ -67,6 +69,12 @@ La envolvente sale de la cadena monótona de Andrew: se ordenan los
 puntos, se construyen la cadena inferior y la superior y se descartan los
 puntos que no giran a la izquierda, incluidos los colineales. Redondear
 al pie más cercano deja un error de a lo sumo 6 pulgadas. `O(N log N)`.
+
+Puntos, envolvente y espacio de ordenación usan O(N) memoria
+viva. Retener I bytes de entrada suma O(I); Go analizador usa
+ReadAll y Rust nativo un búfer acotado de 4096 bytes. Tiempo
+O(I+N log N) para ordenación por comparación; Java primitivo
+usa S(N) de arriba más recorrido lineal de envolvente.
 
 Detalles a tener en cuenta:
 
@@ -88,7 +96,12 @@ Frente a `1185_geometry.java`: tiempo 0.140 s → 0.109 s; memoria 3144 KB → 5
 
 La versión Go suma 10 000 a ambas coordenadas y empaqueta cada punto en un entero de 32 bits, con x en los bits altos. Al ordenar esos enteros se obtiene el orden lexicográfico. Se recorre en ambos sentidos y se reutiliza una pila para las dos cadenas monótonas. Al perímetro se le sigue sumando 2πL.
 
-Las implementaciones base aceptadas [1185_geometry.cpp](1185_geometry.cpp), [1185_geometry.java](1185_geometry.java), [1185_geometry.py](1185_geometry.py), [1185_geometry.rs](1185_geometry.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché ligada a fuentes confirma bases C++, Python, Rust, que
+cubren sus familias sin copias. Java básico 0.140 s / 3144 KB no
+cumple, Java optimizado 0.109 s / 556 KB cubre por tiempo (5/27).
+Se conserva base significativa sin estrella. Go básico, empaquetado
+y Accepted previo del analizador cumplen comparación exacta
+aplicable. Fuentes optimizadas distintas permanecen junto a bases.
 
 ### Nuevas versiones aceptadas
 
@@ -98,21 +111,37 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 Accepted #11328893 (Go 1.14 x64): **0.015 s / 1072 KB**. Comparación archivada: `1185_geometry.go` (Go 1.14 x64) — 0.031 s / 1204 KB (#11283369).
 
+El analizador Go actual solo nombra el modo ParseFloat intacto
+de 64 bits requerido por el linter. Accepted #11328893
+(0.015 s / 1072 KB), tabla y comparación son de bytes previos;
+espera Accepted exacto nuevo. Entrada, envolvente y salida intactas.
+
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1185_geometry_implementation_parsing_optimized.rs`. Se usan lecturas nativas acotadas y escrituras nativas completas, descriptores binarios de Windows y entrada C. Los números se convierten directamente desde bytes a enteros con signo sin reservar tokens; las entradas sensibles a líneas conservan líneas completas. Los puntos se ordenan en su lugar sin estabilidad; los puntos iguales son intercambiables en la misma envolvente convexa.
+`1185_geometry_implementation_parsing_optimized.rs`: lectura nativa
+acotada, escritura completa, descriptores binarios Windows y
+entrada C. NativeNumbers convierte enteros con signo desde bytes,
+salta blancos ASCII y recarga un búfer de 4096 bytes en lecturas
+parciales. No conserva líneas completas ni sus fronteras. Puntos/
+envolvente O(N), sin entrada completa ni reservas por token.
+sort_unstable ordena in situ; geometría de cadena monótona intacta.
 
 Accepted #11329170 (Rust 1.75 x64): **0.015 s / 124 KB**. Comparación archivada: `1185_geometry.rs` (Rust 1.75 x64) — 0.031 s / 264 KB (#11283379).
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
-
-`1185_geometry_optimized.java`: puesto de tiempo 5/27 y de memoria 1/27 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md):
+top-10/top-15% ordinario; con 1–10 rivales exactos, referencia y
+mayor margen temporal entre 15% y un tic. Bajo 1024 KB solo tiempo;
+Go básico 1204 KB y analizador 1072 KB necesitan ambas métricas,
+con límite de un rival 0.031 s / 1292.60 KB. Go empaquetado 824 KB
+solo tiempo. Python usa dos rivales exactos CPython 3.12, Rust
+uno Rust 1.75. Comparación numérica conocida, no primer puesto
+por muestra vacía. Sin requisito separado de primer lugar o 30%
+de ganancia. Pares Accepted crudos conservados; observaciones
+de caché, no puestos recién descargados.
 
 ## Soluciones
 
@@ -132,5 +161,5 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [1185_geometry_optimized.go](1185_geometry_optimized.go) | Go 1.14 x64 | geometry | O(N log N) | AC | 0.031 s | 824 KB | 11310857 |
 | [1185_geometry_optimized.java](1185_geometry_optimized.java) | Java 1.8 | geometry | O(N+S(N)) | AC | 0.109 s | 556 KB | 11325011 |
-| [1185_geometry_parsing_optimized.go](1185_geometry_parsing_optimized.go) | Go 1.14 x64 | geometry, parsing | O(N log N) | AC | 0.015 s | 1072 KB | 11328893 |
+| [1185_geometry_parsing_optimized.go](1185_geometry_parsing_optimized.go) | Go 1.14 x64 | geometry, parsing | O(N log N) | AC | 0.031 s | 1072 KB | 11331020 |
 | [1185_geometry_implementation_parsing_optimized.rs](1185_geometry_implementation_parsing_optimized.rs) | Rust 1.75 x64 | geometry, implementation, parsing | O(N log N) | AC | 0.015 s | 124 KB | 11329170 |
