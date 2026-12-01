@@ -47,29 +47,37 @@ Las salidas se comparan token a token.
 Entrada:
 
 ```
-9 10
-learn 1 5
-learn 1 7
-rollback 1
+16 20
 check 1
+learn 1 4
+learn 1 9
+rollback 1
 clone 1
 relearn 2
+learn 1 7
+check 1
 check 2
+rollback 2
+clone 2
+relearn 3
 rollback 1
 check 1
+check 3
+check 2
 ```
 
 Salida:
 
 ```
-5
-7
 basic
+7
+9
+4
+9
+4
 ```
 
-Tras el primer deshacer, la entidad 1 conserva 5 y puede restaurar 7. La
-copia conserva ambas partes. La entidad 2 restaura 7 sin cambiar la 1;
-el último deshacer deja la 1 en estado básico.
+El ejemplo propio primero imprime basic. La entidad 1 aprende 4 y 9, revierte 9 y copia ambas historias a la entidad 2. La 2 restaura 9, mientras aprender 7 en la 1 solo borra su propio historial de deshacer: las consultas dan 7 y 9. Revertir la 2 y copiarla crea la entidad 3 con el programa 9 pendiente, que la 3 restaura. La 1 revierte 7 independientemente; las tres consultas finales dan 4, 9 y 4 para las entidades 1, 3 y 2.
 
 ## Solución
 
@@ -116,6 +124,10 @@ salida, Go y Rust retienen además `I`; C++, Go, Python y Rust acumulan
 dígitos para no crear una cadena por respuesta numérica. Aquí `B≤7n`,
 por lo que la memoria total sigue siendo lineal.
 
+## Notas por lenguaje
+
+Estas notas describen las cinco implementaciones sencillas; los cambios propios de almacenamiento y E/S de las optimizadas se explican abajo.
+
 Python usa `array('i')` compacto y lee una orden por línea; tuplas por
 nodo o listas copiadas cuestan demasiada memoria. Go usa arreglos de 32
 bits y lector de bytes compatible con 1.14. Java usa `int` y entrada por
@@ -133,7 +145,7 @@ El tiempo medido en Go 1.14 x64 aumenta de 0.062 a 0.078 s.
 
 El tiempo medido en Rust 1.75 x64 aumenta de 0.078 a 0.125 s.
 
-Las implementaciones base aceptadas [1992_trees.java](1992_trees.java), [1992_trees.py](1992_trees.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Los Java y Python conservados también cubren el conjunto rápido, sin duplicar archivos. En la auditoría guardada, el envío Python 3.12 11292390 (0.609 s, 14972 KB) tiene puesto compartido 4/5 en tiempo y 1/5 en memoria: ambos cumplen la regla habitual de los diez primeros. Se exigen ambas métricas porque nuestra memoria alcanza al menos 1024 KB. La comparación contiene cuatro rivales en el PyPy 3.10 actual y ninguno en nuestro CPython 3.12 exacto, por lo que no se aplica la excepción de muestra pequeña del compilador exacto. Se elimina el asterisco obsoleto de Python sencillo.
 
 ## Soluciones
 
@@ -144,7 +156,7 @@ Las implementaciones base aceptadas [1992_trees.java](1992_trees.java), [1992_tr
 | [1992_trees.cpp](1992_trees.cpp) | G++ 13.2 x64 | trees | O(n) | AC | 0.156 s | 13608 KB | 11292388 |
 | [1992_trees.go](1992_trees.go) | Go 1.14 x64 | trees | O(n) | AC | 0.062 s | 32780 KB | 11292389 |
 | [1992_trees.java](1992_trees.java) | Java 1.8 | trees | O(n) | AC | 0.187 s | 10684 KB | 11328329 |
-| [1992_trees.py](1992_trees.py) \* | Python 3.12 x64 | trees | O(n) | AC | 0.609 s | 14972 KB | 11292390 |
+| [1992_trees.py](1992_trees.py) | Python 3.12 x64 | trees | O(n) | AC | 0.609 s | 14972 KB | 11292390 |
 | [1992_trees.rs](1992_trees.rs) | Rust 1.75 x64 | trees | O(n) | AC | 0.078 s | 13340 KB | 11292393 |
 
 ### Optimizadas
@@ -154,5 +166,3 @@ Las implementaciones base aceptadas [1992_trees.java](1992_trees.java), [1992_tr
 | [1992_trees_optimized.cpp](1992_trees_optimized.cpp) | G++ 13.2 x64 | trees | O(n) | AC | 0.187 s | 3860 KB | 11310373 |
 | [1992_trees_optimized.go](1992_trees_optimized.go) | Go 1.14 x64 | trees | O(n) | AC | 0.078 s | 5688 KB | 11310343 |
 | [1992_trees_optimized.rs](1992_trees_optimized.rs) | Rust 1.75 x64 | trees | O(n) | AC | 0.125 s | 3968 KB | 11310372 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

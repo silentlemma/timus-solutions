@@ -50,29 +50,37 @@ Outputs are compared token by token.
 Input:
 
 ```
-9 10
-learn 1 5
-learn 1 7
-rollback 1
+16 20
 check 1
+learn 1 4
+learn 1 9
+rollback 1
 clone 1
 relearn 2
+learn 1 7
+check 1
 check 2
+rollback 2
+clone 2
+relearn 3
 rollback 1
 check 1
+check 3
+check 2
 ```
 
 Output:
 
 ```
-5
-7
 basic
+7
+9
+4
+9
+4
 ```
 
-After the first rollback, entity 1 knows program 5 and can redo 7.
-Copying preserves both parts. Entity 2 restores 7 while entity 1 remains
-unchanged, then the final rollback leaves entity 1 basic.
+The own example first reports basic. Entity 1 learns 4 and 9, rolls back 9, and copies both histories to entity 2. Entity 2 restores 9, while learning 7 on entity 1 clears only its own undo history: checks report 7 and 9. Rolling back entity 2 and cloning it creates entity 3 with pending program 9, which entity 3 restores. Entity 1 independently rolls back 7; the last three checks report 4, 9 and 4 for entities 1, 3 and 2.
 
 ## Solution
 
@@ -125,6 +133,10 @@ streams output through a buffered writer, using a reusable digit array
 instead of allocating a string per numeric answer. In these formats
 `B≤7n`, so the total remains linear.
 
+## Language notes
+
+These notes describe the five simple implementations; distinct optimized storage and input/output choices are explained below.
+
 Python uses compact `array('i')` storage and reads one command at a
 time; tuples or copied lists for every history would consume too much
 memory. Go uses 32-bit arrays and a byte-token reader compatible with
@@ -143,7 +155,7 @@ Measured time for Go 1.14 x64 increases from 0.062 to 0.078 s.
 
 Measured time for Rust 1.75 x64 increases from 0.078 to 0.125 s.
 
-The accepted base implementations [1992_trees.java](1992_trees.java), [1992_trees.py](1992_trees.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The retained Java and Python sources also cover the fast set, without duplicate files. In the saved audit, Python 3.12 submission 11292390 (0.609 s, 14972 KB) has shared time rank 4/5 and memory rank 1/5, so both pass the ordinary top-ten rule. Both metrics are required because our memory is at least 1024 KB. The comparison contains four rivals on the currently offered PyPy 3.10 compiler and none on our exact CPython 3.12 version, so the exact-compiler small-cohort override does not apply. The stale simple-Python marker is removed.
 
 ## Solutions
 
@@ -154,7 +166,7 @@ The accepted base implementations [1992_trees.java](1992_trees.java), [1992_tree
 | [1992_trees.cpp](1992_trees.cpp) | G++ 13.2 x64 | trees | O(n) | AC | 0.156 s | 13608 KB | 11292388 |
 | [1992_trees.go](1992_trees.go) | Go 1.14 x64 | trees | O(n) | AC | 0.062 s | 32780 KB | 11292389 |
 | [1992_trees.java](1992_trees.java) | Java 1.8 | trees | O(n) | AC | 0.187 s | 10684 KB | 11328329 |
-| [1992_trees.py](1992_trees.py) \* | Python 3.12 x64 | trees | O(n) | AC | 0.609 s | 14972 KB | 11292390 |
+| [1992_trees.py](1992_trees.py) | Python 3.12 x64 | trees | O(n) | AC | 0.609 s | 14972 KB | 11292390 |
 | [1992_trees.rs](1992_trees.rs) | Rust 1.75 x64 | trees | O(n) | AC | 0.078 s | 13340 KB | 11292393 |
 
 ### Optimized
@@ -164,5 +176,3 @@ The accepted base implementations [1992_trees.java](1992_trees.java), [1992_tree
 | [1992_trees_optimized.cpp](1992_trees_optimized.cpp) | G++ 13.2 x64 | trees | O(n) | AC | 0.187 s | 3860 KB | 11310373 |
 | [1992_trees_optimized.go](1992_trees_optimized.go) | Go 1.14 x64 | trees | O(n) | AC | 0.078 s | 5688 KB | 11310343 |
 | [1992_trees_optimized.rs](1992_trees_optimized.rs) | Rust 1.75 x64 | trees | O(n) | AC | 0.125 s | 3968 KB | 11310372 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

@@ -1,10 +1,17 @@
-9 10
-learn 1 5
-learn 1 7
-rollback 1
+16 20
 check 1
+learn 1 4
+learn 1 9
+rollback 1
 clone 1
 relearn 2
+learn 1 7
+check 1
 check 2
+rollback 2
+clone 2
+relearn 3
 rollback 1
 check 1
+check 3
+check 2

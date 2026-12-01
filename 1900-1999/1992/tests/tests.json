@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1992_trees.cpp",
   "cases": [
-    { "name": "01", "note": "copying an undo history lets a clone restore a program while the source becomes basic", "example": true },
+    { "name": "01", "note": "own three-entity history: clone pending undo, clear only source redo by learning, then restore and roll back different branches", "example": true },
     { "name": "case_002", "note": "querying the initial entity returns basic" },
     { "name": "case_003", "note": "cloning an empty entity produces no output without queries" },
     { "name": "case_004", "note": "learning the only program produces no output without queries" },
