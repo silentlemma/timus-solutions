@@ -31,7 +31,7 @@ int main() {
         cin >> lang;
     set<string> distinct(langs.begin(), langs.end());
     if ((int)distinct.size() < n) {
-        // a third team would overhear two teams of one language
+        // For n > 2, a repeated language lets another team overhear some pair.
         if (n == SMALL)
             cout << 0 << endl;
         else
@@ -41,8 +41,8 @@ int main() {
     } else if (n == SMALL) {
         cout << 1 << endl << langs[0] << "-" << langs[1] << endl;
     } else {
-        // a talk through another team's language is overheard, so every talk
-        // goes through a language no team speaks
+        // A star through an unspoken hub is an optimal private construction.
+        // Direct pairs can also be optimal, such as a triangle of three teams.
         string hub = free_language(distinct);
         cout << n << endl;
         for (auto &lang : langs)

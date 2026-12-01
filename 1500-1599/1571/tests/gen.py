@@ -25,7 +25,12 @@ def main():
         langs.add(language(rng))
     langs = sorted(langs)
     if mode == 3:
-        langs[rng.randrange(n)] = langs[rng.randrange(n)]
+        destination = rng.randrange(n)
+        source = rng.randrange(n - 1)
+        if source >= destination:
+            source += 1
+        # Different indices guarantee exactly one repeated language.
+        langs[destination] = langs[source]
     rng.shuffle(langs)
     print(n)
     print("\n".join(langs))

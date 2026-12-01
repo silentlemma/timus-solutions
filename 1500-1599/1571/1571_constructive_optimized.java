@@ -139,15 +139,15 @@ public class Main {
         Set<String> distinct = new HashSet<>(Arrays.asList(langs));
         StringBuilder out = new StringBuilder();
         if (distinct.size() < n) {
-            // a third team would overhear two teams of one language
+            // For n > 2, a repeated language lets another team overhear some pair.
             out.append(n == SMALL ? "0" : "Impossible").append('\n');
         } else if (n == 1) {
             out.append("0\n");
         } else if (n == SMALL) {
             out.append("1\n").append(langs[0]).append('-').append(langs[1]).append('\n');
         } else {
-            // a talk through another team's language is overheard, so every talk
-            // goes through a language no team speaks
+            // A star through an unspoken hub is an optimal private construction.
+            // Direct pairs can also be optimal, such as a triangle of three teams.
             String hub = freeLanguage(distinct);
             out.append(n).append('\n');
             for (String lang : langs)

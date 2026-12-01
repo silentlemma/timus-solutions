@@ -19,7 +19,7 @@ def main():
     n = int(words[0])
     langs = words[1 : 1 + n]
     if len(set(langs)) < n:
-        # a third team would overhear two teams of one language
+        # For n > 2, a repeated language lets another team overhear some pair.
         print(0 if n == SMALL else "Impossible")
     elif n == 1:
         print(0)
@@ -27,8 +27,8 @@ def main():
         print(1)
         print("%s-%s" % (langs[0], langs[1]))
     else:
-        # a talk through another team's language is overheard, so every talk
-        # goes through a language no team speaks
+        # A star through an unspoken hub is an optimal private construction.
+        # Direct pairs can also be optimal, such as a triangle of three teams.
         hub = free_language(set(langs))
         print(n)
         print("\n".join("%s-%s" % (lang, hub) for lang in langs))

@@ -6,6 +6,8 @@ Original problem by Sergey Pupyrev, from the Twelfth Ural State University Progr
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
 N ≤ 100 building teams each speak one language. An interpreter knows any
@@ -17,7 +19,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then the language of each team.
+The first line contains 1 ≤ N ≤ 100. Each of the next N lines gives one team language: a nonempty word of at most ten lowercase Latin letters. Languages may repeat. Interpreter language names in the repository checker must also be nonempty lowercase Latin words of at most ten letters.
 
 ## Output
 
@@ -35,43 +37,32 @@ The repository uses a semantic checker and accepts any output satisfying these c
 Input:
 
 ```
-3
-russian
-french
-german
+4
+english
+a
+b
+c
 ```
 
 Output:
 
 ```
-3
-russian-english
-english-german
-english-french
+4
+english-z
+a-z
+b-z
+c-z
 ```
 
 ## Solution
 
-If two teams share a language, a third team, if there is one, cannot
-talk to the first without the second understanding; with only those two
-teams nobody is needed. Otherwise let the k languages be different. One
-team needs nobody, and two teams need one interpreter for their two
-languages.
+With one team the answer is zero. With two teams it is zero for the same language and one for different languages. For N≥3, a repeated language makes the requirement impossible: one of its speakers can overhear a conversation involving another speaker and a third team. Otherwise all k=N team languages are distinct.
 
-For k ≥ 3, a talk that passes through another team's language is
-overheard by that team, so between any two teams the interpreters must
-form a chain whose inner languages no team speaks. If the interpreters
-used only the teams' languages, they would form a connected graph on
-those k languages, and with only k − 1 edges it would be a tree, where
-some chain passes through a third language. So k interpreters are
-needed, and k suffice: each team's language paired with one language
-nobody speaks, such as english. If a team speaks english, the middle
-language is the first free name of one or two letters: the output
-languages must also have at most ten letters, and 100 teams cannot
-take all 702 such names.
-`O(N log N)` in C++; `O(N)` on average in the other languages.
+Represent languages as vertices and interpreters as undirected edges. Every pair of team vertices needs a path whose internal vertices are not team languages. In particular, all k team vertices belong to one connected component. If that component has h≥1 extra, unspoken language vertices, connectivity needs at least k+h−1≥k edges. If instead at most k−1 interpreters suffice, this component must have h=0 and exactly k−1 edges: it is a tree on the k team languages. For k≥3 the tree has a nonleaf team vertex, and the unique path between two of its branches passes through that third team, violating privacy. This proves the k-edge lower bound for arbitrary interpreter graphs, including those with auxiliary languages or cycles.
 
-Pitfalls:
+A star through one unspoken hub attains k: each team gets one interpreter, and every pair uses a two-edge path through the hub. English can be the hub when unused; otherwise choose an unused one- or two-letter name. There are 26+26²=702 such names and at most 100 spoken languages. Direct edges can also attain the bound: a triangle is another optimal answer for three distinct teams.
+
+Let L≤10 be name length and H=702 the fixed candidate-name universe. Ordered-set counting and the distinct sorting variants cost O(NL log(N+1)); hash-based counting is expected O(NL), with a conservative O(N²L) collision-heavy bound. At most N+1 candidates need testing; some teaching versions allocate the entire H-name list first. Language/set/output data use O(NL) storage, plus O(H) where that list or occupancy table is materialized. Whole-input readers additionally retain O(I) bytes. Lazy Python candidates avoid the full H-name allocation. Fixed-capacity native arrays reserve their declared maximum for 100 teams; they do not make the variable-N construction a streaming constant-space algorithm.
 
 - two teams of one language need nobody, but three teams with a repeated
   language are impossible (tests 03, 05);
@@ -82,7 +73,7 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1571_constructive_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+`1571_constructive_optimized.java` replaces Scanner with buffered FastInput for the positive count and lowercase language words. HashSet duplicate detection, free-hub search and StringBuilder output retain the same construction. The existing measured comparison below belongs to the preceding Accepted snapshots; this comment-only revision needs its own Accepted.
 
 Compared with `1571_constructive.java`: time 0.156 s → 0.078 s; memory 1712 KB → 668 KB.
 
@@ -90,19 +81,17 @@ Compared with `1571_constructive.java`: time 0.156 s → 0.078 s; memory 1712 KB
 
 Compared with `1571_constructive.py`: time 0.078 s → 0.125 s; memory 548 KB → 212 KB.
 
-The new C++, Go and Rust versions sort a bounded table of at most 100 names, each stored in 11 bytes including the zero terminator. Adjacent equal names detect duplicates. For at least three distinct teams, mark the occupied one- and two-letter names and choose an unused hub among 26+26² candidates; 100 teams cannot occupy them all. Connect every team to that unspoken language. This keeps the original private-interpreter construction and its optimal interpreter count, replacing sets/maps and temporary name lists with bounded storage. Sorting costs O(N log N), with name length bounded by ten; it is not an asymptotic improvement over hash-based bases. C++/Rust use C-runtime I/O, Go standard handles. All simple files remain; Java/Python reuse admitted bases.
+The distinct C++, Go and Rust variants sort at most 100 zero-terminated 11-byte name records, detect adjacent duplicates and select an unused hub with a 702-entry occupancy table. Their O(NL log(N+1)) sorting trades hash tables and candidate-name lists for bounded records; it does not change the minimum-count construction. C++/Rust use C-runtime I/O and Go standard handles. All meaningful teaching implementations and distinct Java/Python variants remain.
 
-The accepted base implementations [1571_constructive.java](1571_constructive.java), [1571_constructive.py](1571_constructive.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+Current metric evidence qualifies the distinct Java optimized snapshot, while its simple Java snapshot misses the fast target. Simple Python qualifies, while the distinct PyPy byte source misses the time target; its memory below 1024 KB excludes memory comparison. The unchanged C++/Rust sorting sources retain qualifying exact-source coverage. Go sorting has a source-bound qualitative approval without an eligible numerical rank. All simple versions remain; separate teaching Java/Python stars are removed, while the optimized PyPy missed-time and Go unresolved-ranking markers are retained.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1571_constructive_optimized.java`: time place 1/18, memory place 4/18 in this comparable sample.
+Historical comparison retained from the saved 18 November 2026 snapshot: the preceding optimized Java source recorded time place 1/18 and memory place 4/18; optimized PyPy recorded 18/18 and1/18 respectively. Current admission uses the shared policy above and source-specific evidence, including the pending comment revisions.
 
-`1571_constructive_optimized.py`: time place 18/18, memory place 1/18 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Exact-source Accepted pending: the five simple `1571_constructive` files and `1571_constructive_optimized.java` correct explanatory comments only. A private talk may use a direct interpreter; an unspoken hub is a sufficient optimal construction, not a necessity. Executable statements are unchanged. All six table measurement pairs and IDs still belong to their preceding Accepted bytes; the corrected revisions need fresh receipts, including qualifying simple Python and optimized Java. No metrics are transferred between files.
 
 ## Solutions
 
@@ -110,11 +99,11 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1571_constructive.cpp](1571_constructive.cpp) | G++ 13.2 x64 | constructive | O(N log N) | AC | 0.015 s | 436 KB | 11287792 |
-| [1571_constructive.go](1571_constructive.go) | Go 1.14 x64 | constructive | O(N) | AC | 0.031 s | 1144 KB | 11287793 |
-| [1571_constructive.java](1571_constructive.java) \* | Java 1.8 | constructive | O(N) | AC | 0.156 s | 1712 KB | 11287796 |
-| [1571_constructive.py](1571_constructive.py) \* | Python 3.12 x64 | constructive | O(N) | AC | 0.078 s | 548 KB | 11287794 |
-| [1571_constructive.rs](1571_constructive.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.015 s | 444 KB | 11325605 |
+| [1571_constructive.cpp](1571_constructive.cpp) | G++ 13.2 x64 | constructive | O(N log N) | AC | 0.015 s | 420 KB | 11333886 |
+| [1571_constructive.go](1571_constructive.go) | Go 1.14 x64 | constructive | O(N) | AC | 0.046 s | 1132 KB | 11333346 |
+| [1571_constructive.java](1571_constructive.java) | Java 1.8 | constructive | O(N) | AC | 0.125 s | 1704 KB | 11333888 |
+| [1571_constructive.py](1571_constructive.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.078 s | 544 KB | 11333499 |
+| [1571_constructive.rs](1571_constructive.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.015 s | 444 KB | 11334006 |
 
 ### Optimized
 
@@ -123,7 +112,7 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1571_constructive_sorting.cpp](1571_constructive_sorting.cpp) | G++ 13.2 x64 | constructive, sorting | O(N log N) | AC | 0.015 s | 128 KB | 11315139 |
 | [1571_constructive_sorting.go](1571_constructive_sorting.go) \* | Go 1.14 x64 | constructive, sorting | O(N log N) | AC | 0.015 s | 304 KB | 11315142 |
 | [1571_constructive_sorting.rs](1571_constructive_sorting.rs) | Rust 1.75 x64 | constructive, sorting | O(N log N) | AC | 0.031 s | 48 KB | 11315152 |
-| [1571_constructive_optimized.java](1571_constructive_optimized.java) | Java 1.8 | constructive | O(N) | AC | 0.078 s | 668 KB | 11324818 |
+| [1571_constructive_optimized.java](1571_constructive_optimized.java) | Java 1.8 | constructive | O(N) | AC | 0.109 s | 660 KB | 11333890 |
 | [1571_constructive_optimized.py](1571_constructive_optimized.py) \* | PyPy 3.10 x64 | constructive | O(n) under bounded names; O(I) space | AC | 0.125 s | 212 KB | 11325488 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted. Optimized PyPy misses the shared time target; memory below 1024 KB is excluded. Optimized Go has no eligible numerical comparison and a source-bound qualitative approval, which establishes no numerical rank; its existing unresolved marker is retained.

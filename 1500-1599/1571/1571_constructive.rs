@@ -29,15 +29,15 @@ fn main() {
     let langs: Vec<&str> = words.take(n).collect();
     let distinct: HashSet<&str> = langs.iter().copied().collect();
     if distinct.len() < n {
-        // a third team would overhear two teams of one language
+        // For n > 2, a repeated language lets another team overhear some pair.
         println!("{}", if n == SMALL { "0" } else { "Impossible" });
     } else if n == 1 {
         println!("0");
     } else if n == SMALL {
         println!("1\n{}-{}", langs[0], langs[1]);
     } else {
-        // a talk through another team's language is overheard, so every talk
-        // goes through a language no team speaks
+        // A star through an unspoken hub is an optimal private construction.
+        // Direct pairs can also be optimal, such as a triangle of three teams.
         let hub = free_language(&distinct);
         let lines: Vec<String> = langs.iter().map(|l| format!("{}-{}", l, hub)).collect();
         println!("{}\n{}", n, lines.join("\n"));

@@ -45,7 +45,7 @@ func main() {
 	}
 	switch {
 	case len(distinct) < n:
-		// a third team would overhear two teams of one language
+		// For n > 2, a repeated language lets another team overhear some pair.
 		if n == small {
 			fmt.Fprintln(out, 0)
 		} else {
@@ -57,8 +57,8 @@ func main() {
 		fmt.Fprintln(out, 1)
 		fmt.Fprintf(out, "%s-%s\n", langs[0], langs[1])
 	default:
-		// a talk through another team's language is overheard, so every talk
-		// goes through a language no team speaks
+		// A star through an unspoken hub is an optimal private construction.
+		// Direct pairs can also be optimal, such as a triangle of three teams.
 		hub := freeLanguage(distinct)
 		fmt.Fprintln(out, n)
 		for _, lang := range langs {
