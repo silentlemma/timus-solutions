@@ -23,6 +23,10 @@ n, luego las aristas como u v w, luego m y los pares de vértices.
 
 Una distancia por línea.
 
+## Evaluación
+
+Se compara toda la salida exactamente tras quitar sólo espacio en blanco final. Una distancia decimal por consulta en orden de entrada; no se ignoran espacios internos/iniciales, tokens extra ni otra distribución de líneas.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -179,6 +183,12 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 - `1471_trees_bfs.rs`: reducción de tiempo +0.00%; reducción de memoria
   +61.97%; base: `1471_trees.rs`.
+
+## Notas por lenguaje
+
+Euler con tabla dispersa usa espacio auxiliar de grafo/RMQ O(n log n). Versiones de cadenas pesadas usan arreglos O(n), construyen en O(n) y consultan en O(log n); Go adicional con tabla dispersa conserva O(n log n). Añadir I bytes donde se lee toda la entrada y O caracteres donde se acumula salida: Rust sencillo retiene ambos y Python sencillo acumula respuestas. Lectores/escritores acotados de cadenas evitan búferes completos; Python escribe lotes de hasta 1024 respuestas. La cota del grafo no es toda la memoria de cada fuente.
+
+Las secciones distinguen Euler RMQ/cadenas y E/S por flujo/acumulada, afectando espacio y costes de construir/consultar. Se conservan medidas Accepted emparejadas por fuente. Porcentajes históricos anteriores son observaciones, no criterios aparte; rigen los [criterios comunes](../../RATING_CRITERIA.md), ignorando memoria sólo estrictamente bajo1024KB.
 
 ## Soluciones
 

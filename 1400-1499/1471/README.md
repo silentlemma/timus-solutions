@@ -23,6 +23,10 @@ n, then the edges as u v w, then m and the pairs of vertices.
 
 One distance per line.
 
+## Checking
+
+Tests compare the entire output exactly after removing trailing whitespace only. Print one decimal distance per query in input order; internal/leading whitespace, extra tokens and changed line layout are not ignored.
+
 ## Examples
 
 ### Example 1
@@ -170,6 +174,12 @@ asterisk concerns the rating target only.
 
 - `1471_trees_bfs.rs`: time reduction +0.00%; memory reduction +61.97%;
   base: `1471_trees.rs`.
+
+## Language notes
+
+Euler-tour sparse-table implementations require O(n log n) auxiliary graph/RMQ storage. Heavy-path versions use O(n) graph and chain arrays, build in O(n), and answer in O(log n); the extra Go sparse-table variant retains O(n log n). Add I input bytes for whole-input readers and O output characters where answers accumulate: notably simple Rust retains both, while simple Python accumulates answers. Streaming heavy-path readers and bounded writers avoid those full buffers; Python heavy-path output batches at most 1024 answers. Thus the graph bound alone is not every source’s full storage bound.
+
+The implementation sections distinguish Euler RMQ from heavy paths and streaming from retained I/O; those choices affect storage and preprocessing/query tradeoffs. All paired Accepted measurements remain per-source. Historical percentage gains above are observations, not separate admission criteria; current qualification uses the shared [criteria](../../RATING_CRITERIA.md), with memory ignored only strictly below 1024 KB.
 
 ## Solutions
 
