@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1181_constructive.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "seven vertices" },
+    { "name": "01", "example": true, "note": "own eight-vertex polygon triangulated independently by interval search" },
     { "name": "02", "note": "a square with a single R" },
     { "name": "03", "note": "a square with a single G and a single B" },
     { "name": "04", "note": "two RGB cycles, no color alone" },

@@ -36,18 +36,19 @@ so `0` is never right.
 Input:
 
 ```
-7
-RBGBRGB
+8
+RGRBGRGB
 ```
 
 Output:
 
 ```
-4
-1 3
-3 7
-5 7
-5 3
+5
+2 8
+3 5
+3 8
+5 8
+6 8
 ```
 
 ## Solution
@@ -64,6 +65,21 @@ neighbours; the triangle has three colors, the rest still has all three
 colors (the removed one occurs elsewhere) and no equal neighbours. Repeat
 until a color is alone or a triangle remains. So the answer always
 exists, with `N − 3` diagonals. `O(N²)` with plain list removal.
+
+The simple versions use O(N) live algorithm storage: the original
+color string, the shrinking list of vertex indices, and up to
+N−3 saved diagonals. The color-count map has at most three entries.
+Python also builds a temporary singleton-position list of O(N).
+Java stores cuts as text; Python/Rust additionally build output
+text, up to O(N log(N+1)) characters. Simple Rust retains I input
+bytes. Repeated map/list allocations may total more over the run;
+that is not the peak live auxiliary-space bound. Optimized Java/
+Python use O(N) arrays/queue/cuts plus output characters. Optimized
+C++/Go/Rust allocate for the fixed limit U=1000 even on small inputs:
+O(U) capacity, with a queue of 3U slots; Go/Rust also reserve 12000
+output bytes. Their logical work remains O(N), but allocation is
+not proportional to the actual small N. Bounded four-digit labels
+make output O(N) bytes under the stated limit.
 
 Pitfalls:
 
@@ -87,6 +103,21 @@ The accepted Python 3.12 x64 run takes 0.093 s versus 0.203 s for the base and u
 
 The original list-based implementations remain the simple O(N²) versions. All new implementations use the linear queue and linked neighbours. C++, Go and Rust bound their arrays using N ≤ 1000; the queue needs at most 3N entries. Go and Rust buffer output in 12000 bytes, enough for N−3 pairs of four-digit indices. Go uses standard handles and Rust bounded C-runtime I/O with a C entry point. Python uses deque; Java uses a primitive array queue. Any valid rainbow triangulation is accepted.
 
+Use the shared [rating criteria](../../RATING_CRITERIA.md). The
+source-bound cache confirms optimized C++/Java/Python/Rust and
+simple C++/Python/Rust. Every optimized source is below 1024 KB,
+so only time is compared; optimized Java/Python pass their exact-
+version small-cohort comparisons. Go has no rival in any compiler
+version: its numerical rating is unknown, not failed or first.
+The saved optimized-Go approval is a separate source-bound,
+model-assisted algorithm comparison with manual adjudication of
+batch exceptions; it does not claim an independent individual proof.
+The optimized C++ reference and Go implement the same O(N) queue
+and linked-neighbour algorithm, with at most 3N queue insertions
+and less than 10000 output bytes at N<=1000. The historical Go
+marker is retained without claiming a known numerical miss.
+All simple sources remain available and unstarred.
+
 ## Solutions
 
 ### Simple
@@ -109,4 +140,4 @@ The original list-based implementations remain the simple O(N²) versions. All n
 | [1181_constructive_optimized.py](1181_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.093 s | 900 KB | 11314762 |
 | [1181_constructive_optimized.rs](1181_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.015 s | 92 KB | 11314780 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Historical Go marker retained while its numerical rating is unknown. It is not evidence of failure; the separate qualitative review is described above.

@@ -38,18 +38,19 @@ existe, así que `0` nunca es correcto.
 Entrada:
 
 ```
-7
-RBGBRGB
+8
+RGRBGRGB
 ```
 
 Salida:
 
 ```
-4
-1 3
-3 7
-5 7
-5 3
+5
+2 8
+3 5
+3 8
+5 8
+6 8
 ```
 
 ## Solución
@@ -67,6 +68,20 @@ tres colores (el del vértice quitado aparece en otra parte) y ningún par
 de vecinos iguales. Se repite hasta que un color quede solo o quede un
 triángulo. Así que la respuesta siempre existe, con `N − 3` diagonales.
 `O(N²)` borrando de una lista sin más.
+
+Las bases usan O(N) almacenamiento algorítmico vivo: cadena de
+colores, lista menguante de índices y hasta N−3 diagonales guardadas.
+El mapa de colores tiene hasta tres entradas. Python crea además
+una lista temporal de posiciones únicas O(N). Java guarda cortes
+como texto; Python/Rust también forman salida, hasta O(N log(N+1))
+caracteres. Rust simple conserva I bytes de entrada. Las reservas
+acumuladas pueden sumar más, pero no son el pico vivo auxiliar.
+Java/Python optimizados usan O(N) arreglos/cola/cortes más salida.
+C++/Go/Rust optimizados reservan para el límite fijo U=1000 incluso
+con entrada pequeña: capacidad O(U), cola de 3U; Go/Rust suman
+12000 bytes de salida. Trabajo lógico O(N), capacidad no proporcional
+al N pequeño real. Con etiquetas de cuatro cifras, la salida
+es O(N) bytes dentro del límite indicado.
 
 Detalles a tener en cuenta:
 
@@ -90,6 +105,21 @@ El envío aceptado en Python 3.12 x64 tarda 0.093 s frente a 0.203 s de la base 
 
 Las implementaciones originales con listas se conservan como versiones sencillas O(N²). Todas las nuevas usan la cola lineal y vecinos enlazados. C++, Go y Rust dimensionan sus arreglos con N ≤ 1000; bastan 3N entradas de cola. Go y Rust almacenan la salida en 12000 bytes, suficientes para N−3 parejas de índices de cuatro dígitos. Go usa manejadores estándar y Rust E/S acotada del C runtime con entrada C. Python usa deque y Java una cola en un arreglo de enteros. Se acepta cualquier triangulación tricolor válida.
 
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La
+caché ligada a fuentes confirma C++/Java/Python/Rust optimizados
+y C++/Python/Rust simples. Todo optimizado usa menos de 1024 KB,
+solo cuenta tiempo; Java/Python cumplen las comparaciones pequeñas
+de versión exacta. Go no tiene rivales en ninguna versión del
+compilador: puesto numérico desconocido, no fracaso ni primero.
+Su aprobación optimizada guardada es comparación algorítmica
+ligada a fuentes y asistida por modelo, con adjudicación manual
+de excepciones del lote, sin afirmar prueba independiente individual.
+Referencia C++ optimizada y Go usan el mismo algoritmo O(N) de
+cola y vecinos enlazados: hasta 3N inserciones y menos de 10000
+bytes de salida para N<=1000. Se conserva la marca Go histórica
+sin afirmar fracaso numérico. Todas las bases se conservan sin
+asteriscos.
+
 ## Soluciones
 
 ### Sencillas
@@ -112,4 +142,4 @@ Las implementaciones originales con listas se conservan como versiones sencillas
 | [1181_constructive_optimized.py](1181_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.093 s | 900 KB | 11314762 |
 | [1181_constructive_optimized.rs](1181_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.015 s | 92 KB | 11314780 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Se conserva la marca Go histórica mientras su puesto numérico es desconocido. No demuestra fracaso; la revisión cualitativa separada se describe arriba.
