@@ -84,6 +84,13 @@ anidamiento de la expresión aritmética en que estamos (0 en texto normal).
 
 Al final `depth` debe ser 0. `O(longitud)`.
 
+Sea `L` la longitud de entrada. Todas las bases conservan el texto completo:
+espacio auxiliar `O(L)`, incluida la preparación de entrada. Python
+optimizado también guarda todos los bytes y usa `O(L)`. Go y Java
+optimizados conservan bloques fijos de 512 y 1024 bytes respectivamente,
+más profundidad y marcas de delimitadores: `O(1)` palabras bajo los límites,
+sin pila de anidamiento ni búfer del texto entero.
+
 Detalles a tener en cuenta:
 
 - `(*)` **no** es un comentario cerrado: la búsqueda de `*)` empieza

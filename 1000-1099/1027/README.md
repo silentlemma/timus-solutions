@@ -84,6 +84,13 @@ the arithmetic expression we are in (0 in plain text).
 
 At the end `depth` must be 0. `O(length)`.
 
+Let `L` be the input length. Every simple program retains the complete
+text, so auxiliary space is `O(L)`, including input preparation. Optimized
+Python also retains the complete byte string and uses `O(L)` space.
+Optimized Go and Java instead keep fixed blocks of 512 and 1024 bytes
+respectively, plus depth and delimiter flags: `O(1)` words under the input
+bounds, without a nesting stack or whole-text buffer.
+
 Pitfalls:
 
 - `(*)` is **not** a closed comment: the search for `*)` starts after `(*`;
