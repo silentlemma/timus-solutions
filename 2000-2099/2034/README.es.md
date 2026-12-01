@@ -2,7 +2,7 @@
 
 [Timus 2034](https://acm.timus.ru/problem.aspx?space=1&num=2034) · dificultad 283 · bfs, dp
 
-Problema original de Oleg Merkurev, del Concurso Regional Escolar de Programación de los Urales 2014.
+Problema original de Oleg Merkurev, del Concurso Regional de Programación por Equipos de los Urales 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -35,15 +35,16 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-7 7
+8 8
 1 2
-2 4
-2 5
-3 4
-4 6
+2 3
+3 8
+1 5
 5 6
-6 7
-1 7 3
+6 8
+2 7
+7 4
+1 8 7
 ```
 
 ```
@@ -75,9 +76,7 @@ También pueden procesarse vértices fuera de todas las rutas mínimas `s-f`.
 Si su contribución alcanza `f` por capas crecientes, la ruta completa sigue
 teniendo longitud `ds[f]` y es válida; si no, no puede afectar la respuesta.
 
-En el ejemplo, `1-2-4-6-7` tiene distancia mínima uno desde el vértice 3,
-alcanzada en 4. La ruta `1-2-5-6-7` tiene mínimo dos en 2 o 6.
-El máximo de las dos puntuaciones es dos.
+El ejemplo tiene dos rutas mínimas de tres aristas: 1-2-3-8 tiene distancia mínima 1 desde el origen 7, alcanzada en 2. La ruta 1-5-6-8 tiene distancias 2,3,4,3 y puntuación 2. Ninguna ruta puede superar 2 porque el propio inicio está a distancia 2 de 7. Por tanto, la respuesta es 2.
 
 Dos BFS y un recorrido de aristas cuestan `O(n+m)`. Adyacencia, distancias,
 orden y programación dinámica ocupan `O(n+m)` memoria.
@@ -108,11 +107,9 @@ Tras obtener distancias desde el primer origen, el segundo BFS se fusiona con la
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
 
-`2034_bfs_dp_optimized.go`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Go no tiene rivales elegibles actuales, pero la tabla completa contiene uno Go 1.3. El recurso explícito al mismo lenguaje da a la versión optimizada #11328337 (0.031 s / 5244 KB) puestos 1/2 en ambas métricas; cumple por ranking ordinario, no por otra regla de mejora. La base #11293143 (0.109 s / 11080 KB) también cumple con tiempo 1/2 y memoria 2/2. Rust recurre de igual forma a un Rust 1.45: optimizado #11325553 (0.062 s / 3448 KB), tiempo 2/2 y memoria 1/2, cumple; la base #11293149 (0.078 s / 13112 KB) tiene 2/2 en ambas. Ningún recurso inventa referencia de versión exacta. Ambos Python usan la comparación obligatoria de siete rivales exactos CPython 3.12: el tercero #11208940 (0.468 s / 31196 KB) da límites de 0.53820 s y 35875.40 KB; tanto 0.515 s / 28236 KB como 0.468 s / 4072 KB cumplen ambas métricas, sin alternativa por puestos ordinarios. Java base #11309217 (0.171 s / 8272 KB) cumple por tiempo ordinario 1/48 y memoria 2/48. C++ optimizado #11309340 (0.031 s / 3228 KB) cumple ambas en 1/138; su base #11293137 (0.078 s / 6892 KB), tiempo 5/138 pero memoria 60/138, queda didáctica sin marcador de optimización. Todas las filas usan al menos 1024 KB, por lo que todas comparan memoria. Las bases didácticas preferidas son los cinco archivos 2034_bfs_dp de la tabla sencilla; se conservan todas las optimizadas distintas y observaciones emparejadas.
 
 ## Soluciones
 

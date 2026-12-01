@@ -2,7 +2,7 @@
 
 [Timus 2034](https://acm.timus.ru/problem.aspx?space=1&num=2034) · difficulty 283 · bfs, dp
 
-Original problem by Oleg Merkurev, from the Ural Regional School Programming Contest 2014.
+Original problem by Oleg Merkurev, from the Ural Regional Team Programming Contest 2014.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -37,15 +37,16 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-7 7
+8 8
 1 2
-2 4
-2 5
-3 4
-4 6
+2 3
+3 8
+1 5
 5 6
-6 7
-1 7 3
+6 8
+2 7
+7 4
+1 8 7
 ```
 
 ```
@@ -83,9 +84,7 @@ can affect `f` only through a path of strictly increasing layers, which
 would itself be a valid shortest route. Their presence therefore does
 not change the result.
 
-In the sample, route `1-2-4-6-7` has minimum distance one from vertex 3,
-attained at vertex 4. Route `1-2-5-6-7` has minimum two, attained at 2 or 6.
-The maximum of the two route scores is two.
+The example has two shortest routes of three edges: 1-2-3-8 has minimum clearance 1 from origin 7, at vertex 2. Route 1-5-6-8 has clearances 2,3,4,3, so its score is 2. No route can score above 2 because the starting vertex itself is at distance 2 from 7. Hence the answer is 2.
 
 Two BFS traversals and one edge scan take `O(n+m)` time. Adjacency, distance,
 order and dynamic-programming arrays use `O(n+m)` memory.
@@ -115,11 +114,9 @@ After distances from the first origin are known, fuse the second BFS with the bo
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule.
 
-`2034_bfs_dp_optimized.go`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Go has no eligible current-version rival, but the complete language table contains one Go 1.3 rival. Explicit same-language fallback gives optimized #11328337 (0.031 s / 5244 KB) ranks 1/2 in both metrics; it qualifies by ordinary ranking, not a separate improvement rule. The retained base #11293143 (0.109 s / 11080 KB) also passes at time 1/2, memory 2/2. Rust similarly falls back to one Rust 1.45 rival: optimized #11325553 (0.062 s / 3448 KB), time 2/2 and memory 1/2, qualifies; its base #11293149 (0.078 s / 13112 KB) is 2/2 in both. Neither fallback invents an exact-version reference. Both Python files instead use the mandatory seven-exact-CPython-3.12-rival comparison: the third #11208940 (0.468 s / 31196 KB) gives limits 0.53820 s and 35875.40 KB. Both 0.515 s / 28236 KB and 0.468 s / 4072 KB pass both metrics; ordinary family ranks are not an alternative. Java base #11309217 (0.171 s / 8272 KB) passes ordinary time 1/48 and memory 2/48. C++ optimized #11309340 (0.031 s / 3228 KB) passes both at 1/138; its base #11293137 (0.078 s / 6892 KB) has time 5/138 but memory 60/138 and remains an unmarked teaching source. Memory is required for every row here, since each uses at least 1024 KB. The preferred teaching files are the five 2034_bfs_dp files in the simple table; all distinct optimized implementations and paired observations remain.
 
 ## Solutions
 

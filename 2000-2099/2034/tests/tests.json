@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2034_bfs_dp.cpp",
   "cases": [
-    { "name": "001", "note": "official sample", "example": true },
+    { "name": "001", "note": "own two three-edge shortest routes: one touches distance1 from7; alternative reaches endpoint-limited score2", "example": true },
     { "name": "002", "note": "minimum tree with the starting center limiting clearance to the other leaf" },
     { "name": "003", "note": "triangle with a leaf at the finish making the destination the bottleneck" },
     { "name": "004", "note": "unique shortest route leaving a triangle for a pendant destination" },
