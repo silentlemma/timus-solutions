@@ -29,6 +29,10 @@ La frase.
 
 La duración máxima de la respuesta, en segundos.
 
+## Comprobación
+
+Las pruebas comparan exactamente la salida completa tras quitar sólo el espacio en blanco final. Imprime el entero máximo en forma decimal habitual; espacios iniciales/interiores y tokens adicionales son significativos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -74,9 +78,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
+La aprobación cualitativa anterior de `1410_dp_optimized.rs` se ha revalidado individualmente frente a `1410_dp.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+
 La versión optimizada en Rust lee la frase en bloques de tamaño acotado. Conserva la longitud de la palabra actual entre bloques y actualiza los dos estados de programación dinámica al encontrar un separador. También procesa la última palabra si la entrada termina sin separador. El tiempo es O(L) y el espacio adicional es O(1). El envío aceptado usó 208 KB en lugar de 1240 KB y tardó 0,031 s en lugar de 0,046 s.
 
-Las implementaciones base aceptadas [1410_dp.cpp](1410_dp.cpp), [1410_dp.go](1410_dp.go), [1410_dp.java](1410_dp.java), [1410_dp.py](1410_dp.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+El conjunto rápido reutiliza las bases C++, Go, Java y Python sin copias idénticas según los [criterios comunes](../../RATING_CRITERIA.md), no una exigencia de primer puesto en ambas métricas. Memoria se ignora sólo estrictamente bajo 1024 KB. Cumplen C++ tiempo 1/60 y Java tiempo 4/23 en la caché. Go cumple límites 0.046 s / 7134.60 KB del único rival exacto. Python 0.078 s / 2012 KB cumple ambos límites de la tercera referencia entre cinco rivales exactos, 0.093 s / 2714.00 KB, así que se elimina su viejo asterisco. Se excluyen rivales menores de 0.015 s y sólo nuestros tiempos usan suelo.
+
+## Notas por lenguaje
+
+Los dos totales DP usan O(1) estado, pero el espacio auxiliar total varía: C++ sencillo transmite caracteres en O(1), Java usa bloques fijos de 64 KiB en O(1), Go y Rust sencillo conservan O(L) bytes de entrada, y Python tiene pico O(L) por entrada completa y lista de palabras de la expresión regular. Rust optimizado usa el bloqueo de entrada estándar con búfer y conserva la palabra incompleta entre bloques fill_buf acotados, con espacio adicional total O(1). Todos recorren O(L) bytes; el DP en sí no necesita lista de palabras.
+
+Rust no tiene rivales elegibles: admisión numérica desconocida, no fallo medido; el asterisco optimizado conserva ese significado. Su revisión previa de lote asistida por modelo está vinculada a `1410_dp_optimized.rs` y al enunciado inglés anterior. Añadir Checking obligatorio cambia esa vinculación; hace falta revalidación antes de reutilizar la aprobación en el auditor.
 
 ## Soluciones
 
@@ -87,7 +99,7 @@ Las implementaciones base aceptadas [1410_dp.cpp](1410_dp.cpp), [1410_dp.go](141
 | [1410_dp.cpp](1410_dp.cpp) | G++ 13.2 x64 | dp | O(L) | AC | 0.015 s | 108 KB | 11286073 |
 | [1410_dp.go](1410_dp.go) | Go 1.14 x64 | dp | O(L) | AC | 0.031 s | 3180 KB | 11286075 |
 | [1410_dp.java](1410_dp.java) | Java 1.8 | dp | O(L) | AC | 0.109 s | 568 KB | 11286078 |
-| [1410_dp.py](1410_dp.py) \* | Python 3.12 x64 | dp | O(L) | AC | 0.078 s | 2012 KB | 11286077 |
+| [1410_dp.py](1410_dp.py) | Python 3.12 x64 | dp | O(L) | AC | 0.078 s | 2012 KB | 11286077 |
 | [1410_dp.rs](1410_dp.rs) | Rust 1.75 x64 | dp | O(L) | AC | 0.046 s | 1240 KB | 11286079 |
 
 ### Optimizadas
@@ -96,4 +108,4 @@ Las implementaciones base aceptadas [1410_dp.cpp](1410_dp.cpp), [1410_dp.go](141
 |---|---|---|---|---|---|---|---|
 | [1410_dp_optimized.rs](1410_dp_optimized.rs) \* | Rust 1.75 x64 | dp | O(L) | AC | 0.031 s | 208 KB | 11310350 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Accepted; Rust optimizado no tiene clasificación rival elegible.
