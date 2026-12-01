@@ -76,6 +76,8 @@ previous answer ends, whichever is later. The answer is the largest
 lateness, the finish time minus `T3`, or 0 if nobody is late. `O(N log N)`
 for the sort.
 
+The comparison-sorting base solutions store N records: O(N) auxiliary space, including any O(N) stable-sort workspace; Python/Rust additionally retain O(I) input bytes. C++/Go/Java sorting versions take O(N log N) time. The C++ fixed-array variant reserves 40 records plus O(log N) sort stack. Java insertion ordering takes O(N²) time and O(N) array space, with a fixed 4096-byte input buffer. Optimized Rust stores O(N) records and uses O(log N) unstable-sort stack. Java direct-address ordering takes O(N + R) time and O(R) space for R = 601 readiness slots, plus its fixed output buffer. I denotes input length; parsing adds O(I) time to each bound.
+
 Pitfalls:
 
 - the queue is ordered by the end of preparation, not by the input order;
@@ -108,10 +110,7 @@ most 40 students the quadratic insertion sort costs nothing:
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+These are historical differences between the exact Accepted pairs listed in the table. They are not an independent 30% admission rule. Simple sources remain available; negative reduction denotes increased cost.
 
 - `1193_greedy_optimized.cpp`: time reduction +0.00%; memory reduction
   +39.58%; base: `1193_greedy.cpp`.
@@ -125,11 +124,7 @@ Compared with `1193_greedy.rs`: time 0.015 s → 0.046 s; memory 236 KB → 76 K
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
-
-`1193_greedy_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Apply the shared [rating criteria](../../RATING_CRITERIA.md), using the saved source-bound audit. Both C++ and Rust versions, Go, Python and direct-address Java pass. Simple Java and the earlier insertion-order Java miss the numerical target; both are retained. Only the latter carries the optimized-table marker. Below 1024 KB compare time only; Go at 1116 KB requires both metrics and passes against its two exact-version rivals. Rust has no exact-version rivals, so the comparison falls back to all compiler versions of Rust, where one rival exists. This is an ordinary same-language ranking, not admission solely for memory reduction. There is no separate first-place or 30%-improvement rule. Rival times below 0.015 s are excluded; our smaller times are floored for comparison only. All original Accepted time/memory pairs are preserved.
 
 ## Solutions
 
@@ -152,4 +147,4 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 | [1193_greedy_sorting.java](1193_greedy_sorting.java) | Java 1.8 | greedy, sorting | O(N+601) time; 601 integer slots | AC | 0.078 s | 356 KB | 11327835 |
 | [1193_greedy_optimized.rs](1193_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.046 s | 76 KB | 11325093 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* The earlier insertion-order Java source at 0.125 s misses the current time target. The direct-address Java source at 0.078 s passes; the readable simple source remains unstarred.

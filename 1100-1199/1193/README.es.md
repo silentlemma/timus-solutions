@@ -77,6 +77,8 @@ termina la anterior, lo que sea más tarde. La respuesta es el mayor
 retraso, el final menos `T3`, o 0 si nadie se retrasa. `O(N log N)` por la
 ordenación.
 
+Las bases con ordenación por comparación guardan N registros: O(N) de espacio auxiliar, incluido el posible trabajo O(N) de ordenación estable; Python/Rust conservan además O(I) bytes de entrada. Las bases C++/Go/Java tardan O(N log N). C++ con arreglo fijo reserva 40 registros más pila O(log N). Java por inserción tarda O(N²), usa arreglos O(N) y un búfer fijo de 4096 bytes. Rust optimizado guarda O(N) registros y usa pila O(log N) de ordenación inestable. Java por dirección directa tarda O(N + R) y ocupa O(R) para R = 601 posiciones de preparación, más salida fija. I es la longitud de entrada; se añade O(I) de lectura a cada cota.
+
 Detalles a tener en cuenta:
 
 - la cola va por el fin de la preparación, no por el orden de entrada;
@@ -111,10 +113,7 @@ cuesta nada: {1193_greedy_optimized.java}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Son diferencias históricas entre pares exactos Accepted de la tabla, no una regla independiente de admisión por mejora del 30%. Las bases se conservan; reducción negativa indica aumento.
 
 - `1193_greedy_optimized.cpp`: reducción de tiempo +0.00%; reducción de
   memoria +39.58%; base: `1193_greedy.cpp`.
@@ -128,11 +127,7 @@ Frente a `1193_greedy.rs`: tiempo 0.015 s → 0.046 s; memoria 236 KB → 76 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
-
-`1193_greedy_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la auditoría guardada ligada a fuentes. Cumplen ambos C++, ambos Rust, Go, Python y Java por dirección directa. Java sencillo y Java anterior por inserción fallan el umbral numérico; se conservan ambos y solo el segundo lleva marca en la tabla optimizada. Bajo 1024 KB solo cuenta tiempo; Go con 1116 KB necesita ambas y cumple frente a dos rivales exactos. Rust no tiene rivales exactos y recurre a todas las versiones de Rust, con un rival: ranking ordinario del mismo lenguaje, no admisión solo por ahorro de memoria. No hay requisito separado de primer puesto o mejora del 30%. Se excluyen rivales bajo 0.015 s; nuestros tiempos menores se acotan solo al comparar. Todos los pares Accepted originales se conservan.
 
 ## Soluciones
 
@@ -155,4 +150,4 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 | [1193_greedy_sorting.java](1193_greedy_sorting.java) | Java 1.8 | greedy, sorting | O(N+601) time; 601 integer slots | AC | 0.078 s | 356 KB | 11327835 |
 | [1193_greedy_optimized.rs](1193_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.046 s | 76 KB | 11325093 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* Java anterior por inserción con 0.125 s falla el umbral temporal actual. Java por dirección directa con 0.078 s cumple; la base didáctica permanece sin estrella.
