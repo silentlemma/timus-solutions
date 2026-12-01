@@ -25,6 +25,10 @@ N y luego las N bolas en el orden en que las sacó el inspector.
 
 «Cheater» o «Not a proof».
 
+## Comprobación
+
+El repositorio compara toda la salida tras quitar solo el espacio en blanco final. Los espacios iniciales, cambios del espaciado interno y tokens extra son significativos: es comparación exacta de texto, no de tokens.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -69,6 +73,8 @@ siguiente de la lista del inspector. Esperar nunca ayuda, porque una
 bola que no está arriba sigue tapada hasta que se va todo lo que tiene
 encima. Si así se saca toda la lista, el orden era posible. `O(N)`.
 
+Las versiones sencillas usan O(N) memoria algorítmica auxiliar para el orden observado y una pila de hasta N bolas. En particular, Python sencillo conserva los tokens completos, la lista ordinaria de enteros `taken` y la lista dinámica `pocket`; no usa un arreglo compacto sin signo. Rust también conserva la cadena completa y valores analizados. Los lectores completos retienen I bytes además de O(N) entradas. Cada bola se apila y desapila como máximo una vez, por lo que el tiempo es O(N).
+
 Detalles a tener en cuenta:
 
 - una bola tapada por otra posterior no puede salir antes: 3, 4, 1, 2
@@ -82,19 +88,23 @@ Detalles a tener en cuenta:
 
 `1494_bitmask_simulation.py`. Representa la pila pendiente con paquetes no vacíos ordenados de 32 bits, no una celda entera por bola. Un máximo nuevo inserta solo el intervalo omitido; una bola antigua debe ser el bit mayor del último paquete antes de quitarlo. Índice y máscara van juntos: sin copiar un entero de N bits ni recorrer palabras vacías. N<=100000 limita cada paquete a 44 bits; O(N) trabajo total, O(ceil(N/32)) paquetes más lector de 4096 bytes. bitmask_simulation determinista difiere de las pilas explícitas conservadas. Métrica actual PyPy, par previo CPython separado.
 
-Fuente exacto: PyPy 3.10 x64 Accepted #11327514: 0.14 s / 3764 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 20/164; 1/164. Admisión estricta usa tiempo y memoria con 1024 KB o más: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Conserva asterisco por la meta propia de primer puesto en ambas. La variante anterior conservada tiene su par propio #11326685 (Python 3.12 x64): 0.14 s / 4160 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+Fuente exacto: PyPy 3.10 x64 Accepted #11327514: 0.14 s / 3764 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 20/164; 1/164. Admisión estricta usa tiempo y memoria con 1024 KB o más: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Ambas implementaciones Python cumplen el criterio común actual y no llevan asterisco; no hay otra meta lingüística de primer puesto. La variante anterior conservada tiene su par propio #11326685 (Python 3.12 x64): 0.14 s / 4160 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
 - `1494_bitmask_simulation.py`: 0.14 s / 3764 KB; base didáctica conservada `1494_simulation.py` (Python 3.12 x64): 0.14 s / 15568 KB.
 
-`1494_simulation_optimized.py`. Simula al leer cada bola: apila las aún no introducidas hasta ella y exige esa bola en la cima; termina ante la primera contradicción. Usa una lista Python preasignada de N celdas en vez de array sin signo. Cada bola entra/sale una vez: O(N) tiempo, O(N) espacio más tokens de la línea actual, sin otra lista del orden observado. Conserva la simulación legible.
+`1494_simulation_optimized.py` procesa cada bola del generador de tokens por líneas, apila las consecutivas todavía no vistas hasta ella y exige que esté en la cima. La tronera es una lista Python preasignada de N entradas; termina con la primera contradicción. A diferencia de `1494_simulation.py`, no conserva el orden para reproducirlo después; la sencilla también usa listas Python ordinarias. La antigua ejecución optimizada #11303753 con arreglo compacto es otra versión histórica. Tiempo O(N), espacio O(N) entradas de pila más la línea actual y sus tokens.
 
-Accepted exacto CPython 3.12 #11326685: 0.14 s / 4160 KB. Comparación guardada 2026-11-20 de compiladores actuales: tiempo 20/164, memoria 1/164. Ambas métricas exigidas pasan diez primeros o 15% superior, redondeando el corte porcentual hacia arriba. El asterisco sigue la meta separada Python de primer puesto en ambas.
+Accepted exacto CPython 3.12 #11326685: 0.14 s / 4160 KB. Comparación guardada 2026-11-20 de compiladores actuales: tiempo 20/164, memoria 1/164. Ambas métricas exigidas pasan diez primeros o 15% superior, redondeando el corte porcentual hacia arriba. Ambas implementaciones Python cumplen el criterio común actual y no llevan asterisco; no hay otra meta lingüística de primer puesto.
 
 El envío optimizado documentado antes #11303753 (Python 3.12 x64) registró 0.171 s / 832 KB. El actual CPython 3.12 registra menor tiempo y mayor memoria. Son medidas emparejadas de ejecuciones distintas; la comparación incluye elección de intérprete y variabilidad del juez.
 
 - `1494_simulation_optimized.py`: 0.14 s / 4160 KB; base didáctica conservada `1494_simulation.py` (Python 3.12 x64): 0.14 s / 15568 KB.
 
-Las soluciones optimizadas simulan la tronera mientras leen: para cada bola sacada meten las bolas hasta ese número, y entonces arriba de la tronera debe estar esa bola; el primer desacuerdo termina el programa. Así nunca guardan el orden de las bolas; la tronera es un arreglo usado como pila. C++ analiza los números con `getchar` (0.031 s en lugar de 0.093 s y 512 KB en lugar de 1540 KB), Go los analiza a mano, escribe la respuesta sin `fmt` y guarda la tronera en un arreglo de `int32` reservado de antemano, ya que los números de las bolas son a lo sumo 100 000 (1312 KB en lugar de 7684 KB, con el mismo tiempo), Java lee bloques de 4 KB y los analiza a mano en lugar de `StreamTokenizer` (844 KB en lugar de 1300 KB, con el mismo tiempo) y Rust analiza a mano desde un búfer de 4 KB (604 KB en lugar de 2704 KB, con el mismo tiempo).
+Los archivos de pila optimizados C++, Go, Java y Rust procesan observaciones mientras simulan, sin guardar el orden completo. C++ usa `getchar`; Go un lector de 4 KiB, pila int32 y salida literal; Java sustituye StreamTokenizer por análisis de bytes de 4 KiB; Rust evita retener toda la entrada con un lector de 4 KiB. Las parejas actuales muestran C++ 0.093 s / 1540 KB → 0.031 s / 512 KB; Go 0.062 s / 7684 KB → 0.046 s / 1312 KB; Java 0.109 s / 1300 KB → 0.125 s / 844 KB; Rust 0.031 s / 2704 KB → 0.015 s / 604 KB. Java registra más tiempo y menos memoria; los otros tres muestran menos tiempo. Son ejecuciones emparejadas del juez, no experimentos causales aislados.
+
+## Notas por lenguaje
+
+La auditoría actual del código exacto confirma Java y Rust sencillos y sus versiones optimizadas. C++, Go y Python sencillos se conservan como docentes; los archivos optimizados válidos cubren esas posiciones. Admisión y marcas siguen los [criterios comunes](../../RATING_CRITERIA.md), incluido solo tiempo por debajo de 1024 KB. Los dos Python optimizados usan pila y paquetes distintos y conservan por separado sus recibos CPython/PyPy reales.
 
 ## Soluciones
 
