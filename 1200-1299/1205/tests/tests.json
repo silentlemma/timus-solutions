@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1205_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "walk to a far station, ride three links, walk to B" },
+    { "name": "01", "example": true, "note": "own collinear city needs a walking transfer between two subway links" },
     { "name": "02", "note": "equal speeds, so walking straight is best" },
     { "name": "03", "note": "no links at all" },
     { "name": "04", "note": "a slightly faster subway still pays off" },

@@ -18,8 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The walking and subway speeds; `N` and the stations' coordinates; the
-links as pairs of station numbers, ended by `0 0`; then A and B.
+The two real speeds satisfy 0.5 ≤ walking speed ≤ subway speed ≤ 10000. Then comes integer N, 2 ≤ N ≤ 200, and N coordinate pairs for stations numbered 1..N. Each undirected connection is listed once as two station numbers; there are at most 400 connections, ended by 0 0. The final two coordinate pairs are A and B.
 
 ## Output
 
@@ -28,7 +27,7 @@ route followed by the stations in the order they are visited.
 
 ## Checking
 
-The repository checker verifies the optimum and a valid route/course pair; literal output equality is not required.
+The repository checker reads tokens, validates the route count and station IDs, recomputes its travel time, and compares both the printed time and reference optimum with tolerance 10⁻⁶·max(1, reference time). Linked station pairs use subway speed, other segments walking speed. A different optimal route is allowed; the checker obtains the optimum from the reference output, not from literal route equality.
 
 - `1205_graphs_optimized.java` (Java 1.8): 13 repository cases; 77 additional source-bound comparisons.
 
@@ -43,25 +42,24 @@ The repository checker verifies the optimum and a valid route/course pair; liter
 Input:
 
 ```
-1 100
+2 8
 4
 0 0
-1 0
-9 0
-9 9
+4 0
+6 0
+14 0
 1 2
-1 3
-2 4
+3 4
 0 0
-10 10
-10 0
+-1 0
+15 0
 ```
 
 Output:
 
 ```
-2.6346295
-4 4 2 1 3
+3.5000000
+4 1 2 3 4
 ```
 
 ## Solution
@@ -87,7 +85,9 @@ random cities and on every test, using the checker in both directions.
 
 ## Optimized solutions
 
-Keep the readable matrix shortest-path sources. Compact variants run dense Dijkstra on the implicit complete geometric graph: compute a walking/train edge time with hypot only during relaxation, and retain predecessor IDs for the printed route. Subway membership is packed into bits instead of a real-valued time matrix. A station with no train edge can be omitted: replacing the two adjacent walking segments by their direct segment cannot increase time, by the triangle inequality. Thus keep the endpoints and stations incident to a train edge. Nonnegative travel times justify finalizing the minimum unvisited distance. Direct walking handles equal speeds, no train links or coincident endpoints. With K active vertices, time is O(N+M+K²); packed membership costs O(N²) bits plus O(N) numeric state. Robust hypot and original station labels are retained; any valid shortest route is accepted by the checker.
+Every base stores Boolean subway membership, not a real-valued travel-time matrix, and computes hypot during relaxation. C++ already packs its vector<bool> rows; Go/Java/Rust use Boolean arrays and Python uses lists of Boolean references. Dense Dijkstra takes O(N²) time and adjacency storage; Python/Rust also retain O(I) input for I bytes. Compact alternatives keep the same implicit geometric graph and predecessor route, packing membership into words or integers. Stations with no train edge may be omitted by the triangle inequality. Nonnegative costs justify Dijkstra; equal speeds, no links or coincident endpoints allow direct walking.
+
+Let K count active vertices including A/B. Java allocates and zeroes (N+2)·ceil((N+2)/64) words before its early exits. With W = ceil((N+2)/64), its time is O(N+M+NW+K²), space O(NW+N) words, not merely O(N+M+K²) when few stations are active. Rust reserves C = 202 points and C·ceil(C/64) packed words: O(N+M+C·ceil(C/64)+K²) word work and fixed maximum-capacity state. Python arbitrary-length row shifts/OR operations are not unit cost for growing N: if Wp is the number of limbs per row, time is bounded by O(N+(M+K²)Wp), space O(NWp+N) limbs/words. At N ≤ 200 there are only a few limbs. Numeric-token parsing adds work in input bytes; these bounds describe the stored graph and traversals.
 
 - `1205_graphs_optimized.java`: 0.093 s / 712 KB; base `1205_graphs.java`: 0.125 s / 1416 KB; relative change: time -25.6%, memory -49.7%.
 - `1205_graphs_optimized.py`: 0.265 s / 636 KB; base `1205_graphs.py`: 0.062 s / 1012 KB; relative change: time +327.4%, memory -37.2%.
@@ -95,19 +95,7 @@ Keep the readable matrix shortest-path sources. Compact variants run dense Dijks
 
 ## Language notes
 
-Saved snapshots: 1–2 November 2026. C++ targets the top 15% or the first 10 places in both time and memory; other families target first place in both. Ties share a place. Empty competitor samples establish formal coverage only.
-
-Use the saved current-compiler profile, exclude our own author and sub-0.015 s legacy rows; non-C++ also requires submission ID ≥10770000. C++ memory comparisons use the first 1000 qualifying rows. Treat measured times below 0.015 s as 0.015 s. The ID cutoff is a fixed comparison rule, not a precise calendar filter.
-
-- C++: preferred teaching base `1205_graphs.cpp`; covering source `1205_graphs.cpp`; time/memory places 1/1, other-author entries 83/83.
-
-- Go: preferred teaching base `1205_graphs.go`; covering source `1205_graphs.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1205_graphs.java`; covering source `1205_graphs_optimized.java`; time/memory places 1/1, other-author entries 2/2.
-
-- Python/PyPy: preferred teaching base `1205_graphs.py`; covering source `1205_graphs_optimized.py`; time/memory places 36/1, other-author entries 36/36.
-
-- Rust: preferred teaching base `1205_graphs.rs`; covering source `1205_graphs_optimized.rs`; time/memory places 1/1, other-author entries 1/1.
+Apply the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source cached audit. All five bases qualify; optimized Java/Rust also qualify. Python fast coverage is the simple CPython #11283591 at 0.062 s / 1012 KB, not the optimized PyPy #11309737 at 0.265 s / 636 KB. The latter remains a distinct historical memory-saving alternative with a missed time target and a marker. Below 1024 KB only time counts; Go and Java base require both metrics. Go and Rust use their applicable small exact-compiler reference comparisons. No independent first-place, 30%-gain, submission-ID cutoff or empty-sample admission applies. All source files and paired Accepted measurements are preserved.
 
 ## Solutions
 
@@ -125,8 +113,8 @@ Use the saved current-compiler profile, exclude our own author and sub-0.015 s l
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1205_graphs_optimized.java](1205_graphs_optimized.java) | Java 1.8 | graphs | O(N+M+K²) time; O(N²) bits + O(N) numbers | AC | 0.093 s | 712 KB | 11309389 |
-| [1205_graphs_optimized.py](1205_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(N+M+K²) time; O(N²) bits + O(N) numbers | AC | 0.265 s | 636 KB | 11309737 |
-| [1205_graphs_optimized.rs](1205_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N+M+K²) time; O(N²) bits + O(N) numbers | AC | 0.015 s | 208 KB | 11309390 |
+| [1205_graphs_optimized.java](1205_graphs_optimized.java) | Java 1.8 | graphs | O(N+M+NW+K²); W=ceil((N+2)/64) | AC | 0.093 s | 712 KB | 11309389 |
+| [1205_graphs_optimized.py](1205_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(N+(M+K²)Wp); Wp=bigint limbs per row | AC | 0.265 s | 636 KB | 11309737 |
+| [1205_graphs_optimized.rs](1205_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N+M+C·ceil(C/64)+K²); C=202 | AC | 0.015 s | 208 KB | 11309390 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* The PyPy alternative at 0.265 s misses the current time target; the simple CPython source at 0.062 s supplies fast Python coverage.
