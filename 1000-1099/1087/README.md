@@ -69,6 +69,16 @@ the literal move 1 to appear in the input. Repeated move sizes do not
 change the outcome. Time is `O(n m)`, logical storage `O(n + m)`.
 All five original Accepted bases remain unchanged.
 
+For the Python normalization let d be the smallest legal removal.
+Repeatedly removing d from n would reach a positive remainder below d
+if d did not divide n, contradicting the promise of a move in every
+reachable nonterminal state. After any initially legal move k, repeatedly
+removing d gives the same contradiction unless d divides k as well.
+Thus n and every k are multiples of d. Dividing all by d is a bijection
+of reachable states and moves, preserving both the last-stone loser and
+the winner. This justifies normalization without requiring literal move 1
+in the original input.
+
 ## Optimized solutions
 
 `1087_games_optimized.java`. Keep the scalar misère DP and sorted moves. Taking the last stone loses: stop when take>=left, so the empty state is never used as a winning continuation. Stop at the first move to a losing nonempty position. A 4096-byte primitive input buffer replaces character decoding and tokenization. Time O(SK+K log K), storage O(S+K) plus fixed input; the teaching version remains.
@@ -80,6 +90,13 @@ Exact-source Java 1.8 Accepted #11326947: 0.093 s / 400 KB. Saved current-Java c
 `1087_games_optimized.go`. Keep the same misère dynamic program, including winning state zero and stopping at the first winning move. Pack one bit per position into uint64 words instead of one bool per position; retain K moves. For N stones, O(NK) time and O(N/64+K) words. Use bounded 256-byte input and 64-byte output buffers with Go 1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. This removes fmt/bufio/os.File initialization overhead. Linux tests and Windows cross-builds establish functional/build checks; the paired memory figures below come from our own exact Windows judge Accepted. Preserve the readable teaching source.
 
 Compared with `1087_games.go`: time 0.031 s → 0.015 s; memory 1092 KB → 324 KB.
+
+C++ and Java optimized sources still test moves individually in scalar
+DP; neither uses the Python shifted-big-integer algorithm. Sorting costs
+O(m log m), then at most O(nm) transitions and O(n+m) state. C++ removes
+duplicate moves; Java may inspect them again. Their fixed/primitive I/O
+and C++ maximum-capacity arrays affect constants, not that time bound.
+The normalized N', M, L and limb-width bound below belongs only to Python.
 
 Instead of scanning every move separately at every state, the Python bitset method visits losing positions in increasing order. One compiled big-integer shift marks all positions reachable by a legal move from a losing position as winning. Smaller positions are already classified, which is the same backward-induction invariant as the scalar game DP. Exclude the empty position from winning transitions: taking the last stone must lose. Normalize by the smallest move as justified in the simple analysis.
 
@@ -95,11 +112,20 @@ Compared with `1087_games.rs`: time 0.015 s → 0.031 s; memory 228 KB → 88 KB
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1087_games_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1087_games_optimized.rs`: the current cached audit has eligible rivals
+and confirms ordinary time-rank admission below 1 MiB. Its measured
+memory improvement is not an independent admission gate.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
@@ -119,8 +145,8 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1087_games_optimized.cpp](1087_games_optimized.cpp) | G++ 13.2 x64 | games | O((M+L) ceil(N'/w)) | AC | 0.015 s | 132 KB | 11308397 |
-| [1087_games_optimized.java](1087_games_optimized.java) | Java 1.8 | games | O((M+L) ceil(N'/w)) | AC | 0.093 s | 400 KB | 11326947 |
+| [1087_games_optimized.cpp](1087_games_optimized.cpp) | G++ 13.2 x64 | games | O(nm + m log m) time; O(n+m) state | AC | 0.015 s | 132 KB | 11308397 |
+| [1087_games_optimized.java](1087_games_optimized.java) | Java 1.8 | games | O(nm + m log m) time; O(n+m) state | AC | 0.093 s | 400 KB | 11326947 |
 | [1087_games_bitmask.py](1087_games_bitmask.py) | Python 3.12 x64 | games, bitmask | O((M+L) ceil(N'/w)) | AC | 0.062 s | 456 KB | 11309361 |
 | [1087_games_optimized.rs](1087_games_optimized.rs) | Rust 1.75 x64 | games | O(n·m) | AC | 0.031 s | 88 KB | 11325083 |
 | [1087_games_optimized.go](1087_games_optimized.go) | Go 1.14 x64 | games | O(NK) time; O(N/64+K) space | AC | 0.015 s | 324 KB | 11328263 |
