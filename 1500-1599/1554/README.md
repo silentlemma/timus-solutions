@@ -17,11 +17,15 @@ Time limit: 2 seconds. Memory limit: 64 MB.
 
 ## Input
 
-N, then F(1), …, F(N).
+The first line contains 1 ≤ N ≤ 10000. The second contains N integers F(1),…,F(N), each from0 to2006. The input represents a multiplicative function modulo2007: F(1)=1, and F(ab)=F(a)F(b) modulo2007 whenever gcd(a,b)=1. Output residues in0…2006.
 
 ## Output
 
 G(1), …, G(N) on one line.
+
+## Checking
+
+Repository tests compare the complete output after stripping trailing whitespace only. Print N integer residues on one line, separated by single spaces. Leading whitespace, altered internal separators or extra tokens are significant.
 
 ## Examples
 
@@ -30,14 +34,14 @@ G(1), …, G(N) on one line.
 Input:
 
 ```
-16
-1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+8
+1 2 3 4 5 6 7 8
 ```
 
 Output:
 
 ```
-1 2006 2006 0 2006 1 2006 0 0 1 2006 0 2006 1 1 0
+1 2005 2004 0 2002 6 2000 0
 ```
 
 ## Solution
@@ -60,9 +64,11 @@ Pitfalls:
 - the inverse of 1 everywhere is the Möbius function (test 01), of the
   identity n·μ(n) (test 03), of Liouville's function |μ| (test 04).
 
+All versions use O(N) numeric cells for the function, inverse and/or pending sums. The simple Python accumulator is not reduced on each update: acc[d*k] += F(k)*G(d), and only G(d) is reduced when derived. Thus its pending cells may exceed2006; Python integers hold them exactly. At n, at most tau(n)−1 terms each ≤2006² accumulate, giving a finite bound for N≤10000. Native implementations reduce their pending sums on each update, and compact Go/Rust/Java can retain residues in16-bit cells with wider arithmetic. Input text/token arrays and a buffered answer, where retained, add O(I) and O(N) bytes/references; the divisor sieve remains O(N log N) arithmetic work under the stated bounds.
+
 ## Optimized solutions
 
-The arrays only need to store values from 0 to 2006 because each update is reduced modulo 2007. This allows 16-bit storage. The multiplication uses a wider integer before reduction. A zero coefficient contributes nothing to later multiples, so the sieve skips those updates.
+Compact Go, Rust and Java reduce every pending update modulo2007, so their stored function values and sums fit16bits; multiplication uses a wider integer. Zero coefficients contribute nothing and their updates are skipped. This storage argument does not apply to the unreduced simple Python accumulator described above.
 
 Go submission 11317288 took 0.031 s and used 968 KB, versus 0.031 s and 1676 KB for the base.
 
@@ -73,6 +79,12 @@ Java submission 11317291 took 0.109 s and used 528 KB, versus 0.109 s and 1152 K
 **Timus submissions for the simple versions**
 
 G++ 13.2 x64 №11321745 · Go 1.14 x64 №11322093 · Java 1.8 №11322412 · Python 3.12 x64 №11321746 · Rust 1.75 x64 №11322455.
+
+## Language notes
+
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+
+Simple C++, Python and Java have qualifying numerical evidence; the separate compact Java also qualifies. Java is not an open rating target and has no star. Go and Rust have no eligible numerical rivals and retain unresolved numerical markers; their unchanged optimized sources have individually revalidated qualitative approvals against the unchanged simple C++ reference. These approvals provide algorithmic coverage without inventing a rank. All variants retain the same proper-divisor recurrence and their own exact Accepted measurement pairs.
 
 ## Solutions
 
@@ -94,4 +106,4 @@ G++ 13.2 x64 №11321745 · Go 1.14 x64 №11322093 · Java 1.8 №11322412 · P
 | [1554_number_theory_optimized.rs](1554_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(N log N) | AC | 0.015 s | 240 KB | 11317290 |
 | [1554_number_theory_optimized.java](1554_number_theory_optimized.java) | Java 1.8 | number_theory | O(N log N) | AC | 0.109 s | 528 KB | 11317291 |
 
-\* The Go rating target remains open. The Rust rating target remains open. The Java rating target remains open.
+\* Accepted; Go and Rust lack eligible numerical comparisons. Their source-bound qualitative approvals do not establish numerical ranks; the existing unresolved markers are retained. Java meets the shared target and is unmarked.
