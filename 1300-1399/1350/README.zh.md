@@ -16,8 +16,11 @@
 
 ## 输入
 
-N 和 N 个食材名，然后是 K，再是 K + 1 个块：每块先给数量，再给相应个数的危险食材，第一块属于第一个学生。输入
-以 M 结尾。
+整数 N，1 ≤ N ≤ 100，接着 N 个非空食材名，由至多 40 个拉丁字母或数字
+组成，区分大小写。整数 K，1 ≤ K ≤ 100，随后 K+1 块：整数 Ni，
+0 ≤ Ni ≤ N，再给 Ni 个菜单中的危险食材名。第零块属于首位学生。
+最后整数 M，0 ≤ M ≤ N。首位学生无害的观察将可能饭菜限制为剩余菜单
+的 M 元子集。
 
 ## 输出
 
@@ -76,7 +79,7 @@ MAYBE
 - 若 S 中不属于 D 的食材少于 M 种，任何 M 种食材的饭菜都必须取到 D 中的某种：`NO`；
 - 否则有的饭菜能避开 D，有的会包含它：`MAYBE`。
 
-平均 `O(N · K)`；C++ 为 `O(N · K · log N)`。
+输入成本、哈希最坏情况及保留空间见各语言说明。
 
 注意事项：
 
@@ -96,7 +99,12 @@ MAYBE
 
 紧凑版本为菜单上的每种食物分配索引。C++ 和 Rust 在排序数组中查找索引，Go 使用哈希表。Rust 复用同一缓冲区读取每个输入词。数组记录最后提到每种食物的学生，因此同一份名单中的重复名称只计一次。排除第一位学生的危险食物后，只保留每位其他学生的危险且可能入餐的食物数量。读到餐中食物种类数后，这些计数就足够了。
 
-保留的 Accepted 基础版 [1350_implementation.go](1350_implementation.go) 和 [1350_implementation.py](1350_implementation.py) 在保存的比较中也通过严格前十或前 15% 标准；其时间/内存名次分别为 2/2 和 3/15。Java 教学基础版时间 16/29、内存 27/29，不满足严格快速集合覆盖；上面的独立 Java 位集版本满足。直接复用基础文件，不创建相同副本；星号仍表示单独的语言排名目标。
+统一[标准](../../RATING_CRITERIA.md)下，Python 基础版采用七个精确
+CPython 对手的第三参考，上限 `0.093 s / 2695.60 KB`，当前
+`0.078 s / 2240 KB` 两项均须且均已通过，移除过期星号。3/15 仅描述名次，
+不是准入方式。Go 按同语言旧编译器回退通过。Java 由位集文件覆盖，
+时间 6/29、448 KB；教学与此前缓冲 Java 仍未通过其必需目标。
+符合要求的基础版直接复用，不创建相同副本。
 
 `1350_implementation_optimized.java`. Java 保留简单版本所述的算法和数据结构。固定字节缓冲区与 FastInput 替代 Scanner 及其正则表达式、区域设置处理。整数记号直接解析；需要字符串时仍进行 UTF-8 解码，十进制记号仍显式转换为数值。仅在需要前瞻时保存一个记号，输出算法不变。这样减少通用解析开销；表中列出算法工作量，输入扫描与字节数成正比，并使用有界输入缓冲区。
 
@@ -104,21 +112,33 @@ MAYBE
 
 ## 各语言说明
 
+设 T 为全部危险食材条目数，L≤40 为最长名字，I 为输入字节，B 为有界
+缓冲。简单实现均保存菜单和 K+1 个危险集合。C++ 有序集合时间为
+`O(I+NK log(N+1))`，名字长度有界。Go/Java/Rust/Python 哈希集合期望
+`O(I+NK)`，碰撞的保守最坏时间为 `O(I+N²K)`，不能无条件声称常数查询。
+
+集合空间为 `O((N+T)L+N+K+B)`；Python/Rust 还保存完整输入 I。Python
+临时差集的 O(N) 已计入；Java 保存 O(K) 输出。Java 位集状态为
+`O(PL+(K+1)W+K+B)`，W=ceil(P/64)、P≤N。开放寻址最坏可探测 O(P) 项，
+完整名字比较仍保证碰撞时正确。名字字节操作计入 I 或有界 L。
+
 以下说明针对基础实现。
 
 - 五种解答都统计 S 中属于和不属于 D 的食材数。
 
 ## 解答
 
+已按当前文档中的约束和检查规则，逐项对照 `1350_implementation_optimized.cpp` 重新验证 `1350_implementation_optimized.rs` 的既有定性批准。两份 Accepted 源码的哈希均未变，候选与参考均通过仓库当前测试。更新后的题意绑定保存在私有复核记录中。这是该源码的定性证据，不赋予数值名次，也不批准所有不同实现。
+
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1350_implementation.cpp](1350_implementation.cpp) | G++ 13.2 x64 | implementation | O(N·K·log N) | AC | 0.062 s | 1344 KB | 11285155 |
-| [1350_implementation.go](1350_implementation.go) | Go 1.14 x64 | implementation | O(N·K) | AC | 0.031 s | 2156 KB | 11285156 |
-| [1350_implementation.java](1350_implementation.java) \* | Java 1.8 | implementation | O(N·K) | AC | 0.140 s | 6524 KB | 11285160 |
-| [1350_implementation.py](1350_implementation.py) \* | Python 3.12 x64 | implementation | O(N·K) | AC | 0.078 s | 2240 KB | 11285157 |
-| [1350_implementation.rs](1350_implementation.rs) | Rust 1.75 x64 | implementation | O(N·K) | AC | 0.015 s | 1560 KB | 11285161 |
+| [1350_implementation.cpp](1350_implementation.cpp) | G++ 13.2 x64 | implementation | O(I+NK log(N+1)) | AC | 0.062 s | 1344 KB | 11285155 |
+| [1350_implementation.go](1350_implementation.go) | Go 1.14 x64 | implementation | Expected O(I+NK); worst O(I+N^2 K) | AC | 0.031 s | 2156 KB | 11285156 |
+| [1350_implementation.java](1350_implementation.java) \* | Java 1.8 | implementation | Expected O(I+NK); worst O(I+N^2 K) | AC | 0.140 s | 6524 KB | 11285160 |
+| [1350_implementation.py](1350_implementation.py) | Python 3.12 x64 | implementation | Expected O(I+NK); worst O(I+N^2 K) | AC | 0.078 s | 2240 KB | 11285157 |
+| [1350_implementation.rs](1350_implementation.rs) | Rust 1.75 x64 | implementation | Expected O(I+NK); worst O(I+N^2 K) | AC | 0.015 s | 1560 KB | 11285161 |
 
 ### 优化版本
 
@@ -130,4 +150,5 @@ MAYBE
 | [1350_bitmask_implementation.java](1350_bitmask_implementation.java) | Java 1.8 | bitmask, implementation | Expected O(I+KW+P) time; O(P+KW+K) space | AC | 0.109 s | 448 KB | 11326945 |
 | [1350_implementation_optimized.java](1350_implementation_optimized.java) \* | Java 1.8 | implementation | O(N·K) | AC | 0.125 s | 3484 KB | 11324808 |
 
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+\* 两个 Java 行未满足已知数值目标。Rust 无合格对手，数值比较未知。
+此前模型辅助批量批准绑定旧题意，恢复输入限制后须更新，不能自动沿用。
