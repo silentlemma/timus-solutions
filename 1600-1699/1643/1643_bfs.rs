@@ -66,8 +66,9 @@ fn main() {
     let fortress = marks[2];
     let first = bfs(&grid, &gates, marks[0], Some(fortress));
     let second = bfs(&grid, &gates, marks[1], Some(fortress));
-    let attack = bfs(&grid, &gates, fortress, None); // moves are symmetric: the way back
-                                                     // the earlier army waits at the meeting place, then both march together
+    // moves are symmetric: the way back
+    let attack = bfs(&grid, &gates, fortress, None);
+    // the earlier army waits at the meeting place, then both march together
     let mut best = INF;
     for r in 0..n {
         for c in 0..grid[r].len() {
