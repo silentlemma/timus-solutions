@@ -12,7 +12,7 @@ Una fórmula es una lista de secuencias separadas por `+`, cada una con un
 multiplicador opcional delante. Una secuencia es una serie de elementos,
 cada uno seguido opcionalmente de un multiplicador; un elemento es un
 símbolo químico (una mayúscula, quizá seguida de una minúscula) o una
-secuencia entre paréntesis. Para un lado izquierdo y hasta 10 lados
+secuencia entre paréntesis. Para un lado izquierdo y entre 1 y 10 lados
 derechos de a lo sumo 100 caracteres, hay que decir si cada elemento
 químico aparece el mismo número total de veces en ambos lados.
 
@@ -23,12 +23,22 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-El lado izquierdo, `N` y luego `N` lados derechos.
+Primera línea: fórmula izquierda no vacía de 1..100 caracteres,
+sin espacios. Segunda: entero N, 1<=N<=10. Siguen N líneas con
+una fórmula derecha no vacía de 1..100 caracteres, misma gramática
+y cotas de multiplicadores/recuentos.
 
 ## Salida
 
 Para cada lado derecho, `left==right` si los totales coinciden y
 `left!=right` si no, copiando ambas fórmulas tal cual.
+
+## Evaluación
+
+Comparar líneas, separando tokens dentro de cada una, como lines
+en tests.json. Cada línea reproduce izquierda y derecha correspondiente
+con == o != correcto; importa el orden. La salida requerida
+no contiene espacios.
 
 ## Ejemplos
 
@@ -37,27 +47,25 @@ Para cada lado derecho, `left==right` si los totales coinciden y
 Entrada:
 
 ```
-C2H5OH+3O2+3(SiO2)
-7
-2CO2+3H2O+3SiO2
-2C+6H+13O+3Si
-99C2H5OH+3SiO2
-3SiO4+C2H5OH
-C2H5OH+3O2+3(SiO2)+Ge
-3(Si(O)2)+2CO+3H2O+O2
-2CO+3H2O+3O2+3Si
+2Na(OH)2+CO2
+6
+Na2O6H4C
+2NaOH+CO2
+2(NaO2H2)+CO2
+Na2O6H4Co
+Na2O5H4C
+C+4H+6O+2Na
 ```
 
 Salida:
 
 ```
-C2H5OH+3O2+3(SiO2)==2CO2+3H2O+3SiO2
-C2H5OH+3O2+3(SiO2)==2C+6H+13O+3Si
-C2H5OH+3O2+3(SiO2)!=99C2H5OH+3SiO2
-C2H5OH+3O2+3(SiO2)==3SiO4+C2H5OH
-C2H5OH+3O2+3(SiO2)!=C2H5OH+3O2+3(SiO2)+Ge
-C2H5OH+3O2+3(SiO2)==3(Si(O)2)+2CO+3H2O+O2
-C2H5OH+3O2+3(SiO2)!=2CO+3H2O+3O2+3Si
+2Na(OH)2+CO2==Na2O6H4C
+2Na(OH)2+CO2!=2NaOH+CO2
+2Na(OH)2+CO2==2(NaO2H2)+CO2
+2Na(OH)2+CO2!=Na2O6H4Co
+2Na(OH)2+CO2!=Na2O5H4C
+2Na(OH)2+CO2==C+4H+6O+2Na
 ```
 
 ## Solución
@@ -72,8 +80,28 @@ contadores, uno por paréntesis abierto:
   y lo suma al contador de debajo;
 - un símbolo suma su multiplicador, 1 por defecto, al contador de arriba.
 
-El contador del fondo, por el número inicial, es la parte del término.
-`O(L)` por fórmula, aparte del trabajo con los contadores.
+El contador inferior por coeficiente inicial aporta el término.
+Sean L longitud, A símbolos distintos y D profundidad,
+A<=min(L,702), D<=49. Cada cierre transfiere hasta A entradas:
+O(LA) operaciones incluyendo suma de términos y comparación.
+Go/Java/Python simples usan O(LA) esperado con hash; C++/Rust
+ordenados O(LA log(A+1)). El recorrido lineal omitía transferencias.
+Puede suprimirse alfabeto fijo 702, pero aquí se explicita. Las
+entradas vivas de la pila son O(L): se cargan a ocurrencias leídas,
+con factor constante para copias temporales. Resultado/izquierda
+suman O(A); C++/Java/Python/Rust usan O(L+A) vivo. Go no limpia
+los slots retirados del arreglo base al acortar la pila; pueden
+retener hasta D mapas fusionados, cota O(DA+L+A) en esta versión. Entrada retenida
+Python/Rust añade I bytes; salida Java/Rust acumulada P caracteres.
+Todo el proceso paga además O(I+P) por entrada y fórmulas repetidas.
+
+Python inverso evita transferir mapas: diccionario y D factores
+padres, O(L) esperado y O(A+D+L) memoria incluyendo términos.
+Java/Rust inversos limpian y comparan U=26·27=702 contadores,
+tiempo O(L+U). Reservan 702 contadores y 50 padres incluso con
+fórmulas cortas; Java dos arreglos, Rust también búferes para
+100 caracteres y 10 lados derechos. Recuentos<=10000 caben en
+short/u16; factores positivos acotan aportes por el total final.
 
 Detalles a tener en cuenta:
 
@@ -94,7 +122,20 @@ derechos en total.
   Counter en Python, mapas ordenados en C++ y Rust, tablas hash en Go y
   Java.
 
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La
+caché ligada a fuentes confirma bases C++/Go/Python y Java/Python
+optimizados. Bajo 1024 KB solo tiempo; Go 1264 KB requiere ambas.
+Java base no cumple pero sigue didáctica sin estrella. Rust no
+tiene rivales de ninguna versión, puesto desconocido. Su revisión
+previa asistida por modelo con adjudicación manual de excepciones
+del lote es aparte del puesto, sin afirmar prueba independiente
+de cada fuente. Input/Checking completados cambian vínculo del
+enunciado: renovar en auditoría final. Todos los Accepted crudos
+y fuentes simples conservados.
+
 ## Soluciones optimizadas
+
+La aprobación cualitativa anterior de `1186_strings_optimized.rs` se ha revalidado individualmente frente a `1186_strings.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 Se lee cada término de derecha a izquierda para conocer el multiplicador del grupo antes de visitar sus elementos. Un código numérico identifica el contador de cada elemento.
 
@@ -114,18 +155,18 @@ Rust recorre la fórmula de derecha a izquierda para conocer el multiplicador de
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1186_strings.cpp](1186_strings.cpp) | G++ 13.2 x64 | strings | O(L) per formula | AC | 0.001 s | 392 KB | 11321888 |
-| [1186_strings.go](1186_strings.go) | Go 1.14 x64 | strings | O(L) per formula | AC | 0.015 s | 1264 KB | 11321889 |
-| [1186_strings.java](1186_strings.java) | Java 1.8 | strings | O(L) per formula | AC | 0.156 s | 4148 KB | 11322193 |
-| [1186_strings.py](1186_strings.py) | Python 3.12 x64 | strings | O(L) per formula | AC | 0.078 s | 532 KB | 11322194 |
-| [1186_strings.rs](1186_strings.rs) | Rust 1.75 x64 | strings | O(L) per formula | AC | 0.031 s | 248 KB | 11322195 |
+| [1186_strings.cpp](1186_strings.cpp) | G++ 13.2 x64 | strings | O(LA log(A+1)) per formula | AC | 0.001 s | 392 KB | 11321888 |
+| [1186_strings.go](1186_strings.go) | Go 1.14 x64 | strings | O(LA) expected per formula | AC | 0.015 s | 1264 KB | 11321889 |
+| [1186_strings.java](1186_strings.java) | Java 1.8 | strings | O(LA) expected per formula | AC | 0.156 s | 4148 KB | 11322193 |
+| [1186_strings.py](1186_strings.py) | Python 3.12 x64 | strings | O(LA) expected per formula | AC | 0.078 s | 532 KB | 11322194 |
+| [1186_strings.rs](1186_strings.rs) | Rust 1.75 x64 | strings | O(LA log(A+1)) per formula | AC | 0.031 s | 248 KB | 11322195 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1186_strings_optimized.java](1186_strings_optimized.java) | Java 1.8 | strings | O(L) per formula | AC | 0.093 s | 420 KB | 11317912 |
-| [1186_strings_optimized.py](1186_strings_optimized.py) | Python 3.12 x64 | strings | O(L) per formula | AC | 0.078 s | 588 KB | 11317903 |
-| [1186_strings_optimized.rs](1186_strings_optimized.rs) \* | Rust 1.75 x64 | strings | O(L) per formula | AC | 0.015 s | 52 KB | 11323410 |
+| [1186_strings_optimized.java](1186_strings_optimized.java) | Java 1.8 | strings | O(L+U) per formula | AC | 0.093 s | 420 KB | 11317912 |
+| [1186_strings_optimized.py](1186_strings_optimized.py) | Python 3.12 x64 | strings | O(L) expected per formula | AC | 0.078 s | 588 KB | 11317903 |
+| [1186_strings_optimized.rs](1186_strings_optimized.rs) \* | Rust 1.75 x64 | strings | O(L+U) per formula | AC | 0.015 s | 52 KB | 11323410 |
 
-\* Las versiones marcadas aún pueden mejorar su clasificación.
+\* Marca Rust histórica conservada con puesto desconocido; no demuestra fracaso. Revisión cualitativa y vínculo del enunciado son comprobaciones aparte.

@@ -10,7 +10,7 @@
 
 化学式是用 `+` 分隔的若干序列，每个序列前面可以有倍数。序列是一串元素，每个
 元素后面可以跟倍数；元素是一个化学符号（一个大写字母，后面可能跟一个小写字母）
-或者用圆括号括起来的序列。给定一个左边和至多 10 个右边（每个至多 100 个字符），
+或者用圆括号括起来的序列。给定一个左边和 1–10 个右边（每个至多 100 个字符），
 判断每种化学元素在两边出现的总次数是否都相同。
 
 显式倍数是至少为 2 的整数；省略的倍数为 1。
@@ -20,12 +20,20 @@
 
 ## 输入
 
-左边，`N`，然后是 `N` 个右边。
+首行无空格的非空左式，长度1..100。第二行整数 N，1<=N<=10。
+随后 N 行各一个非空右式，长1..100，同样遵循语法及倍数/
+原子总数限制。
 
 ## 输出
 
 对每个右边，总数相同输出 `left==right`，否则输出 `left!=right`，两个化学式
 都原样照抄。
+
+## 评测方式
+
+按 tests.json 的 lines 逐行比较，行内分词。每行必须原样
+复制左式及对应右式，含正确 == 或 !=，行序重要。要求的
+输出本身无空格。
 
 ## 样例
 
@@ -34,27 +42,25 @@
 输入：
 
 ```
-C2H5OH+3O2+3(SiO2)
-7
-2CO2+3H2O+3SiO2
-2C+6H+13O+3Si
-99C2H5OH+3SiO2
-3SiO4+C2H5OH
-C2H5OH+3O2+3(SiO2)+Ge
-3(Si(O)2)+2CO+3H2O+O2
-2CO+3H2O+3O2+3Si
+2Na(OH)2+CO2
+6
+Na2O6H4C
+2NaOH+CO2
+2(NaO2H2)+CO2
+Na2O6H4Co
+Na2O5H4C
+C+4H+6O+2Na
 ```
 
 输出：
 
 ```
-C2H5OH+3O2+3(SiO2)==2CO2+3H2O+3SiO2
-C2H5OH+3O2+3(SiO2)==2C+6H+13O+3Si
-C2H5OH+3O2+3(SiO2)!=99C2H5OH+3SiO2
-C2H5OH+3O2+3(SiO2)==3SiO4+C2H5OH
-C2H5OH+3O2+3(SiO2)!=C2H5OH+3O2+3(SiO2)+Ge
-C2H5OH+3O2+3(SiO2)==3(Si(O)2)+2CO+3H2O+O2
-C2H5OH+3O2+3(SiO2)!=2CO+3H2O+3O2+3Si
+2Na(OH)2+CO2==Na2O6H4C
+2Na(OH)2+CO2!=2NaOH+CO2
+2Na(OH)2+CO2==2(NaO2H2)+CO2
+2Na(OH)2+CO2!=Na2O6H4Co
+2Na(OH)2+CO2!=Na2O5H4C
+2Na(OH)2+CO2==C+4H+6O+2Na
 ```
 
 ## 解法
@@ -67,8 +73,24 @@ C2H5OH+3O2+3(SiO2)!=2CO+3H2O+3O2+3Si
 - `)` 弹出计数器，乘以括号后面的数，再加到下面的计数器上；
 - 化学符号把它的倍数（默认 1）加到栈顶计数器上。
 
-最底层的计数器乘以前面的数，就是这一项的贡献。每个化学式 `O(L)`，不计计数器上
-的操作。
+底部计数器乘项前系数即该项贡献。设式长L、不同元素数A、
+深度D，A<=min(L,702)、D<=49。每次闭括号转移至多A项，
+连同项合并与比较共O(LA)次映射操作。简单Go/Java/Python
+哈希期望O(LA)，C++/Rust有序映射O(LA log(A+1))。原先
+线性扫描估计隐藏了转移。固定702字母表可作常量，这里
+仍显式保留。整个栈存活项O(L)，每项可归于已读符号出现，
+临时副本只加常数倍；结果/左式计数另O(A)，C++/Java/Python/Rust解析器存活
+空间O(L+A)。Go缩短栈切片未清除底层数组已弹出槽，可保留
+至多D个合并映射；此实现上界O(DA+L+A)。Python/Rust保留输入另I字节，
+Java/Rust累积输出另P字符；全程再付O(I+P)输入/重复公式
+输出开销。
+
+逆序Python不转移组映射，一个字典加D个父倍数，期望时间
+O(L)，含项字符串空间O(A+D+L)。逆序Java/Rust会清零并
+比较全部U=26·27=702项，因此时间O(L+U)。即使短公式仍
+留702计数与50父槽，Java有两计数数组，Rust另留按100字符
+公式和10右式上限的输入/输出缓冲。计数<=10000适合short/
+u16；倍数全正，途中贡献不会超过完整元素总数。
 
 注意事项：
 
@@ -83,6 +105,14 @@ C2H5OH+3O2+3(SiO2)!=2CO+3H2O+3O2+3Si
 
 - 所有语言的解析方式相同，并比较各自的计数映射：Python 用 Counter，C++ 和
   Rust 用有序映射，Go 和 Java 用哈希表。
+
+采用统一[排名标准](../../RATING_CRITERIA.md)。源码绑定缓存
+确认C++/Go/Python基础及Java/Python优化。低于1024KB只
+比较时间，1264KB的Go需两项。Java基础未达标仍教学保留
+且不标星。Rust所有版本无对手，数值排名未知。已有模型
+辅助复核仅人工裁定批次异常，与名次分开，不声称各源码
+均有独立证明。补完Input/Checking改变条件绑定，最终审计
+需更新。原始Accepted编号/指标及简单源码保留。
 
 ## 优化解法
 
@@ -100,22 +130,24 @@ Rust 从右向左扫描公式，在统计组内原子前先读到组的倍数。
 
 ## 解答
 
+已按当前文档中的约束和检查规则，逐项对照 `1186_strings.cpp` 重新验证 `1186_strings_optimized.rs` 的既有定性批准。两份 Accepted 源码的哈希均未变，候选与参考均通过仓库当前测试。更新后的题意绑定保存在私有复核记录中。这是该源码的定性证据，不赋予数值名次，也不批准所有不同实现。
+
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1186_strings.cpp](1186_strings.cpp) | G++ 13.2 x64 | strings | O(L) per formula | AC | 0.001 s | 392 KB | 11321888 |
-| [1186_strings.go](1186_strings.go) | Go 1.14 x64 | strings | O(L) per formula | AC | 0.015 s | 1264 KB | 11321889 |
-| [1186_strings.java](1186_strings.java) | Java 1.8 | strings | O(L) per formula | AC | 0.156 s | 4148 KB | 11322193 |
-| [1186_strings.py](1186_strings.py) | Python 3.12 x64 | strings | O(L) per formula | AC | 0.078 s | 532 KB | 11322194 |
-| [1186_strings.rs](1186_strings.rs) | Rust 1.75 x64 | strings | O(L) per formula | AC | 0.031 s | 248 KB | 11322195 |
+| [1186_strings.cpp](1186_strings.cpp) | G++ 13.2 x64 | strings | O(LA log(A+1)) per formula | AC | 0.001 s | 392 KB | 11321888 |
+| [1186_strings.go](1186_strings.go) | Go 1.14 x64 | strings | O(LA) expected per formula | AC | 0.015 s | 1264 KB | 11321889 |
+| [1186_strings.java](1186_strings.java) | Java 1.8 | strings | O(LA) expected per formula | AC | 0.156 s | 4148 KB | 11322193 |
+| [1186_strings.py](1186_strings.py) | Python 3.12 x64 | strings | O(LA) expected per formula | AC | 0.078 s | 532 KB | 11322194 |
+| [1186_strings.rs](1186_strings.rs) | Rust 1.75 x64 | strings | O(LA log(A+1)) per formula | AC | 0.031 s | 248 KB | 11322195 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1186_strings_optimized.java](1186_strings_optimized.java) | Java 1.8 | strings | O(L) per formula | AC | 0.093 s | 420 KB | 11317912 |
-| [1186_strings_optimized.py](1186_strings_optimized.py) | Python 3.12 x64 | strings | O(L) per formula | AC | 0.078 s | 588 KB | 11317903 |
-| [1186_strings_optimized.rs](1186_strings_optimized.rs) \* | Rust 1.75 x64 | strings | O(L) per formula | AC | 0.015 s | 52 KB | 11323410 |
+| [1186_strings_optimized.java](1186_strings_optimized.java) | Java 1.8 | strings | O(L+U) per formula | AC | 0.093 s | 420 KB | 11317912 |
+| [1186_strings_optimized.py](1186_strings_optimized.py) | Python 3.12 x64 | strings | O(L) expected per formula | AC | 0.078 s | 588 KB | 11317903 |
+| [1186_strings_optimized.rs](1186_strings_optimized.rs) \* | Rust 1.75 x64 | strings | O(L+U) per formula | AC | 0.015 s | 52 KB | 11323410 |
 
-\* 带星号的版本仍有提升排名的空间。
+\* Accepted；因没有合格对手，数值排名仍未知。上文说明了针对具体源码的独立定性评估。

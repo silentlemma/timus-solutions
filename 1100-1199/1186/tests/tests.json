@@ -2,7 +2,7 @@
   "judging": "lines",
   "reference": "1186_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "seven right sides for one left side" },
+    { "name": "01", "example": true, "note": "own sodium-group example, six sides certified by expansion of constructed syntax trees" },
     { "name": "02", "note": "multipliers with zeros, before and after elements" },
     { "name": "03", "note": "brackets four levels deep" },
     { "name": "04", "note": "cobalt differs from separate carbon and oxygen atoms" },
