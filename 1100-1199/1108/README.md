@@ -80,18 +80,30 @@ the value the greedy argument gives.
 
 Compared with `1108_math.rs`: time 0.015 s → 0.015 s; memory 356 KB → 188 KB.
 
-Keep all five readable Sylvester-recurrence sources. Fast variants compute the same a[1]=2,a[k+1]=a[k]^2-a[k]+1 and avoid forming an unused term after the final output. Java uses base-10000 integer digits, symmetric schoolbook squaring into long accumulators, then subtracts the old value and adds one with exact carries. For N <= 18, a[18]<2^131072<10^40960, so 11000 chunks suffice; even the largest convolution coefficient fits long. Stream four-digit chunks instead of constructing a large decimal string. Python retains native big-integer arithmetic but recursively splits decimal output into at most 1000-digit conversions, below the normal conversion cap. A rational upper bound on log10(2), followed by an exact power-of-ten comparison, gives the output width without converting the full value. Each decimal is emitted exactly once. Conservative arithmetic/output bounds are O(D²) time and O(D) working digits. All 18 prefixes were independently verified. Python's one-tick time difference is not the admission basis; its own memory reduction exceeds 30%.
+Keep all five readable Sylvester-recurrence sources. Fast variants compute the same a[1]=2,a[k+1]=a[k]^2-a[k]+1 and avoid forming an unused term after the final output. Java uses base-10000 integer digits, symmetric schoolbook squaring into long accumulators, then subtracts the old value and adds one with exact carries. For N <= 18, a[18]<2^131072<10^40960, so 11000 chunks suffice; even the largest convolution coefficient fits long. Stream four-digit chunks instead of constructing a large decimal string. Python retains native big-integer arithmetic but recursively splits decimal output into at most 1000-digit conversions, below the normal conversion cap. A rational upper bound on log10(2), followed by an exact power-of-ten comparison, gives the output width without converting the full value. Each decimal is emitted exactly once. Conservative arithmetic/output bounds are O(D²) time and O(D) working digits. All 18 prefixes were independently verified. The time and memory changes below describe paired measurements; neither a tick difference nor a 30% gain is a separate admission rule.
 
 - `1108_math_optimized.java`: 0.125 s / 516 KB; base `1108_math.java`: 0.187 s / 6508 KB; relative change: time -33.2%, memory -92.1%.
 - `1108_math_optimized.py`: 0.015 s / 788 KB; base `1108_math.py`: 0.031 s / 1144 KB; relative change: time -51.6%, memory -31.1%.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
 
-`1108_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+The current cached, exact-source audit has eligible rivals and confirms
+optimized Java/Python/Rust by ordinary time rank. All three use less
+than 1024 KB, so their memory ranks are not required. Simple Go passes
+both metrics against its exact-compiler small-cohort reference; simple
+C++/Python/Rust also qualify on their own applicable metrics. Keep
+the distinct implementations and all original Accepted pairs.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
+ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
+reference when applicable, with time only below 1 MiB. A 30% gain and a
+separate first-place language target are not admission criteria. Keep
+meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 

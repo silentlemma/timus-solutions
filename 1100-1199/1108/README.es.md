@@ -81,18 +81,31 @@ todo `N` verificando con fracciones exactas que el resto es
 
 Frente a `1108_math.rs`: tiempo 0.015 s → 0.015 s; memoria 356 KB → 188 KB.
 
-Se conservan las cinco recurrencias Sylvester claras. Las rápidas calculan a[1]=2,a[k+1]=a[k]^2-a[k]+1 y no construyen un término tras la última salida. Java guarda dígitos int en base 10000, eleva simétricamente por multiplicación escolar en acumuladores long, resta el valor anterior y suma uno con acarreos exactos. Para N <= 18, a[18]<2^131072<10^40960. Por eso, 11000 bloques bastan y cada coeficiente cabe en long. Emite bloques de cuatro dígitos sin cadena gigante. Python mantiene enteros nativos, pero divide recursivamente la salida en conversiones de hasta 1000 dígitos, bajo el límite normal. Una cota racional de log10(2) y comparación exacta con potencia de diez dan el ancho. Cada dígito sale una vez. Cota conservadora O(D²) de tiempo y O(D) dígitos. Se verificaron los 18 prefijos. Un tick de tiempo Python no justifica admisión: su memoria baja más del 30%.
+Se conservan las cinco recurrencias Sylvester claras. Las rápidas calculan a[1]=2,a[k+1]=a[k]^2-a[k]+1 y no construyen un término tras la última salida. Java guarda dígitos int en base 10000, eleva simétricamente por multiplicación escolar en acumuladores long, resta el valor anterior y suma uno con acarreos exactos. Para N <= 18, a[18]<2^131072<10^40960. Por eso, 11000 bloques bastan y cada coeficiente cabe en long. Emite bloques de cuatro dígitos sin cadena gigante. Python mantiene enteros nativos, pero divide recursivamente la salida en conversiones de hasta 1000 dígitos, bajo el límite normal. Una cota racional de log10(2) y comparación exacta con potencia de diez dan el ancho. Cada dígito sale una vez. Cota conservadora O(D²) de tiempo y O(D) dígitos. Se verificaron los 18 prefijos. Los cambios siguientes describen mediciones emparejadas; ni un tick de diferencia ni una mejora del 30% son reglas independientes de admisión.
 
 - `1108_math_optimized.java`: 0.125 s / 516 KB; base `1108_math.java`: 0.187 s / 6508 KB; cambio respecto a la base: tiempo -33.2%, memoria -92.1%.
 - `1108_math_optimized.py`: 0.015 s / 788 KB; base `1108_math.py`: 0.031 s / 1144 KB; cambio respecto a la base: tiempo -51.6%, memoria -31.1%.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las notas del 18 de noviembre de 2026 son una instantánea histórica.
+Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
+nuestros tiempos menores solo se elevan para comparar. Se conservan
+pares Accepted originales y se usa la política común actual.
 
-`1108_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+La caché actual ligada al fuente exacto tiene rivales elegibles y
+confirma Java/Python/Rust optimizados por puesto temporal ordinario.
+Los tres usan menos de 1024 KB, por lo que no requieren puesto de
+memoria. Go simple cumple ambas métricas frente a su referencia pequeña
+del compilador exacto; C++/Python/Rust simples también cumplen sus
+métricas aplicables. Se conservan implementaciones distintas y todos
+los pares Accepted originales.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
+puestos top diez/top 15% o referencia pequeña del compilador exacto
+cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
+aparte de primer puesto no da admisión. Se conservan bases significativas
+sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 
