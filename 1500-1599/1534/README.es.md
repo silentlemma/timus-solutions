@@ -23,6 +23,10 @@ K, L y N en una línea.
 
 El mayor y el menor número de puntos.
 
+## Evaluación
+
+Las pruebas comparan todo el texto quitando solo blancos finales. Emita máximo y luego mínimo, dos enteros en una línea separados por un espacio. Blancos iniciales, espaciado interno y tokens adicionales son significativos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -30,13 +34,13 @@ El mayor y el menor número de puntos.
 Entrada:
 
 ```
-3 2 2
+2 2 4
 ```
 
 Salida:
 
 ```
-4 3
+7 4
 ```
 
 ### Ejemplo 2
@@ -44,13 +48,13 @@ Salida:
 Entrada:
 
 ```
-3 1 2
+4 1 3
 ```
 
 Salida:
 
 ```
-6 3
+9 4
 ```
 
 ### Ejemplo 3
@@ -58,13 +62,13 @@ Salida:
 Entrada:
 
 ```
-3 0 4
+4 0 5
 ```
 
 Salida:
 
 ```
-10 6
+13 7
 ```
 
 ### Ejemplo 4
@@ -72,13 +76,13 @@ Salida:
 Entrada:
 
 ```
-3 0 1
+0 2 1
 ```
 
 Salida:
 
 ```
-3 3
+0 0
 ```
 
 ## Solución
@@ -121,13 +125,19 @@ Java lee los tres enteros en un búfer de tamaño fijo y aplica las mismas fórm
 
 Rust calcula directamente los límites de puntuación y escribe ambos enteros en un búfer fijo. Rust 1.75 x64, envío 11323307. Tiempo 0,031 → 0,046 s, memoria 216 → 48 KB.
 
-Python calcula directamente las puntuaciones mínima y máxima. Si ambos equipos marcaron, también considera reservar un partido para el resultado opuesto. Python 3.12 x64, envío 11320787. Tiempo 0,093 → 0,093 s, memoria 488 → 484 KB.
+Python evalúa las mismas fórmulas. El sencillo actual tiene Accepted exacto CPython3.12#11322274con0.109s/456KB; el optimizado distinto#11320787con0.093s/484KB. La comparación emparejada registra menor tiempo y28KBmás memoria, no una base actual de488KB. Ambas fuentes siguen iguales.
 
 **Envíos de las versiones sencillas en Timus**
 
 G++ 13.2 x64 №11321851 · Go 1.14 x64 №11322271 · Java 1.8 №11322272 · Python 3.12 x64 №11322274 · Rust 1.75 x64 №11322276.
 
 Go lee los tres enteros en un búfer fijo y escribe ambos totales en una sola llamada. Go 1.14 x64, envío 11322414. Tiempo 0,031 → 0,046 s, memoria 1152 → 796 KB.
+
+## Notas por lenguaje
+
+Todos evalúan un número constante de casos de puntos. La aritmética nativa usa64bits:3Npuede alcanzar tres mil millones; los enteros Python están acotados por las condiciones. Los docentes usan I/O estándar y los distintos Java/Go/Rust reducen costes con búferes acotados, sin cambiar casos factibles de victorias/derrotas. Trabajo y estado numéricoO(1)para tres enteros acotados; bytes de texto/tokens retenidos se cuentan aparte.
+
+C++yPython sencillos ya cubren sus posiciones; Java usa el optimizado. Rust recurre a versiones antiguas de su familia y cumple numéricamente. Go sin rivales tiene aprobación cualitativa ligada al sencillo, sin inventar puesto; el Go optimizado conserva marca numérica pendiente. Cada par de la tabla pertenece a su propio Accepted exacto. Una diferencia de un tick no demuestra por sí sola aceleración computacional.
 
 ## Soluciones
 
