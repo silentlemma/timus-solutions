@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 )
 
 func safeRemovals(values []int, budget int64) (int, int) {
@@ -33,14 +34,20 @@ func safeRemovals(values []int, budget int64) (int, int) {
 	return removed, spells
 }
 
+func number(in *bufio.Reader) int {
+	var token string
+	fmt.Fscan(in, &token)
+	value, _ := strconv.Atoi(token)
+	return value
+}
+
 func main() {
 	in := bufio.NewReader(os.Stdin)
-	var count int
-	var budget int64
-	fmt.Fscan(in, &count, &budget)
+	count := number(in)
+	budget := int64(number(in))
 	values := make([]int, count)
 	for index := range values {
-		fmt.Fscan(in, &values[index])
+		values[index] = number(in)
 	}
 	removed, spells := safeRemovals(values, budget)
 	fmt.Println(removed, spells)

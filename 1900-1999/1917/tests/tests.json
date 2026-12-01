@@ -4,7 +4,7 @@
   "cases": [
     {
       "name": "01",
-      "note": "statement example",
+      "note": "own five removable coins in two batches; duplicate9group blocks progress while previous batch remains valid",
       "example": true
     },
     {
@@ -142,6 +142,10 @@
       "name": "budget_one",
       "generator": "1933 16",
       "note": "safe annihilation boundary: budget_one"
+    },
+    {
+      "name": "16",
+      "note": "decimal leading zeros include9 and budget12;countstraddles4096-byteJavainputboundary"
     }
   ]
 }
