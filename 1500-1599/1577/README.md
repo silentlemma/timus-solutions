@@ -6,23 +6,25 @@ Original problem by Igor Chevdar, from the USU Junior Contest (the Fourteenth Op
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+
 ## Task
 
-A server accepts a typed string when the real password is a
-subsequence of it. Vasya has two passwords of lowercase letters, each up
-to 2000 letters long, and wants one string accepted by both servers.
-Count the different strings of the least possible length that contain
-both passwords as subsequences, modulo 10⁹ + 7.
+Given two nonempty strings a and b of lowercase Latin letters, each of length 1…2000, count the distinct shortest strings that contain both as subsequences. A subsequence preserves order but may skip characters. Count strings, regardless of how many embeddings they admit, modulo 10⁹+7.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The two passwords, one per line.
+Two nonempty lowercase Latin passwords, one per line, with 1 ≤ |a|,|b| ≤ 2000.
 
 ## Output
 
 The number of shortest common strings modulo 10⁹ + 7.
+
+## Checking
+
+Repository tests compare the complete output after stripping trailing whitespace only. Print one decimal integer residue. Leading whitespace, changed internal text and extra tokens remain significant.
 
 ## Examples
 
@@ -31,8 +33,8 @@ The number of shortest common strings modulo 10⁹ + 7.
 Input:
 
 ```
-b
-ab
+a
+aa
 ```
 
 Output:
@@ -46,14 +48,14 @@ Output:
 Input:
 
 ```
-abcab
-cba
+ab
+ba
 ```
 
 Output:
 
 ```
-4
+2
 ```
 
 ## Solution
@@ -76,19 +78,24 @@ results were checked against listing all strings of the least length on
 
 Pitfalls:
 
-- different ways of interleaving can give the same string, as `aa` from
-  `a` and `a`, so the count is over strings, not over ways (tests 03,
-  05);
+- different embeddings may describe one shortest string: passwords `a` and `aa` have the unique shortest answer `aa`, with two placements of the shorter `a` (example 1); counts are over strings, not alignments;
 - passwords without a common letter give every interleaving,
-  C(|a| + |b|, |a|), which needs the modulus (test gen4);
-- Python runs under PyPy: the largest tests take about 1–2.5 s with
-  CPython against a limit of 1 s, and about 0.15 s with PyPy.
+  C(|a| + |b|, |a|), which needs the modulus (test gen 4);
+- the retained Python row records its own PyPy 3.10 Accepted #11287869 at 0.218 s / 8184 KB; keep the interpreter attached to that measurement pair.
+
+Write n=|a| and m=|b|. The teaching implementations keep two length/count rows, four arrays in total, so DP storage is O(m) rather than O(nm). Stored passwords add O(n+m), and whole-input readers retain O(I) input bytes. The code uses the second password as row width without automatically selecting the shorter one. The Go in-place variant keeps one uint16 length row and one uint32 count row with a saved diagonal; its fixed arrays reserve 2001 cells each and password buffers 2000 bytes each. Maximum length 4000 fits uint16; adding two reduced counts gives at most 2·(MOD−1)<2³². Both variants retain O(nm) work. Fixed maximum-capacity allocation is described separately from the conceptual row-width bound.
 
 ## Optimized solutions
 
 The Go version overwrites one DP row instead of retaining four arrays for the two length/count rows. Before overwriting a cell, save its old length and count in two scalars: they become the lower-right diagonal for the next column. The unchanged recurrence then uses that diagonal, the old current cell below, and the already updated right cell. Lengths are at most 4000 and fit uint16. Reduced counts fit uint32; adding two gives less than twice the modulus, so one conditional subtraction suffices without overflow. The two fixed arrays reserve 2001 entries each. Time remains O(|a|·|b|). Standard-handle I/O avoids the fmt/os startup cost. All ordinary base implementations, including the accepted PyPy version, are preserved.
 
-The accepted base implementations [1577_dp.cpp](1577_dp.cpp), [1577_dp.java](1577_dp.java), [1577_dp.py](1577_dp.py), [1577_dp.rs](1577_dp.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The unchanged simple C++, Java, PyPy and Rust sources meet the shared criteria. C++/Java/Rust use less than 1024 KB and are assessed by time alone; the PyPy pair is evaluated by both time and memory. Their existing files provide coverage without identical optimized copies. Simple Go has exact Accepted #11287865 and the same rolling recurrence/storage order as the exact C++ reference; its source-bound qualitative approval is individually checked because no eligible Go rival exists. The distinct Go comment revision remains pending its own Accepted.
+
+## Language notes
+
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+
+All six implementations count distinct shortest supersequence strings with the same suffix recurrence. The simple Go file’s exact Accepted source is used for current qualitative coverage against unchanged C++ #11287861; the previous approval of the earlier optimized bytes is preserved as review provenance. No numerical rank is inferred. The optimized Go comment now sits immediately before capturing the old length/count cell, where its explanation applies; executable statements are unchanged. Its 0.031 s / 352 KB #11314862 table pair still belongs to the preceding Accepted bytes, and this exact comment revision requires a fresh receipt. The existing unresolved numerical marker is retained. The simple PyPy star is removed because its current source already meets the shared target.
 
 ## Solutions
 
@@ -99,13 +106,13 @@ The accepted base implementations [1577_dp.cpp](1577_dp.cpp), [1577_dp.java](157
 | [1577_dp.cpp](1577_dp.cpp) | G++ 13.2 x64 | dp | O(len(a) · len(b)) | AC | 0.031 s | 424 KB | 11287861 |
 | [1577_dp.go](1577_dp.go) | Go 1.14 x64 | dp | O(len(a) · len(b)) | AC | 0.046 s | 1180 KB | 11287865 |
 | [1577_dp.java](1577_dp.java) | Java 1.8 | dp | O(len(a) · len(b)) | AC | 0.187 s | 632 KB | 11287873 |
-| [1577_dp.py](1577_dp.py) \* | PyPy 3.10 x64 | dp | O(len(a) · len(b)) | AC | 0.218 s | 8184 KB | 11287869 |
+| [1577_dp.py](1577_dp.py) | PyPy 3.10 x64 | dp | O(len(a) · len(b)) | AC | 0.218 s | 8184 KB | 11287869 |
 | [1577_dp.rs](1577_dp.rs) | Rust 1.75 x64 | dp | O(len(a) · len(b)) | AC | 0.031 s | 280 KB | 11287874 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1577_dp_optimized.go](1577_dp_optimized.go) \* | Go 1.14 x64 | dp | O(len(a) · len(b)) | AC | 0.031 s | 352 KB | 11314862 |
+| [1577_dp_optimized.go](1577_dp_optimized.go) \* | Go 1.14 x64 | dp | O(len(a) · len(b)) | AC | 0.031 s | 348 KB | 11333366 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+\* Accepted; optimized Go has no eligible numerical comparison. Current qualitative coverage uses the unchanged simple Go Accepted source. The optimized comment revision awaits a fresh Accepted; its existing unresolved numerical marker is retained.

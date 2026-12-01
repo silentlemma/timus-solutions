@@ -97,6 +97,7 @@ func main() {
 		diagonalLength, diagonalCount := length[m], count[m]
 		length[m], count[m] = uint16(n-i), 1
 		for j := m - 1; j >= 0; j-- {
+			// Save the old cell before overwrite: it is the next cell's lower-right diagonal.
 			belowLength, belowCount := length[j], count[j]
 			if a[i] == b[j] {
 				length[j], count[j] = diagonalLength+1, diagonalCount
@@ -111,7 +112,6 @@ func main() {
 				}
 				length[j], count[j] = belowLength+1, ways
 			}
-			// Save the old cell before overwrite: it is the next cell's lower-right diagonal.
 			diagonalLength, diagonalCount = belowLength, belowCount
 		}
 	}
