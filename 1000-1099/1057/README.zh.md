@@ -88,6 +88,10 @@
 
 Rust 扫描 B 进制数位，并用预先计算的杨辉三角统计剩余选择。 Rust 1.75 x64（提交 11323261）的运行时间从 0.015 秒变为 0.015 秒，内存从 236 KB 变为 44 KB。
 
+优化 Rust 计算 count_at_most(Y) 和 count_at_most(X−1)。较大的端点 Y
+限制两次数位扫描，所以算法工作量为 O(1+log_B Y)，包括单数位边界。
+帕斯卡表按题目限制固定并在编译时计算；输入解析另扫描读入字节。
+
 PyPy 版按底数的幂从大到小扫描上界，需要时才计算二项式系数，无需保存各位数字。 提交 11323987 用时 0.125 秒、占用 268 KB，简单版则为 0.078 秒和 500 KB。
 
 Python 从高位向低位扫描上界，按需计算二项式系数。遇到大于一的数字时结束扫描，因为剩余的零一组合都小于上界。
@@ -116,7 +120,7 @@ Java 直接从输入流读取四个整数，按底数的幂从大到小扫描上
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1057_combinatorics_optimized.rs](1057_combinatorics_optimized.rs) | Rust 1.75 x64 | combinatorics | O(log_B X) | AC | 0.015 s | 44 KB | 11323261 |
+| [1057_combinatorics_optimized.rs](1057_combinatorics_optimized.rs) | Rust 1.75 x64 | combinatorics | O(1 + log_B Y) | AC | 0.015 s | 44 KB | 11323261 |
 | [1057_combinatorics_optimized.py](1057_combinatorics_optimized.py) | PyPy 3.10 x64 | combinatorics | O((log Y)²) | AC | 0.125 s | 268 KB | 11323987 |
 | [1057_combinatorics_optimized.go](1057_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(log Y) | AC | 0.015 s | 276 KB | 11322843 |
 | [1057_combinatorics_optimized.java](1057_combinatorics_optimized.java) | Java 1.8 | combinatorics | O((log Y)²) | AC | 0.093 s | 384 KB | 11323981 |
