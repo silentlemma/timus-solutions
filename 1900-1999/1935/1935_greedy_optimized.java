@@ -13,6 +13,7 @@ public class Main {
         return buffer[position++] & BYTE_MASK;
     }
 
+    // Parse positive decimal tokens in a fixed buffer instead of constructing a Scanner.
     static int nextInt() throws java.io.IOException {
         int c = read();
         while (c >= 0 && c <= ' ')
@@ -36,6 +37,7 @@ public class Main {
         output(total + largest);
     }
     static final int OUTPUT_DIGITS = 20, DECIMAL = 10;
+    // Write digits and the newline directly, avoiding general integer-to-string formatting.
     static void output(long value) {
         byte[] answer = new byte[OUTPUT_DIGITS + 1];
         int at = answer.length;

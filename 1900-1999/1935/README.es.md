@@ -64,11 +64,11 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1935_greedy_optimized.java`. Mantiene suma más máximo en una pasada y lector de 512 bytes. Solo serializa el resultado no negativo directamente en 21 bytes de cifras/salto, sin formato general de enteros. O(N) tiempo y espacio auxiliar fijo; no mezclar tiempo nuevo con memoria del registro anterior. Conserva enseñanza.
+`1935_greedy_optimized.java` conserva la fórmula de suma más máximo, pero sustituye el Scanner de la versión sencilla por un lector decimal propio con búfer recargable de 512 bytes. También escribe el resultado no negativo directamente en un arreglo de 21 bytes para cifras y salto de línea, evitando el formato general de enteros. Cambian tanto la entrada como la salida respecto a Java sencillo, no solo la salida. El tiempo es O(L + n), con búferes auxiliares fijos. Como n y cada requisito son como máximo 100, la respuesta no supera 10100, cabe en int y queda muy por debajo de la capacidad de salida. Dos comentarios breves en el fuente explican estas decisiones de entrada y salida.
 
-Accepted exacto Java 1.8 #11327748: 0.093 s / 344 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 5/171, memoria 4/171. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11302269 era 0.109 s / 340 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+El código Java actual exacto tiene Accepted #11334109: 0.078 s / 356 KB y cumple por tiempo, al usar menos de 1024KB. #11327748 (0.093 s / 344KB) y #11302269 (0.109 s / 340KB) siguen siendo pares históricos de revisiones anteriores. Se conserva la base con Scanner.
 
-- `1935_greedy_optimized.java`: 0.093 s / 344 KB; base didáctica conservada `1935_greedy.java`: 0.109 s / 1720 KB.
+Accepted del código actual exacto #11334109: 0.078 s / 356 KB. Cumple la política común; con memoria menor de 1024KB solo se compara tiempo. Se conserva la base didáctica.
 
 La solución optimizada en C++ lee con `scanf` en lugar de `iostream` y
 calcula la suma y el máximo mientras lee, sin guardar los requisitos:
@@ -76,7 +76,7 @@ calcula la suma y el máximo mientras lee, sin guardar los requisitos:
 
 ## Notas por lenguaje
 
-Ningún lenguaje necesita nada especial.
+La fórmula requiere O(n) tiempo y O(1) estado para suma y máximo, sin ordenar realmente. Los programas sencillos de C++ y Go conservan n requisitos y usan O(n) espacio auxiliar. Ambas versiones de Python conservan la entrada completa, una lista de enteros y una copia parcial de los requisitos; Rust sencillo conserva la String de entrada y un vector. Su espacio es O(L + n), donde L cuenta los bytes de entrada. Con números de una a tres cifras y espacios habituales, L = O(n). Java sencillo acumula al leer, sin un arreglo de requisitos: O(1) estado del algoritmo más el búfer de entrada y tokens de Scanner. Contando la lectura, el tiempo es O(L + n). Los C++ y Java optimizados leen en flujo con búferes fijos y O(1) espacio auxiliar.
 
 Conservar el algoritmo sencillo de suma más máximo y la entrada con búfer. Vaciar la salida antes de terminar directamente con os._exit(0), omitiendo la limpieza del intérprete. El envío aceptado 11324646 tardó 0.140 s y usó 200 KB. La versión sencilla tardó 0.078 s y usó 332 KB. El tiempo registrado es mayor que el de la versión sencilla.
 
@@ -97,7 +97,7 @@ Conservar el algoritmo sencillo de suma más máximo y la entrada con búfer. Va
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1935_greedy_optimized.cpp](1935_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.015 s | 124 KB | 11303651 |
-| [1935_greedy_optimized.java](1935_greedy_optimized.java) | Java 1.8 | greedy | O(N) time; fixed buffers | AC | 0.093 s | 344 KB | 11327748 |
+| [1935_greedy_optimized.java](1935_greedy_optimized.java) | Java 1.8 | greedy | O(N) time; fixed buffers | AC | 0.078 s | 356 KB | 11334109 |
 | [1935_greedy_optimized.py](1935_greedy_optimized.py) \* | PyPy 3.10 x64 | greedy | O(n) | AC | 0.140 s | 200 KB | 11324646 |
 
 \* Las soluciones marcadas aún pueden mejorar en la clasificación objetivo.
