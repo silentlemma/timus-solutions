@@ -16,11 +16,11 @@ Límite de tiempo: 0.5 segundos. Límite de memoria: 16 MB.
 
 ## Entrada
 
-`N` y `K`, cada uno en su propia línea.
+`N` y `K` en notación decimal, cada uno en su propia línea.
 
 ## Salida
 
-La cantidad completa.
+La cantidad completa en notación decimal, sin tomar módulo.
 
 ## Evaluación
 

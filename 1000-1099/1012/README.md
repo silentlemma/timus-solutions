@@ -15,11 +15,11 @@ Time limit: 0.5 seconds. Memory limit: 16 MB.
 
 ## Input
 
-`N` and `K`, each on its own line.
+`N` and `K` in decimal notation, each on its own line.
 
 ## Output
 
-The count, in full.
+The full count in decimal notation, without taking a modulus.
 
 ## Checking
 
