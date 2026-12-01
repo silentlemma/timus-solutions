@@ -60,6 +60,8 @@ def main():
     elif mode == 4 and roads:
         p, q, _ = rng.choice(roads)
         roads.append((q, p, rng.randint(1, LONGEST)))
+    if not roads:
+        raise ValueError("A valid road map must contain at least one road.")
     rng.shuffle(roads)
     s = min(2 * 10**6, max(1, best + offset))
     lines = ["%d %d %d" % (m, len(roads), s)] + ["%d %d %d" % r for r in roads]
