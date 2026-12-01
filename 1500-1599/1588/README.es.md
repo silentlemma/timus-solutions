@@ -24,6 +24,10 @@ n y luego las coordenadas de cada ciudad.
 
 La longitud total, redondeada.
 
+## Evaluación
+
+Las pruebas comparan toda la salida quitando solo blancos finales. Emita un entero decimal, la longitud total redondeada al entero más cercano. Blancos iniciales, texto interno alterado y tokens extra siguen significativos. Sume carreteras completas antes de redondear; ciudades colineales definen una sola carretera entre extremos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -33,15 +37,15 @@ Entrada:
 ```
 4
 0 0
-0 100
-100 0
-50 50
+3 0
+6 0
+3 4
 ```
 
 Salida:
 
 ```
-412
+20
 ```
 
 ## Solución
@@ -54,27 +58,33 @@ cuando no hay ninguna ciudad en la dirección opuesta, y entonces la
 carretera mide g·|(dx/g, dy/g)| para la ciudad más lejana en esa
 dirección. Al sumar sobre todas las ciudades cada carretera aparece dos
 veces, una desde cada extremo, así que la suma se divide entre dos. Con
-las direcciones en una tabla hash el trabajo esperado es `O(n²)`; C++
-usa un mapa ordenado y Java ordena, lo que da `O(n² log n)`.
+las direcciones en una tabla hash el trabajo esperado es `O(n²)`; C++ usa un mapa ordenado con trabajo `O(n² log n)`; Java ordena direcciones por ancla, con las condiciones indicadas abajo.
 
 Los resultados se contrastaron con agrupar explícitamente las ciudades
 de la recta de cada par.
 
 Detalles a tener en cuenta:
 
-- una recta con tres o más ciudades es una sola carretera, no una por
-  par: en el ejemplo la diagonal por (50, 50) cuenta una vez;
+- tres o más ciudades colineales forman una carretera, no una por par: en ejemplo 1 las horizontales (0,0), (3,0), (6,0) forman una de longitud 6;
 - las direcciones deben reducirse por el mcd, o ciudades de una misma
   recta a distinto número de pasos parecen carreteras distintas;
 - la suma se divide entre dos antes de redondear.
 - las ciudades en varias rectas que pasan por un punto también crean
   carreteras entre esas rectas; hay que contarlas (prueba generada `gen3`).
 
+Cada ancla guarda como máximo n−1 direcciones, que se descartan/reutilizan: puntos/direcciones ocupan O(n), no O(n²). Python y ambos Rust conservan además O(I) entrada, total O(n+I); otros leen tokens acotados en flujo. Para V=10000 fijo, gcd está acotado; explicitar V añade O(n² log V). Go/Python/Rust sencillos y Go optimizado usan hash: esperado O(n²), peor caso conservador O(n³) por colisiones. C++ ordenado cuesta O(n² log n); Rust optimizado ordena direcciones en O(n² log n). Java ordena long por ancla: usual O(n² log n), cota peor conservadora O(n³) para quicksort Java 8. La [documentación Arrays Java 8](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-long:A-int-int-) describe dual-pivot quicksort, sin promesa universal de peor caso n log n. La tabla explicita estas condiciones.
+
 ## Soluciones optimizadas
 
 Se ordenan las ciudades lexicográficamente y cada carretera se cuenta solo desde su primera ciudad. Desde una ciudad, ambos sentidos de una dirección reducida comparten clave. Si el grupo contiene una ciudad anterior, se omite. En caso contrario la ciudad más lejana determina la longitud. Go reutiliza una tabla hash y Rust un vector que ordena. Ambas versiones usan suma compensada antes de redondear el total.
 
-Las implementaciones base aceptadas [1588_geometry.cpp](1588_geometry.cpp), [1588_geometry.java](1588_geometry.java), [1588_geometry.py](1588_geometry.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La cobertura exacta reutiliza C++, Java, Python y Rust sencillos, más Go optimizado distinto. C++/Python/Rust y Go optimizado usan menos de 1024 KB y solo comparan tiempo; Java con 1344 KB cumple ambas métricas. Python pasa referencia dispersa del compilador exacto, sin afirmar vía de ranking completo. No hacen falta copias idénticas. Se quitan estrellas obsoletas Java/Python y se conservan archivos sencillos y optimizados distintos.
+
+## Notas por lenguaje
+
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+
+Go cambia asignaciones/gestión hash por ancla y cuenta una vez cada carretera con suma compensada: #11310418 da 0.046 s / 1020 KB frente al sencillo #11287972 con 0.046 s / 6288 KB (5268 KB menos, tiempo observado igual). Rust cambia hash por vector reutilizable ordenado y suma compensada: #11310417 es 0.015 s / 236 KB frente a #11287980 con 0.031 s / 452 KB (216 KB menos y un tick mostrado menor). Son pares observados fuente/ejecución, no razones de velocidad garantizadas; se conservan bases.
 
 ## Soluciones
 
@@ -83,16 +93,14 @@ Las implementaciones base aceptadas [1588_geometry.cpp](1588_geometry.cpp), [158
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1588_geometry.cpp](1588_geometry.cpp) | G++ 13.2 x64 | geometry | O(n² log n) | AC | 0.031 s | 240 KB | 11287971 |
-| [1588_geometry.go](1588_geometry.go) | Go 1.14 x64 | geometry | O(n² log n) | AC | 0.046 s | 6288 KB | 11287972 |
-| [1588_geometry.java](1588_geometry.java) \* | Java 1.8 | geometry | O(n² log n) | AC | 0.171 s | 1344 KB | 11287979 |
-| [1588_geometry.py](1588_geometry.py) \* | Python 3.12 x64 | geometry | O(n² log n) | AC | 0.187 s | 572 KB | 11287976 |
-| [1588_geometry.rs](1588_geometry.rs) | Rust 1.75 x64 | geometry | O(n² log n) | AC | 0.031 s | 452 KB | 11287980 |
+| [1588_geometry.go](1588_geometry.go) | Go 1.14 x64 | geometry | O(n²) expected; O(n³) worst | AC | 0.046 s | 6288 KB | 11287972 |
+| [1588_geometry.java](1588_geometry.java) | Java 1.8 | geometry | O(n² log n) usual; O(n³) worst | AC | 0.171 s | 1344 KB | 11287979 |
+| [1588_geometry.py](1588_geometry.py) | Python 3.12 x64 | geometry | O(n²) expected; O(n³) worst | AC | 0.187 s | 572 KB | 11287976 |
+| [1588_geometry.rs](1588_geometry.rs) | Rust 1.75 x64 | geometry | O(n²) expected; O(n³) worst | AC | 0.031 s | 452 KB | 11287980 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1588_geometry_optimized.go](1588_geometry_optimized.go) | Go 1.14 x64 | geometry | O(n²) expected | AC | 0.046 s | 1020 KB | 11310418 |
+| [1588_geometry_optimized.go](1588_geometry_optimized.go) | Go 1.14 x64 | geometry | O(n²) expected; O(n³) worst | AC | 0.046 s | 1020 KB | 11310418 |
 | [1588_geometry_optimized.rs](1588_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n² log n) | AC | 0.015 s | 236 KB | 11310417 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
