@@ -23,6 +23,12 @@ La línea.
 
 La subcadena palíndroma más larga.
 
+## Comprobación
+
+Comparación por tokens (`judging: tokens` en `tests/tests.json`). Deben coincidir
+las letras y el caso del palíndromo máximo más a la izquierda; los espacios
+alrededor no importan. Una respuesta vacía no contiene tokens.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -30,13 +36,13 @@ La subcadena palíndroma más larga.
 Entrada:
 
 ```
-Kazak
+Xnoonxabbay
 ```
 
 Salida:
 
 ```
-aza
+noon
 ```
 
 ## Solución
@@ -51,6 +57,18 @@ ganan.
 El mejor palíndromo es el más largo y, entre iguales, el de menor
 inicio. `O(n²)` en el peor caso (una línea de una sola letra), solo
 unas 500 000 comparaciones para n = 1000.
+
+La expansión por centros usa `O(1)` índices después de leer el texto.
+Todas las bases guardan el texto: espacio auxiliar `O(n+B)` con
+búferes acotados B y posible copia de respuesta. C++, Java y Python
+pueden copiar la subcadena; Go y Rust pueden referirse al texto existente.
+Rust rápido aún lee toda la entrada en un Vec de bytes, también
+`O(n+B)`, no almacenamiento total constante. C++ rápido tiene array
+fijo W=1000; Java rápido W+1 bytes y lector1024: espacio real
+`O(W+B)`, o `O(n+B)` si la capacidad escala con la entrada. Python
+voraz guarda entrada, cortes candidatos y copias invertidas: pico
+`O(n+B)`, aunque los índices sean constantes. Comparar cortes puede
+costar `O(n)` por posición, dando tiempo peor `O(n²)`.
 
 El algoritmo de Manacher lo haría en `O(n)`, pero con este tamaño no
 hace falta.
@@ -67,8 +85,10 @@ Detalles a tener en cuenta:
 - los palíndromos de longitud par necesitan sus propios centros
   (pruebas 05 y 08).
 
-Las respuestas se compararon con revisar todas las subcadenas en 300
-líneas aleatorias.
+DP independiente por intervalos verifica cada respuesta fija/generada,
+incluido caso exacto y desempate izquierdo. Se contrasta por enumeración
+directa en cadenas pequeñas exhaustivas y 300 aleatorias con semilla fija;
+ambos main Python reales también se ejecutan en el host.
 
 ## Soluciones optimizadas
 

@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1297_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "case matters: K and k differ" },
+    { "name": "01", "example": true, "note": "own example: X and x block a larger palindrome; noon wins the length-four tie" },
     { "name": "02", "note": "a single letter" },
     { "name": "03", "note": "no two equal letters: the first letter" },
     { "name": "04", "note": "uppercase A and lowercase a are different letters" },

@@ -22,6 +22,12 @@ The line.
 
 The longest palindromic substring.
 
+## Checking
+
+Token comparison (`judging: tokens` in `tests/tests.json`). Match the
+exact letters and case of the leftmost longest palindrome; surrounding
+whitespace is insignificant. An empty answer contributes no tokens.
+
 ## Examples
 
 ### Example 1
@@ -29,13 +35,13 @@ The longest palindromic substring.
 Input:
 
 ```
-Kazak
+Xnoonxabbay
 ```
 
 Output:
 
 ```
-aza
+noon
 ```
 
 ## Solution
@@ -51,6 +57,19 @@ The best palindrome is the longest one; among equals, the one with the
 smallest start. `O(n²)` in the worst case (a line of one letter), only
 about 500 000 comparisons for n = 1000.
 
+Centre expansion itself uses `O(1)` index state after reading the
+text. All simple implementations store the text: `O(n+B)` auxiliary
+space including bounded I/O buffers B and any answer copy. C++, Java
+and Python may copy the selected substring; Go and Rust can refer to
+the existing text. Optimized Rust still reads the whole input into
+a byte Vec, so it also uses `O(n+B)`, not constant total storage.
+Optimized C++ has a fixed W=1000-byte array; optimized Java has a
+W+1-byte array and 1024-byte reader: `O(W+B)` actual storage, or
+`O(n+B)` if capacity scales with the input. Greedy Python retains the
+input plus candidate slices and their reversed copies: `O(n+B)` peak
+space, although its arithmetic index state is constant. Slice comparison
+can cost `O(n)` per position, giving `O(n²)` worst-case time.
+
 Manacher's algorithm would do it in `O(n)`, but it is not needed at
 this size.
 
@@ -64,8 +83,10 @@ Pitfalls:
 - ties go to the leftmost palindrome (tests 05 and 06);
 - even-length palindromes need their own centres (tests 05 and 08).
 
-The answers were compared with checking every substring on 300 random
-lines.
+Independent interval dynamic programming verifies every stored/generated
+answer, including exact case and leftmost ties. It is cross-checked
+by direct substring enumeration on exhaustive small strings and 300
+seeded random strings; both Python main functions also run on the host.
 
 ## Optimized solutions
 
