@@ -36,13 +36,13 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-5
+11
 ```
 
 Output:
 
 ```
-2
+5
 ```
 
 ### Example 2
@@ -50,13 +50,13 @@ Output:
 Input:
 
 ```
-9
+25
 ```
 
 Output:
 
 ```
-3
+10
 ```
 
 ## Solution
@@ -88,13 +88,15 @@ The formula was compared for every N from 3 to 299 with summing the unit
 steps for each candidate angle and noting when the sum first returns
 to zero.
 
+The factorization keeps only n, rest, phi and a divisor: O(1) machine words of algorithmic auxiliary space, with no factor list or sieve. For N≤100000 these operands and divisor squares fit native integer types; O(√N) counts constant-cost bounded-word arithmetic. Rust base additionally retains I input bytes, O(I) total input storage; Python retains its input line while parsing. Fast Go has fixed 16-byte input/output arrays; fast Rust 64-byte input, 32-byte output and 20-digit scratch arrays; Java FastInput has a fixed 1024-byte buffer. Thus buffers add bounded storage rather than O(N); reading the consumed input adds linear byte work.
+
 ## Optimized solutions
 
 Both versions compute half of Euler's totient by removing prime factors from the remaining value and updating the totient once per distinct factor. Go removes two first and then checks odd divisors. Rust removes two and three first and checks only divisors congruent to one or five modulo six. Both stop when the divisor squared exceeds the remaining value. Both read and write the single integer through small fixed byte buffers, without `Scanner` or string formatting. Go accesses standard handles directly, retrying interrupted calls and completing partial writes. Rust reads and writes through the C runtime.
 
 The accepted Rust 1.75 x64 run takes 0.046 s versus 0.015 s for the base and uses 48 KB versus 224 KB.
 
-The accepted base implementations [1259_math.cpp](1259_math.cpp), [1259_math.java](1259_math.java), [1259_math.py](1259_math.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The source-bound saved audit and shared [rating criteria](../../RATING_CRITERIA.md) qualify the reused C++ base by ordinary time, Python and Rust bases by their sparse exact-compiler time references. Base Go 1076 KB qualifies both ordinary metrics; fast Go 268 KB needs only time. Simple Java 0.125 s / 1580 KB fails its required metrics and remains a teaching source; fast Java 0.078 s / 424 KB qualifies by time. Fast Rust 0.046 s / 48 KB misses its sparse time reference despite lower memory; the existing fast Rust asterisk remains. Below 1024 KB memory is not compared. Meaningful simple rows carry no optimization asterisk, and no identical fast files are created.
 
 `1259_math_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
 
@@ -114,8 +116,8 @@ These notes describe the simple implementations.
 |---|---|---|---|---|---|---|---|
 | [1259_math.cpp](1259_math.cpp) | G++ 13.2 x64 | math | O(√N) | AC | 0.015 s | 128 KB | 11284111 |
 | [1259_math.go](1259_math.go) | Go 1.14 x64 | math | O(√N) | AC | 0.031 s | 1076 KB | 11284112 |
-| [1259_math.java](1259_math.java) \* | Java 1.8 | math | O(√N) | AC | 0.125 s | 1580 KB | 11284116 |
-| [1259_math.py](1259_math.py) \* | Python 3.12 x64 | math | O(√N) | AC | 0.062 s | 424 KB | 11284113 |
+| [1259_math.java](1259_math.java) | Java 1.8 | math | O(√N) | AC | 0.125 s | 1580 KB | 11284116 |
+| [1259_math.py](1259_math.py) | Python 3.12 x64 | math | O(√N) | AC | 0.062 s | 424 KB | 11284113 |
 | [1259_math.rs](1259_math.rs) | Rust 1.75 x64 | math | O(√N) | AC | 0.015 s | 224 KB | 11284119 |
 
 ### Optimized

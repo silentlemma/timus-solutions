@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1259_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a prime: the pentagon and the pentagram" },
-    { "name": "02", "example": true, "note": "a prime power" },
+    { "name": "01", "example": true, "note": "own prime11: five permitted coprime rotations" },
+    { "name": "02", "example": true, "note": "own prime square25: ten permitted coprime rotations" },
     { "name": "03", "note": "the smallest N, the triangle" },
     { "name": "04", "note": "the square, the only star with four vertices" },
     { "name": "05", "note": "the hexagon, the only star with six vertices" },
