@@ -65,7 +65,7 @@ Detalles a tener en cuenta:
 
 `1573_math_optimized.java`. Conserva el producto de elecciones independientes de las bolsas de colores distintos requeridos. Iniciales B/R/Y identifican Blue/Red/Yellow; omite el resto sin crear cadenas de receta. Entrada de 1024 bytes y salida numérica directa reducen costes. Como máximo tres factores de hasta 100 caben en int: O(K) trabajo para K colores y espacio auxiliar fijo. Conserva la demostración combinatoria y fuente simple.
 
-Accepted exacto Java 1.8 #11327456: 0.093 s / 344 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 12/82, memoria 2/82. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11304267 era 0.109 s / 328 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327456 registra 0.093 s / 344 KB. El corte guardado 20 de noviembre de 2026 daba puestos 12/82 en tiempo y 2/82 en memoria. Bajo 1024 KB solo cuenta tiempo: diez primeros O 15%superior admite esta fuente, sin marca Java en tabla. El optimizado anterior #11304267 con 0.109 s / 328 KB queda como par histórico separado. Se conservan los docentes.
 
 - `1573_math_optimized.java`: 0.093 s / 344 KB; base didáctica conservada `1573_math.java`: 0.125 s / 1628 KB.
 
@@ -82,10 +82,7 @@ lugar de construir un `HashMap`: {1573_math_optimized.rs}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Cada par describe su propio compromiso bajo la política común actual. Go #11328571 registra 0.015 s / 948 KB frente a 0.015 s / 1084 KB del sencillo #11287815: tiempo igual,136 KB menos memoria, aproximadamente 12.55%. No hay una mejora universal del 30%. Go cumple por su tiempo porque usa menos de 1024 KB. Los porcentajes C++/Rust siguientes siguen siendo comparaciones individuales anteriores; una reducción negativa indica mayor coste. Todas las bases se conservan.
 
 - `1573_math_optimized.cpp`: reducción de tiempo +0.00%; reducción de
   memoria +69.23%; base: `1573_math.cpp`.
@@ -107,11 +104,9 @@ Accepted #11328571 (Go 1.14 x64): **0.015 s / 948 KB**. Comparación archivada: 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1573_math_optimized.py`: puesto de tiempo 34/51 y de memoria 1/51 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La cobertura actual usa C++/Python sencillos que cumplen, Go/Java optimizados distintos y aprobación cualitativa del Rust sencillo exacto sin rivales numéricos elegibles. Rust optimizado sigue como alternativa Accepted de clasificación numérica desconocida. PyPy optimizado conserva marca de tiempo incumplido; se excluye su menor memoria bajo 1024 KB. El corte Python del 18 de noviembre de 2026 (tiempo 34/51,memoria 1/51) queda histórico; las decisiones actuales siguen la regla común. Estas ediciones solo documentales conservan vínculos de candidato, referencia y enunciado de la aprobación Rust.
 
 ## Soluciones
 

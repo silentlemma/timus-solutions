@@ -63,7 +63,7 @@ Pitfalls:
 
 `1573_math_optimized.java`. Keep the product of independent choices from the distinct required color bags. Initials B/R/Y identify the promised Blue/Red/Yellow tokens; skip the rest without allocating recipe strings. A 1024-byte input buffer and raw numeric output reduce runtime overhead. At most three factors of at most 100 fit int; O(K) work for K recipe colors and fixed auxiliary storage. The combinatorial argument and simple source remain unchanged.
 
-Exact-source Java 1.8 Accepted #11327456: 0.093 s / 344 KB. Saved 2026-11-20 compiler-cohort comparison: time 12/82, memory 2/82. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11304267 was 0.109 s / 328 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact Java 1.8 Accepted #11327456 is 0.093 s / 344 KB. The saved 20 November 2026 comparison recorded time 12/82 and memory 2/82. With memory below 1024 KB only time is compared; shared top ten OR top 15% admission qualifies this source, and the table correctly has no Java marker. The earlier optimized #11304267 at 0.109 s / 328 KB remains a separate historical pair. Teaching sources are retained.
 
 - `1573_math_optimized.java`: 0.093 s / 344 KB; retained teaching base `1573_math.java`: 0.125 s / 1628 KB.
 
@@ -80,10 +80,7 @@ and selects one with a `match` on the color name instead of building a
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+Each pair describes its own observed time/memory tradeoff, under the shared current rating policy. In particular, current Go #11328571 is 0.015 s / 948 KB versus simple #11287815 at 0.015 s / 1084 KB: equal recorded time,136 KB less memory (about 12.55%). This is not a universal 30% improvement. The Go source qualifies with its own time criterion because memory is below 1024 KB. Earlier C++/Rust percentages below remain their individual recorded comparisons; negative reduction means increased cost. All bases remain.
 
 - `1573_math_optimized.cpp`: time reduction +0.00%; memory reduction
   +69.23%; base: `1573_math.cpp`.
@@ -105,11 +102,9 @@ Accepted #11328571 (Go 1.14 x64): **0.015 s / 948 KB**. Archived comparison: `15
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1573_math_optimized.py`: time place 34/51, memory place 1/51 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current coverage uses qualifying simple C++/Python, distinct optimized Go/Java, and the exact simple Rust source’s qualitative approval because that family has no eligible numerical rival. The distinct optimized Rust remains an Accepted alternative with unknown numerical ranking. Optimized PyPy retains its missed-time marker; its lower memory is excluded below 1024 KB. Historical 18 November 2026 Python comparison (time 34/51,memory 1/51) is retained as an old snapshot, while current decisions follow the shared rule above. Candidate/reference/statement bindings of the existing Rust approval are unchanged by these documentation-only edits.
 
 ## Solutions
 
