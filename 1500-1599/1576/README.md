@@ -91,11 +91,13 @@ Pitfalls:
 - the labels are padded to the same width: `Basic:` with five spaces,
   `Combined:` with two, `Unlimited:` with one.
 
+The bill formula and running minute total use O(1) numeric state. Simple C++/Go/Java consume one bounded mm:ss call at a time, with ordinary stream/parser buffers; no list of K calls is retained. Simple Python retains the full input and split tokens, O(I+K) storage; simple Rust retains its input String, O(I), and scans it with iterators. Distinct Java/Rust variants use fixed input/output buffers. Input work is O(I), and call arithmetic is O(K); temporary per-call text is bounded by the duration format. Formatting emits only three bounded-width bill lines.
+
 ## Optimized solutions
 
 `1576_implementation_optimized.java`. Java reads each mm:ss call as two integers without splitting a string. Calls of at most six seconds are free; otherwise paid minutes are mm+(ss>0). Only their sum is retained. The same three tariff formulas use int arithmetic: at most 1000 calls of 60 paid minutes and tariff values up to 1000 bound the largest bill by 60001000. Reusable 1024-byte input/output buffers emit the exact labels, spaces and decimal values without StringBuilder concatenation. Time O(K), auxiliary space O(1). All 3600 minute/second pairs were checked against second-based rounding.
 
-Exact-source Java 1.8 Accepted #11327448: 0.078 s / 356 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/54, memory 1/54. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. Both metrics rank first, so the separate language target also passes; no asterisk. The previously documented optimized run #11304530 was 0.125 s / 376 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact Java 1.8 Accepted #11327448 remains 0.078 s / 356 KB. The saved 20 November 2026 cohort recorded time 1/54 and memory 1/54; with memory below 1024 KB the shared policy evaluates time only and the source qualifies. The preceding optimized #11304530 at 0.125 s / 376 KB is retained as its own historical pair. Teaching source bytes and all table measurements remain unchanged.
 
 - `1576_implementation_optimized.java`: 0.078 s / 356 KB; retained teaching base `1576_implementation.java`: 0.109 s / 2244 KB.
 
@@ -105,18 +107,13 @@ Compared with `1576_implementation.rs`: time 0.015 s → 0.015 s; memory 232 KB 
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+These paired measurements describe each version’s own observed time/memory tradeoff. Current admission uses the shared ranking policy, rather than a separate 30% improvement route. Both simple and distinct implementations are retained with their own exact-source Accepted pairs.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-`1576_implementation_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Current coverage uses qualifying unchanged simple C++/Go/Python/Rust and the distinct optimized Java. The simple Java remains for teaching. Rust has eligible same-family numerical evidence in the current audit, so the older no-rival/improvement narrative is superseded. All versions apply the same per-call free threshold and rounding, then the same three billing formulas; parsing and retained input account for their space differences.
 
 ## Solutions
 

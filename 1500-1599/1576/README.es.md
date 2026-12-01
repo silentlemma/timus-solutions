@@ -93,11 +93,13 @@ Detalles a tener en cuenta:
 - las etiquetas se alinean al mismo ancho: `Basic:` con cinco espacios,
   `Combined:` con dos y `Unlimited:` con uno.
 
+Fórmulas y total de minutos usan O(1) estado numérico. C++/Go/Java sencillos consumen un mm:ss acotado cada vez con búferes habituales, sin retener K llamadas. Python sencillo guarda entrada y tokens, O(I+K); Rust sencillo conserva String, O(I), y usa iteradores. Java/Rust distintos usan búferes fijos. Leer cuesta O(I), la aritmética O(K) y el texto temporal está acotado por el formato. Solo se emiten tres líneas de anchura acotada.
+
 ## Soluciones optimizadas
 
 `1576_implementation_optimized.java`. Java lee cada llamada mm:ss como dos enteros sin dividir cadenas. Las llamadas de hasta seis segundos son gratuitas; las demás pagan mm+(ss>0) minutos. Solo conserva la suma. Las tres fórmulas tarifarias siguen iguales y usan int: hasta 1000 llamadas de 60 minutos facturados y tarifas de hasta 1000 limitan la factura máxima a 60001000. Búferes reutilizables de entrada y salida de 1024 bytes emiten las etiquetas, espacios y números exactos sin concatenación StringBuilder. Tiempo O(K), espacio auxiliar O(1). Los 3600 pares de minutos y segundos se verificaron mediante redondeo desde segundos.
 
-Accepted exacto Java 1.8 #11327448: 0.078 s / 356 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/54, memoria 1/54. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Ambas métricas son primeras; cumple también la meta propia del lenguaje, sin asterisco. El registro optimizado documentado antes #11304530 era 0.125 s / 376 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327448 sigue en 0.078 s / 356 KB. El corte guardado 20 de noviembre de 2026 daba tiempo 1/54 y memoria 1/54; bajo 1024 KB la política común evalúa solo tiempo y cumple. El optimizado anterior #11304530 con 0.125 s / 376 KB queda como su propio par histórico. No cambian fuentes docentes ni métricas de tabla.
 
 - `1576_implementation_optimized.java`: 0.078 s / 356 KB; base didáctica conservada `1576_implementation.java`: 0.109 s / 2244 KB.
 
@@ -107,18 +109,13 @@ Frente a `1576_implementation.rs`: tiempo 0.015 s → 0.015 s; memoria 232 KB �
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Estos pares describen el compromiso observado de cada versión. La admisión actual usa la política común, sin vía independiente de mejorar 30%. Se conservan sencillos y distintos con sus propios pares Accepted exactos.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-`1576_implementation_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+La cobertura actual usa C++/Go/Python/Rust sencillos sin cambios que cumplen y Java optimizado distinto; Java sencillo queda docente. Rust tiene evidencia numérica elegible de su familia y se sustituye la antigua explicación sin rivales por mejora. Todos aplican el mismo umbral gratuito, redondeo por llamada y tres fórmulas; analizar y retener entrada explica diferencias de espacio.
 
 ## Soluciones
 
