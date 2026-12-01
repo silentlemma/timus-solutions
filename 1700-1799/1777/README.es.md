@@ -14,6 +14,8 @@ menos y trae un montón nuevo de exactamente esa diferencia; todos los
 montones se quedan. Las preguntas terminan con la persona que encuentra
 dos montones iguales. ¿A cuántas personas se pregunta?
 
+Límite de tiempo: 0.5 segundos. Memoria: 64 MB.
+
 ## Entrada
 
 Los tres tamaños distintos x₁, x₂, x₃ (1 ≤ xᵢ ≤ 10¹⁸).
@@ -24,7 +26,7 @@ El número de personas preguntadas.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan exactamente los tokens de salida; los espacios entre tokens no son significativos.
+Comparación exacta de tokens: un entero positivo canónico, contando quien finalmente detecta igualdad. Ignora espacio; ceros iniciales, signos, fracciones, valores erróneos y tokens extra/ausentes fallan si difieren del esperado. Sin tolerancia numérica.
 
 ## Ejemplos
 
@@ -33,81 +35,42 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-11 5 9
+21 8 13
 ```
 
 Salida:
 
 ```
-3
+6
 ```
 
 ## Solución
 
-El proceso se simula tal cual: ordenar los montones, tomar la menor
-diferencia entre vecinos, parar si es 0 y, si no, añadir un montón de
-ese tamaño. La menor diferencia se encoge de forma parecida a los
-números en el algoritmo de Euclides, así que el proceso es corto: el
-más largo encontrado, con tres números de Fibonacci consecutivos cerca
-de 10¹⁸, pregunta a 85 personas; una muestra de 10 000 tríos válidos
-uniformemente aleatorios dio una media de 3,7 personas (mediana 3).
-`O(s² log s)` para s pasos.
+Conservar todos los montones, ordenar y tomar menor diferencia vecina: una pareja más cercana es adyacente en orden. Contar persona antes de comprobar cero; si no, añadir diferencia positiva. También cuenta la persona posterior a añadir un tamaño ya existente.
 
-En el ejemplo las diferencias son 2, 4 y 6: la primera persona trae un
-montón de 2, la segunda vuelve a ver 9 y 11 y trae otro de 2, y la
-tercera señala los dos montones de 2.
+Hay cota de peor caso sin experimentos aleatorios. Sea gⱼ el mínimo de persona j. Montones viejos permanecen, así que mínimos no crecen. Al añadir positivos gⱼ y gⱼ₊₁, luego existen ambos: gⱼ₊₂≤|gⱼ−gⱼ₊₁|. Si gⱼ₊₁≤gⱼ/2, monotonicidad da gⱼ₊₂≤gⱼ/2; en otro caso su diferencia es menor de gⱼ/2. Cada dos turnos adicionales el mínimo al menos se divide por dos hasta terminar. Para A=max(xᵢ)≤10¹⁸, g₁≤A−1<2⁶⁰: llega cero como tarde en persona121. Cota demostrada conservadora; no se declara máximo global exacto al caso Fibonacci observado de85personas.
 
-Trampas:
+Para s personas se retienen≤s+2≤123montones. Reordenar/escanear cuesta O(s² log s) y O(s) espacio auxiliar de montones/ordenación; s=O(log A). Bases C++/Go/Java/Rust ordenan cada ronda, Python añade corte temporal O(s) para vecinos. Rust base guarda String físico y Python lee línea entera: añadir O(I) cuando corresponde. Valores/diferencias≤10¹⁸ caben en signed64.
 
-- la persona que encuentra montones iguales también cuenta;
-- el montón nuevo puede repetir un tamaño viejo, lo que acaba con la
-  persona siguiente;
-- tamaños de hasta 10¹⁸ necesitan números de 64 bits.
-- las ejecuciones aleatorias cortas no establecen el peor caso: el test 08
-  pregunta a 85 personas.
-
-Las respuestas coinciden con una implementación aceptada independiente
-en 90 tríos aleatorios, incluidos tríos de números de Fibonacci.
+Ejemplo propio21,8,13 da mínimos5,3,2,1,1,0: añade cinco montones y sexta persona detecta igualdad. Simulación independiente de todos los pares verifica conteo/desigualdad de dos turnos, caso85personas y permutaciones; pruebas completas de fuentes se distinguen de tiempos históricos.
 
 ## Soluciones optimizadas
 
-`1777_simulation_optimized.java`. Conserva simulación comprimida exacta. Para menores pilas a≤b y diferencia mínima positiva g≤b−a<b: si g<a, b−g≥a−g y sigue min(g,a−g); si no, g−a≤g y sigue min(g−a,b−g). Solo elimina operaciones redundantes, sin cambiar actualizaciones ni conteo. O(s) tiempo para s pasos, O(1) espacio auxiliar; no supone pasos constantes.
+[1777_simulation_optimized.cpp](1777_simulation_optimized.cpp) guarda solo menores a≤b y mínimo actual g. Como g≤b−a<b, insertar no altera vecinos fuera de a/b; demás montones no importan para actualizar el mínimo. Nuevo=min(g,|g−a|,b−g), conservar dos menores de a,b,g. Turno O(1), total O(s)=O(log A) tiempo/O(1) estado. Si g=a el siguiente mínimo es cero, contando también el detector final.
 
-Accepted exacto Java 1.8 #11327759: 0.109 s / 404 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 8/77, memoria 1/77. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11304426 era 0.14 s / 440 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Java simplifica misma fórmula: g<a implica b−g≥a−g y next=min(g,a−g); si no, g−a≤g y next=min(g−a,b−g). Parser entero evita Scanner; salida fija1024bytes/temporal10dígitos bastan para respuesta≤121. No supone turnos constantes.
 
-- `1777_simulation_optimized.java`: 0.109 s / 404 KB; base didáctica conservada `1777_simulation.java`: 0.14 s / 1704 KB.
+Rust compacto mantiene vector dinámico ordenado, escanea diferencias vecinas e inserta con binary_search. Si g ya existe, cuenta siguiente persona y devuelve sin añadir físicamente duplicado. Escaneos/movimientos O(s²) tiempo/O(s) espacio; s≤121 ahora demostrado, no supuesto de observación85. C getchar/putchar y retorno normal por C main evitan String decodificado/formateado; temporal20dígitos suficiente.
 
-La solución optimizada en C++ no guarda la lista de montones: solo los
-dos montones menores a < b y la menor diferencia actual g. El nuevo
-montón g no pasa de b − a, así que es menor que b, y en orden sus únicos
-vecinos posibles son a y b. Todas las diferencias viejas siguen ahí, de
-modo que la siguiente menor diferencia es la menor de g, |g − a| y
-b − g, y los dos montones menores pasan a ser g y a, o a y g. Cada paso
-cuesta `O(1)` de tiempo y toda la ejecución `O(1)` de memoria en lugar
-de ordenar un vector que crece; todos los valores caben en `long long`,
-porque no pasan de 10¹⁸: {1777_simulation_optimized.cpp}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1777_simulation_optimized.cpp`: reducción de tiempo +0.00%; reducción
-  de memoria +47.92%; base: `1777_simulation.cpp`.
-
-`1777_simulation_optimized.rs`. Mantiene todos los montones en un vector dinámico ordenado. Recorre diferencias vecinas, busca por bisección el nuevo mínimo y lo inserta en su posición, evitando ordenar todo en cada paso. Si el tamaño ya existe, cuenta a la siguiente persona que detecta la igualdad y termina. La capacidad dinámica no depende de un límite de montones observado solo experimentalmente. En s pasos, recorridos y desplazamientos cuestan O(s²) en total y espacio O(s). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1777_simulation.rs`: tiempo 0.046 s → 0.031 s; memoria 252 KB → 76 KB.
+Pares Accepted conservados: C++ compacto0.015s/100KB frente base0.015s/192KB,memoria47.92%menor; Java exacto#11327759 es0.109s/404KB frente base0.14s/1704KB. Optimizado anterior#11304426 0.14s/440KB es par histórico distinto. Rust compacto0.031s/76KB frente base0.046s/252KB. Reducciones medidas no son regla separada30%,meta primer puesto ni aceleración universal. Bases simples conservadas.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Aplicar [criterios comunes](../../RATING_CRITERIA.md): top10 O top15% todas familias, solo tiempo bajo1024KB. Con1–10resultados ajenos exactos usar referencia escasa en vez de puesto y mayor límite relativo/de un tick. Excluir tiempos ajenos menores0.015s, no subirlos al mínimo. Instantáneas18noviembre históricas; sin meta separada primer puesto ni admisión30%mejora.
 
-`1777_simulation_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+Caché C++79rivales:base192KB y compacto100KB pasan solo tiempo1/80. Go tres exactos,tercero#9176121(0.031s/992KB),límites0.046s/1140.80KB:base0.031s/1124KB pasa AMBAS; límite temporal de un tick completo mostrado. Java76:base tiempo38/77 memoria37/77 falla,compacto404KB solo tiempo8/77 pasa,sin estrella separada de primer puesto. CPython14exactos,ranking familiar normal entre22Python/PyPy,base436KB solo tiempo9/23 pasa.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Rust sin rivales actuales amplía al mismo lenguaje: DOS resultados ajenosRust1.25. Base252KB y compacto76KB pasan solo TIEMPO3/3 por top10. Admisión Rust compacto tiene evidencia numérica de ampliación, no muestra vacía,30%reducción ni revisión manual sin rivales. Almacenamiento dinámico/cota demostrada garantizan corrección aparte del ranking. Se conservan IDs Accepted y pares tiempo/memoria de tablas.
 
 ## Soluciones
 

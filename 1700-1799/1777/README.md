@@ -13,6 +13,8 @@ turn finds two piles whose sizes differ least and brings a new pile of
 exactly that difference; all piles stay. The questions stop with the
 person who finds two piles of equal size. How many people are asked?
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 ## Input
 
 The three different sizes x₁, x₂, x₃ (1 ≤ xᵢ ≤ 10¹⁸).
@@ -23,7 +25,7 @@ The number of people asked.
 
 ## Checking
 
-Repository tests compare the output tokens exactly; whitespace between tokens is insignificant.
+Exact token comparison: output one canonical positive integer, the number of people including the final equality finder. Whitespace is ignored; leading zeroes, signs, fractions, wrong values and extra/missing tokens fail when they differ from the expected token. No numerical tolerance applies.
 
 ## Examples
 
@@ -32,80 +34,42 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-11 5 9
+21 8 13
 ```
 
 Output:
 
 ```
-3
+6
 ```
 
 ## Solution
 
-The process is simulated as it is: sort the piles, take the smallest
-difference between neighbours, stop if it is 0, otherwise add a pile of
-that size. The smallest difference keeps shrinking much as the numbers
-do in Euclid's algorithm, so the run is short: the longest found, from
-three consecutive Fibonacci numbers near 10¹⁸, asks 85 people, and
-a sample of 10,000 uniformly random valid triples averaged 3.7 people
-(median 3). `O(s² log s)` for s steps.
+Retain all piles, sort them and take the smallest adjacent difference. A closest pair is adjacent in sorted order. Count the person before testing for gap zero; otherwise append that positive gap. This also counts the extra person after a newly added pile duplicates an existing size.
 
-In the example the differences are 2, 4 and 6: the first person brings
-a pile of 2, the second sees 9 and 11 again and brings another 2, and
-the third points at the two piles of 2.
+There is a worst-case bound, independent of random experiments. Let gⱼ be the minimum gap for person j. Old piles remain, so gaps do not increase. If positive consecutive gaps gⱼ and gⱼ₊₁ are appended, the later set contains both piles; hence gⱼ₊₂≤|gⱼ−gⱼ₊₁|. If gⱼ₊₁≤gⱼ/2, monotonicity gives gⱼ₊₂≤gⱼ/2; otherwise their difference is smaller than gⱼ/2. Thus the minimum gap at least halves every two further turns until termination. For A=max(xᵢ)≤10¹⁸, g₁≤A−1<2⁶⁰, so the zero-gap turn arrives by person121. This is a conservative proven upper bound; the observed85-person Fibonacci fixture is not claimed to be the exact global maximum.
 
-Pitfalls:
+For s people, at most s+2≤123 piles are retained. Repeated sorts/scans cost O(s² log s) time and O(s) auxiliary pile/sort storage; equivalently s=O(log A). C++/Go/Java/Rust bases sort each round; Python also builds an O(s) temporary slice for adjacent pairs. Base Rust retains the physical input String and Python reads a whole line: add O(I) input space where relevant. All pile values and differences stay within10¹⁸ and fit signed64.
 
-- the person who finds equal piles is counted too;
-- the new pile can repeat an old size, which ends the run one person
-  later;
-- sizes up to 10¹⁸ need 64-bit numbers;
-- short random runs do not establish the worst case: test 08 asks
-  85 people.
-
-The answers agree with an independent accepted implementation on
-90 random triples, including triples of Fibonacci numbers.
+Our own example21,8,13 yields minimum gaps5,3,2,1,1,0. Five new piles are added and the sixth person detects equality. Independent all-pairs simulation checks counts and the two-turn inequality, including the85-person fixture and input permutations; full stored-source tests are separate from historical judge timings.
 
 ## Optimized solutions
 
-`1777_simulation_optimized.java`. Keep the exact compressed pile simulation. For smallest piles a≤b and positive minimum gap g≤b−a<b: when g<a, b−g≥a−g, so the next gap is min(g,a−g); otherwise g−a≤g, so it is min(g−a,b−g). Remove only redundant absolute-value/minimum work; pile updates and person counting are unchanged. O(s) time for s simulated steps and O(1) auxiliary state, without claiming a constant step count.
+[1777_simulation_optimized.cpp](1777_simulation_optimized.cpp) keeps only the two smallest piles a≤b and current minimum g. Since g≤b−a<b, inserting g changes no neighbour pair outside a/b and leaves all other piles irrelevant to future minimum updates. The next minimum is min(g,|g−a|,b−g); keep the two smallest of a,b,g. Each turn is O(1), total O(s)=O(log A) time and O(1) auxiliary state. When g=a, the next gap is zero and the final equality finder is counted.
 
-Exact-source Java 1.8 Accepted #11327759: 0.109 s / 404 KB. Saved 2026-11-20 compiler-cohort comparison: time 8/77, memory 1/77. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11304426 was 0.14 s / 440 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Java keeps the same state but simplifies the formula: if g<a, b−g≥a−g, so next=min(g,a−g); otherwise g−a≤g, so next=min(g−a,b−g). Its integer parser avoids Scanner and its fixed1024-byte output/10-digit scratch comfortably fit the at-most121 answer. No fixed count of turns is assumed.
 
-- `1777_simulation_optimized.java`: 0.109 s / 404 KB; retained teaching base `1777_simulation.java`: 0.14 s / 1704 KB.
+Rust compact keeps a sorted dynamic vector, scans adjacent gaps and uses binary_search to insert at the correct position. If g already exists, it counts the following equality finder and returns without physically appending the duplicate. Scans/shifts give O(s²) time, O(s) storage, with s≤121 now proved rather than assumed from the85-person observation. C getchar/putchar and normal return through C main avoid a decoded input String/formatted output String;20-digit output scratch is sufficient.
 
-The optimized C++ solution keeps no list of piles: only the two smallest
-piles a < b and the current smallest difference g. The new pile g is at
-most b − a, so it is smaller than b, and in sorted order its only
-possible neighbours are a and b. All old differences stay, so the next
-smallest difference is the least of g, |g − a| and b − g, and the two
-smallest piles become g and a, or a and g. Every step takes `O(1)` time
-and the whole run `O(1)` memory instead of sorting a growing vector; all
-values fit in `long long`, since they are at most 10¹⁸:
-{1777_simulation_optimized.cpp}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1777_simulation_optimized.cpp`: time reduction +0.00%; memory
-  reduction +47.92%; base: `1777_simulation.cpp`.
-
-`1777_simulation_optimized.rs`. Keep all piles in one sorted dynamic vector. Scan adjacent differences, binary-search the new minimum gap and insert it at its sorted position instead of sorting the entire vector every step. If that size already exists, count the following person who detects equality and stop immediately. Dynamic capacity avoids relying on a merely observed upper bound on pile count. With s steps, scans and insert shifts cost O(s²) in total and storage O(s). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1777_simulation.rs`: time 0.046 s → 0.031 s; memory 252 KB → 76 KB.
+Paired Accepted observations remain: C++ compact0.015s/100KB versus base0.015s/192KB, memory47.92%lower; Java exact#11327759 is0.109s/404KB versus base0.14s/1704KB. Previous optimized#11304426 at0.14s/440KB is a separate historical pair. Rust compact0.031s/76KB versus base0.046s/252KB. Measured reductions are not a separate30%admission rule, a first-place target or a portable speed guarantee. All simple sources remain.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Use the shared [criteria](../../RATING_CRITERIA.md): top10 OR top15% for every family; time alone below1024KB. With1–10 exact-compiler foreign results use a sparse reference instead of rank, with the larger relative/one-tick time allowance. Exclude foreign times below0.015s, do not clamp them upward. Earlier18November snapshots are historical observations; neither a separate first-place target nor30%improvement admission applies.
 
-`1777_simulation_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+Current cache: C++79peers, both base192KB and compact100KB pass time1/80 alone. Go has three exact peers, third#9176121(0.031s/992KB), limits0.046s/1140.80KB: base0.031s/1124KB passes BOTH; the time limit comes from a full displayed tick. Java76peers: base time38/77 memory37/77 fails, compact404KB time8/77 passes alone; no separate first-place asterisk remains. CPython has14exact peers, ordinary family comparison among22Python/PyPy: base436KB time9/23 passes alone.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Rust has no current-compiler rival, so use the documented same-language fallback: TWO Rust1.25 foreign results. Base252KB and compact76KB each pass TIME alone at3/3 under top10. Thus compact Rust admission has numeric fallback evidence; it does not depend on an empty sample, a measured30%reduction or a peerless manual review. Its dynamic storage and proven step bound preserve correctness independently of that rating. Tables retain all real Accepted IDs and their paired time/memory values.
 
 ## Solutions
 
