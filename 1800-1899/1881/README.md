@@ -2,7 +2,7 @@
 
 [Timus 1881](https://acm.timus.ru/problem.aspx?space=1&num=1881) · difficulty 62 · simulation
 
-Original problem by Fedor Fominykh, from the Ural Regional School Programming Contest 2011.
+Original problem by Fedor Fominykh, from the Ural Regional Team Programming Contest 2011.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -12,6 +12,8 @@ A page has h lines of w characters. Words on a line are separated by
 single spaces, and a word that does not fit on the current line starts
 a new one; words are never split. How many pages does a text of n
 words take?
+
+Time limit: 0.5 seconds. Memory limit: 64 MB. The first input line contains the three integers h, w, n; the following n lines contain one word each.
 
 ## Input
 
@@ -24,6 +26,10 @@ letters and the punctuation marks `.,!?`.
 
 The number of pages.
 
+## Checking
+
+The manifest uses tokens. The runner compares whitespace-separated token sequences literally: one page-count token; surrounding whitespace is allowed, extra tokens or a different spelling are rejected. Independent validation constructs the actual rendered lines as word strings, groups them into pages of at most h lines and counts those pages.
+
 ## Examples
 
 ### Example 1
@@ -31,13 +37,12 @@ The number of pages.
 Input:
 
 ```
-3 5 6
-To
-be
-or
-not
-to
-be
+2 7 5
+Read
+it
+then
+write
+code!
 ```
 
 Output:
@@ -48,48 +53,37 @@ Output:
 
 ## Solution
 
-Fill the lines greedily. Keep the number of characters used on the
-current line; a word needs its length plus one space unless it starts
-the line. If it does not fit, start a new line with it. Starting the
-count at −1 makes the first word of a line need no space. The answer
-is the number of lines divided by h, rounded up. `O(n)`.
+Process words in their given order. Append a word to the current line if the whole word, with one separating space when needed, fits. Otherwise start a new line with it. The nonempty word fits a new line because its length is at most w. The used-width sentinel −1 removes the separator before a line's first word; Rust's compact port instead tests `used == 0` explicitly. The number of pages is ceil(lines/h), with no blank trailing page.
 
-In the example the lines are "To be", "or", "not" and "to be": "or not"
-and "not to" are one character too long. Four lines on pages of three
-lines take two pages.
+This implements the required wrapping rule directly. It also minimizes the number of lines for the fixed word order: after each line, greedy has consumed at least as many words as any valid competing layout with that many lines. An earlier break cannot make later words start earlier. Exact equality with w fits; only a strictly larger candidate starts a line.
 
-Pitfalls:
+Let B be the input byte count, L the sum of word lengths and M the longest input line. All ports scan characters in O(B) time and perform O(n) wrapping updates. Since every word is nonempty and has at most 100 ASCII characters, O(n) describes the bounded-width word work, but O(B) includes reading and any header whitespace.
 
-- a word exactly filling the rest of the line, space included, still
-  fits;
-- the space goes only between words, never at the start of a line;
-- the page count rounds up.
+Basic C++ and Go keep only the current word and fixed library buffers: O(w + 1) live auxiliary storage, or conservatively O(M + 1) including an unusually long header token. Basic Java builds a StringBuilder for the entire text and tokenizes a copy; Python reads and splits the entire text; Rust keeps a complete input String. These three use O(B) storage, although the wrapping state itself is constant.
 
-The counts agree with an independent accepted implementation on 100
-random texts.
+Our example renders Read it / then / write / code!: four lines, with two lines per page, give two pages. Read it exactly fills width 7. The words then and write cannot share a line. Neither punctuation nor letter case changes a word's length.
+
+Independent checks build literal rendered lines and page lists for exhaustive small length sequences, random words, maximum word count and total length, buffer boundaries, CRLF and final EOF. The expected answer does not reuse the implementations' occupied-width recurrence.
 
 ## Optimized solutions
 
-`1881_simulation_optimized.java`. Java keeps greedy whole-word wrapping. It counts token bytes directly in the shared 1024-byte input buffer, handling words across refills and the final EOF without allocating word strings. Keep only the occupied width and number of lines; a word that does not fit starts the next line, and the page count is ceil(lines/height). Raw integer output uses fixed buffers. For B input bytes, time O(B) and auxiliary space O(1); no word array or joined text is stored. Independent checks rendered actual lines and covered exact fits, long words, buffer boundaries and a missing final newline.
+C++ counts word characters with getchar and stores no word strings: O(B) time and O(1) auxiliary state, including fixed library buffers. Its exact-source #11303646 is 0.031 s / 128 KB; basic #11291031 is 0.015 s / 404 KB. The compact source uses less memory but has a higher recorded time, not equal time. This is a paired observation, not a stable speed claim.
 
-Exact-source Java 1.8 Accepted #11327457: 0.109 s / 356 KB. Saved 2026-11-20 compiler-cohort comparison: time 21/202, memory 1/202. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11303783 was 0.125 s / 408 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Java counts word bytes directly in its 1024-byte input array. A word may span refills or end at EOF; no word String or joined text is stored. It retains the greedy width/line counters and formats the at-most-10000 answer through fixed 1024-byte output and 10-byte digit buffers. Total O(B) time, O(1) auxiliary space. Accepted #11327457 is 0.109 s / 356 KB; basic #11291035 is 0.109 s / 1336 KB. Older optimized #11303783 at 0.125 s / 408 KB is a separate historical pair, not the current source measurement.
 
-- `1881_simulation_optimized.java`: 0.109 s / 356 KB; retained teaching base `1881_simulation.java`: 0.109 s / 1336 KB.
+Python's generator consumes binary input line by line and splits only the current line. It needs O(B) time and O(M) space, not a fixed chunk buffer. With one word per input line, ordinary M is at most w; a padded header can be longer. #11303784 is 0.093 s / 488 KB, while basic #11291034 is 0.078 s / 656 KB: smaller recorded memory, higher recorded time.
 
-The optimized C++ solution never stores a word: it reads each word
-character by character with `getchar` and keeps only its length, which
-is all the line breaking needs. It takes 128 KB instead of 404 KB, with
-the same time.
+Compact Rust reads the whole input into `Vec<u8>`. Its `Input.word` returns byte slices; only the first three fields are parsed numerically into `u64`. The remaining fields are words and are measured by slice length, not numeric tokens. It simulates wrapping with `used == 0` for an empty line, then formats one bounded integer into a 64-byte stack buffer and calls `stdout().lock().write_all`. This is word-wrap simulation, not a mathematical recurrence with only numeric input. O(B) time and O(B) storage remain necessary for the input Vec. #11328605 is 0.015 s / 220 KB, compared with basic #11291036 at 0.031 s / 256 KB.
 
-Consume the words line by line and use only their lengths when fitting them onto pages. Accepted submission 11303784 took 0.093 s and used 488 KB. The simple version took 0.078 s and used 656 KB. The recorded runtime is higher than for the simple version.
+## Language notes
 
-### Accepted source update
+All nine sources implement the same wrapping rule and preserve word order. ASCII input makes byte length equal character length in C++, Go, Java, Python and Rust. Basic Java uses BufferedReader/StringBuilder/StringTokenizer, not Scanner. Word lengths ≤100, used width ≤100, lines/pages ≤n≤10000, so the counters and bounded output buffers are sufficient. All readable versions and distinct compact versions remain unchanged.
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+The [shared criteria](../../RATING_CRITERIA.md) govern all families without a separate first-place goal. Strictly below 1024 KB only time matters; otherwise both metrics matter. Rival times below 0.015 s are excluded; exact-version sparse groups use the reference override with at least one displayed tick. Any old-compiler fallback must be explicit.
 
-`1881_simulation_optimized.rs`. Keep the same mathematical recurrence. Read numeric tokens from bytes and write the bounded numeric answer directly, avoiding general-purpose numeric output formatting. The clearer archived implementation remains alongside it.
+Saved C++ has 170 current rivals after exclusions: basic time 1/171 qualifies; compact time 143/171 fails and keeps its marker despite memory rank 1/171. Go has one exact-version rival #9065627 at 0.046 s / 1724 KB, allowing 0.062 s / 1982.60 KB: basic 0.031 s / 1236 KB meets both. Java has 201 rivals, time 21/202. Compact 356 KB therefore qualifies within ceil(15% of 202)=31; basic 1336 KB requires memory too, and its rank 43 fails, so it remains teaching material. The Java row correctly has no asterisk.
 
-Accepted #11328605 (Rust 1.75 x64): **0.015 s / 220 KB**. Archived comparison: `1881_simulation.rs` (Rust 1.75 x64) — 0.031 s / 256 KB (#11291036).
+Python has 77 exact CPython rivals among 102 current-family rivals: basic time 1/103 qualifies at 656 KB; compact time 18/103 exceeds both top 10 and ceil(15% of 103)=16 and keeps its marker. Rust has two exact rivals, second reference #10543794 at 0.015 s/508 KB permits 0.031 s; basic 0.031 s/256 KB and compact 0.015 s/220 KB both pass on time alone. These are cached comparisons, not live rankings. No Accepted ID combines measurements from different runs.
 
 ## Solutions
 
@@ -97,19 +91,19 @@ Accepted #11328605 (Rust 1.75 x64): **0.015 s / 220 KB**. Archived comparison: `
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1881_simulation.cpp](1881_simulation.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 404 KB | 11291031 |
-| [1881_simulation.go](1881_simulation.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.031 s | 1236 KB | 11291032 |
-| [1881_simulation.java](1881_simulation.java) | Java 1.8 | simulation | O(n) | AC | 0.109 s | 1336 KB | 11291035 |
-| [1881_simulation.py](1881_simulation.py) | Python 3.12 x64 | simulation | O(n) | AC | 0.078 s | 656 KB | 11291034 |
-| [1881_simulation.rs](1881_simulation.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.031 s | 256 KB | 11291036 |
+| [1881_simulation.cpp](1881_simulation.cpp) | G++ 13.2 x64 | simulation | O(B) time; O(w + 1), conservatively O(M + 1) space | AC | 0.015 s | 404 KB | 11291031 |
+| [1881_simulation.go](1881_simulation.go) | Go 1.14 x64 | simulation | O(B) time; O(w + 1), conservatively O(M + 1) space | AC | 0.031 s | 1236 KB | 11291032 |
+| [1881_simulation.java](1881_simulation.java) | Java 1.8 | simulation | O(B) time; O(B) space | AC | 0.109 s | 1336 KB | 11291035 |
+| [1881_simulation.py](1881_simulation.py) | Python 3.12 x64 | simulation | O(B) time; O(B) space | AC | 0.078 s | 656 KB | 11291034 |
+| [1881_simulation.rs](1881_simulation.rs) | Rust 1.75 x64 | simulation | O(B) time; O(B) space | AC | 0.031 s | 256 KB | 11291036 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1881_simulation_optimized.cpp](1881_simulation_optimized.cpp) \* | G++ 13.2 x64 | simulation | O(n) | AC | 0.031 s | 128 KB | 11303646 |
-| [1881_simulation_optimized.java](1881_simulation_optimized.java) | Java 1.8 | simulation | O(B) time; O(1) auxiliary space | AC | 0.109 s | 356 KB | 11327457 |
-| [1881_simulation_optimized.py](1881_simulation_optimized.py) \* | Python 3.12 x64 | simulation | O(n) | AC | 0.093 s | 488 KB | 11303784 |
-| [1881_simulation_optimized.rs](1881_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.015 s | 220 KB | 11328605 |
+| [1881_simulation_optimized.cpp](1881_simulation_optimized.cpp) \* | G++ 13.2 x64 | simulation | O(B) time; O(1) space | AC | 0.031 s | 128 KB | 11303646 |
+| [1881_simulation_optimized.java](1881_simulation_optimized.java) | Java 1.8 | simulation | O(B) time; O(1) space | AC | 0.109 s | 356 KB | 11327457 |
+| [1881_simulation_optimized.py](1881_simulation_optimized.py) \* | Python 3.12 x64 | simulation | O(B) time; O(M) space | AC | 0.093 s | 488 KB | 11303784 |
+| [1881_simulation_optimized.rs](1881_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(B) time; O(B) space | AC | 0.015 s | 220 KB | 11328605 |
 
 \* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
