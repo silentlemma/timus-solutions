@@ -17,7 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then the number of diplomas of each type.
+Line 1 contains N, 1≤N≤18. Line 2 contains exactly N integer diploma counts, each in 1..30.
 
 ## Output
 
@@ -74,7 +74,7 @@ Go and Rust store the frequencies of counts one through 30 in byte arrays. At ea
 
 The accepted Rust 1.75 x64 run takes 0.031 s versus 0.015 s for the base and uses 56 KB versus 220 KB.
 
-The accepted base implementations [1431_greedy.cpp](1431_greedy.cpp), [1431_greedy.java](1431_greedy.java), [1431_greedy.py](1431_greedy.py) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The fast set reuses simple C++ and Python and uses separate optimized Go/Rust/Java files. Simple Java remains for teaching and fails time 11/13; the FastInput version at 440 KB passes time 8/13. Simple Python at 420 KB passes time 2/36 with memory ignored. Their simple-row stars are removed; the distinct optimized PyPy version still fails time 32/36 and retains its star. No identical source copies are needed.
 
 `1431_greedy_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
 
@@ -82,13 +82,9 @@ Compared with `1431_greedy.java`: time 0.156 s → 0.109 s; memory 1644 KB → 4
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The frequency array has V+2 entries for V=30 and the matching scan keeps O(1) scalar state, so algorithmic storage is O(V). C++/Go/Java can process counts as tokens; Python’s simple line/token list and Rust’s full-input String additionally retain I input bytes, giving O(V+I) peak storage. Optimized Go/Rust use byte frequencies (N≤18) and fixed I/O buffers. Optimized Python keeps the same frequencies but reads bounded chunks, O(V+B) total storage with bounded integer tokens. All keep O(N+V) work; input buffering changes storage/constants, not the matching rule.
 
-`1431_greedy_optimized.java`: time place 8/13, memory place 2/13 in this comparable sample.
-
-`1431_greedy_optimized.py`: time place 32/36, memory place 1/36 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB. Rival times below 0.015 s are excluded; only our time is floored. Ordinary cohorts use top ten or top 15% with ties and an upward-rounded cutoff; no first-place or 30%-improvement exception applies. Cached C++ passes time 1/34. Java optimized and Python simple pass as above, while their retained slower counterparts are not claimed to qualify. Go/Rust have no current-compiler rivals and use eligible older same-language results; both sources in each family pass. Historical raw runtime/memory pairs remain attached to their own Accepted versions.
 
 ## Solutions
 
@@ -98,8 +94,8 @@ An asterisk marks a missed rating target: C++ requires top ten or top 15% in bot
 |---|---|---|---|---|---|---|---|
 | [1431_greedy.cpp](1431_greedy.cpp) | G++ 13.2 x64 | greedy | O(N + 30) | AC | 0.015 s | 128 KB | 11286206 |
 | [1431_greedy.go](1431_greedy.go) | Go 1.14 x64 | greedy | O(N + 30) | AC | 0.015 s | 1076 KB | 11286207 |
-| [1431_greedy.java](1431_greedy.java) \* | Java 1.8 | greedy | O(N + 30) | AC | 0.156 s | 1644 KB | 11286209 |
-| [1431_greedy.py](1431_greedy.py) \* | Python 3.12 x64 | greedy | O(N + 30) | AC | 0.078 s | 420 KB | 11286208 |
+| [1431_greedy.java](1431_greedy.java) | Java 1.8 | greedy | O(N + 30) | AC | 0.156 s | 1644 KB | 11286209 |
+| [1431_greedy.py](1431_greedy.py) | Python 3.12 x64 | greedy | O(N + 30) | AC | 0.078 s | 420 KB | 11286208 |
 | [1431_greedy.rs](1431_greedy.rs) | Rust 1.75 x64 | greedy | O(N + 30) | AC | 0.015 s | 220 KB | 11286210 |
 
 ### Optimized

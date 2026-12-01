@@ -17,7 +17,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N, luego el número de diplomas de cada tipo.
+Línea 1: N con 1≤N≤18. Línea 2: exactamente N cantidades enteras de diplomas, cada una en 1..30.
 
 ## Salida
 
@@ -74,7 +74,7 @@ Go y Rust guardan las frecuencias de cantidades de uno a 30 en vectores de bytes
 
 El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 56 KB frente a 220 KB.
 
-Las implementaciones base aceptadas [1431_greedy.cpp](1431_greedy.cpp), [1431_greedy.java](1431_greedy.java), [1431_greedy.py](1431_greedy.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+El conjunto rápido reutiliza las bases C++ y Python y usa Go/Rust/Java optimizados separados. Java sencilla queda para enseñanza e incumple tiempo 11/13; FastInput de 440 KB cumple tiempo 8/13. Python sencilla de 420 KB cumple tiempo 2/36 ignorando memoria. Se quitan las estrellas sencillas; PyPy optimizada distinta incumple tiempo 32/36 y conserva estrella. No se duplican fuentes idénticos.
 
 `1431_greedy_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
 
@@ -82,13 +82,9 @@ Frente a `1431_greedy.java`: tiempo 0.156 s → 0.109 s; memoria 1644 KB → 440
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+El arreglo de frecuencias tiene V+2 entradas con V=30 y el recorrido O(1) estado escalar, espacio algorítmico O(V). C++/Go/Java pueden procesar tokens; línea/lista de tokens Python y String completa Rust retienen además I bytes, pico O(V+I). Go/Rust optimizados usan frecuencias de bytes (N≤18) y búferes fijos. Python optimizada conserva las mismas frecuencias pero lee bloques acotados, espacio total O(V+B) con tokens enteros acotados. Todos usan O(N+V) trabajo; la lectura cambia espacio/constantes, no la regla de emparejamiento.
 
-`1431_greedy_optimized.java`: puesto de tiempo 8/13 y de memoria 2/13 en esta muestra comparable.
-
-`1431_greedy_optimized.py`: puesto de tiempo 32/36 y de memoria 1/36 en esta muestra comparable.
-
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB. Rivales menores de 0.015 s se excluyen y sólo nuestros tiempos usan suelo. Cohortes normales exigen los diez primeros o el 15%, empates y corte redondeado arriba; no hay excepción de primer puesto ni mejora del 30%. C++ cumple tiempo 1/34 en la caché. Java optimizada y Python sencilla cumplen como arriba, sin afirmar que sus alternativas conservadas más lentas cumplan. Go/Rust no tienen rivales actuales y usan resultados antiguos elegibles del mismo lenguaje; ambas versiones de cada familia cumplen. Los pares históricos siguen en sus versiones Accepted.
 
 ## Soluciones
 
@@ -98,8 +94,8 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |---|---|---|---|---|---|---|---|
 | [1431_greedy.cpp](1431_greedy.cpp) | G++ 13.2 x64 | greedy | O(N + 30) | AC | 0.015 s | 128 KB | 11286206 |
 | [1431_greedy.go](1431_greedy.go) | Go 1.14 x64 | greedy | O(N + 30) | AC | 0.015 s | 1076 KB | 11286207 |
-| [1431_greedy.java](1431_greedy.java) \* | Java 1.8 | greedy | O(N + 30) | AC | 0.156 s | 1644 KB | 11286209 |
-| [1431_greedy.py](1431_greedy.py) \* | Python 3.12 x64 | greedy | O(N + 30) | AC | 0.078 s | 420 KB | 11286208 |
+| [1431_greedy.java](1431_greedy.java) | Java 1.8 | greedy | O(N + 30) | AC | 0.156 s | 1644 KB | 11286209 |
+| [1431_greedy.py](1431_greedy.py) | Python 3.12 x64 | greedy | O(N + 30) | AC | 0.078 s | 420 KB | 11286208 |
 | [1431_greedy.rs](1431_greedy.rs) | Rust 1.75 x64 | greedy | O(N + 30) | AC | 0.015 s | 220 KB | 11286210 |
 
 ### Optimizadas
