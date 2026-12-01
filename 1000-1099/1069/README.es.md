@@ -35,18 +35,18 @@ La salida se compara línea a línea; dentro de una línea, token a token.
 Entrada:
 
 ```
-2 1 6 2 6
+3 3 6 5 6
 ```
 
 Salida:
 
 ```
-1: 4 6
-2: 3 5 6
-3: 2
-4: 1
-5: 2
-6: 1 2
+1: 3
+2: 3
+3: 1 2 6
+4: 5
+5: 4 6
+6: 3 5
 ```
 
 ## Solución
@@ -63,6 +63,12 @@ número `c` del código, la hoja más pequeña es el vértice eliminado: se une
 a `c` y se reduce el contador de `c`; cuando baja a 1, se mete `c` en el
 montículo. Al final se ordena cada lista de adyacencia.
 `O(N log N)`.
+
+Código, grados y montículo de hojas usan O(N) palabras. Las listas
+suman 2(N−1) vecinos: O(N); ordenar una lista añade como máximo O(N)
+espacio temporal. Entrada y salida serializada retenidas añaden O(I+Q)
+bytes, siendo I y Q sus longitudes. El espacio algorítmico es lineal,
+aunque montículo y ordenar adyacencias tomen O(N log N) tiempo.
 
 Detalles a tener en cuenta:
 
@@ -82,7 +88,12 @@ nuevo según la definición, devuelve la entrada.
 
 Go elimina montón de hojas y ordenar adyacencias. Un puntero monótono busca la siguiente etiqueta ausente del código restante. Tras conectar la hoja, usar inmediatamente la etiqueta del código si se agotó y es menor que el puntero. Las etiquetas anteriores ya se quitaron o aún aparecían en el código, y solo cambió ese contador. En otro caso se avanza hasta la menor hoja disponible. Se guarda el padre de cada hoja retirada. El código termina en N, que queda como raíz. Preinsertar vértices en orden decreciente deja hijos crecientes; fusionarlos con el padre al imprimir produce adyacencias ordenadas en tiempo lineal. N≤7500 permite uint16. Tiempo y espacio O(N), E/S acotada. Se conservan versiones de montón; las otras familias reutilizan las admitidas.
 
-Las implementaciones base aceptadas [1069_trees.cpp](1069_trees.cpp), [1069_trees.java](1069_trees.java), [1069_trees.py](1069_trees.py), [1069_trees.rs](1069_trees.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+La caché confirma las bases C++/Java/Python/Rust con los
+[criterios compartidos](../../RATING_CRITERIA.md). C++ bajo 1 MiB compara
+solo tiempo; Java/Python, ambos puestos; Rust, ambas métricas de referencia
+pequeña del compilador exacto. Go optimizado distinto bajo 1 MiB usa solo
+la referencia temporal pequeña. Se reutilizan archivos sin duplicados
+y se conservan los programas didácticos.
 
 ### Nuevas versiones aceptadas
 

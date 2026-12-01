@@ -36,18 +36,18 @@ The output is compared line by line; within a line, token by token.
 Input:
 
 ```
-2 1 6 2 6
+3 3 6 5 6
 ```
 
 Output:
 
 ```
-1: 4 6
-2: 3 5 6
-3: 2
-4: 1
-5: 2
-6: 1 2
+1: 3
+2: 3
+3: 1 2 6
+4: 5
+5: 4 6
+6: 3 5
 ```
 
 ## Solution
@@ -63,6 +63,13 @@ above and a min-heap of the vertices with counter 1. For each number `c` of
 the code, the smallest leaf is the vertex that was removed: join it to `c`
 and decrease the counter of `c`; when it drops to 1, put `c` into the
 heap. Then sort every adjacency list. `O(N log N)`.
+
+The stored code, degree counters and leaf heap use O(N) words. The
+adjacency lists together hold 2(N−1) neighbours, also O(N); sorting one
+list adds at most O(N) temporary workspace across the representations.
+Retained input and serialized output add O(I+Q) bytes where used, with
+I and Q their text lengths. Thus algorithmic storage is linear even
+though heap operations and adjacency sorting take O(N log N) time.
 
 Pitfalls:
 
@@ -82,7 +89,12 @@ again by the definition, gives back the input.
 
 Go removes both the leaf heap and adjacency sorting. A monotone pointer scans to the next label absent from the remaining code. After attaching that leaf to the next code label, use that label immediately if its last occurrence vanished and it lies below the pointer. All earlier labels were removed or still occurred in the code, and only this counter changed. Otherwise advance the pointer to find the smallest available leaf. Store each removed leaf’s parent. The last code symbol is N, so N remains the root. Descending vertex IDs prepended to parent child-lists make every child-list increasing. Merge each list with its one parent while printing, so sorted adjacency also takes linear time. Labels and counts fit uint16 for N≤7500. Time and storage O(N), bounded I/O. All heap-based teaching sources remain; the other four families reuse admitted bases.
 
-The accepted base implementations [1069_trees.cpp](1069_trees.cpp), [1069_trees.java](1069_trees.java), [1069_trees.py](1069_trees.py), [1069_trees.rs](1069_trees.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The cached audit confirms C++/Java/Python/Rust bases under the shared
+[rating criteria](../../RATING_CRITERIA.md). C++ below 1 MiB compares only
+time; Java/Python require both ranks, and Rust both exact-compiler small-
+cohort reference metrics. The distinct optimized Go source is below
+1 MiB and uses its small-cohort time reference. Reuse these sources
+without duplicate files; teaching programs remain available.
 
 ### Accepted source update
 
