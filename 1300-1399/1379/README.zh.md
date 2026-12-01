@@ -15,11 +15,15 @@
 
 ## 输入
 
-N 和 M，然后是 M 行：道路的两端、时间和质量限制。
+整数 N,M 满足 1 ≤ N ≤ 500、0 ≤ M ≤ N(N−1)/2。每条道路给出 1..N 内不同端点 a,b，整数时间 0..1440 分钟及整数载重限制 0..10⁹ 克。道路无向，每个无序端点对至多一条道路，不保证连通。
 
 ## 输出
 
 杯子的数目。
+
+## 评测方式
+
+词元比较（`judging: tokens`）：一个整数，最大杯数；忽略空白分隔。若任何载重都不能按时到达则输出 0；N=1 时全部 10000000 个杯子已在目的地。
 
 ## 样例
 
@@ -28,16 +32,17 @@ N 和 M，然后是 M 行：道路的两端、时间和质量限制。
 输入：
 
 ```
-3 3
-1 2 10 3000220
-2 3 20 3000201
-1 3 1 3000099
+4 4
+1 2 700 3000650
+2 4 700 3000450
+1 3 100 3000999
+3 4 1400 3000900
 ```
 
 输出：
 
 ```
-2
+4
 ```
 
 ### 样例 2
@@ -58,7 +63,9 @@ N 和 M，然后是 M 行：道路的两端、时间和质量限制。
 
 卡车越重，能走的路就越少，所以随着载重增加，按时到达只会更难。一条路线的最大允许质量等于其中某条道路的限制，于是在不小于
 3 000 000 g 的道路限制中二分查找。对每个候选值，Dijkstra 算法只使用能承受该质量的道路，且不保留超过 1440
-分钟的时间。设能按时到达的最大质量为 W，答案为 min(10 000 000, ⌊(W − 3 000 000) / 100⌋)。`O((N + M log M) · log M)`。
+分钟的时间。设能按时到达的最大质量为 W，答案为 min(10 000 000, ⌊(W − 3 000 000) / 100⌋)。`O((N + M log(M+2)) · log(M+2))`。
+
+令 L=log₂(M+2)，故 M=0 时仍 L≥1。堆式简单版含候选排序与二分需 O((N+M L)L) 时间，图、候选质量、距离和堆共 O(N+M) 个字。Python/Rust 还保留 I 输入字节，总空间 O(N+M+I)；其他简单版使用有界缓冲。完整解析另加 O(I) 工作。优化分钟桶版含邻接排序需 O((N+M+D)L) 时间、O(N+M+D) 空间，D=1440；Rust 也保留全部输入。Python 每次搜索中过期桶项总数 O(M)，已计入。N=1 与空候选集直接处理。使用 L，避免在合法边界未定义或为零的 log M、log(M+1)。
 
 注意事项：
 
@@ -92,17 +99,17 @@ G++ 13.2 x64 №11322140 · Go 1.14 x64 №11322141 · Java 1.8 №11322142 · R
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1379_graphs.cpp](1379_graphs.cpp) | G++ 13.2 x64 | graphs | O((N + M log M) · log M) | AC | 0.281 s | 7564 KB | 11322140 |
-| [1379_graphs.go](1379_graphs.go) | Go 1.14 x64 | graphs | O((N + M log M) · log M) | AC | 0.562 s | 24828 KB | 11322141 |
-| [1379_graphs.java](1379_graphs.java) | Java 1.8 | graphs | O((N + M log M) · log M) | AC | 0.5 s | 11552 KB | 11322142 |
-| [1379_graphs.py](1379_graphs.py) | PyPy 3.10 x64 | graphs | O((N + M log M) · log M) | AC | 0.453 s | 58612 KB | 11322144 |
-| [1379_graphs.rs](1379_graphs.rs) | Rust 1.75 x64 | graphs | O((N + M log M) · log M) | AC | 0.046 s | 14532 KB | 11322143 |
+| [1379_graphs.cpp](1379_graphs.cpp) | G++ 13.2 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.281 s | 7564 KB | 11322140 |
+| [1379_graphs.go](1379_graphs.go) | Go 1.14 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.562 s | 24828 KB | 11322141 |
+| [1379_graphs.java](1379_graphs.java) | Java 1.8 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.5 s | 11552 KB | 11322142 |
+| [1379_graphs.py](1379_graphs.py) | PyPy 3.10 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.453 s | 58612 KB | 11322144 |
+| [1379_graphs.rs](1379_graphs.rs) | Rust 1.75 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.046 s | 14532 KB | 11322143 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [1379_graphs_optimized.cpp](1379_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O((N + M + D) log(M + 1)) | AC | 0.031 s | 3464 KB | 11316958 |
+| [1379_graphs_optimized.cpp](1379_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O((N + M + D) log(M + 2)) | AC | 0.031 s | 3464 KB | 11316958 |
 | [1379_graphs_optimized.go](1379_graphs_optimized.go) | Go 1.14 x64 | graphs | O((N + M + D) log(M + 2)) | AC | 0.093 s | 5748 KB | 11317150 |
 | [1379_graphs_optimized.java](1379_graphs_optimized.java) | Java 1.8 | graphs | O((N + M + D) log(M + 2)) | AC | 0.140 s | 6740 KB | 11317007 |
 | [1379_graphs_optimized.py](1379_graphs_optimized.py) | PyPy 3.10 x64 | graphs | O((N + M + D) log(M + 2)) | AC | 0.250 s | 16008 KB | 11317003 |

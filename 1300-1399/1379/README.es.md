@@ -18,12 +18,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y M, luego M líneas: los extremos de una carretera, su tiempo y su
-límite de peso.
+Enteros N,M con 1 ≤ N ≤ 500 y 0 ≤ M ≤ N(N−1)/2. Cada carretera da extremos distintos a,b en 1..N, tiempo entero 0..1440 minutos y límite entero 0..10⁹ gramos. Son no dirigidas y cada par no ordenado tiene como máximo una carretera; no se garantiza conexión.
 
 ## Salida
 
 El número de tazas.
+
+## Comprobación
+
+Comparación de tokens (`judging: tokens`): un entero, máximo número de tazas; se ignoran separadores blancos. Si ninguna carga llega a tiempo la respuesta es 0; para N=1 las 10000000 tazas ya están allí.
 
 ## Ejemplos
 
@@ -32,16 +35,17 @@ El número de tazas.
 Entrada:
 
 ```
-3 3
-1 2 10 3000220
-2 3 20 3000201
-1 3 1 3000099
+4 4
+1 2 700 3000650
+2 4 700 3000450
+1 3 100 3000999
+3 4 1400 3000900
 ```
 
 Salida:
 
 ```
-2
+4
 ```
 
 ### Ejemplo 2
@@ -67,7 +71,9 @@ entre los límites de carretera de al menos 3 000 000 g. Para
 cada uno, el algoritmo de Dijkstra usa solo las carreteras que aguantan
 ese peso y nunca guarda tiempos de más de 1440 minutos. Con el mayor
 peso W que llega a tiempo, la respuesta es
-min(10 000 000, ⌊(W − 3 000 000) / 100⌋). `O((N + M log M) · log M)`.
+min(10 000 000, ⌊(W − 3 000 000) / 100⌋). `O((N + M log(M+2)) · log(M+2))`.
+
+Sea L=log₂(M+2), con L≥1 incluso si M=0. Las bases con heap usan O((N+M L)L) tiempo, incluyendo ordenar candidatos y búsqueda binaria, y O(N+M) palabras para grafo, pesos candidatos, distancias y heap. Python/Rust retienen además I bytes de entrada, O(N+M+I) total; las demás bases usan búferes acotados. Leer todos los bytes añade O(I). Versiones rápidas con cubetas por minuto usan O((N+M+D)L) tiempo y O(N+M+D) espacio, D=1440, incluyendo ordenar adyacencias; Rust también conserva toda la entrada. Las entradas obsoletas de cubeta Python suman O(M) por búsqueda, ya incluido. N=1 y candidatos vacíos se resuelven directamente. L sustituye log M o log(M+1), indefinidos o nulos en fronteras permitidas.
 
 Detalles a tener en cuenta:
 
@@ -111,17 +117,17 @@ G++ 13.2 x64 №11322140 · Go 1.14 x64 №11322141 · Java 1.8 №11322142 · R
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1379_graphs.cpp](1379_graphs.cpp) | G++ 13.2 x64 | graphs | O((N + M log M) · log M) | AC | 0.281 s | 7564 KB | 11322140 |
-| [1379_graphs.go](1379_graphs.go) | Go 1.14 x64 | graphs | O((N + M log M) · log M) | AC | 0.562 s | 24828 KB | 11322141 |
-| [1379_graphs.java](1379_graphs.java) | Java 1.8 | graphs | O((N + M log M) · log M) | AC | 0.5 s | 11552 KB | 11322142 |
-| [1379_graphs.py](1379_graphs.py) | PyPy 3.10 x64 | graphs | O((N + M log M) · log M) | AC | 0.453 s | 58612 KB | 11322144 |
-| [1379_graphs.rs](1379_graphs.rs) | Rust 1.75 x64 | graphs | O((N + M log M) · log M) | AC | 0.046 s | 14532 KB | 11322143 |
+| [1379_graphs.cpp](1379_graphs.cpp) | G++ 13.2 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.281 s | 7564 KB | 11322140 |
+| [1379_graphs.go](1379_graphs.go) | Go 1.14 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.562 s | 24828 KB | 11322141 |
+| [1379_graphs.java](1379_graphs.java) | Java 1.8 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.5 s | 11552 KB | 11322142 |
+| [1379_graphs.py](1379_graphs.py) | PyPy 3.10 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.453 s | 58612 KB | 11322144 |
+| [1379_graphs.rs](1379_graphs.rs) | Rust 1.75 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.046 s | 14532 KB | 11322143 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|---|
-| [1379_graphs_optimized.cpp](1379_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O((N + M + D) log(M + 1)) | AC | 0.031 s | 3464 KB | 11316958 |
+| [1379_graphs_optimized.cpp](1379_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O((N + M + D) log(M + 2)) | AC | 0.031 s | 3464 KB | 11316958 |
 | [1379_graphs_optimized.go](1379_graphs_optimized.go) | Go 1.14 x64 | graphs | O((N + M + D) log(M + 2)) | AC | 0.093 s | 5748 KB | 11317150 |
 | [1379_graphs_optimized.java](1379_graphs_optimized.java) | Java 1.8 | graphs | O((N + M + D) log(M + 2)) | AC | 0.140 s | 6740 KB | 11317007 |
 | [1379_graphs_optimized.py](1379_graphs_optimized.py) | PyPy 3.10 x64 | graphs | O((N + M + D) log(M + 2)) | AC | 0.250 s | 16008 KB | 11317003 |

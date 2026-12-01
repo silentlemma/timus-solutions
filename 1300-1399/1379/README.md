@@ -18,12 +18,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N and M, then M lines: the ends of a road, its time and its weight
-limit.
+Integers N,M with 1 ≤ N ≤ 500 and 0 ≤ M ≤ N(N−1)/2. Each of M roads gives distinct endpoints a,b in 1..N, integer travel time 0..1440 minutes and integer weight limit 0..10⁹ grams. Roads are undirected; each unordered pair has at most one road. The graph need not be connected.
 
 ## Output
 
 The number of cups.
+
+## Checking
+
+Token comparison (`judging: tokens`): one integer, the maximum number of cups. Whitespace separators are ignored. If no load can arrive in time the answer is 0; for N=1 all 10000000 cups are already there.
 
 ## Examples
 
@@ -32,16 +35,17 @@ The number of cups.
 Input:
 
 ```
-3 3
-1 2 10 3000220
-2 3 20 3000201
-1 3 1 3000099
+4 4
+1 2 700 3000650
+2 4 700 3000450
+1 3 100 3000999
+3 4 1400 3000900
 ```
 
 Output:
 
 ```
-2
+4
 ```
 
 ### Example 2
@@ -66,7 +70,9 @@ some road, so binary search over the road limits of at least
 3 000 000 g. For each one, Dijkstra's algorithm uses only the roads
 that bear that weight and never keeps a time over 1440 minutes. With
 the heaviest weight W that arrives in time, the answer is
-min(10 000 000, ⌊(W − 3 000 000) / 100⌋). `O((N + M log M) · log M)`.
+min(10 000 000, ⌊(W − 3 000 000) / 100⌋). `O((N + M log(M+2)) · log(M+2))`.
+
+Let L=log₂(M+2), so L≥1 even for M=0. Heap-based simple versions use O((N+M L)L) time including candidate sorting and binary search, and O(N+M) words for graph, candidate weights, distances and heap. Python/Rust also retain I input bytes, O(N+M+I) total storage; other simple readers have bounded buffers. Full byte parsing adds O(I) work. Fast minute-bucket versions use O((N+M+D)L) time and O(N+M+D) storage for D=1440, including adjacency sorting; Rust also retains its full input. Python's stale bucket entries total O(M) per search, already included. N=1 and empty candidate sets are handled directly. These bounds use L rather than log M or log(M+1), which vanish or are undefined at allowed boundaries.
 
 Pitfalls:
 
@@ -109,17 +115,17 @@ G++ 13.2 x64 №11322140 · Go 1.14 x64 №11322141 · Java 1.8 №11322142 · R
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
-| [1379_graphs.cpp](1379_graphs.cpp) | G++ 13.2 x64 | graphs | O((N + M log M) · log M) | AC | 0.281 s | 7564 KB | 11322140 |
-| [1379_graphs.go](1379_graphs.go) | Go 1.14 x64 | graphs | O((N + M log M) · log M) | AC | 0.562 s | 24828 KB | 11322141 |
-| [1379_graphs.java](1379_graphs.java) | Java 1.8 | graphs | O((N + M log M) · log M) | AC | 0.5 s | 11552 KB | 11322142 |
-| [1379_graphs.py](1379_graphs.py) | PyPy 3.10 x64 | graphs | O((N + M log M) · log M) | AC | 0.453 s | 58612 KB | 11322144 |
-| [1379_graphs.rs](1379_graphs.rs) | Rust 1.75 x64 | graphs | O((N + M log M) · log M) | AC | 0.046 s | 14532 KB | 11322143 |
+| [1379_graphs.cpp](1379_graphs.cpp) | G++ 13.2 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.281 s | 7564 KB | 11322140 |
+| [1379_graphs.go](1379_graphs.go) | Go 1.14 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.562 s | 24828 KB | 11322141 |
+| [1379_graphs.java](1379_graphs.java) | Java 1.8 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.5 s | 11552 KB | 11322142 |
+| [1379_graphs.py](1379_graphs.py) | PyPy 3.10 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.453 s | 58612 KB | 11322144 |
+| [1379_graphs.rs](1379_graphs.rs) | Rust 1.75 x64 | graphs | O((N + M log(M+2)) log(M+2)) | AC | 0.046 s | 14532 KB | 11322143 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|---|
-| [1379_graphs_optimized.cpp](1379_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O((N + M + D) log(M + 1)) | AC | 0.031 s | 3464 KB | 11316958 |
+| [1379_graphs_optimized.cpp](1379_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O((N + M + D) log(M + 2)) | AC | 0.031 s | 3464 KB | 11316958 |
 | [1379_graphs_optimized.go](1379_graphs_optimized.go) | Go 1.14 x64 | graphs | O((N + M + D) log(M + 2)) | AC | 0.093 s | 5748 KB | 11317150 |
 | [1379_graphs_optimized.java](1379_graphs_optimized.java) | Java 1.8 | graphs | O((N + M + D) log(M + 2)) | AC | 0.140 s | 6740 KB | 11317007 |
 | [1379_graphs_optimized.py](1379_graphs_optimized.py) | PyPy 3.10 x64 | graphs | O((N + M + D) log(M + 2)) | AC | 0.250 s | 16008 KB | 11317003 |
