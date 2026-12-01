@@ -2,9 +2,9 @@
   "judging": "exact",
   "reference": "2068_games.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a three-nut heap allows exactly one move" },
-    { "name": "02", "example": true, "note": "three one-nut heaps leave the first player without a move" },
-    { "name": "03", "example": true, "note": "mixed heap sizes give an odd total of 825 moves" },
+    { "name": "01", "example": true, "note": "own seven-nut heap permits three moves" },
+    { "name": "02", "example": true, "note": "own mixed3,5,7 heaps have six moves despite available choices" },
+    { "name": "03", "example": true, "note": "own11,17,5,21,9 heaps have odd total29moves" },
     { "name": "04", "note": "a single heap of one nut: no move at all" },
     { "name": "05", "note": "five nuts: two moves" },
     { "name": "06", "note": "the largest heap" },

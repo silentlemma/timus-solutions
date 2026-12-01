@@ -35,7 +35,7 @@ Entrada:
 
 ```
 1
-3
+7
 ```
 
 Salida:
@@ -50,7 +50,7 @@ Entrada:
 
 ```
 3
-1 1 1
+3 5 7
 ```
 
 Salida:
@@ -65,7 +65,7 @@ Entrada:
 
 ```
 5
-777 313 465 99 1
+11 17 5 21 9
 ```
 
 Salida:
@@ -84,14 +84,11 @@ nuez: un montón de 3 o más nueces (impar) siempre se puede dividir como
 que el número de jugadas es siempre (S − n) / 2, la suma de
 (aᵢ − 1) / 2 sobre los montones.
 
-Daenerys hace las jugadas impares, así que gana exactamente cuando ese
-número es impar. En el tercer ejemplo los montones dan
-388 + 156 + 232 + 49 + 0 = 825 jugadas, un número impar. El trabajo es
-O(n).
+Daenerys realiza las jugadas impares. Los ejemplos propios tienen 3,6 y 29 jugadas: Daenerys, Stannis, Daenerys. Las contribuciones del tercero son 5+8+2+10+4=29. Trabajo O(n).
 
 ## Soluciones optimizadas
 
-`2068_games_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327048 mide 0.078 s / 696 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 5/50, memoria 37/50. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11325080, 0.109 s / 236 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+`2068_games_optimized.py` sigue siendo un archivo para ambos intérpretes. Accepted exacto CPython 3.12 #11327048:0.078 s /696 KB; tiempo 5/50 cumple la regla común top 10/top 15%, sin comparar memoria por estar bajo 1024 KB. Su fila no tiene asterisco ni existe meta separada del lenguaje. Los mismos bytes exactos tienen PyPy 3.10 histórico #11325080:0.109 s /236 KB. Mantener cada pareja: nunca combinar 0.078 s con 236 KB. El ahorro anterior corresponde a PyPy; CPython actual 696 KB usa más que la base didáctica 388 KB. Intérpretes distintos y un tick de diferencia no aíslan os._exit ni la tokenización. Se conservan las bases.
 
 `2068_games_optimized.java`. Conserva XOR de paridades ((montón−1)/2). Lee flujo estándar existente sin array adicional y escribe bytes fijos por System.out.write con flush. Evita codificación String usando flujo estándar normal, sin FileDescriptor. O(N) tiempo, espacio auxiliar constante.
 
@@ -103,11 +100,11 @@ Frente a `2068_games.py`: tiempo 0.093 s → 0.109 s; memoria 388 KB → 236 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La comparación del 18 de noviembre de 2026 es histórica, sin corte ID/fecha. Se aplican los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior en todas las métricas requeridas y familias. Bajo 1024 KB solo tiempo; en otro caso ambas. Con 1–10 rivales del compilador exacto se sustituyen puestos por referencia min(3,count), margen 15% y al menos un tick mostrado para tiempo; se toma el mayor límite, no su suma. Se excluyen resultados AJENOS inferiores a 0.015 s antes de contar/elegir compiladores y comparar memoria; solo NUESTRO tiempo se limita inferiormente a 0.015 s. Compiladores actuales primero; sin rivales se registra recurso al mismo lenguaje histórico. Ni primer puesto separado ni mejora 30% son ya admisión.
 
 Comparación PyPy anterior: `2068_games_optimized.py`: puesto de tiempo 33/50 y de memoria 1/50 en esta muestra comparable.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Cobertura guardada: C++124 KB cumple tiempo 1/114. Go 1108 KB exige AMBAS métricas aunque su referencia use 1020 KB: DOS rivales exactos Go 1.14 eligen SEGUNDO #9141452 (0.031 s /1020 KB), límites 0.046 s /1173.00 KB; propio 0.031 s /1108 KB cumple. Java optimizado 340 KB cumple tiempo 6/152; base 480 KB tiempo 32/152 falla. CPython optimizado 696 KB cumple tiempo 5/50, base didáctica 388 KB tiempo 20/50 falla. UN rival exacto Rust 1.75 #11232973 (0.046 s /216 KB) da límite temporal 0.062 s; propio 0.015 s /256 KB cumple SOLO TIEMPO. Los puestos ordinarios pequeños no sustituyen estas comparaciones obligatorias. Se reutilizan bases adecuadas sin copias; las didácticas no son objetivos de optimización.
 
 ## Soluciones
 

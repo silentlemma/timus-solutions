@@ -34,7 +34,7 @@ Input:
 
 ```
 1
-3
+7
 ```
 
 Output:
@@ -49,7 +49,7 @@ Input:
 
 ```
 3
-1 1 1
+3 5 7
 ```
 
 Output:
@@ -64,7 +64,7 @@ Input:
 
 ```
 5
-777 313 465 99 1
+11 17 5 21 9
 ```
 
 Output:
@@ -82,13 +82,11 @@ of 3 or more odd nuts can always be split as 1 + 1 + (a − 2). At that
 point there are as many heaps as nuts, so the number of moves made is
 always (S − n) / 2, the sum of (aᵢ − 1) / 2 over the heaps.
 
-Daenerys makes the odd-numbered moves, so she wins exactly when this
-number is odd. In the third example the heaps give
-388 + 156 + 232 + 49 + 0 = 825 moves, which is odd. The work is O(n).
+Daenerys makes the odd-numbered moves. In the own examples there are 3,6 and 29 moves respectively, so the answers are Daenerys, Stannis and Daenerys. The third contributions are 5+8+2+10+4=29. Work is O(n).
 
 ## Optimized solutions
 
-`2068_games_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327048 measures 0.078 s / 696 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 5/50, memory rank 37/50. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11325080, 0.109 s / 236 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
+`2068_games_optimized.py` remains one file for both interpreters. Its current exact-source CPython 3.12 receipt #11327048 is 0.078 s /696 KB; time rank 5/50 meets the shared top-ten/top-15% rule, with memory ignored because it is below 1024 KB. Its row has no asterisk and there is no separate language target. The same exact bytes also have historical PyPy 3.10 receipt #11325080,0.109 s /236 KB. Keep each time/memory pair together: never combine 0.078 s with 236 KB. Earlier memory-saving comments refer to the PyPy pair; current CPython 696 KB uses more memory than the teaching base 388 KB. Different interpreters and a one-tick time change cannot isolate the benefit of os._exit or tokenization. All teaching files remain.
 
 `2068_games_optimized.java`. Keep the same XOR of ((heap−1)/2) parity. Read from the existing standard input stream without an additional byte array, and write the fixed winner bytes through System.out.write followed by flush. This avoids String encoding while using the ordinary permitted standard stream; no FileDescriptor access is used. O(N) time and constant auxiliary space.
 
@@ -100,11 +98,11 @@ Compared with `2068_games.py`: time 0.093 s → 0.109 s; memory 388 KB → 236 K
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 comparison is historical, without ID/date cutoff. Current admission and markers use the shared [rating criteria](../../RATING_CRITERIA.md): top ten OR top 15% for every required metric and every family. Below 1024 KB compare time alone; otherwise compare both. With 1–10 exact-compiler rivals, ranks are replaced by reference min(3,count), allowing 15% regression and at least one displayed tick for time; take the larger time cap, not their sum. Exclude FOREIGN submissions below 0.015 s before counting/selecting compiler cohorts and comparing memory; floor only OUR time at 0.015 s. Prefer current compilers and record same-language historical fallback if there are no rivals. Separate first-place and 30%-improvement admission routes are obsolete.
 
 Earlier PyPy comparison: `2068_games_optimized.py`: time place 33/50, memory place 1/50 in this comparable sample.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Saved current coverage: C++124 KB passes time 1/114. Go 1108 KB must compare BOTH metrics even though its reference uses 1020 KB: TWO EXACT Go 1.14 rivals select SECOND #9141452 (0.031 s /1020 KB), limits 0.046 s /1173.00 KB; own 0.031 s /1108 KB passes. Java optimized 340 KB passes time 6/152; its teaching base 480 KB has time 32/152 and fails. Optimized CPython 696 KB passes time 5/50; its teaching base 388 KB has time 20/50 and fails. ONE EXACT Rust 1.75 rival #11232973 (0.046 s /216 KB) gives time cap 0.062 s; own 0.015 s /256 KB passes TIME ONLY. Ordinary tiny-cohort ranks are not an alternative to those required reference comparisons. Suitable bases are reused without duplicates; teaching-only files are not optimization targets.
 
 ## Solutions
 
