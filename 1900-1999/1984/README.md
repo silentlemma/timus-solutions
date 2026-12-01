@@ -23,7 +23,9 @@ The minimum radius, as a real number.
 
 ## Checking
 
-Compare numerical output with the stated tolerance, including the rounding bounds proved below.
+The required absolute or relative error is at most 10⁻⁶. The repository uses float:1e-6: split output into whitespace-separated tokens, require the same token count, and for the numerical answer require finite values and |actual−expected| ≤ 10⁻⁶ max(1, |expected|). Rounding bounds are proved below.
+
+Historical validation records (preserved, not rerun for this documentation edit):
 
 - `1984_geometry_optimized.cpp` (G++ 13.2 x64): 16 repository cases.
 
@@ -99,11 +101,11 @@ Compared with `1984_geometry.rs`: time 0.015 s → 0.031 s; memory 256 KB → 88
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The 18 November 2026 snapshot belongs to the historical comparisons above. Current admission uses the [shared rating criteria](../../RATING_CRITERIA.md) and the saved audit, without a submission-ID or date cutoff. Exclude other authors' times below 0.015 s before selecting cohorts; keep exactly 0.015 s and floor only our own time. Compare current compiler versions of the same language family, falling back to older versions only when the current cohort has no rivals. Historical time/memory pairs remain unchanged.
 
-`1984_geometry_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+`1984_geometry_optimized.rs`: the saved audit has no foreign Rust 1.75 result and falls back to one eligible Rust 1.58 x64 submission; another result below 0.015 s is excluded. Our shared time rank is 2/2 and our memory is 88 KB, so time alone passes the ordinary top-ten rule. The exact-compiler small-cohort override does not apply because there are zero rivals on our exact version. The paired 0.015 s → 0.031 s and 256 KB → 88 KB measurements are a time/memory tradeoff, not the basis for admission.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+All language families use the same policy. Ordinary admission requires either shared ranks at most ten or ranks within the top 15% for every required metric. Our memory below 1024 KB makes time the only required metric; at 1024 KB or more, both time and memory count. When there are 1–10 rivals on the exact compiler, replace rank admission with reference position min(3, rival count), sorted by time then memory: allow 15% regression, with at least one displayed timer tick for time. A 30% improvement over our own base and a separate first-place target are not admission rules. A missing comparator is unknown and needs source-bound qualitative evidence rather than an invented rank. Existing asterisks and Accepted measurement pairs are preserved.
 
 ## Solutions
 

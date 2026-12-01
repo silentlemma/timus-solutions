@@ -23,7 +23,9 @@ Un número real: el radio mínimo.
 
 ## Evaluación
 
-Se compara el valor numérico con la tolerancia indicada y las cotas de redondeo demostradas abajo.
+Se permite error absoluto o relativo de como máximo 10⁻⁶. El repositorio usa float:1e-6: separa la salida en tokens por espacios, exige igual cantidad y, para la respuesta numérica, valores finitos y |real−esperado| ≤ 10⁻⁶ max(1, |esperado|). Las cotas de redondeo se demuestran abajo.
+
+Registros históricos de validación (conservados, sin repetir las ejecuciones en esta edición documental):
 
 - `1984_geometry_optimized.cpp` (G++ 13.2 x64): 16 pruebas del repositorio.
 
@@ -98,11 +100,11 @@ Frente a `1984_geometry.rs`: tiempo 0.015 s → 0.031 s; memoria 256 KB → 88 K
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La instantánea del 18 de noviembre de 2026 pertenece a las comparaciones históricas anteriores. La admisión actual usa los [criterios comunes](../../RATING_CRITERIA.md) y la auditoría guardada, sin corte por identificador ni fecha. Se excluyen resultados ajenos inferiores a 0.015 s antes de seleccionar grupos; se mantiene exactamente 0.015 s y solo se aplica ese suelo a nuestro tiempo. Se comparan compiladores actuales de la misma familia de lenguaje y se recurre a versiones antiguas solo cuando no hay rivales actuales. Se conservan los pares históricos de tiempo y memoria.
 
-`1984_geometry_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+`1984_geometry_optimized.rs`: la auditoría guardada no tiene resultados ajenos en Rust 1.75 y recurre a un envío válido de Rust 1.58 x64; se excluye otro resultado inferior a 0.015 s. Nuestro puesto compartido por tiempo es 2/2 y nuestra memoria es 88 KB: solo se exige tiempo y cumple la regla habitual de los diez primeros. La excepción de muestra pequeña del compilador exacto no se aplica porque no hay rivales en esa versión. Los pares 0.015 s → 0.031 s y 256 KB → 88 KB describen un compromiso de tiempo y memoria, no la base de admisión.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Todas las familias de lenguajes usan la misma política. La admisión habitual exige puestos compartidos entre los diez primeros o dentro del 15% superior en todas las métricas exigidas. Con memoria propia inferior a 1024 KB solo se exige tiempo; desde 1024 KB se exigen tiempo y memoria. Si hay 1–10 envíos ajenos en el compilador exacto, se sustituye la admisión por puesto por una referencia en posición min(3, número de rivales), ordenada por tiempo y luego memoria: se permite un 15% de regresión, con al menos un tick mostrado de margen temporal. Ni mejorar nuestra base un 30% ni una meta separada de primer puesto son reglas de admisión. Sin comparador, el resultado es desconocido y requiere evidencia cualitativa vinculada al fuente, no un puesto inventado. Se conservan los asteriscos existentes y los pares de Accepted.
 
 ## Soluciones
 
