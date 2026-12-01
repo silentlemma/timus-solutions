@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "2099_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "own3Dvalidflight; turn4,5,3 and C one-half CD after turn" },
     { "name": "02", "note": "the turn at B" },
     { "name": "03", "note": "the turn at C" },
     { "name": "04", "note": "the turning point lies before B" },

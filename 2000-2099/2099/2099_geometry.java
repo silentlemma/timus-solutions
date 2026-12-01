@@ -23,7 +23,7 @@ public class Main {
                            u[0] * v[1] - u[1] * v[0]};
     }
 
-    // the dot product in big integers: the mixed product reaches 5 * 10^19
+    // the dot product in big integers: the mixed product reaches 1.6 * 10^19
     private static BigInteger bigDot(long[] u, long[] v) {
         BigInteger s = BigInteger.ZERO;
         for (int i = 0; i < DIM; i++) {

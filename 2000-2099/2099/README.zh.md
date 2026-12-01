@@ -6,17 +6,23 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
+
 ## 任务
 
 一个沿直线飞行的点能否先后经过 A 和 B，转 90°，然后沿直线先后经过 C 和 D？转弯点可以是 B 或 C。时间限制 1 秒，内存限制 64 MB。
 
 ## 输入
 
-空间中 A、B、C、D 的整数坐标，绝对值不超过 10⁶；各点两两不同。
+四行各给三个整数坐标，依次为A、B、C、D。每坐标均在[-1000000,1000000]（含边界）。四点两两不同；转弯可在B或C，访问顺序必须为A,B,C,D。
 
 ## 输出
 
 `Valid` 或 `Invalid`。
+
+## 评测方式
+
+本地exact调用run_tests.same对完整实际／预期字符串rstrip()后精确比较，只忽略完整输出末尾空白。大小写、开头空白、`Valid`/`Invalid`内部空格及额外输出均有意义。只输出`Valid`或`Invalid`，没有数值容差。
 
 ## 样例
 
@@ -25,10 +31,10 @@
 输入：
 
 ```
--2 0 0
--1 0 0
-0 1 0
-0 2 0
+1 2 3
+2 3 3
+5 4 4
+7 2 6
 ```
 
 输出：
@@ -48,13 +54,15 @@ Valid
 
 混合积等于 AB、AC 和 AD 构成的行列式，可能相差一个符号。行列式对每个点都是仿射的，因此绝对值最大值在立方体的顶点取得，为 1.6·10¹⁹。这个数超出有符号 64 位整数的范围。简单版 C++ 和 Rust 使用 128 位整数，Go 和 Java 使用大整数。
 
-样例中第一条直线是 x 轴，第二条是 y 轴，在 B = (−1, 0, 0) 之后于原点转弯，C = (0, 1, 0) 在其后：Valid。
+自编例AB=(1,1,0)、CD=(2,-2,2)，转点P=(4,5,3)在B后；C=P+CD/2，D=P+3CD/2，顺序正确且方向垂直，故Valid。
+
+十二个有界坐标的算术工作／数值状态均O(1)，固定维大整数也在界内。I为输入字节，读取O(I)：两个Python及简单Rust保留完整输入／分词，O(I)空间；简单Java Scanner保守缓冲界O(I)，普通短输入为常量。C++/Go及优化Java/Rust使用有界I/O与固定坐标，空间O(1)。不能由常数算术推出恒定总缓冲。点积绝对值≤12000000000000，叉积分量≤8000000000000，混合积≤16000000000000000000，需要有符号128位或大整数。
 
 ## 优化解法
 
 Java 将 AC 的每个坐标除以 65 536，分别累加商与余数的贡献。AB × CD 的每个分量的绝对值不超过 8·10¹²，因此两个和 H、L 都能用 64 位有符号整数表示。当且仅当 L 能被 65 536 整除且 H + L / 65 536 为零时，混合积为零。
 
-Python 直接用坐标差检验各个条件。
+优化Python把向量函数、临时列表、zip/sum改为标量局部算术；先排除非直角，再在计算混合积前检查两个前进条件，基础版先查共面再查顺序。读取sys.stdin.buffer并用惰性map转整数，但read().split()峰值仍保留O(I)输入。精确整数及几何标准相同。基础.093s/520KB与优化.078s/472KB是单次配对指标，不证明可重复或渐近加速。
 
 **Timus 提交记录**
 
@@ -67,24 +75,32 @@ G++ 13.2 x64 №11318402 · Java 1.8 №11318403 · Python 3.12 x64 №11318407 
 
 Rust 用 64 位整数计算点积，并用 128 位整数计算标量三重积。 Rust 1.75 x64（提交 11323329）的运行时间从 0.015 秒变为 0.046 秒，内存从 232 KB 变为 48 KB。
 
+## 各语言说明
+
+C++混合积用__int128，Go math/big.Int及简单Java BigInteger仅扩展该计算。简单Rust用i128向量并保留read_to_string输入；优化Rust以i64点积、i128混合积、1024字节native输入及固定12坐标处理，EOF完成最后一个数，并检测短输出写失败。优化Java用BufferedInputStream与65536基数拆分AC：|AC_i|≤2000000，截断商|q_i|≤30，余数|r_i|≤65535。故|H|≤720000000000000、|L|≤1572840000000000000均适合long，负余数亦然。总数65536*H+L为零等价于L%65536==0且H+L/65536==0。无浮点几何或epsilon。
+
+四份简单源码（C++/Go/Java/Rust）仅把边界注释5*10^19纠正为1.6*10^19，可执行代码不变。表中编号／指标仍属于旧字节，必须获得新的精确Accepted。其他四文件及所有有意义简单版保留。旧Rust批准同时绑定旧简单Rust和旧C++参考；改动字节及Checking后，获得新Accepted并个别复核之前不应用旧批准，不能仅凭本地测试批准新字节。
+
+共同[准则](../../RATING_CRITERIA.md)：普通前10或前15%；精确对手1–10时改为指定参考1/2/3、15%容差及至少一时钟。自身内存<1024KB只比时间，否则两项。选样前排除本作者及外部<0.015s，自身更小时间取下限。无单独第一名、30%改进或ID截止。历史行：C++时间1/72通过；Go有2个精确对手，第2个#10871477为0.031s/1276KB，限值0.046s/1467.40KB，自身0.031s/1168KB两项通过。Java有11个精确对手用普通排名，基础时间10/12、内存9/12均前10，优化时间2/12及360KB只看时间。Python有43个精确对手用普通当前语言组，基础时间10/48、优化1/48在520/472KB均只看时间。数值观察不替代改注释字节的新Accepted。Rust扩大版本仍无对手，数值排名未知；旧定性批准等待候选／参考的新Accepted。保留原优化星号，不称为测得失败。
+
 ## 解答
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [2099_geometry.cpp](2099_geometry.cpp) | G++ 13.2 x64 | geometry | O(1) | AC | 0.015 s | 108 KB | 11318402 |
-| [2099_geometry.go](2099_geometry.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.031 s | 1168 KB | 11322396 |
-| [2099_geometry.java](2099_geometry.java) | Java 1.8 | geometry | O(1) | AC | 0.14 s | 1672 KB | 11318403 |
-| [2099_geometry.py](2099_geometry.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.093 s | 520 KB | 11318407 |
-| [2099_geometry.rs](2099_geometry.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.015 s | 232 KB | 11318409 |
+| [2099_geometry.cpp](2099_geometry.cpp) | G++ 13.2 x64 | geometry | O(I) input + O(1) arithmetic; O(1) space | AC | 0.015 s | 112 KB | 11333987 |
+| [2099_geometry.go](2099_geometry.go) | Go 1.14 x64 | geometry | O(I) input + O(1) arithmetic; O(1) space | AC | 0.031 s | 1136 KB | 11333431 |
+| [2099_geometry.java](2099_geometry.java) | Java 1.8 | geometry | O(I) input + O(1) arithmetic; O(I) space | AC | 0.125 s | 1668 KB | 11333989 |
+| [2099_geometry.py](2099_geometry.py) | Python 3.12 x64 | geometry | O(I) input + O(1) arithmetic; O(I) space | AC | 0.093 s | 520 KB | 11318407 |
+| [2099_geometry.rs](2099_geometry.rs) | Rust 1.75 x64 | geometry | O(I) input + O(1) arithmetic; O(I) space | AC | 0.031 s | 228 KB | 11333994 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |----|----|----|-----|------|----|----|---|
-| [2099_geometry_optimized.java](2099_geometry_optimized.java) | Java 1.8 | geometry | O(1) | AC | 0.093 s | 360 KB | 11318393 |
-| [2099_geometry_optimized.py](2099_geometry_optimized.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.078 s | 472 KB | 11318399 |
-| [2099_geometry_optimized.rs](2099_geometry_optimized.rs) \* | Rust 1.75 x64 | geometry | O(1) | AC | 0.046 s | 48 KB | 11323329 |
+| [2099_geometry_optimized.java](2099_geometry_optimized.java) | Java 1.8 | geometry | O(I) input + O(1) arithmetic; O(1) space | AC | 0.093 s | 360 KB | 11318393 |
+| [2099_geometry_optimized.py](2099_geometry_optimized.py) | Python 3.12 x64 | geometry | O(I) input + O(1) arithmetic; O(I) space | AC | 0.078 s | 472 KB | 11318399 |
+| [2099_geometry_optimized.rs](2099_geometry_optimized.rs) \* | Rust 1.75 x64 | geometry | O(I) input + O(1) arithmetic; O(1) space | AC | 0.046 s | 48 KB | 11323329 |
 
-\* 带星号的解法仍有提升排名的空间。
+\* Rust无对手，数值排名未知；保留原标记。旧源码批准等待候选／参考的新Accepted，不声称测得排名失败。

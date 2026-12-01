@@ -2,7 +2,7 @@ use std::io::{self, Read};
 
 const DIM: usize = 3;
 
-type Vec3 = [i128; DIM]; // the mixed product reaches 5 * 10^19
+type Vec3 = [i128; DIM]; // the mixed product reaches 1.6 * 10^19
 
 fn sub(u: Vec3, v: Vec3) -> Vec3 {
     [u[0] - v[0], u[1] - v[1], u[2] - v[2]]

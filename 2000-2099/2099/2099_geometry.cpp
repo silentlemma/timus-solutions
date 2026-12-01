@@ -1,7 +1,7 @@
 #include <cstdio>
 
 typedef long long ll;
-typedef __int128 big; // the mixed product reaches 5 * 10^19
+typedef __int128 big; // the mixed product reaches 1.6 * 10^19
 constexpr int DIM = 3;
 
 struct Vec {

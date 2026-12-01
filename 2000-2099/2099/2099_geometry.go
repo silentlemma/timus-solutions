@@ -17,7 +17,7 @@ func cross(u, v vec) vec {
 	return vec{u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0]}
 }
 
-// bigDot is the dot product in big integers: the mixed product reaches 5 * 10^19
+// bigDot is the dot product in big integers: the mixed product reaches 1.6 * 10^19
 func bigDot(u, v vec) *big.Int {
 	sum := new(big.Int)
 	for i := range u {
