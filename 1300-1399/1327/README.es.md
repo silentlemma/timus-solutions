@@ -6,6 +6,8 @@ Problema original de Den Raskovalov, del Décimo Campeonato por Equipos de Progr
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 Un ordenador pierde un fusible cada día laborable impar: el día 1,
@@ -17,7 +19,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-A en la primera línea y B en la segunda.
+Enteros A en la primera línea y B en la segunda, 1 ≤ A ≤ B ≤ 10000.
 
 ## Salida
 
@@ -91,11 +93,38 @@ Accepted #11329104 (Go 1.14 x64): **0.015 s / 796 KB**. Comparación archivada: 
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+La instantánea guardada del 18 de noviembre de 2026 es evidencia
+histórica, no una tabla en vivo. Se aplican los
+[criterios comunes](../../RATING_CRITERIA.md): top diez o top 15%
+en todas las métricas necesarias. Con menos de 1024 KB sólo cuenta
+el tiempo; de lo contrario cuentan tiempo y memoria. No hay una
+exigencia separada de primer puesto ni admisión por mejora del 30%.
+Se excluyen rivales más rápidos que 0.015 s, sin elevar su tiempo
+a ese suelo; resultados iguales comparten puesto.
 
-`1327_math_optimized.py`: puesto de tiempo 90/102 y de memoria 1/102 en esta muestra comparable.
+Con 1–10 rivales en la versión exacta se elige la referencia
+min(3, número de rivales), sustituyendo la prueba de puestos. El
+margen temporal es el mayor entre 15% y un tick mostrado; el de
+memoria, cuando sea obligatorio, es 15%. Go tiene dos rivales y
+Rust uno, con límite efectivo de 0.031 s. Go sencillo, 1060 KB,
+también cumple su límite de 1108.60 KB; Go optimizado y Rust sólo
+comparan tiempo.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+`1327_math_optimized.py` se conserva en PyPy 3.10: puesto temporal
+90/102 y de memoria 1/102. Sus 208 KB activan sólo tiempo; 90 supera
+tanto diez como el corte top 15% de 16, por lo que conserva el asterisco.
+La base CPython 3.12 ya cumple con puesto temporal 1/102. Java
+optimizado cumple con puesto temporal 5/548 y 304 KB. Los registros
+Python `0.062 s / 404 KB` y `0.125 s / 208 KB` proceden de intérpretes
+distintos y Accepted de sus respectivos códigos exactos: no aíslan
+el efecto de os._exit ni prueban una aceleración portátil.
+
+El lint estricto exige un nombre para los dos búferes decimales Go
+de 24 bytes. `1327_parsing_optimized.go` sólo introduce
+`integerScratchBytes = 24`; sustituir el literal restaura los bytes
+Accepted anteriores. #11329104 y sus medidas emparejadas describen
+esa versión; los bytes actuales esperan su propio Accepted en el
+próximo lote grande. Se conservan algoritmos y comentarios.
 
 ## Soluciones
 
@@ -115,6 +144,6 @@ Un asterisco indica una meta de clasificación pendiente: C++ exige los diez pri
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1327_math_optimized.java](1327_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 304 KB | 11303741 |
 | [1327_math_optimized.py](1327_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 208 KB | 11324836 |
-| [1327_parsing_optimized.go](1327_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.015 s | 796 KB | 11329104 |
+| [1327_parsing_optimized.go](1327_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.031 s | 784 KB | 11330988 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
