@@ -2,7 +2,7 @@
 
 [Timus 2000](https://acm.timus.ru/problem.aspx?space=1&num=2000) · difficulty 160 · games
 
-Original problem by Ilya Kuchumov. (Prepared by Kirill Devyatkin), from the Ural Regional School Programming Contest 2013.
+Original problem by Ilya Kuchumov, prepared by Kirill Devyatkin; Ural Regional Team Programming Contest 2013.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -35,18 +35,16 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-10
-1 2 3 4 5 6 7 8 9 0
-4 8
+12
+7 0 0 8 0 6 0 5 0 9 0 4
+9 3
 ```
 
 ```
-21 24
+24 15
 ```
 
-The starts are 4 and 8. Their midpoint is cell 6, whose equal-distance
-race belongs to player one. Thus player one receives cells 1–6, totaling
-21; cells 7–10 total 24 for player two.
+In this own example the first player starts at cell 9 and the second at cell 3; both starting values are zero. Cell 6 is equally distant from the starts and belongs to the first player. The first player guards cells 6–12, scoring 6+5+9+4=24, and the second guards cells 1–5, scoring 7+8=15. Their scores sum to the original total 39.
 
 ## Solution
 
@@ -103,7 +101,7 @@ immediately.
 
 Summation takes `O(n)` time. The input array uses `O(n)` memory; only
 `O(1)` additional arithmetic storage is needed. The maximum total is
-`10^9`; native programs use 64-bit scores.
+`10^9`; the simple C++, Go and Java files use signed 64-bit scores, and simple Rust uses u64. Optimized Go widens uint16 values to int64 before addition. Optimized C++ and Java accumulate in signed int; Rust’s prefix implementation uses u32 and widens only for output. All fit because 10^9 is below both signed and unsigned 32-bit maxima. Python integers are exact.
 
 The guard strategies collect their entire guaranteed regions within `2n`
 personal turns, so `4n` alternating turns suffice to bound the optimal
@@ -123,7 +121,7 @@ the original player labels when the first start is to the right.
 
 `2000_games_optimized.java`. Java keeps the same optimal ownership regions. With different starts, each cell belongs to the nearer starting point and equal-distance cells go to the first player; sum the corresponding prefix or suffix around the midpoint. With equal starts, the first player takes that cell and the larger outside side. Store values in char[N], two bytes per cell, because every value is at most 10000. The total is at most 10^9, so int sums are exact. Primitive integer input and buffered raw output avoid generic long parsing and text conversion. Time O(N), auxiliary storage O(N); starts follow the values, so the array is intentionally retained. Teaching versions remain.
 
-Exact-source Java 1.8 Accepted #11327442: 0.109 s / 748 KB. Saved 2026-11-20 compiler-cohort comparison: time 4/88, memory 3/88. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11325024 was 0.125 s / 948 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327442: 0.109 s / 748 KB. The saved compiler-cohort comparison of 20 November 2026 gives time rank 4/88 and memory rank 3/88. Since our memory is below 1024 KB, only time is required and it passes the shared top-ten or top-15% rule; the row correctly has no asterisk. Previously documented optimized run #11325024 at 0.125 s / 948 KB is a separate historical pair, not this source’s current measurement. Teaching sources remain unchanged.
 
 - `2000_games_optimized.java`: 0.109 s / 748 KB; retained teaching base `2000_games.java`: 0.14 s / 1300 KB.
 
@@ -131,7 +129,7 @@ Exact-source Java 1.8 Accepted #11327442: 0.109 s / 748 KB. Saved 2026-11-20 com
 
 Compared with `2000_games.rs`: time 0.046 s → 0.046 s; memory 2916 KB → 456 KB.
 
-`2000_prefix_sums.py`. Keep the same optimal midpoint/equal-start game result, but read integers in 4096-byte chunks and build only prefix sums. The two starting positions appear after all values; once known, a prefix lookup or two-prefix subtraction gives each score, including the midpoint tie favoring the first player. Equal starts take that cell plus the larger outside side. There is no values array or full input-token list. Time remains O(n), storage O(n) Python prefix integers plus bounded input chunks; this is not constant-space streaming. Values and totals use exact integers. The distinct prefix_sums filename describes the changed representation; the simple games source and existing Java optimization remain. Own Accepted memory 6152 KB versus 11780 KB admits the version despite unchanged 0.125 second time.
+`2000_prefix_sums.py`. Keep the same optimal midpoint/equal-start game result, but read integers in 4096-byte chunks and build only prefix sums. The two starting positions appear after all values; once known, a prefix lookup or two-prefix subtraction gives each score, including the midpoint tie favoring the first player. Equal starts take that cell plus the larger outside side. There is no values array or full input-token list. Time remains O(n), storage O(n) Python prefix integers plus bounded input chunks; this is not constant-space streaming. Values and totals use exact integers. The distinct prefix_sums filename describes the changed representation; the simple games source and existing Java optimization remain. The Accepted pairs are 0.125 s / 6152 KB for this source and 0.125 s / 11780 KB for the simple version. This is a memory tradeoff, not a separate improvement-based admission rule. Both sources meet the current exact CPython 3.12 comparison: eight rivals select third result #11166972 (0.125 s / 12304 KB), yielding limits 0.14375 s and 14149.60 KB; both time and memory are required.
 
 Compared with `2000_games.py`: time 0.125 s → 0.125 s; memory 11780 KB → 6 152 KB.
 
@@ -149,10 +147,7 @@ reader instead of `fmt.Fscan`: {2000_games_optimized.go}.
 
 ### Measured gains
 
-Each optimized version has Accepted and meets a ranking or resource-improvement
-admission criterion. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The following percentages describe the paired Accepted measurements, not an independent admission rule. Time and memory are taken from each source’s own run; the base sources are retained. Current fast-set admission uses the shared rating criteria. A negative reduction would mean increased cost.
 
 - `2000_games_optimized.cpp`: time reduction +51.61%; memory reduction
   +77.45%; base: `2000_games.cpp`.
@@ -162,11 +157,11 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Values up to 10000 fit C++ uint16_t, Go uint16 and Java char; those optimized arrays use two bytes per value. Their score accumulators have the widths specified above. Rust stores u32 prefix sums and no separate value vector, with native getchar/putchar input/output. Python’s prefix source reads 4096-byte chunks, retains O(n) exact prefix integers, flushes output and calls os._exit(0); its simple source reads and splits the whole input. This changes representation and constant costs, not the optimal game result or the linear time bound.
 
-`2000_prefix_sums.py`: time place 2/19, memory place 1/19 in this comparable sample.
+Earlier comparisons cited the 18 November 2026 snapshot. The saved Python prefix-source ranks are time 2/19 and memory 1/19; these are descriptive ranks, while current admission uses its exact-compiler reference comparison above.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+All five families use the shared [rating criteria](../../RATING_CRITERIA.md). Compare time only below 1024 KB, otherwise both metrics. With 1–10 exact-compiler rivals use the prescribed reference and tick-aware allowance instead of rank. Rivals faster than 0.015 s are excluded before cohort selection; own faster times are normalized to 0.015 s. There is no separate first-place target or 30% improvement rule. Meaningful simple versions remain even when they do not cover the fast set.
 
 ## Solutions
 

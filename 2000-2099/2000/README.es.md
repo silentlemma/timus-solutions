@@ -2,7 +2,7 @@
 
 [Timus 2000](https://acm.timus.ru/problem.aspx?space=1&num=2000) · dificultad 160 · games
 
-Problema original de Ilya Kuchumov. (Prepared by Kirill Devyatkin), del Concurso Regional Escolar de Programación de los Urales 2013.
+Problema original de Ilya Kuchumov, preparado por Kirill Devyatkin; Concurso Regional por Equipos de Programación de los Urales 2013.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -35,18 +35,16 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-10
-1 2 3 4 5 6 7 8 9 0
-4 8
+12
+7 0 0 8 0 6 0 5 0 9 0 4
+9 3
 ```
 
 ```
-21 24
+24 15
 ```
 
-Los inicios 4 y 8 tienen punto medio 6, ganado por el primer jugador en
-la carrera equidistante. Las celdas 1–6 suman 21; las restantes 7–10,
-24.
+En el ejemplo propio el primer jugador empieza en la celda 9 y el segundo en la 3; ambos valores iniciales son cero. La celda 6 equidista de los inicios y pertenece al primero. Este protege las celdas 6–12 y obtiene 6+5+9+4=24; el segundo protege las celdas 1–5 y obtiene 7+8=15. Sus puntuaciones suman el total original 39.
 
 ## Solución
 
@@ -93,7 +91,7 @@ nulo termina inmediatamente con dos ceros.
 ### Complejidad y horizonte de comprobación
 
 Tiempo `O(n)`, memoria de entrada `O(n)` y espacio aritmético adicional
-`O(1)`. La suma no supera `10^9`; los programas nativos usan 64 bits.
+`O(1)`. La suma no supera `10^9`; los C++, Go y Java sencillos usan puntuaciones de 64 bits con signo y Rust sencillo usa u64. Go optimizado amplía uint16 a int64 antes de sumar. C++ y Java optimizados acumulan en int con signo; Rust de prefijos usa u32 y amplía solo al imprimir. Son seguros porque 10^9 es menor que los máximos de 32 bits con y sin signo. Python usa enteros exactos.
 
 Cada defensa recoge su región en como máximo `2n` turnos propios, por lo
 que bastan `4n` turnos alternos. En minimax truncado la defensa del
@@ -111,7 +109,7 @@ Conservar las identidades si el primero empieza a la derecha.
 
 `2000_games_optimized.java`. Java conserva las regiones óptimas. Con inicios distintos, cada celda pertenece al inicio más cercano y los empates al primer jugador; suma el prefijo o sufijo correspondiente al punto medio. Con inicios iguales, el primero toma esa celda y el lado exterior de mayor suma. Guarda valores en char[N], dos bytes por celda, pues no superan 10000. La suma total es como máximo 10^9 y cabe exactamente en int. Entrada entera directa y salida de bytes con búfer evitan análisis genérico long y conversiones de texto. Tiempo O(N), espacio auxiliar O(N); conserva el arreglo porque las posiciones iniciales llegan después. Mantiene las bases didácticas.
 
-Accepted exacto Java 1.8 #11327442: 0.109 s / 748 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/88, memoria 3/88. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11325024 era 0.125 s / 948 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327442: 0.109 s / 748 KB. La comparación del compilador guardada el 20 de noviembre de 2026 da puesto temporal 4/88 y de memoria 3/88. Nuestra memoria es menor de 1024 KB, por lo que solo se exige tiempo y cumple la regla compartida de los diez primeros o el 15% superior; la fila correctamente no tiene asterisco. El registro optimizado anterior #11325024 (0.125 s / 948 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases didácticas.
 
 - `2000_games_optimized.java`: 0.109 s / 748 KB; base didáctica conservada `2000_games.java`: 0.14 s / 1300 KB.
 
@@ -119,7 +117,7 @@ Accepted exacto Java 1.8 #11327442: 0.109 s / 748 KB. Comparación guardada del 
 
 Frente a `2000_games.rs`: tiempo 0.046 s → 0.046 s; memoria 2916 KB → 456 KB.
 
-`2000_prefix_sums.py`. Mantiene resultado óptimo por punto medio o inicio coincidente, pero lee bloques4096 y construye solo prefijos. Inicios llegan tras los valores: luego basta consulta o resta de prefijos, conservando empate central para primero. Coincidentes toman celda y lado exterior mayor. No guarda valores aparte ni todos los tokens. O(n) tiempo, O(n) enteros Python y bloques acotados; no espacio constante. Enteros exactos. prefix_sums describe representación; conserva games simple y Java optimizado. Accepted6152frente11780KB admite con tiempo igual0.125s.
+`2000_prefix_sums.py`. Mantiene resultado óptimo por punto medio o inicio coincidente, pero lee bloques4096 y construye solo prefijos. Inicios llegan tras los valores: luego basta consulta o resta de prefijos, conservando empate central para primero. Coincidentes toman celda y lado exterior mayor. No guarda valores aparte ni todos los tokens. O(n) tiempo, O(n) enteros Python y bloques acotados; no espacio constante. Enteros exactos. prefix_sums describe representación; conserva games simple y Java optimizado. Los Accepted son 0.125 s / 6152 KB para este fuente y 0.125 s / 11780 KB para el sencillo. Hay una reducción de memoria, sin una regla separada de admisión por mejora. Ambos cumplen la comparación actual del CPython 3.12 exacto: ocho rivales seleccionan el tercer resultado #11166972 (0.125 s / 12304 KB), con límites 0.14375 s y 14149.60 KB; se exigen tiempo y memoria.
 
 Frente a `2000_games.py`: tiempo 0.125 s → 0.125 s; memoria 11780 KB → 6 152 KB.
 
@@ -137,10 +135,7 @@ a `int64` al sumar; los números se analizan a mano desde un lector
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y cumple un criterio de clasificación
-o de mejora de recursos. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Los siguientes porcentajes describen mediciones Accepted emparejadas, no una regla independiente de admisión. Tiempo y memoria proceden del envío propio de cada fuente, y se conservan las bases. La admisión rápida actual sigue los criterios de clasificación compartidos. Una reducción negativa indicaría un coste mayor.
 
 - `2000_games_optimized.cpp`: reducción de tiempo +51.61%; reducción de
   memoria +77.45%; base: `2000_games.cpp`.
@@ -150,11 +145,11 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Los valores hasta 10000 caben en C++ uint16_t, Go uint16 y Java char: los arreglos optimizados usan dos bytes por valor. Los acumuladores tienen los anchos indicados arriba. Rust guarda prefijos u32 sin otro vector de valores y usa getchar/putchar nativos. Python de prefijos lee bloques de 4096 bytes, conserva O(n) enteros de prefijo exactos, vacía la salida y llama a os._exit(0); el sencillo lee y divide toda la entrada. Cambian la representación y costes constantes, no el resultado óptimo ni la cota temporal lineal.
 
-`2000_prefix_sums.py`: puesto de tiempo 2/19 y de memoria 1/19 en esta muestra comparable.
+Las comparaciones anteriores citaron la instantánea del 18 de noviembre de 2026. Los puestos guardados del Python de prefijos son tiempo 2/19 y memoria 1/19; son descriptivos, mientras la admisión actual usa la comparación con la referencia del compilador exacto indicada arriba.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Las cinco familias siguen los [criterios compartidos](../../RATING_CRITERIA.md). Solo se compara tiempo bajo 1024 KB, y ambas métricas en otro caso. Con 1–10 rivales del compilador exacto se usa la referencia prescrita y el límite que contempla ticks en vez del puesto. Se excluyen rivales más rápidos que 0.015 s antes de elegir el grupo; nuestros tiempos menores se normalizan a 0.015 s. No hay meta separada de primer puesto ni regla de mejora del 30%. Las versiones sencillas significativas se conservan aunque no cubran el conjunto rápido.
 
 ## Soluciones
 

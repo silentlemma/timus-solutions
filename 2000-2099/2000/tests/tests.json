@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "2000_games.cpp",
   "cases": [
-    { "name": "001", "example": true, "note": "example gives the first player the weighted midpoint of an increasing array" },
+    { "name": "001", "example": true, "note": "own example: first player starts on the right, zero starts and a weighted equal-distance midpoint preserve player order" },
     { "name": "002", "note": "shared left endpoint with a zero start lets the first player collect both distant weights" },
     { "name": "003", "note": "adjacent starts collect the left starting weight before either player moves" },
     { "name": "004", "note": "first player on the right wins the weighted midpoint and every remaining positive cell" },
