@@ -8,20 +8,21 @@ Problema original de Igor Chevdar, del XIII Campeonato Abierto de Programación 
 
 ## Tarea
 
-Un rey recorre un tablero m × n de lados impares: empieza y termina en
-una esquina, visita cada casilla salvo la primera exactamente una vez,
-no cruza su propio camino y, por estar borracho, nunca hace dos
-movimientos seguidos en la misma dirección. Hay que hallar la longitud
-del recorrido más corto, medida entre centros de casillas (un movimiento
-recto vale 1 y uno diagonal √2).
+Halla el recorrido cerrado de rey más corto en un tablero impar m×n. Sale de una esquina y vuelve a la misma, visita las otras casillas exactamente una vez, no cruza el camino y no hace dos movimientos consecutivos en la misma dirección. La distancia entre centros es 1 en un paso ortogonal y √2 en diagonal. Los límites de entrada garantizan que existe un recorrido.
+
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Una línea con m y n (6 < m, n < 500, ambos impares).
+Una línea contiene dos enteros m,n, con 7≤m,n≤499 y ambos impares.
 
 ## Salida
 
 La longitud del recorrido más corto con precisión 10⁻⁹.
+
+## Comprobación
+
+El repositorio usa `judging: float:1e-9`: separa por blancos, exige un token numérico finito y |actual−reference|≤10⁻⁹·max(1,|reference|). La tolerancia local escala con la magnitud, no es una prueba absoluta fija de 10⁻⁹. Admite notaciones decimal/científica equivalentes y otros blancos; rechaza tokens extra o ausentes, NaN, infinito y exceso de error, sin exigir un número fijo de decimales. Una validación numérica separada compara el cálculo/formato intacto de las 61009 parejas válidas con una referencia de 70 cifras y error absoluto estrictamente inferior a 10⁻⁹; valida evaluación, no la prueba de existencia del recorrido.
 
 ## Ejemplos
 
@@ -30,13 +31,13 @@ La longitud del recorrido más corto con precisión 10⁻⁹.
 Entrada:
 
 ```
-7 7
+9 11
 ```
 
 Salida:
 
 ```
-55.213203435596425732025330863145
+107.698484809835
 ```
 
 ## Solución
@@ -59,10 +60,10 @@ Cuéntala en los otros extremos, en B∪C. Sin diagonal, una casilla tiene
 una arista horizontal y otra vertical: dos del mismo eje implicarían
 seguir recto o repetir casilla. Un vecino pertenece a A y el otro a D₀,
 de modo que el aporte es cero. Con una diagonal aporta como máximo
-uno, y con dos vuelve a aportar cero. Hay como máximo 2x casillas
-con una diagonal. Luego m+n≤2x y x+y=2x+1≥m+n+1.
+uno, y con dos vuelve a aportar cero. Hay como máximo 2 x casillas
+con una diagonal. Luego m+n≤2 x y x+y=2 x+1≥m+n+1.
 
-El ejemplo de 7×7 alcanza la cota con 15 diagonales. Corta el recorrido
+El recorrido de 7×7 conservado alcanza la cota con 15 diagonales. Corta el recorrido
 entre las filas 3 y 4, contando desde cero. Solo cruzan aristas verticales
 en las columnas 1, 2, 4 y 6. Inserta dos filas y reemplaza esas aristas
 por `↓←↓→↓`, `↓→↓←↓`, `↓→↙↓` y `↓↙→↓`, respectivamente.
@@ -83,7 +84,7 @@ bloque, reflejando la ruta de dos columnas cuando haga falta. Así se
 alcanza la cota cuando alguna dimensión es congruente con 3 módulo 4.
 [Dibujo oficial](https://sp.urfu.ru/usu/okt_08/USU_champ_08.pdf#page=4)
 
-Binary64
+Binary 64
 basta para 10⁻⁹ incluso en el tamaño máximo; usa punto decimal con
 cualquier configuración regional.
 
@@ -109,17 +110,25 @@ Primero ensancha tras la columna 4. Las aristas horizontales que cruzan el corte
 
 ## Soluciones optimizadas
 
-Go y Java evalúan la misma fórmula mn + (m+n+1)(√2−1). Solo cambia E/S: Go analiza dos enteros con búferes fijos de64bytes y emite directamente las partes entera y fraccionaria de doce cifras, sin fmt, strconv ni guardar la entrada completa; Java lee directamente y emite double sin Scanner, Locale ni String.format. Go imprime doce decimales; Double.toString conserva suficientes cifras significativas. Las comprobaciones independientes con 60 cifras incluyen todos los cuadrados válidos y tableros 7×n; verifican la evaluación, no una nueva prueba del recorrido. Tiempo y espacio O(1). Se conservan las versiones ordinarias; C++, Python y Rust reutilizan las bases admitidas.
+Go y Java evalúan la misma fórmula mn + (m+n+1)(√2−1). Solo cambia E/S: Go analiza dos enteros con búferes fijos de 64 bytes y emite directamente las partes entera y fraccionaria de doce cifras, sin fmt, strconv ni guardar la entrada completa; Java lee directamente y emite double sin Scanner, Locale ni String.format. Go imprime doce decimales; Double.toString conserva suficientes cifras significativas. Las comprobaciones independientes con 60 cifras incluyen todos los cuadrados válidos y tableros 7×n; verifican la evaluación, no una nueva prueba del recorrido. Tiempo y espacio O(1). Se conservan las versiones ordinarias; C++, Python y Rust reutilizan las bases admitidas.
 
-Las implementaciones base aceptadas [1631_math.cpp](1631_math.cpp), [1631_math.py](1631_math.py), [1631_math.rs](1631_math.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+Se reutilizan los fuentes didácticos Accepted [1631_math.cpp](1631_math.cpp), [1631_math.py](1631_math.py), [1631_math.rs](1631_math.rs) sin copias optimizadas idénticas. Las notas detallan la política común actual y la cobertura de otras familias.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1631_geometry_parsing_optimized.java`. Se conserva la fórmula geométrica y se escribe el resultado redondeado en punto fijo con nueve decimales, evitando el formato decimal general. Las 61009 parejas legales se comprobaron con alta precisión; el error absoluto queda por debajo de 1e-9. El búfer acotado y los métodos de entrada se colocan en Main, eliminando la carga y asignación de una clase auxiliar. No cambian la fórmula completa, la escala ni el formato de punto fijo. Tras escribir la respuesta completa, el programa vacía ambos flujos antes de Runtime.halt(0).
+`1631_geometry_parsing_optimized.java`. Se conserva la fórmula geométrica y se escribe el resultado redondeado en punto fijo con nueve decimales, evitando el formato decimal general. Las 61009 parejas legales se comprobaron con alta precisión; el error absoluto queda por debajo de 1 e-9. El búfer acotado y los métodos de entrada se colocan en Main, eliminando la carga y asignación de una clase auxiliar. No cambian la fórmula completa, la escala ni el formato de punto fijo. Tras escribir la respuesta completa, el programa vacía ambos flujos antes de Runtime.halt(0).
 
 Accepted #11329242 (Java 1.8): **0.093 s / 472 KB**. Comparación archivada: `1631_math.java` (Java 1.8) — 0.109 s / 1800 KB (#11288424).
+
+## Notas de lenguaje
+
+Todas las versiones calculan mn+(m+n+1)(√2−1) con O(1) aritmética acotada. O(1) en la tabla describe trabajo/estado numérico; analizar texto de longitud I tarda O(I), y la línea Python, el String completo Rust y la tokenización de biblioteca pueden sumar O(I) espacio. Java didáctico usa Scanner y String.format de 12 decimales con configuración regional fija; Go usa fmt y C++/Python/Rust también imprimen 12 decimales. Java optimizado inicial lee caracteres y usa Double.toString; Go usa arrays de 64 bytes de entrada/salida y 20 bytes de cifras, redondeando explícitamente 12 decimales con acarreo. Java geometry/parsing usa 128 bytes de entrada y 40 de salida, Math.round de length·10⁹,9 decimales y vacía ambos flujos antes de Runtime.halt. Ese cierre solo corresponde al proceso independiente y conserva la respuesta ya escrita.
+
+Hay 247 valores válidos por lado y 61009 parejas. La longitud máxima es menor que 250000; escalar a 9 decimales queda bajo 2.5·10¹⁴ y cabe en long, y la salida de 12 decimales cabe en 64 bytes de Go. Se verifican todas las parejas en los bloques numéricos/de formato reales y una muestra de programas completos intactos para E/S; el testigo 9×9 de la construcción se comprueba por adyacencia,81 casillas distintas, giros, ausencia de cruces y 19 diagonales.
+
+Según la caché cumplen las bases C++, Go, Python y Rust y las tres alternativas optimizadas, que aportan cobertura Java. Java didáctico se conserva sin exigirle la meta temporal. Rigen los [criterios compartidos](../../RATING_CRITERIA.md), excluyendo memoria estrictamente bajo 1024 KB y aplicando muestra pequeña/tick. No hay metas de primer puesto por lenguaje. Se conservan los ocho fuentes, comentarios sustanciales y pares Accepted/compilador/tiempo/memoria.
 
 ## Soluciones
 

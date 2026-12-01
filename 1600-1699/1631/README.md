@@ -8,19 +8,21 @@ Original problem by Igor Chevdar, from the Thirteenth Ural State University Open
 
 ## Task
 
-A king tours an m × n chessboard with odd sides: it starts and ends in a
-corner, visits every other square exactly once, never crosses its own
-path, and, being drunk, never makes two moves in a row in the same
-direction. Find the length of the shortest such tour, measuring between
-square centres (a straight move is 1, a diagonal one √2).
+Find the shortest closed king’s tour of an odd m×n board. Start and return to the same corner, visit every other square exactly once, never cross the path, and never take two consecutive moves in the same direction. Move lengths are measured between square centres:1 for an orthogonal move and √2 for a diagonal. The input bounds below guarantee that such a tour exists.
+
+Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-One line with m and n (6 < m, n < 500, both odd).
+One line contains two integers m,n, with 7≤m,n≤499 and both odd.
 
 ## Output
 
 The length of the shortest tour with precision 10⁻⁹.
+
+## Checking
+
+The repository uses `judging: float:1e-9`: split whitespace, require one finite numeric token, and compare |actual−reference|≤10⁻⁹·max(1,|reference|). Thus the local runner has a magnitude-scaled tolerance, not a fixed absolute 10⁻⁹ test. It accepts equivalent decimal/scientific notation and ignores whitespace layout; extra/missing tokens, NaN, infinity or excessive error fail. No exact number of fractional digits is required. Separate numerical validation compares the unchanged computation/formatting for every 61009 legal dimension pair against a 70-digit reference with absolute error strictly below 10⁻⁹; that stronger check validates evaluation, not the existence proof of a tour.
 
 ## Examples
 
@@ -29,13 +31,13 @@ The length of the shortest tour with precision 10⁻⁹.
 Input:
 
 ```
-7 7
+9 11
 ```
 
 Output:
 
 ```
-55.213203435596425732025330863145
+107.698484809835
 ```
 
 ## Solution
@@ -61,10 +63,10 @@ diagonal must have one horizontal and one vertical edge: two along
 one axis would go straight or revisit a square. Its two neighbours
 are therefore one in A and one in D₀, giving zero difference. A square
 with one diagonal contributes at most one; with two it contributes
-zero. There are at most 2x such one-diagonal squares. Thus m+n≤2x,
-and x+y=2x+1≥m+n+1.
+zero. There are at most 2 x such one-diagonal squares. Thus m+n≤2 x,
+and x+y=2 x+1≥m+n+1.
 
-The 7×7 example attains this bound with 15 diagonals. Cut its tour
+The preserved 7×7 tour attains this bound with 15 diagonals. Cut its tour
 between zero-based rows 3 and 4, where the only crossings are vertical
 in columns 1, 2, 4 and 6. Insert two rows. Replace those edges with
 the move sequences `↓←↓→↓`, `↓→↓←↓`, `↓→↙↓` and `↓↙→↓`, respectively.
@@ -85,7 +87,7 @@ path when needed. This attains the bound when at least one dimension
 is 3 modulo 4.
 [Official diagram](https://sp.urfu.ru/usu/okt_08/USU_champ_08.pdf#page=4)
 
-At the largest sizes binary64 evaluation is accurate enough for 10⁻⁹;
+At the largest sizes binary 64 evaluation is accurate enough for 10⁻⁹;
 use a decimal point regardless of the locale.
 
 ### Both sides are 1 modulo 4
@@ -110,17 +112,25 @@ First widen at the cut after column 4. The horizontal crossings are in rows 0, 2
 
 ## Optimized solutions
 
-The Go and Java alternatives evaluate the identical closed formula mn + (m+n+1)(√2−1). They change only I/O: Go parses the two integers with fixed64-byte buffers and writes the integer and twelve-digit fractional parts directly, without fmt, strconv or whole-input storage; Java reads the two integers directly and prints the double without Scanner, Locale or String.format. Go prints twelve fractional digits; Java Double.toString preserves sufficient significant digits. Independent 60-digit checks include every allowed square and every 7-by-n board; they validate numerical evaluation, not a new proof of the tour formula. Time and space remain O(1). All ordinary sources remain; C++, Python and Rust reuse admitted bases.
+The Go and Java alternatives evaluate the identical closed formula mn + (m+n+1)(√2−1). They change only I/O: Go parses the two integers with fixed 64-byte buffers and writes the integer and twelve-digit fractional parts directly, without fmt, strconv or whole-input storage; Java reads the two integers directly and prints the double without Scanner, Locale or String.format. Go prints twelve fractional digits; Java Double.toString preserves sufficient significant digits. Independent 60-digit checks include every allowed square and every 7-by-n board; they validate numerical evaluation, not a new proof of the tour formula. Time and space remain O(1). All ordinary sources remain; C++, Python and Rust reuse admitted bases.
 
-The accepted base implementations [1631_math.cpp](1631_math.cpp), [1631_math.py](1631_math.py), [1631_math.rs](1631_math.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The accepted teaching files [1631_math.cpp](1631_math.cpp), [1631_math.py](1631_math.py) and [1631_math.rs](1631_math.rs) are reused for rating coverage without identical optimized copies. Language notes give the current common policy and coverage of the other families.
 
 ### Accepted source update
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1631_geometry_parsing_optimized.java`. Keep the geometric formula and write an explicitly rounded fixed-point answer with nine decimal places instead of loading general decimal formatting. All 61009 legal board pairs were checked against a high-precision reference; absolute rounding error stays below 1e-9. Place the bounded input buffer and parsing methods directly in Main, removing one helper-class load and allocation. The complete mathematical formula, output scale and fixed-point formatter are unchanged. Flush both output streams before Runtime.halt(0), after the complete standalone answer has been written.
+`1631_geometry_parsing_optimized.java`. Keep the geometric formula and write an explicitly rounded fixed-point answer with nine decimal places instead of loading general decimal formatting. All 61009 legal board pairs were checked against a high-precision reference; absolute rounding error stays below 1 e-9. Place the bounded input buffer and parsing methods directly in Main, removing one helper-class load and allocation. The complete mathematical formula, output scale and fixed-point formatter are unchanged. Flush both output streams before Runtime.halt(0), after the complete standalone answer has been written.
 
 Accepted #11329242 (Java 1.8): **0.093 s / 472 KB**. Archived comparison: `1631_math.java` (Java 1.8) — 0.109 s / 1800 KB (#11288424).
+
+## Language notes
+
+Every version evaluates mn+(m+n+1)(√2−1), with O(1) bounded arithmetic. The table’s O(1) concerns numerical work/state; parsing raw input of length I takes O(I), and Python’s line input/Rust’s complete String and library tokenization can add O(I) storage. Teaching Java uses Scanner and locale-fixed 12-place String.format; teaching Go uses fmt, and C++/Python/Rust also print 12 fractional places. The first optimized Java parses characters directly and uses Double.toString. Optimized Go uses 64-byte input/output arrays and a 20-byte digit array, explicitly rounding 12 fractional digits with carry. The geometry/parsing Java version uses a 128-byte input array and 40-byte output array, rounds length·10⁹ with Math.round, emits 9 fractional digits and flushes both streams before Runtime.halt. The halt belongs only to this standalone process and leaves the already written answer intact.
+
+There are 247 allowed values per side and 61009 pairs. The maximum length is below 250000, so its scaled 9-place value is below 2.5·10¹⁴ and fits long; the longest 12-place answer fits the 64-byte Go output buffer. Independent checks cover every pair for the actual numerical/formatting blocks and selected complete unmodified programs for input/output; the 9×9 witness in the construction is checked for adjacency, all 81 distinct cells, turns, no crossings and 19 diagonals.
+
+Current cached C++, Go, Python and Rust teaching files already qualify; all three optimized alternatives qualify and supply Java coverage. The retained teaching Java version need not meet the speed target. Apply the shared [rating criteria](../../RATING_CRITERIA.md), with memory excluded strictly below 1024 KB and the stated small-cohort/tick rules. No separate first-place language target applies. All eight source files, meaningful comments and paired Accepted/compiler/time/memory measurements remain unchanged.
 
 ## Solutions
 
