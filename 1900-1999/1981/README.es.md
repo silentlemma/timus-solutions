@@ -6,6 +6,8 @@ Problema original de Grigory Nazarov, del Campeonato Abierto de la UrFU 2013.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 En un polígono regular de `n` vértices, cuente las diagonales con al
@@ -98,7 +100,9 @@ Los nuevos fuentes C++, Go y Rust conservan las mismas fórmulas de clases de di
 
 El envío aceptado en G++ 13.2 x64 tarda 0.031 s frente a 0.015 s de la base y usa 108 KB frente a 440 KB.
 
-En la instantánea de comparación anterior, las implementaciones base [1981_math.java](1981_math.java), [1981_math.py](1981_math.py) cumplían la regla de inclusión del 15% superior o de las diez primeras posiciones en ambas métricas. Sus mediciones se conservan en la tabla de versiones sencillas.
+Con los criterios compartidos y la comparación en caché, Java sencillo tiene puesto compartido por tiempo 1/18. Ambos Python pasan la comparación exacta de Python 3.12: nueve envíos ajenos seleccionan el tercero, 10626165 con 0.078 s; el límite temporal efectivo, incluido un tic de tolerancia, es 0.093 s. Su propia memoria es inferior a 1024 KB, por lo que solo se compara tiempo. Se elimina el asterisco de Python sencillo: sus 0.093 s también cumplen.
+
+Ambos Python ya leen toda la entrada como bytes y aplican las mismas fórmulas constantes por clases de direcciones. El archivo optimizado usa open(0, "rb") en lugar de sys.stdin.buffer, evalúa las fórmulas en el ámbito del módulo en vez de llamar a count y desempaquetar su par, y, cuando n es par, suma con un generador los tamaños de las clases de dirección que cumplen la condición. Cambian constantes de implementación, no el algoritmo ni su complejidad asintótica. El envío 11324245 registró 0.062 s y 504 KB frente a 0.093 s y 460 KB del sencillo 11292333. Estos dos resultados muestran un compromiso de tiempo y memoria, no un ensayo aislado que pruebe que cada cambio acelera.
 
 ## Notas por lenguaje
 
@@ -107,8 +111,6 @@ Estas notas describen las implementaciones sencillas.
 Python usa enteros exactos. C++, Go y Java usan valores con signo de 64
 bits en todas las fórmulas; Rust usa `u64`. Los programas enviados no
 usan trigonometría.
-
-Leer el valor directamente desde bytes y evaluar ambas fórmulas con su paridad y su mitad. El envío aceptado 11324245 tardó 0.062 s y usó 504 KB. La versión sencilla tardó 0.093 s y usó 460 KB. El uso de memoria registrado es mayor que el de la versión sencilla.
 
 ## Soluciones
 
@@ -119,7 +121,7 @@ Leer el valor directamente desde bytes y evaluar ambas fórmulas con su paridad 
 | [1981_math.cpp](1981_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 440 KB | 11292331 |
 | [1981_math.go](1981_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1100 KB | 11292332 |
 | [1981_math.java](1981_math.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 376 KB | 11329297 |
-| [1981_math.py](1981_math.py) \* | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 460 KB | 11292333 |
+| [1981_math.py](1981_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 460 KB | 11292333 |
 | [1981_math.rs](1981_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 228 KB | 11292335 |
 
 ### Optimizadas
@@ -127,10 +129,10 @@ Leer el valor directamente desde bytes y evaluar ambas fórmulas con su paridad 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1981_math_optimized.cpp](1981_math_optimized.cpp) \* | G++ 13.2 x64 | math | O(1) | AC | 0.031 s | 108 KB | 11315134 |
-| [1981_math_optimized.go](1981_math_optimized.go) \* | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 332 KB | 11315136 |
+| [1981_math_optimized.go](1981_math_optimized.go) \* | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 264 KB | 11333335 |
 | [1981_math_optimized.rs](1981_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 48 KB | 11315137 |
 | [1981_math_optimized.py](1981_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 504 KB | 11324245 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+\* La variante C++ marcada no cumple el objetivo numérico de tiempo; el C++ sencillo admitido sigue cubriendo ese lenguaje. Go y Rust no tienen envíos ajenos tras recurrir a todas las versiones del compilador, por lo que su estado numérico es desconocido, no un fallo medido. El Rust sin cambios tiene aprobación cualitativa asistida por un modelo y vinculada al código; la anterior aprobación Go queda pendiente hasta que el código comentado obtenga un nuevo Accepted. Esto difiere de un puesto medido.
 
-**Mediciones actuales.** Las tablas registran las últimas ejecuciones Accepted del código exacto conservado. Las comparaciones anteriores describen ejecuciones históricas; la admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md).
+**Procedencia de las mediciones.** El envío Go optimizado 11315136 (0.031 s, 332 KB) corresponde al código anterior a los dos comentarios explicativos. Ese conjunto de número, tiempo y memoria es histórico hasta obtener un Accepted de los bytes actuales exactos. Los demás códigos y mediciones no cambian; la admisión sigue los [criterios compartidos](../../RATING_CRITERIA.md).

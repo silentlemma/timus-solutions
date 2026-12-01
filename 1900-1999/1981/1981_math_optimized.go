@@ -2,6 +2,8 @@ package main
 
 import "syscall"
 
+// Fixed buffers and direct standard-handle syscalls avoid fmt/bufio setup.
+// Retry interrupted reads; writeAll also finishes partial writes.
 func readInput(buffer []byte) int {
 	for {
 		count, err := syscall.Read(syscall.Stdin, buffer)
