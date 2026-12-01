@@ -2,7 +2,7 @@
 
 [Timus 2029](https://acm.timus.ru/problem.aspx?space=1&num=2029) · dificultad 601 · math
 
-Problema original de Nikita Sivukhin y Édouard Lucas, del Concurso Regional Escolar de Programación de los Urales 2014.
+Problema original de Nikita Sivukhin y Édouard Lucas, del Concurso Regional de Programación por Equipos de los Urales 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -38,8 +38,8 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-1
-A
+5
+AAAAA
 ```
 
 ```
@@ -47,21 +47,21 @@ A
 ```
 
 ```
-4
-BBBB
+5
+CCCCC
 ```
 
 ```
-15
+31
 ```
 
 ```
-7
-BCCBABC
+6
+CBAABC
 ```
 
 ```
-95
+45
 ```
 
 ## Solución
@@ -103,10 +103,7 @@ cambia `source` al tercer poste; en otro caso no cambies nada.
 Codificando postes como 0, 1, 2, el tercero es `3-source-target`.
 `source` representa la esquina inicial del subproblema menor.
 
-El primer ejemplo ya es inicial: cero. El segundo traslada cuatro discos
-completos: `2^4-1=15`. Para `BCCBABC`, el recorrido suma
-`64+16+8+4+2+1=95`; el disco 6 ya coincide con el inicio de su
-subproblema.
+El primer ejemplo ya es inicial y da cero. El segundo traslada cinco discos completos a C: 2^5-1=31. Para CBAABC, el recorrido desde el mayor suma 32+8+4+1=45; los discos 5 y 2 ya coinciden con el origen de su subproblema menor.
 
 Tiempo `O(n)`, estado del recorrido `O(1)` y entrada almacenada `O(n)`.
 No se construye una secuencia de movimientos ni el grafo exponencial de estados.

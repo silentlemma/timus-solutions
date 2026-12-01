@@ -2,7 +2,7 @@
 
 [Timus 2029](https://acm.timus.ru/problem.aspx?space=1&num=2029) · difficulty 601 · math
 
-Original problem by Nikita Sivukhin and Édouard Lucas, from the Ural Regional School Programming Contest 2014.
+Original problem by Nikita Sivukhin and Édouard Lucas, from the Ural Regional Team Programming Contest 2014.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -39,8 +39,8 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-1
-A
+5
+AAAAA
 ```
 
 ```
@@ -48,21 +48,21 @@ A
 ```
 
 ```
-4
-BBBB
+5
+CCCCC
 ```
 
 ```
-15
+31
 ```
 
 ```
-7
-BCCBABC
+6
+CBAABC
 ```
 
 ```
-95
+45
 ```
 
 ## Solution
@@ -106,10 +106,7 @@ third peg. Otherwise do nothing. Encode pegs as 0, 1, 2; for distinct
 pegs the third is `3-source-target`. Here `source` is the start corner
 of the remaining smaller subproblem.
 
-The first sample already equals the start, giving zero. The second
-transfers a whole four-disk tower, giving `2^4-1=15`. For `BCCBABC`, the
-largest-first scan adds `64+16+8+4+2+1=95`; disk 6 already matches its
-current subproblem's source.
+The first sample already equals the start, giving zero. The second transfers a whole five-disk tower to C, giving 2^5-1=31. For CBAABC, the largest-first scan adds 32+8+4+1=45; disks 5 and 2 already match their current smaller subproblem’s source.
 
 Time is `O(n)` and the scan uses `O(1)` state. Buffered input storage is
 `O(n)`. No move sequence or exponential state graph is constructed by
