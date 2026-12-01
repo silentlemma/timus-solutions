@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1314_bfs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a change of lines leaves four possible targets" },
+    { "name": "01", "example": true, "note": "own example: one observed edge leaves targets on either outgoing branch" },
     { "name": "02", "note": "one bearing: every station could be the target" },
     { "name": "03", "note": "the bearing reached the end of the only line" },
     { "name": "04", "note": "stations 1 and 3 are not neighbours: nothing fits" },
