@@ -90,6 +90,8 @@ const maxCells = maxSide * maxSide
 const maxPadded = (maxSide + 2) * (maxSide + 2)
 const maxHeight = 100000
 const directionCount = 2 * 2
+
+// Borders have flood time zero; every real shortest path has fewer than 10000 steps.
 const infinity = uint16(65535)
 
 var stride, size, start int
@@ -175,7 +177,6 @@ func main() {
 			low = middle + 1
 		}
 	}
-	// Borders have flood time zero; every real shortest path has fewer than 10000 steps.
 	writeNumber(low)
 	output[used] = '\n'
 	used++

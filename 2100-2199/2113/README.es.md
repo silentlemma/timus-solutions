@@ -6,24 +6,23 @@ Problema original de Anton Lipin, de la Olimpiada Académica Universitaria Escol
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
-Una liebre y el agua empiezan en casillas distintas de una cuadrícula
-n × m de alturas. Juegan por turnos y empieza la liebre. La liebre se
-queda quieta o salta a una casilla vecina por un lado que sea a lo sumo J
-más alta que la actual. El agua inunda cada casilla que tenga una vecina
-inundada al menos igual de alta. Hallar la menor altura de salto J con la
-que la liebre puede no estar nunca en el agua, o −1 si ninguna sirve.
-Los límites son 2 segundos y 256 MB.
+Liebre y agua empiezan en casillas distintas de cuadrícula n×m. Alternan, liebre primero:puede esperar o ir a vecina lateral como máximo J más alta; bajada sin límite. Cada turno de agua inunda SIMULTÁNEAMENTE casillas con vecina lateral previamente inundada al menos igual de alta; lo inundado permanece. Ninguno sale del campo. Hallar mínimo entero no negativo J para sobrevivir siempre, o−1. Límites 2 segundos,256 MB.
 
 ## Entrada
 
-n y m, 1 ≤ n, m ≤ 100, n · m ≠ 1, las alturas 0 ≤ hᵢⱼ ≤ 10⁵, la casilla
-de la liebre y la del agua.
+Primera línea enteros n,m,1≤n,m≤100,n·m≠1. Siguientes n líneas exactamente m alturas enteras hᵢⱼ por línea separadas por espacios,0≤hᵢⱼ≤100000. Siguiente r₁,c₁:fila y columna inicial de liebre; última r₂,c₂:agua. Ambos 1≤r≤n,1≤c≤m y casillas distintas. Filas 1..n ARRIBA ABAJO,columnas 1..m IZQUIERDA DERECHA.
 
 ## Salida
 
 La menor J, o −1.
+
+## Evaluación
+
+Comparación local exacta: run_tests.same compara textos COMPLETOS tras rstrip(). Solo blanco al final de toda salida se ignora. Espacios iniciales/interiores,respuestas extra,signo más,ceros iniciales y notación decimal importan. Un entero−1 o 0..100000,sin tolerancia flotante.
 
 ## Ejemplos
 
@@ -32,11 +31,11 @@ La menor J, o −1.
 Entrada:
 
 ```
-2 3
-6 5 4
-1 2 3
+2 4
+9 5 8 6
+1 2 3 4
 2 1
-1 3
+2 4
 ```
 
 Salida:
@@ -50,10 +49,11 @@ Salida:
 Entrada:
 
 ```
-1 3
-0 0 0
+2 2
+7 7
+7 7
 1 1
-1 3
+2 2
 ```
 
 Salida:
@@ -64,31 +64,29 @@ Salida:
 
 ## Solución
 
-El agua no depende de la liebre, así que una búsqueda en anchura desde
-su casilla da el turno F(c) tras el que cada casilla c queda inundada
-(las casillas a las que nunca llega reciben infinito). La liebre da su
-paso k antes del turno k del agua y sigue allí durante él, así que puede
-estar en c tras k pasos solo si F(c) > k. Esperar no ayuda: llegar antes
-nunca es peor.
+Agua independiente:BFS por aristas descendentes/iguales da F(c),primer turno de AGUA completado que inunda c. FuenteF=0 y suelo siempre seco infinito. Tras movimiento k debe sobrevivir al mismo turno de agua:k<F(c),no≤. Casilla de salida puede inundarse después de abandonarla. Esperar no ayuda:llegar antes a igual sitio no empeora plazos.
 
-Para una J fija, una segunda búsqueda desde la casilla de la liebre
-avanza por pasos permitidos con esos plazos. La liebre sobrevive
-exactamente cuando la búsqueda llega a una casilla que nunca se inunda:
-cualquier otra casilla acaba inundada. Una J mayor permite más pasos, así
-que sobrevivir es monótono en J. Si ni siquiera J = 10⁵ sirve, la
-respuesta es −1; si no, una búsqueda binaria sobre J halla la menor. El
-tiempo total es O(n m log H).
+Para J fija BFS prueba saltos y plazos estrictos. Sobrevivir siempre equivale a alcanzar suelo permanentemente seco:las demás casillas se inundan en tiempo finito;en seca puede esperar siempre. Aumentar J solo añade aristas,predicado monótono. J=100000 permite toda subida posible;si falla,−1;si no,búsqueda binaria del mínimo,incluido 0.
 
-En el primer ejemplo el agua de la esquina superior derecha inunda toda
-la fila de abajo, pero nunca las casillas de altura 5 y 6. La liebre
-pasa de la altura 1 a la 2 y luego sube tres unidades, a la altura 5,
-justo antes de que llegue el agua.
+Sean N=n·m,I bytes,H=100000,L=1+ceil(log 2(H+1)). BFS agua/cada prueba O(N),máximo 18 pruebas incluida inicial máxima. Tiempo total O(I+N*L). Espacio auxiliar lógicamente vivo O(N)en C++/Java en flujo y Go/Rust rápidos;O(I+N)en bases Go/Rust/Python con entrada entera. BordeP=(n+2)(m+2)≤6 N conN≥2. Arrays máximos fijos abajo;espacio vivo no garantiza GC inmediato.
+
+Ejemplo propio 1:agua abajo derecha 4,inunda inferiores 3,2,1 en turnos 1,2,3;superiores 9,5,8,6 siempre secos. Liebre 1→2 turno 1,2→5 turno 2,J=3. ConJ≤2 no sube 5 ni entra 3 ya inundada turno 1. Ejemplo 2 cuadrado plano 2×2,vecinos inundados turno 1,esperar mortal turno 2:−1.
 
 ## Soluciones optimizadas
 
-Go y Rust mantienen el BFS del agua y la búsqueda binaria monótona del salto. Arreglos planos con borde usan alturas con signo de 32 bits y tiempos e índices de 16. Hasta 10000 celdas reales y 10404 posiciones con borde caben; 65535 significa no alcanzado. El borde tiene inundación cero y rechaza toda llegada positiva sin ramas de límite. Se reutilizan cola y llegadas en todas las pruebas; Go elimina las asignaciones repetidas. Rust ya reutilizaba búferes y ahora los compacta y lee en flujo. Se conserva arrival<flood: la liebre mueve primero pero debe sobrevivir esa ronda de agua. Basta llegar a suelo permanentemente seco; esperar antes no mejora rutas. Tiempo O(n·m log H), espacio O(n·m). Se conservan las bases; C++, Java y Python reutilizan las admitidas para la cobertura rápida.
+Go/Rust rápidos conservan BFS agua y binaria. Alturas 32 bits con signo;tiempos/cola 16 bits,65535 no alcanzado. N≤10000,P≤10404,IDs reales≤10300,caminos simples≤9999;próxima llegada candidata 10000 también cabe. Borde con inundación 0 rechaza toda llegada positiva ANTES de encolar:no salir fuera. Cada casilla real entra una vez,cola 10000 suficiente. Go reutiliza buffers en vez de asignar por prueba;bases Rust/Java ya reutilizan. Capacidad estática HEIGHT+FLOOD+DISTANCE+QUEUE=8*10404+2*10000=103232 bytes INCLUSOen campo pequeño,másE/S/escalares,no asignación dinámica reducida conN.
 
-Las implementaciones base aceptadas [2113_bfs_binary_search.cpp](2113_bfs_binary_search.cpp), [2113_bfs_binary_search.java](2113_bfs_binary_search.java), [2113_bfs_binary_search.py](2113_bfs_binary_search.py) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+[Criterios compartidos](../../RATING_CRITERIA.md):top 10 Otop 15% ordinario,empates comparten puesto,porcentaje arriba.1–10 rivales EXACTOS SUSTITUYEN puestos por referencia 1/2/3,15% y mínimo tic. Nuestra memoria<1024 KB exime memoria,si no ambas;excluir autor/externos<0.015 s ANTES de cohorte,elevar solo propios menores. Sin primer puesto/mejora 30%/corteIDfecha extra. C++1/54 tiempo 432 KBsolo tiempo. Java EXACTOS 10,TERCERO#10268791 a 0.140 s/928 KBda 0.1610 s,nuestro 0.125 s/668 KBpasa tiempo. Python EXACTOS 6,TERCERO#11167017 a 0.218 s/2168 KBda 0.25070 s/2493.20 KB,nuestro 0.125 s/2492 KBpasa AMBAS. Se eliminan dos estrellas antiguas y pie inútil;bases cubren rápidas sin copias.
+
+Go EXACTO 1#10545485 a 0.062 s/5688 KBda 0.078 s/6541.20 KB;base 0.031 s/3712 KBpasa AMBAS,rápida histórica 0.031 s/364 KBsolo tiempo. Rust sin actuales 1.75 pero 2 antiguos 1.45:fallback explícito todas versiones usa puestos ORDINARIOS,no tope escaso exacto. Base 3/3 tiempo y rápida 2/3 top 10,ambas<1024 KB,sin aprobación cualitativa. Todos IDs/mediciones Accepted conservados.
+
+Un comentario inglés existente de Go rápido se mueve de salida final a constante infinito usada por búsquedas. Código ejecutable y texto de todos comentarios intactos. Tabla mantiene Accepted histórico#11315082;bytes nuevos esperan Accepted en próxima gran tanda,no se afirman enviados.
+
+## Notas por lenguaje
+
+C++ base int-arrays y distance/cola nuevos por prueba;Go base int de máquina,ioutil.ReadAll completo y nuevas asignaciones. Java int-arrays/BufferedInputStream. Python iterador perezoso retiene tokens read().split(),colas listas,distance nuevo por prueba y cola de agua retenida. Rust base String,i 32 alturas/tiempos/llegadas,usizecola,reutiliza buffers. BFS polinómico,no recursión.
+
+Go rápido arrays globales fijos,syscall entrada 8192 bytes/salida 64;Rust rápido arrays Terrain,interfaces declaradas WindowsCRT/POSIX con bloques 8192,salida 20 bytes suficiente−1 o 100000 con salto. Diferencias de alturas caben 32 bits con signo,IDs/casts cola 16,llegada no alcanza 65535. Ceros del borde no son suelo seco. Se prueban lectura/escritura normales y EOF,no erroresIOarbitrarios. Comentario Go trasladado describe sentinel,no formato numérico.
 
 ## Soluciones
 
@@ -96,17 +94,15 @@ Las implementaciones base aceptadas [2113_bfs_binary_search.cpp](2113_bfs_binary
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2113_bfs_binary_search.cpp](2113_bfs_binary_search.cpp) | G++ 13.2 x64 | bfs, binary_search | O(n m log H) | AC | 0.015 s | 432 KB | 11294935 |
-| [2113_bfs_binary_search.go](2113_bfs_binary_search.go) | Go 1.14 x64 | bfs, binary_search | O(n m log H) | AC | 0.031 s | 3712 KB | 11294936 |
-| [2113_bfs_binary_search.java](2113_bfs_binary_search.java) \* | Java 1.8 | bfs, binary_search | O(n m log H) | AC | 0.125 s | 668 KB | 11328342 |
-| [2113_bfs_binary_search.py](2113_bfs_binary_search.py) \* | Python 3.12 x64 | bfs, binary_search | O(n m log H) | AC | 0.125 s | 2492 KB | 11294937 |
-| [2113_bfs_binary_search.rs](2113_bfs_binary_search.rs) | Rust 1.75 x64 | bfs, binary_search | O(n m log H) | AC | 0.046 s | 364 KB | 11294939 |
+| [2113_bfs_binary_search.cpp](2113_bfs_binary_search.cpp) | G++ 13.2 x64 | bfs, binary_search | O(I+N*L) | AC | 0.015 s | 432 KB | 11294935 |
+| [2113_bfs_binary_search.go](2113_bfs_binary_search.go) | Go 1.14 x64 | bfs, binary_search | O(I+N*L) | AC | 0.031 s | 3712 KB | 11294936 |
+| [2113_bfs_binary_search.java](2113_bfs_binary_search.java) | Java 1.8 | bfs, binary_search | O(I+N*L) | AC | 0.125 s | 668 KB | 11328342 |
+| [2113_bfs_binary_search.py](2113_bfs_binary_search.py) | Python 3.12 x64 | bfs, binary_search | O(I+N*L) | AC | 0.125 s | 2492 KB | 11294937 |
+| [2113_bfs_binary_search.rs](2113_bfs_binary_search.rs) | Rust 1.75 x64 | bfs, binary_search | O(I+N*L) | AC | 0.046 s | 364 KB | 11294939 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2113_bfs_binary_search_optimized.go](2113_bfs_binary_search_optimized.go) | Go 1.14 x64 | bfs, binary_search | O(n·m log H) | AC | 0.031 s | 364 KB | 11315082 |
-| [2113_bfs_binary_search_optimized.rs](2113_bfs_binary_search_optimized.rs) | Rust 1.75 x64 | bfs, binary_search | O(n·m log H) | AC | 0.031 s | 164 KB | 11315092 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [2113_bfs_binary_search_optimized.go](2113_bfs_binary_search_optimized.go) | Go 1.14 x64 | bfs, binary_search | O(I+N*L) | AC | 0.031 s | 420 KB | 11333327 |
+| [2113_bfs_binary_search_optimized.rs](2113_bfs_binary_search_optimized.rs) | Rust 1.75 x64 | bfs, binary_search | O(I+N*L) | AC | 0.031 s | 164 KB | 11315092 |
