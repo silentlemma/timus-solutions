@@ -16,7 +16,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, A and B on one line.
+Three integers N, A and B on one line, each in `[1, 100]`.
 
 ## Output
 
@@ -33,13 +33,13 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-5 2 3
+3 4 7
 ```
 
 Output:
 
 ```
-60
+168
 ```
 
 ## Solution
@@ -49,44 +49,68 @@ Each panel has two sides of A · B square metres, so the answer is
 
 Pitfalls:
 
-- both sides count: forgetting the factor 2 gives 30 instead of 60 on
-  the example (test 01);
+- both sides count: forgetting the factor 2 gives 84 instead of 168 on
+  our example (test 01);
 - the largest answer is 2 000 000, which fits easily in 32 bits
   (test 03).
 
 ## Optimized solutions
 
-`1293_math_optimized.go`. Keep exact int64 area 2*N*A*B, at most 2000000 under the statement bounds. Replace os.File wrappers with syscall.Read/Write and fixed 64-byte input/output buffers. Reads retry EINTR; writes handle partial progress and EINTR before reusing storage. Integer parsing/formatting remain exact, including refill boundaries. O(1) time and auxiliary state; preserve the simple Go formula source.
+All versions compute the same exact integer area `2*N*A*B`, at most 2000000.
+The simple formula versions remain; improvements concern I/O and runtime overhead.
 
-Exact-source Go 1.14 Accepted #11326972: 0.015 s / 272 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 1/32, memory rank 1/32. Below 1024 KB, strict admission uses time only.
+Go uses `syscall.Read/Write` and fixed 64-byte input/output buffers instead
+of formatted `fmt` scanning/printing. Reads retry EINTR; writes handle
+partial progress and EINTR. Current paired receipts are base #11284602
+`0.031 s / 1152 KB`, optimized #11326972 `0.015 s / 272 KB`:
+51.6% less time and 76.4% less memory. A previously documented comparison
+`0.031 s / 1152 KB → 0.031 s / 796 KB` has no identified optimized file
+or submission here; it is historical and is not evidence for the current Go file.
+The 20 November 2026 Go ranks 1/32 for both metrics are also historical;
+the frozen source-bound audit now records time rank 1/30.
 
-- `1293_math_optimized.go`: 0.015 s / 272 KB; retained teaching base `1293_math.go` (Go 1.14 x64): 0.031 s / 1152 KB; time change -51.6%; memory change -76.4%.
+Python actually calls `open(0, "rb", buffering=0).read().split()`, reading
+the whole input and allocating a list of byte tokens. `map(int, ...)` then
+unpacks exactly three integers. It does not use a streaming numeric parser.
+With input length I, reading/splitting uses `O(I)` time and auxiliary space;
+the arithmetic itself is `O(1)`. For the three bounded-width numbers in
+the specified format the program is `O(1)`, but arbitrary whitespace
+padding would increase I. It prints, flushes stdout, then calls `os._exit(0)`.
+The exit behavior does not change the algorithm or guarantee a speed gain.
 
-`1293_math_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327023 measures 0.062 s / 596 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 35/1017, memory rank 897/1017. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11324826, 0.109 s / 188 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
+The selected unchanged Python file has CPython 3.12 #11327023
+`0.062 s / 596 KB`; base #11284604 is `0.078 s / 344 KB`.
+Thus the selected run is faster and uses more memory. The same file's
+earlier documented PyPy 3.10 #11324826 is `0.109 s / 188 KB`: that run
+uses less memory but is slower than the base. These pairs cannot be mixed.
+The 20 November Python cohort ranks 35/1017 (time), 897/1017 (memory)
+describe the selected CPython run. Earlier PyPy ranks 935/1017 and 3/1017
+are historical. No duplicate source is needed for another compiler run.
 
-Compared with `1293_math.go`: time 0.031 s → 0.031 s; memory 1152 KB → 796 KB.
-
-`1293_math_optimized.py`. Keep the two-sided panel area 2*N*A*B. All three inputs are at most 100, so the result is at most 2000000; no floating-point conversion is needed. The new code reads the three numbers directly rather than invoking formatted scanners or retaining decoded input and, in Rust, a value vector. Time and bounded arithmetic state O(1); the teaching formula sources remain unchanged. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1293_math.py`: time 0.078 s → 0.109 s; memory 344 KB → 188 KB.
-
-`1293_math_optimized.rs`. Keep the two-sided panel area 2*N*A*B. All three inputs are at most 100, so the result is at most 2000000; no floating-point conversion is needed. The new code reads the three numbers directly rather than invoking formatted scanners or retaining decoded input and, in Rust, a value vector. Time and bounded arithmetic state O(1); the teaching formula sources remain unchanged. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1293_math.rs`: time 0.031 s → 0.015 s; memory 224 KB → 48 KB.
-
-The optimized Java solution parses the three numbers byte by byte from
-`System.in` instead of using `Scanner`: 312 KB instead of 1596 KB, with
-the same time.
+Rust uses C-runtime `getchar`/`putchar`, direct integer conversion and a
+fixed 20-byte digit array, avoiding the base input String/value vector.
+Base #11284608 is `0.031 s / 224 KB`; optimized #11324850 is
+`0.015 s / 48 KB`. Its earlier ranks 1/12 for both metrics are historical.
+Java reads `System.in` byte by byte instead of `Scanner`: base #11284606
+`0.093 s / 1596 KB`, optimized #11303733 `0.093 s / 312 KB`.
+Buffered/streamed fast Go, Java and Rust use bounded auxiliary I/O storage.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply equally to
+all languages: ordinary top ten or top 15% for the required metrics,
+replaced by the reference comparison with 1–10 eligible same-compiler rivals.
+Below 1024 KB only time is required. Rival times below `0.015 s` are
+excluded; only our own time is raised to that floor for comparison.
+Raw Accepted pairs stay unchanged. There is no ID/date cutoff, separate
+first-place requirement or admission merely for a 30% improvement.
 
-Earlier PyPy comparison: `1293_math_optimized.py`: time place 935/1017, memory place 3/1017 in this comparable sample.
-
-`1293_math_optimized.rs`: time place 1/12, memory place 1/12 in this comparable sample.
-
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The saved source-bound audit admits C++ and all four optimized files.
+CPython #11327023 has time rank 35/1017, within top 15%; there is no
+separate language target or stale star to satisfy. Both Rust versions
+pass the nine-rival exact-compiler time limit `0.031 s`. Simple Go,
+Java and Python remain meaningful teaching files despite missing their
+required comparisons. All source bytes, comments and Accepted cells are preserved.
 
 ## Solutions
 

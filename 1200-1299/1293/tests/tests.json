@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1293_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "five panels of 2 by 3, both sides" },
+    { "name": "01", "example": true, "note": "own example: three panels of 4 by 7, both sides" },
     { "name": "02", "note": "one panel of one square metre: 2" },
     { "name": "03", "note": "the largest values: 2000000" },
     { "name": "04", "note": "a long thin panel" },
