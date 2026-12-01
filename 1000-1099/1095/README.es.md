@@ -61,6 +61,13 @@ módulo 7 (`1234 ≡ 2`, `1243 ≡ 4`, `1324 ≡ 1`, `2134 ≡ 6`, `2143 ≡ 1`,
 `3124 ≡ 2`, `3241 ≡ 0`, `4123 ≡ 0`, `1342 ≡ 5`, …). Así que uno de ellos
 siempre sirve, y 0 nunca es la respuesta. `O(N · L)` para `L` cifras.
 
+Los 24 órdenes de cuatro cifras ocupan espacio constante. Un número
+necesita O(L) caracteres de trabajo para quitar cifras, cabeza, ceros
+y respuesta. Bases C++/Java/Rust/Python acumulan O(NL) salida; Java/
+Rust/Python además retienen entrada completa. Go base usa escritor
+acotado. Todas las optimizadas procesan un número cada vez con O(L)
+espacio más búferes fijos; L<=20 acota los vectores de cifras.
+
 Detalles a tener en cuenta:
 
 - un número de 20 cifras puede no caber en enteros de 64 bits, así que
@@ -81,6 +88,15 @@ con enteros grandes.
 ## Soluciones optimizadas
 
 La versión en C++ precalcula un orden de los dígitos 1, 2, 3 y 4 para cada resto módulo 7. En una sola pasada por cada número reserva esos cuatro dígitos, cuenta los ceros y calcula el resto del número formado por los demás dígitos no nulos. Ese resto permite consultar el orden necesario en la tabla. El tiempo sigue siendo O(N·L) y los búferes son de tamaño fijo. Las métricas corresponden al envío 11316960.
+
+Go/Rust/Java optimizados también eligen uno de siete órdenes según
+el resto requerido en lugar de probar 24 por número. Una pasada reserva
+una copia de cada cifra clave, cuenta ceros y actualiza resto por cifra.
+Go/Rust forman respuesta de bytes acotada; Java reutiliza char y escribe
+cabeza, sufijo y ceros con BufferedWriter. Python usa bytes.replace
+una vez por cifra clave, quita/cuenta ceros, calcula resto de cabeza
+con int y consulta la misma tabla de siete sufijos. Lee y escribe por
+línea. Cada uno cuesta O(L) por número y conserva el multiconjunto de cifras.
 
 El envío 11317754 en Python tardó 0.125 s y usó 436 KB. La versión sencilla tardó 0.171 s y usó 2676 KB.
 

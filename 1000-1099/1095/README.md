@@ -60,6 +60,13 @@ key digits, and the 24 orders of 1, 2, 3, 4 leave all seven remainders modulo 7
 `3124 ≡ 2`, `3241 ≡ 0`, `4123 ≡ 0`, `1342 ≡ 5`, …). So one of them always
 works, and 0 is never the answer. `O(N · L)` for `L` digits.
 
+The 24 four-digit orders occupy constant storage. A single number
+needs O(L) working characters for the removed digits, head, zeros and
+answer. C++/Java/Rust/Python bases also accumulate O(NL) output; Java/
+Rust/Python retain full input separately. Go base streams through a
+bounded writer. All optimized versions process one number at a time
+with O(L) storage plus fixed I/O buffers; L<=20 makes digit buffers bounded.
+
 Pitfalls:
 
 - a 20-digit number may not fit 64-bit integers, so the remainder is
@@ -80,6 +87,17 @@ big integers.
 ## Optimized solutions
 
 The C++ version precomputes one order of 1, 2, 3 and 4 for each remainder modulo 7. A single pass over each number reserves the four digits, counts the zeros and computes the remainder of the remaining nonzero digits. That remainder gives the required order by table lookup. The time stays O(N·L) and the version uses fixed-size buffers. Metrics for this version come from submission 11316960.
+
+Go/Rust/Java optimized versions also select one of seven four-digit
+orders by the required remainder rather than trying 24 orders per
+number. They scan the number once, reserve only the first occurrence
+of each key digit, count zeros and update the head remainder per digit.
+Go and Rust build a bounded byte answer; Java reuses a char buffer and
+writes head, chosen suffix and zeros through BufferedWriter. Python
+removes each key digit once with bytes.replace, removes/counts zeros,
+computes the remaining head remainder with int, then uses the same
+seven-entry suffix lookup. Python reads and writes one line at a time.
+Each costs O(L) per number and preserves the digit multiset.
 
 Python submission 11317754 took 0.125 s and used 436 KB. The simple version took 0.171 s and used 2676 KB.
 
