@@ -85,6 +85,12 @@ sus descendientes.
 Ambos son `O(N + E)`, donde `E` es el número de relaciones, aquí como mucho
 unas 5 000.
 
+Las listas de adyacencia usan `O(N + E)`; grados de entrada, cola/respuesta,
+marcas y pila DFS recursiva o explícita añaden `O(N)`. Las bases requieren
+`O(N + E)` palabras auxiliares. Guardar la entrada completa añade `O(I)`
+bytes, siendo `I` su longitud. Estas cotas se distinguen de las matrices
+y mapas de bits optimizados descritos abajo.
+
 Detalles a tener en cuenta:
 
 - la entrada enumera hijos, no padres: cuenta los grados de entrada a partir
@@ -95,7 +101,7 @@ Detalles a tener en cuenta:
 
 `1022_bfs_graphs_optimized.java`. Java conserva la ordenación topológica de Kahn, pero empaqueta cada fila de adyacencia en palabras long en lugar de celdas boolean. Un hijo repetido no incrementa otra vez el grado de entrada. Al extraer un vértice de grado cero, recorre solo los bits activos mediante numberOfTrailingZeros y bits&=bits-1; añade cada hijo cuando su grado llega a cero. Un arreglo int sirve de cola y respuesta, sin listas de objetos ni StringBuilder. Búferes separados de entrada y salida de 4096 bytes convierten decimales por flujos ordinarios. Con E aristas listadas: tiempo O(N*ceil(N/64)+E), almacenamiento O(N*ceil(N/64)+N), más búferes fijos. Conserva las bases Kahn y DFS.
 
-Accepted exacto Java 1.8 #11327520: 0.078 s / 380 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 5/179, memoria 2/179. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11304481 era 0.093 s / 360 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 #11327520: 0.078 s / 380 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 5/179, memoria 2/179. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Esta fila Java que cumple no lleva asterisco según los criterios compartidos. El registro optimizado documentado antes #11304481 era 0.093 s / 360 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
 - `1022_bfs_graphs_optimized.java`: 0.078 s / 380 KB; base didáctica conservada `1022_bfs_graphs.java`: 0.125 s / 1828 KB.
 
@@ -105,7 +111,10 @@ Accepted exacto CPython 3.12 #11327003: 0.062 s / 724 KB. Comparación guardada 
 
 - `1022_bfs_graphs.py`: 0.062 s / 724 KB; base didáctica conservada `1022_dfs_graphs.py` (Python 3.12 x64): 0.078 s / 512 KB; cambio de tiempo -20.5%; cambio de memoria +41.4%.
 
-Frente a `1022_dfs_graphs.py`: tiempo 0.078 s → 0.093 s; memoria 512 KB → 256 KB.
+Nota histórica: una comparación anterior con `1022_dfs_graphs.py` registró
+0.078 s → 0.093 s y 512 KB → 256 KB. No son las mediciones actuales del
+código exacto de `1022_bfs_graphs.py`; su par Accepted actual de arriba
+es 0.062 s / 724 KB.
 
 La solución optimizada en C++ con el algoritmo de Kahn guarda las
 relaciones en una matriz fija de `bool` de 101 × 101 celdas, unos 10 KB
@@ -116,10 +125,11 @@ nada con 100 miembros: {1022_bfs_graphs_optimized.cpp}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Cada fuente optimizada tiene su propio Accepted. Los cambios pareados son
+mediciones, no una admisión universal por mejorar un 30%. El par actual de
+Python reduce tiempo alrededor del 20.5% y aumenta memoria; la admisión
+sigue los [criterios compartidos](../../RATING_CRITERIA.md). Se conservan
+las bases distintas; una reducción negativa indica mayor coste.
 
 - `1022_bfs_graphs_optimized.cpp`: reducción de tiempo +0.00%; reducción
   de memoria +45.10%; base: `1022_bfs_graphs.cpp`.

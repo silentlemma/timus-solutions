@@ -83,6 +83,13 @@ The reversed list puts every member before its descendants.
 Both are `O(N + E)`, where `E` is the number of links — at most about
 5 000 here.
 
+The adjacency lists use `O(N + E)` storage; indegrees, queue/answer,
+visited flags and either the recursive or explicit DFS stack add `O(N)`.
+Thus the teaching algorithms use `O(N + E)` auxiliary words. Programs that
+retain the complete input additionally need `O(I)` input bytes, where `I`
+is the input length. This is separate from the optimized matrix/bitset
+representations described below.
+
 Pitfalls:
 
 - the input lists children, not parents: count in-degrees from the lists;
@@ -92,7 +99,7 @@ Pitfalls:
 
 `1022_bfs_graphs_optimized.java`. Java keeps Kahn topological sorting, but each adjacency row is packed into long words rather than boolean cells. A repeated child is ignored before increasing indegree. Dequeue each zero-indegree vertex and scan only set bits of its child words with numberOfTrailingZeros and bits&=bits-1, adding a child when its indegree becomes zero. An int array serves as the queue and answer; no boxed vertex lists or StringBuilder are used. Separate 4096-byte input/output buffers parse and emit decimal values directly through ordinary streams. With E listed edges, time O(N*ceil(N/64)+E), storage O(N*ceil(N/64)+N), plus fixed byte buffers. Teaching Kahn and DFS sources remain unchanged.
 
-Exact-source Java 1.8 Accepted #11327520: 0.078 s / 380 KB. Saved 2026-11-20 compiler-cohort comparison: time 5/179, memory 2/179. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11304481 was 0.093 s / 360 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted #11327520: 0.078 s / 380 KB. Saved 2026-11-20 compiler-cohort comparison: time 5/179, memory 2/179. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. This qualifying Java row is unstarred under the shared rating criteria. The previously documented optimized run #11304481 was 0.093 s / 360 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
 - `1022_bfs_graphs_optimized.java`: 0.078 s / 380 KB; retained teaching base `1022_bfs_graphs.java`: 0.125 s / 1828 KB.
 
@@ -102,7 +109,10 @@ Exact-source CPython 3.12 Accepted #11327003: 0.062 s / 724 KB. Comparison saved
 
 - `1022_bfs_graphs.py`: 0.062 s / 724 KB; retained teaching base `1022_dfs_graphs.py` (Python 3.12 x64): 0.078 s / 512 KB; time change -20.5%; memory change +41.4%.
 
-Compared with `1022_dfs_graphs.py`: time 0.078 s → 0.093 s; memory 512 KB → 256 KB.
+Historical note: an earlier comparison recorded 0.078 s → 0.093 s and
+512 KB → 256 KB against `1022_dfs_graphs.py`. Those are not the current
+source-bound measurements of `1022_bfs_graphs.py`; its current Accepted
+pair above is 0.062 s / 724 KB.
 
 The optimized C++ solution of Kahn's algorithm keeps the links in a
 fixed `bool` matrix of 101 × 101 cells, about 10 KB since `N ≤ 100`, and
@@ -113,10 +123,11 @@ members: {1022_bfs_graphs_optimized.cpp}.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+Each optimized source has its own Accepted. The paired changes are
+measurements, not a universal 30% admission rule. The current Python pair
+reduces time by about 20.5% while increasing memory; qualification follows
+the shared [rating criteria](../../RATING_CRITERIA.md). Meaningful teaching
+sources remain. Negative reduction denotes increased cost.
 
 - `1022_bfs_graphs_optimized.cpp`: time reduction +0.00%; memory
   reduction +45.10%; base: `1022_bfs_graphs.cpp`.
