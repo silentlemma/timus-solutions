@@ -21,8 +21,11 @@ both in 1..100000.
 
 ## Output
 
-The number of orders delivered, then their numbers in the order of
-delivery. Any best plan is accepted.
+Print the number of delivered orders on the first line, then their IDs in delivery order on the second line. IDs are 1..N in input order. Deliver one order per day starting on day 1; no chosen order may be late. Any schedule with maximum total reward is accepted.
+
+## Checking
+
+The semantic checker reads integer tokens: the count followed by exactly that many distinct IDs in 1..N. The j-th chosen order must have deadline at least j. Its total reward must equal the optimum, computed independently by the checker with reward-first latest-free-day scheduling. Alternate optimal schedules and token whitespace are accepted.
 
 ## Examples
 
@@ -71,7 +74,7 @@ another way, placing the most rewarding orders on the latest free days.
 
 Go visits orders by decreasing reward and places each on the latest free day at or before its deadline. If an optimal schedule used an earlier day for that order, any order displaced from the later day can take the earlier one. If it omitted the current order, the current order can replace the occupant without lowering the reward. A predecessor array with path compression finds the free day and redirects it to its predecessor once occupied.
 
-The accepted base implementations [1403_greedy.cpp](1403_greedy.cpp), [1403_greedy.java](1403_greedy.java), [1403_greedy.py](1403_greedy.py), [1403_greedy.rs](1403_greedy.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
+The fast set reuses the qualifying simple C++, Java and Python sources and uses separate optimized Go and Rust files. Simple Rust is retained for teaching: its 0.046 s exceeds the one-rival effective time limit of 0.031 s. Optimized Rust #11328547 at 0.015 s / 276 KB passes. No identical source copies are needed.
 
 ### Accepted source update
 
@@ -80,6 +83,14 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 `1403_greedy_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
 
 Accepted #11328547 (Rust 1.75 x64): **0.015 s / 276 KB**. Archived comparison: `1403_greedy.rs` (Rust 1.75 x64) — 0.046 s / 268 KB (#11286037).
+
+## Language notes
+
+All variants take O(N log N) time and O(N) auxiliary order, heap/schedule and output storage; read-all Python/Rust additionally retain I input bytes, giving O(N+I) total storage. C++ streams numeric output, Java uses StreamTokenizer and a StringBuilder, Python uses heapq and full token input, and both Rust variants retain input plus token/order vectors and joined output; optimized Rust changes decimal conversion, not scheduling.
+
+Optimized Go clamps deadlines to N and packs reward, deadline and 1-based ID into a 64-bit int: the latter two fields use 10 bits each (N≤1000). Two uint16 arrays hold predecessor links and assigned IDs. Integer sorting replaces order objects and the general heap; buffered scanning/output and reusable decimal storage avoid full joined output. Its paired Accepted is 0.031 s / 936 KB versus simple 0.031 s / 1348 KB: unchanged observed time, 30.56% less memory. This is a historical measurement, not a separate admission rule.
+
+Under the shared [criteria](../../RATING_CRITERIA.md), memory is ignored only strictly below 1024 KB. Cached C++ time 1/58, Java time 5/26 and memory 10/26, and Python time 2/19 pass. Go has one exact rival: optimized 936 KB is time-only and passes 0.046 s; simple 1348 KB fails the 1269.60 KB memory limit. Rust is time-only: optimized 0.015 s passes 0.031 s, simple 0.046 s fails. Exclude rival times below 0.015 s and floor only our times; there is no separate first-place or improvement exception.
 
 ## Solutions
 

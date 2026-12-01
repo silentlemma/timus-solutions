@@ -22,8 +22,11 @@ ambos en 1..100000.
 
 ## Salida
 
-El número de pedidos entregados y luego sus números en el orden de
-entrega. Se acepta cualquier mejor plan.
+Imprime el número de pedidos entregados en la primera línea y sus identificadores en orden de entrega en la segunda. Los identificadores son 1..N en orden de entrada. Se entrega uno al día empezando en el día 1, sin retrasos. Se acepta cualquier plan de recompensa total máxima.
+
+## Comprobación
+
+El verificador semántico lee tokens enteros: la cantidad y exactamente esa cantidad de identificadores distintos en 1..N. El pedido j debe tener plazo al menos j. Su recompensa total debe coincidir con el óptimo, que el verificador calcula independientemente asignando los pedidos por recompensa decreciente al último día libre. Se permiten otros planes óptimos y distintos separadores blancos.
 
 ## Ejemplos
 
@@ -73,7 +76,7 @@ pedidos más valiosos en los últimos días libres.
 
 Go visita los pedidos por recompensa decreciente y coloca cada uno en el último día libre hasta su fecha límite. Si un plan óptimo usaba un día anterior para ese pedido, el pedido desplazado puede ocupar ese día anterior. Si el plan no lo incluía, puede sustituir al ocupante sin reducir la recompensa. Un vector de predecesores con compresión de caminos encuentra el día libre y lo enlaza a su predecesor tras ocuparlo.
 
-Las implementaciones base aceptadas [1403_greedy.cpp](1403_greedy.cpp), [1403_greedy.java](1403_greedy.java), [1403_greedy.py](1403_greedy.py), [1403_greedy.rs](1403_greedy.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
+El conjunto rápido reutiliza las bases válidas C++, Java y Python y usa archivos optimizados separados para Go y Rust. Rust sencillo se conserva para enseñanza: sus 0.046 s superan el límite efectivo de 0.031 s del único rival. Rust optimizado #11328547, 0.015 s / 276 KB, cumple. No se duplican fuentes idénticos.
 
 ### Nuevas versiones aceptadas
 
@@ -82,6 +85,14 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 `1403_greedy_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
 
 Accepted #11328547 (Rust 1.75 x64): **0.015 s / 276 KB**. Comparación archivada: `1403_greedy.rs` (Rust 1.75 x64) — 0.046 s / 268 KB (#11286037).
+
+## Notas por lenguaje
+
+Todas las variantes usan O(N log N) tiempo y O(N) espacio auxiliar para pedidos, montículo/plan y salida. Python/Rust con lectura completa conservan además I bytes de entrada, total O(N+I). C++ transmite números, Java usa StreamTokenizer y StringBuilder, Python heapq y todos los tokens; ambas versiones Rust conservan entrada, vectores de tokens/pedidos y salida unida. Rust optimizado cambia la conversión decimal, no la planificación.
+
+Go optimizado limita los plazos a N y empaqueta recompensa, plazo e identificador desde 1 en un int de 64 bits; los dos últimos campos ocupan 10 bits cada uno con N≤1000. Dos arreglos uint16 guardan predecesores e identificadores asignados. La ordenación de enteros sustituye objetos de pedidos y el montículo general; E/S con búfer y almacenamiento decimal reutilizable evitan la salida completa unida. Accepted emparejados: 0.031 s / 936 KB frente a la base 0.031 s / 1348 KB; mismo tiempo observado, 30.56% menos memoria. Es una medida histórica, no otra regla de admisión.
+
+Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB. Cumplen C++ tiempo 1/58, Java tiempo 5/26 y memoria 10/26, Python tiempo 2/19 en la caché. Go tiene un rival exacto: la versión optimizada de 936 KB sólo compara tiempo y cumple 0.046 s; la base de 1348 KB incumple memoria 1269.60 KB. Rust sólo compara tiempo: optimizado 0.015 s cumple 0.031 s, sencillo 0.046 s no. Se excluyen rivales menores de 0.015 s y sólo nuestros tiempos usan suelo; no hay excepción separada de primer puesto o mejora.
 
 ## Soluciones
 
