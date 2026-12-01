@@ -6,10 +6,12 @@ Problema original de Alexander Ipatov, del Decimotercer Campeonato por Equipos d
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+
 ## Tarea
 
 El suelo está cubierto de baldosas de 1 × 1. Un círculo de fuego de
-radio entero R (R ≤ 10⁵) tiene el centro en un punto donde se juntan
+radio entero R (1 ≤ R ≤ 10⁵) tiene el centro en un punto donde se juntan
 cuatro baldosas. Una baldosa se estropea si tiene al menos dos puntos en
 común con el círculo. Hay que contar las baldosas estropeadas.
 
@@ -25,7 +27,7 @@ El número de baldosas estropeadas.
 
 ## Evaluación
 
-Se comparan los tokens exactos; los espacios no afectan.
+El repositorio compara toda la salida tras quitar solo el espacio en blanco final. Los espacios iniciales, cambios del espaciado interno y tokens extra son significativos: es comparación exacta de texto, no de tokens.
 
 - `1490_two_pointers.java` (Java 1.8): 14 pruebas del repositorio.
 
@@ -107,15 +109,19 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 Accepted #11328559 (Go 1.14 x64): **0.015 s / 944 KB**. Comparación archivada: `1490_math.go` (Go 1.14 x64) — 0.031 s / 1088 KB (#11287183).
 
+Pendiente de revalidación del código exacto: `1490_math_optimized.go` da nombre al ancho de conversión existente de 64 bits y a los 64 bytes de capacidad inicial de salida. Valores y ramas del algoritmo no cambian. Accepted #11328559 y sus mediciones emparejadas corresponden a los bytes anteriores; esta revisión necesita su propio Accepted para considerarlas evidencia actual.
+
 `1490_two_pointers_optimized.rs`. Se mantiene la frontera monótona del círculo y se actualizan los cuadrados mediante diferencias impares consecutivas. La E/S compacta de C sustituye los auxiliares anteriores; el tiempo sigue siendo O(r).
 
 Accepted #11328689 (Rust 1.75 x64): **0.015 s / 76 KB**. Comparación archivada: `1490_two_pointers.rs` (Rust 1.75 x64) — 0.031 s / 36 KB (#11309706).
 
 ## Notas por lenguaje
 
-Instantáneas guardadas: 1–2 de noviembre de 2026. C++ exige el 15% superior o los primeros 10 puestos en ambas métricas; las otras familias exigen el primer puesto en ambas. Los empates comparten puesto. Las muestras vacías solo acreditan cobertura formal.
+La admisión y las marcas actuales siguen los [criterios comunes](../../RATING_CRITERIA.md) para todas las familias: diez primeros o 15% superior del grupo aplicable, comparando solo tiempo cuando nuestra memoria es inferior a 1024 KB. Con uno a diez rivales del mismo compilador, las reglas especificadas de referencia robusta, tolerancia relativa y tick sustituyen al puesto; un grupo elegible vacío no demuestra un rango numérico. La elección de compiladores actuales, el respaldo en el mismo lenguaje y la revisión cualitativa separada siguen esa política, no los filtros antiguos de abajo. Cada medición actual exige Accepted del código exacto. Los números antiguos siguientes son observaciones históricas, no afirmaciones de admisión actual.
 
-Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registros antiguos inferiores a 0,015 s; salvo C++, se exige ID de envío ≥10770000. La memoria de C++ se compara con las primeras 1000 filas admisibles. Los tiempos propios inferiores a 0,015 s se consideran 0,015 s. El corte por ID es una regla fija, no un filtro exacto de fechas.
+Perfil histórico ya sustituido: la instantánea de noviembre de 2026 exigía para C++ el 15% superior o los diez primeros en tiempo y memoria, y para las demás familias el primer puesto en ambas métricas. Los empates compartían puesto. Las etiquetas de muestras vacías eran solo contabilidad y no demostraban rendimiento competitivo. Los puestos guardados de abajo pertenecen a ese perfil histórico.
+
+Los filtros históricos del 1–2 de noviembre de 2026 excluían nuestro autor y registros antiguos inferiores a 0.015 s, exigían ID >=10770000 fuera de C++ y usaban las primeras 1000 filas de memoria C++ elegibles. Los tiempos inferiores a 0.015 s se trataban como 0.015 s. El corte por ID era fijo, no una fecha exacta. Estos filtros se conservan solo para interpretar las cifras históricas siguientes.
 
 - C++: base didáctica preferida `1490_math.cpp`; fuente que cubre `1490_math.cpp`; puestos tiempo/memoria 1/15, registros de otros autores 93/93.
 
@@ -147,7 +153,7 @@ Se usa el perfil guardado de compiladores actuales, sin nuestro autor ni registr
 | [1490_two_pointers_optimized.java](1490_two_pointers_optimized.java) | Java 1.8 | two_pointers | O(R) time; O(1) working state | AC | 0.078 s | 352 KB | 11327524 |
 | [1490_two_pointers.py](1490_two_pointers.py) \* | PyPy 3.10 x64 | two_pointers | O(R) time; O(1) working state | AC | 0.234 s | 308 KB | 11309772 |
 | [1490_two_pointers.rs](1490_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(R) time; O(1) working state | AC | 0.031 s | 36 KB | 11309706 |
-| [1490_math_optimized.go](1490_math_optimized.go) | Go 1.14 x64 | math | O(R) | AC | 0.015 s | 944 KB | 11328559 |
+| [1490_math_optimized.go](1490_math_optimized.go) | Go 1.14 x64 | math | O(R) | AC | 0.015 s | 936 KB | 11333036 |
 | [1490_two_pointers_optimized.rs](1490_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(r) time; O(1) space | AC | 0.015 s | 76 KB | 11328689 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
