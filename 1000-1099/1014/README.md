@@ -88,7 +88,7 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1014_greedy_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327014 measures 0.078 s / 724 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 6/482, memory rank 448/482. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11325471, 0.125 s / 240 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
+`1014_greedy_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327014 measures 0.078 s / 724 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 6/482, memory rank 448/482. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; this CPython row is therefore unstarred under the shared criteria. The same unchanged file also has its earlier PyPy 3.10 Accepted #11325471, 0.125 s / 240 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
 
 `1014_greedy_optimized.py`. Keep the same greedy factorization by digits 9 down to 2 and reverse the collected digits. Zero gives 10, one gives 1, and a remaining factor gives -1. Byte input and a standalone execution path replace input() and the wrapper function. Time and auxiliary digit storage remain O(log(N+2)); no new asymptotic speedup is claimed. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
 
@@ -101,7 +101,8 @@ Compared with `1014_greedy.go`: time 0.031 s → 0.031 s; memory 1096 KB → 780
 The optimized Java solution parses the number byte by byte from
 `System.in` instead of using `Scanner`, and appends the digits and
 reverses the string once instead of inserting each digit at the front:
-380 KB instead of 1604 KB, with the same time.
+380 KB instead of 1604 KB. Its recorded time is 0.109 s versus 0.125 s;
+that difference is about one judge tick, not reliable proof of a speedup.
 
 ### Accepted source update
 
@@ -113,13 +114,22 @@ Accepted #11328485 (Rust 1.75 x64): **0.031 s / 232 KB**. Archived comparison: `
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+The places below retain the historical 18 November 2026 snapshot of other
+authors on current judge compilers; they are not newly recalculated ranks.
+Under the current policy, exclude rival times below 0.015 s before counting
+or selecting a cohort. Only our own time is floored at 0.015 s. Ties share
+a place; there is no submission-ID or date cutoff. Existing sources retain
+their own paired historical Accepted measurements.
 
 `1014_greedy_optimized.go`: time place 4/12, memory place 1/12 in this comparable sample.
 
 Earlier PyPy comparison: `1014_greedy_optimized.py`: time place 442/482, memory place 2/482 in this comparable sample.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to every
+family: top ten or top 15%, replaced by the exact-compiler small-cohort
+comparison with 1–10 rivals. Compare only time below 1024 KB. A known failing
+optimized version receives a marker; there is no separate first-place goal
+or 30% base-improvement admission rule.
 
 ## Solutions
 

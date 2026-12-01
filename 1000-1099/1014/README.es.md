@@ -89,7 +89,7 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1014_greedy_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327014 mide 0.078 s / 724 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 6/482, memoria 448/482. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11325471, 0.125 s / 240 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+`1014_greedy_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327014 mide 0.078 s / 724 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 6/482, memoria 448/482. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; por ello esta fila CPython no lleva asterisco según los criterios compartidos. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11325471, 0.125 s / 240 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
 
 `1014_greedy_optimized.py`. Conserva la factorización voraz de 9 a 2 y la inversión de dígitos. Cero da 10, uno da 1 y un factor restante da -1. Entrada por bytes y ejecución directa sustituyen input() y la función envolvente. Tiempo y almacenamiento de dígitos siguen O(log(N+2)); no se afirma mejora asintótica. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
 
@@ -102,7 +102,8 @@ Frente a `1014_greedy.go`: tiempo 0.031 s → 0.031 s; memoria 1096 KB → 780 K
 La solución optimizada en Java analiza el número byte a byte desde
 `System.in` en lugar de usar `Scanner`, y añade las cifras al final e
 invierte la cadena una sola vez en lugar de insertar cada cifra al
-principio: 380 KB en lugar de 1604 KB, con el mismo tiempo.
+principio: 380 KB en lugar de 1604 KB. Registra 0.109 s frente a 0.125 s;
+es aproximadamente un tick del juez y no prueba una aceleración estable.
 
 ### Nuevas versiones aceptadas
 
@@ -114,13 +115,22 @@ Accepted #11328485 (Rust 1.75 x64): **0.031 s / 232 KB**. Comparación archivada
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Los puestos siguientes conservan la instantánea histórica de otros autores
+del 18 de noviembre de 2026 en compiladores actuales entonces; no son puestos
+recalculados ahora. La política vigente excluye tiempos rivales inferiores
+a 0.015 s antes de contar o elegir el grupo; solo nuestro tiempo se eleva
+a 0.015 s. Los empates comparten puesto, sin corte por ID ni fecha. Las
+fuentes conservan sus propias mediciones Accepted históricas pareadas.
 
 `1014_greedy_optimized.go`: puesto de tiempo 4/12 y de memoria 1/12 en esta muestra comparable.
 
 Comparación PyPy anterior: `1014_greedy_optimized.py`: puesto de tiempo 442/482 y de memoria 2/482 en esta muestra comparable.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Todas las familias usan los [criterios compartidos](../../RATING_CRITERIA.md):
+diez primeros o 15% superior, sustituidos por la comparación del compilador
+exacto con 1–10 rivales. Solo se compara tiempo bajo 1024 KB. Se marca una
+versión optimizada cuyo incumplimiento es conocido; no hay meta independiente
+de primer puesto ni admisión alternativa por mejorar un 30% frente a la base.
 
 ## Soluciones
 
