@@ -14,6 +14,8 @@ con la mantequilla hacia abajo, sostenida horizontal. Cae libremente
 minuto en un plano vertical. ¿Qué lado toca primero el suelo? Se
 garantiza que no lo toca estando vertical.
 
+Tiempo límite:0.5 segundos. Memoria límite:64MB.
+
 ## Entrada
 
 l y h en centímetros y ω en revoluciones por minuto, enteros de 1 a
@@ -34,7 +36,7 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-10 400 15
+20 200 10
 ```
 
 Salida:
@@ -48,7 +50,7 @@ butter
 Entrada:
 
 ```
-10 500 15
+20 200 30
 ```
 
 Salida:
@@ -59,99 +61,35 @@ bread
 
 ## Solución
 
-Se convierten las longitudes a metros y ω a radianes por segundo.
-Tras t segundos el centro está a h − g·t²/2 y la tostada ha girado
-ω·t, así que su extremo inferior está a
-gap(t) = h − g·t²/2 − (l/2)·|sin ωt|. La respuesta solo depende del
-cuarto de vuelta en que gap llega a cero por primera vez: en los
-cuartos 0 y 3 de una vuelta la mantequilla mira hacia abajo, en el 1 y
-el 2 el pan. Así que se recorren los cuartos en orden.
+Sean H=h/100 metros, semilongitud a=l/200 y velocidad angular w=2πr/60, donde r es rpm de entrada. El centro está a H−gt²/2 y el extremo inferior a f(t)=H−gt²/2−a|sin(wt)|, inicialmente positivo. Primer contacto es el primer valor no positivo; cuarto de vuelta k con k mod4 igual0 o3 da butter, otros bread. Una frontera horizontal comparte cara entre sus dos cuartos; el primer contacto vertical está excluido.
 
-En un cuarto par |sin ωt| crece, el extremo inferior baja más rápido
-que el centro y gap solo decrece: la tostada toca en él exactamente
-cuando gap ≤ 0 al final del cuarto. En un cuarto impar el extremo sube
-respecto al centro, y gap puede bajar, luego subir y luego bajar de
-nuevo. Su derivada ahí es cóncava, pues la tercera derivada es
-(l/2)·ω³·cos ≤ 0. Se halla el pico de la derivada por bisección sobre
-la segunda derivada. Si la derivada en el pico es positiva, una
-segunda bisección encuentra dónde se vuelve positiva, el mínimo local
-de gap. El cuarto contiene el primer contacto si ese mínimo o el valor
-al final es como mucho cero. El centro llega al suelo en
-aproximadamente 1,5 segundos, así que hay como mucho un centenar de
-cuartos. `O(ω)`.
+q=π/(2w)=15/r, recorrer[kq,(k+1)q]. En pares |sin| crece, f decrece estrictamente y basta el final. En impares θ=wt−floor(k/2)π∈[π/2,π], f′=−gt−aw cosθ, f″=−g+aw²sinθ, f‴=aw³cosθ≤0. La pendiente es cóncava, comienza negativa y tiene a lo sumo un máximo interior. Bases bisecan f″100 veces para el máximo; si la pendiente allí es positiva, otras100 bisecciones hallan primer cero de f′, mínimo local de f. Comparar mínimo y final con cero: solo el final puede perder contacto interior. Cuartos anteriores descartados, el primero con contacto da la cara correcta.
 
-En el primer ejemplo la tostada gira un cuarto de vuelta por segundo y
-cae tras unos 0,9 s, a unos 81°: mantequilla. Desde 5 m cae justo
-pasados los 90°: pan.
+El centro cae antes de sqrt(20/9.81)<1.428 segundos; con r≤1000 bastan96 cuartos. Barrido completo O(Q·100), Q≤96, escrito O(r) con pasos fijos, estado geométrico O(1). Python y Rust base guardan entrada física O(I) en memoria/tiempo; C++ y compactos Java/Go/Rust usan búfer de flujo/recarga acotado; Java docente conserva Scanner, cuyo almacenamiento interno es distinto del estado geométrico constante. No se relaja precisión ni se calcula solo caída del centro.
 
-Trampas:
+Ejemplos propios con20cm y200cm:10rpm toca en cuarto0(butter),30rpm en cuarto1(bread). Pruebas cubren segmento largo bajo, vecinos verticales, contacto horizontal exacto y mínimo interior impar con final positivo. En centímetros enteros, primer contacto vertical equivale a(2h−l)r²=981·15²·n² para n impar positivo: antes de ese instante el centro es más alto y desplazamiento≤a, así todos los huecos previos son positivos. Generadores excluyen igualdad exactamente;19,500,15 no está definido, alturas499/501 son vecinos válidos de caras opuestas.
 
-- el extremo de la tostada puede tocar antes de que el centro haya
-  caído mucho: una tostada larga sostenida baja toca en el primer
-  cuarto (pruebas 05 y 06, ambas butter);
-- en un cuarto impar gap no es monótona, así que su valor al final del
-  cuarto puede perder un contacto;
-- las unidades: centímetros a metros, revoluciones por minuto a
-  radianes por segundo;
-- los generadores usados por gen1, gen3 y gen4 también deben respetar la
-  garantía de contacto no vertical. Con centímetros enteros y velocidad r
-  en rpm, el primer contacto es vertical exactamente cuando
-  (2h − l)·r² = 981·15²·n² para un entero positivo impar n. Se rechazan
-  estos casos mediante aritmética entera exacta; no tienen un lado de
-  salida especificado.
-
-Las respuestas coinciden con un oráculo independiente que subdivide
-intervalos de tiempo en 3000 entradas aleatorias (1500 pequeñas), 64
-entradas límite, las nueve pruebas guardadas y los cinco casos de
-generador configurados.
+Pruebas independientes subdividen tiempo acotando por separado centro y desplazamiento, sin resolver raíces de f′/f″. Cotas inferiores positivas descartan intervalos, muestras negativas prueban contacto y aritmética racional entera evalúa extremos, incluida igualdad horizontal válida. Hay margen numérico conservador; es validación dirigida, no exhaustividad de1000³ entradas.
 
 ## Soluciones optimizadas
 
-`1800_math_optimized.java`. Conserva búsqueda de contacto por cuartos y añade rama exacta si halfLength·omega²≤g. El extremo inferior desciende estrictamente: en cuartos impares la derivada es como máximo (−g·pi/2+halfLength·omega²)/omega<0; en pares es negativa directamente. Las raíces dan los primeros extremos vertical/horizontal no positivos; corrige índices evaluando alturas y toma el cuarto anterior. En los otros casos conserva búsqueda aceptada de altura/derivada y60bisecciones, sin reducir precisión. Rama rápida constante salvo correcciones del índice; alternativa O(Q·60), estado O(1). Lee tres datos con64bytes; escribe y vacía todo antes de Runtime.getRuntime().halt(0). Coinciden200000comparaciones con cálculo aceptado anterior,70212de rama rápida. Par actual0.093 s/512 KB más rápido pero con más memoria que histórico0.125 s/376 KB; no mezcla métricas. Conserva base de recorrido completo.
+Se conservan los diez fuentes byte por byte. C++ compacto cambia solo scanf/puts, cálculo100pasos igual a base. Rust compacto conserva barrido completo,60pasos en ambas bisecciones, getchar/putchar y entrada C sin String/vector de entrada. Los intervalos impares positivos tienen razón de extremos≤2,60 divisiones por dos alcanzan precisión double; se conserva mínimo interior y paridad absoluta.
 
-Accepted exacto Java 1.8 #11327885: 0.093 s / 512 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 5/32, memoria 6/32. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Conserva el asterisco por la meta propia del lenguaje: primer puesto en ambas métricas. El registro optimizado documentado antes #11307242 era 0.125 s / 376 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Python compacto empieza en max(0,floor(t₀/q)−1), t₀=sqrt(2max(0,H−a)/g). Antes no hay contacto porque desplazamiento≤a; cuarto previo protege redondeo y contacto llega antes del siguiente extremo vertical desde t₀, quedando como máximo cuatro cuartos próximos. Conserva AMBAS bisecciones de curvatura y pendiente con60pasos. Entrada física sigue completa O(I), solo geometría constante; print,stdout.flush,os._exit completan salida antes de omitir cierre del intérprete. Un fuente seleccionado CPython, sin copia PyPy.
 
-- `1800_math_optimized.java`: 0.093 s / 512 KB; base didáctica conservada `1800_math.java`: 0.109 s / 1576 KB.
+Java tiene DOS ramas. Con A=aw²≤g, pendiente impar≤(−gπ/2+A)/w<0 y par negativa: hueco siempre decrece. Raíces estiman primeros índices vertical/horizontal no positivos; evaluar alturas corrige índices. Elegir j=min(vertical,horizontal), el extremo más temprano, y después k=j−1 para el cuarto QUE LO CONTIENE. No significa tomar el cuarto anterior al del primer contacto. Trabajo constante salvo correcciones acotadas.
 
-`1800_math_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327037 mide 0.078 s / 1008 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 2/255, memoria 252/255. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; el asterisco conserva la meta de clasificación propia del lenguaje. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11325886, 0.125 s / 412 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+Con A>g Java también empieza cerca de t₀ con cuarto de seguridad. Calcula una vez peakOffset=asin(g/A)/w; máximo de pendiente impar en b−peakOffset. Solo conserva60bisecciones del cero de pendiente, NO bisección base de curvatura ni barrido desde cero. Mínimos interiores y extremos siguen necesarios. Búfer64bytes con recarga, salida completa/flush antes de Runtime.halt(0). Go compacto recorre desde0, usa mismo pico analítico y conserva100bisecciones del cero; lector256bytes recargable y conversión especializada sin fmt, tres tokens de hasta cuatro cifras.
 
-`1800_math_optimized.py`. Conserva búsqueda por separación/pendiente/curvatura y60bisecciones. Extremo no toca antes de t₀=sqrt(2·max(0,h−l/2)/g), pues distancia vertical al centro≤l/2. Empieza un cuarto antes de floor(t₀/quarter), con margen de redondeo, saltando anteriores. Contacto ocurre como máximo en próximo extremo vertical; quedan cuartos próximos, con mínimos interiores/paridad absoluta butter/bread intactos. Sin importar control JIT PyPy. O(Q·60) para Q cuartos restantes, estado constante; conserva barrido completo sencillo.
-
-Frente a `1800_math.py`: tiempo 0.093 s → 0.125 s; memoria 592 KB → 412 KB.
-
-`1800_math_optimized.rs`. Mantiene búsqueda de contacto por cuartos de giro, con separación, pendiente y curvatura y mínimos interiores impares. Reduce bisecciones de 100 a 60: extremos positivos de esos intervalos difieren a lo sumo por factor dos, por lo que 60 pasos alcanzan resolución f64. Lee tres enteros acotados sin vector y emite butter/bread igual. O(Q·60) tiempo para Q cuartos, O(1) espacio; conserva versión didáctica de 100 pasos.
-
-Frente a `1800_math.rs`: tiempo 0.046 s → 0.031 s; memoria 236 KB → 60 KB.
-
-La solución optimizada en C++ lee los tres números con `scanf` e imprime
-el lado con `puts` en lugar de usar `iostream`, cuyo entorno de
-ejecución aquí sobra; el cálculo en coma flotante es exactamente el
-mismo: {1800_math_optimized.cpp}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1800_math_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +73.12%; base: `1800_math.cpp`.
-
-
-`1800_math_parsing_optimized.go`. El máximo de la pendiente se localiza analíticamente en cada cuarto impar. El desplazamiento de arco seno se calcula una vez, eliminando la primera bisección de100pasos. Se conservan la búsqueda del mínimo, los límites y la regla de cara; las entradas enteras se compararon con el algoritmo archivado. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
-
-Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
-
-Accepted #11329344 (Go 1.14 x64): **0.015 s / 836 KB**.
+Pares separados: Java actual#11327885,0.093s/512KB, docente#11304238,0.109s/1576KB; optimizado anterior#11307242,0.125s/376KB es otro histórico. CPython actual#11327037,0.078s/1008KB frente a docente#11289938,0.093s/592KB:16.13% menos tiempo mostrado,70.27% MÁS memoria; afirmación global30% falsa. PyPy anterior#11325886,0.125s/412KB es otro intérprete/ejecución, no prestar memoria a fila CPython. C++#11307243,0.015s/100KB frente0.015s/372KB; Rust#11325533,0.031s/60KB frente0.046s/236KB; Go#11329344,0.015s/836KB frente0.031s/1084KB. Son observaciones, no regla separada de mejora ni garantía de repetir un tick. Ningún fuente o medida Accepted cambia.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Aplicar [criterios comunes](../../RATING_CRITERIA.md): primeros10 O15% todas las familias, solo tiempo bajo1024KB;1–10 rivales exactos usan referencia prescrita y mayor límite relativo/de un tick. Excluir tiempos ajenos inferiores0.015s, sin redondearlos hacia arriba. Sin regla separada de primer puesto o mejora30%; comparaciones en caché.
 
-`1800_math_optimized.rs`: no hay suficientes resultados rivales comparables para acreditar un puesto; se admite por la mejora medida respecto de la fuente sencilla.
+C++49 rivales actuales, ambos tiempo1/50 pasan. Go UN exacto#9074586,0.015s/1020KB, límites0.031s/1173.00KB: base0.031s/1084KB pasa AMBAS, compacto0.015s/836KB solo tiempo pasa. Java31 rivales: base tiempo11/32,memoria21/32 falla; compacto tiempo5/32 pasa solo con512KB.
 
-Un asterisco indica una meta de clasificación pendiente: C++ exige los diez primeros o el 15% superior en ambas métricas; las demás familias, el primer puesto en ambas. Una fuente aún puede admitirse por el criterio independiente de clasificación o mejora, incluida una reducción de al menos el 30% en tiempo o memoria.
+Python254 rivales actuales de familia(239CPython,15PyPy), puestos ordinarios: docente96/255 falla, CPython compacto2/255 pasa.1008KB está bajo1024, memoria252/255 ignorada, sin estrella pendiente ni meta propia de primer puesto. Rust no tiene actual, ampliación UN Rust1.58: ambos tiempo2/2 pasan primeros10 ordinarios solo tiempo bajo1024KB; no admisión cualitativa/mejora ni referencia escasa EXACTA. Todos los compactos sin estrellas concuerdan con regla actual; bases y sus propios pares Accepted intactos.
 
 ## Soluciones
 

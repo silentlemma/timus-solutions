@@ -14,6 +14,8 @@ its centre at ω revolutions per minute in a vertical plane. Which side
 touches the floor first? It is guaranteed not to touch while standing
 upright.
 
+Time limit: 0.5 seconds. Memory limit: 64 MB.
+
 ## Input
 
 l and h in centimetres and ω in revolutions per minute, whole numbers
@@ -34,7 +36,7 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-10 400 15
+20 200 10
 ```
 
 Output:
@@ -48,7 +50,7 @@ butter
 Input:
 
 ```
-10 500 15
+20 200 30
 ```
 
 Output:
@@ -59,95 +61,35 @@ bread
 
 ## Solution
 
-Convert lengths to metres and ω to radians per second. After t seconds
-the centre is at h − g·t²/2 and the toast has turned by
-ω·t, so its lower end is at gap(t) = h − g·t²/2 − (l/2)·|sin ωt|. The
-answer depends only on the quarter turn in which gap first reaches
-zero: in quarters 0 and 3 of a turn the butter faces down, in 1 and 2
-the bread. So go through the quarters in order.
+Use H=h/100 metres, half-length a=l/200 and angular speed w=2πr/60, where r is the input rpm. The centre falls to H−gt²/2, so the lowest endpoint has gap f(t)=H−gt²/2−a|sin(wt)|. It is positive initially. First contact is the first time it becomes nonpositive; the butter faces down when the contact quarter k has k mod4 equal to0 or3, otherwise bread faces down. A horizontal boundary has the same side in both neighbouring quarters; upright first contact is excluded.
 
-In an even quarter |sin ωt| grows, the lower end sinks faster than the
-centre, and gap only decreases: the toast touches in it exactly when
-gap ≤ 0 at its end. In an odd quarter the end rises back relative to
-the centre, and gap may first fall, then rise, then fall again. Its
-slope there is concave, since the third derivative is
-(l/2)·ω³·cos ≤ 0. Find the peak of the slope by bisection on the
-second derivative. If the slope at the peak is positive, a second
-bisection finds where it turns positive, the local minimum of gap. The
-quarter holds the first touch if that minimum or the value at its end
-is at most zero. The centre reaches the floor within about 1.5
-seconds, so there are at most about a hundred quarters. `O(ω)`.
+Let q=π/(2w)=15/r. Scan intervals [kq,(k+1)q]. In even quarters |sin| increases, making f strictly decreasing, so the endpoint decides whether contact occurs. In an odd quarter, use θ=wt−floor(k/2)π in[π/2,π]. Then f′=−gt−aw cosθ, f″=−g+aw²sinθ, f‴=aw³cosθ≤0. Thus f′ is concave, begins negative, and has at most one interior maximum. The teaching sources bisect f″100 times to locate that maximum. If its slope is positive, another100 bisections locate the first zero of f′, the local minimum of f. Compare that minimum and the quarter endpoint with zero; checking only the endpoint can miss an interior touch. Earlier quarters have been ruled out, so the first passing quarter gives the correct face.
 
-In the first example the toast turns a quarter per second and lands
-after about 0.9 s, at about 81°: butter. From 5 m it lands just past
-90°: bread.
+The centre itself reaches the floor by sqrt(20/9.81)<1.428 seconds. At r≤1000 this requires at most96 quarters. Full scans take O(Q·100) arithmetic work, Q≤96, written O(r) in the tables because the iteration count is fixed; their geometric state is O(1). Python and base Rust also retain the physical input, O(I) storage/time for I input bytes, although only three bounded numbers are used. The C++ sources and compact Java/Go/Rust use bounded stream/refill buffers; teaching Java still uses Scanner, whose internal buffering is separate from the constant geometric state. Floating point precision is retained, not replaced by a centre-only fall estimate.
 
-Pitfalls:
+The own examples use20cm toast at200cm:10rpm contacts in quarter0 (butter),30rpm in quarter1 (bread). Tests include a long low toast, near-upright neighbours, exact horizontal contact and an odd-quarter interior touch with a positive endpoint. With integer centimetres, first contact is upright exactly when (2h−l)r²=981·15²·n² for a positive odd integer n. At that vertical instant all earlier gaps are positive because the endpoint displacement is at most a; therefore the equality really identifies first contact. Generators reject it exactly; for example19,500,15 is excluded, while heights499 and501 are valid opposite-side neighbours.
 
-- the end of the toast may touch before the centre has fallen far: a
-  long toast held low touches in the very first quarter (tests 05 and
-  06, both butter);
-- in an odd quarter gap is not monotone, so its value at the end of
-  the quarter alone can miss a touch;
-- the units: centimetres to metres, revolutions per minute to radians
-  per second;
-- the generators used by gen1, gen3 and gen4 must also enforce the
-  no-upright-contact guarantee. With integer centimetres and speed r in
-  rpm, upright first contact occurs exactly when
-  (2h − l)·r² = 981·15²·n² for a positive odd integer n. Reject such
-  draws using integer arithmetic; no side is specified for them.
-
-The answers agree with an independent interval-subdivision oracle on
-3000 random inputs (1500 small ones), 64 boundary inputs, all nine
-stored tests and all five configured generator cases.
+Independent tests subdivide each quarter using separate centre-height and endpoint-displacement bounds, without solving f′ or f″. Positive lower bounds eliminate intervals; negative samples establish a touch, and exact rational integer checks handle quarter endpoints, including a valid horizontal equality. Conservative numerical margins are used. This is a targeted independent check, not an exhaustive proof over all1000³ inputs.
 
 ## Optimized solutions
 
-`1800_math_optimized.java`. Keep the quarter-turn contact search and add an exact fast path when halfLength·omega²≤g. The lowest endpoint then descends monotonically: on odd quarters its derivative is at most (−g·pi/2+halfLength·omega²)/omega<0; on even quarters it is negative directly. Find the first nonpositive vertical and horizontal endpoints with square roots, correct the candidate indices by evaluating their heights, and choose the earlier quarter. The accepted contact/slope search with 60-step bisections remains the fallback; no output or floating-point precision is relaxed. Fast-path work is constant apart from boundary-index corrections; the fallback costs O(Q·60), with O(1) state. Read three values through 64 bytes, write and flush the complete answer, then call Runtime.getRuntime().halt(0). All 200000 comparisons with the previous accepted kernel matched, including 70212 fast-path cases. The current 0.093 s/512 KB pair is faster but uses more memory than the historical 0.125 s/376 KB pair; do not combine their metrics. Preserve the full-scan teaching implementation.
+All ten sources are preserved byte for byte. The C++ compact source changes only input/output to scanf/puts; its100-step floating computation matches the teaching scan. Compact Rust retains the full scan but uses60 steps for both bisections, C getchar/putchar and a C entry point, without an input String/vector. Positive odd-quarter intervals have endpoint ratio at most two, so60 halvings reach double resolution. Both versions keep the interior-minimum test and absolute-quarter face rule.
 
-Exact-source Java 1.8 Accepted #11327885: 0.093 s / 512 KB. Saved 2026-11-20 compiler-cohort comparison: time 5/32, memory 6/32. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The asterisk remains for the separate language target of first place in both metrics. The previously documented optimized run #11307242 was 0.125 s / 376 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Python compact starts at max(0,floor(t₀/q)−1), t₀=sqrt(2max(0,H−a)/g). Earlier contact is impossible because displacement from the centre is at most a. The preceding quarter protects rounding, and contact occurs by the next vertical endpoint at or after t₀, so at most four nearby quarters remain. It retains BOTH curvature and slope bisections at60 steps. The physical stdin bytes are still read whole, O(I), despite constant geometric state; print, stdout.flush and os._exit preserve the complete output before interpreter teardown. It is one source selected on CPython, not duplicated for PyPy.
 
-- `1800_math_optimized.java`: 0.093 s / 512 KB; retained teaching base `1800_math.java`: 0.109 s / 1576 KB.
+Java compact has TWO distinct paths. If A=aw²≤g, odd-quarter slope≤(−gπ/2+A)/w<0 and even-quarter slope is negative, so gap decreases everywhere. Square roots estimate the first nonpositive vertical and horizontal endpoint indices, and height evaluations correct them. Select j=min(vertical,horizontal), then k=j−1 as the containing quarter. This chooses the earlier endpoint; it does not choose a quarter before the one containing first contact. This path has constant work apart from bounded index corrections.
 
-`1800_math_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327037 measures 0.078 s / 1008 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 2/255, memory rank 252/255. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; the asterisk still records the separate language rating target. The same unchanged file also has its earlier PyPy 3.10 Accepted #11325886, 0.125 s / 412 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
+If A>g, Java starts near t₀ using the same preceding-quarter safeguard. It computes peakOffset=asin(g/A)/w once; the odd-quarter slope maximum is b−peakOffset. Only the remaining zero-of-slope search uses60 bisections; it does NOT retain the base curvature bisection or full scan from zero. Interior minima and quarter endpoints remain necessary. Input refills64 bytes; the answer is fully written and flushed before Runtime.halt(0). Go compact instead keeps scanning from quarter0, computes the same analytic peak offset once and retains100 slope bisections. Its256-byte refilling reader and token-specific conversion avoid fmt overhead; all three tokens have at most four digits.
 
-`1800_math_optimized.py`. Keep the same gap/slope/curvature contact search and 60-step bisections. No endpoint can touch before t₀=sqrt(2·max(0,h−l/2)/g), because its vertical distance from the centre is at most l/2. Start one quarter before floor(t₀/quarter), retaining a safety interval for floating-point rounding, instead of searching every earlier quarter. Contact must occur by the next vertical maximum, so only nearby quarters remain; preserve interior-minimum tests and absolute-quarter butter/bread parity. No PyPy JIT-control import is needed. O(Q·60) work for the remaining Q quarters and constant state; keep the simple full scan.
-
-Compared with `1800_math.py`: time 0.093 s → 0.125 s; memory 592 KB → 412 KB.
-
-`1800_math_optimized.rs`. Keep the same quarter-turn contact search with gap, slope and curvature, including possible interior minima on odd quarters. Reduce the two bisections from 100 to 60 iterations: those searched positive intervals have endpoints within a factor of two, so 60 steps already reach f64 resolution. Read three bounded integer inputs without an input vector and write the unchanged butter/bread result directly. For Q quarters examined, O(Q·60) time and O(1) space; retain the original 100-step teaching version.
-
-Compared with `1800_math.rs`: time 0.046 s → 0.031 s; memory 236 KB → 60 KB.
-
-The optimized C++ solution reads the three numbers with `scanf` and
-prints the side with `puts` instead of using `iostream`, whose runtime
-is not needed here; the floating-point computation is exactly the same:
-{1800_math_optimized.cpp}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1800_math_optimized.cpp`: time reduction +0.00%; memory reduction
-  +73.12%; base: `1800_math.cpp`.
-
-
-`1800_math_parsing_optimized.go`. Locate the maximum gap slope analytically from its derivative in each odd quarter. Compute the inverse-sine offset once, eliminating the first100-step bisection per odd quarter. Keep the original contact-minimum bisection, quarter boundaries and side rule; complete integer inputs were checked against the archived algorithm. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
-
-This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
-
-Accepted #11329344 (Go 1.14 x64): **0.015 s / 836 KB**.
+Keep measured pairs separate. Current Java #11327885 is0.093s/512KB versus teaching #11304238 at0.109s/1576KB; earlier optimized #11307242 at0.125s/376KB is a different historical pair. Current CPython #11327037 is0.078s/1008KB versus teaching #11289938 at0.093s/592KB: about16.13% less displayed time but70.27% MORE memory, so the blanket30% gain claim is false. Earlier PyPy #11325886 at0.125s/412KB is a separate interpreter/run and must not supply the CPython row's memory. C++ compact #11307243 is0.015s/100KB versus base0.015s/372KB, Rust #11325533 is0.031s/60KB versus0.046s/236KB, Go #11329344 is0.015s/836KB versus0.031s/1084KB. These are observations, not a separate improvement admission rule or proof that one timer tick is repeatable. No source or Accepted measurement changes are made.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Apply shared [criteria](../../RATING_CRITERIA.md): top10 OR top15% for every family, time alone below1024KB;1–10 exact-compiler peers use the prescribed reference and max(relative,one-tick) time allowance. Foreign times below0.015s are excluded, not rounded up into the rival cohort. There is no separate first-place or30% improvement criterion. The following are cached comparisons.
 
-`1800_math_optimized.rs`: no comparable rival result establishes a ranking; admission follows its measured improvement over the simple source.
+C++ has49 current peers; both versions time1/50 pass. Go has ONE exact peer #9074586,0.015s/1020KB: cap0.031s/1173.00KB admits base0.031s/1084KB in BOTH metrics, while compact0.015s/836KB compares time alone and passes. Java has31 peers: base time11/32 and memory21/32 fail, compact time5/32 passes alone at512KB.
 
-An asterisk marks a missed rating target: C++ requires top ten or top 15% in both metrics; other families require first place in both. A source can still be admitted under the separate ranking or improvement rule, including at least 30% less time or memory.
+Python has254 current-family peers (239CPython,15PyPy), ordinary ranks apply: teaching time96/255 fails, selected CPython compact time2/255 passes. Its memory1008KB is below1024KB, so memory rank252/255 is ignored; it has no outstanding star or separate first-place target. Rust has no current peer but ONE Rust1.58 fallback; both time2/2 pass ordinary top10 alone below1024KB, not a qualitative/improvement-only admission or sparse exact comparison. All compact rows remain unstarred, consistent with the current policy. Simple versions and their own Accepted pairs remain intact.
 
 ## Solutions
 
