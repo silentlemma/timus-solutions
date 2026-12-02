@@ -4,6 +4,7 @@ import "os"
 
 const maxInt64Digits = 20
 
+// Reuse fixed byte buffers to avoid fmt reflection and per-token allocations.
 const ioCapacity = 4096
 
 var inputBuffer [ioCapacity]byte
