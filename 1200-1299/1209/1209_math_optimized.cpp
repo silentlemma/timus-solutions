@@ -13,19 +13,53 @@ static bool square(long long v) {
     return r * r == v;
 }
 
-// the positions are read with getchar and the answers written with putchar,
-// without scanf and without a string of the whole output
-int readInt() {
-    int c = getchar();
-    while (c <= ' ' && c != EOF) {
-        c = getchar();
+static const int INPUT_SIZE = 16384;
+static const int OUTPUT_SIZE = 4096;
+static unsigned char input[INPUT_SIZE];
+static char output[OUTPUT_SIZE];
+static size_t position = 0, available = 0, used = 0;
+
+static int readByte() {
+    if (position == available) {
+        available = std::fread(input, 1, INPUT_SIZE, stdin);
+        position = 0;
+        if (available == 0)
+            return EOF;
     }
+    return input[position++];
+}
+
+// Positions are parsed by hand, but fread amortizes the C stream call over
+// a block instead of using getchar for every digit. Tokens may span blocks.
+static int readInt() {
+    int c = readByte();
+    while (c <= ' ' && c != EOF)
+        c = readByte();
     int value = 0;
     while (c >= '0' && c <= '9') {
-        value = value * 10 + c - '0';
-        c = getchar();
+        value = value * 10 + (c - '0');
+        c = readByte();
     }
     return value;
+}
+
+static void flush() {
+    size_t written = 0;
+    while (written < used) {
+        size_t count = std::fwrite(output + written, 1, used - written, stdout);
+        if (count == 0)
+            break;
+        written += count;
+    }
+    used = 0;
+}
+
+// Each answer is still a digit and a separator; only a bounded block is kept,
+// not the whole output string. fwrite replaces the per-character putchar calls.
+static void emit(char c) {
+    output[used++] = c;
+    if (used == OUTPUT_SIZE)
+        flush();
 }
 
 int main() {
@@ -35,7 +69,8 @@ int main() {
         long long k = readInt();
         // the ones stand at 1 + m(m - 1) / 2, that is where 8(k - 1) + 1 is a
         // perfect square
-        putchar(square(SQUARE * (k - 1) + 1) ? '1' : '0');
-        putchar(i + 1 < n ? ' ' : '\n');
+        emit(square(SQUARE * (k - 1) + 1) ? '1' : '0');
+        emit(i + 1 < n ? ' ' : '\n');
     }
+    flush();
 }

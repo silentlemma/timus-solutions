@@ -9,6 +9,7 @@ def numbers():
     pending = b""
     while block := read(0, INPUT_SIZE):
         fields = (pending + block).split()
+        # Without a trailing separator, the last field may continue in the next block.
         pending = fields.pop() if block[-1] > WHITESPACE else b""
         yield from map(int, fields)
     if pending:
@@ -35,6 +36,7 @@ def main():
         write(1, answer)
     else:
         write(1, b"\n")
+    # Direct descriptor writes above finish before bypassing normal Python shutdown.
     _exit(0)
 
 
