@@ -83,7 +83,7 @@ The current [criteria](../../RATING_CRITERIA.md) use top 10 OR top 15% for every
 
 **Historical measurements.** In the saved cohorts, C++ has 502 peers and both sources have time rank 1/503. Go has 20 peers: optimized time rank 1/21 passes; the preserved teaching base fails memory (20/21) and is not required for fast coverage. Java has 1297 peers: optimized time rank 14/1298 passes top 15%; its base fails both metrics. Python has 581 previous-family peers (523 CPython, 58 PyPy); selected CPython time rank 18/582 passes top 15%, while the base rank 248/582 does not. These are family ranks, not a claim of 581 exact CPython peers. The 704 KB optimized Python memory rank 494/582 is ignored by the sub-1024 KB rule; no asterisk is warranted. Historical PyPy ranks 566/582 in time and 2/582 in memory describe that older paired run only.
 
-Rust has four exact-compiler peers. The third reference #11188401 is 0.015 s / 456 KB, giving a 0.031 s effective time limit after the one-tick allowance. The single Rust source at 0.015 s / 228 KB passes time alone and serves as both readable and fast coverage; it needs no duplicate optimized file. Cohort snapshots are cached observations, not live rankings or changes to the Accepted measurements.
+Rust has four exact-compiler peers. The third reference #11188401 is 0.015 s / 456 KB, giving a 0.031 s effective time limit after the one-tick allowance. The single Rust source, #11334958 at 0.031 s / 216 KB, passes time alone and serves as both readable and fast coverage; it needs no duplicate optimized file. Cohort snapshots are cached observations, not live rankings or changes to the Accepted measurements.
 
 ## Solutions
 

@@ -83,7 +83,7 @@ Los [criterios actuales](../../RATING_CRITERIA.md) usan los diez primeros O el 1
 
 **Mediciones históricas.** En los grupos guardados C++ tiene 502 rivales y ambas fuentes están en tiempo 1/503. Go tiene 20: optimizado 1/21 pasa; la base docente falla memoria 20/21 y no debe cubrir la versión rápida. Java tiene 1297: optimizado 14/1298 pasa el 15%, la base falla ambas métricas. Python tiene 581 rivales de entonces de la familia (523 CPython, 58 PyPy): CPython seleccionado 18/582 pasa el 15%, base 248/582 no. Son puestos de familia, no 581 rivales del CPython exacto. Con 704 KB se ignora memoria 494/582 del Python optimizado; no corresponde asterisco. Los puestos históricos PyPy 566/582 en tiempo y 2/582 en memoria solo describen aquella ejecución.
 
-Rust tiene cuatro rivales exactos. La tercera referencia #11188401 mide 0.015 s / 456 KB y permite un límite efectivo de 0.031 s con el tick adicional. La única fuente Rust, 0.015 s / 228 KB, pasa solo tiempo y cubre tanto la versión legible como la rápida; no necesita duplicado optimizado. Los grupos son observaciones en caché, no puestos en vivo ni cambios de métricas Accepted.
+Rust tiene cuatro rivales exactos. La tercera referencia #11188401 mide 0.015 s / 456 KB y permite un límite efectivo de 0.031 s con el tick adicional. La única fuente Rust, #11334958 con 0.031 s / 216 KB, pasa solo tiempo y cubre tanto la versión legible como la rápida; no necesita duplicado optimizado. Los grupos son observaciones en caché, no puestos en vivo ni cambios de métricas Accepted.
 
 ## Soluciones
 
