@@ -1,4 +1,4 @@
-# 1877. Bicycle Codes
+# 1877. Alternating Code Checks
 
 [Timus 1877](https://acm.timus.ru/problem.aspx?space=1&num=1877) · difficulty 19 · implementation
 
@@ -8,10 +8,10 @@ Original problem by Denis Mukhametianov, from the Ural Regional Team Programming
 
 ## Task
 
-Den has two four-digit bicycle locks and uses them on alternate nights,
-starting with the first lock on the night a thief first comes. The
-thief tries code 0000 on that night, 0001 on the next, and so on. Will
-the thief ever open the lock?
+A device alternates between two four-digit access codes on successive checks,
+starting with the first code. Candidates are tried in increasing order from
+0000 through 9999, one per check. Determine whether any candidate equals the
+code active on its check.
 
 Time limit: 0.5 seconds. Memory limit: 64 MB.
 
@@ -21,7 +21,7 @@ The first line is the first lock code, the second line the second code. Each is 
 
 ## Output
 
-"yes" if the thief opens a lock some night, "no" otherwise.
+"yes" if a candidate matches its active code, otherwise "no".
 
 ## Checking
 
@@ -61,12 +61,11 @@ yes
 
 ## Solution
 
-On night k (counting from 0) the thief tries code k, and the bicycle
-is on the first lock when k is even and on the second when k is odd.
-So the first lock falls if its code is even, the second if its code is
-odd, and otherwise the bicycle is safe. `O(1)`.
+At check k (counting from 0), candidate k is compared with the first code
+when k is even and the second when k is odd. A match exists exactly when
+the first code is even or the second is odd. `O(1)`.
 
-In our safe example 3179/8204, each code is attempted on the other lock. In the second example 2468/1357 both codes have a matching night in the attempt schedule; the thief succeeds at the earlier one.
+In our safe example 3179/8204, each code is attempted on the other lock. In the second example 2468/1357 both codes have a matching check in the schedule; the first success is the earlier one.
 
 Pitfalls:
 
@@ -75,7 +74,7 @@ Pitfalls:
   strings;
 - only the parity of each code matters, not which one is smaller.
 
-A complete schedule simulation assigns all 10000 four-digit strings to the lock used on their trial night, toggling the lock after every attempt. Testing every possible code in each position with both a safe and an already-opening counterpart independently checks the full conversion domain without enumerating 100 million pairs. Leading zeros and the 8/9 decimal digits are included.
+A complete schedule simulation assigns all 10000 four-digit strings to the lock used on their check, toggling the lock after every attempt. Testing every possible code in each position with both a safe and an already-opening counterpart independently checks the full conversion domain without enumerating 100 million pairs. Leading zeros and the 8/9 decimal digits are included.
 
 ## Optimized solutions
 

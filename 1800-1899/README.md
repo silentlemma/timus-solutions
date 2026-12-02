@@ -81,7 +81,7 @@
 | 1874 | [Football Goal](1874/) | geometry | C++, Go, Python, Java, Rust |
 | 1875 | [Angry Birds](1875/) | geometry | C++, Go, Python, Java, Rust |
 | 1876 | [Centipede's Morning](1876/) | math | C++, Go, Python, Java, Rust |
-| 1877 | [Bicycle Codes](1877/) | implementation | C++, Go, Python, Java, Rust |
+| 1877 | [Alternating Code Checks](1877/) | implementation | C++, Go, Python, Java, Rust |
 | 1878 | [Rubinchik's Cube](1878/) | implementation | C++, Go, Python, Java, Rust |
 | 1879 | [GOV-internship 2](1879/) | greedy | C++, Go, Python, Java, Rust |
 | 1880 | [Psych Up's Eigenvalues](1880/) | two_pointers, hashing | C++, Go, Python, Java, Rust |

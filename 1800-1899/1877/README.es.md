@@ -1,4 +1,4 @@
-# 1877. Códigos de bicicleta
+# 1877. Comprobaciones alternas
 
 [Timus 1877](https://acm.timus.ru/problem.aspx?space=1&num=1877) · dificultad 19 · implementation
 
@@ -8,10 +8,10 @@ Problema original de Denis Mukhametianov, del Concurso Regional por Equipos de P
 
 ## Tarea
 
-Den tiene dos candados de bicicleta de cuatro cifras y los alterna cada
-noche, empezando por el primero la noche en que llega un ladrón. El
-ladrón prueba el código 0000 esa noche, 0001 la siguiente, y así
-sucesivamente. ¿Abrirá alguna vez el candado?
+Un dispositivo alterna dos códigos de acceso de cuatro cifras en comprobaciones
+sucesivas, empezando por el primero. Se prueban candidatos en orden creciente
+de 0000 a 9999, uno por comprobación. Decide si alguno coincide con el código
+activo en ese momento.
 
 Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
@@ -21,8 +21,7 @@ Primera línea: código del primer candado; segunda: código del segundo. Cada u
 
 ## Salida
 
-"yes" si el ladrón abre un candado alguna noche, "no" en caso
-contrario.
+"yes" si algún candidato coincide con su código activo; "no" en otro caso.
 
 ## Evaluación
 
@@ -62,12 +61,11 @@ yes
 
 ## Solución
 
-La noche k (contando desde 0) el ladrón prueba el código k, y la
-bicicleta está en el primer candado si k es par y en el segundo si es
-impar. Así que el primer candado cae si su código es par, el segundo si
-su código es impar, y si no la bicicleta está a salvo. `O(1)`.
+En la comprobación k (desde 0), el candidato k se compara con el primer código
+si k es par y con el segundo si es impar. Hay coincidencia exactamente cuando
+el primer código es par o el segundo es impar. `O(1)`.
 
-En nuestro caso seguro 3179/8204, cada código se prueba en el otro candado. En 2468/1357 ambos tienen una noche coincidente en el calendario; el ladrón tiene éxito en la primera de ellas.
+En nuestro caso seguro 3179/8204, cada código se prueba en el otro candado. En 2468/1357 ambos tienen una comprobación coincidente en el calendario; el primer acierto ocurre en la más temprana.
 
 Trampas:
 
@@ -76,7 +74,7 @@ Trampas:
   en Go lee cadenas;
 - solo importa la paridad de cada código, no cuál es menor.
 
-Una simulación completa asigna las 10000 cadenas de cuatro dígitos al candado usado esa noche, alternándolo tras cada intento. Cada código se prueba en ambas posiciones con contraparte segura y con una que ya abre, cubriendo todas las conversiones sin enumerar cien millones de pares. Incluye ceros iniciales y los dígitos decimales 8/9.
+Una simulación completa asigna las 10000 cadenas de cuatro dígitos al candado activo en esa comprobación, alternándolo tras cada intento. Cada código se prueba en ambas posiciones con contraparte segura y con una que ya abre, cubriendo todas las conversiones sin enumerar cien millones de pares. Incluye ceros iniciales y los dígitos decimales 8/9.
 
 ## Soluciones optimizadas
 
