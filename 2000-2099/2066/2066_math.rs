@@ -33,9 +33,11 @@ impl<'a> Input<'a> {
     }
 }
 
-// At most two bounded integers fit in the stack buffer, including signs and separators.
+// A signed i64 needs at most 20 characters plus a separator.
+// This call site emits at most two values, which fit in the 64-byte buffer.
 fn emit(values: &[i64]) {
-    let mut buffer = [0_u8; 64];
+    const OUTPUT_CAPACITY: usize = 64;
+    let mut buffer = [0_u8; OUTPUT_CAPACITY];
     let mut position = buffer.len();
     for (index, &value) in values.iter().enumerate().rev() {
         position -= 1;
