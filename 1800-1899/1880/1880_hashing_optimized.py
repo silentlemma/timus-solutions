@@ -8,6 +8,7 @@ def numbers():
     tail = b""
     while chunk := read(0, BUFFER_SIZE):
         parts = (tail + chunk).split()
+        # Without a trailing separator, the last field may continue in the next block.
         tail = parts.pop() if chunk[-1:] > b" " else b""
         yield from map(int, parts)
     if tail:

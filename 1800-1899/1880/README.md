@@ -6,6 +6,10 @@ Original problem by Denis Mukhametianov, from the Ural Regional Team Programming
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `1880_hashing_optimized.py` — #11334935, 0.078 s / 1188 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
+
+**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
+
 ## Task
 
 Each of the three players of a team has a list of "own" numbers. A
@@ -71,7 +75,7 @@ For ordinary bounded decimal tokens, Python's expected time is O(I + N) as an up
 
 Recorded exact-source pairs stay separate: C++ basic 0.015 s / 240 KB and compact 0.015 s / 108 KB; Rust basic 0.046 s / 500 KB and compact 0.031 s / 228 KB. Thus only C++ has equal displayed times. A one-tick difference is a recorded result, not proof of a stable causal speedup.
 
-Python #11327481 is 0.078 s / 1164 KB, versus basic #11291026 at 0.078 s / 1860 KB. Earlier optimized #11301859 at 0.093 s / 1400 KB is a separate historical pair, not this source's measurement.
+**Historical measurements.** Python #11327481 is 0.078 s / 1164 KB, versus basic #11291026 at 0.078 s / 1860 KB. Earlier optimized #11301859 at 0.093 s / 1400 KB is a separate historical pair, not this source's measurement.
 
 ## Language notes
 
@@ -79,9 +83,9 @@ C++/Go/Java/Rust basic versions use sorted pointers; Python uses sets. Go uses b
 
 The [shared policy](../../RATING_CRITERIA.md) applies to every family, without a separate first-place target. Strictly below 1024 KB only time counts; at or above it both metrics count. It excludes rivals faster than 0.015 s, uses the exact-compiler sparse override with at least one displayed tick where applicable, and records any old-compiler fallback explicitly.
 
-In the saved snapshots, C++ has 442 current rivals: both versions have time rank 1/443 and qualify below 1024 KB. Java has 577 rivals and time rank 2/578 at 536 KB. Go has five exact-version rivals: third reference #9064507 at 0.109 s / 2892 KB gives limits 0.12535 s / 3325.80 KB; our 0.046 s / 1364 KB meets both. Rust has three exact-version rivals: third #11255298 at 0.031 s / 860 KB permits 0.046 s, so both Rust versions pass on time alone.
+**Historical measurements.** In the saved snapshots, C++ has 442 previous rivals: both versions have time rank 1/443 and qualify below 1024 KB. Java has 577 rivals and time rank 2/578 at 536 KB. Go has five exact-version rivals: third reference #9064507 at 0.109 s / 2892 KB gives limits 0.12535 s / 3325.80 KB; our 0.046 s / 1364 KB meets both. Rust has three exact-version rivals: third #11255298 at 0.031 s / 860 KB permits 0.046 s, so both Rust versions pass on time alone.
 
-Python has 444 exact CPython rivals among 498 current-family rivals. Compact Python has time rank 4/499 and memory rank 3/499, meeting both requirements at 1164 KB. Basic Python has the same time rank but memory rank 250/499 and remains a teaching version. The unstarred compact row is correct. These are cached comparisons, not freshly downloaded rankings; every Accepted ID retains its own time/memory pair.
+**Historical measurements.** Python has 444 exact CPython rivals among 498 previous-family rivals. Compact Python has time rank 4/499 and memory rank 3/499, meeting both requirements at 1164 KB. Basic Python has the same time rank but memory rank 250/499 and remains a teaching version. The unstarred compact row is correct. These are cached comparisons, not freshly downloaded rankings; every Accepted ID retains its own time/memory pair.
 
 ## Solutions
 
@@ -101,4 +105,4 @@ Python has 444 exact CPython rivals among 498 current-family rivals. Compact Pyt
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1880_two_pointers_optimized.cpp](1880_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(I + N) time; O(4000) space | AC | 0.015 s | 108 KB | 11303644 |
 | [1880_two_pointers_optimized.rs](1880_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(I + N) time; O(n1 + 1024) space | AC | 0.031 s | 228 KB | 11303645 |
-| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1164 KB | 11327481 |
+| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1188 KB | 11334935 |

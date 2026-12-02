@@ -29,8 +29,10 @@ def main():
         elif mode == 3:
             own = rng.sample(range(1, POOL + 1), LONGEST)
         elif mode == 4:
-            own = [PLAYERS * rng.randint(0, LARGEST // PLAYERS - 1) + p + 1 for _ in range(LONGEST)]
-            own = list(set(own))
+            # Sampling distinct quotients gives exactly LONGEST values per residue class.
+            own = [
+                PLAYERS * value + p + 1 for value in rng.sample(range(LARGEST // PLAYERS), LONGEST)
+            ]
         elif mode == 6:
             if p == 0:
                 interior = [v for v in shared if 1 < v < LARGEST]

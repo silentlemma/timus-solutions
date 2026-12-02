@@ -63,7 +63,7 @@
     },
     {
       "name": "08",
-      "note": "first length crosses the 8192-byte input boundary; drain 3999 remaining second-list values before the third length"
+      "note": "one-digit first length ends at byte 8192 and its separator starts the next block; drain 3999 remaining second-list values before the third length"
     }
   ]
 }

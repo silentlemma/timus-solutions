@@ -6,6 +6,10 @@ Problema original de Denis Mukhametianov, del Concurso Regional por Equipos de P
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `1880_hashing_optimized.py` — #11334935, 0.078 s / 1188 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
+
+**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
+
 ## Tarea
 
 Cada uno de los tres jugadores de un equipo tiene una lista de números
@@ -71,7 +75,7 @@ Con tokens decimales ordinarios de longitud acotada, el tiempo esperado de Pytho
 
 Pares Accepted exactos: C++ básico 0.015 s / 240 KB y compacto 0.015 s / 108 KB; Rust básico 0.046 s / 500 KB y compacto 0.031 s / 228 KB. Solo C++ empata en tiempo mostrado. Un tick de diferencia es un registro, no prueba de aceleración causal estable.
 
-Python #11327481: 0.078 s / 1164 KB; base #11291026: 0.078 s / 1860 KB. La optimizada anterior #11301859, 0.093 s / 1400 KB, es un par histórico independiente, no la medición del fuente actual.
+**Mediciones históricas.** Python #11327481: 0.078 s / 1164 KB; base #11291026: 0.078 s / 1860 KB. La optimizada anterior #11301859, 0.093 s / 1400 KB, es un par histórico independiente, no la medición del fuente de entonces.
 
 ## Notas de lenguaje
 
@@ -79,9 +83,9 @@ C++/Go/Java/Rust básicos usan punteros ordenados; Python, conjuntos. Go usa buf
 
 La [política común](../../RATING_CRITERIA.md) rige todas las familias, sin meta separada de primer lugar. Estrictamente bajo 1024 KB se compara solo tiempo; desde ese valor, ambas métricas. Se excluyen rivales más rápidos que 0.015 s; el grupo disperso exacto usa al menos un tick mostrado, y cualquier fallback antiguo se registra explícitamente.
 
-El caché contiene 442 rivales actuales C++: ambos tiempos 1/443 pasan bajo 1024 KB. Java tiene 577 rivales y tiempo 2/578 a 536 KB. Go tiene cinco rivales exactos: tercero #9064507 a 0.109 s / 2892 KB permite 0.12535 s / 3325.80 KB; nuestros 0.046 s / 1364 KB cumplen ambos. Rust tiene tres exactos: tercero #11255298 a 0.031 s / 860 KB permite 0.046 s, por lo que ambas versiones pasan solo por tiempo.
+**Mediciones históricas.** El caché contiene 442 rivales de entonces C++: ambos tiempos 1/443 pasan bajo 1024 KB. Java tiene 577 rivales y tiempo 2/578 a 536 KB. Go tiene cinco rivales exactos: tercero #9064507 a 0.109 s / 2892 KB permite 0.12535 s / 3325.80 KB; nuestros 0.046 s / 1364 KB cumplen ambos. Rust tiene tres exactos: tercero #11255298 a 0.031 s / 860 KB permite 0.046 s, por lo que ambas versiones pasan solo por tiempo.
 
-Python tiene 444 CPython exactos entre 498 rivales familiares actuales. El compacto ocupa tiempo 4/499 y memoria 3/499, cumpliendo ambos a 1164 KB. La base empata tiempo pero queda memoria 250/499 y se conserva didáctica. La fila compacta sin asterisco es correcta. Son comparaciones guardadas, no descargas nuevas; cada ID Accepted conserva su propio par de tiempo/memoria.
+**Mediciones históricas.** Python tiene 444 CPython exactos entre 498 rivales familiares de entonces. El compacto ocupa tiempo 4/499 y memoria 3/499, cumpliendo ambos a 1164 KB. La base empata tiempo pero queda memoria 250/499 y se conserva didáctica. La fila compacta sin asterisco es correcta. Son comparaciones guardadas, no descargas nuevas; cada ID Accepted conserva su propio par de tiempo/memoria.
 
 ## Soluciones
 
@@ -101,4 +105,4 @@ Python tiene 444 CPython exactos entre 498 rivales familiares actuales. El compa
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1880_two_pointers_optimized.cpp](1880_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(I + N) time; O(4000) space | AC | 0.015 s | 108 KB | 11303644 |
 | [1880_two_pointers_optimized.rs](1880_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(I + N) time; O(n1 + 1024) space | AC | 0.031 s | 228 KB | 11303645 |
-| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1164 KB | 11327481 |
+| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1188 KB | 11334935 |
