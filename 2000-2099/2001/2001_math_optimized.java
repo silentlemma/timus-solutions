@@ -66,6 +66,7 @@ public class Main {
         nextInt();
         int b2 = nextInt(), a3 = nextInt();
         nextInt();
+        // All six fields are consumed; output can now overwrite the shared input buffer.
         number(a1 - a3);
         write(' ');
         number(b1 - b2);

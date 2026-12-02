@@ -5,7 +5,7 @@
 | # | Problem | Tags | Languages |
 |---|---------|------|-----------|
 | 2000 | [Grand Theft Array V](2000/) | games | C++, Go, Python, Java, Rust |
-| 2001 | [Mathematicians and Berries](2001/) | math | C++, Go, Python, Java, Rust |
+| 2001 | [Mass Without Containers](2001/) | math | C++, Go, Python, Java, Rust |
 | 2002 | [Test Task](2002/) | implementation | C++, Go, Python, Java, Rust |
 | 2003 | [Pairwise GCD Iteration](2003/) | number_theory | C++, Go, Python, Java, Rust |
 | 2004 | [A Short String Containing Every Binary Word](2004/) | graphs, greedy | C++, Go, Python, Java, Rust |

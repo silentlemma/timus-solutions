@@ -1,10 +1,14 @@
-# 2001. Mathematicians and Berries
+# 2001. Masa sin recipientes
 
 [Timus 2001](https://acm.timus.ru/problem.aspx?space=1&num=2001) · dificultad 22 · math
 
 Problema original de Oleg Merkurev, preparado por Kirill Devyatkin; Concurso Regional por Equipos de Programación de los Urales 2013.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `2001_math_optimized.java` — #11334947, 0.078 s / 364 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
+
+**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
 
 ## Tarea
 
@@ -54,7 +58,7 @@ falta. `O(1)`.
 
 `2001_math_optimized.java`. Lee los seis valores y conserva diferencias exactas a1−a3 y b1−b2. O(1) aritmética y búferes fijos. Consume todos los campos numéricos usados antes de emitir. Reutiliza un arreglo de 256 bytes primero para entrada y luego salida, reservando doce bytes por int con signo y revirtiendo solo los dígitos nuevos. Elimina arreglos separados sin sobrescribir datos aún necesarios. Análisis/salida lineales en bytes consumidos, búfer fijo.
 
-Accepted exacto Java 1.8 #11327769: 0.078 s / 364 KB. La comparación del compilador guardada el 20 de noviembre de 2026 da tiempo 3/1109 y memoria 7/1109. Bajo 1024 KB solo se exige tiempo: el puesto 3 cumple la regla compartida de los diez primeros o el 15% superior y la fila correctamente no tiene asterisco. No hay meta separada de primer puesto. El anterior optimizado #11303655 (0.125 s / 344 KB) sigue como par histórico distinto, no la medición actual de este fuente. Las bases didácticas se conservan.
+**Mediciones históricas.** Accepted exacto Java 1.8 #11327769: 0.078 s / 364 KB. La comparación del compilador guardada el 20 de noviembre de 2026 da tiempo 3/1109 y memoria 7/1109. Bajo 1024 KB solo se exige tiempo: el puesto 3 cumple la regla compartida de los diez primeros o el 15% superior y la fila correctamente no tiene asterisco. No hay meta separada de primer puesto. El anterior optimizado #11303655 (0.125 s / 344 KB) sigue como par histórico distinto, no la medición de entonces de este fuente. Las bases didácticas se conservan.
 
 - `2001_math_optimized.java`: 0.078 s / 364 KB; base didáctica conservada `2001_math.java`: 0.156 s / 1608 KB.
 
@@ -94,6 +98,6 @@ La admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md),
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [2001_math_optimized.cpp](2001_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 124 KB | 11303653 |
-| [2001_math_optimized.java](2001_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 364 KB | 11327769 |
+| [2001_math_optimized.java](2001_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 364 KB | 11334947 |
 | [2001_math_optimized.go](2001_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 916 KB | 11301801 |
 | [2001_math_optimized.py](2001_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 364 KB | 11301805 |

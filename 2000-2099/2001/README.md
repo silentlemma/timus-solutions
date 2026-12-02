@@ -1,10 +1,14 @@
-# 2001. Mathematicians and Berries
+# 2001. Mass Without Containers
 
 [Timus 2001](https://acm.timus.ru/problem.aspx?space=1&num=2001) · difficulty 22 · math
 
 Original problem by Oleg Merkurev, prepared by Kirill Devyatkin; Ural Regional Team Programming Contest 2013.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `2001_math_optimized.java` — #11334947, 0.078 s / 364 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
+
+**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
 
 ## Task
 
@@ -55,7 +59,7 @@ are not needed. `O(1)`.
 
 `2001_math_optimized.java`. Keep the two exact differences a1−a3 and b1−b2 after reading all six values. O(1) arithmetic and fixed buffers. All numeric fields used by the computation are consumed before output. Reuse one 256-byte array for input and then output, reserving twelve bytes per signed int; reverse only its newly written digits. This removes separate input/output/digit arrays without overwriting any value still needed by the algorithm. Time for parsing/output is linear in consumed bytes; buffer storage is fixed.
 
-Exact-source Java 1.8 Accepted #11327769: 0.078 s / 364 KB. The saved compiler-cohort comparison of 20 November 2026 gives time rank 3/1109 and memory rank 7/1109. Below 1024 KB only time is required; rank 3 passes the shared top-ten or top-15% rule and the row correctly has no asterisk. There is no separate first-place target. Earlier optimized run #11303655 (0.125 s / 344 KB) is retained as a separate historical pair, not this source’s current measurement. Teaching sources remain unchanged.
+**Historical measurements.** Exact-source Java 1.8 Accepted #11327769: 0.078 s / 364 KB. The saved compiler-cohort comparison of 20 November 2026 gives time rank 3/1109 and memory rank 7/1109. Below 1024 KB only time is required; rank 3 passes the shared top-ten or top-15% rule and the row correctly has no asterisk. There is no separate first-place target. Earlier optimized run #11303655 (0.125 s / 344 KB) is retained as a separate historical pair, not this source’s previous measurement. Teaching sources remain unchanged.
 
 - `2001_math_optimized.java`: 0.078 s / 364 KB; retained teaching base `2001_math.java`: 0.156 s / 1608 KB.
 
@@ -94,6 +98,6 @@ Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md), i
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [2001_math_optimized.cpp](2001_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 124 KB | 11303653 |
-| [2001_math_optimized.java](2001_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 364 KB | 11327769 |
+| [2001_math_optimized.java](2001_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 364 KB | 11334947 |
 | [2001_math_optimized.go](2001_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 916 KB | 11301801 |
 | [2001_math_optimized.py](2001_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 364 KB | 11301805 |
