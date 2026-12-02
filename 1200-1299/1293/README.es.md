@@ -1,10 +1,14 @@
-# 1293. Eniya
+# 1293. Cubrir ambas caras
 
 [Timus 1293](https://acm.timus.ru/problem.aspx?space=1&num=1293) · dificultad 14 · math
 
 Problema original de Den Raskovalov, de la Novena Competición Abierta por Equipos de Programación para Escolares, 13 de marzo de 2004.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `1293_math_optimized.go` — #11334924, 0.015 s / 260 KB; `1293_math_optimized.rs` — #11334937, 0.001 s / 52 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
+
+**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
 
 ## Tarea
 
@@ -59,13 +63,13 @@ Detalles a tener en cuenta:
 Todas las versiones calculan el área entera exacta `2*N*A*B`, a lo sumo
 2000000. Se conservan las fórmulas sencillas; se optimizan E/S y sobrecostes.
 
-Go usa `syscall.Read/Write` y búferes fijos de 64 bytes en lugar de `fmt`.
+**Mediciones históricas.** Go usa `syscall.Read/Write` y búferes fijos de 64 bytes en lugar de `fmt`.
 Reintenta lecturas con EINTR y trata progreso parcial/EINTR al escribir.
-Pares Accepted actuales: base #11284602 `0.031 s / 1152 KB`, optimizado
+Pares Accepted de entonces: base #11284602 `0.031 s / 1152 KB`, optimizado
 #11326972 `0.015 s / 272 KB`: 51.6% menos tiempo y 76.4% menos memoria.
 La comparación anterior `0.031 s / 1152 KB → 0.031 s / 796 KB` no tiene
 archivo optimizado ni envío identificado aquí: es histórica y no acredita
-el Go actual. Los puestos Go 1/32 en ambas métricas del 20 de noviembre
+el Go de entonces. Los puestos Go 1/32 en ambas métricas del 20 de noviembre
 de 2026 también son históricos; la auditoría congelada ligada al fuente
 ahora registra tiempo 1/30.
 
@@ -78,7 +82,7 @@ especificado es `O(1)`, pero relleno blanco arbitrario aumentaría I. Imprime,
 vacía stdout y llama a `os._exit(0)`; salir así no cambia el algoritmo ni
 garantiza una mejora temporal.
 
-El archivo Python seleccionado intacto tiene CPython 3.12 #11327023
+**Mediciones históricas.** El archivo Python seleccionado intacto tiene CPython 3.12 #11327023
 `0.062 s / 596 KB`; base #11284604 `0.078 s / 344 KB`: más rápido pero
 con más memoria. El PyPy 3.10 anterior documentado del mismo archivo,
 #11324826 `0.109 s / 188 KB`, usa menos memoria pero es más lento que
@@ -86,7 +90,7 @@ la base. No se mezclan estos pares. Los puestos Python del 20 de noviembre
 35/1017 temporal y 897/1017 de memoria describen CPython; los anteriores
 PyPy 935/1017 y 3/1017 son históricos. Otro compilador no requiere copia.
 
-Rust usa `getchar`/`putchar` del entorno C, conversión entera directa y
+**Mediciones históricas.** Rust usa `getchar`/`putchar` del entorno C, conversión entera directa y
 un array fijo de 20 bytes, sin String de entrada/vector de la base.
 Base #11284608 `0.031 s / 224 KB`; optimizado #11324850 `0.015 s / 48 KB`.
 Sus puestos anteriores 1/12 en ambas métricas son históricos. Java lee
@@ -104,7 +108,7 @@ solo nuestro tiempo se eleva a ese mínimo para comparar. Los pares Accepted
 originales no cambian. No hay corte por ID/fecha, primer puesto separado ni
 admisión solo por mejorar un 30%.
 
-La auditoría guardada ligada a fuentes exactos admite C++ y los cuatro
+**Mediciones históricas.** La auditoría guardada ligada a fuentes exactos admite C++ y los cuatro
 optimizados. CPython #11327023 tiene tiempo 35/1017, dentro del 15%; no
 hay otra meta de lenguaje ni asterisco obsoleto pendiente. Ambos Rust
 cumplen el límite temporal `0.031 s` de nueve rivales del mismo compilador.
@@ -128,6 +132,6 @@ sus comparaciones. Se preservan bytes, comentarios y celdas Accepted.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1293_math_optimized.java](1293_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 312 KB | 11303733 |
-| [1293_math_optimized.go](1293_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 272 KB | 11326972 |
+| [1293_math_optimized.go](1293_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 260 KB | 11334924 |
 | [1293_math_optimized.py](1293_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 596 KB | 11327023 |
-| [1293_math_optimized.rs](1293_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 48 KB | 11324850 |
+| [1293_math_optimized.rs](1293_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.001 s | 52 KB | 11334937 |

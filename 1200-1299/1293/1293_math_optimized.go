@@ -2,6 +2,8 @@ package main
 
 import "syscall"
 
+// Fixed syscall buffers avoid general-purpose formatted I/O for three integers.
+
 func readInput(buffer []byte) int {
 	for {
 		count, err := syscall.Read(syscall.Stdin, buffer)
