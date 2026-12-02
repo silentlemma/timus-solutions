@@ -1,3 +1,4 @@
+# Convert integers lazily; split still stores all byte tokens, so input space is O(n).
 numbers = map(int, open(0, "rb").read().split())
 capacity, minutes = next(numbers), next(numbers)
 waiting = 0

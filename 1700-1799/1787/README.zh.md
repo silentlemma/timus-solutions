@@ -1,10 +1,14 @@
-# 1787. 去 MEGA 的转弯
+# 1787. 服务后的队列
 
 [Timus 1787](https://acm.timus.ru/problem.aspx?space=1&num=1787) · 难度 25 · simulation
 
 原题作者 Bulat Zaynullin，出自 2010 年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前已验证的 Accepted。** 修改后的文件已有各自源码匹配的 Accepted：`1787_parsing_optimized.go` — #11334927, 0.031 s / 792 KB; `1787_simulation_optimized.java` — #11334942, 0.093 s / 352 KB; `1787_simulation_optimized.py` — #11334954, 0.14 s / 256 KB。表格中的时间和内存均取自同一次列明的提交。下方标为历史的比较与排名属于旧提交，不能覆盖当前表格。易读的基础版本均保留。
+
+**当前排名检查（保存的榜单）。** 已覆盖语言：cpp, go, java, python, rust。低于 1024 KB 时不比较内存；达到或超过该值时同时检查时间和内存。若其他源码覆盖该语言，教学基础版无论速度如何均保留。
 
 ## 任务
 
@@ -62,15 +66,15 @@ k 和 n（1 ≤ k, n ≤ 100），然后是 a₁、…、aₙ（0 ≤ aᵢ ≤ 1
 
 输入存储不同：C++/Go/Java 基础版逐个读取，库状态有界。Python 基础版 read().split() 和星号解包保留全部词元及整数，cars[:n] 另有切片，占 O(n) 数据及 O(I) 物理输入；Rust 基础版保留完整 String，占 O(I)。优化 Python 虽以 map 替代整数列表，但 read().split() 仍立即生成全部字节词元，迭代器保留它们。整数转换惰性，词元存储却不是，仍需 O(n) 词元加 O(I)，并非总空间 O(1)。
 
-aᵢ≤100、k≥1，故 0≤qᵢ≤99i≤9900，服务前 qᵢ₋₁+aᵢ≤9901。普通有符号 int 足够，输出最多四位数字及换行。自编样例队列为 0,4,2,0,6 和 6,3,0,2。首例总和减 nk 为1而非6；逆序来车剩1而非6。独立检查显式逐辆 FIFO 出队，并计算 aᵢ−k 的最大后缀和。
+aᵢ≤100、k≥1，故 0≤qᵢ≤99i≤9900，服务前 qᵢ₋₁+aᵢ≤9901。普通有符号 int 足够，输出最多四位数字及换行。自编样例队列为 0,4,2,0,6 和 6,3,0,2。首例总和减 nk 为1而非6；逆序来车剩1而非6。公开运行器对生成用例使用清单中的 C++ 参考程序，对固定用例比较保存的答案。显式 FIFO 队列和最大后缀和只是其他数学核对方法，不是已发布测试集中的额外判定程序。
 
 ## 优化解法
 
-全部优化源码保持相同递推，五份基础源码保留。C++ 把 iostream 换为 scanf/printf：#11303637 为0.015 s /124 KB，基础 #11303509 为0.015 s /392 KB。Java 使用256字节输入、128字节输出及20字节数字临时区：精确 Accepted #11327468 为0.109 s /316 KB，基础 #11289820 为0.125 s /1680 KB。历史 Java #11303638 为0.125 s /364 KB，是独立旧指标对，不是当前源码测量。
+**历史测量。** 全部优化源码保持相同递推，五份基础源码保留。C++ 把 iostream 换为 scanf/printf：#11303637 为0.015 s /124 KB，基础 #11303509 为0.015 s /392 KB。Java 使用256字节输入、128字节输出及20字节数字临时区：精确 Accepted #11327468 为0.109 s /316 KB，基础 #11289820 为0.125 s /1680 KB。历史 Java #11303638 为0.125 s /364 KB，是独立旧指标对，不是此前源码测量。
 
-Go 在256字节补充缓冲中用局部位置解析，词元可跨补充边界。负值累积、可选符号及 EOF 处理保留合法非负输入，无反射或完整输入保留。数字输出用24字节临时区和存储并完整写出，本题最多需五输出字节。#11329124 为0.015 s /796 KB，基础 #11289817 为0.031 s /1076 KB。Go/Java 额外空间 O(1)，数字处理 O(n)，含物理空白则 O(I)。
+**历史测量。** Go 在256字节补充缓冲中用局部位置解析，词元可跨补充边界。负值累积、可选符号及 EOF 处理保留合法非负输入，无反射或完整输入保留。数字输出用24字节临时区和存储并完整写出，本题最多需五输出字节。#11329124 为0.015 s /796 KB，基础 #11289817 为0.031 s /1076 KB。Go/Java 额外空间 O(1)，数字处理 O(n)，含物理空白则 O(I)。
 
-另一份 Python 迭代器版本仍保留急切 split 词元。其 PyPy3.10 Accepted #11324248 为0.125 s /244 KB，教学 CPython3.12 #11289819 为0.078 s /420 KB：更慢但更省内存。它作为带星号的已通过替代版保留，基础 CPython 已覆盖快速实现。不混合不同运行指标，省内存本身不是当前准入条件。
+**历史测量。** 另一份 Python 迭代器版本仍保留急切 split 词元。其 PyPy3.10 Accepted #11324248 为0.125 s /244 KB，教学 CPython3.12 #11289819 为0.078 s /420 KB：更慢但更省内存。它作为带星号的已通过替代版保留，基础 CPython 已覆盖快速实现。不混合不同运行指标，省内存本身不是此前准入条件。
 
 ## 各语言说明
 
@@ -97,8 +101,8 @@ Go有九个精确对手，第三参考 #10940693 为0.015 s /1136 KB，限0.031 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1787_simulation_optimized.cpp](1787_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 124 KB | 11303637 |
-| [1787_simulation_optimized.java](1787_simulation_optimized.java) | Java 1.8 | simulation | O(N) time; O(1) auxiliary space | AC | 0.109 s | 316 KB | 11327468 |
-| [1787_simulation_optimized.py](1787_simulation_optimized.py) \* | PyPy 3.10 x64 | simulation | O(n) | AC | 0.125 s | 244 KB | 11324248 |
-| [1787_parsing_optimized.go](1787_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) | AC | 0.015 s | 796 KB | 11329124 |
+| [1787_simulation_optimized.java](1787_simulation_optimized.java) | Java 1.8 | simulation | O(N) time; O(1) auxiliary space | AC | 0.093 s | 352 KB | 11334942 |
+| [1787_simulation_optimized.py](1787_simulation_optimized.py) \* | PyPy 3.10 x64 | simulation | O(n) | AC | 0.14 s | 256 KB | 11334954 |
+| [1787_parsing_optimized.go](1787_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) | AC | 0.031 s | 792 KB | 11334927 |
 
 \* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。

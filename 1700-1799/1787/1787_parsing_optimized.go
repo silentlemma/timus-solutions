@@ -87,8 +87,11 @@ func writeBytes(data []byte) {
 		}
 	}
 }
+
+const integerCapacity = 24
+
 func appendInteger(out []byte, value int64) []byte {
-	var buffer [24]byte
+	var buffer [integerCapacity]byte
 	at := len(buffer)
 	negative := value < 0
 	var magnitude uint64
@@ -112,7 +115,7 @@ func appendInteger(out []byte, value int64) []byte {
 	return append(out, buffer[at:]...)
 }
 func writeInteger(value int) {
-	var bytes [24]byte
+	var bytes [integerCapacity]byte
 	out := appendInteger(bytes[:0], int64(value))
 	out = append(out, '\n')
 	writeBytes(out)
