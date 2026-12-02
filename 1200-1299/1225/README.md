@@ -6,7 +6,9 @@ Original problem from the Central Russia regional quarterfinal of the ACM ICPC 2
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `1225_math.py` — #11334932, 0.062 s / 668 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
+
+**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
 
 ## Task
 
@@ -70,7 +72,7 @@ written solution.
 
 `1225_math.py`. Alternative exact generating-function algorithm: valid flags number 2·Fib(N). With B=2^64, extract coefficient N−1 of 1/(1−x−x²) as floor(B^(N+1)/(B²−B−1)) mod B, then double it. For 1≤N≤45 the coefficients fit a base-B digit and the remaining positive tail is below one, so there is no carry. No floating point or embedded answers. One division on O(N)-bit integers (at most 2945-bit numerator), not constant-cost arithmetic for unbounded N. Keep the readable recurrence.
 
-Current exact-source `1225_math.py`, CPython 3.12 #11327782, records 0.062 s / 644 KB. Saved 2026-11-20 ranks are time 5/366 and memory 329/366. It passes on time alone below 1024 KB, without a separate first-place target or retained asterisk. Current simple recurrence #11283712 is 0.093 s / 372 KB, so the selected math run records less time and more memory. The distinct retained recurrence `1225_dp_optimized.py` has its own PyPy 3.10 receipt #11324831 at 0.140 s / 224 KB; it is not a receipt for the math algorithm and its minimum memory must not be paired with the CPython time.
+**Historical measurements.** previous exact-source `1225_math.py`, CPython 3.12 #11327782, records 0.062 s / 644 KB. Saved 2026-11-20 ranks are time 5/366 and memory 329/366. It passes on time alone below 1024 KB, without a separate first-place target or retained asterisk. previous simple recurrence #11283712 is 0.093 s / 372 KB, so the selected math run records less time and more memory. The distinct retained recurrence `1225_dp_optimized.py` has its own PyPy 3.10 receipt #11324831 at 0.140 s / 224 KB; it is not a receipt for the math algorithm and its minimum memory must not be paired with the CPython time.
 
 - `1225_math.py`: 0.062 s / 644 KB; retained teaching base `1225_dp.py` (Python 3.12 x64): 0.093 s / 372 KB.
 
@@ -90,11 +92,11 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 Accepted #11328525 (Go 1.14 x64): **0.015 s / 920 KB**. Archived comparison: `1225_dp.go` (Go 1.14 x64) — 0.031 s / 1072 KB (#11283711).
 
-Go Accepted #11328525 and its numerical qualification describe the historical exact source. This review only names its existing24-byte output capacity `outputCapacity`; reversing the substitution exactly restores the previous bytes. The recurrence, all comments and simple Go remain. Revised bytes await their own Accepted in the later batch, without borrowing the old receipt for the new hash.
+The existing optimized Go source is already verified by its own Accepted #11330987: 0.015 s / 924 KB. The named output capacity and iterative recurrence are included in those accepted bytes; no Go resubmission is pending.
 
 ## Language notes
 
-Apply the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound cache. Simple C++, both Go, optimized Java, CPython math and simple Rust qualify. Simple Java/Python remain unstarred teaching sources; the distinct PyPy recurrence still misses time and retains its marker. Below 1024 KB compare only time; simple Go at 1072 KB needs both metrics. Go and Rust use their applicable exact-compiler references. Earlier PyPy ranks 363/366 in time and 2/366 in memory are historical, not a separate current first-place or 30%-gain criterion.
+**Historical measurements.** Apply the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound cache. Simple C++, both Go, optimized Java, CPython math and simple Rust qualify. Simple Java/Python remain unstarred teaching sources; the distinct PyPy recurrence still misses time and retains its marker. Below 1024 KB compare only time; simple Go at 1072 KB needs both metrics. Go and Rust use their applicable exact-compiler references. Earlier PyPy ranks 363/366 in time and 2/366 in memory are historical, not a separate previous first-place or 30%-gain criterion.
 
 ## Solutions
 
@@ -114,7 +116,7 @@ Apply the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound ca
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1225_dp_optimized.java](1225_dp_optimized.java) | Java 1.8 | dp | O(N) | AC | 0.093 s | 316 KB | 11303728 |
 | [1225_dp_optimized.py](1225_dp_optimized.py) \* | PyPy 3.10 x64 | dp | O(N) | AC | 0.14 s | 224 KB | 11324831 |
-| [1225_math.py](1225_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 644 KB | 11327782 |
+| [1225_math.py](1225_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 668 KB | 11334932 |
 | [1225_dp_optimized.go](1225_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 924 KB | 11330987 |
 
 \* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
