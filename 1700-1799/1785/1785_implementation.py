@@ -1,7 +1,10 @@
 import sys
 
+LEGION_MINIMUM = 1000
+ZOUNDS_MINIMUM = 500
+
 # the smallest number for each word, from the largest down
-FROM = [1000, 500, 250, 100, 50, 20, 10, 5, 1]
+FROM = [LEGION_MINIMUM, ZOUNDS_MINIMUM, 250, 100, 50, 20, 10, 5, 1]
 WORDS = ["legion", "zounds", "swarm", "throng", "horde", "lots", "pack", "several", "few"]
 
 

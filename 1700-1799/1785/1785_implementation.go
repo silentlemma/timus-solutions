@@ -2,8 +2,11 @@ package main
 
 import "fmt"
 
+const legionMinimum = 1000
+const zoundsMinimum = 500
+
 // the smallest number for each word, from the largest down
-var from = []int{1000, 500, 250, 100, 50, 20, 10, 5, 1}
+var from = []int{legionMinimum, zoundsMinimum, 250, 100, 50, 20, 10, 5, 1}
 var words = []string{
 	"legion", "zounds", "swarm", "throng", "horde", "lots", "pack", "several", "few",
 }

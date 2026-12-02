@@ -5,7 +5,9 @@ or right below the edge of a word's range, mode 2 any number from 1 to
 import random
 import sys
 
-EDGES = [5, 10, 20, 50, 100, 250, 500, 1000]
+LEGION_MINIMUM = 1000
+ZOUNDS_MINIMUM = 500
+EDGES = [5, 10, 20, 50, 100, 250, ZOUNDS_MINIMUM, LEGION_MINIMUM]
 LIMIT = 2000
 
 

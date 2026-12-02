@@ -1,7 +1,10 @@
 use std::io::{self, Read};
 
+const LEGION_MINIMUM: i32 = 1000;
+const ZOUNDS_MINIMUM: i32 = 500;
+
 // the smallest number for each word, from the largest down
-const FROM: [i32; 9] = [1000, 500, 250, 100, 50, 20, 10, 5, 1];
+const FROM: [i32; 9] = [LEGION_MINIMUM, ZOUNDS_MINIMUM, 250, 100, 50, 20, 10, 5, 1];
 const WORDS: [&str; 9] = [
     "legion", "zounds", "swarm", "throng", "horde", "lots", "pack", "several", "few",
 ];

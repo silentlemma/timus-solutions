@@ -8,6 +8,7 @@ const hordeMinimum = 50
 const lotsMinimum = 20
 const severalMinimum = 5
 
+// Reuse fixed byte buffers to avoid fmt reflection and per-token allocations.
 const ioCapacity = 4096
 
 var inputBuffer [ioCapacity]byte
