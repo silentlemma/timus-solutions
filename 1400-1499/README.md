@@ -13,7 +13,7 @@
 | 1406 | [Next Number](1406/) | greedy | C++, Go, Python, Java, Rust |
 | 1407 | [One-two, One-two](1407/) | constructive | C++, Go, Python, Java, Rust |
 | 1408 | [Polynomial Multiplication](1408/) | parsing | C++, Go, Python, Java, Rust |
-| 1409 | [Two Gangsters](1409/) | math | C++, Go, Python, Java, Rust |
+| 1409 | [Counts with One Shared Item](1409/) | math | C++, Go, Python, Java, Rust |
 | 1410 | [Crack](1410/) | dp | C++, Go, Python, Java, Rust |
 | 1411 | [40 Islands Knights](1411/) | constructive | C++, Go, Python, Java, Rust |
 | 1412 | [Autumn Tide](1412/) | geometry | C++, Go, Python, Java, Rust |

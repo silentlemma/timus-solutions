@@ -1,4 +1,4 @@
-# 1409. Two Gangsters
+# 1409. Counts with One Shared Item
 
 [Timus 1409](https://acm.timus.ru/problem.aspx?space=1&num=1409) · difficulty 15 · math
 
@@ -8,24 +8,26 @@ Original problem by Den Raskovalov, from the Twelfth Team Programming Championsh
 
 ## Task
 
-At most 10 cans stand in a row. Harry shoots them one by one from the
-left, Larry from the right, and both hit the same last can at once.
-Given how many cans each of them shot, find how many cans Harry did not
-shoot and how many Larry did not shoot.
+A row contains between 1 and 10 items. Two participants process it from opposite
+ends; every item belongs to exactly one participant except a single shared item,
+which both count. Given their counts, find how many items the first participant
+did not process, followed by the corresponding count for the second.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The numbers of cans shot by Harry and by Larry.
+One line contains two positive integers H and L, the first and second counts.
+The shared-item condition guarantees 1 ≤ H + L − 1 ≤ 10.
 
 ## Output
 
-The numbers of cans not shot by Harry and by Larry.
+Two integers: the number of items missed by the first participant, then by the second.
 
 ## Checking
 
-Compare exactly two output tokens in order, ignoring whitespace separators. They must be Larry’s count minus one, then Harry’s count minus one; extra or differently formatted tokens fail.
+Compare exactly two tokens in order, ignoring whitespace: L − 1, then H − 1.
+Extra or different tokens fail.
 
 ## Examples
 
@@ -34,26 +36,23 @@ Compare exactly two output tokens in order, ignoring whitespace separators. They
 Input:
 
 ```
-4 7
+3 6
 ```
 
 Output:
 
 ```
-6 3
+5 2
 ```
 
 ## Solution
 
-The shared can is counted in both numbers, so there were H + L − 1
-cans. Harry missed the other L − 1 of Larry's cans and Larry missed
-H − 1, so the answer is L − 1 and H − 1. `O(1)`.
+The shared item occurs in both counts, so the row length is H + L − 1.
+Subtract H to obtain L − 1 items missed by the first participant; subtract L
+to obtain H − 1 missed by the second. Arithmetic time and state are `O(1)`.
 
-Pitfalls:
-
-- the answer for Harry comes from Larry's count and the other way
-  round, so the order is easy to swap (test 03);
-- a single can gives 0 0 (test 02).
+The output order reverses the input counts (test 03). With one shared item and
+no other items both answers are zero (test 02).
 
 ## Optimized solutions
 

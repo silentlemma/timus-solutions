@@ -1,4 +1,4 @@
-# 1409. Dos bandidos
+# 1409. Recuentos con un elemento común
 
 [Timus 1409](https://acm.timus.ru/problem.aspx?space=1&num=1409) · dificultad 15 · math
 
@@ -8,24 +8,26 @@ Problema original de Den Raskovalov, del Duodécimo Campeonato por Equipos de Pr
 
 ## Tarea
 
-Hay como mucho 10 latas en fila. Harry dispara a ellas una a una desde
-la izquierda, Larry desde la derecha, y ambos aciertan a la vez la
-última lata. Dado cuántas latas derribó cada uno, hay que hallar
-cuántas latas no derribó Harry y cuántas no derribó Larry.
+Una fila contiene entre 1 y 10 elementos. Dos participantes la procesan desde
+extremos opuestos: cada elemento cuenta para uno solo, salvo un elemento común
+que ambos cuentan. Dados sus recuentos, halla cuántos elementos no procesó el
+primer participante y después cuántos no procesó el segundo.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Los números de latas derribadas por Harry y por Larry.
+Una línea contiene dos enteros positivos H y L, los recuentos primero y segundo.
+Se garantiza 1 ≤ H + L − 1 ≤ 10.
 
 ## Salida
 
-Los números de latas no derribadas por Harry y por Larry.
+Dos enteros: elementos no procesados por el primer participante y después por el segundo.
 
 ## Comprobación
 
-Se comparan exactamente dos tokens de salida en orden, ignorando los separadores blancos: el recuento de Larry menos uno y luego el de Harry menos uno. Los tokens adicionales o escritos de otra forma fallan.
+Se comparan exactamente dos tokens en orden, ignorando separadores blancos:
+L − 1 y después H − 1. Otros tokens o tokens extra se rechazan.
 
 ## Ejemplos
 
@@ -34,26 +36,23 @@ Se comparan exactamente dos tokens de salida en orden, ignorando los separadores
 Entrada:
 
 ```
-4 7
+3 6
 ```
 
 Salida:
 
 ```
-6 3
+5 2
 ```
 
 ## Solución
 
-La lata compartida cuenta en los dos números, así que había H + L − 1
-latas. Harry no derribó las otras L − 1 latas de Larry y Larry no
-derribó H − 1, de modo que la respuesta es L − 1 y H − 1. `O(1)`.
+El elemento común está contado dos veces, así que la longitud es H + L − 1.
+Al restar H quedan L − 1 elementos no procesados por el primero; al restar L,
+quedan H − 1 para el segundo. Tiempo y estado aritméticos: `O(1)`.
 
-Detalles a tener en cuenta:
-
-- la respuesta para Harry sale del número de Larry y al revés, así que
-  es fácil invertir el orden (prueba 03);
-- una sola lata da 0 0 (prueba 02).
+La salida invierte el orden de los recuentos (prueba 03). Si solo existe el
+elemento común, ambas respuestas son cero (prueba 02).
 
 ## Soluciones optimizadas
 
