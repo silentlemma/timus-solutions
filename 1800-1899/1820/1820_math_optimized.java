@@ -1,5 +1,6 @@
 public class Main {
 
+    // Reused byte buffers avoid Scanner and general formatting for this two-integer formula.
     static final int INPUT_SIZE = 256, OUTPUT_SIZE = 128, DIGITS = 20, DECIMAL = 10;
     static final byte[] input = new byte[INPUT_SIZE], output = new byte[OUTPUT_SIZE],
                         digits = new byte[DIGITS];

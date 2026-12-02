@@ -7,7 +7,7 @@ public class Main {
         Scanner in = new Scanner(System.in);
         int n = in.nextInt(), k = in.nextInt();
         // every minute fries at most k of the 2n sides, and one steak takes
-        // two minutes on its own; rotating sides cyclically reaches both bounds
+        // two minutes on its own; rotating sides cyclically attains the larger lower bound
         System.out.println(Math.max(SIDES, (SIDES * n + k - 1) / k));
     }
 }

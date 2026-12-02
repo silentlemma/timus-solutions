@@ -11,6 +11,6 @@ fn main() {
         .collect();
     let (n, k) = (v[0], v[1]);
     // every minute fries at most k of the 2n sides, and one steak takes
-    // two minutes on its own; rotating sides cyclically reaches both bounds
+    // two minutes on its own; rotating sides cyclically attains the larger lower bound
     println!("{}", SIDES.max((SIDES * n + k - 1) / k));
 }

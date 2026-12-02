@@ -1,4 +1,4 @@
-# 1820. Filetes de los Urales
+# 1820. Freír ambos lados
 
 [Timus 1820](https://acm.timus.ru/problem.aspx?space=1&num=1820) · dificultad 25 · math
 
@@ -6,9 +6,11 @@ Problema original de Magaz Asanov, del XII Concurso Individual Abierto de la Uni
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `1820_math_optimized.cpp` — #11334950, 0.015 s / 72 KB; `1820_math_optimized.py` — #11334934, 0.078 s / 684 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
+**Accepted Java actual con fuente cotejada.** `1820_math_optimized.java` — #11335424: 0.109 s / 432 KB. Los bytes verificados incluyen el comentario aclarado. Se conservan el código ejecutable y las bases legibles.
 
-**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
+**Accepted actuales con fuentes cotejadas.** `1820_math.cpp` — #11335141, 0.015 s / 112 KB; `1820_math.go` — #11335151, 0.031 s / 1056 KB; `1820_math.java` — #11335155, 0.140 s / 1592 KB; `1820_math.py` — #11335162, 0.078 s / 400 KB; `1820_math.rs` — #11335176, 0.046 s / 224 KB. Cada recibo coincide con los bytes actuales. Las tablas usan tiempo y memoria de una misma entrega. Las comparaciones históricas inferiores describen sus fuentes anteriores; se conservan las bases legibles.
+
+**Comprobación actual de ranking con tablas guardadas.** Las cinco familias disponibles tienen cobertura admitida con fuentes verificadas: C++, Go, Java, Python y Rust. Bajo 1024 KB se omite memoria; desde 1024 KB se comparan tiempo y memoria. Las bases significativas se conservan aunque otra implementación cubra el rendimiento. Las comparaciones históricas describen sus fuentes y métricas pareadas.
 
 ## Tarea
 
@@ -48,7 +50,7 @@ Salida:
 
 ## Solución
 
-Hay 2n caras y se fríen como máximo k por minuto, así que hacen falta al menos⌈2n/k⌉minutos. Las dos caras de un filete deben ocupar minutos distintos: al menos dos. Ambas cotas son alcanzables:
+Hay 2n caras y se fríen como máximo k por minuto, así que hacen falta al menos⌈2n/k⌉minutos. Las dos caras de un filete deben ocupar minutos distintos: al menos dos. Siempre existe un plan que alcanza la mayor de estas dos cotas inferiores:
 
 - Si n<k, freír los n frentes en el minuto 1 y los n dorsos en el minuto 2. No dividir aquí la lista combinada en grupos de k: podría poner ambas caras de un filete en el mismo minuto.
 - Si n≥k, listar frentes 1…n seguidos de dorsos 1…n y tomar grupos consecutivos de hasta k caras. Las dos caras de un filete distan n posiciones, al menos k, y nunca comparten grupo; el dorso va después del frente. Son exactamente⌈2n/k⌉minutos, ya al menos dos. n=k da dos grupos completos.
@@ -84,17 +86,17 @@ Ambos Python leen toda la entrada aunque solo hay dos valores; Rust conserva Str
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1820_math.cpp](1820_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.031 s | 124 KB | 11303517 |
-| [1820_math.go](1820_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.046 s | 1076 KB | 11290244 |
-| [1820_math.java](1820_math.java) | Java 1.8 | math | O(1) | AC | 0.140 s | 1608 KB | 11290247 |
-| [1820_math.py](1820_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 348 KB | 11290246 |
-| [1820_math.rs](1820_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 228 KB | 11303518 |
+| [1820_math.cpp](1820_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 112 KB | 11335141 |
+| [1820_math.go](1820_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1056 KB | 11335151 |
+| [1820_math.java](1820_math.java) | Java 1.8 | math | O(1) | AC | 0.140 s | 1592 KB | 11335155 |
+| [1820_math.py](1820_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 400 KB | 11335162 |
+| [1820_math.rs](1820_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 224 KB | 11335176 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1820_math_optimized.java](1820_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 400 KB | 11327469 |
+| [1820_math_optimized.java](1820_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 432 KB | 11335424 |
 | [1820_math_optimized.cpp](1820_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 72 KB | 11334950 |
 | [1820_math_optimized.go](1820_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 824 KB | 11328310 |
 | [1820_math_optimized.py](1820_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 684 KB | 11334934 |

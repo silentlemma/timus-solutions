@@ -1,4 +1,4 @@
-# 1820. Ural Steaks
+# 1820. Frying Both Sides
 
 [Timus 1820](https://acm.timus.ru/problem.aspx?space=1&num=1820) · difficulty 25 · math
 
@@ -6,9 +6,11 @@ Original problem by Magaz Asanov, from the XII USU Open Personal Contest, March 
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `1820_math_optimized.cpp` — #11334950, 0.015 s / 72 KB; `1820_math_optimized.py` — #11334934, 0.078 s / 684 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
+**Current Java source-matched Accepted.** `1820_math_optimized.java` — #11335424: 0.109 s / 432 KB. The comment clarification is included in the verified bytes. Executable code and readable base implementations are preserved.
 
-**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
+**Current source-matched Accepted.** `1820_math.cpp` — #11335141, 0.015 s / 112 KB; `1820_math.go` — #11335151, 0.031 s / 1056 KB; `1820_math.java` — #11335155, 0.140 s / 1592 KB; `1820_math.py` — #11335162, 0.078 s / 400 KB; `1820_math.rs` — #11335176, 0.046 s / 224 KB. Every listed receipt matches the current source bytes. Tables use each submission’s paired time and memory. Historical comparisons below describe their own earlier sources; readable teaching versions remain.
+
+**Current rating check (saved cohorts).** All five available families have source-verified qualifying coverage: C++, Go, Java, Python and Rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Meaningful simple versions remain even where another implementation supplies fast coverage. Historical comparisons describe their own sources and paired measurements.
 
 ## Task
 
@@ -48,7 +50,7 @@ Output:
 
 ## Solution
 
-There are 2n sides and at most k can be fried in one minute, so at least ⌈2n/k⌉ minutes are needed. The two sides of any one steak must use different minutes, so at least two minutes are needed. These lower bounds are simultaneously attainable:
+There are 2n sides and at most k can be fried in one minute, so at least ⌈2n/k⌉ minutes are needed. The two sides of any one steak must use different minutes, so at least two minutes are needed. A schedule attaining the larger of these two lower bounds always exists:
 
 - If n<k, fry all n fronts in minute 1 and all n backs in minute 2. Do not group the combined front/back list into k-sized chunks in this case: that could put both sides of a steak in one minute.
 - If n≥k, list fronts 1…n followed by backs 1…n, and fry consecutive groups of at most k sides. Matching sides are n positions apart, at least k, so they cannot belong to the same group. Each back comes after its front. The schedule takes exactly ⌈2n/k⌉ minutes, which is already at least two. Equality n=k also gives two full groups.
@@ -84,17 +86,17 @@ Both Python sources read the complete input, even though only two values matter.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1820_math.cpp](1820_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.031 s | 124 KB | 11303517 |
-| [1820_math.go](1820_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.046 s | 1076 KB | 11290244 |
-| [1820_math.java](1820_math.java) | Java 1.8 | math | O(1) | AC | 0.140 s | 1608 KB | 11290247 |
-| [1820_math.py](1820_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.093 s | 348 KB | 11290246 |
-| [1820_math.rs](1820_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 228 KB | 11303518 |
+| [1820_math.cpp](1820_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 112 KB | 11335141 |
+| [1820_math.go](1820_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1056 KB | 11335151 |
+| [1820_math.java](1820_math.java) | Java 1.8 | math | O(1) | AC | 0.140 s | 1592 KB | 11335155 |
+| [1820_math.py](1820_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 400 KB | 11335162 |
+| [1820_math.rs](1820_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 224 KB | 11335176 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1820_math_optimized.java](1820_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 400 KB | 11327469 |
+| [1820_math_optimized.java](1820_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 432 KB | 11335424 |
 | [1820_math_optimized.cpp](1820_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 72 KB | 11334950 |
 | [1820_math_optimized.go](1820_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 824 KB | 11328310 |
 | [1820_math_optimized.py](1820_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 684 KB | 11334934 |

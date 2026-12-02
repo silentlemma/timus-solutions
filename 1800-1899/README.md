@@ -24,7 +24,7 @@
 | 1817 | [Merry-go-round](1817/) | probability | C++, Go, Python, Java, Rust |
 | 1818 | [Fair Fishermen](1818/) | number_theory | C++, Go, Python, Java, Rust |
 | 1819 | [Professional Approach](1819/) | graphs | C++, Go, Python, Java, Rust |
-| 1820 | [Ural Steaks](1820/) | math | C++, Go, Python, Java, Rust |
+| 1820 | [Frying Both Sides](1820/) | math | C++, Go, Python, Java, Rust |
 | 1821 | [Biathlon](1821/) | sorting | C++, Go, Python, Java, Rust |
 | 1822 | [Hugo II's War](1822/) | binary_search | C++, Go, Python, Java, Rust |
 | 1823 | [Ideal Gas](1823/) | math | C++, Go, Python, Java, Rust |
