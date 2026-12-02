@@ -21,13 +21,13 @@ Un entero N, 1 ≤ N ≤ 100, y N filas de N enteros entre 1 y 100.
 
 ## Salida
 
-Los N² números en orden de diagonales, en una línea.
+Los N² números en orden de diagonales, separados por espacio en blanco. Las implementaciones usan una línea.
 
 ## Comprobación
 
 Comparación por tokens (`judging: tokens` en `tests/tests.json`): exactamente
 N² píxeles en el orden requerido; los espacios y saltos no afectan la
-comparación. El formato solicitado es una sola línea.
+comparación. Una sola línea es la presentación elegida, no una condición adicional de aceptación.
 
 ## Ejemplos
 
@@ -59,9 +59,10 @@ Todas guardan la matriz o referencias a sus tokens, sin recorrido en
 flujo de espacio constante. Sean I los bytes de entrada, T los bytes
 de tokens retenidos, Z la salida, H la línea más larga y B los búferes
 acotados. C++ usa `O(N²+B)` y salida en flujo; Go sencillo usa
-`O(N²+T+Z+B)`, Java `O(N²+T+Z+H+B)`. Python sencillo y ambos Rust
-guardan toda la entrada, matriz de tokens/referencias y salida unida:
-`O(I+N²+Z+B)`. Go rápido guarda entrada completa, fields y salida:
+`O(N²+T+Z+B)`, Java `O(N²+T+Z+H+B)`. Python sencillo guarda tokens de split, la matriz de referencias y la salida unida;
+el búfer bruto de read se libera tras split. Ambos Rust conservan además la String
+completa de entrada. La cota máxima `O(I+N²+Z+B)` incluye la asignación temporal
+de read/split en Python. Go rápido guarda entrada completa, fields y salida:
 `O(I+N²+Z+B)`. Java rápido usa `O(N²+B)` con matriz de bytes y búferes
 fijos. Python rápido usa `O(N²+H+Z+B)` con matriz de bytes, línea actual
 y split, tabla de colores acotada y respuesta. Con números de ancho

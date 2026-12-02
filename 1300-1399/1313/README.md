@@ -21,13 +21,13 @@ An integer N, 1 ≤ N ≤ 100, then N rows of N integers from 1 through 100.
 
 ## Output
 
-The N² numbers in diagonal order, on one line.
+The N² numbers in diagonal order, separated by whitespace. The implementations use one line.
 
 ## Checking
 
 Token comparison (`judging: tokens` in `tests/tests.json`): exactly N²
 pixel values in the required order; surrounding/inter-token whitespace
-does not affect comparison. The specified output layout is one line.
+does not affect comparison. A single line is the chosen presentation, not an extra acceptance condition.
 
 ## Examples
 
@@ -59,9 +59,10 @@ All versions retain the matrix or its token references: there is no
 constant-space streaming traversal. Let I be input bytes, T retained
 pixel-token bytes, Z output bytes, H longest input line and B bounded
 I/O buffers. C++ uses `O(N²+B)` and streams output; simple Go uses
-`O(N²+T+Z+B)`, Java `O(N²+T+Z+H+B)`. Simple Python and both Rust files
-retain full input, token/reference grids and joined output:
-`O(I+N²+Z+B)`. Optimized Go retains full input, fields and output:
+`O(N²+T+Z+B)`, Java `O(N²+T+Z+H+B)`. Simple Python retains split tokens, the reference grid and joined output; the raw
+read buffer is released after split. Both Rust files retain their complete input
+String as well as references and joined output. Their peak bound is `O(I+N²+Z+B)`,
+including the temporary read/split allocation in Python. Optimized Go retains full input, fields and output:
 `O(I+N²+Z+B)`. Optimized Java uses `O(N²+B)` with a byte grid and
 fixed input/output buffers. Optimized Python uses `O(N²+H+Z+B)`
 with a byte grid, current line/split words, bounded colour table and
