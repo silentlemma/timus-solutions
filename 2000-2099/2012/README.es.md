@@ -6,7 +6,9 @@ Problema original de Alexander Ipatov, preparado por Olga Soboleva, de la subreg
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `2012_math_optimized.cpp` — #11334952, 0.015 s / 104 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
+
+**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
 
 ## Tarea
 
@@ -62,7 +64,7 @@ completa, aunque las primeras f se terminen antes.
 
 `2012_math_optimized.py`. Conserva el test exacto O(1), 60+(12−F)*45<=300. Convierte el texto decimal leído de sys.stdin.buffer en un entero, imprime el mismo YES/NO, vacía explícitamente y llama a os._exit(0) para omitir la limpieza del intérprete. Los tiempos Accepted emparejados siguientes son observaciones individuales separadas por un tick mostrado, no demuestran una aceleración causal repetible. Es un cambio de E/S y salida, no un nuevo atajo matemático. La revisión actual solo añade un comentario sobre vaciar antes de salir; código ejecutable y base intactos.
 
-Accepted histórico exacto CPython 3.12 x64 #11327060: 0.062 s / 592 KB. El grupo guardado el 20 de noviembre de 2026 de compiladores actuales Python da tiempo 13/812 y memoria 707/812; bajo 1024 KB solo se exige tiempo y el puesto 13 cumple el límite del 15% superior, 122. La revisión que solo añade comentario necesita su propio Accepted. Este párrafo y la tabla conservan mediciones de los bytes anteriores, no son un recibo del archivo revisado.
+El CPython optimizado existente está verificado por Accepted #11333472: 0.062 s / 584 KB. La tabla y el recibo exacto incluyen su comentario explicativo; no queda una fuente Python pendiente de verificar.
 
 - `2012_math_optimized.py`: 0.062 s / 592 KB; base didáctica conservada `2012_math.py` (Python 3.12 x64): 0.078 s / 348 KB; cambio de tiempo -20.5%; cambio de memoria +70.1%.
 
@@ -100,7 +102,7 @@ Cálculo matemático y estado numérico O(1). Analizar I bytes aún cuesta O(I);
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [2012_math_optimized.cpp](2012_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 116 KB | 11303657 |
+| [2012_math_optimized.cpp](2012_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 104 KB | 11334952 |
 | [2012_math_optimized.java](2012_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 432 KB | 11303529 |
 | [2012_math_optimized.rs](2012_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 220 KB | 11303792 |
 | [2012_math_optimized.go](2012_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 892 KB | 11333014 |

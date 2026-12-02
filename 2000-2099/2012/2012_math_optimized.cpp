@@ -9,7 +9,7 @@ bool solve(int first_hour) {
     return FIRST_HOUR_MINUTES + (TOTAL_TASKS - first_hour) * MINUTES_PER_TASK <= CONTEST_MINUTES;
 }
 
-// scanf and puts instead of iostream, which needs less memory
+// Use C stdio to avoid the iostream machinery for this one-number input.
 int main() {
     int first_hour;
     if (scanf("%d", &first_hour) != 1)

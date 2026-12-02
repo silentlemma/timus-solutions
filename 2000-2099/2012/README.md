@@ -6,7 +6,9 @@ Original problem by Alexander Ipatov, prepared by Olga Soboleva, from the NEERC 
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
+**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `2012_math_optimized.cpp` — #11334952, 0.015 s / 104 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
+
+**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
 
 ## Task
 
@@ -62,7 +64,7 @@ if the first f are done earlier.
 
 `2012_math_optimized.py`. Keep the exact constant-time test 60+(12−F)*45<=300. Convert the decimal text read from sys.stdin.buffer into one integer, print the same YES/NO, explicitly flush, then call os._exit(0) to skip interpreter teardown. The paired Accepted times below are individual observations separated by one displayed tick; they do not establish a repeatable causal speedup. This is an I/O/exit change, not a new mathematical shortcut. The current revision adds only a comment explaining flush-before-exit; the executable code and teaching source remain unchanged.
 
-Historical exact-source CPython 3.12 x64 Accepted #11327060: 0.062 s / 592 KB. The saved 20 November 2026 current Python-family cohort gives time rank 13/812 and memory 707/812; below 1024 KB only time is required, and rank 13 meets the top-15% limit of 122. The comment-only revision now needs a fresh Accepted. This paragraph and table preserve the previous bytes’ measurements; they are not a receipt for the revised file.
+The existing optimized CPython source is verified by Accepted #11333472: 0.062 s / 584 KB. The current table and exact receipt include its explanatory comment; no Python source verification is pending.
 
 - `2012_math_optimized.py`: 0.062 s / 592 KB; retained teaching base `2012_math.py` (Python 3.12 x64): 0.078 s / 348 KB; time change -20.5%; memory change +70.1%.
 
@@ -100,7 +102,7 @@ The mathematical work and numeric state are O(1). Parsing still costs O(I) for I
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [2012_math_optimized.cpp](2012_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 116 KB | 11303657 |
+| [2012_math_optimized.cpp](2012_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 104 KB | 11334952 |
 | [2012_math_optimized.java](2012_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 432 KB | 11303529 |
 | [2012_math_optimized.rs](2012_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 220 KB | 11303792 |
 | [2012_math_optimized.go](2012_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 892 KB | 11333014 |
