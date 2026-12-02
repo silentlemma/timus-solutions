@@ -71,9 +71,17 @@ Detalles a tener en cuenta:
 
 `1264_math_optimized.go`. Conserva N*(M+1), incluidos cero elementos y el valor cero entre las M+1 opciones. No simula un arreglo. N, M<=40000 acotan el producto a 1600040000; Go mantiene int64 y Python enteros exactos. Entrada numérica por bytes y salida directa reducen sobrecarga, con O(1) tiempo y estado auxiliar. os.Stdin.Read/os.Stdout.Write portables y conversión entera directa usan búferes fijos de entrada y salida de 4096 bytes. Se atienden escrituras parciales antes de reutilizar el búfer de salida. Se conserva la fuente sencilla original con Accepted.
 
-Frente a `1264_math.go`: tiempo 0.031 s → 0.031 s; memoria 1060 KB → 820 KB.
+Frente a `1264_math.go`: tiempo 0.031 s → 0.031 s; memoria 1060 KB → 804 KB.
 
-`1264_math_optimized.py` mantieneN*(M+1), sin simular array. Usaopen(0,"rb", buffering=0).read().split(), int para dos tokens de bytes y print ordinario a nivel módulo; vacía stdout y os._exit(0). Sin búfer decimal propio ni otro algoritmo aritmético. AritméticaO(1) para entradas acotadas; lectura/división en tokensO(I) pico de memoria y trabajo lineal por bytes, no espacio total constante con blancos arbitrarios. Exit solo cambia finalización; medidas no aíslan causa ni garantizan mejora portable. BasePython conservada.
+`1264_math_optimized.py` mantiene `N*(M+1)`, sin simular un array.
+Usa `open(0, "rb", buffering=0).read().split()`, convierte los dos tokens
+de bytes con `int` e imprime con `print` a nivel de módulo; vacía stdout
+antes de `os._exit(0)`. No hay búfer decimal propio ni otro algoritmo
+aritmético. La aritmética es O(1) para entradas acotadas; la lectura y
+división en tokens requieren O(I) de memoria máxima y trabajo lineal en
+bytes, no espacio total constante para blancos arbitrarios. La salida
+inmediata solo cambia la finalización; las medidas no aíslan su efecto
+causal ni garantizan una mejora portable. Se conserva la base Python.
 
 Comparación histórica baseCPython / optimizadoPyPy (intérpretes distintos): Frente a `1264_math.py`: tiempo 0.093 s → 0.109 s; memoria 320 KB → 208 KB.
 

@@ -71,7 +71,7 @@ Pitfalls:
 
 `1264_math_optimized.go`. Keep the direct count N*(M+1), including zero elements and the value zero among the M+1 possibilities. No array simulation is introduced. With N, M<=40000 the product is at most 1600040000; Go retains int64 arithmetic and Python uses exact integers. Byte-number input and direct output reduce runtime overhead, while time and auxiliary state remain O(1). Portable os.Stdin.Read/os.Stdout.Write and direct integer conversion use fixed 4096-byte input and output buffers. Partial writes are handled before reusing the output buffer. The original simple Accepted source is preserved.
 
-Compared with `1264_math.go`: time 0.031 s → 0.031 s; memory 1060 KB → 820 KB.
+Compared with `1264_math.go`: time 0.031 s → 0.031 s; memory 1060 KB → 804 KB.
 
 `1264_math_optimized.py` computes the same direct product N*(M+1), with no simulated array. It calls open(0,"rb", buffering=0).read().split(), converts the two byte tokens with int, and uses ordinary print at module scope. It flushes stdout and calls os._exit(0). There is no custom decimal-output buffer or special arithmetic algorithm. Arithmetic is O(1) for bounded inputs; reading/tokenizing uses O(I) peak input storage and linear byte work, not constant total storage for arbitrary whitespace. Exit only changes shutdown; these measurements do not isolate its causal effect or guarantee a portable gain. Simple Python remains available.
 

@@ -68,9 +68,9 @@
 
 `1264_math_optimized.go`. 保留直接计数 N*(M+1)，涵盖零元素及 M+1 个取值中的零，不模拟数组。N, M<=40000 时乘积至多1600040000；Go 保持 int64，Python 用精确整数。数字字节输入和直接输出降低运行开销，时间及额外状态仍为 O(1)。 可移植的 os.Stdin.Read/os.Stdout.Write 与直接整数转换使用各 4096 字节的固定输入输出缓冲区。重复使用输出缓冲区前会处理部分写入。保留原有简单 Accepted 版本。
 
-与 `1264_math.go` 相比：时间 0.031 s → 0.031 s；内存 1060 KB → 820 KB。
+与 `1264_math.go` 相比：时间 0.031 s → 0.031 s；内存 1060 KB → 804 KB。
 
-`1264_math_optimized.py`仍计算N*(M+1)，不模拟数组。用open(0,"rb", buffering=0).read().split()读取全部输入、int转换两字节token，模块层普通print；flush stdout后os._exit(0)。无自定义十进制输出缓冲或新算术算法。有界输入算术O(1)，读入分词峰值O(I)内存、字节线性时间，不是任意空白下总空间常量。Exit只改退出；测量不能隔离其因果收益或保证跨平台加速。保留基础Python。
+`1264_math_optimized.py`仍计算N*(M+1)，不模拟数组。用open(0,"rb", buffering=0).read().split()读取全部输入、用 int 分别转换两个字节串，模块层普通print；flush stdout后os._exit(0)。无自定义十进制输出缓冲或新算术算法。有界输入算术O(1)，读入分词峰值O(I)内存、字节线性时间，不是任意空白下总空间常量。Exit只改退出；测量不能隔离其因果收益或保证跨平台加速。保留基础Python。
 
 历史教学CPython与优化PyPy对比（不同解释器）：与 `1264_math.py` 相比：时间 0.093 s → 0.109 s；内存 320 KB → 208 KB。
 
