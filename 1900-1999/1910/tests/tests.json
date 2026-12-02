@@ -101,7 +101,11 @@
     },
     {
       "name": "15",
-      "note": "zero-padded decimal8/9/10; firstcountstraddles1024-byteJavainputboundary"
+      "note": "bounded zero-padded decimal robustness fixture; not a 4096-byte refill case"
+    },
+    {
+      "name": "16",
+      "note": "canonical 1000-value input; six-digit 999999 spans the Java 4096-byte refill boundary; unique maximum middle 585"
     }
   ]
 }

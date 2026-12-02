@@ -6,7 +6,9 @@ Problema original de Denis Dublennykh, NEERC 2012, Eastern subregional contest.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
+**Accepted actuales con fuentes cotejadas.** `1910_implementation_optimized.java` — #11335180, 0.093 s / 324 KB. Cada recibo coincide con los bytes actuales. Las tablas usan tiempo y memoria de una misma entrega. Las comparaciones históricas inferiores describen sus fuentes anteriores; se conservan las bases legibles.
+
+**Comprobación actual de ranking con tablas guardadas.** Las cinco familias disponibles tienen cobertura admitida con fuentes verificadas: C++, Go, Java, Python y Rust. Bajo 1024 KB se omite memoria; desde 1024 KB se comparan tiempo y memoria. Las bases significativas se conservan aunque otra implementación cubra el rendimiento. Las comparaciones históricas describen sus fuentes y métricas pareadas.
 
 ## Tarea
 
@@ -17,8 +19,8 @@ Límites: 1 segundo y 64 MB.
 
 ## Entrada
 
-Primero el entero n, 3≤n≤1000, seguido de n enteros aᵢ con 1≤aᵢ≤10⁶.
-Los espacios y los saltos de línea son separadores equivalentes.
+La primera línea contiene n (3 ≤ n ≤ 1000). La segunda contiene n
+enteros aᵢ (1 ≤ aᵢ ≤ 10⁶), separados por espacios.
 
 ## Salida
 
@@ -56,9 +58,9 @@ Detalles a tener en cuenta:
 
 `1910_implementation_optimized.java`. Java conserva el máximo de una terna deslizante. Retiene solo los dos valores anteriores, añade el nuevo y actualiza la mejor suma y la posición central desde uno si mejora estrictamente. La unicidad prometida del máximo basta para esa comparación. Cada suma es como máximo 3000000 y cabe en int. Entrada de bytes fija y salida numérica directa evitan Scanner, concatenaciones y formato general de enteros; nunca guarda la secuencia. Tiempo O(N), espacio auxiliar O(1).
 
-Accepted exacto Java 1.8 #11327450: 0.078 s / 356 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/532, memoria 2/532. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Este Java no tiene asterisco porque pasa el criterio común de solo tiempo; no hay una meta separada de primer puesto. El registro optimizado documentado antes #11303787 era 0.125 s / 380 KB; es un par histórico distinto, no la medición actual de este fuente. La base didáctica Java permanece intacta.
+**Mediciones históricas.** Accepted exacto Java 1.8 #11327450: 0.078 s / 356 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/532, memoria 2/532. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Este Java no tiene asterisco porque pasa el criterio común de solo tiempo; no hay una meta separada de primer puesto. El registro optimizado documentado antes #11303787 era 0.125 s / 380 KB; es un par histórico distinto, no la medición de entonces de este fuente. La base didáctica Java permanece intacta.
 
-- `1910_implementation_optimized.java`: 0.078 s / 356 KB; base didáctica conservada `1910_implementation.java`: 0.156 s / 2372 KB.
+- `1910_implementation_optimized.java` (#11335180): 0.093 s / 324 KB; base didáctica conservada `1910_implementation.java`: 0.156 s / 2372 KB.
 
 La solución optimizada en C++ no guarda las secciones: las lee una a una
 con `scanf` y recuerda solo las dos anteriores a la actual, que es todo
@@ -70,21 +72,32 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 `1910_implementation_optimized.rs`. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
 
-Accepted #11328940 (Rust 1.75 x64): **0.015 s / 136 KB**. Comparación archivada: `1910_implementation.rs` (Rust 1.75 x64) — 0.031 s / 236 KB (#11303334).
+**Mediciones históricas.** Accepted #11328940 (Rust 1.75 x64): **0.015 s / 136 KB**. Comparación archivada: `1910_implementation.rs` (Rust 1.75 x64) — 0.031 s / 236 KB (#11303334).
+
+La versión Java optimizada conserva la ventana de tres valores en una pasada. El bucle de dígitos usa un cursor local en un búfer recargable de 4 KB, en lugar de una llamada auxiliar y cambios de campos por byte. Formatea la suma positiva y el índice en un array de 16 bytes y escribe una vez. Bastan siete cifras para la suma, tres para el índice y dos separadores. Tiempo O(I+n), espacio O(B); Accepted con fuente cotejada #11335180 mide 0.093 s / 324 KB.
 
 ## Notas por lenguaje
 
 Las cinco bases guardan todo el array. C++ ocupa O(n); Go/Java O(n+B), B longitud máxima de token/búfer de lectura. Python guarda tokens e íntegros, Rust String y vector: total O(L+n), L bytes de entrada. Tiempo incluyendo lectura O(L+n), recorrer ternas O(n). Solo mejora estricta actualiza máximo; unicidad evita ambigüedad. Con n=3 la posición es2 y suma máxima3000000 cabe en todos los tipos.
 
-C++/Java rápidos retienen dos valores: espacio total de trabajo O(1), con búferes fijos. Java lee1024bytes y continúa números entre bloques; dos respuestas caben en salida fija y diez dígitos temporales. Rust rápido también mantiene dos valores, pero read_to_end conserva L bytes, espacio total O(L), no O(1). Entrada C llama solución y vacía explícitamente salida Rust; 64bytes bastan para suma/posición. El map de Python rápido convierte perezosamente, pero read().split() materializa todos los tokens: O(L+n). Lee descriptor0 sin atajo de salida. Todos tardan O(L+n).
+C++/Java optimizados conservan dos valores previos y usan O(1) de espacio
+con búferes fijos. Java recarga un array de entrada de 4096 bytes; un token
+puede cruzar recargas. Escribe las cifras de cada respuesta al revés en un
+array de salida de 16 bytes e invierte ese tramo en el propio array, sin otro
+array temporal de cifras. Rust optimizado también conserva dos valores, pero
+read_to_end retiene los L bytes: espacio total O(L). La entrada C llama al
+solucionador y vacía la salida Rust antes de retornar; los 64 bytes de salida
+contienen suma e índice. En Python, map convierte perezosamente, pero
+read().split() materializa todos los tokens: espacio O(L+n). Lee descriptor 0
+sin salida inmediata. Todas estas versiones tardan O(L+n).
 
-Go sencillo ahora usa texto y strconv.Atoi decimal explícito: fmt.Fscan entero infería octal con cero inicial. Se conservan array, algoritmo y comentario. #11303324 en tabla es par Accepted histórico, no medición de revisión; bytes nuevos requieren Accepted. Otros ocho fuentes y todos los pares compilador/ID/tiempo/memoria intactos. Seis vínculos archivados son fuentes Accepted descargadas; alternativas Java/PyPy/Rust tienen recibos exactos.
+El Go sencillo lee texto y usa strconv.Atoi decimal, sin inferir la base con fmt.Fscan. Conserva el arreglo, el recorrido de ternas y su comentario. Accepted exacto #11333015: 0.031 s / 1084 KB; la antigua nota de fuente pendiente queda resuelta.
 
-Ejemplo propio con sumas13,19,21,26,18 da26 y posición central5. Pruebas independientes usan prefijos para cada intervalo de longitud3, verifican unicidad e índice, incluyendo programas nativos y PyPy real.
+El ejemplo tiene sumas 13,19,21,26,18: respuesta 26 y posición central 5. Los casos fijos usan respuestas `.out` guardadas. Los generados obtienen la pareja esperada de `1910_implementation.cpp`, que recorre todas las ternas adyacentes. El generador garantiza un máximo único. El comprobador de tokens compara la pareja completa suma/posición. El manifiesto no ejecuta un oráculo aparte de sumas prefijas; el ejecutor prueba los programas nativos y PyPy real.
 
-Los [criterios comunes](../../RATING_CRITERIA.md) usan top diez/top15%, salvo1–10rivales exactos: referencia seleccionada y paso del juez. Excluir tiempos ajenos bajo.015s; memoria propia estrictamente bajo1024KB solo tiempo. Sin exención30% ni primer puesto aparte. C++391rivales actuales tras excluir606tiempos bajos, ambas tiempo1/392 pasan. Java531: rápida1/532 y356KB pasa; sencilla tiempo345/532/memoria261/532 falla, pero se conserva didáctica. Python149actuales(118CPython3.12,31PyPy3.10): base1/150 pasa, PyPy145/150 falla top10 y top15% cuyo corte23. Memoria240KB/rango1 no compensa tiempo; se conserva estrella. .140s/240KB frente a base.062s/452KB es intercambio memoria/tiempo, no aceleración.
+**Mediciones históricas.** Los [criterios comunes](../../RATING_CRITERIA.md) usan top diez/top15%, salvo1–10rivales exactos: referencia seleccionada y paso del juez. Excluir tiempos ajenos bajo.015s; memoria propia estrictamente bajo1024KB solo tiempo. Sin exención30% ni primer puesto aparte. C++391rivales actuales tras excluir606tiempos bajos, ambas tiempo1/392 pasan. Java531: rápida1/532 y356KB pasa; sencilla tiempo345/532/memoria261/532 falla, pero se conserva didáctica. Python149actuales(118CPython3.12,31PyPy3.10): base1/150 pasa, PyPy145/150 falla top10 y top15% cuyo corte23. Memoria240KB/rango1 no compensa tiempo; se conserva estrella. .140s/240KB frente a base.062s/452KB es intercambio memoria/tiempo, no aceleración.
 
-Go siete exactos1.14 elige TERCERO#10948526 .015s/1200KB, límites.031s/1380KB. Histórico.015s/1108KB pasa ambas; revisión aún espera Accepted. Rust dos exactos1.75 elige SEGUNDO#10632945 .015s/240KB, límite.031s; base.031s/236KB y rápida.015s/136KB pasan solo tiempo. Rangos descriptivos de grupos pequeños no sustituyen referencia. Son grupos guardados, no ranking en vivo.
+Las referencias guardadas del mismo compilador dan límites Go de 0.031 s / 1380 KB; la base actual de 0.031 s / 1084 KB cumple ambos. Rust tiene un límite de 0.031 s según la segunda referencia y no compara memoria por debajo de 1024 KB. La base Rust de 0.031 s / 236 KB pasa; el Rust optimizado #11334938 de 0.046 s / 152 KB falla tiempo y conserva asterisco. Java #11335180 de 0.093 s / 324 KB ahora cumple por tiempo y cubre la posición Java restante.
 
 ## Soluciones
 
@@ -103,8 +116,8 @@ Go siete exactos1.14 elige TERCERO#10948526 .015s/1200KB, límites.031s/1380KB. 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1910_implementation_optimized.cpp](1910_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(L+n) time; O(1) space | AC | 0.015 s | 128 KB | 11303648 |
-| [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(L+n) time; O(1) space | AC | 0.078 s | 356 KB | 11327450 |
+| [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(L+n) time; O(1) space | AC | 0.093 s | 324 KB | 11335180 |
 | [1910_implementation_optimized.py](1910_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(L+n) time; O(L+n) space | AC | 0.140 s | 240 KB | 11324269 |
-| [1910_implementation_optimized.rs](1910_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(L+n) time; O(L) space | AC | 0.015 s | 136 KB | 11328940 |
+| [1910_implementation_optimized.rs](1910_implementation_optimized.rs) \* | Rust 1.75 x64 | implementation | O(L+n) time; O(L) space | AC | 0.046 s | 152 KB | 11334938 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
