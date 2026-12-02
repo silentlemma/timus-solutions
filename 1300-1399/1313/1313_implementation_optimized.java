@@ -8,7 +8,6 @@ public class Main {
     private static int position;
     private static int length;
 
-    // the numbers are parsed by hand from a small buffer, faster than StringTokenizer
     private static int read() throws IOException {
         if (position == length) {
             length = System.in.read(buffer);
@@ -20,6 +19,7 @@ public class Main {
         return buffer[position++];
     }
 
+    // Parse numeric digits directly from the byte buffer without creating tokenizer strings.
     private static int readInt() throws IOException {
         int c;
         do {

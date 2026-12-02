@@ -1,10 +1,17 @@
-# 1313. К вопросу о спорте
+# 1313. Пиксели по диагоналям
 
 [Timus 1313](https://acm.timus.ru/problem.aspx?space=1&num=1313) · сложность 34 · implementation
 
 Идея оригинальной задачи — Станислав Васильев, подготовили Станислав Васильев и Александр Клепинин; VIII командный студенческий чемпионат Урала по программированию, Екатеринбург, 11–16 марта 2004 года.
 
 [English](README.md) · **Русский** · [中文](README.zh.md) · [Español](README.es.md)
+
+**Текущий Accepted Java с проверенным исходником.** `1313_implementation_optimized.java` — #11335406: 0.078 s / 412 KB. Проверенные байты включают уточнённый комментарий. Исполняемый код и читаемые базовые реализации сохранены.
+
+**Исторический Accepted Java до переноса комментария.** Оптимизированный Java-исходник с исправленным
+комментарием к парсеру подтверждён №11335076: 0.125 с / 384 КБ. Исполняемый
+код не менялся. Прежний №11303592 (0.093 с / 392 КБ) относится к исходнику
+до правки комментария и остаётся отдельным историческим измерением.
 
 ## Задача
 
@@ -77,7 +84,7 @@ read/split в Python. Быстрый Go хранит весь ввод, fields �
 
 ## Оптимизированные решения
 
-Быстрый Java заменяет `StringTokenizer` и матрицу String ручным
+**Исторические измерения Java.** Быстрый Java заменяет `StringTokenizer` и матрицу String ручным
 числовым парсером и плоской байтовой матрицей. Цифры записываются
 в выходной буфер на 1 КБ. Парные Accepted точных исходников:
 база #11284908 `0.078 s / 1176 KB`, быстрый #11303592
@@ -131,7 +138,7 @@ Accepted #11328537 (Rust 1.75 x64): **0.015 s / 580 KB**. Архивное ср�
 
 | Решение | Язык | Подход | Асимптотика | Вердикт | Время | Память | Посылка |
 |---------|------|--------|-------------|---------|-------|--------|---------|
-| [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.093 s | 392 KB | 11303592 |
+| [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 412 KB | 11335406 |
 | [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.062 s | 484 KB | 11303739 |
 | [1313_implementation_optimized.go](1313_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.001 s | 1248 KB | 11328649 |
 | [1313_implementation_optimized.rs](1313_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.015 s | 580 KB | 11328537 |

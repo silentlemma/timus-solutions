@@ -1,10 +1,17 @@
-# 1313. Some Words about Sport
+# 1313. Pixels in Diagonal Order
 
 [Timus 1313](https://acm.timus.ru/problem.aspx?space=1&num=1313) · difficulty 34 · implementation
 
 Original problem: idea by Stanislav Vasiliev, prepared by Stanislav Vasiliev and Alexander Klepinin, from the Eighth Ural Team Student Programming Championship, Yekaterinburg, March 11–16, 2004.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current Java source-matched Accepted.** `1313_implementation_optimized.java` — #11335406: 0.078 s / 412 KB. The comment clarification is included in the verified bytes. Executable code and readable base implementations are preserved.
+
+**Historical Java Accepted before this comment move.** The optimized Java source, including its corrected
+parser comment, is verified by #11335076: 0.125 s / 384 KB. The executable
+code is unchanged. Earlier #11303592 (0.093 s / 392 KB) belongs to the source
+before the comment correction and remains a separate historical measurement.
 
 ## Task
 
@@ -77,7 +84,7 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized Java solution replaces `StringTokenizer` and a String
+**Historical Java measurements.** The optimized Java solution replaces `StringTokenizer` and a String
 matrix with manual numeric parsing and a flat byte grid. It emits
 decimal digits into a 1 KB output buffer. Paired exact Accepted:
 base #11284908 `0.078 s / 1176 KB`; optimized #11303592
@@ -131,7 +138,7 @@ Accepted #11328537 (Rust 1.75 x64): **0.015 s / 580 KB**. Archived comparison: `
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.093 s | 392 KB | 11303592 |
+| [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 412 KB | 11335406 |
 | [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.062 s | 484 KB | 11303739 |
 | [1313_implementation_optimized.go](1313_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.001 s | 1248 KB | 11328649 |
 | [1313_implementation_optimized.rs](1313_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.015 s | 580 KB | 11328537 |

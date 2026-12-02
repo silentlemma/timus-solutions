@@ -1,10 +1,16 @@
-# 1313. 关于体育
+# 1313. 按对角线顺序输出像素
 
 [Timus 1313](https://acm.timus.ru/problem.aspx?space=1&num=1313) · 难度 34 · implementation
 
 原题创意来自 Stanislav Vasiliev，由 Stanislav Vasiliev 和 Alexander Klepinin 准备，出自 2004 年 3 月 11–16 日在叶卡捷琳堡举行的第八届乌拉尔大学生团体程序设计锦标赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前 Java Accepted 已核对源码。** `1313_implementation_optimized.java` — #11335406: 0.078 s / 412 KB。已核对的字节包含澄清后的注释，可执行代码与易读基础版均保留。
+
+**本次注释移动前的 Java 历史 Accepted。** 优化 Java 源码连同修正后的解析器注释，已由
+#11335076 核对：0.125 s / 384 KB。可执行代码未改变。此前 #11303592
+（0.093 s / 392 KB）对应注释修正前的源码，保留为独立的历史测量。
 
 ## 任务
 
@@ -68,7 +74,7 @@ C++ 用 `O(N²+B)` 并流式输出；简单 Go 用 `O(N²+T+Z+B)`，Java 用
 
 ## 优化解法
 
-优化 Java 用手工数字解析和扁平 byte 矩阵替代 `StringTokenizer` 与 String
+**Java 历史测量。** 优化 Java 用手工数字解析和扁平 byte 矩阵替代 `StringTokenizer` 与 String
 矩阵，并把数字写入 1 KB 输出缓冲区。精确源文件的配对 Accepted：基础
 #11284908 `0.078 s / 1176 KB`，优化 #11303592 `0.093 s / 392 KB`。
 内存降低，但该次运行更慢。对角线遍历不变。
@@ -116,7 +122,7 @@ Accepted #11328537 (Rust 1.75 x64): **0.015 s / 580 KB**. 历史对照: `1313_im
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.093 s | 392 KB | 11303592 |
+| [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 412 KB | 11335406 |
 | [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.062 s | 484 KB | 11303739 |
 | [1313_implementation_optimized.go](1313_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.001 s | 1248 KB | 11328649 |
 | [1313_implementation_optimized.rs](1313_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.015 s | 580 KB | 11328537 |

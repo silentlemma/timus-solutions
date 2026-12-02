@@ -1,10 +1,17 @@
-# 1313. A propósito del deporte
+# 1313. Píxeles en orden diagonal
 
 [Timus 1313](https://acm.timus.ru/problem.aspx?space=1&num=1313) · dificultad 34 · implementation
 
 Problema original con idea de Stanislav Vasiliev, preparado por Stanislav Vasiliev y Alexander Klepinin, del Octavo Campeonato Estudiantil por Equipos de Programación de los Urales, Ekaterimburgo, 11–16 de marzo de 2004.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted Java actual con fuente cotejada.** `1313_implementation_optimized.java` — #11335406: 0.078 s / 412 KB. Los bytes verificados incluyen el comentario aclarado. Se conservan el código ejecutable y las bases legibles.
+
+**Accepted Java histórico anterior al traslado del comentario.** El fuente Java optimizado, incluido el comentario
+corregido del analizador, está verificado por #11335076: 0.125 s / 384 KB.
+El código ejecutable no cambia. El anterior #11303592 (0.093 s / 392 KB)
+corresponde al fuente previo al comentario y queda como medición histórica aparte.
 
 ## Tarea
 
@@ -76,7 +83,7 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Java rápido sustituye `StringTokenizer` y la matriz String por análisis
+**Mediciones históricas de Java.** Java rápido sustituye `StringTokenizer` y la matriz String por análisis
 numérico manual y una matriz plana de bytes, y escribe cifras en un
 búfer de 1 KB. Accepted pareados de fuentes exactos: base #11284908
 `0.078 s / 1176 KB`; rápido #11303592 `0.093 s / 392 KB`.
@@ -129,7 +136,7 @@ Accepted #11328537 (Rust 1.75 x64): **0.015 s / 580 KB**. Comparación archivada
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.093 s | 392 KB | 11303592 |
+| [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 412 KB | 11335406 |
 | [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.062 s | 484 KB | 11303739 |
 | [1313_implementation_optimized.go](1313_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.001 s | 1248 KB | 11328649 |
 | [1313_implementation_optimized.rs](1313_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.015 s | 580 KB | 11328537 |

@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1313_implementation.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "own example: three by three with distinct unsorted colours" },
+    { "name": "01", "example": true, "note": "own example: three by three with increasing row-major colours; diagonal output starts 5, 23, 11" },
     { "name": "02", "note": "a single pixel" },
     { "name": "03", "note": "two by two" },
     { "name": "04", "note": "a row-by-row numbering read along the diagonals" },
