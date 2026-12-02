@@ -14,7 +14,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Dos enteros m y n (1 ≤ m, n ≤ 50).
+Una línea contiene dos enteros m y n (1 ≤ m, n ≤ 50).
 
 ## Salida
 

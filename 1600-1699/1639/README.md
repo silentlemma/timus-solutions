@@ -14,7 +14,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-Two integers m and n (1 ≤ m, n ≤ 50).
+One line contains two integers m and n (1 ≤ m, n ≤ 50).
 
 ## Output
 
