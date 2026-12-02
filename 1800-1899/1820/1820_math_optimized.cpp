@@ -11,6 +11,7 @@ long long number() {
         c = getchar();
     long long value = 0;
     while (c >= '0' && c <= '9') {
+        // Accumulate negatively so the minimum signed value needs no positive magnitude.
         value = value * 10 - (c - '0');
         c = getchar();
     }

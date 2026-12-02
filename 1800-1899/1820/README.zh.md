@@ -6,6 +6,10 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前已验证的 Accepted。** 修改后的文件已有各自源码匹配的 Accepted：`1820_math_optimized.cpp` — #11334950, 0.015 s / 72 KB; `1820_math_optimized.py` — #11334934, 0.078 s / 684 KB。表格中的时间和内存均取自同一次列明的提交。下方标为历史的比较与排名属于旧提交，不能覆盖当前表格。易读的基础版本均保留。
+
+**当前排名检查（保存的榜单）。** 已覆盖语言：cpp, go, java, python, rust。低于 1024 KB 时不比较内存；达到或超过该值时同时检查时间和内存。若其他源码覆盖该语言，教学基础版无论速度如何均保留。
+
 ## 任务
 
 厨师要把 n 块牛排的两面都煎好，每面一分钟，平底锅一次最多放 k 块牛排。求最少需要多少分钟。
@@ -14,7 +18,7 @@
 
 ## 输入
 
-n 和 k（1 ≤ n, k ≤ 1000）。
+一行给出 n 和 k（1 ≤ n, k ≤ 1000）。
 
 ## 输出
 
@@ -57,7 +61,7 @@ n 和 k（1 ≤ n, k ≤ 1000）。
 
 各版本使用相同数学下界；独立优化程序仅改变解析、输出或解释器退出。基础源码保留。
 
-- Python的cooking_time(n,k)在n≤k时返回2，否则(2n+k−1)//k。open(0)读取原始二进制输入，一次os.write输出后os._exit(0)，未使用缓冲print。精确CPython3.12 Accepted11327556为0.078秒/736KB；基础11290246为0.093秒/348KB。一个滴答差不能证明稳定加速，内存实际增加。
+**历史测量。** - Python的cooking_time(n,k)在n≤k时返回2，否则(2n+k−1)//k。open(0)读取原始二进制输入，一次os.write输出后os._exit(0)，未使用缓冲print。精确CPython3.12 Accepted11327556为0.078秒/736KB；基础11290246为0.093秒/348KB。一个滴答差不能证明稳定加速，内存实际增加。
 - Java的minutes(n,k)=max(2,(2n+k−1)/k)，使用256字节输入、128字节输出及20字节十进制临时数组，替代Scanner与通用格式化。答案加换行最多五字节。Accepted11327469为0.109秒/400KB，基础11290247为0.140秒/1608KB。
 - C++以getchar/putchar替代scanf/printf转换，20位临时数组、有符号64位中间数计算相同上取整。Accepted11325061为0.015秒/72KB，基础11303517为0.031秒/124KB。
 - Go用可移植os.File、各4096字节输入输出数组、20位临时数组和int64替代fmt。Accepted11328310为0.031秒/824KB，基础11290244为0.046秒/1076KB；输出循环写完缓冲。
@@ -89,6 +93,6 @@ n 和 k（1 ≤ n, k ≤ 1000）。
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1820_math_optimized.java](1820_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 400 KB | 11327469 |
-| [1820_math_optimized.cpp](1820_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 72 KB | 11325061 |
+| [1820_math_optimized.cpp](1820_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 72 KB | 11334950 |
 | [1820_math_optimized.go](1820_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 824 KB | 11328310 |
-| [1820_math_optimized.py](1820_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 736 KB | 11327556 |
+| [1820_math_optimized.py](1820_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 684 KB | 11334934 |
