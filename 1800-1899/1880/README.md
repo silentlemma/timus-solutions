@@ -1,4 +1,4 @@
-# 1880. Psych Up's Eigenvalues
+# 1880. Numbers in All Three Lists
 
 [Timus 1880](https://acm.timus.ru/problem.aspx?space=1&num=1880) · difficulty 30 · two_pointers, hashing
 
@@ -6,9 +6,9 @@ Original problem by Denis Mukhametianov, from the Ural Regional Team Programming
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `1880_hashing_optimized.py` — #11334935, 0.078 s / 1188 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
+**Current source-matched Accepted.** `1880_hashing_optimized.py` — #11335167, 0.078 s / 1376 KB. Every listed receipt matches the current source bytes. Tables use each submission’s paired time and memory. Historical comparisons below describe their own earlier sources; readable teaching versions remain.
 
-**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
+**Current rating check (saved cohorts).** All five available families have source-verified qualifying coverage: C++, Go, Java, Python and Rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Meaningful simple versions remain even where another implementation supplies fast coverage. Historical comparisons describe their own sources and paired measurements.
 
 ## Task
 
@@ -28,7 +28,13 @@ The number of numbers in all three lists.
 
 ## Checking
 
-The manifest uses tokens: the runner compares whitespace-separated token sequences literally. Output one integer count; surrounding whitespace is allowed, but extra tokens or a different spelling of the expected token are rejected. An independent oracle checks each number of the first list by binary search in each of the other two lists.
+The manifest uses tokens: the runner compares whitespace-separated token
+sequences literally. Output one integer count; surrounding whitespace is
+allowed, but extra tokens or a different spelling of the expected token are
+rejected. Fixed cases use the stored `.out` files; generated cases obtain
+their expected output from `1880_two_pointers.cpp`, which advances the
+smallest heads of the three sorted lists. The independent binary-search
+checks described below are separate validation, not the manifest reference.
 
 ## Examples
 
@@ -105,4 +111,4 @@ The [shared policy](../../RATING_CRITERIA.md) applies to every family, without a
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1880_two_pointers_optimized.cpp](1880_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(I + N) time; O(4000) space | AC | 0.015 s | 108 KB | 11303644 |
 | [1880_two_pointers_optimized.rs](1880_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(I + N) time; O(n1 + 1024) space | AC | 0.031 s | 228 KB | 11303645 |
-| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1188 KB | 11334935 |
+| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1376 KB | 11335167 |

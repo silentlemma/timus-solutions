@@ -32,6 +32,7 @@ def main():
     values = numbers()
     common = intersect(values)
     write(1, str(len(common)).encode() + b"\n")
+    # Direct descriptor writes above finish before bypassing normal Python shutdown.
     _exit(0)
 
 

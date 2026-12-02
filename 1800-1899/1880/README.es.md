@@ -1,4 +1,4 @@
-# 1880. Los autovalores de Psych Up
+# 1880. Números comunes a tres listas
 
 [Timus 1880](https://acm.timus.ru/problem.aspx?space=1&num=1880) · dificultad 30 · two_pointers, hashing
 
@@ -6,9 +6,9 @@ Problema original de Denis Mukhametianov, del Concurso Regional por Equipos de P
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `1880_hashing_optimized.py` — #11334935, 0.078 s / 1188 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
+**Accepted actuales con fuentes cotejadas.** `1880_hashing_optimized.py` — #11335167, 0.078 s / 1376 KB. Cada recibo coincide con los bytes actuales. Las tablas usan tiempo y memoria de una misma entrega. Las comparaciones históricas inferiores describen sus fuentes anteriores; se conservan las bases legibles.
 
-**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
+**Comprobación actual de ranking con tablas guardadas.** Las cinco familias disponibles tienen cobertura admitida con fuentes verificadas: C++, Go, Java, Python y Rust. Bajo 1024 KB se omite memoria; desde 1024 KB se comparan tiempo y memoria. Las bases significativas se conservan aunque otra implementación cubra el rendimiento. Las comparaciones históricas describen sus fuentes y métricas pareadas.
 
 ## Tarea
 
@@ -28,7 +28,13 @@ La cantidad de números que están en las tres listas.
 
 ## Comprobación
 
-El manifiesto usa tokens: el ejecutor compara literalmente las secuencias separadas por blancos. Se imprime un entero; se permiten blancos exteriores, pero se rechazan tokens adicionales u otra escritura del token esperado. Un oráculo independiente busca cada número de la primera lista mediante búsqueda binaria en las otras dos.
+El manifiesto usa tokens: el ejecutor compara literalmente las secuencias
+separadas por blancos. Se imprime un entero; se permiten blancos exteriores,
+pero se rechazan tokens adicionales u otra escritura del token esperado.
+Los casos fijos usan los archivos `.out`; los generados obtienen la salida
+esperada de `1880_two_pointers.cpp`, que avanza las cabeceras mínimas de
+las tres listas ordenadas. Las comprobaciones independientes por búsqueda
+binaria descritas abajo son una validación aparte, no la referencia del manifiesto.
 
 ## Ejemplos
 
@@ -75,7 +81,7 @@ Con tokens decimales ordinarios de longitud acotada, el tiempo esperado de Pytho
 
 Pares Accepted exactos: C++ básico 0.015 s / 240 KB y compacto 0.015 s / 108 KB; Rust básico 0.046 s / 500 KB y compacto 0.031 s / 228 KB. Solo C++ empata en tiempo mostrado. Un tick de diferencia es un registro, no prueba de aceleración causal estable.
 
-**Mediciones históricas.** Python #11327481: 0.078 s / 1164 KB; base #11291026: 0.078 s / 1860 KB. La optimizada anterior #11301859, 0.093 s / 1400 KB, es un par histórico independiente, no la medición del fuente de entonces.
+**Mediciones históricas.** Python #11327481: 0.078 s / 1164 KB; base #11291026: 0.078 s / 1860 KB. La optimizada anterior #11301859, 0.093 s / 1400 KB, es un par histórico independiente, no la medición del archivo Python optimizado actualmente archivado.
 
 ## Notas de lenguaje
 
@@ -105,4 +111,4 @@ La [política común](../../RATING_CRITERIA.md) rige todas las familias, sin met
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1880_two_pointers_optimized.cpp](1880_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(I + N) time; O(4000) space | AC | 0.015 s | 108 KB | 11303644 |
 | [1880_two_pointers_optimized.rs](1880_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(I + N) time; O(n1 + 1024) space | AC | 0.031 s | 228 KB | 11303645 |
-| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1188 KB | 11334935 |
+| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1376 KB | 11335167 |

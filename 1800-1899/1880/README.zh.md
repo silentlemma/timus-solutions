@@ -1,4 +1,4 @@
-# 1880. Psych Up 的特征值
+# 1880. 三个列表的共有数字
 
 [Timus 1880](https://acm.timus.ru/problem.aspx?space=1&num=1880) · 难度 30 · two_pointers, hashing
 
@@ -6,9 +6,9 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
-**当前已验证的 Accepted。** 修改后的文件已有各自源码匹配的 Accepted：`1880_hashing_optimized.py` — #11334935, 0.078 s / 1188 KB。表格中的时间和内存均取自同一次列明的提交。下方标为历史的比较与排名属于旧提交，不能覆盖当前表格。易读的基础版本均保留。
+**当前源码已核对的 Accepted。** `1880_hashing_optimized.py` — #11335167, 0.078 s / 1376 KB。每个列出的回执均匹配当前源码字节；表格的时间与内存来自同一次提交。下方历史比较描述其各自的旧源码，保留易读教学版本。
 
-**当前排名检查（保存的榜单）。** 已覆盖语言：cpp, go, java, python, rust。低于 1024 KB 时不比较内存；达到或超过该值时同时检查时间和内存。若其他源码覆盖该语言，教学基础版无论速度如何均保留。
+**当前排名检查（保存的榜单）。** 五个可用语言族均由源码已核对的达标 Accepted 覆盖：C++、Go、Java、Python、Rust。低于 1024 KB 时不比较内存，达到该值时同时比较时间和内存。即使快速覆盖由另一个实现提供，也保留有意义的易读基础版。历史比较描述其各自的源码与配对指标。
 
 ## 任务
 
@@ -26,7 +26,11 @@
 
 ## 检查
 
-清单使用 tokens：运行器按空白分隔后逐字比较 token 序列。输出一个整数计数，首尾空白允许；多余 token 或与预期 token 不同的写法会被拒绝。独立预言机对第一列表的每个数分别在另两份列表中二分查找。
+清单使用 tokens：运行器按空白分隔后逐字比较 token 序列。输出一个整数计数；
+首尾空白允许，多余 token 或与预期 token 不同的写法会被拒绝。固定测试使用
+保存的 `.out` 答案；生成测试由 `1880_two_pointers.cpp` 计算预期输出，
+它推进三个有序列表中当前值最小的指针。下文所述的独立二分查找检查属于
+另外的验证，不是清单指定的参考程序。
 
 ## 样例
 
@@ -73,7 +77,7 @@ C++ 使用 getchar 和固定 4000 个 int 的数组：始终分配 16000 字节�
 
 精确 Accepted 的成对指标分别是：C++ 基础 0.015 s / 240 KB、紧凑 0.015 s / 108 KB；Rust 基础 0.046 s / 500 KB、紧凑 0.031 s / 228 KB。只有 C++ 显示时间相同。相差一个时钟步长是记录结果，不证明稳定的因果加速。
 
-**历史测量。** Python #11327481 为 0.078 s / 1164 KB，基础 #11291026 为 0.078 s / 1860 KB。较早的优化 #11301859 为 0.093 s / 1400 KB，是独立历史指标对，不是此前源文件的测量。
+**历史测量。** Python #11327481 为 0.078 s / 1164 KB，基础 #11291026 为 0.078 s / 1860 KB。较早的优化 #11301859 为 0.093 s / 1400 KB，是独立历史指标对，不是当前归档优化 Python 源文件的测量。
 
 ## 语言说明
 
@@ -103,4 +107,4 @@ C++ 使用 getchar 和固定 4000 个 int 的数组：始终分配 16000 字节�
 |----|----|----|-----|------|----|----|------|
 | [1880_two_pointers_optimized.cpp](1880_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(I + N) time; O(4000) space | AC | 0.015 s | 108 KB | 11303644 |
 | [1880_two_pointers_optimized.rs](1880_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(I + N) time; O(n1 + 1024) space | AC | 0.031 s | 228 KB | 11303645 |
-| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1188 KB | 11334935 |
+| [1880_hashing_optimized.py](1880_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I + N) expected time for bounded tokens; O(n1 + B + T) space | AC | 0.078 s | 1376 KB | 11335167 |
