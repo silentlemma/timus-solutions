@@ -20,13 +20,15 @@ bayas, con masas constantes de las cestas.
 
 ## Entrada
 
-Tres parejas cronológicas `a1 b1`, `a2 b2`, `a3 b3`, con lecturas
-enteras de 0 a 10000 que corresponden a las transferencias. Tiempo 0,5
-segundos y memoria 64 MB.
+Las tres líneas de entrada contienen, respectivamente, `a1 b1`, `a2 b2`
+y `a3 b3`, en orden cronológico. Cada lectura es un entero de 0 a 10000.
+Los datos corresponden a las transferencias descritas. Tiempo 0,5 segundos
+y memoria 64 MB.
 
 ## Salida
 
-Las masas iniciales de bayas de la primera y segunda cesta, en ese orden.
+Imprime una línea con dos enteros separados por un espacio: las masas
+iniciales de bayas de la primera y segunda cesta, en ese orden.
 
 ## Evaluación
 

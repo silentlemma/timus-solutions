@@ -21,13 +21,14 @@ mass throughout.
 
 ## Input
 
-Three pairs `a1 b1`, `a2 b2`, `a3 b3`, in chronological order. Each
-reading is an integer from 0 to 10000. The readings describe the stated
-transfers. Time 0.5 seconds, memory 64 MB.
+Three input lines contain `a1 b1`, `a2 b2` and `a3 b3`, respectively,
+in chronological order. Each reading is an integer from 0 to 10000.
+The readings describe the stated transfers. Time 0.5 seconds, memory 64 MB.
 
 ## Output
 
-The original mass of berries in the first and second basket, in that order.
+Output one line containing two space-separated integers: the original mass
+of berries in the first and second basket, in that order.
 
 ## Checking
 
