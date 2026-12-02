@@ -66,10 +66,10 @@ if the first f are done earlier.
 
 The existing optimized CPython source is verified by Accepted #11333472: 0.062 s / 584 KB. The current table and exact receipt include its explanatory comment; no Python source verification is pending.
 
-- `2012_math_optimized.py`: 0.062 s / 592 KB; retained teaching base `2012_math.py` (Python 3.12 x64): 0.078 s / 348 KB; time change -20.5%; memory change +70.1%.
+- `2012_math_optimized.py`: 0.062 s / 584 KB; retained teaching base `2012_math.py` (Python 3.12 x64): 0.078 s / 348 KB; time change -20.5%; memory change +67.8%.
 
 The optimized C++ and Java solutions check the same inequality. C++
-reads with `scanf` and prints with `puts` instead of `iostream`: 116 KB
+reads with `scanf` and prints with `puts` instead of `iostream`: 104 KB
 instead of 380 KB, with the same time. Java parses the number by hand
 from `System.in` instead of using `Scanner`: 0.078 s instead of 0.125 s
 and 432 KB instead of 1532 KB.
@@ -82,7 +82,13 @@ instead of 236 KB.
 
 All files check the same inequality. The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, with the specified reference/tick override for 1–10 exact-compiler rivals, and time alone when our memory is below 1024 KB. Exclude foreign times below 0.015 s before counting or cohort selection; floor only our own faster times. Retain meaningful correct simple versions.
 
-Go’s optimized file uses a 64-byte bufio.Reader and direct decimal-byte parsing instead of fmt.Fscan. Historical optimized Accepted #11301767 (0.015 s / 904 KB) is paired with simple #11292501 (0.015 s / 1080 KB); these are observed costs, not evidence of a speedup. The current source adds only a comment explaining that parser choice and needs its own Accepted. The old Python and Go table rows remain historical until the final commented bytes receive new receipts.
+Go's optimized file uses a 64-byte bufio.Reader and direct decimal-byte
+parsing instead of fmt.Fscan. Current source-matched Accepted #11333014 is
+0.015 s / 892 KB, compared with base #11292501 at 0.015 s / 1080 KB.
+The earlier #11301767 (0.015 s / 904 KB) is historical. The current Go and
+Python files, including their explanatory comments, are verified by
+#11333014 and #11333472 respectively; neither awaits source verification.
+These observations do not isolate a causal speedup.
 
 The mathematical work and numeric state are O(1). Parsing still costs O(I) for I input bytes; Python reads the whole byte string and Rust the whole String, so whitespace padding can make retained text O(I). C++/Java/Go formatted or byte readers process the same bounded decimal f. Do not combine one submission’s time with another submission’s memory.
 
