@@ -66,7 +66,7 @@ squares.
 
 ## Optimized solutions
 
-`1197_implementation_optimized.java`. Java counts the same eight knight moves by factoring independent axis choices. Let oneX/twoX be the numbers of valid horizontal shifts of magnitude one/two, and define oneY/twoY similarly. The answer is oneX*twoY+twoX*oneY; the two move shapes are disjoint. This removes the jump loop and two-dimensional arrays, without a table of board answers. A 256-byte input buffer reads coordinates directly. Each answer is one digit, so the output array holds exactly 2*N bytes including newlines. Time O(N), answer storage O(N), otherwise fixed state. The readable move-enumeration bases remain.
+`1197_implementation_optimized.java`. Java counts the same eight knight moves by factoring independent axis choices. Let oneX/twoX be the numbers of valid horizontal shifts of magnitude one/two, and define oneY/twoY similarly. The answer is `oneX * twoY + twoX * oneY`; the two move shapes are disjoint. This removes the jump loop and two-dimensional arrays, without a table of board answers. A 256-byte input buffer reads coordinates directly. Each answer is one digit, so the output array holds exactly 2*N bytes including newlines. Time O(N), answer storage O(N), otherwise fixed state. The readable move-enumeration bases remain.
 
 Exact-source Java 1.8 Accepted #11327340 is 0.078 s / 192 KB; saved 2026-11-20 comparison: time 82/745, memory 1/745. It meets the shared time criterion below 1024 KB; no separate first-place rule or Java marker applies. Earlier #11303722 is the historical pair 0.109 s / 296 KB, not the current table measurement.
 

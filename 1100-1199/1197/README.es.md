@@ -68,7 +68,7 @@ casillas.
 
 ## Soluciones optimizadas
 
-`1197_implementation_optimized.java`. Java cuenta las mismas ocho jugadas de caballo factorizando elecciones independientes por eje. oneX/twoX cuentan los desplazamientos horizontales válidos de una/dos casillas; oneY/twoY hacen lo mismo en vertical. La respuesta es oneX*twoY+twoX*oneY y ambas formas son disjuntas. Elimina el bucle de saltos y arreglos bidimensionales sin una tabla de respuestas. Un búfer de 256 bytes lee coordenadas directamente. Cada respuesta tiene una cifra: el arreglo de salida ocupa exactamente 2*N bytes con saltos de línea. Tiempo O(N), almacenamiento de respuesta O(N), resto fijo. Conserva las bases de enumeración.
+`1197_implementation_optimized.java`. Java cuenta las mismas ocho jugadas de caballo factorizando elecciones independientes por eje. oneX/twoX cuentan los desplazamientos horizontales válidos de una/dos casillas; oneY/twoY hacen lo mismo en vertical. La respuesta es `oneX * twoY + twoX * oneY` y ambas formas son disjuntas. Elimina el bucle de saltos y arreglos bidimensionales sin una tabla de respuestas. Un búfer de 256 bytes lee coordenadas directamente. Cada respuesta tiene una cifra: el arreglo de salida ocupa exactamente 2*N bytes con saltos de línea. Tiempo O(N), almacenamiento de respuesta O(N), resto fijo. Conserva las bases de enumeración.
 
 Accepted de fuente exacta Java 1.8 #11327340: 0.078 s / 192 KB; comparación guardada del 2026-11-20: tiempo 82/745, memoria 1/745. Cumple el criterio temporal compartido bajo 1024 KB, sin regla separada de primer puesto ni marca Java. El anterior #11303722 es el par histórico 0.109 s / 296 KB, no la medida actual de la tabla.
 
