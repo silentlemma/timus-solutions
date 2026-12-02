@@ -20,7 +20,8 @@ Time limit: 1.0 second. Memory limit: 64 MB.
 
 ## Input
 
-k and n (1 ≤ k, n ≤ 100), then a₁, …, aₙ (0 ≤ aᵢ ≤ 100).
+The first line contains k and n (1 ≤ k, n ≤ 100). The second line contains
+n space-separated arrival counts a₁, …, aₙ (0 ≤ aᵢ ≤ 100).
 
 ## Output
 
@@ -84,7 +85,7 @@ Use the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% for all f
 
 **Historical measurements.** Cached C++: 518 peers, both sources time 1/519 pass. Java: 754 peers, optimized time 65/755 passes top 15%; its 316 KB memory is ignored. There is no Java table star to retain; the old prose claiming one was contradictory. The teaching Java base fails time 308/755 and memory 327/755 but remains readable coverage. Python: 428 previous-family peers(380 CPython, 48 PyPy), base time 50/429 passes top 15%; PyPy alternative time 400/429 fails and keeps its star despite memory 1/429, since both use less than 1024 KB.
 
-Go has NINE exact peers: third reference #10940693 at 0.015 s /1136 KB gives limits 0.031 s /1306.40 KB. Base 0.031 s /1076 KB passes both, optimized 0.015 s /796 KB passes time alone. Rust has FOUR exact peers: third #11199552 at 0.046 s /96 KB gives effective time limit 0.062 s. Its single readable source 0.046 s /248 KB passes time alone, with no duplicate optimized file needed. These are cached numeric observations, not live rankings or qualitative exceptions.
+Go has NINE exact peers: third reference #10940693 at 0.015 s /1136 KB gives limits 0.031 s /1306.40 KB. Base 0.031 s /1076 KB passes both, optimized #11334927 at 0.031 s /792 KB passes time alone. Rust has FOUR exact peers: third #11199552 at 0.046 s /96 KB gives effective time limit 0.062 s. Its single readable source 0.046 s /248 KB passes time alone, with no duplicate optimized file needed. These are cached numeric observations, not live rankings or qualitative exceptions.
 
 ## Solutions
 

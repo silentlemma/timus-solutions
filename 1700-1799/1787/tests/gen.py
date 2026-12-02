@@ -1,5 +1,5 @@
 """One test from a seed and a mode: mode 1 any k, n and counts, mode 2
-counts that hover around k, so the jam keeps forming and clearing."""
+counts sampled near k and clipped to [0, 100]; the queue depends on the seed."""
 
 import random
 import sys

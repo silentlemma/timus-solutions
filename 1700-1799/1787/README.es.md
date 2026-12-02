@@ -20,7 +20,8 @@ Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
 
 ## Entrada
 
-k y n (1 ≤ k, n ≤ 100), luego a₁, …, aₙ (0 ≤ aᵢ ≤ 100).
+La primera línea contiene k y n (1 ≤ k, n ≤ 100). La segunda contiene
+n cantidades de llegadas a₁, …, aₙ (0 ≤ aᵢ ≤ 100), separadas por espacios.
 
 ## Salida
 
@@ -84,7 +85,7 @@ Los [criterios comunes](../../RATING_CRITERIA.md) usan diez primeros O 15% super
 
 **Mediciones históricas.** Caché C++: 518 rivales, ambas fuentes tiempo 1/519 pasan. Java: 754, optimizada 65/755 pasa 15%, se ignoran 316 KB. No hay estrella Java en la tabla: la afirmación antigua de conservarla era contradictoria. Base docente falla tiempo 308/755 y memoria 327/755 pero permanece. Python: 428 rivales de entonces de familia(380 CPython, 48 PyPy), base 50/429 pasa 15%; alternativa PyPy 400/429 falla y conserva estrella pese a memoria 1/429, pues ambas están bajo 1024 KB.
 
-Go tiene NUEVE rivales exactos: tercera referencia #10940693, 0.015 s /1136 KB, límites 0.031 s /1306.40 KB. Base 0.031 s /1076 KB pasa ambas; optimizada 0.015 s /796 KB solo tiempo. Rust tiene CUATRO: tercera #11199552, 0.046 s /96 KB, límite temporal efectivo 0.062 s. Su única fuente legible 0.046 s /248 KB pasa solo tiempo, sin duplicado optimizado. Son datos numéricos en caché, no puestos en vivo ni excepciones manuales.
+Go tiene NUEVE rivales exactos: tercera referencia #10940693, 0.015 s /1136 KB, límites 0.031 s /1306.40 KB. Base 0.031 s /1076 KB pasa ambas; optimizada #11334927 con 0.031 s /792 KB solo tiempo. Rust tiene CUATRO: tercera #11199552, 0.046 s /96 KB, límite temporal efectivo 0.062 s. Su única fuente legible 0.046 s /248 KB pasa solo tiempo, sin duplicado optimizado. Son datos numéricos en caché, no puestos en vivo ni excepciones manuales.
 
 ## Soluciones
 
