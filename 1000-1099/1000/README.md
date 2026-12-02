@@ -6,6 +6,10 @@ Original problem by Pavel Atnashev.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `1000_math_optimized.go` — #11334922, 0.015 s / 284 KB; `1000_math_optimized.py` — #11334930, 0.031 s / 496 KB; `1000_math_optimized.rs` — #11334936, 0.015 s / 44 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
+
+**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
+
 ## Task
 
 Two integers `a` and `b` are given. Output their sum `a + b`.
@@ -126,6 +130,6 @@ time ranking is compared; the measured time gain is a separate observation.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1000_math_optimized.java](1000_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.046 s | 336 KB | 11303693 |
-| [1000_math_optimized.py](1000_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.046 s | 656 KB | 11324875 |
-| [1000_math_optimized.rs](1000_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.001 s | 52 KB | 11324851 |
-| [1000_math_optimized.go](1000_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.001 s | 256 KB | 11325648 |
+| [1000_math_optimized.py](1000_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.031 s | 496 KB | 11334930 |
+| [1000_math_optimized.rs](1000_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 44 KB | 11334936 |
+| [1000_math_optimized.go](1000_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 284 KB | 11334922 |

@@ -2,6 +2,8 @@ package main
 
 import "syscall"
 
+// Fixed syscall buffers avoid fmt reflection and keep I/O storage bounded.
+
 const maxInt64Digits = 20
 
 const inputCapacity = 256

@@ -1,5 +1,7 @@
 #![no_main]
 
+// Enter through the C ABI to omit Rust startup; C stdio flushes on return.
+
 #[cfg_attr(windows, link(name = "msvcrt"))]
 extern "C" {
     fn getchar() -> i32;
