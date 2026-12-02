@@ -87,23 +87,24 @@ Detalles a tener en cuenta:
 
 `1000_math_optimized.go`. Sigue sumando dos operandos int64 con espacio constante. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
 
-Frente a `1000_math.go`: tiempo 0.015 s → 0.001 s; memoria 1060 KB → 256 KB.
+Frente a `1000_math.go`: tiempo 0.015 s → 0.015 s; memoria 1060 KB → 284 KB (#11334922).
 
 La solución optimizada en Java analiza los dos números byte a byte desde
 `System.in` en lugar de usar `Scanner`: 0.046 s en lugar de 0.078 s y
 336 KB en lugar de 1548 KB.
 
-La nueva versión de Python lee bytes sin decodificar toda la entrada,
-vacía explícitamente la salida y termina sin la limpieza normal del intérprete.
-Su propio envío Accepted tarda 0.046 s frente a 0.078 s de la versión sencilla:
-reduce el tiempo un 41.0%, aunque la memoria sube de 132 KB a 656 KB.
-Se conserva también la base breve y legible. La variante de Rust analiza e
-imprime enteros con signo mediante el entorno de C, sin cadenas de entrada
-o salida ni formato de Rust: baja de 228 KB a 52 KB, un 77.2% menos.
-Ambas mantienen la suma, con el coste de almacenamiento descrito arriba.
-La versión optimizada de Python cumple los [criterios comunes de clasificación](../../RATING_CRITERIA.md) según la auditoría en caché y no lleva asterisco.
-Su memoria es inferior a 1024 KB, por lo que solo se compara su clasificación
-por tiempo; la mejora medida de tiempo es una observación aparte.
+La versión adicional de Python lee bytes sin decodificar toda la entrada,
+vacía la salida explícitamente y termina sin la limpieza normal del intérprete.
+Su Accepted #11334930, con fuente verificada, mide 0.031 s / 496 KB, frente
+a la base #11277410 con 0.078 s / 132 KB: el tiempo registrado baja un
+60.3%, pero la memoria aumenta. Se conserva la base breve y legible. Rust
+analiza e imprime enteros con signo mediante el entorno de C, sin cadenas
+de entrada/salida ni formato de Rust. Accepted #11334936 usa 44 KB frente
+a 228 KB de la base #11303841: un 80.7% menos. Ambos mantienen la suma y
+el coste de almacenamiento de entrada explicado arriba. Estas ejecuciones
+pareadas no demuestran una aceleración causal portable. Python optimizado
+cumple los [criterios comunes](../../RATING_CRITERIA.md) en la auditoría
+en caché y no lleva asterisco; bajo 1024 KB solo se compara el tiempo.
 
 ## Notas por lenguaje
 

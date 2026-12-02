@@ -85,7 +85,7 @@ Pitfalls:
 
 `1000_math_optimized.go`. The sum still uses two int64 operands and constant storage. Use bounded 256-byte input and 64-byte output buffers with Go 1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. This removes fmt/bufio/os.File initialization overhead. Linux tests and Windows cross-builds establish functional/build checks; the paired memory figures below come from our own exact Windows judge Accepted. Preserve the readable teaching source.
 
-Compared with `1000_math.go`: time 0.015 s → 0.001 s; memory 1060 KB → 256 KB.
+Compared with `1000_math.go`: time 0.015 s → 0.015 s; memory 1060 KB → 284 KB (#11334922).
 
 The optimized Java solution parses the two numbers byte by byte from
 `System.in` instead of using `Scanner`: 0.046 s instead of 0.078 s and
@@ -93,15 +93,16 @@ The optimized Java solution parses the two numbers byte by byte from
 
 The additional Python version reads raw bytes without the decoded input string,
 flushes its answer explicitly and exits without normal interpreter teardown.
-Its own Accepted takes 0.046 s versus 0.078 s for the simple Python version,
-a 41.0% time reduction; memory rises from 132 KB to 656 KB. Keep the small,
-readable base as well. The Rust variant parses and prints signed integers
-through the C runtime without Rust input/output strings or formatting: memory
-falls from 228 KB to 52 KB, a 77.2% reduction. Both retain the addition algorithm
-with the input-storage costs described above. The optimized Python version
-meets the shared [rating criteria](../../RATING_CRITERIA.md) in the cached
-audit and is therefore unstarred. Its memory is below 1024 KB, so only its
-time ranking is compared; the measured time gain is a separate observation.
+Its source-matched Accepted #11334930 is 0.031 s / 496 KB, versus the simple
+Python #11277410 at 0.078 s / 132 KB: the recorded time is 60.3% lower,
+while memory increases. Keep the small, readable base as well. Rust parses
+and prints signed integers through the C runtime without Rust input/output
+strings or formatting. Its Accepted #11334936 uses 44 KB versus 228 KB
+for base #11303841, an 80.7% reduction. Both retain the addition algorithm
+with the input-storage costs described above. These paired runs do not
+establish a portable causal speedup. The optimized Python version meets
+the shared [rating criteria](../../RATING_CRITERIA.md) in the cached audit
+and is unstarred; below 1024 KB only its time ranking is compared.
 
 ## Language notes
 
