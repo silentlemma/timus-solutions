@@ -304,10 +304,20 @@ formatters and checks inside it.
 make format
 make lint
 make lint-comments
+make format 1352
+make lint 1352
+make format 1352 1700
+make lint 1352 1700
 make format PROBLEMS="1352 1700 1981 2148"
 make lint PROBLEMS="1352 1700 1981 2148"
 make lint LANGUAGES="python rust" JOBS=2
 ```
+
+Numbers after a quality target restrict it to those problems; `PROBLEMS=`
+remains supported. With no selection, the target checks the whole archive.
+Unknown positional words and conflicting selections are rejected before any
+formatter runs. The private submission queue uses the same targets on isolated
+copies of the explicitly selected candidates, then snapshots the checked bytes.
 
 The image definition pins its base images by digest and its additional
 tools by version. The golangci-lint archive is verified against its
