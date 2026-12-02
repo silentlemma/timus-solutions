@@ -34,6 +34,7 @@ func main() {
 		for c <= ' ' {
 			c, _ = in.ReadByte()
 		}
+		// Names contain only letters; the optional +one suffix contributes the only plus.
 		for c > ' ' {
 			if c == '+' {
 				people++

@@ -6,6 +6,10 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前已验证的 Accepted。** 修改后的文件已有各自源码匹配的 Accepted：`2100_implementation_optimized.go` — #11334929, 0.031 s / 900 KB; `2100_parsing_optimized.rs` — #11334940, 0.031 s / 48 KB。表格中的时间和内存均取自同一次列明的提交。下方标为历史的比较与排名属于旧提交，不能覆盖当前表格。易读的基础版本均保留。
+
+**当前排名检查（保存的榜单）。** 已覆盖语言：cpp, go, java, python, rust。低于 1024 KB 时不比较内存；达到或超过该值时同时检查时间和内存。若其他源码覆盖该语言，教学基础版无论速度如何均保留。
+
 ## 任务
 
 一对新人邀请了 n 位朋友；回复 `name+one` 表示这位朋友带一位伴侣来。所有人与新人坐在同一张桌子旁，如果恰好有 13 人，就加一个假人。每个座位 100 美元。输出晚宴的花费。时间限制 1 秒，内存限制 64 MB。
@@ -84,7 +88,7 @@ Liam
 优化的 Java 解法按 1 KB 分块读入，并和 C++ 解法一样逐字节统计回复中的 `+`，而不
 是使用 `Scanner` 和字符串：0.093 s，而不是 0.140 s；364 KB，而不是 1572 KB。
 
-逐字节扫描邀请名单，每遇到加号就多计一位来宾。通过的提交 11301849 用时 0.031 秒、占用 924 KB；简单版用时 0.031 秒、占用 1076 KB。
+**历史测量。** 逐字节扫描邀请名单，每遇到加号就多计一位来宾。通过的提交 11301849 用时 0.031 秒、占用 924 KB；简单版用时 0.031 秒、占用 1076 KB。
 
 从字节缓冲区读取邀请名单，根据每行后缀统计同行人数。通过的提交 11324260 用时 0.125 秒、占用 264 KB；简单版用时 0.078 秒、占用 420 KB。记录的运行时间高于简单版。
 
@@ -94,7 +98,7 @@ Liam
 
 `2100_parsing_optimized.rs`. 以有界字节流读取邀请，仅保留识别 +one 所需的四字节后缀。不保存完整输入或邀请字符串，人数规则不变。 在当前输入块内转换完整数字段，仅在词元或块边界提交局部游标。负值累积支持有符号最小值，去掉逐位符号分支或读取调用，保留 EOF 和可选符号。
 
-历史源码快照：Accepted #11329207 (Rust 1.75 x64): **0.015 s / 56 KB**. 历史对照: `2100_implementation.rs` (Rust 1.75 x64) — 0.046 s / 236 KB (#11294714)。当前精确源码#11330238为0.031 s / 48 KB，与表一致；旧时间不属于当前字节。
+**历史测量。** 历史源码快照：Accepted #11329207 (Rust 1.75 x64): **0.015 s / 56 KB**. 历史对照: `2100_implementation.rs` (Rust 1.75 x64) — 0.046 s / 236 KB (#11294714)。此前精确源码#11330238为0.031 s / 48 KB，与表一致；旧时间不属于此前字节。
 
 ## 各语言说明
 
@@ -120,8 +124,8 @@ C++数组25字节包含终止零，scanf %24s；只有名字为拉丁字母且�
 |----|----|----|-----|------|----|----|------|
 | [2100_implementation_optimized.cpp](2100_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I) time; O(1) space | AC | 0.015 s | 128 KB | 11303968 |
 | [2100_implementation_optimized.java](2100_implementation_optimized.java) | Java 1.8 | implementation | O(I) time; O(1) space | AC | 0.093 s | 364 KB | 11303969 |
-| [2100_implementation_optimized.go](2100_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I) time; O(1) space | AC | 0.031 s | 924 KB | 11301849 |
+| [2100_implementation_optimized.go](2100_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I) time; O(1) space | AC | 0.031 s | 900 KB | 11334929 |
 | [2100_implementation_optimized.py](2100_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(I) time; O(T) space | AC | 0.125 s | 264 KB | 11324260 |
-| [2100_parsing_optimized.rs](2100_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(I) time; O(1) space | AC | 0.031 s | 48 KB | 11330238 |
+| [2100_parsing_optimized.rs](2100_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(I) time; O(1) space | AC | 0.031 s | 48 KB | 11334940 |
 
 \* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。

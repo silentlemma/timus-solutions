@@ -6,6 +6,10 @@ Problema original de Alexey Danilyuk, del Campeonato Juvenil de la UrFU 2016.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `2100_implementation_optimized.go` — #11334929, 0.031 s / 900 KB; `2100_parsing_optimized.rs` — #11334940, 0.031 s / 48 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
+
+**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
+
 ## Tarea
 
 Una pareja invita a n amigos; una respuesta `name+one` significa que el
@@ -94,7 +98,7 @@ la de C++, cuenta byte a byte los signos `+` de las respuestas en lugar
 de usar `Scanner` y cadenas: 0.093 s en lugar de 0.140 s y 364 KB en
 lugar de 1572 KB.
 
-Leer las invitaciones byte por byte y contar un acompañante al encontrar el signo más. El envío aceptado 11301849 tardó 0.031 s y usó 924 KB. La versión sencilla tardó 0.031 s y usó 1076 KB.
+**Mediciones históricas.** Leer las invitaciones byte por byte y contar un acompañante al encontrar el signo más. El envío aceptado 11301849 tardó 0.031 s y usó 924 KB. La versión sencilla tardó 0.031 s y usó 1076 KB.
 
 Leer las invitaciones desde un búfer de bytes y contar los acompañantes según el sufijo de cada línea. El envío aceptado 11324260 tardó 0.125 s y usó 264 KB. La versión sencilla tardó 0.078 s y usó 420 KB. El tiempo registrado es mayor que el de la versión sencilla.
 
@@ -104,13 +108,13 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 `2100_parsing_optimized.rs`. Las invitaciones se leen como flujo acotado y solo se guarda el sufijo de cuatro bytes para detectar +one. No se conserva la entrada completa ni cadenas de invitación; no cambia el recuento. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
 
-Fuente histórica: Accepted #11329207 (Rust 1.75 x 64): **0.015 s / 56 KB**. Comparación archivada: `2100_implementation.rs` (Rust 1.75 x 64) — 0.046 s / 236 KB (#11294714). Fuente exacta actual:#11330238,0.031 s / 48 KB, como en la tabla; el tiempo anterior no corresponde a los bytes actuales.
+**Mediciones históricas.** Fuente histórica: Accepted #11329207 (Rust 1.75 x 64): **0.015 s / 56 KB**. Comparación archivada: `2100_implementation.rs` (Rust 1.75 x 64) — 0.046 s / 236 KB (#11294714). Fuente exacta de entonces:#11330238,0.031 s / 48 KB, como en la tabla; el tiempo anterior no corresponde a los bytes de entonces.
 
 ## Notas por lenguaje
 
-C++ usa array 25 bytes incluido cero final y scanf %24 s; contar signos más equivale al sufijo solo porque los nombres son letras latinas y la única opción es+one. Go escanea n tokens con bufio.Reader 256 bytes; Java rellena un búfer 1024. Python usa buffered readline y generador perezoso de pruebas de sufijo, no una lista completa. Rust usa búfer native-read 4096, sufijo circular 4 y salida 64 bytes; el coste requiere como máximo 4 dígitos y salto. EOF termina el último token; native-write avanza hasta escribir todo (manejo de escrituras cortas/errores comprobado por inspección, sin inyectar fallos I/O). Máxima entrada canónica 503 bytes LF o 524 CRLF; los lectores de flujo admiten recargas.
+C++ usa array 25 bytes incluido cero final y scanf `%24s`; contar signos más equivale al sufijo solo porque los nombres son letras latinas y la única opción es+one. Go escanea n tokens con bufio.Reader 256 bytes; Java rellena un búfer 1024. Python usa buffered readline y generador perezoso de pruebas de sufijo, no una lista completa. Rust usa búfer native-read 4096, sufijo circular 4 y salida 64 bytes; el coste requiere como máximo 4 dígitos y salto. EOF termina el último token; native-write avanza hasta escribir todo (manejo de escrituras cortas/errores comprobado por inspección, sin inyectar fallos I/O). Máxima entrada canónica 503 bytes LF o 524 CRLF; los lectores de flujo admiten recargas.
 
-[Criterios compartidos](../../RATING_CRITERIA.md): top 10 O top 15% ordinario;1–10 rivales del compilador EXACTO lo sustituyen por referencia 1/2/3,margen 15% y mínimo un tic. Nuestra memoria<1024 KB exime memoria; si no, ambas métricas. Excluir autor propio y tiempos externos bajo 0.015 s ANTES de cohorte; elevar nuestros menores tiempos. Sin primer puesto separado, porcentaje de mejora ni corteID. Caché:C++ rápido tiempo 1/455 pasa; Go tiempo 6/13 pasa con 924 KB exento (base 1076 KB necesita memoria 11/13 y falla). Java rápida tiempo 11/611 pasa top 15%, no top 10; base tiempo 393/611 y memoria 227/611 falla y sigue didáctica. Python base tiempo 6/549 con 420 KB cubre lenguaje; PyPy tiempo 506/549 con 264 KB falla tiempo, estrella conservada. Rust tiene 4 rivales EXACTOS 1.75:TERCERO#11193289 a 0.015 s/472 KB fija tope 0.031 s. Rápido actual 0.031 s/48 KB pasa; base 0.046 s/236 KB falla criterio sustituto aunque aparente puesto 5/5. No hace falta aprobación cualitativa ni rango inventado.
+**Mediciones históricas.** [Criterios compartidos](../../RATING_CRITERIA.md): top 10 O top 15% ordinario;1–10 rivales del compilador EXACTO lo sustituyen por referencia 1/2/3,margen 15% y mínimo un tic. Nuestra memoria<1024 KB exime memoria; si no, ambas métricas. Excluir autor propio y tiempos externos bajo 0.015 s ANTES de cohorte; elevar nuestros menores tiempos. Sin primer puesto separado, porcentaje de mejora ni corteID. Caché:C++ rápido tiempo 1/455 pasa; Go tiempo 6/13 pasa con 924 KB exento (base 1076 KB necesita memoria 11/13 y falla). Java rápida tiempo 11/611 pasa top 15%, no top 10; base tiempo 393/611 y memoria 227/611 falla y sigue didáctica. Python base tiempo 6/549 con 420 KB cubre lenguaje; PyPy tiempo 506/549 con 264 KB falla tiempo, estrella conservada. Rust tiene 4 rivales EXACTOS 1.75:TERCERO#11193289 a 0.015 s/472 KB fija tope 0.031 s. Rápido de entonces 0.031 s/48 KB pasa; base 0.046 s/236 KB falla criterio sustituto aunque aparente puesto 5/5. No hace falta aprobación cualitativa ni rango inventado.
 
 ## Soluciones
 
@@ -130,8 +134,8 @@ C++ usa array 25 bytes incluido cero final y scanf %24 s; contar signos más equ
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [2100_implementation_optimized.cpp](2100_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I) time; O(1) space | AC | 0.015 s | 128 KB | 11303968 |
 | [2100_implementation_optimized.java](2100_implementation_optimized.java) | Java 1.8 | implementation | O(I) time; O(1) space | AC | 0.093 s | 364 KB | 11303969 |
-| [2100_implementation_optimized.go](2100_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I) time; O(1) space | AC | 0.031 s | 924 KB | 11301849 |
+| [2100_implementation_optimized.go](2100_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I) time; O(1) space | AC | 0.031 s | 900 KB | 11334929 |
 | [2100_implementation_optimized.py](2100_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(I) time; O(T) space | AC | 0.125 s | 264 KB | 11324260 |
-| [2100_parsing_optimized.rs](2100_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(I) time; O(1) space | AC | 0.031 s | 48 KB | 11330238 |
+| [2100_parsing_optimized.rs](2100_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(I) time; O(1) space | AC | 0.031 s | 48 KB | 11334940 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
