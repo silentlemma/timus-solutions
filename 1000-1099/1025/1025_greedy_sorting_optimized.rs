@@ -26,7 +26,7 @@ impl<'a> Input<'a> {
     }
 }
 
-// At most two bounded integers fit in the stack buffer, including signs and separators.
+// The single bounded answer and its newline fit in this 64-byte stack buffer.
 fn emit(values: &[i64]) {
     let mut buffer = [0_u8; OUTPUT_CAPACITY];
     let mut position = buffer.len();

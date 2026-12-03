@@ -9,6 +9,7 @@ def main():
     # All group sizes are odd, so sum((s+1)//2)=(sum(s)+needed)//2.
     answer = (sum(groups[:needed]) + needed) // 2
     write(1, (str(answer) + "\n").encode())
+    # The direct write emitted the answer; skip interpreter and local-data cleanup.
     _exit(0)
 
 

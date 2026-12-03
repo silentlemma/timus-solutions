@@ -94,6 +94,7 @@ func main() {
 	defer flushOutput()
 	const maxGroups = 101
 	count := int(number())
+	// At most 101 groups need only 5050 insertion shifts in this fixed array.
 	var sizes [maxGroups]int64
 	for i := 0; i < count; i++ {
 		value := number()
