@@ -37,13 +37,13 @@ token and fail. There is no numeric evaluation of the sines.
 Input:
 
 ```
-3
+6
 ```
 
 Output:
 
 ```
-((sin(1)+3)sin(1-sin(2))+2)sin(1-sin(2+sin(3)))+1
+(((((sin(1)+6)sin(1-sin(2))+5)sin(1-sin(2+sin(3)))+4)sin(1-sin(2+sin(3-sin(4))))+3)sin(1-sin(2+sin(3-sin(4+sin(5)))))+2)sin(1-sin(2+sin(3-sin(4+sin(5-sin(6))))))+1
 ```
 
 ## Solution

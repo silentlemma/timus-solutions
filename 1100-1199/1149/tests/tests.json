@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1149_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "sample expression with both alternating signs" },
+    { "name": "01", "example": true, "note": "independent even-depth expression with both alternating signs" },
     { "name": "02", "note": "minimum size with a single sine" },
     { "name": "03", "note": "two sine blocks with an inner minus sign" },
     { "name": "04", "note": "even nesting depth ending with an inner minus sign" },
