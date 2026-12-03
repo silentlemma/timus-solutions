@@ -1,4 +1,4 @@
-# 1496. Spammer
+# 1496. Repeated Team Names
 
 [Timus 1496](https://acm.timus.ru/problem.aspx?space=1&num=1496) · difficulty 49 · implementation
 
@@ -18,7 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then N team names.
+The first line contains N. Each of the next N lines contains one team name, using only a–z and 0–9, with length at most 30.
 
 ## Output
 
@@ -35,25 +35,22 @@ The repository checker splits the output into whitespace-separated team names an
 Input:
 
 ```
-11
-naucoder
-iceman
-abikbaev
-abikbaev
-petr
-abikbaev
-abikbaev
-x
-abikbaev
-acrush
-x
+8
+alpha
+beta
+alpha
+gamma
+beta
+beta
+delta
+alpha
 ```
 
 Output:
 
 ```
-x
-abikbaev
+alpha
+beta
 ```
 
 ## Solution

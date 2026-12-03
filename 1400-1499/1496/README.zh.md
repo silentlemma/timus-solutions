@@ -1,4 +1,4 @@
-# 1496. 刷屏者
+# 1496. 重复出现的队名
 
 [Timus 1496](https://acm.timus.ru/problem.aspx?space=1&num=1496) · 难度 49 · implementation
 
@@ -17,7 +17,7 @@
 
 ## 输入
 
-N，然后是 N 个队名。
+第一行是 N。接下来 N 行每行一个队名，长度不超过 30，仅使用 a–z 和 0–9。
 
 ## 输出
 
@@ -34,25 +34,22 @@ N，然后是 N 个队名。
 输入:
 
 ```
-11
-naucoder
-iceman
-abikbaev
-abikbaev
-petr
-abikbaev
-abikbaev
-x
-abikbaev
-acrush
-x
+8
+alpha
+beta
+alpha
+gamma
+beta
+beta
+delta
+alpha
 ```
 
 输出:
 
 ```
-x
-abikbaev
+alpha
+beta
 ```
 
 ## 解法

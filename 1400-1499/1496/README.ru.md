@@ -1,4 +1,4 @@
-# 1496. Спамер
+# 1496. Повторяющиеся названия команд
 
 [Timus 1496](https://acm.timus.ru/problem.aspx?space=1&num=1496) · сложность 49 · implementation
 
@@ -18,7 +18,7 @@
 
 ## Входные данные
 
-N, затем N названий команд.
+Первая строка содержит N. Каждая из следующих N строк содержит одно название команды длиной не более 30 символов из a–z и 0–9.
 
 ## Выходные данные
 
@@ -35,25 +35,22 @@ N, затем N названий команд.
 Ввод:
 
 ```
-11
-naucoder
-iceman
-abikbaev
-abikbaev
-petr
-abikbaev
-abikbaev
-x
-abikbaev
-acrush
-x
+8
+alpha
+beta
+alpha
+gamma
+beta
+beta
+delta
+alpha
 ```
 
 Вывод:
 
 ```
-x
-abikbaev
+alpha
+beta
 ```
 
 ## Решение

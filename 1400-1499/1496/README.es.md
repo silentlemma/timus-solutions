@@ -1,4 +1,4 @@
-# 1496. El spammer
+# 1496. Nombres de equipo repetidos
 
 [Timus 1496](https://acm.timus.ru/problem.aspx?space=1&num=1496) · dificultad 49 · implementation
 
@@ -19,7 +19,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego N nombres de equipo.
+La primera línea contiene N. Cada una de las N líneas siguientes contiene un nombre de equipo de hasta 30 caracteres a–z y 0–9.
 
 ## Salida
 
@@ -36,25 +36,22 @@ El verificador divide la salida en nombres separados por espacio en blanco y com
 Entrada:
 
 ```
-11
-naucoder
-iceman
-abikbaev
-abikbaev
-petr
-abikbaev
-abikbaev
-x
-abikbaev
-acrush
-x
+8
+alpha
+beta
+alpha
+gamma
+beta
+beta
+delta
+alpha
 ```
 
 Salida:
 
 ```
-x
-abikbaev
+alpha
+beta
 ```
 
 ## Solución
