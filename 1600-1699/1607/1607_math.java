@@ -1,5 +1,6 @@
 public class Main {
 
+    // Direct decimal input and fixed output buffers avoid Scanner and temporary formatting strings.
     static int nextInt() throws java.io.IOException {
         int c = System.in.read();
         while (c >= 0 && c <= ' ')

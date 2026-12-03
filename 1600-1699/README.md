@@ -11,7 +11,7 @@
 | 1604 | [In the Country of Fools](1604/) | greedy | C++, Go, Python, Java, Rust |
 | 1605 | [Devil's Sequence](1605/) | math | C++, Go, Python, Java, Rust |
 | 1606 | [Slalom](1606/) | greedy | C++, Go, Python, Java, Rust |
-| 1607 | [Taxi](1607/) | implementation | C++, Go, Python, Java, Rust |
+| 1607 | [Negotiating a Common Price](1607/) | implementation | C++, Go, Python, Java, Rust |
 | 1608 | [Lucky Tickets 2008](1608/) | math | C++, Go, Python, Java, Rust |
 | 1609 | [Tram Tiles](1609/) | constructive | C++, Go, Python, Java, Rust |
 | 1610 | [Cacti Are in Fashion](1610/) | games | C++, Go, Python, Java, Rust |
