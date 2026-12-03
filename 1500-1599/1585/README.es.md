@@ -1,4 +1,4 @@
-# 1585. Pingüinos
+# 1585. La especie de pingüino más frecuente
 
 [Timus 1585](https://acm.timus.ru/problem.aspx?space=1&num=1585) · dificultad 38 · implementation
 
@@ -61,7 +61,7 @@ Detalles a tener en cuenta:
   entera o como dos palabras;
 - puede faltar alguna especie por completo (prueba 03).
 
-Solo hay tres especies, así que contadores/mapas y nombres ocupan O(1) estado auxiliar. C++/Go/Java docentes leen incrementalmente tokens acotados; Python conserva O(I) texto/tokens completos y Rust O(I) texto, con I bytes de entrada. C++ optimizado lee caracteres con estado constante, Java añade búfer fijo de 256 bytes y Python conserva O(I) bytes y los recorre tres veces mediante bytes.count. Tres nombres fijos dan trabajo O(I)=O(N) en entrada válida, sin hacer constante el almacenamiento Python/Rust.
+Solo hay tres especies, así que contadores/mapas y nombres ocupan O(1) estado auxiliar. Las implementaciones didácticas de C++/Go/Java leen incrementalmente tokens acotados; Python conserva O(I) texto/tokens completos y Rust O(I) texto, con I bytes de entrada. C++ optimizado lee caracteres con estado constante, Java añade búfer fijo de 256 bytes y Python conserva O(I) bytes y los recorre tres veces mediante bytes.count. Tres nombres fijos dan trabajo O(I)=O(N) en entrada válida, sin hacer constante el almacenamiento Python/Rust.
 
 ## Soluciones optimizadas
 

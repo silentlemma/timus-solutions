@@ -1,4 +1,4 @@
-# 1585. Penguins
+# 1585. Most Frequent Penguin Species
 
 [Timus 1585](https://acm.timus.ru/problem.aspx?space=1&num=1585) · difficulty 38 · implementation
 

@@ -1,4 +1,4 @@
-# 1585. 企鹅
+# 1585. 出现最多的企鹅种类
 
 [Timus 1585](https://acm.timus.ru/problem.aspx?space=1&num=1585) · 难度 38 · implementation
 

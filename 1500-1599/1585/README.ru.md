@@ -1,4 +1,4 @@
-# 1585. Пингвины
+# 1585. Самый частый вид пингвинов
 
 [Timus 1585](https://acm.timus.ru/problem.aspx?space=1&num=1585) · сложность 38 · implementation
 
