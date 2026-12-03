@@ -1,6 +1,7 @@
 """A text from a seed and a mode: mode 1 a few short words on narrow
-lines, 2 the most words of random length, 3 the most one-letter words on
-the widest lines, 4 words exactly as long as a line, 5 words that fill
+lines, 2 random word lengths near the total-character limit,
+3 the most one-letter words on the widest lines, 4 words exactly as long
+as a line, 5 words that fill
 lines exactly with single spaces. Words use Latin letters and the marks
 . , ! ?, and their total length stays within 10 000."""
 

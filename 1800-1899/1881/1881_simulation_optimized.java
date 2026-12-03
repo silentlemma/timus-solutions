@@ -54,6 +54,7 @@ public class Main {
             write(value.charAt(i));
     }
 
+    // Count one word across refills, including a final word terminated by EOF.
     static int nextLength() throws java.io.IOException {
         int length = 0;
         for (;;) {

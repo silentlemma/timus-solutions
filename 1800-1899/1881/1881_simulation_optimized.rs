@@ -24,7 +24,7 @@ impl<'a> Input<'a> {
     }
 }
 
-// At most two bounded integers fit in the stack buffer, including signs and separators.
+// The 64-byte stack buffer fits one page count of at most five digits and a newline.
 fn emit(values: &[i64]) {
     let mut buffer = [0_u8; 64];
     let mut position = buffer.len();

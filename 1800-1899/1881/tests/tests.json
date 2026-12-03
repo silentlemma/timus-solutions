@@ -35,7 +35,7 @@
     {
       "name": "gen2",
       "generator": "2 2",
-      "note": "the most text, random word lengths"
+      "note": "random word lengths near the total-character limit"
     },
     {
       "name": "gen3",
