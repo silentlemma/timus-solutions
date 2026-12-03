@@ -1,4 +1,4 @@
-# 1545. Hieroglyphs
+# 1545. Words With a Given Initial
 
 [Timus 1545](https://acm.timus.ru/problem.aspx?space=1&num=1545) · difficulty 50 · implementation
 

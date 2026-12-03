@@ -1,4 +1,4 @@
-# 1545. Jeroglíficos
+# 1545. Palabras con una inicial dada
 
 [Timus 1545](https://acm.timus.ru/problem.aspx?space=1&num=1545) · dificultad 50 · implementation
 

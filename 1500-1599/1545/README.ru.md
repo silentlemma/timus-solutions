@@ -1,4 +1,4 @@
-# 1545. Иероглифы
+# 1545. Слова с заданной первой буквой
 
 [Timus 1545](https://acm.timus.ru/problem.aspx?space=1&num=1545) · сложность 50 · implementation
 

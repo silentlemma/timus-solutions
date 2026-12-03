@@ -1,4 +1,4 @@
-# 1545. 象形文字
+# 1545. 以指定字母开头的单词
 
 [Timus 1545](https://acm.timus.ru/problem.aspx?space=1&num=1545) · 难度 50 · implementation
 
