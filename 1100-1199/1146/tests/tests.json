@@ -2,11 +2,11 @@
   "judging": "tokens",
   "reference": "1146_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the 4 by 4 example" },
+    { "name": "01", "example": true, "note": "own 3 by 3 matrix: the first column totals seven across a negative cell" },
     { "name": "02", "note": "one negative number" },
     { "name": "03", "note": "one positive number" },
     { "name": "04", "note": "all negative: the largest single number" },
-    { "name": "05", "note": "array size on the same line as the numbers" },
+    { "name": "05", "note": "size alone on the first line; ragged line breaks among matrix entries" },
     { "name": "06", "note": "four corners cut off by a cross of large negatives" },
     { "name": "big1", "generator": "1 100 0", "note": "the largest array, random values" },
     { "name": "big2", "generator": "2 100 1", "note": "all negative" },

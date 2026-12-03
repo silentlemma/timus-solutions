@@ -6,6 +6,8 @@ Problema original de Timus; no se indican autor ni fuente.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `1146_dp_prefix_sums.py` — #11335768, 0.14 s / 940 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
 Dado un array de `N × N`, `1 ≤ N ≤ 100`, de enteros de −127 a 127, halla la
@@ -16,8 +18,7 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego los `N²` números fila a fila, separados por cualquier espacio
-en blanco.
+La primera línea contiene solo `N`. Los siguientes `N²` enteros describen la matriz fila a fila, separados por cualquier espacio en blanco.
 
 ## Salida
 
@@ -36,17 +37,16 @@ rectángulo no es vacío: con todo negativo no se permite cero.
 Entrada:
 
 ```
-4
-0 -2 -7 0
-9 2 -6 2
--4 1 -4 1
--1 8 0 -2
+3
+2 -5 4
+-1 3 -2
+6 -4 1
 ```
 
 Salida:
 
 ```
-15
+7
 ```
 
 ## Solución
@@ -78,12 +78,12 @@ mediante una tabla de sumas prefijas en 150 arrays aleatorios de hasta
 
 `1146_dp_prefix_sums.py`. Prefijos verticales signed short: N≤100 y valores −127..127 limitan prefijos a ±12700. Resta dos filas prefijo y aplica Kadane no vacío. Suma de positivos es cota superior válida; omite solo bandas incapaces de mejorar, separando matriz no positiva. Lee bloques de 512 bytes y libera últimos tokens/fila. Peor caso O(N³), O(N²) espacio; sin poda heurística ni rectángulo vacío. Conserva DP anterior.
 
-Fuente exacto: Python 3.12 x64 Accepted #11327772: 0.14 s / 972 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 5/81; 22/81. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Este fuente cumple el puesto temporal actual; no hay meta separada
+**Mediciones históricas anteriores al reenvío de comentarios.** Fuente exacto: Python 3.12 x64 Accepted #11327772: 0.14 s / 972 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 5/81; 22/81. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Este fuente cumple el puesto temporal actual; no hay meta separada
 de primer puesto en ambas por lenguaje. La variante anterior conservada tiene su par propio #11303714 (Python 3.12 x64): 0.171 s / 632 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
 
-- `1146_dp_prefix_sums.py`: 0.14 s / 972 KB; base didáctica conservada `1146_dp.py` (Python 3.12 x64): 0.187 s / 1372 KB.
+**Mediciones históricas anteriores al reenvío de comentarios.** - `1146_dp_prefix_sums.py`: 0.14 s / 972 KB; base didáctica conservada `1146_dp.py` (Python 3.12 x64): 0.187 s / 1372 KB.
 
-`1146_dp_optimized.py` es la variante anterior de lectura de 4096
+**Mediciones históricas anteriores al reenvío de comentarios.** `1146_dp_optimized.py` es la variante anterior de lectura de 4096
 bytes, filas array de bytes con signo y sumas de columnas por map.
 Su #11303714 registra 0.171 s / 632 KB frente a 0.187 s / 1372 KB
 de la base: menos tiempo registrado, no igual. El fuente distinto
@@ -120,7 +120,7 @@ sin asteriscos de objetivos de optimización.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1146_dp_optimized.py](1146_dp_optimized.py) \* | Python 3.12 x64 | dp | O(N³) | AC | 0.171 s | 632 KB | 11303714 |
-| [1146_dp_prefix_sums.py](1146_dp_prefix_sums.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 972 KB | 11327772 |
+| [1146_dp_prefix_sums.py](1146_dp_prefix_sums.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 940 KB | 11335768 |
 | [1146_dp_optimized.rs](1146_dp_optimized.rs) \* | Rust 1.75 x64 | dp | O(N³) | AC | 0.046 s | 212 KB | 11303715 |
 
 \* Ambas alternativas optimizadas con asterisco son Accepted, pero

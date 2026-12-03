@@ -1,7 +1,7 @@
 """An N by N array: a seed, N and a mode. Mode 0 takes values from -127 to
 127, mode 1 only negative values, mode 2 only positive ones, mode 3 mostly
-negative values with a few large positive ones, and the numbers are spread
-over lines of random length."""
+negative values with a few large positive ones. Modes 0-2 print complete
+matrix rows; mode 3 spreads the entries over lines of random length."""
 
 import random
 import sys

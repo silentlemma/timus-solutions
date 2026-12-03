@@ -22,6 +22,7 @@ def numbers():
 def finish(answer):
     print(answer)
     sys.stdout.flush()
+    # Flush the complete answer before skipping standalone interpreter cleanup.
     os._exit(0)
 
 
