@@ -266,7 +266,7 @@ hidden tests are much stronger.
 |------|------------|
 | `tokens` | the outputs are equal as sequences of whitespace-separated tokens (default) |
 | `lines` | the outputs have the same lines, each compared as a sequence of tokens |
-| `exact` | the outputs are equal byte for byte, ignoring trailing whitespace at the end |
+| `exact` | equality of decoded text after universal-newline normalization and removal of trailing whitespace from each whole output; internal spaces and line breaks remain significant |
 | `float:<eps>` | tokens; numeric tokens may differ by absolute or relative error ≤ `eps` |
 | `checker` | `checker.py` decides (problems with several valid answers) |
 
