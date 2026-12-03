@@ -1,4 +1,4 @@
-# 1327. Fuses
+# 1327. Counting Odd Days
 
 [Timus 1327](https://acm.timus.ru/problem.aspx?space=1&num=1327) · difficulty 47 · math
 
@@ -35,14 +35,14 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-1
-5
+3
+9
 ```
 
 Output:
 
 ```
-3
+4
 ```
 
 ### Example 2
@@ -50,14 +50,14 @@ Output:
 Input:
 
 ```
-100
-200
+20
+30
 ```
 
 Output:
 
 ```
-50
+5
 ```
 
 ## Solution
@@ -116,12 +116,7 @@ comparison `0.062 s / 404 KB` versus `0.125 s / 208 KB` uses distinct
 interpreters and exact Accepted submissions; it does not isolate the
 effect of os._exit or establish a portable speed improvement.
 
-Strict lint requires a name for Go's two 24-byte decimal scratch
-buffers. The current `1327_parsing_optimized.go` only introduces
-`integerScratchBytes = 24`; substituting the literal restores the
-previous exact Accepted bytes. #11329104 and its paired measurements
-describe that earlier revision; the current bytes await their own
-Accepted in the next large batch. Algorithms and comments are unchanged.
+`1327_parsing_optimized.go` shares `integerScratchBytes = 24` between its two decimal scratch buffers. This is a naming choice, not a requirement of the current lint rules. Its current source-matched Accepted is #11330988 (0.031 s / 784 KB). Earlier #11329104 describes the preceding source and remains historical; the current bytes no longer await verification. Algorithms and substantive comments are retained.
 
 ## Solutions
 

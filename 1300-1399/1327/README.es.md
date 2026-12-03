@@ -1,4 +1,4 @@
-# 1327. Fusibles
+# 1327. Contar los días impares
 
 [Timus 1327](https://acm.timus.ru/problem.aspx?space=1&num=1327) · dificultad 47 · math
 
@@ -36,14 +36,14 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-1
-5
+3
+9
 ```
 
 Salida:
 
 ```
-3
+4
 ```
 
 ### Ejemplo 2
@@ -51,14 +51,14 @@ Salida:
 Entrada:
 
 ```
-100
-200
+20
+30
 ```
 
 Salida:
 
 ```
-50
+5
 ```
 
 ## Solución
@@ -119,12 +119,7 @@ Python `0.062 s / 404 KB` y `0.125 s / 208 KB` proceden de intérpretes
 distintos y Accepted de sus respectivos códigos exactos: no aíslan
 el efecto de os._exit ni prueban una aceleración portátil.
 
-El lint estricto exige un nombre para los dos búferes decimales Go
-de 24 bytes. `1327_parsing_optimized.go` sólo introduce
-`integerScratchBytes = 24`; sustituir el literal restaura los bytes
-Accepted anteriores. #11329104 y sus medidas emparejadas describen
-esa versión; los bytes actuales esperan su propio Accepted en el
-próximo lote grande. Se conservan algoritmos y comentarios.
+`1327_parsing_optimized.go` comparte `integerScratchBytes = 24` entre sus dos búferes decimales. Es una elección de nombres, no una exigencia del lint actual. Su Accepted del código actual es #11330988 (0.031 s / 784 KB). El anterior #11329104 corresponde a los bytes previos y es histórico; la versión actual ya no espera verificación. Se conservan algoritmos y comentarios sustantivos.
 
 ## Soluciones
 
