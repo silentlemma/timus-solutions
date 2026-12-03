@@ -1,10 +1,12 @@
-# 1638. Ratón de biblioteca
+# 1638. Distancia entre páginas en una estantería
 
 [Timus 1638](https://acm.timus.ru/problem.aspx?space=1&num=1638) · dificultad 66 · math
 
 Problema original de Alex Samsonov, del XIII Campeonato Abierto de Programación por Equipos de la Universidad Estatal de los Urales.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted de la revisión actual de comentarios.** `1638_math_optimized.java` — #11335717, 0.109 s / 372 KB; `1638_math_optimized.py` — #11335711, 0.078 s / 392 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
 
 ## Tarea
 
@@ -49,8 +51,8 @@ tapa que mira al tomo a + 1, y la última página del tomo b toca la tapa
 que mira al tomo b − 1. Con w = páginas + 2 · tapa para un tomo entero:
 
 - a < b: solo la tapa derecha de a, los tomos intermedios y la tapa
-  izquierda de b: 2 · cover + (b − a − 1) · w; el caso conservado de tomos adyacentes da 2;
-- a > b: el gusano atraviesa además todas las páginas de ambos tomos:
+  izquierda de b: 2 · cover + (b − a − 1) · w;
+- a > b: el trayecto inverso atraviesa además todas las páginas de ambos tomos:
   2 · pages + 2 · cover + (a − b − 1) · w;
 - a = b: solo las páginas de ese tomo.
 
@@ -59,7 +61,7 @@ que mira al tomo b − 1. Con w = páginas + 2 · tapa para un tomo entero:
 Detalles a tener en cuenta:
 
 - la respuesta intuitiva para los tomos 1 y 2 es un libro entero o dos,
-  pero el gusano solo atraviesa las dos tapas (prueba 10);
+  pero el trayecto directo solo atraviesa las dos tapas;
 - en sentido contrario el camino es mucho más largo (prueba 02).
 
 Las respuestas coinciden con una implementación aceptada independiente
@@ -69,17 +71,17 @@ en 200 pruebas aleatorias.
 
 `1638_math_optimized.java`. Java mantiene los tres casos de orientación de los libros. Con whole=pages+2*cover, avanzar atraviesa 2*cover+(stop-start-1)*whole; retroceder, 2*pages+2*cover+(start-stop-1)*whole; dentro del mismo volumen, pages. Un búfer de entrada de 256 bytes y otro de salida directa de 128 bytes evitan Scanner y el formato general de cadenas. Los límites permiten aritmética int; tiempo y espacio auxiliar O(1). Todos los pares de volúmenes inicial y final, en las cuatro combinaciones extremas de grosores, se verificaron con coordenadas absolutas de páginas: 40000 comparaciones.
 
-El Accepted de la fuente exacta Java 1.8 #11327466 es 0,109 s / 368 KB. La muestra guardada del 20 de noviembre de 2026 dio tiempo 33/359 y memoria 2/359. Son puestos históricos; la versión cumple la política actual y no tiene asterisco. El anterior #11303627 fue 0,140 s / 380 KB, otro par histórico. Las fuentes didácticas conservan sus mediciones.
+**Mediciones históricas anteriores al reenvío de comentarios.** El Accepted de la fuente exacta Java 1.8 #11327466 es 0,109 s / 368 KB. La muestra guardada del 20 de noviembre de 2026 dio tiempo 33/359 y memoria 2/359. Son puestos históricos; la versión cumple la política actual y no tiene asterisco. El anterior #11303627 fue 0,140 s / 380 KB, otro par histórico. Las fuentes didácticas conservan sus mediciones.
 
-- `1638_math_optimized.java`: 0.109 s / 368 KB; base didáctica conservada `1638_math.java`: 0.125 s / 1616 KB.
+**Mediciones históricas anteriores al reenvío de comentarios.** - `1638_math_optimized.java`: 0.109 s / 368 KB; base didáctica conservada `1638_math.java`: 0.125 s / 1616 KB.
 
-Multiplicar la distancia entre índices por el grosor completo y ajustar el resultado por un bloque de páginas según la dirección. El envío aceptado 11324252 tardó 0.140 s y usó 228 KB. La versión sencilla tardó 0.078 s y usó 364 KB. El tiempo registrado es mayor que el de la versión sencilla.
+**Mediciones históricas anteriores al reenvío de comentarios.** Multiplicar la distancia entre índices por el grosor completo y ajustar el resultado por un bloque de páginas según la dirección. El envío aceptado 11324252 tardó 0.140 s y usó 228 KB. La versión sencilla tardó 0.078 s y usó 364 KB. El tiempo registrado es mayor que el de la versión sencilla.
 
 ## Notas de lenguaje
 
-Todas las versiones usan aritmética entera acotada: un tomo mide como máximo 300 y la distancia 29800, por lo que bastan 32 bits. O(1) en la tabla describe la aritmética de cuatro valores. Leer I bytes cuesta O(I); la división por línea/entrada completa de Python y read_to_string de Rust retienen O(I) bytes. C++ usa scanf, Go fmt.Scan, Java didáctico Scanner; el otro Java tiene arreglos fijos de entrada 256, salida 128 y dígitos 20 bytes. Su distance conserva tres casos; PyPy usa la diferencia de índices y ajusta un bloque de páginas.
+Todas las versiones usan aritmética entera acotada: un tomo mide como máximo 300 y la distancia 29800, por lo que bastan 32 bits. O(1) en la tabla describe la aritmética de cuatro valores. Leer I bytes cuesta O(I); la división por línea/entrada completa de Python y read_to_string de Rust retienen O(I) bytes. C++ usa scanf, Go fmt.Scan, Java didáctico Scanner; el otro Java tiene arreglos fijos de entrada 256, salida 128 y dígitos 20 bytes. Su distance conserva tres casos; la versión compacta de Python usa la diferencia de índices y ajusta un bloque de páginas.
 
-En la caché actual cumplen C++, Go, Rust y CPython didáctico; Java optimizado cubre Java. Se conserva Java sencillo por claridad. El PyPy distinto es más lento según su propio Accepted y aún falla la meta de tiempo: conserva el asterisco. Rigen los mismos [criterios](../../RATING_CRITERIA.md), con solo tiempo bajo 1024 KB estrictamente y las reglas de muestras pequeñas/ticks. No hay meta separada de primer puesto ni admisión por mejora del 30%. Las siete fuentes, comentarios útiles y pares Accepted permanecen intactos.
+Las fuentes actuales verificadas de C++, Go, Rust y CPython didáctico cumplen los criterios; Java optimizado cubre Java y se conserva la versión sencilla por claridad. El Python compacto está ahora verificado con CPython 3.12 mediante #11335711 (0.078 s / 392 KB). También cumple los [criterios compartidos](../../RATING_CRITERIA.md), por lo que se retira su antiguo asterisco. Como este envío usa menos de 1024 KB, la admisión solo compara el tiempo. Las mediciones anteriores de PyPy son históricas; la revisión del Python compacto solo añade un comentario sobre la orientación de las páginas.
 
 ## Soluciones
 
@@ -97,7 +99,5 @@ En la caché actual cumplen C++, Go, Rust y CPython didáctico; Java optimizado 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1638_math_optimized.java](1638_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11327466 |
-| [1638_math_optimized.py](1638_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.140 s | 228 KB | 11324252 |
-
-\* Accepted; aún no alcanza la meta de clasificación. Esta versión admite más optimización.
+| [1638_math_optimized.java](1638_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 372 KB | 11335717 |
+| [1638_math_optimized.py](1638_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 392 KB | 11335711 |

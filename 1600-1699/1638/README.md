@@ -1,10 +1,12 @@
-# 1638. Bookworm
+# 1638. Distance Between Pages on a Shelf
 
 [Timus 1638](https://acm.timus.ru/problem.aspx?space=1&num=1638) · difficulty 66 · math
 
 Original problem by Alex Samsonov, from the Thirteenth Ural State University Open Team Programming Championship.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current comment-revision Accepted.** `1638_math_optimized.java` — #11335717, 0.109 s / 372 KB; `1638_math_optimized.py` — #11335711, 0.078 s / 392 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
 
 ## Task
 
@@ -49,8 +51,8 @@ a + 1, and the last page of volume b touches the cover facing volume
 b − 1. With w = pages + 2 · covers for a whole volume:
 
 - a < b: only the right cover of a, the volumes in between and the left
-  cover of b: 2 · cover + (b − a − 1) · w; the preserved adjacent-volume case gives 2;
-- a > b: the worm also crosses all pages of both volumes:
+  cover of b: 2 · cover + (b − a − 1) · w;
+- a > b: the reverse path also crosses all pages of both volumes:
   2 · pages + 2 · cover + (a − b − 1) · w;
 - a = b: just the pages of that volume.
 
@@ -59,7 +61,7 @@ b − 1. With w = pages + 2 · covers for a whole volume:
 Pitfalls:
 
 - the intuitive answer for volumes 1 and 2 is a whole book or two, but
-  the worm passes only the two covers (test 10);
+  the forward path crosses only the two covers;
 - the reverse direction is much longer (test 02).
 
 The answers match an independent accepted implementation on 200 random
@@ -69,17 +71,17 @@ tests.
 
 `1638_math_optimized.java`. Java keeps the same three book-orientation cases. With whole=pages+2*cover, forward travel crosses 2*cover+(stop-start-1)*whole; reverse travel crosses 2*pages+2*cover+(start-stop-1)*whole; the same volume contributes pages. A 256-byte input buffer and 128-byte raw output buffer avoid Scanner and general string formatting. The arithmetic remains bounded int; time and auxiliary space O(1). All start/stop pairs at the four extreme page/cover combinations were checked against absolute page coordinates (40000 comparisons).
 
-Exact-source Java 1.8 Accepted #11327466 is 0.109 s / 368 KB. The saved 20 November 2026 cohort recorded time 33/359 and memory 2/359. These are historical ranks; this version qualifies under the current shared criteria and has no asterisk. The older optimized run #11303627 was 0.140 s / 380 KB, a separate historical pair. Teaching files retain their own measurements.
+**Historical measurements before the comment-only resubmission.** Exact-source Java 1.8 Accepted #11327466 is 0.109 s / 368 KB. The saved 20 November 2026 cohort recorded time 33/359 and memory 2/359. These are historical ranks; this version qualifies under the current shared criteria and has no asterisk. The older optimized run #11303627 was 0.140 s / 380 KB, a separate historical pair. Teaching files retain their own measurements.
 
-- `1638_math_optimized.java`: 0.109 s / 368 KB; retained teaching base `1638_math.java`: 0.125 s / 1616 KB.
+**Historical measurements before the comment-only resubmission.** - `1638_math_optimized.java`: 0.109 s / 368 KB; retained teaching base `1638_math.java`: 0.125 s / 1616 KB.
 
-Multiply the distance in volume indices by the full thickness, then adjust by one block of pages according to the direction. Accepted submission 11324252 took 0.140 s and used 228 KB. The simple version took 0.078 s and used 364 KB. The recorded runtime is higher than for the simple version.
+**Historical measurements before the comment-only resubmission.** Multiply the distance in volume indices by the full thickness, then adjust by one block of pages according to the direction. Accepted submission 11324252 took 0.140 s and used 228 KB. The simple version took 0.078 s and used 364 KB. The recorded runtime is higher than for the simple version.
 
 ## Language notes
 
-All versions use bounded integer arithmetic; whole-volume thickness is at most 300 and the distance at most 29800, so 32-bit arithmetic is sufficient. O(1) in the table describes the four-value arithmetic. Reading I raw input bytes takes O(I); Python line/all-input splitting and Rust read_to_string retain O(I) bytes. C++ uses scanf, Go fmt.Scan, teaching Java Scanner, and the Java alternative has fixed 256-byte input, 128-byte output and 20-byte digit arrays. Its distance routine keeps the three cases; the short PyPy alternative uses the index difference and adjusts by one page block.
+All versions use bounded integer arithmetic; whole-volume thickness is at most 300 and the distance at most 29800, so 32-bit arithmetic is sufficient. O(1) in the table describes the four-value arithmetic. Reading I raw input bytes takes O(I); Python line/all-input splitting and Rust read_to_string retain O(I) bytes. C++ uses scanf, Go fmt.Scan, teaching Java Scanner, and the Java alternative has fixed 256-byte input, 128-byte output and 20-byte digit arrays. Its distance routine keeps the three cases; the short Python alternative uses the index difference and adjusts by one page block.
 
-Current cached C++, Go, Rust and teaching CPython already qualify; optimized Java supplies Java coverage. Simple Java remains for readability. The retained PyPy alternative is slower in its paired Accepted and still fails the time target, so its existing asterisk remains. The shared [rating criteria](../../RATING_CRITERIA.md) apply to every family, including time only strictly below 1024 KB and the documented small-cohort/timer-tick rule. There is no separate first-place target or 30% improvement admission. All seven source files, meaningful comments and paired Accepted measurements remain unchanged.
+Current source-matched C++, Go, Rust and teaching CPython qualify; optimized Java supplies Java coverage, and simple Java remains for readability. The compact Python source is now verified on CPython 3.12 by #11335711 (0.078 s / 392 KB). It also meets the shared [rating criteria](../../RATING_CRITERIA.md), so its former asterisk is removed. Since this submission uses less than 1024 KB, its admission compares time only. Earlier PyPy measurements are historical; the compact Python revision only adds the page-orientation invariant as a comment.
 
 ## Solutions
 
@@ -97,7 +99,5 @@ Current cached C++, Go, Rust and teaching CPython already qualify; optimized Jav
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1638_math_optimized.java](1638_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11327466 |
-| [1638_math_optimized.py](1638_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.140 s | 228 KB | 11324252 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1638_math_optimized.java](1638_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 372 KB | 11335717 |
+| [1638_math_optimized.py](1638_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 392 KB | 11335711 |
