@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1068_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a negative N: the numbers from -3 up to 1" },
+    { "name": "01", "example": true, "note": "an independently chosen negative endpoint: the numbers from -4 up to 1" },
     { "name": "02", "note": "zero as the endpoint includes both zero and one" },
     { "name": "03", "note": "the endpoint one leaves a single term" },
     { "name": "04", "note": "two positive terms are included" },

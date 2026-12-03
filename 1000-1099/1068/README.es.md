@@ -6,6 +6,8 @@ Problema original de la ronda de prueba del concurso regional ACM ICPC del nores
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `1068_math_optimized.java` — #11335544, 0.093 s / 380 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
 Se da un entero `N` con `|N| ≤ 10000`. Imprime la suma de todos los
@@ -33,13 +35,13 @@ importan.
 Entrada:
 
 ```
--3
+-4
 ```
 
 Salida:
 
 ```
--5
+-9
 ```
 
 ## Solución
@@ -65,11 +67,11 @@ Las respuestas se comprobaron sumando los números uno a uno.
 
 ## Soluciones optimizadas
 
-`1068_math_optimized.java`. Conserva la suma inclusiva (1+N)*(abs(N-1)+1)/2, también con cero y N negativo. Para |N|<=10000 el producto intermedio cabe en int. Usa entrada de 256 bytes, salida de 128 y arreglo de dígitos reutilizado, sin llamadas de entrada por byte ni impresión decimal general. Trabajo aritmético y espacio auxiliar O(1); conserva la base legible.
+`1068_math_optimized.java`. Conserva la suma inclusiva (1+N)*(abs(N-1)+1)/2, también con cero y N negativo. Para |N|<=10000 el producto intermedio cabe en int. El analizador decimal sustituye Scanner.nextInt() de la versión didáctica y recarga bloques de 256 bytes. Un búfer de salida de 128 bytes y un arreglo de dígitos reutilizable sustituyen el formato decimal general. Trabajo aritmético y espacio auxiliar O(1); conserva la base legible.
 
-Accepted exacto Java 1.8 #11327461: 0.062 s / 364 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/1616, memoria 20/1616. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. La caché confirma admisión solo por tiempo, coherente con Java sin asterisco; no hay meta separada de primer puesto. El registro optimizado documentado antes #11303705 era 0.125 s / 368 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+**Mediciones históricas anteriores al reenvío de comentarios.** Accepted exacto Java 1.8 #11327461: 0.062 s / 364 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/1616, memoria 20/1616. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. La caché confirma admisión solo por tiempo, coherente con Java sin asterisco; no hay meta separada de primer puesto. El registro optimizado documentado antes #11303705 era 0.125 s / 368 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
-- `1068_math_optimized.java`: 0.062 s / 364 KB; base didáctica conservada `1068_math.java`: 0.109 s / 1568 KB.
+**Mediciones históricas anteriores al reenvío de comentarios.** - `1068_math_optimized.java`: 0.062 s / 364 KB; base didáctica conservada `1068_math.java`: 0.109 s / 1568 KB.
 
 `1068_math_optimized.go`. Mantiene progresión inclusiva de 1 a N: (abs(N−1)+1)(N+1)/2 en int64 cubre N positivo, cero y negativo sin bucle. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
 
@@ -111,7 +113,7 @@ Ahorrar memoria por sí solo no basta.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1068_math_optimized.java](1068_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.062 s | 364 KB | 11327461 |
+| [1068_math_optimized.java](1068_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 380 KB | 11335544 |
 | [1068_math_optimized.py](1068_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 196 KB | 11324832 |
 | [1068_math_optimized.go](1068_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 260 KB | 11325649 |
 
