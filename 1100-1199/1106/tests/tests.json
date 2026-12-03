@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1106_bfs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "seven members in two groups" },
+    { "name": "01", "example": true, "note": "own eight-vertex graph: a triangle with a leaf and a separate four-cycle" },
     { "name": "02", "note": "two friends" },
     { "name": "03", "note": "a triangle: an odd cycle still splits" },
     { "name": "04", "note": "a star: the centre alone against all leaves" },

@@ -28,9 +28,7 @@ separados por espacios simples.
 
 ## Evaluación
 
-Se acepta cualquier división válida. El comprobador verifica que los
-vértices listados son distintos y coinciden con el tamaño, y que cada
-vértice, esté o no en el primer grupo, tiene un vecino al otro lado.
+El comprobador local exige una línea con el tamaño y otra con los IDs separados por un solo espacio; ignora blancos en los extremos y líneas vacías finales. Comprueba IDs distintos, el tamaño declarado y un vecino del otro grupo para cada vértice.
 
 ## Ejemplos
 
@@ -39,21 +37,22 @@ vértice, esté o no en el primer grupo, tiene un vecino al otro lado.
 Entrada:
 
 ```
-7
+8
 2 3 0
-3 1 0
-1 2 4 5 0
+1 3 0
+1 2 4 0
 3 0
-3 0
-7 0
-6 0
+6 8 0
+5 7 0
+6 8 0
+5 7 0
 ```
 
 Salida:
 
 ```
 4
-1 4 5 6
+1 4 5 7
 ```
 
 ## Solución
@@ -68,8 +67,9 @@ para `M` amistades.
 
 Todas las versiones guardan O(N+M) entradas de adyacencia, lados y
 celdas de cola; usar bytes reduce constantes sin cambiar la cota.
-La entrada completa añade I bytes en Python/Rust simples; Python
-conserva también tokens separados. Python optimizado solo retiene
+Rust sencillo conserva su String de entrada de I bytes. Python sencillo
+retiene los tokens durante BFS; los I bytes originales coexisten con ellos
+solo durante la división y después se liberan. Python optimizado solo retiene
 la línea actual y sus tokens. Los IDs del grupo usan O(N) palabras;
 las cadenas de salida acumuladas añaden P bytes, como máximo
 O(N log(N+1)) para los números de vértice. Los búferes de flujo

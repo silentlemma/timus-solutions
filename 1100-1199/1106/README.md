@@ -29,9 +29,7 @@ separated by single spaces.
 
 ## Checking
 
-Any valid split is accepted. The checker verifies that the listed
-vertices are distinct, match the size, and that every vertex, in the
-first group or not, has a neighbour on the other side.
+The local checker requires a count line followed by a team line with single spaces between IDs; it ignores whitespace at line ends and blank trailing lines. It verifies distinct IDs, the stated size, and an opposite-team neighbor for every vertex.
 
 ## Examples
 
@@ -40,21 +38,22 @@ first group or not, has a neighbour on the other side.
 Input:
 
 ```
-7
+8
 2 3 0
-3 1 0
-1 2 4 5 0
+1 3 0
+1 2 4 0
 3 0
-3 0
-7 0
-6 0
+6 8 0
+5 7 0
+6 8 0
+5 7 0
 ```
 
 Output:
 
 ```
 4
-1 4 5 6
+1 4 5 7
 ```
 
 ## Solution
@@ -68,8 +67,9 @@ so odd cycles do no harm. `O(N + M)` for `M` friendships.
 
 All versions store O(N+M) adjacency entries, sides and queue cells;
 byte-sized entries reduce constants without changing this bound.
-Retained full input adds I bytes in simple Python/Rust; Python also
-keeps split tokens. Optimized Python retains only the current input
+Simple Rust retains its I-byte input String. Simple Python retains the
+split tokens during BFS; the original I-byte read result overlaps those
+tokens only during splitting and is then released. Optimized Python retains only the current input
 line and its split tokens. Stored group IDs use O(N) words; collected
 output strings add P bytes, at most O(N log(N+1)) for vertex labels.
 Fixed streaming I/O buffers are additional constant storage.
