@@ -36,28 +36,26 @@ importan.
 Entrada:
 
 ```
-8
-1 2
-16 3
-11 2
-20 3
-3 5
-26 4
-7 1
-22 4
+7
+42 3
+17 5
+91 3
+8 0
+66 5
+23 1
+54 3
 ```
 
 Salida:
 
 ```
-3 5
-26 4
-22 4
-16 3
-20 3
-1 2
-11 2
-7 1
+17 5
+66 5
+42 3
+91 3
+54 3
+23 1
+8 0
 ```
 
 ## Solución
@@ -93,8 +91,9 @@ mayores.
 
 Las soluciones optimizadas (C++, Java, Rust) leen y escriben los números a
 mano a través de búferes de 8 KB en lugar de `scanf` y `printf`,
-`StreamTokenizer` y `PrintWriter`, o `parse` y `writeln!`: con 150 000
-líneas, la conversión entre números y texto ocupa la mayor parte del tiempo.
+`StreamTokenizer` y `PrintWriter`, o `parse` y `writeln!`. Se usan
+operaciones explícitas de bytes y búferes acotados para analizar y dar formato;
+los tiempos totales no identifican una fase dominante.
 La ordenación es el mismo conteo; Java guarda los problemas resueltos como
 bytes, ya que son a lo sumo 100. C++: 0.031 s en lugar de 0.265 s, con
 casi la misma memoria (1388 KB frente a 1404 KB); Java: 0.109 s en lugar
@@ -103,7 +102,7 @@ de 0.218 s y 1736 KB en lugar de 6844 KB; Rust: 0.046 s / 1688 KB en lugar de 0.
 ## Notas por lenguaje
 
 - Go lee las palabras con `bufio.Scanner` en lugar de `fmt.Scan`: la
-  entrada tiene hasta 150 000 líneas.
+  entrada tiene hasta 150 000 equipos, o 150 001 líneas con la cabecera.
 - Python guarda los identificadores en cubos `array("i")`, de cuatro
   bytes cada uno.
 - Java hace una ordenación estable por conteo con sumas de prefijos sobre

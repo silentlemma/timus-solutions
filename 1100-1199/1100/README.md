@@ -34,28 +34,26 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-8
-1 2
-16 3
-11 2
-20 3
-3 5
-26 4
-7 1
-22 4
+7
+42 3
+17 5
+91 3
+8 0
+66 5
+23 1
+54 3
 ```
 
 Output:
 
 ```
-3 5
-26 4
-22 4
-16 3
-20 3
-1 2
-11 2
-7 1
+17 5
+66 5
+42 3
+91 3
+54 3
+23 1
+8 0
 ```
 
 ## Solution
@@ -89,8 +87,9 @@ teams and against a library stable sort for larger tables.
 
 The optimized solutions (C++, Java, Rust) read and write the numbers by
 hand through 8 KB buffers instead of `scanf` and `printf`, `StreamTokenizer`
-and `PrintWriter`, or `parse` and `writeln!`: with 150 000 lines the
-conversions between numbers and text take most of the time. The sort is
+and `PrintWriter`, or `parse` and `writeln!`. These changes use explicit
+byte operations and bounded buffers for parsing and formatting. Whole-program
+timings do not identify a dominant phase. The sort is
 the same counting sort; Java stores the scores as bytes, since they are at
 most 100. C++: 0.031 s instead of 0.265 s, with about the same memory
 (1388 KB against 1404 KB); Java: 0.109 s instead of 0.218 s and 1736 KB
@@ -99,7 +98,7 @@ instead of 6844 KB; Rust: 0.046 s / 1688 KB instead of 0.062 s / 6528 KB.
 ## Language notes
 
 - Go reads the words with `bufio.Scanner` instead of `fmt.Scan`: the input
-  has up to 150 000 lines.
+  has up to 150 000 team records, or 150 001 lines including the header.
 - Python keeps the IDs in `array("i")` buckets, four bytes each.
 - Java does a stable counting sort with prefix sums over the scores
   instead of lists.

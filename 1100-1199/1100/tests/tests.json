@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1100_sorting.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "ties keep their input order" },
+    { "name": "01", "example": true, "note": "own example: seven teams with interleaved tied scores and zero; ties retain input order" },
     { "name": "02", "note": "two teams with the same score" },
     { "name": "03", "note": "scores 0 and 100 and the largest ID" },
     { "name": "04", "note": "scores in increasing order: fully reversed" },
