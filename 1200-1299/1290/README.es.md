@@ -1,10 +1,12 @@
-# 1290. Sabotaje
+# 1290. Ordenar mediante doble conjugación
 
 [Timus 1290](https://acm.timus.ru/problem.aspx?space=1&num=1290) · dificultad 80 · sorting
 
 Problema original del folclore (preparado por Den Raskovalov), de la Novena Competición Abierta por Equipos de Programación para Escolares, 13 de marzo de 2004.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted de la revisión actual de comentarios.** `1290_sorting_optimized.cpp` — #11335766, 0.015 s / 144 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
 
 ## Tarea
 
@@ -80,10 +82,7 @@ Detalles a tener en cuenta:
 - con N = 0 la salida está vacía (prueba 02);
 - los números iguales vuelven todos (pruebas 04 y 06).
 
-La simulación directa doble verifica la equivalencia en los 1365
-arrays de longitud 0–5 con valores 1–4 y 200 arrays pequeños con
-semilla fija. Cada salida almacenada/generada se coteja mediante
-ordenación por comparaciones, incluidas multiplicidades y salida vacía.
+Las pruebas del manifiesto comparan tokens de salida. Los casos guardados usan sus archivos `.out`; las respuestas generadas proceden de `1290_sorting.cpp`, la referencia declarada de ordenación por conteo. La identidad de la doble conjugación se justifica con el argumento matemático anterior.
 
 ## Soluciones optimizadas
 
@@ -94,10 +93,10 @@ escribe las veces necesarias: espacio `O(M+B)`. Python lee bloques
 de 4 KB, retiene un token incompleto y contadores `array("H")`, y
 escribe una cadena de líneas repetidas por valor. Ese temporal puede
 contener `F` líneas, siendo `F` la frecuencia máxima: pico
-`O(M+B+F)`, hasta `O(M+B+N)`. No retiene toda la salida a la vez,
-pero el temporal no queda limitado por el bloque de entrada.
+`O(M+B+F)`, hasta `O(M+B+N)`. Construye un grupo de valores iguales cada vez; si todos son iguales,
+ese temporal contiene la respuesta completa. Su tamaño no está limitado por el bloque de entrada.
 
-Los pares C++ registrados son base #11284563 `0.031 s / 280 KB` y
+**Mediciones históricas anteriores al reenvío de comentarios.** Los pares C++ registrados son base #11284563 `0.031 s / 280 KB` y
 optimizado #11303588 `0.015 s / 156 KB`. Ambos usan la misma
 ordenación por conteo `O(N+M)`. Los pares Python siguen siendo
 `0.109 s / 4732 KB` y `0.078 s / 880 KB`.
@@ -142,6 +141,6 @@ más E/S CRT y temporales numéricos acotados: espacio auxiliar `O(M+B)`.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1290_sorting_optimized.cpp](1290_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N + 25000) | AC | 0.015 s | 156 KB | 11303588 |
+| [1290_sorting_optimized.cpp](1290_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N + 25000) | AC | 0.015 s | 144 KB | 11335766 |
 | [1290_sorting_optimized.py](1290_sorting_optimized.py) | Python 3.12 x64 | sorting | O(N + 25000) | AC | 0.078 s | 880 KB | 11303589 |
 | [1290_sorting_optimized.rs](1290_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N+M), M=25000 | AC | 0.015 s | 100 KB | 11324858 |

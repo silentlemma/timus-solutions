@@ -5,7 +5,7 @@ const int OUTPUT_LINE_SIZE = 8;
 
 constexpr int INPUT_BUFFER_SIZE = 8192;
 
-// the numbers are parsed by hand from 8 KB blocks, faster than scanf
+// Parse 8 KB blocks directly, avoiding repeated formatted input conversions.
 int readInt() {
     static char buffer[INPUT_BUFFER_SIZE];
     static size_t position = 0;

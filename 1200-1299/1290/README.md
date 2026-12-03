@@ -1,10 +1,12 @@
-# 1290. Sabotage
+# 1290. Sorting by Double Conjugation
 
 [Timus 1290](https://acm.timus.ru/problem.aspx?space=1&num=1290) · difficulty 80 · sorting
 
 Original problem: folklore (prepared by Den Raskovalov), from the Ninth Open Team Programming Contest for Schoolchildren, March 13, 2004.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current comment-revision Accepted.** `1290_sorting_optimized.cpp` — #11335766, 0.015 s / 144 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
 
 ## Task
 
@@ -79,10 +81,7 @@ Pitfalls:
 - with N = 0 the output is empty (test 02);
 - equal numbers all come back (tests 04 and 06).
 
-A direct simulation of both steps verifies the equivalence on all
-1365 arrays of length 0–5 over values 1–4 and 200 seeded small arrays.
-All stored/generated outputs are independently checked by comparison
-sorting, including every multiplicity and the empty result.
+The manifest-driven tests compare output tokens. Stored cases use their saved `.out` files; generated expectations are produced by `1290_sorting.cpp`, the declared counting-sort reference. The double-conjugation identity is justified by the mathematical argument above.
 
 ## Optimized solutions
 
@@ -93,10 +92,10 @@ it as often as needed: `O(M+B)` storage. Python reads 4 KB chunks,
 keeps one unfinished token and counters in `array("H")`, then writes
 a repeated line string for each value. That temporary can contain
 `F` lines, where `F` is the maximum frequency, giving `O(M+B+F)`
-peak auxiliary space, up to `O(M+B+N)`. It does not store all output
-at once, but the output temporary is not bounded by the input chunk.
+peak auxiliary space, up to `O(M+B+N)`. It builds one bucket at a time; when all values are equal, that bucket
+is the entire answer. The output temporary is not bounded by the input chunk.
 
-Recorded paired C++ receipts are base #11284563: `0.031 s / 280 KB`,
+**Historical measurements before the comment-only resubmission.** Recorded paired C++ receipts are base #11284563: `0.031 s / 280 KB`,
 optimized #11303588: `0.015 s / 156 KB`. Both use the same
 `O(N+M)` counting-sort algorithm. Python’s paired receipts remain
 `0.109 s / 4732 KB` and `0.078 s / 880 KB`.
@@ -141,6 +140,6 @@ plus bounded CRT I/O and numeric scratch storage: `O(M+B)` auxiliary space.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1290_sorting_optimized.cpp](1290_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N + 25000) | AC | 0.015 s | 156 KB | 11303588 |
+| [1290_sorting_optimized.cpp](1290_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N + 25000) | AC | 0.015 s | 144 KB | 11335766 |
 | [1290_sorting_optimized.py](1290_sorting_optimized.py) | Python 3.12 x64 | sorting | O(N + 25000) | AC | 0.078 s | 880 KB | 11303589 |
 | [1290_sorting_optimized.rs](1290_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N+M), M=25000 | AC | 0.015 s | 100 KB | 11324858 |
