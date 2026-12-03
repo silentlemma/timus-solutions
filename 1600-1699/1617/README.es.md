@@ -1,4 +1,4 @@
-# 1617. Planos en las ruedas
+# 1617. Agrupar ruedas por diámetro
 
 [Timus 1617](https://acm.timus.ru/problem.aspx?space=1&num=1617) · dificultad 65 · implementation
 
@@ -18,7 +18,7 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-n, luego los n diámetros.
+La primera línea contiene n. Cada una de las n líneas siguientes contiene un diámetro.
 
 ## Salida
 
@@ -65,7 +65,7 @@ la suma sobre todos ellos. `O(n)`.
 Detalles a tener en cuenta:
 
 - los pares sobrantes de diámetros distintos no se pueden combinar
-  (prueba 11);
+  (prueba 04);
 - ocho pares de un mismo tamaño equipan dos vagones, no uno (prueba 03).
 
 ## Soluciones optimizadas

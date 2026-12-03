@@ -1,4 +1,4 @@
-# 1617. Flat Spots
+# 1617. Matching Wheel Sets by Diameter
 
 [Timus 1617](https://acm.timus.ru/problem.aspx?space=1&num=1617) · difficulty 65 · implementation
 
@@ -18,7 +18,7 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-n, then the n diameters.
+The first line contains n. Each of the next n lines contains one diameter.
 
 ## Output
 
@@ -64,7 +64,7 @@ all diameters. `O(n)`.
 
 Pitfalls:
 
-- leftover pairs of different diameters cannot be combined (test 11);
+- leftover pairs of different diameters cannot be combined (test 04);
 - eight pairs of one size equip two cars, not one (test 03).
 
 ## Optimized solutions
