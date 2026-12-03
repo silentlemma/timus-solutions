@@ -110,7 +110,7 @@
     },
     {
       "name": "27",
-      "note": "decimal leadingzero9; padded count begins at4095 and crosses1024-byte Java input boundaries"
+      "note": "bounded leading-zero decimal fields; count begins at byte 4095 and crosses the 1024-byte Java refill boundary"
     }
   ]
 }

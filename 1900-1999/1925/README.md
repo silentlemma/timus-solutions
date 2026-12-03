@@ -19,7 +19,7 @@ be individually correct. Limits: 1 second, 64 MB.
 
 ## Input
 
-n,k with 1≤n,k≤100, followed by n pairs bᵢ,gᵢ, each in 0..100.
+The first line contains n and k, with 1≤n,k≤100. Each of the next n lines contains one pair bᵢ,gᵢ; each value is in 0..100.
 
 ## Output
 

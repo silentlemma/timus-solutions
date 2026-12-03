@@ -19,7 +19,7 @@ Límites: 1 segundo, 64 MB.
 
 ## Entrada
 
-n,k con 1≤n,k≤100, seguidos de n pares bᵢ,gᵢ, cada valor entre 0 y 100.
+La primera línea contiene n y k, con 1≤n,k≤100. Cada una de las n líneas siguientes contiene un par bᵢ,gᵢ; cada valor está entre 0 y 100.
 
 ## Salida
 
