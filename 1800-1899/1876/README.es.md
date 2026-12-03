@@ -1,4 +1,4 @@
-# 1876. La mañana del ciempiés
+# 1876. Peor tiempo al procesar dos tipos de piezas
 
 [Timus 1876](https://acm.timus.ru/problem.aspx?space=1&num=1876) · dificultad 55 · math
 
@@ -6,21 +6,17 @@ Problema original de Mikhail Rubinchik, del Concurso Regional de Programación p
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `1876_parsing_optimized.rs` — #11335669, 0.046 s / 44 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
-Un ciempiés tiene 40 patas izquierdas y 40 derechas, y bajo la cama hay
-a zapatillas izquierdas y b derechas. Primero calza las patas
-izquierdas: sacar una zapatilla cuesta un segundo. Una zapatilla
-izquierda va a la siguiente pata izquierda. Una derecha cuesta un
-segundo más, para ponerla en una pata derecha descalza o, si todas las
-derechas están calzadas, para tirarla. Luego se calzan las patas
-derechas de la misma forma. ¿Cuántos segundos tarda en el peor caso?
+Hay que llenar 40 posiciones izquierdas y 40 derechas con a piezas izquierdas y b derechas disponibles, extraídas en un orden arbitrario. Se llenan primero las posiciones izquierdas y después las derechas que sigan vacías. Cada extracción cuesta un segundo. Una pieza del tipo de la fase ocupa inmediatamente la siguiente posición correspondiente libre. Una pieza del otro tipo cuesta un segundo adicional: ocupa una posición de su tipo si queda alguna libre y, en caso contrario, se descarta. El proceso termina cuando ambos grupos están completos. Halle el mayor tiempo posible.
 
 Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Una línea con enteros a y b (40≤a,b≤100), cantidades disponibles de zapatillas izquierdas y derechas.
+Una línea con enteros a y b (40≤a,b≤100), cantidades disponibles de piezas izquierdas y derechas.
 
 ## Salida
 
@@ -48,9 +44,9 @@ Salida:
 
 ## Solución
 
-Supongamos que salen k zapatillas derechas mientras se calzan las patas
+Supongamos que salen k piezas derechas mientras se calzan las posiciones
 izquierdas; la fase izquierda cuesta 40 + 2 k segundos. Si k ≥ 40, todas
-las patas derechas ya están calzadas y la fase derecha queda vacía. El
+las posiciones derechas ya están ocupadas y la fase derecha queda vacía. El
 peor caso así saca primero las b derechas: 2 b + 40 segundos. Si k < 40,
 la fase derecha puede sacar primero las a − 40 izquierdas sobrantes, a
 dos segundos cada una, y después las 40 − k derechas que faltan. El
@@ -61,14 +57,12 @@ Nuestro a=42,b=40 da max(120,123)=123. Un peor orden:39 derechas,40 izquierdas,2
 
 Trampas:
 
-- las zapatillas izquierdas sobrantes solo pueden salir en la fase
-  derecha, así que la fase izquierda no debe calzar todas las patas
-  derechas: lo peor es 39;
-- cuando todas las patas derechas están calzadas, tras la fase
+- entre los órdenes que dejan alguna posición derecha vacía tras la fase izquierda, el peor tiene k=39; compite con la rama separada k≥40;
+- cuando todas las posiciones derechas están ocupadas, tras la fase
   izquierda no pasa nada más;
 - con a = 41 y b = 40 ya gana el segundo caso: 121 frente a 120.
 
-La validación independiente usa un grafo acíclico de cantidades ya sacadas, no permutaciones factoriales de zapatillas individuales. Una arista toma izquierda o derecha por un segundo, más otro si es el lado incorrecto para la fase actual; se detiene cuando ambos grupos de 40 patas están calzados. Caminos más largos y secuencias reconstruidas cubren cada entrada, considerando todo patrón distinguible izquierda/derecha sin afirmar que se enumeró cada permutación.
+La validación independiente usa un grafo acíclico de cantidades ya sacadas, no permutaciones factoriales de piezas individuales. Una arista toma izquierda o derecha por un segundo, más otro si es el lado incorrecto para la fase actual; se detiene cuando ambos grupos de 40 posiciones están calzados. Caminos más largos y secuencias reconstruidas cubren cada entrada, considerando todo patrón distinguible izquierda/derecha sin afirmar que se enumeró cada permutación.
 
 La fórmula, dos valores acotados y salida 120..240 requieren O(1) estado aritmético. Contando I bytes, el análisis tarda O(I), como indican las tablas. Python básico guarda una línea, Python compacto lee/divide toda la entrada binaria y Rust básico conserva String y vector de dos números: O(I) de entrada. Java Scanner tiene cota segura O(I) de búfer. C++/Go usan conversión acotada, Java compacto lee System.in byte a byte y Rust compacto usa 4096 bytes de entrada y 64 de salida fijos: espacio auxiliar O(1) para los dos enteros. Ninguna solución enumera órdenes en ejecución.
 
@@ -78,7 +72,7 @@ Python compacto conserva max(2*b+40,2*a+39), pero main usa sys.stdin.buffer.read
 
 Java sustituye Scanner por análisis directo byte a byte de System.in, manteniendo fórmula y println:0.140 s/1600 KB→0.109 s/412 KB. Rust nativo llama al entorno C de la plataforma, conserva números parciales entre recargas de 4096 bytes y emite dígitos desde 64 bytes en pila. Su iterador general admite signos/EOF, pero aquí solo se dan positivos 40..100. La salida tiene hasta tres dígitos y salto. Unix reintenta Interrupted y termina escrituras parciales; Windows configura descriptores 0/1 binarios.
 
-El Accepted actual exacto Rust 11330237 es 0.031 s/48 KB, igual a la tabla. El fuente anterior 11329209 con 0.031 s/44 KB es solo histórico, no se atribuye a los bytes actuales. Rust básico conservado 11303803 es 0.046 s/232 KB. Los ocho fuentes y comentarios sustanciales no cambian.
+El envío Rust actual del código exacto es #11335669, 0.046 s / 44 KB, como indica la tabla actual. Los anteriores #11330237 (0.031 s / 48 KB) y #11329209 (0.031 s / 44 KB) son mediciones históricas de fuentes anteriores. Rust básico conservado #11303803 tiene 0.046 s / 232 KB. Esta iteración solo corrige el comentario del búfer de salida del fuente Rust enviado; conserva su algoritmo ejecutable y los demás comentarios útiles.
 
 ## Notas por lenguaje
 
@@ -86,7 +80,7 @@ Todas las versiones usan la misma fórmula constante probada; solo cambian anál
 
 Caché C++ tiene 203 actuales: tiempo 1/204 a 128 KB pasa. Go dos exactos, segundo 10413440 a 0.031 s/1048 KB da 0.046 s/1205.20 KB; base 0.031 s/1076 KB pasa ambas, no hace falta copia Go. Java 287 actuales: base tiempo 182/288 memoria 132/288 falla, compacto tiempo 19/288 a 412 KB pasa top 15% solo tiempo.
 
-Python tiene 78 CPython exactos entre 113 rivales familiares actuales. Regla ordinaria: base tiempo 27/114 falla top 10/15%, compacto tiempo 1/114 a 404 KB pasa; memoria 48/114 no cuenta bajo 1024 KB, sin meta separada de primera memoria. Rust tiene un exacto 10673886 a 0.031 s/224 KB, límite por tick 0.046 s; base 0.046 s/232 KB y compacto 0.031 s/48 KB pasan solo tiempo. Compilador/Accepted/tiempo/memoria pertenecen a cada fuente, las cohortes guardadas no se presentan como nuevo corte calendario.
+**Mediciones históricas anteriores al reenvío de comentarios.** Python tiene 78 CPython exactos entre 113 rivales familiares actuales. Regla ordinaria: base tiempo 27/114 falla top 10/15%, compacto tiempo 1/114 a 404 KB pasa; memoria 48/114 no cuenta bajo 1024 KB, sin meta separada de primera memoria. Rust tiene un exacto 10673886 a 0.031 s/224 KB, límite por tick 0.046 s; base 0.046 s/232 KB y compacto 0.031 s/48 KB pasan solo tiempo. Compilador/Accepted/tiempo/memoria pertenecen a cada fuente, las cohortes guardadas no se presentan como nuevo corte calendario.
 
 ## Soluciones
 
@@ -106,4 +100,4 @@ Python tiene 78 CPython exactos entre 113 rivales familiares actuales. Regla ord
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1876_math_optimized.java](1876_math_optimized.java) | Java 1.8 | math | O(I) | AC | 0.109 s | 412 KB | 11303781 |
 | [1876_math_optimized.py](1876_math_optimized.py) | Python 3.12 x64 | math | O(I) | AC | 0.078 s | 404 KB | 11302133 |
-| [1876_parsing_optimized.rs](1876_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(I) | AC | 0.031 s | 48 KB | 11330237 |
+| [1876_parsing_optimized.rs](1876_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(I) | AC | 0.046 s | 44 KB | 11335669 |

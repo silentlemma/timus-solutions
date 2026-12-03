@@ -2,7 +2,7 @@
 
 const LEGS: i64 = 40;
 
-// At most two bounded integers fit in the stack buffer, including signs and separators.
+// One three-digit result and its newline need at most four bytes of this stack buffer.
 fn emit(values: &[i64]) {
     let mut buffer = [0_u8; 64];
     let mut position = buffer.len();
