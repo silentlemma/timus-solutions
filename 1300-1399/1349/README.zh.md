@@ -1,10 +1,12 @@
-# 1349. 农场
+# 1349. 正整数幂的等式示例
 
 [Timus 1349](https://acm.timus.ru/problem.aspx?space=1&num=1349) · 难度 51 · math
 
 原题署名作者为 Pierre Fermat，出自 2005 年 3 月中学生锦标赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前注释修订的 Accepted。** `1349_math_optimized.py` — #11335531, 0.062 s / 620 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
 
 ## 任务
 
@@ -32,13 +34,13 @@ a、b 和 c，或 −1。
 输入：
 
 ```
-0
+2
 ```
 
 输出：
 
 ```
--1
+3 4 5
 ```
 
 ### 样例 2
@@ -46,13 +48,13 @@ a、b 和 c，或 −1。
 输入：
 
 ```
-1
+3
 ```
 
 输出：
 
 ```
-1 2 3
+-1
 ```
 
 ## 解法
@@ -73,14 +75,14 @@ a、b 和 c，或 −1。
 
 ## 优化解法
 
-`1349_math_optimized.py`. 保留完整数学分类：仅幂一、二有正整数解，最小三元组为 1,2,3 与 3,4,5；幂零及大于二无解。去除唯一十进制 token 的外空白、可选加号与前导零，直接比较字节 1、2，无需 int 或答案字典。完整写出固定答案后 os._exit(0)。I 输入字节需 O(I) 解析，数学工作恒定，无任意预制答案表。新 CPython 0.062 s/644 KB 对旧 PyPy 0.109 s/172 KB，明确内存增加，保留教学版。
+**仅修改注释并重新提交之前的历史测量。** `1349_math_optimized.py`. 保留完整数学分类：仅幂一、二有正整数解，最小三元组为 1,2,3 与 3,4,5；幂零及大于二无解。去除唯一十进制 token 的外空白、可选加号与前导零，直接比较字节 1、2，无需 int 或答案字典。完整写出固定答案后 os._exit(0)。I 输入字节需 O(I) 解析，数学工作恒定，无任意预制答案表。新 CPython 0.062 s/644 KB 对旧 PyPy 0.109 s/172 KB，明确内存增加，保留教学版。
 
-Python #11327873 `0.062 s / 644 KB` 按统一的仅时间标准以 5/130 通过；
+**仅修改注释并重新提交之前的历史测量。** Python #11327873 `0.062 s / 644 KB` 按统一的仅时间标准以 5/130 通过；
 低于 1024 KB，不要求内存名次 98/130。没有单独第一名目标或 Python 星号。
 此前 PyPy #11325067 `0.109 s / 172 KB` 是另一历史测量对，并非当前 CPython
 源码的指标。教学实现保留。
 
-- `1349_math_optimized.py`: 0.062 s / 644 KB; 保留教学基础版 `1349_math.py`: 0.093 s / 336 KB.
+**仅修改注释并重新提交之前的历史测量。** - `1349_math_optimized.py`: 0.062 s / 644 KB; 保留教学基础版 `1349_math.py`: 0.093 s / 336 KB.
 
 优化解法输出同样的三种答案。Java 用 `System.in.read` 手工解析指数，而不是
 `Scanner`：0.062 s，而不是 0.125 s；316 KB，而不是 1612 KB。Rust 用 `write_all`
@@ -120,4 +122,4 @@ Python #11327873 `0.062 s / 644 KB` 按统一的仅时间标准以 5/130 通过�
 |----|----|----|-----|------|----|----|------|
 | [1349_math_optimized.java](1349_math_optimized.java) | Java 1.8 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 316 KB | 11303601 |
 | [1349_math_optimized.rs](1349_math_optimized.rs) | Rust 1.75 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.031 s | 212 KB | 11303602 |
-| [1349_math_optimized.py](1349_math_optimized.py) | Python 3.12 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 644 KB | 11327873 |
+| [1349_math_optimized.py](1349_math_optimized.py) | Python 3.12 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 620 KB | 11335531 |

@@ -53,7 +53,7 @@
 | 1346 | [Intervals of Monotonicity](1346/) | greedy | C++, Go, Python, Java, Rust |
 | 1347 | [Blog](1347/) | parsing | C++, Go, Python, Java, Rust |
 | 1348 | [Goat in the Garden 2](1348/) | geometry | C++, Go, Python, Java, Rust |
-| 1349 | [Farm](1349/) | math | C++, Go, Python, Java, Rust |
+| 1349 | [Positive Power Witnesses](1349/) | math | C++, Go, Python, Java, Rust |
 | 1350 | [Canteen](1350/) | implementation | C++, Go, Python, Java, Rust |
 | 1351 | [Good Gnusmas – Dead Gnusmas](1351/) | geometry | C++, Go, Python, Java, Rust |
 | 1352 | [Mersenne Primes](1352/) | number_theory | C++, Go, Python, Java, Rust |

@@ -1,10 +1,12 @@
-# 1349. Granja
+# 1349. Ejemplos de potencias positivas
 
 [Timus 1349](https://acm.timus.ru/problem.aspx?space=1&num=1349) · dificultad 51 · math
 
 Problema original atribuido a Pierre Fermat, del Campeonato Escolar, marzo de 2005.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted de la revisión actual de comentarios.** `1349_math_optimized.py` — #11335531, 0.062 s / 620 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
 
 ## Tarea
 
@@ -33,13 +35,13 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-0
+2
 ```
 
 Salida:
 
 ```
--1
+3 4 5
 ```
 
 ### Ejemplo 2
@@ -47,13 +49,13 @@ Salida:
 Entrada:
 
 ```
-1
+3
 ```
 
 Salida:
 
 ```
-1 2 3
+-1
 ```
 
 ## Solución
@@ -81,14 +83,14 @@ mismas respuestas.
 
 ## Soluciones optimizadas
 
-`1349_math_optimized.py`. Conserva casos completos: solo potencias uno/dos admiten testigos positivos mínimos 1,2,3 y 3,4,5; cero y mayores que dos no tienen solución. Normaliza token decimal quitando blancos exteriores, signo más opcional y ceros iniciales; compara bytes 1/2 sin int ni diccionario. Escribe respuesta completa antes de os._exit(0). O(I) análisis de I bytes, trabajo matemático constante, sin tabla arbitraria. CPython nuevo 0.062 s/644 KB frente a PyPy viejo 0.109 s/172 KB: memoria mayor explícita, base intacta.
+**Mediciones históricas anteriores al reenvío de comentarios.** `1349_math_optimized.py`. Conserva casos completos: solo potencias uno/dos admiten testigos positivos mínimos 1,2,3 y 3,4,5; cero y mayores que dos no tienen solución. Normaliza token decimal quitando blancos exteriores, signo más opcional y ceros iniciales; compara bytes 1/2 sin int ni diccionario. Escribe respuesta completa antes de os._exit(0). O(I) análisis de I bytes, trabajo matemático constante, sin tabla arbitraria. CPython nuevo 0.062 s/644 KB frente a PyPy viejo 0.109 s/172 KB: memoria mayor explícita, base intacta.
 
-Python #11327873 `0.062 s / 644 KB` cumple sólo por tiempo, 5/130;
+**Mediciones históricas anteriores al reenvío de comentarios.** Python #11327873 `0.062 s / 644 KB` cumple sólo por tiempo, 5/130;
 bajo 1024 KB no cuenta memoria 98/130. No hay primer puesto separado
 ni asterisco Python. PyPy anterior #11325067 `0.109 s / 172 KB` es
 otro par histórico, no las medidas del CPython actual. Se conservan bases.
 
-- `1349_math_optimized.py`: 0.062 s / 644 KB; base didáctica conservada `1349_math.py`: 0.093 s / 336 KB.
+**Mediciones históricas anteriores al reenvío de comentarios.** - `1349_math_optimized.py`: 0.062 s / 644 KB; base didáctica conservada `1349_math.py`: 0.093 s / 336 KB.
 
 Las soluciones optimizadas imprimen las mismas tres respuestas. Java
 analiza el exponente a mano con `System.in.read` en lugar de `Scanner`:
@@ -111,9 +113,10 @@ la entrada canónica acotada y salida fija reducen todo a constantes.
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): excluir
 rivales bajo 0.015 s, sin primer puesto separado ni admisión por
 mejora del 30%. Java rápido cumple con tiempo 1/267. Go tiene dos
-rivales exactos, segunda referencia 0.031 s / 1154.60 KB; sus
+rivales exactos; la segunda referencia mide 0.015 s / 1004 KB y
+los límites son 0.031 s / 1154.60 KB; sus
 1064 KB requieren ambas métricas. Rust tiene tres rivales exactos,
-tercera referencia temporal 0.062 s; ambas versiones cumplen sólo
+la tercera referencia mide 0.046 s y el límite temporal es 0.062 s; ambas versiones cumplen sólo
 por tiempo. Se conservan pares históricos y fuentes sencillas útiles.
 
 ## Soluciones
@@ -134,4 +137,4 @@ por tiempo. Se conservan pares históricos y fuentes sencillas útiles.
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1349_math_optimized.java](1349_math_optimized.java) | Java 1.8 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 316 KB | 11303601 |
 | [1349_math_optimized.rs](1349_math_optimized.rs) | Rust 1.75 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.031 s | 212 KB | 11303602 |
-| [1349_math_optimized.py](1349_math_optimized.py) | Python 3.12 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 644 KB | 11327873 |
+| [1349_math_optimized.py](1349_math_optimized.py) | Python 3.12 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 620 KB | 11335531 |

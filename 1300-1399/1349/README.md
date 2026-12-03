@@ -1,10 +1,12 @@
-# 1349. Farm
+# 1349. Positive Power Witnesses
 
 [Timus 1349](https://acm.timus.ru/problem.aspx?space=1&num=1349) · difficulty 51 · math
 
 Original problem credited to Pierre Fermat, from the School Championship, March 2005.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current comment-revision Accepted.** `1349_math_optimized.py` — #11335531, 0.062 s / 620 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
 
 ## Task
 
@@ -33,13 +35,13 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-0
+2
 ```
 
 Output:
 
 ```
--1
+3 4 5
 ```
 
 ### Example 2
@@ -47,13 +49,13 @@ Output:
 Input:
 
 ```
-1
+3
 ```
 
 Output:
 
 ```
-1 2 3
+-1
 ```
 
 ## Solution
@@ -79,15 +81,15 @@ answers.
 
 ## Optimized solutions
 
-`1349_math_optimized.py`. Keep the complete mathematical cases: positive witnesses exist only for powers one and two, with smallest triples 1,2,3 and 3,4,5; power zero and powers above two have no solution. Normalize the sole decimal token by stripping surrounding whitespace, an optional plus and leading zeros, then compare bytes with 1 and 2 instead of constructing an int or answer dictionary. Write the complete fixed answer before os._exit(0). Parsing costs O(I) for I input bytes, mathematical work is constant; no precomputed table of arbitrary answers. The new CPython time is 0.062 s with 644 KB, versus old PyPy 0.109 s/172 KB; the memory increase is explicit and the teaching version remains.
+**Historical measurements before the comment-only resubmission.** `1349_math_optimized.py`. Keep the complete mathematical cases: positive witnesses exist only for powers one and two, with smallest triples 1,2,3 and 3,4,5; power zero and powers above two have no solution. Normalize the sole decimal token by stripping surrounding whitespace, an optional plus and leading zeros, then compare bytes with 1 and 2 instead of constructing an int or answer dictionary. Write the complete fixed answer before os._exit(0). Parsing costs O(I) for I input bytes, mathematical work is constant; no precomputed table of arbitrary answers. The new CPython time is 0.062 s with 644 KB, versus old PyPy 0.109 s/172 KB; the memory increase is explicit and the teaching version remains.
 
-Python #11327873 `0.062 s / 644 KB` passes the shared time-only
+**Historical measurements before the comment-only resubmission.** Python #11327873 `0.062 s / 644 KB` passes the shared time-only
 criterion at rank 5/130; memory rank 98/130 is not required below
 1024 KB. There is no separate first-place target or Python asterisk.
 The earlier PyPy #11325067 `0.109 s / 172 KB` is a distinct historical
 pair, not this CPython source's measurements. Teaching sources remain.
 
-- `1349_math_optimized.py`: 0.062 s / 644 KB; retained teaching base `1349_math.py`: 0.093 s / 336 KB.
+**Historical measurements before the comment-only resubmission.** - `1349_math_optimized.py`: 0.062 s / 644 KB; retained teaching base `1349_math.py`: 0.093 s / 336 KB.
 
 The optimized solutions print the same three answers. Java parses the
 exponent by hand with `System.in.read` instead of `Scanner`: 0.062 s
@@ -134,4 +136,4 @@ measurements and meaningful simple versions remain unchanged.
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1349_math_optimized.java](1349_math_optimized.java) | Java 1.8 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 316 KB | 11303601 |
 | [1349_math_optimized.rs](1349_math_optimized.rs) | Rust 1.75 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.031 s | 212 KB | 11303602 |
-| [1349_math_optimized.py](1349_math_optimized.py) | Python 3.12 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 644 KB | 11327873 |
+| [1349_math_optimized.py](1349_math_optimized.py) | Python 3.12 x64 | math | O(I) input; O(1) mathematical cases | AC | 0.062 s | 620 KB | 11335531 |
