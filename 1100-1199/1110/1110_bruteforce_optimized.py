@@ -10,4 +10,5 @@ def main():
 
 
 main()
+# main flushes stdout before bypassing normal interpreter shutdown.
 os._exit(0)

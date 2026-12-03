@@ -1,6 +1,6 @@
 public class Main {
-    // the three numbers are parsed by hand from System.in: a Scanner alone costs
-    // more than a megabyte
+    // Parse the three decimal integers directly from System.in without Scanner.
+    // Recorded memory figures compare complete submissions, not Scanner alone.
     private static int nextInt() throws java.io.IOException {
         int ch;
         do {

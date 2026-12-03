@@ -6,6 +6,8 @@ Problema original de la Olimpiada Nacional Búlgara de Informática, primer día
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `1110_bruteforce_optimized.java` — #11335478, 0.078 s / 324 KB; `1110_bruteforce_optimized.py` — #11335534, 0.062 s / 624 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
 Dados `N`, `M` e `Y` (`0 < N < 999`, `1 < M < 999`, `0 < Y < 999`), halla
@@ -36,13 +38,13 @@ importan.
 Entrada:
 
 ```
-2 6 4
+2 10 9
 ```
 
 Salida:
 
 ```
-2 4
+3 7
 ```
 
 ## Solución
@@ -84,9 +86,9 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 
 `1110_bruteforce_optimized.java`. Java conserva la búsqueda exhaustiva de raíces modulares por cuadrados sucesivos, pero empareja x con M-x: sus potencias son iguales si N es par y opuestas módulo M si es impar. Una exponenciación comprueba ambos residuos; trata el cero aparte y Y>=M no tiene raíces. Un arreglo booleano marca las raíces y un búfer de bytes acotado las emite en orden creciente, o -1. Con M<999 cada raíz usa como máximo tres cifras, así que bastan 4*M bytes de respuesta. Tiempo O(M log N), espacio auxiliar O(M). Conserva el análisis directo de enteros; no introduce tablas de respuestas ni otro método teórico de raíces.
 
-Accepted exacto Java 1.8 #11327344: 0.078 s / 304 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/228, memoria 1/228. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Cumple el criterio temporal aplicable; no existe meta separada del lenguaje y la fila sigue sin asterisco. El registro optimizado documentado antes #11303558 era 0.109 s / 412 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+**Mediciones históricas anteriores al reenvío de comentarios.** Accepted exacto Java 1.8 #11327344: 0.078 s / 304 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/228, memoria 1/228. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Cumple el criterio temporal aplicable; no existe meta separada del lenguaje y la fila sigue sin asterisco. El registro optimizado documentado antes #11303558 era 0.109 s / 412 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
-- `1110_bruteforce_optimized.java`: 0.078 s / 304 KB; base didáctica conservada `1110_bruteforce.java`: 0.109 s / 1568 KB.
+**Mediciones históricas anteriores al reenvío de comentarios.** - `1110_bruteforce_optimized.java`: 0.078 s / 304 KB; base didáctica conservada `1110_bruteforce.java`: 0.109 s / 1568 KB.
 
 `1110_bruteforce_optimized.py`. Ambas versiones Python ya usan pow
 de tres argumentos y una respuesta unida. La optimizada guarda cadenas
@@ -95,9 +97,9 @@ stdin.buffer, escribe sin salto final, vacía explícitamente y llama
 a os._exit(0). Conserva los tests de raíces, orden creciente y -1 si
 no hay ninguna. Cambia salida/finalización, no la enumeración modular.
 
-Accepted exacto CPython 3.12 #11327010: 0.062 s / 656 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 4/147, memoria 118/147. Por debajo de 1024 KB, admisión estricta solo por tiempo.
+**Mediciones históricas anteriores al reenvío de comentarios.** Accepted exacto CPython 3.12 #11327010: 0.062 s / 656 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 4/147, memoria 118/147. Por debajo de 1024 KB, admisión estricta solo por tiempo.
 
-- `1110_bruteforce_optimized.py`: 0.062 s / 656 KB; base didáctica conservada `1110_bruteforce.py` (Python 3.12 x64): 0.078 s / 352 KB; cambio de tiempo -20.5%; cambio de memoria +86.4%.
+**Mediciones históricas anteriores al reenvío de comentarios.** - `1110_bruteforce_optimized.py`: 0.062 s / 656 KB; base didáctica conservada `1110_bruteforce.py` (Python 3.12 x64): 0.078 s / 352 KB; cambio de tiempo -20.5%; cambio de memoria +86.4%.
 
 La solución optimizada en C++ imprime cada raíz en cuanto la encuentra en
 lugar de juntar las raíces en un vector: 128 KB en lugar de 196 KB, con
@@ -136,6 +138,6 @@ conversiones intactas de 64 bits y capacidad inicial de 64 bytes. Se conservan a
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1110_bruteforce_optimized.cpp](1110_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(M log N) | AC | 0.015 s | 128 KB | 11303557 |
-| [1110_bruteforce_optimized.java](1110_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(M log N) time; O(M) auxiliary space | AC | 0.078 s | 304 KB | 11327344 |
-| [1110_bruteforce_optimized.py](1110_bruteforce_optimized.py) | Python 3.12 x64 | bruteforce | O(M log N) | AC | 0.062 s | 656 KB | 11327010 |
+| [1110_bruteforce_optimized.java](1110_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(M log N) time; O(M) auxiliary space | AC | 0.078 s | 324 KB | 11335478 |
+| [1110_bruteforce_optimized.py](1110_bruteforce_optimized.py) | Python 3.12 x64 | bruteforce | O(M log N) | AC | 0.062 s | 624 KB | 11335534 |
 | [1110_bruteforce_optimized.go](1110_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(M log N) | AC | 0.031 s | 1020 KB | 11330989 |

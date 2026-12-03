@@ -6,6 +6,8 @@ Original problem from the Bulgarian National Olympiad in Informatics, Day 1.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current comment-revision Accepted.** `1110_bruteforce_optimized.java` — #11335478, 0.078 s / 324 KB; `1110_bruteforce_optimized.py` — #11335534, 0.062 s / 624 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
+
 ## Task
 
 Given `N`, `M` and `Y` (`0 < N < 999`, `1 < M < 999`, `0 < Y < 999`),
@@ -35,13 +37,13 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-2 6 4
+2 10 9
 ```
 
 Output:
 
 ```
-2 4
+3 7
 ```
 
 ## Solution
@@ -82,9 +84,9 @@ multiplications for every `X`.
 
 `1110_bruteforce_optimized.java`. Java keeps exhaustive modular root search with repeated squaring, but pairs x with M-x: their Nth powers are equal for even N and opposite modulo M for odd N. One exponentiation therefore checks both residues; zero is handled separately, and Y>=M has no roots. A boolean array records the roots, then a bounded raw byte buffer emits them in increasing order, or -1. Since M<999, each root has at most three decimal digits and a 4*M byte answer buffer suffices. Time O(M log N), auxiliary space O(M). The direct integer parser remains; no answer table or new number-theoretic solver is introduced.
 
-Exact-source Java 1.8 Accepted #11327344: 0.078 s / 304 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/228, memory 1/228. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The applicable time criterion passes; no separate language target exists, and the row is unstarred. The previously documented optimized run #11303558 was 0.109 s / 412 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+**Historical measurements before the comment-only resubmission.** Exact-source Java 1.8 Accepted #11327344: 0.078 s / 304 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/228, memory 1/228. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The applicable time criterion passes; no separate language target exists, and the row is unstarred. The previously documented optimized run #11303558 was 0.109 s / 412 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
-- `1110_bruteforce_optimized.java`: 0.078 s / 304 KB; retained teaching base `1110_bruteforce.java`: 0.109 s / 1568 KB.
+**Historical measurements before the comment-only resubmission.** - `1110_bruteforce_optimized.java`: 0.078 s / 304 KB; retained teaching base `1110_bruteforce.java`: 0.109 s / 1568 KB.
 
 `1110_bruteforce_optimized.py`. Both Python sources already use
 three-argument pow and one joined answer. The optimized source stores
@@ -94,9 +96,9 @@ flushes and calls os._exit(0). Root tests and ascending order are
 unchanged; an empty list still emits -1. This changes output/runtime
 handling, not the exhaustive modular algorithm.
 
-Exact-source CPython 3.12 Accepted #11327010: 0.062 s / 656 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 4/147, memory rank 118/147. Below 1024 KB, strict admission uses time only.
+**Historical measurements before the comment-only resubmission.** Exact-source CPython 3.12 Accepted #11327010: 0.062 s / 656 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 4/147, memory rank 118/147. Below 1024 KB, strict admission uses time only.
 
-- `1110_bruteforce_optimized.py`: 0.062 s / 656 KB; retained teaching base `1110_bruteforce.py` (Python 3.12 x64): 0.078 s / 352 KB; time change -20.5%; memory change +86.4%.
+**Historical measurements before the comment-only resubmission.** - `1110_bruteforce_optimized.py`: 0.062 s / 656 KB; retained teaching base `1110_bruteforce.py` (Python 3.12 x64): 0.078 s / 352 KB; time change -20.5%; memory change +86.4%.
 
 The optimized C++ solution prints every root as soon as it is found
 instead of collecting the roots in a vector: 128 KB instead of 196 KB,
@@ -137,6 +139,6 @@ The source revisions discussed above have now received their own Accepted result
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1110_bruteforce_optimized.cpp](1110_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(M log N) | AC | 0.015 s | 128 KB | 11303557 |
-| [1110_bruteforce_optimized.java](1110_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(M log N) time; O(M) auxiliary space | AC | 0.078 s | 304 KB | 11327344 |
-| [1110_bruteforce_optimized.py](1110_bruteforce_optimized.py) | Python 3.12 x64 | bruteforce | O(M log N) | AC | 0.062 s | 656 KB | 11327010 |
+| [1110_bruteforce_optimized.java](1110_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(M log N) time; O(M) auxiliary space | AC | 0.078 s | 324 KB | 11335478 |
+| [1110_bruteforce_optimized.py](1110_bruteforce_optimized.py) | Python 3.12 x64 | bruteforce | O(M log N) | AC | 0.062 s | 624 KB | 11335534 |
 | [1110_bruteforce_optimized.go](1110_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(M log N) | AC | 0.031 s | 1020 KB | 11330989 |
