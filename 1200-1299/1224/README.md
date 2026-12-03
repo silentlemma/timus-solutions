@@ -6,6 +6,8 @@ Original problem from the Central Russia regional quarterfinal of the ACM ICPC 2
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current comment-revision Accepted.** `1224_math_optimized.java` — #11335681, 0.093 s / 380 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
+
 ## Task
 
 A robot starts at the top left cell of a field of `N` rows and `M`
@@ -71,7 +73,7 @@ The formula was checked by simulating the robot on every field up to
 
 The current exact-source CPython 3.12 receipt for `1224_math_optimized.py` is #11327019 at 0.062 s / 660 KB. Saved 2026-11-20 ranks are time 3/296, memory 291/296. It passes on time alone below 1024 KB, without a separate language target or asterisk. Current simple Python #11330226 is 0.078 s / 352 KB: the selected optimized run records less time and more memory. Earlier PyPy 3.10 #11324840 at 0.125 s / 196 KB is a distinct historical pair; do not combine its memory with the CPython time or present it as the current selected receipt.
 
-The optimized Java solution reads the input in 1 KB blocks and parses
+**Historical measurements before the comment-only resubmission.** The optimized Java solution reads the input in 1 KB blocks and parses
 the two numbers by hand instead of using `Scanner`: 348 KB instead of
 1564 KB, with the same time.
 
@@ -103,6 +105,6 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md) with cached exact-sou
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1224_math_optimized.java](1224_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 348 KB | 11303726 |
+| [1224_math_optimized.java](1224_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 380 KB | 11335681 |
 | [1224_math_optimized.py](1224_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 660 KB | 11327019 |
 | [1224_math_optimized.rs](1224_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 56 KB | 11324853 |

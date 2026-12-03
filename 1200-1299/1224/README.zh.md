@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前注释修订的 Accepted。** `1224_math_optimized.java` — #11335681, 0.093 s / 380 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
+
 ## 任务
 
 机器人从 `N` 行 `M` 列（都不超过 `2³¹ − 1`）区域的左上格出发，向右前进，沿着向
@@ -66,7 +68,7 @@
 
 当前`1224_math_optimized.py`的精确CPython3.12凭据为#11327019，0.062 s / 660 KB。保存的2026-11-20名次时间3/296、内存291/296。低于1024 KB只看时间达标，无独立语言目标或星号。当前基础Python #11330226为0.078 s / 352 KB，因此所选优化记录时间更少、内存更多。较早PyPy3.10 #11324840的0.125 s / 196 KB是独立历史对，不能把其内存拼到CPython时间，也不能称为当前所选凭据。
 
-优化的 Java 解法按 1 KB 分块读入并手工解析两个数，而不是使用 `Scanner`：348 KB，
+**仅修改注释并重新提交之前的历史测量。** 优化的 Java 解法按 1 KB 分块读入并手工解析两个数，而不是使用 `Scanner`：348 KB，
 而不是 1564 KB，时间不变。
 
 `1224_math_optimized.py`保留相同螺旋转弯公式、有界整数算术和字节token输入，在os._exit(0)前刷新stdout，没有新螺旋算法或可移植的退出加速保证。历史PyPy相对旧基础版记录内存更低，当前所选CPython反而高于当前基础版。两份Python读取完整两尺寸输入为字节/token，I字节输入空间O(I)，与算术状态O(1)分开计算。
@@ -97,6 +99,6 @@
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1224_math_optimized.java](1224_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 348 KB | 11303726 |
+| [1224_math_optimized.java](1224_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 380 KB | 11335681 |
 | [1224_math_optimized.py](1224_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 660 KB | 11327019 |
 | [1224_math_optimized.rs](1224_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 56 KB | 11324853 |

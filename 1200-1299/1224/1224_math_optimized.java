@@ -24,7 +24,7 @@ public class Main {
         } while (ch <= ' ' && ch >= 0);
         int value = 0;
         while (ch >= '0' && ch <= '9') {
-            value = value * 10 + ch - '0';
+            value = value * 10 + (ch - '0');
             ch = read();
         }
         return value;
