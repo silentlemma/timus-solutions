@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前注释修订的 Accepted。** `2111_math_optimized.java` — #11335735, 0.109 s / 368 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
+
 ## 任务
 
 n个城市各有且仅有一条通往首都的道路，长dᵢ公里；没有其他道路。城市i恰需dᵢ吨。卡车在首都一次装完所有货物，随后可按任意顺序访问城市、每次交付一部分，但只能沿路行驶。运m吨走l公里费用m·l。求完成全部交付的最低总税额。限制1秒、256MB。
@@ -49,15 +51,15 @@ n个城市各有且仅有一条通往首都的道路，长dᵢ公里；没有其
 
 ## 优化解法
 
-所有版本公式相同，优化改变解析／存储。当前成对Accepted：C++0.015s/104KB对基础0.078s/140KB；Python0.093s/916KB对0.093s/7368KB；Rust0.031s/216KB对0.046s/2140KB；Java0.125s/388KB (#11302204)对0.156s/488KB (#11303535)；Go0.046s/996KB (#11328908)对0.062s/2776KB (#11294777)。这是各次实测，不保证每次同样提速。基础版本及有意义注释保留。
+**仅修改注释并重新提交之前的历史测量。** 所有版本公式相同，优化改变解析／存储。本次注释修订重提之前的成对 Accepted：C++0.015s/104KB对基础0.078s/140KB；Python0.093s/916KB对0.093s/7368KB；Rust0.031s/216KB对0.046s/2140KB；Java0.125s/388KB (#11302204)对0.156s/488KB (#11303535)；Go0.046s/996KB (#11328908)对0.062s/2776KB (#11294777)。这是各次实测，不保证每次同样提速。基础版本及有意义注释保留。
 
-统一[排名标准](../../RATING_CRITERIA.md)：普通top10或top15%，同值同名次、百分比向上取整；精确编译器1–10外部对手改用第1／2／3参考、15%且至少一刻度，替代排名。我方内存<1024KB免比内存，否则两项；选群体前排除自己及外部低于0.015s记录，仅我方更小值抬至下限。无另行第一名、改善30%或ID／日期条件。所有优化内存<1024KB，均按时间通过：C++1/226、Java8/140、Python2/139；Go精确4对手，第3名#9163554为0.078s/2368KB，时间上限0.093s；Rust精确1对手#11187852为0.031s/2484KB，时间上限0.046s。基础Python两项2/139通过；基础Rust0.046s/2140KB满足0.046s与2856.60KB。基础Go时间通过、2776KB超过2723.20KB；基础C++100/226与Java25/140时间失败，仍供教学。不需定性批准。
+统一[排名标准](../../RATING_CRITERIA.md)：普通top10或top15%，同值同名次、百分比向上取整；精确编译器1–10外部对手改用第1／2／3参考、15%且至少一刻度，替代排名。我方内存<1024KB免比内存，否则两项；选群体前排除自己及外部低于0.015s记录，仅我方更小值抬至下限。无另行第一名、改善30%或ID／日期条件。所有优化内存<1024KB，均按时间通过：C++1/226、Java1/140、Python2/139；Go精确4对手，第3名#9163554为0.078s/2368KB，时间上限0.093s；Rust精确1对手#11187852为0.031s/2484KB，时间上限0.046s。基础Python两项2/139通过；基础Rust0.046s/2140KB满足0.046s与2856.60KB。基础Go时间通过、2776KB超过2723.20KB；基础C++100/226与Java25/140时间失败，仍供教学。不需定性批准。
 
 ## 各语言说明
 
 C++用long long，Go／Rust用int64/i64，Java用long，Python用精确整数。基础Java StreamTokenizer仅将n≤100000和dᵢ≤10000暂存double，均精确；先转long再求和／乘方，不用浮点计算费用。
 
-优化C++的fread块8192字节，Java System.in块4096，Go在有界bufio上补充8192字节，词元内联128字节、复用输出容量64字节。Rust经stdin().lock().fill_buf()/consume()解析而不存全输入。数字跨补充边界仍连续，EOF可结束末词元。基础Go bufio/Fscan与Java缓冲词法器也流式，基础Rust／Python存全输入。
+优化C++的fread块8192字节，Java System.in块4096，Go在有界bufio上补充8192字节，词元内联128字节、复用输出容量64字节。Rust经stdin().lock().fill_buf()/consume()解析而不存全输入。四个读取器均处理跨缓冲区的词元及 EOF 处的最后一个词元。Go 在转换前保留词元字节；C++、Java 和 Rust 保留部分计算的数值。基础Go bufio/Fscan与Java缓冲词法器也流式，基础Rust／Python存全输入。
 
 优化Python读16384字节块，仅留当前块词元与未完词元。一般空间O(B+K)，B=16384、K为最长数字词元；本题通常表示K≤6，故有界O(1)。残词元先拼下一块再split，EOF只产一次。无每城输出列表。最大答案19位加换行。C++／Go／Java／优化Rust读n个距离；基础Python／Rust及优化Python求数量后所有词元之和，在恰好n个距离的合法输入下等价。
 
@@ -80,5 +82,5 @@ C++用long long，Go／Rust用int64/i64，Java用long，Python用精确整数。
 | [2111_math_optimized.cpp](2111_math_optimized.cpp) | G++ 13.2 x64 | math | O(I+n) | AC | 0.015 s | 104 KB | 11303673 |
 | [2111_math_optimized.py](2111_math_optimized.py) | Python 3.12 x64 | math | O(I+n) | AC | 0.093 s | 916 KB | 11303800 |
 | [2111_math_optimized.rs](2111_math_optimized.rs) | Rust 1.75 x64 | math | O(I+n) | AC | 0.031 s | 216 KB | 11303801 |
-| [2111_math_optimized.java](2111_math_optimized.java) | Java 1.8 | math | O(I+n) | AC | 0.125 s | 388 KB | 11302204 |
+| [2111_math_optimized.java](2111_math_optimized.java) | Java 1.8 | math | O(I+n) | AC | 0.109 s | 368 KB | 11335735 |
 | [2111_math_parsing_implementation_optimized.go](2111_math_parsing_implementation_optimized.go) | Go 1.14 x64 | math, parsing, implementation | O(I+n) | AC | 0.046 s | 996 KB | 11328908 |

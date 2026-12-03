@@ -4,6 +4,7 @@ public class Main {
     private static int position;
     private static int length;
 
+    // Parse digits across 4096-byte refills to avoid StreamTokenizer overhead.
     private static int readByte() throws java.io.IOException {
         if (position == length) {
             length = System.in.read(input);
