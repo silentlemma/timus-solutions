@@ -1,10 +1,12 @@
-# 1723. 桑德罗之书
+# 1723. 出现次数最多的子串
 
 [Timus 1723](https://acm.timus.ru/problem.aspx?space=1&num=1723) · 难度 62 · strings
 
 原题作者 Ivan Burmistrov（由 Olga Soboleva 准备），出自 2009 年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前注释修订的 Accepted。** `1723_strings_optimized.py` — #11335678, 0.078 s / 372 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
 
 ## 任务
 
@@ -50,7 +52,7 @@ n≤50 为词长，A=26 固定字母表，I 为物理输入。教学计数时间
 
 C++ 用 getchar() 边读边计，不存词：O(I+A) 时间、O(A) 辅助空间，另固定标准 I/O 缓冲。Java 同样用 System.in.read() 在线维护最大并输出两字节；26 个有符号 byte 计数安全，每项≤50<128。O(I+A) 时间、O(A) 空间，无 Scanner、存词或 toCharArray()。Python 保留 strip 后输入字节，对 26 字母各做 word.count：O(I+An) 时间，含 read/strip 的峰值 O(I+n+A)，紧凑输入和固定 A 时 O(n)。用 C 字节扫描代替 Counter 分配，不是流式常数空间。max 选字母序首个最大，其他版本可选不同并列答案。
 
-成对 Accepted 不变：C++#11303504（0.015 s /352 KB）对 #11303635（0.015 s /84 KB），节省 268 KB、时间相同；Java 基础 #11303505（0.125 s /1556 KB）对精确快版 #11327830（0.109 s /308 KB），节省 1248 KB；Python#11289349（0.078 s /404 KB）对 #11302183（0.078 s /392 KB），节省 12 KB、时间相同。Java 差一刻度不足以单独证明算法加速。早期 Java#11303774（0.14 s /348 KB）是独立历史指标对，非当前快版测量。保留全部有实质区别的教学文件。
+**仅修改注释并重新提交之前的历史测量。** 成对 Accepted 不变：C++#11303504（0.015 s /352 KB）对 #11303635（0.015 s /84 KB），节省 268 KB、时间相同；Java 基础 #11303505（0.125 s /1556 KB）对精确快版 #11327830（0.109 s /308 KB），节省 1248 KB；Python#11289349（0.078 s /404 KB）对 #11302183（0.078 s /392 KB），节省 12 KB、时间相同。Java 差一刻度不足以单独证明算法加速。早期 Java#11303774（0.14 s /348 KB）是独立历史指标对，非当前快版测量。保留全部有实质区别的教学文件。
 
 ## 语言说明
 
@@ -76,4 +78,4 @@ C++/Go 普通词输入，Java 基础用 Scanner 和临时字符数组；Python �
 |----|----|----|-----|------|----|----|------|
 | [1723_strings_optimized.cpp](1723_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.015 s | 84 KB | 11303635 |
 | [1723_strings_optimized.java](1723_strings_optimized.java) | Java 1.8 | strings | O(N) time; 26 byte counters | AC | 0.109 s | 308 KB | 11327830 |
-| [1723_strings_optimized.py](1723_strings_optimized.py) | Python 3.12 x64 | strings | O(n) | AC | 0.078 s | 392 KB | 11302183 |
+| [1723_strings_optimized.py](1723_strings_optimized.py) | Python 3.12 x64 | strings | O(n) | AC | 0.078 s | 372 KB | 11335678 |

@@ -1,10 +1,12 @@
-# 1723. El libro de Sandro
+# 1723. Subcadena más frecuente
 
 [Timus 1723](https://acm.timus.ru/problem.aspx?space=1&num=1723) · dificultad 62 · strings
 
 Problema original de Ivan Burmistrov (preparado por Olga Soboleva), del Concurso Regional de Programación por Equipos de los Urales 2009.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted de la revisión actual de comentarios.** `1723_strings_optimized.py` — #11335678, 0.078 s / 372 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
 
 ## Tarea
 
@@ -52,7 +54,7 @@ n≤50 longitud, A=26 alfabeto fijo, I entrada física. Conteos didácticos O(n+
 
 C++ cuenta durante getchar(), sin guardar palabra: O(I+A) tiempo y O(A) auxiliar, más búferes estándar fijos. Java usa System.in.read(), máximo online y salida de dos bytes. Sus 26 contadores byte con signo son seguros: cada uno≤50<128; O(I+A) tiempo/O(A) espacio, sin Scanner, palabra ni toCharArray(). Python retiene bytes tras strip y hace word.count para las 26 letras: O(I+An) tiempo, pico O(I+n+A) por read/strip; O(n) con entrada compacta y A constante. Sustituye asignaciones Counter por recorridos de bytes en C, sin ser streaming de espacio constante. max elige primer máximo alfabético; otras versiones pueden elegir otro empate.
 
-Pares Accepted intactos: C++#11303504 (0.015 s /352 KB) frente a #11303635 (0.015 s /84 KB), 268 KB menos y mismo tiempo; Java base #11303505 (0.125 s /1556 KB) frente a optimizado exacto #11327830 (0.109 s /308 KB), 1248 KB menos; Python#11289349 (0.078 s /404 KB) frente a #11302183 (0.078 s /392 KB), 12 KB menos y empate temporal. Un tick Java no demuestra por sí solo aceleración algorítmica. Anterior Java#11303774 (0.14 s /348 KB) es par histórico distinto, no medición del rápido actual. Todas las bases con diferencias reales permanecen.
+**Mediciones históricas anteriores al reenvío de comentarios.** Pares Accepted intactos: C++#11303504 (0.015 s /352 KB) frente a #11303635 (0.015 s /84 KB), 268 KB menos y mismo tiempo; Java base #11303505 (0.125 s /1556 KB) frente a optimizado exacto #11327830 (0.109 s /308 KB), 1248 KB menos; Python#11289349 (0.078 s /404 KB) frente a #11302183 (0.078 s /392 KB), 12 KB menos y empate temporal. Un tick Java no demuestra por sí solo aceleración algorítmica. Anterior Java#11303774 (0.14 s /348 KB) es par histórico distinto, no medición del rápido actual. Todas las bases con diferencias reales permanecen.
 
 ## Notas de los lenguajes
 
@@ -78,4 +80,4 @@ Rigen [criterios comunes](../../RATING_CRITERIA.md), sin meta separada de primer
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1723_strings_optimized.cpp](1723_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.015 s | 84 KB | 11303635 |
 | [1723_strings_optimized.java](1723_strings_optimized.java) | Java 1.8 | strings | O(N) time; 26 byte counters | AC | 0.109 s | 308 KB | 11327830 |
-| [1723_strings_optimized.py](1723_strings_optimized.py) | Python 3.12 x64 | strings | O(n) | AC | 0.078 s | 392 KB | 11302183 |
+| [1723_strings_optimized.py](1723_strings_optimized.py) | Python 3.12 x64 | strings | O(n) | AC | 0.078 s | 372 KB | 11335678 |

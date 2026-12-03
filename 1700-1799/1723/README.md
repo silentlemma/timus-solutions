@@ -1,10 +1,12 @@
-# 1723. Sandro's Book
+# 1723. Most Frequent Substring
 
 [Timus 1723](https://acm.timus.ru/problem.aspx?space=1&num=1723) · difficulty 62 · strings
 
 Original problem by Ivan Burmistrov (prepared by Olga Soboleva), from the Ural Regional Team Programming Contest 2009.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current comment-revision Accepted.** `1723_strings_optimized.py` — #11335678, 0.078 s / 372 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
 
 ## Task
 
@@ -52,7 +54,7 @@ Let n≤50 be the word length, A=26 the fixed alphabet, and I the physical input
 
 C++ counts letters while reading getchar() and keeps no word: O(I+A) time, O(A) auxiliary storage plus fixed standard I/O buffering. Java similarly scans System.in.read(), updates the maximum online, and outputs two bytes. Its 26 signed byte counters fit because every count≤50<128; O(I+A) time and O(A) storage without Scanner, a stored word or toCharArray(). Python keeps stripped input bytes and calls word.count for all 26 letters: O(I+An) time, O(I+n+A) peak including read/strip bytes, so O(n) for compact input and constant A. It replaces Counter allocation with C-level byte scans, rather than becoming a streaming constant-space algorithm. max preserves the first alphabetical maximum; other versions may choose a different tied letter.
 
-Paired Accepted evidence is unchanged: C++ #11303504 (0.015 s /352 KB) versus #11303635 (0.015 s /84 KB), 268 KB less and tied displayed time. Java teaching #11303505 (0.125 s /1556 KB) versus exact optimized #11327830 (0.109 s /308 KB), 1248 KB less. Python #11289349 (0.078 s /404 KB) versus #11302183 (0.078 s /392 KB), 12 KB less and tied time. The Java one-tick difference alone is not proof of an algorithmic speedup. Earlier Java run #11303774 (0.14 s /348 KB) is a separate historical pair, not a measurement of the current optimized source. All meaningful teaching files remain.
+**Historical measurements before the comment-only resubmission.** Paired Accepted evidence is unchanged: C++ #11303504 (0.015 s /352 KB) versus #11303635 (0.015 s /84 KB), 268 KB less and tied displayed time. Java teaching #11303505 (0.125 s /1556 KB) versus exact optimized #11327830 (0.109 s /308 KB), 1248 KB less. Python #11289349 (0.078 s /404 KB) versus #11302183 (0.078 s /392 KB), 12 KB less and tied time. The Java one-tick difference alone is not proof of an algorithmic speedup. Earlier Java run #11303774 (0.14 s /348 KB) is a separate historical pair, not a measurement of the current optimized source. All meaningful teaching files remain.
 
 ## Language notes
 
@@ -78,4 +80,4 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md), with no separate fir
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1723_strings_optimized.cpp](1723_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.015 s | 84 KB | 11303635 |
 | [1723_strings_optimized.java](1723_strings_optimized.java) | Java 1.8 | strings | O(N) time; 26 byte counters | AC | 0.109 s | 308 KB | 11327830 |
-| [1723_strings_optimized.py](1723_strings_optimized.py) | Python 3.12 x64 | strings | O(n) | AC | 0.078 s | 392 KB | 11302183 |
+| [1723_strings_optimized.py](1723_strings_optimized.py) | Python 3.12 x64 | strings | O(n) | AC | 0.078 s | 372 KB | 11335678 |
