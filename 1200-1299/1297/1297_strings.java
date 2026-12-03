@@ -7,8 +7,8 @@ public class Main {
         String line = new BufferedReader(new InputStreamReader(System.in)).readLine();
         String s = line == null ? "" : line.trim();
         int n = s.length(), bestStart = 0, bestLen = 0;
-        // every letter and every gap between two letters is a centre, 2n - 1 in all, and
-        // each is expanded as far as it goes; ties keep the leftmost start
+        // Each letter and internal gap is a centre: max(0, 2*n - 1) in all.
+        // Expand each centre fully; equal lengths keep the leftmost start.
         for (int centre = 0; centre < 2 * n - 1; centre++) {
             int lo = centre / 2, hi = (centre + 1) / 2;
             while (lo >= 0 && hi < n && s.charAt(lo) == s.charAt(hi)) {

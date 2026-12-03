@@ -1,10 +1,12 @@
-# 1297. Palíndromo
+# 1297. El palíndromo más largo y más a la izquierda
 
 [Timus 1297](https://acm.timus.ru/problem.aspx?space=1&num=1297) · dificultad 82 · strings, greedy
 
 Problema original de Evgeny Krokhalev, de la Novena Competición Abierta por Equipos de Programación para Escolares, 13 de marzo de 2004.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted de la revisión actual de comentarios.** `1297_strings.cpp` — #11335782, 0.015 s / 348 KB; `1297_strings.go` — #11335787, 0.031 s / 1 044 KB; `1297_strings.java` — #11335790, 0.109 s / 416 KB; `1297_strings.py` — #11335794, 0.187 s / 376 KB; `1297_strings.rs` — #11335797, 0.031 s / 236 KB; `1297_strings_optimized.cpp` — #11335799, 0.015 s / 80 KB; `1297_strings_optimized.java` — #11335801, 0.14 s / 352 KB; `1297_strings_optimized.rs` — #11335805, 0.015 s / 192 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
 
 ## Tarea
 
@@ -48,8 +50,8 @@ noon
 ## Solución
 
 Todo palíndromo tiene un centro: una letra si su longitud es impar, el
-hueco entre dos letras si es par. Una línea de n letras tiene 2n − 1
-centros. Desde cada uno se expande hacia fuera mientras las letras de
+hueco entre dos letras si es par. Una línea no vacía de n letras tiene 2n − 1
+centros; una línea vacía tiene cero. Desde cada uno se expande hacia fuera mientras las letras de
 ambos lados coincidan. La expansión llega al palíndromo más largo con
 ese centro, y los más cortos empiezan más a la derecha, así que nunca
 ganan.
@@ -92,7 +94,7 @@ ambos main Python reales también se ejecutan en el host.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ lee las letras una a una con `getchar`, en
+**Mediciones históricas anteriores al reenvío de comentarios.** La solución optimizada en C++ lee las letras una a una con `getchar`, en
 lugar de leer la línea entera, en un arreglo fijo para las a lo sumo
 1000 letras, hasta el primer espacio en blanco. Escribe la respuesta
 directamente desde ese arreglo, sin construir una cadena: 92 KB en lugar
@@ -101,7 +103,7 @@ escribe las letras como bytes, sin una cadena UTF-8 en medio: 0.015 s en
 lugar de 0.046 s y 208 KB en lugar de 244 KB. La búsqueda desde cada
 centro es la misma.
 
-**Hacer crecer el mejor palíndromo** (Python). Un palíndromo que termina
+**Mediciones históricas anteriores al reenvío de comentarios.** **Hacer crecer el mejor palíndromo** (Python). Un palíndromo que termina
 en la letra siguiente es a lo sumo 2 más largo que el mejor hallado: si
 se le quitan los extremos, queda un palíndromo que termina una letra
 antes. Así que para cada letra solo se comprueban los dos candidatos de
@@ -114,7 +116,9 @@ aunque la memoria sube de 452 KB a 464 KB.
 - Las soluciones sencillas leen la línea entera y quitan los espacios
   sobrantes, como un `\r` final, antes de buscar.
 
-Expandir desde cada centro en un único arreglo de bytes y escribir directamente el intervalo elegido. El envío aceptado 11303459 tardó 0.093 s y usó 384 KB. La versión sencilla tardó 0.125 s y usó 444 KB.
+**Mediciones históricas anteriores al reenvío de comentarios.** Expandir desde cada centro en un único arreglo de bytes y escribir directamente el intervalo elegido. El envío aceptado 11303459 tardó 0.093 s y usó 384 KB. La versión sencilla tardó 0.125 s y usó 444 KB.
+
+La auditoría actual del código exacto admite la base Java legible #11335790 (0.109 s / 416 KB) por tiempo. Así cubre las versiones docente y rápida de Java sin otra copia. La alternativa Java con arreglo de bytes #11335801 (0.140 s / 352 KB) incumple tiempo y conserva un asterisco; su menor memoria no exime del criterio de tiempo. Python rápido queda cubierto por el archivo voraz con rebanadas `1297_greedy.py` #11303737. También requiere O(n²) en el peor caso: como máximo dos comprobaciones por posición aún realizan rebanadas e inversiones de tiempo lineal. Las mediciones emparejadas de la tabla confirman que cumple el criterio; `1297_strings.py` sigue como versión docente. Las demás familias también tienen filas de código exacto que cumplen los [criterios comunes](../../RATING_CRITERIA.md).
 
 ## Soluciones
 
@@ -122,17 +126,20 @@ Expandir desde cada centro en un único arreglo de bytes y escribir directamente
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1297_strings.cpp](1297_strings.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 364 KB | 11284682 |
-| [1297_strings.go](1297_strings.go) | Go 1.14 x64 | strings | O(n^2) | AC | 0.015 s | 1088 KB | 11284689 |
-| [1297_strings.java](1297_strings.java) | Java 1.8 | strings | O(n^2) | AC | 0.125 s | 444 KB | 11284696 |
-| [1297_strings.py](1297_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.171 s | 452 KB | 11284694 |
-| [1297_strings.rs](1297_strings.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.046 s | 244 KB | 11284699 |
+| [1297_strings.cpp](1297_strings.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 348 KB | 11335782 |
+| [1297_strings.go](1297_strings.go) | Go 1.14 x64 | strings | O(n^2) | AC | 0.031 s | 1 044 KB | 11335787 |
+| [1297_strings.java](1297_strings.java) | Java 1.8 | strings | O(n^2) | AC | 0.109 s | 416 KB | 11335790 |
+| [1297_strings.py](1297_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.187 s | 376 KB | 11335794 |
+| [1297_strings.rs](1297_strings.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.031 s | 236 KB | 11335797 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1297_greedy.py](1297_greedy.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.109 s | 464 KB | 11303737 |
-| [1297_strings_optimized.cpp](1297_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 92 KB | 11303962 |
-| [1297_strings_optimized.rs](1297_strings_optimized.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.015 s | 208 KB | 11303738 |
-| [1297_strings_optimized.java](1297_strings_optimized.java) | Java 1.8 | strings | O(n^2) | AC | 0.093 s | 384 KB | 11303459 |
+| [1297_strings_optimized.cpp](1297_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 80 KB | 11335799 |
+| [1297_strings_optimized.rs](1297_strings_optimized.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.015 s | 192 KB | 11335805 |
+| [1297_strings_optimized.java](1297_strings_optimized.java) \* | Java 1.8 | strings | O(n^2) | AC | 0.14 s | 352 KB | 11335801 |
+
+
+\* Accepted; aún no alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse.

@@ -12,8 +12,8 @@ func main() {
 	s := strings.TrimRight(line, "\r\n ")
 	n := len(s)
 	bestStart, bestLen := 0, 0
-	// every letter and every gap between two letters is a centre, 2n - 1 in all, and
-	// each is expanded as far as it goes; ties keep the leftmost start
+	// Each letter and internal gap is a centre: max(0, 2*n - 1) in all.
+	// Expand each centre fully; equal lengths keep the leftmost start.
 	for centre := 0; centre < 2*n-1; centre++ {
 		lo, hi := centre/2, (centre+1)/2
 		for lo >= 0 && hi < n && s[lo] == s[hi] {

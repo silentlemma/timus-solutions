@@ -12,8 +12,8 @@ fn main() {
         .unwrap_or(&[]);
     let n = s.len() as i64;
     let (mut best_start, mut best_len) = (0i64, 0i64);
-    // every letter and every gap between two letters is a centre, 2n - 1 in all, and
-    // each is expanded as far as it goes; ties keep the leftmost start
+    // Each letter and internal gap is a centre: max(0, 2*n - 1) in all.
+    // Expand each centre fully; equal lengths keep the leftmost start.
     for centre in 0..(2 * n - 1).max(0) {
         let (mut lo, mut hi) = (centre / 2, (centre + 1) / 2);
         while lo >= 0 && hi < n && s[lo as usize] == s[hi as usize] {
