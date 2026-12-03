@@ -1,10 +1,12 @@
-# 1837. El número de Isenbaev
+# 1837. Distancias mediante equipos compartidos
 
 [Timus 1837](https://acm.timus.ru/problem.aspx?space=1&num=1837) · dificultad 60 · bfs
 
 Problema original del folclore, del XV Campeonato Abierto de los Urales de Programación Competitiva, abril de 2011.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted de la revisión actual de comentarios.** `1837_bfs_optimized.py` — #11335671, 0.078 s / 560 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
 
 **Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
@@ -73,11 +75,11 @@ En el ejemplo propio Birch tiene distancia 1, Cedar 2, Elm 3; Maple, Oak, Pine f
 
 ## Soluciones optimizadas
 
-C++, Java y Rust sustituyen nombres por ID enteros en vecinos y cola; los mapas ordenados de nombres preservan el orden de salida. C++ lee a un búfer de 21 bytes; Java usa BufferedInputStream de 1024 bytes, token de 20 caracteres y listas primitivas head/neighbor/nextEdge. Rust retiene String de entrada y usa BufWriter. Java reserva 6n aristas y 3n vértices de cola. Recorre aristas repetidas; cada vértice descubierto se encola una vez.
+C++, Java y Rust sustituyen nombres por ID enteros en vecinos y cola; los mapas ordenados de nombres preservan el orden de salida. C++ lee a un búfer de 21 bytes; Java usa BufferedInputStream de 1024 bytes, token de 20 caracteres y listas primitivas head/neighbor/nextEdge. Rust retiene String de entrada y usa BufWriter. Cada arreglo de aristas Java tiene 6n posiciones; la cola tiene exactamente V posiciones para los V apellidos distintos, con V ≤ 3n. Recorre aristas repetidas; cada vértice descubierto se encola una vez.
 
 Go sustituye fmt.Fscan por escáner de palabras de 1024 bytes, usa ID hash, vecinos y distancias enteros, y ordena nombres antes de imprimir. Apellidos de hasta 20 bytes caben en el búfer de token. Python usa apellidos bytes, tokens por línea, sets que deduplican y lista creciente de descubrimientos como cola; el didáctico usa cadenas y deque. Son las mismas distancias.
 
-Pares elegidos: C++ 0.015 s/552 KB→0.031 s/252 KB; Go 0.031 s/1420 KB→0.031 s/964 KB; Java 0.171 s/4192 KB→0.109 s/656 KB; Rust 0.046 s/468 KB→0.031 s/264 KB; Python 0.093 s/604 KB→0.078 s/648 KB. C++ es menor pero más lento en estos datos; Rust tiene tiempos distintos y Go empata. Uno o dos ticks solos no prueban aceleración reproducible. Se conservan sencillos.
+**Mediciones históricas anteriores al reenvío de comentarios.** Pares elegidos: C++ 0.015 s/552 KB→0.031 s/252 KB; Go 0.031 s/1420 KB→0.031 s/964 KB; Java 0.171 s/4192 KB→0.109 s/656 KB; Rust 0.046 s/468 KB→0.031 s/264 KB; Python 0.093 s/604 KB→0.078 s/648 KB. C++ es menor pero más lento en estos datos; Rust tiene tiempos distintos y Go empata. Uno o dos ticks solos no prueban aceleración reproducible. Se conservan sencillos.
 
 ## Notas por lenguaje
 
@@ -85,7 +87,7 @@ Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% sup
 
 La muestra C++ guardada tiene 330 rivales actuales elegibles: tiempo didáctico 1/331 y 552 KB pasa. El compacto registrado, tiempo 275/331 y 252 KB, falla diez primeros y 15% (límite 50), por eso conserva asterisco. Su comentario cambió después de Accepted 11303641: la fila es una pareja histórica de mediciones, no prueba Accepted para los bytes nuevos. Hace falta reenvío exacto; el didáctico intacto ya cubre C++.
 
-Go tiene nueve rivales exactos. Tercera referencia 10192161, 0.031 s/1076 KB: límite temporal 0.046 s y memoria 1237.40 KB cuando cuenta. El didáctico 0.031 s/1420 KB falla memoria; compacto 0.031 s/964 KB solo necesita tiempo y pasa. Java tiene 192 rivales actuales: compacto tiempo 23/193 y 656 KB pasa 15% (límite 29); didáctico 0.171 s/4192 KB se conserva por claridad. Python tiene 105 rivales actuales de la familia: compacto tiempo 5/106 y 648 KB pasa, didáctico 32/106 y 604 KB falla objetivo rápido. Ambos registros Python usan CPython 3.12.
+**Mediciones históricas anteriores al reenvío de comentarios.** Go tiene nueve rivales exactos. Tercera referencia 10192161, 0.031 s/1076 KB: límite temporal 0.046 s y memoria 1237.40 KB cuando cuenta. El didáctico 0.031 s/1420 KB falla memoria; compacto 0.031 s/964 KB solo necesita tiempo y pasa. Java tiene 192 rivales actuales: compacto tiempo 23/193 y 656 KB pasa 15% (límite 29); didáctico 0.171 s/4192 KB se conserva por claridad. Python tiene 105 rivales actuales de la familia: compacto tiempo 5/106 y 648 KB pasa, didáctico 32/106 y 604 KB falla objetivo rápido. Ambos registros Python usan CPython 3.12.
 
 Rust tiene dos rivales exactos Rust 1.75. Segunda referencia prescrita 10676532 de 0.031 s/484 KB da límite max(0.03565,0.046)=0.046 s. Didáctico 0.046 s/468 KB y compacto 0.031 s/264 KB pasan solo por tiempo. Los sencillos conservados no son objetivos marcados de optimización. Se mantienen ID Accepted, compiladores y parejas tiempo/memoria; no se transfieren mediciones antiguas a bytes C++ modificados.
 
@@ -109,4 +111,4 @@ Rust tiene dos rivales exactos Rust 1.75. Segunda referencia prescrita 10676532 
 | [1837_bfs_optimized.go](1837_bfs_optimized.go) | Go 1.14 x64 | bfs | Expected O(n log(n+1)) time; O(n) space | AC | 0.031 s | 964 KB | 11303796 |
 | [1837_bfs_optimized.java](1837_bfs_optimized.java) | Java 1.8 | bfs | O(n log(n+1)) time; O(n) space | AC | 0.109 s | 656 KB | 11303642 |
 | [1837_bfs_optimized.rs](1837_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(n log(n+1)) time; O(n+I) space | AC | 0.031 s | 264 KB | 11303643 |
-| [1837_bfs_optimized.py](1837_bfs_optimized.py) | Python 3.12 x64 | bfs | Expected O(n log(n+1)) time; O(n) space | AC | 0.078 s | 648 KB | 11326689 |
+| [1837_bfs_optimized.py](1837_bfs_optimized.py) | Python 3.12 x64 | bfs | Expected O(n log(n+1)) time; O(n) space | AC | 0.078 s | 560 KB | 11335671 |

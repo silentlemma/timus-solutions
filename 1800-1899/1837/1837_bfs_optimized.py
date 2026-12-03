@@ -17,6 +17,7 @@ def main():
     if CHAMPION in mates:
         distance[CHAMPION] = 0
         queue = [CHAMPION]
+        # Forward list iteration visits appended names in FIFO discovery order.
         for name in queue:
             next_distance = distance[name] + 1
             for mate in mates[name]:
