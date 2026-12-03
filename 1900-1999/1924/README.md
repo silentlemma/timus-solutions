@@ -6,6 +6,8 @@ Original problem: folklore, from Ural Regional Team Programming Contest 2012.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current comment-revision Accepted.** `1924_math_optimized.cpp` — #11335447, 0.015 s / 104 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
+
 **Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
 
 ## Task
@@ -61,7 +63,7 @@ decides.
 
 The selected unchanged `1924_math_optimized.py` has exact-source CPython 3.12 Accepted #11327041: 0.078 s / 684 KB. In the complete saved current Python-family cohort its time is 4/125; its 684 KB is strictly below 1024 KB, so only time counts and it passes the shared criterion. There is no separate language target or actual asterisk on this row. Its earlier PyPy 3.10 Accepted #11325078 is a DIFFERENT paired observation: 0.125 s / 192 KB. Earlier memory-saving remarks concern that PyPy run. Against the simple CPython run 0.093 s / 396 KB, selected CPython is 0.078 s / 684 KB: more memory, less displayed time. These observations do not isolate the cause of a timing difference.
 
-The optimized C++ solution reads with `scanf` and prints with `puts`
+**Historical measurements before the comment-only resubmission.** The optimized C++ solution reads with `scanf` and prints with `puts`
 instead of `iostream`: 116 KB instead of 380 KB. The formula is the
 same.
 
@@ -91,7 +93,7 @@ Current [criteria](../../RATING_CRITERIA.md) are top ten or top 15% across all f
 
 C++ 266 current rivals after 519 low-time exclusions: both time 1/267 pass time only. Java 538 current: optimized time 64/539 passes top 15% (cutoff 81), not top 10, and 336 KB is ignored. Teaching time 279/539 and memory 237/539 fail. Python 124 current (90 CPython,34 PyPy): selected time 4/125 passes time only,684 KB ignored; basic 41/125 fails time and stays readable. Earlier PyPy time 110/125 and memory 2/125 are historical descriptive positions, not current selected row or a separate admission rule. Go SEVEN exact 1.14: THIRD #10517462 at 0.015 s/1024 KB gives 0.031 s/1177.60 KB when memory applies. Historical basic 0.031 s/1100 KB passes BOTH before its byte change; optimized 0.015 s/276 KB passes TIMEONLY. Rust TWO exact 1.75: SECOND #11199614 at 0.046 s/108 KB gives time limit 0.062 s; own 0.031 s/236 KB passes TIMEONLY. Descriptive ranks do not replace these exact-reference tests.
 
-The illustrated own examples use 9 and 28, with sums 45 and 406. All 50 canonical values remain a complete finite-domain test set, including mandatory no-move 1 and residue boundary 4; their presence is exhaustive coverage, not an extra copied sample fixture. New 51 tests numeric 9 across buffer refills with leading zeros. Independent tests propagate ALL reachable signed totals and solve the literal gap-picking game by minimax for small n, without relying on the formula or modulo-four rule. Output comparison is textual tokens: whitespace is flexible, case and spelling exact.
+The illustrated own examples use 9 and 28, with sums 45 and 406. All 50 canonical values remain a complete finite-domain test set, including the no-move case n=1 and n=4 with residue 0 modulo four; their presence is exhaustive coverage, not an extra copied sample fixture. New 51 tests numeric 9 across buffer refills with leading zeros. Independent tests propagate ALL reachable signed totals and solve the literal gap-picking game by minimax for small n, without relying on the formula or modulo-four rule. Output comparison is textual tokens: whitespace is flexible, case and spelling exact.
 
 ## Solutions
 
@@ -109,7 +111,7 @@ The illustrated own examples use 9 and 28, with sums 45 and 406. All 50 canonica
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1924_math_optimized.cpp](1924_math_optimized.cpp) | G++ 13.2 x64 | math | O(L) input time, O(1) arithmetic; O(1) space | AC | 0.015 s | 116 KB | 11303649 |
+| [1924_math_optimized.cpp](1924_math_optimized.cpp) | G++ 13.2 x64 | math | O(L) input time, O(1) arithmetic; O(1) space | AC | 0.015 s | 104 KB | 11335447 |
 | [1924_math_optimized.java](1924_math_optimized.java) | Java 1.8 | math | O(L) input time, O(1) arithmetic; O(1) space | AC | 0.109 s | 336 KB | 11303788 |
 | [1924_math_optimized.py](1924_math_optimized.py) | Python 3.12 x64 | math | O(L) input time, O(1) arithmetic; O(L) space | AC | 0.078 s | 684 KB | 11327041 |
 | [1924_math_parsing_optimized.go](1924_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(L) input time, O(1) arithmetic; O(1) space | AC | 0.015 s | 276 KB | 11329532 |

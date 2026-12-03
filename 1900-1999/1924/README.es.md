@@ -6,6 +6,8 @@ Problema original de folclore, del concurso regional por equipos de programació
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `1924_math_optimized.cpp` — #11335447, 0.015 s / 104 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 **Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
@@ -61,7 +63,7 @@ de 1.
 
 El archivo intacto seleccionado `1924_math_optimized.py` tiene Accepted exacto CPython 3.12 #11327041:0.078 s/684 KB. Grupo actual Python completo guardado: tiempo 4/125;684 KB estrictamente bajo 1024 KB permite solo tiempo y pasa criterio común. No hay meta aparte ni asterisco real en la fila. PyPy 3.10 anterior #11325078 es OTRO par:0.125 s/192 KB; antiguas observaciones de ahorro se refieren a él. Frente a base CPython 0.093 s/396 KB, seleccionado CPython 0.078 s/684 KB usa más memoria y menos tiempo mostrado. No aísla una causa de la diferencia temporal.
 
-La solución optimizada en C++ lee con `scanf` e imprime con `puts` en
+**Mediciones históricas anteriores al reenvío de comentarios.** La solución optimizada en C++ lee con `scanf` e imprime con `puts` en
 lugar de `iostream`: 116 KB en lugar de 380 KB. La fórmula es la
 misma.
 
@@ -91,7 +93,7 @@ Go sencillo ahora lee cadena y strconv.Atoi decimal. fmt.Fscan entero deducía o
 
 C++ 266 actuales tras 519 exclusiones, ambos tiempos 1/267 pasan solo tiempo. Java 538, rápido 64/539 pasa top 15% corte 81, no top 10;336 KB ignorados. Base 279/539 y memoria 237/539 fallan. Python 124 actuales(90 CPython,34 PyPy): elegido 4/125 pasa solo tiempo,684 KB ignorados; base 41/125 falla tiempo y queda legible. PyPy anterior 110/125 y 2/125 son puestos descriptivos históricos, no fila elegida ni otro criterio. Go SIETE exactos 1.14: TERCERO #10517462,0.015 s/1024 KB, límites 0.031 s/1177.60 KB cuando memoria aplica; base histórica 0.031 s/1100 KB pasa AMBAS antes de cambiar bytes, rápida 0.015 s/276 KB solo TIEMPO. Rust DOS exactos 1.75: SEGUNDO #11199614,0.046 s/108 KB, límite 0.062 s; propia 0.031 s/236 KB pasa solo TIEMPO. Puestos descriptivos no reemplazan referencias exactas.
 
-Ejemplos propios 9 y 28 suman 45 y 406. Los 50 valores canónicos cubren TODO el dominio finito, incluidos límite sin turnos 1 y residuo 4: cobertura exhaustiva, no una copia adicional de ejemplo. Nuevo 51 prueba 0009 cruzando buffers. Pruebas independientes propagan TODOS los totales con signos y resuelven juego literal por minimax eligiendo cualquier hueco para n pequeño, sin fórmula ni módulo cuatro. Salida por texto de tokens: espacios flexibles, mayúsculas/grafía exactas.
+Ejemplos propios 9 y 28 suman 45 y 406. Los 50 valores canónicos cubren TODO el dominio finito, incluidos el caso sin turnos n=1 y n=4, de residuo 0 módulo 4: cobertura exhaustiva, no una copia adicional de ejemplo. Nuevo 51 prueba 0009 cruzando buffers. Pruebas independientes propagan TODOS los totales con signos y resuelven juego literal por minimax eligiendo cualquier hueco para n pequeño, sin fórmula ni módulo cuatro. Salida por texto de tokens: espacios flexibles, mayúsculas/grafía exactas.
 
 ## Soluciones
 
@@ -109,7 +111,7 @@ Ejemplos propios 9 y 28 suman 45 y 406. Los 50 valores canónicos cubren TODO el
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1924_math_optimized.cpp](1924_math_optimized.cpp) | G++ 13.2 x64 | math | O(L) input time, O(1) arithmetic; O(1) space | AC | 0.015 s | 116 KB | 11303649 |
+| [1924_math_optimized.cpp](1924_math_optimized.cpp) | G++ 13.2 x64 | math | O(L) input time, O(1) arithmetic; O(1) space | AC | 0.015 s | 104 KB | 11335447 |
 | [1924_math_optimized.java](1924_math_optimized.java) | Java 1.8 | math | O(L) input time, O(1) arithmetic; O(1) space | AC | 0.109 s | 336 KB | 11303788 |
 | [1924_math_optimized.py](1924_math_optimized.py) | Python 3.12 x64 | math | O(L) input time, O(1) arithmetic; O(L) space | AC | 0.078 s | 684 KB | 11327041 |
 | [1924_math_parsing_optimized.go](1924_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(L) input time, O(1) arithmetic; O(1) space | AC | 0.015 s | 276 KB | 11329532 |

@@ -1,6 +1,6 @@
 #include <cstdio>
 
-// scanf and puts instead of iostream, which needs less memory
+// The scanf/puts version used less memory than iostream in the recorded run.
 int main() {
     int size;
     if (scanf("%d", &size) != 1)
