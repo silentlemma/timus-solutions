@@ -1,4 +1,4 @@
-# 1785. Lost in Localization
+# 1785. Naming armies by monster count
 
 [Timus 1785](https://acm.timus.ru/problem.aspx?space=1&num=1785) · difficulty 16 · implementation
 

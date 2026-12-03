@@ -1,4 +1,4 @@
-# 1785. 本地化之难
+# 1785. 按怪物数量命名军团
 
 [Timus 1785](https://acm.timus.ru/problem.aspx?space=1&num=1785) · 难度 16 · implementation
 

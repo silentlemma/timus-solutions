@@ -1,4 +1,4 @@
-# 1785. Трудности локализации
+# 1785. Название армии по числу монстров
 
 [Timus 1785](https://acm.timus.ru/problem.aspx?space=1&num=1785) · сложность 16 · implementation
 

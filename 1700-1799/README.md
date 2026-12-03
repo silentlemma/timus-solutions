@@ -89,7 +89,7 @@
 | 1782 | [Jack's New Word](1782/) | strings | C++, Go, Python, Java, Rust |
 | 1783 | [Nuclear Arms Race](1783/) | simulation | C++, Go, Python, Java, Rust |
 | 1784 | [Rounders](1784/) | greedy | C++, Go, Python, Java, Rust |
-| 1785 | [Lost in Localization](1785/) | implementation | C++, Go, Python, Java, Rust |
+| 1785 | [Naming armies by monster count](1785/) | implementation | C++, Go, Python, Java, Rust |
 | 1786 | [Sandro's Biography](1786/) | strings | C++, Go, Python, Java, Rust |
 | 1787 | [Queue After Service](1787/) | simulation | C++, Go, Python, Java, Rust |
 | 1788 | [On the Benefits of Umbrellas](1788/) | greedy | C++, Go, Python, Java, Rust |

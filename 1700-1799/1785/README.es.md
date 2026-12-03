@@ -1,4 +1,4 @@
-# 1785. Perdidos en la localización
+# 1785. Nombrar ejércitos según su número de monstruos
 
 [Timus 1785](https://acm.timus.ru/problem.aspx?space=1&num=1785) · dificultad 16 · implementation
 
