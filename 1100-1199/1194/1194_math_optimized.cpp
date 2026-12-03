@@ -9,6 +9,7 @@ long long number() {
     bool negative = c == '-';
     if (negative || c == '+')
         c = getchar();
+    // Negative accumulation can represent the minimum signed value directly.
     long long value = 0;
     while (c >= '0' && c <= '9') {
         value = value * 10 - (c - '0');
@@ -18,6 +19,7 @@ long long number() {
 }
 
 void output(long long value) {
+    // Form the magnitude without negating the minimum signed value.
     unsigned long long magnitude = static_cast<unsigned long long>(value);
     if (value < 0) {
         putchar('-');

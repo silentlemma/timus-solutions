@@ -63,6 +63,7 @@ public class Main {
 
     static int handshakes(int n, int married) { return n * (n - 1) / 2 - married; }
     public static void main(String[] args) throws java.io.IOException {
+        // Both header reads finish before number() reuses the input buffer.
         number(handshakes(nextInt(), nextInt()));
         write('\n');
         finish();
