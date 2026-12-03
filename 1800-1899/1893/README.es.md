@@ -1,4 +1,4 @@
-# 1893. A380
+# 1893. Clasificar un asiento según su fila
 
 [Timus 1893](https://acm.timus.ru/problem.aspx?space=1&num=1893) · dificultad 60 · implementation
 

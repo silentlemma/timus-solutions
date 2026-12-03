@@ -1,4 +1,4 @@
-# 1893. A380
+# 1893. 按排号判断座位类型
 
 [Timus 1893](https://acm.timus.ru/problem.aspx?space=1&num=1893) · 难度 60 · implementation
 

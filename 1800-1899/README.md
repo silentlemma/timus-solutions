@@ -97,7 +97,7 @@
 | 1890 | [Money out of Thin Air](1890/) | fenwick | C++, Go, Python, Java, Rust |
 | 1891 | [Language Ocean](1891/) | parsing | C++, Go, Python, Java, Rust |
 | 1892 | [Morning in Koltsovo](1892/) | simulation | C++, Go, Python, Java, Rust |
-| 1893 | [A380](1893/) | implementation | C++, Go, Python, Java, Rust |
+| 1893 | [Classifying a Seat by Its Row](1893/) | implementation | C++, Go, Python, Java, Rust |
 | 1894 | [Non-Flying Weather](1894/) | geometry | C++, Go, Python, Java, Rust |
 | 1895 | [Steaks on Board](1895/) | dp | C++, Go, Python, Java, Rust |
 | 1896 | [War Games 2.1](1896/) | fenwick, bitmask | C++, Rust |

@@ -1,4 +1,4 @@
-# 1893. A380
+# 1893. Classifying a Seat by Its Row
 
 [Timus 1893](https://acm.timus.ru/problem.aspx?space=1&num=1893) · difficulty 60 · implementation
 

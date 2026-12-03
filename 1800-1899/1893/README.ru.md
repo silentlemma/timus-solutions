@@ -1,4 +1,4 @@
-# 1893. A380
+# 1893. Тип места по номеру ряда
 
 [Timus 1893](https://acm.timus.ru/problem.aspx?space=1&num=1893) · сложность 60 · implementation
 
