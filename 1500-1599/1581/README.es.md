@@ -1,4 +1,4 @@
-# 1581. Trabajo en equipo
+# 1581. Descripción de tramos iguales
 
 [Timus 1581](https://acm.timus.ru/problem.aspx?space=1&num=1581) · dificultad 41 · implementation
 
@@ -16,7 +16,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego los N números.
+La primera línea contiene N. La segunda contiene los N enteros separados por espacios.
 
 ## Salida
 
@@ -56,7 +56,7 @@ Detalles a tener en cuenta:
   (prueba 04);
 - 10 es un solo número, así que hay que leer números y no caracteres.
 
-Todos los docentes conservan O(N) números. C++ imprime directamente; Go/Java/Python/Rust también reúnen O(N) datos de salida, y Python/Rust leen O(I) texto completo. Python materializa un grupo con list(run), como máximo N elementos. Java/Rust de flujo guardan O(1) estado numérico: Java aún acumula O(N) caracteres y usa búfer fijo de 1024 bytes; Rust escribe mediante BufWriter fijo de 1024 bytes. El Go de parsing aún almacena O(N) números y cadenas de salida; su búfer recargable de 8192 bytes no hace constante la memoria total. Todos procesan O(N), más O(I) de lectura.
+Todas las implementaciones didácticas almacenan O(N) números. C++ imprime directamente; Go/Java/Python/Rust también reúnen O(N) datos de salida, y Python/Rust leen O(I) texto completo. Python materializa un grupo con list(run), como máximo N elementos. Java/Rust de flujo guardan O(1) estado numérico: Java aún acumula O(N) caracteres y usa búfer fijo de 1024 bytes; Rust escribe mediante BufWriter fijo de 1024 bytes. El Go de parsing aún almacena O(N) números y cadenas de salida; su búfer recargable de 8192 bytes no hace constante la memoria total. Todos procesan O(N), más O(I) de lectura.
 
 ## Soluciones optimizadas
 

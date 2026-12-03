@@ -57,7 +57,7 @@
     },
     {
       "name": "09",
-      "note": "runs continue across line breaks, a blank line and tabs"
+      "note": "several run lengths on the required second input line, including repeated values in separated runs"
     }
   ]
 }

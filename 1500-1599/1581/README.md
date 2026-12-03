@@ -1,4 +1,4 @@
-# 1581. Teamwork
+# 1581. Run-Length Description
 
 [Timus 1581](https://acm.timus.ru/problem.aspx?space=1&num=1581) · difficulty 41 · implementation
 
@@ -16,7 +16,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N, then the N numbers.
+The first line contains N. The second contains all N integers separated by spaces.
 
 ## Output
 

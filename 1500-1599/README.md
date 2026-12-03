@@ -85,7 +85,7 @@
 | 1578 | [Mammoth Hunt](1578/) | greedy | C++, Go, Python, Java, Rust |
 | 1579 | [Coat Transportation](1579/) | greedy | C++, Go, Python, Java, Rust |
 | 1580 | [Dean's Debts](1580/) | graphs | C++, Go, Python, Java, Rust |
-| 1581 | [Teamwork](1581/) | implementation | C++, Go, Python, Java, Rust |
+| 1581 | [Run-Length Description](1581/) | implementation | C++, Go, Python, Java, Rust |
 | 1582 | [Bookmakers](1582/) | math | C++, Go, Python, Java, Rust |
 | 1583 | [Cheese](1583/) | binary_search | C++, Go, Python, Java, Rust |
 | 1584 | [Pharaohs’ Secrets](1584/) | matching | C++, Go, Python, Java, Rust |

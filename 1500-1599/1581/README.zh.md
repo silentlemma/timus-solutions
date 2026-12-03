@@ -1,4 +1,4 @@
-# 1581. 团队合作
+# 1581. 相同数字段的描述
 
 [Timus 1581](https://acm.timus.ru/problem.aspx?space=1&num=1581) · 难度 41 · implementation
 
@@ -15,7 +15,7 @@
 
 ## 输入
 
-N，然后是 N 个数。
+第一行是 N。第二行包含用空格分隔的全部 N 个整数。
 
 ## 输出
 
