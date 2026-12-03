@@ -7,6 +7,7 @@ BITS = DATA + CHECKS
 ZERO = ord("0")
 DATA_MASK = (1 << DATA) - 1
 ALL_CHECKS = (1 << CHECKS) - 1
+# Each check includes its parity bit and the three other data bits.
 CHECK_MASKS = tuple((DATA_MASK ^ (1 << check)) | (1 << (DATA + check)) for check in range(CHECKS))
 
 
@@ -17,6 +18,7 @@ def restore(data):
     syndrome = 0
     for check, mask in enumerate(CHECK_MASKS):
         syndrome |= ((word & mask).bit_count() & 1) << check
+    # A nonzero syndrome is the changed position's parity-check column.
     if syndrome:
         if syndrome & (syndrome - 1) == 0:
             position = DATA + syndrome.bit_length() - 1
@@ -33,6 +35,7 @@ def restore(data):
 
 def main():
     write(1, restore(stdin.buffer.read()))
+    # Raw output is complete before immediate exit skips interpreter cleanup.
     _exit(0)
 
 

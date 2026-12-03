@@ -96,7 +96,7 @@
 | 1789 | [Searching for the Dodecahedron](1789/) | constructive | C++, Go, Python, Java, Rust |
 | 1790 | [Searching for the Truth](1790/) | simulation | C++, Go, Python, Java, Rust |
 | 1791 | [Uncle Styopa and Buses](1791/) | greedy | C++, Go, Python, Java, Rust |
-| 1792 | [Hamming Code](1792/) | implementation | C++, Go, Python, Java, Rust |
+| 1792 | [Correcting a Seven-Bit Parity Word](1792/) | implementation | C++, Go, Python, Java, Rust |
 | 1793 | [Tray 2](1793/) | geometry | C++, Go, Python, Java, Rust |
 | 1794 | [Masterpieces of World Architecture](1794/) | implementation | C++, Go, Python, Java, Rust |
 | 1795 | [Husband in a Shop](1795/) | simulation | C++, Go, Python, Java, Rust |

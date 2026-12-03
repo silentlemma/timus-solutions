@@ -1,10 +1,12 @@
-# 1792. 汉明码
+# 1792. 纠正七位奇偶校验字
 
 [Timus 1792](https://acm.timus.ru/problem.aspx?space=1&num=1792) · 难度 84 · implementation
 
 原题作者 Sofia Tekhazheva（由 Olga Soboleva 准备），出自 2010 年乌拉尔地区团体程序设计竞赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前注释修订的 Accepted。** `1792_bitmask_optimized.py` — #11335771, 0.078 s / 780 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
 
 ## 任务
 
@@ -14,7 +16,7 @@
 
 ## 输入
 
-七个比特：四个圆，然后三个花瓣。
+一行包含七个以空格分隔的二进制整数（0 或 1）：先是四个数据位，再是三个校验位，顺序如上所述。
 
 ## 输出
 
@@ -62,7 +64,7 @@
 
 首个自编样例仅把 p₂ 从1改0，四个数据位保留；第二个非均匀合法字不变。不要将位置换成另一种习惯的汉明码布局。
 
-L 为含空白的物理输入长度。所有 Python、基础 Rust 及优化 Go 读取全文，输入时间/空间 O(L)，尽管字逻辑 O(1)。候选副本仅为八个七元素字。基础 C++/Java/Go 与原生逐字符/综合征版本用有界存储增量读取，但读取 L 字节仍需 O(L) 时间。输出恒为14字节：七位、六空格及换行。
+L 为含空白的物理输入长度。所有 Python、基础 Rust 及优化 Go 读取全文，输入时间/空间 O(L)，尽管字逻辑 O(1)。候选副本仅为八个七元素字。基础 C++/Java/Go 与原生逐字符/综合征版本用有界存储增量读取，但读取 L 字节仍需 O(L) 时间。答案包含七个 ASCII 数字、六个空格及行结束符：使用 LF 时为 14 字节，CRLF 时为 15 字节。Java 和 Python 的显式答案字节数组使用 LF。
 
 ## 优化解法
 
@@ -70,7 +72,7 @@ L 为含空白的物理输入长度。所有 Python、基础 Rust 及优化 Go �
 
 Rust #11324860 用固定七字节及三位综合征，比对受影响校验列。C getchar/putchar 避免全文 String 和格式化输出；自身0.046 s /60 KB对基础 #11303515 的0.046 s /228 KB。相同显示时间不证明加速。
 
-PyPy #11325479（1792_bitmask.py）从七整数算综合征，定位单/双/全校验列，刷新 stdout 后 os._exit(0)。其0.14 s /264 KB慢于基础 #11303514 的0.093 s /464 KB。CPython #11327532（1792_bitmask_optimized.py）把同样位打包成整数，掩码求奇偶并翻相同列；restore 返回14字节模板，main 原始写入后 _exit(0)，没有待刷新的缓冲 stdout。独立指标0.078 s /828 KB更快但比基础内存更多。掩码和七列不是128输入答案表，不保证跨环境启动/退出收益。
+**仅修改注释并重新提交之前的历史测量。** PyPy #11325479（1792_bitmask.py）从七整数算综合征，定位单/双/全校验列，刷新 stdout 后 os._exit(0)。其0.14 s /264 KB慢于基础 #11303514 的0.093 s /464 KB。CPython #11327532（1792_bitmask_optimized.py）把同样位打包成整数，掩码求奇偶并翻相同列；restore 返回14字节模板，main 原始写入后 _exit(0)，没有待刷新的缓冲 stdout。独立指标0.078 s /828 KB更快但比基础内存更多。掩码和七列不是128输入答案表，不保证跨环境启动/退出收益。
 
 Go #11328650 保留试翻转并用 ioutil.ReadAll 读全文：O(L)空间，不是补充流。类型化解析及64字节输出容量替换 fmt，fastWord 临时格式化固定七元素。其0.031 s /988 KB与基础 #11289857 的0.031 s /1168 KB独立配对。逻辑状态常量，物理输入存储不是。
 
@@ -78,7 +80,7 @@ Go #11328650 保留试翻转并用 ioutil.ReadAll 读全文：O(L)空间，不�
 
 统一[标准](../../RATING_CRITERIA.md)：所有语言族前十或前15%，低于1024 KB仅时间；1–10份精确编译器对手采用规定稀疏参考及相对/一刻度较大限。排除低于0.015 s外部时间，无额外第一名或30%改进规则。
 
-缓存 C++111对手，基础时间1/112通过，逐字符82/112不通过并保留星，尽管84 KB内存1/112。Java102，优化13/103进入前15%，基础时间78/103及内存58/103不通过。Python 当前语言族68（41CPython、27PyPy），选定打包CPython时间1/69通过，828 KB下内存68/69忽略；实际无星号，旧文声称保留星号错误。基础Python17/69及旧PyPy63/69不通过，独立PyPy替代版保留星。
+**仅修改注释并重新提交之前的历史测量。** 缓存 C++111对手，基础时间1/112通过，逐字符82/112不通过并保留星，尽管84 KB内存1/112。Java102，优化13/103进入前15%，基础时间78/103及内存58/103不通过。Python 当前语言族68（41CPython、27PyPy），选定打包CPython时间1/69通过，828 KB下内存68/69忽略；实际无星号，旧文声称保留星号错误。基础Python17/69及旧PyPy63/69不通过，独立PyPy替代版保留星。
 
 Go有一个精确对手 #9091365，为0.031 s /984 KB，限0.046 s /1131.60 KB。基础0.031 s /1168 KB内存失败；优化0.031 s /988 KB自身低于1024 KB，按时间通过。Rust无当前对手，同语言回退有一Rust1.58，两版时间2/2按排名通过并忽略内存，旧编译器回退不适用精确编译器稀疏相对规则。Rust数值准入，非未知或因内存降低准入。均为缓存观察，不混合真实指标对。
 
@@ -102,7 +104,7 @@ Go有一个精确对手 #9091365，为0.031 s /984 KB，限0.046 s /1131.60 KB�
 | [1792_implementation_optimized.java](1792_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.109 s | 380 KB | 11303516 |
 | [1792_bitmask.rs](1792_bitmask.rs) | Rust 1.75 x64 | bitmask | O(1) | AC | 0.046 s | 60 KB | 11324860 |
 | [1792_bitmask.py](1792_bitmask.py) \* | PyPy 3.10 x64 | bitmask | O(1) logical work; O(L) input time/storage | AC | 0.14 s | 264 KB | 11325479 |
-| [1792_bitmask_optimized.py](1792_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(1) logical work; O(L) input time/storage | AC | 0.078 s | 828 KB | 11327532 |
+| [1792_bitmask_optimized.py](1792_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(1) logical work; O(L) input time/storage | AC | 0.078 s | 780 KB | 11335771 |
 | [1792_implementation_optimized.go](1792_implementation_optimized.go) | Go 1.14 x64 | implementation | O(1) logical work; O(L) input time/storage | AC | 0.031 s | 988 KB | 11328650 |
 
 \* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
