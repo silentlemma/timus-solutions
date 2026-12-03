@@ -4,8 +4,8 @@
 
 const int INPUT_BUFFER_SIZE = 65536;
 
-// up to a million numbers are parsed by hand from 64 KB blocks, much faster
-// than scanf
+// Up to 1015002 integer tokens include both counts, teacher years and queries.
+// Manual parsing of 64 KB fread blocks replaces per-token scanf calls.
 class Input {
     char buffer[INPUT_BUFFER_SIZE];
     int position = 0, length = 0;

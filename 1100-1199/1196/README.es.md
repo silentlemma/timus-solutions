@@ -6,6 +6,8 @@ Problema original del folclore, del Quinto Campeonato por Equipos de Programaci�
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `1196_binary_search_optimized.cpp` — #11335527, 0.046 s / 248 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
 Un profesor tiene una lista ordenada de `1 ≤ N ≤ 15000` años, y un
@@ -35,20 +37,23 @@ Las pruebas comparan exactamente el token entero de respuesta e ignoran blancos 
 Entrada:
 
 ```
-2
-1054
-1492
-4
-1492
-65536
-1492
-100
+3
+1400
+1700
+2001
+6
+1700
+1400
+1700
+1600
+2001
+1999
 ```
 
 Salida:
 
 ```
-2
+4
 ```
 
 ## Solución
@@ -56,10 +61,11 @@ Salida:
 La lista del profesor ya viene ordenada, así que cada año del estudiante
 se busca por bisección; cada coincidencia cuenta, incluidas las
 repeticiones del lado del estudiante, mientras que las repeticiones del
-lado del profesor no cambian nada. `O(N + M log(N + 1))`. Con un millón de números
-que leer, leer rápido importa más que las búsquedas.
+lado del profesor no cambian nada. `O(N + M log(N + 1))`. Hay hasta 1 015 002 enteros incluidos ambos recuentos.
+El análisis con búfer cambia el coste de entrada; los tiempos del programa
+completo no separan la lectura de las búsquedas.
 
-La búsqueda binaria tarda O(N + M log(N + 1)), incluido N = 1; leer I bytes añade O(I). C++/Go/Java conservan O(N) años docentes y búferes fijos; Rust optimizado hace lo mismo con 65536 bytes de búfer. Rust sencillo conserva además el String completo de entrada O(I). Python usa O(U + L) de espacio para U años docentes distintos y la mayor línea actual de L bytes, con U ≤ N. Ambas versiones Python procesan años estudiantiles en flujo, sin guardar M consultas; tiempo esperado del conjunto hash O(N + M), más lectura. No es garantía de peor caso ante colisiones.
+La búsqueda binaria tarda O(N + M log(N + 1)), incluido N = 1; leer I bytes añade O(I). C++/Go/Java conservan O(N) años de la lista del profesor y búferes fijos; Rust optimizado hace lo mismo con 65536 bytes de búfer. Rust sencillo conserva además el String completo de entrada O(I). Python usa O(U + L) de espacio para U años distintos de la lista del profesor y la mayor línea actual de L bytes, con U ≤ N. Ambas versiones Python procesan años estudiantiles en flujo, sin guardar M consultas; tiempo esperado del conjunto hash O(N + M), más lectura. No es garantía de peor caso ante colisiones.
 
 Detalles a tener en cuenta:
 
@@ -74,7 +80,7 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ analiza a mano hasta un millón de números
+**Mediciones históricas anteriores al reenvío de comentarios.** La solución optimizada en C++ analiza a mano hasta 1 015 002 enteros
 desde bloques de 64 KB leídos con `fread`, en lugar de llamar a `scanf`
 para cada uno: 0.046 s en lugar de 0.687 s, con casi la misma memoria
 (260 KB frente a 256 KB). La búsqueda binaria es la misma.
@@ -121,7 +127,7 @@ Leer los años directamente de un búfer de bytes y buscarlos en el arreglo orde
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1196_binary_search_optimized.cpp](1196_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 260 KB | 11303577 |
+| [1196_binary_search_optimized.cpp](1196_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 248 KB | 11335527 |
 | [1196_binary_search_optimized.go](1196_binary_search_optimized.go) | Go 1.14 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.062 s | 996 KB | 11303718 |
 | [1196_binary_search_optimized.rs](1196_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 320 KB | 11303720 |
 | [1196_hashing_optimized.py](1196_hashing_optimized.py) | Python 3.12 x64 | hashing | O(N + M) expected | AC | 0.343 s | 1324 KB | 11303721 |

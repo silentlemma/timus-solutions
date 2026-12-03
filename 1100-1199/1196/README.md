@@ -6,6 +6,8 @@ Original problem: folklore, from the Fifth Team Programming Championship for Sch
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current comment-revision Accepted.** `1196_binary_search_optimized.cpp` — #11335527, 0.046 s / 248 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
+
 ## Task
 
 A teacher has a sorted list of `1 ≤ N ≤ 15000` years, and a student
@@ -34,20 +36,23 @@ The repository tests compare the integer output token exactly; whitespace and li
 Input:
 
 ```
-2
-1054
-1492
-4
-1492
-65536
-1492
-100
+3
+1400
+1700
+2001
+6
+1700
+1400
+1700
+1600
+2001
+1999
 ```
 
 Output:
 
 ```
-2
+4
 ```
 
 ## Solution
@@ -55,8 +60,9 @@ Output:
 The teacher's list is already sorted, so each of the student's years is
 looked up by binary search; every match counts, including repeats on the
 student's side, while repeats on the teacher's side change nothing.
-`O(N + M log(N + 1))`. With a million numbers to read, reading the input quickly
-matters more than the lookups.
+`O(N + M log(N + 1))`. Up to 1,015,002 integer tokens include both counts.
+Buffered parsing changes input overhead; whole-program timings do not isolate
+reading from lookup costs.
 
 Binary searches take O(N + M log(N + 1)) time, including the N = 1 case; parsing additionally costs O(I) for I input bytes. C++/Go/Java retain O(N) teacher entries and fixed-size input buffers; optimized Rust does the same with a 65536-byte buffer. Simple Rust additionally retains the entire O(I) input String. Python uses O(U + L) storage for U distinct teacher years and the largest current input line of L bytes, with U ≤ N. Both Python variants stream student years rather than keeping M queries; expected hash-set time is O(N + M), plus input reading. This expected bound is not a worst-case hash-collision guarantee.
 
@@ -71,7 +77,7 @@ a hash set, on every test.
 
 ## Optimized solutions
 
-The optimized C++ solution parses the up to a million numbers by hand
+**Historical measurements before the comment-only resubmission.** The optimized C++ solution parses up to 1,015,002 integer tokens by hand
 from 64 KB blocks read with `fread` instead of calling `scanf` for each:
 0.046 s instead of 0.687 s, with about the same memory (260 KB against
 256 KB). The binary search is the same.
@@ -118,7 +124,7 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1196_binary_search_optimized.cpp](1196_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 260 KB | 11303577 |
+| [1196_binary_search_optimized.cpp](1196_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 248 KB | 11335527 |
 | [1196_binary_search_optimized.go](1196_binary_search_optimized.go) | Go 1.14 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.062 s | 996 KB | 11303718 |
 | [1196_binary_search_optimized.rs](1196_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 320 KB | 11303720 |
 | [1196_hashing_optimized.py](1196_hashing_optimized.py) | Python 3.12 x64 | hashing | O(N + M) expected | AC | 0.343 s | 1324 KB | 11303721 |

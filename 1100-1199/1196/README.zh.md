@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前注释修订的 Accepted。** `1196_binary_search_optimized.cpp` — #11335527, 0.046 s / 248 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
+
 ## 任务
 
 老师有一个已排序的 `1 ≤ N ≤ 15000` 个年份的列表，学生以任意顺序写下
@@ -33,27 +35,29 @@
 输入：
 
 ```
-2
-1054
-1492
-4
-1492
-65536
-1492
-100
+3
+1400
+1700
+2001
+6
+1700
+1400
+1700
+1600
+2001
+1999
 ```
 
 输出：
 
 ```
-2
+4
 ```
 
 ## 解法
 
 老师的列表已经排好序，所以学生的每个年份都用二分查找；每次匹配都计数，包括学生
-一方的重复，而老师一方的重复不影响结果。`O(N + M log(N + 1))`。要读入一百万个数，快速
-读入比查找本身更重要。
+一方的重复，而老师一方的重复不影响结果。`O(N + M log(N + 1))`。含两个计数，最多读取 1 015 002 个整数。缓冲解析改变输入开销；完整程序的计时不能单独确定读取和查找的成本。
 
 二分查找时间 O(N + M log(N + 1))，包含 N = 1；I 字节输入另加 O(I) 解析。C++/Go/Java 保存 O(N) 教师年份和固定输入缓冲；优化 Rust 同样如此，缓冲为 65536 字节。基础 Rust 另保留整个 O(I) 输入 String。Python 空间 O(U + L)，U 为教师不同年份数且 U ≤ N，L 为最长当前输入行字节数。两份 Python 都流式处理学生年份，不保留 M 个查询；哈希集合期望时间 O(N + M)，另加读取，不是碰撞最坏情况保证。
 
@@ -66,7 +70,7 @@
 
 ## 优化解法
 
-优化的 C++ 解法用 `fread` 按 64 KB 分块读入，再手工解析多达一百万个数，而不是每
+**仅修改注释并重新提交之前的历史测量。** 优化的 C++ 解法用 `fread` 按 64 KB 分块读入，再手工解析多达 1 015 002 个整数，而不是每
 个数调用一次 `scanf`：0.046 s，而不是 0.687 s，内存几乎不变（260 KB 对 256 KB）。
 二分查找不变。
 
@@ -81,7 +85,7 @@
 
 采用统一[排名标准](../../RATING_CRITERIA.md)及源码绑定缓存审计。全部优化版及基础 Rust 通过。其他基础版即使未过数值门槛仍作为不标星教学源码保留。低于 1024 KB 只计时间。两行 Python、基础 Go/Rust 均至少 1024 KB，需两项；优化 Python、基础 Rust 两项通过。Go、Rust 分别有 7、4 个精确版本对手，采用参照比较，时间允许一个显示刻度。无独立第一名或 30% 改进要求。
 
-`1196_binary_search_optimized.java` 仅增加输入缓冲说明注释，可执行程序未变。表中 #11302071 及 0.
+`1196_binary_search_optimized.java` 仅增加输入缓冲说明注释，可执行程序未变。较早的 Accepted #11302071 记录 0.218 秒和 420 KB；这是对应旧版本的成对历史测量。
 
 - Python 把老师的年份放进集合；其他语言在排序数组上二分查找。
 - Python 逐行读取学生的年份。若一次性切分全部输入，内存中会同时存在一百万个小字符串，约 62 MB，
@@ -107,7 +111,7 @@
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1196_binary_search_optimized.cpp](1196_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 260 KB | 11303577 |
+| [1196_binary_search_optimized.cpp](1196_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 248 KB | 11335527 |
 | [1196_binary_search_optimized.go](1196_binary_search_optimized.go) | Go 1.14 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.062 s | 996 KB | 11303718 |
 | [1196_binary_search_optimized.rs](1196_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 320 KB | 11303720 |
 | [1196_hashing_optimized.py](1196_hashing_optimized.py) | Python 3.12 x64 | hashing | O(N + M) expected | AC | 0.343 s | 1324 KB | 11303721 |
