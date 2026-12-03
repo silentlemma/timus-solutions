@@ -12,6 +12,7 @@ for _ in range(count):
     grade = next(values)
     has_low |= grade == LOW_MARK
     fours += grade == MIDDLE_MARK
+# With 3s excluded, sum = 5*count - fours; average >= 4.5 iff 2*fours <= count.
 if has_low:
     scholarship = "None"
 elif fours == 0:
