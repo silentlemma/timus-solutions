@@ -1,4 +1,4 @@
-# 1243. What is left after seven dwarfs share
+# 1243. Remainder After Groups of Seven
 
 [Timus 1243](https://acm.timus.ru/problem.aspx?space=1&num=1243) · difficulty 49 · math
 
@@ -8,8 +8,8 @@ Original problem by Stanislav Vasilyev, from the Ural State University Personal 
 
 ## Task
 
-Seven dwarfs share N equal things (1 ≤ N ≤ 10⁵⁰) equally, and whatever
-cannot be shared goes to Snow White. How many things does Snow White get?
+Given N identical items (1 ≤ N ≤ 10⁵⁰), form as many complete groups
+of seven as possible. Output the number of items left over.
 
 Time limit: 1 second. Memory limit: 64 MB.
 

@@ -1,4 +1,4 @@
-# 1243. Lo que sobra cuando siete enanos se reparten algo
+# 1243. Resto al formar grupos de siete
 
 [Timus 1243](https://acm.timus.ru/problem.aspx?space=1&num=1243) · dificultad 49 · math
 
@@ -8,9 +8,8 @@ Problema original de Stanislav Vasilyev, del Concurso Individual de la Universid
 
 ## Tarea
 
-Siete enanos se reparten a partes iguales N cosas iguales
-(1 ≤ N ≤ 10⁵⁰), y lo que no se puede repartir es para Blancanieves.
-¿Cuántas cosas recibe?
+Dados N objetos iguales (1 ≤ N ≤ 10⁵⁰), forma tantos grupos completos
+de siete como sea posible. Imprime cuántos objetos sobran.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 

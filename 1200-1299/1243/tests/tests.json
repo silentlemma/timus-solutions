@@ -5,7 +5,7 @@
     { "name": "01", "example": true, "note": "own twenty-digit value fits unsigned64 but not signed64" },
     { "name": "02", "note": "one thing" },
     { "name": "03", "note": "seven things divide evenly" },
-    { "name": "04", "note": "the 26 boots of the statement" },
+    { "name": "04", "note": "own two-digit value 33 has remainder five" },
     { "name": "05", "note": "the largest N, 10^50" },
     { "name": "06", "note": "fifty nines" },
     { "name": "07", "note": "the largest multiple of 7 below 10^50" },
