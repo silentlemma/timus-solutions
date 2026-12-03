@@ -102,6 +102,8 @@ func writeBytes(data []byte) {
 	}
 }
 
+// Carry resets each trailing 9 to 0, subtracting nine per digit from the sum.
+// Borrow changes each trailing 0 to 9, adding nine per digit to the sum.
 func neighborLucky(number int) bool {
 	upper, lower := number/half, number%half
 	left, right := digitSum(upper), digitSum(lower)

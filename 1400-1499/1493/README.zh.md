@@ -1,10 +1,12 @@
-# 1493. 离幸运只差一步
+# 1493. 相邻的幸运票
 
 [Timus 1493](https://acm.timus.ru/problem.aspx?space=1&num=1493) · 难度 47 · implementation
 
 原题作者 Vladimir Yakovlev，出自 2006 年 10 月 14 日第十三届斯维尔德洛夫斯克州中学生团体程序设计锦标赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前注释修订的 Accepted。** `1493_math_parsing.go` — #11335460, 0.015 s / 792 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
 
 **当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
@@ -35,7 +37,7 @@
 输入:
 
 ```
-715068
+123124
 ```
 
 输出:
@@ -49,7 +51,7 @@ Yes
 输入:
 
 ```
-445219
+427129
 ```
 
 输出:
@@ -63,7 +65,7 @@ No
 输入:
 
 ```
-012200
+003004
 ```
 
 输出:
@@ -99,7 +101,7 @@ Yes
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-`1493_math_parsing_optimized.go` 仅计算一次两半的数位和，之后按准确进位、借位及边界保护更新邻号的和。用有界的可补充缓冲区直接解析十进制整数。输出是选定的 `Yes`/`No` 字节片段，循环推进以完成部分写入；没有通用数值格式化器或重复使用的答案缓冲。这只是相同固定宽度票号检查的常数因子差异。
+`1493_math_parsing.go` 仅计算一次两半的数位和，之后按准确进位、借位及边界保护更新邻号的和。用有界的可补充缓冲区直接解析十进制整数。输出是选定的 `Yes`/`No` 字节片段，循环推进以完成部分写入；没有通用数值格式化器或重复使用的答案缓冲。这只是相同固定宽度票号检查的常数因子差异。
 
 Accepted #11329147 (Go 1.14 x64): **0.015 s / 792 KB**. 历史对照: `1493_implementation.go` (Go 1.14 x64) — 0.031 s / 1064 KB (#11287207).
 
@@ -107,7 +109,7 @@ Accepted #11329147 (Go 1.14 x64): **0.015 s / 792 KB**. 历史对照: `1493_impl
 
 简单 Python 使用六字符字符串，算术版本避免这些临时字符串。Java 用字节输入代替 Scanner；优化 Rust 去掉多余边界检查并写入字节字面量。这些差异不改变固定宽度算法的 O(1) 复杂度。保留下方配对测量，包括优化 Python 提交比简单版更慢的事实。
 
-待精确源码验证：`1493_math_parsing_optimized.go` 修正输出注释，并为原有的三位半号宽度命名常量。数值及算法分支未变。Accepted #11329147 和表中指标属于先前的源码字节；本版本需要新的 Accepted。
+待精确源码验证：`1493_math_parsing.go` 修正输出注释，并为原有的三位半号宽度命名常量。数值及算法分支未变。Accepted #11329147 和表中指标属于先前的源码字节；本版本需要新的 Accepted。
 
 ## 解答
 
@@ -128,4 +130,4 @@ Accepted #11329147 (Go 1.14 x64): **0.015 s / 792 KB**. 历史对照: `1493_impl
 | [1493_implementation_optimized.java](1493_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.078 s | 308 KB | 11303750 |
 | [1493_implementation_optimized.rs](1493_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.031 s | 224 KB | 11303611 |
 | [1493_implementation_optimized.py](1493_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 372 KB | 11302025 |
-| [1493_math_parsing_optimized.go](1493_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 788 KB | 11333018 |
+| [1493_math_parsing.go](1493_math_parsing.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11335460 |
