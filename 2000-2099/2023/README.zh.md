@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前注释修订的 Accepted。** `2023_implementation_optimized.py` — #11335449, 0.062 s / 400 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
+
 ## 任务
 
 三个目的地在直线上依次位于相邻的 0、1、2 号位置。每个收件标签属于唯一的位置，完整对应表如下：
@@ -36,15 +38,17 @@
 ## 样例
 
 ```
-4
-Aurora
+6
+Dumbo
+Bambi
+Alice
+Winnie
 Tiana
-Ariel
 Mulan
 ```
 
 ```
-5
+7
 ```
 
 ## 解法
@@ -54,7 +58,7 @@ Mulan
 
 扫描时间 O(n)，距离累加器本身只需 O(1) 状态。固定 27 个标签的字典及长度至多七的名字均为常量大小。两个 C++、Go、两个 Java 和 2023_implementation_optimized.rs 逐步处理输入，含有界输入缓冲的辅助空间为 O(1)。两个 Python 保留整个输入及切分词元；2023_implementation.rs 保留输入 String，2023_implementation_parsing_optimized.rs 保留字节 Vec。这四个实现的辅助空间为 O(n)，因为标签长度有界。逐字节扫描已保留输入并不会使其存储变成常量。
 
-在样例中，位置依次为 0 → 0 → 2 → 0 → 1，步数为 0 + 2 + 2 + 1 = 5。
+在样例中，位置依次为 0 → 2 → 1 → 0 → 2 → 2 → 1，步数为 2 + 1 + 1 + 2 + 0 + 1 = 7。
 
 注意事项：
 
@@ -83,7 +87,7 @@ Accepted #11328981 (Rust 1.75 x64): **0.015 s / 176 KB**. 历史对照: `2023_im
 
 没有特别需要注意的地方。
 
-根据名字的首字节和三组首字母确定柜子。通过的提交 11301966 用时 0.078 秒、占用 352 KB；简单版用时 0.078 秒、占用 400 KB。
+**仅修改注释并重新提交之前的历史测量。** 根据名字的首字节和三组首字母确定柜子。通过的提交 11301966 用时 0.078 秒、占用 352 KB；简单版用时 0.078 秒、占用 400 KB。
 
 ## 解答
 
@@ -104,5 +108,5 @@ Accepted #11328981 (Rust 1.75 x64): **0.015 s / 176 KB**. 历史对照: `2023_im
 | [2023_implementation_optimized.cpp](2023_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 100 KB | 11303660 |
 | [2023_implementation_optimized.java](2023_implementation_optimized.java) | Java 1.8 | implementation | O(n) | AC | 0.078 s | 344 KB | 11303663 |
 | [2023_implementation_optimized.rs](2023_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.031 s | 232 KB | 11303793 |
-| [2023_implementation_optimized.py](2023_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.078 s | 352 KB | 11301966 |
+| [2023_implementation_optimized.py](2023_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.062 s | 400 KB | 11335449 |
 | [2023_implementation_parsing_optimized.rs](2023_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(n) | AC | 0.015 s | 176 KB | 11328981 |

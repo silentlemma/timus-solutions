@@ -6,6 +6,8 @@ Original problem by Alex Samsonov, from the NEERC 2014 Eastern Subregional Conte
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current comment-revision Accepted.** `2023_implementation_optimized.py` — #11335449, 0.062 s / 400 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
+
 ## Task
 
 Three destinations occupy consecutive positions 0, 1 and 2 on a line.
@@ -42,15 +44,17 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-4
-Aurora
+6
+Dumbo
+Bambi
+Alice
+Winnie
 Tiana
-Ariel
 Mulan
 ```
 
 ```
-5
+7
 ```
 
 ## Solution
@@ -61,8 +65,8 @@ distances, starting at position 0. `O(n)`.
 
 The scan takes O(n) time. The distance accumulator itself needs O(1) state. The fixed 27-label dictionary and names of at most seven letters are constant-size data: both C++ files, Go, both Java files and 2023_implementation_optimized.rs process input incrementally and use O(1) auxiliary space, including their bounded input buffers. Both Python files retain the whole input and split tokens; 2023_implementation.rs retains an input String, and 2023_implementation_parsing_optimized.rs retains a byte Vec. These four implementations therefore use O(n) auxiliary space, since label lengths are bounded. Scanning that retained input byte by byte does not make its storage constant.
 
-In the example the positions are 0 → 0 → 2 → 0 → 1, and the steps are
-0 + 2 + 2 + 1 = 5.
+In the example the positions are 0 → 2 → 1 → 0 → 2 → 2 → 1, and the steps are
+2 + 1 + 1 + 2 + 0 + 1 = 7.
 
 Pitfalls:
 
@@ -94,7 +98,7 @@ Accepted #11328981 (Rust 1.75 x64): **0.015 s / 176 KB**. Archived comparison: `
 
 No language needs anything special.
 
-Identify the cabinet from the first byte of each name using the three groups of initials. Accepted submission 11301966 took 0.078 s and used 352 KB. The simple version took 0.078 s and used 400 KB.
+**Historical measurements before the comment-only resubmission.** Identify the cabinet from the first byte of each name using the three groups of initials. Accepted submission 11301966 took 0.078 s and used 352 KB. The simple version took 0.078 s and used 400 KB.
 
 ## Solutions
 
@@ -115,5 +119,5 @@ Identify the cabinet from the first byte of each name using the three groups of 
 | [2023_implementation_optimized.cpp](2023_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 100 KB | 11303660 |
 | [2023_implementation_optimized.java](2023_implementation_optimized.java) | Java 1.8 | implementation | O(n) | AC | 0.078 s | 344 KB | 11303663 |
 | [2023_implementation_optimized.rs](2023_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.031 s | 232 KB | 11303793 |
-| [2023_implementation_optimized.py](2023_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.078 s | 352 KB | 11301966 |
+| [2023_implementation_optimized.py](2023_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.062 s | 400 KB | 11335449 |
 | [2023_implementation_parsing_optimized.rs](2023_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(n) | AC | 0.015 s | 176 KB | 11328981 |

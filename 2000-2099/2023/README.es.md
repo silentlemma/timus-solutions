@@ -6,6 +6,8 @@ Problema original de Alex Samsonov, de la subregión oriental del NEERC 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `2023_implementation_optimized.py` — #11335449, 0.062 s / 400 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
 Tres destinos ocupan las posiciones consecutivas 0, 1 y 2 de una línea.
@@ -41,15 +43,17 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-4
-Aurora
+6
+Dumbo
+Bambi
+Alice
+Winnie
 Tiana
-Ariel
 Mulan
 ```
 
 ```
-5
+7
 ```
 
 ## Solución
@@ -60,8 +64,8 @@ distancias, empezando en la posición 0. `O(n)`.
 
 El recorrido cuesta O(n) tiempo y el acumulador de distancia solo necesita O(1) estado. El diccionario fijo de 27 etiquetas y los nombres de hasta siete letras son datos de tamaño constante. Los dos C++, Go, los dos Java y 2023_implementation_optimized.rs procesan la entrada incrementalmente y usan O(1) espacio auxiliar, incluidos sus búferes acotados. Ambos Python retienen toda la entrada y sus tokens; 2023_implementation.rs retiene un String de entrada y 2023_implementation_parsing_optimized.rs un Vec de bytes. Estos cuatro usan O(n) espacio auxiliar porque las longitudes de las etiquetas están acotadas. Recorrer byte a byte una entrada retenida no vuelve constante su almacenamiento.
 
-En el ejemplo las posiciones son 0 → 0 → 2 → 0 → 1, y los pasos
-0 + 2 + 2 + 1 = 5.
+En el ejemplo las posiciones son 0 → 2 → 1 → 0 → 2 → 2 → 1, y los pasos
+2 + 1 + 1 + 2 + 0 + 1 = 7.
 
 Detalles a tener en cuenta:
 
@@ -93,7 +97,7 @@ Accepted #11328981 (Rust 1.75 x64): **0.015 s / 176 KB**. Comparación archivada
 
 Ningún lenguaje necesita nada especial.
 
-Identificar el armario por el primer byte del nombre y los tres grupos de iniciales. El envío aceptado 11301966 tardó 0.078 s y usó 352 KB. La versión sencilla tardó 0.078 s y usó 400 KB.
+**Mediciones históricas anteriores al reenvío de comentarios.** Identificar el armario por el primer byte del nombre y los tres grupos de iniciales. El envío aceptado 11301966 tardó 0.078 s y usó 352 KB. La versión sencilla tardó 0.078 s y usó 400 KB.
 
 ## Soluciones
 
@@ -114,5 +118,5 @@ Identificar el armario por el primer byte del nombre y los tres grupos de inicia
 | [2023_implementation_optimized.cpp](2023_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 100 KB | 11303660 |
 | [2023_implementation_optimized.java](2023_implementation_optimized.java) | Java 1.8 | implementation | O(n) | AC | 0.078 s | 344 KB | 11303663 |
 | [2023_implementation_optimized.rs](2023_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.031 s | 232 KB | 11303793 |
-| [2023_implementation_optimized.py](2023_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.078 s | 352 KB | 11301966 |
+| [2023_implementation_optimized.py](2023_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.062 s | 400 KB | 11335449 |
 | [2023_implementation_parsing_optimized.rs](2023_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(n) | AC | 0.015 s | 176 KB | 11328981 |
