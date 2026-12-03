@@ -1,4 +1,4 @@
-# 1319. Hotel
+# 1319. Numerar celdas por diagonales
 
 [Timus 1319](https://acm.timus.ru/problem.aspx?space=1&num=1319) · dificultad 39 · implementation, math
 
@@ -97,9 +97,10 @@ La fórmula también está escrita en Python e imprime cada línea en cuanto
 la calcula: 296 KB en lugar de 888 KB, aunque el tiempo sube de 0.046 s
 a 0.078 s.
 
-Un recorrido independiente inicia rayos en el borde superior de derecha
-a izquierda y luego en el borde izquierdo de arriba abajo, avanzando
-abajo-derecha. Para todo N de 1 a 100 visita cada celda una vez y asigna
+Con índices desde cero, un recorrido independiente inicia rayos hacia
+abajo y a la derecha desde las columnas superiores N−1..0 y luego desde
+las filas del borde izquierdo 1..N−1. El segundo paso excluye (0,0),
+ya visitada por el primero. Para todo N de 1 a 100 visita cada celda una vez y asigna
 1..N². Ambos main reales de Python se ejecutan para cada N; todas las
 salidas guardadas/generadas de cada lenguaje se contrastan con los rayos.
 

@@ -1,4 +1,4 @@
-# 1319. Hotel
+# 1319. Numbering Diagonal Cells
 
 [Timus 1319](https://acm.timus.ru/problem.aspx?space=1&num=1319) · difficulty 39 · implementation, math
 
@@ -98,8 +98,9 @@ The formula is written in Python as well, printing each line as it is
 computed: 296 KB instead of 888 KB, although the time grows from 0.046 s
 to 0.078 s.
 
-An independent traversal starts rays at top-edge columns right to
-left, then left-edge rows top to bottom, moving down-right. For every
+Using zero-based indices, an independent traversal starts down-right rays
+at top-edge columns N−1 through 0, then left-edge rows 1 through N−1.
+The left-edge pass excludes (0,0), already visited by the top-edge pass. For every
 N from 1 through 100 it visits every cell exactly once, assigning all
 values 1..N². Both actual Python main functions are checked for every
 N; all stored/generated language outputs are checked against these rays.
