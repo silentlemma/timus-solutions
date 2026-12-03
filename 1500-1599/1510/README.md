@@ -1,10 +1,12 @@
-# 1510. Order
+# 1510. Finding a Guaranteed Majority
 
 [Timus 1510](https://acm.timus.ru/problem.aspx?space=1&num=1510) · difficulty 87 · greedy
 
 Original problem by Den Raskovalov, from the Yekaterinburg quarterfinal of the 31st ACM ICPC, 2006.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current comment-revision Accepted.** `1510_parsing_optimized.go` — #11335806, 0.031 s / 796 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
 
 **Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
 
@@ -95,7 +97,7 @@ Accepted #11329130 (Go 1.14 x64): **0.031 s / 812 KB**. Archived comparison: `15
 
 All files use the same cancellation invariant. C++ and Java replace standard token parsing with fixed 16 KB buffers; optimized Go uses an 8192-byte refillable buffer. Python and simple Rust process one input line at a time rather than retaining all N notes; their temporary storage includes the current line and its tokens. On the specified one-value-per-line format, auxiliary storage is bounded independently of N apart from unusually long whitespace. Optimized Python uses int over each entire value line, while its teaching version splits that line. Optimized Rust streams C-runtime bytes. These I/O choices change constants, not the O(N) vote.
 
-Pending exact-source verification: `1510_parsing_optimized.go` now names the existing 24-byte decimal capacities and corrects its partial-write comment; values and computation are unchanged. The table retains its preceding Accepted #11329130 and paired 0.031 s / 812 KB as historical evidence. This revision needs a fresh Accepted. All other source files remain unchanged.
+The current Go revision has exact-source Accepted #11335806 (0.031 s / 796 KB). It names the existing 24-byte decimal capacities and places the refill and partial-write explanations next to the relevant operations; numeric values and computation remain unchanged. The earlier #11329130 (0.031 s / 812 KB) is historical. Each time/memory pair belongs to its own submission; the other source files are unchanged.
 
 ## Solutions
 
@@ -117,4 +119,4 @@ Pending exact-source verification: `1510_parsing_optimized.go` now names the exi
 | [1510_greedy_optimized.java](1510_greedy_optimized.java) | Java 1.8 | greedy | O(N) | AC | 0.140 s | 584 KB | 11303964 |
 | [1510_greedy_optimized.py](1510_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N) | AC | 0.203 s | 432 KB | 11303965 |
 | [1510_greedy_optimized.rs](1510_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N) | AC | 0.156 s | 56 KB | 11324862 |
-| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 804 KB | 11333026 |
+| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 796 KB | 11335806 |

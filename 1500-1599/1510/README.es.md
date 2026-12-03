@@ -1,10 +1,12 @@
-# 1510. Orden
+# 1510. Encontrar una mayoría garantizada
 
 [Timus 1510](https://acm.timus.ru/problem.aspx?space=1&num=1510) · dificultad 87 · greedy
 
 Problema original de Den Raskovalov, del cuarto de final de Ekaterimburgo del XXXI ACM ICPC, 2006.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted de la revisión actual de comentarios.** `1510_parsing_optimized.go` — #11335806, 0.031 s / 796 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
 
 **Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
@@ -96,7 +98,7 @@ Accepted #11329130 (Go 1.14 x64): **0.031 s / 812 KB**. Comparación archivada: 
 
 Todos usan la misma cancelación por pares. C++ y Java sustituyen el analizador estándar por búferes fijos de 16 KB; Go optimizado usa 8192 bytes rellenables. Python y Rust sencillo procesan una línea a la vez sin retener N billetes; el almacenamiento temporal incluye la línea actual y sus tokens. Con un valor por línea, el espacio queda acotado independientemente de N salvo blancos extraordinariamente largos. Python optimizado aplica int a la línea entera y el docente la divide; Rust optimizado lee bytes mediante C. Cambian constantes, no el voto O(N).
 
-Pendiente de verificar fuente exacta: `1510_parsing_optimized.go` nombra las capacidades existentes de 24 bytes y corrige el comentario de escritura parcial, sin cambiar valores ni cálculos. La tabla conserva Accepted anterior #11329130 y 0.031 s / 812 KB emparejados como evidencia histórica; esta revisión requiere Accepted nuevo. Las demás fuentes no cambian.
+La revisión Go actual tiene Accepted del código exacto #11335806 (0.031 s / 796 KB). Nombra las capacidades decimales existentes de 24 bytes y sitúa las explicaciones de recarga y escritura parcial junto a sus operaciones; valores y cálculo no cambian. El envío anterior #11329130 (0.031 s / 812 KB) es histórico. Cada par de tiempo y memoria procede de su propio envío; los demás archivos fuente no cambian.
 
 ## Soluciones
 
@@ -118,4 +120,4 @@ Pendiente de verificar fuente exacta: `1510_parsing_optimized.go` nombra las cap
 | [1510_greedy_optimized.java](1510_greedy_optimized.java) | Java 1.8 | greedy | O(N) | AC | 0.140 s | 584 KB | 11303964 |
 | [1510_greedy_optimized.py](1510_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N) | AC | 0.203 s | 432 KB | 11303965 |
 | [1510_greedy_optimized.rs](1510_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N) | AC | 0.156 s | 56 KB | 11324862 |
-| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 804 KB | 11333026 |
+| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 796 KB | 11335806 |

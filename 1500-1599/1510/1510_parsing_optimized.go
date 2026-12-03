@@ -29,8 +29,6 @@ const decimalBufferBytes = 24
 var inputBuffer [inputBufferBytes]byte
 var inputPosition, inputLength int
 
-// Refill a fixed byte buffer; EOF is separate from every possible input byte.
-
 // Parse decimal input directly to avoid fmt's reflection and token allocations.
 func integer() int {
 	position, length := inputPosition, inputLength
@@ -41,6 +39,7 @@ func integer() int {
 		if position < length {
 			break
 		}
+		// Refill the fixed buffer; zero bytes ends input before parsing a token.
 		length, _ = os.Stdin.Read(inputBuffer[:])
 		position = 0
 		if length == 0 {

@@ -1,10 +1,12 @@
-# 1510. 秩序
+# 1510. 查找保证存在的多数值
 
 [Timus 1510](https://acm.timus.ru/problem.aspx?space=1&num=1510) · 难度 87 · greedy
 
 原题作者 Den Raskovalov，出自 2006 年第 31 届 ACM ICPC 叶卡捷琳堡四分之一决赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前注释修订的 Accepted。** `1510_parsing_optimized.go` — #11335806, 0.031 s / 796 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
 
 **当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
@@ -90,7 +92,7 @@ Accepted #11329130 (Go 1.14 x64): **0.031 s / 812 KB**. 历史对照: `1510_gree
 
 所有文件采用同一配对消去不变量。C++、Java 用固定 16 KB 缓冲替代标准词元解析，优化 Go 用 8192 字节可补充缓冲。Python 与简单 Rust 逐行处理，不保留全部 N 张纸币，临时存储含当前行及其词元。在每行一个值的规定格式下，除异常长空白外，额外存储不随 N 增长。优化 Python 将整行交给 int，教学版拆分该行词元。优化 Rust 通过 C 运行时逐字节读取。这些输入输出差别影响常数，不改变 O(N) 投票。
 
-待精确源码验证：`1510_parsing_optimized.go` 为原有 24 字节容量命名，并修正部分写入注释，数值与计算均未变。表格仍保存前一 Accepted #11329130 及成对 0.031 s / 812 KB 作为历史证据，此修订需新 Accepted。其余源码未变。
+当前 Go 修订已由精确源码 Accepted #11335806 (0.031 s / 796 KB) 确认。它为原有 24 字节十进制容量命名，并将补充缓冲和部分写入说明放在相应操作旁；数值和计算不变。此前 #11329130（0.031 s / 812 KB）是历史提交。每组时间与内存来自各自的一次提交，其他源文件未改变。
 
 ## 解答
 
@@ -112,4 +114,4 @@ Accepted #11329130 (Go 1.14 x64): **0.031 s / 812 KB**. 历史对照: `1510_gree
 | [1510_greedy_optimized.java](1510_greedy_optimized.java) | Java 1.8 | greedy | O(N) | AC | 0.140 s | 584 KB | 11303964 |
 | [1510_greedy_optimized.py](1510_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N) | AC | 0.203 s | 432 KB | 11303965 |
 | [1510_greedy_optimized.rs](1510_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N) | AC | 0.156 s | 56 KB | 11324862 |
-| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 804 KB | 11333026 |
+| [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 796 KB | 11335806 |
