@@ -1,4 +1,4 @@
-# 1457. Heating Main
+# 1457. Mean Position for Squared Distances
 
 [Timus 1457](https://acm.timus.ru/problem.aspx?space=1&num=1457) · difficulty 69 · math
 
@@ -8,17 +8,13 @@ Original problem by Nikita Rybak, Dmitry Kovalioff and Ilya Grebnov, from Timus 
 
 ## Task
 
-A straight heating main passes under N places (1 ≤ N ≤ 1000) at
-positions P[i] (0 ≤ P[i] ≤ 10⁶). The effort of walking a distance is
-proportional to its square. Find the point of the main where the average
-effort of reaching the places is smallest, with at least six digits
-after the decimal point.
+Given N integer coordinates P[i] on a line (1≤N≤1000, 0≤P[i]≤10⁶), find a real coordinate x minimizing the average squared distance (1/N)·Σ(x−P[i])². Print x with at least six fractional digits.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-Integer N, then N integer positions P[i], with 1<=N<=1000 and 0<=P[i]<=1000000.
+The first line contains N (1≤N≤1000). The second line contains all N integer positions P[i], with 0≤P[i]≤1000000.
 
 ## Output
 
@@ -26,7 +22,7 @@ The best point.
 
 ## Checking
 
-Repository tests compare numeric tokens with |actual-reference| <= 0.0000011·max(1,|reference|), reject nonfinite values, and compare nonnumeric tokens exactly.
+The task-specific local checker recomputes the integer total A and count N from the input. It accepts one finite numeric token with at least six fractional digits when |N·x−A|≤N/(2·10⁶). This is a fixed absolute error of at most 0.0000005, allowing either rounding at an exact six-place midpoint. Decimal cross-multiplication keeps the check independent of the stored reference's rounding.
 
 ## Examples
 
@@ -35,14 +31,14 @@ Repository tests compare numeric tokens with |actual-reference| <= 0.0000011·ma
 Input:
 
 ```
-3
-7 4 5
+4
+0 2 7 10
 ```
 
 Output:
 
 ```
-5.333333
+4.750000
 ```
 
 ## Solution

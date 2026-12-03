@@ -1,4 +1,4 @@
-# 1457. La tubería de calefacción
+# 1457. Posición media para distancias al cuadrado
 
 [Timus 1457](https://acm.timus.ru/problem.aspx?space=1&num=1457) · dificultad 69 · math
 
@@ -8,17 +8,13 @@ Problema original de Nikita Rybak, Dmitry Kovalioff e Ilya Grebnov, de Timus Top
 
 ## Tarea
 
-Una tubería de calefacción recta pasa bajo N lugares (1 ≤ N ≤ 1000) en
-las posiciones P[i] (0 ≤ P[i] ≤ 10⁶). El esfuerzo de recorrer una
-distancia es proporcional a su cuadrado. Hay que hallar el punto de la
-tubería con el menor esfuerzo medio para llegar a los lugares, con al
-menos seis cifras tras el punto decimal.
+Dadas N coordenadas enteras P[i] en una recta (1≤N≤1000, 0≤P[i]≤10⁶), halle una coordenada real x que minimice la distancia cuadrática media (1/N)·Σ(x−P[i])². Imprima x con al menos seis cifras fraccionarias.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Entero N y luego N posiciones enteras P[i], con 1<=N<=1000 y 0<=P[i]<=1000000.
+La primera línea contiene N (1≤N≤1000). La segunda contiene las N coordenadas enteras P[i], con 0≤P[i]≤1000000.
 
 ## Salida
 
@@ -26,7 +22,7 @@ El mejor punto.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan tokens numéricos con |resultado-referencia| <= 0.0000011·max(1,|referencia|), rechazan valores no finitos y comparan exactamente los tokens no numéricos.
+El comprobador local específico calcula la suma entera A y N a partir de la entrada. Acepta un único token numérico finito con al menos seis cifras fraccionarias si |N·x−A|≤N/(2·10⁶). Es un error absoluto fijo de hasta 0.0000005 y permite ambos redondeos en un punto medio exacto a seis decimales. La multiplicación decimal por N evita depender del redondeo de la referencia almacenada.
 
 ## Ejemplos
 
@@ -35,14 +31,14 @@ Las pruebas del repositorio comparan tokens numéricos con |resultado-referencia
 Entrada:
 
 ```
-3
-7 4 5
+4
+0 2 7 10
 ```
 
 Salida:
 
 ```
-5.333333
+4.750000
 ```
 
 ## Solución
