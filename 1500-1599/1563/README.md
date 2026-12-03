@@ -1,4 +1,4 @@
-# 1563. Bayan
+# 1563. Counting Repeated Full Names
 
 [Timus 1563](https://acm.timus.ru/problem.aspx?space=1&num=1563) · difficulty 54 · hashing
 
@@ -8,10 +8,7 @@ Original problem by Vladimir Yakovlev, from the Twelfth Ural State University Pr
 
 ## Task
 
-Angela walks past N shops (N ≤ 1000) in order and says "Bayan" at every
-shop whose name was already seen. Count how many times Angela says it.
-A name is a string of 1 to 30 Latin letters and spaces, and no two names
-differ only in letter case.
+Given N complete shop names in order (N ≤ 1000), count how many names have appeared on an earlier line. Every occurrence after the first contributes one. A name contains 1–30 Latin letters and spaces; spaces are significant, and no two names differ only in letter case.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
@@ -66,6 +63,8 @@ Pitfalls:
 - a name may be a prefix of another one (test 05).
 
 For U distinct names of maximum length L≤30 and I input bytes, expected hash-set work is O(NL+I). A generic collision-heavy bound is O(N²L+I), not guaranteed linear worst-case time. Stored distinct names require O(UL) bytes plus set entries; whole-input Python/Rust additionally retain O(I) text and O(N) line references. The streaming byte Python retains only distinct byte names. The count itself uses O(1) numeric state. Table O(N) shorthand assumes bounded L and expected hash behavior.
+
+Optimized C++ also reserves a bucket array for N names before reading them, so its auxiliary space is O(N + UL), including O(N) reserved buckets even when U is small.
 
 ## Optimized solutions
 

@@ -1,4 +1,4 @@
-# 1563. Bayan
+# 1563. Contar nombres completos repetidos
 
 [Timus 1563](https://acm.timus.ru/problem.aspx?space=1&num=1563) · dificultad 54 · hashing
 
@@ -8,10 +8,7 @@ Problema original de Vladimir Yakovlev, del XII Campeonato de Programación de l
 
 ## Tarea
 
-Angela recorre en orden N tiendas (N ≤ 1000) y dice «Bayan» en cada
-tienda cuyo nombre ya había visto. Hay que contar cuántas veces lo dice
-Angela. Un nombre es una cadena de 1 a 30 letras latinas y espacios, y no
-hay dos nombres que difieran solo en mayúsculas y minúsculas.
+Dados N nombres completos de tiendas en orden (N ≤ 1000), cuente los que ya aparecieron en una línea anterior. Cada aparición posterior a la primera suma uno. Un nombre contiene entre 1 y 30 letras latinas y espacios; los espacios son significativos y no hay dos nombres que difieran solo en mayúsculas y minúsculas.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
@@ -67,6 +64,8 @@ Detalles a tener en cuenta:
 - un nombre puede ser prefijo de otro (prueba 05).
 
 Con U nombres distintos, longitud máxima L≤30 e I bytes, el trabajo esperado del conjunto hash es O(NL+I). Una cota genérica con muchas colisiones es O(N²L+I), no tiempo lineal garantizado. Los nombres distintos ocupan O(UL)bytes más entradas; Python/Rust que leen todo retienen además O(I)texto y O(N)referencias de líneas. Python de bytes en flujo solo conserva nombres distintos. El contador usa O(1)estado numérico. El O(N)de la tabla supone L acotada y comportamiento hash esperado.
+
+C++ optimizado reserva además un arreglo de cubetas para N nombres antes de leerlos: su espacio auxiliar es O(N + UL), incluidas O(N) cubetas aun cuando U es pequeño.
 
 ## Soluciones optimizadas
 
