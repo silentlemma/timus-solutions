@@ -56,8 +56,8 @@ func main() {
 	}
 	left := subsetSums(weights[:n/2])
 	right := subsetSums(weights[n/2:])
-	// a pile is a subset of each half; walk the left sums up and the right sums
-	// down, moving the side that brings the pile closer to total / 2
+	// Below half, discard this left sum: smaller right sums cannot help.
+	// Above half, discard this right sum: larger left sums cannot help.
 	best := total
 	for i, j := 0, len(right)-1; i < len(left) && j >= 0; {
 		difference := total - 2*(left[i]+right[j])

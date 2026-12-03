@@ -23,8 +23,8 @@ fn main() {
     let total: i32 = weights.iter().sum();
     let left = subset_sums(&weights[..n / 2]);
     let right = subset_sums(&weights[n / 2..]);
-    // a pile is a subset of each half; walk the left sums up and the right sums
-    // down, moving the side that brings the pile closer to total / 2
+    // Below half, discard this left sum: smaller right sums cannot help.
+    // Above half, discard this right sum: larger left sums cannot help.
     let mut best = total;
     let mut i = 0;
     let mut j = right.len();

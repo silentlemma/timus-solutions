@@ -1,7 +1,7 @@
 {
   "judging": "tokens",
   "cases": [
-    { "name": "01", "example": true, "note": "five stones with a minimum difference of three" },
+    { "name": "01", "example": true, "note": "own four-stone example: seventeen against eighteen gives difference one" },
     { "name": "02", "example": true, "note": "a single stone" },
     { "name": "03", "note": "two equal stones" },
     { "name": "04", "note": "twenty stones, one per line" },

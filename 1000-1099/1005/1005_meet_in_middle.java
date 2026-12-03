@@ -58,8 +58,8 @@ public class Main {
         }
         int[] left = subsetSums(weights, 0, n / 2);
         int[] right = subsetSums(weights, n / 2, n);
-        // a pile is a subset of each half; walk the left sums up and the right
-        // sums down, moving the side that brings the pile closer to total / 2
+        // Below half, discard this left sum: smaller right sums cannot help.
+        // Above half, discard this right sum: larger left sums cannot help.
         int best = total;
         int i = 0, j = right.length - 1;
         while (i < left.length && j >= 0) {

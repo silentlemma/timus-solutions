@@ -18,9 +18,12 @@ def main():
     right = subset_sums(weights[n // 2 :])
     best = total
     i, j = 0, len(right) - 1
+    # Below half, discard this left sum: smaller right sums cannot help.
+    # Above half, discard this right sum: larger left sums cannot help.
     while i < len(left) and j >= 0:
         difference = total - 2 * (left[i] + right[j])
         best = min(best, abs(difference))
+        # The difference has total's parity, so this lower bound is final.
         if best == total % 2:
             break
         if difference > 0:

@@ -6,6 +6,8 @@ Original problem from the Ural State University Championship 1997.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current comment-revision Accepted.** `1005_meet_in_middle.go` — #11335754, 0.031 s / 916 KB; `1005_meet_in_middle.java` — #11335755, 0.125 s / 464 KB; `1005_meet_in_middle.py` — #11335758, 0.093 s / 584 KB; `1005_meet_in_middle.rs` — #11335756, 0.062 s / 232 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
+
 ## Task
 
 Given `n` positive integers `w1, ..., wn` (`1 ≤ n ≤ 20`,
@@ -34,14 +36,14 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-5
-5 8 13 27 14
+4
+2 5 11 17
 ```
 
 Output:
 
 ```
-3
+1
 ```
 
 ### Example 2
@@ -97,12 +99,14 @@ second group, which halves the work. `O(2^(n-1))` time and no table at
 all, so it needs much less memory than the DP: 200 KB instead of
 1124 KB, with the same time.
 
-**Meet in the middle** (Go, Java, Rust). Split the weights into two halves
+**Historical measurements before the comment-only resubmission.** **Meet in the middle** (Go, Java, Rust). Split the weights into two halves
 of at most 10 and list the subset sums of each half, at most 1024, sorted.
 A pile is a subset of one half plus a subset of the other, so walk the sums
-of the left half upwards and those of the right half downwards, moving the
-side that brings the pile closer to `total / 2`; every pair skipped this way
-is no better than one already seen. The walk stops early when the
+of the left half upwards and those of the right half downwards. Below
+`total / 2`, discard the current left sum: smaller remaining right sums
+cannot improve that pair. Above half, discard the current right sum by
+the symmetric argument. A move may overshoot half; the discarded pairs,
+not each successive distance, are what this argument bounds. The walk stops early when the
 difference reaches `total mod 2`, which no split can beat. `O(n·2^(n/2))`
 time and a few kilobytes of memory instead of a table of `total / 2`
 entries. Go and Java also parse the input by hand from a small buffer.
@@ -111,6 +115,8 @@ Go's recorded time is 0.046 s versus 0.062 s, and memory is 920 KB versus
 a reliable speedup. Java's displayed time stays 0.109 s and Rust's 0.031 s;
 their memory falls from 1388 KB to 472 KB and from 1144 KB to 244 KB.
 
+For half-list size K = 2^ceil(n/2), the usual sorting-based analysis is O(K log K) time and O(K) storage. Java 8 Arrays.sort(int[]) uses primitive dual-pivot quicksort: O(K log K) describes its usual performance, while O(K²) is a conservative general upper bound. This does not claim that the quadratic worst case is attainable by these structured subset-sum lists.
+
 ## Language notes
 
 - **C++**, **Go**, **Java**, **Rust**: the simple solutions fill the
@@ -118,7 +124,7 @@ their memory falls from 1388 KB to 472 KB and from 1144 KB to 244 KB.
 - **Python**: the big-integer bitset; a plain double loop over the weights and
   sums would be far too slow.
 
-Sort the subset sums of both halves and sweep them in opposite directions to find the closest split. Accepted submission 11302225 took 0.109 s and used 608 KB. The simple version took 0.093 s and used 920 KB. The recorded runtime is higher than for the simple version.
+**Historical measurements before the comment-only resubmission.** Sort the subset sums of both halves and sweep them in opposite directions to find the closest split. Accepted submission 11302225 took 0.109 s and used 608 KB. The simple version took 0.093 s and used 920 KB. The recorded runtime is higher than for the simple version.
 
 ## Solutions
 
@@ -137,9 +143,7 @@ Sort the subset sums of both halves and sweep them in opposite directions to fin
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1005_bruteforce_bitmask.cpp](1005_bruteforce_bitmask.cpp) | G++ 13.2 x64 | bruteforce, bitmask | O(2^(n-1)) | AC | 0.015 s | 200 KB | 11277615 |
-| [1005_meet_in_middle.go](1005_meet_in_middle.go) | Go 1.14 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.046 s | 920 KB | 11303539 |
-| [1005_meet_in_middle.java](1005_meet_in_middle.java) | Java 1.8 | meet_in_middle | O(n·2^(n/2)) | AC | 0.109 s | 472 KB | 11303540 |
-| [1005_meet_in_middle.rs](1005_meet_in_middle.rs) | Rust 1.75 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.031 s | 244 KB | 11303541 |
-| [1005_meet_in_middle.py](1005_meet_in_middle.py) \* | Python 3.12 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.109 s | 608 KB | 11302225 |
-
-\* The marked solutions can improve their target rankings.
+| [1005_meet_in_middle.go](1005_meet_in_middle.go) | Go 1.14 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.031 s | 916 KB | 11335754 |
+| [1005_meet_in_middle.java](1005_meet_in_middle.java) | Java 1.8 | meet_in_middle | usual O(K log K); conservative O(K²), K=2^ceil(n/2) | AC | 0.125 s | 464 KB | 11335755 |
+| [1005_meet_in_middle.rs](1005_meet_in_middle.rs) | Rust 1.75 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.062 s | 232 KB | 11335756 |
+| [1005_meet_in_middle.py](1005_meet_in_middle.py) | Python 3.12 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.093 s | 584 KB | 11335758 |
