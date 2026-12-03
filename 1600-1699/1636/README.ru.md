@@ -1,4 +1,4 @@
-# 1636. Штрафное время
+# 1636. Сравнение времени без неудачных попыток
 
 [Timus 1636](https://acm.timus.ru/problem.aspx?space=1&num=1636) · сложность 61 · implementation
 

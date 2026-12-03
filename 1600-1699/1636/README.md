@@ -1,4 +1,4 @@
-# 1636. Penalty Time
+# 1636. Comparing Times Without Rejected Attempts
 
 [Timus 1636](https://acm.timus.ru/problem.aspx?space=1&num=1636) · difficulty 61 · implementation
 

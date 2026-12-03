@@ -1,4 +1,4 @@
-# 1636. Tiempo de penalización
+# 1636. Comparar tiempos sin intentos rechazados
 
 [Timus 1636](https://acm.timus.ru/problem.aspx?space=1&num=1636) · dificultad 61 · implementation
 

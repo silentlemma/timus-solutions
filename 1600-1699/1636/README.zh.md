@@ -1,4 +1,4 @@
-# 1636. 罚时
+# 1636. 去掉失败提交罚时后比较成绩
 
 [Timus 1636](https://acm.timus.ru/problem.aspx?space=1&num=1636) · 难度 61 · implementation
 
