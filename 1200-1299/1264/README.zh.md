@@ -1,4 +1,4 @@
-# 1264. 工作日常
+# 1264. 展开频率统计函数的代码行数
 
 [Timus 1264](https://acm.timus.ru/problem.aspx?space=1&num=1264) · 难度 21 · math
 

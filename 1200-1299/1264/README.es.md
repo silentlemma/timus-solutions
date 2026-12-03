@@ -1,4 +1,4 @@
-# 1264. Días de trabajo
+# 1264. Contar líneas de una función de frecuencias
 
 [Timus 1264](https://acm.timus.ru/problem.aspx?space=1&num=1264) · dificultad 21 · math
 

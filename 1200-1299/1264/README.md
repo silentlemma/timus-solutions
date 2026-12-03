@@ -1,4 +1,4 @@
-# 1264. Workdays
+# 1264. Counting lines in an expanded frequency function
 
 [Timus 1264](https://acm.timus.ru/problem.aspx?space=1&num=1264) · difficulty 21 · math
 
