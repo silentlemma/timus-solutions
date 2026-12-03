@@ -37,13 +37,13 @@ importan.
 Entrada:
 
 ```
-9 !!
+7 !!
 ```
 
 Salida:
 
 ```
-945
+105
 ```
 
 ## Solución

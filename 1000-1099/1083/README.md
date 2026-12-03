@@ -36,13 +36,13 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-9 !!
+7 !!
 ```
 
 Output:
 
 ```
-945
+105
 ```
 
 ## Solution
