@@ -1,4 +1,4 @@
-# 1712. Rejilla de cifrado
+# 1712. Leer una rejilla giratoria
 
 [Timus 1712](https://acm.timus.ru/problem.aspx?space=1&num=1712) · dificultad 86 · implementation
 
@@ -31,7 +31,7 @@ La contraseña, 16 letras.
 
 ## Evaluación
 
-Manifiesto `judging: tokens`: un único token de 16 letras con mayúsculas exactas. Ignora blancos exteriores; separar contraseña, cambiar caso o añadir token falla. Pruebas independientes plantan contraseñas mediante giros inversos y verifican todas las rejillas legales de papel conexo; generador también exige papel conexo. Ejemplo propio con huecos en esquina y letras mixtas distintas; anterior conservado 11.
+Manifiesto `judging: tokens`: un único token de 16 letras con mayúsculas exactas. Ignora blancos exteriores; separar contraseña, cambiar caso o añadir token falla. Pruebas independientes plantan contraseñas mediante giros inversos y verifican todas las rejillas legales de papel conexo; generador también exige papel conexo. Ejemplo propio con huecos en esquina y letras mixtas distintas.
 
 ## Ejemplos
 

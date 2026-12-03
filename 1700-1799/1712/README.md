@@ -1,4 +1,4 @@
-# 1712. Cipher Grille
+# 1712. Reading a Rotating Grille
 
 [Timus 1712](https://acm.timus.ru/problem.aspx?space=1&num=1712) · difficulty 86 · implementation
 
@@ -30,7 +30,7 @@ The password, 16 letters.
 
 ## Checking
 
-The manifest uses `judging: tokens`: require exactly one case-sensitive 16-letter password token. Surrounding whitespace is ignored; splitting the password, changing case or adding a token fails. Independent local checks plant known passwords using inverse rotations and verify all connected legal grilles; the generator also checks connected paper. Our displayed example uses a connected corner grille and distinct mixed-case letters; the former example remains test 11.
+The manifest uses `judging: tokens`: require exactly one case-sensitive 16-letter password token. Surrounding whitespace is ignored; splitting the password, changing case or adding a token fails. Independent local checks plant known passwords using inverse rotations and verify all connected legal grilles; the generator also checks connected paper. Our displayed example uses a connected corner grille and distinct mixed-case letters.
 
 ## Examples
 
