@@ -16,8 +16,8 @@ public class Main {
 
     public static void main(String[] args) throws java.io.IOException {
         long n = nextLong(), k = nextLong();
-        // as long as fewer computers than cables have the program, each hour doubles
-        // the count; after that k computers get it each hour
+        // Double the working count below min(n, k); it may overshoot n.
+        // If computers remain, at most k receive a copy per later hour.
         long have = 1, hours = 0;
         while (have < n && have < k) {
             have *= 2;

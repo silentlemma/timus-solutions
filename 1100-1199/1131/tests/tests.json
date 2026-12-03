@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1131_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "eight computers, three cables" },
+    { "name": "01", "example": true, "note": "thirteen computers, four cables" },
     { "name": "02", "note": "one computer: nothing to copy" },
     { "name": "03", "note": "one computer and many cables" },
     { "name": "04", "note": "one cable: one computer per hour, the largest answer" },

@@ -10,8 +10,8 @@ fn solve_entry() {
         .map(|t| parse_integer(t))
         .collect();
     let (n, k) = (v[0], v[1]);
-    // as long as fewer computers than cables have the program, each hour doubles
-    // the count; after that k computers get it each hour
+    // Double the working count below min(n, k); it may overshoot n.
+    // If computers remain, at most k receive a copy per later hour.
     let (mut have, mut hours) = (1i64, 0i64);
     while have < n && have < k {
         have *= 2;

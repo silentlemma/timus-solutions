@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前注释修订的 Accepted。** `1131_math.cpp` — #11335760, 0.001 s / 112 KB; `1131_math.go` — #11335738, 0.031 s / 1 060 KB; `1131_math.java` — #11335741, 0.14 s / 1 564 KB; `1131_math.py` — #11335747, 0.078 s / 460 KB; `1131_math.rs` — #11335750, 0.015 s / 212 KB; `1131_math_implementation_optimized.rs` — #11335751, 0.062 s / 168 KB; `1131_math_optimized.java` — #11335753, 0.093 s / 356 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
+
 ## 任务
 
 程序在 `N` 台电脑中的一台上。一小时内，已有程序的电脑可以通过一根线把它
@@ -33,13 +35,13 @@
 输入：
 
 ```
-8 3
+13 4
 ```
 
 输出：
 
 ```
-4
+5
 ```
 
 ## 解法
@@ -73,12 +75,12 @@
 
 ## 优化解法
 
-优化的 Java 解法直接从 `System.in` 逐字节解析两个数，而不是使用 `Scanner`：
+**仅修改注释并重新提交之前的历史测量。** 优化的 Java 解法直接从 `System.in` 逐字节解析两个数，而不是使用 `Scanner`：
 0.093 s，而不是 0.125 s；344 KB，而不是 1592 KB。
 
-`1131_math_optimized.py`. 用 d=(min(N,K)-1).bit_length() 替代倍增循环，精确得到 log2(min(N,K)) 的向上取整；一个电脑或一根线时 d=0。到达 2^d 台后，再加 max(0,ceil((N-2^d)/K)) 小时。仍为同一两阶段模型，不用浮点对数。在 N,K<=10^9 下，字节输入和有界整数时间、状态均为 O(1)。 独立评测程序在 os._exit(0) 前显式刷新 stdout，跳过常规解释器清理。其自身 Accepted 记录证明内存收益。单独改变退出方式不改进渐近复杂度，运行环境收益也不保证跨平台成立。简单版本保持不变。
+`1131_math_optimized.py`. 用 d=(min(N,K)-1).bit_length() 替代倍增循环，精确得到 log2(min(N,K)) 的向上取整；一个电脑或一根线时 d=0。经过 d 小时，工作计数为 2^d，实际有程序的电脑数为 min(N,2^d)。再加 max(0,ceil((N-2^d)/K)) 小时；将尾部时数下限设为零可处理工作计数超过 N 的情况。仍为同一两阶段模型，不用浮点对数。在 N,K<=10^9 下，字节输入和有界整数时间、状态均为 O(1)。 独立评测程序在 os._exit(0) 前显式刷新 stdout，跳过常规解释器清理。其自身 Accepted 记录证明内存收益。单独改变退出方式不改进渐近复杂度，运行环境收益也不保证跨平台成立。简单版本保持不变。
 
-与 `1131_math.py` 相比：时间 0.078 s → 0.125 s；内存 424 KB → 196 KB。
+**仅修改注释并重新提交之前的历史测量。** 与 `1131_math.py` 相比：时间 0.078 s → 0.125 s；内存 424 KB → 196 KB。
 
 ### 新的已通过版本
 
@@ -91,7 +93,7 @@
 这不是有界流式读取器，也未改变数学算法。普通入口的简单源码
 仍保留。
 
-Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. 历史对照: `1131_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11279381).
+**仅修改注释并重新提交之前的历史测量。** Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. 历史对照: `1131_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11279381).
 
 ## 各语言说明
 
@@ -106,11 +108,12 @@ Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. 历史对照: `1131_ma
 30% 或单独语言第一名不构成准入条件。保留有意义的教学版本，
 不添加优化目标星号。
 
-精确源码缓存确认简单 C++/Python 在低于 1 MiB 时仅按时间
-合格，简单 Go 通过小样本两项。简单 Java/Rust 未过时间，由
-相应优化版仅按时间覆盖。独立 PyPy bit_length 版仍未过时间，
-保留星号；196 KB 不提供内存改善准入。合格 CPython 基础版
-直接覆盖 Python 家族，无需相同优化副本。
+当前精确源码 Accepted 确认：简单 C++、Python 和 Rust 在低于 1 MiB
+时仅按时间合格，简单 Go 通过小样本的时间与内存两项标准。简单 Java
+未达目标，由优化版按时间覆盖。独立 PyPy bit_length 版和另一 Rust
+实现未过时间目标，保留星号；内存较低不能豁免时间标准。合格的
+CPython 基础版和普通 Rust 基础版直接覆盖各自语言家族，
+无需创建相同的优化副本。
 
 ## 解答
 
@@ -118,18 +121,18 @@ Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. 历史对照: `1131_ma
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1131_math.cpp](1131_math.cpp) | G++ 13.2 x64 | math | O(log min(N, K)) | AC | 0.015 s | 128 KB | 11279375 |
-| [1131_math.go](1131_math.go) | Go 1.14 x64 | math | O(log min(N, K)) | AC | 0.015 s | 1076 KB | 11279376 |
-| [1131_math.java](1131_math.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.125 s | 1592 KB | 11279379 |
-| [1131_math.py](1131_math.py) | Python 3.12 x64 | math | O(log min(N, K)) | AC | 0.078 s | 424 KB | 11279378 |
-| [1131_math.rs](1131_math.rs) | Rust 1.75 x64 | math | O(log min(N, K)) | AC | 0.046 s | 216 KB | 11279381 |
+| [1131_math.cpp](1131_math.cpp) | G++ 13.2 x64 | math | O(log min(N, K)) | AC | 0.001 s | 112 KB | 11335760 |
+| [1131_math.go](1131_math.go) | Go 1.14 x64 | math | O(log min(N, K)) | AC | 0.031 s | 1 060 KB | 11335738 |
+| [1131_math.java](1131_math.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.14 s | 1 564 KB | 11335741 |
+| [1131_math.py](1131_math.py) | Python 3.12 x64 | math | O(log min(N, K)) | AC | 0.078 s | 460 KB | 11335747 |
+| [1131_math.rs](1131_math.rs) | Rust 1.75 x64 | math | O(log min(N, K)) | AC | 0.015 s | 212 KB | 11335750 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1131_math_optimized.java](1131_math_optimized.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.093 s | 344 KB | 11303712 |
+| [1131_math_optimized.java](1131_math_optimized.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.093 s | 356 KB | 11335753 |
 | [1131_math_optimized.py](1131_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 196 KB | 11324846 |
-| [1131_math_implementation_optimized.rs](1131_math_implementation_optimized.rs) | Rust 1.75 x64 | math, implementation | O(log min(N, K)) | AC | 0.015 s | 180 KB | 11328944 |
+| [1131_math_implementation_optimized.rs](1131_math_implementation_optimized.rs) \* | Rust 1.75 x64 | math, implementation | O(log min(N, K)) | AC | 0.062 s | 168 KB | 11335751 |
 
 \* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。

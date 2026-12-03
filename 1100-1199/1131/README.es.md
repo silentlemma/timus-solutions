@@ -6,6 +6,8 @@ Problema original de Stanislav Vasiliev y Alexander Mironenko, del sexto concurs
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `1131_math.cpp` — #11335760, 0.001 s / 112 KB; `1131_math.go` — #11335738, 0.031 s / 1 060 KB; `1131_math.java` — #11335741, 0.14 s / 1 564 KB; `1131_math.py` — #11335747, 0.078 s / 460 KB; `1131_math.rs` — #11335750, 0.015 s / 212 KB; `1131_math_implementation_optimized.rs` — #11335751, 0.062 s / 168 KB; `1131_math_optimized.java` — #11335753, 0.093 s / 356 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
 Un programa está en uno de `N` ordenadores. En una hora, un ordenador que
@@ -34,13 +36,13 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-8 3
+13 4
 ```
 
 Salida:
 
 ```
-4
+5
 ```
 
 ## Solución
@@ -82,13 +84,13 @@ horas en todas las pruebas y con una simulación hora a hora para todos los
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los dos números byte a byte desde
+**Mediciones históricas anteriores al reenvío de comentarios.** La solución optimizada en Java analiza los dos números byte a byte desde
 `System.in` en lugar de usar `Scanner`: 0.093 s en lugar de 0.125 s y
 344 KB en lugar de 1592 KB.
 
-`1131_math_optimized.py`. Sustituye el bucle de duplicación por d=(min(N,K)-1).bit_length(), techo exacto de log2(min(N,K)), con d=0 para un equipo o cable. Tras llegar a 2^d equipos añade max(0,ceil((N-2^d)/K)) horas. Calcula el mismo modelo de dos fases sin logaritmos flotantes. Con N,K<=10^9 la entrada cruda y aritmética acotada usan O(1) tiempo y estado. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
+`1131_math_optimized.py`. Sustituye el bucle de duplicación por d=(min(N,K)-1).bit_length(), techo exacto de log2(min(N,K)), con d=0 para un equipo o cable. Tras d horas el contador de trabajo vale 2^d y min(N,2^d) equipos tienen el programa. Se añaden max(0,ceil((N-2^d)/K)) horas; acotar la cola por cero cubre el exceso del contador sobre N. Calcula el mismo modelo de dos fases sin logaritmos flotantes. Con N,K<=10^9 la entrada cruda y aritmética acotada usan O(1) tiempo y estado. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
-Frente a `1131_math.py`: tiempo 0.078 s → 0.125 s; memoria 424 KB → 196 KB.
+**Mediciones históricas anteriores al reenvío de comentarios.** Frente a `1131_math.py`: tiempo 0.078 s → 0.125 s; memoria 424 KB → 196 KB.
 
 ### Nuevas versiones aceptadas
 
@@ -102,7 +104,7 @@ tokens y reuniendo dos enteros en un Vec. No cambian duplicación ni
 división hacia arriba: no es lectura en streaming acotada ni otro
 algoritmo matemático. Se conserva la base con entrada ordinaria.
 
-Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. Comparación archivada: `1131_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11279381).
+**Mediciones históricas anteriores al reenvío de comentarios.** Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. Comparación archivada: `1131_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11279381).
 
 ## Notas por lenguaje
 
@@ -119,12 +121,14 @@ cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
 aparte de primer puesto no da admisión. Se conservan bases significativas
 sin asteriscos de objetivos de optimización.
 
-La caché exacta confirma bases C++/Python solo por tiempo bajo 1 MiB
-y Go por ambas métricas de muestra pequeña. Java/Rust simples fallan
-tiempo y quedan cubiertos por sus optimizados, solo tiempo. PyPy
-bit_length aún falla tiempo y conserva el asterisco; sus 196 KB no
-conceden admisión por memoria. La base CPython apta cubre la familia
-Python sin crear una copia optimizada idéntica.
+Los Accepted actuales del código exacto confirman las bases C++, Python
+y Rust por tiempo bajo 1 MiB, y Go por ambas métricas de la muestra
+pequeña. Java simple no alcanza el objetivo; su versión optimizada
+lo cumple por tiempo. La versión PyPy con bit_length y la implementación
+alternativa Rust no cumplen sus objetivos de tiempo y conservan sus
+asteriscos. Su menor memoria no las exime del criterio de tiempo.
+Las bases CPython y Rust ordinaria cubren sus familias sin copias
+optimizadas idénticas.
 
 ## Soluciones
 
@@ -132,18 +136,18 @@ Python sin crear una copia optimizada idéntica.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1131_math.cpp](1131_math.cpp) | G++ 13.2 x64 | math | O(log min(N, K)) | AC | 0.015 s | 128 KB | 11279375 |
-| [1131_math.go](1131_math.go) | Go 1.14 x64 | math | O(log min(N, K)) | AC | 0.015 s | 1076 KB | 11279376 |
-| [1131_math.java](1131_math.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.125 s | 1592 KB | 11279379 |
-| [1131_math.py](1131_math.py) | Python 3.12 x64 | math | O(log min(N, K)) | AC | 0.078 s | 424 KB | 11279378 |
-| [1131_math.rs](1131_math.rs) | Rust 1.75 x64 | math | O(log min(N, K)) | AC | 0.046 s | 216 KB | 11279381 |
+| [1131_math.cpp](1131_math.cpp) | G++ 13.2 x64 | math | O(log min(N, K)) | AC | 0.001 s | 112 KB | 11335760 |
+| [1131_math.go](1131_math.go) | Go 1.14 x64 | math | O(log min(N, K)) | AC | 0.031 s | 1 060 KB | 11335738 |
+| [1131_math.java](1131_math.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.14 s | 1 564 KB | 11335741 |
+| [1131_math.py](1131_math.py) | Python 3.12 x64 | math | O(log min(N, K)) | AC | 0.078 s | 460 KB | 11335747 |
+| [1131_math.rs](1131_math.rs) | Rust 1.75 x64 | math | O(log min(N, K)) | AC | 0.015 s | 212 KB | 11335750 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1131_math_optimized.java](1131_math_optimized.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.093 s | 344 KB | 11303712 |
+| [1131_math_optimized.java](1131_math_optimized.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.093 s | 356 KB | 11335753 |
 | [1131_math_optimized.py](1131_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 196 KB | 11324846 |
-| [1131_math_implementation_optimized.rs](1131_math_implementation_optimized.rs) | Rust 1.75 x64 | math, implementation | O(log min(N, K)) | AC | 0.015 s | 180 KB | 11328944 |
+| [1131_math_implementation_optimized.rs](1131_math_implementation_optimized.rs) \* | Rust 1.75 x64 | math, implementation | O(log min(N, K)) | AC | 0.062 s | 168 KB | 11335751 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

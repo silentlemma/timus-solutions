@@ -1,7 +1,7 @@
 def main():
     n, k = map(int, input().split())
-    # as long as fewer computers than cables have the program, each hour doubles
-    # the count; after that k computers get it each hour
+    # Double the working count below min(n, k); it may overshoot n.
+    # If computers remain, at most k receive a copy per later hour.
     have, hours = 1, 0
     while have < n and have < k:
         have *= 2
