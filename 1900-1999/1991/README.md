@@ -6,6 +6,8 @@ Original problem by Denis Dublennykh, prepared by Egor Shchelkonogov.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current comment-revision Accepted.** `1991_implementation_optimized.rs` — #11335462, 0.015 s / 384 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
+
 ## Task
 
 There are `n` independent groups, each with exactly `k` targets. Group
@@ -34,18 +36,18 @@ Outputs are compared token by token.
 Input:
 
 ```
-4 5
-2 7 5 0
+5 4
+1 7 4 0 6
 ```
 
 Output:
 
 ```
-2 8
+5 7
 ```
 
-The groups leave `(unused,targets)` equal to `(0,3)`, `(2,0)`, `(0,0)`,
-`(0,5)`. Their sum is `(2,8)`.
+The per-interval pairs `(unused,targets)` are `(0,3)`, `(3,0)`,
+`(0,0)`, `(0,4)` and `(2,0)`. Their sum is `(5,7)`.
 
 ## Solution
 
@@ -75,7 +77,7 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 `1991_implementation_optimized.rs` keeps the same per-group arithmetic and first reads the complete input into a byte Vec. It manually scans ASCII whitespace and folds decimal digits, rather than decoding a String and using split_ascii_whitespace/parse as in the simple Rust file. It writes the two totals backwards into a fixed 64-byte stack buffer and uses write_all, replacing println formatting. The C entry calls the solver directly and flushes Rust stdout before returning. The retained input still takes O(L) storage; the fixed output buffer is O(1). These changes affect setup/constants, not asymptotic time or space. The paired Accepted measurements below do not isolate the timing effect of each change. The ordinary-entry teaching implementation remains.
 
-Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. Archived comparison: `1991_implementation.rs` (Rust 1.75 x64) — 0.046 s / 480 KB (#11292387).
+**Historical measurements before the comment-only resubmission.** Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. Archived comparison: `1991_implementation.rs` (Rust 1.75 x64) — 0.046 s / 480 KB (#11292387).
 
 ## Language notes
 
@@ -101,4 +103,4 @@ Accumulate the two totals while consuming the integer iterator, without material
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1991_implementation_optimized.cpp](1991_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 132 KB | 11303652 |
 | [1991_implementation_optimized.py](1991_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.078 s | 984 KB | 11302034 |
-| [1991_implementation_optimized.rs](1991_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.015 s | 388 KB | 11328941 |
+| [1991_implementation_optimized.rs](1991_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.015 s | 384 KB | 11335462 |

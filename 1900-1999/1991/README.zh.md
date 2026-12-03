@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前注释修订的 Accepted。** `1991_implementation_optimized.rs` — #11335462, 0.015 s / 384 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
+
 ## 任务
 
 有 `n` 个独立组，每组恰有 `k` 个目标。第 `i` 组得到 `a_i` 单位供给，每单位只能使用一次，消除本组一个目标，且总能成功。组间不能交换供给。各组尽可能消除目标后，求未使用供给总数和剩余目标总数。
@@ -29,17 +31,17 @@
 输入：
 
 ```
-4 5
-2 7 5 0
+5 4
+1 7 4 0 6
 ```
 
 输出：
 
 ```
-2 8
+5 7
 ```
 
-各组的 `(剩余供给,剩余目标)` 分别为 `(0,3)`、`(2,0)`、`(0,0)`、`(0,5)`，总和为 `(2,8)`。
+各时段的 `(剩余物资,未匹配目标)` 依次为 `(0,3)`、`(3,0)`、`(0,0)`、`(0,4)` 和 `(2,0)`，合计 `(5,7)`。
 
 ## 解法
 
@@ -65,7 +67,7 @@
 
 `1991_implementation_optimized.rs` 保留相同的逐组算术，先将完整输入读取为字节 Vec，再手动扫描 ASCII 空白并累积十进制数字，代替简单 Rust 的 String 解码与 split_ascii_whitespace/parse。两项总数从固定 64 字节栈缓冲区的末尾向前写入，经 write_all 输出，代替 println 格式化。C 入口直接调用求解函数，返回前刷新 Rust stdout。保留输入仍需 O(L) 空间，固定输出缓冲为 O(1)。改变的是初始化开销与常数，不是时间或空间的渐近界限。下列配对 Accepted 测量不能分别确定每项改动对耗时的影响。保留普通入口的教学实现。
 
-Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. 历史对照: `1991_implementation.rs` (Rust 1.75 x64) — 0.046 s / 480 KB (#11292387).
+**仅修改注释并重新提交之前的历史测量。** Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. 历史对照: `1991_implementation.rs` (Rust 1.75 x64) — 0.046 s / 480 KB (#11292387).
 
 ## 各语言说明
 
@@ -91,4 +93,4 @@ Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. 历史对照: `1991_im
 |----|----|----|-----|------|----|----|------|
 | [1991_implementation_optimized.cpp](1991_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 132 KB | 11303652 |
 | [1991_implementation_optimized.py](1991_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.078 s | 984 KB | 11302034 |
-| [1991_implementation_optimized.rs](1991_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.015 s | 388 KB | 11328941 |
+| [1991_implementation_optimized.rs](1991_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.015 s | 384 KB | 11335462 |

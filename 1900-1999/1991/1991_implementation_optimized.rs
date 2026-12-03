@@ -26,7 +26,8 @@ impl<'a> Input<'a> {
     }
 }
 
-// At most two bounded integers fit in the stack buffer, including signs and separators.
+// The caller emits two nonnegative totals. Even full-width i64 values
+// need at most 40 bytes together, including the space and LF.
 fn emit(values: &[i64]) {
     let mut buffer = [0_u8; 64];
     let mut position = buffer.len();

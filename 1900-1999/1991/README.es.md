@@ -6,6 +6,8 @@ Problema original de Denis Dublennykh, preparado por Egor Shchelkonogov.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `1991_implementation_optimized.rs` — #11335462, 0.015 s / 384 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
 Hay `n` grupos independientes, cada uno con exactamente `k` objetivos.
@@ -34,18 +36,18 @@ Las salidas se comparan token a token.
 Entrada:
 
 ```
-4 5
-2 7 5 0
+5 4
+1 7 4 0 6
 ```
 
 Salida:
 
 ```
-2 8
+5 7
 ```
 
-Los pares `(suministros,objetivos)` restantes son `(0,3)`, `(2,0)`,
-`(0,0)` y `(0,5)`. Suman `(2,8)`.
+Los pares `(sobrantes,objetivos)` por intervalo son `(0,3)`, `(3,0)`,
+`(0,0)`, `(0,4)` y `(2,0)`. La suma es `(5,7)`.
 
 ## Solución
 
@@ -76,7 +78,7 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 `1991_implementation_optimized.rs` mantiene la misma aritmética por grupo y primero lee toda la entrada en un Vec de bytes. Recorre manualmente el espacio ASCII y acumula dígitos decimales en vez de decodificar una String y usar split_ascii_whitespace/parse como el Rust sencillo. Escribe los dos totales hacia atrás en un búfer fijo de 64 bytes en la pila y usa write_all, sustituyendo el formato println. La entrada C llama directamente al solucionador y vacía stdout de Rust antes de volver. La entrada conservada sigue ocupando O(L), mientras que el búfer fijo de salida ocupa O(1). Cambian costes de preparación y constantes, no la complejidad asintótica temporal o espacial. Los pares Accepted siguientes no aíslan el efecto temporal de cada cambio. Se conserva la implementación didáctica de entrada habitual.
 
-Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. Comparación archivada: `1991_implementation.rs` (Rust 1.75 x64) — 0.046 s / 480 KB (#11292387).
+**Mediciones históricas anteriores al reenvío de comentarios.** Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. Comparación archivada: `1991_implementation.rs` (Rust 1.75 x64) — 0.046 s / 480 KB (#11292387).
 
 ## Notas por lenguaje
 
@@ -102,4 +104,4 @@ Acumular ambos totales al recorrer el iterador de enteros, sin materializar ni r
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1991_implementation_optimized.cpp](1991_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 132 KB | 11303652 |
 | [1991_implementation_optimized.py](1991_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.078 s | 984 KB | 11302034 |
-| [1991_implementation_optimized.rs](1991_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.015 s | 388 KB | 11328941 |
+| [1991_implementation_optimized.rs](1991_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.015 s | 384 KB | 11335462 |
