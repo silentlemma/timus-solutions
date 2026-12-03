@@ -1,6 +1,6 @@
 """N, M and the votes: a seed and a mode. Mode 1 draws everything at
-random, mode 2 takes M = 2^a * 5^b so that some shares end in an exact
-half of the last printed digit."""
+random; mode 2 samples M = 2^a * 5^b, which can include exact halfway
+shares but does not guarantee them. Fixed cases 04 and 05 guarantee ties."""
 
 import random
 import sys

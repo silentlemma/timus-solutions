@@ -1,4 +1,4 @@
-# 1263. Elections
+# 1263. Candidate Vote Shares
 
 [Timus 1263](https://acm.timus.ru/problem.aspx?space=1&num=1263) · difficulty 42 · implementation
 
@@ -16,7 +16,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N and M, then M candidate numbers from 1 to N.
+The first line contains N and M. Each of the next M lines contains one candidate number from 1 to N.
 
 ## Output
 
@@ -25,6 +25,11 @@ Print exactly N lines in candidate-number order: line i is 100·votes[i]/M for c
 ## Checking
 
 `tests/tests.json` uses `exact`: the runner strips trailing whitespace from the whole expected/actual output and compares the remainder verbatim. Internal line breaks, candidate order, two fractional digits and `%` matter; it is not a float-tolerance checker. Programs round the exact binary64 value of 100·count/M to two decimals with ties to even, including the documented halfway tests.
+
+The `binary64_above_half` fixture gives one vote out of 4000. Its exact
+percentage is 0.025%, but binary64 represents that value slightly above the
+halfway point and the reference prints 0.03%. This is formatting the stored
+floating value, not ties-to-even applied directly to an exact rational.
 
 ## Examples
 

@@ -1,4 +1,4 @@
-# 1263. Elecciones
+# 1263. Porcentajes de votos por candidatura
 
 [Timus 1263](https://acm.timus.ru/problem.aspx?space=1&num=1263) · dificultad 42 · implementation
 
@@ -16,7 +16,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y M, luego M números de candidatura del 1 al N.
+La primera línea contiene N y M. Cada una de las M líneas siguientes contiene un número de candidatura del 1 al N.
 
 ## Salida
 
@@ -25,6 +25,11 @@ Exactamente N líneas por número de candidato: línea i para candidato i, i=1..
 ## Evaluación
 
 `tests/tests.json` usa `exact`: elimina blancos finales del conjunto de salida esperada/real y compara literalmente el resto. Importan saltos internos, orden, dos decimales y `%`, sin tolerancia numérica. Programas redondean el valor binary64 exacto de 100·count/M a dos cifras con mitad a par, incluidos casos límite indicados.
+
+El caso `binary64_above_half` da un voto de 4000. El porcentaje exacto
+es 0.025%, pero binary64 lo representa un poco por encima del punto medio
+y la referencia imprime 0.03%. Se formatea el valor flotante almacenado,
+no la fracción exacta con una regla de empate al par.
 
 ## Ejemplos
 
