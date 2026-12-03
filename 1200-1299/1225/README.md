@@ -6,7 +6,7 @@ Original problem from the Central Russia regional quarterfinal of the ACM ICPC 2
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `1225_math.py` — #11334932, 0.062 s / 668 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
+**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `1225_math.py` — #11336122, 0.062 s / 660 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
 
 **Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
 
@@ -74,7 +74,7 @@ written solution.
 
 **Historical measurements.** previous exact-source `1225_math.py`, CPython 3.12 #11327782, records 0.062 s / 644 KB. Saved 2026-11-20 ranks are time 5/366 and memory 329/366. It passes on time alone below 1024 KB, without a separate first-place target or retained asterisk. previous simple recurrence #11283712 is 0.093 s / 372 KB, so the selected math run records less time and more memory. The distinct retained recurrence `1225_dp_optimized.py` has its own PyPy 3.10 receipt #11324831 at 0.140 s / 224 KB; it is not a receipt for the math algorithm and its minimum memory must not be paired with the CPython time.
 
-- `1225_math.py`: 0.062 s / 644 KB; retained teaching base `1225_dp.py` (Python 3.12 x64): 0.093 s / 372 KB.
+**Historical measurements.** - `1225_math.py`: 0.062 s / 644 KB; retained teaching base `1225_dp.py` (Python 3.12 x64): 0.093 s / 372 KB.
 
 The optimized Java solution parses the number byte by byte from
 `System.in` instead of using `Scanner`: 0.093 s instead of 0.125 s and
@@ -116,7 +116,7 @@ The existing optimized Go source is already verified by its own Accepted #113309
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1225_dp_optimized.java](1225_dp_optimized.java) | Java 1.8 | dp | O(N) | AC | 0.093 s | 316 KB | 11303728 |
 | [1225_dp_optimized.py](1225_dp_optimized.py) \* | PyPy 3.10 x64 | dp | O(N) | AC | 0.14 s | 224 KB | 11324831 |
-| [1225_math.py](1225_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 668 KB | 11334932 |
+| [1225_math.py](1225_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 660 KB | 11336122 |
 | [1225_dp_optimized.go](1225_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 924 KB | 11330987 |
 
 \* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

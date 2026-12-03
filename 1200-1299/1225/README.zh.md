@@ -6,7 +6,7 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
-**当前已验证的 Accepted。** 修改后的文件已有各自源码匹配的 Accepted：`1225_math.py` — #11334932, 0.062 s / 668 KB。表格中的时间和内存均取自同一次列明的提交。下方标为历史的比较与排名属于旧提交，不能覆盖当前表格。易读的基础版本均保留。
+**当前已验证的 Accepted。** 修改后的文件已有各自源码匹配的 Accepted：`1225_math.py` — #11336122, 0.062 s / 660 KB。表格中的时间和内存均取自同一次列明的提交。下方标为历史的比较与排名属于旧提交，不能覆盖当前表格。易读的基础版本均保留。
 
 **当前排名检查（保存的榜单）。** 已覆盖语言：cpp, go, java, python, rust。低于 1024 KB 时不比较内存；达到或超过该值时同时检查时间和内存。若其他源码覆盖该语言，教学基础版无论速度如何均保留。
 
@@ -69,7 +69,7 @@
 
 **历史测量。** 此前精确`1225_math.py`的CPython3.12 #11327782为0.062 s / 644 KB。保存的2026-11-20名次为时间5/366、内存329/366。低于1024 KB只看时间达标，无独立第一名目标或星号。此前基础递推#11283712为0.093 s / 372 KB，因此所选数学版记录时间更少、内存更多。另存递推`1225_dp_optimized.py`自己的PyPy3.10凭据#11324831为0.140 s / 224 KB；不是数学算法凭据，不能把其低内存与CPython时间拼接。
 
-- `1225_math.py`: 0.062 s / 644 KB; 保留教学版 `1225_dp.py` (Python 3.12 x64): 0.093 s / 372 KB.
+**历史测量。** - `1225_math.py`: 0.062 s / 644 KB; 保留教学版 `1225_dp.py` (Python 3.12 x64): 0.093 s / 372 KB.
 
 优化的 Java 解法直接从 `System.in` 逐字节解析这个数，而不是使用 `Scanner`：
 0.093 s，而不是 0.125 s；316 KB，而不是 1576 KB。
@@ -110,7 +110,7 @@ Accepted #11328525 (Go 1.14 x64): **0.015 s / 920 KB**. 历史对照: `1225_dp.g
 |----|----|----|-----|------|----|----|------|
 | [1225_dp_optimized.java](1225_dp_optimized.java) | Java 1.8 | dp | O(N) | AC | 0.093 s | 316 KB | 11303728 |
 | [1225_dp_optimized.py](1225_dp_optimized.py) \* | PyPy 3.10 x64 | dp | O(N) | AC | 0.14 s | 224 KB | 11324831 |
-| [1225_math.py](1225_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 668 KB | 11334932 |
+| [1225_math.py](1225_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 660 KB | 11336122 |
 | [1225_dp_optimized.go](1225_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 924 KB | 11330987 |
 
 \* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。

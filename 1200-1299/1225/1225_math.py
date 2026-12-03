@@ -17,6 +17,7 @@ def count(stripes):
 
 def main():
     stripes = int(open(0, "rb", buffering=0).read())
+    # Write directly before skipping buffered streams and interpreter cleanup.
     write(1, (str(count(stripes)) + "\n").encode())
     _exit(0)
 
