@@ -6,7 +6,7 @@ const KEYS: [&str; 11] = [
     "abc", "def", "ghi", "jkl", "mno", "pqr", "stu", "vwx", "yz", ".,!", " ",
 ];
 
-// At most two bounded integers fit in the stack buffer, including signs and separators.
+// The single price is in 0..=3000: at most four digits and LF fit in five bytes.
 fn emit(values: &[i64]) {
     let mut buffer = [0_u8; 64];
     let mut position = buffer.len();

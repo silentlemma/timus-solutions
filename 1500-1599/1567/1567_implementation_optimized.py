@@ -9,5 +9,6 @@ for key in KEYS:
         weights[letter] = presses
 text = stdin.buffer.readline()
 print(sum(text.translate(bytes(weights))))
+# Flush stdout before bypassing normal interpreter shutdown.
 stdout.flush()
 os._exit(0)

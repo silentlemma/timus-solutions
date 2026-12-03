@@ -1,4 +1,4 @@
-# 1567. 短信垃圾广告
+# 1567. 按键输入费用
 
 [Timus 1567](https://acm.timus.ru/problem.aspx?space=1&num=1567) · 难度 41 · implementation
 
@@ -6,9 +6,11 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前注释修订的 Accepted。** `1567_implementation_optimized.py` — #11335507, 0.062 s / 584 KB; `1567_implementation_optimized.rs` — #11335455, 0.046 s / 212 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
+
 ## 任务
 
-Petya 在没有联想输入的手机上输入一条不超过 1000 个字符的广告语，每按一次键收一卢布。一个字符的费用等于
+在没有联想输入的手机上输入一条不超过 1000 个字符的信息，每按一次键花费一卢布。一个字符的费用等于
 它在所在按键上的位置：
 
 | 按键 | 字符 |
@@ -74,9 +76,9 @@ L个口号字符的求和为O(L)，固定键组或256项映射占O(1)，累加�
 
 `1567_implementation_optimized.py`按键组构造256字节权重映射。简单源码已建立字典，每字符查一次求和，并未反复整行计数。独立版以bytes.translate和内置sum替代Python逐字符查询，保留O(L)临时结果。CR/LF权重为零，直接退出前刷新输出。映射与退出包装不改变O(L)数学工作；下方原有Accepted指标对不变。
 
-精确源代码 CPython 3.12 Accepted #11327006：0.046 s / 604 KB。2026-11-20 保存的当前语言族编译器组比较：时间排名 1/167，内存排名 129/167。低于 1024 KB，严格收录只看时间。
+**仅修改注释并重新提交之前的历史测量。** 精确源代码 CPython 3.12 Accepted #11327006：0.046 s / 604 KB。2026-11-20 保存的当前语言族编译器组比较：时间排名 1/167，内存排名 129/167。低于 1024 KB，严格收录只看时间。
 
-- `1567_implementation_optimized.py`: 0.046 s / 604 KB; 保留的教学基础版 `1567_implementation.py` (Python 3.12 x64): 0.078 s / 380 KB; 时间变化 -41.0%; 内存变化 +58.9%.
+**仅修改注释并重新提交之前的历史测量。** - `1567_implementation_optimized.py`: 0.046 s / 604 KB; 保留的教学基础版 `1567_implementation.py` (Python 3.12 x64): 0.078 s / 380 KB; 时间变化 -41.0%; 内存变化 +58.9%.
 
 优化的 C++ 解法把按键转换成一张 256 项的表，给出每个字节需要的按键次数，因此每个
 字符只需查一次表，而不是在所有按键中查找；它用 `getchar` 代替 `getline` 读取这一
@@ -88,7 +90,7 @@ L个口号字符的求和为O(L)，固定键组或256项映射占O(1)，累加�
 
 `1567_implementation_optimized.rs`读入口号原始字节，建立256项权重数组，保留空格并求和至首个LF。没有数值输入或递推。相较简单Rust逐字符搜索键字符串，每个允许字节仅一次下标查询。保留完整输入Vec，手动输出单个有界整数；通用输出辅助函数不代表不同任务。
 
-Accepted #11328570 (Rust 1.75 x64): **0.015 s / 216 KB**. 历史对照: `1567_implementation.rs` (Rust 1.75 x64) — 0.031 s / 224 KB (#11287750).
+**仅修改注释并重新提交之前的历史测量。** Accepted #11328570 (Rust 1.75 x64): **0.015 s / 216 KB**. 历史对照: `1567_implementation.rs` (Rust 1.75 x64) — 0.031 s / 224 KB (#11287750).
 
 ### 新的已通过版本
 
@@ -102,7 +104,7 @@ Accepted #11328868 (Go 1.14 x64): **0.015 s / 804 KB**. 历史对照: `1567_impl
 
 采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
 
-C++、Java有达标未改简单版覆盖；简单Rust也达标，独立字节版保留。Go、Python使用达标字节实现。独立教学版即使自身指标未达快速目标也保留。各版按键位置规则相同，包括z=2、!=3、空格=1，区别在线存储、查询及输出开销；指标各自绑定精确Accepted字节。
+C++、Java有达标未改简单版覆盖；简单Rust也达标，独立字节版保留。Go、Python使用达标字节实现。独立教学版即使自身指标未达快速目标也保留。各版按键位置规则相同，其中 `z` 需2次、`!` 需3次、空格需1次，各版在是否保存整行、查表方式和输出开销上有所不同；指标各自绑定精确Accepted字节。
 
 ## 解答
 
@@ -121,6 +123,12 @@ C++、Java有达标未改简单版覆盖；简单Rust也达标，独立字节版
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1567_implementation_optimized.cpp](1567_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 100 KB | 11303623 |
-| [1567_implementation_optimized.py](1567_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.046 s | 604 KB | 11327006 |
-| [1567_implementation_optimized.rs](1567_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.015 s | 216 KB | 11328570 |
+| [1567_implementation_optimized.py](1567_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.062 s | 584 KB | 11335507 |
+| [1567_implementation_optimized.rs](1567_implementation_optimized.rs) \* | Rust 1.75 x64 | implementation | O(n) | AC | 0.046 s | 212 KB | 11335455 |
 | [1567_implementation_parsing_optimized.go](1567_implementation_parsing_optimized.go) | Go 1.14 x64 | implementation, parsing | O(n) | AC | 0.015 s | 804 KB | 11328868 |
+
+
+\* 已通过评测，但尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 的排名目标，仍可继续优化。
+
+
+\* 已通过评测，但尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 的排名目标，仍可继续优化。
