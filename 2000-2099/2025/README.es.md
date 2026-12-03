@@ -6,6 +6,8 @@ Problema original de Alexey Danilyuk, del Concurso Regional de Programación por
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `2025_math_optimized.cpp` — #11335689, 0.015 s / 76 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
 Divide `n` objetos distintos en entre dos y `k` grupos no vacíos,
@@ -73,7 +75,7 @@ Accepted exacto Java 1.8 #11327424: 0.093 s / 344 KB. Comparación guardada del 
 
 `2025_math_optimized.cpp`. Conserva la fórmula de suma de cuadrados de grupos equilibrados con long long exacto. Sustituye std::cin de la versión sencilla por entrada recargable de 256 bytes y un byte centinela; lee completos los números que cruzan recargas. Reúne respuestas en un búfer fijo de 128 bytes y escribe una vez, en vez de std::cout por caso. Como máximo diez respuestas de hasta 49995000 ocupan 90 bytes. Aritmética O(1) por caso, O(T) total y espacio auxiliar fijo; conserva la versión matemática simple.
 
-Accepted exacto G++ 13.2 x64 #11327412: 0.015 s / 76 KB. La antigua clasificación de 3066 filas descargada el 2026-11-21 informó tiempo 1/463 y memoria 2/463; se conserva como comparación histórica fechada. La auditoría actual en caché tiene 458 filas rivales elegibles en compiladores C/C++ actuales y puestos 1/459 y 2/459. La política compartida excluye rivales más rápidos que 0.015 s antes de contar o seleccionar grupos de compiladores; solo aplica el mínimo a nuestro tiempo inferior. Empates comparten puesto. Nuestros 76 KB eximen memoria, de modo que solo tiempo cumple diez primeros/15% superior y no hay estrella. El antiguo optimizado #11303661 (0.031 s / 128 KB) y el sencillo conservado #11292869 (0.031 s / 444 KB) son pares independientes, sin mínimos mezclados. Corregir documentación no requiere reenviar.
+**Mediciones históricas anteriores al reenvío de comentarios.** Accepted exacto G++ 13.2 x64 #11327412: 0.015 s / 76 KB. La antigua clasificación de 3066 filas descargada el 2026-11-21 informó tiempo 1/463 y memoria 2/463; se conserva como comparación histórica fechada. La auditoría actual en caché tiene 458 filas rivales elegibles en compiladores C/C++ actuales y puestos 1/459 y 2/459. La política compartida excluye rivales más rápidos que 0.015 s antes de contar o seleccionar grupos de compiladores; solo aplica el mínimo a nuestro tiempo inferior. Empates comparten puesto. Nuestros 76 KB eximen memoria, de modo que solo tiempo cumple diez primeros/15% superior y no hay estrella. El antiguo optimizado #11303661 (0.031 s / 128 KB) y el sencillo conservado #11292869 (0.031 s / 444 KB) son pares independientes, sin mínimos mezclados. Corregir documentación no requiere reenviar.
 
 ### Nuevas versiones aceptadas
 
@@ -85,6 +87,8 @@ Accepted #11328621 (Go 1.14 x64): **0.015 s / 980 KB**. Comparación archivada: 
 
 ## Notas por lenguaje
 
+Python sencillo lee y divide toda la entrada, conserva T respuestas y las une: usa O(T) espacio auxiliar con anchura de caso acotada. La alternativa lee una línea por caso e imprime la respuesta inmediatamente, con O(1) espacio auxiliar aparte de búferes fijos del entorno. La fórmula y la E/S cambian juntas; las ejecuciones en intérpretes distintos no aíslan ninguna causa temporal.
+
 Ningún lenguaje necesita nada especial.
 
 Python queda cubierto por el sencillo CPython 3.12 #11292879 (0.078 s / 448 KB), tiempo 8/219 y memoria exenta. El distinto PyPy 3.10 #11324249 (0.140 s / 224 KB) resta parejas internas mediante k·q·(q−1)/2+r·q; su tiempo guardado 206/219 incumple diez primeros y el límite del 15% superior, 33, por lo que conserva su estrella. Son ejecuciones separadas en intérpretes distintos, no una prueba controlada de que la transformación matemática sea más lenta.
@@ -95,19 +99,19 @@ Python queda cubierto por el sencillo CPython 3.12 #11292879 (0.078 s / 448 KB),
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [2025_math.cpp](2025_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.031 s | 444 KB | 11292869 |
-| [2025_math.go](2025_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1128 KB | 11292876 |
-| [2025_math.java](2025_math.java) | Java 1.8 | math | O(1) | AC | 0.125 s | 1628 KB | 11303364 |
-| [2025_math.py](2025_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 448 KB | 11292879 |
-| [2025_math.rs](2025_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 228 KB | 11292891 |
+| [2025_math.cpp](2025_math.cpp) | G++ 13.2 x64 | math | O(T) | AC | 0.031 s | 444 KB | 11292869 |
+| [2025_math.go](2025_math.go) | Go 1.14 x64 | math | O(T) | AC | 0.031 s | 1128 KB | 11292876 |
+| [2025_math.java](2025_math.java) | Java 1.8 | math | O(T) | AC | 0.125 s | 1628 KB | 11303364 |
+| [2025_math.py](2025_math.py) | Python 3.12 x64 | math | O(T) | AC | 0.078 s | 448 KB | 11292879 |
+| [2025_math.rs](2025_math.rs) | Rust 1.75 x64 | math | O(T) | AC | 0.031 s | 228 KB | 11292891 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [2025_math_optimized.cpp](2025_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 76 KB | 11327412 |
-| [2025_math_optimized.java](2025_math_optimized.java) | Java 1.8 | math | O(T) time; O(1) auxiliary space | AC | 0.093 s | 344 KB | 11327424 |
-| [2025_math_optimized.py](2025_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.140 s | 224 KB | 11324249 |
-| [2025_math_optimized.go](2025_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 980 KB | 11328621 |
+| [2025_math_optimized.cpp](2025_math_optimized.cpp) | G++ 13.2 x64 | math | O(T) | AC | 0.015 s | 76 KB | 11335689 |
+| [2025_math_optimized.java](2025_math_optimized.java) | Java 1.8 | math | O(T) | AC | 0.093 s | 344 KB | 11327424 |
+| [2025_math_optimized.py](2025_math_optimized.py) \* | PyPy 3.10 x64 | math | O(T) | AC | 0.140 s | 224 KB | 11324249 |
+| [2025_math_optimized.go](2025_math_optimized.go) | Go 1.14 x64 | math | O(T) | AC | 0.015 s | 980 KB | 11328621 |
 
 \* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

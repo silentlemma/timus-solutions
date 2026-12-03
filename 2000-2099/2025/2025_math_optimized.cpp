@@ -13,7 +13,8 @@ bool refill() {
 }
 
 bool read_integer(int &answer) {
-    // The extra byte is a sentinel; only a token boundary needs a refill test.
+    // The sentinel ends a digit run without a per-digit pointer comparison.
+    // Refilling can then resume the same token across the buffer boundary.
     while (*input_position <= ' ') {
         if (input_position == input_end) {
             if (!refill())
