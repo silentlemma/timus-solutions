@@ -23,8 +23,7 @@ The pair `0 0` is valid when `C=0`.
 
 ## Checking
 
-A checker verifies both bounds and the sum; `Impossible` is accepted
-only when no pair exists. Any valid pair is accepted.
+The local checker requires one answer line, allowing its final LF or CRLF. It accepts any two integer summands satisfying both bounds and their requested sum, or the exact word Impossible only when no such pair exists. Spaces and horizontal tabs are allowed within the line and at its ends; other control-character separators are rejected.
 
 ## Examples
 

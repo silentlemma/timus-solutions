@@ -23,8 +23,7 @@ La pareja `0 0` es válida cuando `C=0`.
 
 ## Evaluación
 
-Un comprobador verifica ambos límites y la suma; `Impossible` solo se
-acepta si no existe ninguna pareja. Se acepta cualquier pareja válida.
+El comprobador local exige una sola línea de respuesta, con LF o CRLF final opcional. Acepta dos sumandos enteros que respeten ambas cotas y la suma pedida, o la palabra exacta Impossible solo cuando no exista tal pareja. Admite espacios y tabulaciones horizontales dentro de la línea y en sus extremos; rechaza otros separadores de control.
 
 ## Ejemplos
 

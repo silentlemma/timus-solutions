@@ -7,8 +7,16 @@ import sys
 
 def validate(x, y, total, raw):
     low, high = max(0, total - y), min(x, total)
+    if raw.endswith(b"\r\n"):
+        raw = raw[:-2]
+    elif raw.endswith(b"\n"):
+        raw = raw[:-1]
     try:
-        words = raw.decode("ascii").split()
+        line = raw.decode("ascii")
+        pattern = r"[ \t]*(?:Impossible|[+-]?[0-9]+[ \t]+[+-]?[0-9]+)[ \t]*"
+        if re.fullmatch(pattern, line) is None:
+            return False
+        words = line.split()
     except UnicodeDecodeError:
         return False
     if words == ["Impossible"]:
