@@ -1,4 +1,4 @@
-# 2002. Test Task
+# 2002. 维护账户注册与登录状态
 
 [Timus 2002](https://acm.timus.ru/problem.aspx?space=1&num=2002) · 难度 72 · implementation
 
@@ -6,13 +6,15 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前注释修订的 Accepted。** `2002_implementation_optimized.py` — #11335706, 0.062 s / 808 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
+
 ## 任务
 
 模拟初始为空的账户库，支持注册用户名和密码、凭密码登录、按用户名退出。每个请求按指定错误优先级输出固定回复。新账户最初未登录；任何失败请求不得修改已有密码或会话。
 
 ## 输入
 
-`1≤n≤100` 个请求，形式为 `register name password`、`login name password`、`logout name`。用户名和密码区分大小写，非空、至多 30 字符，ASCII 33–126；没有空白，但可以含标点或等于命令单词。时间 0.5 秒、内存 64 MB。
+第一行给出整数 n（1≤n≤100）。随后 n 行各有一个请求：`register name password`、`login name password` 或 `logout name`。用户名和密码区分大小写、非空，至多含 30 个 ASCII 码为 33–126 的字符；不含空白，但可以含标点或等于命令单词。时间限制 0.5 秒，内存限制 64 MB。
 
 ## 输出
 
@@ -32,7 +34,7 @@
 
 ## 评测方式
 
-本仓库先删除整个输出末尾的所有空白字符，再逐字符比较。末尾的空格和多余空行会被忽略，其他位置的空白必须一致。
+仓库以文本模式读取期望输出和实际输出，将 CRLF 和 CR 行结束符规范化为 LF。随后删除各完整输出末尾的所有空白字符，再精确比较剩余字符。末尾空格和多余空行被忽略；其他空格及规范化后的换行必须一致。
 
 ## 样例
 
@@ -71,7 +73,7 @@ success: user logged in
 success: user logged out
 ```
 
-自建样例先以 p!7 注册 Orbit 并登录。在线时输入错误密码仍先报密码错误；用 new 重复注册既不换密码，也不改变会话。退出后，小写 orbit 是另一不存在的名字，重复退出失败。被拒绝的替换密码仍不正确，p!7 仍可登录。最后注册名为 logout、密码为 login 的账户并登录、退出。十四条请求覆盖十种抽象状态／密码转移及全部八种答复字符串。
+自建样例先以 p!7 注册 Orbit 并登录。在线时输入错误密码仍先报密码错误；用 new 重复注册既不换密码，也不改变会话。退出后，小写 orbit 是另一不存在的名字，重复退出失败。被拒绝的替换密码仍不正确，p!7 仍可登录。最后注册名为 logout、密码为 login 的账户并登录、退出。十四条请求覆盖全部八种答复字符串，以及在线和离线两种状态下的密码错误。
 
 ## 解法
 
@@ -90,9 +92,9 @@ success: user logged out
 
 `2002_implementation_optimized.py` 保留字典、精确字节凭据与错误优先级。一次拆分输入，失败命令也消费全部参数；收集答复后一次拼接、一次写入。期望时间 O(I+O)，账户数据 A 下空间 O(I+O+A)，与流式 Java／Rust 不同，刻意保留输入输出。账户字典和答复列表属于 respond，返回拼接字节时便释放。之后 main 中的 os._exit(0) 跳过保留输入词元的清理及解释器收尾，不会跳过已经结束的 respond 局部数据清理。固定消息来自规范，不是本题答案表。教学版保留。
 
-精确源代码 Python 3.12 x64 Accepted #11327495：0.078 s / 848 KB。2026 年 11 月 20 日保存的编译器组比较给出时间排名 5/69、内存 66/69。自身内存小于 1024 KB 而免比较，只要求时间：第 5 名通过统一规则，该行无星号正确。早期 PyPy 3.10 x64 的 #11324845（0.109 s / 252 KB）是独立历史指标对，不是本源代码的当前测量。教学版不变。
+**仅修改注释并重新提交之前的历史测量。** 精确源代码 Python 3.12 x64 Accepted #11327495：0.078 s / 848 KB。2026 年 11 月 20 日保存的编译器组比较给出时间排名 5/69、内存 66/69。自身内存小于 1024 KB 而免比较，只要求时间：第 5 名通过统一规则，该行无星号正确。早期 PyPy 3.10 x64 的 #11324845（0.109 s / 252 KB）是独立历史指标对，不是本源代码的当前测量。教学版不变。
 
-- `2002_implementation_optimized.py`: 0.078 s / 848 KB; 保留教学基础版 `2002_implementation.py`: 0.093 s / 576 KB.
+**仅修改注释并重新提交之前的历史测量。** - `2002_implementation_optimized.py`: 0.078 s / 848 KB; 保留教学基础版 `2002_implementation.py`: 0.093 s / 576 KB.
 
 `2002_implementation_optimized.rs`. 保留账户 HashMap 及登录状态机，含错误优先顺序。每命令立即读处理，仅注册账户保存字节名字/密码，直接输出固定回复，无命令历史及回复串。标准随机哈希下输入/输出字节 I/O 的期望 O(I+O) 时间；账户数据 A、最大当前命令 T 下 O(A+T) 存储。
 
@@ -136,5 +138,5 @@ success: user logged out
 | [2002_implementation_optimized.cpp](2002_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n L) expected | AC | 0.015 s | 212 KB | 11303656 |
 | [2002_implementation_optimized.go](2002_implementation_optimized.go) | Go 1.14 x64 | implementation | O(n L) expected | AC | 0.015 s | 936 KB | 11303790 |
 | [2002_implementation_optimized.java](2002_implementation_optimized.java) | Java 1.8 | implementation | O(n) expected | AC | 0.109 s | 640 KB | 11325028 |
-| [2002_implementation_optimized.py](2002_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + O) expected time; O(I + O + A) storage | AC | 0.078 s | 848 KB | 11327495 |
+| [2002_implementation_optimized.py](2002_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + O) expected time; O(I + O + A) storage | AC | 0.062 s | 808 KB | 11335706 |
 | [2002_implementation_optimized.rs](2002_implementation_optimized.rs) | Rust 1.75 x64 | implementation | Expected O(I+O) time; O(A+T) space | AC | 0.015 s | 280 KB | 11325537 |

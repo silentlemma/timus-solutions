@@ -3,3 +3,5 @@ success: new user added
 success: user logged in
 success: user logged in
 fail: user already exists
+success: user logged out
+success: user logged out

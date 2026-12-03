@@ -39,10 +39,11 @@ def respond(values):
 
 
 def main():
-    # At most 100 requests, each with two names of at most 30 ASCII bytes.
+    # At most 100 requests, each with up to two credential tokens of at most 30 ASCII bytes.
     # Token consumption follows the command arity, even on failed requests.
     values = open(0, "rb", buffering=0).read().split()
     write(1, respond(values))
+    # The direct write emitted the replies; skip token and interpreter teardown.
     _exit(0)
 
 

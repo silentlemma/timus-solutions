@@ -1,10 +1,12 @@
-# 2002. Test Task
+# 2002. Tracking Account Registration and Sessions
 
 [Timus 2002](https://acm.timus.ru/problem.aspx?space=1&num=2002) · difficulty 72 · implementation
 
 Original problem by Kirill Borozdin; Ural Regional Team Programming Contest 2013.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current comment-revision Accepted.** `2002_implementation_optimized.py` — #11335706, 0.062 s / 808 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
 
 ## Task
 
@@ -17,12 +19,7 @@ unchanged.
 
 ## Input
 
-An integer `1≤n≤100`, followed by `n` requests: `register name
-password`, `login name password`, or `logout name`. Names and passwords
-are case-sensitive, nonempty strings of length at most 30, with ASCII
-codes 33–126. Thus tokens have no whitespace, but may contain
-punctuation or be equal to command words. Time limit 0.5 seconds, memory
-64 MB.
+The first line contains the integer n (1≤n≤100). Each of the next n lines contains one request: `register name password`, `login name password`, or `logout name`. Names and passwords are case-sensitive, nonempty strings of at most 30 ASCII characters with codes 33–126. They contain no whitespace, but may contain punctuation or equal command words. Time limit: 0.5 seconds; memory limit: 64 MB.
 
 ## Output
 
@@ -44,9 +41,7 @@ rows from top to bottom.
 
 ## Checking
 
-The repository compares output character by character after removing all
-trailing whitespace from the complete output. Trailing spaces and extra
-blank lines at the end are ignored; whitespace elsewhere must match.
+The repository reads expected and actual output in text mode, normalizing CRLF and CR line endings to LF. It then removes all trailing whitespace from each complete output and compares the remaining characters exactly. Trailing spaces and extra blank lines at the end are ignored; other spaces and the normalized line breaks must match.
 
 ## Examples
 
@@ -85,7 +80,7 @@ success: user logged in
 success: user logged out
 ```
 
-This own example registers Orbit with password p!7 and logs in. A wrong password is reported even while online; duplicate registration with new changes neither the password nor the active session. After logout, lowercase orbit is a different missing name and a repeated logout fails. The rejected replacement password still fails, while p!7 works. Finally an account literally named logout is registered with password login, logged in and logged out. The fourteen requests cover all ten abstract state/credential transitions and all eight reply strings.
+This own example registers Orbit with password p!7 and logs in. A wrong password is reported even while online; duplicate registration with new changes neither the password nor the active session. After logout, lowercase orbit is a different missing name and a repeated logout fails. The rejected replacement password still fails, while p!7 works. Finally an account literally named logout is registered with password login, logged in and logged out. The fourteen requests cover all eight reply strings and wrong-password errors in both online and offline states.
 
 ## Solution
 
@@ -104,9 +99,9 @@ Pitfalls:
 
 `2002_implementation_optimized.py` keeps the same dictionary, exact byte credentials and error precedence. It tokenizes the input once, consumes each failed command’s full arity, collects replies, joins them and writes once. Expected time is O(I+O), storage O(I+O+A) for account data A; this deliberately retains input/output rather than streaming like Java/Rust. The account dictionary and reply list belong to respond and are released when that function returns the joined bytes. The later os._exit(0) inside main skips cleanup of its retained input tokens and interpreter teardown, not cleanup of respond’s already-finished locals. Fixed messages are the specification’s replies, not a table of task answers. Teaching versions remain.
 
-Exact-source Python 3.12 x64 Accepted #11327495: 0.078 s / 848 KB. The saved compiler-cohort comparison of 20 November 2026 gives time rank 5/69 and memory rank 66/69. Memory below 1024 KB is waived, so only time is required: rank 5 passes the shared rule and the row correctly has no asterisk. Earlier #11324845 on PyPy 3.10 x64 (0.109 s / 252 KB) is a separate historical pair, not this source’s current measurement. Teaching sources remain unchanged.
+**Historical measurements before the comment-only resubmission.** Exact-source Python 3.12 x64 Accepted #11327495: 0.078 s / 848 KB. The saved compiler-cohort comparison of 20 November 2026 gives time rank 5/69 and memory rank 66/69. Memory below 1024 KB is waived, so only time is required: rank 5 passes the shared rule and the row correctly has no asterisk. Earlier #11324845 on PyPy 3.10 x64 (0.109 s / 252 KB) is a separate historical pair, not this source’s current measurement. Teaching sources remain unchanged.
 
-- `2002_implementation_optimized.py`: 0.078 s / 848 KB; retained teaching base `2002_implementation.py`: 0.093 s / 576 KB.
+**Historical measurements before the comment-only resubmission.** - `2002_implementation_optimized.py`: 0.078 s / 848 KB; retained teaching base `2002_implementation.py`: 0.093 s / 576 KB.
 
 `2002_implementation_optimized.rs`. Keep the same account HashMap and login-state machine, including error precedence. Read and process each command immediately; store byte names/passwords only for registered accounts and emit the fixed reply directly. Do not retain the command history or reply strings. Expected O(I+O) time for input/output bytes and O(A+T) storage for account data A and the largest current command T, with standard randomized hashing.
 
@@ -153,5 +148,5 @@ All five families use the shared [rating criteria](../../RATING_CRITERIA.md), in
 | [2002_implementation_optimized.cpp](2002_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n L) expected | AC | 0.015 s | 212 KB | 11303656 |
 | [2002_implementation_optimized.go](2002_implementation_optimized.go) | Go 1.14 x64 | implementation | O(n L) expected | AC | 0.015 s | 936 KB | 11303790 |
 | [2002_implementation_optimized.java](2002_implementation_optimized.java) | Java 1.8 | implementation | O(n) expected | AC | 0.109 s | 640 KB | 11325028 |
-| [2002_implementation_optimized.py](2002_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + O) expected time; O(I + O + A) storage | AC | 0.078 s | 848 KB | 11327495 |
+| [2002_implementation_optimized.py](2002_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + O) expected time; O(I + O + A) storage | AC | 0.062 s | 808 KB | 11335706 |
 | [2002_implementation_optimized.rs](2002_implementation_optimized.rs) | Rust 1.75 x64 | implementation | Expected O(I+O) time; O(A+T) space | AC | 0.015 s | 280 KB | 11325537 |

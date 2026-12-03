@@ -1,10 +1,12 @@
-# 2002. Test Task
+# 2002. Registrar cuentas y controlar sesiones
 
 [Timus 2002](https://acm.timus.ru/problem.aspx?space=1&num=2002) · dificultad 72 · implementation
 
 Problema original de Kirill Borozdin; Concurso Regional por Equipos de Programación de los Urales 2013.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted de la revisión actual de comentarios.** `2002_implementation_optimized.py` — #11335706, 0.062 s / 808 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
 
 ## Tarea
 
@@ -16,11 +18,7 @@ cambian contraseñas ni sesiones.
 
 ## Entrada
 
-`1≤n≤100` solicitudes `register name password`, `login name password` o
-`logout name`. Nombres y contraseñas no vacíos, de hasta 30 caracteres
-ASCII 33–126, sensibles a mayúsculas. No contienen espacios, pero sí
-pueden incluir puntuación o palabras de comando. Tiempo 0,5 segundos;
-memoria 64 MB.
+La primera línea contiene el entero n (1≤n≤100). Cada una de las n líneas siguientes contiene una solicitud: `register name password`, `login name password` o `logout name`. Los nombres y contraseñas distinguen mayúsculas, no están vacíos y tienen hasta 30 caracteres ASCII de códigos 33–126. No contienen blancos, pero pueden incluir puntuación o coincidir con palabras de comando. Tiempo: 0,5 segundos; memoria: 64 MB.
 
 ## Salida
 
@@ -42,9 +40,7 @@ abajo.
 
 ## Evaluación
 
-El repositorio compara la salida carácter a carácter tras eliminar todos
-los caracteres en blanco al final de la salida completa. Se ignoran los
-espacios y las líneas vacías finales; los demás blancos deben coincidir.
+El repositorio lee la salida esperada y la obtenida en modo de texto, normalizando CRLF y CR a LF. Después elimina todos los caracteres en blanco al final de cada salida completa y compara exactamente los caracteres restantes. Se ignoran espacios y líneas vacías finales; los demás espacios y saltos de línea normalizados deben coincidir.
 
 ## Ejemplos
 
@@ -83,7 +79,7 @@ success: user logged in
 success: user logged out
 ```
 
-El ejemplo propio registra Orbit con p!7 e inicia sesión. Una contraseña errónea tiene prioridad incluso conectado; repetir el registro con new no cambia contraseña ni sesión. Tras salir, orbit en minúsculas es otro nombre ausente y salir de nuevo falla. La contraseña de reemplazo rechazada sigue sin funcionar y p!7 permite entrar. Finalmente se registra una cuenta llamada literalmente logout con contraseña login, se entra y se sale. Las catorce solicitudes cubren las diez transiciones abstractas de estado/credenciales y las ocho respuestas.
+El ejemplo propio registra Orbit con p!7 e inicia sesión. Una contraseña errónea tiene prioridad incluso conectado; repetir el registro con new no cambia contraseña ni sesión. Tras salir, orbit en minúsculas es otro nombre ausente y salir de nuevo falla. La contraseña de reemplazo rechazada sigue sin funcionar y p!7 permite entrar. Finalmente se registra una cuenta llamada literalmente logout con contraseña login, se entra y se sale. Las catorce solicitudes cubren las ocho respuestas y los errores de contraseña tanto con sesión activa como sin ella.
 
 ## Solución
 
@@ -105,9 +101,9 @@ Detalles a tener en cuenta:
 
 `2002_implementation_optimized.py` conserva diccionario, credenciales byte exactas y prioridad de errores. Divide la entrada una vez y consume todos los argumentos incluso al fallar; reúne respuestas, une y escribe una sola vez. Tiempo esperado O(I+O), espacio O(I+O+A) con datos de cuentas A, reteniendo entrada/salida en lugar del flujo Java/Rust. El diccionario y la lista de respuestas pertenecen a respond y se liberan cuando devuelve los bytes unidos. El posterior os._exit(0) dentro de main omite limpieza de tokens retenidos y cierre del intérprete, no los locales ya finalizados de respond. Los mensajes fijos proceden de la especificación, no de una tabla de respuestas del problema. Se conservan las bases.
 
-Accepted exacto Python 3.12 x64 #11327495: 0.078 s / 848 KB. La comparación del compilador guardada el 20 de noviembre de 2026 da tiempo 5/69 y memoria 66/69. La memoria menor de 1024 KB se exime, así que solo se exige tiempo: el puesto 5 cumple la regla compartida y la fila correctamente no tiene asterisco. El anterior #11324845 en PyPy 3.10 x64 (0.109 s / 252 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases didácticas.
+**Mediciones históricas anteriores al reenvío de comentarios.** Accepted exacto Python 3.12 x64 #11327495: 0.078 s / 848 KB. La comparación del compilador guardada el 20 de noviembre de 2026 da tiempo 5/69 y memoria 66/69. La memoria menor de 1024 KB se exime, así que solo se exige tiempo: el puesto 5 cumple la regla compartida y la fila correctamente no tiene asterisco. El anterior #11324845 en PyPy 3.10 x64 (0.109 s / 252 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases didácticas.
 
-- `2002_implementation_optimized.py`: 0.078 s / 848 KB; base didáctica conservada `2002_implementation.py`: 0.093 s / 576 KB.
+**Mediciones históricas anteriores al reenvío de comentarios.** - `2002_implementation_optimized.py`: 0.078 s / 848 KB; base didáctica conservada `2002_implementation.py`: 0.093 s / 576 KB.
 
 `2002_implementation_optimized.rs`. Conserva HashMap de cuentas y máquina de login, incluida precedencia de errores. Procesa cada comando al leer, guarda nombres/contraseñas byte solo registrados y emite respuesta fija. Sin historial ni cadenas de respuesta. Hash aleatorio estándar: tiempo esperado O(I+O) para bytes de E/S, espacio O(A+T) para cuentas A y comando máximo T.
 
@@ -154,5 +150,5 @@ Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md), c
 | [2002_implementation_optimized.cpp](2002_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n L) expected | AC | 0.015 s | 212 KB | 11303656 |
 | [2002_implementation_optimized.go](2002_implementation_optimized.go) | Go 1.14 x64 | implementation | O(n L) expected | AC | 0.015 s | 936 KB | 11303790 |
 | [2002_implementation_optimized.java](2002_implementation_optimized.java) | Java 1.8 | implementation | O(n) expected | AC | 0.109 s | 640 KB | 11325028 |
-| [2002_implementation_optimized.py](2002_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + O) expected time; O(I + O + A) storage | AC | 0.078 s | 848 KB | 11327495 |
+| [2002_implementation_optimized.py](2002_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + O) expected time; O(I + O + A) storage | AC | 0.062 s | 808 KB | 11335706 |
 | [2002_implementation_optimized.rs](2002_implementation_optimized.rs) | Rust 1.75 x64 | implementation | Expected O(I+O) time; O(A+T) space | AC | 0.015 s | 280 KB | 11325537 |
