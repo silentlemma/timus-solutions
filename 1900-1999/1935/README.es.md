@@ -15,7 +15,7 @@ mínimo total de hojas. Límites: 1 segundo, 64 MB.
 
 ## Entrada
 
-Primero n, 1≤n≤100. Después n enteros a_i, 1≤a_i≤100.
+La primera línea contiene n, 1≤n≤100. La segunda contiene los n enteros a_i, 1≤a_i≤100, separados por espacios.
 El orden de entrada no obliga al orden de colocación.
 
 ## Salida
@@ -29,12 +29,12 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-3
-5 10 3
+4
+2 7 3 6
 ```
 
 ```
-28
+25
 ```
 
 ## Solución
@@ -76,7 +76,7 @@ calcula la suma y el máximo mientras lee, sin guardar los requisitos:
 
 ## Notas por lenguaje
 
-La fórmula requiere O(n) tiempo y O(1) estado para suma y máximo, sin ordenar realmente. Los programas sencillos de C++ y Go conservan n requisitos y usan O(n) espacio auxiliar. Ambas versiones de Python conservan la entrada completa, una lista de enteros y una copia parcial de los requisitos; Rust sencillo conserva la String de entrada y un vector. Su espacio es O(L + n), donde L cuenta los bytes de entrada. Con números de una a tres cifras y espacios habituales, L = O(n). Java sencillo acumula al leer, sin un arreglo de requisitos: O(1) estado del algoritmo más el búfer de entrada y tokens de Scanner. Contando la lectura, el tiempo es O(L + n). Los C++ y Java optimizados leen en flujo con búferes fijos y O(1) espacio auxiliar.
+La fórmula requiere O(n) tiempo y O(1) estado para suma y máximo, sin ordenar realmente. Los programas sencillos de C++ y Go conservan n requisitos y usan O(n) espacio auxiliar. Ambas versiones de Python primero dividen toda la entrada en tokens y construyen una lista de enteros; los bytes originales y la secuencia temporal de tokens dejan de ser necesarios tras la conversión. Durante la reducción coexisten la lista de enteros y su copia parcial de requisitos; el momento de recuperar los temporales sin referencias depende del entorno; Rust sencillo conserva la String de entrada y un vector. Su espacio es O(L + n), donde L cuenta los bytes de entrada. Con números de una a tres cifras y espacios habituales, L = O(n). Java sencillo acumula al leer, sin un arreglo de requisitos: O(1) estado del algoritmo más el búfer de entrada y tokens de Scanner. Contando la lectura, el tiempo es O(L + n). Los C++ y Java optimizados leen en flujo con búferes fijos y O(1) espacio auxiliar.
 
 Conservar el algoritmo sencillo de suma más máximo y la entrada con búfer. Vaciar la salida antes de terminar directamente con os._exit(0), omitiendo la limpieza del intérprete. El envío aceptado 11324646 tardó 0.140 s y usó 200 KB. La versión sencilla tardó 0.078 s y usó 332 KB. El tiempo registrado es mayor que el de la versión sencilla.
 
@@ -100,4 +100,4 @@ Conservar el algoritmo sencillo de suma más máximo y la entrada con búfer. Va
 | [1935_greedy_optimized.java](1935_greedy_optimized.java) | Java 1.8 | greedy | O(N) time; fixed buffers | AC | 0.078 s | 356 KB | 11334109 |
 | [1935_greedy_optimized.py](1935_greedy_optimized.py) \* | PyPy 3.10 x64 | greedy | O(n) | AC | 0.140 s | 200 KB | 11324646 |
 
-\* Las soluciones marcadas aún pueden mejorar en la clasificación objetivo.
+\* Accepted; el envío marcado aún no alcanza el objetivo de clasificación y puede mejorarse.

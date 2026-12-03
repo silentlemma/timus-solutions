@@ -29,12 +29,12 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-3
-5 10 3
+4
+2 7 3 6
 ```
 
 ```
-28
+25
 ```
 
 ## Solution
@@ -74,7 +74,7 @@ requirements: 124 KB instead of 428 KB.
 
 ## Language notes
 
-The formula uses O(n) time and O(1) accumulator state; no actual sorting is performed. The simple C++ and Go programs retain n requirements, so their auxiliary storage is O(n). Both Python programs retain the whole input, an integer list, and a sliced list of requirements; simple Rust retains the input String and a vector. Their storage is O(L + n), where L is the input byte count. For the usual one-to-three-digit tokens and ordinary spacing, L = O(n). Simple Java accumulates while reading and stores no requirement array: O(1) algorithm state plus Scanner's input/token buffer. Including input reading, time is O(L + n). The optimized C++ and Java programs stream into fixed buffers with O(1) auxiliary storage.
+The formula uses O(n) time and O(1) accumulator state; no actual sorting is performed. The simple C++ and Go programs retain n requirements, so their auxiliary storage is O(n). Both Python programs first tokenize the whole input and construct an integer list; the temporary raw bytes and token sequence are no longer needed after conversion. The integer list and its requirements slice coexist during reduction; reclamation of unreferenced temporaries depends on the runtime; simple Rust retains the input String and a vector. Their storage is O(L + n), where L is the input byte count. For the usual one-to-three-digit tokens and ordinary spacing, L = O(n). Simple Java accumulates while reading and stores no requirement array: O(1) algorithm state plus Scanner's input/token buffer. Including input reading, time is O(L + n). The optimized C++ and Java programs stream into fixed buffers with O(1) auxiliary storage.
 
 Keep the simple sum-plus-maximum algorithm and buffered input. Flush the answer before exiting directly with os._exit(0), skipping interpreter teardown. Accepted submission 11324646 took 0.140 s and used 200 KB. The simple version took 0.078 s and used 332 KB. The recorded runtime is higher than for the simple version.
 
@@ -98,4 +98,4 @@ Keep the simple sum-plus-maximum algorithm and buffered input. Flush the answer 
 | [1935_greedy_optimized.java](1935_greedy_optimized.java) | Java 1.8 | greedy | O(N) time; fixed buffers | AC | 0.078 s | 356 KB | 11334109 |
 | [1935_greedy_optimized.py](1935_greedy_optimized.py) \* | PyPy 3.10 x64 | greedy | O(n) | AC | 0.140 s | 200 KB | 11324646 |
 
-\* The marked solutions can improve their target rankings.
+\* Accepted; the marked submission has not yet reached the rating target and may be improved.

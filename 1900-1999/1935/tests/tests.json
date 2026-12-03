@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1935_greedy.cpp",
   "cases": [
-    { "name": "01", "note": "statement example", "example": true },
+    { "name": "01", "note": "own four-clearance example: total eighteen plus maximum seven", "example": true },
     { "name": "02", "note": "single maximal clearance" },
     { "name": "03", "note": "single interior peak is already optimal" },
     { "name": "04", "note": "two peaks require rearrangement" },
@@ -23,7 +23,7 @@
     { "name": "19", "note": "single smallest clearance" },
     { "name": "20", "note": "two distinct objects" },
     { "name": "21", "note": "two largest equal clearances" },
-    { "name": "22", "note": "repeated peaks, not fixed order" },
+    { "name": "22", "note": "alternating extreme clearances in the guaranteed two-line input format" },
     { "name": "23", "note": "three small requirements" },
     { "name": "24", "note": "small repeated peaks" },
     { "name": "25", "note": "one interior maximum" },
