@@ -26,7 +26,7 @@ impl<'a> Input<'a> {
     }
 }
 
-// At most two bounded integers fit in the stack buffer, including signs and separators.
+// The single result needs at most 12 decimal digits and a newline in this buffer.
 fn emit(values: &[i64]) {
     let mut buffer = [0_u8; OUTPUT_BUFFER_BYTES];
     let mut position = buffer.len();

@@ -1,10 +1,12 @@
-# 1502. 多米诺点数
+# 1502. 所有骨牌上的点数总和
 
 [Timus 1502](https://acm.timus.ru/problem.aspx?space=1&num=1502) · 难度 74 · math
 
 原题为民间流传的题目，由 Stanislav Vasiliev 整理，出自 2006 年第 31 届 ACM ICPC 叶卡捷琳堡四分之一决赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
+
+**当前注释修订的 Accepted。** `1502_math_optimized.rs` — #11335730, 0.001 s / 200 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
 
 **当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
@@ -81,7 +83,7 @@ Accepted #11328563 (Rust 1.75 x64): **0.015 s / 208 KB**. 历史对照: `1502_ma
 
 所有实现使用同一公式。原生教学版用 64 位算术；Python 在输入范围内使用有界大小整数。Java 字节解析、Go 专用输入输出及 Rust 十进制输出改变常数开销，不改变数学。优化 Python 在模块顶层用二进制描述符计算。
 
-待精确源码验证：八份文件 `1502_math.cpp`, `1502_math.go`, `1502_math.java`, `1502_math.py`, `1502_math.rs`, `1502_math_optimized.java`, `1502_math_optimized.go`, `1502_math_optimized.rs` 的计数注释已修正，按检查器要求命名的常量保留原值。表中仍记录先前 Accepted 源码及其配对指标，这八个修订版需要新的 Accepted。未修改的优化 Python 仍绑定 #11327845。
+此前计数注释与命名常量的修订均已通过精确源码 Accepted 验证，提交列于当前表格。常量值与可执行公式未改变。最新 Rust 输出缓冲注释修订另由 #11335730（0.001 s / 200 KB）确认。未修改的优化 Python 仍绑定 #11327845。
 
 ## 解答
 
@@ -102,4 +104,4 @@ Accepted #11328563 (Rust 1.75 x64): **0.015 s / 208 KB**. 历史对照: `1502_ma
 | [1502_math_optimized.java](1502_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 308 KB | 11333863 |
 | [1502_math_optimized.py](1502_math_optimized.py) | Python 3.12 x64 | math | O(1) bounded arithmetic | AC | 0.062 s | 284 KB | 11327845 |
 | [1502_math_optimized.go](1502_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 940 KB | 11333858 |
-| [1502_math_optimized.rs](1502_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 204 KB | 11333943 |
+| [1502_math_optimized.rs](1502_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.001 s | 200 KB | 11335730 |

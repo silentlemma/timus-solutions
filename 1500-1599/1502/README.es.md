@@ -1,10 +1,12 @@
-# 1502. Puntos de dominó
+# 1502. Sumar valores de todas las fichas
 
 [Timus 1502](https://acm.timus.ru/problem.aspx?space=1&num=1502) · dificultad 74 · math
 
 Problema original del folclore, preparado por Stanislav Vasiliev, del cuarto de final de Ekaterimburgo del XXXI ACM ICPC, 2006.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
+
+**Accepted de la revisión actual de comentarios.** `1502_math_optimized.rs` — #11335730, 0.001 s / 200 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
 
 **Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
@@ -85,7 +87,7 @@ Accepted #11328563 (Rust 1.75 x64): **0.015 s / 208 KB**. Comparación archivada
 
 Todas usan la misma fórmula. Las docentes nativas usan aritmética de 64 bits y Python enteros de tamaño acotado en este dominio. El análisis Java, I/O especializado Go y salida decimal Rust cambian costes constantes, no la matemática. Python optimizado evalúa la fórmula al nivel de módulo con descriptores binarios.
 
-Pendiente de validar código exacto: los ocho archivos `1502_math.cpp`, `1502_math.go`, `1502_math.java`, `1502_math.py`, `1502_math.rs`, `1502_math_optimized.java`, `1502_math_optimized.go`, `1502_math_optimized.rs` corrigen los comentarios de conteo. Las constantes nombradas por el linter conservan sus valores. La tabla mantiene cada Accepted anterior y sus mediciones emparejadas; estas ocho revisiones requieren Accepted nuevos. Python optimizado sin cambios sigue ligado a #11327845.
+Las revisiones anteriores de comentarios de conteo y constantes nombradas ya tienen verificación Accepted del código exacto, según las tablas actuales. Los valores de las constantes y las fórmulas ejecutables no cambian. La última revisión del comentario del búfer de salida Rust está confirmada por separado mediante #11335730 (0.001 s / 200 KB). Python optimizado sin cambios sigue ligado a #11327845.
 
 ## Soluciones
 
@@ -106,4 +108,4 @@ Pendiente de validar código exacto: los ocho archivos `1502_math.cpp`, `1502_ma
 | [1502_math_optimized.java](1502_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 308 KB | 11333863 |
 | [1502_math_optimized.py](1502_math_optimized.py) | Python 3.12 x64 | math | O(1) bounded arithmetic | AC | 0.062 s | 284 KB | 11327845 |
 | [1502_math_optimized.go](1502_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 940 KB | 11333858 |
-| [1502_math_optimized.rs](1502_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 204 KB | 11333943 |
+| [1502_math_optimized.rs](1502_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.001 s | 200 KB | 11335730 |

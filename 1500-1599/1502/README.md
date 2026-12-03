@@ -1,10 +1,12 @@
-# 1502. Domino Dots
+# 1502. Summing Values Across All Tiles
 
 [Timus 1502](https://acm.timus.ru/problem.aspx?space=1&num=1502) · difficulty 74 · math
 
 Original problem: folklore, prepared by Stanislav Vasiliev, from the Yekaterinburg quarterfinal of the 31st ACM ICPC, 2006.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+**Current comment-revision Accepted.** `1502_math_optimized.rs` — #11335730, 0.001 s / 200 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
 
 **Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
 
@@ -84,7 +86,7 @@ Accepted #11328563 (Rust 1.75 x64): **0.015 s / 208 KB**. Archived comparison: `
 
 All implementations use the same formula. Native teaching versions use 64-bit arithmetic; Python uses bounded-size integers for this input range. Java byte parsing, Go specialized I/O and Rust decimal output affect constant overhead, not the mathematics. The optimized Python file performs the formula at module scope with binary descriptors.
 
-Pending exact-source revalidation: the eight files `1502_math.cpp`, `1502_math.go`, `1502_math.java`, `1502_math.py`, `1502_math.rs`, `1502_math_optimized.java`, `1502_math_optimized.go`, `1502_math_optimized.rs` have corrected counting comments. Any named constants required by lint retain their original values. The table continues to show each preceding Accepted source and its paired measurements; these eight revisions require fresh Accepted receipts. The unchanged optimized Python source remains bound to #11327845.
+The earlier counting-comment revisions and named constants have all received exact-source Accepted verification, as listed in the current tables. Constants retain their original values and the executable formulas are unchanged. The latest Rust output-buffer comment revision is separately confirmed by #11335730 (0.001 s / 200 KB). The unchanged optimized Python source remains bound to #11327845.
 
 ## Solutions
 
@@ -105,4 +107,4 @@ Pending exact-source revalidation: the eight files `1502_math.cpp`, `1502_math.g
 | [1502_math_optimized.java](1502_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 308 KB | 11333863 |
 | [1502_math_optimized.py](1502_math_optimized.py) | Python 3.12 x64 | math | O(1) bounded arithmetic | AC | 0.062 s | 284 KB | 11327845 |
 | [1502_math_optimized.go](1502_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 940 KB | 11333858 |
-| [1502_math_optimized.rs](1502_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 204 KB | 11333943 |
+| [1502_math_optimized.rs](1502_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.001 s | 200 KB | 11335730 |
