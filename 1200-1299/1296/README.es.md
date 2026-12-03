@@ -1,4 +1,4 @@
-# 1296. Hipersalto
+# 1296. Suma máxima de un segmento contiguo
 
 [Timus 1296](https://acm.timus.ru/problem.aspx?space=1&num=1296) · dificultad 60 · dp
 
@@ -93,7 +93,7 @@ Detalles a tener en cuenta:
 - se permite un signo más explícito: Java debe saltarlo antes de leer
   el token numérico para interpretar `+0` como 0 (prueba 09);
 - la suma llega a 60 000 · 30 000 = 1,8 · 10⁹, cerca del límite de 32
-  bits, así que las soluciones usan 64 bits (prueba gen2).
+  bits. C++, Go, Java y Rust usan sumas de 64 bits; Python utiliza int de precisión arbitraria (prueba gen2).
 
 Un oráculo independiente de pares de prefijos por divide y vencerás
 verifica cada respuesta fija/generada. Se contrasta enumerando todos

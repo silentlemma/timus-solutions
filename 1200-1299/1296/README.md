@@ -1,4 +1,4 @@
-# 1296. Hyperjump
+# 1296. Largest Contiguous Segment Sum
 
 [Timus 1296](https://acm.timus.ru/problem.aspx?space=1&num=1296) · difficulty 60 · dp
 
@@ -93,7 +93,7 @@ Pitfalls:
 - an explicit plus sign is valid: Java must skip it before reading the
   numeric token, so `+0` is read as 0 (test 09);
 - the sum reaches 60 000 · 30 000 = 1.8 · 10⁹, close to the 32-bit
-  limit, so the solutions use 64 bits (test gen2).
+  limit. C++, Go, Java and Rust use 64-bit sums; Python uses arbitrary-precision int (test gen2).
 
 An independent prefix-pair divide-and-conquer oracle checks every
 stored/generated answer. It is cross-checked by enumerating every
