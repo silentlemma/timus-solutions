@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1404_implementation.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "statement example decrypts to secret" },
+    { "name": "01", "example": true, "note": "own encryption of hello: mqbma includes modular wraparound" },
     { "name": "02", "note": "single zero-valued plaintext letter" },
     { "name": "03", "note": "the letter z" },
     { "name": "04", "note": "the letter f has plaintext code five" },

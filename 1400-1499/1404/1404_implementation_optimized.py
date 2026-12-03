@@ -18,6 +18,7 @@ def decode(encoded):
 def main():
     answer = decode(open(0, "rb", buffering=0).readline().strip())
     write(1, answer)
+    # The complete answer is already written directly; skip interpreter cleanup.
     _exit(0)
 
 
