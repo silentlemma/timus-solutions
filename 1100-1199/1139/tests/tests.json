@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1139_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "four avenues and three streets" },
-    { "name": "02", "example": true, "note": "a square grid: the diagonal passes through a corner" },
+    { "name": "01", "example": true, "note": "own five-by-seven street grid crosses eight blocks" },
+    { "name": "02", "example": true, "note": "own four-by-four street grid crosses three diagonal blocks" },
     { "name": "03", "note": "a single block" },
     { "name": "04", "note": "one column of blocks, the longest" },
     { "name": "05", "note": "one row of blocks, the longest" },

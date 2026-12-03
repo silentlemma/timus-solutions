@@ -1,6 +1,6 @@
 public class Main {
-    // the numbers are parsed by hand from System.in: a Scanner alone costs more
-    // than a megabyte
+    // Parse the bounded fields directly from System.in instead of using Scanner.
+    // The README compares the memory of complete programs, not Scanner alone.
     private static long nextLong() throws java.io.IOException {
         int c;
         do {

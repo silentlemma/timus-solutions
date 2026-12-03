@@ -6,6 +6,8 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
+**当前注释修订的 Accepted。** `1139_number_theory_optimized.java` — #11335810, 0.093 s / 336 KB. 可执行算法未改变。每组时间与内存来自对应精确源码的同一次提交；下方此前的比较仅作历史记录。
+
 ## 任务
 
 `N` 条大道和 `M` 条街道（`1 < N, M < 32000`）把城市分成正方形街区。直升机
@@ -33,13 +35,13 @@
 输入：
 
 ```
-4 3
+5 7
 ```
 
 输出：
 
 ```
-4
+8
 ```
 
 ### 样例 2
@@ -47,13 +49,13 @@
 输入：
 
 ```
-3 3
+4 4
 ```
 
 输出：
 
 ```
-2
+3
 ```
 
 ## 解法
@@ -63,7 +65,9 @@
 条内部竖线和 `b − 1` 条内部横线，但在网格的内部角点处会同时穿过各一条，
 只进入一个新街区。对角线经过点 `(k·a/g, k·b/g)`，所以恰好遇到 `g − 1` 个
 内部角点，其中 `g = gcd(a, b)`。总数为
-`1 + (a − 1) + (b − 1) − (g − 1) = a + b − gcd(a, b)`。`O(log min(a, b))`。
+`1 + (a − 1) + (b − 1) − (g − 1) = a + b − gcd(a, b)`。
+
+按余数计算的欧几里得算法需要 O(1+log min(a,b)) 次有界机器字操作。C++ 表项使用 G++ 13.2 libstdc++ 的 `std::gcd`：其二进制 GCD 对奇数操作数做减法，再移除二的幂，机器字操作界为 O(1+log max(a,b))。例如 a=1、b=2^k-1 时，即使 a 始终为一，也需要 k 轮减法。在题目限制下，操作数位宽有界。
 
 公式保存固定个有界整数字。C++/Go/Python 的 gcd 数值工作状态
 为常数；简单 Java/Rust 递归调用 gcd，占 O(log min(a,b)) 帧，
@@ -91,7 +95,7 @@ Rust 保留 I 字节输入，Python 保留输入行，优化 Python 读全部
 
 与 `1139_number_theory.rs` 相比：时间 0.015 s → 0.031 s；内存 248 KB → 56 KB。
 
-优化 Java 保留公式，以逐字节 System.in.read 替换 Scanner，
+**仅修改注释并重新提交之前的历史测量。** 优化 Java 保留公式，以逐字节 System.in.read 替换 Scanner，
 以循环替换递归 gcd。精确配对 Accepted：基础版
 0.109 s / 1592 KB，优化版 0.093 s / 360 KB。记录时间减少一个
 刻度，并非记录时间相同，也不保证可靠加速。
@@ -121,7 +125,7 @@ Rust 保留 I 字节输入，Python 保留输入行，优化 Python 读全部
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1139_number_theory.cpp](1139_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(log min(N, M)) | AC | 0.015 s | 128 KB | 11279432 |
+| [1139_number_theory.cpp](1139_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(1 + log max(N, M)) | AC | 0.015 s | 128 KB | 11279432 |
 | [1139_number_theory.go](1139_number_theory.go) | Go 1.14 x64 | number_theory | O(log min(N, M)) | AC | 0.015 s | 1060 KB | 11279433 |
 | [1139_number_theory.java](1139_number_theory.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.109 s | 1592 KB | 11279436 |
 | [1139_number_theory.py](1139_number_theory.py) | Python 3.12 x64 | number_theory | O(log min(N, M)) | AC | 0.078 s | 400 KB | 11279435 |
@@ -131,7 +135,7 @@ Rust 保留 I 字节输入，Python 保留输入行，优化 Python 读全部
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1139_number_theory_optimized.java](1139_number_theory_optimized.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.093 s | 360 KB | 11303570 |
+| [1139_number_theory_optimized.java](1139_number_theory_optimized.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.093 s | 336 KB | 11335810 |
 | [1139_number_theory_optimized.py](1139_number_theory_optimized.py) \* | PyPy 3.10 x64 | number_theory | O(log min(N,M)) | AC | 0.125 s | 220 KB | 11324847 |
 | [1139_number_theory_optimized.rs](1139_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(log min(N,M)) | AC | 0.031 s | 56 KB | 11324856 |
 

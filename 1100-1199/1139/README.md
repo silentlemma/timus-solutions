@@ -6,6 +6,8 @@ Original problem from the Central Russia regional quarterfinal, Rybinsk, October
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
+**Current comment-revision Accepted.** `1139_number_theory_optimized.java` — #11335810, 0.093 s / 336 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
+
 ## Task
 
 `N` avenues and `M` streets, `1 < N, M < 32000`, cut a city into square
@@ -34,13 +36,13 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-4 3
+5 7
 ```
 
 Output:
 
 ```
-4
+8
 ```
 
 ### Example 2
@@ -48,13 +50,13 @@ Output:
 Input:
 
 ```
-3 3
+4 4
 ```
 
 Output:
 
 ```
-2
+3
 ```
 
 ## Solution
@@ -67,7 +69,9 @@ at an inner corner of the grid it crosses one of each at the same moment
 and enters only one new block. The diagonal passes through the points
 `(k·a/g, k·b/g)`, so it meets exactly `g − 1` inner corners, where
 `g = gcd(a, b)`. In total
-`1 + (a − 1) + (b − 1) − (g − 1) = a + b − gcd(a, b)`. `O(log min(a, b))`.
+`1 + (a − 1) + (b − 1) − (g − 1) = a + b − gcd(a, b)`.
+
+Remainder-based Euclid takes O(1+log min(a,b)) bounded-word operations. The C++ row uses `std::gcd` from G++ 13.2 libstdc++, whose binary GCD subtracts odd operands and shifts away powers of two: its bound is O(1+log max(a,b)) word operations. For example, a=1 and b=2^k-1 require k subtraction rounds despite a staying one. These operands have bounded width under the stated input limits.
 
 The formula holds a constant number of bounded integer words.
 C++/Go/Python use constant numeric working state for gcd; simple
@@ -100,7 +104,7 @@ Compared with `1139_number_theory.py`: time 0.078 s → 0.125 s; memory 400 KB �
 
 Compared with `1139_number_theory.rs`: time 0.015 s → 0.031 s; memory 248 KB → 56 KB.
 
-The optimized Java solution keeps the formula, replaces Scanner with
+**Historical measurements before the comment-only resubmission.** The optimized Java solution keeps the formula, replaces Scanner with
 bytewise System.in.read and recursive gcd with a loop. Exact paired
 Accepted figures are 0.109 s / 1592 KB for the base and
 0.093 s / 360 KB for the optimized file: a one-tick recorded time
@@ -135,7 +139,7 @@ meaningful teaching versions without optimization-target stars.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1139_number_theory.cpp](1139_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(log min(N, M)) | AC | 0.015 s | 128 KB | 11279432 |
+| [1139_number_theory.cpp](1139_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(1 + log max(N, M)) | AC | 0.015 s | 128 KB | 11279432 |
 | [1139_number_theory.go](1139_number_theory.go) | Go 1.14 x64 | number_theory | O(log min(N, M)) | AC | 0.015 s | 1060 KB | 11279433 |
 | [1139_number_theory.java](1139_number_theory.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.109 s | 1592 KB | 11279436 |
 | [1139_number_theory.py](1139_number_theory.py) | Python 3.12 x64 | number_theory | O(log min(N, M)) | AC | 0.078 s | 400 KB | 11279435 |
@@ -145,7 +149,7 @@ meaningful teaching versions without optimization-target stars.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1139_number_theory_optimized.java](1139_number_theory_optimized.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.093 s | 360 KB | 11303570 |
+| [1139_number_theory_optimized.java](1139_number_theory_optimized.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.093 s | 336 KB | 11335810 |
 | [1139_number_theory_optimized.py](1139_number_theory_optimized.py) \* | PyPy 3.10 x64 | number_theory | O(log min(N,M)) | AC | 0.125 s | 220 KB | 11324847 |
 | [1139_number_theory_optimized.rs](1139_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(log min(N,M)) | AC | 0.031 s | 56 KB | 11324856 |
 

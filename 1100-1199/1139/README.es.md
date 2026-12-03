@@ -6,6 +6,8 @@ Problema original del cuarto de final de la región central de Rusia, Rybinsk, 1
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
+**Accepted de la revisión actual de comentarios.** `1139_number_theory_optimized.java` — #11335810, 0.093 s / 336 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
+
 ## Tarea
 
 `N` avenidas y `M` calles, `1 < N, M < 32000`, dividen una ciudad en
@@ -34,13 +36,13 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-4 3
+5 7
 ```
 
 Salida:
 
 ```
-4
+8
 ```
 
 ### Ejemplo 2
@@ -48,13 +50,13 @@ Salida:
 Entrada:
 
 ```
-3 3
+4 4
 ```
 
 Salida:
 
 ```
-2
+3
 ```
 
 ## Solución
@@ -67,7 +69,9 @@ manzana nueva. Cruza las `a − 1` líneas verticales interiores y las
 cada tipo a la vez y entra en una sola manzana nueva. La diagonal pasa
 por los puntos `(k·a/g, k·b/g)`, así que encuentra exactamente `g − 1`
 esquinas interiores, con `g = gcd(a, b)`. En total
-`1 + (a − 1) + (b − 1) − (g − 1) = a + b − gcd(a, b)`. `O(log min(a, b))`.
+`1 + (a − 1) + (b − 1) − (g − 1) = a + b − gcd(a, b)`.
+
+Euclides por restos requiere O(1+log min(a,b)) operaciones sobre palabras acotadas. La fila C++ usa `std::gcd` de libstdc++ en G++ 13.2: el mcd binario resta operandos impares y elimina potencias de dos mediante desplazamientos, con cota O(1+log max(a,b)) en operaciones de palabra. Por ejemplo, a=1 y b=2^k-1 requieren k rondas de resta mientras a sigue valiendo uno. Los operandos tienen anchura acotada bajo los límites de entrada.
 
 La fórmula mantiene un número constante de palabras enteras acotadas.
 C++/Go/Python usan estado numérico constante para gcd; Java/Rust
@@ -99,7 +103,7 @@ Frente a `1139_number_theory.py`: tiempo 0.078 s → 0.125 s; memoria 400 KB →
 
 Frente a `1139_number_theory.rs`: tiempo 0.015 s → 0.031 s; memoria 248 KB → 56 KB.
 
-Java optimizado conserva la fórmula, cambia Scanner por lectura
+**Mediciones históricas anteriores al reenvío de comentarios.** Java optimizado conserva la fórmula, cambia Scanner por lectura
 byte a byte System.in.read y gcd recursivo por un bucle. Los pares
 Accepted exactos son base 0.109 s / 1592 KB y optimizado
 0.093 s / 360 KB: reducción registrada de un tick, no el mismo
@@ -134,7 +138,7 @@ sin asteriscos de objetivos de optimización.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1139_number_theory.cpp](1139_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(log min(N, M)) | AC | 0.015 s | 128 KB | 11279432 |
+| [1139_number_theory.cpp](1139_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(1 + log max(N, M)) | AC | 0.015 s | 128 KB | 11279432 |
 | [1139_number_theory.go](1139_number_theory.go) | Go 1.14 x64 | number_theory | O(log min(N, M)) | AC | 0.015 s | 1060 KB | 11279433 |
 | [1139_number_theory.java](1139_number_theory.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.109 s | 1592 KB | 11279436 |
 | [1139_number_theory.py](1139_number_theory.py) | Python 3.12 x64 | number_theory | O(log min(N, M)) | AC | 0.078 s | 400 KB | 11279435 |
@@ -144,7 +148,7 @@ sin asteriscos de objetivos de optimización.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1139_number_theory_optimized.java](1139_number_theory_optimized.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.093 s | 360 KB | 11303570 |
+| [1139_number_theory_optimized.java](1139_number_theory_optimized.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.093 s | 336 KB | 11335810 |
 | [1139_number_theory_optimized.py](1139_number_theory_optimized.py) \* | PyPy 3.10 x64 | number_theory | O(log min(N,M)) | AC | 0.125 s | 220 KB | 11324847 |
 | [1139_number_theory_optimized.rs](1139_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(log min(N,M)) | AC | 0.031 s | 56 KB | 11324856 |
 
