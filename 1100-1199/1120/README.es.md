@@ -33,13 +33,13 @@ importan.
 Entrada:
 
 ```
-14
+45
 ```
 
 Salida:
 
 ```
-2 4
+1 9
 ```
 
 ## Solución

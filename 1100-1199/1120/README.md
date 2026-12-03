@@ -32,13 +32,13 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-14
+45
 ```
 
 Output:
 
 ```
-2 4
+1 9
 ```
 
 ## Solution

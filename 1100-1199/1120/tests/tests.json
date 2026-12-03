@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1120_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "14 = 2 + 3 + 4 + 5" },
+    { "name": "01", "example": true, "note": "own example: sum forty-five has longest positive run one through nine" },
     { "name": "02", "note": "the smallest sum" },
     { "name": "03", "note": "2: only a single number" },
     { "name": "04", "note": "3 = 1 + 2" },
