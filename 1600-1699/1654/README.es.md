@@ -1,4 +1,4 @@
-# 1654. Mensaje cifrado
+# 1654. Eliminar pares iguales adyacentes
 
 [Timus 1654](https://acm.timus.ru/problem.aspx?space=1&num=1654) · dificultad 60 · implementation
 
@@ -62,7 +62,7 @@ El invariante prueba unicidad de forma elemental. Tras cada prefijo la pila es i
 
 ## Evaluación
 
-El repositorio usa `judging: tokens`: palabra restaurada minúscula exacta, o cero tokens si queda vacía. Ignora blancos: localmente vacío puede ser archivo vacío o línea vacía. Rechaza caja/letras erróneas, tokens extra o token no vacío para resultado vacío. No permite borrar letras iguales no adyacentes. El oráculo independiente explora toda eliminación disponible de pareja adyacente igual y reúne resultados irreducibles, sin repetir la pila. La muestra publicada queda en 08; 09 cruza frontera de lectura de 4096 bytes con una pareja. gen4 usa semilla 4, modo 1: base corta con bloques insertados equilibrados. Esta semilla concreta produce rachas impares de largos 3, 5 y 3 antes de un sufijo alternante: la nota anterior también es correcta, aunque modo 1 no obliga ese patrón para toda semilla.
+El repositorio usa `judging: tokens`: palabra restaurada minúscula exacta, o cero tokens si queda vacía. Ignora blancos: localmente vacío puede ser archivo vacío o línea vacía. Rechaza caja/letras erróneas, tokens extra o token no vacío para resultado vacío. No permite borrar letras iguales no adyacentes. El oráculo independiente explora toda eliminación disponible de pareja adyacente igual y reúne resultados irreducibles, sin repetir la pila. El ejemplo propio del archivo está en 01; 09 cruza frontera de lectura de 4096 bytes con una pareja. gen4 usa semilla 4, modo 1: base corta con bloques insertados equilibrados. Esta semilla concreta produce rachas impares de largos 3, 5 y 3 antes de un sufijo alternante: la nota anterior también es correcta, aunque modo 1 no obliga ese patrón para toda semilla.
 
 ## Soluciones optimizadas
 

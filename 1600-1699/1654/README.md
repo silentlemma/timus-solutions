@@ -1,4 +1,4 @@
-# 1654. Cipher Message
+# 1654. Removing Adjacent Equal Pairs
 
 [Timus 1654](https://acm.timus.ru/problem.aspx?space=1&num=1654) · difficulty 60 · implementation
 
@@ -62,7 +62,7 @@ The stack invariant gives an elementary uniqueness proof. After every prefix, th
 
 ## Checking
 
-The repository uses `judging: tokens`: the exact lowercase restored word, or zero tokens when it is empty. Whitespace layout is ignored; an empty result may therefore be an empty file or a blank line locally. Wrong case, wrong letters, extra tokens or one nonempty token for an empty result fail. This does not permit deleting arbitrary nonadjacent equal letters. An independent oracle explores every available adjacent equal-pair deletion and collects irreducible outcomes; it does not repeat the stack algorithm. The published sample remains test 08; test 09 places a cancelling pair across the 4096-byte read boundary. gen4 uses seed 4, mode 1 (short base with balanced inserted blocks). This concrete seed produces odd runs of lengths 3, 5 and 3 before an alternating suffix, so the original pattern note is also correct; mode 1 does not force that pattern for every seed.
+The repository uses `judging: tokens`: the exact lowercase restored word, or zero tokens when it is empty. Whitespace layout is ignored; an empty result may therefore be an empty file or a blank line locally. Wrong case, wrong letters, extra tokens or one nonempty token for an empty result fail. This does not permit deleting arbitrary nonadjacent equal letters. An independent oracle explores every available adjacent equal-pair deletion and collects irreducible outcomes; it does not repeat the stack algorithm. The archive's own example is test 01; test 09 places a cancelling pair across the 4096-byte read boundary. gen4 uses seed 4, mode 1 (short base with balanced inserted blocks). This concrete seed produces odd runs of lengths 3, 5 and 3 before an alternating suffix, so the original pattern note is also correct; mode 1 does not force that pattern for every seed.
 
 ## Optimized solutions
 
