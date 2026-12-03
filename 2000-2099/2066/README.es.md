@@ -70,7 +70,7 @@ La solución optimizada en Java analiza los números byte a byte desde
 
 `2066_math.py`. Sustituye la enumeración de permutaciones y operadores por dos expresiones. Para a<=b<=c no negativos, el mínimo aditivo es a-b-c. Si se resta un producto, conviene incluir los dos mayores, dando a-b*c; productos positivos y otras posiciones mixtas no mejoran a ambos candidatos. Devuelve el mínimo. El nombre math distingue esta prueba de la fuerza bruta didáctica conservada. Tiempo y espacio O(1). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
-Frente a `2066_bruteforce.py`: tiempo 0.078 s → 0.14 s; memoria 532 KB → 208 KB.
+**Mediciones históricas.** Frente a `2066_bruteforce.py`: tiempo 0.078 s → 0.14 s; memoria 532 KB → 208 KB.
 
 ### Nuevas versiones aceptadas
 

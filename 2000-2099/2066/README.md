@@ -70,7 +70,7 @@ The optimized Java solution parses the numbers byte by byte from
 
 `2066_math.py`. Replace enumeration of permutations and operator pairs by two expressions. For sorted nonnegative a<=b<=c, the minimum among additive expressions is a-b-c. If a product is subtracted, put the two larger operands in it to get a-b*c; positive products and other mixed placements cannot improve both candidates. Return their minimum. The math filename distinguishes this argument from the preserved brute-force teaching version. Time and storage O(1). The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
-Compared with `2066_bruteforce.py`: time 0.078 s → 0.14 s; memory 532 KB → 208 KB.
+**Historical measurements.** Compared with `2066_bruteforce.py`: time 0.078 s → 0.14 s; memory 532 KB → 208 KB.
 
 ### Accepted source update
 
