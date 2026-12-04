@@ -1,6 +1,6 @@
 # 1910. Тройка соседних значений с наибольшей суммой
 
-[Timus 1910](https://acm.timus.ru/problem.aspx?space=1&num=1910) · difficulty 34 · implementation
+[Timus 1910](https://acm.timus.ru/problem.aspx?space=1&num=1910) · сложность 34 · implementation
 
 Автор исходной задачи: Denis Dublennykh, NEERC 2012, Eastern subregional contest.
 

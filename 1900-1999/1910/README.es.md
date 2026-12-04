@@ -1,6 +1,6 @@
 # 1910. La terna consecutiva de mayor suma
 
-[Timus 1910](https://acm.timus.ru/problem.aspx?space=1&num=1910) · difficulty 34 · implementation
+[Timus 1910](https://acm.timus.ru/problem.aspx?space=1&num=1910) · dificultad 34 · implementation
 
 Problema original de Denis Dublennykh, NEERC 2012, Eastern subregional contest.
 

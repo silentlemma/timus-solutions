@@ -1,6 +1,6 @@
 # 1910. 和最大的连续三项
 
-[Timus 1910](https://acm.timus.ru/problem.aspx?space=1&num=1910) · difficulty 34 · implementation
+[Timus 1910](https://acm.timus.ru/problem.aspx?space=1&num=1910) · 难度 34 · implementation
 
 原题作者 Denis Dublennykh，比赛 NEERC 2012, Eastern subregional contest。
 
