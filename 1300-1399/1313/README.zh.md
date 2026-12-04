@@ -68,7 +68,7 @@ C++ 用 `O(N²+B)` 并流式输出；简单 Go 用 `O(N²+T+Z+B)`，Java 用
 
 ## 优化解法
 
-优化 Java 用手工数字解析和扁平 byte 矩阵替代 `StringTokenizer` 与 String 矩阵，并把数字写入 1 KB 输出缓冲区。 内存降低，但该次运行更慢。 对角线遍历不变。
+优化 Java 用手工数字解析和扁平 byte 矩阵替代 `StringTokenizer` 与 String 矩阵，并把数字写入 1 KB 输出缓冲区。 对角线遍历不变。
 
 优化 Python 用 bytearray 矩阵，每种颜色文本仅构造一次，并拼接字节答案。 该次运行内存更少、时间更多。
 
