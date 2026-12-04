@@ -1,4 +1,4 @@
-"""N and M: a seed. Both up to 40000."""
+"""One seed argument generates N and M, each from 0 to 40000."""
 
 import random
 import sys

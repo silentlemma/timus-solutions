@@ -65,7 +65,7 @@ The optimized Python version computes the same direct product N*(M+1), with no s
 
 ## Language notes
 
-The bound N, M <= 40000 gives N*(M+1) <= 1600040000, so Java int is sufficient. Go retains int64 and Python uses exact integers. C++ and Rust already use their readable versions for fast coverage; separate Go, Java and Python versions change only input/output overhead.
+The bound N, M <= 40000 gives N*(M+1) <= 1600040000, so Java int is sufficient. Go retains int64 and Python uses exact integers. C++ and Rust already use their readable versions for fast coverage. All versions keep the same counting formula. The separate Go, Java and Python versions change parsing and output; Java also narrows arithmetic to int within the proved bound, and Python flushes stdout before an immediate process exit.
 
 ## Solutions
 

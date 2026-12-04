@@ -65,7 +65,7 @@ La versión optimizada en Python mantiene `N*(M+1)`, sin simular un array. Usa `
 
 ## Notas por lenguaje
 
-Con N, M ≤ 40000, el producto N*(M+1) no supera 1600040000, por lo que Java int basta. Go conserva int64 y Python usa enteros exactos. Las versiones legibles de C++ y Rust ya sirven como rápidas; las variantes de Go, Java y Python solo cambian la sobrecarga de entrada y salida.
+Con N, M ≤ 40000, el producto N*(M+1) no supera 1600040000, por lo que Java int basta. Go conserva int64 y Python usa enteros exactos. Las versiones legibles de C++ y Rust ya sirven como rápidas. Todas conservan la misma fórmula de conteo. Las variantes de Go, Java y Python cambian el análisis de entrada y la salida; Java también usa int dentro del límite demostrado, y Python vacía stdout antes de terminar el proceso de inmediato.
 
 ## Soluciones
 
