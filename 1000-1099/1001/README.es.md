@@ -98,41 +98,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Las soluciones optimizadas (C++, Go, Java, Rust) guardan la entrada como
-texto y no como un arreglo de números. C++, Go y Java la leen en un solo
-búfer y analizan los números desde el final hacia atrás, que es justo el
-orden de la salida; Rust recorre los tokens del texto al revés. La raíz se
-imprime a mano: se multiplica por `10^4`, se redondea y se escribe como
-parte entera y cuatro cifras de la parte fraccionaria, sin el lento
-formateo de números de coma flotante. En lugar de un arreglo de hasta
-131 000 números, en memoria quedan solo los 256 KB de la entrada. C++:
-0.031 s en lugar de 0.125 s y 356 KB en lugar de 1576 KB; Go: 0.015 s en
-lugar de 0.125 s y 1180 KB en lugar de 6588 KB; Java: 0.125 s en lugar
-de 0.593 s y 872 KB en lugar de 11728 KB; Rust: 0.015 s en lugar de
-0.046 s y 464 KB en lugar de 3072 KB.
+Las soluciones optimizadas (C++, Go, Java, Rust) guardan la entrada como texto y no como un arreglo de números. C++, Go y Java la leen en un solo búfer y analizan los números desde el final hacia atrás, que es justo el orden de la salida; Rust recorre los tokens del texto al revés. La raíz se imprime a mano: se multiplica por `10^4`, se redondea y se escribe como parte entera y cuatro cifras de la parte fraccionaria, sin el lento formateo de números de coma flotante. En lugar de un arreglo de hasta 131 000 números, en memoria quedan solo los 256 KB de la entrada.
 
-La solución optimizada en Python escribe las respuestas por bloques
-desde el final de la entrada: corta unos 4 KB de números cada vez, en un
-separador, así que nunca construye a la vez la lista de todas las
-raíces: 2052 KB en lugar de 11492 KB, aunque el tiempo sube de 0.125 s a
-0.156 s.
+Python optimizado procesa la entrada al revés en bloques de unos 4 KB, cortando solo en un separador. Escribe las respuestas por bloques sin construir una lista de todas las raíces.
 
 ## Notas por lenguaje
 
-- **C++**: la solución simple usa `scanf("%llu")` en un bucle y
-  `printf("%.4f\n")`.
-- **Go**: la solución simple lee con `fmt.Fscan` sobre un `bufio.Reader`
-  y escribe con `fmt.Fprintf` en un `bufio.Writer`; llamar a
-  `fmt.Printf` sobre la salida sin búfer por cada línea es lento.
-- **Python**: la solución simple lee toda la entrada con
-  `sys.stdin.buffer.read().split()`, arma todas las líneas y las escribe con
-  un solo `join`.
-- **Java**: la solución simple lee con `BufferedReader` y
-  `StringTokenizer` y acumula la salida en un `StringBuilder`; formatea
-  con `Locale.US`, de lo contrario el separador decimal podría ser una
-  coma.
-- **Rust**: la solución simple lee toda la entrada en un `String`,
-  convierte a `u64` y formatea con `{:.4}` en una sola cadena de salida.
+- **C++**: la solución simple usa `scanf("%llu")` en un bucle y `printf("%.4f\n")`.
+- **Go**: la solución simple lee con `fmt.Fscan` sobre un `bufio.Reader` y escribe con `fmt.Fprintf` en un `bufio.Writer`; llamar a `fmt.Printf` sobre la salida sin búfer por cada línea es lento.
+- **Python**: la solución simple lee toda la entrada con `sys.stdin.buffer.read().split()`, arma todas las líneas y las escribe con un solo `join`.
+- **Java**: la solución simple lee con `BufferedReader` y `StringTokenizer` y acumula la salida en un `StringBuilder`; formatea con `Locale.US`, de lo contrario el separador decimal podría ser una coma.
+- **Rust**: la solución simple lee toda la entrada en un `String`, convierte a `u64` y formatea con `{:.4}` en una sola cadena de salida.
 
 ## Soluciones
 

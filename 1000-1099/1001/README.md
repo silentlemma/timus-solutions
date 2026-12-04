@@ -97,40 +97,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized solutions (C++, Go, Java, Rust) keep the input as text
-instead of an array of numbers. C++, Go and Java read it into one buffer
-and parse the numbers from its end backwards, which is exactly the order
-of the output; Rust walks the tokens of the text in reverse. The root is
-printed by hand: multiplied by `10^4`, rounded, and written as the integer
-part and four digits of the fraction, without the slow formatting of
-floating-point numbers. Instead of an array of up to 131 000 numbers only
-the 256 KB of input stay in memory. C++: 0.031 s instead of 0.125 s and
-356 KB instead of 1576 KB; Go: 0.015 s instead of 0.125 s and 1180 KB
-instead of 6588 KB; Java: 0.125 s instead of 0.593 s and 872 KB instead
-of 11728 KB; Rust: 0.015 s instead of 0.046 s and 464 KB instead of
-3072 KB.
+The optimized solutions (C++, Go, Java, Rust) keep the input as text instead of an array of numbers. C++, Go and Java read it into one buffer and parse the numbers from its end backwards, which is exactly the order of the output; Rust walks the tokens of the text in reverse. The root is printed by hand: multiplied by `10^4`, rounded, and written as the integer part and four digits of the fraction, without the slow formatting of floating-point numbers. Instead of an array of up to 131 000 numbers only the 256 KB of input stay in memory.
 
-The optimized Python solution writes the answers in blocks from the end
-of the input: it cuts about 4 KB of numbers at a time, at a separator,
-so the list of all square roots is never built at once: 2052 KB instead
-of 11492 KB, although the time grows from 0.125 s to 0.156 s.
+The optimized Python version processes the input backwards in blocks of about 4 KB, cutting only at a separator. It writes answers block by block instead of constructing a list of all square roots.
 
 ## Language notes
 
-- **C++**: the simple solution uses `scanf("%llu")` in a loop and
-  `printf("%.4f\n")`.
-- **Go**: the simple solution reads with `fmt.Fscan` over a
-  `bufio.Reader` and writes with `fmt.Fprintf` into a `bufio.Writer`;
-  calling `fmt.Printf` on the unbuffered output per line is slow.
-- **Python**: the simple solution reads the whole input with
-  `sys.stdin.buffer.read().split()`, builds all lines and writes them with
-  one `join`.
-- **Java**: the simple solution reads with `BufferedReader` and
-  `StringTokenizer` and collects the output in a `StringBuilder`; it
-  formats with `Locale.US`, otherwise the decimal separator may be a
-  comma.
-- **Rust**: the simple solution reads the whole input into a `String`,
-  parses `u64` and formats with `{:.4}` into one output string.
+- **C++**: the simple solution uses `scanf("%llu")` in a loop and `printf("%.4f\n")`.
+- **Go**: the simple solution reads with `fmt.Fscan` over a `bufio.Reader` and writes with `fmt.Fprintf` into a `bufio.Writer`; calling `fmt.Printf` on the unbuffered output per line is slow.
+- **Python**: the simple solution reads the whole input with `sys.stdin.buffer.read().split()`, builds all lines and writes them with one `join`.
+- **Java**: the simple solution reads with `BufferedReader` and `StringTokenizer` and collects the output in a `StringBuilder`; it formats with `Locale.US`, otherwise the decimal separator may be a comma.
+- **Rust**: the simple solution reads the whole input into a `String`, parses `u64` and formats with `{:.4}` into one output string.
 
 ## Solutions
 
