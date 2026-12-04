@@ -54,10 +54,6 @@ Output:
 [second]=:]
 ```
 
-## Acceptance update
-
-Refreshed files: [1639_parsing_implementation_optimized.rs](1639_parsing_implementation_optimized.rs). Their new exact-source Accepted results are listed in the solution tables. Earlier comparison measurements and rankings for these files refer to preceding source snapshots and are retained as historical evidence. The cached audit confirms qualifying coverage in every available language. Teaching versions are retained for clarity; a source that also serves as the fast version must meet the performance criterion.
-
 ## Solution
 
 Every move turns one piece into two, so it raises the number of pieces
@@ -74,19 +70,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-Java reads the two numbers manually with `System.in.read` instead of Scanner, and tests whether m·n is even. Accepted #11303628 is 0.109 s / 372 KB versus the teaching #11288464 at 0.125 s / 1608 KB. The times differ by about one displayed timer tick; this one pair does not prove a stable speedup.
+Java reads the two numbers manually with `System.in.read` instead of Scanner, and tests whether m·n is even.
 
-Python reads byte tokens and tests m·n directly: #11301875 is 0.078 s / 404 KB, versus 0.078 s / 412 KB for the teaching file. Both remain available.
+Python reads byte tokens and tests the parity of m*n directly.
 
-Go [1639_games_optimized.go](1639_games_optimized.go) reads the whole input with ioutil.ReadAll, scans decimal bytes with an index and calls os.Stdout.WriteString with the chosen fixed answer. It has no reusable output buffer and performs no decimal output conversion. #11328578 is 0.031 s / 908 KB versus #11288462 at 0.031 s / 1132 KB. Full-input storage remains O(I).
+The optimized Go version reads the whole input with ioutil.ReadAll, scans decimal bytes with an index and calls os.Stdout.WriteString with the chosen fixed answer. It has no reusable output buffer and performs no decimal output conversion. Full-input storage remains O(I).
 
-Rust [1639_parsing_implementation_optimized.rs](1639_parsing_implementation_optimized.rs) reads through a fixed 4096-byte native buffer and writes the fixed answer with a loop handling partial writes. Its current exact-source #11330235 is 0.031 s / 48 KB. Earlier #11329177 was 0.031 s / 52 KB for the preceding snapshot; teaching #11303478 is 0.046 s / 236 KB. These are separate paired measurements, not mixed metrics. The platform-specific native calls keep their existing safety/error checks.
+The optimized Rust version reads through a fixed 4096-byte native buffer and writes the fixed answer with a loop handling partial writes. These are separate paired measurements, not mixed metrics. The platform-specific native calls keep their existing safety/error checks.
 
 ## Language notes
 
 The game invariant gives O(1) bounded arithmetic and state; m·n≤2500 fits even 16 unsigned bits. For I raw input bytes, parsing takes O(I). Teaching C++/Go/Java stream values with fixed numeric state; teaching Python holds a line, teaching Rust a complete String, and optimized Python/Go read all input, requiring O(I) storage. Native Rust keeps a fixed input buffer and fixed answer bytes instead.
-
-The current cached audit finds qualifying teaching C++, Python and Rust and qualifying optimized Go/Java; all four optimized alternatives qualify. Preserve simple Go/Java for clarity without requiring the optimized speed target. The common [rating criteria](../../RATING_CRITERIA.md) apply to every family, including time only strictly below 1024 KB and the stated small-cohort/tick rules. No first-place-only requirement or duplicated base file is needed. All nine source files, meaningful comments and paired table measurements remain unchanged.
 
 ## Solutions
 
