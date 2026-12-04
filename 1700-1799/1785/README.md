@@ -6,10 +6,6 @@ Original problem: folklore, from the Ural Regional Team Programming Contest 2010
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `1785_implementation.cpp` — #11334960, 0.015 s / 364 KB; `1785_implementation.go` — #11334925, 0.031 s / 1088 KB; `1785_implementation.java` — #11334959, 0.125 s / 1576 KB; `1785_implementation.py` — #11334933, 0.093 s / 432 KB; `1785_implementation.rs` — #11334958, 0.031 s / 216 KB; `1785_implementation_optimized.go` — #11334926, 0.031 s / 840 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
-
-**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
-
 ## Task
 
 A game names the size of an army by a word instead of a number: 1–4
@@ -71,19 +67,15 @@ Our examples use 249, the last throng, and 500, the first zounds. Every lower en
 
 ## Optimized solutions
 
-**Historical measurements.** All five readable teaching sources remain unchanged. The C++ optimized source keeps the same nine-entry table and replaces iostream with scanf/puts: Accepted #11303636 is 0.015 s / 116 KB versus base #11303506 at 0.015 s / 376 KB. Java keeps the same table but parses bytes from System.in instead of Scanner: #11303777 is 0.093 s / 340 KB versus #11303507 at 0.125 s / 1600 KB.
+All five readable teaching sources remain unchanged. The C++ optimized source keeps the same nine-entry table and replaces iostream with scanf/puts. Java keeps the same table but parses bytes from System.in instead of Scanner.
 
-**Historical measurements.** Go uses descending switch conditions rather than parallel threshold/name arrays. It parses one integer through os.Stdin.Read, writes the chosen word and a newline through os.Stdout.Write, and handles partial writes before reusing its fixed output buffer. Both buffers have 4096 bytes. Exact-source Accepted #11328304 is 0.015 s / 820 KB versus base #11289797 at 0.031 s / 1080 KB.
+Go uses descending switch conditions rather than parallel threshold/name arrays. It parses one integer through os.Stdin.Read, writes the chosen word and a newline through os.Stdout.Write, and handles partial writes before reusing its fixed output buffer. Both buffers have 4096 bytes.
 
-**Historical measurements.** Python uses the same descending conditions, flushes stdout and then calls os._exit(0). This avoids normal interpreter finalization; it changes neither O(1) classification nor the nine word spellings, and gives no portable timing guarantee. The existing single optimized file is unchanged. Its selected CPython 3.12 Accepted #11327034 is 0.078 s / 704 KB versus base #11289798 at 0.093 s / 424 KB: faster, but more memory. Its distinct historical PyPy 3.10 Accepted #11325075 is 0.14 s / 196 KB: slower, but less memory than that base. Keep these time/memory pairs separate; the selected table row is CPython, not the earlier PyPy run.
+Python uses the same descending conditions, flushes stdout and then calls os._exit(0). This avoids normal interpreter finalization; it changes neither O(1) classification nor the nine word spellings, and gives no portable timing guarantee. The existing single optimized file is unchanged.
 
 ## Language notes
 
-The current [criteria](../../RATING_CRITERIA.md) use top 10 OR top 15% for every language family, and time alone when our submission uses less than 1024 KB. With 1–10 foreign entries on the exact compiler, use the prescribed sparse reference and the larger of the relative allowance and one displayed time tick. Foreign times below 0.015 s are excluded. There is no separate first-place target, retained-star target or 30% improvement admission rule.
-
-**Historical measurements.** In the saved cohorts, C++ has 502 peers and both sources have time rank 1/503. Go has 20 peers: optimized time rank 1/21 passes; the preserved teaching base fails memory (20/21) and is not required for fast coverage. Java has 1297 peers: optimized time rank 14/1298 passes top 15%; its base fails both metrics. Python has 581 previous-family peers (523 CPython, 58 PyPy); selected CPython time rank 18/582 passes top 15%, while the base rank 248/582 does not. These are family ranks, not a claim of 581 exact CPython peers. The 704 KB optimized Python memory rank 494/582 is ignored by the sub-1024 KB rule; no asterisk is warranted. Historical PyPy ranks 566/582 in time and 2/582 in memory describe that older paired run only.
-
-Rust has four exact-compiler peers. The third reference #11188401 is 0.015 s / 456 KB, giving a 0.031 s effective time limit after the one-tick allowance. The single Rust source, #11334958 at 0.031 s / 216 KB, passes time alone and serves as both readable and fast coverage; it needs no duplicate optimized file. Cohort snapshots are cached observations, not live rankings or changes to the Accepted measurements.
+Every implementation classifies the number using the same nine ranges. Rust already uses one readable implementation for both the basic and fast sets; it does not need a duplicate file. The other optimized versions change how the number is read or the fixed word is written.
 
 ## Solutions
 
