@@ -68,30 +68,15 @@ casillas.
 
 ## Soluciones optimizadas
 
-`1197_implementation_optimized.java`. Java cuenta las mismas ocho jugadas de caballo factorizando elecciones independientes por eje. oneX/twoX cuentan los desplazamientos horizontales válidos de una/dos casillas; oneY/twoY hacen lo mismo en vertical. La respuesta es `oneX * twoY + twoX * oneY` y ambas formas son disjuntas. Elimina el bucle de saltos y arreglos bidimensionales sin una tabla de respuestas. Un búfer de 256 bytes lee coordenadas directamente. Cada respuesta tiene una cifra: el arreglo de salida ocupa exactamente 2*N bytes con saltos de línea. Tiempo O(N), almacenamiento de respuesta O(N), resto fijo. Conserva las bases de enumeración.
+**Java.** Java cuenta las mismas ocho jugadas de caballo factorizando elecciones independientes por eje. oneX/twoX cuentan los desplazamientos horizontales válidos de una/dos casillas; oneY/twoY hacen lo mismo en vertical. La respuesta es `oneX * twoY + twoX * oneY` y ambas formas son disjuntas. Elimina el bucle de saltos y arreglos bidimensionales sin una tabla de respuestas. Un búfer de 256 bytes lee coordenadas directamente. Cada respuesta tiene una cifra: el arreglo de salida ocupa exactamente 2*N bytes con saltos de línea. Tiempo O(N), almacenamiento de respuesta O(N), resto fijo. Conserva las bases de enumeración.
 
-Accepted de fuente exacta Java 1.8 #11327340: 0.078 s / 192 KB; comparación guardada del 2026-11-20: tiempo 82/745, memoria 1/745. Cumple el criterio temporal compartido bajo 1024 KB, sin regla separada de primer puesto ni marca Java. El anterior #11303722 es el par histórico 0.109 s / 296 KB, no la medida actual de la tabla.
-
-- `1197_implementation_optimized.java`: 0.078 s / 192 KB; base didáctica conservada `1197_implementation.java`: 0.093 s / 1576 KB.
-
-La solución optimizada en C++ lee con `getchar` en lugar de `iostream` y
-cuenta los saltos sin tabla. Un salto mueve una coordenada 1 y la otra 2,
-cada una en cualquier sentido, y las elecciones de las dos coordenadas
-son independientes; por eso la cuenta es
-`ways(x, 1) · ways(y, 2) + ways(x, 2) · ways(y, 1)`, donde `ways(p, s)`
-dice cuántos de `p - s` y `p + s` quedan dentro del tablero. La solución
-ocupa 84 KB en lugar de 396 KB, con el mismo tiempo.
+La solución optimizada en C++ lee con `getchar` en lugar de `iostream` y cuenta los saltos sin tabla. Un salto mueve una coordenada 1 y la otra 2, cada una en cualquier sentido, y las elecciones de las dos coordenadas son independientes; por eso la cuenta es `ways(x, 1) · ways(y, 2) + ways(x, 2) · ways(y, 1)`, donde `ways(p, s)` dice cuántos de `p - s` y `p + s` quedan dentro del tablero.
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La auditoría guardada de fuentes exactas califica ambos C++/Go, Java optimizado, Python sencillo y Rust. Java sencillo falla el umbral numérico y sigue didáctico sin estrella; PyPy por tabla falla tiempo y conserva marca. Bajo 1024 KB solo cuenta tiempo; Go sencillo con 1072 KB necesita ambas métricas. Go usa referencia con seis rivales exactos. Rust carece de rivales exactos y recurre a todas sus versiones. Se excluyen rivales bajo 0.015 s; nuestros menores se acotan solo al comparar, conservando los valores crudos de tabla. No hay criterio separado de primer puesto o mejora del 30%.
+Las bases enumeran las ocho jugadas de caballo. Go optimizado lee cada coordenada en dos bytes y escribe los recuentos con un búfer de bytes.
 
-- Las soluciones sencillas guardan los ocho saltos en una tabla y la
-  recorren.
-
-Leer cada coordenada del tablero en un arreglo de dos bytes y escribir los recuentos en un búfer de bytes. El envío aceptado 11301829 tardó 0.001 s y usó 908 KB. La versión sencilla tardó 0.015 s y usó 1072 KB.
-
-Consultar la tabla del tablero fijo, generada por 1197_math_table.py a partir de los saltos legales del caballo. Leer los bytes directamente y vaciar las respuestas antes de llamar a os._exit(0), omitiendo la limpieza del intérprete. El envío aceptado 11324662 tardó 0.093 s y usó 200 KB. La versión sencilla tardó 0.046 s y usó 328 KB. El tiempo registrado es mayor que el de la versión sencilla.
+La variante Python por tabla usa recuentos generados a partir de jugadas legales por `1197_math_table.py`. Lee bytes y vacía las respuestas antes de os._exit(0); el generador documenta el origen de la tabla, sin respuestas incrustadas sin explicación.
 
 ## Soluciones
 
@@ -114,4 +99,4 @@ Consultar la tabla del tablero fijo, generada por 1197_math_table.py a partir de
 | [1197_implementation_optimized.go](1197_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N) | AC | 0.001 s | 908 KB | 11301829 |
 | [1197_math.py](1197_math.py) \* | PyPy 3.10 x64 | math | O(N) | AC | 0.093 s | 200 KB | 11324662 |
 
-\* PyPy por tabla con 0.093 s falla el umbral temporal actual; CPython sencillo con 0.046 s cumple.
+\* PyPy por tabla no cumple el objetivo temporal; CPython sencillo sí lo cumple.
