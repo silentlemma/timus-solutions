@@ -6,10 +6,6 @@ Problema original de Den Raskovalov, de la Novena Competición Abierta por Equip
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `1293_math_optimized.go` — #11334924, 0.015 s / 260 KB; `1293_math_optimized.rs` — #11334937, 0.001 s / 52 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
-
-**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
-
 ## Tarea
 
 Hay que tratar por ambas caras N paneles rectangulares de A por B
@@ -60,60 +56,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Todas las versiones calculan el área entera exacta `2*N*A*B`, a lo sumo
-2000000. Se conservan las fórmulas sencillas; se optimizan E/S y sobrecostes.
+Todas las versiones calculan el área entera exacta `2*N*A*B`, a lo sumo 2000000. Se conservan las fórmulas sencillas; se optimizan E/S y sobrecostes.
 
-**Mediciones históricas.** Go usa `syscall.Read/Write` y búferes fijos de 64 bytes en lugar de `fmt`.
-Reintenta lecturas con EINTR y trata progreso parcial/EINTR al escribir.
-Pares Accepted de entonces: base #11284602 `0.031 s / 1152 KB`, optimizado
-#11326972 `0.015 s / 272 KB`: 51.6% menos tiempo y 76.4% menos memoria.
-La comparación anterior `0.031 s / 1152 KB → 0.031 s / 796 KB` no tiene
-archivo optimizado ni envío identificado aquí: es histórica y no acredita
-el Go de entonces. Los puestos Go 1/32 en ambas métricas del 20 de noviembre
-de 2026 también son históricos; la auditoría congelada ligada al fuente
-ahora registra tiempo 1/30.
+Go usa `syscall.Read/Write` y búferes fijos de 64 bytes en lugar de `fmt`. Reintenta lecturas con EINTR y trata progreso parcial/EINTR al escribir.
 
-Python llama realmente a `open(0, "rb", buffering=0).read().split()`, lee
-toda la entrada y reserva una lista de tokens de bytes. `map(int, ...)`
-desempaqueta después exactamente tres enteros: no es un analizador numérico
-por flujo. Con longitud I, lectura/división usan `O(I)` tiempo y espacio
-auxiliar; la aritmética es `O(1)`. Para tres números acotados en el formato
-especificado es `O(1)`, pero relleno blanco arbitrario aumentaría I. Imprime,
-vacía stdout y llama a `os._exit(0)`; salir así no cambia el algoritmo ni
-garantiza una mejora temporal.
+Python llama realmente a `open(0, "rb", buffering=0).read().split()`, lee toda la entrada y reserva una lista de tokens de bytes. `map(int, ...)` desempaqueta después exactamente tres enteros: no es un analizador numérico por flujo. Con longitud I, lectura/división usan `O(I)` tiempo y espacio auxiliar; la aritmética es `O(1)`. Para tres números acotados en el formato especificado es `O(1)`, pero relleno blanco arbitrario aumentaría I. Imprime, vacía stdout y llama a `os._exit(0)`; salir así no cambia el algoritmo ni garantiza una mejora temporal.
 
-**Mediciones históricas.** El archivo Python seleccionado intacto tiene CPython 3.12 #11327023
-`0.062 s / 596 KB`; base #11284604 `0.078 s / 344 KB`: más rápido pero
-con más memoria. El PyPy 3.10 anterior documentado del mismo archivo,
-#11324826 `0.109 s / 188 KB`, usa menos memoria pero es más lento que
-la base. No se mezclan estos pares. Los puestos Python del 20 de noviembre
-35/1017 temporal y 897/1017 de memoria describen CPython; los anteriores
-PyPy 935/1017 y 3/1017 son históricos. Otro compilador no requiere copia.
-
-**Mediciones históricas.** Rust usa `getchar`/`putchar` del entorno C, conversión entera directa y
-un array fijo de 20 bytes, sin String de entrada/vector de la base.
-Base #11284608 `0.031 s / 224 KB`; optimizado #11324850 `0.015 s / 48 KB`.
-Sus puestos anteriores 1/12 en ambas métricas son históricos. Java lee
-`System.in` byte a byte en lugar de `Scanner`: base #11284606
-`0.093 s / 1596 KB`, optimizado #11303733 `0.093 s / 312 KB`.
-Go, Java y Rust rápidos por flujo usan almacenamiento auxiliar de E/S acotado.
+Rust usa `getchar`/`putchar` del entorno C, conversión entera directa y un array fijo de 20 bytes, sin String de entrada/vector de la base. Java lee `System.in` byte a byte en lugar de `Scanner`. Go, Java y Rust rápidos por flujo usan almacenamiento auxiliar de E/S acotado.
 
 ## Notas por lenguaje
 
-Los [criterios compartidos](../../RATING_CRITERIA.md) rigen todos los
-lenguajes: diez primeros o 15% superior para métricas necesarias, sustituidos
-por referencia con 1–10 rivales válidos del mismo compilador. Por debajo
-de 1024 KB solo se exige tiempo. Se excluyen rivales menores de `0.015 s`;
-solo nuestro tiempo se eleva a ese mínimo para comparar. Los pares Accepted
-originales no cambian. No hay corte por ID/fecha, primer puesto separado ni
-admisión solo por mejorar un 30%.
-
-**Mediciones históricas.** La auditoría guardada ligada a fuentes exactos admite C++ y los cuatro
-optimizados. CPython #11327023 tiene tiempo 35/1017, dentro del 15%; no
-hay otra meta de lenguaje ni asterisco obsoleto pendiente. Ambos Rust
-cumplen el límite temporal `0.031 s` de nueve rivales del mismo compilador.
-Go, Java y Python sencillos se conservan para enseñanza aunque no cumplan
-sus comparaciones. Se preservan bytes, comentarios y celdas Accepted.
+Todas las implementaciones calculan el mismo producto entero acotado. Los enteros de Python son exactos y los tipos nativos utilizados también admiten el área máxima. Las optimizaciones cambian la entrada, la salida y la representación, no el algoritmo matemático.
 
 ## Soluciones
 
