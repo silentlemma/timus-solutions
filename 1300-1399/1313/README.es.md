@@ -6,13 +6,6 @@ Problema original con idea de Stanislav Vasiliev, preparado por Stanislav Vasili
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted Java actual con fuente cotejada.** `1313_implementation_optimized.java` — #11335406: 0.078 s / 412 KB. Los bytes verificados incluyen el comentario aclarado. Se conservan el código ejecutable y las bases legibles.
-
-**Accepted Java histórico anterior al traslado del comentario.** El fuente Java optimizado, incluido el comentario
-corregido del analizador, está verificado por #11335076: 0.125 s / 384 KB.
-El código ejecutable no cambia. El anterior #11303592 (0.093 s / 392 KB)
-corresponde al fuente previo al comentario y queda como medición histórica aparte.
-
 ## Tarea
 
 Dada una imagen N × N (1 ≤ N ≤ 100), hay que imprimir sus píxeles por
@@ -83,42 +76,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-**Mediciones históricas de Java.** Java rápido sustituye `StringTokenizer` y la matriz String por análisis
-numérico manual y una matriz plana de bytes, y escribe cifras en un
-búfer de 1 KB. Accepted pareados de fuentes exactos: base #11284908
-`0.078 s / 1176 KB`; rápido #11303592 `0.093 s / 392 KB`.
-Baja la memoria, pero esta medición es más lenta. El recorrido no cambia.
+Java rápido sustituye `StringTokenizer` y la matriz String por análisis numérico manual y una matriz plana de bytes, y escribe cifras en un búfer de 1 KB. El recorrido no cambia.
 
-Python rápido usa matriz bytearray, prepara una vez el texto de cada
-color y construye la respuesta en bytes. Accepted pareados de fuentes
-exactos: base #11284907 `0.046 s / 1892 KB`; rápido #11303739
-`0.062 s / 484 KB`. La medición usa menos memoria y más tiempo.
+Python rápido usa matriz bytearray, prepara una vez el texto de cada color y construye la respuesta en bytes.
 
-### Nuevas versiones aceptadas
+**Go.** La base ya usa Scanner, strings de píxeles y strings.Join, no fmt. Esta versión lee todo mediante ioutil.ReadAll/bytes.Fields, convierte solo N, indexa un slice plano de tokens y añade sus bytes a un único búfer de salida. No convierte numéricamente los píxeles y conserva el recorrido.
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1313_implementation_optimized.go`. La base ya usa Scanner, strings
-de píxeles y strings.Join, no fmt. Esta versión lee todo mediante
-ioutil.ReadAll/bytes.Fields, convierte solo N, indexa un slice plano
-de tokens y añade sus bytes a un único búfer de salida. No convierte
-numéricamente los píxeles y conserva el recorrido.
-
-Accepted #11328649 (Go 1.14 x64): **0.001 s / 1248 KB**. Comparación archivada: `1313_implementation.go` (Go 1.14 x64) — 0.046 s / 1352 KB (#11303290).
-
-`1313_implementation_optimized.rs`. Solo N pasa del analizador general
-a parse_integer::<usize>; el N válido es positivo. Los píxeles siguen
-como &str prestados en ambas versiones. Se conservan la String completa,
-la matriz de referencias, el vector de salida y join. La rama negativa
-del analizador genérico no se usa en esta tarea.
-
-Accepted #11328537 (Rust 1.75 x64): **0.015 s / 580 KB**. Comparación archivada: `1313_implementation.rs` (Rust 1.75 x64) — 0.031 s / 588 KB (#11284910).
+**Rust.** Solo N pasa del analizador general a parse_integer::<usize>; el N válido es positivo. Los píxeles siguen como &str prestados en ambas versiones. Se conservan la String completa, la matriz de referencias, el vector de salida y join. La rama negativa del analizador genérico no se usa en esta tarea.
 
 ## Notas por lenguaje
 
-- Todas convierten N a entero. Solo los píxeles quedan como texto en
-  Go, Java y Python sencillos, ambos Rust y Go rápido. C++ y Java/Python
-  rápidos convierten también los píxeles a números.
+- Todas convierten N a entero. Solo los píxeles quedan como texto en Go, Java y Python sencillos, ambos Rust y Go rápido. C++ y Java/Python rápidos convierten también los píxeles a números.
 
 ## Soluciones
 

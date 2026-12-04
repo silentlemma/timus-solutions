@@ -6,12 +6,6 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
-**当前 Java Accepted 已核对源码。** `1313_implementation_optimized.java` — #11335406: 0.078 s / 412 KB。已核对的字节包含澄清后的注释，可执行代码与易读基础版均保留。
-
-**本次注释移动前的 Java 历史 Accepted。** 优化 Java 源码连同修正后的解析器注释，已由
-#11335076 核对：0.125 s / 384 KB。可执行代码未改变。此前 #11303592
-（0.093 s / 392 KB）对应注释修正前的源码，保留为独立的历史测量。
-
 ## 任务
 
 给定一幅 N × N 的图像（1 ≤ N ≤ 100），按对角线输出它的像素：从左上角开始，一条对角线接一条对角线，每条从
@@ -74,37 +68,17 @@ C++ 用 `O(N²+B)` 并流式输出；简单 Go 用 `O(N²+T+Z+B)`，Java 用
 
 ## 优化解法
 
-**Java 历史测量。** 优化 Java 用手工数字解析和扁平 byte 矩阵替代 `StringTokenizer` 与 String
-矩阵，并把数字写入 1 KB 输出缓冲区。精确源文件的配对 Accepted：基础
-#11284908 `0.078 s / 1176 KB`，优化 #11303592 `0.093 s / 392 KB`。
-内存降低，但该次运行更慢。对角线遍历不变。
+优化 Java 用手工数字解析和扁平 byte 矩阵替代 `StringTokenizer` 与 String 矩阵，并把数字写入 1 KB 输出缓冲区。 内存降低，但该次运行更慢。 对角线遍历不变。
 
-优化 Python 用 bytearray 矩阵，每种颜色文本仅构造一次，并拼接字节答案。
-精确源文件的配对 Accepted：基础 #11284907 `0.046 s / 1892 KB`，优化
-#11303739 `0.062 s / 484 KB`。该次运行内存更少、时间更多。
+优化 Python 用 bytearray 矩阵，每种颜色文本仅构造一次，并拼接字节答案。 该次运行内存更少、时间更多。
 
-### 新的已通过版本
+Go优化版。 基础版已用 Scanner、像素字符串及 strings.Join，并未使用 fmt。 新版用 ioutil.ReadAll/bytes.Fields 读入全部输入， 仅解析 N，通过扁平像素词元切片索引并把词元字节追加到单个输出缓冲区。 像素不转为数值，遍历不变。
 
-以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
-
-`1313_implementation_optimized.go`。基础版已用 Scanner、像素字符串及
-strings.Join，并未使用 fmt。新版用 ioutil.ReadAll/bytes.Fields 读入全部输入，
-仅解析 N，通过扁平像素词元切片索引并把词元字节追加到单个输出缓冲区。
-像素不转为数值，遍历不变。
-
-Accepted #11328649 (Go 1.14 x64): **0.001 s / 1248 KB**. 历史对照: `1313_implementation.go` (Go 1.14 x64) — 0.046 s / 1352 KB (#11303290).
-
-`1313_implementation_optimized.rs`。仅 N 从通用字符串解析改为
-parse_integer::<usize>；合法 N 为正数。两个版本的像素仍为借用 &str，保留
-整份输入 String、嵌套引用矩阵、输出引用向量和 join。通用解析器的负数分支
-在本题中不使用。
-
-Accepted #11328537 (Rust 1.75 x64): **0.015 s / 580 KB**. 历史对照: `1313_implementation.rs` (Rust 1.75 x64) — 0.031 s / 588 KB (#11284910).
+Rust优化版。 仅 N 从通用字符串解析改为 parse_integer::<usize>；合法 N 为正数。 两个版本的像素仍为借用 &str，保留 整份输入 String、嵌套引用矩阵、输出引用向量和 join。 通用解析器的负数分支 在本题中不使用。
 
 ## 各语言说明
 
-- 所有版本均把 N 解析为整数。简单 Go、Java、Python、两个 Rust 及优化 Go
-  仅将像素按文本保留；C++ 和优化 Java/Python 把像素解析为数值。
+- 所有版本均把 N 解析为整数。 简单 Go、Java、Python、两个 Rust 及优化 Go 仅将像素按文本保留；C++ 和优化 Java/Python 把像素解析为数值。
 
 ## 解答
 

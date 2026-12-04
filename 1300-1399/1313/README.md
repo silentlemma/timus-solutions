@@ -6,13 +6,6 @@ Original problem: idea by Stanislav Vasiliev, prepared by Stanislav Vasiliev and
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current Java source-matched Accepted.** `1313_implementation_optimized.java` — #11335406: 0.078 s / 412 KB. The comment clarification is included in the verified bytes. Executable code and readable base implementations are preserved.
-
-**Historical Java Accepted before this comment move.** The optimized Java source, including its corrected
-parser comment, is verified by #11335076: 0.125 s / 384 KB. The executable
-code is unchanged. Earlier #11303592 (0.093 s / 392 KB) belongs to the source
-before the comment correction and remains a separate historical measurement.
-
 ## Task
 
 Given an N × N image (1 ≤ N ≤ 100), print its pixels along the diagonals:
@@ -84,43 +77,19 @@ Pitfalls:
 
 ## Optimized solutions
 
-**Historical Java measurements.** The optimized Java solution replaces `StringTokenizer` and a String
-matrix with manual numeric parsing and a flat byte grid. It emits
-decimal digits into a 1 KB output buffer. Paired exact Accepted:
-base #11284908 `0.078 s / 1176 KB`; optimized #11303592
-`0.093 s / 392 KB`. Memory decreases, but this recorded run is slower.
-The diagonal traversal is unchanged.
+The optimized Java solution replaces `StringTokenizer` and a String matrix with manual numeric parsing and a flat byte grid. It emits decimal digits into a 1 KB output buffer. The diagonal traversal is unchanged.
 
-Optimized Python uses a bytearray grid, constructs each colour's text
-once and builds a byte answer. Paired exact Accepted: base #11284907
-`0.046 s / 1892 KB`; optimized #11303739 `0.062 s / 484 KB`.
-This recorded run uses less memory and more time.
+Optimized Python uses a bytearray grid, constructs each colour's text once and builds a byte answer.
 
-### Accepted source update
+Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule.
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+**Go.** The base already uses Scanner, stored pixel strings and strings.Join, not fmt. This version reads all input with ioutil.ReadAll/bytes.Fields, parses only N, indexes a flat pixel-token slice and appends token bytes into one output buffer. Pixel tokens are not numerically converted; traversal is unchanged.
 
-`1313_implementation_optimized.go`. The base already uses Scanner,
-stored pixel strings and strings.Join, not fmt. This version reads all
-input with ioutil.ReadAll/bytes.Fields, parses only N, indexes a flat
-pixel-token slice and appends token bytes into one output buffer.
-Pixel tokens are not numerically converted; traversal is unchanged.
-
-Accepted #11328649 (Go 1.14 x64): **0.001 s / 1248 KB**. Archived comparison: `1313_implementation.go` (Go 1.14 x64) — 0.046 s / 1352 KB (#11303290).
-
-`1313_implementation_optimized.rs`. Only N switches from the general
-string parser to parse_integer::<usize>; valid N is positive. Pixel
-tokens remain borrowed &str in both versions. The full input String,
-nested reference grid, output reference vector and joined output remain.
-The generic parser's negative branch is unused for this task.
-
-Accepted #11328537 (Rust 1.75 x64): **0.015 s / 580 KB**. Archived comparison: `1313_implementation.rs` (Rust 1.75 x64) — 0.031 s / 588 KB (#11284910).
+**Rust.** Only N switches from the general string parser to parse_integer::<usize>; valid N is positive. Pixel tokens remain borrowed &str in both versions. The full input String, nested reference grid, output reference vector and joined output remain. The generic parser's negative branch is unused for this task.
 
 ## Language notes
 
-- Every version parses N as an integer. Only pixel values stay as text
-  in simple Go, Java, Python, both Rust files and optimized Go. C++
-  and optimized Java/Python parse the pixels numerically.
+- Every version parses N as an integer. Only pixel values stay as text in simple Go, Java, Python, both Rust files and optimized Go. C++ and optimized Java/Python parse the pixels numerically.
 
 ## Solutions
 
