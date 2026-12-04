@@ -78,29 +78,19 @@ A complete schedule simulation assigns all 10000 four-digit strings to the lock 
 
 ## Optimized solutions
 
-The optimized Java solution parses the numbers byte by byte from
-`System.in` instead of using `Scanner`: 336 KB instead of 1572 KB, with
-the same time.
+The optimized Java solution parses the numbers byte by byte from `System.in` instead of using `Scanner`.
 
-`1877_implementation_optimized.go` uses a 64-byte bufio.Reader and explicit decimal digit accumulation for both values, then tests the same parity condition. Accepted submission 11301778 took 0.031 s and used 904 KB. The simple version took 0.031 s and used 1064 KB.
+The optimized Go version uses a 64-byte bufio.Reader and explicit decimal digit accumulation for both values, then tests the same parity condition.
 
-Python splits the raw input into two byte tokens and uses the same parity condition. Accepted submission 11301784 took 0.078 s and used 392 KB. The simple version took 0.093 s and used 404 KB.
+Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule.
 
-### Accepted source update
+The optimized Rust version reads all input into `Vec<u8>`, obtains two whitespace-delimited byte slices and folds each four-digit token into a decimal `u64`. It tests `first%2==0 || second%2==1`, chooses the fixed byte slice `b"yes\n"` or `b"no\n"`, and writes it with `stdout().lock().write_all`. The output is a word, not a number; no recurrence or numeric formatter is used. The readable Rust implementation remains unchanged.
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1877_implementation_optimized.rs` reads all input into `Vec<u8>`, obtains two whitespace-delimited byte slices and folds each four-digit token into a decimal `u64`. It tests `first%2==0 || second%2==1`, chooses the fixed byte slice `b"yes\n"` or `b"no\n"`, and writes it with `stdout().lock().write_all`. The output is a word, not a number; no recurrence or numeric formatter is used. The readable Rust implementation remains unchanged.
-
-Accepted #11328604 (Rust 1.75 x64): **0.015 s / 216 KB**. Archived comparison: `1877_implementation.rs` (Rust 1.75 x64) — 0.031 s / 232 KB (#11303805).
+The optimized Python version splits the raw input into two byte tokens and applies the same parity condition.
 
 ## Language notes
 
 All nine sources use the same parity proof and constant-size state for the specified two four-digit lines. Basic Go reads strings then calls strconv.Atoi; compact Go accumulates decimal digits, so neither treats leading zeros as an octal base. Java changes Scanner/string conversion to per-byte System.in parsing. Basic Python reads two lines; compact Python reads and splits the complete binary input. Basic Rust reads a String and a numeric vector; compact Rust retains the whole byte vector and returns fixed yes/no bytes. If I counts all bytes read, those whole-input sources use O(I) time/storage, but valid input has at most 12 bytes with CRLF, so all listed implementations have O(1) time and auxiliary space under this problem’s fixed format. These are representation changes, not different mathematical algorithms.
-
-The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families, including time alone strictly below 1024 KB, sparse exact-compiler references with a minimum displayed tick, exclusion of foreign times below 0.015 s, and explicit old-compiler fallback. In the cached cohorts C++ has 690 current rivals: time 1/691 at 116 KB passes. Go has 17: compact time 4/18 at 904 KB passes time alone; base memory 14/18 at 1064 KB fails and stays a teaching source. Java has 1102: compact time 73/1103 at 336 KB passes top 15%, while base memory 284/1103 at 1572 KB fails.
-
-Python has 587 exact CPython rivals within 647 current-family rivals: compact time 10/648 at 392 KB passes, base time 239/648 at 404 KB misses the target and stays for teaching. Rust has five exact rivals after excluding one sub 0.015 s result. The third 11186386 at 0.015 s/456 KB gives a 0.031 s time cap; base 0.031 s/232 KB and compact 0.015 s/216 KB both pass time alone. Basic C++/Rust already cover their families without identical copies. All source-specific Accepted IDs, paired metrics and markers remain unchanged; cached ranks are not claimed to be freshly downloaded.
 
 ## Solutions
 

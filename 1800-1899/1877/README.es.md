@@ -78,29 +78,17 @@ Una simulación completa asigna las 10000 cadenas de cuatro dígitos al candado 
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los números byte a byte desde
-`System.in` en lugar de usar `Scanner`: 336 KB en lugar de 1572 KB, con
-el mismo tiempo.
+La solución optimizada en Java analiza los números byte a byte desde `System.in` en lugar de usar `Scanner`.
 
-`1877_implementation_optimized.go` usa bufio.Reader de 64 bytes y acumulación decimal explícita para ambos valores, luego la misma condición de paridad. El envío aceptado 11301778 tardó 0.031 s y usó 904 KB. La versión sencilla tardó 0.031 s y usó 1064 KB.
+La versión optimizada en Go usa bufio.Reader de 64 bytes y acumulación decimal explícita para ambos valores, luego la misma condición de paridad.
 
-Python separa la entrada en dos tokens de bytes y aplica la misma condición de paridad. El envío aceptado 11301784 tardó 0.078 s y usó 392 KB. La versión sencilla tardó 0.093 s y usó 404 KB.
+La versión optimizada en Rust lee todo en `Vec<u8>`, toma dos porciones delimitadas por blancos y pliega cada token de cuatro dígitos en un `u64` decimal. Evalúa `first%2==0 || second%2==1`, elige `b"yes\n"` o `b"no\n"` fijos y escribe con `stdout().lock().write_all`. La salida es una palabra, no un número; no hay recurrencia ni formateo numérico. El Rust claro se conserva sin cambios.
 
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1877_implementation_optimized.rs` lee todo en `Vec<u8>`, toma dos porciones delimitadas por blancos y pliega cada token de cuatro dígitos en un `u64` decimal. Evalúa `first%2==0 || second%2==1`, elige `b"yes\n"` o `b"no\n"` fijos y escribe con `stdout().lock().write_all`. La salida es una palabra, no un número; no hay recurrencia ni formateo numérico. El Rust claro se conserva sin cambios.
-
-Accepted #11328604 (Rust 1.75 x64): **0.015 s / 216 KB**. Comparación archivada: `1877_implementation.rs` (Rust 1.75 x64) — 0.031 s / 232 KB (#11303805).
+Python optimizado divide la entrada binaria en dos tokens de bytes y comprueba la misma condición de paridad.
 
 ## Notas por lenguaje
 
 Los nueve fuentes usan la misma prueba de paridad y estado constante para las dos líneas de cuatro dígitos. Go básico lee cadenas y llama strconv.Atoi; el compacto acumula decimal, sin tratar ceros iniciales como octal. Java cambia Scanner/cadenas por System.in byte a byte. Python básico lee dos líneas, compacto lee/divide toda la entrada binaria. Rust básico lee String y vector numérico; compacto retiene el vector de bytes y emite yes/no fijos. Con I bytes, lectura completa O(I) tiempo/espacio, pero el formato válido ocupa como mucho 12 bytes incluso con CRLF: todas las versiones listadas son O(1) bajo esta restricción. Son cambios de representación, no de algoritmo matemático.
-
-Los [criterios comunes](../../RATING_CRITERIA.md) rigen todas las familias: solo tiempo estrictamente bajo 1024 KB, referencias exactas dispersas con al menos un tick mostrado, exclusión de tiempos ajenos inferiores a 0.015 s y fallback antiguo explícito. Caché C++690 rivales actuales: tiempo 1/691 a 116 KB pasa. Go 17: compacto tiempo 4/18 a 904 KB pasa solo tiempo; base memoria 14/18 a 1064 KB falla y queda didáctica. Java 1102: compacto tiempo 73/1103 a 336 KB pasa 15%, base memoria 284/1103 a 1572 KB falla.
-
-Python tiene 587 CPython exactos entre 647 rivales actuales familiares: compacto tiempo 10/648 a 392 KB pasa, base tiempo 239/648 a 404 KB falla y queda para enseñanza. Rust tiene cinco exactos tras excluir un resultado sub 0.015 s; tercero 11186386 a 0.015 s/456 KB da 0.031 s. Base 0.031 s/232 KB y compacto 0.015 s/216 KB pasan solo tiempo. C++/Rust básicos ya cubren familias sin copias. Accepted IDs, pares y marcadores no cambian; no se presentan rankings guardados como recién descargados.
 
 ## Soluciones
 
