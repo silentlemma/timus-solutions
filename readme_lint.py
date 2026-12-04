@@ -4,9 +4,11 @@
 import argparse
 from collections import Counter
 from dataclasses import dataclass
+import html
 import json
 from pathlib import Path
 import re
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent
 DOCS = {"en": "README.md", "ru": "README.ru.md", "zh": "README.zh.md", "es": "README.es.md"}
@@ -81,6 +83,24 @@ SOURCE = re.compile(r"[0-9]{4}_[a-z_]+\.(?:cpp|go|java|py|rs)\Z")
 HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 FILE_CELL = re.compile(r"\[([^]]+)\]\(([^)]+)\)(?:\s*\\?\*)?\Z")
+SOURCE_REFERENCE = re.compile(
+    r"(?<![A-Za-z0-9_])([0-9]{4}_[a-z][a-z0-9_]*\.(?:cpp|go|java|py|rs))"
+    r"(?![A-Za-z0-9_])"
+)
+RECEIPT_MARKER = re.compile(r"[#№]\s*([1-9][0-9]{4,})(?![0-9])")
+RECEIPT_CONTEXT = re.compile(
+    r"(?<!\w)(?:Accepted(?:\s+(?:submission|receipt))?|submissions?|receipts?|AC|"
+    r"посыл[а-яё]*|env[ií]os?|aceptad[oa]s?)(?:\s|[`*_:–—-])*"
+    r"(?:(?:No\.?|n[º°]\.?|[#№])\s*)?([1-9][0-9]{4,})(?![0-9])"
+    r"|(?:提交(?:记录|编号|号)?|已接受(?:的?提交)?)(?:\s|[`*_:：–—-])*"
+    r"(?:[#№]\s*)?([1-9][0-9]{4,})(?![0-9])",
+    re.IGNORECASE,
+)
+RECEIPT_URL = re.compile(
+    r"getsubmit\.aspx(?:/([1-9][0-9]*)(?:\.[a-z0-9]+)?"
+    r"|\?[^\s<>`)\]]*?\b(?:id|submit)=([1-9][0-9]*))",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -145,6 +165,51 @@ def cells(line):
     if not line.strip().startswith("|") or not line.rstrip().endswith("|"):
         return []
     return [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip()[1:-1])]
+
+
+def reference_placement(ordinary, blocks, sections, table_lines):
+    """Find recognizable solution/receipt references outside solution-table rows."""
+    content = [(line, value) for line, value in ordinary if line not in table_lines]
+    for line, tag, body in blocks:
+        parent = next((key for start, key, _ in reversed(sections) if start < line), None)
+        # Only actual example I/O is exempt, not arbitrary fenced prose or pseudocode.
+        if parent == "examples" and not tag:
+            continue
+        content.extend((line + offset, value) for offset, value in enumerate(body.splitlines(), 1))
+    findings = []
+    for line, value in sorted(content):
+        value = re.sub(r"\\([_.*#])", r"\1", html.unescape(unquote(value)))
+        files = set()
+        for match in SOURCE_REFERENCE.finditer(value):
+            name = match[1]
+            test_path = re.search(
+                r"(?:^|[/\s(`])tests/(?:[A-Za-z0-9_-]+/)*$", value[: match.start()]
+            )
+            if not name.endswith("_table.py") and not test_path:
+                files.add(name)
+        files = sorted(files)
+        if files:
+            findings.append(
+                (
+                    line,
+                    "solution_reference_outside_table",
+                    "Solution filenames belong only in solution tables: " + ", ".join(files),
+                )
+            )
+        receipts = set(RECEIPT_MARKER.findall(value))
+        for expression in (RECEIPT_CONTEXT, RECEIPT_URL):
+            for match in expression.finditer(value):
+                receipts.update(group for group in match.groups() if group)
+        if receipts:
+            findings.append(
+                (
+                    line,
+                    "receipt_reference_outside_table",
+                    "Submission references belong only in solution tables: "
+                    + ", ".join(sorted(receipts, key=int)),
+                )
+            )
+    return findings
 
 
 def select_folders(root, problems):
@@ -295,7 +360,7 @@ def check_problem(folder, root):
                     key if level == 2 or (level == 3 and major == "solutions") else "subsection",
                 )
             )
-        rows, row_groups = {}, {}
+        rows, row_groups, table_lines = {}, {}, set()
         major, group = None, None
         previous_cells, table_columns = [], 0
         heading_at = {line: (level, title) for line, level, title in headings}
@@ -316,6 +381,8 @@ def check_problem(folder, root):
             if not match or not SOURCE.fullmatch(match[1]):
                 continue
             filename, target = match.group(1, 2)
+            if major == "solutions" and table_columns == 8 and len(parts) == 8:
+                table_lines.add(line)
             if major != "solutions":
                 add(path, line, "table_location", "Solution rows belong in the Solutions section")
             if len(parts) != 8 or any(not part for part in parts):
@@ -355,6 +422,8 @@ def check_problem(folder, root):
                     )
             rows[filename] = tuple(parts)
             row_groups[filename] = group
+        for line, code, message in reference_placement(ordinary, blocks, sections, table_lines):
+            add(path, line, code, message)
         if not rows:
             add(path, 1, "solution_table", "No solution rows found")
         if set(rows) != sources:

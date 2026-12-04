@@ -41,6 +41,17 @@ The checker follows the write-up template in [CONTRIBUTING.md](../../CONTRIBUTIN
 - Untagged fenced blocks are reserved for Examples. They match stored example
   inputs/outputs from `tests/tests.json` in order, and all translations share
   those blocks. CRLF/LF is normalized for comparison; spaces remain significant.
+- Solution filenames and recognizable submission references belong only in
+  solution-table rows. This includes inline code, Markdown links, prose,
+  other tables and code fences outside example I/O. Use language/role names
+  such as "the simple Go version" in the explanation instead of repeating IDs.
+  Generator names ending in `_table.py`, test/input/output filenames and actual
+  example I/O remain allowed. Explicit `#` / `№` markers, English, Russian,
+  Spanish and Chinese receipt labels, and `getsubmit.aspx` source links are
+  recognized. Unmarked integers are not guessed to be submission IDs, even
+  when they happen to equal an ID in a table. Markers and prose labels require
+  at least five digits to avoid mistaking four-digit problem numbers for IDs;
+  explicit submission URLs also recognize older, smaller IDs.
 
 The checker reads but never rewrites README files, sources or test data.
 Origin attribution, translation meaning, algorithm correctness, complexity

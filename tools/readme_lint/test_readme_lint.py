@@ -207,6 +207,120 @@ class ReadmeTests(unittest.TestCase):
         (self.folder / "1000_math_table.py").write_text("print(1)\n", encoding="utf-8")
         self.assertEqual(self.codes(), set())
 
+    def reference_findings(self, text):
+        headings, blocks, ordinary, _ = lint.markdown(text)
+        roles = {"Examples": "examples", "Solution": "solution", "Solutions": "solutions"}
+        sections = [
+            (line, roles.get(title, "extra"), title)
+            for line, level, title in headings
+            if level == 2
+        ]
+        return lint.reference_placement(ordinary, blocks, sections, set())
+
+    def test_solution_filenames_are_restricted_in_all_four_translations(self):
+        for language, name in lint.DOCS.items():
+            self.mutate("A nonempty explanation.", "See `1000_math.cpp`.", name)
+        found = [
+            issue
+            for issue in lint.check_problem(self.folder, self.root)
+            if issue.code == "solution_reference_outside_table"
+        ]
+        self.assertEqual({Path(issue.file).name for issue in found}, set(lint.DOCS.values()))
+        self.assertTrue(all(issue.line > 7 for issue in found))
+
+    def test_inline_links_escaped_and_encoded_solution_filenames(self):
+        for text in [
+            "`1000_math.cpp`",
+            "[source](1000_math.cpp)",
+            "[source](../1000/1000%5Fmath%2Ecpp)",
+            r"1000\_math.cpp",
+            "Former source `2001_math_optimized.rs`.",
+        ]:
+            with self.subTest(text=text):
+                found = self.reference_findings("## Solution\n" + text)
+                self.assertEqual(
+                    [code for _, code, _ in found], ["solution_reference_outside_table"]
+                )
+
+    def test_recognizable_receipts_in_all_supported_languages(self):
+        for text in [
+            "#11334960",
+            "№ 11334960",
+            "Accepted 11334960",
+            "submission **#11334960**",
+            "receipt No. 11334960",
+            "AC 11334960",
+            "посылка 11334960",
+            "посылок №11334960",
+            "envío nº 11334960",
+            "aceptado 11334960",
+            "提交编号11334960",
+            "已接受提交：11334960",
+            "&#35;11334960",
+        ]:
+            with self.subTest(text=text):
+                found = self.reference_findings("## Solution\n" + text)
+                self.assertEqual(
+                    [code for _, code, _ in found], ["receipt_reference_outside_table"]
+                )
+                self.assertIn("11334960", found[0][2])
+
+    def test_submission_links_including_old_ids_and_encoded_queries(self):
+        for text in [
+            "[receipt](https://acm.timus.ru/getsubmit.aspx/11334960.cpp)",
+            "[old](getsubmit.aspx/123.cpp)",
+            "[source](getsubmit.aspx?space=1&amp;id=11334960)",
+            "[source](getsubmit.aspx%3Fid%3D11334960)",
+        ]:
+            with self.subTest(text=text):
+                found = self.reference_findings("## Solution\n" + text)
+                self.assertEqual(
+                    [code for _, code, _ in found], ["receipt_reference_outside_table"]
+                )
+
+    def test_numbers_generators_and_test_paths_remain_allowed(self):
+        text = (
+            "## Solution\nUse 11334960 as a bound and 123456 as input.\n"
+            "Problem №1000 is related.\n"
+            "Run `1000_math_table.py`; see `tests/tests.json`, `input.txt`, `output.txt`.\n"
+            "The test oracle is `tests/1000_reference.cpp` or `../tests/nested/1000_oracle.py`.\n"
+            "[Problem](https://acm.timus.ru/problem.aspx?space=1&num=1000)\n"
+        )
+        self.assertEqual(self.reference_findings(text), [])
+
+    def test_only_actual_example_io_is_exempt_from_reference_checks(self):
+        text = "## Examples\n```\n1000_math.cpp\n#11334960\n```\n"
+        self.assertEqual(self.reference_findings(text), [])
+        for text in [
+            "## Solution\n```text\n1000_math.cpp #11334960\n```",
+            "## Solution\n```\n1000_math.cpp #11334960\n```",
+            "## Examples\n```python\nname = '1000_math.cpp'\n```",
+        ]:
+            with self.subTest(text=text):
+                self.assertIn(
+                    "solution_reference_outside_table",
+                    [code for _, code, _ in self.reference_findings(text)],
+                )
+
+    def test_references_in_other_tables_and_outside_solution_rows_fail(self):
+        text = "## Solution\n| File | Receipt |\n|---|---|\n| 1000_math.cpp | #11334960 |\n"
+        found = self.reference_findings(text)
+        self.assertEqual(
+            {code for _, code, _ in found},
+            {"solution_reference_outside_table", "receipt_reference_outside_table"},
+        )
+        self.mutate(TABLE, "An old source was `1000_math.cpp`, receipt #11334960.\n\n" + TABLE)
+        self.assertTrue(
+            {"solution_reference_outside_table", "receipt_reference_outside_table"} <= self.codes()
+        )
+
+    def test_hidden_comments_and_repeated_link_targets_do_not_duplicate_findings(self):
+        self.assertEqual(self.reference_findings("<!-- 1000_math.cpp #11334960 -->"), [])
+        found = self.reference_findings("[1000_math.cpp](1000_math.cpp) Accepted #11334960")
+        self.assertEqual(len(found), 2)
+        self.assertEqual(found[0][2].count("1000_math.cpp"), 1)
+        self.assertEqual(found[1][2].count("11334960"), 1)
+
     def test_explicit_scope_and_invalid_selection(self):
         (self.root / "1100-1199/1100").mkdir(parents=True)
         self.assertEqual(lint.select_folders(self.root, ["1000", "1000"]), [self.folder])
