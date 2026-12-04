@@ -6,10 +6,6 @@ Problema original de Alexey Lakhtin, del USU Open Collegiate Programming Contest
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted actuales con fuentes cotejadas.** `1209_math_optimized.cpp` — #11335144, 0.015 s / 96 KB; `1209_math_optimized.py` — #11335137, 0.078 s / 780 KB. Cada recibo coincide con los bytes actuales. Las tablas usan tiempo y memoria de una misma entrega. Las comparaciones históricas inferiores describen sus fuentes anteriores; se conservan las bases legibles.
-
-**Comprobación actual de ranking con tablas guardadas.** Las cinco familias disponibles tienen cobertura admitida con fuentes verificadas: C++, Go, Java, Python y Rust. Bajo 1024 KB se omite memoria; desde 1024 KB se comparan tiempo y memoria. Las bases significativas se conservan aunque otra implementación cubra el rendimiento. Las comparaciones históricas describen sus fuentes y métricas pareadas.
-
 ## Tarea
 
 Se escriben las potencias de diez una tras otra: `110100100010000…`.
@@ -77,29 +73,15 @@ junto a los unos.
 
 ## Soluciones optimizadas
 
-`1209_math_optimized.py`. Conserva la prueba exacta isqrt: K se selecciona si 8*(K-1)+1 es cuadrado perfecto. Lee bloques de 4096 bytes conservando el token incompleto. Añade dígito y separador juntos a bytearray y vacía a los 4096 bytes, sin acumular consultas ni respuestas completas. Añade el salto final incluso con un bloque exactamente lleno. Enteros acotados dan O(N) trabajo aritmético y búferes limitados, sin redondeo flotante ni tabla de respuestas. Escritura directa y os._exit(0) dentro de main.
+**Python.** Conserva la prueba exacta isqrt: K se selecciona si 8*(K-1)+1 es cuadrado perfecto. Lee bloques de 4096 bytes conservando el token incompleto. Añade dígito y separador juntos a bytearray y vacía a los 4096 bytes, sin acumular consultas ni respuestas completas. Añade el salto final incluso con un bloque exactamente lleno. Enteros acotados dan O(N) trabajo aritmético y búferes limitados, sin redondeo flotante ni tabla de respuestas. Escritura directa y os._exit(0) dentro de main.
 
-**Mediciones históricas.** El Accepted del fuente exacto de entonces CPython 3.12 x64 #11327504 registra 0.125 s / 748 KB. La comparación guardada del 2026-11-20 da tiempo 7/209 y memoria 23/209; bajo 1024 KB solo se exige tiempo. Cumple los [criterios compartidos](../../RATING_CRITERIA.md), sin meta separada de primer puesto ni asterisco retenido. Python sencillo #11283626 también tarda 0.125 s, con 6556 KB: el optimizado de entonces empata en tiempo y reduce la memoria registrada.
-
-**Mediciones históricas.** Los registros históricos optimizados CPython 3.12 son pares distintos: #11326663 con 0.156 s / 1076 KB (puestos guardados 21/209 en tiempo y 32/209 en memoria), y #11303724 con 0.218 s / 492 KB. No son la medición ni el comprobante de bytes exactos del archivo Python actualmente publicado. No se deben combinar mínimos de ejecuciones distintas ni deducir una garantía de velocidad de la variación del juez.
-
-El fuente C++ optimizado conserva la raíz flotante corregida y las comparaciones
-enteras exactas. Ahora analiza mediante un búfer `fread` de 16 KB y emite
-pares cifra/separador con un búfer `fwrite` de 4 KB, sustituyendo llamadas
-`getchar`/`putchar` por carácter. Los tokens pueden cruzar recargas; no se
-guarda toda la respuesta. Aritmética y orden no cambian: O(N) para posiciones
-de longitud acotada y O(B) para búferes fijos. Su Accepted con fuente cotejada #11335144 mide 0.015 s / 96 KB.
-Las ejecuciones individuales no aíslan una aceleración causal.
-Rust conserva su entrada de 1 KB y `BufWriter`. C++ histórico #11334920:
-0.046 s / 72 KB frente a base #11283621: 0.062 s / 388 KB. Son mediciones
-del fuente C++ anterior, no del candidato actual.
+El fuente C++ optimizado conserva la raíz flotante corregida y las comparaciones enteras exactas. Ahora analiza mediante un búfer `fread` de 16 KB y emite pares cifra/separador con un búfer `fwrite` de 4 KB, sustituyendo llamadas `getchar`/`putchar` por carácter. Los tokens pueden cruzar recargas; no se guarda toda la respuesta. Aritmética y orden no cambian: O(N) para posiciones de longitud acotada y O(B) para búferes fijos. Las ejecuciones individuales no aíslan una aceleración causal. Rust conserva su entrada de 1 KB y `BufWriter`.
 
 ## Notas por lenguaje
 
-- Python usa `math.isqrt`, que es exacta; los demás lenguajes corrigen
-  la raíz en coma flotante con comparaciones enteras.
+- Python usa `math.isqrt`, que es exacta; los demás lenguajes corrigen la raíz en coma flotante con comparaciones enteras.
 
-La auditoría guardada admite C++, Python y Rust optimizados y Go/Java sencillos. C++ actual #11335144 mide 0.015 s / 96 KB; el anterior #11334920 con 0.046 s / 72 KB es una ejecución histórica separada. Se conservan las bases legibles. Menos de 1024 KB solo exime de comparar memoria: Go/Java requieren ambas métricas, y C++/Python/Rust optimizados seleccionados, solo tiempo.
+Las implementaciones sencillas de Go y Java ya cumplen los criterios de rendimiento y sirven para ambos papeles. C++, Python y Rust conservan versiones optimizadas distintas junto a sus bases legibles.
 
 ## Soluciones
 

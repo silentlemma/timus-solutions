@@ -6,10 +6,6 @@ Original problem by Alexey Lakhtin, from the USU Open Collegiate Programming Con
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source-matched Accepted.** `1209_math_optimized.cpp` — #11335144, 0.015 s / 96 KB; `1209_math_optimized.py` — #11335137, 0.078 s / 780 KB. Every listed receipt matches the current source bytes. Tables use each submission’s paired time and memory. Historical comparisons below describe their own earlier sources; readable teaching versions remain.
-
-**Current rating check (saved cohorts).** All five available families have source-verified qualifying coverage: C++, Go, Java, Python and Rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Meaningful simple versions remain even where another implementation supplies fast coverage. Historical comparisons describe their own sources and paired measurements.
-
 ## Task
 
 Write the powers of ten one after another: `110100100010000…`. For up
@@ -76,29 +72,15 @@ the ones.
 
 ## Optimized solutions
 
-`1209_math_optimized.py`. Keep the exact isqrt test: K is selected iff 8*(K-1)+1 is a perfect square. The reader now uses 4096-byte blocks and carries incomplete tokens. Extend an output bytearray with a digit and separator together, flushing at 4096 bytes; do not retain all queries or answers. A final newline also handles an exactly full output block. Bounded input integers give O(N) arithmetic work with bounded I/O buffers; no floating-point rounding or answer table. Raw output and os._exit(0) are inside main.
+**Python.** Keep the exact isqrt test: K is selected iff 8*(K-1)+1 is a perfect square. The reader now uses 4096-byte blocks and carries incomplete tokens. Extend an output bytearray with a digit and separator together, flushing at 4096 bytes; do not retain all queries or answers. A final newline also handles an exactly full output block. Bounded input integers give O(N) arithmetic work with bounded I/O buffers; no floating-point rounding or answer table. Raw output and os._exit(0) are inside main.
 
-**Historical measurements.** previous exact-source CPython 3.12 x64 Accepted #11327504 records 0.125 s / 748 KB. The saved 2026-11-20 comparison gives time rank 7/209 and memory rank 23/209; below 1024 KB only time is required. It qualifies under the shared [rating criteria](../../RATING_CRITERIA.md), with no separate first-place target or retained asterisk. The preserved simple Python #11283626 also takes 0.125 s, with 6556 KB: the previous optimized run ties its time and lowers recorded memory.
-
-**Historical measurements.** Historical optimized CPython 3.12 runs are separate pairs: #11326663 at 0.156 s / 1076 KB (saved time rank 21/209, memory rank 32/209), and #11303724 at 0.218 s / 492 KB. They are not the measurement or exact-source receipt of the currently published file. Do not combine their best time and memory into a new pair or infer a speed guarantee from judge variation.
-
-The optimized C++ source still uses the corrected floating square root and exact
-integer comparisons. It now parses through a 16 KB `fread` buffer and emits
-digit/separator pairs through a 4 KB `fwrite` buffer, replacing per-character
-`getchar`/`putchar` calls. Tokens may cross refills; the answer string is not
-retained in full. Arithmetic and order are unchanged, with O(N) work for
-bounded-width positions and O(B) storage for fixed buffers. Its source-matched Accepted #11335144 is 0.015 s / 96 KB. Individual
-judge runs do not isolate a causal speedup.
-Rust keeps its 1 KB input buffer and `BufWriter`. Historical C++ #11334920
-was 0.046 s / 72 KB versus simple #11283621 at 0.062 s / 388 KB. These
-figures describe the earlier C++ source, not the current candidate.
+The optimized C++ source still uses the corrected floating square root and exact integer comparisons. It now parses through a 16 KB `fread` buffer and emits digit/separator pairs through a 4 KB `fwrite` buffer, replacing per-character `getchar`/`putchar` calls. Tokens may cross refills; the answer string is not retained in full. Arithmetic and order are unchanged, with O(N) work for bounded-width positions and O(B) storage for fixed buffers. Individual judge runs do not isolate a causal speedup. Rust keeps its 1 KB input buffer and `BufWriter`. These figures describe the earlier C++ source, not the current candidate.
 
 ## Language notes
 
-- Python uses `math.isqrt`, which is exact; the other languages correct
-  the floating-point root with integer comparisons.
+- Python uses `math.isqrt`, which is exact; the other languages correct the floating-point root with integer comparisons.
 
-The saved source-bound audit qualifies optimized C++, Python and Rust and simple Go/Java. Current C++ #11335144 is 0.015 s / 96 KB; the former #11334920 at 0.046 s / 72 KB is a separate historical run. Readable simple sources remain. A sub-1024 KB measurement waives memory only; Go/Java require both metrics at their recorded memory, and selected optimized C++/Python/Rust require time alone.
+The simple Go and Java implementations already meet the performance criteria and serve both roles. Separate optimized C++, Python and Rust implementations are retained alongside their readable bases.
 
 ## Solutions
 
