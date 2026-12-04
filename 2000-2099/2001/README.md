@@ -56,7 +56,7 @@ are not needed. `O(1)`.
 
 **Java.** Keep the two exact differences a1−a3 and b1−b2 after reading all six values. O(1) arithmetic and fixed buffers. All numeric fields used by the computation are consumed before output. Reuse one 256-byte array for input and then output, reserving twelve bytes per signed int; reverse only its newly written digits. This removes separate input/output/digit arrays without overwriting any value still needed by the algorithm. Time for parsing/output is linear in consumed bytes; buffer storage is fixed.
 
-Historical previous-revision description and measurements: The optimized solutions (C++, Java) compute the same two differences. C++ skips the readings a2 and b3 with `%*d` in `scanf` instead of using `iostream`. Java parses the numbers by hand from `System.in` instead of using `Scanner`.
+The optimized solutions (C++, Java) compute the same two differences. C++ skips the readings a2 and b3 with `%*d` in `scanf` instead of using `iostream`. Java parses the numbers by hand from `System.in` instead of using `Scanner`.
 
 The optimized Go version keeps the two differences but replaces fmt scanning with a 64-byte bufio.Reader and manual decimal conversion, then writes through a 32-byte slice using strconv.AppendInt. It reads all six fields, discarding the two combined readings.
 
