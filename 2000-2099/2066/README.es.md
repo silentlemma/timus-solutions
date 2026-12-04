@@ -60,7 +60,7 @@ En el ejemplo propio 2-4*7=-26, frente a 2-4-7=-9; gana el candidato con product
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los números byte a byte desde `System.in` en lugar de usar `Scanner`.
+La solución optimizada en Java analiza los números byte a byte desde `System.in` en lugar de usar `Scanner`. Los bucles de operadores también reutilizan un arreglo estático de caracteres, evitando conversiones repetidas de una cadena con toCharArray.
 
 **Python.** Sustituye la enumeración de permutaciones y operadores por dos expresiones. Para a<=b<=c no negativos, el mínimo aditivo es a-b-c. Si se resta un producto, conviene incluir los dos mayores, dando a-b*c; productos positivos y otras posiciones mixtas no mejoran a ambos candidatos. Devuelve el mínimo. Tiempo y espacio O(1). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 

@@ -60,7 +60,7 @@ In the own example,2-4*7=-26, whereas 2-4-7=-9; the product candidate is smaller
 
 ## Optimized solutions
 
-The optimized Java solution parses the numbers byte by byte from `System.in` instead of using `Scanner`.
+The optimized Java solution parses the numbers byte by byte from `System.in` instead of using `Scanner`. Its operator loops also reuse a static character array instead of repeatedly converting a String with toCharArray.
 
 **Python.** Replace enumeration of permutations and operator pairs by two expressions. For sorted nonnegative a<=b<=c, the minimum among additive expressions is a-b-c. If a product is subtracted, put the two larger operands in it to get a-b*c; positive products and other mixed placements cannot improve both candidates. Return their minimum. Time and storage O(1). The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
