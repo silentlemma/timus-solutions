@@ -74,7 +74,7 @@ the ones.
 
 **Python.** Keep the exact isqrt test: K is selected iff 8*(K-1)+1 is a perfect square. The reader now uses 4096-byte blocks and carries incomplete tokens. Extend an output bytearray with a digit and separator together, flushing at 4096 bytes; do not retain all queries or answers. A final newline also handles an exactly full output block. Bounded input integers give O(N) arithmetic work with bounded I/O buffers; no floating-point rounding or answer table. Raw output and os._exit(0) are inside main.
 
-The optimized C++ source still uses the corrected floating square root and exact integer comparisons. It now parses through a 16 KB `fread` buffer and emits digit/separator pairs through a 4 KB `fwrite` buffer, replacing per-character `getchar`/`putchar` calls. Tokens may cross refills; the answer string is not retained in full. Arithmetic and order are unchanged, with O(N) work for bounded-width positions and O(B) storage for fixed buffers. Individual judge runs do not isolate a causal speedup. Rust keeps its 1 KB input buffer and `BufWriter`. These figures describe the earlier C++ source, not the current candidate.
+The optimized C++ source still uses the corrected floating square root and exact integer comparisons. It now parses through a 16 KB `fread` buffer and emits digit/separator pairs through a 4 KB `fwrite` buffer, replacing per-character `getchar`/`putchar` calls. Tokens may cross refills; the answer string is not retained in full. Arithmetic and order are unchanged, with O(N) work for bounded-width positions and O(B) storage for fixed buffers. Individual judge runs do not isolate a causal speedup. Rust keeps its 1 KB input buffer and `BufWriter`.
 
 ## Language notes
 
