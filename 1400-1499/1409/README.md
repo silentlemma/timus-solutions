@@ -56,23 +56,15 @@ no other items both answers are zero (test 02).
 
 ## Optimized solutions
 
-The optimized C++ uses scanf/printf instead of iostream. Raw paired Accepted results are 0.015 s / 400 KB for the simple source and 0.001 s / 124 KB for #11303605; the times are not equal. Under the policy’s own-time floor, both compare as 0.015 s. This distinguishes recorded measurements from rating normalization.
+C++ replaces iostream with scanf/printf. Java parses the two integers byte by byte from `System.in` instead of using `Scanner`.
 
-The optimized Java solution parses the two numbers byte by byte from
-`System.in` instead of using `Scanner`: 336 KB instead of 1560 KB, with
-the same time.
+The optimized Go version reads both counts through a 64-byte buffer and appends the two results directly to reusable output bytes, without fmt.
 
-Read the two counts through a small byte buffer and append both results directly to the output bytes. Accepted submission 11303745 took 0.015 s and used 912 KB. The simple version took 0.031 s and used 1080 KB.
-
-Read the two counts and subtract one from each before printing them in the required order. Accepted submission 11324298 took 0.093 s and used 248 KB. The simple version took 0.046 s and used 360 KB. The recorded runtime is higher than for the simple version.
+Both Python versions perform the same two subtractions and use input()/print(). The separate version runs at module scope instead of through main() and is measured under PyPy, while the simple version uses CPython. This changes neither the mathematical algorithm nor its asymptotic complexity.
 
 ## Language notes
 
-The separate Python file performs exactly the same two subtractions and input()/print() calls as the simple version. It executes at module scope instead of through main() and has a PyPy 3.10 Accepted, while the simple source was measured on CPython 3.12. No new mathematical algorithm or asymptotic improvement is claimed; 0.093 s / 248 KB and 0.046 s / 360 KB are distinct observed runtime pairs. Keep the explanatory comment and main() in the simple source.
-
 Arithmetic work and state are O(1). Optimized Go uses a 64-byte reader and reusable output bytes without fmt; Java uses direct byte parsing instead of Scanner. Whole-line/full-stream readers can additionally retain I input bytes (notably Python/Rust), without changing the constant arithmetic bound.
-
-Shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB, exclude rival times below 0.015 s and floor only our time. Cached time ranks: C++ 1/684, Go optimized 1/35, Java optimized 159/1827 (top-15% cutoff 275), Python simple 1/973; all pass. Optimized PyPy time 791/973 fails, so its star remains and the simple source covers Python. Rust passes its eight-exact-rival third-reference time limit 0.031 s. Historical paired observations are not a separate improvement rule.
 
 ## Solutions
 
