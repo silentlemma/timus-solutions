@@ -84,9 +84,9 @@ La solución optimizada en C++ lee las respuestas con `scanf` en un búfer de 25
 
 La solución optimizada en Java lee la entrada en bloques de 1 KB y, como la de C++, cuenta byte a byte los signos `+` de las respuestas en lugar de usar `Scanner` y cadenas.
 
-Leer las invitaciones desde un búfer de bytes y contar los acompañantes según el sufijo de cada línea.
+**Python.** Lee las invitaciones línea por línea desde un búfer de bytes y cuenta los acompañantes por el sufijo de cada línea, sin conservar todas las respuestas.
 
-**Rust.** Las invitaciones se leen como flujo acotado y solo se guarda el sufijo de cuatro bytes para detectar +one. No se conserva la entrada completa ni cadenas de invitación; no cambia el recuento. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
+**Rust.** Las invitaciones se leen como flujo acotado y solo se guarda el sufijo de cuatro bytes para detectar +one. No se conserva la entrada completa ni cadenas de invitación; no cambia el recuento. Recorre las secuencias de dígitos dentro del bloque actual, manteniendo local el cursor hasta el límite del token o bloque; así evita una llamada de lectura por dígito. La acumulación negativa admite el mínimo con signo sin decidir el signo en cada dígito; conserva EOF y signos opcionales.
 
 Go optimizado recorre los tokens de invitación byte a byte y cuenta signos más. Equivale a comprobar +one porque el nombre solo contiene letras latinas y no se permiten otros sufijos.
 

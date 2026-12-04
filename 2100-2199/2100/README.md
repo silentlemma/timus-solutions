@@ -82,11 +82,11 @@ The optimized C++ solution reads the replies with `scanf` into a buffer of 25 by
 
 The optimized Java solution reads the input in 1 KB blocks and, like the C++ one, counts the `+` signs in the replies byte by byte instead of using `Scanner` and strings.
 
-Read the invitations from buffered bytes and count companions by the suffix of each line.
+**Python.** Read invitations line by line from buffered bytes and count companions by each line's suffix, without retaining all replies.
 
 Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule.
 
-**Rust.** Read invitations as a bounded byte stream and retain only the four-byte suffix needed to detect +one. No complete input or invitation string is stored; the guest-count rule is unchanged. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
+**Rust.** Read invitations as a bounded byte stream and retain only the four-byte suffix needed to detect +one. No complete input or invitation string is stored; the guest-count rule is unchanged. Scan digit runs within the current input block, keeping the cursor local until a token or block boundary; this avoids a byte-reader call per digit. Negative accumulation handles the full signed minimum without a per-digit sign branch; EOF and optional signs are preserved.
 
 The optimized Go version scans invitation tokens byte by byte and counts plus signs. This is equivalent to checking +one because the name contains Latin letters and no other suffix is allowed.
 
