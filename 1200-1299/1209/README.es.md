@@ -26,6 +26,10 @@ La primera línea contiene el entero `1 ≤ N ≤ 65535`. Cada una de las siguie
 
 Las `N` cifras separadas por espacios.
 
+## Evaluación
+
+`tests/tests.json` usa `tokens`: compara los N dígitos en orden ignorando espacios y saltos de línea; fallan tokens extra o ausentes. El ejemplo propio incluye ambos dígitos e inicios de bloques adyacentes. Los demás casos cubren máximo de consultas, discriminantes grandes, repeticiones, todas las posiciones pequeñas y tramos largos de ceros.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -96,10 +100,6 @@ del fuente C++ anterior, no del candidato actual.
   la raíz en coma flotante con comparaciones enteras.
 
 La auditoría guardada admite C++, Python y Rust optimizados y Go/Java sencillos. C++ actual #11335144 mide 0.015 s / 96 KB; el anterior #11334920 con 0.046 s / 72 KB es una ejecución histórica separada. Se conservan las bases legibles. Menos de 1024 KB solo exime de comparar memoria: Go/Java requieren ambas métricas, y C++/Python/Rust optimizados seleccionados, solo tiempo.
-
-## Evaluación
-
-`tests/tests.json` usa `tokens`: compara los N dígitos en orden ignorando espacios y saltos de línea; fallan tokens extra o ausentes. El ejemplo propio incluye ambos dígitos e inicios de bloques adyacentes. Los demás casos cubren máximo de consultas, discriminantes grandes, repeticiones, todas las posiciones pequeñas y tramos largos de ceros.
 
 ## Soluciones
 

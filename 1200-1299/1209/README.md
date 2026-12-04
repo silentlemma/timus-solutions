@@ -25,6 +25,10 @@ The first line contains integer `1 ≤ N ≤ 65535`. Each of the next `N` lines 
 
 The `N` digits separated by spaces.
 
+## Checking
+
+`tests/tests.json` uses `tokens`: compare the N output digits in order, ignoring whitespace and line breaks; extra or missing tokens fail. The own example covers both digits and adjacent block starts. Other fixtures cover maximum query counts, large discriminants, repeated queries, all small positions and long zero runs.
+
 ## Examples
 
 ### Example 1
@@ -95,10 +99,6 @@ figures describe the earlier C++ source, not the current candidate.
   the floating-point root with integer comparisons.
 
 The saved source-bound audit qualifies optimized C++, Python and Rust and simple Go/Java. Current C++ #11335144 is 0.015 s / 96 KB; the former #11334920 at 0.046 s / 72 KB is a separate historical run. Readable simple sources remain. A sub-1024 KB measurement waives memory only; Go/Java require both metrics at their recorded memory, and selected optimized C++/Python/Rust require time alone.
-
-## Checking
-
-`tests/tests.json` uses `tokens`: compare the N output digits in order, ignoring whitespace and line breaks; extra or missing tokens fail. The own example covers both digits and adjacent block starts. Other fixtures cover maximum query counts, large discriminants, repeated queries, all small positions and long zero runs.
 
 ## Solutions
 
