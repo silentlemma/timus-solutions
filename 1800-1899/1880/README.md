@@ -6,10 +6,6 @@ Original problem by Denis Mukhametianov, from the Ural Regional Team Programming
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source-matched Accepted.** `1880_hashing_optimized.py` — #11335167, 0.078 s / 1376 KB. Every listed receipt matches the current source bytes. Tables use each submission’s paired time and memory. Historical comparisons below describe their own earlier sources; readable teaching versions remain.
-
-**Current rating check (saved cohorts).** All five available families have source-verified qualifying coverage: C++, Go, Java, Python and Rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Meaningful simple versions remain even where another implementation supplies fast coverage. Historical comparisons describe their own sources and paired measurements.
-
 ## Task
 
 Each of the three players of a team has a list of "own" numbers. A
@@ -32,7 +28,7 @@ The manifest uses tokens: the runner compares whitespace-separated token
 sequences literally. Output one integer count; surrounding whitespace is
 allowed, but extra tokens or a different spelling of the expected token are
 rejected. Fixed cases use the stored `.out` files; generated cases obtain
-their expected output from `1880_two_pointers.cpp`, which advances the
+their expected output from the simple C++ version, which advances the
 smallest heads of the three sorted lists. The independent binary-search
 checks described below are separate validation, not the manifest reference.
 
@@ -79,19 +75,9 @@ Optimized Python builds the first set and calls intersection_update with islice 
 
 For ordinary bounded decimal tokens, Python's expected time is O(I + N) as an upper bound, with O(n₁ + B + T) storage, B = 8192 and T the maximum token length carried between reads. This is not a worst-case hashing guarantee. Arbitrarily extended numeric spellings can make repeated tail concatenation cost more than linear; the linear bound assumes bounded token length. The buffer, carried token and first set remain live independently of how few values are finally retained.
 
-Recorded exact-source pairs stay separate: C++ basic 0.015 s / 240 KB and compact 0.015 s / 108 KB; Rust basic 0.046 s / 500 KB and compact 0.031 s / 228 KB. Thus only C++ has equal displayed times. A one-tick difference is a recorded result, not proof of a stable causal speedup.
-
-**Historical measurements.** Python #11327481 is 0.078 s / 1164 KB, versus basic #11291026 at 0.078 s / 1860 KB. Earlier optimized #11301859 at 0.093 s / 1400 KB is a separate historical pair, not this source's measurement.
-
 ## Language notes
 
 C++/Go/Java/Rust basic versions use sorted pointers; Python uses sets. Go uses bufio with fmt.Fscan; Java uses BufferedReader with StreamTokenizer, not Scanner. Values through 10⁹ fit the stored 32-bit integers and are exactly represented by StreamTokenizer's numeric double before conversion. The answer is at most 4000. Readable versions remain alongside distinct compact implementations; no duplicate optimized files are needed for basic ports that already qualify.
-
-The [shared policy](../../RATING_CRITERIA.md) applies to every family, without a separate first-place target. Strictly below 1024 KB only time counts; at or above it both metrics count. It excludes rivals faster than 0.015 s, uses the exact-compiler sparse override with at least one displayed tick where applicable, and records any old-compiler fallback explicitly.
-
-**Historical measurements.** In the saved snapshots, C++ has 442 previous rivals: both versions have time rank 1/443 and qualify below 1024 KB. Java has 577 rivals and time rank 2/578 at 536 KB. Go has five exact-version rivals: third reference #9064507 at 0.109 s / 2892 KB gives limits 0.12535 s / 3325.80 KB; our 0.046 s / 1364 KB meets both. Rust has three exact-version rivals: third #11255298 at 0.031 s / 860 KB permits 0.046 s, so both Rust versions pass on time alone.
-
-**Historical measurements.** Python has 444 exact CPython rivals among 498 previous-family rivals. Compact Python has time rank 4/499 and memory rank 3/499, meeting both requirements at 1164 KB. Basic Python has the same time rank but memory rank 250/499 and remains a teaching version. The unstarred compact row is correct. These are cached comparisons, not freshly downloaded rankings; every Accepted ID retains its own time/memory pair.
 
 ## Solutions
 

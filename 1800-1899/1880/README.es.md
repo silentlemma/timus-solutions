@@ -6,10 +6,6 @@ Problema original de Denis Mukhametianov, del Concurso Regional por Equipos de P
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted actuales con fuentes cotejadas.** `1880_hashing_optimized.py` — #11335167, 0.078 s / 1376 KB. Cada recibo coincide con los bytes actuales. Las tablas usan tiempo y memoria de una misma entrega. Las comparaciones históricas inferiores describen sus fuentes anteriores; se conservan las bases legibles.
-
-**Comprobación actual de ranking con tablas guardadas.** Las cinco familias disponibles tienen cobertura admitida con fuentes verificadas: C++, Go, Java, Python y Rust. Bajo 1024 KB se omite memoria; desde 1024 KB se comparan tiempo y memoria. Las bases significativas se conservan aunque otra implementación cubra el rendimiento. Las comparaciones históricas describen sus fuentes y métricas pareadas.
-
 ## Tarea
 
 Cada uno de los tres jugadores de un equipo tiene una lista de números
@@ -32,7 +28,7 @@ El manifiesto usa tokens: el ejecutor compara literalmente las secuencias
 separadas por blancos. Se imprime un entero; se permiten blancos exteriores,
 pero se rechazan tokens adicionales u otra escritura del token esperado.
 Los casos fijos usan los archivos `.out`; los generados obtienen la salida
-esperada de `1880_two_pointers.cpp`, que avanza las cabeceras mínimas de
+esperada de la versión sencilla en C++, que avanza las cabeceras mínimas de
 las tres listas ordenadas. Las comprobaciones independientes por búsqueda
 binaria descritas abajo son una validación aparte, no la referencia del manifiesto.
 
@@ -79,19 +75,9 @@ Python optimizado construye el primer conjunto y llama intersection_update con i
 
 Con tokens decimales ordinarios de longitud acotada, el tiempo esperado de Python está acotado por O(I + N), y el espacio por O(n₁ + B + T), B = 8192 y T la longitud máxima del token arrastrado entre lecturas. No es garantía hash del peor caso. Escrituras numéricas arbitrariamente alargadas pueden hacer superlineal la concatenación repetida del resto; la cota lineal presupone longitud de token acotada. Búfer, resto y primer conjunto no desaparecen con la reducción del resultado.
 
-Pares Accepted exactos: C++ básico 0.015 s / 240 KB y compacto 0.015 s / 108 KB; Rust básico 0.046 s / 500 KB y compacto 0.031 s / 228 KB. Solo C++ empata en tiempo mostrado. Un tick de diferencia es un registro, no prueba de aceleración causal estable.
-
-**Mediciones históricas.** Python #11327481: 0.078 s / 1164 KB; base #11291026: 0.078 s / 1860 KB. La optimizada anterior #11301859, 0.093 s / 1400 KB, es un par histórico independiente, no la medición del archivo Python optimizado actualmente archivado.
-
 ## Notas de lenguaje
 
 C++/Go/Java/Rust básicos usan punteros ordenados; Python, conjuntos. Go usa bufio con fmt.Fscan; Java BufferedReader con StreamTokenizer, no Scanner. Los valores hasta 10⁹ caben en los enteros de 32 bits usados y se representan exactamente en el double de StreamTokenizer antes de convertir. La respuesta no supera 4000. Se preservan fuentes claros y compactos distintos; no se duplican bases ya suficientes para crear nombres optimizados.
-
-La [política común](../../RATING_CRITERIA.md) rige todas las familias, sin meta separada de primer lugar. Estrictamente bajo 1024 KB se compara solo tiempo; desde ese valor, ambas métricas. Se excluyen rivales más rápidos que 0.015 s; el grupo disperso exacto usa al menos un tick mostrado, y cualquier fallback antiguo se registra explícitamente.
-
-**Mediciones históricas.** El caché contiene 442 rivales de entonces C++: ambos tiempos 1/443 pasan bajo 1024 KB. Java tiene 577 rivales y tiempo 2/578 a 536 KB. Go tiene cinco rivales exactos: tercero #9064507 a 0.109 s / 2892 KB permite 0.12535 s / 3325.80 KB; nuestros 0.046 s / 1364 KB cumplen ambos. Rust tiene tres exactos: tercero #11255298 a 0.031 s / 860 KB permite 0.046 s, por lo que ambas versiones pasan solo por tiempo.
-
-**Mediciones históricas.** Python tiene 444 CPython exactos entre 498 rivales familiares de entonces. El compacto ocupa tiempo 4/499 y memoria 3/499, cumpliendo ambos a 1164 KB. La base empata tiempo pero queda memoria 250/499 y se conserva didáctica. La fila compacta sin asterisco es correcta. Son comparaciones guardadas, no descargas nuevas; cada ID Accepted conserva su propio par de tiempo/memoria.
 
 ## Soluciones
 
