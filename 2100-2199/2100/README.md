@@ -6,10 +6,6 @@ Original problem by Alexey Danilyuk, from the Ural FU Junior Championship 2016.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `2100_implementation_optimized.go` — #11334929, 0.031 s / 900 KB; `2100_parsing_optimized.rs` — #11334940, 0.031 s / 48 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
-
-**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
-
 ## Task
 
 A couple invites n friends; a reply `name+one` means the friend comes
@@ -71,10 +67,6 @@ Output:
 1400
 ```
 
-## Acceptance update
-
-Refreshed files: [2100_parsing_optimized.rs](2100_parsing_optimized.rs). Their new exact-source Accepted results are listed in the solution tables. Earlier comparison measurements and rankings for these files refer to preceding source snapshots and are retained as historical evidence. The cached audit confirms qualifying coverage in every available language. Teaching versions are retained for clarity; a source that also serves as the fast version must meet the performance criterion.
-
 ## Solution
 
 Start with the two hosts, add 2 for a reply ending in `+one` and 1
@@ -86,33 +78,21 @@ Let I be input bytes and T the longest line/token span. All versions read in O(I
 
 ## Optimized solutions
 
-The optimized C++ solution reads the replies with `scanf` into a buffer
-of 25 bytes instead of `iostream` and counts those that contain `+`,
-since only a reply ending in `+one` has one: 128 KB instead of 396 KB,
-with recorded time 0.015 s instead of 0.031 s. These paired measurements are individual runs, not a guaranteed repeatable speedup.
+The optimized C++ solution reads the replies with `scanf` into a buffer of 25 bytes instead of `iostream` and counts those that contain `+`, since only a reply ending in `+one` has one. These paired measurements are individual runs, not a guaranteed repeatable speedup.
 
-The optimized Java solution reads the input in 1 KB blocks and, like the
-C++ one, counts the `+` signs in the replies byte by byte instead of
-using `Scanner` and strings: 0.093 s instead of 0.140 s and 364 KB
-instead of 1572 KB.
+The optimized Java solution reads the input in 1 KB blocks and, like the C++ one, counts the `+` signs in the replies byte by byte instead of using `Scanner` and strings.
 
-**Historical measurements.** Scan the invitations byte by byte and count a companion whenever the plus sign occurs. Accepted submission 11301849 took 0.031 s and used 924 KB. The simple version took 0.031 s and used 1076 KB.
+Read the invitations from buffered bytes and count companions by the suffix of each line.
 
-Read the invitations from buffered bytes and count companions by the suffix of each line. Accepted submission 11324260 took 0.125 s and used 264 KB. The simple version took 0.078 s and used 420 KB. The recorded runtime is higher than for the simple version.
+Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule.
 
-### Accepted source update
+**Rust.** Read invitations as a bounded byte stream and retain only the four-byte suffix needed to detect +one. No complete input or invitation string is stored; the guest-count rule is unchanged. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`2100_parsing_optimized.rs`. Read invitations as a bounded byte stream and retain only the four-byte suffix needed to detect +one. No complete input or invitation string is stored; the guest-count rule is unchanged. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
-
-**Historical measurements.** Historical source snapshot: Accepted #11329207 (Rust 1.75 x 64): **0.015 s / 56 KB**. Archived comparison: `2100_implementation.rs` (Rust 1.75 x 64) — 0.046 s / 236 KB (#11294714). previous exact source: #11330238, 0.031 s / 48 KB, as in the table; do not attribute the older timing to previous bytes.
+The optimized Go version scans invitation tokens byte by byte and counts plus signs. This is equivalent to checking +one because the name contains Latin letters and no other suffix is allowed.
 
 ## Language notes
 
 C++ uses a 25-byte reply array including the final zero and scanf `%24s`; plus-sign counting is valid only because names contain Latin letters and the only optional suffix is +one. Go uses a 256-byte bufio.Reader and scans each of n tokens; Java uses a 1024-byte refill buffer. Python uses buffered readline with a lazy generator of suffix tests, not a list of all replies. Rust uses a 4096-byte native-read buffer, a four-byte circular suffix and a 64-byte output buffer; the guest cost is at most four digits plus newline. EOF completes the final token, and the native write loop advances until all output is written (short-write/error handling verified by inspection, not injected I/O faults). Canonical maximum input is 503 LF bytes or 524 CRLF bytes; the stream readers still support refills.
-
-**Historical measurements.** Shared [rating criteria](../../RATING_CRITERIA.md): ordinary top 10 OR top 15%; 1–10 EXACT-compiler rivals instead use reference 1/2/3, 15% allowance and at least one timer tick. Our memory <1024 KB waives memory; otherwise both metrics matter. Exclude our author and foreign times below 0.015 s BEFORE cohort selection; floor our own faster times. No separate first-place, improvement-percent or ID-cutoff rule. Cached ordinary ranks: optimized C++ time 1/455 passes; Go time 6/13 passes with 924 KB and memory waived (base 1076 KB also needs memory 11/13 and fails). Java optimized time 11/611 passes top 15%, not top 10; base time 393/611 and memory 227/611 fails and remains a teaching file. Python base time 6/549 with 420 KB qualifies the language, whereas optimized PyPy time 506/549 with 264 KB still fails time: its existing star is retained. Rust has four EXACT 1.75 rivals: THIRD#11193289 at 0.015 s/472 KB gives time cap 0.031 s. previous optimized 0.031 s/48 KB passes; base 0.046 s/236 KB fails this replacement sparse criterion despite apparent rank 5/5. No qualitative approval or invented rank is needed.
 
 ## Solutions
 
