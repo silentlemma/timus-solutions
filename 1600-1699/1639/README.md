@@ -76,7 +76,7 @@ Python reads byte tokens and tests the parity of m*n directly.
 
 The optimized Go version reads the whole input with ioutil.ReadAll, scans decimal bytes with an index and calls os.Stdout.WriteString with the chosen fixed answer. It has no reusable output buffer and performs no decimal output conversion. Full-input storage remains O(I).
 
-The optimized Rust version reads through a fixed 4096-byte native buffer and writes the fixed answer with a loop handling partial writes. These are separate paired measurements, not mixed metrics. The platform-specific native calls keep their existing safety/error checks.
+The optimized Rust version reads through a fixed 4096-byte native buffer and writes the fixed answer with a loop handling partial writes. The platform-specific native calls keep their existing safety/error checks.
 
 ## Language notes
 
