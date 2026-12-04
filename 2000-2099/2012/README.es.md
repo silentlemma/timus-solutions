@@ -6,10 +6,6 @@ Problema original de Alexander Ipatov, preparado por Olga Soboleva, de la subreg
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `2012_math_optimized.cpp` — #11334952, 0.015 s / 104 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
-
-**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
-
 ## Tarea
 
 Una sesión de cinco horas contiene doce tareas. Durante la primera hora
@@ -62,35 +58,17 @@ completa, aunque las primeras f se terminen antes.
 
 ## Soluciones optimizadas
 
-`2012_math_optimized.py`. Conserva el test exacto O(1), 60+(12−F)*45<=300. Convierte el texto decimal leído de sys.stdin.buffer en un entero, imprime el mismo YES/NO, vacía explícitamente y llama a os._exit(0) para omitir la limpieza del intérprete. Los tiempos Accepted emparejados siguientes son observaciones individuales separadas por un tick mostrado, no demuestran una aceleración causal repetible. Es un cambio de E/S y salida, no un nuevo atajo matemático. La revisión actual solo añade un comentario sobre vaciar antes de salir; código ejecutable y base intactos.
+**Python.** Conserva la prueba exacta de tiempo constante 60+(12−F)*45<=300. Convierte el texto decimal de sys.stdin.buffer en un entero, imprime el mismo YES/NO, vacía explícitamente stdout y llama a os._exit(0) para omitir la limpieza del intérprete. Cambia la E/S y la finalización, no el algoritmo matemático; no garantiza una aceleración portable.
 
-El CPython optimizado existente está verificado por Accepted #11333472: 0.062 s / 584 KB. La tabla y el recibo exacto incluyen su comentario explicativo; no queda una fuente Python pendiente de verificar.
+Las soluciones optimizadas en C++ y Java comprueban la misma desigualdad. C++ lee con `scanf` e imprime con `puts` en lugar de `iostream`. Java analiza el número a mano desde `System.in` en lugar de usar `Scanner`.
 
-- `2012_math_optimized.py`: 0.062 s / 584 KB; base didáctica conservada `2012_math.py` (Python 3.12 x64): 0.078 s / 348 KB; cambio de tiempo -20.5%; cambio de memoria +67.8%.
-
-Las soluciones optimizadas en C++ y Java comprueban la misma
-desigualdad. C++ lee con `scanf` e imprime con `puts` en lugar de
-`iostream`: 104 KB en lugar de 380 KB, con el mismo tiempo. Java analiza
-el número a mano desde `System.in` en lugar de usar `Scanner`: 0.078 s
-en lugar de 0.125 s y 432 KB en lugar de 1532 KB.
-
-La solución optimizada en Rust escribe la respuesta como bytes en una
-sola llamada en lugar de usar `println!`: 0.015 s en lugar de 0.046 s y
-220 KB en lugar de 236 KB.
+La solución optimizada en Rust escribe la respuesta como bytes en una sola llamada en lugar de usar `println!`.
 
 ## Notas por lenguaje
 
-Todos comprueban la misma desigualdad. Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia y tolerancia prescritas con 1–10 rivales del compilador exacto; nuestra memoria inferior a 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. Se conservan las bases correctas y significativas.
+Go optimizado usa bufio.Reader de 64 bytes y análisis decimal directo en lugar de fmt.Fscan.
 
-Go optimizado usa bufio.Reader de 64 bytes y análisis decimal directo
-en lugar de fmt.Fscan. Su Accepted actual con fuente verificada #11333014
-mide 0.015 s / 892 KB, frente a la base #11292501 con 0.015 s / 1080 KB.
-El anterior #11301767 (0.015 s / 904 KB) es histórico. Los fuentes Go y
-Python actuales, incluidos sus comentarios, están verificados por #11333014
-y #11333472, respectivamente; ninguno tiene pendiente la verificación.
-Estas observaciones no aíslan una aceleración causal.
-
-Cálculo matemático y estado numérico O(1). Analizar I bytes aún cuesta O(I); Python lee todos los bytes y Rust todo el String, por lo que relleno de espacios puede retener O(I) texto. Los lectores formateados o de bytes C++/Java/Go procesan el mismo f decimal acotado. No mezclar tiempo de un envío con memoria de otro.
+Cálculo matemático y estado numérico O(1). Analizar I bytes aún cuesta O(I); Python lee todos los bytes y Rust todo el String, por lo que relleno de espacios puede retener O(I) texto. Los lectores formateados o de bytes C++/Java/Go procesan el mismo f decimal acotado.
 
 ## Soluciones
 
