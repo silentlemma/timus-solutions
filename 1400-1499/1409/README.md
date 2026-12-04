@@ -87,4 +87,4 @@ Arithmetic work and state are O(1). Optimized Go uses a 64-byte reader and reusa
 | [1409_math_optimized.go](1409_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 912 KB | 11303745 |
 | [1409_math_optimized.py](1409_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.093 s | 248 KB | 11324298 |
 
-\* The marked solutions can improve their target rankings.
+\* Accepted; the marked versions have not yet met the performance target in [RATING_CRITERIA.md](../../RATING_CRITERIA.md) and may be optimized further.

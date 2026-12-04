@@ -87,4 +87,4 @@ Trabajo y estado aritméticos O(1). Go optimizado usa un lector de 64 bytes y sa
 | [1409_math_optimized.go](1409_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 912 KB | 11303745 |
 | [1409_math_optimized.py](1409_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.093 s | 248 KB | 11324298 |
 
-\* Las soluciones marcadas aún pueden mejorar en la clasificación objetivo.
+\* Accepted; las versiones marcadas aún no cumplen el objetivo de rendimiento de [RATING_CRITERIA.md](../../RATING_CRITERIA.md) y pueden optimizarse más.
