@@ -6,10 +6,6 @@ Original problem by Pavel Atnashev.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current Accepted receipts.** These revised files now have their own source-matched Accepted: `1000_math_optimized.go` — #11334922, 0.015 s / 284 KB; `1000_math_optimized.py` — #11334930, 0.031 s / 496 KB; `1000_math_optimized.rs` — #11334936, 0.015 s / 44 KB. The tables use the time and memory from each single listed submission. Comparisons and rank observations labelled historical below refer to earlier receipts and do not override the current tables. Readable basic versions remain.
-
-**Current rating check (saved cohorts).** Covered language families: cpp, go, java, python, rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Basic teaching versions are retained regardless of speed when another source covers the language.
-
 ## Task
 
 Two integers `a` and `b` are given. Output their sum `a + b`.
@@ -83,36 +79,21 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1000_math_optimized.go`. The sum still uses two int64 operands and constant storage. Use bounded 256-byte input and 64-byte output buffers with Go 1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. This removes fmt/bufio/os.File initialization overhead. Linux tests and Windows cross-builds establish functional/build checks; the paired memory figures below come from our own exact Windows judge Accepted. Preserve the readable teaching source.
+Go keeps two int64 operands and constant numeric state. Fixed 256-byte input and 64-byte output buffers use syscall.Read/Write, retry EINTR, handle partial writes and recognize zero-byte EOF. This avoids fmt/bufio/os.File initialization overhead.
 
-Compared with `1000_math.go`: time 0.015 s → 0.015 s; memory 1060 KB → 284 KB (#11334922).
+Java parses the two numbers byte by byte from `System.in` instead of using `Scanner`.
 
-The optimized Java solution parses the two numbers byte by byte from
-`System.in` instead of using `Scanner`: 0.046 s instead of 0.078 s and
-336 KB instead of 1548 KB.
+The additional Python version reads raw bytes without decoding the whole input, explicitly flushes the answer and calls os._exit(0) to skip normal interpreter cleanup. The readable version retains ordinary input/output and normal shutdown.
 
-The additional Python version reads raw bytes without the decoded input string,
-flushes its answer explicitly and exits without normal interpreter teardown.
-Its source-matched Accepted #11334930 is 0.031 s / 496 KB, versus the simple
-Python #11277410 at 0.078 s / 132 KB: the recorded time is 60.3% lower,
-while memory increases. Keep the small, readable base as well. Rust parses
-and prints signed integers through the C runtime without Rust input/output
-strings or formatting. Its Accepted #11334936 uses 44 KB versus 228 KB
-for base #11303841, an 80.7% reduction. Both retain the addition algorithm
-with the input-storage costs described above. These paired runs do not
-establish a portable causal speedup. The optimized Python version meets
-the shared [rating criteria](../../RATING_CRITERIA.md) in the cached audit
-and is unstarred; below 1024 KB only its time ranking is compared.
+Rust parses and prints signed integers through the C runtime, avoiding Rust input/output strings and generic formatting. All versions still add the same two integers; differences in input storage are accounted for separately from constant-size arithmetic. Runtime and shutdown changes do not guarantee a portable speedup.
 
 ## Language notes
 
 - **C++**: `long long` and `scanf("%lld %lld")`.
 - **Go**: `int64` with `fmt.Scan`, which skips any whitespace.
-- **Python**: integers have arbitrary precision; reading all tokens with
-  `sys.stdin.read().split()` copes with any line layout.
+- **Python**: integers have arbitrary precision; reading all tokens with `sys.stdin.read().split()` copes with any line layout.
 - **Java**: the simple solution uses `long` and `Scanner`.
-- **Rust**: read the whole input into a `String`, split on whitespace and parse
-  `i64`.
+- **Rust**: read the whole input into a `String`, split on whitespace and parse `i64`.
 
 ## Solutions
 

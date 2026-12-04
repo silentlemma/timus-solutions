@@ -6,10 +6,6 @@ Problema original de Pavel Atnashev.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted actuales verificados.** Estos archivos revisados tienen Accepted propios con fuentes cotejadas: `1000_math_optimized.go` — #11334922, 0.015 s / 284 KB; `1000_math_optimized.py` — #11334930, 0.031 s / 496 KB; `1000_math_optimized.rs` — #11334936, 0.015 s / 44 KB. Las tablas toman tiempo y memoria de una sola entrega indicada. Las comparaciones y posiciones marcadas como históricas se refieren a entregas anteriores y no sustituyen las tablas actuales. Se conservan las versiones básicas legibles.
-
-**Comprobación de ranking actual con tablas guardadas.** Familias cubiertas: cpp, go, java, python, rust. Por debajo de 1024 KB se omite memoria; desde 1024 KB se comprueban ambas métricas. Se conservan las bases didácticas aunque sean lentas si otro archivo cubre el lenguaje.
-
 ## Tarea
 
 Se dan dos enteros `a` y `b`. Imprime su suma `a + b`.
@@ -85,36 +81,21 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1000_math_optimized.go`. Sigue sumando dos operandos int64 con espacio constante. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
+Go mantiene dos operandos int64 y estado numérico constante. Búferes fijos de entrada de 256 bytes y salida de 64 usan syscall.Read/Write, reintentan EINTR, tratan escrituras parciales y reconocen EOF de cero bytes. Se evita la inicialización de fmt/bufio/os.File.
 
-Frente a `1000_math.go`: tiempo 0.015 s → 0.015 s; memoria 1060 KB → 284 KB (#11334922).
+Java analiza los dos números byte a byte desde `System.in` en lugar de `Scanner`.
 
-La solución optimizada en Java analiza los dos números byte a byte desde
-`System.in` en lugar de usar `Scanner`: 0.046 s en lugar de 0.078 s y
-336 KB en lugar de 1548 KB.
+La variante adicional de Python lee bytes sin decodificar toda la entrada, vacía explícitamente la respuesta y llama a os._exit(0) para omitir la limpieza normal del intérprete. La versión legible conserva E/S habitual y finalización normal.
 
-La versión adicional de Python lee bytes sin decodificar toda la entrada,
-vacía la salida explícitamente y termina sin la limpieza normal del intérprete.
-Su Accepted #11334930, con fuente verificada, mide 0.031 s / 496 KB, frente
-a la base #11277410 con 0.078 s / 132 KB: el tiempo registrado baja un
-60.3%, pero la memoria aumenta. Se conserva la base breve y legible. Rust
-analiza e imprime enteros con signo mediante el entorno de C, sin cadenas
-de entrada/salida ni formato de Rust. Accepted #11334936 usa 44 KB frente
-a 228 KB de la base #11303841: un 80.7% menos. Ambos mantienen la suma y
-el coste de almacenamiento de entrada explicado arriba. Estas ejecuciones
-pareadas no demuestran una aceleración causal portable. Python optimizado
-cumple los [criterios comunes](../../RATING_CRITERIA.md) en la auditoría
-en caché y no lleva asterisco; bajo 1024 KB solo se compara el tiempo.
+Rust analiza e imprime enteros con signo mediante el entorno C, evitando cadenas de E/S y formato genérico de Rust. Todas suman los mismos dos enteros; el almacenamiento de entrada se cuenta aparte del estado aritmético constante. Los cambios de entorno y finalización no garantizan una aceleración portable.
 
 ## Notas por lenguaje
 
 - **C++**: `long long` y `scanf("%lld %lld")`.
 - **Go**: `int64` con `fmt.Scan`, que omite cualquier espacio en blanco.
-- **Python**: los enteros tienen precisión arbitraria; leer todos los tokens con
-  `sys.stdin.read().split()` funciona con cualquier distribución en líneas.
+- **Python**: los enteros tienen precisión arbitraria; leer todos los tokens con `sys.stdin.read().split()` funciona con cualquier distribución en líneas.
 - **Java**: la solución sencilla usa `long` y `Scanner`.
-- **Rust**: leer toda la entrada en un `String`, dividirla por espacios en blanco
-  y convertir a `i64`.
+- **Rust**: leer toda la entrada en un `String`, dividirla por espacios en blanco y convertir a `i64`.
 
 ## Soluciones
 
