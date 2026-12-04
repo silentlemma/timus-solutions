@@ -6,12 +6,6 @@ Original problem by Magaz Asanov, from the XII USU Open Personal Contest, March 
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current Java source-matched Accepted.** `1820_math_optimized.java` — #11335424: 0.109 s / 432 KB. The comment clarification is included in the verified bytes. Executable code and readable base implementations are preserved.
-
-**Current source-matched Accepted.** `1820_math.cpp` — #11335141, 0.015 s / 112 KB; `1820_math.go` — #11335151, 0.031 s / 1056 KB; `1820_math.java` — #11335155, 0.140 s / 1592 KB; `1820_math.py` — #11335162, 0.078 s / 400 KB; `1820_math.rs` — #11335176, 0.046 s / 224 KB. Every listed receipt matches the current source bytes. Tables use each submission’s paired time and memory. Historical comparisons below describe their own earlier sources; readable teaching versions remain.
-
-**Current rating check (saved cohorts).** All five available families have source-verified qualifying coverage: C++, Go, Java, Python and Rust. Memory below 1024 KB is ignored; at or above 1024 KB both time and memory are checked. Meaningful simple versions remain even where another implementation supplies fast coverage. Historical comparisons describe their own sources and paired measurements.
-
 ## Task
 
 A cook must fry both sides of n steaks, one minute per side, on a pan
@@ -63,20 +57,14 @@ Pitfalls: for n=2, k=3 the unqualified combined list puts front 1 and back 1 int
 
 ## Optimized solutions
 
-All versions use the same mathematical bound; the distinct optimized programs change parsing, output or runtime shutdown. Preserve the teaching sources.
+All versions use the same bound: return 2 when n<=k, otherwise ceil(2*n/k). The optimized programs change parsing, output or shutdown.
 
-**Historical measurements.** - Python uses cooking_time(n, k): return 2 for n≤k, otherwise integer ceiling (2n+k−1)//k. It reads raw binary input with open(0), writes the encoded answer once with os.write, then calls os._exit(0). The raw write precedes exit; buffered print is not used. Selected exact-source CPython 3.12 Accepted#11327556 is 0.078 s/736 KB; teaching#11290246 is 0.093 s/348 KB. These paired observations do not prove a reproducible one-tick acceleration, and memory increases.
-- Java uses minutes(n, k)=max(2,(2n+k−1)/k), a 256-byte refill array,128-byte output array and 20-byte decimal scratch, instead of Scanner/general output. The answer needs at most five bytes including newline. Selected Accepted#11327469 is 0.109 s/400 KB; teaching#11290247 is 0.140 s/1608 KB.
-- C++ replaces scanf/printf conversions with getchar/putchar parsing/formatting and a 20-digit scratch array. It computes the same ceiling in signed 64-bit variables. Selected Accepted#11325061 is 0.015 s/72 KB versus teaching#11303517 at 0.031 s/124 KB.
-- Go replaces fmt with portable os.File reads/writes,4096-byte input/output arrays, a 20-digit scratch array and `int64` arithmetic. Selected Accepted#11328310 is 0.031 s/824 KB versus teaching#11290244 at 0.046 s/1076 KB. The output loop completes the buffered write.
-
-Each time/memory pair belongs to its own unchanged Accepted source. No new verdict or historical best measurement is transferred to another file.
+- Python uses cooking_time(n, k), with integer ceiling (2*n+k-1)//k. It reads raw input with open(0), writes the encoded answer through os.write, then calls os._exit(0). Output is already written; buffered print is not used.
+- Java uses minutes(n, k)=max(2,(2*n+k-1)/k), a 256-byte refill array, a 128-byte output array and 20-byte decimal scratch instead of Scanner/general formatting. The answer needs at most five bytes including newline.
+- C++ replaces scanf/printf conversion with getchar/putchar parsing and a 20-digit scratch array, computing the same ceiling with signed 64-bit intermediates.
+- Go replaces fmt with portable os.File reads/writes, fixed 4096-byte input/output arrays, a 20-digit scratch array and `int64` arithmetic. The write loop completes the buffered output.
 
 ## Language notes
-
-Use the shared [rating criteria](../../RATING_CRITERIA.md), with no separate first-place requirement. Compare only time below 1024 KB, and both metrics otherwise; ordinary top 10 or top 15% and the prescribed sparse exact-compiler reference/tick rule apply. Current row markers remain unchanged.
-
-**Historical measurements.** In the cached snapshot, compact Python has time 22/591 and memory 583/591, but 736 KB excludes memory: it passes by time. Compact Java has time 53/779 and memory 1/779;400 KB again means time only, and 53 is within the top 15%. Neither requires an asterisk for failing to rank first. Compact C++ is time 1/494 below 1024 KB, compact Go time 6/12 below 1024 KB. Rust has one retained simple source: with two exact Rust 1.75 rivals the second reference#11189088 at 0.031 s gives the one-tick allowance 0.046 s; our 0.031 s/228 KB passes time alone. No duplicate Rust optimized file is needed. Slower teaching versions in the other languages remain for clarity.
 
 Both Python sources read the complete input, even though only two values matter. Rust stores a String plus parsed values; teaching Java uses Scanner. Compact C++/Go/Java use fixed parsing/output storage. Local correctness tests, including intercepted Python exit tests, are not judge-time evidence.
 

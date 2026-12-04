@@ -6,12 +6,6 @@ Problema original de Magaz Asanov, del XII Concurso Individual Abierto de la Uni
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted Java actual con fuente cotejada.** `1820_math_optimized.java` — #11335424: 0.109 s / 432 KB. Los bytes verificados incluyen el comentario aclarado. Se conservan el código ejecutable y las bases legibles.
-
-**Accepted actuales con fuentes cotejadas.** `1820_math.cpp` — #11335141, 0.015 s / 112 KB; `1820_math.go` — #11335151, 0.031 s / 1056 KB; `1820_math.java` — #11335155, 0.140 s / 1592 KB; `1820_math.py` — #11335162, 0.078 s / 400 KB; `1820_math.rs` — #11335176, 0.046 s / 224 KB. Cada recibo coincide con los bytes actuales. Las tablas usan tiempo y memoria de una misma entrega. Las comparaciones históricas inferiores describen sus fuentes anteriores; se conservan las bases legibles.
-
-**Comprobación actual de ranking con tablas guardadas.** Las cinco familias disponibles tienen cobertura admitida con fuentes verificadas: C++, Go, Java, Python y Rust. Bajo 1024 KB se omite memoria; desde 1024 KB se comparan tiempo y memoria. Las bases significativas se conservan aunque otra implementación cubra el rendimiento. Las comparaciones históricas describen sus fuentes y métricas pareadas.
-
 ## Tarea
 
 Hay que freír ambos lados de n filetes, un minuto por lado, en una
@@ -63,20 +57,14 @@ Precauciones: n=2, k=3 pondría frente 1 y dorso 1 en el primer grupo combinado,
 
 ## Soluciones optimizadas
 
-Todos conservan la misma cota matemática; las versiones optimizadas cambian lectura, salida o cierre del intérprete. Se conservan las bases.
+Todas usan la misma cota: respuesta 2 si n<=k; en otro caso ceil(2*n/k). Las optimizaciones cambian análisis, salida o finalización.
 
-**Mediciones históricas.** - Python usa cooking_time(n, k):2 si n≤k, en otro caso(2n+k−1)//k. Lee bytes con open(0), hace una escritura os.write y después os._exit(0); la escritura ya ocurrió y no usa print con búfer. CPython 3.12 Accepted 11327556:0.078 s/736 KB, básico 11290246:0.093 s/348 KB. Un solo tic no demuestra aceleración reproducible; la memoria aumenta.
-- Java usa minutes(n, k)=max(2,(2n+k−1)/k), arreglo de entrada 256 bytes, salida 128 ytemporal decimal 20, en vez de Scanner/formato general. Respuesta más salto de línea: máximo cinco bytes. Accepted 11327469:0.109 s/400 KB, básico 11290247:0.140 s/1608 KB.
-- C++ sustituye scanf/printf por conversiones getchar/putchar y un temporal de 20dígitos; calcula el mismo techo con enteros de 64 bits con signo. Accepted 11325061:0.015 s/72 KB frente al básico 11303517:0.031 s/124 KB.
-- Go sustituye fmt por os.File portable, arreglos de 4096 bytes para entrada/salida, temporal de 20dígitos e `int64`. Accepted 11328310:0.031 s/824 KB frente al básico 11290244:0.046 s/1076 KB. El bucle de escritura vacía el búfer completo.
-
-Cada par tiempo/memoria sigue ligado a su fuente Accepted intacto; no se trasladan veredictos nuevos ni mínimos históricos a otro archivo.
+- Python usa cooking_time(n, k) y el techo entero (2*n+k-1)//k. Lee bytes con open(0), escribe la respuesta codificada con os.write y después llama a os._exit(0). La salida ya está escrita; no usa print con búfer.
+- Java usa minutes(n, k)=max(2,(2*n+k-1)/k), un arreglo de entrada de 256 bytes, salida de 128 y temporal decimal de 20, en vez de Scanner y formato general. Respuesta y salto ocupan como máximo cinco bytes.
+- C++ sustituye conversiones scanf/printf por análisis y salida getchar/putchar y un temporal de 20 dígitos, calculando el mismo techo con enteros de 64 bits con signo.
+- Go sustituye fmt por lecturas/escrituras os.File portables, arreglos fijos de entrada/salida de 4096 bytes, un temporal de 20 dígitos y aritmética `int64`. El bucle de escritura completa toda la salida almacenada.
 
 ## Notas por lenguaje
-
-Se aplican los [criterios de clasificación](../../RATING_CRITERIA.md) comunes, sin una meta separada de primer puesto. Bajo 1024 KB solo cuenta el tiempo; en otro caso ambas métricas. Rigen los diez primeros o 15%superior y la regla de referencia/tic para pocas entradas del compilador exacto. Los marcadores no cambian.
-
-**Mediciones históricas.** En caché, Python compacto tiene tiempo 22/591y memoria 583/591;736 KB excluyen memoria y pasa por tiempo. Java compacto tiene tiempo 53/779y memoria 1/779;400 KB también excluyen memoria y 53está en el 15%superior. No necesitan asterisco por no ser primeros. C++ compacto tiene tiempo 1/494 yGo compacto 6/12, ambos bajo 1024 KB. Rust conserva un único básico: dos rivales exactosRust 1.75 dan segunda referencia 11189088 de 0.031 s, con límite de un tic 0.046 s; nuestros 0.031 s/228 KB pasan por tiempo. No hace falta duplicarlo con optimized. Las bases más lentas de otros lenguajes se conservan por claridad.
 
 Ambos Python leen toda la entrada aunque solo hay dos valores; Rust conserva String y valores analizados. Java básico usa Scanner; C++/Go/Java compactos usan búferes fijos. Las pruebas locales, incluso con la salida inmediata Python interceptada, no miden tiempo del juez.
 
