@@ -60,7 +60,7 @@ Earlier performance discussions describe historical runs and snapshots, not a se
 
 **Rust.** The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
 
-The optimized Java version keeps the one-pass three-value window. Its digit loop uses a local cursor through a 4 KB refill buffer, replacing a helper call/shared-field updates per byte. It formats the positive sum and index directly into a 16-byte array and writes once. At most seven sum digits, three index digits and two separators are needed. Time is O(I+n), auxiliary space O(B).
+The optimized Java version keeps the one-pass three-value window. Its digit loop uses a local cursor through a 4 KB refill buffer, replacing a helper call/shared-field updates per byte. It formats the positive sum and index directly into a 16-byte array and writes once. At most seven sum digits, three index digits and two separators are needed. Time is O(L+n), auxiliary space O(1).
 
 ## Language notes
 
