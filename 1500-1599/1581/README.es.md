@@ -60,13 +60,13 @@ Todas las implementaciones didácticas almacenan O(N) números. C++ imprime dire
 
 ## Soluciones optimizadas
 
-Java y Rust procesan rachas en flujo sin guardar la secuencia. Java analiza a mano un búfer de 1024 bytes y acumula StringBuilder; Rust lee bytes de entrada bloqueada y escribe con BufWriter. Java Accepted #11303624: 0.093 s / 436 KB frente a #11287900 con 0.125 s / 2404 KB. Rust #11303625: 0.031 s / 208 KB frente a #11303373 con 0.015 s / 308 KB: ahorra 100 KB, pero tarda un tick mostrado más. Se conservan fuentes distintas con sus propios pares; los datos no muestran igual tiempo.
+Java y Rust procesan las rachas de entrada en flujo en vez de guardar la secuencia. Java analiza mediante un búfer de 1024 bytes y acumula la respuesta formateada en StringBuilder; Rust analiza los bytes de la entrada bloqueada y escribe con BufWriter. Las implementaciones básicas legibles se conservan.
 
 ## Notas por lenguaje
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-C++, Go, Python y Rust sencillos ya dan cobertura vigente; Java usa su fuente de flujo distinta. Go especializa entrada entera y salida de cadenas, conservando colecciones de números/respuesta. Su par exacto #11328906 sigue en 0.015 s / 1044 KB frente al sencillo #11287898 con 0.031 s / 1268 KB. Ambos Rust usan menos de 1024 KB y cumplen el criterio temporal; menos memoria por sí sola no implica cálculos más rápidos.
+C++, Go, Python y Rust sencillos ya cubren los requisitos; Java usa su variante separada en flujo. Go optimizado especializa la lectura de enteros y la salida de cadenas, pero conserva las colecciones habituales de números y salida. Ambas versiones Rust cumplen el criterio temporal aplicable; la memoria por sí sola no prueba un cálculo más rápido.
 
 ## Soluciones
 

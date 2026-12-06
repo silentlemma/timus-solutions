@@ -58,13 +58,13 @@ All teaching files retain O(N) numbers. C++ prints directly; Go/Java/Python/Rust
 
 ## Optimized solutions
 
-Java and Rust stream runs instead of storing the sequence. Java uses hand parsing with a 1024-byte input buffer and an accumulated StringBuilder; Rust parses locked input bytes and writes through BufWriter. Java Accepted #11303624 is 0.093 s / 436 KB versus #11287900 at 0.125 s / 2404 KB. Rust #11303625 is 0.031 s / 208 KB versus #11303373 at 0.015 s / 308 KB: 100 KB less memory, but one displayed timer tick slower. Keep both distinct files and their own measurement pairs; this is not equal-time evidence.
+Java and Rust stream input runs instead of storing the sequence. Java parses through a 1024-byte input buffer and accumulates the formatted answer in a StringBuilder; Rust parses locked input bytes and writes through BufWriter. The retained readable implementations remain available.
 
 ## Language notes
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-The simple C++, Go, Python and Rust files already supply current qualifying coverage; Java uses its distinct streaming source. Go parsing specializes integer input and string output but retains the ordinary numbers/output collections. Its exact #11328906 pair remains 0.015 s / 1044 KB against simple Go #11287898 at 0.031 s / 1268 KB. Both retained Rust versions use less than 1024 KB and meet the time criterion; smaller memory alone does not mean faster computation.
+The simple C++, Go, Python and Rust implementations already supply qualifying coverage; Java uses its separate streaming version. Optimized Go specializes integer parsing and string output but retains the ordinary number and output collections. Both Rust versions meet their applicable time criterion; memory alone is not evidence of faster computation.
 
 ## Solutions
 
