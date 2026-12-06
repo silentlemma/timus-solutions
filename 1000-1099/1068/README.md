@@ -6,8 +6,6 @@ Original problem from the trial round of the ACM ICPC Northeastern European Regi
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1068_math_optimized.java` — #11335544, 0.093 s / 380 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 An integer `N` with `|N| ≤ 10000` is given. Print the sum of all integers
@@ -65,29 +63,13 @@ The answers were checked against adding the numbers one by one.
 
 ## Optimized solutions
 
-`1068_math_optimized.java`. Keep the inclusive arithmetic-progression sum (1+N)*(abs(N-1)+1)/2, including zero and negative N. For |N|<=10000 the intermediate product fits int. The decimal parser replaces the teaching version's Scanner.nextInt() and refills a 256-byte input buffer. A 128-byte output buffer and reusable digit array replace general decimal formatting. Constant arithmetic work and auxiliary storage; the readable base remains.
+**Java.** Keep the inclusive arithmetic-progression sum (1+N)*(abs(N-1)+1)/2, including zero and negative N. For |N|<=10000 the intermediate product fits int. The decimal parser replaces the teaching version's Scanner.nextInt() and refills a 256-byte input buffer. A 128-byte output buffer and reusable digit array replace general decimal formatting. Constant arithmetic work and auxiliary storage; the readable base remains.
 
-**Historical measurements before the comment-only resubmission.** Exact-source Java 1.8 Accepted #11327461: 0.062 s / 364 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/1616, memory 20/1616. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The cached audit confirms time-only admission, matching the unstarred Java row; no separate first-place target applies. The previously documented optimized run #11303705 was 0.125 s / 368 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+**Go.** Keep the inclusive arithmetic progression from 1 to N: (abs(N−1)+1)(N+1)/2 in int64 handles positive, zero and negative N without a loop. Use bounded 256-byte input and 64-byte output buffers with Go 1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. The formatted scanning and printing of the fmt-based teaching version are replaced with raw syscalls and fixed byte buffers. Linux tests and Windows cross-builds check functionality and build compatibility. Preserve the readable teaching source.
 
-**Historical measurements before the comment-only resubmission.** - `1068_math_optimized.java`: 0.062 s / 364 KB; retained teaching base `1068_math.java`: 0.109 s / 1568 KB.
-
-`1068_math_optimized.go`. Keep the inclusive arithmetic progression from 1 to N: (abs(N−1)+1)(N+1)/2 in int64 handles positive, zero and negative N without a loop. Use bounded 256-byte input and 64-byte output buffers with Go 1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. This removes fmt/bufio/os.File initialization overhead. Linux tests and Windows cross-builds establish functional/build checks; the paired memory figures below come from our own exact Windows judge Accepted. Preserve the readable teaching source.
-
-Compared with `1068_math.go`: time 0.031 s → 0.015 s; memory 1072 KB → 260 KB.
-
-`1068_math_optimized.py`. Keep the arithmetic-progression formula (1+N)*(abs(N-1)+1)//2, which also covers zero and negative N. Read the bounded integer from raw bytes instead of input(), and avoid the wrapper call. Time and arithmetic storage remain O(1) under |N|<=10000. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1068_math.py`: time 0.078 s → 0.109 s; memory 448 KB → 196 KB.
+**Python.** Keep the arithmetic-progression formula (1+N)*(abs(N-1)+1)//2, which also covers zero and negative N. Read the bounded integer from raw bytes instead of input(), and avoid the wrapper call. Time and arithmetic storage remain O(1) under |N|<=10000. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
 ## Language notes
-
-The 18 November 2026 entries below are historical comparison notes.
-For current comparisons, exclude rival times below 0.015 s before choosing
-the cohort. Our own smaller recorded times are floored to 0.015 s only
-for comparison; they are not discarded as rival rows. Accepted table
-measurements remain raw paired values.
-
-`1068_math_optimized.py`: time place 644/739, memory place 1/739 in this comparable sample.
 
 Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md),
 with no separate first-place language target or 30% improvement gate.
