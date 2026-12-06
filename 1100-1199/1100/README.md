@@ -85,15 +85,7 @@ teams and against a library stable sort for larger tables.
 
 ## Optimized solutions
 
-The optimized solutions (C++, Java, Rust) read and write the numbers by
-hand through 8 KB buffers instead of `scanf` and `printf`, `StreamTokenizer`
-and `PrintWriter`, or `parse` and `writeln!`. These changes use explicit
-byte operations and bounded buffers for parsing and formatting. Whole-program
-timings do not identify a dominant phase. The sort is
-the same counting sort; Java stores the scores as bytes, since they are at
-most 100. C++: 0.031 s instead of 0.265 s, with about the same memory
-(1388 KB against 1404 KB); Java: 0.109 s instead of 0.218 s and 1736 KB
-instead of 6844 KB; Rust: 0.046 s / 1688 KB instead of 0.062 s / 6528 KB.
+The optimized C++, Java and Rust implementations parse and format numbers directly through fixed 8 KB buffers, replacing scanf/printf, StreamTokenizer/PrintWriter or String parsing and writeln!. This bounds I/O storage without attributing whole-program timing to any single phase. The counting sort and stable order are unchanged. Java stores scores as bytes because they are at most 100; the team arrays and buckets remain separate from the bounded I/O buffers.
 
 ## Language notes
 
@@ -121,4 +113,4 @@ instead of 6844 KB; Rust: 0.046 s / 1688 KB instead of 0.062 s / 6528 KB.
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1100_sorting_optimized.cpp](1100_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N) | AC | 0.031 s | 1388 KB | 11303548 |
 | [1100_sorting_optimized.java](1100_sorting_optimized.java) | Java 1.8 | sorting | O(N) | AC | 0.109 s | 1736 KB | 11303549 |
-| [1100_sorting_optimized.rs](1100_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N) | AC | 0.046 s | 1688 KB | 11303550 |
+| [1100_sorting_optimized.rs](1100_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N) | AC | 0.046 s | 1716 KB | 11337911 |

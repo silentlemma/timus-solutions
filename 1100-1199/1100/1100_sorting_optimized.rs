@@ -4,8 +4,8 @@ const MOST: usize = 100;
 const BUFFER_SIZE: usize = 8192;
 const DECIMAL_DIGITS: usize = 10;
 
-// numbers are read and written by hand through 8 KB buffers: with 150 000
-// lines this is much faster than parsing a String and writeln!
+// Read and write decimal numbers through fixed 8 KB buffers,
+// avoiding complete input and output strings.
 struct Input<R> {
     reader: R,
     buffer: [u8; BUFFER_SIZE],

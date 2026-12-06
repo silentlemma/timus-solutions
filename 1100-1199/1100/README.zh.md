@@ -75,11 +75,7 @@
 
 ## 优化解法
 
-优化解法（C++、Java、Rust）通过 8 KB 的缓冲区手工读写数字，而不用 `scanf` 和
-`printf`、`StreamTokenizer` 和 `PrintWriter`，或 `parse` 和 `writeln!`。这些修改以显式字节操作和有界缓冲处理解析与格式化；完整程序的计时不能确定哪个阶段占主导。排序仍是同样的计数排序；
-Java 把解题数存成字节，因为它不超过 100。C++：0.031 s，而不是 0.265 s，
-内存几乎不变（1388 KB 对 1404 KB）。Java：0.109 s，而不是 0.218 s；
-1736 KB，而不是 6844 KB。Rust：0.046 s / 1688 KB，而不是 0.062 s / 6528 KB。
+C++、Java 和 Rust 优化版通过固定 8 KB 缓冲直接解析和格式化数字，替代 scanf/printf、StreamTokenizer/PrintWriter 或 String 解析及 writeln!。这限制了输入输出存储，不把整个程序的运行时间归因于某个单独阶段。计数排序与稳定顺序不变。Java 将不超过 100 的成绩存为字节；队伍数组和桶的存储与有界输入输出缓冲分开计算。
 
 ## 各语言说明
 
@@ -105,4 +101,4 @@ Java 把解题数存成字节，因为它不超过 100。C++：0.031 s，而不�
 |----|----|----|-----|------|----|----|------|
 | [1100_sorting_optimized.cpp](1100_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N) | AC | 0.031 s | 1388 KB | 11303548 |
 | [1100_sorting_optimized.java](1100_sorting_optimized.java) | Java 1.8 | sorting | O(N) | AC | 0.109 s | 1736 KB | 11303549 |
-| [1100_sorting_optimized.rs](1100_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N) | AC | 0.046 s | 1688 KB | 11303550 |
+| [1100_sorting_optimized.rs](1100_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N) | AC | 0.046 s | 1716 KB | 11337911 |

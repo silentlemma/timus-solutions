@@ -89,15 +89,7 @@ mayores.
 
 ## Soluciones optimizadas
 
-Las soluciones optimizadas (C++, Java, Rust) leen y escriben los números a
-mano a través de búferes de 8 KB en lugar de `scanf` y `printf`,
-`StreamTokenizer` y `PrintWriter`, o `parse` y `writeln!`. Se usan
-operaciones explícitas de bytes y búferes acotados para analizar y dar formato;
-los tiempos totales no identifican una fase dominante.
-La ordenación es el mismo conteo; Java guarda los problemas resueltos como
-bytes, ya que son a lo sumo 100. C++: 0.031 s en lugar de 0.265 s, con
-casi la misma memoria (1388 KB frente a 1404 KB); Java: 0.109 s en lugar
-de 0.218 s y 1736 KB en lugar de 6844 KB; Rust: 0.046 s / 1688 KB en lugar de 0.062 s / 6528 KB.
+C++, Java y Rust optimizados analizan y formatean números directamente mediante búferes fijos de 8 KB, sustituyendo scanf/printf, StreamTokenizer/PrintWriter o el análisis de String y writeln!. Esto limita el almacenamiento de entrada/salida sin atribuir el tiempo total a una sola fase. El conteo y el orden estable no cambian. Java guarda las puntuaciones como bytes porque no superan 100; los arreglos de equipos y cubetas se contabilizan aparte de los búferes de E/S acotados.
 
 ## Notas por lenguaje
 
@@ -126,4 +118,4 @@ de 0.218 s y 1736 KB en lugar de 6844 KB; Rust: 0.046 s / 1688 KB en lugar de 0.
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1100_sorting_optimized.cpp](1100_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N) | AC | 0.031 s | 1388 KB | 11303548 |
 | [1100_sorting_optimized.java](1100_sorting_optimized.java) | Java 1.8 | sorting | O(N) | AC | 0.109 s | 1736 KB | 11303549 |
-| [1100_sorting_optimized.rs](1100_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N) | AC | 0.046 s | 1688 KB | 11303550 |
+| [1100_sorting_optimized.rs](1100_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N) | AC | 0.046 s | 1716 KB | 11337911 |
