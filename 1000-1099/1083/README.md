@@ -6,8 +6,6 @@ Original problem by Oleg Kats, from the Third Team Programming Contest for Schoo
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 With `k` exclamation marks, `n!…!` is the product `n(n − k)(n − 2k)…`
@@ -68,34 +66,21 @@ both endings.
 
 ## Optimized solutions
 
-The optimized C++ solution reads `n` with `scanf` and then counts the `!`
-characters one by one with `getchar` up to the end of the input, instead
-of reading the marks as a string with `iostream`: 128 KB instead of
-396 KB, with the same time.
+Optimized C++ reads n with scanf and counts exclamation marks one by one with getchar until EOF instead of storing a token string. The descending multifactorial product is unchanged.
 
-The optimized Java solution reads the input in 1 KB blocks, parses `n`
-by hand and counts the exclamation marks byte by byte instead of using
-`Scanner`: 0.093 s instead of 0.125 s and 360 KB instead of 1544 KB.
+Optimized Java reads 1 KB blocks, parses n manually and counts the exclamation marks byte by byte instead of using Scanner. It multiplies the same descending positive factors.
 
 
-`1083_math_parsing_optimized.go`. Read the number and factorial marks with a compact streaming state machine. Keep the descending multifactorial product, format its bounded answer in a stack buffer, complete all output writes and then exit. No input token string or generic numeric formatter is needed.
+optimized Go implementation. Read the number and factorial marks with a compact streaming state machine. Keep the descending multifactorial product, format its bounded answer in a stack buffer, complete all output writes and then exit. No input token string or generic numeric formatter is needed.
 
 This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
-
-Accepted #11329519 (Go 1.14 x64): **0.015 s / 280 KB**.
-
-The current 1083_math_parsing_optimized.go revision only names the
-unchanged 256-byte input and 24-byte output capacities. Accepted
-#11329519 (0.015 s / 280 KB) belongs to the preceding revision. This
-constant-only revision awaits its own exact-source Accepted. The
-multifactorial algorithm, meaningful simple sources and comments remain.
 
 ## Language notes
 
 - The simple C++, Go, Java and Rust solutions read the marks as one token
   and take its length; Python counts the `!` characters after the space.
 
-Parse the starting number and the exclamation marks as bytes, then multiply the factors in a descending range. Accepted submission 11302102 took 0.078 s and used 328 KB. The simple version took 0.093 s and used 340 KB.
+The Python alternative parses the starting number and exclamation marks as bytes, then multiplies the positive factors of a descending range. The readable version remains.
 
 ## Solutions
 

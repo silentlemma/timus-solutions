@@ -6,8 +6,6 @@ Problema original de Oleg Kats, de la Tercera Competición por Equipos de Progra
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
-
 ## Tarea
 
 Con `k` signos de exclamación, `n!…!` es el producto `n(n − k)(n − 2k)…`
@@ -70,28 +68,14 @@ con sus dos finales.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ lee `n` con `scanf` y después cuenta los
-caracteres `!` uno a uno con `getchar` hasta el final de la entrada, en
-lugar de leer los signos como una cadena con `iostream`: 128 KB en lugar
-de 396 KB, con el mismo tiempo.
+C++ optimizado lee n con scanf y cuenta signos uno a uno mediante getchar hasta EOF, sin guardar una cadena de marcas. El producto multifactorial descendente no cambia.
 
-La solución optimizada en Java lee la entrada en bloques de 1 KB,
-analiza `n` a mano y cuenta los signos de exclamación byte a byte en
-lugar de usar `Scanner`: 0.093 s en lugar de 0.125 s y 360 KB en lugar
-de 1544 KB.
+Java optimizado lee bloques de 1 KB, analiza n a mano y cuenta los signos byte a byte en lugar de Scanner. Multiplica los mismos factores positivos descendentes.
 
 
-`1083_math_parsing_optimized.go`. Se leen el número y las marcas con un autómata compacto en flujo. Se conserva el producto descendente y se convierte el resultado acotado en un búfer de pila. Se completan las escrituras antes de terminar, sin cadenas de tokens ni formato numérico general.
+versión optimizada en Go. Se leen el número y las marcas con un autómata compacto en flujo. Se conserva el producto descendente y se convierte el resultado acotado en un búfer de pila. Se completan las escrituras antes de terminar, sin cadenas de tokens ni formato numérico general.
 
 Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
-
-Accepted #11329519 (Go 1.14 x64): **0.015 s / 280 KB**.
-
-La revisión actual de 1083_math_parsing_optimized.go solo nombra las
-capacidades intactas de entrada 256 bytes y salida 24 bytes. Accepted
-#11329519 (0.015 s / 280 KB) corresponde a la revisión anterior; esta
-revisión de constantes espera su propio Accepted del fuente exacto.
-Se conservan multifactorial, bases significativas y comentarios.
 
 ## Notas por lenguaje
 
@@ -99,7 +83,7 @@ Se conservan multifactorial, bases significativas y comentarios.
   solo token y toman su longitud; Python cuenta los caracteres `!` tras el
   espacio.
 
-Leer el número inicial y los signos de exclamación como bytes y multiplicar los factores del rango descendente. El envío aceptado 11302102 tardó 0.078 s y usó 328 KB. La versión sencilla tardó 0.093 s y usó 340 KB.
+La alternativa Python analiza el número inicial y las marcas como bytes y multiplica los factores positivos de un range descendente. Se conserva la base legible.
 
 ## Soluciones
 
