@@ -6,10 +6,6 @@ Original problem by Den Raskovalov, from the Yekaterinburg quarterfinal of the 3
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1510_parsing_optimized.go` — #11335806, 0.031 s / 796 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 There are N banknotes (1 ≤ N ≤ 500000) with values from 0 to 10⁹, and
@@ -27,7 +23,7 @@ The value of the majority.
 
 ## Checking
 
-Repository tests compare the complete output text, ignoring only trailing whitespace. Preserve meaningful spaces, line breaks, case and punctuation. Print the guaranteed majority value as one integer line.
+The exact-text runner normalizes CRLF and CR to LF, strips trailing whitespace from each whole output and compares the remainder. Print the guaranteed majority as one integer line; leading/internal whitespace and numeric spelling remain significant.
 
 ## Examples
 
@@ -72,32 +68,19 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized solutions (C++, Java) parse the up to 500 000 numbers by
-hand from 16 KB blocks instead of `scanf` and `StreamTokenizer`, and
-keep the values in `int`, which holds `10⁹`. C++ takes 0.031 s instead
-of 0.437 s and 104 KB instead of 136 KB; Java 0.140 s instead of
-0.265 s, although its memory grows from 488 KB to 584 KB. The vote is
-the same.
+The C++ and Java alternatives manually parse numbers from16 KB blocks instead of scanf and StreamTokenizer. Values fit int under the10^9 bound. They retain the same streaming Boyer-Moore vote and constant numeric state.
 
-The optimized Python solution converts each of the N value lines directly with int, without splitting into tokens. Its own Accepted #11303965 measured 0.203 s / 432 KB, versus 0.375 s / 444 KB for the simple Python source #11287308. The measured memory differs by 12 KB; these are paired results from the two actual runs, not an equal-memory claim.
+The Python alternative applies int directly to each of the N value lines rather than splitting them into tokens. It preserves one-line-at-a-time processing and the same majority cancellation rule.
 
-`1510_greedy_optimized.rs`. Use Boyer–Moore cancellation while reading each value, keeping only a candidate and a balance. The guaranteed strict majority survives cancellation; no second pass or input vector is needed. Time O(N), auxiliary space O(1). Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
-
-Compared with `1510_greedy.rs`: time 0.109 s → 0.156 s; memory 232 KB → 56 KB.
-
-### Accepted source update
+optimized Rust implementation. Use Boyer–Moore cancellation while reading each value, keeping only a candidate and a balance. The guaranteed strict majority survives cancellation; no second pass or input vector is needed. Time O(N), auxiliary space O(1). Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1510_parsing_optimized.go`. Keep the exact Boyer–Moore vote and local-cursor bounded parser. Write its single result with a specialized stack decimal buffer instead of generic output dispatch. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Use an 8192-byte refillable input buffer instead of retaining the entire input. Tokens and partial/EOF reads retain their original meaning. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
-
-Accepted #11329130 (Go 1.14 x64): **0.031 s / 812 KB**. Archived comparison: `1510_greedy.go` (Go 1.14 x64) — 0.093 s / 6024 KB (#11287307).
+optimized Go implementation. Keep the exact Boyer–Moore vote and local-cursor bounded parser. Write its single result with a specialized stack decimal buffer instead of generic output dispatch. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Use an 8192-byte refillable input buffer instead of retaining the entire input. Tokens and partial/EOF reads retain their original meaning. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
 
 ## Language notes
 
 All files use the same cancellation invariant. C++ and Java replace standard token parsing with fixed 16 KB buffers; optimized Go uses an 8192-byte refillable buffer. Python and simple Rust process one input line at a time rather than retaining all N notes; their temporary storage includes the current line and its tokens. On the specified one-value-per-line format, auxiliary storage is bounded independently of N apart from unusually long whitespace. Optimized Python uses int over each entire value line, while its teaching version splits that line. Optimized Rust streams C-runtime bytes. These I/O choices change constants, not the O(N) vote.
-
-The current Go revision has exact-source Accepted #11335806 (0.031 s / 796 KB). It names the existing 24-byte decimal capacities and places the refill and partial-write explanations next to the relevant operations; numeric values and computation remain unchanged. The earlier #11329130 (0.031 s / 812 KB) is historical. Each time/memory pair belongs to its own submission; the other source files are unchanged.
 
 ## Solutions
 
