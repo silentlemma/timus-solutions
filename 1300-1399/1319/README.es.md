@@ -77,32 +77,11 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-**Fórmula** (C++, Java, Rust). No se guarda la tabla: el número de cada
-casilla se calcula a partir de su posición, y las líneas se imprimen a
-medida que se calculan. La diagonal de la casilla de la fila `r` y la
-columna `c` tiene `len = N − |c − r|` casillas. En la diagonal principal
-o por encima (`c ≥ r`), las diagonales anteriores contienen
-`1 + 2 + … + (len − 1) = len·(len − 1)/2` números, y la casilla es la
-número `r + 1` de la suya, así que contiene `len·(len − 1)/2 + r + 1`.
-Por debajo se cuenta desde el final: las diagonales posteriores y el
-resto de la propia dejan `N² − len·(len + 1)/2 + c + 1`. Java y Rust
-además leen `N` byte a byte. Java necesita 0.062 s en lugar de 0.093 s y
-508 KB en lugar de 2008 KB. Accepted pareados de C++ #11284938 y
-#11303594: `0.015 s / 244 KB` y `0.001 s / 124 KB`; bajan ambos
-valores mostrados. Rust #11284942 y #11303597 mantienen `0.001 s`,
-con memoria `364 KB → 200 KB`. Son medidas brutas guardadas; el
-criterio aplica el mínimo temporal 0.015 s, sin garantía portable de rapidez.
+**Fórmula** (C++, Java, Rust). Calcula cada celda a partir de fila r y columna c numeradas desde cero, sin guardar la matriz. Su diagonal tiene len=N-|c-r| celdas. Si c>=r, las anteriores contienen len*(len-1)/2 celdas y el desplazamiento es r: el valor es len*(len-1)/2+r+1. Si c<r, contando hacia atrás desde la última celda resulta N*N-len*(len+1)/2+c+1. Las fórmulas reproducen el recorrido didáctico de diagonales. Java y Rust también analizan N byte a byte.
 
-La fórmula también está escrita en Python e imprime cada línea en cuanto
-la calcula: 296 KB en lugar de 888 KB, aunque el tiempo sube de 0.046 s
-a 0.078 s.
+Python con fórmula también calcula cada celda directamente y escribe una fila completa cada vez. Construye las cadenas de la fila actual y su unión, sin guardar toda la matriz. Las cotas detalladas anteriores incluyen esa fila y la conversión de entrada.
 
-Con índices desde cero, un recorrido independiente inicia rayos hacia
-abajo y a la derecha desde las columnas superiores N−1..0 y luego desde
-las filas del borde izquierdo 1..N−1. El segundo paso excluye (0,0),
-ya visitada por el primero. Para todo N de 1 a 100 visita cada celda una vez y asigna
-1..N². Ambos main reales de Python se ejecutan para cada N; todas las
-salidas guardadas/generadas de cada lenguaje se contrastan con los rayos.
+Con índices desde cero, un recorrido independiente inicia rayos hacia abajo y a la derecha desde las columnas superiores N−1..0 y luego desde las filas del borde izquierdo 1..N−1. El segundo paso excluye (0,0), ya visitada por el primero. Para todo N de 1 a 100 visita cada celda una vez y asigna 1..N². Ambos puntos de entrada reales de Python se ejecutaron para cada N y sus matrices completas se compararon con este oráculo de rayos. También se comprobaron las doce matrices esperadas guardadas. Todas las implementaciones pasan además las pruebas del manifiesto, incluidos dos casos generados con semillas fijas y referencia C++.
 
 ## Notas por lenguaje
 
@@ -130,4 +109,4 @@ salidas guardadas/generadas de cada lenguaje se contrastan con los rayos.
 | [1319_math.py](1319_math.py) \* | Python 3.12 x64 | math | O(N^2) | AC | 0.078 s | 296 KB | 11303740 |
 | [1319_math.rs](1319_math.rs) | Rust 1.75 x64 | math | O(N^2) | AC | 0.001 s | 200 KB | 11303597 |
 
-\* En la instantánea guardada Python con fórmula ocupa 31/118 en tiempo, fuera del top-10/top-15%; con menos de 1024 KB no se compara memoria. Python sencillo ocupa 1/118 temporal y ya cumple, conservando su fuente didáctico sin duplicarlo.
+\* Accepted; Python con fórmula aún no cumple el objetivo de rendimiento compartido. La base Python legible ya proporciona cobertura válida y se conserva sin duplicados.
