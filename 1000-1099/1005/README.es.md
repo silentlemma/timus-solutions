@@ -6,8 +6,6 @@ Problema original del Campeonato de la Universidad Estatal de los Urales 1997.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1005_meet_in_middle.go` — #11335754, 0.031 s / 916 KB; `1005_meet_in_middle.java` — #11335755, 0.125 s / 464 KB; `1005_meet_in_middle.py` — #11335758, 0.093 s / 584 KB; `1005_meet_in_middle.rs` — #11335756, 0.062 s / 232 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Dados `n` enteros positivos `w1, ..., wn` (`1 ≤ n ≤ 20`, `1 ≤ wi ≤ 100 000`),
@@ -93,30 +91,9 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-**Todos los subconjuntos** (C++). Con `n ≤ 20` se pueden recorrer los
-`2^20` subconjuntos. En orden de código Gray cada subconjunto difiere del
-anterior en un solo peso, así que la suma se actualiza en `O(1)`; el último
-peso puede quedarse en el segundo grupo, lo que reduce el trabajo a la
-mitad. Tiempo `O(2^(n-1))` y ninguna tabla, así que necesita mucha menos
-memoria que la DP: 200 KB en lugar de 1124 KB, con el mismo tiempo.
+Todos los subconjuntos (C++): con n<=20, el orden Gray cambia un solo peso y actualiza la suma en O(1). Por simetría de complementos se fija el último peso en la otra pila, reduciendo a la mitad la enumeración. Tiempo O(2^(n-1)), espacio O(n) para pesos, sin tabla de sumas.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** **Encuentro en el medio** (Go, Java, Rust). Se dividen los pesos en dos
-mitades de a lo sumo 10 y se listan, ordenadas, las sumas de todos los
-subconjuntos de cada mitad, a lo sumo 1024. Un montón es un subconjunto de
-una mitad más un subconjunto de la otra, así que se recorren las sumas de la
-mitad izquierda hacia arriba y las de la derecha hacia abajo. Si la suma
-está por debajo de `total / 2`, se descarta la suma izquierda actual:
-las sumas derechas restantes, menores, no pueden mejorar ese par. Por
-encima de la mitad se descarta la suma derecha por simetría. Un paso
-puede sobrepasar la mitad; el argumento acota los pares descartados,
-no exige que cada paso mejore la distancia. El recorrido termina antes cuando la diferencia
-llega a `total mod 2`, que ninguna división puede mejorar. Tiempo
-`O(n·2^(n/2))` y unos pocos kilobytes de memoria en lugar de una tabla de
-`total / 2` entradas. Go y Java además analizan la entrada a mano desde un
-búfer pequeño. Go registra 0.046 s frente a 0.062 s y 920 KB frente a
-2000 KB. La diferencia temporal es aproximadamente un tick del juez y no
-demuestra una aceleración estable. Java mantiene 0.109 s y Rust 0.031 s;
-su memoria baja de 1388 KB a 472 KB y de 1144 KB a 244 KB, respectivamente.
+Encuentro a mitad (Go, Java, Rust): divide pesos en mitades de hasta10 y ordena hasta1024 sumas por mitad. Recorre una lista hacia arriba y otra hacia abajo. Bajo la mitad total descarta la suma izquierda: valores derechos menores no mejoran esa pareja. Encima, descarta simétricamente la derecha. La prueba acota parejas descartadas, no exige mejora monótona de diferencias sucesivas. Para en total mod2, cota inferior absoluta. Ordenación y barrido usan tiempo usual O(n*2^(n/2)) y espacio O(2^(n/2)). Go y Java analizan búferes directamente; abajo figura la cota general conservadora de ordenación Java.
 
 Para listas de tamaño K = 2^ceil(n/2), el análisis habitual basado en ordenar da O(K log K) tiempo y O(K) memoria. Java 8 Arrays.sort(int[]) usa quicksort de dos pivotes para enteros primitivos: O(K log K) describe su rendimiento habitual, mientras que O(K²) es una cota superior general conservadora. No se afirma que estas listas estructuradas de sumas alcancen el caso cuadrático.
 
@@ -127,7 +104,7 @@ Para listas de tamaño K = 2^ceil(n/2), el análisis habitual basado en ordenar 
 - **Python**: el bitset sobre un entero grande; un doble bucle simple sobre
   pesos y sumas sería demasiado lento.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Ordenar las sumas de subconjuntos de ambas mitades y recorrerlas en sentidos opuestos para encontrar la división más equilibrada. El envío aceptado 11302225 tardó 0.109 s y usó 608 KB. La versión sencilla tardó 0.093 s y usó 920 KB. El tiempo registrado es mayor que el de la versión sencilla.
+La implementación Python separada de encuentro a mitad también ordena ambas listas y las recorre en sentidos opuestos. Su aritmética y almacenamiento difieren del bitset entero legible; se conservan ambas.
 
 ## Soluciones
 

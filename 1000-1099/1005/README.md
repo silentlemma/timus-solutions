@@ -6,8 +6,6 @@ Original problem from the Ural State University Championship 1997.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1005_meet_in_middle.go` — #11335754, 0.031 s / 916 KB; `1005_meet_in_middle.java` — #11335755, 0.125 s / 464 KB; `1005_meet_in_middle.py` — #11335758, 0.093 s / 584 KB; `1005_meet_in_middle.rs` — #11335756, 0.062 s / 232 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 Given `n` positive integers `w1, ..., wn` (`1 ≤ n ≤ 20`,
@@ -92,28 +90,9 @@ Pitfalls:
 
 ## Optimized solutions
 
-**All subsets** (C++). With `n ≤ 20` all `2^20` subsets can be listed. In
-Gray code order every next subset differs from the previous one in one
-weight, so the sum is updated in `O(1)`; the last weight can stay in the
-second group, which halves the work. `O(2^(n-1))` time and no table at
-all, so it needs much less memory than the DP: 200 KB instead of
-1124 KB, with the same time.
+All subsets (C++): with n<=20, enumerate subsets in Gray-code order so each next subset changes one weight and its sum updates in O(1). Keep the last weight in the other pile by complement symmetry, halving the enumeration. Time O(2^(n-1)); auxiliary storage O(n) for weights, without a subset-sum table.
 
-**Historical measurements before the comment-only resubmission.** **Meet in the middle** (Go, Java, Rust). Split the weights into two halves
-of at most 10 and list the subset sums of each half, at most 1024, sorted.
-A pile is a subset of one half plus a subset of the other, so walk the sums
-of the left half upwards and those of the right half downwards. Below
-`total / 2`, discard the current left sum: smaller remaining right sums
-cannot improve that pair. Above half, discard the current right sum by
-the symmetric argument. A move may overshoot half; the discarded pairs,
-not each successive distance, are what this argument bounds. The walk stops early when the
-difference reaches `total mod 2`, which no split can beat. `O(n·2^(n/2))`
-time and a few kilobytes of memory instead of a table of `total / 2`
-entries. Go and Java also parse the input by hand from a small buffer.
-Go's recorded time is 0.046 s versus 0.062 s, and memory is 920 KB versus
-2000 KB. That time difference is about one judge tick and does not establish
-a reliable speedup. Java's displayed time stays 0.109 s and Rust's 0.031 s;
-their memory falls from 1388 KB to 472 KB and from 1144 KB to 244 KB.
+Meet in the middle (Go, Java, Rust): split weights into halves of at most ten and sort their subset sums, at most1024 per half. Walk one list upward and the other downward. Below half the total, discard the current left sum: smaller right sums cannot improve that pair. Above half, discard the current right sum by the symmetric argument. The bound concerns discarded pairs, not monotonic improvement of every successive difference. Stop at total mod2, the absolute lower bound. Sorting and scanning take O(n*2^(n/2)) usual time and O(2^(n/2)) storage. Go and Java use direct buffered parsing. The Java sorting caveat below supplies a conservative general bound.
 
 For half-list size K = 2^ceil(n/2), the usual sorting-based analysis is O(K log K) time and O(K) storage. Java 8 Arrays.sort(int[]) uses primitive dual-pivot quicksort: O(K log K) describes its usual performance, while O(K²) is a conservative general upper bound. This does not claim that the quadratic worst case is attainable by these structured subset-sum lists.
 
@@ -124,7 +103,7 @@ For half-list size K = 2^ceil(n/2), the usual sorting-based analysis is O(K log 
 - **Python**: the big-integer bitset; a plain double loop over the weights and
   sums would be far too slow.
 
-**Historical measurements before the comment-only resubmission.** Sort the subset sums of both halves and sweep them in opposite directions to find the closest split. Accepted submission 11302225 took 0.109 s and used 608 KB. The simple version took 0.093 s and used 920 KB. The recorded runtime is higher than for the simple version.
+The separate Python meet-in-the-middle implementation also sorts both half-sum lists and scans them in opposite directions. Its arithmetic and storage differ from the readable big-integer bitset; both implementations are retained.
 
 ## Solutions
 
