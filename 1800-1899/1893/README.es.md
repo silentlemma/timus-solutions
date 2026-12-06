@@ -108,9 +108,9 @@ La clasificación usa O(1) tiempo y O(1) espacio auxiliar: fila, letra y cadenas
 
 ## Soluciones optimizadas
 
-Las tres optimizaciones conservan planos y prioridad de ventana. Python lee toda entrada en bytes, analiza la fila del prefijo y compara un corte final de un byte sin decodificar. Usa salida normal del intérprete y conserva la base textual. Su Accepted #11302157 (CPython 3.12) es 0.078 s / 436 KB frente a base #11291157 a 0.109 s / 468 KB. Son observaciones emparejadas de fuentes intactos, no nuevo envío ni garantía portátil; decide la política común, sin meta separada de lenguaje.
+Las tres versiones optimizadas conservan los planos y la prioridad de ventana. Python lee toda la entrada como bytes, analiza el prefijo numérico y compara el último byte sin decodificar. Usa salida normal del intérprete. Se conserva la base textual legible; son cambios de entrada/salida sin garantía portable de rendimiento.
 
-C++ cambia iostream/string por scanf("%d%c") y puts; la letra sigue inmediatamente a las cifras según formato. Optimizada #11303647: 0.015 s / 120 KB, base #11291153: 0.031 s / 348 KB. Java acumula fila byte a byte y toma la letra siguiente, sustituyendo Scanner/string: #11303785 a 0.109 s / 380 KB frente a #11291159 a 0.156 s / 1580 KB. Cada par procede de un Accepted; reloj/carga no prueban aceleración causal permanente. Sin salida anticipada ni generador de tablas.
+C++ sustituye iostream y cadenas por scanf("%d%c") y puts. La letra sigue inmediatamente a los dígitos, como garantiza la entrada. Java reemplaza Scanner y cadenas por acumulación escalar byte a byte del número y la letra siguiente. No hay salida anticipada ni generador de tablas.
 
 Go y Rust básicos ya cubren la versión rápida y se reutilizan sin copias optimizadas idénticas. Los C++/Java/Python sencillos distintos quedan por claridad, aunque sus tiempos actuales no superen el umbral rápido.
 
@@ -118,11 +118,11 @@ Go y Rust básicos ya cubren la versión rápida y se reutilizan sin copias opti
 
 La [política común](../../RATING_CRITERIA.md) rige todas las familias: solo tiempo bajo 1024 KB estrictos, ambas métricas en otro caso. Se excluyen tiempos ajenos inferiores a 0.015 s antes del recuento; empates comparten puesto. Grupos exactos de 1–10 reemplazan ranking ordinario por referencia seleccionada y la mayor tolerancia relativa/de tick prescrita. No hay primer puesto aparte, meta propia del lenguaje ni dispensa por mejora del 30%. Son cohortes completas guardadas, no ranking recién consultado, sin corte por ID/fecha.
 
-C++ tiene 194 actuales tras excluir 57 registros sub-0.015 s. Compacta tiempo 1/195 pasa, base 141/195 falla. Ambas bajo 1024 KB: la memoria no determina admisión. Java tiene 199: compacta tiempo 26/200 cumple ceil(0.15·200)=30, y sus 380 KB implican solo tiempo. Base 0.156 s / 1580 KB queda docente, sin afirmar cobertura rápida.
+C++ y Java optimizados cumplen la política común. Su memoria está bajo el umbral de exención y solo se compara tiempo. Se conservan las bases legibles para enseñanza; esas versiones didácticas separadas no necesitan cumplir el objetivo de rapidez.
 
-Python tiene 90 familiares actuales (61 CPython 3.12, 29 PyPy 3.10): compacta 1/91 pasa, base 52/91 falla en tiempo. Ambas bajo 1024 KB; el puesto de memoria compacto 30/91 es descriptivo, no obligatorio para pasar tiempo. Go tiene cinco exactos: tercero #10183271 a 0.031 s / 1016 KB permite 0.046 s / 1168.40 KB; nuestro 0.031 s / 1104 KB compara ambas y pasa. Rust tiene dos exactos: segundo #11198684 a 0.046 s / 92 KB permite 0.062 s; nuestro 0.046 s / 228 KB pasa solo tiempo. Sin fallback ni excepción cualitativa. No se añaden estrellas a bases docentes separadas; fuentes y pares de métricas/IDs Accepted intactos.
+Python, Go y Rust tienen cobertura conforme a la política común. Las bases Go y Rust cubren ambos papeles; la base Python legible se conserva junto a la alternativa de bytes que cumple. Los grupos pequeños del mismo compilador usan la referencia definida. Go compara tiempo y memoria; Rust y Python están bajo el umbral que exime memoria.
 
-La verificación deriva la respuesta del dibujo físico de asientos/pasillos, sin copiar conjuntos de letras del programa, y cubre los 566 asientos válidos. Los extremos dan ventana incluso junto al pasillo. Turista omite I y B/E/F/J son neither. Se verifican LF/CRLF/sin salto final y todos los casos guardados con este clasificador independiente.
+Puede derivarse una clasificación independiente del dibujo de asientos y pasillos sin copiar los conjuntos de letras del código. Los asientos exteriores priorizan ventana; en turista no hay I y B/E/F/J son neither. El ejecutor por tokens comprueba casos guardados de límites con sus respuestas esperadas; no enumera todos los asientos válidos.
 
 ## Soluciones
 
