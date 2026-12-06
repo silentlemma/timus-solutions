@@ -1,12 +1,10 @@
 # 1925. El último valor para igualar una suma total
 
-[Timus 1925](https://acm.timus.ru/problem.aspx?space=1&num=1925) · difficulty 70 · math
+[Timus 1925](https://acm.timus.ru/problem.aspx?space=1&num=1925) · dificultad 70 · math
 
 Problema original de Pavel Ageev, del concurso regional por equipos de programación de los Urales de 2012.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
-
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -71,24 +69,15 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1925_math_optimized.py`. Conserva current-2+sum(displayed-entered-2). Acumula en un bucle local sin auxiliar ni generador de parejas. Decide después de todas: un saldo negativo intermedio puede recuperarse y cero es válido. Imprime el valor final o exactamente Big Bang!. O(N) tiempo/tokens con enteros acotados, estado aritmético O(1). Conserva el auxiliar didáctico.
+versión optimizada en Python. Conserva current-2+sum(displayed-entered-2). Acumula en un bucle local sin auxiliar ni generador de parejas. Decide después de todas: un saldo negativo intermedio puede recuperarse y cero es válido. Imprime el valor final o exactamente Big Bang!. O(N) tiempo/tokens con enteros acotados, estado aritmético O(1). Conserva el auxiliar didáctico.
 
-Python rápido intacto tiene Accepted verificado CPython 3.12 #11302116:0.078 s/436 KB; tiempo 2/59 en grupo actual completo guardado.436 KB estrictamente bajo 1024 KB implica SOLOtiempo y pasa; sin meta aparte ni asterisco real. Comparación base 0.093 s/504 KB conservada como pareja. Salida normal del intérprete; bucle local/auxiliar no prueba aceleración portable.
+La alternativa Python sale normalmente del intérprete. Su bucle local sustituye la función auxiliar y el generador de pares, sin garantizar mejora portable. Cubre Python conforme a la política común y conserva la función didáctica separada.
 
-- `1925_math_optimized.py`: 0.078 s / 436 KB; base didáctica conservada `1925_math.py` (Python 3.12 x 64): 0.093 s / 504 KB. Ambas medidas de la base quedan explícitas aunque una aumente.
+versión optimizada en Rust. Conserva current-2+sum(displayed-entered-2). Procesa todas las parejas antes de decidir: un saldo negativo intermedio puede recuperarse. Emite el entero final, incluido cero, o exactamente Big Bang! solo si resulta negativo. Tiempo O(N), estado aritmético constante bajo los límites. Lee y suma cada pareja directamente, eliminando vector histórico y entrada decodificada. Estado auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
-`1925_math_optimized.rs`. Conserva current-2+sum(displayed-entered-2). Procesa todas las parejas antes de decidir: un saldo negativo intermedio puede recuperarse. Emite el entero final, incluido cero, o exactamente Big Bang! solo si resulta negativo. Tiempo O(N), estado aritmético constante bajo los límites. Lee y suma cada pareja directamente, eliminando vector histórico y entrada decodificada. Estado auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
+La alternativa C++ lee pares con scanf y acumula su contribución inmediatamente en vez de guardar historial. Solo conserva estado aritmético y de entrada/salida constante.
 
-Frente a `1925_math.rs`: tiempo 0.031 s → 0.062 s; memoria 236 KB → 56 KB.
-
-La solución optimizada en C++ lee los pares con `scanf` en lugar de
-`iostream` y los suma al momento en lugar de guardar el historial:
-124 KB en lugar de 428 KB.
-
-La solución optimizada en Java lee la entrada en bloques de 1 KB y la
-analiza a mano en lugar de usar `Scanner`, y suma las lecturas a medida
-que las lee en lugar de guardarlas: 0.078 s en lugar de 0.140 s y 364 KB
-en lugar de 1796 KB.
+La alternativa Java analiza números a mano en bloques de 1 KB en lugar de Scanner y acumula cada par directamente sin guardar historial.
 
 ## Notas por lenguaje
 
@@ -96,13 +85,13 @@ La ecuación agregada fija un único x. n,k<=100 y b,g<=100 mantienen todo saldo
 
 Bases C++/Go/Java/Rust guardan n pares. Ambos Python convierten/agrupan perezosamente tokens YA MATERIALIZADOS por.read().split(), no entrada incremental. Rust base conserva String, Java Scanner tiene cota conservadora O(L). L bytes/B token numérico máximo: C++O(n), Go revisadoO(n+B), Java/Rust básicos y ambosPythonO(L+n). Rápidas C++/Java/RustO(1) buffers/estado, O(L+n) tiempo; Java 1024 bytes, Rust C-entry/getchar/putchar/dígitos 20, retorno de C main vacía flujosC, sin historial ni String de entrada/salida. Otras terminan normalmente. Auxiliares sencillos/comentarios intactos.
 
-Go sencillo ahora escanea cadenas y strconv.Atoi decimal. fmt.Fscan entero infería octal: misma entrada legal 0009 daba Big Bang! en vez de 184. Solo cambia I/O numérica, conserva historial y auxiliar. #11291551 métricas Accepted HISTÓRICO, bytes nuevos requieren Accepted. Otros ocho fuentes/pares compilador/ID/tiempo/memoria/marcas intactos. Go sin alternativa rápida: rol combinado espera prueba de nuevos bytes, sin copia.
+Go básico lee campos numéricos como cadenas y los convierte en decimal con strconv.Atoi. Así preserva entradas como 0009 sin inferencia octal de fmt.Fscan. Conserva el historial legible y la función de suma. La fuente actual exacta está Accepted y cumple, por lo que un archivo cubre ambos papeles.
 
-[Política común](../../RATING_CRITERIA.md): top diez/top 15% TODAS;1..10 rivales exactos sustituyen puestos por referencia y paso. Ajenos ESTRICTAMENTE bajo 0.015 s EXCLUIDOS antes de elegir/contar; solo propio menor se fija en 0.015. Empates comparten rango; memoria propia estrictamente bajo 1024 KB solo tiempo. Sin primera posición aparte, admisión 30%mejora ni grupo vacío automático. Instantáneas 18/20 noviembre históricas; abajo grupos completos guardados, no en vivo.
+[Política común](../../RATING_CRITERIA.md): top diez/top 15% TODAS;1..10 rivales exactos sustituyen puestos por referencia y paso. Ajenos ESTRICTAMENTE bajo 0.015 s EXCLUIDOS antes de elegir/contar; solo propio menor se fija en 0.015. Empates comparten rango; memoria propia estrictamente bajo 1024 KB solo tiempo. Sin primera posición aparte, admisión 30%mejora ni grupo vacío automático. El resumen de cumplimiento usa instantáneas de auditoría guardadas, no clasificaciones en vivo.
 
-C++ 143 actuales tras 298 exclusiones, ambos tiempos 1/144 pasan solo tiempo. Java 192, rápido 1/193 pasa solo tiempo 364 KB; didáctico 108/193 y memoria 119/193 fallan y quedan. Python 58 actuales(38 CPy 20 PyPy), rápido 2/59 solo tiempo 436 KB; base 23/59 falla tiempo y queda. Go DOS exactos 1.14: SEGUNDO #9138992,0.031 s/980 KB, límites 0.046 s/1127.00 KB; histórico 0.031 s/1088 KB pasa AMBAS, bytes nuevos esperan AC. Rust CERO actuales 1.75 recurre explícitamente a CINCOANTIGUOS 1.25(uno),1.45(uno),1.58(tres). Puestos ordinarios base 5/6 y compacto 6/6 AMBOS pasan top diez,236 KB/56 KB ignorados. Es pase numérico, no cualitativo sin rivales ni grupo exacto pequeño ni admisión por ahorro. Compacto 0.062 s/56 KB usa menos memoria pero más tiempo mostrado que base 0.031 s/236 KB; ambas parejas conservadas.
+Las cinco familias tienen cobertura rápida con fuentes exactas verificadas. C++ y Rust cumplen tanto con bases como alternativas; Java y Python usan alternativas para rapidez y conservan bases legibles. Go cubre ambos papeles y cumple ambas métricas en su pequeño grupo exacto. Rust no tiene rivales del compilador actual y recurre explícitamente a versiones Rust antiguas según las reglas. Es admisión numérica, no aprobación cualitativa ni comparación de un grupo pequeño exacto.
 
-Todos los tests respetan enteros originales. Ejemplos propios reemplazan originales; oráculos verifican igualdad agregada/unicidad no negativa/cero/negativo/extremos, permutación histórica y decimal en frontera de buffers. Salida textual por tokens: espacios entre Big y Bang! flexibles, mayúsculas/exclamación/grafía numérica exactas.
+Los casos guardados respetan límites enteros originales y cubren igualdad agregada, candidato no negativo único, cero, total negativo, extremos, historial reordenado y entrada decimal al cruzar el búfer. El runner por tokens comprueba respuestas guardadas. Para validación independiente pueden calcularse por separado totales previstos y reales, o buscar el candidato no negativo acotado. Los blancos entre Big y Bang! son flexibles; mayúsculas, puntuación y escritura numérica son exactas.
 
 ## Soluciones
 
