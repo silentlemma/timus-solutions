@@ -17,7 +17,8 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-Integer N with 1<=N<=100, followed by N integer weights in 1..10000.
+The first line contains integer N, 1<=N<=100. Each of the next N lines
+contains one integer weight in 1..10000.
 
 ## Output
 
@@ -25,7 +26,7 @@ The smallest final weight.
 
 ## Checking
 
-Repository tests compare numeric tokens with |actual-reference| <= 0.011·max(1,|reference|), reject nonfinite values, and compare nonnumeric tokens exactly.
+The local checker requires one decimal number with exactly two fractional digits and an absolute difference from the reference of at most 0.005. It does not scale the tolerance by the answer magnitude; nonfinite values, extra tokens and other formats are rejected.
 
 ## Examples
 
@@ -35,14 +36,14 @@ Input:
 
 ```
 2
-72
-50
+9
+16
 ```
 
 Output:
 
 ```
-120.00
+24.00
 ```
 
 ### Example 2
@@ -51,27 +52,31 @@ Input:
 
 ```
 3
-72
-30
-50
+81
+25
+9
 ```
 
 Output:
 
 ```
-120.00
+56.92
 ```
 
 ## Solution
 
-Merge the two heaviest first, then the result with the next heaviest, and
-so on down to the lightest. In any order of merges, each weight ends up
-inside a number of nested square roots: a weight merged `k` times enters
-the result as its `2^k`-th root, times constants that depend only on the
-shape of the merges. The final weight is smallest when the heaviest
-weights are rooted the most often, and the chain from the heaviest down
-does exactly that, giving the largest weights the deepest positions.
-Sorting and one pass: `O(N log N)`.
+Merge the two heaviest first, then the result with the next heaviest.
+For a fixed binary merge tree, a leaf at depth d contributes its weight
+to the power 2^-d; all other factors depend only on the tree shape.
+Choose sibling leaves at maximum depth in an optimal tree. Exchanging
+the two largest weights into those positions cannot increase the result:
+a larger weight receives a no-larger exponent. Contract that pair.
+The remaining tree must be optimal for the reduced instance, since its
+value is strictly increasing in the contracted weight. If a>=b are the
+two largest weights, their merge 2*sqrt(a*b)>=2*b is at least every
+remaining weight. Repeating the argument therefore keeps merging this
+result with the next largest original weight, yielding the descending
+fold. Sorting and one pass take O(N log N).
 
 The simple programs retain N weights: O(N) storage. Python also
 keeps parsed tokens and sorting copies; Rust keeps I input bytes
@@ -95,22 +100,19 @@ random colonies of up to seven creatures.
 ## Optimized solutions
 
 The optimized C++ solution keeps the at most 100 weights in a fixed
-array instead of a `vector`, so it needs no heap allocation: 136 KB
-instead of 216 KB. The sorting and the rounding are the same.
+array instead of a `vector`, so it needs no heap allocation. The sorting and the rounding are the same.
 
 The optimized Java solution reads the input in 4 KB blocks and parses
 the numbers by hand instead of using `Scanner`, and rounds without
 `BigDecimal`. A `double` is exactly an integer mantissa below `2^53`
 divided by `2^shift`. Each merge gives at most `2·√(x·10000)`, so the
-total stays below 40000 and the shift is from 37 to 52; 100 times the
+real total stays below 40000, while binary64 may round it to 40000. The
+shift remains from 37 to 52; 100 times the
 mantissa is below `100·2^53` and still fits in a `long`. So 100 times
 the total is an exact fraction of two `long` values, and the code rounds
-it half to even, as `printf` does: 0.093 s instead of 0.140 s and 444 KB
-instead of 1912 KB.
+it half to even, as `printf` does.
 
-`1161_greedy_optimized.rs`. Keep the descending-weight greedy order and the f64 fold total=2*sqrt(total*weight). An unstable in-place sort avoids the stable-sort temporary buffer; printf emits two fractional digits without Rust formatting. The weight vector still needs O(N) storage, and time remains O(N log N). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1161_greedy.rs`: time 0.015 s → 0.046 s; memory 248 KB → 104 KB.
+optimized Rust implementation. Keep the descending-weight greedy order and the f64 fold total=2*sqrt(total*weight). An unstable in-place sort avoids the stable-sort temporary buffer; printf emits two fractional digits without Rust formatting. The weight vector still needs O(N) storage, and time remains O(N log N). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 ## Language notes
 
@@ -135,7 +137,7 @@ alternate admission criterion.
 
 ## Solutions
 
-The earlier qualitative approval of `1161_greedy.rs` has been individually revalidated against `1161_greedy_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
+The earlier qualitative approval of basic Rust implementation has been individually revalidated against optimized C++ implementation under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -152,7 +154,7 @@ The earlier qualitative approval of `1161_greedy.rs` has been individually reval
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1161_greedy_optimized.cpp](1161_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.015 s | 136 KB | 11303573 |
-| [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.093 s | 444 KB | 11303959 |
+| [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.093 s | 448 KB | 11335994 |
 | [1161_greedy_optimized.rs](1161_greedy_optimized.rs) \* | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.046 s | 104 KB | 11325086 |
 
 \* The existing optimized Rust marker concerns an unknown numerical

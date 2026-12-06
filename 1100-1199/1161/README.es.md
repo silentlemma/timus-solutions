@@ -17,7 +17,8 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Entero N con 1<=N<=100, seguido de N pesos enteros en 1..10000.
+La primera línea contiene el entero N, 1<=N<=100. Cada una de las N líneas
+siguientes contiene un peso entero en 1..10000.
 
 ## Salida
 
@@ -25,7 +26,7 @@ El menor peso final.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan tokens numéricos con |resultado-referencia| <= 0.011·max(1,|referencia|), rechazan valores no finitos y comparan exactamente los tokens no numéricos.
+El comprobador local exige un único decimal con exactamente dos cifras fraccionarias y diferencia absoluta de la referencia no mayor que 0.005. La tolerancia no se escala por la magnitud; rechaza valores no finitos, tokens extra y otros formatos.
 
 ## Ejemplos
 
@@ -35,14 +36,14 @@ Entrada:
 
 ```
 2
-72
-50
+9
+16
 ```
 
 Salida:
 
 ```
-120.00
+24.00
 ```
 
 ### Ejemplo 2
@@ -51,28 +52,30 @@ Entrada:
 
 ```
 3
-72
-30
-50
+81
+25
+9
 ```
 
 Salida:
 
 ```
-120.00
+56.92
 ```
 
 ## Solución
 
-Se fusionan primero las dos más pesadas, luego el resultado con la
-siguiente más pesada, y así hasta la más ligera. En cualquier orden de
-fusiones, cada peso acaba dentro de varias raíces cuadradas anidadas: un
-peso fusionado `k` veces entra en el resultado como su raíz de orden
-`2^k`, por constantes que solo dependen de la forma de las fusiones. El
-peso final es mínimo cuando los pesos mayores pasan por más raíces, y la
-cadena desde el más pesado hacia abajo hace justo eso, dando a los pesos
-mayores las posiciones más profundas. Ordenar y una pasada:
-`O(N log N)`.
+Se fusionan los dos pesos mayores y después el resultado con el siguiente.
+En un árbol binario de fusiones fijo, una hoja a profundidad d contribuye
+con exponente 2^-d; los demás factores dependen solo de la forma del árbol.
+En un árbol óptimo se eligen dos hojas hermanas a profundidad máxima.
+Intercambiar los dos pesos mayores con esas posiciones no aumenta el
+resultado: el peso mayor recibe un exponente no mayor. Se contrae la pareja.
+El árbol restante debe ser óptimo para la instancia reducida, pues su valor
+crece estrictamente con el peso contraído. Para los dos mayores a>=b,
+su fusión 2*sqrt(a*b)>=2*b es al menos cualquier peso restante. Repitiendo
+el argumento, el resultado se fusiona con el siguiente peso original mayor.
+Esto demuestra el pliegue descendente. Ordenación y recorrido: O(N log N).
 
 Las bases guardan N pesos: O(N). Python conserva tokens y copias
 de ordenación; Rust I bytes de entrada y espacio de orden estable.
@@ -95,26 +98,25 @@ colonias aleatorias de hasta siete criaturas.
 
 ## Soluciones optimizadas
 
-La aprobación cualitativa anterior de `1161_greedy.rs` se ha revalidado individualmente frente a `1161_greedy_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+La aprobación cualitativa anterior de versión básica en Rust se ha revalidado individualmente frente a versión optimizada en C++ con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
 
 La solución optimizada en C++ guarda los a lo sumo 100 pesos en un
 arreglo de tamaño fijo en lugar de un `vector`, así que no reserva
-memoria en el montón: 136 KB en lugar de 216 KB. La ordenación y el
+memoria en el montón. La ordenación y el
 redondeo son los mismos.
 
 La solución optimizada en Java lee la entrada en bloques de 4 KB y
 analiza los números a mano en lugar de usar `Scanner`, y redondea sin
 `BigDecimal`. Un `double` es exactamente una mantisa entera menor que
 `2^53` dividida por `2^shift`. Cada fusión da como mucho `2·√(x·10000)`,
-así que el total se mantiene por debajo de 40000 y el desplazamiento va
-de 37 a 52; 100 veces la mantisa es menor que `100·2^53` y sigue
+así que el total real queda por debajo de 40000, aunque binary64 puede
+redondearlo a 40000. El desplazamiento sigue entre 37 y 52; 100 veces
+la mantisa es menor que `100·2^53` y sigue
 cabiendo en un `long`. Por eso 100 veces el total es una fracción exacta
 de dos `long`, y el código la redondea con empates al par, como
-`printf`: 0.093 s en lugar de 0.140 s y 444 KB en lugar de 1912 KB.
+`printf`.
 
-`1161_greedy_optimized.rs`. Conserva el orden voraz de pesos descendentes y el cálculo f64 total=2*sqrt(total*weight). La ordenación in situ no estable evita el búfer temporal de la estable; printf emite dos decimales sin formato Rust. El vector de pesos sigue ocupando O(N), con tiempo O(N log N). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1161_greedy.rs`: tiempo 0.015 s → 0.046 s; memoria 248 KB → 104 KB.
+versión optimizada en Rust. Conserva el orden voraz de pesos descendentes y el cálculo f64 total=2*sqrt(total*weight). La ordenación in situ no estable evita el búfer temporal de la estable; printf emite dos decimales sin formato Rust. El vector de pesos sigue ocupando O(N), con tiempo O(N log N). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 ## Notas por lenguaje
 
@@ -153,7 +155,7 @@ son observaciones históricas, no otra vía de admisión.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1161_greedy_optimized.cpp](1161_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.015 s | 136 KB | 11303573 |
-| [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.093 s | 444 KB | 11303959 |
+| [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.093 s | 448 KB | 11335994 |
 | [1161_greedy_optimized.rs](1161_greedy_optimized.rs) \* | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.046 s | 104 KB | 11325086 |
 
 \* El marcador Rust optimizado existente corresponde a meta numérica

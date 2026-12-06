@@ -44,9 +44,8 @@ public class Main {
         double total = weights[n - 1];
         for (int i = n - 2; i >= 0; i--)
             total = 2 * Math.sqrt(total * weights[i]);
-        // total is exactly mantissa / 2^shift; a merge never exceeds 2 * sqrt(x * 10000), so
-        // total stays below 40000, shift is from 37 to 52, and 100 * mantissa < 100 * 2^53
-        // still fits in a long
+        // total = mantissa / 2^shift. The real fold is below 40000; double may round to 40000.
+        // Thus shift is from 37 to 52, and 100 * mantissa < 100 * 2^53 still fits in a long.
         long bits = Double.doubleToLongBits(total);
         int shift = EXPONENT_BIAS - (int)(bits >>> MANTISSA_BITS);
         long mantissa = (bits & ((1L << MANTISSA_BITS) - 1)) | (1L << MANTISSA_BITS);

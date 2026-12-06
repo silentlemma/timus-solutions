@@ -1,9 +1,9 @@
 {
-  "judging": "float:0.011",
+  "judging": "checker",
   "reference": "1161_greedy.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "two stripies" },
-    { "name": "02", "example": true, "note": "three stripies: the light one last" },
+    { "name": "01", "example": true, "note": "own two-weight example: weights 9 and 16" },
+    { "name": "02", "example": true, "note": "own three-weight example: weights 81, 25 and 9; exhaustive merge-order oracle" },
     { "name": "03", "note": "a single stripie" },
     { "name": "04", "note": "four stripies of weight 1" },
     { "name": "05", "note": "a hundred of the heaviest" },
