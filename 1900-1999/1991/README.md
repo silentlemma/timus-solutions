@@ -6,8 +6,6 @@ Original problem by Denis Dublennykh, prepared by Egor Shchelkonogov.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1991_implementation_optimized.rs` — #11335462, 0.015 s / 384 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 There are `n` independent groups, each with exactly `k` targets. Group
@@ -67,23 +65,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized C++ solution reads and writes with `scanf` and `printf`
-instead of `iostream`: 132 KB instead of 448 KB. The totals are the
-same.
-
-### Accepted source update
+The optimized C++ solution reads and writes with `scanf` and `printf` instead of `iostream`. It computes the same two totals.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1991_implementation_optimized.rs` keeps the same per-group arithmetic and first reads the complete input into a byte Vec. It manually scans ASCII whitespace and folds decimal digits, rather than decoding a String and using split_ascii_whitespace/parse as in the simple Rust file. It writes the two totals backwards into a fixed 64-byte stack buffer and uses write_all, replacing println formatting. The C entry calls the solver directly and flushes Rust stdout before returning. The retained input still takes O(L) storage; the fixed output buffer is O(1). These changes affect setup/constants, not asymptotic time or space. The paired Accepted measurements below do not isolate the timing effect of each change. The ordinary-entry teaching implementation remains.
-
-**Historical measurements before the comment-only resubmission.** Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. Archived comparison: `1991_implementation.rs` (Rust 1.75 x64) — 0.046 s / 480 KB (#11292387).
+optimized Rust implementation keeps the same per-group arithmetic and first reads the complete input into a byte Vec. It manually scans ASCII whitespace and folds decimal digits, rather than decoding a String and using split_ascii_whitespace/parse as in the simple Rust file. It writes the two totals backwards into a fixed 64-byte stack buffer and uses write_all, replacing println formatting. The C entry calls the solver directly and flushes Rust stdout before returning. The retained input still takes O(L) storage; the fixed output buffer is O(1). These changes affect setup/constants, not asymptotic time or space. The paired Accepted measurements below do not isolate the timing effect of each change. The ordinary-entry teaching implementation remains.
 
 ## Language notes
 
 All files use the same per-group arithmetic. The stated maximum unused total is 999,990,000 and the maximum remaining-target total is 100,000,000, both within signed 32-bit range. C++, Go and Java nevertheless accumulate in signed 64-bit types; simple Rust uses u64, optimized Rust uses signed 64-bit totals, and Python uses exact integers. Input-storage differences are described above.
 
-Accumulate the two totals while consuming the integer iterator, without materializing or slicing a list of integers. Accepted submission 11302034 took 0.078 s and used 984 KB. The simple version took 0.093 s and used 1380 KB.
+The optimized Python version accumulates the two totals while consuming the integer iterator, without materializing or slicing a list of integers.
 
 ## Solutions
 

@@ -6,8 +6,6 @@ Problema original de Denis Dublennykh, preparado por Egor Shchelkonogov.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1991_implementation_optimized.rs` — #11335462, 0.015 s / 384 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Hay `n` grupos independientes, cada uno con exactamente `k` objetivos.
@@ -68,23 +66,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ lee y escribe con `scanf` y `printf` en
-lugar de `iostream`: 132 KB en lugar de 448 KB. Los totales son los
-mismos.
-
-### Nuevas versiones aceptadas
+La solución optimizada en C++ lee y escribe con `scanf` y `printf` en lugar de `iostream`. Calcula los mismos dos totales.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1991_implementation_optimized.rs` mantiene la misma aritmética por grupo y primero lee toda la entrada en un Vec de bytes. Recorre manualmente el espacio ASCII y acumula dígitos decimales en vez de decodificar una String y usar split_ascii_whitespace/parse como el Rust sencillo. Escribe los dos totales hacia atrás en un búfer fijo de 64 bytes en la pila y usa write_all, sustituyendo el formato println. La entrada C llama directamente al solucionador y vacía stdout de Rust antes de volver. La entrada conservada sigue ocupando O(L), mientras que el búfer fijo de salida ocupa O(1). Cambian costes de preparación y constantes, no la complejidad asintótica temporal o espacial. Los pares Accepted siguientes no aíslan el efecto temporal de cada cambio. Se conserva la implementación didáctica de entrada habitual.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** Accepted #11328941 (Rust 1.75 x64): **0.015 s / 388 KB**. Comparación archivada: `1991_implementation.rs` (Rust 1.75 x64) — 0.046 s / 480 KB (#11292387).
+versión optimizada en Rust mantiene la misma aritmética por grupo y primero lee toda la entrada en un Vec de bytes. Recorre manualmente el espacio ASCII y acumula dígitos decimales en vez de decodificar una String y usar split_ascii_whitespace/parse como el Rust sencillo. Escribe los dos totales hacia atrás en un búfer fijo de 64 bytes en la pila y usa write_all, sustituyendo el formato println. La entrada C llama directamente al solucionador y vacía stdout de Rust antes de volver. La entrada conservada sigue ocupando O(L), mientras que el búfer fijo de salida ocupa O(1). Cambian costes de preparación y constantes, no la complejidad asintótica temporal o espacial. Los pares Accepted siguientes no aíslan el efecto temporal de cada cambio. Se conserva la implementación didáctica de entrada habitual.
 
 ## Notas por lenguaje
 
 Todos los archivos usan la misma aritmética por grupo. El máximo total sin usar es 999,990,000 y el máximo de objetivos restantes es 100,000,000; ambos caben en un entero con signo de 32 bits. C++, Go y Java aun así acumulan en tipos con signo de 64 bits; Rust sencillo usa u64, Rust optimizado totales con signo de 64 bits y Python enteros exactos. El almacenamiento de entrada se describe arriba.
 
-Acumular ambos totales al recorrer el iterador de enteros, sin materializar ni recortar una lista de enteros. El envío aceptado 11302034 tardó 0.078 s y usó 984 KB. La versión sencilla tardó 0.093 s y usó 1380 KB.
+La versión optimizada en Python acumula los dos totales al consumir el iterador de enteros, sin materializar ni dividir una lista de enteros.
 
 ## Soluciones
 
