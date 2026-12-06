@@ -24,7 +24,7 @@ Exactamente N líneas por número de candidato: línea i para candidato i, i=1..
 
 ## Evaluación
 
-`tests/tests.json` usa `exact`: elimina blancos finales del conjunto de salida esperada/real y compara literalmente el resto. Importan saltos internos, orden, dos decimales y `%`, sin tolerancia numérica. Programas redondean el valor binary64 exacto de 100·count/M a dos cifras con mitad a par, incluidos casos límite indicados.
+`tests/tests.json` usa `exact`: normaliza CRLF y CR a LF al leer ambas salidas, elimina los blancos finales de cada texto completo y compara literalmente el resto. Importan saltos internos, orden, dos decimales y `%`, sin tolerancia numérica. Programas redondean el valor binary64 exacto de 100·count/M a dos cifras con mitad a par, incluidos casos límite indicados.
 
 El caso `binary64_above_half` da un voto de 4000. El porcentaje exacto
 es 0.025%, pero binary64 lo representa un poco por encima del punto medio
@@ -75,20 +75,11 @@ I bytes de entrada, L caracteres de salida, D cantidades distintas de votos. C++
 
 ## Soluciones optimizadas
 
-La solución optimizada en Python lee los votos línea a línea mediante un
-generador en lugar de partir toda la entrada de una vez, y formatea el
-porcentaje de cada cantidad distinta de votos una sola vez: los
-candidatos con la misma cantidad comparten la línea ya formateada. Las
-líneas salen una a una por el `sys.stdout.write` con búfer en lugar de
-unirse antes: 856 KB en lugar de 1948 KB, con el mismo tiempo.
+Python optimizado lee los votos línea a línea mediante un generador, sin dividir toda la entrada a la vez, y formatea una sola vez cada cantidad distinta: los candidatos con la misma cantidad comparten la línea preparada. Las líneas salen una a una por `sys.stdout.write` con búfer, sin unirlas antes en una cadena de salida completa.
 
-La versión C++ usa búferes de entrada y salida de 16 KB y contadores fijos de 16 bits. Formatea cada cantidad distinta una sola vez con snprintf, conservando el redondeo original en coma flotante. El Accepted del fuente exacto mide 0.015 s / 160 KB frente a 0.031 s / 252 KB de la base didáctica. El envío optimizado anterior medía 0.031 s / 128 KB: la nueva pareja de métricas usa 32 KB más de memoria.
+La versión C++ usa búferes de entrada y salida de 16 KB y contadores fijos de 16 bits. Formatea cada cantidad distinta una sola vez con `snprintf`, conservando el redondeo original en coma flotante. Usa más memoria que el envío optimizado anterior; las mediciones actuales exactas permanecen en la tabla de soluciones.
 
-La solución
-optimizada en Rust analiza los números a mano desde los bytes de
-`stdin().lock()` en lugar de leer toda la entrada en una cadena, cuenta
-con contadores de 16 bits y escribe a través de un búfer de 1 KB: 252 KB
-en lugar de 468 KB, con el mismo tiempo.
+Rust optimizado analiza los números a mano desde los bytes de `stdin().lock()`, sin leer toda la entrada como cadena, cuenta votos con contadores de 16 bits y escribe mediante un búfer de 1 KB.
 
 ## Notas por lenguaje
 

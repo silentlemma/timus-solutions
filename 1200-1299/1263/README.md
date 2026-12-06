@@ -24,7 +24,7 @@ Print exactly N lines in candidate-number order: line i is 100·votes[i]/M for c
 
 ## Checking
 
-`tests/tests.json` uses `exact`: the runner strips trailing whitespace from the whole expected/actual output and compares the remainder verbatim. Internal line breaks, candidate order, two fractional digits and `%` matter; it is not a float-tolerance checker. Programs round the exact binary64 value of 100·count/M to two decimals with ties to even, including the documented halfway tests.
+`tests/tests.json` uses `exact`: the runner normalizes CRLF and CR to LF when reading both outputs, strips trailing whitespace from each whole text and compares the remainder verbatim. Internal line breaks, candidate order, two fractional digits and `%` matter; it is not a float-tolerance checker. Programs round the exact binary64 value of 100·count/M to two decimals with ties to even, including the documented halfway tests.
 
 The `binary64_above_half` fixture gives one vote out of 4000. Its exact
 percentage is 0.025%, but binary64 represents that value slightly above the
@@ -74,20 +74,11 @@ Let I be input bytes, L output characters and D distinct vote counts among candi
 
 ## Optimized solutions
 
-The optimized Python solution reads the votes line by line through a
-generator instead of splitting the whole input at once, and formats the
-percentage of each distinct vote count only once: candidates with the
-same count share the formatted line. The lines go out one by one through
-the buffered `sys.stdout.write` instead of being joined first: 856 KB
-instead of 1948 KB, with the same time.
+The optimized Python solution reads the votes line by line through a generator instead of splitting the whole input at once, and formats the percentage of each distinct vote count only once: candidates with the same count share the formatted line. The lines go out one by one through buffered `sys.stdout.write` instead of being joined into one output string.
 
-The C++ version uses 16 KB input/output buffers and fixed 16-bit vote counters. It formats each distinct count only once with snprintf, preserving the original floating-point rounding. The exact-source Accepted is 0.015 s / 160 KB, compared with 0.031 s / 252 KB for the teaching base. The previous optimized run used 0.031 s / 128 KB: the new paired measurement uses 32 KB more memory.
+The C++ version uses 16 KB input/output buffers and fixed 16-bit vote counters. It formats each distinct count only once with `snprintf`, preserving the original floating-point rounding. This version uses more memory than the earlier optimized run; its exact current measurements remain in the solution table.
 
-The optimized Rust solution
-parses the numbers by hand from the bytes of the locked standard input
-instead of reading the whole input into a string, counts in 16-bit
-counters and writes through a 1 KB buffered writer: 252 KB instead of
-468 KB, with the same time.
+The optimized Rust solution parses numbers manually from the bytes of locked standard input instead of reading the complete input into a string, counts votes in 16-bit counters and writes through a 1 KB buffered writer.
 
 ## Language notes
 
