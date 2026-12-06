@@ -6,8 +6,6 @@ Original problem from the Central Russia regional quarterfinal, Rybinsk, October
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1139_number_theory_optimized.java` — #11335810, 0.093 s / 336 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 `N` avenues and `M` streets, `1 < N, M < 32000`, cut a city into square
@@ -90,25 +88,15 @@ Pitfalls:
   crosses only `a` blocks;
 - with a single row or column the flight crosses every block in it.
 
-The answers were compared with a column-by-column count of the blocks
-under the diagonal, using exact floor and ceiling, for all `N, M ≤ 40` and
-on every test.
+Counting the crossed blocks column by column with exact floor and ceiling is an independent way to validate the gcd formula on small grids. The bundled runner compares stored answers and uses the basic C++ reference for generated inputs; it does not itself execute a separate exhaustive geometric oracle.
 
 ## Optimized solutions
 
-`1139_number_theory_optimized.py`. Keep the grid-crossing formula a+b-gcd(a,b), with a=N-1,b=M-1. Compute gcd by the iterative Euclidean remainder loop. This preserves the corner-crossing correction and uses O(log min(N,M)) bounded-integer steps with O(1) auxiliary state; it is not a new geometric algorithm. Inline the gcd loop instead of importing math.gcd and parse the two byte tokens directly. The measured benefit is lower judge memory, not a claim that Python-level gcd runs faster than the native library. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
+The Python alternative keeps a+b-gcd(a,b), with a=N-1 and b=M-1, and computes gcd using the iterative remainder loop instead of importing math.gcd. Bounded-word arithmetic takes O(log min(N,M)) steps and O(1) numeric state; full raw input and split tokens additionally use O(I) storage. It flushes stdout before os._exit(0), changing process finalization rather than the geometric algorithm. This does not guarantee a portable speed or memory improvement. The readable native-library version remains.
 
-Compared with `1139_number_theory.py`: time 0.078 s → 0.125 s; memory 400 KB → 220 KB.
+optimized Rust implementation. Keep the grid-crossing formula a+b-gcd(a,b), with a=N-1,b=M-1. Compute gcd by the iterative Euclidean remainder loop. This preserves the corner-crossing correction and uses O(log min(N,M)) bounded-integer steps with O(1) auxiliary state; it is not a new geometric algorithm. The iterative loop replaces recursive gcd, while direct numeric I/O removes the retained input String. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
-`1139_number_theory_optimized.rs`. Keep the grid-crossing formula a+b-gcd(a,b), with a=N-1,b=M-1. Compute gcd by the iterative Euclidean remainder loop. This preserves the corner-crossing correction and uses O(log min(N,M)) bounded-integer steps with O(1) auxiliary state; it is not a new geometric algorithm. The iterative loop replaces recursive gcd, while direct numeric I/O removes the retained input String. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1139_number_theory.rs`: time 0.015 s → 0.031 s; memory 248 KB → 56 KB.
-
-**Historical measurements before the comment-only resubmission.** The optimized Java solution keeps the formula, replaces Scanner with
-bytewise System.in.read and recursive gcd with a loop. Exact paired
-Accepted figures are 0.109 s / 1592 KB for the base and
-0.093 s / 360 KB for the optimized file: a one-tick recorded time
-reduction, not the same recorded time or a guaranteed speedup.
+The Java alternative keeps the grid formula, replaces Scanner with bytewise System.in.read and computes gcd iteratively instead of recursively.
 
 ## Language notes
 
@@ -117,9 +105,7 @@ comparisons discard rival times below 0.015 s before cohort selection,
 while our own smaller times are floored only for comparison. Paired
 Accepted measurements remain raw. Use the shared current policy.
 
-`1139_number_theory_optimized.py`: time place 47/57, memory place 1/57 in this comparable sample. Historical snapshot of 18 November 2026.
-
-`1139_number_theory_optimized.rs`: the current exact-source cache has
+optimized Rust implementation: the current exact-source cache has
 eligible rivals and confirms ordinary time-rank admission at 56 KB.
 Memory reduction is a paired measurement, not an admission exemption.
 Simple Rust/C++/Python pass time only below 1 MiB; simple Go passes

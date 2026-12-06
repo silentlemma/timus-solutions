@@ -6,8 +6,6 @@ Problema original del cuarto de final de la región central de Rusia, Rybinsk, 1
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1139_number_theory_optimized.java` — #11335810, 0.093 s / 336 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 `N` avenidas y `M` calles, `1 < N, M < 32000`, dividen una ciudad en
@@ -89,25 +87,15 @@ Detalles a tener en cuenta:
   su camino y cruza solo `a` manzanas;
 - con una sola fila o columna, el vuelo cruza todas sus manzanas.
 
-Las respuestas se compararon con un recuento columna a columna de las
-manzanas bajo la diagonal, con redondeos exactos hacia abajo y hacia
-arriba, para todos los `N, M ≤ 40` y en todas las pruebas.
+Contar bloques por columnas con suelo y techo exactos permite validar independientemente la fórmula gcd en rejillas pequeñas. El runner compara respuestas guardadas y usa la base C++ para entradas generadas; no ejecuta otro oráculo geométrico exhaustivo.
 
 ## Soluciones optimizadas
 
-`1139_number_theory_optimized.py`. Conserva a+b-gcd(a,b), con a=N-1,b=M-1. Calcula el mcd mediante el bucle iterativo de Euclides. Mantiene la corrección por esquinas, con O(log min(N,M)) pasos enteros acotados y estado auxiliar O(1); no es otro algoritmo geométrico. Incluye el bucle en lugar de importar math.gcd y analiza dos tokens de bytes. La mejora medida es de memoria del juez, sin afirmar que el bucle Python sea más rápido que la biblioteca nativa. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
+La alternativa Python conserva a+b-gcd(a,b), a=N-1,b=M-1, y usa restos iterativos en vez de importar math.gcd. La aritmética acotada usa O(log min(N,M)) pasos y O(1) estado numérico; entrada completa y tokens añaden O(I) espacio. Vacía stdout antes de os._exit(0), cambiando finalización, no geometría. No garantiza mejora portable de tiempo o memoria. Se conserva la base legible con biblioteca nativa.
 
-Frente a `1139_number_theory.py`: tiempo 0.078 s → 0.125 s; memoria 400 KB → 220 KB.
+versión optimizada en Rust. Conserva a+b-gcd(a,b), con a=N-1,b=M-1. Calcula el mcd mediante el bucle iterativo de Euclides. Mantiene la corrección por esquinas, con O(log min(N,M)) pasos enteros acotados y estado auxiliar O(1); no es otro algoritmo geométrico. El bucle reemplaza el mcd recursivo y la E/S numérica directa elimina el String de entrada retenido. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
-`1139_number_theory_optimized.rs`. Conserva a+b-gcd(a,b), con a=N-1,b=M-1. Calcula el mcd mediante el bucle iterativo de Euclides. Mantiene la corrección por esquinas, con O(log min(N,M)) pasos enteros acotados y estado auxiliar O(1); no es otro algoritmo geométrico. El bucle reemplaza el mcd recursivo y la E/S numérica directa elimina el String de entrada retenido. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1139_number_theory.rs`: tiempo 0.015 s → 0.031 s; memoria 248 KB → 56 KB.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** Java optimizado conserva la fórmula, cambia Scanner por lectura
-byte a byte System.in.read y gcd recursivo por un bucle. Los pares
-Accepted exactos son base 0.109 s / 1592 KB y optimizado
-0.093 s / 360 KB: reducción registrada de un tick, no el mismo
-tiempo registrado ni aceleración garantizada.
+La alternativa Java conserva la fórmula, sustituye Scanner por System.in.read byte a byte y calcula gcd iterativamente, sin recursión.
 
 ## Notas por lenguaje
 
@@ -116,9 +104,7 @@ Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
 nuestros tiempos menores solo se elevan para comparar. Se conservan
 pares Accepted originales y se usa la política común actual.
 
-`1139_number_theory_optimized.py`: puesto de tiempo 47/57 y de memoria 1/57 en esta muestra comparable. Instantánea histórica del 18 de noviembre de 2026.
-
-`1139_number_theory_optimized.rs`: la caché exacta actual tiene
+versión optimizada en Rust: la caché exacta actual tiene
 rivales elegibles y confirma puesto temporal ordinario con 56 KB.
 La reducción de memoria es medida pareada, no exención de admisión.
 Rust/C++/Python simples cumplen solo tiempo bajo 1 MiB; Go simple
