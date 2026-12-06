@@ -31,7 +31,7 @@ La contraseña, 16 letras.
 
 ## Evaluación
 
-Manifiesto `judging: tokens`: un único token de 16 letras con mayúsculas exactas. Ignora blancos exteriores; separar contraseña, cambiar caso o añadir token falla. Pruebas independientes plantan contraseñas mediante giros inversos y verifican todas las rejillas legales de papel conexo; generador también exige papel conexo. Ejemplo propio con huecos en esquina y letras mixtas distintas.
+El manifiesto compara tokens: una contraseña de16 letras sensible a mayúsculas. Ignora blancos externos; dividirla, cambiar caso o añadir tokens falla. Casos fijos usan respuestas guardadas y generados el recorrido C++ básico. El generador comprueba papel conectado. Una validación independiente puede plantar contraseñas mediante rotaciones inversas y enumerar rejillas legales conectadas; no es oráculo extra del runner. El ejemplo propio usa esquina conectada y letras distintas de ambos casos.
 
 ## Ejemplos
 
@@ -73,39 +73,23 @@ Trampas:
 - la entrada no tiene espacios, así que leer por palabras funciona en
   cualquier lenguaje.
 
-Validación independiente planta textos conocidos y prueba todas las rejillas válidas conexas; no afirma nueva ejecución de un Accepted archivado.
-
 ## Soluciones optimizadas
 
-`1712_implementation_optimized.java`. Guarda agujeros en una máscara de 16 bits. Cada orientación recorre las dieciséis celdas en orden de lectura y construye la máscara rotada en el mismo paso, usando (r,c)->(c,3-r). La entrada omite blancos sin crear filas de texto; la salida es un arreglo de diecisiete bytes con salto, vaciado antes de terminar. Sin tabla de respuestas ni formato general. Tiempo/espacio O(1) para 4x4; recorrido didáctico separado.
+versión optimizada en Java. Guarda agujeros en una máscara de 16 bits. Cada orientación recorre las dieciséis celdas en orden de lectura y construye la máscara rotada en el mismo paso, usando (r,c)->(c,3-r). La entrada omite blancos sin crear filas de texto; la salida es un arreglo de diecisiete bytes con salto, vaciado antes de terminar. Sin tabla de respuestas ni formato general. Tiempo/espacio O(1) para 4x4; recorrido didáctico separado.
 
-Java históricas #11327758 (0.093 s / 384KB) y #11303503 (0.109 s / 348KB) corresponden a revisiones previas. El nuevo recorrido y E/S tienen Accepted propio #11334244: 0.093 s / 332 KB. Pasaron trece casos locales y las 184 rejillas legales conectadas; solo el resultado del juez acredita rendimiento.
+La cobertura actual usa Accepted exactos y los [criterios comunes](../../RATING_CRITERIA.md). Cumplen ambos C++; Go pasa ambas métricas frente a referencia exacta pequeña; Java optimizado cubre rapidez junto a su base legible. CPython básico cubre Python y la alternativa PyPy por coordenadas sigue marcada. Rust recurre explícitamente a versiones antiguas de su familia y ambos fuentes pasan rango temporal ordinario, sin aplicar referencia exacta pequeña. Métricas y registros quedan en tablas.
 
-Accepted del código actual exacto #11334244: 0.093 s / 332 KB. Cumple la política común; con memoria menor de 1024KB solo se compara tiempo. Se conserva la base didáctica.
+Python alternativo gira solo coordenadas(r,c)->(c,3-r), ordenándolas antes de leer para mantener orden por filas, sin construir nuevas cadenas de rejilla. Reúne bytes en bytearray. Para4x4 el trabajo y espacio son constantes. Vacía salida antes de os._exit(0); la finalización no garantiza mejoras portables. Se conserva recorrido legible.
 
-`1712_implementation_optimized.py`. Conserva cuatro giros horarios, rotando solo coordenadas de huecos (r,c)->(c,3-r), sin reconstruir cuatro cadenas por giro. Ordena huecos antes de leer para mantener orden por filas y reúne bytes en bytearray. Con cuadrícula fija 4×4 tiempo y espacio son constantes; mantiene la garantía de rejilla válida. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
+La alternativa C++ lee ambos cuadros4x4 por caracteres en arreglos fijos y emite letras visibles con putchar al recorrer orientaciones. La versión Java actual por máscara se explica aparte arriba.
 
-Frente a `1712_implementation.py`: tiempo 0.078 s → 0.14 s; memoria 492 KB → 256 KB.
-
-Descripción y mediciones históricas de la revisión anterior: Las soluciones optimizadas (C++, Java) leen los dos cuadrados carácter a
-carácter en arreglos fijos de 4 × 4 en lugar de leer palabras, e
-imprimen las letras de la contraseña según las encuentran (C++) o las
-reúnen en un arreglo de 17 bytes (Java). Java además reutiliza un
-arreglo para la rejilla girada en lugar de crear uno nuevo en cada giro.
-C++: 84 KB en lugar de 348 KB, con el mismo tiempo; Java: 0.109 s en
-lugar de 0.140 s y 348 KB en lugar de 1568 KB.
-
-`1712_implementation_optimized.rs`. Representa la rejilla y la hoja con arreglos fijos de 4×4. Lee bytes directamente, emite las celdas visibles por filas en cada orientación y gira la máscara con otro arreglo fijo. Las cuatro orientaciones del tablero fijo cuestan O(1) tiempo y espacio auxiliar, sin Vec anidados ni una respuesta acumulada. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a `1712_implementation.rs`: tiempo 0.031 s → 0.046 s; memoria 236 KB → 52 KB.
+versión optimizada en Rust. Representa la rejilla y la hoja con arreglos fijos de 4×4. Lee bytes directamente, emite las celdas visibles por filas en cada orientación y gira la máscara con otro arreglo fijo. Las cuatro orientaciones del tablero fijo cuestan O(1) tiempo y espacio auxiliar, sin Vec anidados ni una respuesta acumulada. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
 
 ## Notas por lenguaje
 
 Todas las familias siguen [RATING_CRITERIA.md](../../RATING_CRITERIA.md): top 10 o top 15% de métricas necesarias, sustituido por referencia con 1–10 envíos rivales de versión exacta. Se excluyen todos nuestros envíos antes de contar; varios envíos de otro autor cuentan separados, no se cuentan personas únicas. Se excluyen rivales bajo 0.015 s; nuestro tiempo tiene ese mínimo. Bajo 1024 KB solo tiempo. N envíos rivales dan denominador N+1 con candidato, empates comparten puesto. Sin regla del 30% ni primer puesto separado.
 
-Ambos C++ bajo 1024 KB pasan tiempo 1/107 con 106 envíos rivales actuales aptos. Go 3 rivales exactos, tercero #9181645 (0.046 s /980 KB), límites 0.062 s /1127 KB; nuestro 0.031 s /1076 KB cumple ambas. Accepted del código actual exacto #11334244: 0.093 s / 332 KB. Cumple la política común; con memoria menor de 1024KB solo se compara tiempo. Se conserva la base didáctica.
-
-Base CPython 0.078 s /492 KB cubre Python, tiempo 1/43. PyPy distinta 0.140 s /256 KB tiempo 36/43 falla y mantiene asterisco; memoria 1/43 no rescata. Son pares de runtimes distintos, no prueba controlada del mismo intérprete. Rust sin rivales actuales tiene 3 envíos antiguos aptos del mismo lenguaje: 2 Rust 1.25 y 1 Rust 1.58. Fallback documentado da tiempo ordinario 3/4 a ambos Rust bajo 1024 KB, pasando top 10. Regla pequeña exacta no aplica a versiones antiguas. Rust pasa numéricamente por fallback, no por excepción de mejora sin rivales. Base apta no requiere copia.
+PyPy alternativo y CPython básico son observaciones de runtimes distintos, no comparación controlada del mismo intérprete. El respaldo Rust incluye dos envíos1.25 y uno1.58: grupo numérico, no aprobación cualitativa sin rivales. Una base conforme no necesita copia optimizada idéntica.
 
 ## Soluciones
 
