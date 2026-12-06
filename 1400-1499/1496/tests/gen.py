@@ -1,6 +1,7 @@
-"""One test from a seed and a mode: mode 1 draws 100 submissions from a
-few teams, mode 2 from many teams (few repeats), mode 3 uses names of 30
-characters, mode 4 has no submissions or a single one."""
+"""One test from a seed and a mode: mode 1 draws 100 submissions from up
+to 10 generated teams; mode 2 uses up to 90 candidate names, with repeats
+allowed (one-character names limit distinct teams to 36). Mode 3 uses
+30-character names; mode 4 has no submissions or a single one."""
 
 import random
 import sys

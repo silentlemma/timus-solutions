@@ -6,8 +6,6 @@ Original problem by Sergey Pupyrev, from the Thirteenth Team Programming Champio
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 N submissions (0 ≤ N ≤ 100) came in the last 10 minutes of a contest,
@@ -73,23 +71,13 @@ prints it at once; Java appends it to a `StringBuilder` and prints the
 whole answer at the end. The order of the output differs from the simple
 solutions, which the statement allows.
 
-The optimized C++ solution reads the names with `scanf` into a buffer of
-31 bytes instead of `iostream`: 184 KB instead of 412 KB, with the same
-time. The optimized Java solution reads the input in 256-byte blocks and
-cuts out each team name, at most 30 characters, by hand instead of using
-`Scanner`: 0.093 s instead of 0.156 s and 428 KB instead of 3944 KB.
+Optimized C++ reads names with `scanf` into a 31-byte buffer instead of `iostream`. Optimized Java reads 256-byte blocks and extracts each team name, at most 30 characters, manually instead of using `Scanner`.
 
-Sort the team names and report each repeated adjacent name once, without retaining a dictionary of frequencies. Accepted submission 11324351 took 0.093 s and used 220 KB. The simple version took 0.062 s and used 336 KB. The recorded runtime is higher than for the simple version.
-
-### Accepted source update
+The separate Python sorting version sorts the team names and reports each repeated adjacent name once. It replaces the frequency dictionary while preserving the task's duplicate-reporting rule; the readable dictionary version remains available.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1496_implementation_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
-
-Accepted #11328561 (Go 1.14 x64): **0.015 s / 992 KB**. Archived comparison: `1496_implementation.go` (Go 1.14 x64) — 0.015 s / 1116 KB (#11287228).
-
-Pending exact-source revalidation: `1496_implementation_optimized.go` now names existing numeric constants required by the structural linter. Numeric values, branch conditions and algorithms are unchanged. Accepted #11328561 and the table measurements belong to the preceding source bytes. Coverage statements for that file describe that prior Accepted revision; this version needs a new Accepted before its measurements and coverage can be confirmed.
+optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
 ## Language notes
 

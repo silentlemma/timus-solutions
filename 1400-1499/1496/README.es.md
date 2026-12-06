@@ -6,8 +6,6 @@ Problema original de Sergey Pupyrev, del Decimotercer Campeonato por Equipos de 
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
-
 ## Tarea
 
 En los últimos 10 minutos de un concurso llegaron N envíos
@@ -76,24 +74,13 @@ envío. C++ lo imprime en ese momento; Java lo añade a un `StringBuilder`
 e imprime toda la respuesta al final. El orden de la salida difiere del
 de las soluciones sencillas, lo que el enunciado permite.
 
-La solución optimizada en C++ lee los nombres con `scanf` en un búfer de
-31 bytes en lugar de `iostream`: 184 KB en lugar de 412 KB, con el mismo
-tiempo. La solución optimizada en Java lee la entrada en bloques de
-256 bytes y separa a mano cada nombre de equipo, de a lo sumo 30
-caracteres, en lugar de usar `Scanner`: 0.093 s en lugar de 0.156 s y
-428 KB en lugar de 3944 KB.
+C++ optimizado lee nombres con `scanf` en un búfer de 31 bytes en lugar de `iostream`. Java optimizado lee bloques de 256 bytes y extrae a mano cada nombre, de hasta 30 caracteres, en lugar de usar `Scanner`.
 
-Ordenar los nombres de equipos e imprimir una vez cada nombre adyacente repetido, sin guardar un diccionario de frecuencias. El envío aceptado 11324351 tardó 0.093 s y usó 220 KB. La versión sencilla tardó 0.062 s y usó 336 KB. El tiempo registrado es mayor que el de la versión sencilla.
-
-### Nuevas versiones aceptadas
+La versión separada de ordenación en Python ordena los nombres de equipos e informa una vez cada nombre repetido adyacente. Sustituye el diccionario de frecuencias y conserva la regla de duplicados; la versión legible con diccionario permanece disponible.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1496_implementation_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
-
-Accepted #11328561 (Go 1.14 x64): **0.015 s / 992 KB**. Comparación archivada: `1496_implementation.go` (Go 1.14 x64) — 0.015 s / 1116 KB (#11287228).
-
-Pendiente de validar código exacto: `1496_implementation_optimized.go` da nombre a constantes numéricas existentes exigidas por el linter estructural. Valores, condiciones y algoritmo no cambian. Accepted #11328561 y la tabla pertenecen a los bytes anteriores. Las afirmaciones de cobertura de ese archivo describen la revisión Accepted anterior; esta necesita un Accepted nuevo para confirmar métricas y cobertura.
+versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
 ## Notas por lenguaje
 
