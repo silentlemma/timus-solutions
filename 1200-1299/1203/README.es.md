@@ -75,36 +75,23 @@ Detalles a tener en cuenta:
   final»;
 - las charlas idénticas repetidas cuentan como mucho una vez.
 
-Las respuestas se compararon con una solución escrita aparte en 300
-entradas aleatorias y en todas las pruebas.
+El runner verifica respuestas guardadas y usa la base C++ declarada para entradas generadas. Un planificador separado que ordene intervalos permite validar el voraz por buckets, incluida la separación estricta.
 
 Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
 
 ## Soluciones optimizadas
 
-Las soluciones optimizadas (C++, Rust) analizan los números a mano
-directamente desde el búfer de entrada en lugar de `scanf` o de leer
-toda la entrada en una cadena, y guardan los inicios más tardíos como
-números de 16 bits, ya que todos los tiempos son a lo sumo 30 000. C++
-necesita 0.001 s en lugar de 0.109 s y 164 KB en lugar de 304 KB; Rust,
-276 KB en lugar de 4176 KB, mientras su tiempo emparejado sube de 0.015 s a 0.031 s.
+Las alternativas C++ y Rust analizan números desde búferes acotados y guardan inicios máximos en enteros de16 bits, pues los tiempos no superan30000. Conservan el barrido voraz por finales; las celdas compactas cambian constantes de espacio, no el algoritmo.
 
-La solución optimizada en Python lee la entrada en bloques de 16 KB y la
-analiza a medida que la necesita, y guarda los inicios más tardíos en un
-`array` de números de 16 bits en lugar de una lista: 980 KB en lugar de
-14476 KB, aunque el tiempo sube de 0.109 s a 0.140 s.
-
-### Nuevas versiones aceptadas
+La alternativa Python analiza bloques de16 KB de forma diferida y guarda inicios máximos en un array de números de16 bits en lugar de una lista. Retiene el token numérico incompleto entre bloques, sin conservar toda la entrada.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1203_greedy_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
-
-Accepted #11328521 (Go 1.14 x64): **0.031 s / 6052 KB**. Comparación archivada: `1203_greedy.go` (Go 1.14 x64) — 0.125 s / 4420 KB (#11303282).
+versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
 ## Notas por lenguaje
 
-Esta revisión solo nombra los parámetros existentes de 64 bits de conversión entera/flotante en `1203_greedy_optimized.go`; expandir las constantes reproduce el texto ejecutable original. Go sencillo y los comentarios significativos no cambian.
+Esta revisión solo nombra los parámetros existentes de 64 bits de conversión entera/flotante en versión optimizada en Go; expandir las constantes reproduce el texto ejecutable original. Go sencillo y los comentarios significativos no cambian.
 
 Ningún lenguaje necesita nada especial.
 

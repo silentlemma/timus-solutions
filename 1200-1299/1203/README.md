@@ -72,33 +72,21 @@ Pitfalls:
   so the test is a strict "start > last end";
 - repeated identical talks count once at most.
 
-The answers were compared with a separately written solution on 300
-random inputs and on every test.
+The manifest runner checks stored expected answers and uses the declared basic C++ reference for generated inputs. A separately implemented sorting-based interval scheduler provides an independent way to validate the bucket greedy, including the strict gap rule.
 
 ## Optimized solutions
 
-The optimized solutions (C++, Rust) parse the numbers by hand straight
-from the input buffer instead of `scanf` or reading the whole input into
-a string, and keep the latest starts as 16-bit numbers, since all times
-are at most 30 000. C++ needs 0.001 s instead of 0.109 s and 164 KB
-instead of 304 KB; Rust needs 276 KB instead of 4176 KB, while its paired time increases from 0.015 s to 0.031 s.
+The C++ and Rust alternatives parse numbers directly from bounded input buffers and store latest starts as 16-bit integers, since all times are at most 30000. They retain the same earliest-finish bucket greedy; compact entries change storage constants rather than the algorithm.
 
-The optimized Python solution reads the input in 16 KB blocks and parses
-it lazily, and keeps the latest starts in an `array` of 16-bit numbers
-instead of a list: 980 KB instead of 14476 KB, although the time grows
-from 0.109 s to 0.140 s.
-
-### Accepted source update
+The Python alternative lazily parses 16 KB input blocks and stores latest starts in an array of 16-bit numbers instead of a list. A partial numeric token is retained across blocks, while the full input is not kept.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1203_greedy_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
-
-Accepted #11328521 (Go 1.14 x64): **0.031 s / 6052 KB**. Archived comparison: `1203_greedy.go` (Go 1.14 x64) — 0.125 s / 4420 KB (#11303282).
+optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
 ## Language notes
 
-This review only names the existing 64-bit integer/float conversion parameters in `1203_greedy_optimized.go`; expanding the constants reproduces the original executable text. The simple Go version and all meaningful comments remain unchanged.
+This review only names the existing 64-bit integer/float conversion parameters in optimized Go implementation; expanding the constants reproduces the original executable text. The simple Go version and all meaningful comments remain unchanged.
 
 No language needs anything special.
 
