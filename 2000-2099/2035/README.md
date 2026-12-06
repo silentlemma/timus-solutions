@@ -58,23 +58,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-`2035_math_optimized.py`. Keep the bounded-summand construction A=min(X,C), B=C-A. These values are nonnegative and A<=X; if B>Y no feasible pair exists, otherwise emit it. C=0 correctly gives 0 0. This uses only the three input values and a few bounded integers, O(1) time and state. Inline the former solve/main wrappers and parse raw byte tokens; there is no new feasibility algorithm. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
+The Python alternative keeps A=min(X,C), B=C-A and rejects only B>Y. C=0 yields0 0. It inlines the solve/main wrappers and parses raw byte tokens, with bounded O(1) arithmetic state and additional O(I) input storage. It flushes stdout before os._exit(0); this changes process finalization and does not guarantee portable time or memory savings. The readable version remains.
 
-Compared with `2035_math.py`: time 0.078 s → 0.14 s; memory 436 KB → 200 KB.
+optimized Rust implementation. Keep the bounded-summand construction A=min(X,C), B=C-A. These values are nonnegative and A<=X; if B>Y no feasible pair exists, otherwise emit it. C=0 correctly gives 0 0. This uses only the three input values and a few bounded integers, O(1) time and state. Read the three signed i64 values directly and emit numbers without the input String and formatted output. The nonnegative statement domain keeps every subtraction safe. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
-`2035_math_optimized.rs`. Keep the bounded-summand construction A=min(X,C), B=C-A. These values are nonnegative and A<=X; if B>Y no feasible pair exists, otherwise emit it. C=0 correctly gives 0 0. This uses only the three input values and a few bounded integers, O(1) time and state. Read the three signed i64 values directly and emit numbers without the input String and formatted output. The nonnegative statement domain keeps every subtraction safe. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `2035_math.rs`: time 0.031 s → 0.046 s; memory 228 KB → 68 KB.
-
-The optimized C++ solution parses the three numbers by hand with
-`getchar` instead of `iostream`: 100 KB instead of 400 KB, with the same
-time.
+The C++ alternative reads the three numbers with a direct getchar parser instead of iostream, preserving the bounded-summand construction and constant numeric state.
 
 ## Language notes
 
 The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule.
 
-The simple CPython #11293171 (0.078 s / 436 KB), time 1/54, already closes Python. The distinct PyPy #11324848 (0.140 s / 200 KB) has historical time 47/54 and memory 1/54; memory is waived, and its time misses both top ten and the top-15% limit 9. Retain its asterisk. These are different interpreters, so the paired observations above do not isolate the effect of skipping finalization. C++ base/optimized both have time 1/140 with memories 400/100 KB waived. Java #11303531 (0.109 s / 492 KB) has time 35/276 within the top-15% limit 42, with memory waived. Go #11293168 (0.046 s / 1088 KB) has three exact Go 1.14 rivals: select the third #10942660 (0.312 s / 1196 KB); mandatory limits are 0.35880 s and 1375.40 KB, both satisfied. Rust has zero current-version rivals and explicitly falls back to five old rivals (Rust 1.25: one, 1.45: one, 1.58: two, 1.9: one). Base #11293174 (0.031 s / 228 KB), time 5/6, and optimized #11324857 (0.046 s / 68 KB), time 6/6, both qualify by ordinary top-ten ranking with memory waived. The old compilers do not invent an exact-version reference. Keep all five simple implementations; their source-bound measurements and the historical paired comparisons remain unchanged.
+The basic CPython already supplies qualifying Python coverage under the shared policy. The distinct PyPy alternative remains Accepted but starred because its time misses the target; lower memory does not waive time. C++ and Rust have qualifying bases and distinct alternatives, and the Java and Go bases qualify too. Go uses a small exact-version cohort and compares both metrics. Rust explicitly falls back to older versions of the same family because no current-version rivals are available; this is ordinary numerical ranking, not an invented exact-version reference.
 
 ## Solutions
 
