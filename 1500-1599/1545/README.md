@@ -15,7 +15,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The first line contains 1 ≤ N ≤ 1000. The next N lines each contain exactly two lowercase Latin letters; duplicates are allowed. The last line contains one lowercase Latin query letter.
+The first line contains 1 ≤ N ≤ 1000. The next N lines each contain exactly two lowercase Latin letters; duplicates are allowed. The last line contains one Latin query letter.
 
 ## Output
 
@@ -69,16 +69,11 @@ Filtering takes O(N) time for two-byte entries. The repository programs retain t
 
 ## Optimized solutions
 
-The optimized C++ solution keeps the two-letter entries in a local array
-of three-byte C strings instead of `std::string`, reads them with
-`scanf("%2s")` and prints them with `puts`: 120 KB instead of 392 KB,
-with the same time.
+Optimized C++ stores the two-letter entries in a local array of three-byte C strings instead of std::string. It reads them with scanf("%2s") and emits matches with puts, preserving input order and repeated matching entries.
 
-The optimized Java solution stores two-letter entries in byte arrays, reads 256-byte blocks and writes one answer array, without Scanner or dictionary strings. Its own Accepted #11303759 records 0.109 s / 392 KB, while the simple Java #11287558 records 0.093 s / 1804 KB: less memory and higher recorded time, not equal time. The optimized Rust stores byte pairs and uses a small BufWriter: 0.015 s / 196 KB versus 0.046 s / 236 KB. These are separate observed runs, not a guarantee of speedup on every execution.
+Optimized Java stores two-letter entries in byte arrays, reads 256-byte blocks and writes one answer array, without Scanner or dictionary strings. Optimized Rust stores byte pairs and writes through a small BufWriter. Both preserve the original order and duplicate matching entries.
 
-`1545_implementation_optimized.py`. Keep the dictionary filter and preserve its order and duplicate entries. Split raw bytes, match the one-letter prefix with startswith and join matching entries as bytes. No decoded dictionary or separate list of matched text strings is retained, but the token list, sliced references and joined answer still use O(N) storage because entries have length two. Time O(N). The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1545_implementation.py`: time 0.062 s → 0.14 s; memory 460 KB → 216 KB.
+optimized Python implementation. Keep the dictionary filter and preserve its order and duplicate entries. Split raw bytes, match the one-letter prefix with startswith and join matching entries as bytes. No decoded dictionary or separate list of matched text strings is retained, but the token list, sliced references and joined answer still use O(N) storage because entries have length two. Time O(N). The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
 ## Language notes
 

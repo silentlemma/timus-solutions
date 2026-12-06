@@ -16,7 +16,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Primero 1 ≤ N ≤ 1000. Las siguientes N líneas contienen exactamente dos letras latinas minúsculas; se permiten duplicados. La última línea contiene una letra latina minúscula de consulta.
+Primero 1 ≤ N ≤ 1000. Las siguientes N líneas contienen exactamente dos letras latinas minúsculas; se permiten duplicados. La última línea contiene una letra latina de consulta.
 
 ## Salida
 
@@ -70,16 +70,11 @@ Filtrar entradas de dos bytes cuesta O(N). Los programas guardan el diccionario 
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ guarda las entradas de dos letras en un
-arreglo local de cadenas C de tres bytes en lugar de `std::string`,
-leídas con `scanf("%2s")` e impresas con `puts`: 120 KB en lugar de
-392 KB, con el mismo tiempo.
+C++ optimizado guarda las entradas de dos letras en un arreglo local de cadenas C de tres bytes en vez de std::string. Las lee con scanf("%2s") y emite coincidencias con puts, conservando el orden y las entradas coincidentes repetidas.
 
-Java optimizado guarda pares en arrays de bytes, lee bloques de 256 bytes y escribe un array de respuesta, sin Scanner ni cadenas del diccionario. Su Accepted #11303759 registra 0.109 s / 392 KB, frente a 0.093 s / 1804 KB del sencillo #11287558: menor memoria y mayor tiempo registrado, no tiempo igual. Rust optimizado guarda pares y usa un BufWriter pequeño: 0.015 s / 196 KB frente a 0.046 s / 236 KB. Son ejecuciones observadas independientes, no una garantía de aceleración en cada ejecución.
+Java optimizado guarda las entradas de dos letras en arreglos de bytes, lee bloques de 256 bytes y escribe un único arreglo de respuesta, sin Scanner ni cadenas de diccionario. Rust optimizado guarda pares de bytes y escribe mediante un BufWriter pequeño. Ambos conservan el orden y las entradas coincidentes repetidas.
 
-`1545_implementation_optimized.py`. Conserva el filtro del diccionario, su orden y duplicados. Divide bytes crudos, comprueba el prefijo de una letra con startswith y une coincidencias como bytes. No retiene un diccionario decodificado ni otra lista de textos coincidentes, pero tokens, referencias de la sección y respuesta unida siguen ocupando O(N), con entradas de dos letras. Tiempo O(N). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a `1545_implementation.py`: tiempo 0.062 s → 0.14 s; memoria 460 KB → 216 KB.
+versión optimizada en Python. Conserva el filtro del diccionario, su orden y duplicados. Divide bytes crudos, comprueba el prefijo de una letra con startswith y une coincidencias como bytes. No retiene un diccionario decodificado ni otra lista de textos coincidentes, pero tokens, referencias de la sección y respuesta unida siguen ocupando O(N), con entradas de dos letras. Tiempo O(N). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
 ## Notas por lenguaje
 
