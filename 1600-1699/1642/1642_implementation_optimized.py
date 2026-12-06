@@ -2,6 +2,8 @@ from os import _exit, write
 
 
 def main():
+    # Both exits follow a raw descriptor write, so no buffered answer is lost.
+    # Immediate exit skips normal interpreter teardown.
     values = map(int, open(0, "rb", buffering=0).read().split())
     next(values)  # Exactly n distinct obstacle tokens follow the exit coordinate.
     exit_at = next(values)

@@ -1,3 +1,4 @@
+// Export C main directly instead of using the normal Rust main wrapper.
 #![no_main]
 
 #[cfg_attr(windows, link(name = "msvcrt"))]

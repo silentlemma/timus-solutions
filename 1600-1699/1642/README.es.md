@@ -1,4 +1,4 @@
-# 1642. Laberinto unidimensional
+# 1642. Distancias a la salida entre barreras de una recta
 
 [Timus 1642](https://acm.timus.ru/problem.aspx?space=1&num=1642) · dificultad 96 · implementation
 
@@ -88,33 +88,21 @@ en 300 rectas aleatorias.
 
 ## Soluciones optimizadas
 
-`1642_implementation_optimized.py`. Conserva paredes más cercanas y distancias. Pared estrictamente entre cero y salida impide escapar, permitiendo terminar inmediatamente. Si no, ruta con un giro usa pared opuesta más cercana, garantizada por contrato. Lee/split entrada acotada completa, os.write y os._exit(0). O(N) tiempo, O(I) tokens y estado geométrico constante; a diferencia anterior no analiza en streaming acotado.
+versión optimizada en Python. Conserva paredes más cercanas y distancias. Pared estrictamente entre cero y salida impide escapar, permitiendo terminar inmediatamente. Si no, ruta con un giro usa pared opuesta más cercana, garantizada por contrato. Lee/split entrada acotada completa, os.write y os._exit(0). O(N) tiempo, O(I) tokens y estado geométrico constante; a diferencia anterior no analiza en streaming acotado.
 
-Python 3.12 x64 Accepted #11327790 es 0,078 s / 744 KB y cumple los criterios actuales, sin asterisco en su fila. La muestra guardada del 20 de noviembre de 2026 dio tiempo 20/243 y memoria 225/243: puestos históricos, con solo tiempo bajo 1024 KB. El anterior #11325697 fue 0,156 s / 252 KB para la fuente precedente, otro par. Las fuentes didácticas conservan sus mediciones.
+versión optimizada en Java. Java conserva el obstáculo más próximo a cada lado de cero y las mismas dos distancias. Un obstáculo estrictamente entre cero y la salida impide escapar definitivamente, así que imprime Impossible y retorna. En otro caso, para x>0 las distancias son x y x-2*left; para x<0, 2*right-x y -x. El obstáculo prometido en el lado contrario hace finito el desvío. El análisis de bytes con signo y la salida directa sustituyen Scanner y la concatenación. Tiempo máximo O(N), espacio auxiliar O(1), sin guardar una lista de obstáculos.
 
-- `1642_implementation_optimized.py`: 0.078 s / 744 KB; base didáctica conservada `1642_implementation.py`: 0.093 s / 504 KB.
+versión optimizada en C++. Conserva la barrera más cercana a cada lado en una pasada y aplica las mismas fórmulas de accesibilidad y distancias. El análisis y la impresión manual de bytes de C sustituyen la conversión entera con formato, con intermedios de 64 bits con signo. Sin lista de obstáculos: O(n) tiempo y O(1) estado de trabajo explícito.
 
-`1642_implementation_optimized.java`. Java conserva el obstáculo más próximo a cada lado de cero y las mismas dos distancias. Un obstáculo estrictamente entre cero y la salida impide escapar definitivamente, así que imprime Impossible y retorna. En otro caso, para x>0 las distancias son x y x-2*left; para x<0, 2*right-x y -x. El obstáculo prometido en el lado contrario hace finito el desvío. El análisis de bytes con signo y la salida directa sustituyen Scanner y la concatenación. Tiempo máximo O(N), espacio auxiliar O(1), sin guardar una lista de obstáculos.
-
-Java 1.8 Accepted #11327458 es 0,093 s / 416 KB y cumple la política actual, sin asterisco en su fila. La muestra del 20 de noviembre de 2026 dio tiempo 4/83 y memoria 6/83. El anterior #11303629 fue 0,125 s / 436 KB, otro par histórico. La fuente y las mediciones didácticas siguen intactas.
-
-- `1642_implementation_optimized.java`: 0.093 s / 416 KB; base didáctica conservada `1642_implementation.java`: 0.14 s / 1688 KB.
-
-`1642_implementation_optimized.cpp`. Conserva la barrera más cercana a cada lado en una pasada y aplica las mismas fórmulas de accesibilidad y distancias. El análisis y la impresión manual de bytes de C sustituyen la conversión entera con formato, con intermedios de 64 bits con signo. Sin lista de obstáculos: O(n) tiempo y O(1) estado de trabajo explícito.
-
-Frente a `1642_implementation.cpp`: tiempo 0.031 s → 0.015 s; memoria 124 KB → 72 KB.
-
-`1642_implementation_optimized.rs`. Actualiza ambos límites de barrera al leer cada obstáculo, en vez de reunir la entrada y recorrer dos veces su vector. Las fórmulas de distancia no cambian. La entrada/salida numérica de C y dos límites dan O(n) tiempo y O(1) espacio auxiliar.
-
-Frente a `1642_implementation.rs`: tiempo 0.031 s → 0.015 s; memoria 228 KB → 48 KB.
+versión optimizada en Rust. Actualiza ambos límites de barrera al leer cada obstáculo, en vez de reunir la entrada y recorrer dos veces su vector. Las fórmulas de distancia no cambian. La entrada/salida numérica de C y dos límites dan O(n) tiempo y O(1) espacio auxiliar.
 
 ## Notas de lenguaje
 
-Todas usan la misma prueba de paredes cercanas. C++/Go/Java didácticos procesan en flujo con estado numérico acotado; Python guarda entrada completa, lista de enteros y copia del segmento de paredes; Rust guarda String y Vec<i32>: O(I+n) de espacio. Python optimizado aún lee/divide todos los I bytes antes de decidir; map perezoso no es análisis en flujo. os.write precede a os._exit, sin necesitar vaciar print. Java optimizado usa arreglos fijos de entrada/salida de 1024 bytes y diez bytes de dígitos, pudiendo retornar sin leer más paredes al probar imposibilidad. C++/Rust alternativos usan E/S de bytes C y veinte bytes de dígitos; persisten búferes de biblioteca. Trabajo numérico peor O(n), análisis O(I), estado explícito de los programas en flujo O(1).
+Todas usan la misma prueba de paredes cercanas. C++/Go/Java didácticos procesan en flujo con estado numérico acotado; Python primero convierte el texto completo y sus tokens en una lista de enteros; tras liberar el texto y los tokens temporales, recorre la lista y la copia del segmento de paredes; Rust guarda String y Vec<i32>: O(I+n) de espacio. Python optimizado aún lee/divide todos los I bytes antes de decidir; map perezoso no es análisis en flujo. os.write precede a os._exit, sin necesitar vaciar print. Java optimizado usa arreglos fijos de entrada/salida de 1024 bytes y diez bytes de dígitos, pudiendo retornar sin leer más paredes al probar imposibilidad. C++/Rust alternativos usan E/S de bytes C y veinte bytes de dígitos; persisten búferes de biblioteca. Rust exporta C main directamente en vez de usar la envoltura normal de Rust main; esto por sí solo no demuestra aceleración. Trabajo numérico peor O(n), análisis O(I), estado explícito de los programas en flujo O(1).
 
 La promesa aporta la pared opuesta necesaria al desvío alcanzable: distancias hasta 3000, sin usar el centinela 2000 como giro real. Aunque la cota numérica admite n=0, con x no nulo no cumple la promesa separada de encuentro en ambas direcciones. El algoritmo depende de ella.
 
-La caché actual admite Go, Rust didáctico y los cuatro optimizados; C++/Java/Python usan sus rápidos para cobertura, conservando los sencillos por claridad. Los [criterios comunes](../../RATING_CRITERIA.md) incluyen solo tiempo estrictamente bajo 1024 KB y sustitución de muestra pequeña/tick, sin meta de primer puesto separada. Las nueve fuentes, comentarios útiles y pares de mediciones de tablas siguen intactos.
+La caché actual admite Go, Rust didáctico y los cuatro optimizados; C++/Java/Python usan sus rápidos para cobertura, conservando los sencillos por claridad. Los [criterios comunes](../../RATING_CRITERIA.md) incluyen solo tiempo estrictamente bajo 1024 KB y sustitución de muestra pequeña/tick, sin meta de primer puesto separada. Se conservan todas las fuentes didácticas y comentarios útiles; las tablas identifican las mediciones emparejadas de las revisiones aceptadas actuales.
 
 ## Soluciones
 
@@ -133,6 +121,6 @@ La caché actual admite Go, Rust didáctico y los cuatro optimizados; C++/Java/P
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1642_implementation_optimized.java](1642_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.093 s | 416 KB | 11327458 |
-| [1642_implementation_optimized.cpp](1642_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 72 KB | 11325060 |
-| [1642_implementation_optimized.rs](1642_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.015 s | 48 KB | 11324980 |
-| [1642_implementation_optimized.py](1642_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) time; O(I) token storage | AC | 0.078 s | 744 KB | 11327790 |
+| [1642_implementation_optimized.cpp](1642_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 76 KB | 11336103 |
+| [1642_implementation_optimized.rs](1642_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.046 s | 48 KB | 11336082 |
+| [1642_implementation_optimized.py](1642_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) time; O(I) token storage | AC | 0.062 s | 704 KB | 11336017 |

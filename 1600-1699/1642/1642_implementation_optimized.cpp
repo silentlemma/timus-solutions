@@ -10,6 +10,7 @@ long long number() {
     bool negative = c == '-';
     if (negative || c == '+')
         c = getchar();
+    // Accumulate negatively so the minimum signed value never needs negation.
     long long value = 0;
     while (c >= '0' && c <= '9') {
         value = value * 10 - (c - '0');
@@ -22,6 +23,7 @@ void output(long long value) {
     unsigned long long magnitude = static_cast<unsigned long long>(value);
     if (value < 0) {
         putchar('-');
+        // Offset before negating so even the minimum signed value is safe.
         magnitude = static_cast<unsigned long long>(-(value + 1)) + 1;
     }
     char digits[MAX_SIGNED_DIGITS];

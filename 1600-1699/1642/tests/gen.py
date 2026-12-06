@@ -1,7 +1,7 @@
 """One test from a seed and a mode: obstacles and an exit at random places
 (mode 1 a short line, mode 2 up to 100 obstacles over the whole range,
 mode 3 the exit between the nearest obstacles, so it can be reached),
-kept to the promise that both walks end."""
+each initial direction encounters the exit or a wall."""
 
 import random
 import sys
