@@ -81,27 +81,13 @@ Pitfalls:
 - the graph can have several components, and each needs its own BFS
   root.
 
-The answers were checked with the checker on every test and on hundreds
-of random graphs of all four generator shapes.
+The manifest includes stored graphs and four generated shapes: random friendships, pairs with a triple, stars and a path. Its custom checker validates the actual partition on each case, including an opposite-side neighbor for every vertex; it does not demand one particular BFS partition.
 
 ## Optimized solutions
 
-The optimized solutions (Go, Java) parse the input by hand from a
-buffer, keep the neighbours of each vertex as bytes, since there are at
-most 100 vertices, and run the BFS over a plain array used as the queue.
-The team of a vertex is stored as 1 or 2, with 0 for a vertex not
-reached yet, so one array replaces both the "visited" marks and the
-colours. Java collects the neighbours of a vertex in a buffer of `n`
-bytes before copying them into an array of the exact size: a line lists
-the neighbours of its vertex among the other `n - 1` vertices, each
-once, so it has fewer than `n` entries. Go: 948 KB instead of 1480 KB,
-with the same time; Java: 0.093 s instead of 0.125 s and 420 KB instead
-of 748 KB.
+The Go and Java alternatives parse input manually from bounded buffers and store neighbors as bytes, since there are at most 100 vertices. BFS uses an array as the queue. A side value of 1 or 2, with 0 for an unseen vertex, combines visitation and group assignment. Java first collects a vertex's neighbors into n bytes, then copies the used prefix: each of the other n-1 vertices occurs at most once in a list.
 
-The optimized Python solution parses the input line by line, keeps the
-adjacency lists and the sides in `bytearray`s (there are at most 100
-vertices) and walks a plain list as the queue: 0.078 s / 548 KB instead of
-0.093 s / 964 KB.
+The Python alternative parses one input line at a time, stores adjacency and side marks in bytearrays, and traverses a plain list as its BFS queue. The readable implementation remains separate.
 
 ## Language notes
 

@@ -83,27 +83,13 @@ Detalles a tener en cuenta:
 - el grafo puede tener varias componentes, y cada una necesita su propia
   raíz de BFS.
 
-Las respuestas se comprobaron con el comprobador en todas las pruebas y
-en cientos de grafos aleatorios de las cuatro formas del generador.
+El manifiesto incluye grafos guardados y cuatro formas generadas: amistades aleatorias, pares con un trío, estrellas y camino. El comprobador valida la partición real y un vecino opuesto para cada vértice, sin exigir una partición BFS concreta.
 
 ## Soluciones optimizadas
 
-Las soluciones optimizadas (Go, Java) analizan la entrada a mano desde
-un búfer, guardan los vecinos de cada vértice como bytes, ya que hay a
-lo sumo 100 vértices, y hacen el BFS sobre un arreglo simple usado como
-cola. El equipo de un vértice se guarda como 1 o 2, y 0 indica un
-vértice aún no alcanzado, de modo que un solo arreglo sustituye a las
-marcas de visitado y a los colores. Java reúne los vecinos de un vértice
-en un búfer de `n` bytes antes de copiarlos a un arreglo del tamaño
-exacto: una línea enumera los vecinos de su vértice entre los otros
-`n - 1` vértices, cada uno una vez, así que tiene menos de `n` entradas.
-Go: 948 KB en lugar de 1480 KB, con el mismo tiempo; Java: 0.093 s en
-lugar de 0.125 s y 420 KB en lugar de 748 KB.
+Las alternativas Go y Java analizan manualmente desde búferes acotados y guardan vecinos como bytes, pues hay hasta100 vértices. BFS usa un arreglo como cola. Lados1/2 y0 para no visitado combinan visita y grupo. Java reúne vecinos en n bytes y copia el prefijo usado: cada uno de los otros n-1 vértices aparece como mucho una vez por lista.
 
-La solución optimizada en Python analiza la entrada línea a línea,
-guarda las listas de adyacencia y los lados en `bytearray` (hay a lo
-sumo 100 vértices) y recorre una lista simple como cola: 0.078 s / 548 KB en lugar
-de 0.093 s / 964 KB.
+La alternativa Python analiza una línea cada vez, guarda adyacencia y lados en bytearray y recorre una lista como cola BFS. La implementación legible se conserva aparte.
 
 ## Notas por lenguaje
 
