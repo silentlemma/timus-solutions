@@ -6,10 +6,6 @@ Original problem: folklore, from the Fifteenth Ural Championship in Sports Progr
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1837_bfs_optimized.py` — #11335671, 0.078 s / 560 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 Isenbaev's number is 0 for Vladislav Isenbaev, 1 for Isenbaev's
@@ -78,17 +74,9 @@ C++, Java and Rust replace names in adjacency lists and the queue with integer I
 
 Go uses a word scanner with a 1024-byte token buffer rather than fmt.Fscan, hash IDs, integer adjacency and distance arrays, then sorts names for output. Each legal surname is at most 20 bytes, well within the token buffer. Python keeps surname bytes, reads team tokens by line, deduplicates teammate edges with sets and uses a growing discovery list as the queue; the teaching version retains strings and uses deque. Both compute the same shortest distances.
 
-**Historical measurements before the comment-only resubmission.** Selected pairs are C++ 0.015 s/552 KB→0.031 s/252 KB, Go 0.031 s/1420 KB→0.031 s/964 KB, Java 0.171 s/4192 KB→0.109 s/656 KB, Rust 0.046 s/468 KB→0.031 s/264 KB, Python 0.093 s/604 KB→0.078 s/648 KB. C++ is smaller but slower in these runs; Rust has different displayed times, and Go ties. One or two ticks alone do not prove a reproducible implementation speedup. Simple versions remain.
-
 ## Language notes
 
 The common [rating criteria](../../RATING_CRITERIA.md) apply uniformly: ordinary top ten OR top 15%, time only below 1024 KB; the prescribed exact-compiler small-cohort reference and one-tick time allowance replace ranks when applicable. Foreign times below 0.015 s are excluded before cohorts; our shorter times are floored. There is no separate first-place or 30% improvement policy.
-
-Saved C++ comparison: 330 eligible current rivals, teaching time 1/331 at 552 KB passes. The recorded compact run has time 275/331 at 252 KB, failing both top ten and top 15% (limit 50); its star stays. Its comment was revised after Accepted 11303641, so that table row is a historical measurement pair, not fresh Accepted evidence for the new bytes. Exact-source resubmission is pending; the unchanged teaching source already covers C++.
-
-**Historical measurements before the comment-only resubmission.** Go has nine exact-compiler rivals. Third reference 10192161 at 0.031 s/1076 KB gives time limit 0.046 s and, when needed, memory 1237.40 KB. Teaching 0.031 s/1420 KB fails memory; compact 0.031 s/964 KB needs only time and passes. Java has 192 current rivals: compact time 23/193 at 656 KB passes top 15% (limit 29); teaching 0.171 s/4192 KB is retained for clarity. Python has 105 current-family rivals: compact time 5/106 at 648 KB passes, teaching time 32/106 at 604 KB does not reach the fast target. Both Python sources use CPython 3.12 for the recorded runs.
-
-Rust has two exact Rust 1.75 rivals. The prescribed second reference 10676532 at 0.031 s/484 KB gives time limit max(0.03565,0.046)=0.046 s. Both 0.046 s/468 KB teaching and 0.031 s/264 KB compact sources pass time alone. Retained simple versions are not optimization targets. All table Accepted IDs, compilers, time/memory pairs are preserved; no old measurement is transferred to the changed C++ bytes.
 
 ## Solutions
 
