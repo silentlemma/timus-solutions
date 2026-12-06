@@ -6,8 +6,6 @@ Original problem: folklore (prepared by Den Raskovalov), from the Ninth Open Tea
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1290_sorting_optimized.cpp` — #11335766, 0.015 s / 144 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 A slow function takes N ≤ 25 000 positive integers, each at most
@@ -81,7 +79,7 @@ Pitfalls:
 - with N = 0 the output is empty (test 02);
 - equal numbers all come back (tests 04 and 06).
 
-The manifest-driven tests compare output tokens. Stored cases use their saved `.out` files; generated expectations are produced by `1290_sorting.cpp`, the declared counting-sort reference. The double-conjugation identity is justified by the mathematical argument above.
+The manifest-driven tests compare output tokens. Stored cases use their saved `.out` files; generated expectations are produced by basic C++ implementation, the declared counting-sort reference. The double-conjugation identity is justified by the mathematical argument above.
 
 ## Optimized solutions
 
@@ -95,14 +93,7 @@ a repeated line string for each value. That temporary can contain
 peak auxiliary space, up to `O(M+B+N)`. It builds one bucket at a time; when all values are equal, that bucket
 is the entire answer. The output temporary is not bounded by the input chunk.
 
-**Historical measurements before the comment-only resubmission.** Recorded paired C++ receipts are base #11284563: `0.031 s / 280 KB`,
-optimized #11303588: `0.015 s / 156 KB`. Both use the same
-`O(N+M)` counting-sort algorithm. Python’s paired receipts remain
-`0.109 s / 4732 KB` and `0.078 s / 880 KB`.
-
-`1290_sorting_optimized.rs`. Keep counting sort, but use one fixed array of M+1 u16 counters, M=25000, rather than usize counters and a retained input String. A frequency is at most N<=25000, so u16 is sufficient. Descend through all M values and emit each occurrence, including the empty N=0 case. Time O(N+M), explicit counter storage 50002 bytes plus constant state. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1290_sorting.rs`: time 0.015 s → 0.015 s; memory 724 KB → 100 KB.
+optimized Rust implementation. Keep counting sort, but use one fixed array of M+1 u16 counters, M=25000, rather than usize counters and a retained input String. A frequency is at most N<=25000, so u16 is sufficient. Descend through all M values and emit each occurrence, including the empty N=0 case. Time O(N+M), explicit counter storage 50002 bytes plus constant state. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 ## Language notes
 
@@ -113,16 +104,7 @@ Below 1024 KB only time is required. Rival times below `0.015 s` are
 excluded; only our own time uses that floor. There is no separate
 first-place or 30%-improvement rule and no ID/date cutoff.
 
-The saved audit admits both Rust versions by ordinary time ranking,
-including optimized Rust #11324858 (`0.015 s / 100 KB`); the old
-no-reference/improvement explanation is superseded. Optimized C++ and
-Python also pass ordinary time ranking. Java passes ordinary ranking
-on both metrics; Go passes the sparse exact-compiler comparison on both.
-Base C++ and Python remain meaningful teaching versions despite missing
-their required comparisons. Earlier 18 November 2026 discussion is
-historical, and every exact source and paired Accepted measurement
-remains unchanged. Rust’s fixed `u16` counters occupy 50002 bytes
-plus bounded CRT I/O and numeric scratch storage: `O(M+B)` auxiliary space.
+The saved audit qualifies both Rust versions by ordinary time ranking, as well as optimized C++ and Python. Java passes ordinary comparisons on both metrics; Go passes the sparse exact-compiler comparison on both. Separate basic C++ and Python remain readable teaching versions. Rust's fixed u16 counters occupy50002 bytes plus bounded C-runtime I/O and numeric scratch storage, O(M+B) auxiliary space. This uses saved audit evidence, not live ranks or memory savings as an admission exception.
 
 ## Solutions
 

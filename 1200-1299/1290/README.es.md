@@ -6,8 +6,6 @@ Problema original del folclore (preparado por Den Raskovalov), de la Novena Comp
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1290_sorting_optimized.cpp` — #11335766, 0.015 s / 144 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Una función lenta recibe N ≤ 25 000 enteros positivos, cada uno como
@@ -82,7 +80,7 @@ Detalles a tener en cuenta:
 - con N = 0 la salida está vacía (prueba 02);
 - los números iguales vuelven todos (pruebas 04 y 06).
 
-Las pruebas del manifiesto comparan tokens de salida. Los casos guardados usan sus archivos `.out`; las respuestas generadas proceden de `1290_sorting.cpp`, la referencia declarada de ordenación por conteo. La identidad de la doble conjugación se justifica con el argumento matemático anterior.
+Las pruebas del manifiesto comparan tokens de salida. Los casos guardados usan sus archivos `.out`; las respuestas generadas proceden de versión básica en C++, la referencia declarada de ordenación por conteo. La identidad de la doble conjugación se justifica con el argumento matemático anterior.
 
 ## Soluciones optimizadas
 
@@ -96,14 +94,7 @@ contener `F` líneas, siendo `F` la frecuencia máxima: pico
 `O(M+B+F)`, hasta `O(M+B+N)`. Construye un grupo de valores iguales cada vez; si todos son iguales,
 ese temporal contiene la respuesta completa. Su tamaño no está limitado por el bloque de entrada.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Los pares C++ registrados son base #11284563 `0.031 s / 280 KB` y
-optimizado #11303588 `0.015 s / 156 KB`. Ambos usan la misma
-ordenación por conteo `O(N+M)`. Los pares Python siguen siendo
-`0.109 s / 4732 KB` y `0.078 s / 880 KB`.
-
-`1290_sorting_optimized.rs`. Conserva la ordenación por conteo, usando un arreglo fijo de M+1 contadores u16, M=25000, en lugar de usize y un String de entrada retenido. La frecuencia no supera N<=25000, por lo que u16 basta. Recorre todos los M valores en orden descendente y emite sus repeticiones; con N=0 la salida es vacía. Tiempo O(N+M), almacenamiento explícito de 50002 bytes en contadores y estado constante. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1290_sorting.rs`: tiempo 0.015 s → 0.015 s; memoria 724 KB → 100 KB.
+versión optimizada en Rust. Conserva la ordenación por conteo, usando un arreglo fijo de M+1 contadores u16, M=25000, en lugar de usize y un String de entrada retenido. La frecuencia no supera N<=25000, por lo que u16 basta. Recorre todos los M valores en orden descendente y emite sus repeticiones; con N=0 la salida es vacía. Tiempo O(N+M), almacenamiento explícito de 50002 bytes en contadores y estado constante. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 ## Notas por lenguaje
 
@@ -114,16 +105,7 @@ debajo de 1024 KB solo se exige tiempo. Se excluyen rivales más rápidos
 que `0.015 s`; solo nuestro tiempo se eleva a ese mínimo. No hay otro
 requisito de primer puesto o mejora del 30%, ni corte por fecha o ID.
 
-La auditoría guardada admite ambos Rust por ranking ordinario de tiempo,
-incluido el optimizado #11324858 (`0.015 s / 100 KB`); la explicación
-anterior de falta de referencia/mejora queda obsoleta. C++ y Python
-optimizados también cumplen ranking ordinario de tiempo. Java cumple
-ambas métricas por ranking ordinario; Go por referencia del grupo pequeño
-del mismo compilador. C++ y Python base se conservan para enseñanza
-aunque no cumplan sus comparaciones. La discusión del 18 de noviembre
-de 2026 es histórica; fuentes exactos y medidas Accepted emparejadas
-siguen intactos. Los contadores Rust `u16` fijos ocupan 50002 bytes
-más E/S CRT y temporales numéricos acotados: espacio auxiliar `O(M+B)`.
+La auditoría guardada admite ambos Rust por rango temporal ordinario, al igual que C++ y Python optimizados. Java cumple ambas comparaciones ordinarias y Go ambas del grupo exacto pequeño. Las bases C++ y Python permanecen didácticas. Los contadores u16 fijos Rust ocupan50002 bytes más E/S C acotada y estado numérico, espacio O(M+B). Es evidencia guardada, no rango vivo ni excepción por ahorro de memoria.
 
 ## Soluciones
 
