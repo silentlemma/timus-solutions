@@ -41,6 +41,7 @@ public class Main {
 
     static final int DECIMAL = 10;
     static void output(long value) throws java.io.IOException {
+        // Both input fields are consumed; reuse their buffer and fill output backward.
         byte[] answer = input;
         int at = answer.length;
         answer[--at] = '\n';
