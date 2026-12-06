@@ -6,8 +6,6 @@ Problema original de Alexey Danilyuk, del Concurso Regional de Programación por
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `2025_math_optimized.cpp` — #11335689, 0.015 s / 76 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Divide `n` objetos distintos en entre dos y `k` grupos no vacíos,
@@ -67,23 +65,13 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`2025_math_optimized.java`. Java conserva la fórmula de grupos equilibrados. Sean q=N/K y r=N%K: r grupos tienen q+1 personas y K-r tienen q. Calcula en long (N*N-((K-r)*q*q+r*(q+1)*(q+1)))/2. Con N<=10000, el resultado no supera 49995000 y la conversión final a int es exacta. Búferes directos de entrada y salida de 128 bytes reemplazan Scanner y StringBuilder de la versión sencilla con análisis numérico y salida directos. Hasta diez respuestas ocupan como máximo 90 bytes; el emisor también vacía el búfer de forma segura si se llena. Tiempo O(T), aritmética O(1) por caso y espacio auxiliar O(1).
+versión optimizada en Java. Java conserva la fórmula de grupos equilibrados. Sean q=N/K y r=N%K: r grupos tienen q+1 personas y K-r tienen q. Calcula en long (N*N-((K-r)*q*q+r*(q+1)*(q+1)))/2. Con N<=10000, el resultado no supera 49995000 y la conversión final a int es exacta. Búferes directos de entrada y salida de 128 bytes reemplazan Scanner y StringBuilder de la versión sencilla con análisis numérico y salida directos. Hasta diez respuestas ocupan como máximo 90 bytes; el emisor también vacía el búfer de forma segura si se llena. Tiempo O(T), aritmética O(1) por caso y espacio auxiliar O(1).
 
-Accepted exacto Java 1.8 #11327424: 0.093 s / 344 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 4/650, memoria 4/650. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Cumple la meta compartida de solo tiempo, por lo que esta fila Java no lleva asterisco; no hay requisito separado de primer puesto. El registro optimizado documentado antes #11302162 era 0.14 s / 372 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
-
-- `2025_math_optimized.java`: 0.093 s / 344 KB; base didáctica conservada `2025_math.java`: 0.125 s / 1628 KB.
-
-`2025_math_optimized.cpp`. Conserva la fórmula de suma de cuadrados de grupos equilibrados con long long exacto. Sustituye std::cin de la versión sencilla por entrada recargable de 256 bytes y un byte centinela; lee completos los números que cruzan recargas. Reúne respuestas en un búfer fijo de 128 bytes y escribe una vez, en vez de std::cout por caso. Como máximo diez respuestas de hasta 49995000 ocupan 90 bytes. Aritmética O(1) por caso, O(T) total y espacio auxiliar fijo; conserva la versión matemática simple.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** Accepted exacto G++ 13.2 x64 #11327412: 0.015 s / 76 KB. La antigua clasificación de 3066 filas descargada el 2026-11-21 informó tiempo 1/463 y memoria 2/463; se conserva como comparación histórica fechada. La auditoría actual en caché tiene 458 filas rivales elegibles en compiladores C/C++ actuales y puestos 1/459 y 2/459. La política compartida excluye rivales más rápidos que 0.015 s antes de contar o seleccionar grupos de compiladores; solo aplica el mínimo a nuestro tiempo inferior. Empates comparten puesto. Nuestros 76 KB eximen memoria, de modo que solo tiempo cumple diez primeros/15% superior y no hay estrella. El antiguo optimizado #11303661 (0.031 s / 128 KB) y el sencillo conservado #11292869 (0.031 s / 444 KB) son pares independientes, sin mínimos mezclados. Corregir documentación no requiere reenviar.
-
-### Nuevas versiones aceptadas
+versión optimizada en C++. Conserva la fórmula de suma de cuadrados de grupos equilibrados con long long exacto. Sustituye std::cin de la versión sencilla por entrada recargable de 256 bytes y un byte centinela; lee completos los números que cruzan recargas. Reúne respuestas en un búfer fijo de 128 bytes y escribe una vez, en vez de std::cout por caso. Como máximo diez respuestas de hasta 49995000 ocupan 90 bytes. Aritmética O(1) por caso, O(T) total y espacio auxiliar fijo; conserva la versión matemática simple.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`2025_math_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
-
-Accepted #11328621 (Go 1.14 x64): **0.015 s / 980 KB**. Comparación archivada: `2025_math.go` (Go 1.14 x64) — 0.031 s / 1128 KB (#11292876).
+versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
 ## Notas por lenguaje
 
@@ -91,7 +79,7 @@ Python sencillo lee y divide toda la entrada, conserva T respuestas y las une: u
 
 Ningún lenguaje necesita nada especial.
 
-Python queda cubierto por el sencillo CPython 3.12 #11292879 (0.078 s / 448 KB), tiempo 8/219 y memoria exenta. El distinto PyPy 3.10 #11324249 (0.140 s / 224 KB) resta parejas internas mediante k·q·(q−1)/2+r·q; su tiempo guardado 206/219 incumple diez primeros y el límite del 15% superior, 33, por lo que conserva su estrella. Son ejecuciones separadas en intérpretes distintos, no una prueba controlada de que la transformación matemática sea más lenta.
+La base CPython cubre Python conforme a la política común. La alternativa PyPy resta pares internos mediante k·q·(q−1)/2+r·q; está Accepted pero conserva el asterisco al no cumplir la meta. Intérpretes y entrada/salida distintos impiden atribuir las mediciones solo a la fórmula.
 
 ## Soluciones
 
