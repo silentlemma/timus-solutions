@@ -6,8 +6,6 @@ Problema original de Leonid Volkov, del Quinto Campeonato por Equipos de Program
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1194_math_optimized.cpp` — #11335775, 0.015 s / 68 KB; `1194_math_optimized.java` — #11335778, 0.093 s / 320 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Un grupo de `N ≤ 20000` participantes contiene `K` parejas permanentes disjuntas. Las divisiones registradas separan un grupo en grupos menores hasta que cada grupo terminal es un participante o una pareja permanente. En cada división se cuentan los pares no ordenados cuyos miembros pasan a grupos hijos distintos. Halla la suma de esas cantidades.
@@ -62,29 +60,15 @@ Una división con tamaños hijos c₁,…,cₜ aporta Σᵢ<ⱼ cᵢcⱼ. Al sum
 
 ## Soluciones optimizadas
 
-`1194_math_optimized.java`. Conserva n*(n-1)/2-married exacto en int. Igual que antes, los registros jerárquicos tras los dos conteos no afectan ni se analizan. Consume todos los campos numéricos usados antes de emitir. Reutiliza un arreglo de 256 bytes primero para entrada y luego salida, reservando doce bytes por int con signo y revirtiendo solo los dígitos nuevos. Elimina arreglos separados sin sobrescribir datos aún necesarios. Análisis/salida lineales en bytes consumidos, búfer fijo.
+versión optimizada en Java. Conserva n*(n-1)/2-married exacto en int. Igual que antes, los registros jerárquicos tras los dos conteos no afectan ni se analizan. Consume todos los campos numéricos usados antes de emitir. Reutiliza un arreglo de 256 bytes primero para entrada y luego salida, reservando doce bytes por int con signo y revirtiendo solo los dígitos nuevos. Elimina arreglos separados sin sobrescribir datos aún necesarios. Análisis/salida lineales en bytes consumidos, búfer fijo.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Accepted de fuente exacta Java 1.8 #11327761: 0.093 s / 356 KB. La comparación guardada del 2026-11-20 es tiempo 10/106, memoria 3/106. Cumple el criterio temporal compartido bajo 1024 KB, sin meta independiente de primer puesto ni marca conservada. El registro anterior #11303576 es el par histórico separado 0.125 s / 308 KB. Se conservan bases y mediciones originales de la tabla.
+La alternativa Go conserva N(N-1)/2-K con escalares. Usa256 bytes de entrada y64 de salida con syscall.Read/Write de Go1.14, reintentando EINTR y escrituras parciales y tratando EOF cero. Evita preparar fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows verifican cosas distintas; el Accepted exacto del juez Windows figura aparte en tablas. Se conserva la base legible.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** - `1194_math_optimized.java`: 0.093 s / 356 KB; base didáctica conservada `1194_math.java`: 0.125 s / 1552 KB.
+versión optimizada en C++. Conserva N(N-1)/2-K: cada par que no es una pareja permanente se separa una vez, con independencia de las descripciones de partición. Lee solo los dos números iniciales y convierte bytes de C explícitamente para leer y escribir, en lugar del formato entero. El algoritmo y el estado auxiliar tienen tamaño constante.
 
-El Accepted seleccionado de fuente exacta CPython 3.12 #11327016 de `1194_math_optimized.py` es 0.078 s / 652 KB; puestos guardados del 2026-11-20: tiempo 4/39, memoria 24/39. Cumple solo por tiempo bajo 1024 KB, sin objetivo separado del lenguaje. El registro histórico PyPy 3.10 #11324849 es 0.125 s / 220 KB; la comparación posterior de ahorro de memoria se refiere a ese par. No se combina su memoria con el tiempo CPython; la fila seleccionada sigue siendo CPython.
+versión optimizada en Python. Lee en bytes solo la primera línea documentada con N y K; no lee el registro de particiones porque el invariante de parejas no depende de él. Imprime N(N-1)/2-K, vacía explícitamente la salida y termina sin la limpieza normal del intérprete. No retiene una cadena ni una lista de tokens de toda la entrada.
 
-`1194_math_optimized.go`. Mantiene pares no ordenados h(h−1)/2 menos las parejas dadas. Solo aritmética escalar y espacio auxiliar constante. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
-
-Frente a `1194_math.go`: tiempo 0.015 s → 0.015 s; memoria 1064 KB → 280 KB.
-
-`1194_math_optimized.cpp`. Conserva N(N-1)/2-K: cada par que no es una pareja permanente se separa una vez, con independencia de las descripciones de partición. Lee solo los dos números iniciales y convierte bytes de C explícitamente para leer y escribir, en lugar del formato entero. El algoritmo y el estado auxiliar tienen tamaño constante.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** Frente a `1194_math.cpp`: tiempo 0.031 s → 0.015 s; memoria 128 KB → 80 KB.
-
-`1194_math_optimized.py`. Lee en bytes solo la primera línea documentada con N y K; no lee el registro de particiones porque el invariante de parejas no depende de él. Imprime N(N-1)/2-K, vacía explícitamente la salida y termina sin la limpieza normal del intérprete. No retiene una cadena ni una lista de tokens de toda la entrada.
-
-Frente a `1194_math.py`: tiempo 0.093 s → 0.125 s; memoria 328 KB → 220 KB.
-
-`1194_math_optimized.rs`. Usa el mismo invariante de parejas leyendo solo dos enteros con signo mediante C. Las descripciones de partición no se almacenan ni procesan. La salida decimal manual evita el formato de Rust y cadenas completas de entrada/salida; con las cotas enteras, tiempo y estado auxiliar son O(1).
-
-Frente a `1194_math.rs`: tiempo 0.015 s → 0.015 s; memoria 208 KB → 48 KB.
+versión optimizada en Rust. Usa el mismo invariante de parejas leyendo solo dos enteros con signo mediante C. Las descripciones de partición no se almacenan ni procesan. La salida decimal manual evita el formato de Rust y cadenas completas de entrada/salida; con las cotas enteras, tiempo y estado auxiliar son O(1).
 
 ## Notas por lenguaje
 
