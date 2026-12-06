@@ -6,8 +6,6 @@ Problema original del folclore, del Quinto Campeonato por Equipos de Programaci�
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1196_binary_search_optimized.cpp` — #11335527, 0.046 s / 248 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Un profesor tiene una lista ordenada de `1 ≤ N ≤ 15000` años, y un
@@ -80,28 +78,13 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 
 ## Soluciones optimizadas
 
-**Mediciones históricas anteriores al reenvío de comentarios.** La solución optimizada en C++ analiza a mano hasta 1 015 002 enteros
-desde bloques de 64 KB leídos con `fread`, en lugar de llamar a `scanf`
-para cada uno: 0.046 s en lugar de 0.687 s, con casi la misma memoria
-(260 KB frente a 256 KB). La búsqueda binaria es la misma.
+C++ optimizado analiza a mano hasta 1 015 002 tokens enteros desde bloques de 64 KB leídos con `fread`, en lugar de llamar a `scanf` para cada token. La búsqueda binaria no cambia.
 
-La solución optimizada en Go analiza las fechas a mano desde un lector
-con búfer de 4 KB en lugar de un escáner de palabras con búfer de 1 MB,
-las guarda como `int32` y las busca con su propia búsqueda binaria:
-0.062 s en lugar de 0.171 s y 996 KB en lugar de 5576 KB. La solución
-optimizada en Rust analiza las fechas a mano desde un búfer de 64 KB en
-lugar de leer toda la entrada en una cadena y las guarda como `u32`:
-320 KB en lugar de 9300 KB; el tiempo emparejado sube de 0.031 s a 0.046 s. La solución optimizada
-en Python aprovecha que cada línea tiene una sola fecha: convierte cada
-línea tal cual y cuenta las fechas conocidas con `map` en lugar de un
-bucle de Python: 0.343 s en lugar de 0.687 s y 1324 KB en lugar de
-1456 KB.
+Go optimizado analiza fechas a mano desde un lector de 4 KB en lugar de un escáner de palabras con búfer de 1 MB, las guarda como `int32` y usa su propia búsqueda binaria. Rust optimizado analiza fechas desde un búfer de 64 KB en lugar de retener toda la entrada como cadena y las guarda como `u32`. Python optimizado aprovecha el formato obligatorio de una fecha por línea: convierte cada línea y usa `map` para contar fechas conocidas en lugar de un bucle Python explícito.
 
 ## Notas por lenguaje
 
 Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la auditoría guardada ligada a fuentes. Todas las optimizadas cumplen; Rust sencillo también. Las otras bases siguen didácticas sin estrella incluso al fallar metas numéricas. Bajo 1024 KB solo cuenta tiempo. Ambas filas Python y Go/Rust sencillos usan al menos 1024 KB y necesitan ambas métricas; Python optimizado y Rust sencillo cumplen ambas. Go y Rust usan comparación de referencia para sus 7 y 4 rivales exactos respectivamente, con margen temporal de un tic mostrado. No hay requisito separado de primer puesto o mejora del 30%.
-
-Solo se añadió un comentario explicativo del búfer de entrada a `1196_binary_search_optimized.java`; el programa ejecutable no cambia. Su fila #11302071 y 0.218 s / 420 KB permanece como evidencia histórica Accepted emparejada.
 
 - Python guarda los años del profesor en un conjunto; los demás lenguajes
   buscan por bisección en el arreglo ordenado.
@@ -109,7 +92,7 @@ Solo se añadió un comentario explicativo del búfer de entrada a `1196_binary_
   entrada de una vez deja vivas a la vez un millón de cadenas pequeñas,
   unos 62 MB, y esa versión superó el límite de 64 MB en la prueba 8.
 
-Leer los años directamente de un búfer de bytes y buscarlos en el arreglo ordenado de enteros. El envío aceptado 11302071 tardó 0.218 s y usó 420 KB. La versión sencilla tardó 0.328 s y usó 592 KB.
+La versión optimizada en Java analiza los años directamente desde bytes almacenados en un búfer y busca en el arreglo ordenado de valores primitivos, sin boxing.
 
 ## Soluciones
 
