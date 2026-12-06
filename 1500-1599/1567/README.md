@@ -6,8 +6,6 @@ Original problem by Denis Musin, from the Twelfth Ural State University Programm
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1567_implementation_optimized.py` — #11335507, 0.062 s / 584 KB; `1567_implementation_optimized.rs` — #11335455, 0.046 s / 212 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 A message of at most 1000 characters is typed on a phone without
@@ -78,33 +76,17 @@ For L slogan characters, summation is O(L); fixed key groups or 256-entry maps u
 
 ## Optimized solutions
 
-`1567_implementation_optimized.py` derives a 256-byte weight map from the keypad groups. The simple source already builds a dictionary and sums one lookup per character; it does not count the whole line repeatedly. The distinct source replaces Python-level character lookups with bytes.translate and builtin sum, retaining an O(L) translated temporary. CR/LF have zero weight. It flushes before direct exit; neither the map nor the exit wrapper changes O(L) mathematical work. The existing paired Accepted measurements below remain unchanged.
+optimized Python implementation derives a 256-byte weight map from the keypad groups. The simple source already builds a dictionary and sums one lookup per character; it does not count the whole line repeatedly. The distinct source replaces Python-level character lookups with bytes.translate and builtin sum, retaining an O(L) translated temporary. CR/LF have zero weight. It flushes before direct exit; neither the map nor the exit wrapper changes O(L) mathematical work. The existing paired Accepted measurements below remain unchanged.
 
-**Historical measurements before the comment-only resubmission.** Exact-source CPython 3.12 Accepted #11327006: 0.046 s / 604 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 1/167, memory rank 129/167. Below 1024 KB, strict admission uses time only.
-
-**Historical measurements before the comment-only resubmission.** - `1567_implementation_optimized.py`: 0.046 s / 604 KB; retained teaching base `1567_implementation.py` (Python 3.12 x64): 0.078 s / 380 KB; time change -41.0%; memory change +58.9%.
-
-The optimized C++ solution turns the keys into a table of 256 entries
-that gives the number of presses for every byte, so each character is
-looked up once instead of searching all the keys, and reads the line
-with `getchar` instead of `getline`: 100 KB instead of 376 KB, with the
-same time.
-
-### Accepted source update
+The optimized C++ version builds a 256-entry table giving the number of presses for each permitted byte and scans the slogan with getchar instead of getline. Each byte then needs one table lookup rather than a search through keypad groups. Spaces and punctuation retain their specified costs.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1567_implementation_optimized.rs` reads the raw slogan bytes, builds a 256-entry cost array and sums up to the first LF, preserving spaces. There is no numeric input and no recurrence. Unlike the simple Rust scan of key strings per character, each allowed byte gets one indexed lookup. It retains the whole input Vec and manually emits the single bounded integer answer; generic output helpers do not imply a different task.
-
-**Historical measurements before the comment-only resubmission.** Accepted #11328570 (Rust 1.75 x64): **0.015 s / 216 KB**. Archived comparison: `1567_implementation.rs` (Rust 1.75 x64) — 0.031 s / 224 KB (#11287750).
-
-### Accepted source update
+optimized Rust implementation reads the raw slogan bytes, builds a 256-entry cost array and sums up to the first LF, preserving spaces. There is no numeric input and no recurrence. Unlike the simple Rust scan of key strings per character, each allowed byte gets one indexed lookup. It retains the whole input Vec and manually emits the single bounded integer answer; generic output helpers do not imply a different task.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1567_implementation_parsing_optimized.go` also builds the byte-cost map and reads slogan bytes through a refillable 256-byte buffer until LF or EOF. It parses no numeric input; only the bounded nonnegative answer is converted to decimal. Fixed buffers and the map keep auxiliary storage bounded.
-
-Accepted #11328868 (Go 1.14 x64): **0.015 s / 804 KB**. Archived comparison: `1567_implementation.go` (Go 1.14 x64) — 0.015 s / 1048 KB (#11287743).
+optimized Go implementation also builds the byte-cost map and reads slogan bytes through a refillable 256-byte buffer until LF or EOF. It parses no numeric input; only the bounded nonnegative answer is converted to decimal. Fixed buffers and the map keep auxiliary storage bounded.
 
 ## Language notes
 

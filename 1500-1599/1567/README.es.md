@@ -6,8 +6,6 @@ Problema original de Denis Musin, del XII Campeonato de Programación de la Univ
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1567_implementation_optimized.py` — #11335507, 0.062 s / 584 KB; `1567_implementation_optimized.rs` — #11335455, 0.046 s / 212 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Se escribe un mensaje de como mucho 1000 caracteres en un teléfono
@@ -78,33 +76,17 @@ Con L caracteres, sumar cuesta O(L); grupos fijos o mapas de256entradas ocupan O
 
 ## Soluciones optimizadas
 
-`1567_implementation_optimized.py` deriva un mapa de256bytes de los grupos. El sencillo ya crea un diccionario y suma una consulta por carácter; no cuenta toda la línea repetidamente. El distinto usa bytes.translate y sum integrado en vez de consultas Python por carácter, conservando un temporal O(L). CR/LF pesan cero. Vacía salida antes de terminar directamente; mapa y salida no cambian trabajo O(L). Se conservan los pares Accepted siguientes.
+versión optimizada en Python deriva un mapa de256bytes de los grupos. El sencillo ya crea un diccionario y suma una consulta por carácter; no cuenta toda la línea repetidamente. El distinto usa bytes.translate y sum integrado en vez de consultas Python por carácter, conservando un temporal O(L). CR/LF pesan cero. Vacía salida antes de terminar directamente; mapa y salida no cambian trabajo O(L). Se conservan los pares Accepted siguientes.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Accepted exacto CPython 3.12 #11327006: 0.046 s / 604 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 1/167, memoria 129/167. Por debajo de 1024 KB, admisión estricta solo por tiempo.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** - `1567_implementation_optimized.py`: 0.046 s / 604 KB; base didáctica conservada `1567_implementation.py` (Python 3.12 x64): 0.078 s / 380 KB; cambio de tiempo -41.0%; cambio de memoria +58.9%.
-
-La solución optimizada en C++ convierte las teclas en una tabla de 256
-entradas con el número de pulsaciones de cada byte, así que cada
-carácter se consulta una sola vez en lugar de buscarlo en todas las
-teclas, y lee la línea con `getchar` en lugar de `getline`: 100 KB en
-lugar de 376 KB, con el mismo tiempo.
-
-### Nuevas versiones aceptadas
+La versión optimizada en C++ construye una tabla de 256 entradas con las pulsaciones de cada byte permitido y recorre el lema con getchar en lugar de getline. Cada byte requiere una consulta en vez de buscar entre los grupos del teclado. Espacios y signos conservan sus costes especificados.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1567_implementation_optimized.rs` lee bytes del eslogan, crea256costes y suma hasta el primer LF, conservando espacios. No hay entrada numérica ni recurrencia. Frente a buscar cadenas de teclas por carácter en Rust sencillo, cada byte usa una consulta indexada. Retiene todo el Vec y emite manualmente un entero acotado; un ayudante genérico de salida no cambia la tarea.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** Accepted #11328570 (Rust 1.75 x64): **0.015 s / 216 KB**. Comparación archivada: `1567_implementation.rs` (Rust 1.75 x64) — 0.031 s / 224 KB (#11287750).
-
-### Nuevas versiones aceptadas
+versión optimizada en Rust lee bytes del eslogan, crea256costes y suma hasta el primer LF, conservando espacios. No hay entrada numérica ni recurrencia. Frente a buscar cadenas de teclas por carácter en Rust sencillo, cada byte usa una consulta indexada. Retiene todo el Vec y emite manualmente un entero acotado; un ayudante genérico de salida no cambia la tarea.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1567_implementation_parsing_optimized.go` también crea el mapa y lee bytes con256bytes rellenables hasta LF o EOF. No analiza entrada numérica; solo convierte a decimal la respuesta no negativa acotada. Búferes y mapa fijos limitan memoria auxiliar.
-
-Accepted #11328868 (Go 1.14 x64): **0.015 s / 804 KB**. Comparación archivada: `1567_implementation.go` (Go 1.14 x64) — 0.015 s / 1048 KB (#11287743).
+versión optimizada en Go también crea el mapa y lee bytes con256bytes rellenables hasta LF o EOF. No analiza entrada numérica; solo convierte a decimal la respuesta no negativa acotada. Búferes y mapa fijos limitan memoria auxiliar.
 
 ## Notas por lenguaje
 
