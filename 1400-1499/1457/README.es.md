@@ -56,25 +56,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1457_math_optimized.py`. Lee todos los enteros de la entrada binaria en una lista. El primer elemento es el número de posiciones N. La suma comienza en −N para cancelar la cabecera y obtener exactamente la suma de las coordenadas. Así, la función sum recorre la lista sin copiar una porción. Divide el total por N e imprime seis decimales. Tanto el tiempo como el espacio auxiliar son O(N).
+versión optimizada en Python. Lee todos los enteros de la entrada binaria en una lista. El primer elemento es el número de posiciones N. La suma comienza en −N para cancelar la cabecera y obtener exactamente la suma de las coordenadas. Así, la función sum recorre la lista sin copiar una porción. Divide el total por N e imprime seis decimales. Tanto el tiempo como el espacio auxiliar son O(N).
 
-La versión sencilla en CPython obtuvo 0.078 s / 504 KB en el envío #11286429. La implementación anterior en PyPy obtuvo 0.156 s / 248 KB en el envío #11324843. El nuevo envío #11328147 en CPython obtuvo 0.062 s / 432 KB.
+versión optimizada en Rust. Conserva la media que minimiza la suma de distancias cuadradas. Suma exactamente N posiciones enteras y realiza solo la división final flotante con seis decimales. N<=1000 y posiciones<=10^6 acotan la suma a10^9, exacta en f64. Tiempo O(N), mismo significado y precisión. Acumula al leer, eliminando String y vector. Estado auxiliar O(1); printf emite la única media f64. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
-`1457_math_optimized.rs`. Conserva la media que minimiza la suma de distancias cuadradas. Suma exactamente N posiciones enteras y realiza solo la división final flotante con seis decimales. N<=1000 y posiciones<=10^6 acotan la suma a10^9, exacta en f64. Tiempo O(N), mismo significado y precisión. Acumula al leer, eliminando String y vector. Estado auxiliar O(1); printf emite la única media f64. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1457_math.rs`: tiempo 0.015 s → 0.031 s; memoria 252 KB → 88 KB.
-
-La solución optimizada en Java analiza los números a mano en lugar de
-`Scanner` e imprime la media sin formateador: redondea el valor exacto
-con enteros, `(sum · 10⁶ + N / 2) / N`, y escribe la parte entera y seis
-cifras de la parte fraccionaria: 412 KB en lugar de 2612 KB, con el
-mismo tiempo.
+Java optimizado analiza enteros a mano en lugar de Scanner y formatea la media sin un formateador general. Redondea con aritmética entera exacta, (sum*10^6+N/2)/N, y escribe la parte entera y exactamente seis cifras decimales.
 
 ## Notas por lenguaje
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% en muestras normales, sustituidos por referencia/fluctuación/tick con 1–10 rivales del compilador exacto. Memoria se ignora sólo estrictamente bajo 1024 KB. Rivales menores de 0.015 s se excluyen; sólo nuestro tiempo usa suelo. No hay admisión aparte por primer puesto ni mejora del 30%.
 
-CPython optimizado tiene tiempo 3/71 y memoria 23/71; 432 KB hace suficiente tiempo. Base 0.078 s tiene tiempo 14/71 y no cumple. Rust no tiene rival actual elegible, pero la alternativa registrada del mismo lenguaje incluye un Rust 1.25 tras excluir dos filas menores de 0.015 s. Rust sencillo cumple tiempo 1/2 y optimizado 2/2, ambos ignoran memoria bajo 1024 KB. La admisión Rust procede del ranking alternativo, no muestra vacía ni mejora de memoria. Se conservan medidas históricas emparejadas anteriores.
+CPython optimizado proporciona cobertura válida y se conserva la base legible. La evaluación Rust usa explícitamente el compilador anterior registrado de la misma familia porque no hay rivales elegibles del compilador actual. Ambas versiones Rust cumplen esa comparación guardada. Es una alternativa documentada, no admisión por muestra vacía ni solo por mejora de memoria.
 
 ## Soluciones
 
