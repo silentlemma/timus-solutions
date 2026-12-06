@@ -6,8 +6,6 @@ Original problem by Kirill Borozdin; Ural Regional Team Programming Contest 2013
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `2002_implementation_optimized.py` — #11335706, 0.062 s / 808 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 Simulate a registry of user accounts, initially empty. A request
@@ -97,35 +95,19 @@ Pitfalls:
 
 ## Optimized solutions
 
-`2002_implementation_optimized.py` keeps the same dictionary, exact byte credentials and error precedence. It tokenizes the input once, consumes each failed command’s full arity, collects replies, joins them and writes once. Expected time is O(I+O), storage O(I+O+A) for account data A; this deliberately retains input/output rather than streaming like Java/Rust. The account dictionary and reply list belong to respond and are released when that function returns the joined bytes. The later os._exit(0) inside main skips cleanup of its retained input tokens and interpreter teardown, not cleanup of respond’s already-finished locals. Fixed messages are the specification’s replies, not a table of task answers. Teaching versions remain.
+optimized Python implementation keeps the same dictionary, exact byte credentials and error precedence. It tokenizes the input once, consumes each failed command’s full arity, collects replies, joins them and writes once. Expected time is O(I+O), storage O(I+O+A) for account data A; this deliberately retains input/output rather than streaming like Java/Rust. The account dictionary and reply list belong to respond and are released when that function returns the joined bytes. The later os._exit(0) inside main skips cleanup of its retained input tokens and interpreter teardown, not cleanup of respond’s already-finished locals. Fixed messages are the specification’s replies, not a table of task answers. Teaching versions remain.
 
-**Historical measurements before the comment-only resubmission.** Exact-source Python 3.12 x64 Accepted #11327495: 0.078 s / 848 KB. The saved compiler-cohort comparison of 20 November 2026 gives time rank 5/69 and memory rank 66/69. Memory below 1024 KB is waived, so only time is required: rank 5 passes the shared rule and the row correctly has no asterisk. Earlier #11324845 on PyPy 3.10 x64 (0.109 s / 252 KB) is a separate historical pair, not this source’s current measurement. Teaching sources remain unchanged.
+optimized Rust implementation. Keep the same account HashMap and login-state machine, including error precedence. Read and process each command immediately; store byte names/passwords only for registered accounts and emit the fixed reply directly. Do not retain the command history or reply strings. Expected O(I+O) time for input/output bytes and O(A+T) storage for account data A and the largest current command T, with standard randomized hashing.
 
-**Historical measurements before the comment-only resubmission.** - `2002_implementation_optimized.py`: 0.078 s / 848 KB; retained teaching base `2002_implementation.py`: 0.093 s / 576 KB.
+optimized Java implementation. Keep the same account map and error precedence, including checking the password before the already-online condition. Process one request and emit its reply immediately instead of retaining all commands, replies and the joined answer. Java stores one Account per registered name and uses fixed I/O buffers. Space is O(U) account records plus the current bounded-length request, where U<=n. With names/passwords at most 30 characters, expected hash-table processing is O(n), not a worst-case hashing guarantee. Failed commands leave state unchanged. Registration remains offline.
 
-`2002_implementation_optimized.rs`. Keep the same account HashMap and login-state machine, including error precedence. Read and process each command immediately; store byte names/passwords only for registered accounts and emit the fixed reply directly. Do not retain the command history or reply strings. Expected O(I+O) time for input/output bytes and O(A+T) storage for account data A and the largest current command T, with standard randomized hashing.
+Optimized C++ reads words with scanf into 31-byte arrays rather than iostream strings and answers each request immediately, without retaining all requests and replies.
 
-Compared with `2002_implementation.rs`: time 0.046 s → 0.015 s; memory 460 KB → 280 KB.
-
-`2002_implementation_optimized.java`. Keep the same account map and error precedence, including checking the password before the already-online condition. Process one request and emit its reply immediately instead of retaining all commands, replies and the joined answer. Java stores one Account per registered name and uses fixed I/O buffers. Space is O(U) account records plus the current bounded-length request, where U<=n. With names/passwords at most 30 characters, expected hash-table processing is O(n), not a worst-case hashing guarantee. Failed commands leave state unchanged. Registration remains offline.
-
-Compared with `2002_implementation.java`: time 0.140 s → 0.109 s; memory 664 KB → 640 KB.
-
-The optimized C++ solution reads the words with `scanf` into buffers of
-31 bytes instead of `iostream` and answers every request at once instead
-of storing all requests and replies first: 212 KB instead of 516 KB,
-with the same time.
-
-The optimized Go solution parses the requests by hand from a 1 KB
-buffered reader instead of `fmt.Fscan` and answers each one at once
-through a buffered writer, with no list of commands: 0.015 s instead of
-0.046 s and 936 KB instead of 1124 KB.
+Optimized Go parses requests manually from a 1 KB buffered reader instead of fmt.Fscan and answers immediately through a buffered writer, without retaining a command list.
 
 ## Language notes
 
 All five simple implementations keep commands and replies; C++ uses string vectors, Go slices of strings, Java String[] lists, Python parsed request lists and Rust owned strings plus the whole input String. Optimized C++ uses 31-byte scanf token arrays and replies with puts; Go uses 1 KB input/output buffers and a 30-byte token array; Java uses fixed 1 KB I/O buffers and per-account objects; Rust reads native bytes through getchar, keeps registered account byte vectors and writes replies through putchar. These four process requests without retaining their history. Python’s batch representation and actual exit lifetime are described above. ASCII 33–126 credentials of length at most 30 fit the fixed token arrays and remain case-sensitive.
-
-Earlier notes cited the 18 November 2026 snapshot. The saved Java source #11325028 (0.109 s / 640 KB) has time rank 26/249 and memory rank 29/249. Only time is required below 1024 KB, and rank 26 is within the top 15% (ceiling 38). Its memory rank is descriptive, as is Python’s 66/69 memory rank above.
 
 All five families use the shared [rating criteria](../../RATING_CRITERIA.md), including time-only comparison below 1024 KB and the prescribed reference/tick allowance for 1–10 exact-compiler rivals. Rivals faster than 0.015 s are excluded before cohort selection; only our own faster times are normalized to 0.015 s. There is no separate first-place target or 30% improvement rule. Distinct simple versions require correctness and remain even when only an optimized source covers the fast set.
 

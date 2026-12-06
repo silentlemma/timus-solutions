@@ -6,8 +6,6 @@ Problema original de Kirill Borozdin; Concurso Regional por Equipos de Programac
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `2002_implementation_optimized.py` — #11335706, 0.062 s / 808 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Simular un registro inicialmente vacío con registro de nombre y
@@ -99,35 +97,19 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`2002_implementation_optimized.py` conserva diccionario, credenciales byte exactas y prioridad de errores. Divide la entrada una vez y consume todos los argumentos incluso al fallar; reúne respuestas, une y escribe una sola vez. Tiempo esperado O(I+O), espacio O(I+O+A) con datos de cuentas A, reteniendo entrada/salida en lugar del flujo Java/Rust. El diccionario y la lista de respuestas pertenecen a respond y se liberan cuando devuelve los bytes unidos. El posterior os._exit(0) dentro de main omite limpieza de tokens retenidos y cierre del intérprete, no los locales ya finalizados de respond. Los mensajes fijos proceden de la especificación, no de una tabla de respuestas del problema. Se conservan las bases.
+versión optimizada en Python conserva diccionario, credenciales byte exactas y prioridad de errores. Divide la entrada una vez y consume todos los argumentos incluso al fallar; reúne respuestas, une y escribe una sola vez. Tiempo esperado O(I+O), espacio O(I+O+A) con datos de cuentas A, reteniendo entrada/salida en lugar del flujo Java/Rust. El diccionario y la lista de respuestas pertenecen a respond y se liberan cuando devuelve los bytes unidos. El posterior os._exit(0) dentro de main omite limpieza de tokens retenidos y cierre del intérprete, no los locales ya finalizados de respond. Los mensajes fijos proceden de la especificación, no de una tabla de respuestas del problema. Se conservan las bases.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Accepted exacto Python 3.12 x64 #11327495: 0.078 s / 848 KB. La comparación del compilador guardada el 20 de noviembre de 2026 da tiempo 5/69 y memoria 66/69. La memoria menor de 1024 KB se exime, así que solo se exige tiempo: el puesto 5 cumple la regla compartida y la fila correctamente no tiene asterisco. El anterior #11324845 en PyPy 3.10 x64 (0.109 s / 252 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases didácticas.
+versión optimizada en Rust. Conserva HashMap de cuentas y máquina de login, incluida precedencia de errores. Procesa cada comando al leer, guarda nombres/contraseñas byte solo registrados y emite respuesta fija. Sin historial ni cadenas de respuesta. Hash aleatorio estándar: tiempo esperado O(I+O) para bytes de E/S, espacio O(A+T) para cuentas A y comando máximo T.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** - `2002_implementation_optimized.py`: 0.078 s / 848 KB; base didáctica conservada `2002_implementation.py`: 0.093 s / 576 KB.
+versión optimizada en Java. Conserva mapa y prioridad de errores, comprobando contraseña antes de sesión ya activa. Procesa y responde cada solicitud sin guardar todas las órdenes, respuestas ni cadena unida. Java usa un Account por nombre y búferes fijos. Espacio O(U) registros y solicitud actual acotada, U<=n. Con nombres/contraseñas de hasta 30 caracteres, el procesamiento hash esperado es O(n), sin prometer peor caso. Fallos no cambian estado; registro queda desconectado.
 
-`2002_implementation_optimized.rs`. Conserva HashMap de cuentas y máquina de login, incluida precedencia de errores. Procesa cada comando al leer, guarda nombres/contraseñas byte solo registrados y emite respuesta fija. Sin historial ni cadenas de respuesta. Hash aleatorio estándar: tiempo esperado O(I+O) para bytes de E/S, espacio O(A+T) para cuentas A y comando máximo T.
+C++ optimizado lee palabras con scanf en arreglos de 31 bytes en lugar de cadenas iostream y responde inmediatamente a cada petición, sin guardar todo el historial y las respuestas.
 
-Frente a `2002_implementation.rs`: tiempo 0.046 s → 0.015 s; memoria 460 KB → 280 KB.
-
-`2002_implementation_optimized.java`. Conserva mapa y prioridad de errores, comprobando contraseña antes de sesión ya activa. Procesa y responde cada solicitud sin guardar todas las órdenes, respuestas ni cadena unida. Java usa un Account por nombre y búferes fijos. Espacio O(U) registros y solicitud actual acotada, U<=n. Con nombres/contraseñas de hasta 30 caracteres, el procesamiento hash esperado es O(n), sin prometer peor caso. Fallos no cambian estado; registro queda desconectado.
-
-Frente a `2002_implementation.java`: tiempo 0.140 s → 0.109 s; memoria 664 KB → 640 KB.
-
-La solución optimizada en C++ lee las palabras con `scanf` en búferes de
-31 bytes en lugar de `iostream` y responde a cada petición en el acto,
-en lugar de guardar antes todas las peticiones y respuestas: 212 KB en
-lugar de 516 KB, con el mismo tiempo.
-
-La solución optimizada en Go analiza las peticiones a mano desde un
-lector con búfer de 1 KB en lugar de `fmt.Fscan` y responde cada una
-enseguida con un escritor con búfer, sin lista de órdenes: 0.015 s en
-lugar de 0.046 s y 936 KB en lugar de 1124 KB.
+Go optimizado analiza peticiones a mano desde un lector de 1 KB en lugar de fmt.Fscan y responde por un escritor con búfer, sin conservar una lista de comandos.
 
 ## Notas por lenguaje
 
 Las cinco bases guardan órdenes y respuestas: vectores de cadenas C++, slices Go, listas String[] Java, listas de solicitudes Python y cadenas propias Rust junto a toda la String de entrada. C++ optimizado usa scanf con arreglos de 31 bytes y responde con puts; Go usa búferes de E/S de 1 KB y un token de 30 bytes; Java búferes fijos de 1 KB y objetos por cuenta; Rust lee bytes nativos con getchar, guarda vectores byte de cuentas registradas y escribe con putchar. Esos cuatro no retienen historial. La representación por lotes Python y vida real de sus locales al salir se describen arriba. Credenciales ASCII 33–126 de hasta 30 caracteres caben en los arreglos fijos y distinguen mayúsculas.
-
-Las notas anteriores citaron la instantánea del 18 de noviembre de 2026. El fuente Java guardado #11325028 (0.109 s / 640 KB) tiene puesto temporal 26/249 y de memoria 29/249. Bajo 1024 KB solo se exige tiempo; el puesto 26 está dentro del 15% superior, cuyo corte redondeado arriba es 38. La memoria es descriptiva, como el 66/69 Python anterior.
 
 Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md), con tiempo solo por debajo de 1024 KB y referencia/tolerancia de ticks prescritas para 1–10 rivales del compilador exacto. Antes de seleccionar el grupo se excluyen rivales más rápidos que 0.015 s; solo nuestros tiempos menores se normalizan a 0.015 s. No hay meta separada de primer puesto ni regla de mejora del 30%. Las versiones sencillas distintas necesitan corrección y se conservan aunque solo la optimizada cubra el conjunto rápido.
 
