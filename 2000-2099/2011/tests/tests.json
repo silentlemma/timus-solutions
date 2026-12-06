@@ -67,7 +67,7 @@
     { "name": "063", "note": "five ones followed by a two meet the boundary on the last symbol" },
     { "name": "064", "note": "a leading two among five ones reaches six only at the end" },
     { "name": "065", "note": "four ones and two twos exceed six despite having only two types" },
-    { "name": "066", "note": "blank lines tabs and extra spaces surround an all equal rejected case" },
+    { "name": "066", "note": "tab before N and repeated spaces on the required second line; all equal rejected case" },
     { "name": "gen_same1", "generator": "201100 same1", "note": "maximum length input of identical ones still has only one arrangement" },
     { "name": "gen_same3", "generator": "201101 same3", "note": "a full length block of threes checks rejection at the largest symbol value" },
     { "name": "gen_minority_last", "generator": "201102 minority_last", "note": "ninety nine ones precede a final two that forces a positive answer" },
