@@ -65,22 +65,15 @@ Solo hay tres especies, así que contadores/mapas y nombres ocupan O(1) estado a
 
 ## Soluciones optimizadas
 
-Las tres especies empiezan por mayúsculas distintas, E, L y M, y ni la
-palabra «Penguin» ni el número `N` contienen ninguna de ellas, así que
-basta con contar esas letras en toda la entrada y elegir la cuenta
-mayor. La solución optimizada en C++ no lee ninguna palabra y cuenta las
-letras con `getchar`, imprimiendo la respuesta con `puts` en lugar de
-`iostream`: 88 KB en lugar de 388 KB, con el mismo tiempo. La solución
-optimizada en Java las cuenta mientras lee bloques de 256 bytes: 0.109 s
-en lugar de 0.171 s y 328 KB en lugar de 4576 KB.
+Las tres especies empiezan por mayúsculas distintas E, L y M. Ni Penguin ni los dígitos de N contienen esas mayúsculas, así que contarlas en la entrada cuenta exactamente las especies. C++ optimizado usa getchar y puts en lugar de analizar palabras con iostream. Java optimizado cuenta las letras en bloques fijos de 256 bytes. El máximo único garantizado determina la respuesta.
 
-El Python de conteo de bytes registra Accepted #11303762 con 0.078 s / 348 KB frente al sencillo #11287941 con 0.062 s / 512 KB, ambos CPython 3.12. Ahorra 164 KB pero su tiempo observado es un tick mostrado mayor. Se conservan el sencillo, esta fuente histórica distinta y su estrella actual; menos memoria no demuestra cálculos más rápidos.
+Las dos implementaciones Python son distintas: la base legible cuenta registros de pingüinos y la versión de bytes cuenta las apariciones de cada nombre completo de especie en la entrada retenida, eligiendo el más frecuente. La base ya proporciona cobertura válida. La variante separada de bytes tiene Accepted y mantiene el asterisco por no alcanzar el objetivo temporal actual.
 
 ## Notas por lenguaje
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-C++, Go, Python y Rust ya tienen cobertura sencilla exacta que cumple; Java usa su conteo de caracteres distinto. Primeras palabras, nombres y mayúsculas crudas cuentan las mismas tres especies. La base Python usa menos de 1024 KB: basta su tiempo 0.062 s aunque su puesto de memoria sea lejano. La versión de 0.078 s también queda bajo 1024 KB pero incumple el objetivo temporal actual. Cada par se liga a su propio Accepted.
+Las bases C++, Go, Python y Rust ya ofrecen cobertura válida; Java usa su implementación separada que cuenta mayúsculas. Leer primeras palabras, nombres completos o iniciales distintas cuenta las mismas tres especies. Los criterios compartidos seleccionan la base Python válida y la alternativa por bytes conserva su asterisco.
 
 ## Soluciones
 

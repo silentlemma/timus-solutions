@@ -65,22 +65,15 @@ Only three species exist, so counters/maps and stored species names take O(1) au
 
 ## Optimized solutions
 
-The three kinds start with different capital letters, E, L and M, and
-the word "Penguin" and the number `N` contain none of them, so it is
-enough to count these letters over the whole input and pick the largest
-count. The optimized C++ solution reads no words at all and counts the
-letters with `getchar`, printing the answer with `puts` instead of
-`iostream`: 88 KB instead of 388 KB, with the same time. The optimized
-Java solution counts them while reading 256-byte blocks: 0.109 s instead
-of 0.171 s and 328 KB instead of 4576 KB.
+The three species start with distinct capitals E, L and M. Neither the word Penguin nor the digits of N contain those capitals, so counting them over the input counts the species exactly. Optimized C++ uses getchar and puts instead of parsing words with iostream. Optimized Java counts the capitals while reading fixed 256-byte blocks. The promised unique maximum determines the answer.
 
-The distinct Python byte-count source records Accepted #11303762 at 0.078 s / 348 KB versus simple #11287941 at 0.062 s / 512 KB on the same CPython 3.12 runtime. It saves 164 KB but its observed time is one displayed tick higher. Keep the meaningful simple implementation, this distinct historical source and its current rating star; smaller memory does not establish faster computation.
+The two Python implementations remain distinct: the readable base counts penguin records, while the byte-count version counts occurrences of each complete species name in the retained input bytes and selects the most frequent. The base already supplies qualifying coverage. The separate byte-count version remains Accepted and starred because it misses the current time target.
 
 ## Language notes
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-C++, Go, Python and Rust already have qualifying simple exact-source coverage; Java uses its distinct character-count version. First words/full names/raw capitals are alternative ways to count the same three species. The Python base uses less than 1024 KB, so its 0.062 s time suffices even though its memory rank is not near the front. Its 0.078 s byte-count counterpart also uses less than 1024 KB but misses the current time target. Every table pair remains tied to its own Accepted source.
+The simple C++, Go, Python and Rust implementations already provide qualifying coverage; Java uses its separate character-count implementation. Reading first words, full names or distinct capital initials counts the same three species. The shared criteria select the qualifying Python base while the separate byte-count alternative retains its star.
 
 ## Solutions
 
