@@ -95,22 +95,11 @@ Pitfalls:
 - the sum reaches 60 000 · 30 000 = 1.8 · 10⁹, close to the 32-bit
   limit. C++, Go, Java and Rust use 64-bit sums; Python uses arbitrary-precision int (test gen2).
 
-An independent prefix-pair divide-and-conquer oracle checks every
-stored/generated answer. It is cross-checked by enumerating every
-segment on exhaustive small sequences and 1500 seeded random sequences.
-Both actual Python main functions are exercised separately on the host.
+The normal repository runner uses stored expected answers and the declared basic C++ Kadane reference for generated inputs. A separate independent validation method can maximize differences between prefix sums using divide and conquer, then cross-check small sequences by enumerating every segment. That method does not describe additional steps of the bundled runner; the supplied execution reports establish the manifest tests, not a separate exhaustive oracle run.
 
 ## Optimized solutions
 
-The optimized Python solution reads the numbers line by line, one per
-line, instead of splitting the whole input, and compares the running
-sums directly instead of calling `max()`: 0.078 s instead of 0.125 s and
-388 KB instead of 4788 KB. The optimized Rust solution reads the numbers
-line by line through a 1 KB buffered reader instead of reading the whole
-input into a string. Its paired receipts are base #11297982
-`0.031 s / 1260 KB` and optimized #11303736 `0.015 s / 228 KB`: both
-time and memory decrease. These are measurements of their recorded
-exact source bytes, not portable runtime guarantees.
+Optimized Python reads one number per line instead of splitting all input and compares running sums directly instead of calling max(). Optimized Rust reads numbers line by line through a 1 KB buffered reader rather than retaining the complete input string. Both keep the same two running sums and Kadane recurrence.
 
 ## Language notes
 
@@ -119,12 +108,7 @@ exact source bytes, not portable runtime guarantees.
   `O(1)` total memory; the simple Python and Rust solutions use `O(N)`
   total memory for buffered input.
 
-Parse integers in buffered blocks and update the running maximum subarray sum as each value arrives. Accepted submission 11302135 took 0.015 s and used 100 KB. The simple version took 0.046 s and used 132 KB.
-
-The optimized Python and Rust comments now correctly say sequence
-values rather than prices. Only those comments changed; algorithms
-and all other meaningful comments are preserved. The Accepted rows
-#11303735 and #11303736 describe the preceding exact bytes. No queue was started for this review.
+Optimized C++ parses signed integers from buffered blocks and updates the maximum subarray sum as each value arrives, preserving the same empty-segment convention.
 
 Let I be input bytes and H the longest line length. The arithmetic
 uses two running sums. Line readers also retain a line: fast Rust
