@@ -56,24 +56,17 @@ Let D be the number of decimal digits and I the input bytes. Simple C++/Go/Java 
 
 ## Optimized solutions
 
-Optimized C++ folds digits with getchar and emits the one-digit answer plus newline using putchar, without storing the number. Its paired Accepted is 0.001 s / 84 KB, compared with 0.015 s / 380 KB for simple C++. These are different raw times; under the shared 0.015 s comparison floor they tie. Keep the raw pair and do not claim a portable sub-tick acceleration.
+Optimized C++ folds decimal digits with `getchar`, updating the remainder as (rest*10+digit)%7, then emits the one-digit answer and a newline with `putchar`. It never stores the full number.
 
-The optimized Go solution reads the digits byte by byte from a 128-byte
-buffered reader instead of reading the number as a string with
-`fmt.Scan`, and writes the one-digit answer as two bytes: 0.015 s
-instead of 0.046 s and 912 KB instead of 1060 KB.
-
-### Accepted source update
+The optimized Go solution reads digits from a 128-byte buffered reader instead of storing the number as a string through `fmt.Scan`. It emits the one-digit answer and newline as two bytes.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1243_math_optimized.rs` keeps the same bounded-remainder recurrence, reads the whole input into Vec<u8>, filters ASCII digits and writes the two answer bytes directly. It avoids general-purpose numeric output formatting, but still stores the whole input. The simple String-based Rust source remains.
-
-Accepted #11328705 (Rust 1.75 x64): **0.031 s / 192 KB**. Archived comparison: `1243_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11283909).
+optimized Rust implementation keeps the same bounded-remainder recurrence, reads the whole input into Vec<u8>, filters ASCII digits and writes the two answer bytes directly. It avoids general-purpose numeric output formatting, but still stores the whole input. The simple String-based Rust source remains.
 
 ## Language notes
 
-Only simple [1243_math.py](1243_math.py) converts the entire decimal token with int(N)%7. Distinct [1243_math_optimized.py](1243_math_optimized.py) scans the retained line with Horner's rule; it does not create the large integer. Its Accepted#11324264 is 0.062 s / 316 KB versus0.046 s / 328 KB for the base, so the recorded time is higher. The source-bound cache qualifies both by time only below 1024 KB using ordinary ranking (the second qualifies by top 15%). Both C++ and simple Java qualify by time; both Rust versions use their applicable sparse exact-compiler reference. Simple Go 1060 KB misses its required metrics and remains teaching; fast Go 912 KB qualifies by time against its sparse exact-compiler reference. The shared [rating criteria](../../RATING_CRITERIA.md) apply; no copied fast file or separate gain rule is needed.
+The basic Python version converts the complete decimal token with int(N)%7. Its distinct optimized counterpart applies Horner's rule to the retained line and never constructs that large integer. Both provide qualifying Python coverage under the shared [rating criteria](../../RATING_CRITERIA.md). Simple C++ and Java already qualify, and both Rust versions use the applicable sparse-compiler comparison. The simple Go implementation remains a readable teaching version; the separate fast Go version supplies qualifying coverage. No duplicate fast file is needed.
 
 ## Solutions
 

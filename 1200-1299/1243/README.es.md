@@ -56,24 +56,17 @@ D es el número de cifras e I los bytes de entrada. C++/Go/Java sencillos guarda
 
 ## Soluciones optimizadas
 
-C++ optimizado procesa cifras desde getchar y emite cifra más salto con putchar sin guardar el número. Par Accepted: 0.001 s / 84 KB frente a 0.015 s / 380 KB de la base. Los tiempos brutos difieren; solo empatan al aplicar el suelo común 0.015 s. Se conservan pares brutos sin prometer aceleración portable inferior a un tick.
+C++ optimizado procesa cifras decimales con `getchar`, actualizando el resto como (rest*10+digit)%7, y emite la cifra del resultado y un salto mediante `putchar`. Nunca guarda el número completo.
 
-La solución optimizada en Go lee las cifras byte a byte desde un lector
-con búfer de 128 bytes en lugar de leer el número como cadena con
-`fmt.Scan`, y escribe la respuesta de una cifra como dos bytes: 0.015 s
-en lugar de 0.046 s y 912 KB en lugar de 1060 KB.
-
-### Nuevas versiones aceptadas
+Go optimizado lee cifras desde un lector de 128 bytes en lugar de guardar el número como cadena mediante `fmt.Scan`. Emite la cifra y el salto como dos bytes.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1243_math_optimized.rs` mantiene la recurrencia, lee toda la entrada en Vec<u8>, filtra dígitos ASCII y escribe directamente los dos bytes de respuesta. Evita formato numérico general, pero aún guarda toda la entrada. Se conserva Rust sencillo basado en String.
-
-Accepted #11328705 (Rust 1.75 x64): **0.031 s / 192 KB**. Comparación archivada: `1243_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11283909).
+versión optimizada en Rust mantiene la recurrencia, lee toda la entrada en Vec<u8>, filtra dígitos ASCII y escribe directamente los dos bytes de respuesta. Evita formato numérico general, pero aún guarda toda la entrada. Se conserva Rust sencillo basado en String.
 
 ## Notas por lenguaje
 
-Solo [1243_math.py](1243_math.py) sencillo convierte todo con int(N)%7. El distinto [1243_math_optimized.py](1243_math_optimized.py) recorre la línea retenida con Horner sin construir el entero grande. Accepted#11324264:0.062 s / 316 KB frente a 0.046 s / 328 KB de la base; el tiempo registrado es mayor. La caché exacta admite ambos solo por tiempo bajo 1024 KB mediante clasificación ordinaria (el segundo pasa top 15%). Ambos C++ y Java sencillo pasan por tiempo; ambos Rust usan su referencia exacta escasa. Go sencillo 1060 KB falla métricas exigidas y queda docente; Go rápido 912 KB pasa solo tiempo frente a su referencia escasa. Rigen los [criterios compartidos](../../RATING_CRITERIA.md), sin duplicar archivos ni regla separada de mejora.
+La base Python convierte el token decimal completo con int(N)%7. La variante optimizada aplica Horner a la línea retenida y no construye ese entero grande. Ambas cubren Python con los [criterios compartidos](../../RATING_CRITERIA.md). C++ y Java sencillos ya cumplen, y ambas versiones Rust usan la comparación de muestra pequeña del compilador aplicable. Go sencillo sigue como enseñanza legible; su versión rápida separada proporciona la cobertura exigida. No hace falta duplicar un archivo rápido.
 
 ## Soluciones
 
