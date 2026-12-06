@@ -6,8 +6,6 @@ Problema original de Stanislav Vasiliev y Alexander Mironenko, del sexto concurs
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1131_math.cpp` — #11335760, 0.001 s / 112 KB; `1131_math.go` — #11335738, 0.031 s / 1 060 KB; `1131_math.java` — #11335741, 0.14 s / 1 564 KB; `1131_math.py` — #11335747, 0.078 s / 460 KB; `1131_math.rs` — #11335750, 0.015 s / 212 KB; `1131_math_implementation_optimized.rs` — #11335751, 0.062 s / 168 KB; `1131_math_optimized.java` — #11335753, 0.093 s / 356 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Un programa está en uno de `N` ordenadores. En una hora, un ordenador que
@@ -78,25 +76,17 @@ Detalles a tener en cuenta:
   llega como máximo a `2³⁰`; los enteros de 64 bits son seguros, aunque
   bastan los enteros de 32 bits con signo.
 
-Las respuestas se compararon con una búsqueda binaria sobre el número de
-horas en todas las pruebas y con una simulación hora a hora para todos los
-`N < 200` y `K < 70`.
+El manifiesto contiene doce casos guardados, comparados con sus respuestas esperadas. Declara una referencia C++ básica, pero ningún caso actual selecciona generador. Una simulación por horas con N,K pequeños verifica ambas fases; otra opción es búsqueda binaria del tiempo. Son métodos independientes, no pasos extra del ejecutor incluido.
 
 ## Soluciones optimizadas
 
-**Mediciones históricas anteriores al reenvío de comentarios.** La solución optimizada en Java analiza los dos números byte a byte desde
-`System.in` en lugar de usar `Scanner`: 0.093 s en lugar de 0.125 s y
-344 KB en lugar de 1592 KB.
+La alternativa Java analiza ambos números byte a byte desde System.in en vez de Scanner. Conserva duplicación y división redondeada hacia arriba para el resto.
 
-`1131_math_optimized.py`. Sustituye el bucle de duplicación por d=(min(N,K)-1).bit_length(), techo exacto de log2(min(N,K)), con d=0 para un equipo o cable. Tras d horas el contador de trabajo vale 2^d y min(N,2^d) equipos tienen el programa. Se añaden max(0,ceil((N-2^d)/K)) horas; acotar la cola por cero cubre el exceso del contador sobre N. Calcula el mismo modelo de dos fases sin logaritmos flotantes. Con N,K<=10^9 la entrada cruda y aritmética acotada usan O(1) tiempo y estado. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** Frente a `1131_math.py`: tiempo 0.078 s → 0.125 s; memoria 424 KB → 196 KB.
-
-### Nuevas versiones aceptadas
+La alternativa Python calcula d=(min(N,K)-1).bit_length(), el techo exacto de log2(min(N,K)), con d=0 si el mínimo es1. Tras d horas, el contador es2^d y hay min(N,2^d) equipos informados. Añade max(0,ceil((N-2^d)/K)); el límite cero trata el exceso. Es el mismo modelo sin logaritmos flotantes. Para N,K<=10^9 la aritmética es O(1) acotada; entrada y tokens retenidos añaden O(I) espacio. Vacía stdout antes de os._exit(0). La finalización no garantiza mejoras portables de tiempo o memoria. Se conserva la base legible.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1131_math_implementation_optimized.rs`. La entrada C llama al solver
+versión optimizada en Rust. La entrada C llama al solver
 y vacía explícitamente stdout de Rust al volver. También sustituye
 el parser genérico por acumulación decimal directa (los negativos se
 acumulan con signo). Sigue leyendo el String completo, separando
@@ -104,16 +94,12 @@ tokens y reuniendo dos enteros en un Vec. No cambian duplicación ni
 división hacia arriba: no es lectura en streaming acotada ni otro
 algoritmo matemático. Se conserva la base con entrada ordinaria.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. Comparación archivada: `1131_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11279381).
-
 ## Notas por lenguaje
 
 Las notas del 18 de noviembre de 2026 son una instantánea histórica.
 Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
 nuestros tiempos menores solo se elevan para comparar. Se conservan
 pares Accepted originales y se usa la política común actual.
-
-`1131_math_optimized.py`: puesto de tiempo 53/66 y de memoria 1/66 en esta muestra comparable. Instantánea histórica del 18 de noviembre de 2026, no regla actual.
 
 La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
 puestos top diez/top 15% o referencia pequeña del compilador exacto
@@ -137,8 +123,8 @@ optimizadas idénticas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1131_math.cpp](1131_math.cpp) | G++ 13.2 x64 | math | O(log min(N, K)) | AC | 0.001 s | 112 KB | 11335760 |
-| [1131_math.go](1131_math.go) | Go 1.14 x64 | math | O(log min(N, K)) | AC | 0.031 s | 1 060 KB | 11335738 |
-| [1131_math.java](1131_math.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.14 s | 1 564 KB | 11335741 |
+| [1131_math.go](1131_math.go) | Go 1.14 x64 | math | O(log min(N, K)) | AC | 0.031 s | 1060 KB | 11335738 |
+| [1131_math.java](1131_math.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.14 s | 1564 KB | 11335741 |
 | [1131_math.py](1131_math.py) | Python 3.12 x64 | math | O(log min(N, K)) | AC | 0.078 s | 460 KB | 11335747 |
 | [1131_math.rs](1131_math.rs) | Rust 1.75 x64 | math | O(log min(N, K)) | AC | 0.015 s | 212 KB | 11335750 |
 

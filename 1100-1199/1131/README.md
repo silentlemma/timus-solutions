@@ -6,8 +6,6 @@ Original problem by Stanislav Vasiliev and Alexander Mironenko, from the Sixth U
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1131_math.cpp` — #11335760, 0.001 s / 112 KB; `1131_math.go` — #11335738, 0.031 s / 1 060 KB; `1131_math.java` — #11335741, 0.14 s / 1 564 KB; `1131_math.py` — #11335747, 0.078 s / 460 KB; `1131_math.rs` — #11335750, 0.015 s / 212 KB; `1131_math_implementation_optimized.rs` — #11335751, 0.062 s / 168 KB; `1131_math_optimized.java` — #11335753, 0.093 s / 356 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 A program is on one of `N` computers. In one hour a computer that has it
@@ -77,25 +75,17 @@ Pitfalls:
 - the doubling counter can exceed `N` (test 05), but reaches at most
   `2³⁰`; 64-bit integers are safe, though signed 32-bit integers suffice.
 
-The answers were compared with a binary search over the number of hours on
-every test and with an hour-by-hour simulation for all `N < 200` and
-`K < 70`.
+The manifest contains twelve stored cases, each checked against its saved expected answer. Although it declares a basic C++ reference, no case currently selects a generator. For independent validation, an hour-by-hour simulation on small N and K can check both phases directly; binary search on elapsed hours is another method. These are separate validation methods, not extra operations performed by the bundled runner.
 
 ## Optimized solutions
 
-**Historical measurements before the comment-only resubmission.** The optimized Java solution parses the two numbers byte by byte from
-`System.in` instead of using `Scanner`: 0.093 s instead of 0.125 s and
-344 KB instead of 1592 KB.
+The Java alternative parses the two numbers byte by byte from System.in instead of using Scanner. It keeps the doubling phase and ceiling division for the remaining computers.
 
-`1131_math_optimized.py`. Replace the doubling loop by d=(min(N,K)-1).bit_length(), the exact ceiling of log2(min(N,K)), including d=0 at one computer or cable. After d hours the working count is 2^d and min(N,2^d) computers have the program. Add max(0,ceil((N-2^d)/K)) hours; clamping the tail at zero handles working-count overshoot. This is the same two-phase model computed without floating logarithms. Raw-byte input and bounded integer arithmetic use O(1) time and state under N,K<=10^9. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-**Historical measurements before the comment-only resubmission.** Compared with `1131_math.py`: time 0.078 s → 0.125 s; memory 424 KB → 196 KB.
-
-### Accepted source update
+The Python alternative computes d=(min(N,K)-1).bit_length(), the exact ceiling of log2(min(N,K)), including d=0 when the minimum is one. After d hours the working count is 2^d, with min(N,2^d) informed computers. Add max(0,ceil((N-2^d)/K)) hours; clamping handles overshoot. This is the same two-phase model without floating logarithms. Under N,K<=10^9, arithmetic is bounded O(1); retained raw input and tokens add O(I) storage. It flushes stdout before os._exit(0). Process finalization changes give no portable speed or memory guarantee. The readable version remains.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1131_math_implementation_optimized.rs`. The C entry calls the solver
+optimized Rust implementation. The C entry calls the solver
 and explicitly flushes Rust stdout before returning. It also replaces
 the generic string parser with direct decimal accumulation (negative
 values are accumulated negatively). It still reads the full input
@@ -104,16 +94,12 @@ loop and ceiling division are unchanged. This is no bounded streaming
 reader or different mathematical algorithm. The ordinary-entry simple
 source remains available.
 
-**Historical measurements before the comment-only resubmission.** Accepted #11328944 (Rust 1.75 x64): **0.015 s / 180 KB**. Archived comparison: `1131_math.rs` (Rust 1.75 x64) — 0.046 s / 216 KB (#11279381).
-
 ## Language notes
 
 The 18 November 2026 notes describe a historical snapshot. Current
 comparisons discard rival times below 0.015 s before cohort selection,
 while our own smaller times are floored only for comparison. Paired
 Accepted measurements remain raw. Use the shared current policy.
-
-`1131_math_optimized.py`: time place 53/66, memory place 1/66 in this comparable sample. Historical snapshot of 18 November 2026; not a current admission rule.
 
 Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
 ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
@@ -137,8 +123,8 @@ their language-family coverage without identical optimized copies.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1131_math.cpp](1131_math.cpp) | G++ 13.2 x64 | math | O(log min(N, K)) | AC | 0.001 s | 112 KB | 11335760 |
-| [1131_math.go](1131_math.go) | Go 1.14 x64 | math | O(log min(N, K)) | AC | 0.031 s | 1 060 KB | 11335738 |
-| [1131_math.java](1131_math.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.14 s | 1 564 KB | 11335741 |
+| [1131_math.go](1131_math.go) | Go 1.14 x64 | math | O(log min(N, K)) | AC | 0.031 s | 1060 KB | 11335738 |
+| [1131_math.java](1131_math.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.14 s | 1564 KB | 11335741 |
 | [1131_math.py](1131_math.py) | Python 3.12 x64 | math | O(log min(N, K)) | AC | 0.078 s | 460 KB | 11335747 |
 | [1131_math.rs](1131_math.rs) | Rust 1.75 x64 | math | O(log min(N, K)) | AC | 0.015 s | 212 KB | 11335750 |
 
