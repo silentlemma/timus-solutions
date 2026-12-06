@@ -27,6 +27,6 @@
     { "name": "022", "note": "maximum-width models tie in count and the final offer of the first model sets its minimum" },
     { "name": "023", "note": "maximum-width names preserve frequency priority over both price and lexical order" },
     { "name": "024", "note": "three pairs of maximum-width models share the same minimum after price decreases" },
-    { "name": "025", "note": "three maximum-width model pairs require choosing the middle positive price" }
+    { "name": "025", "note": "three maximum-width model pairs require choosing the middle group because its minimum price is the lowest" }
   ]
 }

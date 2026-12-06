@@ -94,15 +94,9 @@ Trampas:
 
 ## Soluciones optimizadas
 
-`2033_hashing_optimized.py`. Lee tokens binarios por líneas; guarda [recuento, precio_mínimo] mutable por modelo, sin tuplas de registros ni lista de tokens de todo el archivo. Cuenta seis registros incluso con nombres repetidos, preservando ceros iniciales de modelos. Maximiza frecuencia, después minimiza precio; el orden lexicográfico solo resuelve un empate final permitido. Para I bytes, M modelos y longitud máxima de línea Lmax: O(I) tiempo esperado y O(M+Lmax) espacio auxiliar con nombres de hasta 20 caracteres. Conserva la base legible con registros y mapa.
+versión optimizada en Python. Lee tokens binarios por líneas; guarda [recuento, precio_mínimo] mutable por modelo, sin tuplas de registros ni lista de tokens de todo el archivo. Cuenta seis registros incluso con nombres repetidos, preservando ceros iniciales de modelos. Maximiza frecuencia, después minimiza precio; el orden lexicográfico solo resuelve un empate final permitido. Para I bytes, M modelos y longitud máxima de línea Lmax: O(I) tiempo esperado y O(M+Lmax) espacio auxiliar con nombres de hasta 20 caracteres. Conserva la base legible con registros y mapa.
 
-Reutiliza el fuente histórico exacto CPython 3.12 Accepted #11307496: 0.078 s / 500 KB. En el grupo comparable guardado el 2026-11-20: tiempo 4/61, memoria 32/61. Bajo 1024 KB, admisión estricta solo por tiempo, superada. El resultado temporal guardado de Python cumple el mismo objetivo compartido; su fila no lleva marcador. Son medidas emparejadas de este fuente, no nuevo envío ni garantía portátil. Usa finalización normal del intérprete.
-
-- `2033_hashing_optimized.py`: 0.078 s / 500 KB; base didáctica conservada `2033_hashing.py` (Python 3.12 x64): 0.109 s / 452 KB. Ambas medidas de la base quedan explícitas aunque una aumente.
-
-`2033_implementation.java`. Sustituye agrupación hash por recorrer hasta seis nombres en arreglos fijos. Cuenta cada compra aunque se repita la persona y guarda el precio mínimo por modelo. Preserva cadenas y ceros iniciales, usando orden lexicográfico solo para empates permitidos tras cuenta/precio. Seis registros dan O(L) trabajo de caracteres y espacio de seis nombres, sin Record ni HashMap. El nombre público es implementation porque ya no usa hash; mantiene los bytes Accepted y la versión didáctica hashing.
-
-Frente a `2033_hashing.java`: tiempo 0.125 s → 0.109 s; memoria 628 KB → 572 KB.
+versión optimizada en Java. Sustituye agrupación hash por recorrer hasta seis nombres en arreglos fijos. Cuenta cada compra aunque se repita la persona y guarda el precio mínimo por modelo. Preserva cadenas y ceros iniciales, usando orden lexicográfico solo para empates permitidos tras cuenta/precio. Seis registros dan O(L) trabajo de caracteres y espacio de seis nombres, sin Record ni HashMap. El nombre público es implementation porque ya no usa hash; mantiene los bytes Accepted y la versión didáctica hashing.
 
 La solución optimizada en C++ prescinde de la tabla hash: con solo seis
 registros compara cada registro con los seis, contando los registros del
@@ -110,30 +104,30 @@ mismo modelo y tomando su precio mínimo, 36 comparaciones en total, y se
 queda con el mejor registro con el mismo desempate. Los nombres se leen
 con `scanf` en arreglos fijos de 21 bytes, suficientes para
 20 caracteres y el cero final, en lugar de `std::string` e `iostream`:
-[2033_bruteforce.cpp](2033_bruteforce.cpp).
+versión optimizada en C++.
 
 La solución optimizada en Rust prescinde de la tabla hash: con solo seis
 registros compara cada registro con los seis, contando los registros del
 mismo modelo y tomando su precio mínimo, 36 comparaciones en total, y se
 queda con el mejor registro con el mismo desempate. Los seis modelos
 siguen siendo trozos del texto de entrada en un arreglo fijo en lugar de
-copias en un `HashMap`: [2033_bruteforce.rs](2033_bruteforce.rs).
+copias en un `HashMap`: versión optimizada en Rust.
 
 ### Mejora medida
 
 Los cuatro archivos optimizados distintos tienen fuente Accepted verificada y cumplen los criterios compartidos. Las reducciones emparejadas siguientes describen observaciones, no otra regla de admisión. Se conservan las bases didácticas; una reducción negativa significa mayor coste medido.
 
-- `2033_bruteforce.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +67.71%; base: `2033_hashing.cpp`.
+- versión optimizada en C++: reducción de tiempo +0.00%; reducción de
+  memoria +67.71%; base: versión básica en C++.
 
-- `2033_bruteforce.rs`: reducción de tiempo +0.00%; reducción de memoria
-  +47.71%; base: `2033_hashing.rs`.
+- versión optimizada en Rust: reducción de tiempo +0.00%; reducción de memoria
+  +47.71%; base: versión básica en Rust.
 
 ## Notas por lenguaje
 
 Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
 
-Cumplen las cuatro filas optimizadas. Java #11325123 (0.109 s / 572 KB) tiene tiempo guardado 24/207, dentro del límite del 15% superior, 32; se conserva el puesto de memoria 32/207 como observación; memoria exenta. Python #11307496 (0.078 s / 500 KB) tiene tiempo 4/61 y memoria exenta; su puesto histórico de memoria 32/61 se conserva como observación. Las bases Java #11304031 (0.125 s / 628 KB), tiempo 101/207, y Python #11293124 (0.109 s / 452 KB), tiempo 39/61, se conservan para enseñanza sin marcadores de optimización. Go reutiliza #11293123 (0.031 s / 1116 KB): cuatro rivales exactos Go 1.14 seleccionan el tercero #10192221 (0.031 s / 1020 KB), con límites obligatorios de 0.046 s y 1173.00 KB; se comparan ambas métricas, sin sustituirlo por puestos de familia 2/5 y 4/5. Rust no tiene rivales actuales y recurre explícitamente a dos Rust 1.25: ambos archivos tienen tiempo 3/3, con memorias de 436/228 KB exentas, por lo que cumplen diez primeros ordinarios, sin inventar referencia exacta. Ambos C++ cumplen con tiempo 1/298 y memoria exenta.
+Se usan los [criterios compartidos](../../RATING_CRITERIA.md) y las mediciones completas vinculadas al código en las tablas. Se conservan versiones didácticas. La cobertura se evalúa por lenguaje; una implementación opcional distinta puede conservar su marcador.
 
 ## Soluciones
 

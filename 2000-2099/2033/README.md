@@ -94,15 +94,9 @@ Pitfalls:
 
 ## Optimized solutions
 
-`2033_hashing_optimized.py`. Read byte tokens one line at a time, retaining mutable [count, minimum_price] entries per model rather than record tuples and a full-input token list. Count all six records, including repeated person names, and preserve leading zeros in model names. Select maximum frequency, then minimum price; lexicographic order only resolves an allowed final tie. For I input bytes, M distinct models and maximum input line length Lmax: expected O(I) time and O(M+Lmax) auxiliary storage under the 20-character name limit. The readable record-based hash map remains.
+optimized Python implementation. Read byte tokens one line at a time, retaining mutable [count, minimum_price] entries per model rather than record tuples and a full-input token list. Count all six records, including repeated person names, and preserve leading zeros in model names. Select maximum frequency, then minimum price; lexicographic order only resolves an allowed final tie. For I input bytes, M distinct models and maximum input line length Lmax: expected O(I) time and O(M+Lmax) auxiliary storage under the 20-character name limit. The readable record-based hash map remains.
 
-Reused exact historical CPython 3.12 Accepted #11307496: 0.078 s / 500 KB. In the saved 2026-11-20 comparable compiler cohort: time rank 4/61, memory rank 32/61. Below 1024 KB, strict admission uses time only and passes. The saved Python time-only result meets the same shared rating goal; its row is unmarked. These are paired measurements of this source, not a new submission or a guaranteed portable speedup. This version uses normal interpreter exit.
-
-- `2033_hashing_optimized.py`: 0.078 s / 500 KB; retained teaching base `2033_hashing.py` (Python 3.12 x64): 0.109 s / 452 KB. Both base time and memory remain documented even where one metric increases.
-
-`2033_implementation.java`. Replace hash-based grouping by a direct scan of at most six model strings in fixed arrays. Count every purchase record, even when person names repeat; retain each model minimum price. Preserve model strings verbatim, including leading zeros, and use lexicographic order only as an allowed tie-break after count and price. The six-record limit makes the total character work O(L) and storage bounded by six model names, without Record objects or HashMap entries. The public filename is implementation, because this source no longer hashes models; the accepted source bytes and original hashing teaching version remain unchanged.
-
-Compared with `2033_hashing.java`: time 0.125 s → 0.109 s; memory 628 KB → 572 KB.
+optimized Java implementation. Replace hash-based grouping by a direct scan of at most six model strings in fixed arrays. Count every purchase record, even when person names repeat; retain each model minimum price. Preserve model strings verbatim, including leading zeros, and use lexicographic order only as an allowed tie-break after count and price. The six-record limit makes the total character work O(L) and storage bounded by six model names, without Record objects or HashMap entries. The public filename is implementation, because this source no longer hashes models; the accepted source bytes and original hashing teaching version remain unchanged.
 
 The optimized C++ solution drops the hash map: with only six records it
 compares every record with all six, counting the records of the same
@@ -110,30 +104,30 @@ model and taking their smallest price, 36 comparisons in all, and keeps
 the best record with the same tie-break. The names are read with `scanf`
 into fixed arrays of 21 bytes, enough for 20 characters and the
 terminating zero, instead of `std::string` and `iostream`:
-[2033_bruteforce.cpp](2033_bruteforce.cpp).
+optimized C++ implementation.
 
 The optimized Rust solution drops the hash map: with only six records it
 compares every record with all six, counting the records of the same
 model and taking their smallest price, 36 comparisons in all, and keeps
 the best record with the same tie-break. The six models stay slices of
 the input text in a fixed array instead of copies in a `HashMap`:
-[2033_bruteforce.rs](2033_bruteforce.rs).
+optimized Rust implementation.
 
 ### Measured gains
 
 All four distinct optimized files have verified Accepted evidence and meet the shared rating criteria. The paired resource reductions below describe observations, not another admission rule. Retain the teaching bases; a negative reduction means an increased measured cost.
 
-- `2033_bruteforce.cpp`: time reduction +0.00%; memory reduction
-  +67.71%; base: `2033_hashing.cpp`.
+- optimized C++ implementation: time reduction +0.00%; memory reduction
+  +67.71%; base: basic C++ implementation.
 
-- `2033_bruteforce.rs`: time reduction +0.00%; memory reduction +47.71%;
-  base: `2033_hashing.rs`.
+- optimized Rust implementation: time reduction +0.00%; memory reduction +47.71%;
+  base: basic Rust implementation.
 
 ## Language notes
 
 The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule.
 
-All four optimized rows qualify. Java #11325123 (0.109 s / 572 KB) has saved time rank 24/207, within the top-15% limit 32; its observed memory rank 32/207 is retained, and memory is waived. Python #11307496 (0.078 s / 500 KB) has time rank 4/61 with memory waived; its historical memory rank 32/61 is preserved as an observation. The simple Java #11304031 (0.125 s / 628 KB), time 101/207, and Python #11293124 (0.109 s / 452 KB), time 39/61, remain teaching versions without optimization markers. Go reuses #11293123 (0.031 s / 1116 KB): four exact Go 1.14 rivals select the third #10192221 (0.031 s / 1020 KB), with mandatory caps 0.046 s and 1173.00 KB; both metrics apply, rather than its family ranks 2/5 and 4/5. Rust has no current-version rivals and explicitly falls back to two Rust 1.25 rivals: both files have time rank 3/3 and memories 436/228 KB waived, so they qualify under ordinary top-ten ranking, not an invented exact-version reference. Both C++ files qualify at time 1/298 with memory waived.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-matched measurements in the tables. Teaching versions are retained. Qualifying coverage is assessed separately for each language; a distinct optional implementation can keep its rating marker.
 
 ## Solutions
 
