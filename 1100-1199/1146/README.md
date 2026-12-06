@@ -6,8 +6,6 @@ Original problem on Timus; its author and source are not given.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1146_dp_prefix_sums.py` — #11335768, 0.14 s / 940 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 Given an `N × N` array, `1 ≤ N ≤ 100`, of integers from −127 to 127, find the
@@ -70,27 +68,13 @@ Pitfalls:
   stream of tokens;
 - sums do not exceed `100² · 127`, which fits in 32 bits.
 
-The answers were compared with a check of every rectangle using a table
-of prefix sums on 150 random arrays up to `9 × 9`.
+Enumerating every rectangle with a two-dimensional prefix-sum table provides an independent oracle for small matrices. The bundled runner uses saved expected answers and the declared basic C++ reference on generated inputs; it does not itself run that separate exhaustive oracle.
 
 ## Optimized solutions
 
-`1146_dp_prefix_sums.py`. Use signed-short vertical prefix arrays: N≤100 and entries −127..127 keep each prefix within ±12700. Each row-band is obtained by subtracting two prefix rows, then Kadane finds its best nonempty interval. Sum of all positive cells in a band is a sound upper bound; skip only bands that cannot beat the incumbent, handling all-nonpositive matrices separately. Parse 512-byte chunks and release the final token batch/row. O(N³) worst-case time, O(N²) storage; no heuristic pruning or empty rectangle. The incremental-column DP remains.
+optimized Python implementation. Use signed-short vertical prefix arrays: N≤100 and entries −127..127 keep each prefix within ±12700. Each row-band is obtained by subtracting two prefix rows, then Kadane finds its best nonempty interval. Sum of all positive cells in a band is a sound upper bound; skip only bands that cannot beat the incumbent, handling all-nonpositive matrices separately. Parse 512-byte chunks and release the final token batch/row. O(N³) worst-case time, O(N²) storage; no heuristic pruning or empty rectangle. The incremental-column DP remains.
 
-**Historical measurements before the comment-only resubmission.** Exact-source Python 3.12 x64 Accepted #11327772: 0.14 s / 972 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 5/81; 22/81. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. This source passes the current time-rank rule; there is no separate
-first-place-in-both language target. The preserved previous variant has its own paired receipt #11303714 (Python 3.12 x64): 0.171 s / 632 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
-
-**Historical measurements before the comment-only resubmission.** - `1146_dp_prefix_sums.py`: 0.14 s / 972 KB; retained teaching base `1146_dp.py` (Python 3.12 x64): 0.187 s / 1372 KB.
-
-**Historical measurements before the comment-only resubmission.** `1146_dp_optimized.py` is the preserved earlier 4096-byte-reader
-variant, storing rows as signed-byte arrays and adding them to column
-sums via map. Its own #11303714 records 0.171 s / 632 KB, versus
-0.187 s / 1372 KB for the base: recorded time is lower, not equal.
-The distinct prefix-array source #11327772 uses a 512-byte reader
-and records 0.140 s / 972 KB; do not mix the two optimized revisions.
-Rust uses manual BufRead token parsing, a flat i8 matrix and a reused
-column-sum vector: 0.015 s / 372 KB base versus 0.046 s / 212 KB
-optimized. Packing changes storage constants, not the O(N²) matrix bound.
+The separate earlier Python alternative uses a4096-byte reader, signed-byte rows and map-based column additions. The prefix-array alternative uses a512-byte reader and signed-short vertical prefixes. Rust uses manual BufRead parsing, a flat i8 matrix and a reused column-sum vector. Packing changes storage constants, not the O(N^2) matrix bound; the alternatives retain O(N^3) worst-case work.
 
 ## Language notes
 

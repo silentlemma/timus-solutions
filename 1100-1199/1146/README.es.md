@@ -6,8 +6,6 @@ Problema original de Timus; no se indican autor ni fuente.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1146_dp_prefix_sums.py` — #11335768, 0.14 s / 940 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Dado un array de `N × N`, `1 ≤ N ≤ 100`, de enteros de −127 a 127, halla la
@@ -70,28 +68,13 @@ Detalles a tener en cuenta:
   leen como un flujo de palabras;
 - las sumas no superan `100² · 127`, que cabe en 32 bits.
 
-Las respuestas se compararon con la comprobación de todos los rectángulos
-mediante una tabla de sumas prefijas en 150 arrays aleatorios de hasta
-`9 × 9`.
+Enumerar rectángulos con prefijos bidimensionales da un oráculo independiente para matrices pequeñas. El runner usa respuestas guardadas y la base C++ para entradas generadas; no ejecuta ese oráculo separado.
 
 ## Soluciones optimizadas
 
-`1146_dp_prefix_sums.py`. Prefijos verticales signed short: N≤100 y valores −127..127 limitan prefijos a ±12700. Resta dos filas prefijo y aplica Kadane no vacío. Suma de positivos es cota superior válida; omite solo bandas incapaces de mejorar, separando matriz no positiva. Lee bloques de 512 bytes y libera últimos tokens/fila. Peor caso O(N³), O(N²) espacio; sin poda heurística ni rectángulo vacío. Conserva DP anterior.
+versión optimizada en Python. Prefijos verticales signed short: N≤100 y valores −127..127 limitan prefijos a ±12700. Resta dos filas prefijo y aplica Kadane no vacío. Suma de positivos es cota superior válida; omite solo bandas incapaces de mejorar, separando matriz no positiva. Lee bloques de 512 bytes y libera últimos tokens/fila. Peor caso O(N³), O(N²) espacio; sin poda heurística ni rectángulo vacío. Conserva DP anterior.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Fuente exacto: Python 3.12 x64 Accepted #11327772: 0.14 s / 972 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 5/81; 22/81. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Este fuente cumple el puesto temporal actual; no hay meta separada
-de primer puesto en ambas por lenguaje. La variante anterior conservada tiene su par propio #11303714 (Python 3.12 x64): 0.171 s / 632 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** - `1146_dp_prefix_sums.py`: 0.14 s / 972 KB; base didáctica conservada `1146_dp.py` (Python 3.12 x64): 0.187 s / 1372 KB.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** `1146_dp_optimized.py` es la variante anterior de lectura de 4096
-bytes, filas array de bytes con signo y sumas de columnas por map.
-Su #11303714 registra 0.171 s / 632 KB frente a 0.187 s / 1372 KB
-de la base: menos tiempo registrado, no igual. El fuente distinto
-de prefijos #11327772 usa bloques de 512 bytes y registra 0.140 s / 972 KB;
-no mezclar ambas revisiones. Rust parsea BufRead a mano, matriz plana
-i8 y vector de sumas reutilizado: base 0.015 s / 372 KB frente
-a optimizado 0.046 s / 212 KB. Empaquetar cambia constantes, no
-la cota matricial O(N²).
+La alternativa Python anterior usa lector de4096 bytes, filas de bytes con signo y sumas de columnas con map. La de prefijos usa lector de512 bytes y prefijos verticales cortos con signo. Rust analiza BufRead manualmente, con matriz i8 plana y vector reutilizado de columnas. Empaquetar cambia constantes, no O(N^2) espacio de matriz; el trabajo peor sigue O(N^3).
 
 ## Notas por lenguaje
 
