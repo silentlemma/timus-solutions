@@ -69,20 +69,13 @@ C++ optimizado reserva además un arreglo de cubetas para N nombres antes de lee
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ guarda el mismo conjunto de nombres. Lee
-cada línea carácter a carácter en un búfer de 30 caracteres en lugar de
-`getline` y reserva el conjunto para `N` nombres de antemano: 300 KB en
-lugar de 512 KB, con el mismo tiempo.
+C++ optimizado mantiene el mismo conjunto, lee cada línea completa en un búfer acotado para los 30 caracteres máximos en lugar de getline y reserva capacidad para N nombres antes de leer.
 
-Leer cada nombre como bytes y añadirlo directamente a un conjunto, conservando los espacios del nombre. El envío aceptado 11324219 tardó 0.078 s y usó 456 KB. La versión sencilla tardó 0.078 s y usó 516 KB.
-
-### Nuevas versiones aceptadas
+La versión Python de bytes lee nombres completos como líneas de bytes y los inserta en un conjunto, conservando los espacios internos. Procesa los nombres de forma incremental, sin decodificar ni guardar toda la entrada.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1563_hashing_optimized.rs` solo cambia el análisis del primer N positivo con un ayudante decimal directo. Sigue leyendo todo en String, creando Vec de líneas prestadas e insertando nombres completos en HashSet; no sustituye hash ni almacenamiento de líneas. El caso del mínimo entero con signo no se usa para N en1…1000. Los0.031s/464KB frente a0.046s/476KB son una pequeña diferencia entre ejecuciones, no un nuevo algoritmo asintótico ni aceleración garantizada.
-
-Accepted #11328568 (Rust 1.75 x64): **0.031 s / 464 KB**. Comparación archivada: `1563_hashing.rs` (Rust 1.75 x64) — 0.046 s / 476 KB (#11287697).
+Rust optimizado solo cambia el análisis del primer conteo positivo N mediante un lector decimal directo. Sigue leyendo toda la entrada como String, conserva referencias a líneas en un Vec e inserta nombres completos en HashSet. No cambia el hash ni el almacenamiento de líneas, y no introduce un nuevo algoritmo asintótico.
 
 ## Notas por lenguaje
 

@@ -68,20 +68,13 @@ Optimized C++ also reserves a bucket array for N names before reading them, so i
 
 ## Optimized solutions
 
-The optimized C++ solution keeps the same set of names. It reads each
-line character by character into a buffer of 30 characters instead of
-`getline` and sizes the set for `N` names in advance: 300 KB instead of
-512 KB, with the same time.
+Optimized C++ retains the same name set, reads each complete line into a bounded buffer for the 30-character maximum instead of using getline, and reserves capacity for N names before reading.
 
-Read each name as bytes and insert it directly into a set, keeping spaces within the name. Accepted submission 11324219 took 0.078 s and used 456 KB. The simple version took 0.078 s and used 516 KB.
-
-### Accepted source update
+The separate Python byte implementation reads complete names as byte lines and inserts them into a set, preserving spaces within each name. It streams names without decoding or retaining the complete input.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1563_hashing_optimized.rs` changes only parsing of the first positive count N with a direct decimal helper. It still reads the whole input into String, builds a Vec of borrowed name lines, and inserts full names into HashSet; neither hashing nor line storage is replaced. Signed-minimum handling is unused for this1…1000count. The observed0.031s/464KB versus0.046s/476KB is a small separate-run difference, not a new asymptotic algorithm or guaranteed speedup.
-
-Accepted #11328568 (Rust 1.75 x64): **0.031 s / 464 KB**. Archived comparison: `1563_hashing.rs` (Rust 1.75 x64) — 0.046 s / 476 KB (#11287697).
+Optimized Rust changes only parsing of the first positive count N through a direct decimal helper. It still reads the complete input into a String, retains borrowed name-line references in a Vec, and inserts complete names into HashSet. The hashing and line storage remain; the parser does not introduce a new asymptotic algorithm.
 
 ## Language notes
 
