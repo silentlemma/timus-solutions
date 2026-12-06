@@ -33,20 +33,18 @@ importan.
 Entrada:
 
 ```
-4
 3
 2
-5
-7
+6
+10
 ```
 
 Salida:
 
 ```
-5
 3
-11
-17
+13
+29
 ```
 
 ## Solución
@@ -80,34 +78,32 @@ La solución optimizada en Go criba solo los números impares, lo que
 reduce la criba a la mitad, guarda exactamente 15000 primos como
 `uint32`, que basta porque todos son menores que 163 842, en lugar de un
 slice de `int` que crece, y lee los números byte a byte y los imprime
-con `strconv` en lugar de `fmt`: {1086_number_theory_optimized.go}.
+con `strconv` en lugar de `fmt`: {versión optimizada en Go}.
 
 La solución optimizada en Java criba solo los números impares, lo que
 reduce la criba a la mitad, guarda un arreglo de exactamente 15000
 primos en lugar de 163 842 casillas, analiza la entrada en bloques de
 8 KB en lugar de usar `StreamTokenizer` e imprime los dígitos a través
 de un búfer de bytes de 8 KB en lugar de acumular toda la salida en un
-`StringBuilder`: {1086_number_theory_optimized.java}.
+`StringBuilder`: {versión optimizada en Java}.
 
 La solución optimizada en Python criba solo los números impares, lo que
 reduce el `bytearray` a la mitad, guarda los primos en un `array` de
 enteros sin signo de 32 bits, que basta porque todos son menores que
 163 842, en lugar de una lista de enteros de Python, lee las consultas
 línea a línea en lugar de dividir toda la entrada de una vez e imprime
-las respuestas en tandas de 1024: {1086_number_theory_optimized.py}.
+las respuestas en tandas de 1024: {versión optimizada en Python}.
 
 La solución optimizada en Rust criba solo los números impares, lo que
 reduce la criba a la mitad, guarda exactamente 15000 primos como `u32`,
 que basta porque todos son menores que 163 842, en un vector reservado
 de antemano en lugar de un `Vec<usize>` que crece, y escribe las
 respuestas con un `BufWriter` en lugar de crear una cadena por respuesta
-y unirlas: {1086_number_theory_optimized.rs}.
+y unirlas: {versión optimizada en Rust}.
 
 La versión optimizada de C++ conserva la misma criba, pero representa solo los impares en un vector de bits compacto (unos 10 KB). La lista ordenada guarda los 16 bits bajos de cada uno de los 15000 primos en 30 KB. Todos son menores que tres veces `2^16`; dos índices límite, calculados al generar los primos, indican si hay que añadir cero, uno o dos múltiplos de `2^16` al responder. Las consultas siguen siendo constantes y no hay una tabla de respuestas precalculada. El tiempo total es `O(L log log L + k)` y el espacio `O(L + P)`, con límite de criba `L` y cantidad de primos `P`. La implementación con vectores normales se conserva como básica.
 
-Ejecuciones Accepted correspondientes al código: versión básica 0.031 s / 212 KB; esta versión 0.015 s / 148 KB (envío 11307512). La memoria baja un 30.19%; la diferencia de un solo salto del reloj no se usa como prueba de aceleración. Cumple el objetivo en la clasificación actualizada.
-
-{1086_number_theory_optimized.cpp}.
+{versión optimizada en C++}.
 
 ### Mejora medida
 
@@ -117,31 +113,30 @@ no una admisión independiente por mejorar 30%. Hoy rigen los
 1 MiB y sin meta separada de primer puesto. Los pares y ganancias de
 ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
 
-- `1086_number_theory_optimized.cpp`: reducción de tiempo +51.61%;
-  reducción de memoria +30.19%; base: `1086_number_theory.cpp`.
+- versión optimizada en C++: reducción de tiempo +51.61%;
+  reducción de memoria +30.19%; base: versión básica en C++.
 
-- `1086_number_theory_optimized.go`: reducción de tiempo -1400.00%;
-  reducción de memoria +48.87%; base: `1086_number_theory.go`.
+- versión optimizada en Go: reducción de tiempo -1400.00%;
+  reducción de memoria +48.87%; base: versión básica en Go.
 
 Los tiempos Go originales base/optimizado son 0.001 s y 0.015 s: la
 reducción temporal original es -1400.00%. Aplicar el suelo de 0.015 s
 a nuestros tiempos solo para clasificar da reducción normalizada 0%;
 son comparaciones distintas. Se conservan los pares Accepted originales.
 
-- `1086_number_theory_optimized.java`: reducción de tiempo +16.13%;
-  reducción de memoria +72.98%; base: `1086_number_theory.java`.
+- versión optimizada en Java: reducción de tiempo +16.13%;
+  reducción de memoria +72.98%; base: versión básica en Java.
 
-- `1086_number_theory_optimized.py`: reducción de tiempo +0.00%;
-  reducción de memoria +64.25%; base: `1086_number_theory.py`.
+- versión optimizada en Python: reducción de tiempo +0.00%;
+  reducción de memoria +64.25%; base: versión básica en Python.
 
-- `1086_number_theory_optimized.rs`: reducción de tiempo +0.00%;
-  reducción de memoria +50.79%; base: `1086_number_theory.rs`.
+- versión optimizada en Rust: reducción de tiempo +0.00%;
+  reducción de memoria +50.79%; base: versión básica en Rust.
 
 ## Notas por lenguaje
 
 - Python tacha los múltiplos asignando cortes en un `bytearray`.
-- C++, Go, Java y Rust empiezan a tachar en `p²`; C++ y Java lo calculan
-  en 64 bits en la versión básica de C++ y en Java para evitar desbordamientos.
+- C++ y Java básicos amplían el tipo antes de multiplicar p². Las variantes de impares solo prueban primos hasta la raíz del límite, por lo que sus productos int son seguros.
 
 ## Soluciones
 

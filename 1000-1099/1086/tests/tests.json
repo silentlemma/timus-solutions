@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1086_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "four small queries" },
+    { "name": "01", "example": true, "note": "three distinct small prime-index queries" },
     { "name": "02", "note": "the first prime is 2, not 1" },
     { "name": "03", "note": "the maximum index returns 163 841" },
     { "name": "04", "note": "the first twenty primes" },
@@ -14,6 +14,6 @@
     { "name": "07", "note": "consecutive indices across the largest prime gap within the allowed range" },
     { "name": "08", "note": "prime values cross the signed and unsigned 16-bit boundaries" },
     { "name": "09", "generator": "1086 4096 15000 2", "note": "seeded random queries concentrated in the highest thousand indices" },
-    { "name": "10", "generator": "1086 150000 15000 3", "note": "ten ascending cycles with a query count above the statement limit" }
+    { "name": "10", "generator": "1086 15000 1500 3", "note": "ten ascending cycles within the legal query-count limit" }
   ]
 }

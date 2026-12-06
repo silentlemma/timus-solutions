@@ -32,20 +32,18 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-4
 3
 2
-5
-7
+6
+10
 ```
 
 Output:
 
 ```
-5
 3
-11
-17
+13
+29
 ```
 
 ## Solution
@@ -80,34 +78,32 @@ The optimized Go solution sieves only the odd numbers, which halves the
 sieve, stores exactly 15000 primes as `uint32`, which holds them since
 they are below 163 842, instead of growing a slice of `int`, and reads
 the numbers byte by byte and prints them with `strconv` instead of
-`fmt`: {1086_number_theory_optimized.go}.
+`fmt`: {optimized Go implementation}.
 
 The optimized Java solution sieves only the odd numbers, which halves
 the sieve, keeps an array of exactly 15000 primes instead of
 163 842 slots, parses the input from 8 KB blocks instead of
 `StreamTokenizer`, and prints the digits through an 8 KB byte buffer
 instead of collecting the whole output in a `StringBuilder`:
-{1086_number_theory_optimized.java}.
+{optimized Java implementation}.
 
 The optimized Python solution sieves only the odd numbers, which halves
 the `bytearray`, keeps the primes in an `array` of 32-bit unsigned
 integers, which holds them since they are below 163 842, instead of a
 list of Python integers, reads the queries line by line instead of
 splitting the whole input at once, and prints the answers in batches of
-1024: {1086_number_theory_optimized.py}.
+1024: {optimized Python implementation}.
 
 The optimized Rust solution sieves only the odd numbers, which halves
 the sieve, stores exactly 15000 primes as `u32`, which holds them since
 they are below 163 842, in a vector reserved in advance instead of a
 growing `Vec<usize>`, and writes the answers through a `BufWriter`
 instead of making a string for each answer and joining them:
-{1086_number_theory_optimized.rs}.
+{optimized Rust implementation}.
 
 The optimized C++ version keeps the same sieve algorithm, but represents only odd numbers in a packed bitset (about 10 KB). Its sorted list stores the low 16 bits of each of the 15000 primes in 30 KB. Every prime is below three times `2^16`; two boundary indices, computed while the primes are generated, tell whether to add zero, one or two multiples of `2^16` when answering. This preserves constant-time queries without a precomputed answer table. Total time is `O(L log log L + k)`, storage `O(L + P)` for sieve bound `L` and prime count `P`. The ordinary vector-based implementation remains the base version.
 
-Source-matched Accepted runs: base 0.031 s / 212 KB; this version 0.015 s / 148 KB (submission 11307512). Memory is reduced by 30.19%; the one-tick time difference is not used as evidence of acceleration. The refreshed rating target is met.
-
-{1086_number_theory_optimized.cpp}.
+{optimized C++ implementation}.
 
 ### Measured gains
 
@@ -117,31 +113,30 @@ an independent 30% admission rule. Current admission follows the shared
 and no separate first-place language target. Earlier run pairs and
 measured gains remain historical evidence; teaching sources are retained.
 
-- `1086_number_theory_optimized.cpp`: time reduction +51.61%; memory
-  reduction +30.19%; base: `1086_number_theory.cpp`.
+- optimized C++ implementation: time reduction +51.61%; memory
+  reduction +30.19%; base: basic C++ implementation.
 
-- `1086_number_theory_optimized.go`: time reduction -1400.00%; memory
-  reduction +48.87%; base: `1086_number_theory.go`.
+- optimized Go implementation: time reduction -1400.00%; memory
+  reduction +48.87%; base: basic Go implementation.
 
 The Go base/optimized raw times are 0.001 s and 0.015 s, so the raw
 time reduction is -1400.00%. Applying the policy floor of 0.015 s to
 our own times gives a normalized reduction of 0%; these are different
 comparisons. Keep the raw paired Accepted measurements unchanged.
 
-- `1086_number_theory_optimized.java`: time reduction +16.13%; memory
-  reduction +72.98%; base: `1086_number_theory.java`.
+- optimized Java implementation: time reduction +16.13%; memory
+  reduction +72.98%; base: basic Java implementation.
 
-- `1086_number_theory_optimized.py`: time reduction +0.00%; memory
-  reduction +64.25%; base: `1086_number_theory.py`.
+- optimized Python implementation: time reduction +0.00%; memory
+  reduction +64.25%; base: basic Python implementation.
 
-- `1086_number_theory_optimized.rs`: time reduction +0.00%; memory
-  reduction +50.79%; base: `1086_number_theory.rs`.
+- optimized Rust implementation: time reduction +0.00%; memory
+  reduction +50.79%; base: basic Rust implementation.
 
 ## Language notes
 
 - Python crosses out multiples with slice assignment on a `bytearray`.
-- C++, Go, Java and Rust start crossing out at `p²`; C++ and Java compute
-  it in 64 bits to stay safe from overflow in the base C++ version and in Java.
+- Basic C++ and basic Java widen before multiplying p². Odd-only variants test only primes up to the square-root bound, so their int products stay within range.
 
 ## Solutions
 
