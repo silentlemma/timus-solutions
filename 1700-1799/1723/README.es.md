@@ -6,8 +6,6 @@ Problema original de Ivan Burmistrov (preparado por Olga Soboleva), del Concurso
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1723_strings_optimized.py` — #11335678, 0.078 s / 372 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Límite de tiempo: 0.5 segundos. Memoria: 64 MB.
@@ -26,7 +24,7 @@ Cualquier hechizo de fuerza máxima.
 
 ## Comprobación
 
-El manifiesto usa comprobador propio. Exactamente un token no vacío que sea subcadena de entrada. Cuenta ocurrencias desde cada posición, incluidos solapamientos, e iguala el conteo de la respuesta esperada. Cualquier subcadena óptima empatada vale, no solo una letra; ignora blancos extremos, rechaza tokens extra, sin tolerancia numérica. Confía en la fuerza de la subcadena de referencia, sin demostrar su optimalidad. Enumeración independiente de todas las subcadenas verifica referencia y programas.
+El manifiesto usa comprobador propio. Se exige un único token no vacío que sea subcadena de entrada. Cuenta apariciones solapadas desde cada posición e iguala el conteo de la respuesta esperada. Cualquier óptimo empatado vale, incluso de varias letras; ignora blancos exteriores, rechaza tokens extra y no usa tolerancia numérica. Confía en la fuerza de la referencia. Los casos fijos usan respuestas guardadas y los generados la base C++ demostrada. Enumerar subcadenas permite validar optimalidad independientemente, pero no es una comprobación adicional de este ejecutor.
 
 ## Ejemplos
 
@@ -54,13 +52,11 @@ n≤50 longitud, A=26 alfabeto fijo, I entrada física. Conteos didácticos O(n+
 
 C++ cuenta durante getchar(), sin guardar palabra: O(I+A) tiempo y O(A) auxiliar, más búferes estándar fijos. Java usa System.in.read(), máximo online y salida de dos bytes. Sus 26 contadores byte con signo son seguros: cada uno≤50<128; O(I+A) tiempo/O(A) espacio, sin Scanner, palabra ni toCharArray(). Python retiene bytes tras strip y hace word.count para las 26 letras: O(I+An) tiempo, pico O(I+n+A) por read/strip; O(n) con entrada compacta y A constante. Sustituye asignaciones Counter por recorridos de bytes en C, sin ser streaming de espacio constante. max elige primer máximo alfabético; otras versiones pueden elegir otro empate.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Pares Accepted intactos: C++#11303504 (0.015 s /352 KB) frente a #11303635 (0.015 s /84 KB), 268 KB menos y mismo tiempo; Java base #11303505 (0.125 s /1556 KB) frente a optimizado exacto #11327830 (0.109 s /308 KB), 1248 KB menos; Python#11289349 (0.078 s /404 KB) frente a #11302183 (0.078 s /392 KB), 12 KB menos y empate temporal. Un tick Java no demuestra por sí solo aceleración algorítmica. Anterior Java#11303774 (0.14 s /348 KB) es par histórico distinto, no medición del rápido actual. Todas las bases con diferencias reales permanecen.
-
-## Notas de los lenguajes
+## Notas por lenguaje
 
 C++/Go entrada de palabra normal; Java base Scanner y arreglo char temporal; Python base Counter, rápido conteo de bytes; Rust guarda stdin completo y recorta extremos. Streaming C++/Java ignora separadores no letras. Equivalentes en palabra ASCII minúscula legal con CRLF/EOF, índices seguros. Un empate puede ser subcadena larga aunque programas impriman una letra. Go/Rust existentes ya cumplen, sin duplicados rápidos.
 
-Rigen [criterios comunes](../../RATING_CRITERIA.md), sin meta separada de primer puesto. Caché: ambos C++ bajo 1024 KB solo tiempo 1/186; ambos Python solo tiempo 6/162. Java rápido 308 KB solo tiempo: 36/246≤ceil(15%×246)=37, cumple sin estrella. Java base queda por claridad, tiempo 143/246 y memoria 117/246 no cumplen; rápido cubre lenguaje. Go cuatro rivales exactos, tercero #9156510 (0.031 s /972 KB), límites 0.046 s y 1117.80 KB: nuestro 0.031 s /1068 KB cumple ambas. Rust dos rivales exactos, segundo #11261410 (0.031 s /508 KB), nuestro 228 KB solo tiempo contra 0.046 s. Todas las familias cubiertas, medidas y marcas intactas.
+Los [criterios compartidos](../../RATING_CRITERIA.md) se aplican a todas las familias, con solo tiempo bajo 1024 KB y la referencia/tick en muestras pequeñas del mismo compilador. Java optimizado proporciona cobertura válida y se conserva la base didáctica. Las bases Go y Rust ya cumplen sin copias optimizadas idénticas.
 
 ## Soluciones
 
