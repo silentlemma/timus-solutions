@@ -6,8 +6,6 @@ Problema original de Alex Samsonov, de la subregión oriental del NEERC 2014.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `2023_implementation_optimized.py` — #11335449, 0.062 s / 400 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Tres destinos ocupan las posiciones consecutivas 0, 1 y 2 de una línea.
@@ -62,7 +60,7 @@ Se busca la posición de cada etiqueta en la tabla y se camina hasta
 ella: ir de la posición p a la q cuesta |p − q| pasos. Se suman estas
 distancias, empezando en la posición 0. `O(n)`.
 
-El recorrido cuesta O(n) tiempo y el acumulador de distancia solo necesita O(1) estado. El diccionario fijo de 27 etiquetas y los nombres de hasta siete letras son datos de tamaño constante. Los dos C++, Go, los dos Java y 2023_implementation_optimized.rs procesan la entrada incrementalmente y usan O(1) espacio auxiliar, incluidos sus búferes acotados. Ambos Python retienen toda la entrada y sus tokens; 2023_implementation.rs retiene un String de entrada y 2023_implementation_parsing_optimized.rs un Vec de bytes. Estos cuatro usan O(n) espacio auxiliar porque las longitudes de las etiquetas están acotadas. Recorrer byte a byte una entrada retenida no vuelve constante su almacenamiento.
+El recorrido cuesta O(n) tiempo y el acumulador de distancia solo necesita O(1) estado. El diccionario fijo de 27 etiquetas y los nombres de hasta siete letras son datos de tamaño constante. Los dos C++, Go, los dos Java y versión optimizada en Rust procesan la entrada incrementalmente y usan O(1) espacio auxiliar, incluidos sus búferes acotados. Ambos Python retienen toda la entrada y sus tokens; versión básica en Rust retiene un String de entrada y versión optimizada en Rust un Vec de bytes. Estos cuatro usan O(n) espacio auxiliar porque las longitudes de las etiquetas están acotadas. Recorrer byte a byte una entrada retenida no vuelve constante su almacenamiento.
 
 En el ejemplo las posiciones son 0 → 2 → 1 → 0 → 2 → 2 → 1, y los pasos
 2 + 1 + 1 + 2 + 0 + 1 = 7.
@@ -74,30 +72,19 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Las soluciones optimizadas (C++, Java) leen la entrada byte a byte y no
-guardan nombres. La única mayúscula de una etiqueta es la primera, y las
-primeras letras distinguen las posiciones: A, P, O y R indican la
-posición 0, B, M y S la posición 1, todas las demás la posición 2. Las
-cifras de `n` no contienen mayúsculas, así que cada mayúscula de la
-entrada empieza la etiqueta siguiente. C++: 100 KB en lugar de 400 KB,
-con el mismo tiempo; Java: 0.078 s en lugar de 0.140 s y 344 KB en lugar
-de 1964 KB.
+Las versiones optimizadas C++ y Java leen byte a byte sin guardar nombres. Cada etiqueta tiene una sola mayúscula, la inicial. A, P, O y R indican posición 0; B, M y S posición 1; las demás iniciales posición 2. Las cifras de n no tienen mayúsculas, por lo que cada mayúscula inicia la siguiente etiqueta.
 
-Rust optimizado con entrada ordinaria #11303793 midió 0.031 s / 232 KB, frente a Rust sencillo #11303360 con 0.046 s / 424 KB. Reconoce mayúsculas en el flujo de bytes en vez de retener nombres y un mapa. Son observaciones Accepted emparejadas: 192 KB menos de memoria medida y un tick mostrado menos de tiempo; ejecuciones individuales no establecen una aceleración algorítmica repetible. Ambos siguen con tiempo O(n). La versión separada con entrada C #11328981 tiene su propia medida 0.015 s / 176 KB y retiene toda la entrada: su búfer O(n) no debe confundirse con el archivo que procesa un flujo.
-
-### Nuevas versiones aceptadas
+La implementación optimizada de Rust con entrada normal reconoce iniciales mayúsculas en un flujo de bytes, sin conservar nombres ni un mapa de búsqueda. Ambos algoritmos Rust tardan O(n). La versión separada con entrada C conserva toda la entrada en bytes, por lo que su búfer O(n) debe distinguirse de la versión en flujo.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`2023_implementation_parsing_optimized.rs`. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
-
-Accepted #11328981 (Rust 1.75 x64): **0.015 s / 176 KB**. Comparación archivada: `2023_implementation_optimized.rs` (Rust 1.75 x64) — 0.031 s / 232 KB (#11303793).
+versión optimizada en Rust. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
 
 ## Notas por lenguaje
 
 Ningún lenguaje necesita nada especial.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Identificar el armario por el primer byte del nombre y los tres grupos de iniciales. El envío aceptado 11301966 tardó 0.078 s y usó 352 KB. La versión sencilla tardó 0.078 s y usó 400 KB.
+La versión optimizada en Python identifica el armario a partir del primer byte de cada nombre, con los mismos tres grupos de iniciales.
 
 ## Soluciones
 
