@@ -6,10 +6,6 @@ Original problem: folklore, from Ural Regional Team Programming Contest 2012.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1924_math_optimized.cpp` — #11335447, 0.015 s / 104 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 The integers 1 through n appear in order. Two teams alternate placing
@@ -61,25 +57,16 @@ decides.
 
 ## Optimized solutions
 
-The selected unchanged `1924_math_optimized.py` has exact-source CPython 3.12 Accepted #11327041: 0.078 s / 684 KB. In the complete saved current Python-family cohort its time is 4/125; its 684 KB is strictly below 1024 KB, so only time counts and it passes the shared criterion. There is no separate language target or actual asterisk on this row. Its earlier PyPy 3.10 Accepted #11325078 is a DIFFERENT paired observation: 0.125 s / 192 KB. Earlier memory-saving remarks concern that PyPy run. Against the simple CPython run 0.093 s / 396 KB, selected CPython is 0.078 s / 684 KB: more memory, less displayed time. These observations do not isolate the cause of a timing difference.
+The optimized C++ solution reads with `scanf` and prints with `puts` instead of `iostream`. The formula is unchanged.
 
-**Historical measurements before the comment-only resubmission.** The optimized C++ solution reads with `scanf` and prints with `puts`
-instead of `iostream`: 116 KB instead of 380 KB. The formula is the
-same.
+The optimized Java solution parses the number byte by byte from `System.in` instead of using `Scanner`. It applies the same parity test.
 
-The optimized Java solution parses the number byte by byte from
-`System.in` instead of using `Scanner`: 336 KB instead of 1616 KB. Recorded times are 0.125 s for the simple source and 0.109 s for this source, rather than equal. This single paired comparison does not establish a causal speedup.
-
-`1924_math_optimized.py` uses the four-value parity period: n mod 4 in{0,3} means black. This is the same sign-invariant proof with constant arithmetic for n<=50. It reads the ENTIRE input using open(0,"rb",buffering=0).read(), prints the word, explicitly flushes stdout, then calls os._exit(0). The input is not streamed despite unbuffered open; peak storage includes input bytes. Skipping normal teardown changes process shutdown, not the mathematical algorithm. Its runtime or memory effect is not portable; historical PyPy 192 KB is distinguished from selected CPython 684 KB. The meaningful triangular-sum base remains.
-
-Historical PyPy comparison with `1924_math.py`: time 0.093 s →0.125 s; memory 396 KB →192 KB. Selected CPython comparison: time 0.093 s →0.078 s; memory 396 KB →684 KB. Time and memory in each endpoint belong to that actual run.
+The optimized Python implementation uses the four-value parity period: n mod 4 in {0,3} means black. This is the same sign-invariance proof with constant arithmetic for n<=50. It reads the entire input with `open(0,"rb",buffering=0).read()`, prints the word, explicitly flushes stdout and calls `os._exit(0)`. Unbuffered open does not make a whole-input read incremental, so peak storage includes the input bytes. Skipping normal teardown changes process shutdown, not the mathematical algorithm, and gives no portable speed or memory guarantee. The meaningful triangular-sum base remains.
 
 
-`1924_math_parsing_optimized.go`. Read the single bounded integer with a small streaming state machine and classify its residue modulo four. This is the same triangular-sum parity test with no multiplication or general numeric parsing. Complete the fixed answer write before process exit.
+optimized Go implementation. Read the single bounded integer with a small streaming state machine and classify its residue modulo four. This is the same triangular-sum parity test with no multiplication or general numeric parsing. Complete the fixed answer write before process exit.
 
 This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
-
-Accepted #11329532 (Go 1.14 x 64): **0.015 s / 276 KB**.
 
 ## Language notes
 
@@ -87,11 +74,9 @@ Changing any sign alters the sum by an even 2 x, so ALL completed expressions ha
 
 Canonical input has at most two digits: arithmetic/time/storage are O(1). For general textual layout let L be input bytes and B the longest numeric token. All time bounds can be written O(L); whole-input Python BOTH versions and Rust use O(L) live input storage. Go simple now holds tokenB plus fixed bufio input; Java Scanner is conservatively O(L) input storage. C++ streams, byte-parser Java and streaming Go use fixed buffers and O(1) state. The Go alternative has 256-byte input, reads only the first integer, classifies n&3, writes the complete fixed word (at most 6 bytes) with a partial-write loop, then syscall.Exit(0). It does not retain all L bytes. These are I/O differences, not different game algorithms. Python unbuffered open still .read()s all bytes.
 
-The revised simple Go scans a string then strconv.Atoi explicitly decimal. Old integer fmt.Fscan inferred octal: same legal n 9 written 0009 returned black instead of grimy. Only numeric reading changed; the simple triangular sum remains. #11291530 remains a HISTORICAL Accepted pair; revised bytes require a fresh Accepted. Other eight judged sources, every compiler/ID/time/memory pair and all markers are unchanged. Simple Java/Python speed failures are allowed teaching versions, covered by distinct alternatives; Rust base itself covers its fast role without a duplicate.
+Basic Go reads the token as text and converts it explicitly as decimal with strconv.Atoi; the teaching triangular-sum algorithm remains. Simple Java and Python remain readable teaching versions, while the unchanged basic Rust implementation also fills the fast role.
 
-Current [criteria](../../RATING_CRITERIA.md) are top ten or top 15% across all families, with 1..10 exact-compiler rivals replacing ranks by the selected reference and judge tick. Foreign times STRICTLY below 0.015 s are EXCLUDED before cohort selection; only our own smaller time is floored to 0.015 s. Ties share a place. Own memory STRICTLY below 1024 KB means time only. No separate first-place target or 30% improvement waiver applies. Earlier 18/20 November snapshots are historical; below are complete saved cohorts, not live positions.
-
-C++ 266 current rivals after 519 low-time exclusions: both time 1/267 pass time only. Java 538 current: optimized time 64/539 passes top 15% (cutoff 81), not top 10, and 336 KB is ignored. Teaching time 279/539 and memory 237/539 fail. Python 124 current (90 CPython,34 PyPy): selected time 4/125 passes time only,684 KB ignored; basic 41/125 fails time and stays readable. Earlier PyPy time 110/125 and memory 2/125 are historical descriptive positions, not current selected row or a separate admission rule. Go SEVEN exact 1.14: THIRD #10517462 at 0.015 s/1024 KB gives 0.031 s/1177.60 KB when memory applies. Historical basic 0.031 s/1100 KB passes BOTH before its byte change; optimized 0.015 s/276 KB passes TIMEONLY. Rust TWO exact 1.75: SECOND #11199614 at 0.046 s/108 KB gives time limit 0.062 s; own 0.031 s/236 KB passes TIMEONLY. Descriptive ranks do not replace these exact-reference tests.
+Use the shared [rating criteria](../../RATING_CRITERIA.md), including exact-compiler reference comparisons for small cohorts, the judge-tick allowance and time-only checking below 1024 KB. The solution tables retain paired measurements from their respective Accepted runs.
 
 The illustrated own examples use 9 and 28, with sums 45 and 406. All 50 canonical values remain a complete finite-domain test set, including the no-move case n=1 and n=4 with residue 0 modulo four; their presence is exhaustive coverage, not an extra copied sample fixture. New 51 tests numeric 9 across buffer refills with leading zeros. Independent tests propagate ALL reachable signed totals and solve the literal gap-picking game by minimax for small n, without relying on the formula or modulo-four rule. Output comparison is textual tokens: whitespace is flexible, case and spelling exact.
 
