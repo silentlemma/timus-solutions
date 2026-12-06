@@ -23,7 +23,8 @@ cualquier entero de 251 cifras.
 
 ## Salida
 
-`2`, o `1` y la menor primera jugada ganadora.
+Imprime el ganador (`1` o `2`) en la primera línea. Solo si gana el primer
+jugador, imprime en la segunda línea su menor primera jugada ganadora.
 
 ## Evaluación
 
@@ -77,48 +78,15 @@ todo `N` hasta 399.
 
 ## Soluciones optimizadas
 
-C++/Java por flujo suman cifras al leer con getchar/System.in.read
-y emiten sin guardar la cadena numérica. Los Accepted emparejados
-C++ son 0.015 s / 384 KB → 0.031 s / 88 KB: menor memoria medida
-pero mayor tiempo, no tiempo igual ni aceleración demostrada.
-Java pasa de 0.125 s / 1568 KB a 0.093 s / 328 KB. El ruido y
-arranque impiden considerar un tic prueba de mejora algorítmica.
-Se conservan las fuentes sencillas.
+Las variantes de C++/Java suman los dígitos mediante getchar/System.in.read y escriben la respuesta sin guardar la cadena numérica. Usan búferes acotados de E/S y O(1) de estado. Se conservan las versiones sencillas con cadenas.
 
-`1180_games_optimized.py`. Conserva la clasificación del juego de potencias de dos por N módulo tres. Resto cero pierde; en otro caso quitar ese resto, una o dos piedras, es la menor jugada ganadora. Procesa los D dígitos sin convertir el número enorme completo a entero. Suma directamente los códigos de los bytes: el cero ASCII vale 48, divisible por tres, y el resto no cambia. Aún guarda la cadena de bytes: tiempo O(D) y almacenamiento de entrada O(D). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
+Python suma los códigos de los bytes: el cero ASCII vale 48, divisible por tres, así que el resto no cambia. Conserva los bytes: O(D) de tiempo y O(D) de almacenamiento de entrada. Vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete; el beneficio temporal depende del entorno.
 
-Frente a `1180_games.py`: tiempo 0.078 s → 0.125 s; memoria 400 KB → 236 KB.
-
-`1180_games_optimized.rs`. Conserva la clasificación del juego de potencias de dos por N módulo tres. Resto cero pierde; en otro caso quitar ese resto, una o dos piedras, es la menor jugada ganadora. Procesa los D dígitos sin convertir el número enorme completo a entero. Actualiza el resto acotado con cada dígito y no conserva la línea de entrada. Tiempo O(D), estado auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1180_games.rs`: tiempo 0.015 s → 0.031 s; memoria 212 KB → 56 KB.
+Rust actualiza el resto por cada dígito con la E/S de C, sin guardar una String de entrada ni construir una de salida. Tiempo O(D), estado auxiliar O(1).
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La
-caché ligada a fuentes excluye nuestras entregas y rivales bajo
-0.015 s; nuestros tiempos menores se comparan como 0.015 s. Se
-prefieren compiladores actuales; si no hay rivales, todas las
-versiones del lenguaje. Top-10/top-15% normalmente; con 1–10
-rivales exactos se compara referencia con margen temporal mayor
-entre 15% y un tic. Bajo 1024 KB solo tiempo, si no ambas.
-Bases C++/Python/Rust y Go, más Java optimizado, cumplen. Java
-básico sigue didáctico sin estrella. No hay requisito separado
-de primer puesto ni de ganancia del 30%.
-
-`1180_games_optimized.py`: el grupo moderno guardado mezcla
-CPython 3.12 y PyPy 3.10. Tiempo 64/77 frente a 2/77 de la base
-CPython, por lo que no cumple. A 236 KB memoria 3/77 solo describe.
-La comparación cambia intérprete y no aísla os._exit. C++ con
-asterisco también falla tiempo 103/119; su base apta cubre C++
-sin duplicados.
-
-`1180_games_optimized.rs`: la cohorte numérica guardada no tiene
-rivales Rust 1.75 y recurre a un rival Rust 1.9. Tiempo 2/2 cumple
-el top-10 ordinario; a 56 KB no se evalúa memoria. Es clasificación
-conocida por recurso a otras versiones, no excepción por mejora
-ni regla pequeña del compilador exacto. Son observaciones de caché
-histórica, no una nueva descarga de puestos.
+Se aplican los [criterios compartidos](../../RATING_CRITERIA.md) y las evidencias de las tablas vinculadas al código. Las variantes Python usan intérpretes diferentes y sus mediciones no aíslan el coste de finalización. La lectura incremental cambia el almacenamiento, no la clasificación módulo tres. Basta una implementación admisible por lenguaje; una alternativa distinta puede conservar el asterisco. Se mantienen las versiones sencillas.
 
 ## Soluciones
 

@@ -23,7 +23,8 @@ still applies, so arbitrary 251-digit values are not permitted.
 
 ## Output
 
-`2`, or `1` and the smallest winning first move.
+Print the winner (`1` or `2`) on the first line. Only when the first player
+wins, print the smallest winning first move on the second line.
 
 ## Checking
 
@@ -79,50 +80,15 @@ The answers were checked against a direct game search for every `N` up to
 
 ## Optimized solutions
 
-The C++/Java streaming variants sum digits as they read them with
-getchar/System.in.read and emit the short answer without storing
-the number string. The actual paired C++ Accepted records are
-0.015 s / 384 KB → 0.031 s / 88 KB: lower measured memory but
-higher measured time, not equal time or demonstrated acceleration.
-Java records are 0.125 s / 1568 KB → 0.093 s / 328 KB. Runtime
-noise and startup costs prevent treating one tick as proof of an
-algorithmic speedup. Simple sources remain available.
+The C++/Java streaming variants sum digits as they read them with getchar/System.in.read and emit the short answer without storing the number string. They retain bounded I/O buffers and O(1) algorithmic state. The readable string-based versions remain available.
 
-`1180_games_optimized.py`. Keep the power-of-two game classification by N modulo three. A zero remainder loses; otherwise taking the remainder, one or two stones, is the smallest winning move. Process the D decimal digits without converting the whole huge number to an integer. Sum the digit byte codes directly: ASCII zero is 48, divisible by three, so the remainder is unchanged. The byte string is still stored: O(D) time and O(D) input storage. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
+Python sums the digit byte codes directly: ASCII zero is 48, divisible by three, so the remainder is unchanged. The byte string is still stored: O(D) time and O(D) input storage. It flushes stdout before os._exit(0), skipping normal interpreter finalization; any runtime benefit depends on the interpreter and judge.
 
-Compared with `1180_games.py`: time 0.078 s → 0.125 s; memory 400 KB → 236 KB.
-
-`1180_games_optimized.rs`. Keep the power-of-two game classification by N modulo three. A zero remainder loses; otherwise taking the remainder, one or two stones, is the smallest winning move. Process the D decimal digits without converting the whole huge number to an integer. Update the bounded remainder for each incoming digit and retain no input line. Time O(D), auxiliary state O(1). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1180_games.rs`: time 0.015 s → 0.031 s; memory 212 KB → 56 KB.
+Rust updates the remainder for each incoming digit through C runtime I/O without retaining an input String or building an output String. It takes O(D) time and O(1) auxiliary state.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md). Saved
-source-bound comparisons exclude our submissions and rival times
-below 0.015 s; our smaller times are compared as 0.015 s. Prefer
-current compiler rivals, otherwise all versions of the same language.
-Ordinary top-10/top-15% applies unless 1–10 exact-version peers
-trigger reference comparison with the greater of 15% and one tick
-for time. Below 1024 KB compare only time; otherwise both metrics.
-C++/Python/Rust bases, Go base and optimized Java qualify; the
-Java base remains an unstarred teaching version. No separate
-first-place or 30%-improvement requirement applies.
-
-`1180_games_optimized.py`: the saved modern-family cohort mixes
-CPython 3.12 and PyPy 3.10. Its time rank is 64/77, versus 2/77
-for the CPython base, so it misses the target. At 236 KB memory
-rank 3/77 is descriptive only. The base/variant comparison changes
-interpreter and cannot isolate the effect of os._exit. The starred
-C++ variant also misses time at 103/119; its qualifying base closes
-the C++ position without a duplicate.
-
-`1180_games_optimized.rs`: the saved numerical cohort has no
-Rust 1.75 rival and falls back to one Rust 1.9 rival. Time rank
-2/2 meets the ordinary top-10 rule; at 56 KB memory is ignored.
-This is known fallback ranking, not an improvement-only exception
-or the exact-compiler small-cohort rule. These are cached historical
-observations, not newly fetched standings.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound evidence in the tables. The Python alternatives use different interpreters, so their measurements do not isolate interpreter-exit costs. Streaming changes storage, not the modulo-three game classification. Each language needs one qualifying implementation; a distinct optional alternative can remain starred. Simple versions remain available.
 
 ## Solutions
 
