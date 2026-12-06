@@ -22,6 +22,10 @@ Una línea de hasta 200000 letras latinas minúsculas.
 
 El texto restaurado (posiblemente vacío).
 
+## Evaluación
+
+El repositorio usa `judging: tokens`: la palabra minúscula restaurada exacta, o cero tokens para el resultado vacío. Ignora el diseño de blancos; localmente archivo vacío y línea vacía son equivalentes. Rechaza letras o caja incorrectas, tokens extra y un token no vacío cuando debe quedar vacío. Las respuestas fijas proceden de archivos y los casos generados usan la pila C++ básica declarada. Enumerar todas las eliminaciones de pares iguales adyacentes en entradas pequeñas es un método independiente, no una etapa del ejecutor. El caso 01 es el ejemplo propio; en 09 una pareja cruza el límite de lectura de 4096 bytes. gen4 usa semilla 4 y modo 1, con bloques equilibrados insertados en una base corta. Esa semilla genera rachas impares de 3, 5 y 3 antes de un sufijo alternante, pero el modo no impone ese patrón para toda semilla.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -56,21 +60,15 @@ Detalles a tener en cuenta:
 - tres letras iguales dejan una (prueba 06);
 - la respuesta puede ser una línea vacía (pruebas 02, 04).
 
-Se verifican independientemente explorando todos los órdenes de borrar parejas en entradas pequeñas y casos máximos construidos. Son comprobaciones locales, no nuevas mediciones del juez.
+La eliminación exhaustiva de pares adyacentes permite validar palabras pequeñas de manera independiente. El manifiesto incluye también casos máximos construidos; las respuestas generadas provienen de su pila C++ de referencia. Estas descripciones no crean nuevas mediciones del juez.
 
 El invariante prueba unicidad de forma elemental. Tras cada prefijo la pila es irreducible y resulta de eliminaciones válidas. Leer xx deja intacta cualquier pila reducida: si su cima es x, el primero la quita y el segundo la restaura; si no, el primero apila y el segundo desapila. Insertar o borrar xx en cualquier sitio no cambia la pila final; el original irreducible coincide con ese resultado único. Una inserción/extracción por letra: variantes dinámicas O(n+1) trabajo y O(n) espacio auxiliar peor caso, no constante. Si h es el máximo largo de prefijo reducido intermedio, hay como máximo h letras vivas en la pila lógica, aun con respuesta vacía. La capacidad reservada puede ser mayor; se detalla abajo junto a entrada y búferes.
-
-## Evaluación
-
-El repositorio usa `judging: tokens`: palabra restaurada minúscula exacta, o cero tokens si queda vacía. Ignora blancos: localmente vacío puede ser archivo vacío o línea vacía. Rechaza caja/letras erróneas, tokens extra o token no vacío para resultado vacío. No permite borrar letras iguales no adyacentes. El oráculo independiente explora toda eliminación disponible de pareja adyacente igual y reúne resultados irreducibles, sin repetir la pila. El ejemplo propio del archivo está en 01; 09 cruza frontera de lectura de 4096 bytes con una pareja. gen4 usa semilla 4, modo 1: base corta con bloques insertados equilibrados. Esta semilla concreta produce rachas impares de largos 3, 5 y 3 antes de un sufijo alternante: la nota anterior también es correcta, aunque modo 1 no obliga ese patrón para toda semilla.
 
 ## Soluciones optimizadas
 
 C++ lee bloques de 4096 bytes hacia pila char estática de 200000: 204096 bytes de elementos, antes de escalares/alineación/stdio, reservados incluso con entrada corta. Fwrite emite prefijo vivo y después salto aparte. Java tiene pila de 200000 bytes y entrada de 1024: 201024 bytes de elementos antes de cabeceras/runtime; crear arreglo fijo inicializa MAX_LENGTH elementos. Escribe prefijo, salto y flush. Quitan cadena completa separada, pero reservan O(MAX_LENGTH), no O(1); Java incluye O(MAX_LENGTH+n) inicialización/proceso.
 
 Rust reserva vector de bytes MAX_LENGTH+2, lee toda entrada y compacta dentro: escritura nunca supera lectura. Trunca, añade salto y write_all. Sin pila separada, solo O(1) escalares adicionales al búfer reservado O(MAX_LENGTH), pero no lee en flujo. Python lee bloques de 4096 a bytearray dinámico y emite pila y salto directamente, sin retener entrada completa ni decodificar salida. Aún necesita O(h+4096), peor O(n+4096). Filtrar no minúsculas omite fin de línea; entrada válida sigue siendo una línea minúscula.
-
-Pares Accepted, didáctico→optimizado: C++ #11288568 (0,031 s / 988 KB)→#11303631 (0,015 s / 284 KB); Java #11288573 (0,093 s / 3828 KB)→#11303632 (0,078 s / 660 KB); Python #11288572 (0,109 s / 1424 KB)→#11303769 (0,093 s / 820 KB); Rust #11288574 (0,015 s / 936 KB)→#11303633 (0,015 s / 396 KB). Los tres primeros muestran menos tiempo, Rust igual. Son pares del juez, no prueba controlada de aceleración intrínseca; no se mezclan mejores valores de distintas ejecuciones.
 
 ## Notas por lenguaje
 

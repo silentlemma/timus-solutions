@@ -22,6 +22,10 @@ One line of up to 200000 lowercase Latin letters.
 
 The restored text (possibly empty).
 
+## Checking
+
+The repository uses `judging: tokens`: the exact lowercase restored word, or zero tokens for an empty result. Whitespace layout is ignored; an empty file and a blank line are locally equivalent. Wrong letters or case, extra tokens and a nonempty token for an empty result fail. Stored answers are read from fixtures; generated cases use the declared basic C++ stack reference. Independently exploring all possible adjacent equal-pair deletions on small inputs is a separate validation method, not a stage of that runner. Test 01 is the archive example; test 09 places a cancelling pair across a 4096-byte read boundary. gen4 uses seed 4 and mode 1, inserting balanced blocks into a short base. This seed produces odd runs of lengths 3, 5 and 3 before an alternating suffix, though mode 1 does not force that pattern for every seed.
+
 ## Examples
 
 ### Example 1
@@ -56,21 +60,15 @@ Pitfalls:
 - three equal letters leave one (test 06);
 - the answer may be an empty line (tests 02, 04).
 
-The implementations are checked independently by exploring all adjacent-pair deletion orders on small inputs and by constructed maximum-length cases. These are local correctness checks, not new judge measurements.
+Exhaustive adjacent-pair deletion can independently validate small words. The bundled manifest also includes constructed maximum-length cases, whose generated answers are obtained from its C++ stack reference. Neither description creates new judge measurements.
 
 The stack invariant gives an elementary uniqueness proof. After every prefix, the stack is irreducible and equals that prefix after valid pair deletions. Reading xx leaves any existing reduced stack unchanged: if its top is x, the first x pops it and the second restores it; otherwise the first pushes x and the second pops it. Thus inserting or deleting xx anywhere cannot change the final stack. The original irreducible word must equal this unique result. Each input letter causes one push or pop, so dynamic variants use O(n+1) work and O(n) worst-case auxiliary storage, not constant space. If h is the largest intermediate reduced-prefix length, at most h letters are live on the logical stack, even when the final answer is empty. Allocated capacity may be larger; fixed buffers and retained input are detailed below.
-
-## Checking
-
-The repository uses `judging: tokens`: the exact lowercase restored word, or zero tokens when it is empty. Whitespace layout is ignored; an empty result may therefore be an empty file or a blank line locally. Wrong case, wrong letters, extra tokens or one nonempty token for an empty result fail. This does not permit deleting arbitrary nonadjacent equal letters. An independent oracle explores every available adjacent equal-pair deletion and collects irreducible outcomes; it does not repeat the stack algorithm. The archive's own example is test 01; test 09 places a cancelling pair across the 4096-byte read boundary. gen4 uses seed 4, mode 1 (short base with balanced inserted blocks). This concrete seed produces odd runs of lengths 3, 5 and 3 before an alternating suffix, so the original pattern note is also correct; mode 1 does not force that pattern for every seed.
 
 ## Optimized solutions
 
 C++ reads 4096-byte chunks into a static 200000-byte char stack. The explicit stack plus input payload is 204096 bytes before scalar/alignment/stdio storage, reserved even on a short input; output uses fwrite for the live prefix and a separate newline. Java uses a 200000-byte stack plus a 1024-byte input array, 201024 payload bytes before headers/runtime buffers; allocating the fixed byte array also initializes MAX_LENGTH elements. It writes the live prefix, newline and flushes. Both remove the separate whole-input string, but their explicit storage is O(MAX_LENGTH), not O(1). Java work includes O(MAX_LENGTH+n) initialization/processing.
 
 Rust reserves a byte vector with capacity MAX_LENGTH+2, reads the complete input, and compacts it in place: the write position never passes the read position. It then truncates, appends newline and calls write_all. It avoids a separate stack and uses O(1) extra scalar state beyond its O(MAX_LENGTH) reserved input/output buffer; it is not streaming input. Python reads 4096-byte chunks into a dynamic bytearray stack and writes that bytearray plus newline directly. It avoids retaining the whole input and decoding an output string, but still needs O(h+4096) stack/chunk storage, worst-case O(n+4096). Filtering nonlowercase bytes in these alternatives consumes the line ending; valid input still consists of one lowercase line.
-
-Paired Accepted measurements, teaching → optimized: C++ #11288568 (0.031 s / 988 KB) → #11303631 (0.015 s / 284 KB); Java #11288573 (0.093 s / 3828 KB) → #11303632 (0.078 s / 660 KB); Python #11288572 (0.109 s / 1424 KB) → #11303769 (0.093 s / 820 KB); Rust #11288574 (0.015 s / 936 KB) → #11303633 (0.015 s / 396 KB). The first three show lower displayed time, while Rust shows equal displayed time. These paired judge results are not a controlled proof of intrinsic speedup, and no best values from different runs are combined.
 
 ## Language notes
 
