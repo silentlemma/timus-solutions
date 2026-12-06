@@ -80,18 +80,9 @@ for every test.
 
 ## Optimized solutions
 
-The optimized C++ solution uses `scanf`, `printf` and `putchar`
-instead of `iostream` and prints the expression piece by piece instead
-of building it in a `std::string`, so the long answer is never held in
-memory: 128 KB instead of 768 KB.
+The optimized C++ solution uses `scanf`, `printf` and `putchar` instead of `iostream` and emits the expression piece by piece instead of retaining a complete `std::string`.
 
-Optimized Java writes directly to a 4096-byte buffer and parses the
-input bytewise instead of Scanner: base 0.125 s / 4356 KB versus
-0.046 s / 372 KB. Optimized Python emits each fragment while extending
-the previous sine prefix: base 0.046 s / 780 KB versus
-0.062 s / 384 KB, one recorded tick more, not equal time. Both Python
-sources pass the current ordinary time-rank criterion below 1 MiB;
-paired memory reduction is not an independent admission rule.
+Optimized Java parses input bytewise instead of using Scanner and writes directly through a fixed 4096-byte buffer. Optimized Python emits each fragment while extending the previous sine prefix, retaining that prefix and the current fragment. Both Python implementations meet the shared performance criteria; the recorded measurements belong to separate runs and give no portable speed guarantee.
 
 ## Language notes
 

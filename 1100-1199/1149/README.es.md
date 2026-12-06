@@ -78,18 +78,9 @@ con `Aᵢ` construido por recursión.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ usa `scanf`, `printf` y `putchar` en
-lugar de `iostream` e imprime la expresión por partes en lugar de
-construirla en un `std::string`, así que la respuesta larga nunca está
-entera en memoria: 128 KB en lugar de 768 KB.
+C++ optimizado usa `scanf`, `printf` y `putchar` en lugar de `iostream` y emite la expresión por fragmentos, sin retener una `std::string` completa.
 
-Java optimizado escribe al búfer de 4096 bytes y parsea byte a byte
-en vez de Scanner: base 0.125 s / 4356 KB frente a optimizado
-0.046 s / 372 KB. Python optimizado emite piezas prolongando el
-prefijo del seno anterior: base 0.046 s / 780 KB frente a
-0.062 s / 384 KB, un tick registrado más, no tiempo igual. Ambos
-Python cumplen puesto temporal ordinario bajo 1 MiB; reducir memoria
-en el par no es regla independiente de admisión.
+Java optimizado analiza bytes en lugar de Scanner y escribe mediante un búfer fijo de 4096 bytes. Python optimizado emite cada fragmento mientras amplía el prefijo seno anterior, reteniendo ese prefijo y el fragmento actual. Ambas versiones Python cumplen los criterios comunes; las mediciones proceden de ejecuciones distintas y no garantizan una aceleración portable.
 
 ## Notas por lenguaje
 
