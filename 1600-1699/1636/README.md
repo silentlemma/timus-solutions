@@ -68,20 +68,15 @@ Pitfalls:
 - the answers end in a period and in a sad face, both part of the
   expected text.
 
-The answers match an independent accepted implementation on 100 random
-tests.
+The bundled runner compares stored expected answers and uses the declared basic C++ implementation for generated inputs. Boundary tests distinguish equality from a one-minute advantage, checking the required strict comparison.
 
 ## Optimized solutions
 
-The optimized Java parses numbers byte by byte from `System.in` instead of `Scanner`. Its paired Accepted is 0.093 s / 368 KB, versus 0.109 s / 1600 KB for the teaching file: 14.7% less displayed time and 77% less memory. This is one pair of measured runs, about one timer tick apart; it does not prove a stable speedup on every run.
+Optimized Java parses integers byte by byte from System.in instead of using Scanner and applies the same strict corrected-time comparison. It prints the specified reply unchanged.
 
-`1636_implementation_optimized.py`. Keep the strict comparison T2-20*sum(rejections)<T1; equality must still produce No chance. Read integer byte tokens through a map and consume the remaining ten counts directly with sum, instead of building the separate integer attempts list and decoded input. Work is O(P) for P=10 rejected-attempt counts; parser token storage remains. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1636_implementation.py`: time 0.078 s → 0.109 s; memory 428 KB → 216 KB.
+Optimized Python keeps the strict comparison T2-20*sum(rejections)<T1, so equality still yields No chance. It lazily converts split byte tokens and consumes the ten counts directly with sum, avoiding a separate integer-attempt list. Reading and splitting I bytes still uses O(I) time and token storage; arithmetic for ten counts is bounded. It flushes stdout before os._exit(0). Skipping interpreter finalization changes process shutdown, not the algorithm, and gives no portable performance guarantee. The readable version remains.
 
 ## Language notes
-
-The historical 18 November 2026 snapshot used other authors on then-current compilers, with no ID/date cutoff. It recorded the retained PyPy file at time place 62/80 and memory place 1/80. Those ranks describe that snapshot only.
 
 Use the current shared [rating criteria](../../RATING_CRITERIA.md) for every family: top ten or top 15% when the usual cohort applies, with the documented reference/tick override for 1–10 rivals on the exact compiler. Exclude rival times below 0.015 s, floor only our own time, and compare only time when our memory is strictly below 1024 KB. A 30% improvement or separate first-place target is not an admission rule; missing rivals do not create a numerical pass.
 

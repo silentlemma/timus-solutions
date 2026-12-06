@@ -68,20 +68,15 @@ Detalles a tener en cuenta:
 - las respuestas terminan en un punto y en una cara triste, ambos parte
   del texto esperado.
 
-Las respuestas coinciden con una implementación aceptada independiente
-en 100 pruebas aleatorias.
+El ejecutor compara respuestas guardadas y usa la implementación C++ básica declarada como referencia de las entradas generadas. Las pruebas límite distinguen empate y ventaja de un minuto para verificar la comparación estricta.
 
 ## Soluciones optimizadas
 
-Java optimizado analiza bytes de `System.in` en lugar de `Scanner`. Su Accepted emparejado es 0,093 s / 368 KB frente a 0,109 s / 1600 KB: 14,7% menos tiempo mostrado y 77% menos memoria. Es un par de mediciones separado aproximadamente por un tick, sin demostrar aceleración estable en cada ejecución.
+Java optimizado analiza enteros byte a byte desde System.in en lugar de Scanner y aplica la misma comparación estricta del tiempo sin penalizaciones. Conserva el texto de respuesta.
 
-`1636_implementation_optimized.py`. Conserva T2-20*sum(rejections)<T1 estrictamente: igualdad aún da No chance. Lee tokens enteros por map y consume los diez contadores restantes con sum, sin lista entera separada de intentos ni entrada decodificada. Trabajo O(P), P=10 contadores; sigue existiendo almacenamiento de tokens. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a `1636_implementation.py`: tiempo 0.078 s → 0.109 s; memoria 428 KB → 216 KB.
+Python optimizado conserva T2-20*sum(rejections)<T1: el empate sigue dando No chance. Convierte perezosamente los tokens de bytes y suma directamente los diez conteos sin una lista separada de enteros. Leer y dividir I bytes sigue requiriendo O(I) tiempo y almacenamiento; la aritmética de diez conteos es acotada. Vacía stdout antes de os._exit(0). Omitir la finalización cambia la salida del proceso, no el algoritmo, y no garantiza ventajas portables. Se conserva la base legible.
 
 ## Notas por lenguaje
-
-La instantánea histórica del 18 de noviembre de 2026 usó otros autores en compiladores vigentes entonces, sin corte por ID/fecha. Registró PyPy en tiempo 62/80 y memoria 1/80; esos puestos solo describen aquella muestra.
 
 Aplica los [criterios actuales](../../RATING_CRITERIA.md) a todas las familias: primeros diez o 15% superior para la cohorte usual, con sustitución por referencia/tick para 1–10 rivales en el compilador exacto. Se excluyen rivales inferiores a 0,015 s, solo nuestro tiempo tiene ese suelo, y con nuestra memoria estrictamente menor que 1024 KB se compara solo tiempo. Ni una mejora del 30% ni una exigencia separada del primer puesto permiten admisión; sin rivales no hay aprobación numérica.
 
