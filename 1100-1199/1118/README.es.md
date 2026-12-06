@@ -64,7 +64,7 @@ Detalles a tener en cuenta:
 
 - con `I = 1` la respuesta es 1, no el mayor primo;
 - en un rango sin primos el mejor número no tiene por qué ser el mayor ni
-  un cuadrado: `[24, 28]` da 25, `[8, 10]` da 9;
+  un cuadrado: `[32, 36]` da 35, `[8, 10]` da 9;
 - no hace falta comparar razones en coma flotante; el producto cruzado
   cabe en 64 bits.
 
@@ -75,7 +75,7 @@ mayor hueco entre primos por debajo de un millón.
 
 ## Soluciones optimizadas
 
-`1118_number_theory_optimized.rs`. Mantiene comparación exacta de razones y desempate por menor número. Primalidad termina en primer divisor sin calcular suma completa. El mayor primo p puede salir si 3p>H: todo compuesto tiene suma propia al menos 3 y razón al menos 3/H, frente a 1/p del primo. Si no, recorre intervalo completo y guarda suma del mejor sin recalcularla. L=1 sigue dando uno. O((H-L+1)√H) peor caso, O(1) espacio; productos enteros evitan flotantes.
+versión optimizada en Rust. Mantiene comparación exacta de razones y desempate por menor número. Primalidad termina en primer divisor sin calcular suma completa. El mayor primo p puede salir si 3p>H: todo compuesto tiene suma propia al menos 3 y razón al menos 3/H, frente a 1/p del primo. Si no, recorre intervalo completo y guarda suma del mejor sin recalcularla. L=1 sigue dando uno. O((H-L+1)√H) peor caso, O(1) espacio; productos enteros evitan flotantes.
 
 Rust también cambia la ruta de ejecución: entrada C y getchar/putchar
 del runtime C mediante FFI. Lee extremos escalares y convierte salida
@@ -93,11 +93,10 @@ La solución optimizada en Java lee la entrada byte a byte en lugar de usar
 el número con la menor razón visto hasta ahora, así que si llega a `I` sin
 encontrar un primo ya conoce la respuesta. Con razones iguales, el número
 menor, que aparece después, sustituye al anterior.
-Java: 0.093 s / 372 KB frente a 0.109 s / 1552 KB.
 
 ## Notas por lenguaje
 
-Las nuevas fuentes se comparan con la instantánea del 18 de noviembre de 2026 de otros autores en compiladores actuales del juez. No hay corte por ID ni fecha. Los empates comparten puesto y los tiempos inferiores a 0.015 s se comparan como 0.015 s. Los puestos siguientes corresponden a las nuevas versiones; las fuentes existentes conservan sus propias métricas Accepted históricas.
+Las comparaciones anteriores usaron la instantánea guardada del 18 de noviembre de 2026 de otros autores en los compiladores vigentes entonces. Es contexto histórico, no una tabla actual de puestos presentada aquí. Cada fuente conserva sus medidas Accepted emparejadas; la admisión actual sigue la auditoría del código exacto y la política común descrita abajo.
 
 La caché del fuente exacto tiene rivales Rust elegibles y confirma
 admisión temporal ordinaria con 48 KB, excluyendo memoria. Su mejora

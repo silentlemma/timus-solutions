@@ -48,7 +48,7 @@ The number 1 has no proper divisors, ratio 0, and wins whenever `I = 1`.
 A prime `p` has ratio `1/p`, so among primes the largest is best. It also
 beats every composite `n ≤ J` in the range: a composite has a divisor
 `d ≥ √n` besides 1, so its ratio is at least `(1 + √n)/n`, and the largest
-prime below `J` is above `J/2` (Bertrand's postulate), which makes `1/p`
+prime at most `J` is above `J/2` (Bertrand's postulate), which makes `1/p`
 smaller. So scan down from `J` and stop at the first prime.
 
 Only when the range holds no prime at all must the ratios be compared; such
@@ -61,7 +61,7 @@ Pitfalls:
 
 - `I = 1` must answer 1, not the largest prime;
 - in a range without primes the best number need not be the largest, nor a
-  square: `[24, 28]` gives 25, `[8, 10]` gives 9;
+  square: `[32, 36]` gives 35, `[8, 10]` gives 9;
 - comparing ratios in floating point is unnecessary, the cross product
   fits in 64 bits.
 
@@ -72,7 +72,7 @@ below a million.
 
 ## Optimized solutions
 
-`1118_number_theory_optimized.rs`. Retain exact divisor-sum ratio comparison and the smallest-number tie rule. Detect primes by stopping at the first divisor instead of computing their full divisor sums. A largest prime p may return early when 3p>H: every composite has proper-divisor sum at least 3, so its ratio is at least 3/H, while the prime’s is 1/p. Otherwise scan the entire interval and cache the best divisor sum, avoiding its repeated recomputation. L=1 still returns one. Worst-case O((H-L+1)√H), O(1) auxiliary space; integer cross-products avoid floating comparisons.
+optimized Rust implementation. Retain exact divisor-sum ratio comparison and the smallest-number tie rule. Detect primes by stopping at the first divisor instead of computing their full divisor sums. A largest prime p may return early when 3p>H: every composite has proper-divisor sum at least 3, so its ratio is at least 3/H, while the prime’s is 1/p. Otherwise scan the entire interval and cache the best divisor sum, avoiding its repeated recomputation. L=1 still returns one. Worst-case O((H-L+1)√H), O(1) auxiliary space; integer cross-products avoid floating comparisons.
 
 The Rust implementation also changes the runtime path: it has a C
 entry point and reads/writes through C-runtime getchar/putchar via FFI.
@@ -90,11 +90,10 @@ using `Scanner` and merges the two passes into one: going down from `J`
 it also keeps the number with the smallest ratio seen so far, so when it
 reaches `I` without meeting a prime the answer is already known. On equal
 ratios the smaller number, met later, replaces the earlier one.
-Java: 0.093 s / 372 KB instead of 0.109 s / 1552 KB.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. The ranks below concern these new sources; existing sources retain their own historical Accepted metrics.
+Earlier comparisons used the saved 18 November 2026 snapshot of other authors on the then-current judge compilers. They are historical context, not a displayed current rank table. Every retained source keeps its own paired Accepted measurements; current qualification follows the source-bound audit and the shared policy described below.
 
 The current source-bound cache has eligible Rust rivals and confirms
 ordinary time-rank admission at 48 KB, with memory excluded. Its
