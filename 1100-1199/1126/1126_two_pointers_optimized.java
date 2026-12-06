@@ -6,8 +6,6 @@ public class Main {
     static final byte[] buffer = new byte[BUFFER_SIZE];
     static int position, length;
 
-    // the readings are parsed by hand from a small buffer; the closing -1 is told
-    // by its minus sign, and -1 is returned for it
     static int readByte() throws java.io.IOException {
         if (position == length) {
             length = System.in.read(buffer);
@@ -18,6 +16,8 @@ public class Main {
         return buffer[position++];
     }
 
+    // the readings are parsed by hand from a small buffer; the closing -1 is told
+    // by its minus sign, and -1 is returned for it
     static int nextInt() throws java.io.IOException {
         int c;
         do {

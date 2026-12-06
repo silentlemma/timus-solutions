@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1126_two_pointers.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a window of three over ten readings" },
+    { "name": "01", "example": true, "note": "own width-four example over nine readings: ties, an expiring peak and a late maximum" },
     { "name": "02", "note": "exactly one window" },
     { "name": "03", "note": "rising readings: the newest is the maximum" },
     { "name": "04", "note": "falling readings: the oldest is the maximum" },

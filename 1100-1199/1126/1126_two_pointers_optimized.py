@@ -43,6 +43,7 @@ def main():
                 answers.clear()
     if answers:
         write(1, ("\n".join(answers) + "\n").encode())
+    # All answer batches are written; skip interpreter teardown.
     _exit(0)
 
 
