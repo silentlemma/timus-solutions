@@ -78,6 +78,20 @@ en nueves (dos treses en un dígito), las de 2 en ochos, y un 3 y un 2
 sobrantes forman un 6 en vez de dos dígitos; dividir entre 9, 8, ..., 2 en
 ese orden produce justo ese empaquetado. `O(log N)` pasos de división.
 
+También hay que justificar el desempate: ordenar una factorización no
+elige, por ejemplo, entre 49 y 66. Los factores primos obligan a conservar
+los dígitos 5 y 7. Entre los restantes, 22→4, 23→6, 24→8 y 33→9 reducen
+la longitud. Las sustituciones 34→26, 36→29, 44→28, 46→38 y 66→49
+conservan longitud y producto, pero reducen la cadena ordenada. Se repiten
+las sustituciones y se ordena después de cada una.
+
+Cuando ninguna se aplica, aparte de los ochos y nueves solo puede quedar
+nada, 2, 4, 3, 6 o 26. Son las seis parejas de exponentes residuales del
+2 módulo 3 y del 3 módulo 2. Así, N determina un único multiconjunto final,
+precisamente el producido por el voraz descendente. Toda factorización
+llega a él sin aumentar la longitud ni la cadena ordenada cuando empata
+en longitud. Por tanto minimiza tanto la longitud como el número.
+
 Detalles a tener en cuenta:
 
 - `N = 0` y `N = 1`;
@@ -89,29 +103,18 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1014_greedy_optimized.py` se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12 #11327014 mide 0.078 s / 724 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 6/482, memoria 448/482. Al usar menos de 1024 KB, el criterio estricto de diez primeros o 15% superior usa solo tiempo; por ello esta fila CPython no lleva asterisco según los criterios compartidos. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 #11325471, 0.125 s / 240 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
+versión optimizada en Python. Conserva la factorización voraz de 9 a 2 y la inversión de dígitos. Cero da 10, uno da 1 y un factor restante da -1. Entrada por bytes y ejecución directa sustituyen input() y la función envolvente. Tiempo y almacenamiento de dígitos siguen O(log(N+2)); no se afirma mejora asintótica. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; el efecto en tiempo y memoria depende del runtime y no implica aceleración asintótica.
 
-`1014_greedy_optimized.py`. Conserva la factorización voraz de 9 a 2 y la inversión de dígitos. Cero da 10, uno da 1 y un factor restante da -1. Entrada por bytes y ejecución directa sustituyen input() y la función envolvente. Tiempo y almacenamiento de dígitos siguen O(log(N+2)); no se afirma mejora asintótica. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
-
-Frente a `1014_greedy.py`: tiempo 0.093 s → 0.125 s; memoria 444 KB → 240 KB.
-
-`1014_greedy_optimized.go`. Mantiene factorización por dígitos descendentes y casos cero=>10, uno=>1. En vez de anteponer cadenas formateadas, añade bytes a32celdas fijas y emite al revés. Cada factor>=2 y N<=10^9 garantizan capacidad. Elimina copias cuadráticas en factores y formato repetido; búferes256/64sustituyen fmt/cadenas. Tiempo O(log(N+2)), espacio auxiliar O(1) en el rango. Admisión por clasificación, sin afirmar mejora medida del30%.
-
-Frente a `1014_greedy.go`: tiempo 0.031 s → 0.031 s; memoria 1096 KB → 780 KB.
+versión optimizada en Go. Mantiene factorización por dígitos descendentes y casos cero=>10, uno=>1. En vez de anteponer cadenas formateadas, añade bytes a32celdas fijas y emite al revés. Cada factor>=2 y N<=10^9 garantizan capacidad. Elimina copias cuadráticas en factores y formato repetido; búferes256/64sustituyen fmt/cadenas. Tiempo O(log(N+2)), espacio auxiliar O(1) en el rango. Admisión por clasificación, sin afirmar mejora medida del30%.
 
 La solución optimizada en Java analiza el número byte a byte desde
 `System.in` en lugar de usar `Scanner`, y añade las cifras al final e
 invierte la cadena una sola vez en lugar de insertar cada cifra al
-principio: 380 KB en lugar de 1604 KB. Registra 0.109 s frente a 0.125 s;
-es aproximadamente un tick del juez y no prueba una aceleración estable.
-
-### Nuevas versiones aceptadas
+principio.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1014_greedy_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
-
-Accepted #11328485 (Rust 1.75 x64): **0.031 s / 232 KB**. Comparación archivada: `1014_greedy.rs` (Rust 1.75 x64) — 0.046 s / 232 KB (#11278114).
+versión optimizada en Rust. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
 
 ## Notas por lenguaje
 
@@ -122,9 +125,9 @@ a 0.015 s antes de contar o elegir el grupo; solo nuestro tiempo se eleva
 a 0.015 s. Los empates comparten puesto, sin corte por ID ni fecha. Las
 fuentes conservan sus propias mediciones Accepted históricas pareadas.
 
-`1014_greedy_optimized.go`: puesto de tiempo 4/12 y de memoria 1/12 en esta muestra comparable.
+versión optimizada en Go: puesto de tiempo 4/12 y de memoria 1/12 en esta muestra comparable.
 
-Comparación PyPy anterior: `1014_greedy_optimized.py`: puesto de tiempo 442/482 y de memoria 2/482 en esta muestra comparable.
+Comparación PyPy anterior: versión optimizada en Python: puesto de tiempo 442/482 y de memoria 2/482 en esta muestra comparable.
 
 Todas las familias usan los [criterios compartidos](../../RATING_CRITERIA.md):
 diez primeros o 15% superior, sustituidos por la comparación del compilador

@@ -64,7 +64,7 @@ Two special cases first:
 - `N = 1`: the answer is `1` (not an empty number).
 
 Otherwise no digit is 0 or 1 (a 1 only makes the number longer), so `Q`
-consists of digits 2–9. A smaller number has fewer digits, and among numbers
+consists of digits 2–9. A positive integer with fewer digits is smaller, and among numbers
 of the same length the one with the digits in increasing order is the
 smallest. So the task is to write `N` as a product of the fewest digits.
 
@@ -78,6 +78,21 @@ Why the largest digits first: the powers of 3 are best packed into 9s (two
 6 rather than two digits; dividing by 9, 8, ..., 2 in this order produces
 exactly that packing. `O(log N)` division steps.
 
+The equal-length tie-break also needs justification: sorting one factorization
+does not choose between, for example, 49 and 66. Digits 5 and 7 are forced
+by their prime factors. Among the remaining digits, replace 22→4, 23→6,
+24→8 and 33→9 whenever possible, shortening the number. Also replace
+34→26, 36→29, 44→28, 46→38 and 66→49: each preserves length and product
+but decreases the sorted digit string. Repeat and sort after each step.
+
+When none applies, besides any 8s and 9s the only possible remainders are
+empty, 2, 4, 3, 6 or 26. These represent respectively the six pairs of
+residual exponents of 2 modulo 3 and of 3 modulo 2. Thus the terminal
+multiset is uniquely determined by N and is exactly the descending greedy
+factorization. Every starting factorization reaches it without increasing
+length, and without increasing the sorted string when length stays equal.
+It therefore gives both the fewest digits and the smallest tie.
+
 Pitfalls:
 
 - `N = 0` and `N = 1`;
@@ -88,29 +103,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1014_greedy_optimized.py` is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted #11327014 measures 0.078 s / 724 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 6/482, memory rank 448/482. Because this run uses less than 1024 KB, the strict top-ten or top-15% gate uses time only; this CPython row is therefore unstarred under the shared criteria. The same unchanged file also has its earlier PyPy 3.10 Accepted #11325471, 0.125 s / 240 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
+optimized Python implementation. Keep the same greedy factorization by digits 9 down to 2 and reverse the collected digits. Zero gives 10, one gives 1, and a remaining factor gives -1. Byte input and a standalone execution path replace input() and the wrapper function. Time and auxiliary digit storage remain O(log(N+2)); no new asymptotic speedup is claimed. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the effect on time and memory is runtime-specific and does not imply an asymptotic speedup.
 
-`1014_greedy_optimized.py`. Keep the same greedy factorization by digits 9 down to 2 and reverse the collected digits. Zero gives 10, one gives 1, and a remaining factor gives -1. Byte input and a standalone execution path replace input() and the wrapper function. Time and auxiliary digit storage remain O(log(N+2)); no new asymptotic speedup is claimed. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
-
-Compared with `1014_greedy.py`: time 0.093 s → 0.125 s; memory 444 KB → 240 KB.
-
-`1014_greedy_optimized.go`. Keep descending digit factorization and the special answers 10 for zero and 1 for one. Replace prepending formatted strings on every factor by appending byte digits to a fixed 32-cell array, then emit it backwards. Every factor is at least two and N<=10^9, so 32 cells suffice. This removes quadratic copying in the number of factors and repeated formatting; 256-byte input and 64-byte output buffers replace fmt/string machinery. Time O(log(N+2)), auxiliary storage O(1) under the stated input bound. The recorded admission is by ranking, not a claimed 30% measurement gain.
-
-Compared with `1014_greedy.go`: time 0.031 s → 0.031 s; memory 1096 KB → 780 KB.
+optimized Go implementation. Keep descending digit factorization and the special answers 10 for zero and 1 for one. Replace prepending formatted strings on every factor by appending byte digits to a fixed 32-cell array, then emit it backwards. Every factor is at least two and N<=10^9, so 32 cells suffice. This removes quadratic copying in the number of factors and repeated formatting; 256-byte input and 64-byte output buffers replace fmt/string machinery. Time O(log(N+2)), auxiliary storage O(1) under the stated input bound. The recorded admission is by ranking, not a claimed 30% measurement gain.
 
 The optimized Java solution parses the number byte by byte from
 `System.in` instead of using `Scanner`, and appends the digits and
-reverses the string once instead of inserting each digit at the front:
-380 KB instead of 1604 KB. Its recorded time is 0.109 s versus 0.125 s;
-that difference is about one judge tick, not reliable proof of a speedup.
-
-### Accepted source update
+reverses the string once instead of inserting each digit at the front.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1014_greedy_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
-
-Accepted #11328485 (Rust 1.75 x64): **0.031 s / 232 KB**. Archived comparison: `1014_greedy.rs` (Rust 1.75 x64) — 0.046 s / 232 KB (#11278114).
+optimized Rust implementation. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
 
 ## Language notes
 
@@ -121,9 +124,9 @@ or selecting a cohort. Only our own time is floored at 0.015 s. Ties share
 a place; there is no submission-ID or date cutoff. Existing sources retain
 their own paired historical Accepted measurements.
 
-`1014_greedy_optimized.go`: time place 4/12, memory place 1/12 in this comparable sample.
+optimized Go implementation: time place 4/12, memory place 1/12 in this comparable sample.
 
-Earlier PyPy comparison: `1014_greedy_optimized.py`: time place 442/482, memory place 2/482 in this comparable sample.
+Earlier PyPy comparison: optimized Python implementation: time place 442/482, memory place 2/482 in this comparable sample.
 
 The shared [rating criteria](../../RATING_CRITERIA.md) apply to every
 family: top ten or top 15%, replaced by the exact-compiler small-cohort
