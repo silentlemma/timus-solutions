@@ -28,7 +28,7 @@ The four lists.
 
 ## Checking
 
-Tests compare the complete output exactly, removing only whitespace at the very end of the output. House order, colons, name spelling and spaces, ceremony order within each house, and blank lines between houses must match; this is not token comparison or per-line trimming.
+A task-specific checker normalizes CRLF/CR line endings and permits final newline characters, but preserves spaces in every name, including the last name. House order, colons, name spelling, ceremony order and the blank line between houses must match exactly.
 
 ## Examples
 
@@ -37,40 +37,37 @@ Tests compare the complete output exactly, removing only whitespace at the very 
 Input:
 
 ```
-7
-Ivan Ivanov
-Gryffindor
-Mac Go Nagolo
-Hufflepuff
-Zlobeus Zlei
-Slytherin
-Um Bridge
-Slytherin
-Tatiana Henrihovna Grotter
+6
+Mira Stone
 Ravenclaw
-Garry Potnyj
+Leon North
+Slytherin
+Iris Vale
+Ravenclaw
+Owen Fox
 Gryffindor
-Herr Mionag-Ranger
-Gryffindor
+Nora Reed
+Hufflepuff
+Zed Lake
+Slytherin
 ```
 
 Output:
 
 ```
 Slytherin:
-Zlobeus Zlei
-Um Bridge
+Leon North
+Zed Lake
 
 Hufflepuff:
-Mac Go Nagolo
+Nora Reed
 
 Gryffindor:
-Ivan Ivanov
-Garry Potnyj
-Herr Mionag-Ranger
+Owen Fox
 
 Ravenclaw:
-Tatiana Henrihovna Grotter
+Mira Stone
+Iris Vale
 ```
 
 ## Solution
@@ -90,24 +87,13 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1446_implementation_optimized.py`. Keep one bytearray per house and the original order within each house. Cache the bound binary readline method; preserve inner name spaces by stripping only CR/LF, and retain streaming input rather than splitting the whole file. Flush the grouped answer before direct interpreter exit. Time O(I+O) for input/output bytes, stored names O(I); the readable grouping source remains.
+Python keeps one bytearray per house and preserves ceremony order. It caches the binary readline method, removes only CR/LF from names, and accumulates grouped output without splitting the entire input. It flushes the answer before direct interpreter exit. Time O(I+O), stored names O(I), where I and O are input and output byte counts.
 
-Exact-source CPython 3.12 Accepted #11327052: 0.062 s / 812 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 6/107, memory rank 27/107. Below 1024 KB, strict admission uses time only.
-
-- `1446_implementation_optimized.py`: 0.062 s / 812 KB; retained teaching base `1446_implementation.py` (Python 3.12 x64): 0.062 s / 1520 KB; time change +0.0%; memory change -46.6%.
-
-The optimized Rust solution needs no map from house names. It reads the
-input line by line instead of all at once, finds the house in the list
-of four, and appends each name straight to the byte buffer of its house:
-492 KB instead of 980 KB, with the same time.
-
-The retained `1446_implementation_optimized.java` reads 4 KB blocks, recognizes each house by its distinct first letter, and copies names as bytes into a per-house stream without String objects. Its own measurement remains 0.062 s / 1180 KB versus the Java base 0.125 s / 2324 KB. The current Python grouping and its separate metrics are described above.
-
-Store names in fixed character arrays and group pointers to the names by house. Accepted submission 11303747 took 0.001 s and used 416 KB. The simple version took 0.031 s and used 520 KB.
+Rust reads lines incrementally, finds the house among four fixed names, and appends the name to that house's byte buffer without a map. Java reads 4 KB blocks, recognizes each house by its distinct first letter, and copies name bytes into per-house streams without constructing name Strings. C++ stores names in fixed character arrays and groups pointers by house. These variants retain the same stable grouping algorithm and linear total text storage.
 
 ## Language notes
 
-Names are read as whole lines; byte-oriented variants preserve spaces and hyphens and group raw names, while the simple versions favor readable strings and containers. Exact-source paired measurements above remain separate for each source. The shared [criteria](../../RATING_CRITERIA.md) ignore memory only strictly below 1024 KB and floor only our time at 0.015 s; the displayed 0.001 s C++ measurement is retained as measured, not substituted for the comparison floor.
+Whole-line reading preserves name spaces and hyphens; the simple versions favor readable strings and containers. Use the paired source-bound measurements in the tables and the shared [rating criteria](../../RATING_CRITERIA.md). The measured sub-tick C++ time stays in the table; comparison uses the criteria's time floor.
 
 ## Solutions
 
@@ -126,6 +112,6 @@ Names are read as whole lines; byte-oriented variants preserve spaces and hyphen
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1446_implementation_optimized.java](1446_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.062 s | 1180 KB | 11303748 |
-| [1446_implementation_optimized.py](1446_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 812 KB | 11327052 |
+| [1446_implementation_optimized.py](1446_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.046 s | 792 KB | 11335938 |
 | [1446_implementation_optimized.rs](1446_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 492 KB | 11303607 |
 | [1446_implementation_optimized.cpp](1446_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.001 s | 416 KB | 11303747 |

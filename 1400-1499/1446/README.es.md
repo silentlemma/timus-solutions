@@ -29,7 +29,7 @@ Las cuatro listas.
 
 ## Evaluación
 
-Se compara toda la salida exactamente, quitando sólo espacio en blanco al final de la salida completa. Deben coincidir orden de casas, dos puntos, nombres y espacios, orden de ceremonia por casa y líneas vacías entre listas. No es comparación de tokens ni recorte por línea.
+Un comprobador específico normaliza CRLF/CR y permite saltos de línea finales, pero conserva los espacios de cada nombre, incluido el último. Deben coincidir exactamente el orden de casas, los dos puntos, la escritura de los nombres, el orden de ceremonia y las líneas vacías entre casas.
 
 ## Ejemplos
 
@@ -38,40 +38,37 @@ Se compara toda la salida exactamente, quitando sólo espacio en blanco al final
 Entrada:
 
 ```
-7
-Ivan Ivanov
-Gryffindor
-Mac Go Nagolo
-Hufflepuff
-Zlobeus Zlei
-Slytherin
-Um Bridge
-Slytherin
-Tatiana Henrihovna Grotter
+6
+Mira Stone
 Ravenclaw
-Garry Potnyj
+Leon North
+Slytherin
+Iris Vale
+Ravenclaw
+Owen Fox
 Gryffindor
-Herr Mionag-Ranger
-Gryffindor
+Nora Reed
+Hufflepuff
+Zed Lake
+Slytherin
 ```
 
 Salida:
 
 ```
 Slytherin:
-Zlobeus Zlei
-Um Bridge
+Leon North
+Zed Lake
 
 Hufflepuff:
-Mac Go Nagolo
+Nora Reed
 
 Gryffindor:
-Ivan Ivanov
-Garry Potnyj
-Herr Mionag-Ranger
+Owen Fox
 
 Ravenclaw:
-Tatiana Henrihovna Grotter
+Mira Stone
+Iris Vale
 ```
 
 ## Solución
@@ -91,24 +88,13 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1446_implementation_optimized.py`. Conserva un bytearray por casa y el orden original de nombres. Guarda el método readline binario enlazado; elimina solo CR/LF para preservar espacios internos y lee por líneas, sin dividir el archivo completo. Vacía la salida agrupada antes de salir directamente. Tiempo O(I+O) en bytes de entrada/salida, nombres O(I); conserva la base legible.
+Python guarda un bytearray por casa y conserva el orden de la ceremonia. Cachea readline binario, elimina solo CR/LF de los nombres y agrupa la salida sin dividir toda la entrada. Vacía la respuesta antes de salir directamente del intérprete. Tiempo O(I+O), nombres almacenados O(I), con I y O los tamaños de entrada y salida en bytes.
 
-Accepted exacto CPython 3.12 #11327052: 0.062 s / 812 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 6/107, memoria 27/107. Por debajo de 1024 KB, admisión estricta solo por tiempo.
-
-- `1446_implementation_optimized.py`: 0.062 s / 812 KB; base didáctica conservada `1446_implementation.py` (Python 3.12 x64): 0.062 s / 1520 KB; cambio de tiempo +0.0%; cambio de memoria -46.6%.
-
-La solución optimizada en Rust no necesita un mapa por nombre de casa.
-Lee la entrada línea a línea en lugar de toda de una vez, busca la casa
-en la lista de cuatro y añade cada nombre directamente al búfer de bytes
-de su casa: 492 KB en lugar de 980 KB, con el mismo tiempo.
-
-El `1446_implementation_optimized.java` conservado lee bloques 4 KB, identifica casas por inicial distinta y copia bytes a un flujo por casa sin String. Conserva su medida de 0.062 s / 1180 KB frente a base Java 0.125 s / 2324 KB. La agrupación Python actual y sus métricas separadas se explican arriba.
-
-Guardar los nombres en arreglos de caracteres de tamaño fijo y agrupar sus punteros por casa. El envío aceptado 11303747 tardó 0.001 s y usó 416 KB. La versión sencilla tardó 0.031 s y usó 520 KB.
+Rust lee líneas incrementalmente, busca la casa entre cuatro nombres fijos y añade el nombre a su búfer de bytes sin mapa. Java lee bloques de 4 KB, reconoce la casa por su inicial distintiva y copia nombres a flujos por casa sin crear Strings de nombres. C++ guarda nombres en matrices de caracteres fijas y agrupa punteros por casa. Todas conservan la agrupación estable y almacenamiento lineal del texto.
 
 ## Notas por lenguaje
 
-Se leen nombres como líneas completas. Versiones de bytes preservan espacios/guiones y agrupan nombres originales; las sencillas usan cadenas y contenedores legibles. Cada medida Accepted emparejada anterior pertenece a su fuente exacto. Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB y aplican suelo de 0.015 s sólo a nuestro tiempo. La medida C++ 0.001 s se conserva como observada, no sustituye el suelo de comparación.
+La lectura por líneas conserva espacios y guiones; las versiones sencillas priorizan cadenas y contenedores legibles. Las tablas contienen las mediciones emparejadas del código exacto; se usan los [criterios compartidos](../../RATING_CRITERIA.md). La medición C++ inferior a un tick se mantiene en la tabla y la comparación usa el mínimo temporal de los criterios.
 
 ## Soluciones
 
@@ -127,6 +113,6 @@ Se leen nombres como líneas completas. Versiones de bytes preservan espacios/gu
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1446_implementation_optimized.java](1446_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.062 s | 1180 KB | 11303748 |
-| [1446_implementation_optimized.py](1446_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 812 KB | 11327052 |
+| [1446_implementation_optimized.py](1446_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.046 s | 792 KB | 11335938 |
 | [1446_implementation_optimized.rs](1446_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 492 KB | 11303607 |
 | [1446_implementation_optimized.cpp](1446_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.001 s | 416 KB | 11303747 |

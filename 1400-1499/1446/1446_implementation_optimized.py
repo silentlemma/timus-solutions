@@ -26,5 +26,6 @@ def main():
 
 main()
 
+# Flush the complete answer before skipping interpreter teardown.
 sys.stdout.flush()
 os._exit(0)

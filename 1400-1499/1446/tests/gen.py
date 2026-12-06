@@ -13,6 +13,11 @@ HOUSES = ["Slytherin", "Hufflepuff", "Gryffindor", "Ravenclaw"]
 
 
 def main():
+    if sys.argv[1] == "trailing":
+        # The final space is part of the name, not fixture formatting.
+        print("4\nAna\nSlytherin\nBen\nHufflepuff\nCy\nGryffindor\nMia \nRavenclaw")
+        return
+
     if sys.argv[1] == "full":
         rng = random.Random(int(sys.argv[2]))
         houses = HOUSES * 250

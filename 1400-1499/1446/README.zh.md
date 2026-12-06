@@ -25,7 +25,7 @@ N，然后 2N 行：每名学生的名字和学院。
 
 ## 评测方式
 
-仅去掉完整输出末尾的空白后精确比较。学院顺序、冒号、名字拼写与空格、学院内典礼顺序及列表间空行均须匹配；不是词元比较，也不逐行去空白。
+专用检查器规范化 CRLF/CR 换行，允许末尾换行字符，但保留每个姓名中的空格，包括最后一个姓名。学院顺序、冒号、姓名拼写、分院顺序和学院之间的空行必须完全一致。
 
 ## 样例
 
@@ -34,40 +34,37 @@ N，然后 2N 行：每名学生的名字和学院。
 输入:
 
 ```
-7
-Ivan Ivanov
-Gryffindor
-Mac Go Nagolo
-Hufflepuff
-Zlobeus Zlei
-Slytherin
-Um Bridge
-Slytherin
-Tatiana Henrihovna Grotter
+6
+Mira Stone
 Ravenclaw
-Garry Potnyj
+Leon North
+Slytherin
+Iris Vale
+Ravenclaw
+Owen Fox
 Gryffindor
-Herr Mionag-Ranger
-Gryffindor
+Nora Reed
+Hufflepuff
+Zed Lake
+Slytherin
 ```
 
 输出:
 
 ```
 Slytherin:
-Zlobeus Zlei
-Um Bridge
+Leon North
+Zed Lake
 
 Hufflepuff:
-Mac Go Nagolo
+Nora Reed
 
 Gryffindor:
-Ivan Ivanov
-Garry Potnyj
-Herr Mionag-Ranger
+Owen Fox
 
 Ravenclaw:
-Tatiana Henrihovna Grotter
+Mira Stone
+Iris Vale
 ```
 
 ## 解法
@@ -85,23 +82,13 @@ Tatiana Henrihovna Grotter
 
 ## 优化解法
 
-`1446_implementation_optimized.py`. 保留每学院一个 bytearray 和学院内原姓名顺序。缓存二进制 readline 绑定方法，只去掉 CR/LF 而保留姓名内部空格；逐行读取，不拆分完整文件。刷新分组输出后直接退出。输入/输出字节 I、O 下时间 O(I+O)，姓名存储 O(I)，保留易读版。
+Python 为每个学院保存一个 bytearray，保持分院顺序。缓存二进制 readline，只从名字末尾去掉 CR/LF，不拆分整个输入。直接退出解释器前刷新答案。时间 O(I+O)，姓名存储 O(I)，其中 I、O 为输入和输出字节数。
 
-精确源代码 CPython 3.12 Accepted #11327052：0.062 s / 812 KB。2026-11-20 保存的当前语言族编译器组比较：时间排名 6/107，内存排名 27/107。低于 1024 KB，严格收录只看时间。
+Rust 逐行读取，在四个固定名称中查找学院，直接把姓名加入对应字节缓冲区，无需映射。Java 按 4 KB 块读取，用不同的首字母识别学院，把姓名字节复制到各学院的流，不创建姓名 String。C++ 用固定字符数组保存姓名，按学院分组指针。这些版本仍使用稳定分组算法，文本存储为线性规模。
 
-- `1446_implementation_optimized.py`: 0.062 s / 812 KB; 保留的教学基础版 `1446_implementation.py` (Python 3.12 x64): 0.062 s / 1520 KB; 时间变化 +0.0%; 内存变化 -46.6%.
+## 语言说明
 
-优化的 Rust 解法不需要以学院名称为键的映射。它逐行读取输入而不是一次读完，在四个
-学院的列表中找到学院，并把每个名字直接追加到对应学院的字节缓冲区：492 KB，而不是
-980 KB，时间不变。
-
-保留的 `1446_implementation_optimized.java` 按 4 KB 分块读取，以各学院不同首字母识别，把姓名字节复制到各学院流而不建 String。其自身指标仍为 0.062 s / 1180 KB，Java 基础版 0.125 s / 2324 KB。当前 Python 分组及独立指标见上。
-
-将姓名保存在定长字符数组中，并按学院分组保存姓名指针。通过的提交 11303747 用时 0.001 秒、占用 416 KB；简单版用时 0.031 秒、占用 520 KB。
-
-## 各语言说明
-
-名字按整行读取；字节版本保留空格/连字符并按学院分组，简单版采用清晰字符串和容器。上述成对 Accepted 测量分别对应精确源文件。统一[标准](../../RATING_CRITERIA.md) 仅严格低于 1024 KB 时忽略内存，仅自己的时间设 0.015 s 下限。C++ 测量 0.001 s 仍按原值记录，不替代比较下限。
+整行读取保留姓名中的空格和连字符；基础版本优先使用易读的字符串和容器。与确切源码对应的成对测量见表，采用共享[标准](../../RATING_CRITERIA.md)。C++ 小于时钟刻度的实测时间保留在表中，比较时按标准采用时间下限。
 
 ## 解答
 
@@ -120,6 +107,6 @@ Tatiana Henrihovna Grotter
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1446_implementation_optimized.java](1446_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.062 s | 1180 KB | 11303748 |
-| [1446_implementation_optimized.py](1446_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 812 KB | 11327052 |
+| [1446_implementation_optimized.py](1446_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.046 s | 792 KB | 11335938 |
 | [1446_implementation_optimized.rs](1446_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 492 KB | 11303607 |
 | [1446_implementation_optimized.cpp](1446_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.001 s | 416 KB | 11303747 |
