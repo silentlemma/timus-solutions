@@ -6,8 +6,6 @@ Problema original de Alex Samsonov, del XIII Campeonato Abierto de Programación
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1638_math_optimized.java` — #11335717, 0.109 s / 372 KB; `1638_math_optimized.py` — #11335711, 0.078 s / 392 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Cien tomos encuadernados están juntos, numerados de izquierda a derecha y con los lomos hacia fuera. Cada uno tiene un bloque de páginas de grosor p y dos tapas de grosor c cada una. Calcula la distancia recta perpendicular a las páginas entre el límite de la primera página del tomo a y el de la última del tomo b; a y b pueden coincidir. Con esta orientación, la primera página mira a la derecha y la última a la izquierda. Las medidas son milímetros.
@@ -64,24 +62,19 @@ Detalles a tener en cuenta:
   pero el trayecto directo solo atraviesa las dos tapas;
 - en sentido contrario el camino es mucho más largo (prueba 02).
 
-Las respuestas coinciden con una implementación aceptada independiente
-en 200 pruebas aleatorias.
+Las coordenadas absolutas validan independientemente los tres casos: con whole=p+2*c, el primer límite de a es (a-1)*whole+c+p y el último de b es (b-1)*whole+c. La respuesta es su diferencia absoluta. El ejecutor usa respuestas guardadas y la base C++ declarada para entradas generadas; no ejecuta una comparación aleatoria adicional.
 
 ## Soluciones optimizadas
 
-`1638_math_optimized.java`. Java mantiene los tres casos de orientación de los libros. Con whole=pages+2*cover, avanzar atraviesa 2*cover+(stop-start-1)*whole; retroceder, 2*pages+2*cover+(start-stop-1)*whole; dentro del mismo volumen, pages. Un búfer de entrada de 256 bytes y otro de salida directa de 128 bytes evitan Scanner y el formato general de cadenas. Los límites permiten aritmética int; tiempo y espacio auxiliar O(1). Todos los pares de volúmenes inicial y final, en las cuatro combinaciones extremas de grosores, se verificaron con coordenadas absolutas de páginas: 40000 comparaciones.
+versión optimizada en Java. Java mantiene los tres casos de orientación de los libros. Con whole=pages+2*cover, avanzar atraviesa 2*cover+(stop-start-1)*whole; retroceder, 2*pages+2*cover+(start-stop-1)*whole; dentro del mismo volumen, pages. Un búfer de entrada de 256 bytes y otro de salida directa de 128 bytes evitan Scanner y el formato general de cadenas. Los límites permiten aritmética int; tiempo y espacio auxiliar O(1).
 
-**Mediciones históricas anteriores al reenvío de comentarios.** El Accepted de la fuente exacta Java 1.8 #11327466 es 0,109 s / 368 KB. La muestra guardada del 20 de noviembre de 2026 dio tiempo 33/359 y memoria 2/359. Son puestos históricos; la versión cumple la política actual y no tiene asterisco. El anterior #11303627 fue 0,140 s / 380 KB, otro par histórico. Las fuentes didácticas conservan sus mediciones.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** - `1638_math_optimized.java`: 0.109 s / 368 KB; base didáctica conservada `1638_math.java`: 0.125 s / 1616 KB.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** Multiplicar la distancia entre índices por el grosor completo y ajustar el resultado por un bloque de páginas según la dirección. El envío aceptado 11324252 tardó 0.140 s y usó 228 KB. La versión sencilla tardó 0.078 s y usó 364 KB. El tiempo registrado es mayor que el de la versión sencilla.
+La alternativa Python breve multiplica la distancia absoluta de índices por el grosor completo y ajusta un bloque de páginas según la dirección. Para un solo volumen devuelve el grosor de sus páginas.
 
 ## Notas de lenguaje
 
 Todas las versiones usan aritmética entera acotada: un tomo mide como máximo 300 y la distancia 29800, por lo que bastan 32 bits. O(1) en la tabla describe la aritmética de cuatro valores. Leer I bytes cuesta O(I); la división por línea/entrada completa de Python y read_to_string de Rust retienen O(I) bytes. C++ usa scanf, Go fmt.Scan, Java didáctico Scanner; el otro Java tiene arreglos fijos de entrada 256, salida 128 y dígitos 20 bytes. Su distance conserva tres casos; la versión compacta de Python usa la diferencia de índices y ajusta un bloque de páginas.
 
-Las fuentes actuales verificadas de C++, Go, Rust y CPython didáctico cumplen los criterios; Java optimizado cubre Java y se conserva la versión sencilla por claridad. El Python compacto está ahora verificado con CPython 3.12 mediante #11335711 (0.078 s / 392 KB). También cumple los [criterios compartidos](../../RATING_CRITERIA.md), por lo que se retira su antiguo asterisco. Como este envío usa menos de 1024 KB, la admisión solo compara el tiempo. Las mediciones anteriores de PyPy son históricas; la revisión del Python compacto solo añade un comentario sobre la orientación de las páginas.
+Las fuentes actuales verificadas de C++, Go, Rust y CPython básico cumplen los [criterios comunes](../../RATING_CRITERIA.md). La alternativa Java cubre rendimiento y conserva la base Scanner legible. CPython compacto también cumple. No hace falta duplicar una base que ya cubre ambos papeles.
 
 ## Soluciones
 
