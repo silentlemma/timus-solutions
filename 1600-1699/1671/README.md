@@ -1,4 +1,4 @@
-# 1671. Anansi's Cobweb
+# 1671. Components after edge deletions
 
 [Timus 1671](https://acm.timus.ru/problem.aspx?space=1&num=1671) · difficulty 105 · dsu
 
@@ -27,7 +27,7 @@ The Q numbers of pieces, separated by spaces.
 
 ## Checking
 
-The repository uses `judging: tokens`: exactly Q output tokens must match the expected component counts in cut order. Spaces and line breaks between tokens are ignored; integer spelling is compared as text, so leading zeros or plus signs do not match the stored answer. Missing or extra tokens fail. Counts include isolated vertices and initially disconnected components; parallel edges are distinct by input index. The examples show the state after each removal, not before it. Former published examples remain as tests 08 and 09.
+The suite compares output tokens exactly. Stored cases have saved expected answers; generated cases use the readable C++ reverse-DSU reference. A forward graph-search recount is an independent validation method, but is not executed by this manifest.
 
 ## Examples
 
@@ -87,8 +87,6 @@ Pitfalls:
   of them changes nothing (test 03);
 - the answer after a cut is the count before putting that thread back.
 
-Independent tests remove edges in forward order and recount connected components by graph search after every cut, including isolated vertices and distinct parallel edges. This checks the reverse-time off-by-one convention without reusing DSU.
-
 ## Optimized solutions
 
 The optimized C++ solution parses the numbers by hand from 8 KB blocks
@@ -97,12 +95,12 @@ with a root holding minus the size of its set, so that the trees stay
 shallow, writes each answer over the cut it belongs to once that cut is
 processed instead of keeping a second array, and prints the answers with
 `printf` instead of collecting them in a string:
-[1671_dsu_optimized.cpp](1671_dsu_optimized.cpp).
+optimized C++ implementation.
 
 The optimized Go solution parses the numbers byte by byte from a 64 KB
 buffered reader and prints them with `strconv` through a 64 KB writer,
 instead of `fmt.Fscan` and `fmt.Fprint`; the union-find is the same:
-[1671_dsu_optimized.go](1671_dsu_optimized.go).
+optimized Go implementation.
 
 The optimized Java solution parses the numbers by hand from 8 KB blocks
 instead of `StreamTokenizer`, joins by size, with a root holding minus
@@ -110,7 +108,7 @@ the size of its set, so that the trees stay shallow, writes each answer
 over the cut it belongs to once that cut is processed instead of keeping
 a second array, and prints the digits through an 8 KB byte buffer
 instead of collecting the output in a `StringBuilder`:
-[1671_dsu_optimized.java](1671_dsu_optimized.java).
+optimized Java implementation.
 
 The optimized Python solution reads the input line by line and keeps the
 ends of the threads and the cuts in arrays of 32-bit unsigned integers,
@@ -118,7 +116,7 @@ which hold them since they are at most 100000, instead of keeping every
 token of the input as a byte string; it joins by size, with a root
 holding minus the size of its set, so that the trees stay shallow, and
 writes each answer over the cut it belongs to once that cut is processed
-instead of building a second list: [1671_dsu_optimized.py](1671_dsu_optimized.py).
+instead of building a second list: optimized Python implementation.
 
 The optimized Rust solution parses the numbers straight from the input
 bytes instead of collecting them all into a vector first, keeps the
@@ -127,7 +125,7 @@ since N and M are at most 100000, instead of `usize`, joins by size,
 with a root holding minus the size of its set, so that the trees stay
 shallow, writes each answer over the cut it belongs to once that cut is
 processed, and prints through a `BufWriter` instead of joining a vector
-of strings: [1671_dsu_optimized.rs](1671_dsu_optimized.rs).
+of strings: optimized Rust implementation.
 
 ### Measured gains
 
@@ -136,20 +134,20 @@ least 30% against the base version in the same language. The base
 sources are retained. Negative reduction means increased cost. The
 asterisk concerns the rating target only.
 
-- `1671_dsu_optimized.cpp`: time reduction +83.42%; memory reduction
-  +50.73%; base: `1671_dsu.cpp`.
+- optimized C++ implementation: time reduction +83.42%; memory reduction
+  +50.73%; base: basic C++ implementation.
 
-- `1671_dsu_optimized.go`: time reduction +81.87%; memory reduction
-  +21.86%; base: `1671_dsu.go`.
+- optimized Go implementation: time reduction +81.87%; memory reduction
+  +21.86%; base: basic Go implementation.
 
-- `1671_dsu_optimized.java`: time reduction +10.71%; memory reduction
-  +67.75%; base: `1671_dsu.java`.
+- optimized Java implementation: time reduction +10.71%; memory reduction
+  +67.75%; base: basic Java implementation.
 
-- `1671_dsu_optimized.py`: time reduction -4.57%; memory reduction
-  +70.52%; base: `1671_dsu.py`.
+- optimized Python implementation: time reduction -4.57%; memory reduction
+  +70.52%; base: basic Python implementation.
 
-- `1671_dsu_optimized.rs`: time reduction +32.61%; memory reduction
-  +65.71%; base: `1671_dsu.rs`.
+- optimized Rust implementation: time reduction +32.61%; memory reduction
+  +65.71%; base: basic Rust implementation.
 
 ## Language notes
 
@@ -157,7 +155,7 @@ All teaching versions use path compression without union by size: the stated O((
 
 C++/Java alternatives stream through fixed 8192-byte input buffers; Go uses refillable 65536-byte reader/writer buffers, not a cap on total input. Python teaching retains all input byte tokens; the alternative retains 2 M endpoints and Q cut/answer entries in `array("I")` (four-byte elements on the judge), a Python-int parent list and M-byte marker. It only tokenizes one line at a time, but the last cut line can itself contain Q values, and the final join still materializes output strings. If I is raw input size, L the longest line and B formatted output size, read-all Python/Rust variants retain O(I) input and assembled-output variants O(B); streamed Python can transiently use O(L+B). Optimized Rust still reads ALL raw bytes with read_to_end; it avoids the second full integer vector, not the input bytes. Its endpoint pairs/cuts use `u32`, parents use `i32`, with magnitudes at most 100000.
 
-Current coverage uses the shared [rating criteria](../../RATING_CRITERIA.md), not a separate 30% improvement admission. Every displayed run is at least 1024 KB and therefore needs both metrics. The optimized source qualifies in all five families. Teaching Go, Java and Rust also qualify; teaching C++ fails both usual rank limits, and teaching Python meets the time rank but misses memory. Keep all five teaching versions for correctness and clarity. Go has five exact-version rivals and uses third #9596821 at 0.25 s / 12128 KB, limits 0.2875 s / 13947.20 KB. Rust has three exact-version rivals and uses third #11231297 at 0.093 s / 11284 KB, limits 0.109 s / 12976.60 KB. Java alternatives both meet top ten in both metrics; Python optimized places 10/53 in time and 1/53 in memory. The historical gains above describe the paired Accepted runs only; slower reported Python time alongside lower memory is preserved, not called a controlled speedup. Source bytes and all Accepted/compiler/time/memory pairs are unchanged.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-matched measurements in the tables. Teaching versions are retained. Qualifying coverage is assessed separately for each language; a distinct optional implementation can keep its rating marker.
 
 ## Solutions
 

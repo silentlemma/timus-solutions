@@ -1,5 +1,5 @@
-"""One test from a seed and a mode: mode 1 a small web with repeated
-threads, mode 2 100000 knots and threads at random with every thread cut,
+"""One test from a seed and a mode: mode 1 a small web whose independently sampled
+threads may repeat, mode 2 100000 knots and threads at random with every thread cut,
 mode 3 a long chain cut in random order, mode 4 a star, mode 5 a dense web
 on few knots with some threads cut, mode 6 a randomly relabelled and
 shuffled cycle of 100000 knots with 37 threads cut."""
