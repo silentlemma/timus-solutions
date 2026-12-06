@@ -88,19 +88,9 @@ cuadrículas aleatorias.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ guarda las manzanas y las longitudes de las
-cadenas en arreglos fijos de 100 elementos en lugar de `vector`s e imprime
-la longitud con `printf("%.0f")` sin `std::round`: la longitud nunca está
-exactamente a mitad de camino entre dos enteros, ya que `100√2·L` es
-irracional para `L > 0`.
-El algoritmo no cambia; C++ optimizado mide 0.015 s / 148 KB
-frente a 0.031 s / 212 KB de la base.
+C++ optimizado conserva el mismo DP de cadena más larga y guarda bloques y longitudes en matrices fijas de 100 elementos en lugar de vectores. Imprime con `printf("%.0f")` sin `std::round`: con diagonales el término irracional impide una longitud exactamente semientera, y sin diagonales la longitud es entera.
 
-La solución optimizada en Java lee la entrada en bloques de 1 KB y la
-analiza a mano en lugar de usar `Scanner`, y guarda cada casilla como un
-solo número `x · 1001 + y`, así que ordenar los `int` ordena los pares
-sin comparador: 0.078 s en lugar de 0.187 s y 408 KB en lugar de
-3928 KB.
+Java optimizado analiza a mano bloques de entrada de 1 KB en lugar de Scanner y codifica cada bloque como x*1001+y. Ordenar esos enteros ordena los pares de coordenadas sin comparador; el DP cuadrático no cambia.
 
 ## Notas por lenguaje
 

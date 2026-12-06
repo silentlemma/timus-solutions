@@ -83,17 +83,9 @@ diagonal, on every test and 60 random grids.
 
 ## Optimized solutions
 
-The optimized C++ solution keeps the blocks and the chain lengths in fixed
-arrays of 100 elements instead of `vector`s and prints the length with
-`printf("%.0f")` without `std::round`: the length is never exactly halfway
-between two integers, since `100√2·L` is irrational for `L > 0`.
-The algorithm is unchanged; the actual optimized C++ pair is
-0.015 s / 148 KB versus 0.031 s / 212 KB for the base.
+The optimized C++ solution retains the same longest-chain DP, storing blocks and chain lengths in fixed arrays of 100 elements instead of vectors. It prints with `printf("%.0f")` without `std::round`: for a positive diagonal count the irrational term prevents an exact half-integer length, and with no diagonals the length is an integer.
 
-The optimized Java solution reads the input in 1 KB blocks and parses it
-by hand instead of using `Scanner`, and stores each block as one number
-`x · 1001 + y`, so a plain sort of `int`s orders the pairs without a
-comparator: 0.078 s instead of 0.187 s and 408 KB instead of 3928 KB.
+The optimized Java solution parses 1 KB input blocks manually instead of using Scanner and stores each block as x*1001+y. Sorting these integers orders the coordinate pairs without a comparator; the quadratic chain DP is unchanged.
 
 ## Language notes
 
