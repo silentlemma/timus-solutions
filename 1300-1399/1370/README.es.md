@@ -6,8 +6,6 @@ Problema original de Stanislav Vasiliev, del Noveno Campeonato Estudiantil por E
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1370_implementation_optimized.py` — #11335769, 0.062 s / 732 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Una rueda lleva N cifras en el borde, 11 ≤ N ≤ 1000, y una ventanilla
@@ -28,7 +26,7 @@ Las 10 cifras de la ventanilla, con sus ceros a la izquierda.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el espacio en blanco final. Conserva los espacios significativos, los saltos de línea, las mayúsculas y la puntuación.
+El runner exact normaliza CRLF y CR a LF, elimina blancos finales de cada salida completa y compara literalmente el resto. Ceros iniciales, espacios significativos y saltos internos importan.
 
 ## Ejemplos
 
@@ -72,27 +70,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los números a mano en lugar de
-`Scanner`, guarda las cifras como bytes y escribe las diez cifras de la
-ventana como un solo arreglo de bytes: 0.093 s en lugar de 0.125 s y
-340 KB en lugar de 1892 KB.
+La alternativa Java analiza números a mano, guarda dígitos en bytes y escribe diez seleccionados en un arreglo. Conserva índices de ventana circular.
 
-La solución optimizada en C++ lee las cifras como caracteres en un
-arreglo fijo e imprime diez de ellas con `putchar`, sin convertirlas en
-números y sin `std::string`: 120 KB en lugar de 196 KB, con el mismo
-tiempo.
+La alternativa C++ lee caracteres en un arreglo fijo y emite diez mediante putchar, sin conversión numérica ni std::string de salida.
 
-`1370_implementation_optimized.py`. Reduce el giro a start=M mod N. Al leer el dígito i lo guarda solo si offset=(i-start) mod N es menor que diez, en esa posición de salida. Con N>=11 los diez índices son distintos y se rellenan una vez. Mantiene vueltas y ceros iniciales sin guardar la rueda. Tiempo O(N) y diez bytes de salida. Usa un bytearray de diez posiciones y el analizador por bloques de 65536 bytes. Conserva almacenamiento de bloque y tokens, pero no una lista de N dígitos; solo decodifica los diez bytes de respuesta. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. El Accepted CPython actual #11335769 usa 732 KB frente a 404 KB de la base CPython #11285597: 328 KB más, ambos a 0.062 s. No almacenar la rueda no garantiza una menor medición del proceso completo; el analizador conserva su bloque y tokens. La observación anterior PyPy de 244 KB que sigue es histórica. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
+Python alternativo reduce giro a start=M mod N. Al leer dígito i, lo guarda en offset=(i-start) mod N solo si es menor que diez; N>=11 hace distintos esos diez offsets. Preserva vuelta y ceros iniciales sin lista de rueda. Trabajo O(N), diez bytes de respuesta más bloque acotado de65536 bytes, tokens y token parcial. Solo decodifica respuesta, vacía stdout antes de os._exit(0), sin garantía portable de mejora global. Conserva la base legible.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Frente a `1370_implementation.py`: tiempo 0.062 s → 0.14 s; memoria 404 KB → 244 KB.
-
-`1370_implementation_optimized.rs`. Reduce el giro a start=M mod N. Al leer el dígito i lo guarda solo si offset=(i-start) mod N es menor que diez, en esa posición de salida. Con N>=11 los diez índices son distintos y se rellenan una vez. Mantiene vueltas y ceros iniciales sin guardar la rueda. Tiempo O(N) y diez bytes de salida. Usa un arreglo fijo de diez bytes y estado numérico O(1); emite dígitos ASCII sin String de salida. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** Frente a `1370_implementation.rs`: tiempo 0.015 s → 0.015 s; memoria 244 KB → 52 KB.
+versión optimizada en Rust. Reduce el giro a start=M mod N. Al leer el dígito i lo guarda solo si offset=(i-start) mod N es menor que diez, en esa posición de salida. Con N>=11 los diez índices son distintos y se rellenan una vez. Mantiene vueltas y ceros iniciales sin guardar la rueda. Tiempo O(N) y diez bytes de salida. Usa un arreglo fijo de diez bytes y estado numérico O(1); emite dígitos ASCII sin String de salida. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni admisión por mejora del 30%. Sólo memoria estrictamente menor que 1024 KB excluye su comparación; exactamente 1024 KB requiere ambas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo. C++ base/rápido cumple tiempo 1/133. Go tiene dos rivales exactos: la segunda referencia da límites 0.046 s / 1628.40 KB, requeridos y cumplidos por 0.015 s / 1108 KB. Java rápido cumple tiempo 14/165 con corte del 15% de 25; su base incumple ambas métricas 92/165 y 42/165. Python base cumple tiempo 5/179. El resultado anterior PyPy (puesto de tiempo 170/179, corte 27) es histórico. El envío actual CPython de lectura por bloques #11335769 cumple el objetivo; sus mediciones emparejadas y la marca vigente figuran en la tabla. Rust tiene dos rivales antiguos elegibles del mismo lenguaje: ambas versiones cumplen tiempo 1/3, sin muestra vacía ni admisión por mejora. Se conservan medidas emparejadas de cada runtime y fuentes sencillas útiles.
+Se aplican los [criterios comunes](../../RATING_CRITERIA.md). Cumplen ambos C++ y ambos CPython. Java usa su alternativa y conserva una base didáctica legible. Go cumple ambas métricas frente a referencia exacta pequeña. Rust usa explícitamente versiones antiguas elegibles de su familia y ambos fuentes cumplen rango numérico. Las filas son observaciones pareadas exactas, no evidencia controlada de ganancias de inicio o memoria.
 
 Leer todos los dígitos cuesta O(N), u O(I+N) incluyendo I bytes de entrada; sólo las diez consultas posteriores son O(1). C++/Go/Java sencillos retienen O(N) datos de rueda más búferes acotados; Python/Rust retienen entrada completa y referencias, O(I+N). Java rápido conserva O(N) bytes y búferes fijos. C++ rápido tiene arreglo fijo de 1000 bytes, O(MAX_N), constante para este límite. Rust rápido guarda diez bytes de respuesta y estado numérico constante, O(1). Python rápido guarda diez bytes, un bloque de 65536 bytes, sus tokens divididos y un token incompleto: O(B+L), bloque B y longitud parcial L, sin retener la rueda.
 
