@@ -6,8 +6,6 @@ Problema original atribuido a Pierre Fermat, del Campeonato Escolar, marzo de 20
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1349_math_optimized.py` — #11335531, 0.062 s / 620 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Dado n, 0 ≤ n ≤ 100, hay que hallar tres enteros distintos a, b, c de 1
@@ -83,20 +81,9 @@ mismas respuestas.
 
 ## Soluciones optimizadas
 
-**Mediciones históricas anteriores al reenvío de comentarios.** `1349_math_optimized.py`. Conserva casos completos: solo potencias uno/dos admiten testigos positivos mínimos 1,2,3 y 3,4,5; cero y mayores que dos no tienen solución. Normaliza token decimal quitando blancos exteriores, signo más opcional y ceros iniciales; compara bytes 1/2 sin int ni diccionario. Escribe respuesta completa antes de os._exit(0). O(I) análisis de I bytes, trabajo matemático constante, sin tabla arbitraria. CPython nuevo 0.062 s/644 KB frente a PyPy viejo 0.109 s/172 KB: memoria mayor explícita, base intacta.
+La alternativa Python conserva los casos matemáticos: solo las potencias uno y dos admiten soluciones positivas, con ternas mínimas 1,2,3 y 3,4,5; cero y potencias mayores que dos no tienen solución. Quita blancos exteriores, signo más opcional y ceros iniciales del token decimal, y compara bytes con 1 y 2 sin construir un entero o diccionario. Escribe la respuesta fija completa antes de `os._exit(0)`. Leer y normalizar I bytes requiere O(I) tiempo y espacio; el trabajo matemático es constante. Estos tres casos deducidos no son una secuencia arbitraria de respuestas precalculadas. Se conserva la versión didáctica.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Python #11327873 `0.062 s / 644 KB` cumple sólo por tiempo, 5/130;
-bajo 1024 KB no cuenta memoria 98/130. No hay primer puesto separado
-ni asterisco Python. PyPy anterior #11325067 `0.109 s / 172 KB` es
-otro par histórico, no las medidas del CPython actual. Se conservan bases.
-
-**Mediciones históricas anteriores al reenvío de comentarios.** - `1349_math_optimized.py`: 0.062 s / 644 KB; base didáctica conservada `1349_math.py`: 0.093 s / 336 KB.
-
-Las soluciones optimizadas imprimen las mismas tres respuestas. Java
-analiza el exponente a mano con `System.in.read` en lugar de `Scanner`:
-0.062 s en lugar de 0.125 s y 316 KB en lugar de 1612 KB. Rust escribe
-la respuesta como una cadena de bytes con `write_all` en lugar de
-`println!`: 0.031 s en lugar de 0.062 s y 212 KB en lugar de 232 KB.
+Las versiones optimizadas imprimen las mismas tres respuestas. Java analiza el exponente a mano con `System.in.read` en lugar de `Scanner`. Rust escribe los bytes de la respuesta con `write_all` en lugar de `println!`.
 
 ## Notas por lenguaje
 

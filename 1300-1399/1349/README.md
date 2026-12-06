@@ -6,8 +6,6 @@ Original problem credited to Pierre Fermat, from the School Championship, March 
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1349_math_optimized.py` — #11335531, 0.062 s / 620 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 Given n, 0 ≤ n ≤ 100, find three different integers a, b, c from 1 to
@@ -81,21 +79,9 @@ answers.
 
 ## Optimized solutions
 
-**Historical measurements before the comment-only resubmission.** `1349_math_optimized.py`. Keep the complete mathematical cases: positive witnesses exist only for powers one and two, with smallest triples 1,2,3 and 3,4,5; power zero and powers above two have no solution. Normalize the sole decimal token by stripping surrounding whitespace, an optional plus and leading zeros, then compare bytes with 1 and 2 instead of constructing an int or answer dictionary. Write the complete fixed answer before os._exit(0). Parsing costs O(I) for I input bytes, mathematical work is constant; no precomputed table of arbitrary answers. The new CPython time is 0.062 s with 644 KB, versus old PyPy 0.109 s/172 KB; the memory increase is explicit and the teaching version remains.
+The Python alternative preserves the mathematical cases: positive witnesses exist only for powers one and two, with smallest triples 1,2,3 and 3,4,5; zero and powers above two have no solution. It strips surrounding whitespace, the optional plus and leading zeros from the decimal token, then compares bytes with 1 and 2 instead of constructing an integer or answer dictionary. The complete fixed answer is written before `os._exit(0)`. Reading and normalizing I bytes takes O(I) time and storage; mathematical work is constant. These three mathematically derived cases are not an arbitrary precomputed answer sequence. The teaching version remains.
 
-**Historical measurements before the comment-only resubmission.** Python #11327873 `0.062 s / 644 KB` passes the shared time-only
-criterion at rank 5/130; memory rank 98/130 is not required below
-1024 KB. There is no separate first-place target or Python asterisk.
-The earlier PyPy #11325067 `0.109 s / 172 KB` is a distinct historical
-pair, not this CPython source's measurements. Teaching sources remain.
-
-**Historical measurements before the comment-only resubmission.** - `1349_math_optimized.py`: 0.062 s / 644 KB; retained teaching base `1349_math.py`: 0.093 s / 336 KB.
-
-The optimized solutions print the same three answers. Java parses the
-exponent by hand with `System.in.read` instead of `Scanner`: 0.062 s
-instead of 0.125 s and 316 KB instead of 1612 KB. Rust writes the answer
-as a byte string with `write_all` instead of `println!`: 0.031 s instead
-of 0.062 s and 212 KB instead of 232 KB.
+The optimized solutions print the same three answers. Java parses the exponent manually with `System.in.read` instead of `Scanner`. Rust writes the selected answer as bytes with `write_all` instead of `println!`.
 
 ## Language notes
 
