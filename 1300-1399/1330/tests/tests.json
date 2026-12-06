@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1330_prefix_sums.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "five readings, three questions" },
+    { "name": "01", "example": true, "note": "own six-reading example: whole range, inner range, zero singleton and final pair" },
     { "name": "02", "note": "one sensor at the lowest reading" },
     { "name": "03", "note": "no questions at all" },
     { "name": "04", "note": "only negative readings" },

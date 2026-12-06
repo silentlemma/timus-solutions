@@ -1,4 +1,4 @@
-# 1330. Intervals
+# 1330. Range sums from prefix totals
 
 [Timus 1330](https://acm.timus.ru/problem.aspx?space=1&num=1330) · difficulty 95 · prefix_sums
 
@@ -38,23 +38,26 @@ are no answer tokens.
 Input:
 
 ```
+6
+7
+-2
 5
-1
-2
-3
--1
+0
+9
+-4
 4
-3
-1 5
+1 6
+2 5
 4 4
-1 4
+5 6
 ```
 
 Output:
 
 ```
-9
--1
+15
+12
+0
 5
 ```
 
@@ -73,36 +76,20 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1330_prefix_sums_optimized.py`. Keep prefix sums and answer [i,j] as before[j]-before[i-1]. Parse 65536-byte blocks with split/map, carrying a numeric token across a boundary rather than parsing each line through another generator. Store prefixes in a Python list and emit batches of at most 4096 answers. For N readings and Q queries, time remains O(N+Q), state O(N) plus bounded input/output batches; query lists and the complete output are not retained.
+Optimized Python uses the same prefix sums, answering [i,j] with before[j]-before[i-1]. It parses 65536-byte blocks with split/map and carries partial numbers across block boundaries, replacing the base whole-input read and split. It retains prefix sums in a list and writes batches of at most 4096 answers, without retaining every query or the full output. Time O(N+Q); state O(N) plus bounded input/output batches.
 
-Exact-source CPython 3.12 Accepted #11326660 records
-`0.156 s / 2648 KB`. The saved 2026-11-20 current-compiler sample
-gives time/memory ranks 5/34; both pass top ten and the top-15% cutoff
-ceil(0.15·34)=6. There is no separate Python first-place target or
-remaining star: the shared [criteria](../../RATING_CRITERIA.md) apply.
-Both metrics are required here because 2648 KB is at least 1024 KB.
-For the space notation, B is the 65536-byte input block and S the
-4096-answer output batch; neither grows with the query count.
-
-The previously documented optimized run #11303743 (Python 3.12 x64) recorded 0.203 s / 1440 KB. The current CPython 3.12 run has lower recorded time and higher memory. These are separate paired judge measurements; interpreter choice and judge variability are part of the comparison. The retained simple run is faster at 0.125 s; this version favors lower memory.
-
-- `1330_prefix_sums_optimized.py`: 0.156 s / 2648 KB; retained teaching base `1330_prefix_sums.py` (Python 3.12 x64): 0.125 s / 27608 KB.
+In the optimized Python space bound, B is the fixed 65536-byte input block and S the fixed 4096-answer output batch. Neither grows with the query count. Use the shared [rating criteria](../../RATING_CRITERIA.md) and source-matched measurements in the tables.
 
 The optimized C++ and Java solutions keep the prefix sums as 32-bit
 integers, which is enough for sums between −10⁸ and 10⁸. C++ parses the
 numbers and writes the answers by hand through 4 KB buffers and keeps
-the sums in a static array: 0.015 s instead of 0.125 s and 132 KB
-instead of 2784 KB.
+the sums in a static array.
 
-The optimized Java solution reads the input in 4 KB blocks and parses it by hand instead of using `StreamTokenizer`, and writes the answers into a 4 KB byte buffer instead of building strings: 0.125 s instead of 0.156 s and 452 KB instead of 7324 KB.
-
-### Accepted source update
+The optimized Java solution reads the input in 4 KB blocks and parses it by hand instead of using `StreamTokenizer`, and writes the answers into a 4 KB byte buffer instead of building strings.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1330_prefix_sums_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
-
-Accepted #11328541 (Rust 1.75 x64): **0.015 s / 3676 KB**. Archived comparison: `1330_prefix_sums.rs` (Rust 1.75 x64) — 0.046 s / 3736 KB (#11285004).
+optimized Rust implementation. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
 
 ## Language notes
 
@@ -118,7 +105,7 @@ Accepted #11328541 (Rust 1.75 x64): **0.015 s / 3676 KB**. Archived comparison: 
 | [1330_prefix_sums.cpp](1330_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(N + Q) | AC | 0.125 s | 2784 KB | 11284999 |
 | [1330_prefix_sums.go](1330_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(N + Q) | AC | 0.046 s | 2828 KB | 11285000 |
 | [1330_prefix_sums.java](1330_prefix_sums.java) | Java 1.8 | prefix_sums | O(N + Q) | AC | 0.156 s | 7324 KB | 11303461 |
-| [1330_prefix_sums.py](1330_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(N + Q) | AC | 0.125 s | 27608 KB | 11285001 |
+| [1330_prefix_sums.py](1330_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(N + Q) | AC | 0.156 s | 27756 KB | 11338255 |
 | [1330_prefix_sums.rs](1330_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(N + Q) | AC | 0.046 s | 3736 KB | 11285004 |
 
 ### Optimized
