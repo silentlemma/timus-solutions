@@ -6,10 +6,6 @@ Folklore problem, from the Ural Sport Programming Championship 2015.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `2056_implementation_optimized.py` — #11335458, 0.078 s / 748 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 A student passed n exams with integer grades from 3 through 5, inclusive. Name the scholarship:
@@ -77,25 +73,15 @@ Pitfalls:
 
 ## Optimized solutions
 
-`2056_implementation_optimized.py`. Parse the grades numerically and keep whether a 3 occurs and the number f of 4s. Without 3s the sum is 5n−f, so average ≥ 4.5 exactly when 2f ≤ n; f=0 gives Named. All four output strings remain unchanged. The classification takes O(n) time and O(1) numeric state, while reading and splitting retain O(I) input bytes. Keep the sum/minimum teaching source. The current CPython 3.12 Accepted #11335458 is 0.078 s / 748 KB, compared with base #11293667 at 0.078 s / 472 KB: equal observed time and more memory. The earlier PyPy memory reduction is historical and runtime-specific, not a portable or asymptotic speedup. stdout is flushed before os._exit(0) bypasses normal Python shutdown.
+The optimized Python version parses grades numerically and records whether a 3 occurs and the number f of 4s. Without 3s the sum is 5n-f, so the average is at least 4.5 exactly when 2f<=n; f=0 gives Named. All four output strings stay unchanged. Classification takes O(n) time and O(1) numeric state, while reading and splitting retain O(I) input bytes. stdout is flushed before os._exit(0) bypasses normal Python shutdown. Skipping shutdown leaves the mathematical complexity unchanged and does not guarantee a portable speedup; the sum/minimum teaching source remains.
 
-**Historical measurements before the comment-only resubmission.** Compared with `2056_implementation.py`: time 0.078 s → 0.125 s; memory 472 KB → 228 KB.
+The optimized C++ solution reads with `scanf` and prints with `puts` instead of `iostream` and `std::string`. It uses the same scholarship conditions.
 
-The optimized C++ solution reads with `scanf` and prints with `puts`
-instead of `iostream` and `std::string`: 116 KB instead of 420 KB, with
-the same time.
-
-`2056_parsing_optimized.go`. Parse decimal grades through a bounded byte buffer and use direct standard-stream reads and complete writes. A grade of 3 determines None immediately, so later grades need not be read. Otherwise retain the same minimum, sum and integer comparison for the 4.5 threshold. Worst-case time is O(n) with O(1) auxiliary space; the simple implementation remains unchanged.
-
-**Historical Go measurement.** Accepted #11329388 (Go 1.14 x64): **0.015 s / 260 KB**.
-
-The current Go source, including its write-loop comment, is verified by Accepted #11333017 at 0.015 s / 268 KB. Earlier #11329388 at 0.015 s / 260 KB is a separate historical pair; the current bytes no longer await source verification.
+optimized Go implementation. Parse decimal grades through a bounded byte buffer and use direct standard-stream reads and complete writes. A grade of 3 determines None immediately, so later grades need not be read. Otherwise retain the same minimum, sum and integer comparison for the 4.5 threshold. Worst-case time is O(n) with O(1) auxiliary space; the simple implementation remains unchanged.
 
 ## Language notes
 
 The 18 November 2026 discussion used a saved snapshot without submission-ID or date cutoffs; named paired Accepted observations retain their historical meaning. Under the current shared policy, exclude foreign results below 0.015 s before counting or selecting cohorts, and floor only our own faster times. Equal eligible results share a rank. These are cached comparisons, not a fresh leaderboard fetch.
-
-Current CPython #11335458 has time rank 18/297 in the saved comparable cohort and qualifies by time; its 748 KB waives memory comparison. The earlier PyPy pair had time rank 272/297 and memory rank 1/297. Those PyPy ranks describe that historical run, not the current CPython table row.
 
 Current admission and asterisks follow the shared [rating criteria](../../RATING_CRITERIA.md): top 10 or top 15%, replaced by the specified reference comparison in small exact-compiler samples. With our memory below 1024 KB, only time is compared. Earlier measurements describe their own historical runs.
 
