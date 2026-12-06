@@ -6,8 +6,6 @@ Problema original de Anna Khanova, de la Olimpiada Académica Universitaria de I
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `2111_math_optimized.java` — #11335735, 0.109 s / 368 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Hay exactamente una carretera de la capital a cada una de n ciudades, de longitud dᵢ kilómetros; NO existen otras carreteras. La ciudad i necesita exactamente dᵢ toneladas. El camión carga toda la mercancía UNA vez en la capital; puede visitar ciudades en cualquier orden y dejar parte en cada visita, siempre por carreteras. Transportar m toneladas l kilómetros cuesta m·l. Hallar el impuesto mínimo para completar todas las entregas. Límites:1 segundo,256 MB.
@@ -22,7 +20,7 @@ Imprimir el impuesto mínimo como un entero en una única línea.
 
 ## Evaluación
 
-Comparación local exacta: run_tests.same compara textos COMPLETOS tras rstrip(). Solo ignora blanco al final de toda la salida; espacios iniciales/interiores, signo más, ceros iniciales, notación decimal y respuestas extra importan. Sin tolerancia flotante.
+La comprobación local usa texto exacto: normaliza CRLF y CR a LF, aplica rstrip() a cada salida completa y compara el resto. Importan blancos iniciales/internos, signo positivo, ceros iniciales, notación decimal y respuestas extra. No hay tolerancia numérica.
 
 ## Ejemplos
 
@@ -51,9 +49,9 @@ Sea I bytes de entrada. Todos realizan O(I+n) trabajo, O(n) con decimales de anc
 
 ## Soluciones optimizadas
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Misma fórmula en todos; cambia análisis/almacenamiento. Pares Accepted anteriores a este reenvío de comentarios: C++0.015 s/104 KB frente a base 0.078 s/140 KB; Python 0.093 s/916 KB frente a 0.093 s/7368 KB; Rust 0.031 s/216 KB frente a 0.046 s/2140 KB; Java 0.125 s/388 KB (#11302204) frente a 0.156 s/488 KB (#11303535); Go 0.046 s/996 KB (#11328908) frente a 0.062 s/2776 KB (#11294777). Son mediciones separadas, no garantía repetible. Versiones sencillas y comentarios sustanciales conservados.
+Todas las versiones suman y elevan al cuadrado. Las alternativas especializan análisis y salida o evitan guardar la entrada completa; cambian constantes y almacenamiento, no el algoritmo matemático. Se conservan bases legibles y comentarios útiles.
 
-[Criterios compartidos](../../RATING_CRITERIA.md): top 10 O top 15% ordinario, empates comparten puesto y porcentaje arriba;1–10 rivales EXACTOS SUSTITUYEN puestos por referencia 1/2/3,15% y mínimo un tic. Nuestra memoria<1024 KB exime memoria, si no ambas. Excluir autor propio y externos bajo 0.015 s ANTES de cohorte; elevar solo propios menores. Sin primer puesto/mejora 30%/corteID-fecha separados. Todas rápidas<1024 KB pasan por TIEMPO:C++1/226,Java 1/140,Python 2/139. Go 4 EXACTOS,TERCERO#9163554 a 0.078 s/2368 KB da tope 0.093 s; Rust 1 EXACTO#11187852 a 0.031 s/2484 KB da 0.046 s. Python base pasa ambas 2/139; Rust base 0.046 s/2140 KB pasa 0.046 s y 2856.60 KB. Go base pasa tiempo pero 2776 KB excede 2723.20 KB; bases C++100/226 y Java 25/140 fallan tiempo y quedan didácticas. No requiere aprobación cualitativa.
+Se aplican los [criterios comunes](../../RATING_CRITERIA.md), con referencia para grupos pequeños del compilador exacto y exención de memoria estrictamente bajo1024 KB. Cumplen las cinco alternativas y también las bases Python y Rust; las otras bases separadas siguen didácticas. Go y Rust usan grupos exactos pequeños. El resumen usa auditorías guardadas, no rangos vivos ni metas especiales por lenguaje.
 
 ## Notas por lenguaje
 

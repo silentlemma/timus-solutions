@@ -6,8 +6,6 @@ Original problem by Anna Khanova, from the University Academic Olympiad in Infor
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `2111_math_optimized.java` — #11335735, 0.109 s / 368 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 There is exactly one road from the capital to each of n cities, of length dᵢ kilometres; there are NO other roads. City i needs exactly dᵢ tons. The truck loads all cargo ONCE in the capital, then may visit cities in any order and leave some cargo on each visit, travelling only along roads. Carrying m tons over l kilometres costs m·l. Find the minimum total tax for completing every delivery. Limits:1 second,256 MB.
@@ -22,7 +20,7 @@ Print the minimum total tax as one integer on a single line.
 
 ## Checking
 
-Local judging is exact: run_tests.same compares the COMPLETE actual and expected strings after rstrip(). Only whole-output trailing whitespace is ignored; leading/internal whitespace, a plus sign, leading zeroes, decimal notation and extra answers remain significant. There is no floating-point tolerance.
+Local judging uses exact text: the runner normalizes CRLF and CR to LF, applies rstrip() to each whole output and compares the remaining strings. Leading/internal whitespace, a plus sign, leading zeroes, decimal notation and extra answers remain significant. There is no floating-point tolerance.
 
 ## Examples
 
@@ -51,9 +49,9 @@ Let I be input bytes. All programs perform O(I+n) work, or O(n) for ordinary bou
 
 ## Optimized solutions
 
-**Historical measurements before the comment-only resubmission.** All versions use the SAME formula; the optimized ones change parsing and storage. The paired measurements before this comment-only resubmission were: C++0.015 s/104 KB versus simple 0.078 s/140 KB; Python 0.093 s/916 KB versus 0.093 s/7368 KB; Rust 0.031 s/216 KB versus 0.046 s/2140 KB; Java 0.125 s/388 KB (#11302204) versus 0.156 s/488 KB (#11303535); Go 0.046 s/996 KB (#11328908) versus 0.062 s/2776 KB (#11294777). These are separate observed judge runs, not a promise of repeatable speedup. Meaningful simple versions and substantive comments remain unchanged.
+All versions use the same sum-and-square formula. The alternatives specialize parsing and output or avoid retaining the complete input. These changes concern constant overhead and storage, not a different mathematical algorithm. Readable versions and meaningful comments remain.
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply: ordinary top 10 OR top 15%, tied ranks and upward-rounded percentages; exact-compiler 1–10 foreign rivals REPLACE ranks with reference 1/2/3,15% slack and at least one timer tick. Our memory<1024 KB waives memory; otherwise both metrics apply. Exclude our author and foreign times below 0.015 s before choosing a cohort; floor only our faster times. No separate first-place/30%-improvement/ID-date cutoff. All optimized versions here use<1024 KB and pass on TIME: C++1/226,Java 1/140,Python 2/139; Go has 4 EXACT rivals, THIRD#9163554 at 0.078 s/2368 KB gives time cap 0.093 s; Rust has 1 EXACT rival#11187852 at 0.031 s/2484 KB, time cap 0.046 s. Simple Python passes both 2/139; simple Rust 0.046 s/2140 KB passes time cap 0.046 s and memory cap 2856.60 KB. Simple Go passes time but 2776 KB exceeds 2723.20 KB; simple C++100/226 and Java 25/140 fail time and remain teaching versions. No qualitative ledger approval is needed.
+The [shared criteria](../../RATING_CRITERIA.md) apply, including the exact-compiler small-cohort reference rule and memory waiver strictly below 1024 KB. All five alternatives qualify; basic Python and Rust also qualify, while the other separate bases remain teaching implementations. Go and Rust use sparse exact-compiler comparisons. This summary uses saved audit snapshots, not live ranks or a separate language-specific target.
 
 ## Language notes
 
