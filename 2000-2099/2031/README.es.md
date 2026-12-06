@@ -80,31 +80,21 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`2031_bruteforce_optimized.py`. Mantiene recorrido de objetivos 1..99 y mapa de dígitos invertidos del enunciado. Tras la primera racha de n objetivos válidos emite etiquetas en orden inverso; si no existe, conserva Glupenky Pierre exacto. No cambia la búsqueda; en Python solo cambia entrada/ejecución y conserva la sencilla. O(99+n) tiempo, salida acotada por el dominio de dos dígitos. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
+versión optimizada en Python. Mantiene recorrido de objetivos 1..99 y mapa de dígitos invertidos del enunciado. Tras la primera racha de n objetivos válidos emite etiquetas en orden inverso; si no existe, conserva Glupenky Pierre exacto. No cambia la búsqueda; en Python solo cambia entrada/ejecución y conserva la sencilla. O(99+n) tiempo, salida acotada por el dominio de dos dígitos. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
 
-Frente a `2031_bruteforce.py`: tiempo 0.078 s → 0.14 s; memoria 420 KB → 232 KB.
+versión optimizada en Rust. Conserva recorrido 1..99 y mapa exacto de dígitos invertidos. Emite cada etiqueta de dos bytes por runtime C sin construir String, y lee el entero sin retener texto. Mantiene inversión de objetivos, ceros iniciales y mensaje de fallo exacto. O(99+n) tiempo y O(1) espacio auxiliar; conserva solver sencillo con String.
 
-`2031_bruteforce_optimized.rs`. Conserva recorrido 1..99 y mapa exacto de dígitos invertidos. Emite cada etiqueta de dos bytes por runtime C sin construir String, y lee el entero sin retener texto. Mantiene inversión de objetivos, ceros iniciales y mensaje de fallo exacto. O(99+n) tiempo y O(1) espacio auxiliar; conserva solver sencillo con String.
-
-Frente a `2031_bruteforce.rs`: tiempo 0.015 s → 0.015 s; memoria 204 KB → 56 KB.
-
-La solución optimizada en C++ lee `n` con `getchar` e imprime las cifras
-una a una con `putchar`, sin `iostream` y sin construir una cadena:
-88 KB en lugar de 368 KB, con el mismo tiempo.
-
-### Nuevas versiones aceptadas
+La alternativa C++ lee n con getchar y emite dígitos con putchar en vez de iostream y construir cadena. Conserva búsqueda de tramos legibles y mapa de giro.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`2031_bruteforce_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
-
-Accepted #11328623 (Go 1.14 x64): **0.015 s / 944 KB**. Comparación archivada: `2031_bruteforce.go` (Go 1.14 x64) — 0.031 s / 1152 KB (#11303665).
+versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
 ## Notas por lenguaje
 
 Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
 
-El PyPy distinto #11325493 (0.140 s / 232 KB) tiene tiempo guardado 44/46 y memoria 3/46. La memoria bajo 1024 KB queda exenta, pero el tiempo incumple diez primeros y el límite del 15% superior, 7, por lo que conserva el único marcador. La base CPython #11303666 (0.078 s / 420 KB), tiempo 2/46, ya cubre Python sin copia. Son mediciones de intérpretes distintos, no una comparación controlada de velocidad. Ambos Rust tienen tiempo 1/4 con recurso explícito a todas las versiones del lenguaje: no hay rivales actuales, pero quedan tres elegibles en Rust 1.25 y 1.9 tras excluir resultados antiguos inferiores a 0.015 s. Sus memorias de 204 y 56 KB quedan exentas; cumplen por tiempo, no por otra regla de mejora. Go tiene dos rivales de versión exacta: se elige el segundo #10787695 (0.015 s / 1152 KB), con límite temporal obligatorio de 0.031 s y memoria de 1324.80 KB para la base de 1152 KB. Go optimizado de 944 KB solo compara tiempo. Java base, tiempo 15/258, cumple el límite del 15% superior, 39, con memoria exenta. Se conservan todas las versiones sencillas significativas y las optimizadas distintas.
+CPython básico ya cumple y cubre Python. PyPy distinto sigue Accepted con asterisco por tiempo; menor memoria no lo exime. Ambos Rust cumplen rango ordinario mediante respaldo explícito de versiones antiguas de su familia, no regla exacta pequeña. Go usa referencia de dos rivales exactos, ambas métricas para base y solo tiempo para compacto bajo exención. Java básico también cumple. Se conservan bases legibles y alternativas distintas.
 
 ## Soluciones
 

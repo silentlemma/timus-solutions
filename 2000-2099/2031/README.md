@@ -80,31 +80,21 @@ Pitfalls:
 
 ## Optimized solutions
 
-`2031_bruteforce_optimized.py`. Keep the fixed scan of targets 1..99 and the statement’s upside-down digit map. After the first run of n valid targets, emit transformed labels in reverse target order; otherwise retain the exact Glupenky Pierre message. The search algorithm is unchanged. Only input/execution overhead changes in Python; the simple solver remains. Time O(99+n), with output bounded by the fixed two-digit domain. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
+optimized Python implementation. Keep the fixed scan of targets 1..99 and the statement’s upside-down digit map. After the first run of n valid targets, emit transformed labels in reverse target order; otherwise retain the exact Glupenky Pierre message. The search algorithm is unchanged. Only input/execution overhead changes in Python; the simple solver remains. Time O(99+n), with output bounded by the fixed two-digit domain. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
 
-Compared with `2031_bruteforce.py`: time 0.078 s → 0.14 s; memory 420 KB → 232 KB.
+optimized Rust implementation. Retain the 1..99 run scan and exact upside-down digit map. Write each two-byte label directly through the C runtime instead of building an answer String; stream the one input integer without retaining input text. Preserve target reversal, leading zero labels and the exact failure message. Time O(99+n), auxiliary space O(1); the original simple String-based solver is retained.
 
-`2031_bruteforce_optimized.rs`. Retain the 1..99 run scan and exact upside-down digit map. Write each two-byte label directly through the C runtime instead of building an answer String; stream the one input integer without retaining input text. Preserve target reversal, leading zero labels and the exact failure message. Time O(99+n), auxiliary space O(1); the original simple String-based solver is retained.
-
-Compared with `2031_bruteforce.rs`: time 0.015 s → 0.015 s; memory 204 KB → 56 KB.
-
-The optimized C++ solution reads `n` with `getchar` and prints the
-digits one by one with `putchar` instead of using `iostream` and
-building a string: 88 KB instead of 368 KB, with the same time.
-
-### Accepted source update
+The C++ alternative reads n with getchar and emits digits individually with putchar instead of using iostream and constructing an output string. The readable-run search and rotation map are unchanged.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`2031_bruteforce_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
-
-Accepted #11328623 (Go 1.14 x64): **0.015 s / 944 KB**. Archived comparison: `2031_bruteforce.go` (Go 1.14 x64) — 0.031 s / 1152 KB (#11303665).
+optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
 ## Language notes
 
 The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule.
 
-The distinct PyPy #11325493 (0.140 s / 232 KB) has saved time rank 44/46 and memory rank 3/46. Memory is waived below 1024 KB, but time misses both top ten and top-15% limit 7, so its sole marker remains. CPython base #11303666 (0.078 s / 420 KB), time 2/46, already covers Python without a duplicate. These measurements use different interpreters and are not a controlled speed comparison. Both Rust files have time rank 1/4 under explicit same-language fallback: there are no current-version rivals, but three eligible rivals remain on Rust 1.25 and 1.9 after excluding older sub-0.015 s results. Their memories 204 and 56 KB are waived; both qualify by time, rather than by a separate improvement rule. Go has two exact-version rivals: choose the second #10787695 (0.015 s / 1152 KB), giving mandatory time cap 0.031 s and, for the 1152 KB base, memory cap 1324.80 KB. The 944 KB optimized Go compares time only. Java base time 15/258 satisfies the top-15% limit 39 with memory waived. All meaningful simple and distinct optimized files remain.
+Basic CPython already qualifies and covers Python. The distinct PyPy alternative remains Accepted but starred because it misses the time target; lower memory does not waive time. Both Rust files qualify by ordinary numerical ranking under an explicit older-version same-family fallback, not an exact-version sparse rule. Go uses its two-rival exact-version reference, comparing both metrics for the base and only time for the compact version below the memory-waiver threshold. Java basic also qualifies. All readable and distinct compact files remain.
 
 ## Solutions
 
