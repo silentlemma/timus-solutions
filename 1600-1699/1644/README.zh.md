@@ -1,4 +1,4 @@
-# 1644. 一大堆核桃
+# 1644. 有保证的最小单调阈值
 
 [Timus 1644](https://acm.timus.ru/problem.aspx?space=1&num=1644) · 难度 100 · implementation
 
@@ -76,13 +76,13 @@ Inconsistent
 
 ## 优化解法
 
-Java [1644_implementation_optimized.java](1644_implementation_optimized.java)保留hungry最大值和satisfied最小值，初始2、10。固定数组为输入256、输出128、数字20字节；按首字母区分两个合法单词并跳过其余字节。hungry≥full后矛盾无法修复，可不读余下输入而立即作答。#11327467为0.109秒/412KB；2026年11月20日样本为时间17/121、内存3/121。当前规则下达标，无星号。更早#11303630为0.125秒/400KB，属独立历史对；教学Java仍为0.125秒/1708KB。
+Java 保存饥饿量的最大值和饱腹量的最小值，初值为 2 和 10。使用固定输入、输出和数字数组，按有效判断的首字母识别并消耗其余字节。一旦 hungry≥full，矛盾不会消失，可以立即回答。
 
-Python [1644_implementation_optimized.py](1644_implementation_optimized.py)用迭代器处理恰好n对数量/字节标签，不建立两个跨步切片。分词输入仍保留，I字节时空间O(I)，两个数值极值仅O(1)。os._exit(0)前刷新stdout。当前精确CPython3.12 #11327032为0.078秒/736KB，比教学0.109秒/444KB显示时间少、内存多；二者均低于1024KB，只比时间。本版达标，无星号。2026年11月20日历史名次为时间3/53、内存50/53。较早记录PyPy3.10 #11325477为0.156秒/212KB，是另一历史运行，不是所选CPython测量；不可把该内存与CPython时间组合。旧0.109→0.156秒、444→212KB比较只针对那次PyPy。
+Python 用迭代器读取恰好 n 对数量和判断字节，不创建两个步长切片。仍保留拆分输入：I 个输入字节需 O(I) 存储，极值自身需 O(1)。在 os._exit(0) 前刷新 stdout。保留基础版本。
 
-C++ [1644_implementation_optimized.cpp](1644_implementation_optimized.cpp)用scanf、十字节char数组和`%9s`；satisfied九字符加终止符恰好可容纳。首字母区分两个合法词。0.015秒/128KB与教学0.015秒/388KB比较，没有测得时间减少。
+C++ C++ 优化版用scanf、十字节char数组和`%9s`；satisfied九字符加终止符恰好可容纳。首字母区分两个合法词。
 
-Rust [1644_implementation_optimized.rs](1644_implementation_optimized.rs)通过C getchar读取，以首字节区分标签、跳过其余而不建String；用C putchar及20字节数字数组写出。只保留两个界，数值时间O(n)、显式状态O(1)另加C缓冲。#11324867为0.031秒/64KB，教学#11288490为0.015秒/220KB，保留其较慢显示时间。
+Rust 通过 C getchar 读取，按有效判断的首字节识别并消耗其余字节，不创建词元 String。用 C putchar 和固定数字数组输出答案。数值工作 O(n)，显式状态 O(1) 加 C 库缓冲区；保留基础版本。
 
 ## 各语言说明
 
@@ -107,6 +107,6 @@ Rust [1644_implementation_optimized.rs](1644_implementation_optimized.rs)通过C
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1644_implementation_optimized.cpp](1644_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 128 KB | 11303768 |
-| [1644_implementation_optimized.java](1644_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.109 s | 412 KB | 11327467 |
+| [1644_implementation_optimized.java](1644_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.109 s | 368 KB | 11336009 |
 | [1644_implementation_optimized.rs](1644_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 64 KB | 11324867 |
 | [1644_implementation_optimized.py](1644_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) time; O(I) space | AC | 0.078 s | 736 KB | 11327032 |

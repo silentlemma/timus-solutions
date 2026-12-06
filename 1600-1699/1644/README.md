@@ -1,4 +1,4 @@
-# 1644. A Whole Lot of Walnuts
+# 1644. The smallest guaranteed monotone threshold
 
 [Timus 1644](https://acm.timus.ru/problem.aspx?space=1&num=1644) · difficulty 100 · implementation
 
@@ -81,13 +81,13 @@ Equivalently, consider every threshold from 3 to 10 compatible with the records:
 
 ## Optimized solutions
 
-Java [1644_implementation_optimized.java](1644_implementation_optimized.java) keeps the maximum hungry amount and minimum satisfied amount, initialized to 2 and 10. It reads through fixed 256-byte input, 128-byte output and 20-byte digit arrays, recognizes the two valid words by their first letter and consumes the remaining bytes. Contradiction is permanent once hungry≥full, allowing an immediate answer without reading the rest. #11327467 is 0.109 s / 412 KB; the saved 20 November 2026 cohort recorded time 17/121 and memory 3/121. The version qualifies under the current shared policy and has no asterisk. Earlier #11303630 was 0.125 s / 400 KB, a separate historical pair. The teaching Java pair remains 0.125 s / 1708 KB.
+Java keeps the maximum hungry amount and minimum satisfied amount, initialized to 2 and 10. It uses fixed input, output and digit arrays, recognizes valid verdicts by their first letter, and consumes the remaining bytes. Once hungry≥full, the contradiction is permanent and it can answer immediately.
 
-Python [1644_implementation_optimized.py](1644_implementation_optimized.py) consumes exactly n amount/verdict byte pairs through an iterator instead of creating two strided list slices. The split input is still retained, O(I) storage for I raw input bytes; the two numerical extrema alone are O(1). It flushes stdout before os._exit(0). Its current exact-source CPython 3.12 #11327032 is 0.078 s / 736 KB: faster displayed time but more memory than the teaching CPython 0.109 s / 444 KB. Both are below 1024 KB, so current comparison uses time only. This version qualifies and has no asterisk. Saved 20 November 2026 ranks 3/53 time and 50/53 memory describe that old snapshot. The earlier documented PyPy 3.10 #11325477, 0.156 s / 212 KB, is a distinct historical run, not the selected CPython measurement; do not combine its memory with CPython time. The older comparison 0.109→0.156 s and 444→212 KB concerns that PyPy run only.
+Python consumes exactly n amount/verdict byte pairs through an iterator instead of creating two strided slices. The split input is still retained: O(I) storage for I input bytes; the extrema themselves use O(1). It flushes stdout before os._exit(0). The readable source remains.
 
-C++ [1644_implementation_optimized.cpp](1644_implementation_optimized.cpp) uses scanf with a ten-byte char array and `%9s`; satisfied has nine characters, so it fits with its terminator. The first letter distinguishes the two valid words. Its paired 0.015 s / 128 KB compares with the teaching 0.015 s / 388 KB, with no measured time reduction.
+C++ optimized C++ implementation uses scanf with a ten-byte char array and `%9s`; satisfied has nine characters, so it fits with its terminator. The first letter distinguishes the two valid words.
 
-Rust [1644_implementation_optimized.rs](1644_implementation_optimized.rs) reads via C getchar, distinguishes the verdict by its first byte, consumes the rest without a token String, and writes through C putchar using a 20-byte digit array. It keeps only the two bounds and uses O(n) numerical work with O(1) explicit state plus C library buffers. #11324867 is 0.031 s / 64 KB, compared with the teaching #11288490 at 0.015 s / 220 KB; the slower displayed time is preserved honestly.
+Rust reads with C getchar, distinguishes each valid verdict by its first byte, and consumes the rest without a token String. C putchar and a fixed digit array produce the answer. Numerical work is O(n), explicit state O(1) plus C library buffers; the readable source remains.
 
 ## Language notes
 
@@ -112,6 +112,6 @@ The current cached audit finds qualifying C++, Go and Rust bases and all four op
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1644_implementation_optimized.cpp](1644_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 128 KB | 11303768 |
-| [1644_implementation_optimized.java](1644_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.109 s | 412 KB | 11327467 |
+| [1644_implementation_optimized.java](1644_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.109 s | 368 KB | 11336009 |
 | [1644_implementation_optimized.rs](1644_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 64 KB | 11324867 |
 | [1644_implementation_optimized.py](1644_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) time; O(I) space | AC | 0.078 s | 736 KB | 11327032 |

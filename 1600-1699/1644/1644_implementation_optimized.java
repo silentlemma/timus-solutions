@@ -72,6 +72,7 @@ public class Main {
                 hungry = Math.max(hungry, count);
             else
                 full = Math.min(full, count);
+            // Hungry can only rise and full can only fall; no later record can repair this.
             if (hungry >= full) {
                 text("Inconsistent\n");
                 finish();
