@@ -6,10 +6,6 @@ Original problem by Vladimir Yakovlev, from the Thirteenth Team Programming Cham
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1493_math_parsing.go` — #11335460, 0.015 s / 792 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 A ticket has a six-digit number, leading zeros included; it is lucky if
@@ -89,30 +85,19 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized solutions (Java, Rust) check the same two neighbours
-without the range check: the ticket is neither 000000 nor 999999, so
-both neighbours are tickets. Rust writes the answer as a byte string
-with `write_all`: 0.031 s instead of 0.062 s, with the same memory.
+The optimized Java and Rust solutions check the same two neighbours without redundant range guards: the valid input is neither 000000 nor 999999, so both neighbours are tickets. Rust writes the selected answer as literal bytes with `write_all`.
 
-The optimized Java solution parses the six digits byte by byte from
-`System.in` instead of using `Scanner`: 0.078 s instead of 0.140 s and
-308 KB instead of 1596 KB.
+The optimized Java solution parses the six digits byte by byte from `System.in` instead of using `Scanner`.
 
-Calculate the digit sums by division and remainders, without constructing decimal strings for the neighbours. Accepted submission 11302025 took 0.078 s and used 372 KB. The simple version took 0.062 s and used 376 KB. The recorded runtime is higher than for the simple version.
-
-### Accepted source update
+The optimized Python version calculates digit sums by division and remainders, without constructing decimal strings for the neighbouring tickets.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1493_math_parsing.go` computes both half sums once and updates neighbouring sums with exact carry/borrow counts and endpoint guards. A bounded refill buffer parses the decimal integer directly. Output is the selected `Yes`/`No` byte slice, with a loop advancing over any partial writes; there is no general numeric-output formatter or reusable answer buffer. This changes constant factors of the same fixed-width ticket test.
-
-Accepted #11329147 (Go 1.14 x64): **0.015 s / 792 KB**. Archived comparison: `1493_implementation.go` (Go 1.14 x64) — 0.031 s / 1064 KB (#11287207).
+optimized Go implementation computes both half sums once and updates neighbouring sums with exact carry/borrow counts and endpoint guards. A bounded refill buffer parses the decimal integer directly. Output is the selected `Yes`/`No` byte slice, with a loop advancing over any partial writes; there is no general numeric-output formatter or reusable answer buffer. This changes constant factors of the same fixed-width ticket test.
 
 ## Language notes
 
 The simple Python implementation uses six-character strings; the arithmetic variants avoid those temporary strings. Java replaces Scanner with byte input; optimized Rust omits redundant range guards and writes literal bytes. These implementation details do not change the O(1) fixed-width algorithm. Preserve the paired timings below, including the optimized Python run that is slower than its simple counterpart.
-
-Pending exact-source revalidation: `1493_math_parsing.go` has a corrected output comment and a named constant for the existing three-digit half width. Numeric values and algorithm branches are unchanged. Accepted #11329147 and its table metrics belong to the preceding source bytes; this revision requires a fresh Accepted.
 
 ## Solutions
 

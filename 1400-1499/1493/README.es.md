@@ -6,10 +6,6 @@ Problema original de Vladimir Yakovlev, del Decimotercer Campeonato por Equipos 
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1493_math_parsing.go` — #11335460, 0.015 s / 792 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
-
 ## Tarea
 
 Un billete tiene un número de seis cifras, contando los ceros iniciales;
@@ -91,31 +87,19 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Las soluciones optimizadas (Java, Rust) comprueban los mismos dos
-vecinos sin comprobar el rango: el billete no es 000000 ni 999999, así
-que los dos vecinos son billetes. Rust escribe la respuesta como una
-cadena de bytes con `write_all`: 0.031 s en lugar de 0.062 s, con la
-misma memoria.
+Java y Rust optimizados comprueban los mismos dos vecinos sin límites redundantes: la entrada válida no es 000000 ni 999999, por lo que ambos vecinos son billetes. Rust escribe la respuesta elegida como bytes literales con `write_all`.
 
-La solución optimizada en Java analiza las seis cifras byte a byte desde
-`System.in` en lugar de usar `Scanner`: 0.078 s en lugar de 0.140 s y
-308 KB en lugar de 1596 KB.
+La solución optimizada en Java analiza las seis cifras byte a byte desde `System.in` en lugar de `Scanner`.
 
-Calcular las sumas de dígitos mediante divisiones y restos, sin construir cadenas decimales de los números vecinos. El envío aceptado 11302025 tardó 0.078 s y usó 372 KB. La versión sencilla tardó 0.062 s y usó 376 KB. El tiempo registrado es mayor que el de la versión sencilla.
-
-### Nuevas versiones aceptadas
+La versión optimizada en Python calcula las sumas de dígitos mediante divisiones y restos, sin construir cadenas decimales para los billetes vecinos.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1493_math_parsing.go` calcula una vez las sumas de ambas mitades y actualiza los vecinos con acarreos, préstamos y límites exactos. Analiza el entero decimal directamente con un búfer acotado que se rellena. La salida es el segmento de bytes elegido `Yes`/`No`; el bucle avanza tras escrituras parciales. No hay formateador numérico general ni búfer de respuesta reutilizado. Solo cambian factores constantes de la misma prueba de billetes de anchura fija.
-
-Accepted #11329147 (Go 1.14 x64): **0.015 s / 792 KB**. Comparación archivada: `1493_implementation.go` (Go 1.14 x64) — 0.031 s / 1064 KB (#11287207).
+versión optimizada en Go calcula una vez las sumas de ambas mitades y actualiza los vecinos con acarreos, préstamos y límites exactos. Analiza el entero decimal directamente con un búfer acotado que se rellena. La salida es el segmento de bytes elegido `Yes`/`No`; el bucle avanza tras escrituras parciales. No hay formateador numérico general ni búfer de respuesta reutilizado. Solo cambian factores constantes de la misma prueba de billetes de anchura fija.
 
 ## Notas por lenguaje
 
 Python sencillo usa cadenas de seis caracteres; las variantes aritméticas evitan esas cadenas temporales. Java sustituye Scanner por entrada de bytes; Rust optimizado omite límites redundantes y escribe bytes literales. Estos detalles no cambian el algoritmo O(1) de anchura fija. Se conservan las mediciones emparejadas, incluida la ejecución Python optimizada más lenta que la sencilla.
-
-Pendiente de validar el código exacto: `1493_math_parsing.go` corrige el comentario de salida y da nombre al ancho existente de tres cifras de cada mitad. Valores y ramas del algoritmo no cambian. Accepted #11329147 y la tabla corresponden a los bytes anteriores; esta revisión requiere Accepted nuevo.
 
 ## Soluciones
 
