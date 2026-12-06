@@ -8,6 +8,7 @@ ways = [1]
 for length in range(1, DIGITS + 1):
     following = []
     window = 0
+    # For sum s, the window contains previous totals max(0,s-9)..s.
     for total in range(min(target, length * (BASE - 1)) + 1):
         if total < len(ways):
             window += ways[total]

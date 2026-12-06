@@ -15,6 +15,7 @@ def count(target):
     answer, choose_digits = 0, 1
     for excluded in range(reduced // BASE + 1):
         residual = reduced - BASE * excluded
+        # Pair (r+i)*(r+9-i) in the eight factors of C(r+8,8), then divide by 8!.
         paired = residual * (residual + DIGITS)
         ways = (
             (paired + OUTER_PAIR)
@@ -29,5 +30,6 @@ def count(target):
 
 
 result = count(int(open(0, "rb", buffering=0).read()))
+# Write the complete answer directly before skipping interpreter teardown.
 write(1, str(result).encode() + b"\n")
 _exit(0)

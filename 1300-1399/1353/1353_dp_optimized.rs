@@ -73,6 +73,7 @@ pub extern "C" fn main() -> i32 {
     for length in 1..=DIGITS {
         let mut next = [0u32; SUMS];
         let mut window = 0;
+        // For sum s, the window contains previous totals max(0,s-9)..s.
         for sum in 0..=length * (RADIX - 1) {
             window += ways[sum];
             if sum >= RADIX {

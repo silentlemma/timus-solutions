@@ -1,4 +1,4 @@
-# 1353. Milliard Vasya's Function
+# 1353. Counting bounded integers by digit sum
 
 [Timus 1353](https://acm.timus.ru/problem.aspx?space=1&num=1353) · difficulty 103 · dp
 
@@ -32,13 +32,13 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-1
+4
 ```
 
 Output:
 
 ```
-10
+495
 ```
 
 ## Solution
@@ -55,7 +55,7 @@ Simple DP retains two rows, O(M) auxiliary space for M=81, a bounded constant fo
 
 Pitfalls:
 
-- 10⁹ is in the range: S = 1 gives 10, not 9 (test 01);
+- 10⁹ is in the range: S = 1 gives 10, not 9 (test endpoint_one);
 - from S = 10 on, a single digit can no longer carry the whole sum, so
   plain stars and bars overcounts (test 07);
 - the counts are symmetric, ways[s] = ways[81 − s], and the largest is
@@ -66,29 +66,17 @@ digit sums of every number up to 10⁶.
 
 ## Optimized solutions
 
-`1353_combinatorics.py`. Replace digit-sum DP with inclusion-exclusion on nine decimal digits. Complement digits to reduce S to min(S,81−S). For each excluded digit set, C(r+8,8) equals (a+8)(a+14)(a+18)(a+20)/8!, with a=r(r+9); update C(9,j) exactly. Add the separate number 10^9 only when S=1. For this fixed nine-digit problem there are at most five terms, using exact integers and no answer table. Different algorithm is named combinatorics; both DP versions remain.
+Python replaces digit-sum DP with inclusion–exclusion on nine digits. Set T=min(S,81−S). For j over-limit positions subtract ten from each, leaving r=T−10j. Their signed contribution is (−1)^j C(9,j) C(r+8,8), summed for 0≤j≤floor(T/10). Evaluate C(r+8,8) as (a+8)(a+14)(a+18)(a+20)/8!, where a=r(r+9), and update C(9,j) exactly. There are at most five terms. Add the separate number 10^9 only for S=1. Exact integers compute everything at runtime; both readable DP versions remain.
 
-Exact-source Python 3.12 x64 Accepted #11327779: 0.078 s / 748 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 1/97; 57/97. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. This combinatorics source qualifies by time; the separate PyPy DP star marks its unmet time target. The preserved previous variant has its own paired receipt #11325475 (PyPy 3.10 x64): 0.125 s / 228 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+optimized Java implementation. Retain the nine-digit DP and the extra number 10^9 when S=1. Replace ten digit transitions per sum by a sliding sum of ten previous states, reusing two long arrays of S+1 cells. The one input integer is parsed through a 1024-byte buffer instead of Scanner. Time O(9S), auxiliary space O(S); the basic ten-transition DP remains unchanged. Java qualifies by verified time rank 4/94; memory is excluded at 476 KB.
 
-- `1353_combinatorics.py`: 0.078 s / 748 KB; retained teaching base `1353_dp.py` (Python 3.12 x64): 0.093 s / 496 KB.
+optimized Python implementation. Keep digit DP, but calculate each next row with a sliding sum rather than ten additions per state. Only sums up to min(S,9k) are stored after k digits, using two rows; time O(9S), auxiliary space O(S). The input has one bounded integer. Flush the complete answer before os._exit(0), which skips interpreter teardown; this alone is not an algorithmic speed guarantee.
 
-`1353_dp_optimized.java`. Retain the nine-digit DP and the extra number 10^9 when S=1. Replace ten digit transitions per sum by a sliding sum of ten previous states, reusing two long arrays of S+1 cells. The one input integer is parsed through a 1024-byte buffer instead of Scanner. Time O(9S), auxiliary space O(S); the basic ten-transition DP remains unchanged. Java qualifies by verified time rank 4/94; memory is excluded at 476 KB.
-
-Compared with `1353_dp.java`: time 0.125 s → 0.093 s; memory 1 576 KB → 476 KB.
-
-`1353_dp_optimized.py`. Keep digit DP, but calculate each next row with a sliding sum rather than ten additions per state. Only sums up to min(S,9k) are stored after k digits, using two rows; time O(9S), auxiliary space O(S). The input has one bounded integer. Flush the complete answer before os._exit(0), which skips interpreter teardown; this alone is not an algorithmic speed guarantee. The judge used PyPy 3.10, while the retained simple source was rechecked on CPython 3.12: the displayed measurements belong to those compiler/runtime pairs. Memory improves from 496 KB to 228 KB, while time increases from 0.093 s to 0.125 s. Keep the simple source and mark the unmet rating target.
-
-Compared with `1353_dp.py`: time 0.093 s → 0.125 s; memory 496 KB → 228 KB.
-
-`1353_dp_optimized.rs`. Retain the same digit DP, replacing ten digit transitions by a sliding sum of ten previous states. Two fixed arrays of 82 u32 cells cover all sums through 81; only reachable sums are visited after each digit. For D=9 digits and M=9D, time is O(DM) and auxiliary space O(M), both bounded constants for this task. Counts never exceed the 10^9 possible digit strings and fit u32. C-runtime byte input/output avoids the standard Rust text and formatting allocations. Keep the extra 10^9 for S=1 and retain the simple source. The measured gain is memory; do not infer a speedup from a different historical run.
-
-Compared with `1353_dp.rs`: time 0.062 s → 0.062 s; memory 216 KB → 60 KB.
+optimized Rust implementation. Retain the same digit DP, replacing ten digit transitions by a sliding sum of ten previous states. Two fixed arrays of 82 u32 cells cover all sums through 81; only reachable sums are visited after each digit. For D=9 digits and M=9D, time is O(DM) and auxiliary space O(M), both bounded constants for this task. Counts never exceed the 10^9 possible digit strings and fit u32. C-runtime byte input/output avoids the standard Rust text and formatting allocations. Keep the extra 10^9 for S=1 and retain the simple source. The measured gain is memory; do not infer a speedup from a different historical run.
 
 ## Language notes
 
 Use the shared [criteria](../../RATING_CRITERIA.md), without a separate first-place or 30% improvement admission rule. Only memory strictly below 1024 KB is excluded; exactly 1024 KB requires both metrics. Exclude rivals below 0.015 s; floor only our own time. Paired snapshot measurements remain historical evidence.
-
-Java optimized #11324972, 0.093 s / 476 KB, qualifies by time 4/94; the teaching base fails both metrics at ranks 53/94 and 46/94. Python combinatorics #11327779, 0.078 s / 748 KB, qualifies by time 1/97; base DP 28/97 and PyPy DP 71/97 miss the time cutoff 15. Keep the PyPy star. Rust has one eligible older-compiler same-language rival in the fallback; base and optimized time ranks 1/2 both pass, not an empty sample or improvement admission. Go has four exact-compiler rivals: the third reference gives limits 0.046 s / 1467.40 KB; 0.031 s / 1096 KB requires and passes both. C++ time 1/187 passes. Preserve meaningful simple versions and each receipt's paired metrics.
 
 ## Solutions
 
@@ -107,9 +95,9 @@ Java optimized #11324972, 0.093 s / 476 KB, qualifies by time 4/94; the teaching
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission ID |
 |----------|----------|----------|------------|---------|------|--------|----------|
 | [1353_dp_optimized.java](1353_dp_optimized.java) | Java 1.8 | dp | O(9S) time; O(S) space | AC | 0.093 s | 476 KB | 11324972 |
-| [1353_dp_optimized.py](1353_dp_optimized.py) \* | PyPy 3.10 x64 | dp | O(9S) time; O(S) space | AC | 0.125 s | 228 KB | 11325475 |
-| [1353_combinatorics.py](1353_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 748 KB | 11327779 |
-| [1353_dp_optimized.rs](1353_dp_optimized.rs) | Rust 1.75 x64 | dp | O(DM) time; O(M) space | AC | 0.062 s | 60 KB | 11325096 |
+| [1353_dp_optimized.py](1353_dp_optimized.py) \* | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
+| [1353_combinatorics.py](1353_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 780 KB | 11335997 |
+| [1353_dp_optimized.rs](1353_dp_optimized.rs) | Rust 1.75 x64 | dp | O(DM) time; O(M) space | AC | 0.046 s | 64 KB | 11336004 |
 
 
 \* Accepted; the rating target is not yet met. This version may be optimized further.
