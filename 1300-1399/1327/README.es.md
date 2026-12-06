@@ -6,8 +6,6 @@ Problema original de Den Raskovalov, del Décimo Campeonato por Equipos de Progr
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
-
 ## Tarea
 
 Un ordenador pierde un fusible cada día laborable impar: el día 1,
@@ -75,21 +73,13 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los dos números byte a byte desde
-`System.in` en lugar de usar `Scanner`: 0.078 s en lugar de 0.109 s y
-304 KB en lugar de 1624 KB.
+La solución optimizada en Java analiza los dos números byte a byte desde `System.in` en lugar de `Scanner`. La fórmula de conteos prefijos no cambia.
 
-`1327_math_optimized.py`. Conserva la diferencia de prefijos de días impares, (B+1)//2-A//2. Analiza ambos extremos acotados como tokens de bytes en vez de dos llamadas de entrada de texto. La aritmética ocupa O(1) tiempo y espacio auxiliar. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a `1327_math.py`: tiempo 0.062 s → 0.125 s; memoria 404 KB → 208 KB.
-
-### Nuevas versiones aceptadas
+La alternativa Python conserva la fórmula de prefijos de días impares, (B+1)//2-A//2. Convierte dos tokens de bytes de la entrada completa, vacía stdout y llama a `os._exit(0)`. La aritmética de extremos acotados es O(1); leer y dividir I bytes requiere O(I) tiempo y espacio. Omitir la finalización del intérprete no cambia el algoritmo ni garantiza ventajas portables. Se conserva la base legible.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1327_parsing_optimized.go`. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
-
-Accepted #11329104 (Go 1.14 x64): **0.015 s / 796 KB**. Comparación archivada: `1327_math.go` (Go 1.14 x64) — 0.031 s / 1060 KB (#11284982).
+versión optimizada en Go. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
 
 ## Notas por lenguaje
 
@@ -110,16 +100,9 @@ Rust uno, con límite efectivo de 0.031 s. Go sencillo, 1060 KB,
 también cumple su límite de 1108.60 KB; Go optimizado y Rust sólo
 comparan tiempo.
 
-`1327_math_optimized.py` se conserva en PyPy 3.10: puesto temporal
-90/102 y de memoria 1/102. Sus 208 KB activan sólo tiempo; 90 supera
-tanto diez como el corte top 15% de 16, por lo que conserva el asterisco.
-La base CPython 3.12 ya cumple con puesto temporal 1/102. Java
-optimizado cumple con puesto temporal 5/548 y 304 KB. Los registros
-Python `0.062 s / 404 KB` y `0.125 s / 208 KB` proceden de intérpretes
-distintos y Accepted de sus respectivos códigos exactos: no aíslan
-el efecto de os._exit ni prueban una aceleración portátil.
+La alternativa Python separada usa PyPy y conserva Accepted, pero no alcanza el objetivo temporal y mantiene el asterisco. La base CPython ya proporciona cobertura válida; Java optimizado también cumple. Estas observaciones entre intérpretes distintos no prueban una ventaja portable de omitir la finalización del intérprete.
 
-`1327_parsing_optimized.go` comparte `integerScratchBytes = 24` entre sus dos búferes decimales. Es una elección de nombres, no una exigencia del lint actual. Su Accepted del código actual es #11330988 (0.031 s / 784 KB). El anterior #11329104 corresponde a los bytes previos y es histórico; la versión actual ya no espera verificación. Se conservan algoritmos y comentarios sustantivos.
+Go optimizado usa el tamaño con nombre integerScratchBytes=24 para ambos búferes decimales temporales. Compartir la constante documenta su cota común de almacenamiento; ese nombre no es un requisito del linter estructural.
 
 ## Soluciones
 

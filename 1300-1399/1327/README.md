@@ -6,8 +6,6 @@ Original problem by Den Raskovalov, from the Tenth Team Programming Championship
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 A computer loses a fuse on every odd working day: on day 1, then on day
@@ -74,21 +72,13 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized Java solution parses the two numbers byte by byte from
-`System.in` instead of using `Scanner`: 0.078 s instead of 0.109 s and
-304 KB instead of 1624 KB.
+The optimized Java solution parses the two numbers byte by byte from `System.in` instead of using `Scanner`. The prefix-count formula is unchanged.
 
-`1327_math_optimized.py`. Keep the difference of odd-day prefix counts, (B+1)//2-A//2. Parse both bounded endpoints from byte tokens instead of two text input calls. The arithmetic uses O(1) time and auxiliary storage. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1327_math.py`: time 0.062 s → 0.125 s; memory 404 KB → 208 KB.
-
-### Accepted source update
+The Python alternative keeps the odd-day prefix formula, (B+1)//2-A//2. It converts two byte tokens from the complete input, flushes stdout and calls `os._exit(0)`. Arithmetic on the bounded endpoints is O(1); reading and splitting I input bytes takes O(I) time and storage. Skipping normal interpreter finalization does not change the algorithm and gives no portable speed or memory guarantee. The readable basic version remains.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1327_parsing_optimized.go`. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
-
-Accepted #11329104 (Go 1.14 x64): **0.015 s / 796 KB**. Archived comparison: `1327_math.go` (Go 1.14 x64) — 0.031 s / 1060 KB (#11284982).
+optimized Go implementation. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
 
 ## Language notes
 
@@ -107,16 +97,9 @@ has two rivals and Rust one, and their effective time limit is
 0.031 s. Go's simple 1060 KB version also passes its 1108.60 KB
 limit; optimized Go and Rust use time only.
 
-The retained `1327_math_optimized.py` is PyPy 3.10, with time rank
-90/102 and memory rank 1/102. Its 208 KB activates time-only checking:
-90 exceeds both ten and the top-15% cutoff 16, so its star remains.
-The simple CPython 3.12 version already passes at time rank 1/102.
-Optimized Java passes at time rank 5/548 with 304 KB. The Python
-comparison `0.062 s / 404 KB` versus `0.125 s / 208 KB` uses distinct
-interpreters and exact Accepted submissions; it does not isolate the
-effect of os._exit or establish a portable speed improvement.
+The separate Python alternative runs on PyPy and remains Accepted, but misses the current time target and retains its asterisk. The simple CPython implementation already provides qualifying coverage; optimized Java also qualifies. These interpreter-specific observations do not establish a portable benefit from skipping interpreter finalization.
 
-`1327_parsing_optimized.go` shares `integerScratchBytes = 24` between its two decimal scratch buffers. This is a naming choice, not a requirement of the current lint rules. Its current source-matched Accepted is #11330988 (0.031 s / 784 KB). Earlier #11329104 describes the preceding source and remains historical; the current bytes no longer await verification. Algorithms and substantive comments are retained.
+Optimized Go uses the named size integerScratchBytes=24 for both decimal scratch buffers. Sharing this constant documents the common storage bound; this naming choice is not a requirement of the structural linter.
 
 ## Solutions
 
