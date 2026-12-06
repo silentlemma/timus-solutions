@@ -8,24 +8,22 @@ Original problem from the Central Russia regional quarterfinal, Rybinsk, October
 
 ## Task
 
-Members of a parliament with distinct positive numbers take their seats
-as in a binary search tree: the first one is the chairman, and each next
-one goes left if their number is smaller than the current chairman's and
-right otherwise, until a free seat is found. In odd sessions members
-speak in the order left wing, right wing, chairman, applied recursively;
-in even sessions right wing, left wing, chairman. Given the odd-session
-order of `N ≤ 3000` members with numbers up to 65535, print the
-even-session order.
+A binary search tree has N distinct positive integer keys, with
+1<=N<=3000 and keys at most 65535. Its left-right-root postorder is given.
+Recover the traversal that recursively visits the right subtree, then
+the left subtree, and finally the root.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then the `N` numbers in odd-session order.
+The first line contains N. The following lines contain the N distinct
+keys in left-right-root postorder; several keys may share a line.
 
 ## Output
 
-The numbers in even-session order, one per line.
+Print the keys in right-left-root order. The sample and these programs
+put one key per line; the statement requires the order.
 
 ## Checking
 
@@ -62,70 +60,60 @@ Output:
 
 ## Solution
 
-The odd-session order is the post-order of the search tree: left wing,
-right wing, chairman. Read backwards, it names every chairman before all
-the members of their wings. So inserting the numbers into an empty binary
-search tree in that reversed order puts every member exactly where they
-sat: their chairman is already in place when they come. The even-session
-order is then a recursive walk: right wing, left wing, chairman.
+Reverse the given left-right-root postorder to obtain root-right-left
+preorder. Every ancestor then appears before its descendants. Insert keys
+in that order into an empty binary search tree: comparisons with already
+inserted ancestors direct each key to its original child position.
+Recursively visit the right child, the left child and the node itself to
+produce the requested order.
 
-Each insertion walks down from the root. On a chain of 3000 members that
-is up to 3000 steps, about 4.5 million in all: `O(N^2)`, still fast.
+A root-to-leaf insertion takes O(H) time. A chain has H=N, giving O(N^2)
+total insertion work, followed by O(N) traversal. Retained input values,
+three tree arrays and any output list/text use O(N) words under the
+five-digit key bound; recursive traversal uses O(H) frames. Whole-input
+Python/Rust additionally retain O(I) input bytes and Python split tokens.
+The total storage is O(N+I) for those readers and O(N) for the other bases.
 
-The simple sources store the N input values and three N-entry tree
-arrays. Their recursive output walk uses O(H) call frames, H<=N, so
-auxiliary algorithmic storage is O(N), not constant. Retained answer
-values/text add O(N) at the five-digit value bound; Python/Rust also
-retain I input bytes (Python split tokens/copies included). Optimized
-versions keep O(N) child arrays and explicit stack state instead of
-recursive calls; retained input/output bytes remain additional storage.
-
-Pitfalls:
-
-- the tree can be a chain 3000 deep, and so is the recursion of the walk;
-  Python raises its recursion limit;
-- numbers may share lines; read them as tokens;
-- a single member is both orders.
-
-The answers of both methods were compared on every test and on 300 random
-parliaments, which also checked that each input is a valid odd-session
-order.
+Generated inputs are valid because tests/gen.py builds a BST by insertion
+and emits its left-right-root traversal. Comparing the insertion and stack
+methods checks output agreement, not validity of an arbitrary sequence.
 
 ## Optimized solutions
 
-`1136_dfs_trees.rs`. Reversed left-right-root order is root-right-left preorder. Rebuild the BST with a monotone stack instead of repeated root-to-leaf insertion, then emit right-left-root using an explicit visited-bit stack. Each vertex is pushed/popped a constant number of times: O(N) time and space versus quadratic worst-case insertion. Distinct values≤65535 fit u16; N≤3000 leaves the high index bit free for traversal state. Preserve the simple insertion source under its original filename.
+The distinct C++, Go, Python and Rust fast programs rebuild the same tree
+with a monotone stack in O(N) time and O(N) storage. Read keys in reversed
+postorder. If the next key exceeds the stack top, it is that node's right
+child. Otherwise pop larger keys; the last popped node is its parent and
+the new key starts that parent's left subtree. Each index enters and
+leaves the stack at most once.
 
-Compared with `1136_trees.rs`: time 0.031 s → 0.046 s; memory 804 KB → 92 KB.
+C++, Go and Python clear and reuse that stack for a root-left-right DFS,
+append visited keys to a separate order buffer, then print that buffer
+backward to obtain right-left-root order. Their child arrays, reused stack
+and order buffer each take O(N) space. Rust's separate optimized Rust implementation
+uses a visited bit in an explicit traversal stack and emits the final
+right-left-root order directly, without that order buffer. Keys fit u16
+and N<=3000 leaves an index bit available for the visit marker. Its input,
+tree and traversal data still use O(N) total storage.
 
-The optimized solutions rebuild the tree in one pass, `O(N)`. Read
-backwards, the odd-session order lists each chairman, then the whole right
-wing, then the whole left wing. Keep a stack of chairmen whose left wing
-may still come:
-
-- if the next number is larger than the top of the stack, it is the right
-  child of that top;
-- otherwise pop every chairman larger than it; the last one popped is the
-  chairman whose left wing it starts, and it becomes that left child.
-
-Every number is pushed once and popped at most once. The even-session order
-is the ordinary root, left, right order read backwards, which a second
-explicit stack produces without recursion. The children are indexed by
-the position in the input; Go also parses the input by hand. C++ needs
-188 KB instead of 348 KB and Go 1052 KB instead of 2200 KB, both with
-the same time; Python needs 0.078 s instead of 0.500 s and 1028 KB
-instead of 1508 KB. Java reuses its qualifying simple source without an identical copy.
-Rust also has the separate O(N) monotone-stack reconstruction
-`1136_dfs_trees.rs` described above; its O(N²) insertion source
-`1136_trees.rs` remains the teaching version. All nine source-bound
-cache entries qualify under the shared [rating criteria](../../RATING_CRITERIA.md);
-Go/Python compare both small-cohort metrics, the others time only
-below 1 MiB.
+Java reuses its qualifying readable insertion source; no identical fast
+copy is needed. The solution tables report each retained source's own
+paired Accepted measurements, rather than an isolated timing proof for
+the reconstruction or I/O choices.
 
 ## Language notes
 
-- The simple solutions walk the tree recursively, up to 3000 calls deep:
-  no language needs a bigger stack for that, and Python only raises its
-  recursion limit.
+The readable traversals have O(H) recursion depth, up to N=3000. Python
+sets its recursion limit to 10000. Repository Java tests explicitly use
+`-Xss64m`; its source-matched Accepted also verifies the judge run. These
+results concern those configurations and do not guarantee sufficient
+stack space under arbitrary JVM or operating-system settings.
+
+All nine retained source-bound entries satisfy the shared
+[rating criteria](../../RATING_CRITERIA.md) in the saved audit. Go and
+Python require both small-cohort metrics; the other qualifying entries
+use time only because their memory is below 1024 KB. The readable files
+remain available beside the distinct linear implementations.
 
 ## Solutions
 

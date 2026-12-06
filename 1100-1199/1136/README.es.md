@@ -8,24 +8,22 @@ Problema original del cuarto de final de la región central de Rusia, Rybinsk, 1
 
 ## Tarea
 
-Los miembros de un parlamento, con números positivos distintos, se
-sientan como en un árbol binario de búsqueda: el primero es el
-presidente, y cada siguiente va a la izquierda si su número es menor que
-el del presidente actual y a la derecha en otro caso, hasta encontrar un
-asiento libre. En las sesiones impares hablan en el orden ala izquierda,
-ala derecha, presidente, de forma recursiva; en las pares, ala derecha,
-ala izquierda, presidente. Dado el orden de la sesión impar de `N ≤ 3000`
-miembros con números hasta 65535, imprime el orden de la sesión par.
+Un árbol binario de búsqueda tiene N claves enteras positivas distintas,
+con 1<=N<=3000 y claves de valor máximo 65535. Se da su postorden
+izquierda-derecha-raíz. Recupera el recorrido que visita recursivamente
+el subárbol derecho, el izquierdo y por último la raíz.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego los `N` números en el orden de la sesión impar.
+La primera línea contiene N. Las siguientes contienen las N claves
+distintas en postorden izquierda-derecha-raíz; pueden compartir línea.
 
 ## Salida
 
-Los números en el orden de la sesión par, uno por línea.
+Imprime las claves en orden derecha-izquierda-raíz. El ejemplo y estos
+programas usan una clave por línea; el enunciado exige el orden.
 
 ## Evaluación
 
@@ -62,71 +60,57 @@ Salida:
 
 ## Solución
 
-El orden de la sesión impar es el recorrido en postorden del árbol de
-búsqueda: ala izquierda, ala derecha, presidente. Leído al revés, cada
-presidente aparece antes que todos los miembros de sus alas. Por eso,
-insertar los números en un árbol binario de búsqueda vacío en ese orden
-invertido pone a cada miembro exactamente donde estaba: su presidente ya
-está en su sitio cuando llega. El orden de la sesión par es entonces un
-recorrido recursivo: ala derecha, ala izquierda, presidente.
+Invertir el postorden izquierda-derecha-raíz da raíz-derecha-izquierda.
+Cada antepasado aparece antes que sus descendientes. Se insertan las
+claves en ese orden en un árbol de búsqueda vacío: las comparaciones
+con antepasados ya presentes llevan cada clave a su posición original.
+La respuesta visita recursivamente hijo derecho, izquierdo y nodo.
 
-Cada inserción baja desde la raíz. En una cadena de 3000 miembros son
-hasta 3000 pasos, unos 4,5 millones en total: `O(N^2)`, aún rápido.
+Insertar desde la raíz cuesta O(H). Una cadena tiene H=N: O(N^2) para
+todas las inserciones y O(N) para el recorrido. Los valores de entrada,
+tres arreglos del árbol y la salida retenida usan O(N) palabras con claves
+de hasta cinco cifras; la recursión ocupa O(H) marcos. Python/Rust de
+entrada completa retienen además O(I) bytes, y Python tokens de split.
+Su espacio total es O(N+I); las demás bases necesitan O(N).
 
-Las bases guardan N valores y tres arreglos de árbol de N entradas.
-El recorrido recursivo usa O(H) marcos, H<=N: espacio algorítmico
-auxiliar O(N), no constante. Valores/texto retenidos de respuesta
-añaden O(N) con la cota de cinco cifras; Python/Rust guardan también
-I bytes de entrada (tokens/copias split en Python). Las optimizadas
-usan O(N) arreglos de hijos y pila explícita en vez de llamadas;
-bytes retenidos de entrada/salida se cuentan aparte.
-
-Detalles a tener en cuenta:
-
-- el árbol puede ser una cadena de profundidad 3000, y la recursión del
-  recorrido también; Python sube su límite de recursión;
-- puede haber varios números por línea; se leen como palabras;
-- con un solo miembro, ambos órdenes coinciden.
-
-Las respuestas de ambos métodos se compararon en todas las pruebas y en
-300 parlamentos aleatorios, lo que además comprobó que cada entrada es un
-orden válido de sesión impar.
+Los datos generados son válidos por construcción: tests/gen.py inserta
+claves en un BST y emite izquierda-derecha-raíz. Comparar ambos métodos
+comprueba sus salidas, no valida una secuencia arbitraria.
 
 ## Soluciones optimizadas
 
-`1136_dfs_trees.rs`. Invertir izquierda-derecha-raíz da preorden raíz-derecha-izquierda. Reconstruye BST con pila monótona, no inserciones desde raíz; emite derecha-izquierda-raíz con pila y bit visitado. Cada vértice entra/sale un número constante: O(N) tiempo/espacio frente a inserción cuadrática. Valores distintos≤65535 caben u16 y N≤3000 deja bit alto del índice libre. Conserva fuente sencilla de inserción.
+Los archivos rápidos distintos de C++, Go, Python y Rust reconstruyen el
+mismo árbol con pila monótona en O(N) tiempo y espacio. Se lee el postorden
+invertido. Si la clave siguiente supera la cima, es su hijo derecho.
+En otro caso se extraen claves mayores; la última extraída es el padre,
+y la nueva clave inicia su subárbol izquierdo. Cada índice entra y sale
+de la pila como mucho una vez.
 
-Frente a `1136_trees.rs`: tiempo 0.031 s → 0.046 s; memoria 804 KB → 92 KB.
+C++, Go y Python vacían y reutilizan esa pila para un DFS raíz-izquierda-
+derecha, guardan las claves en un búfer order separado y lo imprimen al
+revés para obtener derecha-izquierda-raíz. Los arreglos de hijos, la pila
+reutilizada y order ocupan O(N) cada uno. El Rust versión optimizada en Rust
+usa un bit de visita en la pila y emite directamente el orden final, sin
+ese búfer. Las claves caben en u16 y N<=3000 deja un bit de índice para
+la marca. Entrada, árbol y recorrido siguen usando O(N) en total.
 
-Las soluciones optimizadas reconstruyen el árbol en una pasada, `O(N)`.
-Leído al revés, el orden de la sesión impar da cada presidente, luego toda
-el ala derecha y luego toda el ala izquierda. Se mantiene una pila de
-presidentes a los que aún puede llegar el ala izquierda:
-
-- si el siguiente número es mayor que la cima de la pila, es el hijo
-  derecho de esa cima;
-- si no, se sacan todos los presidentes mayores que él; el último sacado
-  es el presidente cuya ala izquierda empieza él, y el número pasa a ser su
-  hijo izquierdo.
-
-Cada número entra en la pila una vez y sale como mucho una vez. El orden de
-la sesión par es el orden normal raíz, izquierda, derecha leído al revés,
-que una segunda pila explícita produce sin recursión. Los hijos se indexan
-por la posición en la entrada; Go además analiza la entrada a mano. C++
-ocupa 188 KB en lugar de 348 KB y Go 1052 KB en lugar de 2200 KB, ambos
-con el mismo tiempo; Python tarda 0.078 s en lugar de 0.500 s y ocupa
-1028 KB en lugar de 1508 KB. Java reutiliza su fuente simple apto sin copia idéntica. Rust también
-tiene la reconstrucción lineal por pila monótona `1136_dfs_trees.rs`
-explicada arriba; la inserción O(N²) `1136_trees.rs` sigue didáctica.
-Los nueve fuentes exactos de caché cumplen los
-[criterios compartidos](../../RATING_CRITERIA.md): Go/Python comparan
-ambas métricas pequeñas, los demás solo tiempo bajo 1 MiB.
+Java reutiliza su archivo legible de inserción ya apto, sin copia idéntica.
+Las tablas muestran las medidas Accepted emparejadas de cada archivo,
+no una prueba de velocidad aislada de la reconstrucción o la E/S.
 
 ## Notas por lenguaje
 
-- Las soluciones simples recorren el árbol de forma recursiva, hasta 3000
-  llamadas de profundidad: ningún lenguaje necesita una pila mayor para
-  eso, y Python solo sube su límite de recursión.
+La recursión de las bases tiene profundidad O(H), hasta N=3000. Python
+fija su límite en 10000. Las pruebas Java usan explícitamente `-Xss64m`;
+el Accepted del fuente exacto verifica también la ejecución en el juez.
+Estos resultados corresponden a esas configuraciones y no garantizan
+una pila suficiente con ajustes arbitrarios de JVM o sistema operativo.
+
+Los nueve fuentes exactos cumplen los
+[criterios compartidos](../../RATING_CRITERIA.md) en la auditoría guardada.
+Go y Python comparan tiempo y memoria con su referencia de muestra pequeña;
+las demás entradas aptas solo tiempo porque usan menos de 1024 KB.
+Las bases legibles se conservan junto a los programas lineales distintos.
 
 ## Soluciones
 
