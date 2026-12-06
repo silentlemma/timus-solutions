@@ -17,7 +17,7 @@ total weights.
 
 ## Input
 
-n and m (2 ≤ n, m ≤ 50).
+One line contains the two space-separated integers n and m (2 ≤ n, m ≤ 50).
 
 ## Output
 
@@ -76,48 +76,37 @@ all sums differ.
 
 The optimized C++ solution reads n and m with `scanf` instead of
 `std::cin`, so the program does not pull in `iostream` at all; the
-masses are printed the same way: [1731_constructive_optimized.cpp](1731_constructive_optimized.cpp).
+masses are printed the same way: optimized C++ implementation.
 
-The optimized Java solution reads n and m digit by digit straight from
-`System.in` instead of creating a `Scanner`, whose setup costs more than
-the rest of the program; the output is built the same way:
-[1731_constructive_optimized.java](1731_constructive_optimized.java).
+Optimized Java reads n and m digit by digit directly from System.in instead of constructing a Scanner. It keeps the same construction and output assembly; no separate measurement of Scanner setup is claimed.
 
 ### Measured gains
 
-The following are historical paired Accepted measurements, not a separate admission rule or proof that every variant is reliably faster. All simple sources remain. Go changes from 0.046 s/1104 KB (#11289416) to 0.031 s/972 KB (#11328592): displayed time −32.61%, memory −11.96%. The one-tick time difference alone does not establish repeatable acceleration; it does not contradict the arithmetic percentage. Rust also differs by one tick. The Python pair uses different interpreters (CPython 3.12 versus PyPy 3.10), so its 416→208 KB decrease and 0.093→0.125 s increase cannot isolate the effect of os._exit. C++ has equal time and 67.02% lower memory; Java has the paired 45.61% time/76.20% memory changes below. Current ranking is evaluated independently under the shared criteria.
+- optimized C++ implementation: time reduction +0.00%; memory
+  reduction +67.02%; base: basic C++ implementation.
 
-- `1731_constructive_optimized.cpp`: time reduction +0.00%; memory
-  reduction +67.02%; base: `1731_constructive.cpp`.
+- optimized Java implementation: time reduction +45.61%; memory
+  reduction +76.20%; base: basic Java implementation.
 
-- `1731_constructive_optimized.java`: time reduction +45.61%; memory
-  reduction +76.20%; base: `1731_constructive.java`.
+optimized Python implementation. Keep masses 1..n for the first kind and j*n+1 for j=1..m for the second. The first group is below the second, and the sums for successive second masses occupy disjoint n-value intervals, so every gift sum is unique. n,m<=50 keep every mass at most 2501. Emit the two required lines in O(n+m) bounded-width numeric operations. Construct and join each output line as before; the first line uses map(str,range(...)). The joined strings still require O(n+m) peak storage, rather than constant-space streaming. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
-`1731_constructive_optimized.py`. Keep masses 1..n for the first kind and j*n+1 for j=1..m for the second. The first group is below the second, and the sums for successive second masses occupy disjoint n-value intervals, so every gift sum is unique. n,m<=50 keep every mass at most 2501. Emit the two required lines in O(n+m) bounded-width numeric operations. Construct and join each output line as before; the first line uses map(str,range(...)). The joined strings still require O(n+m) peak storage, rather than constant-space streaming. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
+Compared with basic Python implementation: time 0.093 s → 0.125 s; memory 416 KB → 208 KB.
 
-Compared with `1731_constructive.py`: time 0.093 s → 0.125 s; memory 416 KB → 208 KB.
+optimized Rust implementation. Keep masses 1..n for the first kind and j*n+1 for j=1..m for the second. The first group is below the second, and the sums for successive second masses occupy disjoint n-value intervals, so every gift sum is unique. n,m<=50 keep every mass at most 2501. Emit the two required lines in O(n+m) bounded-width numeric operations. Print each mass as it is generated, without the two Vec<String> collections and joined lines. Auxiliary state O(1). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
-`1731_constructive_optimized.rs`. Keep masses 1..n for the first kind and j*n+1 for j=1..m for the second. The first group is below the second, and the sums for successive second masses occupy disjoint n-value intervals, so every gift sum is unique. n,m<=50 keep every mass at most 2501. Emit the two required lines in O(n+m) bounded-width numeric operations. Print each mass as it is generated, without the two Vec<String> collections and joined lines. Auxiliary state O(1). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1731_constructive.rs`: time 0.046 s → 0.031 s; memory 220 KB → 56 KB.
-
-### Accepted source update
+Compared with basic Rust implementation: time 0.046 s → 0.031 s; memory 220 KB → 56 KB.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1731_constructive_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
+optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
 The Go source still retains both []string collections and joined rows; reusing its byte output buffer does not make it constant-space streaming.
-
-Accepted #11328592 (Go 1.14 x64): **0.031 s / 972 KB**. Archived comparison: `1731_constructive.go` (Go 1.14 x64) — 0.046 s / 1104 KB (#11289416).
 
 ## Language notes
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md) for every family: top 10 OR top 15% for the applicable metrics; our memory below 1024 KB means time alone. With 1–10 rivals on the exact compiler, the sparse reference rule replaces ordinary ranks. Rival times below 0.015 s are excluded, not rounded up. A one-tick time allowance is combined with the relative limit by taking the larger limit. No first-place-only or 30%-improvement admission rule applies. A meaningful qualifying base needs no duplicate source.
 
 In the cached current-compiler cohorts, C++ has 109 rivals and both sources are time place 1/110 with memory below 1024 KB. Java has 85 rivals: the simple 0.171 s/1580 KB misses both targets (time 82/86, memory 42/86), while the distinct compact 0.093 s/376 KB passes on time alone at 2/86. CPython/PyPy has 39 current rivals: the simple CPython source passes time at 9/40; the compact PyPy source misses at 24/40 despite memory place 1/40, so its existing star stays. Do not use that memory rank to override the time-only policy.
-
-Go has one exact Go 1.14 rival, #9161930 (0.031 s/1020 KB). Its effective limits are 0.046 s and 1173 KB. The base 0.046 s/1104 KB passes both; compact 0.031 s/972 KB uses time alone and passes. Rust has no current-compiler rivals, but one Rust 1.25 result is available after same-family fallback: both current sources qualify by ordinary time rank 2/2. Do not call this peerless or admit it solely for improvement. All Accepted IDs, paired measurements and source bytes remain unchanged; teaching versions and all distinct implementations are retained.
 
 ## Solutions
 

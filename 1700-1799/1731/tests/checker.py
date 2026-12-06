@@ -2,6 +2,7 @@
 neighbours can get one box of each kind of the same total weight; such
 masses always exist, so "It is a lie!" is never right."""
 
+import re
 import sys
 
 LIMIT = 10**9
@@ -16,8 +17,11 @@ def check(source, output):
     lines = open(output).read().strip().split("\n")
     if len(lines) != 2:
         raise Bad("expected two lines of masses")
+    words = [line.split() for line in lines]
+    if any(re.fullmatch(r"[+-]?[0-9]+", word) is None for row in words for word in row):
+        raise Bad("expected decimal integer tokens")
     try:
-        first, second = ([int(w) for w in line.split()] for line in lines)
+        first, second = ([int(w) for w in row] for row in words)
     except ValueError:
         raise Bad("expected integers")
     if len(first) != n or len(second) != m:
