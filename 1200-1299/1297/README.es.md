@@ -6,8 +6,6 @@ Problema original de Evgeny Krokhalev, de la Novena Competición Abierta por Equ
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1297_strings.cpp` — #11335782, 0.015 s / 348 KB; `1297_strings.go` — #11335787, 0.031 s / 1 044 KB; `1297_strings.java` — #11335790, 0.109 s / 416 KB; `1297_strings.py` — #11335794, 0.187 s / 376 KB; `1297_strings.rs` — #11335797, 0.031 s / 236 KB; `1297_strings_optimized.cpp` — #11335799, 0.015 s / 80 KB; `1297_strings_optimized.java` — #11335801, 0.14 s / 352 KB; `1297_strings_optimized.rs` — #11335805, 0.015 s / 192 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Se da una línea de como mucho 1000 letras latinas. Hay que imprimir su
@@ -87,38 +85,22 @@ Detalles a tener en cuenta:
 - los palíndromos de longitud par necesitan sus propios centros
   (pruebas 05 y 08).
 
-DP independiente por intervalos verifica cada respuesta fija/generada,
-incluido caso exacto y desempate izquierdo. Se contrasta por enumeración
-directa en cadenas pequeñas exhaustivas y 300 aleatorias con semilla fija;
-ambos main Python reales también se ejecutan en el host.
+La programación dinámica por intervalos valida independientemente longitud, mayúsculas y desempate izquierdo en cadenas pequeñas; enumerar subcadenas puede comprobar ese oráculo. El runner usa respuestas guardadas y su base C++ declarada cuando se seleccionan casos generados. Esos métodos no son comprobaciones extra del runner.
 
 ## Soluciones optimizadas
 
-**Mediciones históricas anteriores al reenvío de comentarios.** La solución optimizada en C++ lee las letras una a una con `getchar`, en
-lugar de leer la línea entera, en un arreglo fijo para las a lo sumo
-1000 letras, hasta el primer espacio en blanco. Escribe la respuesta
-directamente desde ese arreglo, sin construir una cadena: 92 KB en lugar
-de 364 KB, con el mismo tiempo. La solución optimizada en Rust lee y
-escribe las letras como bytes, sin una cadena UTF-8 en medio: 0.015 s en
-lugar de 0.046 s y 208 KB en lugar de 244 KB. La búsqueda desde cada
-centro es la misma.
+La alternativa C++ lee letras con getchar en1000 bytes hasta blanco y escribe el intervalo directamente. Rust lee y escribe bytes sin cadena UTF-8 intermedia. Ambas conservan expansión por centros y almacenamiento del tamaño de entrada.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** **Hacer crecer el mejor palíndromo** (Python). Un palíndromo que termina
-en la letra siguiente es a lo sumo 2 más largo que el mejor hallado: si
-se le quitan los extremos, queda un palíndromo que termina una letra
-antes. Así que para cada letra solo se comprueban los dos candidatos de
-longitud best + 2 y best + 1 que terminan en ella, comparando el trozo
-con su inverso, cosa que Python hace en C: 0.109 s en lugar de 0.171 s,
-aunque la memoria sube de 452 KB a 464 KB.
+Hacer crecer el mejor palíndromo (Python): el que acaba en la letra siguiente supera al mejor anterior como mucho en2, pues quitar extremos deja uno que termina una letra antes. Comprueba longitudes best+2 y best+1 comparando porción y reverso. Las operaciones nativas reducen bucles Python, pero mantienen O(n^2) tiempo peor y O(n) espacio máximo.
 
 ## Notas por lenguaje
 
 - Las soluciones sencillas leen la línea entera y quitan los espacios
   sobrantes, como un `\r` final, antes de buscar.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** Expandir desde cada centro en un único arreglo de bytes y escribir directamente el intervalo elegido. El envío aceptado 11303459 tardó 0.093 s y usó 384 KB. La versión sencilla tardó 0.125 s y usó 444 KB.
+La alternativa Java de bytes expande cada centro y escribe el intervalo elegido directamente desde su único arreglo de entrada.
 
-La auditoría actual del código exacto admite la base Java legible #11335790 (0.109 s / 416 KB) por tiempo. Así cubre las versiones docente y rápida de Java sin otra copia. La alternativa Java con arreglo de bytes #11335801 (0.140 s / 352 KB) incumple tiempo y conserva un asterisco; su menor memoria no exime del criterio de tiempo. Python rápido queda cubierto por el archivo voraz con rebanadas `1297_greedy.py` #11303737. También requiere O(n²) en el peor caso: como máximo dos comprobaciones por posición aún realizan rebanadas e inversiones de tiempo lineal. Las mediciones emparejadas de la tabla confirman que cumple el criterio; `1297_strings.py` sigue como versión docente. Las demás familias también tienen filas de código exacto que cumplen los [criterios comunes](../../RATING_CRITERIA.md).
+La base Java legible cumple y cubre ambos papeles sin copia. Su alternativa de bytes está Accepted con asterisco por tiempo; menor memoria no lo exime. Python cumple con la fuente voraz de porciones y su cota peor O(n^2) ya explicada. Las otras familias también tienen versiones exactas conformes a los [criterios comunes](../../RATING_CRITERIA.md).
 
 ## Soluciones
 
@@ -127,7 +109,7 @@ La auditoría actual del código exacto admite la base Java legible #11335790 (0
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1297_strings.cpp](1297_strings.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 348 KB | 11335782 |
-| [1297_strings.go](1297_strings.go) | Go 1.14 x64 | strings | O(n^2) | AC | 0.031 s | 1 044 KB | 11335787 |
+| [1297_strings.go](1297_strings.go) | Go 1.14 x64 | strings | O(n^2) | AC | 0.031 s | 1044 KB | 11335787 |
 | [1297_strings.java](1297_strings.java) | Java 1.8 | strings | O(n^2) | AC | 0.109 s | 416 KB | 11335790 |
 | [1297_strings.py](1297_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.187 s | 376 KB | 11335794 |
 | [1297_strings.rs](1297_strings.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.031 s | 236 KB | 11335797 |

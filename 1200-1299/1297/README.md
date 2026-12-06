@@ -6,8 +6,6 @@ Original problem by Evgeny Krokhalev, from the Ninth Open Team Programming Conte
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1297_strings.cpp` — #11335782, 0.015 s / 348 KB; `1297_strings.go` — #11335787, 0.031 s / 1 044 KB; `1297_strings.java` — #11335790, 0.109 s / 416 KB; `1297_strings.py` — #11335794, 0.187 s / 376 KB; `1297_strings.rs` — #11335797, 0.031 s / 236 KB; `1297_strings_optimized.cpp` — #11335799, 0.015 s / 80 KB; `1297_strings_optimized.java` — #11335801, 0.14 s / 352 KB; `1297_strings_optimized.rs` — #11335805, 0.015 s / 192 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 A line of at most 1000 Latin letters is given. Print its longest
@@ -85,38 +83,22 @@ Pitfalls:
 - ties go to the leftmost palindrome (tests 05 and 06);
 - even-length palindromes need their own centres (tests 05 and 08).
 
-Independent interval dynamic programming verifies every stored/generated
-answer, including exact case and leftmost ties. It is cross-checked
-by direct substring enumeration on exhaustive small strings and 300
-seeded random strings; both Python main functions also run on the host.
+Interval dynamic programming gives an independent way to validate palindrome length, exact case and leftmost ties on small strings; exhaustive substring enumeration can cross-check that oracle. The bundled runner uses saved expected answers and its declared basic C++ reference when generated cases are selected. These independent methods are not extra checks executed by that runner.
 
 ## Optimized solutions
 
-**Historical measurements before the comment-only resubmission.** The optimized C++ solution reads the letters one by one with `getchar`
-instead of reading a whole line, into a fixed array for the at most 1000
-letters, stopping at the first whitespace. It writes the answer straight
-from that array instead of building a string: 92 KB instead of 364 KB,
-with the same time. The optimized Rust solution reads and writes the
-letters as bytes, with no UTF-8 string in between: 0.015 s instead of
-0.046 s and 208 KB instead of 244 KB. The search from every centre is
-the same.
+The C++ alternative reads letters with getchar into a fixed1000-byte array, stopping at whitespace, and writes the selected interval directly. Rust reads and writes bytes without an intermediate UTF-8 string. Both keep the same centre-expansion search and input-sized storage.
 
-**Historical measurements before the comment-only resubmission.** **Growing the best palindrome** (Python). A palindrome ending at the
-next letter is at most 2 longer than the best one so far: cut off its
-ends and a palindrome remains that ends one letter earlier. So for each
-letter only the two candidates of lengths best + 2 and best + 1 ending
-there are checked, by comparing the slice with its reverse, which Python
-does in C: 0.109 s instead of 0.171 s, although the memory grows from
-452 KB to 464 KB.
+Growing the best palindrome (Python): a palindrome ending at the next letter is at most two longer than the previous best, since removing its ends leaves a palindrome ending one letter earlier. Check only candidates of lengths best+2 and best+1 ending there, comparing each slice with its reversal. Native string operations reduce Python-level loops, but slicing and comparison still give O(n^2) worst-case time and O(n) peak storage.
 
 ## Language notes
 
 - The simple solutions read the line whole, and stray whitespace such
   as a final `\r` is dropped before the search.
 
-**Historical measurements before the comment-only resubmission.** Expand around each centre using a single byte array and write the chosen interval directly from it. Accepted submission 11303459 took 0.093 s and used 384 KB. The simple version took 0.125 s and used 444 KB.
+The Java byte-array alternative expands around every centre and writes the chosen interval directly from its single input array.
 
-The current exact-source audit qualifies the readable Java base #11335790 (0.109 s / 416 KB) by time. It therefore supplies both teaching and fast Java coverage without another copy. The byte-array Java alternative #11335801 (0.140 s / 352 KB) misses the time target and retains a star; its lower memory does not waive time. Python fast coverage comes from the distinct greedy slice-based source `1297_greedy.py` #11303737. It also has O(n²) worst-case time: at most two candidate checks per position still perform linear-time slicing and reversal. The paired measurements in the table confirm its qualification; `1297_strings.py` remains the teaching version. The other language families also have qualifying exact-source rows under the shared [criteria](../../RATING_CRITERIA.md).
+The readable Java base qualifies and supplies both basic and fast coverage without a duplicate. Its distinct byte-array alternative is Accepted but remains starred because it misses the time target; lower memory does not waive time. Python qualifies through its separate greedy slice-based source, with the O(n^2) worst-case bound explained above. The other language families also have qualifying exact-source versions under the [shared criteria](../../RATING_CRITERIA.md).
 
 ## Solutions
 
@@ -125,7 +107,7 @@ The current exact-source audit qualifies the readable Java base #11335790 (0.109
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1297_strings.cpp](1297_strings.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 348 KB | 11335782 |
-| [1297_strings.go](1297_strings.go) | Go 1.14 x64 | strings | O(n^2) | AC | 0.031 s | 1 044 KB | 11335787 |
+| [1297_strings.go](1297_strings.go) | Go 1.14 x64 | strings | O(n^2) | AC | 0.031 s | 1044 KB | 11335787 |
 | [1297_strings.java](1297_strings.java) | Java 1.8 | strings | O(n^2) | AC | 0.109 s | 416 KB | 11335790 |
 | [1297_strings.py](1297_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.187 s | 376 KB | 11335794 |
 | [1297_strings.rs](1297_strings.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.031 s | 236 KB | 11335797 |
