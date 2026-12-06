@@ -6,8 +6,6 @@ Original problem from the Central Russia regional quarterfinal of the ACM ICPC 2
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current comment-revision Accepted.** `1224_math_optimized.java` — #11335681, 0.093 s / 380 KB. Executable algorithms are unchanged. Each time/memory pair belongs to that exact source-matched submission; earlier comparisons below are historical.
-
 ## Task
 
 A robot starts at the top left cell of a field of `N` rows and `M`
@@ -46,7 +44,7 @@ Output:
 
 ## Acceptance update
 
-Refreshed files: [1224_math.py](1224_math.py), [1224_math.rs](1224_math.rs). Their new exact-source Accepted results are listed in the solution tables. Earlier comparison measurements and rankings for these files refer to preceding source snapshots and are retained as historical evidence. The cached audit confirms qualifying coverage in every available language. Teaching versions are retained for clarity; a source that also serves as the fast version must meet the performance criterion.
+Refreshed files: basic Python implementation, basic Rust implementation. Their new exact-source Accepted results are listed in the solution tables. Earlier comparison measurements and rankings for these files refer to preceding source snapshots and are retained as historical evidence. The cached audit confirms qualifying coverage in every available language. Teaching versions are retained for clarity; a source that also serves as the fast version must meet the performance criterion.
 
 ## Solution
 
@@ -66,24 +64,15 @@ Pitfalls:
   since the robot starts heading right;
 - the answer reaches about `4.3·10⁹`, beyond signed 32-bit integers.
 
-The formula was checked by simulating the robot on every field up to
-14 × 14, and compared with a separately written solution on every test.
+A direct robot simulation provides an independent way to validate the formula on small fields. The bundled runner uses stored expected answers and the declared basic C++ formula as the reference for generated inputs; it does not itself run a separate exhaustive simulation.
 
 ## Optimized solutions
 
-The current exact-source CPython 3.12 receipt for `1224_math_optimized.py` is #11327019 at 0.062 s / 660 KB. Saved 2026-11-20 ranks are time 3/296, memory 291/296. It passes on time alone below 1024 KB, without a separate language target or asterisk. Current simple Python #11330226 is 0.078 s / 352 KB: the selected optimized run records less time and more memory. Earlier PyPy 3.10 #11324840 at 0.125 s / 196 KB is a distinct historical pair; do not combine its memory with the CPython time or present it as the current selected receipt.
+Optimized Java reads input in 1 KB blocks and parses the two dimensions manually instead of using Scanner. It keeps the same formula and wide answer arithmetic.
 
-**Historical measurements before the comment-only resubmission.** The optimized Java solution reads the input in 1 KB blocks and parses
-the two numbers by hand instead of using `Scanner`: 348 KB instead of
-1564 KB, with the same time.
+Optimized Python keeps the same spiral-turn formula and bounded integer arithmetic. It reads byte tokens from the complete input, flushes stdout and calls os._exit(0). Both Python readers retain input bytes/tokens, so storage includes O(I) for I input bytes beyond constant arithmetic state. This changes I/O and process finalization rather than the spiral algorithm, with no portable performance guarantee.
 
-`1224_math_optimized.py` uses the same spiral-turn formula, bounded integer arithmetic and direct byte-token input. It flushes stdout before os._exit(0), without a new spiral algorithm or a portable teardown speedup guarantee. The historical PyPy pair lowered recorded memory relative to an earlier base; the currently selected CPython pair instead uses more memory than the current base. Both Python readers retain the complete two-dimension input bytes/tokens, so input storage is O(I) for I bytes, separate from O(1) arithmetic state.
-
-Historical comparison: earlier base Python 0.078 s / 372 KB versus optimized PyPy 0.125 s / 196 KB. These are earlier source/runtime measurements, not the current simple/optimized CPython table pair.
-
-`1224_math_optimized.rs`. Keep the spiral-turn formula: 2*(N-1) when N<=M, otherwise 2*M-1. It handles a single row or column without simulation. The result can exceed signed 32-bit range for the stated dimensions, so Rust uses i64 and Python exact integers. O(1) bounded arithmetic and storage. Retain only the two dimensions and answer rather than the input String and value vector. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Historical comparison: earlier simple Rust 0.031 s / 208 KB versus optimized 0.015 s / 56 KB. Current simple Rust #11330227 is 0.015 s / 212 KB, so it ties optimized #11324853 in time. All three pairs remain distinct; no new speedup is inferred from the old base.
+optimized Rust implementation. Keep the spiral-turn formula: 2*(N-1) when N<=M, otherwise 2*M-1. It handles a single row or column without simulation. The result can exceed signed 32-bit range for the stated dimensions, so Rust uses i64 and Python exact integers. O(1) bounded arithmetic and storage. Retain only the two dimensions and answer rather than the input String and value vector. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 ## Language notes
 

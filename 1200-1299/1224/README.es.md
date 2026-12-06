@@ -6,8 +6,6 @@ Problema original del cuarto de final de la región central de Rusia del ACM ICP
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Accepted de la revisión actual de comentarios.** `1224_math_optimized.java` — #11335681, 0.093 s / 380 KB. Los algoritmos ejecutables no cambian. Cada par de tiempo y memoria procede de un único envío del código exacto; las comparaciones anteriores son históricas.
-
 ## Tarea
 
 Un robot empieza en la casilla superior izquierda de un campo de `N`
@@ -47,7 +45,7 @@ Salida:
 
 ## Actualización de envíos aceptados
 
-Archivos actualizados: [1224_math.py](1224_math.py), [1224_math.rs](1224_math.rs). Las tablas de soluciones muestran los nuevos Accepted correspondientes exactamente al código fuente de estos archivos. Las mediciones y posiciones comparativas anteriores pertenecen a versiones previas y se conservan como datos históricos. La auditoría en caché confirma implementaciones que cumplen los criterios en todos los lenguajes disponibles. Se conservan las versiones didácticas por su claridad; si un mismo archivo cubre también la versión rápida, debe cumplir el criterio de rendimiento.
+Archivos actualizados: versión básica en Python, versión básica en Rust. Las tablas de soluciones muestran los nuevos Accepted correspondientes exactamente al código fuente de estos archivos. Las mediciones y posiciones comparativas anteriores pertenecen a versiones previas y se conservan como datos históricos. La auditoría en caché confirma implementaciones que cumplen los criterios en todos los lenguajes disponibles. Se conservan las versiones didácticas por su claridad; si un mismo archivo cubre también la versión rápida, debe cumplir el criterio de rendimiento.
 
 ## Solución
 
@@ -67,25 +65,15 @@ Detalles a tener en cuenta:
   uno, porque el robot empieza mirando a la derecha;
 - la respuesta llega a unos `4.3·10⁹`, más de 32 bits con signo.
 
-La fórmula se comprobó simulando el robot en todos los campos hasta
-14 × 14, y se comparó con una solución escrita aparte en todas las
-pruebas.
+Una simulación directa del robot permite validar la fórmula en campos pequeños. El ejecutor usa respuestas guardadas y la fórmula C++ básica declarada como referencia de entradas generadas; no ejecuta una simulación exhaustiva separada.
 
 ## Soluciones optimizadas
 
-El comprobante exacto CPython 3.12 actual de `1224_math_optimized.py` es #11327019 de 0.062 s / 660 KB. Puestos guardados 2026-11-20: tiempo 3/296, memoria 291/296. Cumple solo tiempo bajo 1024 KB sin meta separada ni estrella. Python sencillo actual #11330226 registra 0.078 s / 352 KB: el optimizado seleccionado usa menos tiempo y más memoria. PyPy 3.10 anterior #11324840 de 0.125 s / 196 KB es un par histórico distinto; no se combina su memoria con tiempo CPython ni se presenta como comprobante seleccionado actual.
+Java optimizado lee bloques de 1 KB y analiza las dos dimensiones a mano en lugar de Scanner. Conserva la fórmula y la aritmética amplia del resultado.
 
-**Mediciones históricas anteriores al reenvío de comentarios.** La solución optimizada en Java lee la entrada en bloques de 1 KB y
-analiza los dos números a mano en lugar de usar `Scanner`: 348 KB en
-lugar de 1564 KB, con el mismo tiempo.
+Python optimizado conserva la fórmula de giros y la aritmética entera acotada. Lee tokens de bytes de toda la entrada, vacía stdout y llama a os._exit(0). Ambos lectores Python retienen bytes/tokens, con O(I) almacenamiento además del estado aritmético constante. Cambia entrada/salida y finalización, no el algoritmo, sin garantía portable de rendimiento.
 
-`1224_math_optimized.py` mantiene fórmula de giros, aritmética entera acotada y entrada de tokens byte. Vacía stdout antes de os._exit(0), sin nuevo algoritmo ni garantía portátil de aceleración al terminar. El PyPy histórico reducía memoria frente a la base anterior; el CPython seleccionado actual usa más que la base actual. Ambos Python retienen bytes/tokens de toda la entrada de dos dimensiones: espacio O(I) para I bytes, aparte del estado aritmético O(1).
-
-Comparación histórica: base Python anterior 0.078 s / 372 KB frente a PyPy optimizado 0.125 s / 196 KB. Son mediciones anteriores de fuente/runtime, no el par CPython sencillo/optimizado actual de tablas.
-
-`1224_math_optimized.rs`. Conserva la fórmula de giros: 2*(N-1) si N<=M, y 2*M-1 en otro caso. Incluye una fila o columna sin simulación. La respuesta puede superar 32 bits con signo, así que Rust usa i64 y Python enteros exactos. Aritmética acotada y espacio O(1). Guarda solo las dos dimensiones y la respuesta en vez del String de entrada y el vector. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Comparación histórica: Rust sencillo anterior 0.031 s / 208 KB frente al optimizado 0.015 s / 56 KB. Rust sencillo actual #11330227 es 0.015 s / 212 KB y empata en tiempo con #11324853. Se mantienen distintos los tres pares; la base antigua no demuestra aceleración actual.
+versión optimizada en Rust. Conserva la fórmula de giros: 2*(N-1) si N<=M, y 2*M-1 en otro caso. Incluye una fila o columna sin simulación. La respuesta puede superar 32 bits con signo, así que Rust usa i64 y Python enteros exactos. Aritmética acotada y espacio O(1). Guarda solo las dos dimensiones y la respuesta en vez del String de entrada y el vector. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 ## Notas por lenguaje
 
