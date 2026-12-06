@@ -16,6 +16,8 @@ def solve(n, a, b):
         pos_two += 1
         if pos_two == size_two:
             pos_two = 0
+        # In a ring of b+1 (a+1) slots, length+1 equals length-b (length-a).
+        # These next slots therefore contain the outgoing counts.
         old_one, old_two = pos_one + 1, pos_two + 1
         if old_one == size_one:
             old_one = 0
