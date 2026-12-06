@@ -18,7 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The printed `x` and `y`.
+One line containing the two printed integers `x` and `y`.
 
 ## Output
 
@@ -68,35 +68,21 @@ result gave back the original pair each time.
 
 ## Optimized solutions
 
-`1214_math_optimized.java`. Keep the same involution: swap exactly when both signed inputs are positive and have opposite parity. Values stay within ±32000, so int magnitudes are safe. Read through a 64-byte buffer; serialize y then x backwards into a 32-byte answer buffer, including signs, space and newline. This removes the general long formatter and separate digit array. Write and flush the complete answer before System.exit(0). Constant arithmetic/state for this bounded input. The teaching implementation remains. The new 0.093 s/436 KB pair uses more memory than the old 0.109 s/384 KB pair; strict admission comes from rank, not a claimed 30% resource gain.
+optimized Java implementation. Keep the same involution: swap exactly when both signed inputs are positive and have opposite parity. Values stay within ±32000, so int magnitudes are safe. Read through a 64-byte buffer; serialize y then x backwards into a 32-byte answer buffer, including signs, space and newline. This removes the general long formatter and separate digit array. Write and flush the complete answer before System.exit(0). Constant arithmetic/state for this bounded input. The teaching implementation remains.
 
-Exact-source Java 1.8 Accepted #11327866 is 0.093 s / 436 KB. The saved 2026-11-20 comparison gives time 5/75, memory 4/75. It passes the shared time-only criterion below 1024 KB, without a separate first-place target or asterisk. Earlier optimized #11303725 at 0.109 s / 384 KB is a distinct historical pair, not the current file receipt. The simple Java remains unchanged.
+Python keeps the same involution: swap only if both values are positive and their sum is odd. It parses bytes, tests parity directly, flushes stdout and calls os._exit(0). Arithmetic work is constant for the two bounded integers. The qualifying CPython base and distinct PyPy alternative remain; measurements from different interpreters do not isolate an implementation cause.
 
-- `1214_math_optimized.java`: 0.093 s / 436 KB; retained teaching base `1214_math.java`: 0.125 s / 1584 KB.
-
-`1214_math_optimized.py`. Keep the same involution: swap the two values exactly when both are positive and their sum is odd. Zero or a negative value bypasses the swap. The printed values are bounded by 32000 in absolute value, so the sum is safe in i64. Time and arithmetic state O(1). Parse byte tokens instead of decoded line input; test oddness with a bit operation, without simulating the procedure. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1214_math.py`: time 0.078 s → 0.125 s; memory 444 KB → 204 KB.
-
-`1214_math_optimized.rs`. Keep the same involution: swap the two values exactly when both are positive and their sum is odd. Zero or a negative value bypasses the swap. The printed values are bounded by 32000 in absolute value, so the sum is safe in i64. Time and arithmetic state O(1). Read just two signed integers, avoiding the decoded line and parsed-value vector. The mathematical transformation is unchanged. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1214_math.rs`: time 0.046 s → 0.046 s; memory 212 KB → 60 KB.
-
-### Accepted source update
+optimized Rust implementation. Keep the same involution: swap the two values exactly when both are positive and their sum is odd. Zero or a negative value bypasses the swap. The printed values are bounded by 32000 in absolute value, so the sum is safe in i64. Time and arithmetic state O(1). Read just two signed integers, avoiding the decoded line and parsed-value vector. The mathematical transformation is unchanged. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1214_math_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
+optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
-Accepted #11328523 (Go 1.14 x64): **0.031 s / 948 KB**. Archived comparison: `1214_math.go` (Go 1.14 x64) — 0.015 s / 1068 KB (#11283657).
-
-Go Accepted #11328523 and its qualification refer to the historical exact bytes. This review names the existing 64-bit conversion width `numericBitSize` in four strconv calls; substituting 64 back exactly restores the previous file. The algorithm, all comments and simple Go are preserved.
+Go reads the complete input into a byte buffer and converts the two signed integer tokens with strconv.Atoi. It preserves the same involution and builds the answer with strconv.AppendInt in a reusable output buffer. The generic floating-point conversion helpers are not used by this task.
 
 ## Language notes
 
-Apply the shared [rating criteria](../../RATING_CRITERIA.md) to the cached exact-source receipts. Simple C++, optimized Go/Java, simple CPython and both Rust sources qualify. Simple Go at 0.015 s / 1068 KB fails its required memory comparison, whereas optimized Go at 0.031 s / 948 KB passes with time only: the latter is not claimed faster. Simple Java misses the numerical target; meaningful simple sources remain unstarred teaching versions. Below 1024 KB only time is required; above it both metrics apply. Go uses its applicable exact-compiler reference comparison, Rust the same-language fallback. No rival, first-place or 30%-gain exception independently admits a source.
-
-The saved 2026-11-18 PyPy comparison is historical: #11324914 at 0.125 s / 204 KB had time place 29/40 and memory place 1/40. It still misses time and keeps its marker despite lower memory. CPython base #11283658 at 0.078 s / 444 KB supplies Python fast coverage. Current paired measurements remain in the tables; old snapshots are not new live rankings or guarantees across runs.
+Use the shared [rating criteria](../../RATING_CRITERIA.md). The tables select complete source-matched measurements. Each language needs one qualifying implementation; meaningful teaching versions and distinct optional alternatives remain available. A memory reduction alone does not establish a speedup.
 
 The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
 
@@ -116,7 +102,7 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1214_math_optimized.java](1214_math_optimized.java) | Java 1.8 | math | O(1) bounded arithmetic and storage | AC | 0.093 s | 436 KB | 11327866 |
+| [1214_math_optimized.java](1214_math_optimized.java) | Java 1.8 | math | O(1) bounded arithmetic and storage | AC | 0.093 s | 476 KB | 11335996 |
 | [1214_math_optimized.py](1214_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 204 KB | 11324914 |
 | [1214_math_optimized.rs](1214_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 60 KB | 11324868 |
 | [1214_math_optimized.go](1214_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.046 s | 936 KB | 11330996 |

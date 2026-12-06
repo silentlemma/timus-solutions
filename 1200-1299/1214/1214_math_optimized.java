@@ -38,6 +38,7 @@ public class Main {
         byte[] out = new byte[OUTPUT_CAPACITY];
         int at = out.length;
         out[--at] = '\n';
+        // Fill backward: serialize the second field first to leave x before y.
         for (int i = 1; i >= 0; i--) {
             int value = i == 1 ? y : x;
             boolean negative = value < 0;
@@ -53,6 +54,7 @@ public class Main {
                 out[--at] = ' ';
         }
         System.out.write(out, at, out.length - at);
+        // Flush the complete answer before terminating the JVM explicitly.
         System.out.flush();
         System.exit(0);
     }
