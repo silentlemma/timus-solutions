@@ -41,6 +41,8 @@ def divisors(at, value):
 
 best = 1
 for odd in divisors(0, 1):
+    # 2*S = N*(2*A + N - 1), whose factors have opposite parity.
+    # Each odd divisor pairs with its even complement; either factor can be N.
     for length in (odd, 2 * total // odd):
         if length > best and length * (length + 1) <= 2 * total:
             best = length

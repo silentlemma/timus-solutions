@@ -59,25 +59,15 @@ Pitfalls:
 - a power of two has no odd divisor greater than 1, so only `N = 1` works
   (test 08).
 
-The answers were checked against trying every start and length for
-`S ≤ 3000`, and for larger `S` against the divisor view: a run of length
-`N` exists exactly when `N` divides `2S` and `2S/N − N + 1` is positive
-and even.
+The manifest contains thirteen stored cases checked against saved expected answers. Enumerating starts and lengths for small S provides an independent validation method. For larger S, use the divisor characterization: N divides2S and2S/N-N+1 must be positive and even. These methods are separate from the bundled runner.
 
 ## Optimized solutions
 
-`1120_number_theory.py`. Factor the odd part of S and enumerate its divisors rather than scanning every possible progression length. Each odd divisor gives the two candidate lengths d and 2S/d; require length(length+1)≤2S for a positive starting value, then maximize length. Use trial division with 2 removed, a short recursive divisor generator, and exact integer arithmetic. Disable optional PyPy JIT for the short factor scan and flush before direct exit. Conservative O(√S+τ(S)) arithmetic work and O(log S) factor/recursion state; preserve the simpler length scan.
+optimized Python implementation. Factor the odd part of S and enumerate its divisors rather than scanning every possible progression length. Each odd divisor gives the two candidate lengths d and 2S/d; require length(length+1)≤2S for a positive starting value, then maximize length. Use trial division with 2 removed, a short recursive divisor generator, and exact integer arithmetic. Disable optional PyPy JIT for the short factor scan and flush before direct exit. Conservative O(√S+τ(S)) arithmetic work and O(log S) factor/recursion state; preserve the simpler length scan.
 
-Compared with `1120_math.py`: time 0.078 s → 0.109 s; memory 444 KB → 308 KB.
+The Java alternative parses the value byte by byte from System.in instead of Scanner and updates the residual numerator for the next shorter length in O(1), retaining the descending-length search.
 
-The optimized Java solution parses the number byte by byte from
-`System.in` instead of using `Scanner` and updates the remainder for the
-next shorter length in O(1).
-Java records 0.093 s / 368 KB versus 0.109 s / 1640 KB for the base.
-
-`1120_math_optimized.rs`. Find the largest length satisfying N(N+1)/2<=S by integer binary search; then test lengths downwards until S-N(N-1)/2 is divisible by N. This removes floating-point square root without changing the descending search. Under S<=10^9 all binary-search products fit i64. Time O(log S+√S)=O(√S), auxiliary space O(1). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1120_math.rs`: time 0.046 s → 0.031 s; memory 220 KB → 56 KB.
+optimized Rust implementation. Find the largest length satisfying N(N+1)/2<=S by integer binary search; then test lengths downwards until S-N(N-1)/2 is divisible by N. This removes floating-point square root without changing the descending search. Under S<=10^9 all binary-search products fit i64. Time O(log S+√S)=O(√S), auxiliary space O(1). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 ## Language notes
 
@@ -117,6 +107,6 @@ meaningful teaching versions without optimization-target stars.
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1120_math_optimized.java](1120_math_optimized.java) | Java 1.8 | math | O(√S) | AC | 0.093 s | 368 KB | 11303709 |
 | [1120_math_optimized.rs](1120_math_optimized.rs) | Rust 1.75 x64 | math | O(√S) | AC | 0.031 s | 56 KB | 11324861 |
-| [1120_number_theory.py](1120_number_theory.py) \* | PyPy 3.10 x64 | number_theory | O(√S+τ(S)) arithmetic work; O(log S) state | AC | 0.109 s | 308 KB | 11325855 |
+| [1120_number_theory.py](1120_number_theory.py) \* | PyPy 3.10 x64 | number_theory | O(√S+τ(S)) arithmetic work; O(log S) state | AC | 0.14 s | 320 KB | 11338196 |
 
 \* Accepted; the rating target is not yet met. This version may be optimized further.

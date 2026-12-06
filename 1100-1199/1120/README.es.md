@@ -60,25 +60,15 @@ Detalles a tener en cuenta:
 - una potencia de dos no tiene divisores impares mayores que 1, así que
   solo sirve `N = 1` (prueba 08).
 
-Las respuestas se comprobaron probando todo inicio y longitud para
-`S ≤ 3000`, y para `S` mayores con la vista de divisores: existe una
-racha de longitud `N` exactamente cuando `N` divide a `2S` y
-`2S/N − N + 1` es positivo y par.
+El manifiesto contiene trece casos guardados con sus respuestas. Enumerar inicios y longitudes valida S pequeño independientemente. Para S mayor, N debe dividir2S y2S/N-N+1 ser positivo y par. Son métodos separados del runner incluido.
 
 ## Soluciones optimizadas
 
-`1120_number_theory.py`. Factoriza parte impar de S y enumera divisores en vez de toda longitud. Cada divisor impar da d y2S/d; exige length(length+1)≤2S para inicio positivo y maximiza. División por impares, generador recursivo e enteros exactos. Desactiva JIT PyPy opcional y vacía antes de salir. Cota O(√S+τ(S)) trabajo aritmético y O(log S) estado; conserva barrido sencillo.
+versión optimizada en Python. Factoriza parte impar de S y enumera divisores en vez de toda longitud. Cada divisor impar da d y2S/d; exige length(length+1)≤2S para inicio positivo y maximiza. División por impares, generador recursivo e enteros exactos. Desactiva JIT PyPy opcional y vacía antes de salir. Cota O(√S+τ(S)) trabajo aritmético y O(log S) estado; conserva barrido sencillo.
 
-Frente a `1120_math.py`: tiempo 0.078 s → 0.109 s; memoria 444 KB → 308 KB.
+La alternativa Java lee bytes de System.in en vez de Scanner y actualiza en O(1) el numerador residual para la siguiente longitud menor, conservando búsqueda descendente.
 
-La solución optimizada en Java analiza el número byte a byte desde
-`System.in` en lugar de usar `Scanner` y actualiza el resto para la
-siguiente longitud más corta en O(1).
-Java registra 0.093 s / 368 KB frente a 0.109 s / 1640 KB de la base.
-
-`1120_math_optimized.rs`. Busca por bisección entera la mayor longitud con N(N+1)/2<=S y prueba longitudes descendentes hasta que S-N(N-1)/2 sea divisible por N. Elimina la raíz flotante y conserva la búsqueda descendente. Para S<=10^9 todos los productos de la bisección caben en i64. Tiempo O(log S+√S)=O(√S), espacio auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1120_math.rs`: tiempo 0.046 s → 0.031 s; memoria 220 KB → 56 KB.
+versión optimizada en Rust. Busca por bisección entera la mayor longitud con N(N+1)/2<=S y prueba longitudes descendentes hasta que S-N(N-1)/2 sea divisible por N. Elimina la raíz flotante y conserva la búsqueda descendente. Para S<=10^9 todos los productos de la bisección caben en i64. Tiempo O(log S+√S)=O(√S), espacio auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 ## Notas por lenguaje
 
@@ -118,6 +108,6 @@ sin asteriscos de objetivos de optimización.
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1120_math_optimized.java](1120_math_optimized.java) | Java 1.8 | math | O(√S) | AC | 0.093 s | 368 KB | 11303709 |
 | [1120_math_optimized.rs](1120_math_optimized.rs) | Rust 1.75 x64 | math | O(√S) | AC | 0.031 s | 56 KB | 11324861 |
-| [1120_number_theory.py](1120_number_theory.py) \* | PyPy 3.10 x64 | number_theory | O(√S+τ(S)) arithmetic work; O(log S) state | AC | 0.109 s | 308 KB | 11325855 |
+| [1120_number_theory.py](1120_number_theory.py) \* | PyPy 3.10 x64 | number_theory | O(√S+τ(S)) arithmetic work; O(log S) state | AC | 0.14 s | 320 KB | 11338196 |
 
 \* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
