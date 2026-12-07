@@ -67,6 +67,8 @@ public class Main {
         int blue = nextInt(), red = nextInt(), yellow = nextInt(), count = nextInt(), ways = 1;
         for (int i = 0; i < count; i++) {
             int c = initial();
+            // Valid Blue, Red and Yellow tokens have different initials.
+            // initial() consumes the rest, so one byte selects the bag.
             ways *= c == 'B' ? blue : c == 'R' ? red : yellow;
         }
         number(ways);
