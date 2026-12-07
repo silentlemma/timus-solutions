@@ -34,13 +34,13 @@ importan.
 Entrada:
 
 ```
-12341321
+13742861
 ```
 
 Salida:
 
 ```
-12344321
+13744731
 ```
 
 ## Solución
@@ -67,8 +67,8 @@ Detalles a tener en cuenta:
 - con longitud impar la cifra central pertenece a la mitad izquierda;
 - se deben eliminar los ceros iniciales antes de reflejar (`01` debe dar
   `1`, prueba `11`); una entrada formada solo por ceros debe dar `0`;
-- el número tiene hasta 2001 cifras, muy por encima de cualquier tipo
-  entero.
+- el número tiene hasta 2001 cifras, por encima de los tipos enteros
+  ordinarios de ancho fijo.
 
 Las respuestas se comprobaron contando hasta el siguiente palíndromo para
 todos los números de 0 a 9999 y 3000 entradas aleatorias con semilla fija
@@ -80,34 +80,9 @@ límite de hasta 2001 cifras, incluidos los acarreos largos.
 
 ## Soluciones optimizadas
 
-`1123_strings_optimized.py`. Conserva reflejo decimal y acarreo por mitad izquierda cuando necesario. Muta bytearray, no reconstruye cadenas ni lista de caracteres. Mismos ceros iniciales; todos nueves ya dan candidato máximo. Emite bytes, vacía y sale de PyPy directamente. O(L) tiempo/espacio, conserva versión legible de cadenas.
+versión optimizada en Python. Conserva reflejo decimal y acarreo por mitad izquierda cuando necesario. Muta bytearray, no reconstruye cadenas ni lista de caracteres. Mismos ceros iniciales; todos nueves ya dan candidato máximo. Emite bytes, vacía y sale de PyPy directamente. O(L) tiempo/espacio, conserva versión legible de cadenas.
 
-Frente a `1123_strings.py`: tiempo 0.078 s → 0.125 s; memoria 448 KB → 236 KB.
-
-La solución optimizada en C++ lee las cifras con `getchar` en un arreglo
-fijo de 2002 bytes, suficiente para las 2001 cifras y el cero final, en
-lugar de un `std::string` leído con `iostream`. Refleja y suma uno en el
-sitio, en un segundo arreglo del mismo tamaño, sin cadenas temporales, y
-compara con `strcmp`; la mayor parte de la memoria se ahorra al
-prescindir de `iostream`: {1123_strings_optimized.cpp}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1123_strings_optimized.cpp`: reducción de tiempo -1400.00%; reducción de
-  memoria +75.56%; base: `1123_strings.cpp`.
-
-Los tiempos C++ originales son 0.001 s (base #11297955) y 0.015 s
-(optimizado #11304374): aumento del 1400%, reducción temporal original
-de -1400.00%, no cero. Solo para ranking se eleva nuestro propio tiempo
-menor a 0.015 s y resultan valores normalizados iguales. No significa
-igual duración medida ni mejora fiable. Los rivales inferiores a
-0.015 s se excluyen según los [criterios comunes](../../RATING_CRITERIA.md);
-se conservan los pares Accepted originales.
+C++ optimizado lee con getchar en un arreglo de 2002 bytes para 2001 cifras y el terminador. Refleja y propaga el acarreo en otro arreglo fijo y compara con strcmp, evitando cadenas dinámicas y copias temporales. La E/S C y el almacenamiento fijo describen la versión completa; las mediciones no aíslan el efecto de eliminar iostream.
 
 ## Notas por lenguaje
 
@@ -116,8 +91,8 @@ básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
 archivos en el conjunto básico; estos lenguajes no necesitan otra
 implementación para alcanzar el objetivo.
 
-- [1123_strings.java](1123_strings.java).
-- [1123_strings.rs](1123_strings.rs).
+- versión básica en Java.
+- versión básica en Rust.
 
 - Todos los lenguajes trabajan directamente con la cadena de cifras.
 
@@ -137,7 +112,7 @@ implementación para alcanzar el objetivo.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1123_strings_optimized.cpp](1123_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(L) | AC | 0.015 s | 88 KB | 11304374 |
+| [1123_strings_optimized.cpp](1123_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(L) | AC | 0.015 s | 76 KB | 11338282 |
 | [1123_strings_optimized.py](1123_strings_optimized.py) \* | PyPy 3.10 x64 | strings | O(L) time; O(L) space | AC | 0.125 s | 236 KB | 11325699 |
 
 \* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

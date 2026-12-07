@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1123_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the mirror is too small: the middle grows" },
+    { "name": "01", "example": true, "note": "the first mirror already exceeds the input" },
     { "name": "02", "note": "zero" },
     { "name": "03", "note": "one digit" },
     { "name": "04", "note": "10 becomes 11" },

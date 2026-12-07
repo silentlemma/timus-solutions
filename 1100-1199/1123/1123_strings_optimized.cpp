@@ -24,7 +24,7 @@ int main() {
     for (int i = 0; i < n / 2; ++i)
         best[n - 1 - i] = best[i];
     if (std::strcmp(best, digits) < 0) {
-        // an all-nine prefix already mirrors above the input, so carry stops.
+        // an all-nine prefix mirrors at least as large as the input, so carry stops.
         int middle = (n - 1) / 2;
         while (best[middle] == '9')
             best[middle--] = '0';

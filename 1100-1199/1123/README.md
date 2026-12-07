@@ -33,13 +33,13 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-12341321
+13742861
 ```
 
 Output:
 
 ```
-12344321
+13744731
 ```
 
 ## Solution
@@ -65,7 +65,7 @@ Pitfalls:
 - with an odd length the middle digit belongs to the left half;
 - leading zeroes must be removed before mirroring (`01` must give `1`,
   test `11`); an all-zero input must give `0`;
-- the number has up to 2001 digits, far beyond any integer type.
+- the number has up to 2001 digits, beyond ordinary fixed-width integer types.
 
 The answers were checked by counting up to the next palindrome for all
 numbers from 0 through 9999 and 3000 seeded random inputs with up to six
@@ -76,34 +76,9 @@ boundary cases up to 2001 digits, including long carries, agreed.
 
 ## Optimized solutions
 
-`1123_strings_optimized.py`. Keep decimal mirroring and, when necessary, carry through the left half. Mutate one bytearray instead of rebuilding mirrored strings and a list of one-character strings. Normalize leading zeroes as before; all-nines handling follows from the mirrored candidate already being maximal. Emit raw digits, flush, then exit directly on PyPy. O(L) time and space; retain the readable string version.
+optimized Python implementation. Keep decimal mirroring and, when necessary, carry through the left half. Mutate one bytearray instead of rebuilding mirrored strings and a list of one-character strings. Normalize leading zeroes as before; all-nines handling follows from the mirrored candidate already being maximal. Emit raw digits, flush, then exit directly on PyPy. O(L) time and space; retain the readable string version.
 
-Compared with `1123_strings.py`: time 0.078 s → 0.125 s; memory 448 KB → 236 KB.
-
-The optimized C++ solution reads the digits with `getchar` into a fixed
-array of 2002 bytes, enough for the 2001 digits and the terminating
-zero, instead of an `std::string` read through `iostream`. It mirrors
-and adds one in a second array of the same size, in place, without
-temporary strings, and compares with `strcmp`; leaving out `iostream`
-saves most of the memory: {1123_strings_optimized.cpp}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1123_strings_optimized.cpp`: time reduction -1400.00%; memory reduction
-  +75.56%; base: `1123_strings.cpp`.
-
-Raw paired C++ times are 0.001 s (base #11297955) and 0.015 s
-(optimized #11304374): time increases 1400%, so the raw time reduction
-is -1400.00%, not zero. Only rating comparison floors our own smaller
-time to 0.015 s, producing equal normalized values. That normalization
-is not a measured equal runtime or reliable speedup. Rival results
-below 0.015 s are excluded under the shared
-[rating criteria](../../RATING_CRITERIA.md); raw Accepted pairs remain.
+Optimized C++ reads through getchar into a 2002-byte array, enough for 2001 digits and the terminator. It mirrors and carries in a second fixed array and compares with strcmp, avoiding dynamic strings and temporary copies. C I/O and fixed storage describe the complete implementation; the measurements do not isolate an iostream-only memory effect.
 
 ## Language notes
 
@@ -112,8 +87,8 @@ already meet the time and memory targets. Their existing files are kept
 as the base solutions; the rating target needs no additional
 implementation for these languages.
 
-- [1123_strings.java](1123_strings.java).
-- [1123_strings.rs](1123_strings.rs).
+- basic Java implementation.
+- basic Rust implementation.
 
 - All languages work on the digit string directly.
 
@@ -133,7 +108,7 @@ implementation for these languages.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1123_strings_optimized.cpp](1123_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(L) | AC | 0.015 s | 88 KB | 11304374 |
+| [1123_strings_optimized.cpp](1123_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(L) | AC | 0.015 s | 76 KB | 11338282 |
 | [1123_strings_optimized.py](1123_strings_optimized.py) \* | PyPy 3.10 x64 | strings | O(L) time; O(L) space | AC | 0.125 s | 236 KB | 11325699 |
 
 \* Accepted; the rating target is not yet met. This version may be optimized further.
