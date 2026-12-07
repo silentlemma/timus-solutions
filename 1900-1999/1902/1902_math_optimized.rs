@@ -41,6 +41,7 @@ fn write_byte(byte: u8) {
     }
 }
 
+// Fill the fixed digit buffer backward, avoiding allocated Rust formatting.
 fn write_number(value: i64) {
     const DIGITS: usize = 20;
     let mut remaining = value.unsigned_abs();

@@ -6,8 +6,6 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 One object enters a segment at time s. Another n objects traverse the
@@ -80,18 +78,9 @@ that retain input tokens or buffered output use `O(n)` total space.
 The optimized C++ solution reads with `scanf` and prints with `printf`
 instead of `std::cin` and `std::cout`, so the program does without
 `iostream` and the memory it sets up; the output is the same:
-[1902_math_optimized.cpp](1902_math_optimized.cpp).
+optimized C++ implementation.
 
-### Measured gains
-
-The following Accepted pairs record observed tradeoffs, not an admission rule. C++ has equal displayed time and lower memory. Compact Rust uses less memory but its displayed time is higher; the simple Rust source remains available. Qualifying bases need no identical optimized copy.
-
-- `1902_math_optimized.cpp`: time reduction +0.00%; memory reduction
-  +71.30%; base: `1902_math.cpp`.
-
-`1902_math_optimized.rs`. Process each encounter independently. Store twice its time as the exact integer start+duration+opponent_start, then print the quotient and either .0 or .5. No floating-point rounding, encounter list or output builder is needed: O(N) time and O(1) auxiliary space. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
-
-Compared with `1902_math.rs`: time 0.015 s → 0.046 s; memory 228 KB → 56 KB.
+optimized Rust implementation. Process each encounter independently. Store twice its time as the exact integer start+duration+opponent_start, then print the quotient and either .0 or .5. No floating-point rounding, encounter list or output builder is needed: O(N) time and O(1) auxiliary space. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
 
 ## Language notes
 
@@ -99,9 +88,7 @@ For L input bytes, all sources use O(L+n) time and O(1) arithmetic state per mee
 
 Under the [shared criteria](../../RATING_CRITERIA.md), compare top ten or top 15% in the selected language cohort, except 1–10 exact-compiler rivals use the selected-reference test. Foreign times below 0.015 s are excluded first. Own memory strictly below 1024 KB means time only; otherwise both metrics apply. There is no 30% improvement or separate first-place waiver.
 
-The complete saved C++ cohort has 80 current rivals: both time ranks are 1/81. Java has 96, time 10/97; Python has 48 current entries (30 CPython 3.12 and 18 PyPy 3.10), time 5/49. These sources are below 1024 KB and pass on time. Rust has no current rival and explicitly falls back to two Rust 1.25 entries; base 1/3 and compact 3/3 pass ordinary top ten on time. Go has two exact Go 1.14 rivals: selected SECOND #10802635 is 0.031 s / 1020 KB, giving limits 0.046 s (one judge tick) and 1173 KB. Historical #11291222 at 0.031 s / 1104 KB passes both; its descriptive 1/3 time rank is not the admission test.
-
-The Go table row retains that historical Accepted pair. The decimal-input revision is locally checked but still needs a fresh Accepted for its exact bytes; no old measurements are assigned to the revision. All other six judged sources and every compiler/ID/time/memory pair remain unchanged. Saved positions are not a live ranking claim.
+All current solution-table rows have verified exact-source Accepted receipts.
 
 ## Solutions
 
@@ -120,4 +107,4 @@ The Go table row retains that historical Accepted pair. The decimal-input revisi
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1902_math_optimized.cpp](1902_math_optimized.cpp) | G++ 13.2 x64 | math | O(L+n) time; O(1) space | AC | 0.015 s | 124 KB | 11304349 |
-| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.046 s | 56 KB | 11324873 |
+| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.031 s | 48 KB | 11338285 |

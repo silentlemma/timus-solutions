@@ -1,12 +1,10 @@
 # 1902. Meeting Times
 
-[Timus 1902](https://acm.timus.ru/problem.aspx?space=1&num=1902) · difficulty 116 · math
+[Timus 1902](https://acm.timus.ru/problem.aspx?space=1&num=1902) · dificultad 116 · math
 
 Original problem by Denis Dublennykh, from Ural Championship 2012.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
-
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -77,18 +75,9 @@ que guardan tokens de entrada o acumulan salida usan espacio total `O(n)`.
 La solución optimizada en C++ lee con `scanf` e imprime con `printf` en
 lugar de `std::cin` y `std::cout`, así que el programa prescinde de
 `iostream` y de la memoria que este reserva; la salida es la misma:
-[1902_math_optimized.cpp](1902_math_optimized.cpp).
+versión optimizada en C++.
 
-### Mejora medida
-
-Los pares Accepted siguientes muestran compromisos medidos, no una regla de admisión. C++ tiene igual tiempo mostrado y menos memoria. Rust compacto usa menos memoria pero su tiempo mostrado es mayor; se conserva Rust sencillo. Una base válida no requiere copia optimizada idéntica.
-
-- `1902_math_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +71.30%; base: `1902_math.cpp`.
-
-`1902_math_optimized.rs`. Procesa cada encuentro por separado. Guarda el doble de su tiempo como el entero exacto start+duration+opponent_start e imprime el cociente y .0 o .5. No necesita redondeo de coma flotante, lista de encuentros ni toda la salida: O(N) tiempo y O(1) espacio auxiliar. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a `1902_math.rs`: tiempo 0.015 s → 0.046 s; memoria 228 KB → 56 KB.
+versión optimizada en Rust. Procesa cada encuentro por separado. Guarda el doble de su tiempo como el entero exacto start+duration+opponent_start e imprime el cociente y .0 o .5. No necesita redondeo de coma flotante, lista de encuentros ni toda la salida: O(N) tiempo y O(1) espacio auxiliar. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
 
 ## Notas por lenguaje
 
@@ -96,9 +85,7 @@ Con L bytes de entrada, todas tardan O(L+n) y usan O(1) estado aritmético por e
 
 Los [criterios comunes](../../RATING_CRITERIA.md) usan top diez/top 15% del grupo elegido; con 1–10 rivales de compilador exacto se usa referencia seleccionada. Primero se excluyen tiempos ajenos menores de 0.015 s. Memoria propia estrictamente menor de 1024 KB implica solo tiempo; si no, ambas métricas. Sin exención por mejora del 30% ni primer puesto separado.
 
-El grupo completo guardado de C++ tiene 80 rivales actuales: ambas versiones tiempo 1/81. Java 96, tiempo 10/97; Python 48 registros actuales (30 CPython 3.12, 18 PyPy 3.10), tiempo 5/49. Todas están bajo 1024 KB y pasan por tiempo. Rust no tiene rivales actuales y recurre explícitamente a dos Rust 1.25; base 1/3 y compacto 3/3 pasan top diez ordinario por tiempo. Go tiene dos exactos Go 1.14: se elige el SEGUNDO #10802635, 0.031 s / 1020 KB, límites 0.046 s (un paso del reloj) y 1173 KB. El histórico #11291222, 0.031 s / 1104 KB, pasa ambas; rango descriptivo 1/3 no sustituye prueba de referencia.
-
-La fila Go conserva el par Accepted histórico. La revisión decimal está comprobada localmente pero necesita nuevo Accepted para sus bytes exactos; no se le asignan mediciones viejas. Los otros seis fuentes y todos los pares compilador/ID/tiempo/memoria siguen intactos. Son posiciones guardadas, no ranking en vivo.
+Todas las filas actuales tienen Accepted verificados del código exacto.
 
 ## Soluciones
 
@@ -117,4 +104,4 @@ La fila Go conserva el par Accepted histórico. La revisión decimal está compr
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1902_math_optimized.cpp](1902_math_optimized.cpp) | G++ 13.2 x64 | math | O(L+n) time; O(1) space | AC | 0.015 s | 124 KB | 11304349 |
-| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.046 s | 56 KB | 11324873 |
+| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.031 s | 48 KB | 11338285 |

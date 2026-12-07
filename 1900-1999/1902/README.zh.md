@@ -1,12 +1,10 @@
 # 1902. Meeting Times
 
-[Timus 1902](https://acm.timus.ru/problem.aspx?space=1&num=1902) · difficulty 116 · math
+[Timus 1902](https://acm.timus.ru/problem.aspx?space=1&num=1902) · 难度 116 · math
 
 Original problem by Denis Dublennykh, from Ural Championship 2012.
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
-
-**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
 ## 任务
 
@@ -73,17 +71,9 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 
 优化的 C++ 解法用 `scanf` 读入、用 `printf` 输出，而不是 `std::cin` 和
 `std::cout`，因此程序不需要 `iostream` 及其分配的内存；输出不变：
-[1902_math_optimized.cpp](1902_math_optimized.cpp)。
+C++ 优化版。
 
-### 实测改进
-
-以下 Accepted 对记录实测取舍，并非准入规则。C++ 显示时间相同而内存更低。紧凑 Rust 内存更少，但显示时间更高；简单 Rust 保留。基础版已达标时无需同样的优化副本。
-
-- `1902_math_optimized.cpp`: 时间降低 +0.00%; 内存降低 +71.30%; 基础版本: `1902_math.cpp`.
-
-`1902_math_optimized.rs`. 逐次独立处理相遇。把时间的两倍保存为精确整数 start+duration+opponent_start，再输出商以及 .0 或 .5。无需浮点舍入、相遇列表或完整输出构造器，时间 O(N)，额外空间 O(1)。 Rust 通过 C 运行库输入输出，避免完整的解码输入输出 String 和 Rust 格式化。简单且已通过评测的源代码保持不变。
-
-与 `1902_math.rs` 相比：时间 0.015 s → 0.046 s；内存 228 KB → 56 KB。
+Rust 优化版. 逐次独立处理相遇。把时间的两倍保存为精确整数 start+duration+opponent_start，再输出商以及 .0 或 .5。无需浮点舍入、相遇列表或完整输出构造器，时间 O(N)，额外空间 O(1)。 Rust 通过 C 运行库输入输出，避免完整的解码输入输出 String 和 Rust 格式化。简单且已通过评测的源代码保持不变。
 
 ## 各语言说明
 
@@ -91,9 +81,7 @@ L 为输入字节数，各版时间 O(L+n)，每次相遇的算术状态 O(1)。
 
 [统一标准](../../RATING_CRITERIA.md) 为语言组前十/前 15%，精确编译器 1–10 对手则用所选参考比较。先排除其他作者低于 0.015 秒的结果。本方严格不足 1024 KB 只比时间，否则两项。无 30% 改进豁免或独立第一名目标。
 
-C++ 完整保存组有 80 当前对手，两版时间 1/81。Java 96 个，10/97；Python 48 条当前记录（30 CPython 3.12、18 PyPy 3.10），5/49。以上内存低于 1024 KB，只比时间即通过。Rust 无当前对手，明确回退两条 Rust 1.25：基础 1/3、紧凑 3/3 按普通前十时间通过。Go 有两条精确 Go 1.14，选第二条 #10802635，0.031 秒 / 1020 KB，限值 0.046 秒（一个评测时钟步）及 1173 KB。历史 #11291222 的 0.031 秒 / 1104 KB 两项通过；描述性 1/3 排名不替代参考测试。
-
-Go 表行保留历史 Accepted 对。十进制输入修订已本地验证，但精确字节仍待新 Accepted，不能将旧指标移用。其他六份源码与全部编译器/编号/时间/内存配对未改。这些是保存的组数据，不声称实时排名。
+当前解答表各行均有验证的精确源码 Accepted。
 
 ## 解答
 
@@ -112,4 +100,4 @@ Go 表行保留历史 Accepted 对。十进制输入修订已本地验证，但�
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1902_math_optimized.cpp](1902_math_optimized.cpp) | G++ 13.2 x64 | math | O(L+n) time; O(1) space | AC | 0.015 s | 124 KB | 11304349 |
-| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.046 s | 56 KB | 11324873 |
+| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.031 s | 48 KB | 11338285 |
