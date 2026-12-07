@@ -1,6 +1,6 @@
 """One test from a seed and a mode: mode 1 a few houses on a small map,
 mode 2 100000 houses anywhere, mode 3 100000 houses in the two far
-corners, so that the sum of distances is as large as it gets, mode 4
+corners, stressing 64-bit distance sums, mode 4
 100000 houses on one crossing, mode 5 100000 distinct houses on a shuffled
 antidiagonal near the maximum coordinates."""
 

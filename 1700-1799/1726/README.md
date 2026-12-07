@@ -6,8 +6,6 @@ Original problem by Denis Dublennykh, from the Ural Regional Team Programming Co
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 Time limit: 1.0 second. Memory limit: 64 MB.
@@ -75,15 +73,9 @@ Compact C++ preallocates two100000-element int arrays (800000-byte payload even 
 
 ## Optimized solutions
 
-The optimized C++ solution keeps the coordinates in static `int` arrays,
-which hold them since they are at most 10⁶, instead of vectors of
-`long long`, and parses the 2·10⁵ numbers by hand from 4 KB blocks read
-with `fread` instead of calling `scanf` for each; the sums are still
-taken in `long long`: {1726_sorting_optimized.cpp}.
+Optimized C++ stores coordinates in static int arrays rather than long long vectors; the stated coordinate bound fits int, while distance sums remain long long. It parses up to 2n coordinates from 4 KiB fread blocks. The readable version performs one scanf call per coordinate pair, rather than one call per individual coordinate.
 
-The optimized Go solution parses the 2·10⁵ numbers by hand from a 64 KB
-buffered reader instead of `fmt.Fscan`, which is the slow part of the
-simple program: {1726_sorting_optimized.go}.
+Optimized Go reads n and then 2n coordinates, at most 200000 coordinates, with a manual decimal parser over a 64 KiB buffered reader instead of fmt.Fscan. It keeps the same sorting and weighted-sum formula, avoiding general-purpose formatted parsing.
 
 The optimized Python solution reads the lines in batches of about 64 KB
 into arrays of 32-bit integers, which hold the coordinates since they
@@ -93,41 +85,19 @@ without a Python loop: in sorted order the `i`-th of `n` values (from 0)
 is at least the `i` before it and at most the `n − 1 − i` after it, so
 it enters the sum with weight `2i − (n − 1)`, and `sum(map(mul, …))`
 over the sorted values and a `range` of weights runs entirely in C:
-{1726_sorting_optimized.py}.
+{optimized Python implementation}.
 
 The optimized Rust solution parses the numbers by hand from 4 KB blocks
 instead of reading the whole input into a string, and keeps the
 coordinates as `u32`, which holds them since they are at most 10⁶,
 instead of `i64`; the sums are taken in `u64`:
-{1726_sorting_optimized.rs}.
+{optimized Rust implementation}.
 
-### Measured gains
-
-Nine sources now have only the comment corrected from strict to non-strict order; their executable tokens/Python AST are unchanged. Their table IDs and paired measurements refer to the previous Accepted bytes, not fresh acceptance of the edited files. Those nine files await exact-source resubmission. Only1726_sorting_optimized.py is byte-unchanged and keeps current exact Accepted evidence. Historical gains below are comparisons of those earlier Accepted runs, not an independent 30% admission policy.
-
-- `1726_sorting_optimized.cpp`: time reduction +91.23%; memory reduction
-  +49.43%; base: `1726_sorting.cpp`.
-
-- `1726_sorting_optimized.go`: time reduction +70.51%; memory reduction
-  +37.78%; base: `1726_sorting.go`.
-
-- `1726_sorting_optimized.py`: time reduction +0.00%; memory reduction
-  +70.45%; base: `1726_sorting.py`.
-
-- `1726_sorting_optimized.rs`: time reduction +0.00%; memory reduction
-  +79.09%; base: `1726_sorting.rs`.
-
-### Historical Accepted sources
-
-The table pairs below remain historical until each edited source receives a fresh exact-source Accepted.
-
-`1726_parsing_optimized.rs`. Store bounded coordinates in 32-bit integers and retain 64-bit accumulated distance sums. The sorted-coordinate distance formula is unchanged. Use native bounded input and complete native output writes, with binary Windows descriptors and a C entry. NativeNumbers skips ASCII whitespace, ignores line boundaries and yields integer tokens directly from bounded byte blocks; it retains no complete lines. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
-
-Accepted #11329215 (Rust 1.75 x64): **0.015 s / 860 KB**. Archived comparison: `1726_sorting.rs` (Rust 1.75 x64) — 0.031 s / 4744 KB (#11304064).
+optimized Rust implementation. Store bounded coordinates in 32-bit integers and retain 64-bit accumulated distance sums. The sorted-coordinate distance formula is unchanged. Use native bounded input and complete native output writes, with binary Windows descriptors and a C entry. NativeNumbers skips ASCII whitespace, ignores line boundaries and yields integer tokens directly from bounded byte blocks; it retains no complete lines. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
 
 ## Language notes
 
-Use shared [criteria](../../RATING_CRITERIA.md). Historical numerical snapshot: optimized C++888KB time-only1/404 passes; teaching C++both190/404time242/404memory misses. Go6exact rivals select third#10890816(.093s/6172KB), limits.109s/7097.80KB: base.156s misses time, optimized.046s/2740KB passes both. Java2092KB passes both ranks3/502time11/502memory(top15%). Pythonoptimized6100KB passes both8/139time1/139memory; teaching20644KB misses memory106/139. Rust1exact#11182377(.015s/5552KB) sets.031s/6384.80KB: teaching.031s/4744KB passes both, compact992KB/.031s and native860KB/.015s compare time only and pass. These describe prior Accepted sources; after comment edits C++/Go/Java/Rust coverage awaits new receipts. Unchanged optimized Python still covers Python. All simple sources remain; no historical measurement is assigned to new bytes.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and source-matched evidence in the solution tables. One qualifying implementation covers a language; readable teaching versions and distinct optional alternatives remain. Reference comparisons and the memory waiver follow the shared policy.
 
 ## Solutions
 

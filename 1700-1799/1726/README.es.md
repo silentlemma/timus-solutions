@@ -6,8 +6,6 @@ Problema original de Denis Dublennykh, del Concurso Regional de Programación po
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
-
 ## Tarea
 
 Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
@@ -77,15 +75,9 @@ C++ compacto fija dos arrays100000int,800000bytes incluso n=2,más4096entrada/pi
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ guarda las coordenadas en arreglos
-estáticos `int`, que bastan porque no pasan de 10⁶, en lugar de vectores
-de `long long`, y analiza los 2·10⁵ números a mano en bloques de 4 KB
-leídos con `fread` en lugar de llamar a `scanf` para cada uno; las sumas
-se siguen calculando en `long long`: {1726_sorting_optimized.cpp}.
+C++ optimizado guarda coordenadas en arreglos estáticos int en lugar de vectores long long; las coordenadas caben en int y las sumas siguen en long long. Analiza hasta 2n coordenadas desde bloques fread de 4 KiB. La base llama scanf una vez por pareja de coordenadas, no por coordenada individual.
 
-La solución optimizada en Go analiza los 2·10⁵ números a mano desde un
-lector con búfer de 64 KB en lugar de usar `fmt.Fscan`, que es la parte
-lenta del programa sencillo: {1726_sorting_optimized.go}.
+Go optimizado lee n y después 2n coordenadas, como máximo 200000, con un analizador decimal manual sobre un reader de 64 KiB en lugar de fmt.Fscan. Mantiene ordenación y suma ponderada y evita análisis formateado genérico.
 
 La solución optimizada en Python lee las líneas en tandas de unos 64 KB
 en arreglos de enteros de 32 bits, que bastan porque las coordenadas no
@@ -96,40 +88,18 @@ mayor o igual que los `i` anteriores y menor o igual que los
 `n − 1 − i` siguientes, así que entra en la suma con peso
 `2i − (n − 1)`, y `sum(map(mul, …))` sobre los valores ordenados y un
 `range` de pesos se ejecuta entero en C:
-{1726_sorting_optimized.py}.
+{versión optimizada en Python}.
 
 La solución optimizada en Rust analiza los números a mano en bloques de
 4 KB en lugar de leer toda la entrada en una cadena, y guarda las
 coordenadas como `u32`, que basta porque no pasan de 10⁶, en lugar de
-`i64`; las sumas se calculan en `u64`: {1726_sorting_optimized.rs}.
+`i64`; las sumas se calculan en `u64`: {versión optimizada en Rust}.
 
-### Mejora medida
+versión optimizada en Rust. Las coordenadas acotadas usan 32 bits y las sumas de distancias conservan 64 bits. No cambia la fórmula sobre coordenadas ordenadas. Se usan lecturas nativas acotadas y escrituras nativas completas, descriptores binarios de Windows y entrada C. NativeNumbers omite blancos ASCII, ignora límites de línea y produce enteros desde bloques acotados, sin conservar líneas completas. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
 
-Nueve fuentes solo corrigen comentario de orden estricto a no estricto, tokens ejecutables/AST Python iguales. Sus IDs/pares de tabla pertenecen a bytes Accepted anteriores, no nueva aceptación de archivos editados; nueve esperan reenvío exacto. Solo1726_sorting_optimized.py queda byte-idéntico con evidencia Accepted actual. Ganancias siguientes comparan Accepted históricos, no regla independiente30%.
+## Notas por lenguaje
 
-- `1726_sorting_optimized.cpp`: reducción de tiempo +91.23%; reducción
-  de memoria +49.43%; base: `1726_sorting.cpp`.
-
-- `1726_sorting_optimized.go`: reducción de tiempo +70.51%; reducción de
-  memoria +37.78%; base: `1726_sorting.go`.
-
-- `1726_sorting_optimized.py`: reducción de tiempo +0.00%; reducción de
-  memoria +70.45%; base: `1726_sorting.py`.
-
-- `1726_sorting_optimized.rs`: reducción de tiempo +0.00%; reducción de
-  memoria +79.09%; base: `1726_sorting.rs`.
-
-### Fuentes Accepted históricas
-
-Los pares de tabla siguen siendo históricos hasta recibir nuevo Accepted exacto de cada archivo editado.
-
-`1726_parsing_optimized.rs`. Las coordenadas acotadas usan 32 bits y las sumas de distancias conservan 64 bits. No cambia la fórmula sobre coordenadas ordenadas. Se usan lecturas nativas acotadas y escrituras nativas completas, descriptores binarios de Windows y entrada C. NativeNumbers omite blancos ASCII, ignora límites de línea y produce enteros desde bloques acotados, sin conservar líneas completas. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
-
-Accepted #11329215 (Rust 1.75 x64): **0.015 s / 860 KB**. Comparación archivada: `1726_sorting.rs` (Rust 1.75 x64) — 0.031 s / 4744 KB (#11304064).
-
-## Notas de los lenguajes
-
-[Criterios comunes](../../RATING_CRITERIA.md). Corte numérico histórico:C++ rápido888KB solo tiempo1/404 cumple; base ambas190/404tiempo242/404memoria falla. Go6exactos tercero#10890816(.093s/6172KB), límites.109s/7097.80KB:base.156s falla tiempo,rápido.046s/2740KB ambas cumple. Java2092KB ambas3/502tiempo11/502memoria(top15%) cumple. Pythonrápido6100KB ambas8/139tiempo1/139memoria cumple;base20644KB memoria106/139 falla. Rust1exacto#11182377(.015s/5552KB),límites.031s/6384.80KB:base.031s/4744KB ambas cumple;compacto992KB/.031s y nativo860KB/.015s solo tiempo cumplen. Son Accepted anteriores; tras comentariosC++/Go/Java/Rust esperan recibos nuevos. Pythonrápido intacto aún cubre familia. Todas bases quedan,no asignar medidas antiguas a bytes nuevos.
+Se aplican los [criterios compartidos](../../RATING_CRITERIA.md) y la evidencia del código exacto en las tablas. Basta una versión admisible por lenguaje; se conservan bases y alternativas distintas. La referencia y la exención de memoria siguen la política común.
 
 ## Soluciones
 
