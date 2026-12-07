@@ -1,4 +1,4 @@
-# 1494. Monobillar
+# 1494. Comprobar el orden de extracción de una pila
 
 [Timus 1494](https://acm.timus.ru/problem.aspx?space=1&num=1494) · dificultad 90 · simulation
 
@@ -19,7 +19,8 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego las N bolas en el orden en que las sacó el inspector.
+La primera línea contiene N. Cada una de las N líneas siguientes contiene
+el número de una bola, en el orden en que el inspector las sacó.
 
 ## Salida
 
@@ -36,9 +37,11 @@ El repositorio compara toda la salida tras quitar solo el espacio en blanco fina
 Entrada:
 
 ```
-2
+4
 2
 1
+4
+3
 ```
 
 Salida:
@@ -52,9 +55,10 @@ Not a proof
 Entrada:
 
 ```
-3
+4
 3
 1
+4
 2
 ```
 
@@ -86,21 +90,11 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1494_bitmask_simulation.py`. Representa la pila pendiente con paquetes no vacíos ordenados de 32 bits, no una celda entera por bola. Un máximo nuevo inserta solo el intervalo omitido; una bola antigua debe ser el bit mayor del último paquete antes de quitarlo. Índice y máscara van juntos: sin copiar un entero de N bits ni recorrer palabras vacías. N<=100000 limita cada paquete a 44 bits; O(N) trabajo total, O(ceil(N/32)) paquetes más lector de 4096 bytes. bitmask_simulation determinista difiere de las pilas explícitas conservadas. Métrica actual PyPy, par previo CPython separado.
+Las variantes optimizadas comprueban las extracciones al leerlas, sin guardar todo su orden. C++ usa getchar; Go, un lector fijo y una pila int32; Java y Rust, bloques de bytes fijos. Cada bola entra y sale como máximo una vez: O(N) de tiempo y O(N) elementos. Python también comprueba cada extracción con una lista preasignada y conserva la línea actual y sus tokens. Las bases guardan el orden observado y lo reproducen.
 
-Fuente exacto: PyPy 3.10 x64 Accepted #11327514: 0.14 s / 3764 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 20/164; 1/164. Admisión estricta usa tiempo y memoria con 1024 KB o más: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Ambas implementaciones Python cumplen el criterio común actual y no llevan asterisco; no hay otra meta lingüística de primer puesto. La variante anterior conservada tiene su par propio #11326685 (Python 3.12 x64): 0.14 s / 4160 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+La variante Python por paquetes guarda palabras no vacías de32 bits ordenadas. Un máximo nuevo introduce las bolas consecutivas omitidas. Una bola anterior debe ser el bit más alto de la última palabra; al quitarlo se descarta la palabra vacía. Cada entrada combina índice y máscara en como máximo44 bits para N≤100000. No copia un entero de N bits por extracción ni recorre palabras vacías. Tiempo total O(N), O(ceil(N/32)) paquetes y lector fijo de4096 bytes. Todo se calcula desde la entrada, sin tabla de respuestas generada.
 
-- `1494_bitmask_simulation.py`: 0.14 s / 3764 KB; base didáctica conservada `1494_simulation.py` (Python 3.12 x64): 0.14 s / 15568 KB.
-
-`1494_simulation_optimized.py` procesa cada bola del generador de tokens por líneas, apila las consecutivas todavía no vistas hasta ella y exige que esté en la cima. La tronera es una lista Python preasignada de N entradas; termina con la primera contradicción. A diferencia de `1494_simulation.py`, no conserva el orden para reproducirlo después; la sencilla también usa listas Python ordinarias. La antigua ejecución optimizada #11303753 con arreglo compacto es otra versión histórica. Tiempo O(N), espacio O(N) entradas de pila más la línea actual y sus tokens.
-
-Accepted exacto CPython 3.12 #11326685: 0.14 s / 4160 KB. Comparación guardada 2026-11-20 de compiladores actuales: tiempo 20/164, memoria 1/164. Ambas métricas exigidas pasan diez primeros o 15% superior, redondeando el corte porcentual hacia arriba. Ambas implementaciones Python cumplen el criterio común actual y no llevan asterisco; no hay otra meta lingüística de primer puesto.
-
-El envío optimizado documentado antes #11303753 (Python 3.12 x64) registró 0.171 s / 832 KB. El actual CPython 3.12 registra menor tiempo y mayor memoria. Son medidas emparejadas de ejecuciones distintas; la comparación incluye elección de intérprete y variabilidad del juez.
-
-- `1494_simulation_optimized.py`: 0.14 s / 4160 KB; base didáctica conservada `1494_simulation.py` (Python 3.12 x64): 0.14 s / 15568 KB.
-
-Los archivos de pila optimizados C++, Go, Java y Rust procesan observaciones mientras simulan, sin guardar el orden completo. C++ usa `getchar`; Go un lector de 4 KiB, pila int32 y salida literal; Java sustituye StreamTokenizer por análisis de bytes de 4 KiB; Rust evita retener toda la entrada con un lector de 4 KiB. Las parejas actuales muestran C++ 0.093 s / 1540 KB → 0.031 s / 512 KB; Go 0.062 s / 7684 KB → 0.046 s / 1312 KB; Java 0.109 s / 1300 KB → 0.125 s / 844 KB; Rust 0.031 s / 2704 KB → 0.015 s / 604 KB. Java registra más tiempo y menos memoria; los otros tres muestran menos tiempo. Son ejecuciones emparejadas del juez, no experimentos causales aislados.
+La pila CPython y los paquetes PyPy son implementaciones distintas con recibos propios. Las tablas mantienen el paquete opcional y su marcador; la variante CPython admisible cubre Python. Las mediciones entre intérpretes no aíslan una aceleración algorítmica.
 
 ## Notas por lenguaje
 
@@ -123,8 +117,10 @@ La auditoría actual del código exacto confirma Java y Rust sencillos y sus ver
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1494_simulation_optimized.cpp](1494_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(N) | AC | 0.031 s | 512 KB | 11303751 |
-| [1494_simulation_optimized.go](1494_simulation_optimized.go) | Go 1.14 x64 | simulation | O(N) | AC | 0.046 s | 1312 KB | 11303612 |
+| [1494_simulation_optimized.go](1494_simulation_optimized.go) | Go 1.14 x64 | simulation | O(N) | AC | 0.031 s | 1304 KB | 11336006 |
 | [1494_simulation_optimized.java](1494_simulation_optimized.java) | Java 1.8 | simulation | O(N) | AC | 0.125 s | 844 KB | 11303752 |
 | [1494_simulation_optimized.py](1494_simulation_optimized.py) | Python 3.12 x64 | simulation | O(N) time and space | AC | 0.14 s | 4160 KB | 11326685 |
-| [1494_bitmask_simulation.py](1494_bitmask_simulation.py) | PyPy 3.10 x64 | bitmask, simulation | O(N) time; O(ceil(N/32)) packets + fixed buffer | AC | 0.14 s | 3764 KB | 11327514 |
+| [1494_bitmask_simulation.py](1494_bitmask_simulation.py) \* | PyPy 3.10 x64 | bitmask, simulation | O(N) time; O(ceil(N/32)) packets + fixed buffer | AC | 0.171 s | 3748 KB | 11336064 |
 | [1494_simulation_optimized.rs](1494_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(N) | AC | 0.015 s | 604 KB | 11303754 |
+
+\* Accepted; esta alternativa PyPy no alcanza la meta actual de clasificación. La cobertura Python corresponde a versión optimizada en Python en CPython, que cumple tiempo y memoria. La implementación distinta con paquetes se conserva con su propio par de mediciones.

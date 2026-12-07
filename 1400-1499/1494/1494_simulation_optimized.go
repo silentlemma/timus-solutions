@@ -9,7 +9,7 @@ const bufferSize = 4096
 
 var input = bufio.NewReaderSize(os.Stdin, bufferSize)
 
-// the balls are parsed by hand from a buffered reader, faster than fmt.Fscan
+// Read decimal digits directly from the buffered reader without formatted scanning.
 func nextInt() int {
 	value := 0
 	c, err := input.ReadByte()

@@ -56,6 +56,7 @@ def main():
     values = numbers(stdin.buffer)
     next(values)
     answer = b"Not a proof\n" if possible(values) else b"Cheater\n"
+    # Write directly before bypassing buffered streams and interpreter shutdown.
     write(1, answer)
     _exit(0)
 
