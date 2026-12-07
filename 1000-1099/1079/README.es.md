@@ -34,8 +34,8 @@ importan.
 Entrada:
 
 ```
-5
-10
+7
+17
 0
 ```
 
@@ -43,7 +43,7 @@ Salida:
 
 ```
 3
-4
+5
 ```
 
 ## Solución
@@ -70,77 +70,47 @@ Detalles a tener en cuenta:
 - la fórmula para índices impares usa `aᵢ₊₁`, cuyo índice sigue siendo
   menor que `2i + 1`, así que el orden de la pasada es correcto.
 
-Las respuestas se comprobaron con la definición calculada por una
-recursión memorizada y un recorrido simple para cada consulta.
+Los casos guardados y generados ejercitan orden de consultas, límites y terminador cero; la referencia C++ legible produce las respuestas generadas. Además, `tests/check_prefix.py` carga la función Python logarítmica real y compara las 99999 consultas positivas permitidas con una DP independiente de la recurrencia definitoria. Una comprobación Java 8 ligada al código exacto verificó su función logarítmica en el mismo dominio completo. Estas llamadas directas son independientes de la batería del formato completo de E/S.
 
 ## Soluciones optimizadas
 
-`1079_number_theory.java`. Sustituye DP del prefijo por búsqueda binaria de prefijos de Stern. Vecinos (a,b) pasan a (a,a+b) con cero o (a+b,b) con uno. Coeficientes Fibonacci dan máximo de bits libres en cada prefijo menor; incluye prefijo exacto final. Límite de 17 bits requiere diecinueve Fibonacci, sin tabla de respuestas. O(log N) operaciones por consulta, O(log Nmax) precomputación pequeña y búferes de 4096 bytes; conserva DP anteriores.
+versión optimizada en Java. Sustituye DP del prefijo por recorrido de los bits de n de mayor a menor en la secuencia de Stern. Vecinos (a,b) pasan a (a,a+b) con cero o (a+b,b) con uno. Coeficientes Fibonacci dan máximo de bits libres en cada prefijo menor; incluye prefijo exacto final. Límite de 17 bits requiere diecinueve Fibonacci, sin tabla de respuestas. O(log N) operaciones por consulta, O(log Nmax) precomputación pequeña y búferes de 4096 bytes; conserva DP anteriores.
 
-Fuente exacto: Java 1.8 Accepted #11327743: 0.093 s / 408 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 17/298; 1/298. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. La caché actual confirma admisión temporal y la fila Java por teoría de números sin asterisco; no hay meta separada de primer puesto. La variante anterior conservada tiene su par propio #11304027 (Java 1.8): 0.109 s / 728 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+En ambas versiones logarítmicas, (a,b) son valores Stern vecinos del prefijo binario actual. Ante un bit uno de n, la rama menor cero parte de (a,a+b) y permite cualquier elección de los r bits restantes. Su máximo es a si r=0; en otro caso F[r+1]·(a+b)+F[r]·a, con F[0]=0 y F[1]=1. Para r>0, un último uno toma la suma del par; conservar el componente mayor en cada paso previo maximiza esa suma. Desde a≤a+b se obtienen los coeficientes Fibonacci. El prefijo real pasa a (a+b,b) con uno o (a,a+b) con cero; se incluye su extremo exacto al final. Así se cubren todos los prefijos ≤n, incluidos ceros iniciales. Por ejemplo, para n=20 una rama menor tiene padre (1,2), r=2 y máximo 2·3+1·1=7.
 
-- `1079_number_theory.java`: 0.093 s / 408 KB; base didáctica conservada `1079_dp.java` (Java 1.8): 0.125 s / 2364 KB.
-
-`1079_number_theory.py`. Un algoritmo numérico separado calcula cada máximo prefijo de Stern en O(log n), sin DP de 100000 entradas. Sigue el par Stern adyacente por el prefijo binario de n. En cada bit uno, la rama cero menor queda libre: su máximo es la combinación del par con pesos Fibonacci. La rama uno restante hace a+=b; cero hace b+=a. Incluye el extremo final. Bastan 19 Fibonacci generados por recurrencia para n<=99999, no una tabla de respuestas; entrada/salida de consultas aparte. Conserva DP original y comprimido.
-
-Accepted exacto CPython 3.12 #11326678: 0.062 s / 456 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 1/97, memoria 1/97. Por debajo de 1024 KB, admisión estricta solo por tiempo.
-
-- `1079_number_theory.py`: 0.062 s / 456 KB; base didáctica conservada `1079_dp.py` (Python 3.12 x64): 0.125 s / 3280 KB; cambio de tiempo -50.4%; cambio de memoria -86.1%.
+versión optimizada en Python. Un algoritmo numérico separado calcula cada máximo prefijo de Stern en O(log n), sin DP de 100000 entradas. Sigue el par Stern adyacente por el prefijo binario de n. En cada bit uno, la rama cero menor queda libre: su máximo es la combinación del par con pesos Fibonacci. La rama uno restante hace a+=b; cero hace b+=a. Incluye el extremo final. Bastan 19 Fibonacci generados por recurrencia para n<=99999, no una tabla de respuestas; entrada/salida de consultas aparte. Conserva DP original y comprimido.
 
 La solución optimizada en C++ guarda los términos solo hasta el índice
 50 000, porque la fórmula para un índice hasta 99 999 no mira más allá,
 y almacena los términos y los máximos acumulados en enteros de 16 bits,
 que bastan porque ningún término hasta 99 999 supera 2584:
-{1079_dp_optimized.cpp}.
+{versión optimizada en C++}.
 
 La solución optimizada en Go guarda los términos solo hasta el índice
 50 000, porque la fórmula para un índice hasta 99 999 no mira más allá,
 almacena los términos y los máximos acumulados en `uint16`, que basta
 porque ningún término hasta 99 999 supera 2584, y lee las consultas byte
-a byte en lugar de usar `fmt.Fscan`: {1079_dp_optimized.go}.
+a byte en lugar de usar `fmt.Fscan`: {versión optimizada en Go}.
 
 La solución optimizada en Java guarda los términos solo hasta el índice
 50 000, porque la fórmula para un índice hasta 99 999 no mira más allá,
 almacena los términos y los máximos acumulados en arreglos `char` de
 16 bits, que bastan porque ningún término hasta 99 999 supera 2584, y
 analiza las consultas a mano desde un `BufferedInputStream` en lugar de
-usar `Scanner`: {1079_dp_optimized.java}.
+usar `Scanner`: {versión optimizada en Java}.
 
 La solución optimizada en Python guarda los términos solo hasta el
 índice 50 000, porque la fórmula para un índice hasta 99 999 no mira más
 allá, y almacena los términos y los máximos acumulados en objetos
 `array` de enteros de 16 bits en lugar de listas de enteros de Python;
 16 bits bastan porque ningún término hasta 99 999 supera 2584:
-{1079_dp_optimized.py}.
+{versión optimizada en Python}.
 
 La solución optimizada en Rust guarda los términos solo hasta el índice
 50 000, porque la fórmula para un índice hasta 99 999 no mira más allá,
 y almacena los términos y los máximos acumulados como `u16` en lugar de
 `u32`; 16 bits bastan porque ningún término hasta 99 999 supera 2584:
-{1079_dp_optimized.rs}.
-
-### Mejora medida
-
-Las cifras siguientes son cambios medidos frente a bases conservadas,
-no una admisión independiente por mejorar 30%. Hoy rigen los
-[criterios compartidos](../../RATING_CRITERIA.md), solo tiempo bajo
-1 MiB y sin meta separada de primer puesto. Los pares y ganancias de
-ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
-
-- `1079_dp_optimized.cpp`: reducción de tiempo -106.67%; reducción de
-  memoria +56.67%; base: `1079_dp.cpp`.
-
-- `1079_dp_optimized.go`: reducción de tiempo +0.00%; reducción de
-  memoria +55.72%; base: `1079_dp.go`.
-
-- `1079_dp_optimized.java`: reducción de tiempo +12.80%; reducción de
-  memoria +69.20%; base: `1079_dp.java`.
-
-- `1079_dp_optimized.py`: reducción de tiempo -12.00%; reducción de
-  memoria +76.46%; base: `1079_dp.py`.
-
-- `1079_dp_optimized.rs`: reducción de tiempo -106.67%; reducción de
-  memoria +48.21%; base: `1079_dp.rs`.
+{versión optimizada en Rust}.
 
 ## Notas por lenguaje
 
