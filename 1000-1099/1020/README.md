@@ -27,11 +27,7 @@ The length of the thread with two digits after the decimal point.
 
 ## Checking
 
-The statement requires the length rounded to two decimal places. Local
-tests compare one finite numeric token using
-`abs(actual - expected) <= 0.01 * max(1, abs(expected))`; extra whitespace
-is ignored. This is the repository's `float:0.01` rule, not a fixed
-absolute-error claim about the original judge.
+The finite local fixtures require one nonnegative number with exactly two decimal places. Ordinary fixtures require exact equality. The boundary regression allows the known outputs 14.28 or 14.29; the huge-radius regression permits eight binary64 ULPs at its expected magnitude. These two fixture-specific budgets exercise the explicitly accepted limitations; they do not prove full-domain cent accuracy or describe the original judge.
 
 ## Examples
 
@@ -67,6 +63,39 @@ Output:
 15.71
 ```
 
+## Numerical limitation accepted for this archive
+
+The original statement does not give an upper bound for R. With a single
+nail, nonoverlap imposes no such bound either. These implementations retain
+binary64 arithmetic: at a huge radius such as R = 10^15 they cannot
+guarantee correct cents, even though they format two decimal places. For
+example, the exact circumference rounds to 6283185307179586.48; its cents
+cannot be represented by binary64 at that magnitude. Decimal formatting
+of an already rounded binary64 value does not restore the lost precision.
+Still larger radii can also overflow binary64; the accepted huge-radius
+limitation includes its finite precision and representable range.
+
+The archive owner explicitly accepted this limitation instead of adding
+arbitrary-precision arithmetic to every teaching and optimized version.
+This is an exception to archive acceptance, not a bound in the original
+statement or a claim of full-domain decimal accuracy. The local ULP-budget
+checker is not proof of correct cent rounding for huge radii.
+
+## Boundary-rounding limitation accepted for this archive
+
+Ordinary finite coordinates can also lie extremely close to a rounding
+boundary. With N=2, R=1 and centres (87,0), (91.000907346410207,0), the exact
+length is 14.2850000000000004769... and rounds to 14.29. Binary64 conversion
+and arithmetic instead lead these implementations to print 14.28. This is
+ordinary floating-point rounding error, not a different geometric formula.
+
+The archive owner explicitly accepts this last-cent boundary limitation
+and retains double arithmetic in every language. No guarantee of strictly
+correct decimal rounding for every real-valued input is claimed. This
+exception also does not strengthen the relatively loose local checker
+into a proof of cent-accurate output. Other algorithm and input-range
+requirements remain in force.
+
 ## Solution
 
 The thread consists of straight segments and arcs. Each straight segment is
@@ -97,17 +126,9 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized C++ solution walks the polygon while reading, without storing the vertices: 156 KB rather than 224 KB at the same measured time.
+C++ walks the polygon as coordinates arrive, retaining only the first and previous point instead of the vertex arrays. Java retains the same streaming perimeter and uses a reusable growable character array for the current number. Double.parseDouble still receives a new String; this is not a custom floating-point parser. The fixed input buffer is 1 KB, and formatting uses BigDecimal.valueOf(length), scale two, HALF_UP and toPlainString. These formatting steps do not undo binary64 precision loss. The accepted numerical limitations above apply to every version.
 
-`1020_geometry_optimized.java`. Keep the streaming polygon-length calculation. A reusable growable character array collects the current numeric token; Double.parseDouble still receives a new String, so this is not a custom floating-point parser. It removes the per-token builder, decoder and temporary byte-array layers while retaining the 1 KB input buffer. Output still uses BigDecimal.valueOf(length), scale two, HALF_UP and toPlainString. The simple Java version remains.
-
-Exact-source Accepted #11326599: 0.093 s / 796 KB. In the saved Java 1.8 sample of 2026-11-20: time rank 15/424, memory rank 9/424.
-
-This unstarred Java source meets the shared
-[rating criteria](../../RATING_CRITERIA.md); its 796 KB memory makes the
-comparison time-only. There is no separate language target.
-
-Compared with `1020_geometry.java`: time 0.109 s → 0.093 s; memory 2096 KB → 796 KB.
+Keep the readable implementations and use the exact-source receipts in the solution tables under the shared [rating criteria](../../RATING_CRITERIA.md).
 
 ## Language notes
 

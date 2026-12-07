@@ -27,11 +27,7 @@ La longitud del hilo con dos decimales.
 
 ## Evaluación
 
-El enunciado exige redondear a dos decimales. Las pruebas locales comparan
-un token numérico finito con
-`abs(actual - expected) <= 0.01 * max(1, abs(expected))`, ignorando espacios
-en blanco extra. Esta es la regla local `float:0.01`, no una afirmación
-de tolerancia absoluta fija del juez original.
+Los casos locales finitos exigen un número no negativo con exactamente dos decimales. Los casos ordinarios requieren igualdad exacta. La regresión del límite de redondeo admite las salidas conocidas 14.28 o 14.29; la del radio enorme permite ocho ULP de binary64 a la magnitud esperada. Estos dos márgenes específicos ejercitan las limitaciones aceptadas; no demuestran precisión de céntimos en todo el dominio ni describen el juez original.
 
 ## Ejemplos
 
@@ -67,6 +63,37 @@ Salida:
 15.71
 ```
 
+## Limitación numérica aceptada para este archivo
+
+El enunciado original no fija un máximo para R. Con un solo clavo, la
+condición de no solapamiento tampoco lo limita. Estas implementaciones
+conservan binary64: con un radio enorme, como R = 10^15, no garantizan
+centésimas correctas aunque impriman dos decimales. La circunferencia exacta
+se redondea a 6283185307179586.48; binary64 no representa las centésimas a
+esa escala. El formato decimal no recupera la precisión ya perdida.
+Radios aún mayores también pueden desbordar binary64; la limitación aceptada
+para radios enormes abarca su precisión y su rango de representación.
+
+El propietario del archivo aceptó explícitamente esta limitación en vez de
+añadir aritmética de precisión arbitraria a todas las versiones sencillas y
+optimizadas. Es una excepción del archivo, no una cota del enunciado ni una
+garantía decimal para todo su dominio. El comprobador local con margen ULP no
+demuestra el redondeo correcto de centésimas para radios enormes.
+
+## Error de redondeo en el límite aceptado para este archivo
+
+Coordenadas finitas ordinarias también pueden quedar muy cerca de un límite
+de redondeo. Con N=2, R=1 y centros (87,0), (91.000907346410207,0), la longitud
+exacta es 14.2850000000000004769... y se redondea a 14.29. La conversión y
+aritmética binary64 hacen que estas implementaciones impriman 14.28. Es
+error ordinario de coma flotante con la misma fórmula geométrica.
+
+El propietario acepta explícitamente esta limitación en la última centésima
+y conserva double en todos los lenguajes. No se garantiza el redondeo decimal
+estrictamente correcto para toda entrada real. El comprobador local, más
+tolerante, tampoco demuestra exactitud hasta la centésima. Los demás requisitos
+del algoritmo y del dominio de entrada siguen vigentes.
+
 ## Solución
 
 El hilo está formado por segmentos rectos y arcos. Cada segmento recto es
@@ -98,17 +125,9 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La versión C++ optimizada recorre el polígono al leer, sin guardar los vértices: 156 KB frente a 224 KB, con el mismo tiempo medido.
+C++ recorre el polígono al leer las coordenadas, guardando solo el primer punto y el anterior. Java conserva el perímetro incremental y reutiliza una matriz de caracteres ampliable para el número actual. Double.parseDouble sigue recibiendo una String nueva; no es un lector propio de coma flotante. El búfer fijo tiene1 KB y la salida usa BigDecimal.valueOf(length), escala dos, HALF_UP y toPlainString. El formato no recupera precisión perdida en binary64. Las limitaciones numéricas aceptadas arriba se aplican a todas las versiones.
 
-`1020_geometry_optimized.java`. Conserva el cálculo del perímetro al leer los vértices. Un arreglo char reutilizable y ampliable recoge cada token; Double.parseDouble sigue recibiendo un String nuevo, sin un analizador flotante aproximado propio. Elimina las capas de constructor, decodificador y arreglo temporal de bytes por token, manteniendo el búfer de entrada de 1 KB. La salida conserva BigDecimal.valueOf(length), dos decimales, HALF_UP y toPlainString. Se mantiene la versión Java simple.
-
-Accepted del fuente exacto #11326599: 0.093 s / 796 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 15/424, de memoria 9/424.
-
-Esta fila Java sin asterisco cumple los
-[criterios compartidos](../../RATING_CRITERIA.md); sus 796 KB de memoria
-hacen que solo se compare tiempo. No hay una meta propia del lenguaje.
-
-Frente a `1020_geometry.java`: tiempo 0.109 s → 0.093 s; memoria 2096 KB → 796 KB.
+Se conservan las bases legibles y se usan los recibos de código exacto de las tablas según los [criterios compartidos](../../RATING_CRITERIA.md).
 
 ## Notas por lenguaje
 
