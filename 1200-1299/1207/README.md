@@ -82,7 +82,7 @@ they are at most `10⁶` in absolute value, sorts an array of primitive
 indices with a hand-written heapsort instead of sorting boxed `Integer`
 indices with a lambda, computes the cross products in `long`, and parses
 the input by hand from 4 KB blocks instead of `BufferedReader` and
-`StringTokenizer`: {1207_geometry_optimized.java}.
+`StringTokenizer`: {optimized Java implementation}.
 
 The optimized Python solution gives every point an integer key once and
 sorts by the keys instead of calling a Python comparator `O(N log N)`
@@ -93,27 +93,14 @@ so two different fractions differ by at least `1/(2·10⁶)²`, and `2⁴²`
 exceeds `(2·10⁶)²`, so the rounded keys stay distinct and in the same
 order; points at the height of the pivot get a key below all others.
 The coordinates are read line by line into arrays of 32-bit integers:
-{1207_geometry_optimized.py}.
+{optimized Python implementation}.
 
 The optimized Rust solution reads the input line by line instead of
 keeping the whole text and a vector of all its numbers, stores each
 point as two `i32` coordinates and its number in one struct, since the
 coordinates are at most `10⁶` in absolute value, shifts the points once
 so that the pivot is the origin, and sorts them with `sort_unstable_by`
-and cross products in `i64`: {1207_geometry_optimized.rs}.
-
-### Measured gains
-
-The following are historical differences of paired Accepted runs, not a separate 30%-gain admission rule. The simple sources remain available; negative reduction means increased cost.
-
-- `1207_geometry_optimized.java`: time reduction +36.26%; memory
-  reduction +88.53%; base: `1207_geometry.java`.
-
-- `1207_geometry_optimized.py`: time reduction +33.57%; memory reduction
-  +49.37%; base: `1207_geometry.py`.
-
-- `1207_geometry_optimized.rs`: time reduction -48.39%; memory reduction
-  +56.39%; base: `1207_geometry.rs`.
+and cross products in `i64`: {optimized Rust implementation}.
 
 ## Language notes
 

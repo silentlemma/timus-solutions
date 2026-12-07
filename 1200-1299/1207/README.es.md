@@ -83,7 +83,7 @@ ya que no pasan de `10⁶` en valor absoluto, ordena un arreglo de índices
 primitivos con un heapsort propio en lugar de ordenar índices `Integer`
 empaquetados con una lambda, calcula los productos cruzados en `long` y
 analiza la entrada a mano en bloques de 4 KB en lugar de usar
-`BufferedReader` y `StringTokenizer`: {1207_geometry_optimized.java}.
+`BufferedReader` y `StringTokenizer`: {versión optimizada en Java}.
 
 La solución optimizada en Python calcula una sola vez una clave entera
 para cada punto y ordena por las claves en lugar de llamar `O(N log N)`
@@ -96,7 +96,7 @@ absoluto, así que dos fracciones distintas difieren al menos en
 redondeadas siguen siendo distintas y en el mismo orden; los puntos a la
 altura del pivote reciben una clave menor que todas las demás. Las
 coordenadas se leen línea a línea en arreglos de enteros de 32 bits:
-{1207_geometry_optimized.py}.
+{versión optimizada en Python}.
 
 La solución optimizada en Rust lee la entrada línea a línea en lugar de
 guardar todo el texto y un vector con todos sus números, guarda cada
@@ -104,20 +104,7 @@ punto como dos coordenadas `i32` y su número en una estructura, ya que
 las coordenadas no pasan de `10⁶` en valor absoluto, desplaza los puntos
 una sola vez para que el pivote quede en el origen y los ordena con
 `sort_unstable_by` y productos cruzados en `i64`:
-{1207_geometry_optimized.rs}.
-
-### Mejora medida
-
-Son diferencias históricas de pares Accepted, no una admisión separada por mejora del 30%. Las bases se conservan; una reducción negativa indica aumento.
-
-- `1207_geometry_optimized.java`: reducción de tiempo +36.26%; reducción
-  de memoria +88.53%; base: `1207_geometry.java`.
-
-- `1207_geometry_optimized.py`: reducción de tiempo +33.57%; reducción
-  de memoria +49.37%; base: `1207_geometry.py`.
-
-- `1207_geometry_optimized.rs`: reducción de tiempo -48.39%; reducción
-  de memoria +56.39%; base: `1207_geometry.rs`.
+{versión optimizada en Rust}.
 
 ## Notas por lenguaje
 
