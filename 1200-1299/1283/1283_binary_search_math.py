@@ -21,5 +21,6 @@ else:
             upper = middle
     answer = upper
 print(answer)
+# Flush the answer before avoiding interpreter teardown on the judge.
 sys.stdout.flush()
 os._exit(0)

@@ -54,7 +54,7 @@ public class Main {
         } while (c >= 0 && c <= ' ');
         int value = 0;
         while (c >= '0' && c <= '9') {
-            value = value * 10 + c - '0';
+            value = value * 10 + (c - '0');
             c = System.in.read();
         }
         return value;
