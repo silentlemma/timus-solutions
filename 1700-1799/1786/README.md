@@ -1,4 +1,4 @@
-# 1786. Sandro's Biography
+# 1786. Minimum cost of a target substring
 
 [Timus 1786](https://acm.timus.ru/problem.aspx?space=1&num=1786) · difficulty 110 · strings
 
@@ -47,25 +47,23 @@ Output:
 
 For each start from 0 through n−6, independently convert its six letters into Sandro. Each position costs 5 for a different letter ignoring case and another 5 for a different case. Either operation preserves the other property, so these fees are necessary and sufficient. Operations on different positions are independent; summing within a window and taking the minimum over every window is therefore optimal. Each sum is at most 60, and there are at most 195 windows (1170 character comparisons).
 
-The C++/Go/Java/Rust bases take O(n) time and retain O(n) text. Python base additionally copies text[start:] at every start, so its total copied characters are Θ(n²), although peak live space remains O(n), not O(n²). This is an implementation cost even though zip consumes only six characters. All bases use O(1) working state beyond their retained text; Python/Rust whole-input reading adds O(I) physical input storage if padding is counted separately.
+The C++/Go/Java/Rust bases take O(n) time and retain O(n) text. Basic Python copies text[start:] for every window, Θ(n²) total copied characters and O(n) peak live suffix storage in addition to the retained original text. Its counters and iterators are constant-size, as is the working state of the other bases beyond their text. Python/Rust whole-input reading also retains O(I) input bytes when padding is counted separately.
 
 Optimized C++ uses a fixed 201-byte array and O(1) auxiliary storage under the stated 200-letter bound. Optimized Java still retains a StringBuilder, O(n) space. Optimized Python translates the text with six 256-byte tables into six aligned cost streams: O(n) time and O(n) retained cost/input space plus constant tables. Rust optimized retains just a six-byte ring and fixed decimal scratch, O(n) time and O(1) auxiliary space plus C runtime buffers. Thus a blanket O(n)-space claim for every implementation is misleading.
 
-In our example the best window is sAndrq: s→S and A→a each cost 5, q→o costs 5, total 15. The text sANDRO costs 30; zZZZZZ costs the maximum 60. Tests cover first/last possible windows, maximum length and both letter/case fees. An independent shortest-path oracle on the 52-letter operation graph verifies individual edits before checking complete texts; it does not assume the fee formula.
+In the example, the best window is sAndrq: s→S and A→a each cost 5, q→o costs 5, total 15. The text sANDRO costs 30; zZZZZZ costs 60. Stored answers cover these charges, first/last windows and maximum length. Generated cases are compared against the readable C++ reference. A shortest-path search on the 52-letter operation graph is another possible independent oracle, not an executed check claimed by this suite.
 
 ## Optimized solutions
 
-All five teaching sources and substantive comments remain. Optimized C++ uses bounded scanf("%200s") and the fixed 201-byte array; ASCII-only case checks use comparison with 'Z' and an offset of 'a'−'A'. Accepted #11304276 is 0.015 s / 120 KB versus base #11304047 at 0.015 s / 380 KB (68.42% less memory). Java uses the same ASCII cost checks and reads bytes directly from System.in, retaining its StringBuilder: #11304277 is 0.078 s / 392 KB versus #11304048 at 0.109 s / 1576 KB (28.44% less time, 75.13% less memory).
+Optimized C++ reads at most200 characters into a201-byte array and uses ASCII case comparisons and offsets. Java applies the same independent letter/case charges while reading bytes directly from System.in and retaining its StringBuilder. The readable versions remain.
 
-Python creates one 256-byte lookup table per target position. For legal ASCII letters, bit32 distinguishes case and OR32 normalizes case; table values are 0,5,10. Translating the text then slicing offset..offset+windows aligns exactly one cost from each target position. Summing columns covers all n−5 windows. #11325470 is 0.078 s / 400 KB versus base #11304049 at 0.109 s / 408 KB; no forced interpreter exit is used.
+Python builds one256-byte cost table for each target position. On legal ASCII letters, bit32 distinguishes case and OR32 normalizes it; entries are0,5 or10. Translating and slicing aligned windows provides one cost from each of the six positions, whose sum evaluates every window. The tables are computed at runtime from the target, not pregenerated answers; normal interpreter exit is used.
 
-Rust reads through C getchar and retains the last six letters in a ring. After size increments, (size+offset)%6 points to the oldest letter then its successors. Each complete window gets six independent cost checks. C putchar and a fixed 20-byte decimal scratch emit the answer; returning normally from the C entry flushes runtime output. #11325109 is 0.062 s / 64 KB versus base #11289809 at 0.031 s / 216 KB: slower, with less memory. These are paired measurements, not a combined run or an admission based on percentage reduction.
+Rust reads with C getchar and retains the last six letters in a ring. After increasing the size, (size+offset)%6 identifies the oldest letter and its successors. Each complete window performs six independent cost checks; C putchar and a fixed20-byte decimal scratch produce the answer. Returning normally from the C entry flushes runtime output.
 
 ## Language notes
 
 Apply the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in all families, time alone below 1024 KB; for 1–10 exact-compiler foreign entries, use the prescribed sparse reference and the larger relative/one-tick time allowance. Exclude foreign times below 0.015 s. First place and 30% resource reductions are not separate admission conditions.
-
-Cached C++ has 87 peers: both versions time 1/88 pass. Java has 83: optimized time 1/84 passes, while the teaching base fails time 19/84 and memory 47/84. Python has 31 current-family peers (15 CPython,16 PyPy): optimized time 2/32 passes, base time20/32 does not; both use less than1024 KB, so memory is ignored. Go has THREE exact peers: the third reference #9181619 at 0.031 s / 1012 KB gives limits 0.046 s / 1163.80 KB. Its single readable source 0.031 s / 1088 KB passes BOTH, despite memory rank4/4.
 
 Rust has no current-compiler foreign entry, but the same-language fallback contains one Rust1.25 result. Both current sources have time rank2/2 and pass the rank rule in this fallback, with memory ignored below1024 KB. The sparse exact-compiler reference rule does not apply to that older-compiler fallback. Rust admission is therefore numeric, not unknown or based on memory reduction; no manual exception or duplicate base is needed. All ranks are cached observations and leave the actual Accepted pairs unchanged.
 
@@ -87,5 +85,5 @@ Rust has no current-compiler foreign entry, but the same-language fallback conta
 |---|---|---|---|---|---|---|---|
 | [1786_strings_optimized.cpp](1786_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.015 s | 120 KB | 11304276 |
 | [1786_strings_optimized.java](1786_strings_optimized.java) | Java 1.8 | strings | O(n) | AC | 0.078 s | 392 KB | 11304277 |
-| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.062 s | 64 KB | 11325109 |
-| [1786_strings_optimized.py](1786_strings_optimized.py) | Python 3.12 x64 | strings | O(L) time; O(L) space | AC | 0.078 s | 400 KB | 11325470 |
+| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
+| [1786_strings_optimized.py](1786_strings_optimized.py) | Python 3.12 x64 | strings | O(L) time; O(L) space | AC | 0.093 s | 380 KB | 11338275 |

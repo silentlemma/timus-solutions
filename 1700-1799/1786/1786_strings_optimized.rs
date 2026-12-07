@@ -63,6 +63,7 @@ pub extern "C" fn main() -> i32 {
         }
         let mut cost = 0;
         for (offset, &letter) in NAME.iter().enumerate() {
+            // After incrementing size, size %6 identifies the oldest byte.
             let current = ring[(size + offset) % NAME.len()];
             cost += COINS_PER_OPERATION
                 * (i64::from(current.is_ascii_uppercase() != letter.is_ascii_uppercase())
