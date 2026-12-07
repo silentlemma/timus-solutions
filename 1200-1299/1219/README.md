@@ -36,14 +36,7 @@ Spread the million letters as evenly as possible. There are 26 letters,
 `26² = 676` pairs and `26³ = 17,576` triples, so a perfectly even spread
 gives about 38,462, 1,479 and 57 occurrences, all under the limits.
 
-A de Bruijn sequence of order 3 over 26 letters is a cycle of 17,576
-letters in which every triple appears exactly once as three consecutive
-letters, going around the cycle. Repeating it end to end keeps every
-window of three letters a window of the cycle, so after about 57 copies
-every triple appears 56 or 57 times, every pair 26 times as often and
-every letter 676 times as often: at most 38,532, 1,482 and 57 here. The
-cycle comes from the classic construction that joins the Lyndon words
-whose length divides 3, in lexicographic order. `O(L)` for `L = 10⁶`.
+A de Bruijn cycle of order 3 over 26 letters has C=26³=17576 positions and contains each triple once at cyclic starting positions. Repeat it and take the first L=1000000 letters. Every linear window start lies within the first 57 complete periods of the infinite repetition. Thus any triple occurs at most 57 times, any pair at most 57×26=1482 times, and any letter at most 57×676=38532 times, below all limits. Exact pair/letter ratios hold for complete cyclic periods, not necessarily for the final partial period. The cycle is built at runtime by concatenating lexicographically ordered Lyndon words whose lengths divide 3, not loaded as a pregenerated answer.
 
 Let C=26³=17576 be the cycle length and L=1000000 the required letters. Generating the cycle and writing the answer costs `O(C + L)` time in all versions. Simple C++/Go/Python/Rust retain a full output allocation plus the cycle, `O(L + C)` live space; Python may also hold repeated/sliced strings temporarily. Simple Java reserves an int array of L entries for its cycle despite using only C entries, plus L+1 output bytes, also `O(L + C)` with a larger constant. Optimized C++/Java/Python retain one byte-valued cycle; optimized Go/Rust retain both their integer cycle and a byte block. Each streams the output using `O(C + B)` space with library buffer B, never allocating the million-letter answer. Recursion depth is at most ORDER+1=4; small generation arrays and final partial blocks are included in these bounds.
 
@@ -62,49 +55,30 @@ its actual maxima.
 The optimized C++ solution builds the cycle directly as 17,576 bytes,
 one per letter, and writes it 56 times with `fwrite`, followed by its
 first 15,744 letters, instead of filling a string of a million letters;
-the output is the same: {1219_constructive_optimized.cpp}.
+the output is the same: {optimized C++ implementation}.
 
 The optimized Go solution turns the cycle into a block of 17,576 bytes,
 one per letter, and writes it 56 times through `bufio`, followed by its
 first 15,744 letters, instead of filling a slice of a million bytes; the
-output is the same: {1219_constructive_optimized.go}.
+output is the same: {optimized Go implementation}.
 
 The optimized Java solution builds the cycle directly as 17,576 bytes,
 one per letter, and writes it 56 times, followed by its first
 15,744 letters, instead of keeping an `int` array and a byte array of a
 million entries each; the output is the same:
-{1219_constructive_optimized.java}.
+{optimized Java implementation}.
 
 The optimized Python solution builds the cycle directly in a `bytearray`
 of 17,576 letters and writes it 56 times, followed by its first
 15,744 letters, instead of creating a list of numbers and a string of a
 million letters; the output is the same:
-{1219_constructive_optimized.py}.
+{optimized Python implementation}.
 
 The optimized Rust solution turns the cycle into a block of
 17,576 bytes, one per letter, and writes it 56 times through a
 `BufWriter`, followed by its first 15,744 letters, instead of collecting
 a vector of a million bytes; the output is the same:
-{1219_constructive_optimized.rs}.
-
-### Measured gains
-
-The percentages below are historical arithmetic differences between the raw paired Accepted values in the tables, not a separate 30%-gain admission rule or a portable speedup claim. In particular, 0.001 s timing is below one judge tick. The rating policy separately floors comparison times to 0.015 s; it does not rewrite raw records or these explicitly raw percentages. All simple sources remain.
-
-- `1219_constructive_optimized.cpp`: time reduction +0.00%; memory
-  reduction +91.89%; base: `1219_constructive.cpp`.
-
-- `1219_constructive_optimized.go`: time reduction +93.33%; memory
-  reduction +38.11%; base: `1219_constructive.go`.
-
-- `1219_constructive_optimized.java`: time reduction +98.39%; memory
-  reduction +95.58%; base: `1219_constructive.java`.
-
-- `1219_constructive_optimized.py`: time reduction +60.26%; memory
-  reduction +86.97%; base: `1219_constructive.py`.
-
-- `1219_constructive_optimized.rs`: time reduction -1400.00%; memory
-  reduction +80.53%; base: `1219_constructive.rs`.
+{optimized Rust implementation}.
 
 ## Language notes
 

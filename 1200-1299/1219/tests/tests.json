@@ -2,6 +2,15 @@
   "judging": "checker",
   "reference": "1219_constructive.cpp",
   "cases": [
-    { "name": "01", "generator": "0", "note": "there is no input; the one sequence is checked in full" }
-  ]
+    {
+      "name": "01",
+      "generator": "0",
+      "note": "there is no input; the one sequence is checked in full"
+    }
+  ],
+  "examples_omitted": {
+    "reason": "No input; every valid answer has one million letters and must be generated instead of stored as a short example.",
+    "input": "none",
+    "output_bytes": 1000001
+  }
 }

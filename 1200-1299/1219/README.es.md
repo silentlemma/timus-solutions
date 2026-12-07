@@ -37,14 +37,7 @@ letras, `26² = 676` pares y `26³ = 17.576` tríos, así que un reparto
 perfecto da unas 38.462, 1.479 y 57 apariciones, todo dentro de los
 límites.
 
-Una secuencia de De Bruijn de orden 3 sobre 26 letras es un ciclo de
-17.576 letras en el que cada trío aparece exactamente una vez como tres
-letras consecutivas, dando la vuelta al ciclo. Repetirla seguida deja
-cada ventana de tres letras como una ventana del ciclo, así que tras unas
-57 copias cada trío aparece 56 o 57 veces, cada par 26 veces más y cada
-letra 676 veces más: aquí como mucho 38.532, 1.482 y 57. El ciclo sale de
-la construcción clásica que une en orden lexicográfico las palabras de
-Lyndon cuya longitud divide a 3. `O(L)` para `L = 10⁶`.
+Un ciclo de de Bruijn de orden 3 sobre 26 letras tiene C=26³=17576 posiciones y cada triple aparece una vez en los inicios cíclicos. Se repite y se toman las primeras L=1000000 letras. Todo inicio de ventana lineal está en los primeros 57 periodos completos de la repetición infinita. Por tanto cada triple aparece como máximo 57 veces, cada pareja 57×26=1482 y cada letra 57×676=38532, bajo todos los límites. Las proporciones exactas solo corresponden a periodos cíclicos completos, no necesariamente al tramo final. El ciclo se construye en ejecución concatenando palabras de Lyndon en orden lexicográfico cuya longitud divide 3; no se carga una respuesta pregenerada.
 
 Sean C=26³=17576 la longitud del ciclo y L=1000000 las letras requeridas. Generar ciclo y salida cuesta `O(C + L)` tiempo en todas las versiones. C++/Go/Python/Rust sencillos retienen salida completa y ciclo, `O(L + C)` espacio vivo; Python puede mantener cadenas repetidas/cortadas temporales. Java sencillo reserva array int de L entradas para el ciclo aunque solo use C, más L+1 bytes de salida: también `O(L + C)`, con mayor constante. C++/Java/Python optimizados guardan ciclo de bytes; Go/Rust optimizados conservan ciclo entero y bloque de bytes. Todos estos escriben un flujo con `O(C + B)` espacio, B búfer de biblioteca, sin asignar el millón de letras. Profundidad recursiva máxima ORDER+1=4; arrays pequeños y bloques parciales finales se incluyen en las cotas.
 
@@ -63,48 +56,29 @@ sus máximos reales.
 La solución optimizada en C++ construye el ciclo directamente como
 17.576 bytes de letras y lo escribe 56 veces con `fwrite`, seguido de
 sus primeras 15.744 letras, en lugar de llenar una cadena de un millón
-de letras; la salida es la misma: {1219_constructive_optimized.cpp}.
+de letras; la salida es la misma: {versión optimizada en C++}.
 
 La solución optimizada en Go convierte el ciclo en un bloque de
 17.576 bytes de letras y lo escribe 56 veces con `bufio`, seguido de sus
 primeras 15.744 letras, en lugar de llenar un slice de un millón de
-bytes; la salida es la misma: {1219_constructive_optimized.go}.
+bytes; la salida es la misma: {versión optimizada en Go}.
 
 La solución optimizada en Java construye el ciclo directamente como
 17.576 bytes de letras y lo escribe 56 veces, seguido de sus primeras
 15.744 letras, en lugar de usar un arreglo `int` y un arreglo de bytes
 de un millón de elementos cada uno; la salida es la misma:
-{1219_constructive_optimized.java}.
+{versión optimizada en Java}.
 
 La solución optimizada en Python construye el ciclo directamente en un
 `bytearray` de 17.576 letras y lo escribe 56 veces, seguido de sus
 primeras 15.744 letras, en lugar de crear una lista de números y una
 cadena de un millón de letras; la salida es la misma:
-{1219_constructive_optimized.py}.
+{versión optimizada en Python}.
 
 La solución optimizada en Rust convierte el ciclo en un bloque de
 17.576 bytes de letras y lo escribe 56 veces con un `BufWriter`, seguido
 de sus primeras 15.744 letras, en lugar de reunir un vector de un millón
-de bytes; la salida es la misma: {1219_constructive_optimized.rs}.
-
-### Mejora medida
-
-Son diferencias aritméticas históricas de valores Accepted originales emparejados en tablas, no admisión separada por mejora del 30% ni garantía portátil de aceleración. En particular 0.001 s está bajo un tick. La política de ranking impone aparte mínimo 0.015 s para comparar; no reescribe registros ni estos porcentajes explícitamente originales. Todas las bases se conservan.
-
-- `1219_constructive_optimized.cpp`: reducción de tiempo +0.00%;
-  reducción de memoria +91.89%; base: `1219_constructive.cpp`.
-
-- `1219_constructive_optimized.go`: reducción de tiempo +93.33%;
-  reducción de memoria +38.11%; base: `1219_constructive.go`.
-
-- `1219_constructive_optimized.java`: reducción de tiempo +98.39%;
-  reducción de memoria +95.58%; base: `1219_constructive.java`.
-
-- `1219_constructive_optimized.py`: reducción de tiempo +60.26%;
-  reducción de memoria +86.97%; base: `1219_constructive.py`.
-
-- `1219_constructive_optimized.rs`: reducción de tiempo -1400.00%;
-  reducción de memoria +80.53%; base: `1219_constructive.rs`.
+de bytes; la salida es la misma: {versión optimizada en Rust}.
 
 ## Notas por lenguaje
 
