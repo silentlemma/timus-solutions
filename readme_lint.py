@@ -520,7 +520,29 @@ def check_problem(folder, root):
                             .read_text(encoding="utf-8-sig")
                             .rstrip("\n")
                         )
-            if not wanted:
+            omission = manifest.get("examples_omitted")
+            if omission is not None:
+                # No-input constructive tasks can require an output larger than
+                # the archive's stored-fixture limit. Do not invent a short answer.
+                if (
+                    not isinstance(omission, dict)
+                    or not isinstance(omission.get("reason"), str)
+                    or not omission["reason"].strip()
+                    or omission.get("input") != "none"
+                    or type(omission.get("output_bytes")) is not int
+                    or omission["output_bytes"] <= 65536
+                    or manifest.get("judging") != "checker"
+                    or not manifest["cases"]
+                    or any(
+                        not isinstance(case.get("generator"), str)
+                        or not case["generator"].strip()
+                        or case.get("example")
+                        for case in manifest["cases"]
+                    )
+                    or wanted
+                ):
+                    raise ValueError("Invalid no-input large-output example omission")
+            if not wanted and omission is None:
                 raise ValueError("At least one stored example is required")
             if [value.rstrip("\n") for value in reference["examples"]] != wanted:
                 add(

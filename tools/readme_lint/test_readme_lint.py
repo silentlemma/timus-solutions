@@ -98,6 +98,55 @@ class ReadmeTests(unittest.TestCase):
     def test_valid_translations_and_single_base_source(self):
         self.assertEqual(self.codes(), set())
 
+    def omit_large_constructive_example(self):
+        for language, name in lint.DOCS.items():
+            path = self.folder / name
+            text = path.read_text(encoding="utf-8")
+            start = text.index("## " + HEADINGS[language][4])
+            end = text.index("## " + HEADINGS[language][5], start)
+            text = (
+                text[:start]
+                + "## "
+                + HEADINGS[language][4]
+                + "\n\nNo input; the complete million-byte answer is generated and checked.\n\n"
+                + text[end:]
+            )
+            path.write_text(text, encoding="utf-8")
+        return {
+            "judging": "checker",
+            "examples_omitted": {
+                "reason": "No input and a million-byte constructive output",
+                "input": "none",
+                "output_bytes": 1000001,
+            },
+            "cases": [{"name": "large", "generator": "0"}],
+        }
+
+    def test_explicit_generated_no_input_large_output_omission(self):
+        manifest = self.omit_large_constructive_example()
+        (self.folder / "tests/tests.json").write_text(json.dumps(manifest), encoding="utf-8")
+        self.assertEqual(self.codes(), set())
+
+    def test_omission_cannot_hide_ordinary_missing_examples(self):
+        manifest = self.omit_large_constructive_example()
+        for key, value in (("reason", ""), ("input", "required"), ("output_bytes", 100)):
+            with self.subTest(key=key):
+                changed = json.loads(json.dumps(manifest))
+                changed["examples_omitted"][key] = value
+                (self.folder / "tests/tests.json").write_text(json.dumps(changed), encoding="utf-8")
+                self.assertIn("example_manifest", self.codes())
+        for change in ({"judging": "tokens"}, {"cases": []}, {"cases": [{"name": "01"}]}):
+            with self.subTest(change=change):
+                changed = {**manifest, **change}
+                (self.folder / "tests/tests.json").write_text(json.dumps(changed), encoding="utf-8")
+                self.assertIn("example_manifest", self.codes())
+
+    def test_omission_does_not_allow_stale_displayed_output(self):
+        manifest = self.omit_large_constructive_example()
+        (self.folder / "tests/tests.json").write_text(json.dumps(manifest), encoding="utf-8")
+        self.mutate("No input;", "```\nstale output\n```\n\nNo input;")
+        self.assertIn("example_tests", self.codes())
+
     def test_missing_translation(self):
         (self.folder / "README.ru.md").unlink()
         self.assertIn("readme_missing", self.codes())
