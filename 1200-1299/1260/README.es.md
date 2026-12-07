@@ -1,12 +1,10 @@
-# 1260. El fotógrafo quisquilloso
+# 1260. Filas con diferencias de edad de como máximo dos
 
 [Timus 1260](https://acm.timus.ru/problem.aspx?space=1&num=1260) · dificultad 112 · dp
 
 Problema original de Alexander Ipatov, de la Competición Abierta por Equipos de Programación para Escolares de la Región de Sverdlovsk, 11 de octubre de 2003.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
-
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -35,13 +33,13 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-4
+7
 ```
 
 Salida:
 
 ```
-4
+14
 ```
 
 ## Solución
@@ -75,37 +73,19 @@ hasta 10.
 
 ## Soluciones optimizadas
 
-`1260_dp_optimized.java`. Java conserva la misma recurrencia y tres contadores long: desde (-1,0,1), cada paso los sustituye por (old,current,current+older+1). Para N de 1 a 55 realiza como máximo 54 pasos: tiempo O(N) y espacio auxiliar O(1). Búferes fijos de entrada y salida de 1024 bytes y un auxiliar de 20 dígitos sustituyen la lectura carácter a carácter y el formato numérico general. Cada N permitido se comparó con una recurrencia independiente en un arreglo; la enumeración de permutaciones pequeñas comprueba además la interpretación del conteo.
+Java optimizado conserva la recurrencia y tres contadores long. Los búferes fijos y el análisis/formato decimal manual sustituyen Scanner.nextInt() y println de la base. Para 1 ≤ N ≤ 55 hay como máximo 54 pasos: O(N) tiempo y O(1) palabras acotadas auxiliares.
 
-Accepted exacto Java 1.8 #11327453 sigue0.093 s / 340 KB. Cohorte2026-11-20: tiempo9/96, memoria4/96. Bajo1024 KB solo tiempo: top diez/top15% común lo admite sin primer puesto ni asterisco separado. #11304342 fue otra pareja histórica0.109 s / 320 KB. Frente a base seleccionada0.093 s / 1568 KB, tiempo igual y menos memoria. Recibos y bases intactos.
+versión optimizada en Python mantiene recurrencia y estado móvil(-1,0,1), sin eliminar tabla DP. Lee toda entrada de bytes, bucle en módulo, imprime, vacía stdout y os._exit(0). Solo evita finalizar intérprete; respuesta y aritmética asintótica iguales. Tres contadores: O(1) palabras acotadas para N≤55, más entrada O(I); cantidad de variables no implica bits constantes para N ilimitado. Parejas fuente/entorno no aíslan beneficio causal de una edición. Base intacta.
 
-- `1260_dp_optimized.java`: 0.093 s / 340 KB; base didáctica conservada `1260_dp.java`: 0.093 s / 1568 KB.
-
-`1260_dp_optimized.py` conserva bytes. Seleccionado CPython 3.12 exacto #11327021:0.078 s / 564 KB; cohorte2026-11-20 tiempo6/44, memoria26/44. Bajo1024 KB solo tiempo, pasa sin meta separada. Frente a base CPython #11284128,0.109 s / 404 KB, tiempo observado baja28.4% y memoria sube39.6%. PyPy 3.10 anterior #11324915 con idéntico código es otra pareja0.125 s / 200 KB, no fila seleccionada; no atribuir su menor memoria a CPython.
-
-`1260_dp_optimized.py` mantiene recurrencia y estado móvil(-1,0,1), sin eliminar tabla DP. Lee toda entrada de bytes, bucle en módulo, imprime, vacía stdout y os._exit(0). Solo evita finalizar intérprete; respuesta y aritmética asintótica iguales. Tres contadores: O(1) palabras acotadas para N≤55, más entrada O(I); cantidad de variables no implica bits constantes para N ilimitado. Parejas fuente/entorno no aíslan beneficio causal de una edición. Base intacta.
-
-Comparación histórica base CPython / optimizado PyPy (intérpretes distintos): Frente a `1260_dp.py`: tiempo 0.109 s → 0.125 s; memoria 404 KB → 200 KB.
-
-`1260_dp_optimized.rs`. Mantiene a(k)=a(k-1)+a(k-3)+1 y el estado inicial (-1,0,1). Conserva tres acumuladores sin otra tabla, avanzando simultáneamente los valores previos. Tiempo O(N), tres enteros acotados. Para N<=55 las cuentas caben en64 bits con signo; basta a(N)<2^N. Mantiene acumuladores i64 y salida numérica directa, sin entrada decodificada ni formato Rust. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1260_dp.rs`: tiempo 0.015 s → 0.031 s; memoria 232 KB → 56 KB.
-
-### Mejora medida
-
-Las parejas Accepted son observaciones, no afirmación universal de mejora mínima30% para cada rápido seleccionado. Python seleccionado baja28.4% tiempo con más memoria; ahorro PyPy anterior corresponde a otro intérprete/ejecución. Admisión por criterios comunes de ranking, sin excepción independiente de mejora30%. Se conservan bases y parejas históricas.
-
-### Nuevas versiones aceptadas
+versión optimizada en Rust. Mantiene a(k)=a(k-1)+a(k-3)+1 y el estado inicial (-1,0,1). Conserva tres acumuladores sin otra tabla, avanzando simultáneamente los valores previos. Tiempo O(N), tres enteros acotados. Para N<=55 las cuentas caben en64 bits con signo; basta a(N)<2^N. Mantiene acumuladores i64 y salida numérica directa, sin entrada decodificada ni formato Rust. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1260_dp_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
-
-Accepted #11328530 (Go 1.14 x64): **0.031 s / 936 KB**. Comparación archivada: `1260_dp.go` (Go 1.14 x64) — 0.046 s / 1076 KB (#11284124).
+versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
 ## Notas por lenguaje
 
-Caché actual ligada a fuente: C++/Java rápido/CPython rápido pasan tiempo ordinario; Java/CPython sencillos fallan métricas pero quedan docentes. Ambos Go pasan referencia escasa exacta (base1076 KB ambas, rápido936 KB solo tiempo); ambos Rust pasan tiempo ordinario. [Criterios comunes](../../RATING_CRITERIA.md): top diez/top15%, referencia escasa primera/segunda/tercera y15% o tick, solo tiempo bajo1024 KB. Sin primer puesto separado, admisión por30% o muestra vacía. Puestos históricos PyPy 18noviembre37/44 tiempo,1/44 memoria solo para0.125 s / 200 KB, no pareja CPython seleccionada.
+La auditoría del código exacto admite C++ y Java/Python optimizados. Ambas Go cumplen: la base compara tiempo y memoria, y la optimizada queda bajo el umbral de exención y compara solo tiempo. Ambas Rust cumplen. Las bases Java/Python siguen como material docente. Se aplican los [criterios compartidos](../../RATING_CRITERIA.md).
 
 ## Soluciones
 
@@ -123,9 +103,7 @@ Caché actual ligada a fuente: C++/Java rápido/CPython rápido pasan tiempo ord
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1260_dp_optimized.java](1260_dp_optimized.java) | Java 1.8 | dp | O(N) time; O(1) auxiliary space | AC | 0.093 s | 340 KB | 11327453 |
+| [1260_dp_optimized.java](1260_dp_optimized.java) | Java 1.8 | dp | O(N) time; O(1) auxiliary space | AC | 0.093 s | 308 KB | 11338284 |
 | [1260_dp_optimized.py](1260_dp_optimized.py) | Python 3.12 x64 | dp | O(N) | AC | 0.078 s | 564 KB | 11327021 |
 | [1260_dp_optimized.rs](1260_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.031 s | 56 KB | 11325091 |
 | [1260_dp_optimized.go](1260_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 932 KB | 11330999 |
-
-La revisión estructural Go detectó cuatro anchos de conversión64 sin nombre en `1260_dp_optimized.go`; ahora comparten `conversionBits=64`. Quitar declaración y restaurar literales reproduce fuente previa exacta. Algoritmo, valores y comentarios intactos. Tabla conserva pareja histórica Accepted #11328530,0.031 s / 936 KB; hash revisado espera Accepted exacto nuevo.

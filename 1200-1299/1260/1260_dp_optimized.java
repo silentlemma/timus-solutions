@@ -1,5 +1,6 @@
 public class Main {
 
+    // Fixed byte buffers avoid Scanner and general-purpose number formatting.
     static final int INPUT_SIZE = 1024, OUTPUT_SIZE = 1024, DIGITS = 20, DECIMAL = 10;
     static final byte[] input = new byte[INPUT_SIZE], output = new byte[OUTPUT_SIZE],
                         digits = new byte[DIGITS];

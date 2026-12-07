@@ -1,4 +1,4 @@
-"""N: a seed. Any N from 1 to 55."""
+"""Given a seed, print one student count N from 1 through 55."""
 
 import random
 import sys
