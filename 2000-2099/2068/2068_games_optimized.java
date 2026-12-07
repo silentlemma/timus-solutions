@@ -19,6 +19,7 @@ public class Main {
         int count = number(), parity = 0;
         for (int i = 0; i < count; i++)
             parity ^= ((number() - 1) / 2) & 1;
+        // Emit the fixed ASCII replies directly, without String encoding.
         byte[] answer = parity == 0 ? new byte[] {'S', 't', 'a', 'n', 'n', 'i', 's', '\n'}
                                     : new byte[] {'D', 'a', 'e', 'n', 'e', 'r', 'y', 's', '\n'};
         System.out.write(answer);

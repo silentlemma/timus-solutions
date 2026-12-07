@@ -86,23 +86,17 @@ Daenerys makes the odd-numbered moves. In the own examples there are 3,6 and 29 
 
 ## Optimized solutions
 
-`2068_games_optimized.py` remains one file for both interpreters. Its current exact-source CPython 3.12 receipt #11327048 is 0.078 s /696 KB; time rank 5/50 meets the shared top-ten/top-15% rule, with memory ignored because it is below 1024 KB. Its row has no asterisk and there is no separate language target. The same exact bytes also have historical PyPy 3.10 receipt #11325080,0.109 s /236 KB. Keep each time/memory pair together: never combine 0.078 s with 236 KB. Earlier memory-saving comments refer to the PyPy pair; current CPython 696 KB uses more memory than the teaching base 388 KB. Different interpreters and a one-tick time change cannot isolate the benefit of os._exit or tokenization. All teaching files remain.
+optimized Java implementation. Keep the same XOR of ((heap−1)/2) parity. Read from the existing standard input stream without an additional byte array, and write the fixed winner bytes through System.out.write followed by flush. This avoids String encoding while using the ordinary permitted standard stream; no FileDescriptor access is used. O(N) time and constant auxiliary space.
 
-`2068_games_optimized.java`. Keep the same XOR of ((heap−1)/2) parity. Read from the existing standard input stream without an additional byte array, and write the fixed winner bytes through System.out.write followed by flush. This avoids String encoding while using the ordinary permitted standard stream; no FileDescriptor access is used. O(N) time and constant auxiliary space.
+I/O storage is separate from the one-bit game state. Basic C++, Go and Java use bounded input buffers; basic Python retains all input tokens and basic Rust retains the input String, both O(I) for I input bytes. Optimized Python splits a block of at most B=65536 bytes, retaining its tokens and an unfinished token, O(B+T) parser storage for longest token T. Under these small contest limits one block may contain the entire input; the optimization does not imply that tokens are never materialized.
 
-Compared with `2068_games.java`: time 0.109 s → 0.093 s; memory 480 KB → 340 KB.
-
-`2068_games_optimized.py`. Keep the fixed-total-moves invariant: a split adds two heaps, so heap a contributes (a-1)//2 moves before all nuts are singleton heaps. Only the sum parity matters. XOR each contribution parity as its integer arrives rather than storing all text tokens and summing the full count. A bounded 65536-byte tokenizer retains only parser blocks and an unfinished token; game state is one bit. Time O(N) for bounded heap sizes, storage bounded independently of N. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `2068_games.py`: time 0.093 s → 0.109 s; memory 388 KB → 236 KB.
+Optimized Python keeps the same move-count invariant: each heap contributes (a−1)//2, and XOR of its parity decides the winner. Its 65536-byte reader splits each current block into byte tokens and carries an unfinished last token between reads. It may read this entire small input in one block; it avoids retaining all parsed heap integers. For bounded heap sizes, arithmetic takes O(n) time and one bit of game state, with O(B+T) parser storage for block B and longest token T. The program flushes stdout before os._exit(0). Skipping interpreter finalization changes neither the invariant nor the asymptotic arithmetic; resource effects depend on the complete implementation and runtime. The readable version remains.
 
 ## Language notes
 
 The 18 November 2026 comparison is historical, without ID/date cutoff. Current admission and markers use the shared [rating criteria](../../RATING_CRITERIA.md): top ten OR top 15% for every required metric and every family. Below 1024 KB compare time alone; otherwise compare both. With 1–10 exact-compiler rivals, ranks are replaced by reference min(3,count), allowing 15% regression and at least one displayed tick for time; take the larger time cap, not their sum. Exclude FOREIGN submissions below 0.015 s before counting/selecting compiler cohorts and comparing memory; floor only OUR time at 0.015 s. Prefer current compilers and record same-language historical fallback if there are no rivals. Separate first-place and 30%-improvement admission routes are obsolete.
 
-Earlier PyPy comparison: `2068_games_optimized.py`: time place 33/50, memory place 1/50 in this comparable sample.
-
-Saved current coverage: C++124 KB passes time 1/114. Go 1108 KB must compare BOTH metrics even though its reference uses 1020 KB: TWO EXACT Go 1.14 rivals select SECOND #9141452 (0.031 s /1020 KB), limits 0.046 s /1173.00 KB; own 0.031 s /1108 KB passes. Java optimized 340 KB passes time 6/152; its teaching base 480 KB has time 32/152 and fails. Optimized CPython 696 KB passes time 5/50; its teaching base 388 KB has time 20/50 and fails. ONE EXACT Rust 1.75 rival #11232973 (0.046 s /216 KB) gives time cap 0.062 s; own 0.015 s /256 KB passes TIME ONLY. Ordinary tiny-cohort ranks are not an alternative to those required reference comparisons. Suitable bases are reused without duplicates; teaching-only files are not optimization targets.
+Earlier PyPy comparison: optimized Python implementation: time place 33/50, memory place 1/50 in this comparable sample.
 
 ## Solutions
 
@@ -120,5 +114,5 @@ Saved current coverage: C++124 KB passes time 1/114. Go 1108 KB must compare BOT
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2068_games_optimized.py](2068_games_optimized.py) | Python 3.12 x64 | games | O(N) | AC | 0.078 s | 696 KB | 11327048 |
-| [2068_games_optimized.java](2068_games_optimized.java) | Java 1.8 | games | O(N) time; O(1) space | AC | 0.093 s | 340 KB | 11325849 |
+| [2068_games_optimized.py](2068_games_optimized.py) | Python 3.12 x64 | games | O(N) | AC | 0.078 s | 756 KB | 11338274 |
+| [2068_games_optimized.java](2068_games_optimized.java) | Java 1.8 | games | O(N) time; O(1) space | AC | 0.093 s | 320 KB | 11338273 |
