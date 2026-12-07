@@ -1,4 +1,4 @@
-"""Sender type and v from a seed: mode 1 a random v, mode 2 a v with zero
+"""Sender type and v from a seed: mode 1 a random v, mode 2 a v favoring zero
 bytes, mode 3 a palindromic byte order that maps to itself."""
 
 import random

@@ -72,17 +72,13 @@ Aritmética cuatro pasos/O(1)palabras acotadas. Con I bytes,tiempo total O(I+1)c
 
 ## Soluciones optimizadas
 
-Ocho fuentes tienen Accepted verificado y bytes intactos. [Java rápido](2138_math_optimized.java)lee System.in hasta EOF y reúne dígitos en long. GOOD/BAD no contienen dígitos y hay UN campo numérico legal:correcto para formato dado,no parser general de varios enteros. Luego cuatro pasos base 256.
-
-Pares Java conservados:base#11304060 a 0.109 s/1580 KB,rápida#11304333 a 0.109 s/344 KB,menos 0.00%tiempo/78.23%memoria;no admisión por mejora 30%o top 30%. Python bitmask#11324232 cuatro máscaras/desplazamientos,0.078 s/348 KBfrente base#11294919 a 0.078 s/424 KB. Rust#11328633 convierte un u32 y swap_bytes:0.015 s/224 KBfrente base#11294921 a 0.031 s/236 KB. Genérico instanciado u32 para datos no negativos,rama con signo no necesaria. Bases y optimizadas distintas conservadas.
+Java optimizado sustituye Scanner por un bucle de dígitos en System.in. GOOD/BAD no contienen dígitos y la entrada válida solo tiene un campo numérico, por lo que acumular todos los dígitos es correcto aquí. Ambas Java mantienen cuatro pasos de inversión en base 256 y System.out.println. Python extrae bytes con máscaras y desplazamientos. Ambas Rust leen el String completo y usan swap_bytes; la optimizada sustituye str::parse por acumulación decimal explícita. Su rama con signo no interviene. Se conservan las bases.
 
 ## Notas por lenguaje
 
 [Criterios comunes](../../RATING_CRITERIA.md):top 10 Otop 15% ordinario,empates comparten puesto,porcentaje arriba.1–10 rivales EXACTOS SUSTITUYEN puestos por referencia 1/2/3,15% y mínimo tic. Memoria NUESTRA<1024 KBexime memoria,si no AMBAS. Excluir autor/externos<0.015 s ANTES de cohorte;elevar solo propios menores. Sin primer puesto/top 30%/mejora 30%/IDfecha separados.
 
-Comparación guardada actual:C++base 132 KBsolo tiempo 1/180.Python base 424 KBy bitmask 348 KBsolo tiempo 3/87,base cubre rápida.Rust UNrival exacto 1.75#11187908 a 0.015 s/464 KB:un tic da 0.031 s,solo tiempo ambas;base 0.031 sy rápida 0.015 spasan.Go SIETE exactos 1.14,TERCERO#9230214 a 0.031 s/968 KBda 0.046 s/1113.20 KB.NUESTROS 1068 KBsuperan 1024,necesitan AMBAS aunque referencia esté debajo;0.031 s/1068 KBpasa ambas.Sin duplicar bases con nombre rápido.
-
-Java base 1580 KBtiempo 7/91 memoria 29/91 falla ambas y queda didáctica.Rápida 344 KBexime memoria,tiempo 7/91 pasa y cubreJava.Todas familias tienen cobertura numérica,sin excepción cualitativa.Instantánea vieja 2026-10-31 histórica,no otra regla.Sin cambiar estrellas.
+Java básico cumple tiempo pero no memoria, por lo que falla el criterio combinado. Java optimizado queda bajo el umbral de memoria, cumple solo con tiempo y cubre Java. Los cinco lenguajes tienen Accepted admisibles del código exacto; se conservan las bases. Las mediciones se registran solo en tablas.
 
 C++unsigned/Rust u 32 contienen cuatro bytes;Go uint64/Java long evitan salida 32 bits con signo.Tras kpasos valor<256^k,sin overflow unsigned C++hasta k=4.Python enteros exactos,base to_bytes(4)/from_bytes,otra cuatro máscaras/desplazamientos.No omitir ceros de bytes iniciales.Comentarios,bases,IDs Accepted y pares tiempo/memoria conservados.
 
