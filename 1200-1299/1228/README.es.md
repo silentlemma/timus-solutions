@@ -18,7 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`n` (`1 ≤ n ≤ 20`) y `s` (`1 ≤ s < 2³¹ − 1`), y luego `D1, …, Dn`.
+La primera línea contiene n (1 ≤ n ≤ 20) y s (1 ≤ s < 2³¹ − 1). Cada una de las n líneas siguientes contiene un multiplicador D1, …, Dn, en ese orden.
 
 ## Salida
 
@@ -57,14 +57,12 @@ bloque de la primera dimensión: `s = D1 · (k1 + 1)`. Leyendo los
 multiplicadores con `s` delante, cada límite es uno menos que el
 cociente de dos vecinos: `k1 = s/D1 − 1` y `ki = D(i−1)/Di − 1`. `O(n)`.
 
-Con enteros acotados la aritmética cuesta O(n). C++/Go/Java sencillos guardan n+1 tamaños, O(n) entradas; Python/Rust sencillos retienen además entrada, enteros y respuestas: O(I+n) para I bytes. C++/Rust optimizados emiten al leer, estado aritmético O(1) más búferes. Java optimizado mantiene entrada escalar pero acumula StringBuilder, O(n) salida. Python optimizado guarda bloque de 65536 bytes/tokens y n respuestas, O(n+B+T), con bloque B y token máximo T. Go optimizado conserva array y toda la entrada O(I+n); cambiar I/O no eliminó el array.
+Con enteros acotados, la aritmética tarda O(n). Las bases C++/Go/Java guardan n+1 valores, O(n) celdas. Python básico analiza temporalmente toda la entrada y después conserva arreglos enteros y texto de salida; Rust básico también mantiene su String de entrada. El pico es O(I+n) para I bytes. C++/Rust optimizados procesan cada cociente con O(1) estado aritmético y búferes. Java optimizado acumula O(n) salida. Python optimizado conserva un bloque de tokens acotado y O(n) respuesta: O(n+B+T) para bloque B y token máximo T. Go optimizado conserva el arreglo y los bytes de entrada, O(I+n).
 
 Detalles a tener en cuenta:
 
-- el último multiplicador es siempre 1, y el primer límite sale de `s`,
-  no de un multiplicador;
-- los productos son menores que `2³¹ − 1`, así que bastan enteros de
-  32 bits con signo para las cuentas.
+- El último multiplicador es 1. En la primera división usa s como predecesor de D1: k1=s/D1−1; después usa el multiplicador anterior como numerador.
+- Todos los productos son menores que 2³¹−1; bastan enteros de 32 bits con signo.
 
 Los límites se comprobaron multiplicando `ki + 1` hasta `s` en 59
 arreglos generados, y se compararon con una solución escrita aparte en
@@ -77,48 +75,26 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 La solución optimizada en C++ lee los multiplicadores de uno en uno y
 guarda solo el anterior, imprimiendo cada cota en cuanto llega su
 divisor, en lugar de guardar `s` y todos los multiplicadores en un
-`std::vector`: {1228_math_optimized.cpp}.
+`std::vector`: {versión optimizada en C++}.
 
 La solución optimizada en Java analiza los números cifra a cifra
 directamente desde `System.in` en lugar de crear un `Scanner`, y guarda
 solo el multiplicador anterior en lugar de un arreglo con todos:
-{1228_math_optimized.java}.
+{versión optimizada en Java}.
 
-### Mejora medida
+versión optimizada en Python. Conserva la reconstrucción por cocientes consecutivos: empieza con el tamaño total s y emite previous/current-1 por cada multiplicador. El último se procesa igual; la entrada válida proporciona cocientes enteros positivos. Hace O(n) divisiones de enteros acotados. El lector por bloques de 65536 bytes arrastra solo el token incompleto, sin entrada decodificada completa ni todos los enteros. Aún construye y une la lista de respuestas: O(n) espacio de salida más almacenamiento del analizador acotado por el tamaño de tokens. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Los recursos observados dependen de la implementación completa y del entorno; no aíslan una ganancia de memoria debida a la salida. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
-Son diferencias históricas entre valores Accepted originales, no admisión universal por mejora del 30%. C++ de 0.015 a 0.001 s da 93.33% reducción original, pero ambos se comparan como 0.015 s tras el mínimo. Porcentajes bajo un tick no garantizan aceleración portátil. Se conservan bases significativas.
-
-El par Go actual es base #11283735 de 0.001 s / 1136 KB y optimizado #11328526 de 0.015 s / 956 KB: 15.85% menos memoria, no 30%, y más tiempo original. Ambos tiempos de comparación tienen mínimo 0.015 s. Rige la política común, no una ganancia obligatoria.
-
-- `1228_math_optimized.cpp`: reducción de tiempo +93.33%; reducción de
-  memoria +36.00%; base: `1228_math.cpp`.
-
-- `1228_math_optimized.java`: reducción de tiempo +50.40%; reducción de
-  memoria +78.22%; base: `1228_math.java`.
-
-`1228_math_optimized.py`. Conserva la reconstrucción por cocientes consecutivos: empieza con el tamaño total s y emite previous/current-1 por cada multiplicador. El último se procesa igual; la entrada válida proporciona cocientes enteros positivos. Hace O(n) divisiones de enteros acotados. El lector por bloques de 65536 bytes arrastra solo el token incompleto, sin entrada decodificada completa ni todos los enteros. Aún construye y une la lista de respuestas: O(n) espacio de salida más almacenamiento del analizador acotado por el tamaño de tokens. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a `1228_math.py`: tiempo 0.078 s → 0.109 s; memoria 424 KB → 212 KB.
-
-`1228_math_optimized.rs`. Conserva la reconstrucción por cocientes consecutivos: empieza con el tamaño total s y emite previous/current-1 por cada multiplicador. El último se procesa igual; la entrada válida proporciona cocientes enteros positivos. Hace O(n) divisiones de enteros acotados. Lee y emite cada cociente inmediatamente, conservando solo el anterior y actual. Sin vector de entrada, cadenas por respuesta ni salida unida: estado auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1228_math.rs`: tiempo 0.015 s → 0.015 s; memoria 216 KB → 52 KB.
-
-### Nuevas versiones aceptadas
+versión optimizada en Rust. Conserva la reconstrucción por cocientes consecutivos: empieza con el tamaño total s y emite previous/current-1 por cada multiplicador. El último se procesa igual; la entrada válida proporciona cocientes enteros positivos. Hace O(n) divisiones de enteros acotados. Lee y emite cada cociente inmediatamente, conservando solo el anterior y actual. Sin vector de entrada, cadenas por respuesta ni salida unida: estado auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1228_math_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
-
-Accepted #11328526 (Go 1.14 x64): **0.015 s / 956 KB**. Comparación archivada: `1228_math.go` (Go 1.14 x64) — 0.001 s / 1136 KB (#11283735).
-
-Go Accepted #11328526 y su admisión corresponden a bytes históricos exactos. Esta revisión nombra `numericBitSize` la anchura existente de 64 bits en cuatro llamadas strconv; sustituir 64 restaura exactamente el archivo previo. Se conservan algoritmo, comentarios y Go sencillo.
+versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
 ## Notas por lenguaje
 
-La caché exacta y los [criterios compartidos](../../RATING_CRITERIA.md) confirman ambos C++, Go/Java optimizados, CPython sencillo y ambos Rust históricos. Go/Java sencillos quedan didácticos sin estrella. PyPy de 0.109 s / 212 KB falla tiempo y mantiene marca; puestos antiguos 21/32 tiempo y 1/32 memoria no imponen primer puesto separado. Los Go/Java optimizados que cumplen están bajo 1024 KB, solo exigen tiempo. Go sencillo 1136 KB falla memoria exigida pese al menor tiempo original. Rust usa grupo del mismo lenguaje y cumple numéricamente, no por tabla vacía ni excepción de ahorro.
+La auditoría del código exacto admite ambas C++, Go/Java optimizados, CPython básico y ambas Rust. Go/Java legibles quedan como alternativas docentes. Go básico compara tiempo y memoria y falla su referencia de memoria; Go optimizado queda bajo la exención y cumple en tiempo. El estado de la alternativa PyPy corresponde a su marca actual en la tabla; CPython básico ya cubre Python. Rust cumple numéricamente mediante el recurso a otros compiladores del mismo lenguaje. Rigen los [criterios compartidos](../../RATING_CRITERIA.md), con una implementación admisible por lenguaje.
 
-Solo se completa el comentario de prueba en `1228_math.rs`: multiplicador por tamaño de su dimensión iguala el multiplicador anterior, o tamaño total para la primera. Revertir las dos líneas restaura bytes exactos, conservando texto ejecutable y demás comentarios. La base #11283740 de 0.015 s / 216 KB es del fuente histórico exacto.
+El comentario de Rust legible da la relación completa: el multiplicador por el tamaño de su dimensión da el multiplicador anterior, o el tamaño total para la primera dimensión. Se conservan aritmética y base didáctica.
 
 ## Soluciones
 
@@ -138,7 +114,7 @@ Solo se completa el comentario de prueba en `1228_math.rs`: multiplicador por ta
 |---|---|---|---|---|---|---|---|
 | [1228_math_optimized.cpp](1228_math_optimized.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.001 s | 128 KB | 11304270 |
 | [1228_math_optimized.java](1228_math_optimized.java) | Java 1.8 | math | O(n) | AC | 0.062 s | 352 KB | 11304271 |
-| [1228_math_optimized.py](1228_math_optimized.py) \* | PyPy 3.10 x64 | math | O(n) | AC | 0.109 s | 212 KB | 11325065 |
+| [1228_math_optimized.py](1228_math_optimized.py) \* | PyPy 3.10 x64 | math | O(n) | AC | 0.109 s | 196 KB | 11338286 |
 | [1228_math_optimized.rs](1228_math_optimized.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.015 s | 52 KB | 11324870 |
 | [1228_math_optimized.go](1228_math_optimized.go) | Go 1.14 x64 | math | O(n) | AC | 0.031 s | 988 KB | 11330997 |
 

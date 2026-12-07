@@ -14,6 +14,7 @@ def integers():
         data = pending + block
         words = data.split()
         if data[-1] > SPACE:
+            # A digit-ending block may split its final token; defer it.
             pending = words.pop()
         else:
             pending = b""
