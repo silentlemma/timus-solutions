@@ -36,13 +36,13 @@ Tests compare output tokens exactly, ignoring whitespace between tokens. There i
 Input:
 
 ```
-5 15 2.50
+10 45 2
 ```
 
 Output:
 
 ```
-2.08
+20.00
 ```
 
 ## Solution
@@ -71,7 +71,7 @@ All eight sources use the same certified mathematics; no binary64 fast path bypa
 
 Python uses arbitrary-size integers, simple Go uses math/big, and Java uses BigInteger. C++, Rust and optimized Go use a self-contained base-10^9 natural-number helper with schoolbook multiplication and exact long division. Single-limb division has a direct path. Each quotient limb is found by binary search, and the remainder invariant bounds it by the base. Products and carries fit unsigned 64 bits because each intermediate is below 10^18. No external arithmetic library is required for these custom implementations.
 
-Optimized Go reads the input once with ioutil.ReadAll and bytes.Fields and writes a byte buffer through os.Stdout; it has no handwritten syscall-based I/O. The adaptive sine and retention bounds are unchanged. Its explicit input, output and arithmetic storage is O(n), already included in the bound above. Accepted #11331459 records 0.031 s and 984 KB, versus simple Go #11330998 at 0.031 s and 1212 KB: the selected runs tie in time and use 228 KB less memory (18.8%). The simple fmt/math/big implementation is preserved.
+Optimized Go reads the input once with ioutil.ReadAll and bytes.Fields, then writes a byte buffer through os.Stdout. It does not use handwritten syscall I/O. The adaptive sine and retention bounds remain unchanged; input, output and arithmetic storage are included in the documented O(n) bound. The readable fmt/math/big version remains.
 
 ## Language notes
 

@@ -37,13 +37,13 @@ Las pruebas comparan tokens exactamente, ignorando separadores en blanco, sin to
 Entrada:
 
 ```
-5 15 2.50
+10 45 2
 ```
 
 Salida:
 
 ```
-2.08
+20.00
 ```
 
 ## Solución
@@ -72,7 +72,7 @@ Las ocho fuentes comparten matemáticas certificadas, sin una ruta rápida binar
 
 Python usa enteros arbitrarios, Go sencillo math/big y Java BigInteger. C++, Rust y Go optimizado incluyen naturales de base 10^9, multiplicación escolar y división larga exacta. Un divisor de una palabra tiene ruta directa; la división larga busca cada palabra del cociente por bisección y el invariante del resto garantiza que sea menor que la base. Productos y acarreos son menores de 10^18 y caben en 64 bits sin signo. Estas implementaciones no requieren una biblioteca aritmética externa.
 
-Go optimizado lee toda la entrada con ioutil.ReadAll y bytes.Fields y escribe un búfer de bytes mediante os.Stdout, sin E/S propia basada en syscall. Conserva las cotas adaptativas del seno y del factor K. Entrada, salida y estado aritmético ocupan O(n), ya incluido en la cota anterior. Accepted #11331459 mide 0.031 s y 984 KB, frente al Go sencillo #11330998 de 0.031 s y 1212 KB: los envíos seleccionados empatan en tiempo y el nuevo usa 228 KB menos (18,8%). Se conserva la implementación sencilla con fmt/math/big.
+Go optimizado lee una vez mediante ioutil.ReadAll y bytes.Fields y escribe un búfer con os.Stdout, sin E/S propia de llamadas al sistema. Conserva las cotas adaptativas de seno y retención; entrada, salida y aritmética están incluidas en O(n). Se mantiene la base fmt/math/big.
 
 ## Notas por lenguaje
 
