@@ -1,4 +1,4 @@
-# 1796. Parque de atracciones
+# 1796. Cantidades posibles de billetes
 
 [Timus 1796](https://acm.timus.ru/problem.aspx?space=1&num=1796) · dificultad 111 · math
 
@@ -8,10 +8,7 @@ Problema original de Eugene Kurpilyansky (preparado por Egor Shchelkonogov), del
 
 ## Tarea
 
-Una maestra paga unas entradas con billetes de 10, 50, 100, 500, 1000 y
-5000 rublos. El dinero alcanza para las entradas, pero ya no alcanzaría
-si se quitara cualquier billete. Dados los billetes de cada tipo y el
-precio de la entrada, listar todos los números posibles de entradas.
+Un pago usa billetes de 10, 50, 100, 500, 1000 y 5000 rublos. Alcanza para cierta cantidad de entradas, pero deja de alcanzar al retirar cualquier billete. Dadas las cantidades por denominación y el precio, enumera todos los números positivos posibles de entradas.
 
 Tiempo límite:1.0 segundo. Memoria límite:64MB.
 
@@ -25,7 +22,7 @@ Primera línea: número de respuestas. Segunda: todos los números de entradas f
 
 ## Evaluación
 
-El manifiesto compara tokens: deben coincidir cantidad, valores, orden y número de tokens. Espacios y saltos de línea pueden variar; signos, ceros iniciales y notación decimal no se normalizan numéricamente.
+El ejecutor compara los tokens en orden. Los casos guardados cubren límites exactos de pago, denominaciones ausentes, sumas grandes y salida máxima. Los casos generados usan la base C++ como referencia. El manifiesto no ejecuta una enumeración de retiradas de denominaciones ni un oráculo independiente de búsqueda binaria.
 
 ## Ejemplos
 
@@ -71,21 +68,15 @@ T≤1000·(10+50+100+500+1000+5000)=6660000 y entradas≤6660000; bastan32 bits 
 
 Con anchura numérica acotada, O(A) de tablas significa leer siete números y escribir A respuestas; contando bytes físicos, O(I+D), entrada I y caracteres de salida D. Base C++ construye cadena, Go cadenas y unión, ambos Java StringBuilder y Rust base vector de cadenas más unión: O(A+D) de salida almacenada. Python guarda range constante pero print(*answers) materializa O(A) argumentos posicionales. Python y ambos Rust además conservan entrada completa O(I). C++ transmitido usa búferes auxiliares acotados; Rust compacto elimina colección de respuestas con BufWriter pero mantiene String O(I), solo su búfer adicional de salida es acotado excluyendo entrada. Los ocho programas siguen iguales.
 
-Pruebas independientes evalúan insuficiencia al quitar cada denominación presente, no solo fórmula del mínimo. En pequeño enumeran cada cantidad asequible y en grande usan búsqueda binaria sobre condiciones monótonas completas; cubren igualdades, suma máxima, espacios largos y salida máxima.
-
 ## Soluciones optimizadas
 
 C++ compacto usa scanf/printf inmediato en vez de formar cadena base, con memoria de salida acotada. Java compacto lee decimales desde System.in sin Scanner, conserva StringBuilder. Rust compacto toma siete valores del iterador y escribe BufWriter en vez de vector de cadenas; read_to_string permanece, entrada total no constante.
-
-Accepted conservados: C++ base#11304050,0.015s/452KB, compacto#11304279,0.015s/128KB (igual tiempo mostrado,71.68% menos memoria). Java base#11304051,0.109s/1980KB, compacto#11304331,0.078s/732KB (28.44% menos tiempo,63.03% menos memoria). Rust base#11304053,0.015s/476KB, compacto#11304332,0.031s/248KB (106.67% MÁS tiempo mostrado,47.90% menos memoria). Rust compacto es alternativa ligera, no aceleración medida. Son mediciones históricas, no regla separada30% ni garantía de repetir un tick. Bases/comentarios y vínculos de cada medida a sus bytes exactos se conservan.
 
 ## Notas por lenguaje
 
 Aplicar [criterios comunes](../../RATING_CRITERIA.md): primeros10 O15% para todas las familias; bajo1024KB solo tiempo. Con1–10 rivales exactos usar referencia prescrita y mayor tolerancia relativa/de un tick, excluyendo tiempos ajenos bajo0.015s. Observaciones de caché, no nueva consulta.
 
-C++ tiene100 rivales actuales: ambos tiempo1/101 pasan, memoria59/101 y2/101 ignorada bajo1024KB. Go tiene TRES exactos, tercero#10246105,0.046s/1448KB da límites0.062s/1665.20KB, base única0.031s/1288KB pasa AMBAS; sin duplicado Go.
-
-Java tiene72 rivales: base tiempo8/73 pasa pero memoria31/73 falla; compacto tiempo1/73 pasa solo tiempo con732KB y cubre Java rápido. Python tiene32 rivales de familia actual(16CPython,16PyPy), se aplica puesto ordinario y no referencia escasa exacta; única base CPython tiempo3/33 pasa con720KB, sin duplicado.
+Las bases C++/Go/Python ya cumplen, y Java compacto cubre Java junto a la base Accepted docente. Ambas Rust cumplen mediante el recurso a otros compiladores del mismo lenguaje. Java compacto queda bajo la exención de memoria y solo compara tiempo. Las mediciones pareadas actuales y los identificadores se conservan en las tablas; se aplican los [criterios compartidos](../../RATING_CRITERIA.md).
 
 Rust no tiene actual, ampliación histórica tiene DOS Rust1.25. Base tiempo1/3 y compacto3/3 pasan primeros10 ordinarios, ignorando memoria bajo1024KB; regla escasa EXACTA no aplica a esa ampliación. No se cambian estrellas ni inventan puestos vacíos/revisiones cualitativas; Accepted de todos conservados.
 
@@ -106,5 +97,5 @@ Rust no tiene actual, ampliación histórica tiene DOS Rust1.25. Base tiempo1/3 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1796_math_optimized.cpp](1796_math_optimized.cpp) | G++ 13.2 x64 | math | O(answers) | AC | 0.015 s | 128 KB | 11304279 |
-| [1796_math_optimized.java](1796_math_optimized.java) | Java 1.8 | math | O(answers) | AC | 0.078 s | 732 KB | 11304331 |
+| [1796_math_optimized.java](1796_math_optimized.java) | Java 1.8 | math | O(answers) | AC | 0.093 s | 756 KB | 11338283 |
 | [1796_math_optimized.rs](1796_math_optimized.rs) | Rust 1.75 x64 | math | O(answers) | AC | 0.031 s | 248 KB | 11304332 |

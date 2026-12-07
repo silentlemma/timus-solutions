@@ -1,7 +1,7 @@
 public class Main {
     static final int[] NOTES = {10, 50, 100, 500, 1000, 5000};
 
-    // parse positive decimal tokens directly to avoid scanner allocations.
+    // parse nonnegative decimal tokens directly to avoid scanner allocations.
     private static int nextInt() throws java.io.IOException {
         int c;
         do {
