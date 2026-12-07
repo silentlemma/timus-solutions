@@ -6,8 +6,6 @@ Original problem from the Central Russia regional quarterfinal of the ACM ICPC 2
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 The statement leaves the transformation for the reader to guess from the
@@ -25,6 +23,10 @@ The text.
 ## Output
 
 The text with every word reversed.
+
+## Checking
+
+The configured exact comparison decodes text with universal-newline normalization, then removes trailing whitespace from the whole output. Internal spaces, punctuation, case and blank lines remain significant. Separately, `tests/verify.py` compares the complete raw outputs against independent ASCII-word reversal, preserving final spaces, line endings and a missing final newline. The meaningful spaces inside example fences are retained.
 
 ## Examples
 
@@ -63,7 +65,7 @@ Pitfalls:
   `abc123` becomes `cba123`;
 - the last line may lack a line break, and none must be added.
 
-Repository comparison uses the exact mode described above. Additional byte-level verification checks full output length, every separator at its original position and every maximal ASCII-letter run reversed, including the final line ending. No trailing whitespace is discarded by that additional verification.
+After the runner, `tests/verify.py` checks the retained outputs of every program against an independent byte-level reversal. It preserves the complete length and every separator, including final spaces/newlines and a missing final newline; it does not strip whitespace.
 
 ## Optimized solutions
 
@@ -71,41 +73,21 @@ The optimized C++ solution reads the text with `getchar` and keeps only
 the current word, in a buffer of 255 bytes, which is enough since a word
 cannot cross a line and a line has at most 255 characters; it prints the
 word backwards as soon as a non-letter ends it, instead of collecting
-the whole text in a `std::string`: {1226_strings_optimized.cpp}.
+the whole text in a `std::string`: {optimized C++ implementation}.
 
 The optimized Java solution reads the whole input as bytes in 64 KB
 blocks and reverses the runs of letters in place in that byte array,
 instead of decoding characters through a reader and a writer and making
-a string for every word: {1226_strings_optimized.java}.
+a string for every word: {optimized Java implementation}.
 
 The optimized Python solution handles one line at a time in a
 `bytearray` and reverses the runs of letters by slicing, instead of
 importing the regular expression module and substituting over the whole
 text; a word cannot cross a line, so this is safe. It saves memory, but
 the loop over every character runs in Python and costs time:
-{1226_strings_optimized.py}.
-
-### Measured gains
-
-These are historical differences between paired Accepted runs, not an independent 30%-gain admission rule. Both simple and distinct optimized sources remain. Negative reduction means increased cost; memory differences do not by themselves establish a causal implementation gain across runs.
-
-- `1226_strings_optimized.cpp`: time reduction +0.00%; memory reduction
-  +46.15%; base: `1226_strings.cpp`.
-
-- `1226_strings_optimized.java`: time reduction +0.00%; memory reduction
-  +35.00%; base: `1226_strings.java`.
-
-- `1226_strings_optimized.py`: time reduction +0.00%; memory reduction
-  +33.10%; base: `1226_strings.py`.
+{optimized Python implementation}.
 
 ## Language notes
-
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
-
-- [1226_strings.rs](1226_strings.rs).
 
 - Python reverses every match of a regular expression over the raw
   bytes; C++, Go and Rust read the whole input and reverse the runs of
@@ -115,11 +97,7 @@ implementation for these languages.
 
 The cached exact-source audit qualifies all eight historical receipts under the shared [rating criteria](../../RATING_CRITERIA.md). Every row is below 1024 KB and compares time only; Go/Rust use applicable exact-compiler references. All meaningful simple versions remain unstarred, without duplicates. There is no separate first-place or improvement-only admission.
 
-This review changes only the false in-place comment in `1226_strings.py`: regex substitution returns new bytes. Reversing that single comment replacement reproduces the old source exactly; executable text and all other comments are preserved. The table receipt #11283717 at 0.078 s / 568 KB and its qualification describe the historical exact bytes. The new comment-corrected hash awaits its own Accepted in the later batch; unchanged optimized Python remains exact-source fast coverage.
-
-## Checking
-
-`tests/tests.json` uses `exact`: compare the complete output after stripping trailing whitespace from the whole output. Internal spaces, blank lines, punctuation and case remain significant. Thus the configured comparator is not fully character-by-character at the very end. The transformation itself must preserve every nonletter byte, including final spaces/newlines and a missing final newline; separate strict byte verification checks that stronger requirement on all actual fixtures. Example spaces inside the plain fences are meaningful and retained.
+Basic Python uses regular-expression substitution to reverse ASCII-letter runs. The substitution returns new bytes rather than modifying the original bytes in place. The explanatory comment and the current source-matched receipt reflect that behavior; the separate optimized implementation remains.
 
 ## Solutions
 

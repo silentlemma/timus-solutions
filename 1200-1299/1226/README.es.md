@@ -6,8 +6,6 @@ Problema original del cuarto de final de la región central de Rusia del ACM ICP
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
-
 ## Tarea
 
 El enunciado deja que el lector adivine la transformación por el
@@ -25,6 +23,10 @@ El texto.
 ## Salida
 
 El texto con cada palabra al revés.
+
+## Evaluación
+
+La comparación exact configurada decodifica normalizando saltos de línea y después elimina los blancos finales de toda la salida. Los espacios internos, puntuación, mayúsculas y líneas vacías importan. Por separado, `tests/verify.py` compara las salidas completas en bytes con una inversión independiente de palabras ASCII, conservando espacios finales, terminadores y ausencia de salto final. Se mantienen los espacios significativos de los ejemplos.
 
 ## Ejemplos
 
@@ -63,7 +65,7 @@ Detalles a tener en cuenta:
   cifras y el guion bajo: `abc123` se convierte en `cba123`;
 - la última línea puede no tener salto de línea, y no hay que añadirlo.
 
-La comparación del repositorio usa exact como arriba. Verificación adicional byte a byte comprueba longitud completa, separadores en posiciones originales y reversión de cada palabra ASCII máxima, incluido el terminador final. No elimina blancos finales.
+Tras el ejecutor, `tests/verify.py` comprueba las salidas guardadas de todos los programas contra una inversión independiente por bytes. Conserva longitud completa y todos los separadores, incluidos espacios/saltos finales y falta de salto final; no elimina blancos.
 
 ## Soluciones optimizadas
 
@@ -72,41 +74,21 @@ la palabra actual en un búfer de 255 bytes, que basta porque una palabra
 no cruza de una línea a otra y una línea tiene como mucho 255
 caracteres; imprime la palabra al revés en cuanto la termina algo que no
 es letra, en lugar de reunir todo el texto en un `std::string`:
-{1226_strings_optimized.cpp}.
+{versión optimizada en C++}.
 
 La solución optimizada en Java lee toda la entrada como bytes en bloques
 de 64 KB e invierte las secuencias de letras en su sitio dentro de ese
 arreglo de bytes, en lugar de decodificar caracteres con un reader y un
-writer y crear una cadena por palabra: {1226_strings_optimized.java}.
+writer y crear una cadena por palabra: {versión optimizada en Java}.
 
 La solución optimizada en Python procesa una línea cada vez en un
 `bytearray` e invierte las secuencias de letras con rebanadas, en lugar
 de importar el módulo de expresiones regulares y sustituir sobre todo el
 texto; una palabra no cruza de una línea a otra, así que es seguro.
 Ahorra memoria, pero el bucle sobre cada carácter corre en Python y
-cuesta tiempo: {1226_strings_optimized.py}.
-
-### Mejora medida
-
-Son diferencias históricas de Accepted emparejados, no admisión separada por mejora del 30%. Se conservan bases y alternativas significativas. Reducción negativa indica aumento; diferencias de memoria entre ejecuciones no demuestran por sí solas ganancia causal.
-
-- `1226_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +46.15%; base: `1226_strings.cpp`.
-
-- `1226_strings_optimized.java`: reducción de tiempo +0.00%; reducción
-  de memoria +35.00%; base: `1226_strings.java`.
-
-- `1226_strings_optimized.py`: reducción de tiempo +0.00%; reducción de
-  memoria +33.10%; base: `1226_strings.py`.
+cuesta tiempo: {versión optimizada en Python}.
 
 ## Notas por lenguaje
-
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
-
-- [1226_strings.rs](1226_strings.rs).
 
 - Python invierte cada coincidencia de una expresión regular sobre los
   bytes en bruto; C++, Go y Rust leen toda la entrada e invierten las
@@ -116,11 +98,7 @@ implementación para alcanzar el objetivo.
 
 La caché exacta confirma los ocho comprobantes históricos según los [criterios compartidos](../../RATING_CRITERIA.md). Todas las filas están bajo 1024 KB y solo comparan tiempo; Go/Rust usan referencias exactas aplicables. Se conservan bases significativas sin estrellas ni copias. No hay primer puesto separado ni admisión solo por mejora.
 
-Solo se corrige el comentario falso de modificación in situ en `1226_strings.py`: la sustitución regex devuelve nuevos bytes. Invertir esa línea restaura exactamente el fuente anterior; texto ejecutable y demás comentarios se conservan. La fila #11283717 de 0.078 s / 568 KB y su admisión son de bytes históricos exactos. El hash nuevo espera Accepted propio en el lote posterior; Python optimizado sin cambios mantiene cobertura rápida exacta.
-
-## Evaluación
-
-`tests/tests.json` usa `exact`: compara todo el texto tras quitar blancos finales del conjunto de la salida. Importan espacios internos, líneas vacías, puntuación y mayúsculas; el extremo final no se compara estrictamente carácter por carácter. La transformación sí exige conservar cada byte no letra, incluidos espacios/saltos finales o falta de salto final; verificación adicional estricta de bytes comprueba eso en todos los casos reales. Los espacios del ejemplo dentro de los bloques sin etiqueta se conservan.
+Python básico invierte grupos ASCII mediante sustitución de expresiones regulares. Esta devuelve bytes nuevos en lugar de modificar los originales in situ. El comentario y el recibo del código actual reflejan ese comportamiento; se conserva la alternativa optimizada.
 
 ## Soluciones
 
