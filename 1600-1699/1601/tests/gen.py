@@ -13,6 +13,24 @@ MARKS = ".,-:!?"
 
 
 def main():
+    if sys.argv[1] == "trailing":
+        # Final spaces and line breaks are message content.
+        sys.stdout.write("HELLO  \n\n")
+        return
+
+    if sys.argv[1] == "no-final-small":
+        sys.stdout.write("  A,\nB: C-D?!... \n E F!")
+        return
+    if sys.argv[1] == "no-final-limit":
+        sys.stdout.write("A" * (MOST - 1) + "?")
+        return
+
+    if sys.argv[1] == "alphabet":
+        sys.stdout.write(
+            ": - \nABCDEFGHIJKLMNOPQRSTUVWXYZ,ABCDEFGHIJKLMNOPQRSTUVWXYZ? \nZYXWVUTSRQPONMLKJIHGFEDCBA!"
+        )
+        return
+
     seed, mode = (int(x) for x in sys.argv[1:3])
     rng = random.Random(seed)
     limit = SHORT if mode == 4 else MOST

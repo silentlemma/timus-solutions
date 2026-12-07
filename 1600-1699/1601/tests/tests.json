@@ -1,5 +1,5 @@
 {
-  "judging": "exact",
+  "judging": "checker",
   "reference": "1601_implementation.cpp",
   "cases": [
     {
@@ -53,15 +53,23 @@
     },
     {
       "name": "09",
-      "note": "leading spaces, mixed punctuation, continued lines and no final newline"
+      "note": "leading spaces, mixed punctuation, continued lines and no final newline",
+      "generator": "no-final-small"
     },
     {
       "name": "10",
-      "note": "exactly10000characters without a final newline"
+      "note": "exactly10000characters without a final newline",
+      "generator": "no-final-limit"
     },
     {
       "name": "11",
-      "note": "all26uppercaseLatinletters and nonterminal punctuation before the first word"
+      "note": "all26uppercaseLatinletters and nonterminal punctuation before the first word",
+      "generator": "alphabet"
+    },
+    {
+      "name": "trailing",
+      "generator": "trailing",
+      "note": "the two final spaces and two final line breaks belong to the message"
     }
   ]
 }

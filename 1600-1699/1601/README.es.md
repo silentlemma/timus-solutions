@@ -1,4 +1,4 @@
-# 1601. AntiMAYÚSCULAS
+# 1601. Mayúsculas y minúsculas en las oraciones
 
 [Timus 1601](https://acm.timus.ru/problem.aspx?space=1&num=1601) · dificultad 92 · implementation
 
@@ -22,7 +22,7 @@ Imprimir el mensaje transformado conservando puntuación, espacios y saltos de l
 
 ## Comprobación
 
-El modo `exact` compara toda la salida tras quitar solo blancos finales. Blancos iniciales/internos, puntuación y mayúsculas son significativos. Las implementaciones conservan todos los bytes no alfabéticos; la validación independiente además compara bytes crudos, incluidos espacios finales y presencia del último salto de línea.
+El comprobador específico compara todo el mensaje, incluidos espacios finales, líneas vacías y la presencia del salto final. Solo normaliza CRLF/CR frente a LF. Deben coincidir mayúsculas, signos y todo el resto del espacio; es más estricto que exact, que recorta el final de la salida.
 
 ## Ejemplos
 
@@ -42,11 +42,11 @@ Ready,
 set?  Go-go: now!
 ```
 
-El salto continúa la primera oración; `?` comienza otra, mientras guion y dos puntos no. El ejemplo publicado anterior permanece como prueba 08.
+El salto continúa la primera oración; `?` comienza otra, mientras guion y dos puntos no.
 
 ## Solución
 
-Basta un booleano: si aún se espera la primera letra de la oración, inicialmente verdadero. Para cada mayúscula, conservarla si está activo, o sumar la diferencia ASCII entre minúscula y mayúscula; después desactivarlo. Un signo final lo activa; los demás bytes no lo cambian. Copiar o emitir cada byte. Por inducción sobre el prefijo, el estado indica exactamente si apareció una letra desde el último signo final, de modo que solo la primera queda mayúscula. Una serie de signos finales no requiere contador: mantiene pendiente el estado.
+Basta un booleano: si aún se espera la primera letra de la oración, inicialmente verdadero. Para cada mayúscula, conservarla si está activo, o sumar la diferencia ASCII entre minúscula y mayúscula; después desactivarlo. Un signo final lo activa; los demás bytes no lo cambian. Copiar o emitir cada byte. Por inducción sobre el prefijo, el estado es verdadero exactamente cuando no apareció ninguna letra desde el último signo final o el inicio de la entrada, de modo que solo la primera queda mayúscula. Una serie de signos finales no requiere contador: mantiene pendiente el estado.
 
 Sea n el número de bytes; el alfabeto ASCII permite identificarlo con caracteres. Tiempo O(n), óptimo para leer y escribir el mensaje. La máquina de estados usa O(1) espacio. C++ procesa en flujo con `getchar`/`putchar` y búferes stdio fijos, O(1) auxiliar. Go y Rust leen y modifican su slice/vector completo, O(n). Java retiene el `ByteArrayOutputStream` creciente, su copia final y un bloque fijo de 16384 bytes, O(n). Python guarda bytearray y copias temporales de entrada/salida, también O(n). Nadie divide en palabras ni guarda una lista de oraciones.
 

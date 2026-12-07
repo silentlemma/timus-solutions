@@ -1,4 +1,4 @@
-# 1601. AntiCAPS
+# 1601. Sentence capitalization
 
 [Timus 1601](https://acm.timus.ru/problem.aspx?space=1&num=1601) · difficulty 92 · implementation
 
@@ -22,7 +22,7 @@ Print the transformed message with its original punctuation, spaces and line bre
 
 ## Checking
 
-Repository `exact` mode compares the whole output after stripping trailing whitespace only. Leading and internal whitespace, punctuation and letter case remain significant. The implementations preserve all nonletter bytes; independent validation additionally compares raw output bytes, including trailing whitespace and whether the final newline exists.
+The task-specific checker compares the complete transformed message, including trailing spaces, blank lines and whether it ends with a newline. Only CRLF/CR versus LF line-ending encodings are normalized. Case, punctuation and all other whitespace must match; this is stricter than the shared exact mode that trims the output ending.
 
 ## Examples
 
@@ -42,11 +42,11 @@ Ready,
 set?  Go-go: now!
 ```
 
-The line break continues the first sentence. `?` starts a new one; the dash and colon do not. The previous published example remains as test 08.
+The line break continues the first sentence. `?` starts a new one; the dash and colon do not.
 
 ## Solution
 
-Scan the message with one Boolean: whether a sentence still needs its first letter. Initially it does. On an uppercase letter, retain it when the flag is set, otherwise add the ASCII difference between lowercase and uppercase; then clear the flag. A terminal mark sets the flag, while every other byte leaves it unchanged. Copy or write each byte. By induction over the processed prefix, the flag records exactly whether a letter has appeared since the last terminal mark, proving that precisely the first letter remains uppercase. Consecutive terminal marks need no counter: the pending state simply stays set.
+Scan the message with one Boolean: whether a sentence still needs its first letter. Initially it does. On an uppercase letter, retain it when the flag is set, otherwise add the ASCII difference between lowercase and uppercase; then clear the flag. A terminal mark sets the flag, while every other byte leaves it unchanged. Copy or write each byte. By induction over the processed prefix, the flag is true exactly when no letter has appeared since the last terminal mark or the start of input, proving that precisely the first letter remains uppercase. Consecutive terminal marks need no counter: the pending state simply stays set.
 
 Let n be the number of input bytes; the stated alphabet is ASCII, so byte and character counts coincide. Time is O(n), which is optimal for reading and writing the message. The state machine itself uses O(1) space. C++ streams `getchar`/`putchar` with fixed stdio buffers, so its auxiliary space is O(1). Go and Rust read all bytes and mutate their byte slice/vector, using O(n). Java retains the growing `ByteArrayOutputStream`, its copied final byte array and a fixed 16384-byte chunk, for O(n) space. Python retains a bytearray and transient input/output byte copies, also O(n). No implementation splits into words or stores a separate list of sentences.
 
