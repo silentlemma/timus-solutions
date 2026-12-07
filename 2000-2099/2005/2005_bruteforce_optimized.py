@@ -22,6 +22,7 @@ def main():
         if best is None or cost < best:
             best, route = cost, (a + 1, b + 1, c + 1)
     answer = str(best) + "\n1 " + " ".join(map(str, route)) + " 5\n"
+    # Write directly to stdout before skipping interpreter teardown.
     write(1, answer.encode())
     _exit(0)
 

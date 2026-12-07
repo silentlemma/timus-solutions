@@ -29,7 +29,9 @@ pueden resolverse libremente.
 ## Evaluación
 
 Un comprobador verifica que la ruta está permitida, que la longitud
-impresa es la suya y que es óptima; se acepta cualquier ruta óptima.
+impresa es la suya y que es óptima; se acepta cualquier ruta óptima. Además,
+exige dos líneas: un entero para la longitud y cinco para la ruta. Se aceptan
+espacios alrededor y saltos de línea LF o CRLF.
 
 ## Ejemplos
 
@@ -63,29 +65,15 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`2005_bruteforce.py` y `2005_bruteforce_optimized.py` usan ambos itertools.permutations para los seis órdenes de los tres puntos intermedios, descartando los dos finales prohibidos. El optimizado no reemplaza bucles Python de enumeración: ese contraste no describe la base actual. Cambia a una lista plana de 25 enteros sin cinco copias de filas, entrada binaria y un bloque binario de salida, con estado de búsqueda local a main en vez de variables de módulo. Llama a os._exit(0) antes de retornar main. Ambos suman las mismas cuatro rutas; se acepta cualquier empate óptimo. La búsqueda y almacenamiento numérico son O(1) para cinco puntos fijos, sin tabla de respuestas por entrada. Se conserva la base.
+Ambos Python enumeran seis permutaciones y rechazan los dos finales prohibidos. El optimizado usa25 enteros planos en lugar de copias de filas, estado local en main y un bloque binario mediante os.write antes de os._exit(0). No sustituye bucles anidados inexistentes en la base Python actual.
 
-Accepted exacto Python 3.12 x64 #11327537: 0.078 s / 732 KB. La comparación guardada el 20 de noviembre de 2026 da tiempo 7/50 y memoria 43/50. Bajo 1024 KB solo se exige tiempo: el puesto 7 cumple la regla compartida de los diez primeros o el 15% superior y la fila correctamente no tiene asterisco. El anterior #11325492 en PyPy 3.10 x64 (0.109 s / 212 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases.
+Java elige el penúltimo vértice c con índices desde cero entre {1,3}, elige un a restante y obtiene b=6−a−c: exactamente las cuatro rutas legales. Usa matriz plana, E/S de bytes y solo el mejor coste y tres índices durante la búsqueda. Rust deriva el vértice restante de dos elegidos, lee una matriz fija de25 i64 y escribe dígitos mediante E/S de C. Cualquier ruta óptima empatada es válida.
 
-- `2005_bruteforce_optimized.py`: 0.078 s / 732 KB; base didáctica conservada `2005_bruteforce.py`: 0.093 s / 432 KB.
-
-`2005_bruteforce_optimized.java`. Java sigue enumerando todas las rutas permitidas entre cinco puntos. Elige el penúltimo vértice c, con índices desde cero, en {1,3}, luego cualquiera de los otros dos como a; el vértice intermedio restante es b=6-a-c. Genera exactamente las cuatro rutas legales sin filtrar 27 ternas. Una matriz plana de 25 int sustituye los arreglos anidados; durante la búsqueda conserva solo el coste ganador y tres índices, y crea un único arreglo de resultado al final. Entrada y salida de bytes sustituyen el análisis y formato generales. Cualquier testigo óptimo empatado es válido. Tiempo y espacio O(1) para estos cinco puntos fijos.
-
-Accepted exacto Java 1.8 #11327443: 0.078 s / 360 KB. La comparación guardada el 20 de noviembre de 2026 da tiempo 1/170 y memoria 3/170. Bajo 1024 KB solo se exige tiempo: el puesto 1 cumple la regla compartida y la fila correctamente no tiene asterisco, sin meta separada de primer puesto. El anterior #11324781 (0.125 s / 496 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases.
-
-- `2005_bruteforce_optimized.java`: 0.078 s / 360 KB; base didáctica conservada `2005_bruteforce.java`: 0.125 s / 1616 KB.
-
-`2005_bruteforce_optimized.rs`. Mantiene rutas exhaustivas de cinco puntos, lee directamente a 25 i64 y deriva tercer vértice intermedio 6-a-b. Elimina tercer bucle redundante y vector de entrada. Emite los cinco vértices sin cadenas formateadas. Conserva cuatro rutas legales y orden de empates, con aritmética exacta más ancha. Tiempo y espacio constantes.
-
-Frente a `2005_bruteforce.rs`: tiempo 0.031 s → 0.015 s; memoria 236 KB → 48 KB.
+Para cinco puntos el trabajo de búsqueda y el estado numérico son O(1). Es enumeración exhaustiva, no respuestas precalculadas para matrices concretas. Los runtimes y las mediciones del código exacto están en las tablas; C++ y Go legibles ya cubren sus lenguajes sin copias.
 
 ## Notas por lenguaje
 
 C++, Go, Java y Rust sencillos prueban triples de índices intermedios y rechazan repeticiones y finales prohibidos. Ambos Python ya enumeran permutaciones; sus cambios de matriz/estado/E/S se describen arriba. Java optimizado elige primero el penúltimo índice legal y deriva el tercero, y Rust optimizado obtiene el restante a partir de dos. Java usa arreglo int plano y E/S de bytes; Rust un arreglo i64 fijo y getchar/putchar nativos, en vez del vector de números leídos y cadenas formateadas de la base. El coste máximo es 40000 y ya cabe en 32 bits; el acumulador más ancho Rust es seguro. Búsqueda y matrices numéricas tienen tamaño constante. Leer aún cuesta O(I) bytes, y Python/Rust sencillo pueden retener I bytes si el relleno de espacios no está acotado.
-
-Rust #11325508 (0.015 s / 48 KB) tiene una aprobación numérica conocida: puesto temporal 1/3, sin comparar memoria bajo 1024 KB. Se registra expresamente la alternativa entre compiladores del mismo lenguaje: no hay rivales en compiladores actuales, dos elegibles usan Rust 1.25 y Rust 1.45 x64 y se excluye otro inferior a 0.015 s. Ningún rival del Rust 1.75 exacto activa la muestra pequeña; se usa puesto ordinario. El par sencillo 0.031 s / 236 KB describe una diferencia, no una regla independiente de admisión por mejora. Las bases C++ y Go también cubren el conjunto rápido sin copias.
-
-Las discusiones anteriores citaron la instantánea del 18 de noviembre de 2026. Los puestos actuales Python/Java indicados arriba están ligados a sus propios Accepted identificados; los puestos adicionales antiguos sin soporte no describen esos archivos. Se conservan por separado los pares históricos identificados Java/PyPy.
 
 Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior ordinario, referencia/tolerancia de ticks prescritas con 1–10 rivales del compilador exacto y tiempo solo bajo 1024 KB. No hay requisito separado de primer puesto ni regla de mejora del 30%. Se excluyen rivales más rápidos que 0.015 s antes de contar/elegir el grupo; solo nuestros tiempos menores se normalizan a 0.015 s. Se conservan versiones sencillas significativas junto a optimizadas distintas.
 
@@ -106,5 +94,5 @@ Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): d
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [2005_bruteforce_optimized.java](2005_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(1) | AC | 0.078 s | 360 KB | 11327443 |
-| [2005_bruteforce_optimized.py](2005_bruteforce_optimized.py) | Python 3.12 x64 | bruteforce | O(1), fixed five points | AC | 0.078 s | 732 KB | 11327537 |
+| [2005_bruteforce_optimized.py](2005_bruteforce_optimized.py) | Python 3.12 x64 | bruteforce | O(1), fixed five points | AC | 0.062 s | 764 KB | 11336034 |
 | [2005_bruteforce_optimized.rs](2005_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(1), fixed five points | AC | 0.015 s | 48 KB | 11325508 |

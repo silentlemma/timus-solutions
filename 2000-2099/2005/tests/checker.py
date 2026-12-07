@@ -30,8 +30,14 @@ def optimum(distance):
 
 
 def check(distance, data):
+    lines = data.strip().splitlines()
+    if len(lines) != 2 or len(lines[0].split()) != 1 or len(lines[1].split()) != POINTS:
+        return False
+    tokens = lines[0].split() + lines[1].split()
+    if not all(token.isascii() and token.isdigit() for token in tokens):
+        return False
     try:
-        values = list(map(int, data.split()))
+        values = list(map(int, tokens))
     except ValueError:
         return False
     if len(values) != POINTS + 1:
