@@ -1,4 +1,4 @@
-# 1521. Maniobras militares 2
+# 1521. Eliminación circular por orden estadístico
 
 [Timus 1521](https://acm.timus.ru/problem.aspx?space=1&num=1521) · dificultad 121 · fenwick
 
@@ -18,7 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y K.
+La única línea contiene los enteros N y K.
 
 ## Salida
 
@@ -66,13 +66,11 @@ Todos mantienen O(N) contadores Fenwick, sin eliminación cuadrática de listas.
 
 ## Soluciones optimizadas
 
-`1521_fenwick_optimized.py` usa una lista Python, igual que el docente actual. Frente a esa base inicializa i & -i directamente, fusiona selección y retirada en un descenso binario y vacía lotes de hasta B = 1024 resultados en vez de guardar todo el orden. El docente actual también usa una lista, no un arreglo compacto sustituido. Tiempo O(N log N), árbol O(N) entradas y O(B log N) caracteres de salida. Se conserva la versión sencilla de dos recorridos.
+versión optimizada en Python usa una lista Python, igual que el docente actual. Frente a esa base inicializa i & -i directamente, fusiona selección y retirada en un descenso binario y vacía lotes de hasta B = 1024 resultados en vez de guardar todo el orden. El docente actual también usa una lista, no un arreglo compacto sustituido. Tiempo O(N log N), árbol O(N) entradas y O(B log N) caracteres de salida. Se conserva la versión sencilla de dos recorridos.
 
-Accepted exacto PyPy 3.10 #11326706: 0.218 s / 6620 KB. La comparación guardada de la familia actual da tiempo 9/54 y memoria 5/54: ambos cumplen los diez primeros comunes, por lo que la fila sin marca es correcta. No existe otra exigencia de primer puesto para Python. Las medidas históricas siguientes siguen emparejadas con sus ejecuciones.
+La fila Python optimizada actual usa PyPy y cumple los criterios compartidos de tiempo y memoria. Las observaciones anteriores de CPython pertenecen a otro intérprete y a otra medición emparejada; no aíslan una mejora algorítmica. Cada tiempo y memoria corresponden siempre al mismo envío indicado.
 
-El envío optimizado documentado antes #11304372 (Python 3.12 x64) registró 0.609 s / 1344 KB. El actual PyPy 3.10 registra menor tiempo y mayor memoria. Son medidas emparejadas de ejecuciones distintas; la comparación incluye elección de intérprete y variabilidad del juez.
-
-- `1521_fenwick_optimized.py`: 0.218 s / 6620 KB; base didáctica conservada `1521_fenwick.py` (Python 3.12 x64): 0.64 s / 12028 KB.
+- versión optimizada en Python: 0.218 s / 6620 KB; base didáctica conservada versión básica en Python (Python 3.12 x64): 0.64 s / 12028 KB.
 
 La solución optimizada en C++ llena el árbol directamente, cada nodo con
 la longitud de su intervalo, ya que al principio marchan todos los
@@ -81,7 +79,7 @@ donde el descenso no avanza son justo aquellos cuyo intervalo contiene
 al soldado encontrado, así que los decrementa por el camino en lugar de
 hacer una segunda pasada. Guarda el árbol en un arreglo estático e
 imprime cada número enseguida con `printf` en lugar de reunir la salida
-en una cadena: {1521_fenwick_optimized.cpp}.
+en una cadena: {versión optimizada en C++}.
 
 La solución optimizada en Go llena el árbol directamente, cada nodo con
 la longitud de su intervalo, ya que al principio marchan todos los
@@ -91,7 +89,7 @@ al soldado encontrado, así que los decrementa por el camino en lugar de
 hacer una segunda pasada. Los contadores son `int32`, que basta porque
 no pasan de N ≤ 100000; N y K se leen byte a byte en lugar de con
 `fmt.Scan`, y los números se formatean con `strconv.AppendInt` en un
-único búfer reutilizado: {1521_fenwick_optimized.go}.
+único búfer reutilizado: {versión optimizada en Go}.
 
 La solución optimizada en Java llena el árbol directamente, cada nodo
 con la longitud de su intervalo, ya que al principio marchan todos los
@@ -101,7 +99,7 @@ al soldado encontrado, así que los decrementa por el camino en lugar de
 hacer una segunda pasada. Lee N y K cifra a cifra desde `System.in` en
 lugar de usar `BufferedReader` y `StringTokenizer`, y escribe los
 dígitos con un `BufferedOutputStream` de 4 KB en lugar de reunir la
-salida en un `StringBuilder`: {1521_fenwick_optimized.java}.
+salida en un `StringBuilder`: {versión optimizada en Java}.
 
 La solución optimizada en Rust llena el árbol directamente, cada nodo
 con la longitud de su intervalo, ya que al principio marchan todos los
@@ -111,23 +109,23 @@ al soldado encontrado, así que los decrementa por el camino en lugar de
 hacer una segunda pasada. Los contadores son `u32` en lugar de `usize`;
 `u32` basta porque no pasan de N ≤ 100000, y los números pasan por un
 `BufWriter` en lugar de reunirse en un `String`:
-{1521_fenwick_optimized.rs}.
+{versión optimizada en Rust}.
 
 ### Mejora medida
 
 Son comparaciones históricas de mediciones emparejadas, no otra regla de admisión. Se conservan las bases. Una reducción negativa indica mayor coste; un solo tick no demuestra aceleración computacional. La admisión actual sigue los criterios comunes siguientes.
 
-- `1521_fenwick_optimized.cpp`: reducción de tiempo -48.39%; reducción
-  de memoria +75.84%; base: `1521_fenwick.cpp`.
+- versión optimizada en C++: reducción de tiempo -48.39%; reducción
+  de memoria +75.84%; base: versión básica en C++.
 
-- `1521_fenwick_optimized.go`: reducción de tiempo +25.81%; reducción de
-  memoria +46.34%; base: `1521_fenwick.go`.
+- versión optimizada en Go: reducción de tiempo +25.81%; reducción de
+  memoria +46.34%; base: versión básica en Go.
 
-- `1521_fenwick_optimized.java`: reducción de tiempo +26.90%; reducción
-  de memoria +82.85%; base: `1521_fenwick.java`.
+- versión optimizada en Java: reducción de tiempo +26.90%; reducción
+  de memoria +82.85%; base: versión básica en Java.
 
-- `1521_fenwick_optimized.rs`: reducción de tiempo +0.00%; reducción de
-  memoria +74.68%; base: `1521_fenwick.rs`.
+- versión optimizada en Rust: reducción de tiempo +0.00%; reducción de
+  memoria +74.68%; base: versión básica en Rust.
 
 ## Notas por lenguaje
 

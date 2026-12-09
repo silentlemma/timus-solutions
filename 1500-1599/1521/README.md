@@ -1,4 +1,4 @@
-# 1521. War Games 2
+# 1521. Order-statistic elimination around a circle
 
 [Timus 1521](https://acm.timus.ru/problem.aspx?space=1&num=1521) · difficulty 121 · fenwick
 
@@ -17,7 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N and K.
+The single input line contains the integers N and K.
 
 ## Output
 
@@ -64,13 +64,11 @@ All versions keep a Fenwick tree with O(N) counts; no quadratic elimination list
 
 ## Optimized solutions
 
-`1521_fenwick_optimized.py` uses a Python list, as does the current teaching Python source. Relative to that base it initializes counts directly as i & -i, combines rank selection and removal in one binary-lifting descent, and flushes at most B = 1024 formatted eliminations per batch instead of keeping the entire order. Neither current Python file replaces a packed teaching array. Time O(N log N); tree O(N) entries plus O(B log N) output characters. The simple two-pass version remains.
+optimized Python implementation uses a Python list, as does the current teaching Python source. Relative to that base it initializes counts directly as i & -i, combines rank selection and removal in one binary-lifting descent, and flushes at most B = 1024 formatted eliminations per batch instead of keeping the entire order. Neither current Python file replaces a packed teaching array. Time O(N log N); tree O(N) entries plus O(B log N) output characters. The simple two-pass version remains.
 
-Exact-source PyPy 3.10 Accepted #11326706: 0.218 s / 6620 KB. Saved current-family comparison: time rank 9/54 and memory rank 5/54. Both meet the common top-ten route, so the existing unmarked row is correct. There is no separate Python first-place requirement. Historical interpreter measurements below remain paired with their own runs.
+The current optimized Python row uses PyPy and satisfies the shared family criteria for both time and memory. Earlier CPython observations describe a different interpreter and a different paired measurement; they do not isolate an algorithmic improvement. Keep every time and memory pair with its own listed submission.
 
-The previously documented optimized run #11304372 (Python 3.12 x64) recorded 0.609 s / 1344 KB. The current PyPy 3.10 run has lower recorded time and higher memory. These are separate paired judge measurements; interpreter choice and judge variability are part of the comparison.
-
-- `1521_fenwick_optimized.py`: 0.218 s / 6620 KB; retained teaching base `1521_fenwick.py` (Python 3.12 x64): 0.64 s / 12028 KB.
+- optimized Python implementation: 0.218 s / 6620 KB; retained teaching base basic Python implementation (Python 3.12 x64): 0.64 s / 12028 KB.
 
 The optimized C++ solution fills the tree directly, each node with the
 length of its range, since every soldier marches at the start, and
@@ -79,7 +77,7 @@ descent does not step forward are exactly the nodes whose range holds
 the soldier found, so it decrements them on the way down instead of
 making a second pass. It keeps the tree in a static array and prints
 each number with `printf` as soon as it is found instead of collecting
-the output in a string: {1521_fenwick_optimized.cpp}.
+the output in a string: {optimized C++ implementation}.
 
 The optimized Go solution fills the tree directly, each node with the
 length of its range, since every soldier marches at the start, and
@@ -89,7 +87,7 @@ the soldier found, so it decrements them on the way down instead of
 making a second pass. The counts are `int32`, which holds them since
 they are at most N ≤ 100000; N and K are read byte by byte instead of
 `fmt.Scan`, and the numbers are formatted with `strconv.AppendInt` into
-one reused buffer: {1521_fenwick_optimized.go}.
+one reused buffer: {optimized Go implementation}.
 
 The optimized Java solution fills the tree directly, each node with the
 length of its range, since every soldier marches at the start, and
@@ -99,7 +97,7 @@ the soldier found, so it decrements them on the way down instead of
 making a second pass. It reads N and K digit by digit from `System.in`
 instead of `BufferedReader` and `StringTokenizer`, and writes the digits
 through a 4 KB `BufferedOutputStream` instead of collecting the output
-in a `StringBuilder`: {1521_fenwick_optimized.java}.
+in a `StringBuilder`: {optimized Java implementation}.
 
 The optimized Rust solution fills the tree directly, each node with the
 length of its range, since every soldier marches at the start, and
@@ -109,23 +107,23 @@ the soldier found, so it decrements them on the way down instead of
 making a second pass. The counts are `u32`, which holds them since they
 are at most N ≤ 100000, instead of `usize`, and the numbers go through a
 `BufWriter` instead of being collected in a `String`:
-{1521_fenwick_optimized.rs}.
+{optimized Rust implementation}.
 
 ### Measured gains
 
 These are historical paired-run comparisons, not a separate admission rule. The base sources are retained. A negative reduction means increased cost; one timer tick alone does not establish a computational speedup. Current admission uses the shared rating criteria below.
 
-- `1521_fenwick_optimized.cpp`: time reduction -48.39%; memory reduction
-  +75.84%; base: `1521_fenwick.cpp`.
+- optimized C++ implementation: time reduction -48.39%; memory reduction
+  +75.84%; base: basic C++ implementation.
 
-- `1521_fenwick_optimized.go`: time reduction +25.81%; memory reduction
-  +46.34%; base: `1521_fenwick.go`.
+- optimized Go implementation: time reduction +25.81%; memory reduction
+  +46.34%; base: basic Go implementation.
 
-- `1521_fenwick_optimized.java`: time reduction +26.90%; memory
-  reduction +82.85%; base: `1521_fenwick.java`.
+- optimized Java implementation: time reduction +26.90%; memory
+  reduction +82.85%; base: basic Java implementation.
 
-- `1521_fenwick_optimized.rs`: time reduction +0.00%; memory reduction
-  +74.68%; base: `1521_fenwick.rs`.
+- optimized Rust implementation: time reduction +0.00%; memory reduction
+  +74.68%; base: basic Rust implementation.
 
 ## Language notes
 
