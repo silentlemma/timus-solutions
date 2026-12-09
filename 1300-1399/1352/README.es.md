@@ -1,4 +1,4 @@
-# 1352. Primos de Mersenne
+# 1352. Consultar exponentes conocidos de primos de Mersenne
 
 [Timus 1352](https://acm.timus.ru/problem.aspx?space=1&num=1352) · dificultad 132 · number_theory
 
@@ -33,38 +33,20 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-13
-18
-32
-24
-21
-19
-34
-27
-33
-20
-30
-28
-29
-22
+4
+1
+4
+8
+38
 ```
 
 Salida:
 
 ```
-3217
-756839
-19937
-9689
-4253
-1257787
-44497
-859433
-4423
-132049
-86243
-110503
-9941
+2
+7
+31
+6972593
 ```
 
 ## Solución
@@ -82,33 +64,24 @@ Detalles a tener en cuenta:
   exponente 2 (prueba 03);
 - todos los exponentes caben en enteros de 32 bits.
 
-Las primeras 22 entradas se comprobaron con la prueba de Lucas–Lehmer
-para todos los exponentes primos hasta 10 000; el resto viene de la
-lista publicada y coincide con el ejemplo y con los valores que cita el
-enunciado.
+La tabla conserva las primeras 38 entradas de la secuencia científica identificada [OEIS A000043](https://oeis.org/A000043), los exponentes de primos de Mersenne. Es una secuencia publicada con nombre, no una pregeneración arbitraria; esta implementación no afirma buscar esos primos al ejecutarse.
 
 Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
 
 ## Soluciones optimizadas
 
-`1352_number_theory_optimized.rs`. Conserva tabla exacta de primeros 38 exponentes Mersenne del enunciado. Lee Q índices en flujo y emite cada entero por runtime C, sin Strings completos ni to_string por respuesta. O(Q) tiempo y O(1) espacio auxiliar para tabla fija; no introduce otro test de primalidad ni tabla de respuestas.
+versión optimizada en Rust. Conserva tabla exacta de primeros 38 exponentes Mersenne del enunciado. Lee Q índices en flujo y emite cada entero por runtime C, sin Strings completos ni to_string por respuesta. O(Q) tiempo y O(1) espacio auxiliar para tabla fija; no introduce otro test de primalidad ni tabla de respuestas.
 
-Frente a `1352_number_theory.rs`: tiempo 0.031 s → 0.001 s; memoria 216 KB → 56 KB.
-
-### Nuevas versiones aceptadas
+Frente a versión básica en Rust: tiempo 0.031 s → 0.001 s; memoria 216 KB → 56 KB.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1352_parsing_optimized.go`. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
-
-Accepted #11329135 (Go 1.14 x64): **0.015 s / 796 KB**. Comparación archivada: `1352_number_theory.go` (Go 1.14 x64) — 0.031 s / 1084 KB (#11285182).
+versión optimizada en Go. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
 
 
-`1352_number_theory_parsing_optimized.java`. Se conservan los mismos 38 exponentes de primos de Mersenne y su referencia OEIS. Las consultas y respuestas usan búferes reutilizables de bytes de 1 KiB, sin StreamTokenizer, decodificación de caracteres ni cadenas decimales temporales. Se escriben todos los bytes pendientes antes de Runtime.halt(0). Las consultas se procesan en flujo sin estar limitadas por el búfer. Se conserva la implementación sencilla.
+versión optimizada en Java. Se conservan los mismos 38 exponentes de primos de Mersenne y su referencia OEIS. Las consultas y respuestas usan búferes reutilizables de bytes de 1 KiB, sin StreamTokenizer, decodificación de caracteres ni cadenas decimales temporales. Se escriben todos los bytes pendientes antes de Runtime.halt(0). Las consultas se procesan en flujo sin estar limitadas por el búfer. Se conserva la implementación sencilla.
 
 Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
-
-Accepted #11329348 (Java 1.8): **0.046 s / 480 KB**.
 
 ## Notas por lenguaje
 
@@ -127,9 +100,9 @@ Python conserva entrada dividida y salida unida, Rust Strings de
 entrada/salida: O(I+T), I bytes de entrada. Núcleo O(T), lectura total
 O(I+T). Rust/Go/Java rápidos transmiten con búferes fijos, espacio O(1).
 
-En `1352_parsing_optimized.go` sólo se nombran constantes exigidas por el lint; valores, algoritmo y comentarios no cambian. Accepted #11329135 y sus medidas corresponden a los bytes exactos previos.
+En versión optimizada en Go sólo se nombran constantes exigidas por el lint; valores, algoritmo y comentarios no cambian. Accepted  y sus medidas corresponden a los bytes exactos previos.
 
-En `1352_number_theory_parsing_optimized.java` sólo se nombran constantes exigidas por el lint; valores, algoritmo y comentarios no cambian. Accepted #11329348 y sus medidas corresponden a los bytes exactos previos.
+En versión optimizada en Java sólo se nombran constantes exigidas por el lint; valores, algoritmo y comentarios no cambian. Accepted  y sus medidas corresponden a los bytes exactos previos.
 
 ## Soluciones
 

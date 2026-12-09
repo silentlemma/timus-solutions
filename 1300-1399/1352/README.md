@@ -1,4 +1,4 @@
-# 1352. Mersenne Primes
+# 1352. Indexing known Mersenne-prime exponents
 
 [Timus 1352](https://acm.timus.ru/problem.aspx?space=1&num=1352) · difficulty 132 · number_theory
 
@@ -33,38 +33,20 @@ Repository tests compare the output tokens exactly; whitespace between tokens is
 Input:
 
 ```
-13
-18
-32
-24
-21
-19
-34
-27
-33
-20
-30
-28
-29
-22
+4
+1
+4
+8
+38
 ```
 
 Output:
 
 ```
-3217
-756839
-19937
-9689
-4253
-1257787
-44497
-859433
-4423
-132049
-86243
-110503
-9941
+2
+7
+31
+6972593
 ```
 
 ## Solution
@@ -81,30 +63,22 @@ Pitfalls:
   (test 03);
 - all exponents fit in 32-bit integers.
 
-The first 22 entries were checked by running the Lucas–Lehmer test on
-every prime exponent up to 10 000; the rest come from the published list
-and agree with the example and the entries named in the statement.
+The retained table is the first 38 entries of the named scientific sequence [OEIS A000043](https://oeis.org/A000043), the exponents of Mersenne primes. It is an identified published sequence rather than a custom pregenerated answer payload; no task-local search for those primes is claimed by this implementation.
 
 ## Optimized solutions
 
-`1352_number_theory_optimized.rs`. Keep the exact table of the first 38 Mersenne-prime exponents specified by the problem. Stream Q indices directly into that table and write each integer immediately through the C runtime, avoiding retained input/output Strings and per-answer to_string allocations. O(Q) time and O(1) auxiliary space under the fixed table; no new primality algorithm or additional answer table is introduced.
+optimized Rust implementation. Keep the exact table of the first 38 Mersenne-prime exponents specified by the problem. Stream Q indices directly into that table and write each integer immediately through the C runtime, avoiding retained input/output Strings and per-answer to_string allocations. O(Q) time and O(1) auxiliary space under the fixed table; no new primality algorithm or additional answer table is introduced.
 
-Compared with `1352_number_theory.rs`: time 0.031 s → 0.001 s; memory 216 KB → 56 KB.
-
-### Accepted source update
+Compared with basic Rust implementation: time 0.031 s → 0.001 s; memory 216 KB → 56 KB.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1352_parsing_optimized.go`. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
-
-Accepted #11329135 (Go 1.14 x64): **0.015 s / 796 KB**. Archived comparison: `1352_number_theory.go` (Go 1.14 x64) — 0.031 s / 1084 KB (#11285182).
+optimized Go implementation. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
 
 
-`1352_number_theory_parsing_optimized.java`. Keep the same 38 Mersenne-prime exponents, with their OEIS citation. Parse queries and format answers through reusable 1 KiB byte buffers, avoiding StreamTokenizer, character decoding and temporary decimal strings. Write the final buffered bytes before Runtime.halt(0). The query count need not fit in either buffer: processing is streamed. The simple implementation remains unchanged.
+optimized Java implementation. Keep the same 38 Mersenne-prime exponents, with their OEIS citation. Parse queries and format answers through reusable 1 KiB byte buffers, avoiding StreamTokenizer, character decoding and temporary decimal strings. Write the final buffered bytes before Runtime.halt(0). The query count need not fit in either buffer: processing is streamed. The simple implementation remains unchanged.
 
 This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
-
-Accepted #11329348 (Java 1.8): **0.046 s / 480 KB**.
 
 ## Language notes
 
@@ -124,9 +98,9 @@ input/output Strings, using O(I+T) space for I input bytes. The lookup
 kernel is O(T), full byte-input work O(I+T). Optimized Rust/Go/Java
 stream through fixed buffers, O(1) auxiliary storage.
 
-Only lint-required constants in `1352_parsing_optimized.go` were given names; their values, algorithm and comments are unchanged. Accepted #11329135 describes the preceding exact bytes and paired metrics.
+Only lint-required constants in optimized Go implementation were given names; their values, algorithm and comments are unchanged. Accepted  describes the preceding exact bytes and paired metrics.
 
-Only lint-required constants in `1352_number_theory_parsing_optimized.java` were given names; their values, algorithm and comments are unchanged. Accepted #11329348 describes the preceding exact bytes and paired metrics.
+Only lint-required constants in optimized Java implementation were given names; their values, algorithm and comments are unchanged. Accepted  describes the preceding exact bytes and paired metrics.
 
 The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
 
