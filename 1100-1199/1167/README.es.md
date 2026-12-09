@@ -70,14 +70,7 @@ mejor corte para la `i` del medio, y luego la mitad izquierda solo busca
 cortes hasta él y la derecha solo desde él. Cada capa cuesta
 `O(N log N)`, todas juntas `O(K·N log N)`.
 
-La recurrencia solo necesita dos filas y prefijos negros: O(N)
-palabras, no una tabla completa K por N. Todos los publicados ya
-usan capas divide y vencerás. Recursión nativa y pila explícita
-Python en profundidad guardan O(log N) marcos, por lo que DP,
-prefijos y pila ocupan O(N) datos vivos. Python/Rust añaden I
-bytes/tokens de entrada: O(N+I) total. C++ optimizado reserva tres
-arreglos de 501 elementos independientemente de N. Reutilizar filas
-reduce asignaciones acumuladas, no el límite vivo O(N).
+La recurrencia usa dos filas DP y prefijos negros: O(N) palabras, no una tabla K por N. Todas las implementaciones publicadas ya calculan capas divide y vencerás. La recursión nativa y las pilas Python de recorrido en profundidad guardan O(log N) marcos, de modo que DP, prefijos y pila mantienen O(N) datos vivos. Python y Rust básico conservan además I bytes o tokens: O(N+I) en total. Rust optimizado lee incrementalmente mediante C, sin guardar un String de entrada ni vector de tokens, con O(1) estado de entrada adicional. C++ optimizado reserva tres arreglos fijos de 501 elementos para cualquier N. Reutilizar filas reduce asignaciones acumuladas, no la cota viva O(N).
 
 Detalles a tener en cuenta:
 
@@ -91,28 +84,28 @@ Las respuestas se compararon con la recurrencia simple en `O(K·N²)` en
 
 ## Soluciones optimizadas
 
-`1167_dp_optimized.rs`. Conserva mismo DP monótono por divide y vencerás y coste por prefijo negro. Reutiliza dos capas u16 frente a asignar i64 por establo; candidatos en u32. Para N≤500, pares mixtos factibles≤62500, bajo centinela65535. Mismos límites no vacíos, O(KN log N) tiempo y O(N) espacio con recursión.
+versión optimizada en Rust. Conserva mismo DP monótono por divide y vencerás y coste por prefijo negro. Reutiliza dos capas u16 frente a asignar i64 por establo; candidatos en u32. Para N≤500, pares mixtos factibles≤62500, bajo centinela65535. Mismos límites no vacíos, O(KN log N) tiempo y O(N) espacio con recursión.
 
-Frente a `1167_dp.rs`: tiempo 0.031 s → 0.031 s; memoria 244 KB → 64 KB.
+Frente a versión básica en Rust: tiempo 0.031 s → 0.031 s; memoria 244 KB → 64 KB.
 
 La solución optimizada en C++ guarda las sumas prefijas y las dos capas
 en arreglos `int` fijos de 501 elementos, suficientes porque `N ≤ 500`,
 en lugar de vectores, e intercambia los punteros a las dos capas en
 lugar de crear una capa nueva y copiarla de vuelta después de cada
-establo: [1167_dp_optimized.cpp](1167_dp_optimized.cpp).
+establo: versión optimizada en C++.
 
 La solución optimizada en Go reserva las dos capas una sola vez y las
 intercambia después de cada establo en lugar de crear un slice nuevo por
 establo. Los valores viejos que quedan en la capa reutilizada no
 estorban, porque la capa `s` solo lee las posiciones desde `s − 1`, que
-la capa anterior acaba de escribir. Esto elimina asignaciones de slice por capa: [1167_dp_optimized.go](1167_dp_optimized.go).
+la capa anterior acaba de escribir. Esto elimina asignaciones de slice por capa: versión optimizada en Go.
 
 La solución optimizada en Java reserva las dos capas una sola vez y las
 intercambia después de cada establo en lugar de crear un arreglo nuevo
 por establo. Los valores viejos que quedan en la capa reutilizada no
 estorban, porque la capa `s` solo lee las posiciones desde `s − 1`, que
 la capa anterior acaba de escribir. Así el bucle no reserva memoria:
-[1167_dp_optimized.java](1167_dp_optimized.java).
+versión optimizada en Java.
 
 La solución optimizada en Python reduce el trabajo del intérprete. Si
 `K` es al menos el número de tramos monocolor, imprime 0 de
@@ -122,7 +115,7 @@ es posible porque `K ≤ N`. La primera capa es el coste de un solo
 establo y se calcula directamente. La capa `s` solo rellena las
 posiciones hasta `N − K + s`, porque cada establo posterior necesita al
 menos un caballo. El coste va escrito dentro del bucle más interno, y
-los rangos vacíos nunca entran en la pila: [1167_dp_optimized.py](1167_dp_optimized.py).
+los rangos vacíos nunca entran en la pila: versión optimizada en Python.
 
 ### Mejora medida
 
@@ -133,17 +126,17 @@ a fuentes confirma las diez versiones por sus métricas. Bajo
 1024 KB solo tiempo; Go/Java simples necesitan ambas métricas.
 Bases intactas. Reducción negativa significa mayor coste.
 
-- `1167_dp_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +44.90%; base: `1167_dp.cpp`.
+- versión optimizada en C++: reducción de tiempo +0.00%; reducción de
+  memoria +44.90%; base: versión básica en C++.
 
-- `1167_dp_optimized.go`: reducción de tiempo +0.00%; reducción de
-  memoria +65.79%; base: `1167_dp.go`.
+- versión optimizada en Go: reducción de tiempo +0.00%; reducción de
+  memoria +65.79%; base: versión básica en Go.
 
-- `1167_dp_optimized.java`: reducción de tiempo +12.80%; reducción de
-  memoria +67.49%; base: `1167_dp.java`.
+- versión optimizada en Java: reducción de tiempo +12.80%; reducción de
+  memoria +67.49%; base: versión básica en Java.
 
-- `1167_dp_optimized.py`: reducción de tiempo +59.38%; reducción de
-  memoria -25.36%; base: `1167_dp.py`.
+- versión optimizada en Python: reducción de tiempo +59.38%; reducción de
+  memoria -25.36%; base: versión básica en Python.
 
 ## Notas por lenguaje
 
@@ -152,7 +145,7 @@ las otras cuatro familias. Bastan los archivos Accepted existentes;
 una base apta no necesita copia optimizada idéntica. Mediciones
 pareadas históricas separadas de la política actual.
 
-- [1167_dp.rs](1167_dp.rs).
+- versión básica en Rust.
 
 - Todos los lenguajes hacen el mismo divide y vencerás; Python usa una
   pila explícita en lugar de recursión.

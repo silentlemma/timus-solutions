@@ -70,15 +70,7 @@ layer is filled by divide and conquer: find the best split for the middle
 only splits from it. Each layer costs `O(N log N)`, all of them
 `O(K·N log N)`.
 
-The recurrence can be evaluated with two rows and black-prefix
-counts: O(N) words, rather than retaining a full K-by-N table.
-Every published version already uses divide-and-conquer layers.
-Native recursion and Python depth-first work stacks hold O(log N)
-frames, so live DP/prefix/stack storage remains O(N). Python and
-Rust retain I input bytes/tokens as well, for O(N+I) total data.
-The fixed-array optimized C++ reserves three 501-element arrays
-regardless of actual N. Reusing rows reduces cumulative allocations,
-not the O(N) live-data bound.
+The recurrence uses two DP rows and black-prefix counts: O(N) words rather than a full K-by-N table. Every published implementation already evaluates divide-and-conquer layers. Native recursion and Python depth-first work stacks hold O(log N) frames, so live DP/prefix/stack storage remains O(N). Python and basic Rust additionally retain I input bytes or tokens, giving O(N+I) total data. Optimized Rust reads incrementally through the C runtime and retains no input String or token vector, with O(1) additional input state. Optimized C++ reserves three fixed 501-element arrays regardless of N. Reusing rows reduces cumulative allocations, not the O(N) live-data bound.
 
 Pitfalls:
 
@@ -91,28 +83,28 @@ The answers were compared with the plain `O(K·N²)` recurrence on
 
 ## Optimized solutions
 
-`1167_dp_optimized.rs`. Keep the same monotone divide-and-conquer DP and black-prefix segment cost. Reuse two u16 layers instead of allocating an i64 layer per stable; u32 temporaries evaluate candidate sums. For N≤500 every feasible mixed-pair total is at most 62500, below sentinel 65535. Preserve the same nonempty-group bounds and O(KN log N) time, with O(N) storage including recursion.
+optimized Rust implementation. Keep the same monotone divide-and-conquer DP and black-prefix segment cost. Reuse two u16 layers instead of allocating an i64 layer per stable; u32 temporaries evaluate candidate sums. For N≤500 every feasible mixed-pair total is at most 62500, below sentinel 65535. Preserve the same nonempty-group bounds and O(KN log N) time, with O(N) storage including recursion.
 
-Compared with `1167_dp.rs`: time 0.031 s → 0.031 s; memory 244 KB → 64 KB.
+Compared with basic Rust implementation: time 0.031 s → 0.031 s; memory 244 KB → 64 KB.
 
 The optimized C++ solution keeps the prefix counts and the two layers in
 fixed `int` arrays of 501 entries, enough since `N ≤ 500`, instead of
 vectors, and swaps the pointers to the two layers instead of assigning a
 fresh layer and copying it back after every stable:
-[1167_dp_optimized.cpp](1167_dp_optimized.cpp).
+optimized C++ implementation.
 
 The optimized Go solution allocates the two layers once and swaps them
 after every stable instead of making a new slice per stable. The stale
 values left in the reused layer do no harm, since layer `s` reads only
 the positions from `s − 1` on, which the previous layer has just
 written. It removes the per-layer slice allocations:
-[1167_dp_optimized.go](1167_dp_optimized.go).
+optimized Go implementation.
 
 The optimized Java solution allocates the two layers once and swaps them
 after every stable instead of creating a new array per stable. The stale
 values left in the reused layer do no harm, since layer `s` reads only
 the positions from `s − 1` on, which the previous layer has just
-written. The loop then allocates nothing: [1167_dp_optimized.java](1167_dp_optimized.java).
+written. The loop then allocates nothing: optimized Java implementation.
 
 The optimized Python solution cuts the work of the interpreter. If `K`
 is at least the number of single-colour runs, it prints 0 at once: every
@@ -121,7 +113,7 @@ there are exactly `K` stables, which is possible since `K ≤ N`. The
 first layer is the cost of one stable, computed directly. Layer `s` only
 fills the positions up to `N − K + s`, since every later stable needs a
 horse of its own. The cost is inlined into the innermost loop, and empty
-ranges never go on the stack: [1167_dp_optimized.py](1167_dp_optimized.py).
+ranges never go on the stack: optimized Python implementation.
 
 ### Measured gains
 
@@ -133,17 +125,17 @@ Below 1024 KB only time is compared; simple Go/Java require both
 metrics. Simple versions remain unchanged. Negative reduction
 means increased cost.
 
-- `1167_dp_optimized.cpp`: time reduction +0.00%; memory reduction
-  +44.90%; base: `1167_dp.cpp`.
+- optimized C++ implementation: time reduction +0.00%; memory reduction
+  +44.90%; base: basic C++ implementation.
 
-- `1167_dp_optimized.go`: time reduction +0.00%; memory reduction
-  +65.79%; base: `1167_dp.go`.
+- optimized Go implementation: time reduction +0.00%; memory reduction
+  +65.79%; base: basic Go implementation.
 
-- `1167_dp_optimized.java`: time reduction +12.80%; memory reduction
-  +67.49%; base: `1167_dp.java`.
+- optimized Java implementation: time reduction +12.80%; memory reduction
+  +67.49%; base: basic Java implementation.
 
-- `1167_dp_optimized.py`: time reduction +59.38%; memory reduction
-  -25.36%; base: `1167_dp.py`.
+- optimized Python implementation: time reduction +59.38%; memory reduction
+  -25.36%; base: basic Python implementation.
 
 ## Language notes
 
@@ -152,7 +144,7 @@ other four families. Their existing Accepted files suffice for
 coverage; a qualifying base needs no identical optimized copy.
 Historical paired measurements remain separate from current policy.
 
-- [1167_dp.rs](1167_dp.rs).
+- basic Rust implementation.
 
 - All languages run the same divide and conquer; Python uses an explicit
   stack instead of recursion.
