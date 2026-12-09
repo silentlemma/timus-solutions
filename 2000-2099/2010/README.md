@@ -6,8 +6,6 @@ Folklore problem, from the Ural Regional Team Programming Contest 2013.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 Place one chess piece at square `(x,y)` of an otherwise empty `n×n`
@@ -90,30 +88,26 @@ the origin from each.
 The optimized C++ solution reads with `scanf` and prints with `printf`
 instead of `iostream`, so the program does not carry the stream library
 at all; the formulas and the 64-bit arithmetic are the same:
-{2010_math_optimized.cpp}.
+{optimized C++ implementation}.
 
 ### Measured gains
 
 The shared [rating criteria](../../RATING_CRITERIA.md) apply to all five families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 rivals on the exact compiler. Our memory below 1024 KB is waived. Foreign times below 0.015 s are excluded before cohort selection/counting; only our own faster times are floored. The percentages below describe paired historical measurements, not a separate 30% admission rule. Simple versions remain.
 
-- `2010_math_optimized.cpp`: time reduction +51.61%; memory reduction
-  +75.00%; base: `2010_math.cpp`.
+- optimized C++ implementation: time reduction +51.61%; memory reduction
+  +75.00%; base: basic C++ implementation.
 
-`2010_math_optimized.rs`. Count available one-step and two-step directions on each axis. Their independent combinations give the king and knight counts; four diagonal minima give the bishop, 2(N-1) gives the rook, and their sum gives the queen. Emit the five labelled counts directly. Work and auxiliary space are O(1), including board edges and corners. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
+optimized Rust implementation. Count available one-step and two-step directions on each axis. Their independent combinations give the king and knight counts; four diagonal minima give the bishop, 2(N-1) gives the rook, and their sum gives the queen. Emit the five labelled counts directly. Work and auxiliary space are O(1), including board edges and corners. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
 
-Compared with `2010_math.rs`: time 0.046 s → 0.046 s; memory 236 KB → 60 KB.
-
-### Accepted source update
+Compared with basic Rust implementation: time 0.046 s → 0.046 s; memory 236 KB → 60 KB.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`2010_math_parsing_implementation_optimized.go`. Replace the base’s buffered fmt.Fscan and fmt.Printf with a custom int64 token reader and string/integer formatter. The base already streams input; it does not retain the whole input and contains no custom generic branches to remove. The custom reader adds an 8192-byte refill buffer behind its bufio.Reader and handles partial reads and EOF. The only output format used is `%s: %d\n`. Both files use identical board-counting formulas. The current revision only corrects the formatter comment; executable code and the other comments are preserved. It needs a fresh exact-source Accepted. #11328932 and its table measurements describe the previous comment-bearing bytes, not a new receipt.
-
-Accepted #11328932 (Go 1.14 x64): **0.031 s / 908 KB**. Archived comparison: `2010_math.go` (Go 1.14 x64) — 0.046 s / 1120 KB (#11292488).
+Optimized Go replaces the base buffered fmt.Fscan and fmt.Printf with a custom int64 token reader and string/integer formatter. The base already streams input; it retains no whole input and has no custom generic branches to remove. The specialized reader adds an 8192-byte refill buffer behind bufio.Reader and handles partial reads and EOF. Output consists of the five piece labels and their integer counts, one per line. Both versions use identical board-counting formulas. The current formatter-comment revision already has verified exact-source Accepted evidence in its table row; no resubmission is pending.
 
 ## Language notes
 
-The unchanged base Java #11304434 (0.109 s / 512 KB) has saved time rank 8/95, and CPython #11292489 (0.093 s / 552 KB) has 5/32; both pass on time with memory waived. Both Rust files have time rank 2/2 under an explicit all-version same-language fallback: no current peers and one Rust 1.25 peer. They qualify numerically without inventing exact Rust 1.75 rivals. Base Go #11292488 (0.046 s / 1120 KB) also passes both metrics: three exact-compiler rivals select the third, #9211252 (0.031 s / 1116 KB), with caps 0.046 s and 1283.40 KB. Thus the unchanged base still covers Go while the comment-only optimized revision awaits Accepted. Optimized C++ #11304435 passes at time rank 1/109; the meaningful slower C++ base remains for clarity. These are cached comparisons, not live standings.
+The current source-bound audit confirms qualifying optimized C++, both Go implementations, the readable Java and CPython bases, and both Rust implementations. Go base admission compares time and memory; the smaller optimized Go result uses time alone. Rust uses the explicitly recorded all-version same-language fallback, including a historical Rust 1.25 rival; this is not an exact Rust 1.75 comparison. Current table rows already certify the revised Go source. All readable bases remain, including the slower C++ reference. These are cached assessments, not live standings.
 
 All files exclude the origin and off-board destinations, and handle n=1 with the same formulas. Basic Go needs a minimum helper. Java StreamTokenizer reads bounded integers exactly through double before conversion to long. Basic Rust reads a whole String; Python reads and splits all input bytes, while optimized Rust calls getchar/putchar and combines the independent one-step/two-step directions for its knight count. Arithmetic uses signed 64-bit values or Python integers. Board-counting work and numeric state are O(1); parsing takes O(I) in input bytes, and whole-input Python/basic Rust retain O(I) bytes if whitespace padding is unbounded.
 
