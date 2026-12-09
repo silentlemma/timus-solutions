@@ -1,4 +1,4 @@
-# 1506. Columnas de números
+# 1506. Rellenar columnas numéricas de igual altura
 
 [Timus 1506](https://acm.timus.ru/problem.aspx?space=1&num=1506) · dificultad 134 · implementation
 
@@ -76,37 +76,37 @@ Cada valor se visita una vez: O(N) para números acotados de tres cifras, más O
 
 ## Soluciones optimizadas
 
-`1506_implementation_optimized.py` sigue idéntico byte por byte. El Accepted exacto elegido en CPython 3.12 #11327027 mide 0.046 s / 720 KB; la muestra actual guardada da puestos 1/291 en tiempo y 285/291 en memoria. Por debajo de 1024 KB solo cuenta el tiempo: cumple el criterio común vigente y correctamente no tiene asterisco. El mismo archivo obtuvo antes Accepted #11325476 en PyPy 3.10 con 0.125 s / 248 KB. Cada par pertenece a su propia ejecución: CPython aporta el tiempo elegido; la observación anterior sobre ahorro de memoria corresponde a PyPy. Se conservan las versiones docentes.
+versión optimizada en Python sigue idéntico byte por byte. El Accepted exacto elegido en CPython 3.12  mide 0.046 s / 720 KB; la muestra actual guardada da puestos 1/291 en tiempo y 285/291 en memoria. Por debajo de 1024 KB solo cuenta el tiempo: cumple el criterio común vigente y correctamente no tiene asterisco. El mismo archivo obtuvo antes Accepted  en PyPy 3.10 con 0.125 s / 248 KB. Cada par pertenece a su propia ejecución: CPython aporta el tiempo elegido; la observación anterior sobre ahorro de memoria corresponde a PyPy. Se conservan las versiones docentes.
 
-`1506_implementation_optimized.py`. Mantiene height=ceil(n/k) y distribución por columnas. Analiza números una vez y recorre row,row+height,..., emitiendo una fila de campos de ancho cuatro alineados a la derecha. Elimina todas las filas formateadas acumuladas y la lista cortada de textos numéricos. Conserva la lista de enteros: O(n) tiempo y espacio. El relleno inicial y los saltos son significativos. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
+versión optimizada en Python. Mantiene height=ceil(n/k) y distribución por columnas. Analiza números una vez y recorre row,row+height,..., emitiendo una fila de campos de ancho cuatro alineados a la derecha. Elimina todas las filas formateadas acumuladas y la lista cortada de textos numéricos. Conserva la lista de enteros: O(n) tiempo y espacio. El relleno inicial y los saltos son significativos. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
 
-Frente a `1506_implementation.py`: tiempo 0.093 s → 0.125 s; memoria 460 KB → 248 KB.
+Frente a versión básica en Python: tiempo 0.093 s → 0.125 s; memoria 460 KB → 248 KB.
 
 La solución optimizada en C++ guarda los números en un arreglo fijo de
 100 `int` en la pila en lugar de un `std::vector`, ya que N ≤ 100, así
 que el programa no reserva nada en el montón:
-{1506_implementation_optimized.cpp}.
+{versión optimizada en C++}.
 
 La solución optimizada en Java rellena cada celda por su cuenta:
 convierte el número con `Integer.toString` y pone espacios delante hasta
 4 caracteres, en lugar de llamar a `String.format`, que crea un
 formateador nuevo y analiza el patrón en cada celda. Un número de hasta
 999 tiene como mucho tres cifras, así que cada celda lleva al menos un
-espacio delante: {1506_implementation_optimized.java}.
+espacio delante: {versión optimizada en Java}.
 
 ### Mejora medida
 
 Son comparaciones históricas de mediciones emparejadas, no otra regla de admisión. Se conservan las bases. Una reducción negativa indica mayor coste; un solo tick no demuestra aceleración computacional. La admisión actual sigue los criterios comunes siguientes.
 
-- `1506_implementation_optimized.cpp`: reducción de tiempo +0.00%;
-  reducción de memoria +48.98%; base: `1506_implementation.cpp`.
+- versión optimizada en C++: reducción de tiempo +0.00%;
+  reducción de memoria +48.98%; base: versión básica en C++.
 
-- `1506_implementation_optimized.java`: reducción de tiempo +14.68%;
-  reducción de memoria +56.56%; base: `1506_implementation.java`.
+- versión optimizada en Java: reducción de tiempo +14.68%;
+  reducción de memoria +56.56%; base: versión básica en Java.
 
-`1506_implementation_optimized.rs`. Guarda hasta 100 valores en un arreglo u16 fijo, los indexa por columna y fila y emite directamente el relleno necesario. No conserva cadenas por valor, filas concatenadas ni toda la salida. El trabajo es O(N); el almacenamiento queda limitado al arreglo fijo y al estado de impresión numérica. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
+versión optimizada en Rust. Guarda hasta 100 valores en un arreglo u16 fijo, los indexa por columna y fila y emite directamente el relleno necesario. No conserva cadenas por valor, filas concatenadas ni toda la salida. El trabajo es O(N); el almacenamiento queda limitado al arreglo fijo y al estado de impresión numérica. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
 
-Frente a `1506_implementation.rs`: tiempo 0.015 s → 0.031 s; memoria 252 KB → 52 KB.
+Frente a versión básica en Rust: tiempo 0.015 s → 0.031 s; memoria 252 KB → 52 KB.
 
 ## Notas por lenguaje
 

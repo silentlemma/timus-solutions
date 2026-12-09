@@ -1,4 +1,4 @@
-# 1506. Columns of Numbers
+# 1506. Filling equal-height numeric columns
 
 [Timus 1506](https://acm.timus.ru/problem.aspx?space=1&num=1506) · difficulty 134 · implementation
 
@@ -74,37 +74,37 @@ The layout visits each input value exactly once, so its work is O(N) for bounded
 
 ## Optimized solutions
 
-`1506_implementation_optimized.py` remains byte-for-byte unchanged. Its selected exact-source CPython 3.12 Accepted #11327027 measures 0.046 s / 720 KB; the saved current-family cohort gives time rank 1/291 and memory rank 285/291. Below 1024 KB only time counts, so it meets the current shared criterion and correctly has no asterisk. The same file has an earlier PyPy 3.10 Accepted #11325476 at 0.125 s / 248 KB. Keep each run's measurements paired: CPython supplies the selected time result; the earlier memory-saving observation concerns PyPy. All teaching sources are preserved.
+optimized Python implementation remains byte-for-byte unchanged. Its selected exact-source CPython 3.12 Accepted  measures 0.046 s / 720 KB; the saved current-family cohort gives time rank 1/291 and memory rank 285/291. Below 1024 KB only time counts, so it meets the current shared criterion and correctly has no asterisk. The same file has an earlier PyPy 3.10 Accepted  at 0.125 s / 248 KB. Keep each run's measurements paired: CPython supplies the selected time result; the earlier memory-saving observation concerns PyPy. All teaching sources are preserved.
 
-`1506_implementation_optimized.py`. Keep height=ceil(n/k) and the same column-major layout. Parse the numbers once and visit indices row,row+height,... directly, emitting one right-justified width-four row at a time. This removes the list of all formatted output rows and the sliced string-number list. The numeric input list remains: O(n) time and O(n) storage. Leading padding and line breaks are meaningful. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
+optimized Python implementation. Keep height=ceil(n/k) and the same column-major layout. Parse the numbers once and visit indices row,row+height,... directly, emitting one right-justified width-four row at a time. This removes the list of all formatted output rows and the sliced string-number list. The numeric input list remains: O(n) time and O(n) storage. Leading padding and line breaks are meaningful. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
 
-Compared with `1506_implementation.py`: time 0.093 s → 0.125 s; memory 460 KB → 248 KB.
+Compared with basic Python implementation: time 0.093 s → 0.125 s; memory 460 KB → 248 KB.
 
 The optimized C++ solution keeps the numbers in a fixed array of 100
 `int` on the stack instead of a `std::vector`, since N ≤ 100, so the
 program allocates nothing on the heap:
-{1506_implementation_optimized.cpp}.
+{optimized C++ implementation}.
 
 The optimized Java solution pads each cell itself: it converts the
 number with `Integer.toString` and puts spaces in front up to
 4 characters, instead of calling `String.format`, which creates a new
 formatter and parses the pattern for every cell. A number up to 999 has
 at most three digits, so every cell gets at least one space in front:
-{1506_implementation_optimized.java}.
+{optimized Java implementation}.
 
 ### Measured gains
 
 These are historical paired-run comparisons, not a separate admission rule. The base sources are retained. A negative reduction means increased cost; one timer tick alone does not establish a computational speedup. Current admission uses the shared rating criteria below.
 
-- `1506_implementation_optimized.cpp`: time reduction +0.00%; memory
-  reduction +48.98%; base: `1506_implementation.cpp`.
+- optimized C++ implementation: time reduction +0.00%; memory
+  reduction +48.98%; base: basic C++ implementation.
 
-- `1506_implementation_optimized.java`: time reduction +14.68%; memory
-  reduction +56.56%; base: `1506_implementation.java`.
+- optimized Java implementation: time reduction +14.68%; memory
+  reduction +56.56%; base: basic Java implementation.
 
-`1506_implementation_optimized.rs`. Store at most 100 values in one fixed u16 array, index them by column and row, and emit the required padding directly. No per-value strings, joined rows or output builder are retained. The work is O(N); storage is bounded by that fixed array and numeric output state. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
+optimized Rust implementation. Store at most 100 values in one fixed u16 array, index them by column and row, and emit the required padding directly. No per-value strings, joined rows or output builder are retained. The work is O(N); storage is bounded by that fixed array and numeric output state. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
 
-Compared with `1506_implementation.rs`: time 0.015 s → 0.031 s; memory 252 KB → 52 KB.
+Compared with basic Rust implementation: time 0.015 s → 0.031 s; memory 252 KB → 52 KB.
 
 ## Language notes
 
