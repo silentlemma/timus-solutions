@@ -75,7 +75,7 @@ primera visita en que se cumple. `O(m)`.
 
 El espacio depende de la lectura. C++ y Go didácticos leen un cargo cada vez y conservan O(1) escalares más stdio/lector Go fijo de 4096 bytes. Java didáctico retiene todo en StringBuilder y String para StringTokenizer: O(I) caracteres para entrada de longitud I. Python didáctico lee/separa todo, con cadenas temporales y lista de m+2 enteros; Rust didáctico conserva String y Vec<i64> de m+2 elementos. Estos dos usan O(I+m), no espacio constante; salir pronto no elimina la lectura inicial. Trabajo aritmético O(m), o O(I+m) con lectura de caracteres; salida O(log(m+1)+1) caracteres.
 
-Java alternativo usa parser fijo de 4096 bytes y escalares. Python alternativo retiene una línea y sus tokens: O(L) extra para longitud máxima L, más generador/escalares y búferes. Es pequeño con un cargo acotado por línea, pero no O(1) incondicional para agrupación/relleno arbitrario. Ambos leen los m cargos. Rust alternativo usa C I/O y sale al primer exceso: escalares y búfer fijo de 20 dígitos, O(1) algorítmico más I/O del runtime. Menor memoria medida no demuestra mayor rapidez.
+La alternativa Python conserva una línea y sus tokens en vez de toda la entrada: O(L) espacio adicional para la longitud máxima L, más generador, escalares y búferes. Es pequeño con un cargo acotado por línea, pero no es O(1) incondicional para agrupación o relleno arbitrarios. Esta alternativa consume los m cargos. Una menor memoria medida no demuestra mayor rapidez.
 
 Trampas:
 
@@ -88,38 +88,13 @@ Pruebas independientes suman participaciones racionales exactas en vez de compar
 
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los números byte a byte desde un
-búfer de 4 KB que rellena desde `System.in`, en lugar de copiar primero
-toda la entrada a un `StringBuilder` y después a otra cadena más para el
-tokenizador. Lee las m cuentas aunque ya conozca la respuesta, y guarda
-el total y 3 n en `long`, porque ambos pueden llegar a 6 · 10⁹:
-versión optimizada en Java.
+La alternativa Python obtiene tokens línea a línea de un generador sobre `sys.stdin.buffer`, en vez de leer toda la entrada y convertirla en una lista de hasta 3002 enteros. La condición de la suma acumulada coincide con la versión básica legible.
 
-La solución optimizada en Python toma los tokens línea a línea de un
-generador sobre `sys.stdin.buffer` en lugar de leer toda la entrada y
-convertirla en una lista de hasta 3002 enteros; el total acumulado se
-lleva como en la solución simple: versión optimizada en Python.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- versión optimizada en Java: reducción de tiempo -60.26%;
-  reducción de memoria +62.20%; base: versión básica en Java.
-
-- versión optimizada en Python: reducción de tiempo +0.00%;
-  reducción de memoria +44.67%; base: versión básica en Python.
-
-versión optimizada en Rust. Acumula cada cargo y se detiene en el primer prefijo que supera estrictamente tres veces el presupuesto. La igualdad no activa la respuesta. Solo guarda el total y la posición: O(M) tiempo máximo y O(1) espacio auxiliar. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a versión básica en Rust: tiempo 0.015 s → 0.046 s; memoria 232 KB → 52 KB.
+Las dos implementaciones Python conservadas tienen el mismo tiempo registrado. La variante de lectura incremental reduce el almacenamiento de entrada, pero su menor memoria medida queda por debajo del umbral usado por la política común para comparar memoria. Es una implementación incremental aceptada distinta, no una prueba de aceleración ni una regla independiente de admisión por porcentaje.
 
 ## Notas por lenguaje
 
-Con [criterios comunes](../../RATING_CRITERIA.md), cada lenguaje ya se cubre con su fuente sencilla, sin copia idéntica optimizada. Solo Go alcanza 1024 KB y compara ambas: único rival exacto  (0.093 s /1220 KB), límites 0.109 s /1403 KB; nuestros 0.015 s /1124 KB cumplen. Java didáctico 0.078 s /1016 KB y ambos Python 0.078 s comparan solo tiempo; Java alternativo 0.125 s /384 KB falla tiempo y conserva asterisco pese a ahorrar memoria. Rust no tiene rival actual, pero dos Rust 1.9 antiguos tras ampliar versiones del lenguaje: ambos cumplen puestos ordinarios. Sin admisión por muestra vacía o mejora 30%. Alternativas distintas, pares Accepted y marcas conservados.
+Según los [criterios comunes](../../RATING_CRITERIA.md), la implementación básica legible ya cubre cada familia de lenguajes. Solo Go usa al menos 1024 KB y compara tiempo y memoria; las filas conservadas de C++, Java, Python y Rust comparan solo tiempo. La cobertura Rust usa la ampliación válida a otras versiones del mismo lenguaje registrada por el auditor. Se conserva la alternativa Python de lectura incremental junto a la versión legible con una lista de entrada. No hacen falta archivos optimizados Java o Rust adicionales para cubrir esas familias.
 
 ## Soluciones
 
@@ -137,8 +112,4 @@ Con [criterios comunes](../../RATING_CRITERIA.md), cada lenguaje ya se cubre con
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1688_implementation_optimized.java](1688_implementation_optimized.java) \* | Java 1.8 | implementation | O(m) | AC | 0.125 s | 384 KB | 11304439 |
 | [1688_implementation_optimized.py](1688_implementation_optimized.py) | Python 3.12 x64 | implementation | O(m) | AC | 0.078 s | 436 KB | 11304440 |
-| [1688_implementation_optimized.rs](1688_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(M) | AC | 0.046 s | 52 KB | 11325143 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
