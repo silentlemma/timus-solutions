@@ -1,12 +1,10 @@
-# 1336. El problema de Ben Betsalel
+# 1336. Una identidad de cuadrado y cubo para toda entrada
 
 [Timus 1336](https://acm.timus.ru/problem.aspx?space=1&num=1336) · dificultad 123 · math
 
 Problema original de Den Raskovalov, del Décimo Campeonato por Equipos de Programación para Escolares de la Región de Sverdlovsk, 16 de octubre de 2004.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
-
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -35,14 +33,14 @@ El comprobador del repositorio exige dos tokens enteros de dígitos m,k, ambos e
 Entrada:
 
 ```
-18
+7
 ```
 
 Salida:
 
 ```
-12
-2
+49
+7
 ```
 
 ### Ejemplo 2
@@ -50,14 +48,14 @@ Salida:
 Entrada:
 
 ```
-1
+13
 ```
 
 Salida:
 
 ```
-1
-1
+169
+13
 ```
 
 ## Solución
@@ -67,9 +65,8 @@ existe un par, y por eso el problema siempre tiene solución. `O(1)`.
 
 Detalles a tener en cuenta:
 
-- m llega a 10¹⁸, lo que necesita un entero de 64 bits (prueba 03);
-- el primer ejemplo muestra un par más pequeño; se acepta cualquiera
-  correcto.
+- m alcanza 10¹⁸ y requiere un entero de 64 bits (prueba 03);
+- vale cualquier par que cumpla la igualdad; los ejemplos usan m=n², k=n.
 
 ## Soluciones optimizadas
 
@@ -77,34 +74,26 @@ La solución optimizada en Java lee n byte a byte de `System.in` en lugar
 de crear un `Scanner`, cuyas expresiones regulares y datos de
 configuración regional son el gasto principal de un programa que hace
 una sola multiplicación; n² sigue cabiendo en `long`, porque no pasa de
-10¹⁸: {1336_math_optimized.java}.
+10¹⁸: {versión optimizada en Java}.
 
 ### Mejora medida
 
-Las medidas emparejadas describen cada versión, no garantizan mejora
-universal del 30% ni crean otra admisión. Go actual pasa de 0.031 s /
-1068 KB a 0.015 s / 792 KB: memoria 25,84% menor, tiempo separado
-por un tick mostrado, sin prueba portátil de aceleración. Se conservan
-bases útiles y medidas emparejadas de cada ejecución.
+Las mediciones emparejadas Accepted actuales están en las tablas. Una diferencia de un tic no demuestra una aceleración portable, y comparar entornos distintos no aísla un cambio de implementación. Se conservan las referencias legibles junto con las variantes aceptadas distintas.
 
-- `1336_math_optimized.java`: reducción de tiempo +0.00%; reducción de
-  memoria +77.24%; base: `1336_math.java`.
+- versión optimizada en Java: reducción de tiempo +0.00%; reducción de
+  memoria +77.24%; base: versión básica en Java.
 
-`1336_math_optimized.py`. Conserva m=n², k=n exactamente: m²=n⁴=k³*n. Cumple los límites sin factorizar n. Con n<=10^9 el mayor valor emitido es 10^18, seguro incluso en i64 con signo. Aritmética acotada y espacio O(1). Usa una llamada a print con separador de salto de línea en vez de dos; toda la aritmética sigue siendo entera. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
+versión optimizada en Python. Conserva m=n², k=n exactamente: m²=n⁴=k³*n. Cumple los límites sin factorizar n. Con n<=10^9 el mayor valor emitido es 10^18, seguro incluso en i64 con signo. Aritmética acotada y espacio O(1). Usa una llamada a print con separador de salto de línea en vez de dos; toda la aritmética sigue siendo entera. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
-Frente a `1336_math.py`: tiempo 0.062 s → 0.109 s; memoria 352 KB → 196 KB.
+Frente a versión básica en Python: tiempo 0.062 s → 0.109 s; memoria 352 KB → 196 KB.
 
-`1336_math_optimized.rs`. Conserva m=n², k=n exactamente: m²=n⁴=k³*n. Cumple los límites sin factorizar n. Con n<=10^9 el mayor valor emitido es 10^18, seguro incluso en i64 con signo. Aritmética acotada y espacio O(1). Emite los dos enteros directamente en líneas separadas, sin formato Rust ni String de entrada decodificada. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
+versión optimizada en Rust. Conserva m=n², k=n exactamente: m²=n⁴=k³*n. Cumple los límites sin factorizar n. Con n<=10^9 el mayor valor emitido es 10^18, seguro incluso en i64 con signo. Aritmética acotada y espacio O(1). Emite los dos enteros directamente en líneas separadas, sin formato Rust ni String de entrada decodificada. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
-Frente a `1336_math.rs`: tiempo 0.015 s → 0.031 s; memoria 240 KB → 60 KB.
-
-### Nuevas versiones aceptadas
+Frente a versión básica en Rust: tiempo 0.015 s → 0.031 s; memoria 240 KB → 60 KB.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1336_parsing_optimized.go`. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
-
-Accepted #11329107 (Go 1.14 x64): **0.015 s / 792 KB**. Comparación archivada: `1336_math.go` (Go 1.14 x64) — 0.031 s / 1068 KB (#11285034).
+versión optimizada en Go. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
 
 ## Notas por lenguaje
 
@@ -124,7 +113,7 @@ excepciones adjudicadas manualmente. Su vínculo no cambia, pero no
 aprueba la fuente rápida distinta ni crea primer puesto numérico.
 La memoria menor por sí sola no establece admisión.
 
-En `1336_parsing_optimized.go` sólo se nombran capacidades de búfer para el lint; valores, algoritmo y comentarios no cambian. Accepted #11329107 y sus medidas corresponden a los bytes exactos previos. La revisión espera Accepted propio en el próximo lote grande.
+La implementación Go actual ya dispone de Accepted verificado del código exacto, anotado en su fila. Nombrar las capacidades de búfer no cambió sus valores ni el algoritmo; esta revisión ya no espera otro envío.
 
 ## Soluciones
 

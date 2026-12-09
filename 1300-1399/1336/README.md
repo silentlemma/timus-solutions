@@ -1,12 +1,10 @@
-# 1336. Problem of Ben Betsalel
+# 1336. A square-cube identity for every input
 
 [Timus 1336](https://acm.timus.ru/problem.aspx?space=1&num=1336) · difficulty 123 · math
 
 Original problem by Den Raskovalov, from the Tenth Team Programming Championship for Schoolchildren of the Sverdlovsk Region, October 16, 2004.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
-
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
 
 ## Task
 
@@ -35,14 +33,14 @@ The checker accepts any m and k from 1 to 10¹⁰⁰ with m² = k³ · n.
 Input:
 
 ```
-18
+7
 ```
 
 Output:
 
 ```
-12
-2
+49
+7
 ```
 
 ### Example 2
@@ -50,14 +48,14 @@ Output:
 Input:
 
 ```
-1
+13
 ```
 
 Output:
 
 ```
-1
-1
+169
+13
 ```
 
 ## Solution
@@ -68,7 +66,7 @@ which is also why the problem always has a solution. `O(1)`.
 Pitfalls:
 
 - m reaches 10¹⁸, which needs a 64-bit integer (test 03);
-- the first sample shows a smaller pair; any correct one is accepted.
+- any pair satisfying the equation is valid; the displayed examples use the construction m=n², k=n.
 
 ## Optimized solutions
 
@@ -76,34 +74,26 @@ The optimized Java solution reads n byte by byte from `System.in`
 instead of creating a `Scanner`, whose regular expressions and locale
 data are the main cost of a program that does one multiplication; n²
 still fits in `long`, since it is at most 10¹⁸:
-{1336_math_optimized.java}.
+{optimized Java implementation}.
 
 ### Measured gains
 
-Paired measurements describe each version, not a universal 30% gain
-or a separate admission rule. Current Go changes from 0.031 s / 1068 KB
-to 0.015 s / 792 KB: memory falls 25.84%, while the time difference is
-one displayed tick, not portable speed evidence. Preserve meaningful
-bases and each run's paired measurements.
+Current paired Accepted measurements belong to the solution tables. A one-tick timing difference does not establish a portable speed improvement, and cross-runtime observations do not isolate an implementation change. Keep the meaningful readable references alongside the distinct accepted variants.
 
-- `1336_math_optimized.java`: time reduction +0.00%; memory reduction
-  +77.24%; base: `1336_math.java`.
+- optimized Java implementation: time reduction +0.00%; memory reduction
+  +77.24%; base: basic Java implementation.
 
-`1336_math_optimized.py`. Keep the exact construction m=n², k=n, because m²=n⁴=k³*n. It satisfies the allowed output bounds without factoring n. At n<=10^9 the largest emitted value is 10^18, safe even in signed i64. O(1) bounded arithmetic and storage. Use one print call with a newline separator instead of two calls; all calculations remain integer. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
+optimized Python implementation. Keep the exact construction m=n², k=n, because m²=n⁴=k³*n. It satisfies the allowed output bounds without factoring n. At n<=10^9 the largest emitted value is 10^18, safe even in signed i64. O(1) bounded arithmetic and storage. Use one print call with a newline separator instead of two calls; all calculations remain integer. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
-Compared with `1336_math.py`: time 0.062 s → 0.109 s; memory 352 KB → 196 KB.
+Compared with basic Python implementation: time 0.062 s → 0.109 s; memory 352 KB → 196 KB.
 
-`1336_math_optimized.rs`. Keep the exact construction m=n², k=n, because m²=n⁴=k³*n. It satisfies the allowed output bounds without factoring n. At n<=10^9 the largest emitted value is 10^18, safe even in signed i64. O(1) bounded arithmetic and storage. Emit the two integers directly on separate lines, avoiding Rust formatting and the decoded input String. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
+optimized Rust implementation. Keep the exact construction m=n², k=n, because m²=n⁴=k³*n. It satisfies the allowed output bounds without factoring n. At n<=10^9 the largest emitted value is 10^18, safe even in signed i64. O(1) bounded arithmetic and storage. Emit the two integers directly on separate lines, avoiding Rust formatting and the decoded input String. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
-Compared with `1336_math.rs`: time 0.015 s → 0.031 s; memory 240 KB → 60 KB.
-
-### Accepted source update
+Compared with basic Rust implementation: time 0.015 s → 0.031 s; memory 240 KB → 60 KB.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1336_parsing_optimized.go`. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
-
-Accepted #11329107 (Go 1.14 x64): **0.015 s / 792 KB**. Archived comparison: `1336_math.go` (Go 1.14 x64) — 0.031 s / 1068 KB (#11285034).
+optimized Go implementation. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
 
 ## Language notes
 
@@ -123,7 +113,7 @@ its binding remains unchanged. This does not approve the distinct fast
 Rust source or create a numerical first place. Its lower memory alone
 is not an admission rule.
 
-Only buffer capacities in `1336_parsing_optimized.go` were named for strict lint; their values, algorithm and comments are unchanged. Accepted #11329107 describes the preceding exact bytes and paired metrics. The constant-only revision awaits its own Accepted in the next large batch.
+The current Go implementation already has verified exact-source Accepted evidence, recorded in its solution row. Naming its buffer capacities changed neither their values nor the construction algorithm; no submission remains pending for this revision.
 
 ## Solutions
 

@@ -2,8 +2,8 @@
   "judging": "checker",
   "reference": "1336_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "sample with a smaller valid pair" },
-    { "name": "02", "example": true, "note": "minimum input with both outputs equal to one" },
+    { "name": "01", "example": true, "note": "custom illustrative example: input seven and the square-cube identity" },
+    { "name": "02", "example": true, "note": "custom illustrative example: prime thirteen and the square-cube identity" },
     { "name": "03", "note": "the largest n: m reaches 10^18" },
     { "name": "04", "note": "a large prime" },
     { "name": "05", "note": "smallest prime input" },
@@ -14,6 +14,7 @@
     { "name": "10", "note": "one below the upper bound has a square not exactly representable in binary64" },
     { "name": "11", "note": "a perfect cube that is not a square has odd prime exponents" },
     { "name": "12", "note": "mixed prime exponents: 2 cubed, 3 squared, and a single factor 5" },
+    { "name": "15", "note": "minimum input: both outputs equal one" },
     { "name": "13", "generator": "random 20261023 50000 500000000", "note": "seeded random interior input above the 32-bit squaring boundary" },
     { "name": "14", "generator": "random 1336 500000000 999900000", "note": "seeded random input in the upper half of the range" }
   ]
