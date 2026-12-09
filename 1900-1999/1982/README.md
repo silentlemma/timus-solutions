@@ -99,43 +99,43 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1982_greedy_optimized.py` keeps the same dense Prim invariant and O(n²) time. The simple file selects from a generator of (key, vertex) tuples over all vertices and retains a used array; the optimized file uses min(remaining, key=best.__getitem__), removes the selected vertex and relaxes only remaining vertices. Removing from the list still costs O(n), so this changes constants rather than asymptotics. It also reads one line of tokens at a time instead of retaining all split input bytes and stores matrix rows as 32-bit unsigned array("I") values rather than Python integer lists. Costs at most 100000 fit those elements. Exact-source submissions 11326676 and 11292338 both recorded 0.078 s, with 536 KB and 1492 KB respectively: this pair supports lower measured memory, not a measured time improvement. The previous 520 KB mention had no identified paired time or source and is not used as comparison evidence. The teaching version remains.
+Optimized Python keeps the same dense Prim invariant and O(n²) time. The simple implementation selects from a generator of (key, vertex) tuples over all vertices and retains a used array. The optimized implementation uses min(remaining, key=best.__getitem__), removes the chosen vertex and relaxes only remaining vertices. List removal still costs O(n), so these changes affect constants rather than the asymptotic bound. It reads tokens one line at a time instead of retaining all split input bytes, and stores each matrix row as a 32-bit unsigned array("I") rather than a list of Python integers. Costs at most 100000 fit those elements. The paired table rows show lower recorded memory at equal recorded time, without establishing a portable speed improvement or isolating the effect of each change. The readable teaching version remains.
 
-Exact-source CPython 3.12 Accepted #11326676: 0.078 s / 536 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 3/134, memory rank 1/134. Below 1024 KB, strict admission uses time only.
+Exact-source CPython 3.12 Accepted : 0.078 s / 536 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 3/134, memory rank 1/134. Below 1024 KB, strict admission uses time only.
 
-- `1982_greedy_optimized.py`: 0.078 s / 536 KB; retained teaching base `1982_greedy.py` (Python 3.12 x64): 0.078 s / 1492 KB; time change +0.0%; memory change -64.1%.
+- optimized Python implementation: 0.078 s / 536 KB; retained teaching base basic Python implementation (Python 3.12 x64): 0.078 s / 1492 KB; time change +0.0%; memory change -64.1%.
 
 The optimized C++ solution parses the numbers by hand from a 4 KB buffer
 that it refills with `fread`, instead of `iostream`, and keeps the costs
 in a fixed 100 × 100 matrix of `int` instead of a vector of `long long`
 rows. Since `n≤100` and every cost is at most `10⁵`, the keys and the
 answer, at most 9,900,000, fit in `int` too, and `10⁵ + 1` serves as
-infinity: {1982_greedy_optimized.cpp}.
+infinity: {optimized C++ implementation}.
 
 The optimized Rust solution parses the numbers from a 4 KB `BufReader`
 that refills itself, instead of reading the whole input into a string,
 and keeps the costs in one flat vector of `u32` instead of a vector of
 `u64` rows. Since `n≤100` and every cost is at most `10⁵`, the keys and
 the answer, at most 9,900,000, fit in `u32` too, and `10⁵ + 1` serves
-as infinity: {1982_greedy_optimized.rs}.
+as infinity: {optimized Rust implementation}.
 
 ### Measured gains
 
 The following paired Accepted measurements describe time/memory tradeoffs, not a separate admission rule. Retained simple sources remain available. Negative reduction means an increased measured cost. Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md); a 30% reduction is not an alternative to those criteria.
 
-- `1982_greedy_optimized.cpp`: time reduction +0.00%; memory reduction
-  +76.61%; base: `1982_greedy.cpp`.
+- optimized C++ implementation: time reduction +0.00%; memory reduction
+  +76.61%; base: basic C++ implementation.
 
 
 
-- `1982_greedy_optimized.rs`: time reduction -106.67%; memory reduction
-  +46.36%; base: `1982_greedy.rs`.
+- optimized Rust implementation: time reduction -106.67%; memory reduction
+  +46.36%; base: basic Rust implementation.
 
 ## Language notes
 
-The retained Go base qualifies in the cached exact Go 1.14 comparison: five foreign submissions select the third, 9596857 (0.031 s, 1500 KB). The limits are 0.046 s and 1725 KB. Our 0.031 s / 1260 KB passes both; memory is compared because our use is at least 1024 KB. No duplicate optimized Go file is needed.
+The retained Go base qualifies in the cached exact Go 1.14 comparison: five foreign submissions select the third (0.031 s, 1500 KB). The limits are 0.046 s and 1725 KB. Our 0.031 s / 1260 KB passes both; memory is compared because our use is at least 1024 KB. No duplicate optimized Go file is needed.
 
-- [1982_greedy.go](1982_greedy.go).
+- basic Go implementation.
 
 All eight sources use dense Prim with integer costs and retain the matrix. In the five simple implementations, C++, Go and Java use signed 64-bit keys/totals, Rust uses u64, and Python uses exact integers. The optimized C++/Rust narrow types and optimized Python array rows are described above.
 

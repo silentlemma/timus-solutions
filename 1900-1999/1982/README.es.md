@@ -98,43 +98,43 @@ Trampas:
 
 ## Soluciones optimizadas
 
-`1982_greedy_optimized.py` conserva el invariante de Prim denso y O(n²) tiempo. El sencillo selecciona de un generador de tuplas (clave, vértice) sobre todos los vértices y conserva un arreglo used; el optimizado usa min(remaining, key=best.__getitem__), elimina el elegido y relaja solo los restantes. Eliminar de la lista aún cuesta O(n): cambian constantes, no la complejidad asintótica. Además lee tokens por líneas en vez de conservar todos los bytes de entrada divididos, y guarda filas de la matriz como array("I") de enteros sin signo de 32 bits en vez de listas de enteros Python. Los costes de hasta 100000 caben. Los envíos de código exacto 11326676 y 11292338 registraron ambos 0.078 s, con 536 KB y 1492 KB respectivamente: ese par respalda menor memoria medida, no una aceleración medida. La mención anterior de 520 KB no identifica tiempo ni código correspondientes y no se usa como prueba comparativa. Se conserva la versión didáctica.
+Python optimizado conserva el invariante de Prim denso y O(n²) tiempo. La base elige de un generador de pares (clave, vértice) sobre todos los vértices y guarda un arreglo used. La variante usa min(remaining, key=best.__getitem__), elimina el vértice elegido y relaja solo los restantes. Eliminar de la lista sigue costando O(n): cambian constantes, no la cota asintótica. Lee tokens línea por línea en vez de conservar todos los bytes separados, y guarda cada fila de la matriz en array("I") de enteros sin signo de 32 bits, no en listas de enteros Python. Los costes de hasta 100000 caben en esos elementos. Las filas emparejadas muestran menor memoria registrada con igual tiempo, sin demostrar una aceleración portable ni aislar cada cambio. Se conserva la versión didáctica legible.
 
-Accepted exacto CPython 3.12 #11326676: 0.078 s / 536 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 3/134, memoria 1/134. Por debajo de 1024 KB, admisión estricta solo por tiempo.
+Accepted exacto CPython 3.12 : 0.078 s / 536 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 3/134, memoria 1/134. Por debajo de 1024 KB, admisión estricta solo por tiempo.
 
-- `1982_greedy_optimized.py`: 0.078 s / 536 KB; base didáctica conservada `1982_greedy.py` (Python 3.12 x64): 0.078 s / 1492 KB; cambio de tiempo +0.0%; cambio de memoria -64.1%.
+- versión optimizada en Python: 0.078 s / 536 KB; base didáctica conservada versión básica en Python (Python 3.12 x64): 0.078 s / 1492 KB; cambio de tiempo +0.0%; cambio de memoria -64.1%.
 
 La solución optimizada en C++ analiza los números a mano desde un búfer
 de 4 KB que rellena con `fread`, en lugar de `iostream`, y guarda los
 costes en una matriz fija de 100 × 100 `int` en lugar de un vector de
 filas de `long long`. Como `n≤100` y cada coste no pasa de `10⁵`, las
 claves y la respuesta, como mucho 9 900 000, también caben en `int`, y
-`10⁵ + 1` sirve de infinito: {1982_greedy_optimized.cpp}.
+`10⁵ + 1` sirve de infinito: {versión optimizada en C++}.
 
 La solución optimizada en Rust analiza los números desde un `BufReader`
 de 4 KB que se rellena solo, en lugar de leer toda la entrada en una
 cadena, y guarda los costes en un único vector plano de `u32` en lugar
 de un vector de filas de `u64`. Como `n≤100` y cada coste no pasa de
 `10⁵`, las claves y la respuesta, como mucho 9 900 000, también caben en
-`u32`, y `10⁵ + 1` sirve de infinito: {1982_greedy_optimized.rs}.
+`u32`, y `10⁵ + 1` sirve de infinito: {versión optimizada en Rust}.
 
 ### Mejora medida
 
 Las mediciones Accepted emparejadas siguientes describen compromisos de tiempo y memoria, no otra regla de admisión. Se conservan los códigos sencillos. Una reducción negativa indica mayor coste medido. La admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md); reducir un 30% no sustituye dichos criterios.
 
-- `1982_greedy_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +76.61%; base: `1982_greedy.cpp`.
+- versión optimizada en C++: reducción de tiempo +0.00%; reducción de
+  memoria +76.61%; base: versión básica en C++.
 
 
 
-- `1982_greedy_optimized.rs`: reducción de tiempo -106.67%; reducción de
-  memoria +46.36%; base: `1982_greedy.rs`.
+- versión optimizada en Rust: reducción de tiempo -106.67%; reducción de
+  memoria +46.36%; base: versión básica en Rust.
 
 ## Notas por lenguaje
 
-El Go sencillo conservado cumple la comparación en caché del Go 1.14 exacto: cinco envíos ajenos seleccionan el tercero, 9596857 (0.031 s, 1500 KB). Los límites son 0.046 s y 1725 KB. Nuestros 0.031 s / 1260 KB cumplen ambos; se compara memoria porque el consumo propio es al menos 1024 KB. No hace falta duplicar el archivo como Go optimizado.
+El Go sencillo conservado cumple la comparación en caché del Go 1.14 exacto: cinco envíos ajenos seleccionan el tercero (0.031 s, 1500 KB). Los límites son 0.046 s y 1725 KB. Nuestros 0.031 s / 1260 KB cumplen ambos; se compara memoria porque el consumo propio es al menos 1024 KB. No hace falta duplicar el archivo como Go optimizado.
 
-- [1982_greedy.go](1982_greedy.go).
+- versión básica en Go.
 
 Los ocho códigos usan Prim denso con costes enteros y conservan la matriz. Entre las cinco versiones sencillas, C++, Go y Java usan claves y totales con signo de 64 bits, Rust usa u64 y Python enteros exactos. Los tipos estrechos de C++/Rust optimizados y las filas array de Python optimizado se explican arriba.
 
