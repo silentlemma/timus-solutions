@@ -81,11 +81,11 @@ the count.
 
 ## Optimized solutions
 
-`1082_constructive_optimized.java`. Keep the ascending 1..N construction that produces the required quicksort worst case. Emit each integer through a reusable digit array and a 4096-byte output buffer rather than building the complete StringBuilder. Work is proportional to the number of emitted digits, O(N log N); auxiliary output storage is fixed. The constructive argument and teaching source remain.
+optimized Java implementation. Keep the ascending 1..N construction that produces the required quicksort worst case. Emit each integer through a reusable digit array and a 4096-byte output buffer rather than building the complete StringBuilder. Work is proportional to the number of emitted digits, O(N log N); auxiliary output storage is fixed. The constructive argument and teaching source remain.
 
-Exact-source Java 1.8 Accepted #11327337: 0.078 s / 336 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/165, memory 1/165. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The current time-only criterion is met; no separate language target applies and the row remains unstarred. The previously documented optimized run #11304423 was 0.109 s / 364 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted : 0.078 s / 336 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/165, memory 1/165. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The current time-only criterion is met; no separate language target applies and the row remains unstarred. The previously documented optimized run  was 0.109 s / 364 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
-- `1082_constructive_optimized.java`: 0.078 s / 336 KB; retained teaching base `1082_constructive.java`: 0.093 s / 1592 KB.
+- optimized Java implementation: 0.078 s / 336 KB; retained teaching base basic Java implementation: 0.093 s / 1592 KB.
 
 The Python version writes the same sorted sequence in batches of at most 128 numbers, limiting the size of each temporary string.
 
@@ -103,15 +103,9 @@ measured gains remain historical evidence; teaching sources are retained.
   is obsolete. Current cached admission confirms both Python sources
   by time rank only below 1 MiB; these historical ranks are not refreshed.
 
-### Accepted source update
-
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1082_constructive_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
-
-Accepted #11328494 (Rust 1.75 x64): **0.031 s / 288 KB**. Archived comparison: `1082_constructive.rs` (Rust 1.75 x64) — 0.046 s / 252 KB (#11279020).
-
-### Accepted source update
+optimized Rust implementation. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
@@ -121,8 +115,6 @@ string and appends it to a reusable buffer. It does not convert output
 integers directly or stream them one by one. The input conversion is
 specialized separately. All versions construct the same ascending sequence.
 
-Accepted #11328879 (Go 1.14 x64): **0.015 s / 924 KB**. Archived comparison: `1082_constructive.go` (Go 1.14 x64) — 0.031 s / 1116 KB (#11279017).
-
 ## Language notes
 
 In the rating snapshot of 2026-10-31, the following base implementations
@@ -130,7 +122,7 @@ already meet the time and memory targets. Their existing files are kept
 as the base solutions; the rating target needs no additional
 implementation for these languages.
 
-- [1082_constructive.cpp](1082_constructive.cpp).
+- basic C++ implementation.
 
 - All languages print `1 … N` joined by spaces.
 

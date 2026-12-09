@@ -83,11 +83,11 @@ cuenta.
 
 ## Soluciones optimizadas
 
-`1082_constructive_optimized.java`. Conserva la construcción ascendente 1..N para el peor caso exigido de quicksort. Emite cada entero con un arreglo de dígitos reutilizado y búfer de 4096 bytes, sin construir todo el StringBuilder. Trabajo proporcional a los dígitos emitidos, O(N log N), y espacio auxiliar fijo. Conserva el argumento constructivo y la base didáctica.
+versión optimizada en Java. Conserva la construcción ascendente 1..N para el peor caso exigido de quicksort. Emite cada entero con un arreglo de dígitos reutilizado y búfer de 4096 bytes, sin construir todo el StringBuilder. Trabajo proporcional a los dígitos emitidos, O(N log N), y espacio auxiliar fijo. Conserva el argumento constructivo y la base didáctica.
 
-Accepted exacto Java 1.8 #11327337: 0.078 s / 336 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/165, memoria 1/165. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Se cumple el criterio actual solo temporal; no hay meta separada del lenguaje y la fila sigue sin asterisco. El registro optimizado documentado antes #11304423 era 0.109 s / 364 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 : 0.078 s / 336 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/165, memoria 1/165. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Se cumple el criterio actual solo temporal; no hay meta separada del lenguaje y la fila sigue sin asterisco. El registro optimizado documentado antes  era 0.109 s / 364 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
-- `1082_constructive_optimized.java`: 0.078 s / 336 KB; base didáctica conservada `1082_constructive.java`: 0.093 s / 1592 KB.
+- versión optimizada en Java: 0.078 s / 336 KB; base didáctica conservada versión básica en Java: 0.093 s / 1592 KB.
 
 La versión de Python imprime la misma secuencia ordenada en bloques de hasta 128 números para limitar el tamaño de cada cadena temporal.
 
@@ -105,15 +105,9 @@ ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
   obsoleta. La caché actual confirma ambos fuentes Python solo por
   tiempo bajo 1 MiB; no se actualizan aquí los puestos históricos.
 
-### Nuevas versiones aceptadas
-
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1082_constructive_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
-
-Accepted #11328494 (Rust 1.75 x64): **0.031 s / 288 KB**. Comparación archivada: `1082_constructive.rs` (Rust 1.75 x64) — 0.046 s / 252 KB (#11279020).
-
-### Nuevas versiones aceptadas
+versión optimizada en Rust. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
@@ -123,8 +117,6 @@ la añade al búfer reutilizable; no convierte enteros de salida
 directamente ni los emite uno a uno. La conversión de entrada se
 especializa aparte. Todas las versiones construyen la misma secuencia creciente.
 
-Accepted #11328879 (Go 1.14 x64): **0.015 s / 924 KB**. Comparación archivada: `1082_constructive.go` (Go 1.14 x64) — 0.031 s / 1116 KB (#11279017).
-
 ## Notas por lenguaje
 
 En la clasificación del 2026-10-31, las siguientes implementaciones
@@ -132,7 +124,7 @@ básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
 archivos en el conjunto básico; estos lenguajes no necesitan otra
 implementación para alcanzar el objetivo.
 
-- [1082_constructive.cpp](1082_constructive.cpp).
+- versión básica en C++.
 
 - Todos los lenguajes imprimen `1 … N` separados por espacios.
 
