@@ -66,35 +66,35 @@ The formula was checked by brute force over all pairs for `K = 2` and
 
 ## Optimized solutions
 
-`1206_combinatorics_optimized.java`. Keep the carry-free counting formula 36*55^(K-1). For K<=50, store the at-most-100 decimal digits explicitly and multiply by 55 online K-1 times, then emit bytes directly. This changes the arithmetic representation, not the counting argument, and stores no precomputed answers. Conservative O(K²) digit work and O(K) digit storage replace BigInteger initialization; the simple BigInteger formula remains available.
+optimized Java implementation. Keep the carry-free counting formula 36*55^(K-1). For K<=50, store the at-most-100 decimal digits explicitly and multiply by 55 online K-1 times, then emit bytes directly. This changes the arithmetic representation, not the counting argument, and stores no precomputed answers. Conservative O(K²) digit work and O(K) digit storage replace BigInteger initialization; the simple BigInteger formula remains available.
 
-Historical exact-source Java 1.8 Accepted #11327341 is 0.109 s / 308 KB; saved 2026-11-20 comparison is time 14/141, memory 1/141. It meets the shared time-only criterion below 1024 KB, without a separate first-place target or marker. Earlier #11304422 is the separate historical pair 0.125 s / 448 KB. This review changes only the capacity comment from fewer than 2K to at most 2K; executable bytes apart from that comment are identical.
+Historical exact-source Java 1.8 Accepted  is 0.109 s / 308 KB; saved 2026-11-20 comparison is time 14/141, memory 1/141. It meets the shared time-only criterion below 1024 KB, without a separate first-place target or marker. Earlier  is the separate historical pair 0.125 s / 448 KB. This review changes only the capacity comment from fewer than 2K to at most 2K; executable bytes apart from that comment are identical.
 
-- `1206_combinatorics_optimized.java`: 0.109 s / 308 KB; retained teaching base `1206_combinatorics.java`: 0.14 s / 1748 KB.
+- optimized Java implementation: 0.109 s / 308 KB; retained teaching base basic Java implementation: 0.14 s / 1748 KB.
 
-The selected exact-source CPython 3.12 Accepted #11327017 for `1206_combinatorics_optimized.py` is 0.078 s / 612 KB; saved 2026-11-20 ranks are time 2/76, memory 60/76. Below 1024 KB it passes on time alone. Compared with current base #11283600, 0.109 s / 416 KB, time decreases by 28.44% and memory increases by 47.12%: this is not a 30% gain in either metric. Historical PyPy 3.10 #11324911 is the distinct pair 0.140 s / 252 KB; the memory-saving comparison later refers to that run, not to the selected CPython row.
+The selected exact-source CPython 3.12 Accepted  for optimized Python implementation is 0.078 s / 612 KB; saved 2026-11-20 ranks are time 2/76, memory 60/76. Below 1024 KB it passes on time alone. Compared with current base , 0.109 s / 416 KB, time decreases by 28.44% and memory increases by 47.12%: this is not a 30% gain in either metric. Historical PyPy 3.10  is the distinct pair 0.140 s / 252 KB; the memory-saving comparison later refers to that run, not to the selected CPython row.
 
 The optimized C++ solution multiplies the same decimal digits by 55, but
 in a fixed array of 100 entries on the stack instead of a growing
 `std::vector`: since `K ≤ 50`, the answer `36 · 55^(K−1)` is below
 `100^K` and has at most 100 digits (in fact at most 87). Without
 `<vector>` the program carries no container code at all:
-{1206_combinatorics_optimized.cpp}.
+{optimized C++ implementation}.
 
 ### Measured gains
 
 These are historical differences between the paired Accepted runs, not a universal 30%-gain admission rule. The simple sources remain; negative reduction denotes increased cost. Current admission is evaluated by the shared rating policy.
 
-- `1206_combinatorics_optimized.cpp`: time reduction +0.00%; memory
-  reduction +46.81%; base: `1206_combinatorics.cpp`.
+- optimized C++ implementation: time reduction +0.00%; memory
+  reduction +46.81%; base: basic C++ implementation.
 
-`1206_combinatorics_optimized.py`. Keep the exact formula 36*55^(K-1) and Python arbitrary-precision integers. Both the basic ** expression and pow here already use integer exponentiation; no new counting algorithm is claimed. A conservative schoolbook bit-cost bound, including decimal conversion, is O(K²) time and O(K) bits for the answer. The changed implementation reads the one input token and finishes without the function wrapper and normal teardown. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its historical PyPy Accepted demonstrates a memory reduction; the selected current CPython Accepted instead trades increased memory for a lower recorded time. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
+optimized Python implementation. Keep the exact formula 36*55^(K-1) and Python arbitrary-precision integers. Both the basic ** expression and pow here already use integer exponentiation; no new counting algorithm is claimed. A conservative schoolbook bit-cost bound, including decimal conversion, is O(K²) time and O(K) bits for the answer. The changed implementation reads the one input token and finishes without the function wrapper and normal teardown. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its historical PyPy Accepted demonstrates a memory reduction; the selected current CPython Accepted instead trades increased memory for a lower recorded time. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
-Compared with `1206_combinatorics.py`: time 0.109 s → 0.14 s; memory 416 KB → 252 KB.
+Compared with basic Python implementation: time 0.109 s → 0.14 s; memory 416 KB → 252 KB.
 
 ## Language notes
 
-Apply the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound cache. Both C++, Go, Rust and the receipt-bound optimized Java/Python sources meet the numerical criteria. Simple Java/Python miss them and remain unstarred teaching versions. The Java comment-only revision still needs fresh Accepted as noted above. Below 1024 KB compare time only; Go at 1200 KB requires both metrics and uses its two exact-version rivals. Rust uses its one-rival reference comparison. No separate first-place, 30%-gain or historical PyPy rank replaces current coverage.
+Apply the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound cache. Both C++, Go, Rust and the receipt-bound optimized Java/Python sources meet the numerical criteria. Simple Java/Python miss them and remain unstarred teaching versions.  Below 1024 KB compare time only; Go at 1200 KB requires both metrics and uses its two exact-version rivals. Rust uses its one-rival reference comparison. No separate first-place, 30%-gain or historical PyPy rank replaces current coverage.
 
 The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
 

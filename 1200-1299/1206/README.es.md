@@ -69,35 +69,35 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 
 ## Soluciones optimizadas
 
-`1206_combinatorics_optimized.java`. Conserva la fórmula sin acarreo 36*55^(K-1). Para K<=50 guarda como máximo 100 dígitos decimales y multiplica por 55 K-1 veces durante la ejecución; emite bytes directamente. Cambia la representación aritmética, no la demostración combinatoria, sin respuestas precalculadas. Cota conservadora O(K²) operaciones sobre dígitos y O(K) espacio, evitando inicialización BigInteger; conserva la fórmula simple con BigInteger.
+versión optimizada en Java. Conserva la fórmula sin acarreo 36*55^(K-1). Para K<=50 guarda como máximo 100 dígitos decimales y multiplica por 55 K-1 veces durante la ejecución; emite bytes directamente. Cambia la representación aritmética, no la demostración combinatoria, sin respuestas precalculadas. Cota conservadora O(K²) operaciones sobre dígitos y O(K) espacio, evitando inicialización BigInteger; conserva la fórmula simple con BigInteger.
 
-Accepted histórico de fuente exacta Java 1.8 #11327341: 0.109 s / 308 KB; comparación guardada del 2026-11-20: tiempo 14/141, memoria 1/141. Cumple el criterio temporal compartido bajo 1024 KB, sin primer puesto o marca independientes. El anterior #11304422 es el par histórico separado 0.125 s / 448 KB. Esta revisión solo cambia el comentario de menos de 2K a como máximo 2K; el resto del texto ejecutable es idéntico.
+Accepted histórico de fuente exacta Java 1.8 : 0.109 s / 308 KB; comparación guardada del 2026-11-20: tiempo 14/141, memoria 1/141. Cumple el criterio temporal compartido bajo 1024 KB, sin primer puesto o marca independientes. El anterior  es el par histórico separado 0.125 s / 448 KB. Esta revisión solo cambia el comentario de menos de 2K a como máximo 2K; el resto del texto ejecutable es idéntico.
 
-- `1206_combinatorics_optimized.java`: 0.109 s / 308 KB; base didáctica conservada `1206_combinatorics.java`: 0.14 s / 1748 KB.
+- versión optimizada en Java: 0.109 s / 308 KB; base didáctica conservada versión básica en Java: 0.14 s / 1748 KB.
 
-El Accepted seleccionado de fuente exacta CPython 3.12 #11327017 de `1206_combinatorics_optimized.py` es 0.078 s / 612 KB; puestos guardados del 2026-11-20: tiempo 2/76, memoria 60/76. Bajo 1024 KB cumple solo por tiempo. Frente a la base actual #11283600 de 0.109 s / 416 KB, baja tiempo 28.44% y sube memoria 47.12%: ninguna métrica mejora 30%. PyPy 3.10 histórico #11324911 es el par distinto 0.140 s / 252 KB; la comparación posterior de ahorro de memoria se refiere a él, no a la fila CPython seleccionada.
+El Accepted seleccionado de fuente exacta CPython 3.12  de versión optimizada en Python es 0.078 s / 612 KB; puestos guardados del 2026-11-20: tiempo 2/76, memoria 60/76. Bajo 1024 KB cumple solo por tiempo. Frente a la base actual  de 0.109 s / 416 KB, baja tiempo 28.44% y sube memoria 47.12%: ninguna métrica mejora 30%. PyPy 3.10 histórico  es el par distinto 0.140 s / 252 KB; la comparación posterior de ahorro de memoria se refiere a él, no a la fila CPython seleccionada.
 
 La solución optimizada en C++ multiplica igualmente las cifras decimales
 por 55, pero en un arreglo fijo de 100 elementos en la pila en lugar de
 un `std::vector` que crece: como `K ≤ 50`, la respuesta `36 · 55^(K−1)`
 es menor que `100^K` y tiene como mucho 100 cifras (en realidad, como
 mucho 87). Sin `<vector>` el programa no lleva código de contenedores:
-{1206_combinatorics_optimized.cpp}.
+{versión optimizada en C++}.
 
 ### Mejora medida
 
 Son diferencias históricas entre registros Accepted emparejados, no una regla universal de admisión por mejora del 30%. Las bases se conservan; reducción negativa indica aumento. La admisión actual sigue la política compartida de ranking.
 
-- `1206_combinatorics_optimized.cpp`: reducción de tiempo +0.00%;
-  reducción de memoria +46.81%; base: `1206_combinatorics.cpp`.
+- versión optimizada en C++: reducción de tiempo +0.00%;
+  reducción de memoria +46.81%; base: versión básica en C++.
 
-`1206_combinatorics_optimized.py`. Conserva la fórmula exacta 36*55^(K-1) y los enteros arbitrarios de Python. Tanto ** en la base como pow aquí ya calculan potencias enteras; no se atribuye un algoritmo nuevo de conteo. Una cota conservadora con aritmética escolar y conversión decimal es O(K²) de tiempo y O(K) bits de respuesta. Lee el único token y evita la función envolvente y la finalización normal. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. El Accepted histórico PyPy muestra ahorro de memoria; el CPython actual seleccionado cambia mayor memoria por menor tiempo registrado. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
+versión optimizada en Python. Conserva la fórmula exacta 36*55^(K-1) y los enteros arbitrarios de Python. Tanto ** en la base como pow aquí ya calculan potencias enteras; no se atribuye un algoritmo nuevo de conteo. Una cota conservadora con aritmética escolar y conversión decimal es O(K²) de tiempo y O(K) bits de respuesta. Lee el único token y evita la función envolvente y la finalización normal. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. El Accepted histórico PyPy muestra ahorro de memoria; el CPython actual seleccionado cambia mayor memoria por menor tiempo registrado. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
-Frente a `1206_combinatorics.py`: tiempo 0.109 s → 0.14 s; memoria 416 KB → 252 KB.
+Frente a versión básica en Python: tiempo 0.109 s → 0.14 s; memoria 416 KB → 252 KB.
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché ligada a fuentes. Cumplen ambos C++, Go, Rust y Java/Python optimizados vinculados a sus registros. Java/Python sencillos fallan y quedan didácticos sin estrella. El comentario Java revisado todavía requiere nuevo Accepted, como se explica arriba. Bajo 1024 KB solo cuenta tiempo; Go con 1200 KB necesita ambas frente a dos rivales exactos. Rust usa referencia de su único rival. No hay primer puesto, admisión por mejora del 30% ni sustitución de cobertura actual por puestos PyPy antiguos.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché ligada a fuentes. Cumplen ambos C++, Go, Rust y Java/Python optimizados vinculados a sus registros. Java/Python sencillos fallan y quedan didácticos sin estrella.  Bajo 1024 KB solo cuenta tiempo; Go con 1200 KB necesita ambas frente a dos rivales exactos. Rust usa referencia de su único rival. No hay primer puesto, admisión por mejora del 30% ni sustitución de cobertura actual por puestos PyPy antiguos.
 
 ## Soluciones
 
