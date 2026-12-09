@@ -1,4 +1,4 @@
-# 1402. Cócteles
+# 1402. Selecciones ordenadas de ingredientes distintos
 
 [Timus 1402](https://acm.timus.ru/problem.aspx?space=1&num=1402) · dificultad 130 · combinatorics
 
@@ -33,13 +33,13 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-3
+5
 ```
 
 Salida:
 
 ```
-12
+320
 ```
 
 ## Solución
@@ -58,13 +58,13 @@ Las pruebas se juzgan por comparación exacta.
 
 ## Soluciones optimizadas
 
-`1402_combinatorics_optimized.py`. Conserva el factorial descendente acumulado: ways empieza en N, se multiplica por N-k+1 para k=2..N y se suma a total. Cuenta elecciones ordenadas sin tablas ni recalcular productos. N=1 da cero. Tiempo O(N) aritmética acotada y O(1) enteros con N<=21. Usa la misma recurrencia entera exacta de Python con entrada en bytes, sin cambiar la fórmula combinatoria. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
+versión optimizada en Python. Conserva el factorial descendente acumulado: ways empieza en N, se multiplica por N-k+1 para k=2..N y se suma a total. Cuenta elecciones ordenadas sin tablas ni recalcular productos. N=1 da cero. Tiempo O(N) aritmética acotada y O(1) enteros con N<=21. Usa la misma recurrencia entera exacta de Python con entrada en bytes, sin cambiar la fórmula combinatoria. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
 
-Frente a `1402_combinatorics.py`: tiempo 0.078 s → 0.125 s; memoria 388 KB → 244 KB.
+Frente a versión básica en Python: tiempo 0.078 s → 0.125 s; memoria 388 KB → 244 KB.
 
-`1402_combinatorics_optimized.rs`. Conserva el factorial descendente acumulado: ways empieza en N, se multiplica por N-k+1 para k=2..N y se suma a total. Cuenta elecciones ordenadas sin tablas ni recalcular productos. N=1 da cero. Tiempo O(N) aritmética acotada y O(1) enteros con N<=21. Conserva u128: la respuesta para21 bebidas supera64 bits. Un búfer decimal fijo de39 bytes guarda cualquier u128; la cota21*21! queda muy por debajo del máximo. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
+versión optimizada en Rust. Conserva el factorial descendente acumulado: ways empieza en N, se multiplica por N-k+1 para k=2..N y se suma a total. Cuenta elecciones ordenadas sin tablas ni recalcular productos. N=1 da cero. Tiempo O(N) aritmética acotada y O(1) enteros con N<=21. Conserva u128: la respuesta para21 bebidas supera64 bits. Un búfer decimal fijo de39 bytes guarda cualquier u128; la cota21*21! queda muy por debajo del máximo. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
-Frente a `1402_combinatorics.rs`: tiempo 0.031 s → 0.062 s; memoria 232 KB → 56 KB.
+Frente a versión básica en Rust: tiempo 0.031 s → 0.062 s; memoria 232 KB → 56 KB.
 
 La solución optimizada en C++ suma en el mismo entero de 128 bits, pero
 escribe las cifras de atrás hacia delante en un arreglo fijo de
@@ -72,23 +72,23 @@ escribe las cifras de atrás hacia delante en un arreglo fijo de
 `std::string`: como `N ≤ 21`, la respuesta es menor que 21·21! < 10²²,
 así que 22 cifras y el cero final siempre caben. Sin `<string>` el
 propio programa no reserva memoria dinámica:
-{1402_combinatorics_optimized.cpp}.
+{versión optimizada en C++}.
 
 La solución optimizada en Java lee N byte a byte de `System.in` en lugar
 de crear un `Scanner`, cuyas expresiones regulares y datos de
 configuración regional cuestan más que las propias multiplicaciones, que
 no pasan de veinte; la suma sigue siendo un `BigInteger`:
-{1402_combinatorics_optimized.java}.
+{versión optimizada en Java}.
 
 ### Mejora medida
 
 Las reducciones emparejadas siguientes son observaciones históricas, no una regla de admisión. Los tiempos Accepted originales de C++, 0.015 s y 0.001 s, dan una reducción del 93.33%; con el suelo de 0.015 s de la política ambos se comparan como 0.015 s y la reducción normalizada es cero. Se conservan ambas medidas originales. Una reducción negativa significa mayor coste; las bases no cambian.
 
-- `1402_combinatorics_optimized.cpp`: reducción de tiempo +93.33%;
-  reducción de memoria +48.94%; base: `1402_combinatorics.cpp`.
+- versión optimizada en C++: reducción de tiempo +93.33%;
+  reducción de memoria +48.94%; base: versión básica en C++.
 
-- `1402_combinatorics_optimized.java`: reducción de tiempo +0.00%;
-  reducción de memoria +73.70%; base: `1402_combinatorics.java`.
+- versión optimizada en Java: reducción de tiempo +0.00%;
+  reducción de memoria +73.70%; base: versión básica en Java.
 
 ## Notas por lenguaje
 

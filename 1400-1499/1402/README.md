@@ -1,4 +1,4 @@
-# 1402. Cocktails
+# 1402. Ordered selections of distinct ingredients
 
 [Timus 1402](https://acm.timus.ru/problem.aspx?space=1&num=1402) · difficulty 130 · combinatorics
 
@@ -32,13 +32,13 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-3
+5
 ```
 
 Output:
 
 ```
-12
+320
 ```
 
 ## Solution
@@ -57,35 +57,35 @@ The tests are judged by exact comparison.
 
 ## Optimized solutions
 
-`1402_combinatorics_optimized.py`. Keep the running falling factorial: ways starts at N, is multiplied by N-k+1 for k=2..N, and is added to total. It counts ordered choices without building factorial tables or recomputing each product. N=1 correctly yields zero. Time O(N) bounded-width arithmetic and O(1) integer slots under N<=21. Use the same exact Python integer recurrence with byte input; no combinatorial formula change is claimed. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
+optimized Python implementation. Keep the running falling factorial: ways starts at N, is multiplied by N-k+1 for k=2..N, and is added to total. It counts ordered choices without building factorial tables or recomputing each product. N=1 correctly yields zero. Time O(N) bounded-width arithmetic and O(1) integer slots under N<=21. Use the same exact Python integer recurrence with byte input; no combinatorial formula change is claimed. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
 
-Compared with `1402_combinatorics.py`: time 0.078 s → 0.125 s; memory 388 KB → 244 KB.
+Compared with basic Python implementation: time 0.078 s → 0.125 s; memory 388 KB → 244 KB.
 
-`1402_combinatorics_optimized.rs`. Keep the running falling factorial: ways starts at N, is multiplied by N-k+1 for k=2..N, and is added to total. It counts ordered choices without building factorial tables or recomputing each product. N=1 correctly yields zero. Time O(N) bounded-width arithmetic and O(1) integer slots under N<=21. Retain u128 because the answer for 21 drinks exceeds 64 bits. A fixed 39-byte decimal buffer holds any u128; the conservative total bound 21*21! is far below its maximum. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
+optimized Rust implementation. Keep the running falling factorial: ways starts at N, is multiplied by N-k+1 for k=2..N, and is added to total. It counts ordered choices without building factorial tables or recomputing each product. N=1 correctly yields zero. Time O(N) bounded-width arithmetic and O(1) integer slots under N<=21. Retain u128 because the answer for 21 drinks exceeds 64 bits. A fixed 39-byte decimal buffer holds any u128; the conservative total bound 21*21! is far below its maximum. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
-Compared with `1402_combinatorics.rs`: time 0.031 s → 0.062 s; memory 232 KB → 56 KB.
+Compared with basic Rust implementation: time 0.031 s → 0.062 s; memory 232 KB → 56 KB.
 
 The optimized C++ solution sums in the same 128-bit integer but writes
 the digits backwards into a fixed array of 23 characters instead of
 inserting each one at the front of an `std::string`: since `N ≤ 21`, the
 answer is below 21·21! < 10²², so 22 digits and the terminating zero
 always fit. Without `<string>` the program itself allocates nothing on
-the heap: {1402_combinatorics_optimized.cpp}.
+the heap: {optimized C++ implementation}.
 
 The optimized Java solution reads N byte by byte from `System.in`
 instead of creating a `Scanner`, whose regular expressions and locale
 data cost more than the at most twenty multiplications; the sum is still
-a `BigInteger`: {1402_combinatorics_optimized.java}.
+a `BigInteger`: {optimized Java implementation}.
 
 ### Measured gains
 
 The paired reductions below are historical observations, not an admission rule. For C++, the raw Accepted times 0.015 s and 0.001 s give a 93.33% reduction; after the policy's 0.015 s floor, both compare as 0.015 s and the normalized reduction is zero. Preserve both raw measurements. Negative reduction means increased cost; simple sources remain unchanged.
 
-- `1402_combinatorics_optimized.cpp`: time reduction +93.33%; memory
-  reduction +48.94%; base: `1402_combinatorics.cpp`.
+- optimized C++ implementation: time reduction +93.33%; memory
+  reduction +48.94%; base: basic C++ implementation.
 
-- `1402_combinatorics_optimized.java`: time reduction +0.00%; memory
-  reduction +73.70%; base: `1402_combinatorics.java`.
+- optimized Java implementation: time reduction +0.00%; memory
+  reduction +73.70%; base: basic Java implementation.
 
 ## Language notes
 
