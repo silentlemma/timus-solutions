@@ -1,8 +1,9 @@
-"""One test from a seed and a mode: mode 1 a few small bills, mode 2 the
-most and largest bills against the largest fee, mode 3 a fee met
-exactly (the share equals n but does not exceed it), mode 4 a fee
-passed on the last visit, mode 5 a threshold just above the signed
-32-bit limit met exactly and then exceeded by one before later bills."""
+"""One test from a seed and a mode: mode 1 a few small bills; mode 2 the
+maximum visits with large bills and the maximum budget; mode 3 a budget
+from a rounded prefix sum (that prefix may meet or exceed 3*n); mode 4
+a threshold crossed on the last visit; mode 5 a threshold just above
+the signed 32-bit limit met exactly and then exceeded by one before
+later bills."""
 
 import random
 import sys

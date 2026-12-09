@@ -1,4 +1,4 @@
-# 1688. Team.GOV!
+# 1688. La primera cuenta que supera la parte del presupuesto
 
 [Timus 1688](https://acm.timus.ru/problem.aspx?space=1&num=1688) · dificultad 134 · implementation
 
@@ -27,7 +27,7 @@ nunca ocurre.
 
 ## Evaluación
 
-El manifiesto usa `judging: exact`: compara texto tras rstrip(), ignorando solo blancos finales. Importan mayúsculas, puntuación y espacios internos de las dos respuestas. Ejemplos propios; antiguos conservados 11/12. Pruebas locales aparte suman tercios racionales exactos de los cargos para verificar independientemente el primer exceso estricto.
+El manifiesto elige comparación exacta de texto: la lectura normaliza CRLF y CR a LF; después se quitan blancos finales de cada salida completa y se compara el resto. Importan mayúsculas, puntuación y espacios internos de las dos respuestas. Los ejemplos se eligieron de forma independiente para el repositorio. El manifiesto registra los casos guardados y generados con semilla; las respuestas generadas proceden de la referencia C++ legible.
 
 ## Ejemplos
 
@@ -93,12 +93,12 @@ búfer de 4 KB que rellena desde `System.in`, en lugar de copiar primero
 toda la entrada a un `StringBuilder` y después a otra cadena más para el
 tokenizador. Lee las m cuentas aunque ya conozca la respuesta, y guarda
 el total y 3 n en `long`, porque ambos pueden llegar a 6 · 10⁹:
-[1688_implementation_optimized.java](1688_implementation_optimized.java).
+versión optimizada en Java.
 
 La solución optimizada en Python toma los tokens línea a línea de un
 generador sobre `sys.stdin.buffer` en lugar de leer toda la entrada y
 convertirla en una lista de hasta 3002 enteros; el total acumulado se
-lleva como en la solución simple: [1688_implementation_optimized.py](1688_implementation_optimized.py).
+lleva como en la solución simple: versión optimizada en Python.
 
 ### Mejora medida
 
@@ -107,19 +107,19 @@ al menos un 30% frente a la versión básica del mismo lenguaje. Se
 conservan los fuentes básicos. Una reducción negativa indica mayor
 coste. El asterisco solo se refiere al objetivo de clasificación.
 
-- `1688_implementation_optimized.java`: reducción de tiempo -60.26%;
-  reducción de memoria +62.20%; base: `1688_implementation.java`.
+- versión optimizada en Java: reducción de tiempo -60.26%;
+  reducción de memoria +62.20%; base: versión básica en Java.
 
-- `1688_implementation_optimized.py`: reducción de tiempo +0.00%;
-  reducción de memoria +44.67%; base: `1688_implementation.py`.
+- versión optimizada en Python: reducción de tiempo +0.00%;
+  reducción de memoria +44.67%; base: versión básica en Python.
 
-`1688_implementation_optimized.rs`. Acumula cada cargo y se detiene en el primer prefijo que supera estrictamente tres veces el presupuesto. La igualdad no activa la respuesta. Solo guarda el total y la posición: O(M) tiempo máximo y O(1) espacio auxiliar. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
+versión optimizada en Rust. Acumula cada cargo y se detiene en el primer prefijo que supera estrictamente tres veces el presupuesto. La igualdad no activa la respuesta. Solo guarda el total y la posición: O(M) tiempo máximo y O(1) espacio auxiliar. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
 
-Frente a `1688_implementation.rs`: tiempo 0.015 s → 0.046 s; memoria 232 KB → 52 KB.
+Frente a versión básica en Rust: tiempo 0.015 s → 0.046 s; memoria 232 KB → 52 KB.
 
 ## Notas por lenguaje
 
-Con [criterios comunes](../../RATING_CRITERIA.md), cada lenguaje ya se cubre con su fuente sencilla, sin copia idéntica optimizada. Solo Go alcanza 1024 KB y compara ambas: único rival exacto #9178863 (0.093 s /1220 KB), límites 0.109 s /1403 KB; nuestros 0.015 s /1124 KB cumplen. Java didáctico 0.078 s /1016 KB y ambos Python 0.078 s comparan solo tiempo; Java alternativo 0.125 s /384 KB falla tiempo y conserva asterisco pese a ahorrar memoria. Rust no tiene rival actual, pero dos Rust 1.9 antiguos tras ampliar versiones del lenguaje: ambos cumplen puestos ordinarios. Sin admisión por muestra vacía o mejora 30%. Alternativas distintas, pares Accepted y marcas conservados.
+Con [criterios comunes](../../RATING_CRITERIA.md), cada lenguaje ya se cubre con su fuente sencilla, sin copia idéntica optimizada. Solo Go alcanza 1024 KB y compara ambas: único rival exacto  (0.093 s /1220 KB), límites 0.109 s /1403 KB; nuestros 0.015 s /1124 KB cumplen. Java didáctico 0.078 s /1016 KB y ambos Python 0.078 s comparan solo tiempo; Java alternativo 0.125 s /384 KB falla tiempo y conserva asterisco pese a ahorrar memoria. Rust no tiene rival actual, pero dos Rust 1.9 antiguos tras ampliar versiones del lenguaje: ambos cumplen puestos ordinarios. Sin admisión por muestra vacía o mejora 30%. Alternativas distintas, pares Accepted y marcas conservados.
 
 ## Soluciones
 

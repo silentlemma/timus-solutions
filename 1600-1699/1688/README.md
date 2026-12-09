@@ -1,4 +1,4 @@
-# 1688. Team.GOV!
+# 1688. The first bill beyond a shared budget
 
 [Timus 1688](https://acm.timus.ru/problem.aspx?space=1&num=1688) · difficulty 134 · implementation
 
@@ -27,7 +27,7 @@ never happens.
 
 ## Checking
 
-The manifest uses `judging: exact`: output text is compared after rstrip(), ignoring final whitespace only. Case, punctuation and internal spaces in the two answer forms remain significant. The displayed examples are our own; the former examples are retained as tests 11 and 12. Separate local tests use exact rational thirds of each charge to check the first strict crossing independently.
+The manifest selects exact text comparison: reading normalizes CRLF and CR to LF, then the runner strips trailing whitespace from each whole output and compares the remainder. Case, punctuation and internal spaces in the two replies remain significant. The displayed examples are independently chosen repository cases. The registered stored and seeded generated cases are listed in the manifest; generated expected replies use the readable C++ reference.
 
 ## Examples
 
@@ -93,12 +93,12 @@ buffer that it refills from `System.in`, instead of first copying the
 whole input into a `StringBuilder` and then into one more string for the
 tokenizer. It reads all m bills even after the answer is known, and
 keeps the total and 3 n in `long`, since both can reach 6 · 10⁹:
-[1688_implementation_optimized.java](1688_implementation_optimized.java).
+optimized Java implementation.
 
 The optimized Python solution takes the tokens line by line from a
 generator over `sys.stdin.buffer` instead of reading the whole input and
 turning it into a list of up to 3002 integers; the running total is
-kept as in the simple solution: [1688_implementation_optimized.py](1688_implementation_optimized.py).
+kept as in the simple solution: optimized Python implementation.
 
 ### Measured gains
 
@@ -107,19 +107,19 @@ least 30% against the base version in the same language. The base
 sources are retained. Negative reduction means increased cost. The
 asterisk concerns the rating target only.
 
-- `1688_implementation_optimized.java`: time reduction -60.26%; memory
-  reduction +62.20%; base: `1688_implementation.java`.
+- optimized Java implementation: time reduction -60.26%; memory
+  reduction +62.20%; base: basic Java implementation.
 
-- `1688_implementation_optimized.py`: time reduction +0.00%; memory
-  reduction +44.67%; base: `1688_implementation.py`.
+- optimized Python implementation: time reduction +0.00%; memory
+  reduction +44.67%; base: basic Python implementation.
 
-`1688_implementation_optimized.rs`. Accumulate each charge directly and stop at the first prefix strictly exceeding three times the budget. Equality does not trigger the answer. Retaining only the running total and position gives O(M) worst-case time and O(1) auxiliary space. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
+optimized Rust implementation. Accumulate each charge directly and stop at the first prefix strictly exceeding three times the budget. Equality does not trigger the answer. Retaining only the running total and position gives O(M) worst-case time and O(1) auxiliary space. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
 
-Compared with `1688_implementation.rs`: time 0.015 s → 0.046 s; memory 232 KB → 52 KB.
+Compared with basic Rust implementation: time 0.015 s → 0.046 s; memory 232 KB → 52 KB.
 
 ## Language notes
 
-Under the shared [rating criteria](../../RATING_CRITERIA.md), the simple file already covers every language family; no identical optimized copy is needed. Only Go uses at least 1024 KB and compares both metrics. Its one exact-version rival #9178863 (0.093 s /1220 KB) gives limits 0.109 s /1403 KB, met by our 0.015 s /1124 KB. Java teaching 0.078 s /1016 KB and both Python files 0.078 s use time-only comparison; the Java alternative 0.125 s /384 KB misses its time target and keeps its existing asterisk despite using less memory. Rust has no eligible current-version rival, but two older Rust 1.9 rivals after same-language fallback; ordinary ranks admit both files. No empty-cohort or 30% improvement admission applies. Distinct alternatives, all paired Accepted metrics and existing markers remain.
+Under the shared [rating criteria](../../RATING_CRITERIA.md), the simple file already covers every language family; no identical optimized copy is needed. Only Go uses at least 1024 KB and compares both metrics. Its one exact-version rival  (0.093 s /1220 KB) gives limits 0.109 s /1403 KB, met by our 0.015 s /1124 KB. Java teaching 0.078 s /1016 KB and both Python files 0.078 s use time-only comparison; the Java alternative 0.125 s /384 KB misses its time target and keeps its existing asterisk despite using less memory. Rust has no eligible current-version rival, but two older Rust 1.9 rivals after same-language fallback; ordinary ranks admit both files. No empty-cohort or 30% improvement admission applies. Distinct alternatives, all paired Accepted metrics and existing markers remain.
 
 ## Solutions
 
