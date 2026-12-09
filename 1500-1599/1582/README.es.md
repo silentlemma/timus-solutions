@@ -94,33 +94,33 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1582_math_optimized.py`. Mantiene el pago racional exacto y redondea directamente como floor((2*1000*numerator+denominator)/(2*denominator)), sin búsqueda binaria. Analiza notación decimal/científica desde bytes, elimina ceros de relleno antes de las potencias y construye los coeficientes enteros en grupos de nueve cifras. La agrupación evita el límite de conversión del coeficiente sin perder precisión ni redondeo de mitad hacia arriba. El Accepted registrado corresponde a PyPy 3.10. El exponente aún usa int(): un exponente con relleno excesivo de ceros puede alcanzar el límite de conversión en CPython; no se afirma compatibilidad irrestricta con ese caso. I es el tamaño de entrada y D el de los operandos normalizados; espacio O(I+D), con coste aritmético dependiente de D. Los coeficientes positivos y los tres resultados se conservan; vacía la salida antes de salir.
+versión optimizada en Python. Mantiene el pago racional exacto y redondea directamente como floor((2*1000*numerator+denominator)/(2*denominator)), sin búsqueda binaria. Analiza notación decimal/científica desde bytes, elimina ceros de relleno antes de las potencias y construye los coeficientes enteros en grupos de nueve cifras. La agrupación evita el límite de conversión del coeficiente sin perder precisión ni redondeo de mitad hacia arriba. El Accepted registrado corresponde a PyPy 3.10. El exponente aún usa int(): un exponente con relleno excesivo de ceros puede alcanzar el límite de conversión en CPython; no se afirma compatibilidad irrestricta con ese caso. I es el tamaño de entrada y D el de los operandos normalizados; espacio O(I+D), con coste aritmético dependiente de D. Los coeficientes positivos y los tres resultados se conservan; vacía la salida antes de salir.
 
 Para este PyPy Accepted, I son bytes crudos y W la anchura decimal máxima de operandos enteros normalizados, incluidos coeficientes, potencias y productos. Una cota escolar conservadora es O(I+W²) tiempo y O(I+W) espacio. Escanear/quitar relleno cuesta O(I); construir un coeficiente de W cifras en grupos de nueve cuesta O(W²) total. Solo hay tres cuotas y un número constante de potencias/productos/cocientes. Multiplicación y división escolares dan O(W²); los algoritmos internos más rápidos pueden mejorarla. Con cuotas válidas [0.01,100], la magnitud numérica del exponente se acota por longitud de mantisa más constante: su relleno no exige estado entero exponencial. Se mantiene la limitación de conversión del exponente en CPython indicada arriba.
 
-Frente a `1582_math.py`: tiempo 0.078 s → 0.109 s; memoria 532 KB → 292 KB.
+Frente a versión básica en Python: tiempo 0.078 s → 0.109 s; memoria 532 KB → 292 KB.
 
 La solución optimizada en Java lee las tres cuotas con `BufferedReader`
 y `StringTokenizer` en lugar de un `Scanner`, y se ahorra sus
 expresiones regulares y datos de configuración regional. La aritmética
 sigue siendo exacta, con las cuotas en `BigDecimal` y las comparaciones
 en `BigInteger`, así que solo se abarata la lectura de la entrada:
-`1582_math_optimized.java`.
+versión optimizada en Java.
 
 ### Mejora medida
 
-Son comparaciones Accepted observadas, conservando cada par fuente/compilador. Los porcentajes describen cambios, no una vía independiente de admisión del 30%. Se conservan versiones sencillas y anteriores distintas. Python cruza runtimes: base #11304014 en CPython 3.12 y #11325490 en PyPy 3.10, sin aislar una aceleración algorítmica.
+Son comparaciones Accepted observadas, conservando cada par fuente/compilador. Los porcentajes describen cambios, no una vía independiente de admisión del 30%. Se conservan versiones sencillas y anteriores distintas. Python cruza runtimes: base  en CPython 3.12 y  en PyPy 3.10, sin aislar una aceleración algorítmica.
 
-- `1582_math_optimized.java`: reducción de tiempo +14.68%; reducción de
-  memoria +57.08%; base: `1582_math.java`.
+- versión optimizada en Java: reducción de tiempo +14.68%; reducción de
+  memoria +57.08%; base: versión básica en Java.
 
-`1582_math_optimized.cpp`. Conserva aritmética racional exacta y redondeo de mitades hacia arriba, sin epsilon de coma flotante. Guarda enteros no negativos en dígitos u32 de base 10^9 y normaliza ceros iniciales/finales y escala científica antes de formar los arreglos. Acumula N,D para P=1000 N/D y busca binariamente la respuesta redondeada acotada con 2000 N >= (2 m-1)D y productos por factores pequeños. Las mitades exactas suben. Si B es la longitud de entrada cruda y Q la precisión decimal normalizada de las cuotas y sus productos, el trabajo escolar es O(B+Q²), con O(B+Q) almacenamiento. El búfer de cifras crudas aún cuesta O(B); los ceros de relleno no se expanden en grandes arreglos de dígitos.
+versión optimizada en C++. Conserva aritmética racional exacta y redondeo de mitades hacia arriba, sin epsilon de coma flotante. Guarda enteros no negativos en dígitos u32 de base 10^9 y normaliza ceros iniciales/finales y escala científica antes de formar los arreglos. Acumula N,D para P=1000 N/D y busca binariamente la respuesta redondeada acotada con 2000 N >= (2 m-1)D y productos por factores pequeños. Las mitades exactas suben. Si B es la longitud de entrada cruda y Q la precisión decimal normalizada de las cuotas y sus productos, el trabajo escolar es O(B+Q²), con O(B+Q) almacenamiento. El búfer de cifras crudas aún cuesta O(B); los ceros de relleno no se expanden en grandes arreglos de dígitos.
 
-Frente a `1582_math.cpp`: tiempo 0.031 s → 0.015 s; memoria 388 KB → 156 KB.
+Frente a versión básica en C++: tiempo 0.031 s → 0.015 s; memoria 388 KB → 156 KB.
 
-`1582_math_optimized.rs`. Conserva aritmética racional exacta y redondeo de mitades hacia arriba, sin epsilon de coma flotante. Guarda enteros no negativos en dígitos u32 de base 10^9 y normaliza ceros iniciales/finales y escala científica antes de formar los arreglos. Acumula N,D para P=1000 N/D y busca binariamente la respuesta redondeada acotada con 2000 N >= (2 m-1)D y productos por factores pequeños. Las mitades exactas suben. Si B es la longitud de entrada cruda y Q la precisión decimal normalizada de las cuotas y sus productos, el trabajo escolar es O(B+Q²), con O(B+Q) almacenamiento. El búfer de cifras crudas aún cuesta O(B); los ceros de relleno no se expanden en grandes arreglos de dígitos.
+versión optimizada en Rust. Conserva aritmética racional exacta y redondeo de mitades hacia arriba, sin epsilon de coma flotante. Guarda enteros no negativos en dígitos u32 de base 10^9 y normaliza ceros iniciales/finales y escala científica antes de formar los arreglos. Acumula N,D para P=1000 N/D y busca binariamente la respuesta redondeada acotada con 2000 N >= (2 m-1)D y productos por factores pequeños. Las mitades exactas suben. Si B es la longitud de entrada cruda y Q la precisión decimal normalizada de las cuotas y sus productos, el trabajo escolar es O(B+Q²), con O(B+Q) almacenamiento. El búfer de cifras crudas aún cuesta O(B); los ceros de relleno no se expanden en grandes arreglos de dígitos.
 
-Frente a `1582_math.rs`: tiempo 0.046 s → 0.015 s; memoria 212 KB → 64 KB.
+Frente a versión básica en Rust: tiempo 0.046 s → 0.015 s; memoria 212 KB → 64 KB.
 
 ## Notas por lenguaje
 

@@ -91,32 +91,32 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1582_math_optimized.py`. Keep the exact rational harmonic payout, but round it directly as floor((2*1000*numerator+denominator)/(2*denominator)) instead of binary-searching payouts. Parse decimal/scientific notation from bytes, remove zero padding before constructing powers, and build coefficient integers in nine-digit chunks. Chunking avoids the coefficient conversion digit limit without weakening precision or half-up rounding. The recorded Accepted is on PyPy 3.10. The exponent still uses int(), so an excessively zero-padded exponent can hit the conversion limit on CPython; unrestricted CPython input support is not claimed. I is input size and D the size of normalized integer operands; storage O(I+D), with big-integer operation costs depending on D. Positive odds and all three outcomes remain unchanged; flush before the standalone exit.
+optimized Python implementation. Keep the exact rational harmonic payout, but round it directly as floor((2*1000*numerator+denominator)/(2*denominator)) instead of binary-searching payouts. Parse decimal/scientific notation from bytes, remove zero padding before constructing powers, and build coefficient integers in nine-digit chunks. Chunking avoids the coefficient conversion digit limit without weakening precision or half-up rounding. The recorded Accepted is on PyPy 3.10. The exponent still uses int(), so an excessively zero-padded exponent can hit the conversion limit on CPython; unrestricted CPython input support is not claimed. I is input size and D the size of normalized integer operands; storage O(I+D), with big-integer operation costs depending on D. Positive odds and all three outcomes remain unchanged; flush before the standalone exit.
 
 For this accepted PyPy source, let I be raw input bytes and W the maximum decimal width of normalized integer operands, including coefficients, powers and products. A conservative schoolbook upper bound is O(I+W²) time and O(I+W) space. Scanning/removing padding costs O(I); building a W-digit coefficient in nine-digit chunks costs O(W²) in total, and only three odds and a constant number of power/product/quotient operations are needed. Schoolbook multiplication and division give O(W²) bounds; faster built-ins may improve this. For valid odds in [0.01,100], the numerical exponent magnitude is bounded by mantissa length plus a constant, so parsing its zero padding does not require exponentially large integer state. The separate CPython exponent-conversion limitation above still applies.
 
-Compared with `1582_math.py`: time 0.078 s → 0.109 s; memory 532 KB → 292 KB.
+Compared with basic Python implementation: time 0.078 s → 0.109 s; memory 532 KB → 292 KB.
 
 The optimized Java solution reads the three odds with `BufferedReader`
 and `StringTokenizer` instead of a `Scanner`, avoiding its regular
 expressions and locale data. The arithmetic stays exact, with the odds
 in `BigDecimal` and the comparisons in `BigInteger`, so only reading the
-input gets cheaper: `1582_math_optimized.java`.
+input gets cheaper: optimized Java implementation.
 
 ### Measured gains
 
-The following are observed Accepted comparisons, with each source/compiler pair kept intact. Percentage changes are descriptive, not a separate 30% admission rule. Meaningful simple and distinct earlier implementations remain available. The Python comparison crosses runtimes: base #11304014 is CPython 3.12, while #11325490 is PyPy 3.10, so it does not isolate an algorithmic speedup.
+The following are observed Accepted comparisons, with each source/compiler pair kept intact. Percentage changes are descriptive, not a separate 30% admission rule. Meaningful simple and distinct earlier implementations remain available. The Python comparison crosses runtimes: base  is CPython 3.12, while  is PyPy 3.10, so it does not isolate an algorithmic speedup.
 
-- `1582_math_optimized.java`: time reduction +14.68%; memory reduction
-  +57.08%; base: `1582_math.java`.
+- optimized Java implementation: time reduction +14.68%; memory reduction
+  +57.08%; base: basic Java implementation.
 
-`1582_math_optimized.cpp`. Keep exact rational arithmetic and half-up rounding, with no floating-point epsilon. Store nonnegative integers in base-10^9 u32 limbs; normalize leading/trailing decimal padding and scientific scale before constructing the limb arrays. Accumulate N,D for P=1000 N/D, then binary-search the bounded rounded answer using 2000 N >= (2 m-1)D and small-factor products. Exact halves round upward. Let B be raw input length and Q the normalized decimal precision needed by the odds and their products: schoolbook work is O(B+Q²), with O(B+Q) storage. The raw digit buffer still costs O(B); padding is not expanded into large limb arrays.
+optimized C++ implementation. Keep exact rational arithmetic and half-up rounding, with no floating-point epsilon. Store nonnegative integers in base-10^9 u32 limbs; normalize leading/trailing decimal padding and scientific scale before constructing the limb arrays. Accumulate N,D for P=1000 N/D, then binary-search the bounded rounded answer using 2000 N >= (2 m-1)D and small-factor products. Exact halves round upward. Let B be raw input length and Q the normalized decimal precision needed by the odds and their products: schoolbook work is O(B+Q²), with O(B+Q) storage. The raw digit buffer still costs O(B); padding is not expanded into large limb arrays.
 
-Compared with `1582_math.cpp`: time 0.031 s → 0.015 s; memory 388 KB → 156 KB.
+Compared with basic C++ implementation: time 0.031 s → 0.015 s; memory 388 KB → 156 KB.
 
-`1582_math_optimized.rs`. Keep exact rational arithmetic and half-up rounding, with no floating-point epsilon. Store nonnegative integers in base-10^9 u32 limbs; normalize leading/trailing decimal padding and scientific scale before constructing the limb arrays. Accumulate N,D for P=1000 N/D, then binary-search the bounded rounded answer using 2000 N >= (2 m-1)D and small-factor products. Exact halves round upward. Let B be raw input length and Q the normalized decimal precision needed by the odds and their products: schoolbook work is O(B+Q²), with O(B+Q) storage. The raw digit buffer still costs O(B); padding is not expanded into large limb arrays.
+optimized Rust implementation. Keep exact rational arithmetic and half-up rounding, with no floating-point epsilon. Store nonnegative integers in base-10^9 u32 limbs; normalize leading/trailing decimal padding and scientific scale before constructing the limb arrays. Accumulate N,D for P=1000 N/D, then binary-search the bounded rounded answer using 2000 N >= (2 m-1)D and small-factor products. Exact halves round upward. Let B be raw input length and Q the normalized decimal precision needed by the odds and their products: schoolbook work is O(B+Q²), with O(B+Q) storage. The raw digit buffer still costs O(B); padding is not expanded into large limb arrays.
 
-Compared with `1582_math.rs`: time 0.046 s → 0.015 s; memory 212 KB → 64 KB.
+Compared with basic Rust implementation: time 0.046 s → 0.015 s; memory 212 KB → 64 KB.
 
 ## Language notes
 
