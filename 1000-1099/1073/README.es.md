@@ -35,7 +35,7 @@ importan.
 Entrada:
 
 ```
-344
+21
 ```
 
 Salida:
@@ -85,11 +85,11 @@ La fórmula se comprobó con la programación dinámica para cada `N` hasta
 
 ## Soluciones optimizadas
 
-`1073_number_theory_optimized.java`. Mantiene la teoría de cuadrados: prueba uno, elimina potencias de cuatro y aplica el caso 8b+7 de Legendre para cuatro. Busca dos cuadrados con extremos monótonos desde 1 y floor(sqrt(n)), sin raíz por candidato: suma pequeña incrementa el izquierdo, grande reduce el derecho. Sin pareja la respuesta es tres. Quitar potencias de cuatro conserva el mínimo. O(sqrt(N)) tiempo y O(1) espacio; N<=60000 permite productos int. Lee el único entero byte a byte sin Scanner. Conserva la base didáctica. La función Java real se contrastó con programación dinámica independiente para todos los valores 1..60000.
+versión optimizada en Java. Mantiene la teoría de cuadrados: prueba uno, elimina potencias de cuatro y aplica el caso 8b+7 de Legendre para cuatro. Busca dos cuadrados con extremos monótonos desde 1 y floor(sqrt(n)), sin raíz por candidato: suma pequeña incrementa el izquierdo, grande reduce el derecho. Sin pareja la respuesta es tres. Quitar potencias de cuatro conserva el mínimo. O(sqrt(N)) tiempo y O(1) espacio; N<=60000 permite productos int. Lee el único entero byte a byte sin Scanner. Conserva la base didáctica. La función Java real se contrastó con programación dinámica independiente para todos los valores 1..60000.
 
-Accepted exacto Java 1.8 #11327336: 0.093 s / 344 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 2/210, memoria 2/210. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. La caché confirma admisión solo por tiempo, coherente con Java sin asterisco; no hay meta separada de primer puesto. El registro optimizado documentado antes #11304462 era 0.125 s / 352 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Accepted exacto Java 1.8 : 0.093 s / 344 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 2/210, memoria 2/210. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. La caché confirma admisión solo por tiempo, coherente con Java sin asterisco; no hay meta separada de primer puesto. El registro optimizado documentado antes  era 0.125 s / 352 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
-- `1073_number_theory_optimized.java`: 0.093 s / 344 KB; base didáctica conservada `1073_number_theory.java`: 0.109 s / 1596 KB.
+- versión optimizada en Java: 0.093 s / 344 KB; base didáctica conservada versión básica en Java: 0.109 s / 1596 KB.
 
 ### Mejora medida
 
@@ -107,9 +107,9 @@ actual también confirma Python simple solo por tiempo. C++/Rust bajo
 1 MiB solo comparan tiempo; Go base compara ambas métricas de referencia
 pequeña. Se reutilizan las bases sin copias optimizadas idénticas.
 
-- [1073_number_theory.cpp](1073_number_theory.cpp).
-- [1073_number_theory.go](1073_number_theory.go).
-- [1073_number_theory.rs](1073_number_theory.rs).
+- versión básica en C++.
+- versión básica en Go.
+- versión básica en Rust.
 
 - Python usa `math.isqrt`, que es exacta; los demás lenguajes redondean la
   raíz cuadrada en coma flotante, lo que es exacto para números tan

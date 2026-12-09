@@ -33,7 +33,7 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-344
+21
 ```
 
 Output:
@@ -81,11 +81,11 @@ to 60000.
 
 ## Optimized solutions
 
-`1073_number_theory_optimized.java`. Keep the square-count number theory: test one square, remove powers of four, and apply Legendre's 8b+7 case for four squares. For the two-square test use a monotone pair scan, starting at 1 and floor(sqrt(n)), instead of taking a square root for each candidate. Too small a sum increments the left endpoint; too large decrements the right. If no pair exists the answer is three. Removing powers of four preserves the minimum count. O(sqrt(N)) time, O(1) storage; N<=60000 keeps products in int. Read the single integer byte by byte without Scanner. The unchanged teaching source stays readable. The actual Java count function was compared against independent dynamic programming for every input 1..60000.
+optimized Java implementation. Keep the square-count number theory: test one square, remove powers of four, and apply Legendre's 8b+7 case for four squares. For the two-square test use a monotone pair scan, starting at 1 and floor(sqrt(n)), instead of taking a square root for each candidate. Too small a sum increments the left endpoint; too large decrements the right. If no pair exists the answer is three. Removing powers of four preserves the minimum count. O(sqrt(N)) time, O(1) storage; N<=60000 keeps products in int. Read the single integer byte by byte without Scanner. The unchanged teaching source stays readable. The actual Java count function was compared against independent dynamic programming for every input 1..60000.
 
-Exact-source Java 1.8 Accepted #11327336: 0.093 s / 344 KB. Saved 2026-11-20 compiler-cohort comparison: time 2/210, memory 2/210. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The cached audit confirms time-only admission, matching the unstarred Java row; no separate first-place target applies. The previously documented optimized run #11304462 was 0.125 s / 352 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Exact-source Java 1.8 Accepted : 0.093 s / 344 KB. Saved 2026-11-20 compiler-cohort comparison: time 2/210, memory 2/210. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The cached audit confirms time-only admission, matching the unstarred Java row; no separate first-place target applies. The previously documented optimized run  was 0.125 s / 352 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
-- `1073_number_theory_optimized.java`: 0.093 s / 344 KB; retained teaching base `1073_number_theory.java`: 0.109 s / 1596 KB.
+- optimized Java implementation: 0.093 s / 344 KB; retained teaching base basic Java implementation: 0.109 s / 1596 KB.
 
 ### Measured gains
 
@@ -103,9 +103,9 @@ audit also confirms simple Python by time only. C++/Rust below 1 MiB
 compare time only; Go base compares both small-cohort reference metrics.
 Reuse qualifying bases without identical optimized copies.
 
-- [1073_number_theory.cpp](1073_number_theory.cpp).
-- [1073_number_theory.go](1073_number_theory.go).
-- [1073_number_theory.rs](1073_number_theory.rs).
+- basic C++ implementation.
+- basic Go implementation.
+- basic Rust implementation.
 
 - Python uses `math.isqrt`, which is exact; the other languages round
   the floating-point square root, which is exact for numbers this small.

@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1073_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three squares: 324 + 16 + 4" },
+    { "name": "01", "example": true, "note": "three squares: 16 + 4 + 1" },
     { "name": "02", "note": "the smallest N, a square" },
     { "name": "03", "note": "two squares: 1 + 1" },
     { "name": "04", "note": "seven needs four squares" },
