@@ -1,4 +1,4 @@
-# 1044. Contar billetes equilibrados de N cifras
+# 1044. Sumas de dígitos iguales en dos mitades
 
 [Timus 1044](https://acm.timus.ru/problem.aspx?space=1&num=1044) · dificultad 123 · bruteforce
 
@@ -89,18 +89,16 @@ La solución optimizada en C++ guarda los recuentos en un arreglo fijo de
 37 elementos en la pila en lugar de un `std::vector`: como `N ≤ 8`, una
 mitad tiene como mucho cuatro cifras y su suma de cifras no pasa de 36.
 Así el programa no necesita ninguna biblioteca de contenedores:
-{1044_bruteforce_optimized.cpp}.
+{versión optimizada en C++}.
 
 La solución optimizada en Java lee `N` byte a byte de `System.in` en
 lugar de crear un `Scanner`, cuyas expresiones regulares y datos de
 configuración regional cuestan más que el propio recuento; el recuento
-es el mismo: {1044_bruteforce_optimized.java}.
+es el mismo: {versión optimizada en Java}.
 
 La versión rápida de Go usa programación dinámica sobre la suma de los dígitos en vez de enumerar las mitades. Añadir un dígito convoluciona los conteos con diez unos; una suma deslizante calcula cada nuevo conteo en tiempo constante. Tras `N/2` pasos, se suman sus cuadrados. Tiempo `O(N²)` y memoria auxiliar `O(N)`. La enumeración se conserva como versión básica.
 
-{1044_dp.go}.
-
-Ejecuciones Accepted correspondientes al código: versión básica 0.046 s / 1080 KB; esta versión 0.031 s / 804 KB (envío 11328261).
+{versión optimizada en Go}.
 
 ### Mejora medida
 
@@ -110,18 +108,18 @@ Go y Rust usan referencias pequeñas del compilador exacto; C++, Java y
 Python, puestos de tiempo de la auditoría actual en caché. Los porcentajes
 siguientes describen mediciones pareadas, no reglas de admisión adicionales.
 
-- `1044_bruteforce_optimized.cpp`: tiempo registrado 0.015 s → 0.001 s;
-  reducción de memoria +36.73%; base: `1044_bruteforce.cpp`.
+- versión optimizada en C++: tiempo registrado 0.015 s → 0.001 s;
+  reducción de memoria +36.73%; base: versión básica en C++.
 
 Para comparar puestos ambos tiempos C++ se elevan a 0.015 s. Los valores
 registrados siguen distintos; el reloj grueso no prueba una aceleración
 estable del cálculo aislado.
 
-- `1044_dp.go`: reducción de tiempo +32.61%; reducción de memoria
-  +25.56%; base: `1044_bruteforce.go`.
+- versión optimizada en Go: reducción de tiempo +32.61%; reducción de memoria
+  +25.56%; base: versión básica en Go.
 
-- `1044_bruteforce_optimized.java`: reducción de tiempo +16.13%;
-  reducción de memoria +79.64%; base: `1044_bruteforce.java`.
+- versión optimizada en Java: reducción de tiempo +16.13%;
+  reducción de memoria +79.64%; base: versión básica en Java.
 
 ## Notas por lenguaje
 
@@ -129,12 +127,12 @@ La instantánea de 2026-10-31 de abajo es histórica. La auditoría actual
 en caché confirma la base Rust mediante referencia pequeña del compilador
 exacto, solo por tiempo con 216 KB. No hace falta duplicar el archivo.
 
-- [1044_bruteforce.rs](1044_bruteforce.rs).
+- versión básica en Rust.
 
 - Todos los lenguajes hacen el mismo recuento; Python suma las cifras de
   `str(x)`.
 
-Construir la distribución de sumas dígito a dígito. Una suma deslizante reúne los diez estados anteriores de cada entrada nueva. El envío aceptado 11324262 tardó 0.046 s y usó 452 KB. La versión sencilla tardó 0.078 s y usó 288 KB. El uso de memoria registrado es mayor que el de la versión sencilla.
+Se construye la distribución de sumas dígito a dígito. Una suma deslizante reúne los diez estados previos posibles para cada entrada nueva. Esta alternativa de programación dinámica cambia el método de conteo, no la definición de billete afortunado; sus mediciones Accepted quedan en su fila de la tabla.
 
 ## Soluciones
 

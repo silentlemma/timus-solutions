@@ -1,4 +1,4 @@
-# 1044. Counting balanced tickets of N digits
+# 1044. Equal digit sums in two halves
 
 [Timus 1044](https://acm.timus.ru/problem.aspx?space=1&num=1044) · difficulty 123 · bruteforce
 
@@ -85,18 +85,16 @@ a fixed total sum; there the counts come from a DP and need big integers.
 The optimized C++ solution keeps the counts in a fixed array of
 37 entries on the stack instead of a `std::vector`: since `N ≤ 8`, a
 half has at most four digits and a digit sum of at most 36. The program
-then needs no container library at all: {1044_bruteforce_optimized.cpp}.
+then needs no container library at all: {optimized C++ implementation}.
 
 The optimized Java solution reads `N` byte by byte from `System.in`
 instead of creating a `Scanner`, whose regular expressions and locale
 data cost more than the count itself; the count is the same:
-{1044_bruteforce_optimized.java}.
+{optimized Java implementation}.
 
 The fast Go version uses digit-sum DP instead of enumerating all halves. Appending a digit convolves the current counts with ten ones; a sliding sum computes each new count in constant time. After `N/2` steps, summing the squared counts gives the same answer. Time is `O(N²)`, auxiliary memory `O(N)`. The enumeration remains the base implementation.
 
-{1044_dp.go}.
-
-Source-matched Accepted runs: base 0.046 s / 1080 KB; this version 0.031 s / 804 KB (submission 11328261).
+{optimized Go implementation}.
 
 ### Measured gains
 
@@ -106,18 +104,18 @@ Go and Rust use exact-compiler small-cohort references; C++, Java and
 Python use time ranks in the current cached audit. Percentage changes
 below describe paired measurements, not additional admission rules.
 
-- `1044_bruteforce_optimized.cpp`: recorded time 0.015 s → 0.001 s;
-  memory reduction +36.73%; base: `1044_bruteforce.cpp`.
+- optimized C++ implementation: recorded time 0.015 s → 0.001 s;
+  memory reduction +36.73%; base: basic C++ implementation.
 
 For rating comparison both C++ times are floored to 0.015 s. Their raw
 recorded values still differ; the coarse timer does not prove a stable
 isolated speedup.
 
-- `1044_dp.go`: time reduction +32.61%; memory reduction +25.56%; base:
-  `1044_bruteforce.go`.
+- optimized Go implementation: time reduction +32.61%; memory reduction +25.56%; base:
+  basic Go implementation.
 
-- `1044_bruteforce_optimized.java`: time reduction +16.13%; memory
-  reduction +79.64%; base: `1044_bruteforce.java`.
+- optimized Java implementation: time reduction +16.13%; memory
+  reduction +79.64%; base: basic Java implementation.
 
 ## Language notes
 
@@ -125,12 +123,12 @@ The snapshot of 2026-10-31 below is historical. Rust's base remains a
 covering source under the current cached audit, using the exact-compiler
 small-cohort reference on time alone at 216 KB. It needs no duplicate file.
 
-- [1044_bruteforce.rs](1044_bruteforce.rs).
+- basic Rust implementation.
 
 - All languages run the same count; Python takes digit sums of
   `str(x)`.
 
-Build the digit-sum distribution one digit at a time. A sliding sum combines the ten possible previous sums for each new entry. Accepted submission 11324262 took 0.046 s and used 452 KB. The simple version took 0.078 s and used 288 KB. The recorded memory use is higher than for the simple version.
+Build the digit-sum distribution one digit at a time. A sliding sum combines the ten possible previous sums for each new entry. This retained dynamic-programming alternative changes the counting strategy rather than the definition of a lucky ticket; its Accepted measurements remain in its table row.
 
 ## Solutions
 
