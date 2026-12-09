@@ -1,4 +1,4 @@
-# 1777. Anindilyakwa
+# 1777. Adding the smallest pile difference
 
 [Timus 1777](https://acm.timus.ru/problem.aspx?space=1&num=1777) · difficulty 128 · simulation
 
@@ -55,19 +55,19 @@ Our own example21,8,13 yields minimum gaps5,3,2,1,1,0. Five new piles are added 
 
 ## Optimized solutions
 
-[1777_simulation_optimized.cpp](1777_simulation_optimized.cpp) keeps only the two smallest piles a≤b and current minimum g. Since g≤b−a<b, inserting g changes no neighbour pair outside a/b and leaves all other piles irrelevant to future minimum updates. The next minimum is min(g,|g−a|,b−g); keep the two smallest of a,b,g. Each turn is O(1), total O(s)=O(log A) time and O(1) auxiliary state. When g=a, the next gap is zero and the final equality finder is counted.
+optimized C++ implementation keeps only the two smallest piles a≤b and current minimum g. Since g≤b−a<b, inserting g changes no neighbour pair outside a/b and leaves all other piles irrelevant to future minimum updates. The next minimum is min(g,|g−a|,b−g); keep the two smallest of a,b,g. Each turn is O(1), total O(s)=O(log A) time and O(1) auxiliary state. When g=a, the next gap is zero and the final equality finder is counted.
 
 Java keeps the same state but simplifies the formula: if g<a, b−g≥a−g, so next=min(g,a−g); otherwise g−a≤g, so next=min(g−a,b−g). Its integer parser avoids Scanner and its fixed1024-byte output/10-digit scratch comfortably fit the at-most121 answer. No fixed count of turns is assumed.
 
 Rust compact keeps a sorted dynamic vector, scans adjacent gaps and uses binary_search to insert at the correct position. If g already exists, it counts the following equality finder and returns without physically appending the duplicate. Scans/shifts give O(s²) time, O(s) storage, with s≤121 now proved rather than assumed from the85-person observation. C getchar/putchar and normal return through C main avoid a decoded input String/formatted output String;20-digit output scratch is sufficient.
 
-Paired Accepted observations remain: C++ compact0.015s/100KB versus base0.015s/192KB, memory47.92%lower; Java exact#11327759 is0.109s/404KB versus base0.14s/1704KB. Previous optimized#11304426 at0.14s/440KB is a separate historical pair. Rust compact0.031s/76KB versus base0.046s/252KB. Measured reductions are not a separate30%admission rule, a first-place target or a portable speed guarantee. All simple sources remain.
+Paired Accepted observations remain: C++ compact0.015s/100KB versus base0.015s/192KB, memory47.92%lower; Java exact is0.109s/404KB versus base0.14s/1704KB. Previous optimized at0.14s/440KB is a separate historical pair. Rust compact0.031s/76KB versus base0.046s/252KB. Measured reductions are not a separate30%admission rule, a first-place target or a portable speed guarantee. All simple sources remain.
 
 ## Language notes
 
 Use the shared [criteria](../../RATING_CRITERIA.md): top10 OR top15% for every family; time alone below1024KB. With1–10 exact-compiler foreign results use a sparse reference instead of rank, with the larger relative/one-tick time allowance. Exclude foreign times below0.015s, do not clamp them upward. Earlier18November snapshots are historical observations; neither a separate first-place target nor30%improvement admission applies.
 
-Current cache: C++79peers, both base192KB and compact100KB pass time1/80 alone. Go has three exact peers, third#9176121(0.031s/992KB), limits0.046s/1140.80KB: base0.031s/1124KB passes BOTH; the time limit comes from a full displayed tick. Java76peers: base time38/77 memory37/77 fails, compact404KB time8/77 passes alone; no separate first-place asterisk remains. CPython has14exact peers, ordinary family comparison among22Python/PyPy: base436KB time9/23 passes alone.
+Current cache: C++79peers, both base192KB and compact100KB pass time1/80 alone. Go has three exact peers, third(0.031s/992KB), limits0.046s/1140.80KB: base0.031s/1124KB passes BOTH; the time limit comes from a full displayed tick. Java76peers: base time38/77 memory37/77 fails, compact404KB time8/77 passes alone; no separate first-place asterisk remains. CPython has14exact peers, ordinary family comparison among22Python/PyPy: base436KB time9/23 passes alone.
 
 Rust has no current-compiler rival, so use the documented same-language fallback: TWO Rust1.25 foreign results. Base252KB and compact76KB each pass TIME alone at3/3 under top10. Thus compact Rust admission has numeric fallback evidence; it does not depend on an empty sample, a measured30%reduction or a peerless manual review. Its dynamic storage and proven step bound preserve correctness independently of that rating. Tables retain all real Accepted IDs and their paired time/memory values.
 
