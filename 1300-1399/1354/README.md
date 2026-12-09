@@ -1,4 +1,4 @@
-# 1354. Palindrome. Again Palindrome
+# 1354. Shortest nonempty palindrome extension
 
 [Timus 1354](https://acm.timus.ru/problem.aspx?space=1&num=1354) · difficulty 138 · strings
 
@@ -32,13 +32,13 @@ Exact comparison (`judging: exact`): case and internal characters must match; tr
 Input:
 
 ```
-No
+Up
 ```
 
 Output:
 
 ```
-NoN
+UpU
 ```
 
 ### Example 2
@@ -46,13 +46,13 @@ NoN
 Input:
 
 ```
-OnLine
+BaSiC
 ```
 
 Output:
 
 ```
-OnLineniLnO
+BaSiCiSaB
 ```
 
 ### Example 3
@@ -60,13 +60,13 @@ OnLineniLnO
 Input:
 
 ```
-AbabaAab
+ZabaXaba
 ```
 
 Output:
 
 ```
-AbabaAababA
+ZabaXabaZ
 ```
 
 ## Solution
@@ -99,11 +99,11 @@ checked for being palindromes with no shorter addition.
 
 ## Optimized solutions
 
-`1354_strings_optimized.py`. Both Python files already use native lists for prefix lengths. The base reads text and builds reverse(T) + `#` + T. The optimized version reads bytes, builds the prefix table for reverse(S1) alone, matches only the proper tail, and appends the unmatched reversed suffix. Skipping the first byte ensures a nonempty extension even for a palindrome. O(N) time and space; the readable construction remains.
+optimized Python implementation. Both Python files already use native lists for prefix lengths. The base reads text and builds reverse(T) + `#` + T. The optimized version reads bytes, builds the prefix table for reverse(S1) alone, matches only the proper tail, and appends the unmatched reversed suffix. Skipping the first byte ensures a nonempty extension even for a palindrome. O(N) time and space; the readable construction remains.
 
-Exact-source CPython 3.12 Accepted #11326670: 0.078 s / 892 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 1/69, memory rank 1/69. Below 1024 KB, strict admission uses time only.
+Exact-source CPython 3.12 Accepted : 0.078 s / 892 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 1/69, memory rank 1/69. Below 1024 KB, strict admission uses time only.
 
-- `1354_strings_optimized.py`: 0.078 s / 892 KB; retained teaching base `1354_strings.py` (Python 3.12 x64): 0.109 s / 1216 KB; time change -28.4%; memory change -26.6%.
+- optimized Python implementation: 0.078 s / 892 KB; retained teaching base basic Python implementation (Python 3.12 x64): 0.109 s / 1216 KB; time change -28.4%; memory change -26.6%.
 
 The optimized C++ solution never builds the string reverse(T) + `#` + T
 of about 2·|S1| letters. It computes the prefix function of reverse(S1)
@@ -113,7 +113,7 @@ matched after the last letter is L. The table takes `unsigned short`,
 two bytes per entry, since a matched length is at most 9999 for a word
 of at most 10 000 letters. Instead of `iostream`, the word is read with
 `scanf` into a fixed array and printed with `fputs`, and the added
-letters go out one by one with `putchar`: {1354_strings_optimized.cpp}.
+letters go out one by one with `putchar`: {optimized C++ implementation}.
 
 The optimized Go solution never builds the string reverse(T) + `#` + T
 of about 2·|S1| letters. It computes the prefix function of reverse(S1)
@@ -122,7 +122,7 @@ the matching phase of Knuth–Morris–Pratt with T as the text: the length
 matched after the last letter is L. The table takes `uint16`, two bytes
 per entry, since a matched length is at most 9999 for a word of at most
 10 000 letters, and the answer is written through a `bufio.Writer`
-without building it as a string: {1354_strings_optimized.go}.
+without building it as a string: {optimized Go implementation}.
 
 The optimized Java solution never builds the string reverse(T) + `#` + T
 of about 2·|S1| letters. It computes the prefix function of reverse(S1)
@@ -131,7 +131,7 @@ the matching phase of Knuth–Morris–Pratt with T as the text: the length
 matched after the last letter is L. The table is a `char[]`, two bytes
 per entry, since a matched length is at most 9999 for a word of at most
 10 000 letters, and the answer is written through a `BufferedWriter`
-without building it as a string: {1354_strings_optimized.java}.
+without building it as a string: {optimized Java implementation}.
 
 ### Measured gains
 
@@ -139,14 +139,14 @@ These paired measurements describe observed changes, without a universal 30% gai
 
 Qualification uses the shared [criteria](../../RATING_CRITERIA.md): only memory strictly below 1024 KB excludes memory comparison. Exactly 1024 KB requires both metrics; exclude rival times below 0.015 s and floor only our own. Python fast time 1/69 passes; Java fast 16/110 passes the top-15% cutoff 17. Their teaching bases do not pass. C++ base/fast time 1/114 passes. Go has three exact-compiler rivals, third-reference limits 0.8625 s / 9531.20 KB for the base; both pass, and fast Go below 1024 KB needs only time. Rust has one exact-compiler rival: its own 0.031 s / 336 KB passes the 0.062 s time limit. No first-place or improvement-based admission is required.
 
-- `1354_strings_optimized.cpp`: time reduction +0.00%; memory reduction
-  +67.68%; base: `1354_strings.cpp`.
+- optimized C++ implementation: time reduction +0.00%; memory reduction
+  +67.68%; base: basic C++ implementation.
 
-- `1354_strings_optimized.go`: time reduction +0.00%; memory reduction
-  +37.66%; base: `1354_strings.go`.
+- optimized Go implementation: time reduction +0.00%; memory reduction
+  +37.66%; base: basic Go implementation.
 
-- `1354_strings_optimized.java`: time reduction +26.90%; memory
-  reduction +30.42%; base: `1354_strings.java`.
+- optimized Java implementation: time reduction +26.90%; memory
+  reduction +30.42%; base: basic Java implementation.
 
 
 

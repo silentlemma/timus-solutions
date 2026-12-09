@@ -1,4 +1,4 @@
-# 1354. Palíndromo. Otra vez palíndromo
+# 1354. La extensión palíndroma no vacía más corta
 
 [Timus 1354](https://acm.timus.ru/problem.aspx?space=1&num=1354) · dificultad 138 · strings
 
@@ -33,13 +33,13 @@ Comparación exacta (`judging: exact`): coinciden mayúsculas y caracteres inter
 Entrada:
 
 ```
-No
+Up
 ```
 
 Salida:
 
 ```
-NoN
+UpU
 ```
 
 ### Ejemplo 2
@@ -47,13 +47,13 @@ NoN
 Entrada:
 
 ```
-OnLine
+BaSiC
 ```
 
 Salida:
 
 ```
-OnLineniLnO
+BaSiCiSaB
 ```
 
 ### Ejemplo 3
@@ -61,13 +61,13 @@ OnLineniLnO
 Entrada:
 
 ```
-AbabaAab
+ZabaXaba
 ```
 
 Salida:
 
 ```
-AbabaAababA
+ZabaXabaZ
 ```
 
 ## Solución
@@ -101,11 +101,11 @@ adición más corta.
 
 ## Soluciones optimizadas
 
-`1354_strings_optimized.py`. Ambos Python ya usan listas nativas para longitudes de prefijo. La base lee texto y construye reverse(T) + `#` + T; la rápida lee bytes, calcula la tabla sólo de reverse(S1), empareja la cola propia y añade el sufijo invertido pendiente. Omitir el primer byte obliga extensión no vacía incluso en palíndromos. O(N) tiempo y espacio; conserva la construcción legible.
+versión optimizada en Python. Ambos Python ya usan listas nativas para longitudes de prefijo. La base lee texto y construye reverse(T) + `#` + T; la rápida lee bytes, calcula la tabla sólo de reverse(S1), empareja la cola propia y añade el sufijo invertido pendiente. Omitir el primer byte obliga extensión no vacía incluso en palíndromos. O(N) tiempo y espacio; conserva la construcción legible.
 
-Accepted exacto CPython 3.12 #11326670: 0.078 s / 892 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 1/69, memoria 1/69. Por debajo de 1024 KB, admisión estricta solo por tiempo.
+Accepted exacto CPython 3.12 : 0.078 s / 892 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 1/69, memoria 1/69. Por debajo de 1024 KB, admisión estricta solo por tiempo.
 
-- `1354_strings_optimized.py`: 0.078 s / 892 KB; base didáctica conservada `1354_strings.py` (Python 3.12 x64): 0.109 s / 1216 KB; cambio de tiempo -28.4%; cambio de memoria -26.6%.
+- versión optimizada en Python: 0.078 s / 892 KB; base didáctica conservada versión básica en Python (Python 3.12 x64): 0.109 s / 1216 KB; cambio de tiempo -28.4%; cambio de memoria -26.6%.
 
 La solución optimizada en C++ nunca construye la cadena
 reverse(T) + `#` + T de unas 2·|S1| letras. Calcula la función de
@@ -116,7 +116,7 @@ tabla usa `unsigned short`, dos bytes por entrada, porque una longitud
 emparejada no pasa de 9999 en una palabra de hasta 10 000 letras. En
 lugar de `iostream`, la palabra se lee con `scanf` en un arreglo fijo y
 se imprime con `fputs`, y las letras añadidas salen una a una con
-`putchar`: {1354_strings_optimized.cpp}.
+`putchar`: {versión optimizada en C++}.
 
 La solución optimizada en Go nunca construye la cadena
 reverse(T) + `#` + T de unas 2·|S1| letras. Calcula la función de
@@ -126,7 +126,7 @@ con T como texto: la longitud emparejada tras la última letra es L. La
 tabla usa `uint16`, dos bytes por entrada, porque una longitud
 emparejada no pasa de 9999 en una palabra de hasta 10 000 letras, y la
 respuesta se escribe con un `bufio.Writer` sin armarla como cadena:
-{1354_strings_optimized.go}.
+{versión optimizada en Go}.
 
 La solución optimizada en Java nunca construye la cadena reverse(T) +
 `#` + T de unas 2·|S1| letras. Calcula la función de prefijos solo de
@@ -135,7 +135,7 @@ ejecuta la fase de búsqueda de Knuth–Morris–Pratt con T como texto: la
 longitud emparejada tras la última letra es L. La tabla es un `char[]`,
 dos bytes por entrada, porque una longitud emparejada no pasa de 9999 en
 una palabra de hasta 10 000 letras, y la respuesta se escribe con un
-`BufferedWriter` sin armarla como cadena: {1354_strings_optimized.java}.
+`BufferedWriter` sin armarla como cadena: {versión optimizada en Java}.
 
 ### Mejora medida
 
@@ -143,14 +143,14 @@ Estas medidas emparejadas describen cambios observados, sin exigir una mejora un
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): sólo memoria estrictamente menor que 1024 KB excluye comparación de memoria; exactamente 1024 KB requiere ambas métricas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo. Python rápido cumple tiempo 1/69; Java 16/110 cumple el corte del 15% de 17. Sus bases didácticas incumplen. C++ base/rápido cumple tiempo 1/114. Go tiene tres rivales exactos; la tercera referencia da límites 0.8625 s / 9531.20 KB para la base: ambos cumplen y Go rápido bajo 1024 KB sólo necesita tiempo. Rust tiene un rival exacto: 0.031 s / 336 KB cumple el límite temporal 0.062 s. Sin primer puesto separado ni admisión por mejora.
 
-- `1354_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +67.68%; base: `1354_strings.cpp`.
+- versión optimizada en C++: reducción de tiempo +0.00%; reducción de
+  memoria +67.68%; base: versión básica en C++.
 
-- `1354_strings_optimized.go`: reducción de tiempo +0.00%; reducción de
-  memoria +37.66%; base: `1354_strings.go`.
+- versión optimizada en Go: reducción de tiempo +0.00%; reducción de
+  memoria +37.66%; base: versión básica en Go.
 
-- `1354_strings_optimized.java`: reducción de tiempo +26.90%; reducción
-  de memoria +30.42%; base: `1354_strings.java`.
+- versión optimizada en Java: reducción de tiempo +26.90%; reducción
+  de memoria +30.42%; base: versión básica en Java.
 
 
 
