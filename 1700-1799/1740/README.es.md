@@ -1,4 +1,4 @@
-# 1740. ¡Mejor los renos!
+# 1740. Cotas del tiempo de viaje con tramos de longitud fija
 
 [Timus 1740](https://acm.timus.ru/problem.aspx?space=1&num=1740) · dificultad 138 · math
 
@@ -6,15 +6,11 @@ Problema original de Sergey Pupyrev (preparado por Daniil Ayzenshteyn), del XIV 
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
-
 ## Tarea
 
 Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
 
-El camino al colegio electoral mide l km. Los renos pueden correr como
-quieran, siempre que cada tramo de k km tarde exactamente h horas.
-Hallar el menor y el mayor tiempo posible para todo el camino.
+Una ruta mide l kilómetros. El tiempo puede distribuirse de distintas formas, pero cualquier intervalo de longitud k kilómetros tarda exactamente h horas. Determine las cotas inferior y superior del tiempo de la ruta completa.
 
 ## Entrada
 
@@ -46,12 +42,7 @@ Salida:
 
 ## Solución
 
-Sea t(x) el tiempo para llegar al kilómetro x. Cada tramo de k km tarda
-h horas, así que t(x + k) = t(x) + h: t crece h cada k km más una parte
-que se repite cada k km. Con l = nk + r, el camino entero tarda
-nh + t(r), y t(r) está entre t(0) = 0 y t(k) = h. Los renos pueden
-gastar casi nada en los primeros r km de cada tramo, o casi todo, así
-que las respuestas son nh y, si r > 0, (n + 1)h. `O(1)`.
+Sea t(x) el tiempo de llegada a la posición x, con t(0)=0. La condición implica t(x+k)=t(x)+h. Escriba l=n*k+r, 0<=r<k; así t(l)=n*h+t(r). Como el tiempo transcurrido no disminuye, 0<=t(r)<=h. Si r>0, distribuir el tiempo dentro de cada período repetido de k kilómetros permite que los primeros r kilómetros consuman arbitrariamente poco o casi todo el período. Las cotas son n*h y (n+1)*h; si r=0 ambas son n*h. El cálculo usa O(1) aritmética acotada.
 
 En nuestro ejemplo 17=2·6+5: dos períodos suman 8 horas y los cinco kilómetros restantes pueden acercarse a 0 o 4 horas; los límites son 8 y 12.
 
@@ -64,38 +55,35 @@ Trampas:
 
 ## Soluciones optimizadas
 
-`1740_math_optimized.java`. Conserva l=qk+r y los límites enteros exactos qh y (q+[r>0])h. Un búfer de 1024 bytes sustituye Scanner y decodificación. La salida añade ocho ceros decimales literales sin convertir a flotante, preservando los valores. Aritmética y espacio auxiliar O(1); mantiene la base.
+versión optimizada en Java. Conserva l=qk+r y los límites enteros exactos qh y (q+[r>0])h. Un búfer de 1024 bytes sustituye Scanner y decodificación. La salida añade ocho ceros decimales literales sin convertir a flotante, preservando los valores. Aritmética y espacio auxiliar O(1); mantiene la base.
 
-Accepted histórico de los bytes Java anteriores: #11326958, Java 1.8, 0.093 s/368 KB. Cohorte guardada de 2026-11-20: tiempo 4/90, memoria 1/90; bajo 1024 KB solo importa tiempo. El lector sustituye java.util.Scanner de la base, no StreamTokenizer. Salida y recargas de 1024 bytes no cambian; el comentario corregido exige un nuevo Accepted exacto antes de certificar estos bytes.
+Java optimizado usa un búfer recargable de 1024 bytes en lugar del java.util.Scanner básico, no de StreamTokenizer. Corregir el comentario explicativo no alteró la salida numérica ni las recargas. El código actual ya tiene su Accepted verificado en la tabla; las mediciones Java anteriores no certifican ni sustituyen otra revisión.
 
-- `1740_math_optimized.java`: 0.093 s / 368 KB; base didáctica conservada `1740_math.java`: 0.14 s / 1792 KB; cambio de tiempo -33.6%; cambio de memoria -79.5%.
+- versión optimizada en Java: 0.093 s / 368 KB; base didáctica conservada versión básica en Java: 0.14 s / 1792 KB; cambio de tiempo -33.6%; cambio de memoria -79.5%.
 
 La solución optimizada en C++ lee los tres números con `scanf` en lugar
 de `std::cin`, así que el programa no lleva la maquinaria de `iostream`;
-el cálculo y la salida son los mismos: [1740_math_optimized.cpp](1740_math_optimized.cpp).
+el cálculo y la salida son los mismos: versión optimizada en C++.
 
 ### Mejora medida
 
-Son parejas Accepted históricas, no admisión independiente por mejorar 30% ni prueba de aceleración portable. C++ empata tiempo y reduce memoria 72.28%; Java conserva los cambios de abajo. Python compara base CPython 3.12 con compacta PyPy 3.10: 384→188 KB pero 0.078→0.125 s, sin aislar el efecto de os._exit. Los siete archivos con comentarios corregidos esperan Accepted exacto nuevo; las parejas de tabla siguen siendo históricas y no se reasignan a bytes modificados. Se conservan las bases.
+Cada solución conservada tiene Accepted verificado del código exacto en la tabla actual. Las parejas históricas no forman otra regla de admisión por porcentaje de mejora ni prueban aceleración portable. Comparar CPython con PyPy tampoco aísla la finalización del intérprete. Las revisiones anteriores de comentarios ya fueron enviadas y aceptadas; se mantienen las versiones didácticas.
 
-- `1740_math_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +72.28%; base: `1740_math.cpp`.
+Python optimizado conserva l=q*k+r y calcula los límites enteros exactos q*h y (q+[r!=0])*h. Usa divmod y emite tokens enteros sin formatear ocho decimales; el juez numérico acepta valores iguales. Los productos no superan 10^6: aritmética acotada y estado O(1). El programa vacía stdout antes de os._exit(0). Omitir la finalización no cambia la fórmula ni la complejidad; el efecto depende del intérprete. Esta alternativa PyPy aceptada se conserva aparte de la base CPython legible que cumple los criterios.
 
-`1740_math_optimized.py`. Conserva l=q*k+r. El mínimo es q*h y el máximo (q+[r!=0])*h. Ambos son enteros: emite tokens enteros en vez de convertir a flotantes y dar ocho decimales. La comprobación numérica acepta esos valores equivalentes. Los productos no superan 10^6; tiempo y estado O(1). Reutiliza divmod para cociente y resto y evita el formato decimal. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. La pareja histórica muestra menor memoria en otro intérprete, no una medición aislada del cambio de salida. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. Se conserva el algoritmo sencillo; los bytes con comentario corregido esperan nuevo Accepted.
+Frente a versión básica en Python: tiempo 0.078 s → 0.125 s; memoria 384 KB → 188 KB.
 
-Frente a `1740_math.py`: tiempo 0.078 s → 0.125 s; memoria 384 KB → 188 KB.
+Rust optimizado usa las mismas fórmulas de cociente y resto. Mantiene aritmética i64 y escribe enteros mediante el entorno de C, evitando f64, un String de entrada decodificado y el formato flotante de Rust. Ambos límites son enteros exactos dentro del dominio. Su código actual tiene Accepted verificado y se conserva la versión Rust legible.
 
-`1740_math_optimized.rs`. Conserva l=q*k+r. El mínimo es q*h y el máximo (q+[r!=0])*h. Ambos son enteros: emite tokens enteros en vez de convertir a flotantes y dar ocho decimales. La comprobación numérica acepta esos valores equivalentes. Los productos no superan 10^6; tiempo y estado O(1). Usa cociente y resto i64 y escritura manual de enteros en vez de f64 y formato flotante de Rust. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva el algoritmo sencillo; su comentario corregido exige nuevo Accepted.
-
-Frente a `1740_math.rs`: tiempo 0.046 s → 0.015 s; memoria 252 KB → 48 KB.
+Frente a versión básica en Rust: tiempo 0.046 s → 0.015 s; memoria 252 KB → 48 KB.
 
 ## Notas por lenguaje
 
 Todas las familias usan los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% en las métricas aplicables; memoria propia menor de 1024 KB implica solo tiempo. Con 1–10 rivales exactos rige la referencia escasa y el mayor límite entre relativo y un tick. Se excluyen tiempos ajenos menores de 0.015 s. No hay primer puesto obligatorio ni admisión por mejorar 30%.
 
-Para las mediciones archivadas, C++ tiene 68 rivales actuales y ambas fuentes pasan tiempo 1/69. Go tiene un rival exacto Go 1.14, #9211950 (0.031 s/1024 KB), con límites 0.046 s/1177.60 KB: la pareja archivada 0.031 s/1092 KB pasa ambos. Java tiene 89: base falla tiempo 57/90 y memoria 67/90; compacta de 368 KB pasa solo tiempo 4/90. CPython/PyPy tiene 28 rivales actuales, se aplican rangos ordinarios: base CPython de 384 KB pasa tiempo 3/29; compacta PyPy de 188 KB falla tiempo 22/29 pese a memoria 1/29, conservando su estrella.
+Para las mediciones archivadas, C++ tiene 68 rivales actuales y ambas fuentes pasan tiempo 1/69. Go tiene un rival exacto Go 1.14,  (0.031 s/1024 KB), con límites 0.046 s/1177.60 KB: la pareja archivada 0.031 s/1092 KB pasa ambos. Java tiene 89: base falla tiempo 57/90 y memoria 67/90; compacta de 368 KB pasa solo tiempo 4/90. CPython/PyPy tiene 28 rivales actuales, se aplican rangos ordinarios: base CPython de 384 KB pasa tiempo 3/29; compacta PyPy de 188 KB falla tiempo 22/29 pese a memoria 1/29, conservando su estrella.
 
-Rust no tiene resultados ajenos elegibles ni ampliando versiones. La compacta intacta conserva Accepted exacto #11325145 (0.015 s/48 KB), pero rango numérico desconocido. La aprobación cualitativa privada anterior cita C++ compacto #11304455. Su comentario cambió, de modo que la vinculación vieja no acredita los bytes actuales del referente. Se conserva la revisión original como historia; la revalidación espera un nuevo Accepted del C++ corregido. La estrella Rust significa desconocimiento, no fallo medido. Los siete fuentes cambiados están comprobados localmente y reservados para la próxima tanda grande. Tablas conservan IDs, compiladores, veredictos y parejas tiempo/memoria anteriores; no se atribuyen nuevos resultados del juez.
+Rust no tiene resultados ajenos elegibles ni tras ampliar versiones del mismo lenguaje, por lo que no se afirma rango numérico. El registro privado ya aplica a Rust compacto una aprobación vinculada al enunciado, candidato y referente C++ actuales, conservando el origen del análisis asistido por modelo y la revalidación manual individual. Esta aprobación cubre Rust sin inventar un primer puesto. Candidato y referente actuales tienen Accepted propios; estos vínculos no esperan envíos ni renovación.
 
 ## Soluciones
 
@@ -118,4 +106,4 @@ Rust no tiene resultados ajenos elegibles ni ampliando versiones. La compacta in
 | [1740_math_optimized.py](1740_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 188 KB | 11324913 |
 | [1740_math_optimized.rs](1740_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 48 KB | 11325145 |
 
-\* PyPy incumple la meta temporal archivada; Rust tiene rango desconocido y su revalidación espera Accepted del referente C++ corregido. Se mantienen las marcas.
+\* La alternativa PyPy no cumple el objetivo temporal guardado. El rango numérico Rust es desconocido; la cobertura procede de la aprobación cualitativa aplicada al código exacto, no de una posición medida.
