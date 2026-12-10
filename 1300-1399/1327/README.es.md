@@ -75,8 +75,6 @@ Detalles a tener en cuenta:
 
 La solución optimizada en Java analiza los dos números byte a byte desde `System.in` en lugar de `Scanner`. La fórmula de conteos prefijos no cambia.
 
-La alternativa Python conserva la fórmula de prefijos de días impares, (B+1)//2-A//2. Convierte dos tokens de bytes de la entrada completa, vacía stdout y llama a `os._exit(0)`. La aritmética de extremos acotados es O(1); leer y dividir I bytes requiere O(I) tiempo y espacio. Omitir la finalización del intérprete no cambia el algoritmo ni garantiza ventajas portables. Se conserva la base legible.
-
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
 versión optimizada en Go. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
@@ -100,9 +98,9 @@ Rust uno, con límite efectivo de 0.031 s. Go sencillo, 1060 KB,
 también cumple su límite de 1108.60 KB; Go optimizado y Rust sólo
 comparan tiempo.
 
-La alternativa Python separada usa PyPy y conserva Accepted, pero no alcanza el objetivo temporal y mantiene el asterisco. La base CPython ya proporciona cobertura válida; Java optimizado también cumple. Estas observaciones entre intérpretes distintos no prueban una ventaja portable de omitir la finalización del intérprete.
-
 Go optimizado usa el tamaño con nombre integerScratchBytes=24 para ambos búferes decimales temporales. Compartir la constante documenta su cota común de almacenamiento; ese nombre no es un requisito del linter estructural.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -121,7 +119,4 @@ Go optimizado usa el tamaño con nombre integerScratchBytes=24 para ambos búfer
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1327_math_optimized.java](1327_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 304 KB | 11303741 |
-| [1327_math_optimized.py](1327_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 208 KB | 11324836 |
 | [1327_parsing_optimized.go](1327_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.031 s | 784 KB | 11330988 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

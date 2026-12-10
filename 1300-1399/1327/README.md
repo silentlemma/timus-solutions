@@ -74,8 +74,6 @@ Pitfalls:
 
 The optimized Java solution parses the two numbers byte by byte from `System.in` instead of using `Scanner`. The prefix-count formula is unchanged.
 
-The Python alternative keeps the odd-day prefix formula, (B+1)//2-A//2. It converts two byte tokens from the complete input, flushes stdout and calls `os._exit(0)`. Arithmetic on the bounded endpoints is O(1); reading and splitting I input bytes takes O(I) time and storage. Skipping normal interpreter finalization does not change the algorithm and gives no portable speed or memory guarantee. The readable basic version remains.
-
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
 optimized Go implementation. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
@@ -97,9 +95,9 @@ has two rivals and Rust one, and their effective time limit is
 0.031 s. Go's simple 1060 KB version also passes its 1108.60 KB
 limit; optimized Go and Rust use time only.
 
-The separate Python alternative runs on PyPy and remains Accepted, but misses the current time target and retains its asterisk. The simple CPython implementation already provides qualifying coverage; optimized Java also qualifies. These interpreter-specific observations do not establish a portable benefit from skipping interpreter finalization.
-
 Optimized Go uses the named size integerScratchBytes=24 for both decimal scratch buffers. Sharing this constant documents the common storage bound; this naming choice is not a requirement of the structural linter.
+
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -118,7 +116,4 @@ Optimized Go uses the named size integerScratchBytes=24 for both decimal scratch
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1327_math_optimized.java](1327_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.078 s | 304 KB | 11303741 |
-| [1327_math_optimized.py](1327_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 208 KB | 11324836 |
 | [1327_parsing_optimized.go](1327_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.031 s | 784 KB | 11330988 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
