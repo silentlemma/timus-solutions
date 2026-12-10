@@ -60,7 +60,7 @@
 就可以选一场在 `e` 结束的报告，而它正是可选报告中结束最早的。`O(N + T)`，
 `T = 30000`。
 
-最晚开始数组空间 O(T)。基础 C++/Go/Java 逐个读报告并使用固定缓冲，空间 O(T + B)，B 为有界缓冲大小。基础 Python 另保留 O(I) 输入/词元和 O(N) 切片引用；基础 Rust 保留 O(I) 输入 String 及 O(N) 已解析数值，总空间 O(T + I + N)。优化 Go 也保留全部输入字节，空间 O(T + I)。缓冲优化 C++/Rust 与分块 Python 数组空间 O(T + B + L)，L 为最长词元长度。16 位开始时间只降低常数，不改变 O(T) 表规模。以上计入输入存储；所有算法的时间桶工作仍为 O(N + T)。
+最晚开始数组空间 O(T)。基础 C++/Go/Java 逐个读报告并使用固定缓冲，空间 O(T + B)，B 为有界缓冲大小。基础 Python 另保留 O(I) 输入/词元和 O(N) 切片引用；基础 Rust 保留 O(I) 输入 String 及 O(N) 已解析数值，总空间 O(T + I + N)。优化 Go 也保留全部输入字节，空间 O(T + I)。缓冲优化 C++/Rust 空间 O(T + B + L)，L 为最长词元长度。16 位开始时间只降低常数，不改变 O(T) 表规模。以上计入输入存储；所有算法的时间桶工作仍为 O(N + T)。 新的Python读取器占O(T+B+H)，H是最长物理输入行，而非仅最长数字词元。
 
 注意事项：
 
@@ -73,7 +73,7 @@
 
 C++、Rust 替代版从有界输入缓冲直接解析数值，用16位整数保存最晚开始时刻，因为时间至多30000。仍按结束时间桶执行贪心，紧凑项改变存储常数而非算法。
 
-Python 替代版惰性解析16 KB输入块，以16位数值数组代替列表保存最晚开始时刻。跨块保留未完成数值 token，不保留完整输入。
+Python替代版读取8 KB块，分割前补齐当前物理行，因此每批包含完整报告对。map与zip直接解析成对数字，避免逐词元生成器yield。零初始化bytearray上的memoryview提供无符号16位最晚开始单元，无需导入array。设H为最长输入行、B为固定块大小，活跃空间O(T+B+H)，不保留全文。最早结束贪心及严格start > last-end比较不变。
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
@@ -104,6 +104,6 @@ Go 优化版. 保留原有算法和边界处理，用数字及词元转换和可
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1203_greedy_optimized.cpp](1203_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N + T) | AC | 0.001 s | 164 KB | 11303579 |
-| [1203_greedy_optimized.py](1203_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + T) | AC | 0.14 s | 980 KB | 11303723 |
-| [1203_greedy_optimized.rs](1203_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + T) | AC | 0.031 s | 276 KB | 11303580 |
+| [1203_greedy_optimized.py](1203_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + T) | AC | 0.109 s | 568 KB | 11339596 |
+| [1203_greedy_optimized.rs](1203_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + T) | AC | 0.015 s | 276 KB | 11339559 |
 | [1203_greedy_optimized.go](1203_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N + T) | AC | 0.015 s | 6228 KB | 11330991 |

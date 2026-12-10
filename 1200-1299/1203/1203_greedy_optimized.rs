@@ -1,53 +1,62 @@
-use std::io::{self, BufRead};
+use std::io::{self, Read};
 
-// the numbers are parsed by hand straight from the input buffer, without
-// reading the whole input into a String
-fn next_int(input: &mut impl BufRead) -> i64 {
-    let mut value = 0;
-    let mut sign = 1;
-    let mut started = false;
-    loop {
-        let buffer = input.fill_buf().unwrap();
-        if buffer.is_empty() {
-            return value * sign;
-        }
-        let mut consumed = 0;
-        let mut finished = false;
-        for &c in buffer {
-            consumed += 1;
-            if c == b'-' {
-                sign = -1;
-                started = true;
-            } else if c.is_ascii_digit() {
-                value = value * 10 + i64::from(c - b'0');
-                started = true;
-            } else if started {
-                finished = true;
-                break;
+const TIME: usize = 30000;
+const BUFFER_SIZE: usize = 16384;
+
+struct Input<R> {
+    reader: R,
+    bytes: [u8; BUFFER_SIZE],
+    position: usize,
+    length: usize,
+}
+
+impl<R: Read> Input<R> {
+    #[inline]
+    fn byte(&mut self) -> u8 {
+        if self.position == self.length {
+            self.length = self.reader.read(&mut self.bytes).unwrap();
+            self.position = 0;
+            if self.length == 0 {
+                return 0;
             }
         }
-        input.consume(consumed);
-        if finished {
-            return value * sign;
+        let value = self.bytes[self.position];
+        self.position += 1;
+        value
+    }
+
+    #[inline]
+    fn number(&mut self) -> usize {
+        let mut byte = self.byte();
+        while byte != 0 && byte <= b' ' {
+            byte = self.byte();
         }
+        let mut value = 0;
+        while byte.is_ascii_digit() {
+            value = value * 10 + usize::from(byte - b'0');
+            byte = self.byte();
+        }
+        value
     }
 }
 
-const TIME: usize = 30000;
-
 fn main() {
     let stdin = io::stdin();
-    let mut input = stdin.lock();
-    let n = next_int(&mut input);
-    // the latest start among the talks that end at each minute; times are at
-    // most 30 000, so a u16 holds them
-    let mut latest = vec![0u16; TIME + 1];
+    // Parse directly from a bounded block, without retaining all input text or tokens.
+    let mut input = Input {
+        reader: stdin.lock(),
+        bytes: [0; BUFFER_SIZE],
+        position: 0,
+        length: 0,
+    };
+    let n = input.number();
+    // Times <=30000 fit u16; latest end buckets preserve the earliest-finish greedy.
+    let mut latest = vec![0_u16; TIME + 1];
     for _ in 0..n {
-        let start = next_int(&mut input) as u16;
-        let end = next_int(&mut input) as usize;
+        let start = input.number() as u16;
+        let end = input.number();
         latest[end] = latest[end].max(start);
     }
-    // take the talk that ends first among those starting after the last one
     let (mut count, mut last) = (0, 0);
     for (end, &start) in latest.iter().enumerate() {
         if usize::from(start) > last {

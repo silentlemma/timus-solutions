@@ -64,7 +64,7 @@ when the latest start at `e` is after the last chosen end, a talk ending
 at `e` can be taken, and it is the earliest ending one available.
 `O(N + T)` for `T = 30000`.
 
-The latest-start array uses O(T) storage. C++/Go/Java bases read talks incrementally with fixed input buffering, so their space is O(T + B), where B is the bounded buffer size. Simple Python additionally retains O(I) input/tokens and O(N) slice references; simple Rust retains the O(I) input String and O(N) parsed values: total O(T + I + N). Optimized Go also retains the whole input bytes, using O(T + I). Buffered optimized C++/Rust and the chunked Python array need O(T + B + L) space, L the longest token length. Their 16-bit latest-start entries reduce constants without changing the O(T) table size. These bounds include input storage; all algorithms still do O(N + T) bucket work.
+The latest-start array uses O(T) storage. C++/Go/Java bases read talks incrementally with fixed input buffering, so their space is O(T + B), where B is the bounded buffer size. Simple Python additionally retains O(I) input/tokens and O(N) slice references; simple Rust retains the O(I) input String and O(N) parsed values: total O(T + I + N). Optimized Go also retains the whole input bytes, using O(T + I). Buffered optimized C++/Rust need O(T + B + L) space, L the longest token length. Their 16-bit latest-start entries reduce constants without changing the O(T) table size. These bounds include input storage; all algorithms still do O(N + T) bucket work. The new Python reader uses O(T+B+H), with H the longest physical input line, rather than a bound on the longest numeric token.
 
 Pitfalls:
 
@@ -78,7 +78,7 @@ The manifest runner checks stored expected answers and uses the declared basic C
 
 The C++ and Rust alternatives parse numbers directly from bounded input buffers and store latest starts as 16-bit integers, since all times are at most 30000. They retain the same earliest-finish bucket greedy; compact entries change storage constants rather than the algorithm.
 
-The Python alternative lazily parses 16 KB input blocks and stores latest starts in an array of 16-bit numbers instead of a list. A partial numeric token is retained across blocks, while the full input is not kept.
+The Python alternative reads 8 KB blocks and finishes the current physical line before splitting, so every batch contains whole talk pairs. map and zip parse pairs directly without per-token generator yields. A memoryview over a zeroed bytearray provides unsigned 16-bit latest-start cells without importing array. For longest input line H and fixed block size B, total live storage is O(T+B+H); the full input is not retained. The earliest-finish greedy and strict start > last-end comparison are unchanged.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
@@ -109,6 +109,6 @@ The source revisions discussed above have now received their own Accepted result
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1203_greedy_optimized.cpp](1203_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N + T) | AC | 0.001 s | 164 KB | 11303579 |
-| [1203_greedy_optimized.py](1203_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + T) | AC | 0.14 s | 980 KB | 11303723 |
-| [1203_greedy_optimized.rs](1203_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + T) | AC | 0.031 s | 276 KB | 11303580 |
+| [1203_greedy_optimized.py](1203_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + T) | AC | 0.109 s | 568 KB | 11339596 |
+| [1203_greedy_optimized.rs](1203_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + T) | AC | 0.015 s | 276 KB | 11339559 |
 | [1203_greedy_optimized.go](1203_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N + T) | AC | 0.015 s | 6228 KB | 11330991 |

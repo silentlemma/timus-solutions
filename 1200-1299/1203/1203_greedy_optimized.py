@@ -1,35 +1,27 @@
 import sys
-from array import array
 
 TIME = 30000
-INPUT_BUFFER_SIZE = 16384
-
-
-# the input is read in 16 KB blocks and parsed lazily, and the latest
-# starts are an array of 16-bit numbers: times are at most 30000
-def numbers():
-    pending = b""
-    while True:
-        block = sys.stdin.buffer.read(INPUT_BUFFER_SIZE)
-        if not block:
-            if pending:
-                yield int(pending)
-            return
-        tokens = (pending + block).split()
-        pending = tokens.pop() if block[-1] > ord(" ") else b""
-        yield from map(int, tokens)
+INPUT_BATCH_BYTES = 8192
+START_BYTES = 2
 
 
 def main():
-    values = numbers()
-    next(values)
-    # the latest start among the talks that end at each minute
-    latest = array("H", [0]) * (TIME + 1)
-    for start, end in zip(values, values):
-        if start > latest[end]:
-            latest[end] = start
-    # take the talk that ends first among those starting after the last one
+    source = sys.stdin.buffer
+    int(source.readline())
+    # Bounded times fit unsigned 16-bit cells, without importing an array module.
+    latest = memoryview(bytearray(START_BYTES * (TIME + 1))).cast("H")
+    while True:
+        block = source.read(INPUT_BATCH_BYTES)
+        if not block:
+            break
+        # Complete the current input line, so every batch contains whole talk pairs.
+        # map and zip parse pairs directly, without yielding each numeric token.
+        values = iter(map(int, (block + source.readline()).split()))
+        for start, end in zip(values, values):
+            if start > latest[end]:
+                latest[end] = start
     count, last = 0, 0
+    # The latest start dominates other talks with this finish; compatibility is strict.
     for end, start in enumerate(latest):
         if start > last:
             count += 1

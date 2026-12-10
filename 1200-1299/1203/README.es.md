@@ -66,7 +66,7 @@ posterior al último final elegido, se puede tomar una charla que termina
 en `e`, y es la que antes termina de las disponibles. `O(N + T)` con
 `T = 30000`.
 
-El arreglo de inicios ocupa O(T). Las bases C++/Go/Java leen charlas en flujo con búfer fijo: espacio O(T + B), B tamaño acotado del búfer. Python sencillo conserva además O(I) de entrada/tokens y O(N) referencias de cortes; Rust sencillo guarda el String O(I) y valores analizados O(N): total O(T + I + N). Go optimizado también retiene todos los bytes de entrada: O(T + I). C++/Rust optimizados con búfer y Python por bloques con arreglo usan O(T + B + L), L longitud del token mayor. Los inicios de 16 bits reducen constantes, no el tamaño O(T) de la tabla. Se cuenta el almacenamiento de entrada; el trabajo de cubetas sigue siendo O(N + T) en todos.
+El arreglo de inicios ocupa O(T). Las bases C++/Go/Java leen charlas en flujo con búfer fijo: espacio O(T + B), B tamaño acotado del búfer. Python sencillo conserva además O(I) de entrada/tokens y O(N) referencias de cortes; Rust sencillo guarda el String O(I) y valores analizados O(N): total O(T + I + N). Go optimizado también retiene todos los bytes de entrada: O(T + I). C++/Rust optimizados con búfer usan O(T + B + L), L longitud del token mayor. Los inicios de 16 bits reducen constantes, no el tamaño O(T) de la tabla. Se cuenta el almacenamiento de entrada; el trabajo de cubetas sigue siendo O(N + T) en todos. El nuevo lector Python usa O(T+B+H), con H la línea física más larga, no solo el token numérico más largo.
 
 Detalles a tener en cuenta:
 
@@ -83,7 +83,7 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 
 Las alternativas C++ y Rust analizan números desde búferes acotados y guardan inicios máximos en enteros de16 bits, pues los tiempos no superan30000. Conservan el barrido voraz por finales; las celdas compactas cambian constantes de espacio, no el algoritmo.
 
-La alternativa Python analiza bloques de16 KB de forma diferida y guarda inicios máximos en un array de números de16 bits en lugar de una lista. Retiene el token numérico incompleto entre bloques, sin conservar toda la entrada.
+La alternativa Python lee bloques de 8 KB y termina la línea física actual antes de dividir, por lo que cada lote contiene pares completos. map y zip convierten pares sin yields por token. Una memoryview sobre bytearray inicializado a cero ofrece celdas de 16 bits sin signo, sin importar array. Con H la línea más larga y B fijo, el espacio vivo es O(T+B+H); no se conserva toda la entrada. Se mantienen el greedy por finales y la comparación estricta start > last-end.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
@@ -112,6 +112,6 @@ Ningún lenguaje necesita nada especial.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1203_greedy_optimized.cpp](1203_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N + T) | AC | 0.001 s | 164 KB | 11303579 |
-| [1203_greedy_optimized.py](1203_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + T) | AC | 0.14 s | 980 KB | 11303723 |
-| [1203_greedy_optimized.rs](1203_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + T) | AC | 0.031 s | 276 KB | 11303580 |
+| [1203_greedy_optimized.py](1203_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + T) | AC | 0.109 s | 568 KB | 11339596 |
+| [1203_greedy_optimized.rs](1203_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + T) | AC | 0.015 s | 276 KB | 11339559 |
 | [1203_greedy_optimized.go](1203_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N + T) | AC | 0.015 s | 6228 KB | 11330991 |
