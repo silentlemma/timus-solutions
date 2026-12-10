@@ -63,8 +63,6 @@ The manifest contains thirteen stored cases checked against saved expected answe
 
 ## Optimized solutions
 
-optimized Python implementation. Factor the odd part of S and enumerate its divisors rather than scanning every possible progression length. Each odd divisor gives the two candidate lengths d and 2S/d; require length(length+1)≤2S for a positive starting value, then maximize length. Use trial division with 2 removed, a short recursive divisor generator, and exact integer arithmetic. Disable optional PyPy JIT for the short factor scan and flush before direct exit. Conservative O(√S+τ(S)) arithmetic work and O(log S) factor/recursion state; preserve the simpler length scan.
-
 The Java alternative parses the value byte by byte from System.in instead of Scanner and updates the residual numerator for the next shorter length in O(1), retaining the descending-length search.
 
 optimized Rust implementation. Find the largest length satisfying N(N+1)/2<=S by integer binary search; then test lengths downwards until S-N(N-1)/2 is divisible by N. This removes floating-point square root without changing the descending search. Under S<=10^9 all binary-search products fit i64. Time O(log S+√S)=O(√S), auxiliary space O(1). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
@@ -76,18 +74,13 @@ comparisons discard rival times below 0.015 s before cohort selection,
 while our own smaller times are floored only for comparison. Paired
 Accepted measurements remain raw. Use the shared current policy.
 
-The current source-bound cache has eligible Rust rivals and confirms
-ordinary time rank at 56 KB, excluding memory. This is a numerical
-pass, not an admission by measured improvement. Simple C++/Python/Rust
-and optimized Java also pass ordinary time rank; Go passes both
-small-cohort metrics. The PyPy number-theory alternative still fails
-time and retains its star; the simple CPython source covers Python.
-
 Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
 ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
 reference when applicable, with time only below 1 MiB. A 30% gain and a
 separate first-place language target are not admission criteria. Keep
 meaningful teaching versions without optimization-target stars.
+
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -107,6 +100,3 @@ meaningful teaching versions without optimization-target stars.
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1120_math_optimized.java](1120_math_optimized.java) | Java 1.8 | math | O(√S) | AC | 0.093 s | 368 KB | 11303709 |
 | [1120_math_optimized.rs](1120_math_optimized.rs) | Rust 1.75 x64 | math | O(√S) | AC | 0.031 s | 56 KB | 11324861 |
-| [1120_number_theory.py](1120_number_theory.py) \* | PyPy 3.10 x64 | number_theory | O(√S+τ(S)) arithmetic work; O(log S) state | AC | 0.14 s | 320 KB | 11338196 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

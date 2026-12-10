@@ -64,8 +64,6 @@ El manifiesto contiene trece casos guardados con sus respuestas. Enumerar inicio
 
 ## Soluciones optimizadas
 
-versión optimizada en Python. Factoriza parte impar de S y enumera divisores en vez de toda longitud. Cada divisor impar da d y2S/d; exige length(length+1)≤2S para inicio positivo y maximiza. División por impares, generador recursivo e enteros exactos. Desactiva JIT PyPy opcional y vacía antes de salir. Cota O(√S+τ(S)) trabajo aritmético y O(log S) estado; conserva barrido sencillo.
-
 La alternativa Java lee bytes de System.in en vez de Scanner y actualiza en O(1) el numerador residual para la siguiente longitud menor, conservando búsqueda descendente.
 
 versión optimizada en Rust. Busca por bisección entera la mayor longitud con N(N+1)/2<=S y prueba longitudes descendentes hasta que S-N(N-1)/2 sea divisible por N. Elimina la raíz flotante y conserva la búsqueda descendente. Para S<=10^9 todos los productos de la bisección caben en i64. Tiempo O(log S+√S)=O(√S), espacio auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
@@ -77,18 +75,13 @@ Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
 nuestros tiempos menores solo se elevan para comparar. Se conservan
 pares Accepted originales y se usa la política común actual.
 
-La caché del fuente exacto tiene rivales Rust elegibles y confirma
-puesto temporal ordinario con 56 KB, excluyendo memoria. Es admisión
-numérica, no excepción de mejora. C++/Python/Rust simples y Java
-optimizado también cumplen tiempo ordinario; Go cumple ambas métricas
-pequeñas. La alternativa PyPy de teoría de números falla tiempo y
-conserva asterisco; CPython simple cubre Python.
-
 La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
 puestos top diez/top 15% o referencia pequeña del compilador exacto
 cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
 aparte de primer puesto no da admisión. Se conservan bases significativas
 sin asteriscos de objetivos de optimización.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -108,6 +101,3 @@ sin asteriscos de objetivos de optimización.
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1120_math_optimized.java](1120_math_optimized.java) | Java 1.8 | math | O(√S) | AC | 0.093 s | 368 KB | 11303709 |
 | [1120_math_optimized.rs](1120_math_optimized.rs) | Rust 1.75 x64 | math | O(√S) | AC | 0.031 s | 56 KB | 11324861 |
-| [1120_number_theory.py](1120_number_theory.py) \* | PyPy 3.10 x64 | number_theory | O(√S+τ(S)) arithmetic work; O(log S) state | AC | 0.14 s | 320 KB | 11338196 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
