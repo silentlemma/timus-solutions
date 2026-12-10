@@ -62,7 +62,7 @@ Detalles a tener en cuenta:
 - con K = 1 los soldados salen en orden (prueba 03, gen5);
 - con K = N empieza el último soldado (prueba 04, gen4).
 
-Todos mantienen O(N) contadores Fenwick, sin eliminación cuadrática de listas. Sea L la salida decimal completa, O(N log N) caracteres, e I la entrada. C++, Java y Rust sencillos retienen un constructor de L caracteres; Python sencillo guarda N índices retirados y crea la salida final L. Usan O(N + L) almacenamiento más O(I) entrada donde se retenga. Go sencillo ya usa bufio.Writer acotado, sin guardar todo el orden. Los nativos optimizados emiten con búferes fijos (C++ también reserva el árbol máximo); Python optimizado retiene hasta B = 1024 cadenas, O(B log N) caracteres, junto al árbol O(N). Rust y Python retienen O(I) entrada; los otros búferes son acotados. El S indefinido de la tabla Python se sustituye por B.
+Todos mantienen O(N) contadores Fenwick, sin eliminación cuadrática de listas. Sea L la salida decimal completa, O(N log N) caracteres, e I la entrada. C++, Java y Rust sencillos retienen un constructor de L caracteres; Python sencillo guarda N índices retirados y crea la salida final L. Usan O(N + L) almacenamiento más O(I) entrada donde se retenga. Go sencillo ya usa bufio.Writer acotado, sin guardar todo el orden. Los nativos alternativos emiten con búferes fijos (C++ también reserva el árbol máximo); Python alternativo retiene hasta B = 1024 cadenas, O(B log N) caracteres, junto al árbol O(N). Rust y Python retienen O(I) entrada; los otros búferes son acotados. El S indefinido de la tabla Python se sustituye por B.
 
 ## Soluciones optimizadas
 
@@ -72,14 +72,14 @@ La fila Python optimizada actual usa PyPy y cumple los criterios compartidos de 
 
 - versión optimizada en Python: 0.218 s / 6620 KB; base didáctica conservada versión básica en Python (Python 3.12 x64): 0.64 s / 12028 KB.
 
-La solución optimizada en C++ llena el árbol directamente, cada nodo con
+La solución alternativa en C++ llena el árbol directamente, cada nodo con
 la longitud de su intervalo, ya que al principio marchan todos los
 soldados, y retira al soldado durante la propia búsqueda: los nodos
 donde el descenso no avanza son justo aquellos cuyo intervalo contiene
 al soldado encontrado, así que los decrementa por el camino en lugar de
 hacer una segunda pasada. Guarda el árbol en un arreglo estático e
 imprime cada número enseguida con `printf` en lugar de reunir la salida
-en una cadena: {versión optimizada en C++}.
+en una cadena: {versión alternativa en C++}.
 
 La solución optimizada en Go llena el árbol directamente, cada nodo con
 la longitud de su intervalo, ya que al principio marchan todos los
@@ -115,7 +115,7 @@ hacer una segunda pasada. Los contadores son `u32` en lugar de `usize`;
 
 Son comparaciones históricas de mediciones emparejadas, no otra regla de admisión. Se conservan las bases. Una reducción negativa indica mayor coste; un solo tick no demuestra aceleración computacional. La admisión actual sigue los criterios comunes siguientes.
 
-- versión optimizada en C++: reducción de tiempo -48.39%; reducción
+- versión alternativa en C++: reducción de tiempo -48.39%; reducción
   de memoria +75.84%; base: versión básica en C++.
 
 - versión optimizada en Go: reducción de tiempo +25.81%; reducción de
@@ -133,6 +133,8 @@ La recurrencia de rango es común; todos los optimizados fusionan retirada y sel
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
 ## Soluciones
 
 ### Sencillas
@@ -144,12 +146,12 @@ Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% sup
 | [1521_fenwick.java](1521_fenwick.java) | Java 1.8 | fenwick | O(N log N) | AC | 0.171 s | 5016 KB | 11287374 |
 | [1521_fenwick.py](1521_fenwick.py) | Python 3.12 x64 | fenwick | O(N log N) | AC | 0.640 s | 12028 KB | 11287373 |
 | [1521_fenwick.rs](1521_fenwick.rs) | Rust 1.75 x64 | fenwick | O(N log N) | AC | 0.031 s | 2512 KB | 11287375 |
+| [1521_fenwick_optimized.cpp](1521_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(N log N) | AC | 0.046 s | 516 KB | 11304369 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1521_fenwick_optimized.cpp](1521_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(N log N) | AC | 0.046 s | 516 KB | 11304369 |
 | [1521_fenwick_optimized.go](1521_fenwick_optimized.go) | Go 1.14 x64 | fenwick | O(N log N) | AC | 0.046 s | 1320 KB | 11304370 |
 | [1521_fenwick_optimized.java](1521_fenwick_optimized.java) | Java 1.8 | fenwick | O(N log N) | AC | 0.125 s | 860 KB | 11304371 |
 | [1521_fenwick_optimized.py](1521_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(N log N) time; O(N) counts + O(B log N) output; B=1024 | AC | 0.218 s | 6620 KB | 11326706 |

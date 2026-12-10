@@ -60,7 +60,7 @@ Pitfalls:
 - K = 1 sends the soldiers out in order (test 03, gen5);
 - K = N starts from the last soldier (test 04, gen4).
 
-All versions keep a Fenwick tree with O(N) counts; no quadratic elimination list is used. Let L be the complete decimal output length, O(N log N) characters, and I the input length. Simple C++, Java and Rust retain an L-character output builder; simple Python keeps N removed indices and creates the L-character final output. These use O(N + L) auxiliary storage, plus any retained O(I) input. Simple Go already writes through a bounded bufio.Writer, so it does not keep the full order. Optimized native output is streamed through fixed buffers (C++ also reserves a fixed maximum-size tree); optimized Python retains at most B = 1024 strings, or O(B log N) characters, beside its O(N) tree. Rust and Python retain O(I) input; other input buffers are bounded. The unused S in the previous Python table bound is replaced by the defined batch size B.
+All versions keep a Fenwick tree with O(N) counts; no quadratic elimination list is used. Let L be the complete decimal output length, O(N log N) characters, and I the input length. Simple C++, Java and Rust retain an L-character output builder; simple Python keeps N removed indices and creates the L-character final output. These use O(N + L) auxiliary storage, plus any retained O(I) input. Simple Go already writes through a bounded bufio.Writer, so it does not keep the full order. Alternative native output is streamed through fixed buffers (C++ also reserves a fixed maximum-size tree); alternative Python retains at most B = 1024 strings, or O(B log N) characters, beside its O(N) tree. Rust and Python retain O(I) input; other input buffers are bounded. The unused S in the previous Python table bound is replaced by the defined batch size B.
 
 ## Optimized solutions
 
@@ -70,14 +70,14 @@ The current optimized Python row uses PyPy and satisfies the shared family crite
 
 - optimized Python implementation: 0.218 s / 6620 KB; retained teaching base basic Python implementation (Python 3.12 x64): 0.64 s / 12028 KB.
 
-The optimized C++ solution fills the tree directly, each node with the
+The alternative C++ solution fills the tree directly, each node with the
 length of its range, since every soldier marches at the start, and
 removes the soldier during the search itself: the nodes where the
 descent does not step forward are exactly the nodes whose range holds
 the soldier found, so it decrements them on the way down instead of
 making a second pass. It keeps the tree in a static array and prints
 each number with `printf` as soon as it is found instead of collecting
-the output in a string: {optimized C++ implementation}.
+the output in a string: {alternative C++ implementation}.
 
 The optimized Go solution fills the tree directly, each node with the
 length of its range, since every soldier marches at the start, and
@@ -113,7 +113,7 @@ are at most N ≤ 100000, instead of `usize`, and the numbers go through a
 
 These are historical paired-run comparisons, not a separate admission rule. The base sources are retained. A negative reduction means increased cost; one timer tick alone does not establish a computational speedup. Current admission uses the shared rating criteria below.
 
-- optimized C++ implementation: time reduction -48.39%; memory reduction
+- alternative C++ implementation: time reduction -48.39%; memory reduction
   +75.84%; base: basic C++ implementation.
 
 - optimized Go implementation: time reduction +25.81%; memory reduction
@@ -131,6 +131,8 @@ The rank recurrence is common to every language; all optimized versions fuse rem
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
 ## Solutions
 
 ### Simple
@@ -142,12 +144,12 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% f
 | [1521_fenwick.java](1521_fenwick.java) | Java 1.8 | fenwick | O(N log N) | AC | 0.171 s | 5016 KB | 11287374 |
 | [1521_fenwick.py](1521_fenwick.py) | Python 3.12 x64 | fenwick | O(N log N) | AC | 0.640 s | 12028 KB | 11287373 |
 | [1521_fenwick.rs](1521_fenwick.rs) | Rust 1.75 x64 | fenwick | O(N log N) | AC | 0.031 s | 2512 KB | 11287375 |
+| [1521_fenwick_optimized.cpp](1521_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(N log N) | AC | 0.046 s | 516 KB | 11304369 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1521_fenwick_optimized.cpp](1521_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(N log N) | AC | 0.046 s | 516 KB | 11304369 |
 | [1521_fenwick_optimized.go](1521_fenwick_optimized.go) | Go 1.14 x64 | fenwick | O(N log N) | AC | 0.046 s | 1320 KB | 11304370 |
 | [1521_fenwick_optimized.java](1521_fenwick_optimized.java) | Java 1.8 | fenwick | O(N log N) | AC | 0.125 s | 860 KB | 11304371 |
 | [1521_fenwick_optimized.py](1521_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(N log N) time; O(N) counts + O(B log N) output; B=1024 | AC | 0.218 s | 6620 KB | 11326706 |
