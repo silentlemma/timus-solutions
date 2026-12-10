@@ -110,13 +110,13 @@ a second array, and prints the digits through an 8 KB byte buffer
 instead of collecting the output in a `StringBuilder`:
 optimized Java implementation.
 
-The optimized Python solution reads the input line by line and keeps the
+The alternative Python solution reads the input line by line and keeps the
 ends of the threads and the cuts in arrays of 32-bit unsigned integers,
 which hold them since they are at most 100000, instead of keeping every
 token of the input as a byte string; it joins by size, with a root
 holding minus the size of its set, so that the trees stay shallow, and
 writes each answer over the cut it belongs to once that cut is processed
-instead of building a second list: optimized Python implementation.
+instead of building a second list: alternative Python implementation.
 
 The optimized Rust solution parses the numbers straight from the input
 bytes instead of collecting them all into a vector first, keeps the
@@ -143,7 +143,7 @@ asterisk concerns the rating target only.
 - optimized Java implementation: time reduction +10.71%; memory reduction
   +67.75%; base: basic Java implementation.
 
-- optimized Python implementation: time reduction -4.57%; memory reduction
+- alternative Python implementation: time reduction -4.57%; memory reduction
   +70.52%; base: basic Python implementation.
 
 - optimized Rust implementation: time reduction +32.61%; memory reduction
@@ -151,11 +151,13 @@ asterisk concerns the rating target only.
 
 ## Language notes
 
-All teaching versions use path compression without union by size: the stated O((N+M) log N) is a conservative amortized bound, including initialization and Q≤M removals. Optimized Go retains that same unbalanced DSU and a separate answer slice; its improvement is buffered decimal I/O. Optimized C++, Java, Python and Rust combine path compression with union by size and therefore take O((N+M) α(N)) amortized DSU work, where α is inverse Ackermann; their four complexity cells use that tighter bound.
+All teaching versions use path compression without union by size: the stated O((N+M) log N) is a conservative amortized bound, including initialization and Q≤M removals. Alternative Go retains that same unbalanced DSU and a separate answer slice; its improvement is buffered decimal I/O. Alternative C++, Java, Python and Rust combine path compression with union by size and therefore take O((N+M) α(N)) amortized DSU work, where α is inverse Ackermann; their four complexity cells use that tighter bound.
 
-C++/Java alternatives stream through fixed 8192-byte input buffers; Go uses refillable 65536-byte reader/writer buffers, not a cap on total input. Python teaching retains all input byte tokens; the alternative retains 2 M endpoints and Q cut/answer entries in `array("I")` (four-byte elements on the judge), a Python-int parent list and M-byte marker. It only tokenizes one line at a time, but the last cut line can itself contain Q values, and the final join still materializes output strings. If I is raw input size, L the longest line and B formatted output size, read-all Python/Rust variants retain O(I) input and assembled-output variants O(B); streamed Python can transiently use O(L+B). Optimized Rust still reads ALL raw bytes with read_to_end; it avoids the second full integer vector, not the input bytes. Its endpoint pairs/cuts use `u32`, parents use `i32`, with magnitudes at most 100000.
+C++/Java alternatives stream through fixed 8192-byte input buffers; Go uses refillable 65536-byte reader/writer buffers, not a cap on total input. Python teaching retains all input byte tokens; the alternative retains 2 M endpoints and Q cut/answer entries in `array("I")` (four-byte elements on the judge), a Python-int parent list and M-byte marker. It only tokenizes one line at a time, but the last cut line can itself contain Q values, and the final join still materializes output strings. If I is raw input size, L the longest line and B formatted output size, read-all Python/Rust variants retain O(I) input and assembled-output variants O(B); streamed Python can transiently use O(L+B). Alternative Rust still reads ALL raw bytes with read_to_end; it avoids the second full integer vector, not the input bytes. Its endpoint pairs/cuts use `u32`, parents use `i32`, with magnitudes at most 100000.
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-matched measurements in the tables. Teaching versions are retained. Qualifying coverage is assessed separately for each language; a distinct optional implementation can keep its rating marker.
+
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
 ## Solutions
 
@@ -168,6 +170,7 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-m
 | [1671_dsu.java](1671_dsu.java) | Java 1.8 | dsu | O((N + M) log N) | AC | 0.140 s | 6400 KB | 11304022 |
 | [1671_dsu.py](1671_dsu.py) | Python 3.12 x64 | dsu | O((N + M) log N) | AC | 0.328 s | 35904 KB | 11304037 |
 | [1671_dsu.rs](1671_dsu.rs) | Rust 1.75 x64 | dsu | O((N + M) log N) | AC | 0.046 s | 11480 KB | 11304038 |
+| [1671_dsu_optimized.py](1671_dsu_optimized.py) | Python 3.12 x64 | dsu | O((N + M) α(N)) | AC | 0.343 s | 10584 KB | 11304034 |
 
 ### Optimized
 
@@ -176,5 +179,4 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-m
 | [1671_dsu_optimized.cpp](1671_dsu_optimized.cpp) | G++ 13.2 x64 | dsu | O((N + M) α(N)) | AC | 0.031 s | 1348 KB | 11304032 |
 | [1671_dsu_optimized.go](1671_dsu_optimized.go) | Go 1.14 x64 | dsu | O((N + M) log N) | AC | 0.031 s | 5920 KB | 11304261 |
 | [1671_dsu_optimized.java](1671_dsu_optimized.java) | Java 1.8 | dsu | O((N + M) α(N)) | AC | 0.125 s | 2064 KB | 11304033 |
-| [1671_dsu_optimized.py](1671_dsu_optimized.py) | Python 3.12 x64 | dsu | O((N + M) α(N)) | AC | 0.343 s | 10584 KB | 11304034 |
 | [1671_dsu_optimized.rs](1671_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O((N + M) α(N)) | AC | 0.031 s | 3936 KB | 11304035 |

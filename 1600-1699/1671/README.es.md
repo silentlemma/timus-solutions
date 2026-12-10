@@ -111,14 +111,14 @@ arreglo, e imprime los dígitos a través de un búfer de bytes de 8 KB en
 lugar de reunir la salida en un `StringBuilder`:
 versión optimizada en Java.
 
-La solución optimizada en Python lee la entrada línea a línea y guarda
+La solución alternativa en Python lee la entrada línea a línea y guarda
 los extremos de los hilos y los cortes en arreglos de enteros sin signo
 de 32 bits, que bastan porque no pasan de 100000, en lugar de conservar
 cada token de la entrada como cadena de bytes; une por tamaño, con la
 raíz guardando el tamaño de su conjunto con signo menos, para que los
 árboles sigan siendo bajos, y escribe cada respuesta sobre el corte al
 que pertenece una vez procesado ese corte en lugar de construir una
-segunda lista: versión optimizada en Python.
+segunda lista: versión alternativa en Python.
 
 La solución optimizada en Rust analiza los números directamente desde
 los bytes de la entrada en lugar de reunirlos antes en un vector, guarda
@@ -145,7 +145,7 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 - versión optimizada en Java: reducción de tiempo +10.71%; reducción de
   memoria +67.75%; base: versión básica en Java.
 
-- versión optimizada en Python: reducción de tiempo -4.57%; reducción de
+- versión alternativa en Python: reducción de tiempo -4.57%; reducción de
   memoria +70.52%; base: versión básica en Python.
 
 - versión optimizada en Rust: reducción de tiempo +32.61%; reducción de
@@ -153,11 +153,13 @@ coste. El asterisco solo se refiere al objetivo de clasificación.
 
 ## Notas por lenguaje
 
-Todas las versiones didácticas comprimen caminos sin unión por tamaño: O((N+M) log N) es una cota amortizada conservadora con inicialización y Q≤M cortes. Go optimizado conserva esa DSU sin balanceo y un slice de respuestas aparte; mejora E/S decimal con búfer. C++/Java/Python/Rust optimizados combinan compresión y unión por tamaño, con O((N+M) α(N)) amortizado de DSU; α es Ackermann inversa y esas cuatro celdas usan la cota más ajustada.
+Todas las versiones didácticas comprimen caminos sin unión por tamaño: O((N+M) log N) es una cota amortizada conservadora con inicialización y Q≤M cortes. Go alternativo conserva esa DSU sin balanceo y un slice de respuestas aparte; mejora E/S decimal con búfer. C++/Java/Python/Rust alternativos combinan compresión y unión por tamaño, con O((N+M) α(N)) amortizado de DSU; α es Ackermann inversa y esas cuatro celdas usan la cota más ajustada.
 
-C++/Java alternativos leen bloques fijos de 8192 bytes; Go usa lector/escritor rellenables de 65536 bytes, no límite de entrada total. Python didáctico retiene todos los tokens de bytes; el alternativo usa `array("I")` para 2 M extremos y Q índices/respuestas (cuatro bytes por elemento en el juez), padres Python-int y M bytes de marcas. Solo tokeniza una línea a la vez, pero la última puede contener Q cortes y join materializa cadenas finales. Si I es entrada bruta, L línea más larga y B salida, Python/Rust read-all retienen O(I), las salidas reunidas O(B), y Python por líneas puede usar O(L+B) temporal. Rust optimizado aún conserva TODOS los bytes mediante read_to_end: evita el segundo vector entero, no los bytes. Extremos/cortes `u32`, padres `i32`, magnitudes≤100000.
+C++/Java alternativos leen bloques fijos de 8192 bytes; Go usa lector/escritor rellenables de 65536 bytes, no límite de entrada total. Python didáctico retiene todos los tokens de bytes; el alternativo usa `array("I")` para 2 M extremos y Q índices/respuestas (cuatro bytes por elemento en el juez), padres Python-int y M bytes de marcas. Solo tokeniza una línea a la vez, pero la última puede contener Q cortes y join materializa cadenas finales. Si I es entrada bruta, L línea más larga y B salida, Python/Rust read-all retienen O(I), las salidas reunidas O(B), y Python por líneas puede usar O(L+B) temporal. Rust alternativo aún conserva TODOS los bytes mediante read_to_end: evita el segundo vector entero, no los bytes. Extremos/cortes `u32`, padres `i32`, magnitudes≤100000.
 
 Se usan los [criterios compartidos](../../RATING_CRITERIA.md) y las mediciones completas vinculadas al código en las tablas. Se conservan versiones didácticas. La cobertura se evalúa por lenguaje; una implementación opcional distinta puede conservar su marcador.
+
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
 ## Soluciones
 
@@ -170,6 +172,7 @@ Se usan los [criterios compartidos](../../RATING_CRITERIA.md) y las mediciones c
 | [1671_dsu.java](1671_dsu.java) | Java 1.8 | dsu | O((N + M) log N) | AC | 0.140 s | 6400 KB | 11304022 |
 | [1671_dsu.py](1671_dsu.py) | Python 3.12 x64 | dsu | O((N + M) log N) | AC | 0.328 s | 35904 KB | 11304037 |
 | [1671_dsu.rs](1671_dsu.rs) | Rust 1.75 x64 | dsu | O((N + M) log N) | AC | 0.046 s | 11480 KB | 11304038 |
+| [1671_dsu_optimized.py](1671_dsu_optimized.py) | Python 3.12 x64 | dsu | O((N + M) α(N)) | AC | 0.343 s | 10584 KB | 11304034 |
 
 ### Optimizadas
 
@@ -178,5 +181,4 @@ Se usan los [criterios compartidos](../../RATING_CRITERIA.md) y las mediciones c
 | [1671_dsu_optimized.cpp](1671_dsu_optimized.cpp) | G++ 13.2 x64 | dsu | O((N + M) α(N)) | AC | 0.031 s | 1348 KB | 11304032 |
 | [1671_dsu_optimized.go](1671_dsu_optimized.go) | Go 1.14 x64 | dsu | O((N + M) log N) | AC | 0.031 s | 5920 KB | 11304261 |
 | [1671_dsu_optimized.java](1671_dsu_optimized.java) | Java 1.8 | dsu | O((N + M) α(N)) | AC | 0.125 s | 2064 KB | 11304033 |
-| [1671_dsu_optimized.py](1671_dsu_optimized.py) | Python 3.12 x64 | dsu | O((N + M) α(N)) | AC | 0.343 s | 10584 KB | 11304034 |
 | [1671_dsu_optimized.rs](1671_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O((N + M) α(N)) | AC | 0.031 s | 3936 KB | 11304035 |
