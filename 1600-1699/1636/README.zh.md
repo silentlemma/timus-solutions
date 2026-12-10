@@ -71,13 +71,11 @@ Dirty debug :(
 
 优化 Java 从 System.in 逐字节解析整数，代替 Scanner，使用相同的扣罚时后严格比较，输出规定的回复。
 
-优化 Python 保留严格条件 T2-20*sum(rejections)<T1，相等仍输出 No chance。对拆分后的字节 token 惰性转整数，直接用 sum 消费十个数量，省去独立整数列表。读取和拆分 I 字节仍需 O(I) 时间及 token 存储，十个计数的算术有界。先刷新 stdout 再 os._exit(0)。跳过解释器收尾仅改变进程退出，不改算法，也不保证可移植收益。保留易读版。
-
 ## 各语言说明
 
 各族采用当前统一[排名规则](../../RATING_CRITERIA.md)：普通样本用前十或前15%，精确编译器有1–10个对手时改用文档中的参考提交/刻度规则。排除低于0.015秒的对手，只对我方时间设置下限；我方内存严格低于1024KB时只比较时间。30%提升及独立第一名要求不是准入规则，没有对手不能证明数值达标。
 
-当前缓存中C++、Go、Rust、教学CPython达标，优化Java覆盖Java。较慢的保留PyPy虽Accepted，时间仍未达标，原星号保留。Python即使用惰性整数转换、不建单独次数列表，分词仍占O(I)空间；os._exit前刷新仅用于保留这个独立程序的输出。简单Java为清晰性保留，无需达到优化速度目标。七份源码和实际编译器/Accepted/时间/内存配对均不变。
+易读基础实现已为 Python 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -96,6 +94,3 @@ Dirty debug :(
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1636_implementation_optimized.java](1636_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.093 s | 368 KB | 11303765 |
-| [1636_implementation_optimized.py](1636_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(P), P=10 | AC | 0.109 s | 216 KB | 11325073 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。

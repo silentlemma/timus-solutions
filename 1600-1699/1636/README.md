@@ -74,13 +74,11 @@ The bundled runner compares stored expected answers and uses the declared basic 
 
 Optimized Java parses integers byte by byte from System.in instead of using Scanner and applies the same strict corrected-time comparison. It prints the specified reply unchanged.
 
-Optimized Python keeps the strict comparison T2-20*sum(rejections)<T1, so equality still yields No chance. It lazily converts split byte tokens and consumes the ten counts directly with sum, avoiding a separate integer-attempt list. Reading and splitting I bytes still uses O(I) time and token storage; arithmetic for ten counts is bounded. It flushes stdout before os._exit(0). Skipping interpreter finalization changes process shutdown, not the algorithm, and gives no portable performance guarantee. The readable version remains.
-
 ## Language notes
 
 Use the current shared [rating criteria](../../RATING_CRITERIA.md) for every family: top ten or top 15% when the usual cohort applies, with the documented reference/tick override for 1–10 rivals on the exact compiler. Exclude rival times below 0.015 s, floor only our own time, and compare only time when our memory is strictly below 1024 KB. A 30% improvement or separate first-place target is not an admission rule; missing rivals do not create a numerical pass.
 
-The current cached audit finds C++, Go, Rust and the teaching CPython qualifying; optimized Java supplies Java coverage. The slower retained PyPy alternative is Accepted but still misses the time target, so its existing star remains. Python’s token split still allocates O(I) storage even with lazy integer conversion and no separate attempts list; flushing before os._exit preserves output only for this standalone program. Simple Java is preserved for clarity and does not need the optimized speed target. All seven source bytes and their actual compiler/Accepted/time/memory pairs remain unchanged.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -99,6 +97,3 @@ The current cached audit finds C++, Go, Rust and the teaching CPython qualifying
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1636_implementation_optimized.java](1636_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.093 s | 368 KB | 11303765 |
-| [1636_implementation_optimized.py](1636_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(P), P=10 | AC | 0.109 s | 216 KB | 11325073 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

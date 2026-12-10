@@ -74,13 +74,11 @@ El ejecutor compara respuestas guardadas y usa la implementación C++ básica de
 
 Java optimizado analiza enteros byte a byte desde System.in en lugar de Scanner y aplica la misma comparación estricta del tiempo sin penalizaciones. Conserva el texto de respuesta.
 
-Python optimizado conserva T2-20*sum(rejections)<T1: el empate sigue dando No chance. Convierte perezosamente los tokens de bytes y suma directamente los diez conteos sin una lista separada de enteros. Leer y dividir I bytes sigue requiriendo O(I) tiempo y almacenamiento; la aritmética de diez conteos es acotada. Vacía stdout antes de os._exit(0). Omitir la finalización cambia la salida del proceso, no el algoritmo, y no garantiza ventajas portables. Se conserva la base legible.
-
 ## Notas por lenguaje
 
 Aplica los [criterios actuales](../../RATING_CRITERIA.md) a todas las familias: primeros diez o 15% superior para la cohorte usual, con sustitución por referencia/tick para 1–10 rivales en el compilador exacto. Se excluyen rivales inferiores a 0,015 s, solo nuestro tiempo tiene ese suelo, y con nuestra memoria estrictamente menor que 1024 KB se compara solo tiempo. Ni una mejora del 30% ni una exigencia separada del primer puesto permiten admisión; sin rivales no hay aprobación numérica.
 
-La caché actual admite C++, Go, Rust y CPython didáctico; Java optimizado cubre Java. El PyPy conservado, más lento, es Accepted pero aún falla el objetivo de tiempo: mantiene el asterisco. Dividir tokens Python aún ocupa O(I), incluso con conversión perezosa sin lista separada de intentos; flush antes de os._exit conserva la salida de este programa independiente. Java sencillo se conserva por claridad sin exigirle la meta de velocidad. Las siete fuentes y sus pares reales compilador/Accepted/tiempo/memoria permanecen intactos.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -99,6 +97,3 @@ La caché actual admite C++, Go, Rust y CPython didáctico; Java optimizado cubr
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1636_implementation_optimized.java](1636_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.093 s | 368 KB | 11303765 |
-| [1636_implementation_optimized.py](1636_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(P), P=10 | AC | 0.109 s | 216 KB | 11325073 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
