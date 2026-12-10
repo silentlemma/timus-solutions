@@ -63,7 +63,9 @@ Output:
 
 Start with q₀=0. During minute i there are qᵢ₋₁+aᵢ available cars, and min(k, qᵢ₋₁+aᵢ) leave. Therefore qᵢ=max(0, qᵢ₋₁+aᵢ−k). This is an exact conservation equation, so induction proves that the final counter is the required queue. Unused capacity disappears; it cannot be saved for later minutes. Reading every aᵢ is necessary, giving O(n) time and O(1) queue state.
 
-Input storage differs. C++/Go/Java bases read one count at a time with bounded library state. Python base read().split() and starred unpacking retain every token/integer, and cars[: n] adds a slice: O(n) input storage plus O(I) physical input. Rust base retains the whole input String, O(I). Python optimized replaces the integer list with map but read().split() still eagerly creates all byte tokens and its iterator retains them. Integer conversion is lazy; token storage is not. It still needs O(n) tokens plus O(I), rather than O(1) total memory.
+Input storage differs.
+
+Storage facts for the retained implementations, including input and output: C++/Go/Java (all retained): `O(1)`; Python (basic): `O(I+n)`; Rust (basic): `O(I)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Since aᵢ≤100 and k≥1, 0≤qᵢ≤99 i≤9900. Before service qᵢ₋₁+aᵢ≤9901; ordinary signed int is sufficient and output is at most four digits plus newline. Our examples have queues 0, 4, 2, 0, 6 and 6, 3, 0, 2. In the first, sum(aᵢ)−nk=1, not 6; reversing its arrivals leaves 1, not 6. The published runner uses the manifest's C++ reference for generated cases and compares stored expected outputs for fixed cases. FIFO removal and the maximum suffix sum are alternative mathematical cross-checks, not additional published test oracles.
 
@@ -75,7 +77,7 @@ Go parses digits locally through a 256-byte refill buffer; a token can span refi
 
 ## Language notes
 
-All versions use the same queue recurrence. C++ and Java use formatted or buffered numeric input; compact Go handles tokens across refills. Both Python versions materialize the split tokens even when iteration over converted numbers is lazy. Rust already uses one readable implementation for the basic and fast sets.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -95,7 +97,4 @@ All versions use the same queue recurrence. C++ and Java use formatted or buffer
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1787_simulation_optimized.cpp](1787_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 124 KB | 11303637 |
 | [1787_simulation_optimized.java](1787_simulation_optimized.java) | Java 1.8 | simulation | O(N) time; O(1) auxiliary space | AC | 0.093 s | 352 KB | 11334942 |
-| [1787_simulation_optimized.py](1787_simulation_optimized.py) \* | PyPy 3.10 x64 | simulation | O(n) | AC | 0.14 s | 256 KB | 11334954 |
 | [1787_parsing_optimized.go](1787_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) | AC | 0.031 s | 792 KB | 11334927 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
