@@ -55,7 +55,7 @@ token 与参考相同，首尾空白忽略，表达式内部空白会拆分 toke
 设 D 为输出字符数。五个基础版都保留完整答案，辅助空间
 O(D+N) 字符/列表项，含 Python parts 与连接后的字符串；
 N<=200 时临时正弦串有 O(N) 字符。Rust 另存 I 字节输入，
-Python 保存输入行。优化 Python 虽分段输出，仍保留增长前缀和
+Python 保存输入行。替代 Python 虽分段输出，仍保留增长前缀和
 当前片段，O(N) 字符，并非 O(1)。优化 C++ 用固定数值/stdio
 状态流式输出；Java 用固定 4096 字节缓冲和至多三层数字输出
 递归。输出工作 O(D)，表内 O(N²) 使用参数至多三位数的限制。
@@ -75,28 +75,30 @@ Python 保存输入行。优化 Python 虽分段输出，仍保留增长前缀�
 
 优化 C++ 使用 `scanf`、`printf` 和 `putchar`，代替 `iostream`，逐片输出表达式，不保存完整的 `std::string`。
 
-优化 Java 逐字节解析输入，代替 Scanner，通过固定 4096 字节缓冲输出。优化 Python 一边扩展已有正弦前缀，一边输出片段，保留该前缀和当前片段。两个 Python 版本均满足统一性能标准；记录的测量来自不同运行，不保证可移植的加速。
+优化 Java 逐字节解析输入，代替 Scanner，通过固定 4096 字节缓冲输出。替代 Python 一边扩展已有正弦前缀，一边输出片段，保留该前缀和当前片段。两个 Python 版本均满足统一性能标准；记录的测量来自不同运行，不保证可移植的加速。
 
 ## 各语言说明
 
 - 简单的 Python 解法拼接片段列表；其他简单解法使用字符串或构建器。
+
+表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
 
 ## 解答
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [1149_strings.cpp](1149_strings.cpp) | G++ 13.2 x64 | strings | O(N²) | AC | 0.015 s | 768 KB | 11280016 |
 | [1149_strings.go](1149_strings.go) | Go 1.14 x64 | strings | O(N²) | AC | 0.015 s | 2976 KB | 11280150 |
 | [1149_strings.java](1149_strings.java) | Java 1.8 | strings | O(N²) | AC | 0.125 s | 4356 KB | 11280213 |
 | [1149_strings.py](1149_strings.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.046 s | 780 KB | 11280177 |
 | [1149_strings.rs](1149_strings.rs) | Rust 1.75 x64 | strings | O(N²) | AC | 0.015 s | 636 KB | 11280243 |
+| [1149_strings_optimized.py](1149_strings_optimized.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [1149_strings_optimized.cpp](1149_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(N²) | AC | 0.015 s | 128 KB | 11303572 |
 | [1149_strings_optimized.java](1149_strings_optimized.java) | Java 1.8 | strings | O(N²) | AC | 0.046 s | 372 KB | 11303716 |
-| [1149_strings_optimized.py](1149_strings_optimized.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |

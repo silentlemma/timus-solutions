@@ -58,9 +58,9 @@ construidos en una sola cadena. `O(N²)`.
 Sea D el número de caracteres emitidos. Las cinco bases guardan toda
 la respuesta: O(D+N) caracteres/elementos, incluidas partes y cadena
 unida de Python; un seno temporal tiene O(N) caracteres con N<=200.
-Rust añade I bytes de entrada y Python su línea. Python optimizado
+Rust añade I bytes de entrada y Python su línea. Python alternativo
 emite piezas, pero retiene prefijo creciente y fragmento actual: O(N)
-caracteres, no O(1). C++ optimizado emite con estado numérico/stdio
+caracteres, no O(1). C++ alternativo emite con estado numérico/stdio
 fijo; Java usa búfer fijo de 4096 bytes y recursión decimal de hasta
 tres niveles. Trabajo de salida O(D); O(N²) de tablas usa ancho de
 hasta tres cifras. Sin acotar ancho, D=Theta(N² log(N+1)).
@@ -80,29 +80,31 @@ con `Aᵢ` construido por recursión.
 
 C++ optimizado usa `scanf`, `printf` y `putchar` en lugar de `iostream` y emite la expresión por fragmentos, sin retener una `std::string` completa.
 
-Java optimizado analiza bytes en lugar de Scanner y escribe mediante un búfer fijo de 4096 bytes. Python optimizado emite cada fragmento mientras amplía el prefijo seno anterior, reteniendo ese prefijo y el fragmento actual. Ambas versiones Python cumplen los criterios comunes; las mediciones proceden de ejecuciones distintas y no garantizan una aceleración portable.
+Java alternativo analiza bytes en lugar de Scanner y escribe mediante un búfer fijo de 4096 bytes. Python alternativo emite cada fragmento mientras amplía el prefijo seno anterior, reteniendo ese prefijo y el fragmento actual. Ambas versiones Python cumplen los criterios comunes; las mediciones proceden de ejecuciones distintas y no garantizan una aceleración portable.
 
 ## Notas por lenguaje
 
 - La solución sencilla en Python une partes; las demás soluciones
   sencillas usan cadenas o búferes.
 
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1149_strings.cpp](1149_strings.cpp) | G++ 13.2 x64 | strings | O(N²) | AC | 0.015 s | 768 KB | 11280016 |
 | [1149_strings.go](1149_strings.go) | Go 1.14 x64 | strings | O(N²) | AC | 0.015 s | 2976 KB | 11280150 |
 | [1149_strings.java](1149_strings.java) | Java 1.8 | strings | O(N²) | AC | 0.125 s | 4356 KB | 11280213 |
 | [1149_strings.py](1149_strings.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.046 s | 780 KB | 11280177 |
 | [1149_strings.rs](1149_strings.rs) | Rust 1.75 x64 | strings | O(N²) | AC | 0.015 s | 636 KB | 11280243 |
+| [1149_strings_optimized.py](1149_strings_optimized.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1149_strings_optimized.cpp](1149_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(N²) | AC | 0.015 s | 128 KB | 11303572 |
 | [1149_strings_optimized.java](1149_strings_optimized.java) | Java 1.8 | strings | O(N²) | AC | 0.046 s | 372 KB | 11303716 |
-| [1149_strings_optimized.py](1149_strings_optimized.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |

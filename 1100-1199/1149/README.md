@@ -60,9 +60,9 @@ Let D be the number of output characters. All five simple versions
 retain the complete answer: O(D+N) auxiliary character/list storage,
 including Python parts and the joined string; a temporary sine has
 O(N) characters under N<=200. Rust also retains its I input bytes,
-Python its input line. Optimized Python emits fragments but still
+Python its input line. Alternative Python emits fragments but still
 keeps the growing sine prefix and current fragment, O(N) characters,
-not O(1). Optimized C++ streams with fixed numeric/stdio state; Java
+not O(1). Alternative C++ streams with fixed numeric/stdio state; Java
 uses a fixed 4096-byte buffer and digit recursion of at most three
 levels. Output work is O(D); table O(N²) uses the at-most-three-digit
 argument width. With unbounded decimal widths D=Theta(N² log(N+1)).
@@ -82,29 +82,31 @@ for every test.
 
 The optimized C++ solution uses `scanf`, `printf` and `putchar` instead of `iostream` and emits the expression piece by piece instead of retaining a complete `std::string`.
 
-Optimized Java parses input bytewise instead of using Scanner and writes directly through a fixed 4096-byte buffer. Optimized Python emits each fragment while extending the previous sine prefix, retaining that prefix and the current fragment. Both Python implementations meet the shared performance criteria; the recorded measurements belong to separate runs and give no portable speed guarantee.
+Alternative Java parses input bytewise instead of using Scanner and writes directly through a fixed 4096-byte buffer. Alternative Python emits each fragment while extending the previous sine prefix, retaining that prefix and the current fragment. Both Python implementations meet the shared performance criteria; the recorded measurements belong to separate runs and give no portable speed guarantee.
 
 ## Language notes
 
 - The simple Python solution joins parts; the other simple solutions use
   strings or builders.
 
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1149_strings.cpp](1149_strings.cpp) | G++ 13.2 x64 | strings | O(N²) | AC | 0.015 s | 768 KB | 11280016 |
 | [1149_strings.go](1149_strings.go) | Go 1.14 x64 | strings | O(N²) | AC | 0.015 s | 2976 KB | 11280150 |
 | [1149_strings.java](1149_strings.java) | Java 1.8 | strings | O(N²) | AC | 0.125 s | 4356 KB | 11280213 |
 | [1149_strings.py](1149_strings.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.046 s | 780 KB | 11280177 |
 | [1149_strings.rs](1149_strings.rs) | Rust 1.75 x64 | strings | O(N²) | AC | 0.015 s | 636 KB | 11280243 |
+| [1149_strings_optimized.py](1149_strings_optimized.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1149_strings_optimized.cpp](1149_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(N²) | AC | 0.015 s | 128 KB | 11303572 |
 | [1149_strings_optimized.java](1149_strings_optimized.java) | Java 1.8 | strings | O(N²) | AC | 0.046 s | 372 KB | 11303716 |
-| [1149_strings_optimized.py](1149_strings_optimized.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |
