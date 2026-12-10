@@ -61,19 +61,19 @@ Pitfalls:
   or as two words;
 - a kind may be missing entirely (test 03).
 
-Only three species exist, so counters/maps and stored species names take O(1) auxiliary state. C++/Go/Java teaching files read incrementally with bounded tokens; Python retains O(I) full-input text/tokens and Rust retains O(I) text, where I is input bytes. Optimized C++ streams characters with constant state, optimized Java adds a fixed 256-byte buffer, and optimized Python retains O(I) raw bytes and scans them three times with bytes.count. Since there are three fixed-length names, O(I) work is O(N) on valid input; it does not imply constant input storage in Python/Rust.
+Only three species exist, so counters/maps and stored species names take O(1) auxiliary state.
+
+Storage facts for the retained implementations, including input and output: C++/Go/Java (basic): `O(1)`; Python/Rust (basic): `O(I)`; C++/Java (separate retained alternative): `O(1)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 ## Optimized solutions
 
 The three species start with distinct capitals E, L and M. Neither the word Penguin nor the digits of N contain those capitals, so counting them over the input counts the species exactly. Optimized C++ uses getchar and puts instead of parsing words with iostream. Optimized Java counts the capitals while reading fixed 256-byte blocks. The promised unique maximum determines the answer.
 
-The two Python implementations remain distinct: the readable base counts penguin records, while the byte-count version counts occurrences of each complete species name in the retained input bytes and selects the most frequent. The base already supplies qualifying coverage. The separate byte-count version remains Accepted and starred because it misses the current time target.
-
 ## Language notes
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-The simple C++, Go, Python and Rust implementations already provide qualifying coverage; Java uses its separate character-count implementation. Reading first words, full names or distinct capital initials counts the same three species. The shared criteria select the qualifying Python base while the separate byte-count alternative retains its star.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -93,7 +93,5 @@ The simple C++, Go, Python and Rust implementations already provide qualifying c
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1585_implementation_optimized.cpp](1585_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 88 KB | 11303626 |
 | [1585_implementation_optimized.java](1585_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.109 s | 328 KB | 11303761 |
-| [1585_implementation_optimized.py](1585_implementation_optimized.py) \* | Python 3.12 x64 | implementation | O(N) | AC | 0.078 s | 348 KB | 11303762 |
 
-\* Not in the top 10 or the top 15% of the solutions in its language on
 the current judge; it may be optimized further.
