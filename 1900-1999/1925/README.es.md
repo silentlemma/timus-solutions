@@ -58,7 +58,9 @@ Big Bang!
 Sea x la entrada de hoy. La comprobación compara las sumas de las n + 1
 rondas: g₁ + … + gₙ + x = (b₁ − 2) + … + (bₙ − 2) + (k − 2). Por tanto
 x = k − 2 + Σ(bᵢ − gᵢ − 2); si es negativo, ninguna entrada sirve y la
-respuesta es `Big Bang!`. Aritmética O(n). Bases C++/Go/Java/Rust guardan O(n) historial. Python usa parejas perezosas, pero tokens completos de entrada ocupan O(L+n), L bytes; Rust también conserva String. Rápidas C++/Java/Rust usan O(1) estado sin historial, Python aún tokens. Tiempo general O(L+n).
+respuesta es `Big Bang!`. Aritmética O(n).
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++ (básicas): `O(n)`; Go (básicas): `O(n+B)`; Java/Rust/Python (básicas): `O(I+n)`; C++/Java (alternativa separada conservada): `O(1)`; Python (alternativa separada conservada): `O(I+n)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Detalles a tener en cuenta:
 
@@ -73,8 +75,6 @@ versión optimizada en Python. Conserva current-2+sum(displayed-entered-2). Acum
 
 La alternativa Python sale normalmente del intérprete. Su bucle local sustituye la función auxiliar y el generador de pares, sin garantizar mejora portable. Cubre Python conforme a la política común y conserva la función didáctica separada.
 
-versión optimizada en Rust. Conserva current-2+sum(displayed-entered-2). Procesa todas las parejas antes de decidir: un saldo negativo intermedio puede recuperarse. Emite el entero final, incluido cero, o exactamente Big Bang! solo si resulta negativo. Tiempo O(N), estado aritmético constante bajo los límites. Lee y suma cada pareja directamente, eliminando vector histórico y entrada decodificada. Estado auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
 La alternativa C++ lee pares con scanf y acumula su contribución inmediatamente en vez de guardar historial. Solo conserva estado aritmético y de entrada/salida constante.
 
 La alternativa Java analiza números a mano en bloques de 1 KB en lugar de Scanner y acumula cada par directamente sin guardar historial.
@@ -83,15 +83,13 @@ La alternativa Java analiza números a mano en bloques de 1 KB en lugar de Scann
 
 La ecuación agregada fija un único x. n,k<=100 y b,g<=100 mantienen todo saldo entre-10201 y 9898, seguro en 32 bits. Respuesta puede exceder 100, cero válido. No rechazar un prefijo negativo: ejemplo propio empieza-1, llega-12 y recupera 184; segundo acaba-9 e imposible. Totales previsto/real separados o búsqueda directa de x no negativo verifican igualdad sin copiar saldo incremental.
 
-Bases C++/Go/Java/Rust guardan n pares. Ambos Python convierten/agrupan perezosamente tokens YA MATERIALIZADOS por.read().split(), no entrada incremental. Rust base conserva String, Java Scanner tiene cota conservadora O(L). L bytes/B token numérico máximo: C++O(n), Go revisadoO(n+B), Java/Rust básicos y ambosPythonO(L+n). Rápidas C++/Java/RustO(1) buffers/estado, O(L+n) tiempo; Java 1024 bytes, Rust C-entry/getchar/putchar/dígitos 20, retorno de C main vacía flujosC, sin historial ni String de entrada/salida. Otras terminan normalmente. Auxiliares sencillos/comentarios intactos.
-
 Go básico lee campos numéricos como cadenas y los convierte en decimal con strconv.Atoi. Así preserva entradas como 0009 sin inferencia octal de fmt.Fscan. Conserva el historial legible y la función de suma. La fuente actual exacta está Accepted y cumple, por lo que un archivo cubre ambos papeles.
 
 [Política común](../../RATING_CRITERIA.md): top diez/top 15% TODAS;1..10 rivales exactos sustituyen puestos por referencia y paso. Ajenos ESTRICTAMENTE bajo 0.015 s EXCLUIDOS antes de elegir/contar; solo propio menor se fija en 0.015. Empates comparten rango; memoria propia estrictamente bajo 1024 KB solo tiempo. Sin primera posición aparte, admisión 30%mejora ni grupo vacío automático. El resumen de cumplimiento usa instantáneas de auditoría guardadas, no clasificaciones en vivo.
 
-Las cinco familias tienen cobertura rápida con fuentes exactas verificadas. C++ y Rust cumplen tanto con bases como alternativas; Java y Python usan alternativas para rapidez y conservan bases legibles. Go cubre ambos papeles y cumple ambas métricas en su pequeño grupo exacto. Rust no tiene rivales del compilador actual y recurre explícitamente a versiones Rust antiguas según las reglas. Es admisión numérica, no aprobación cualitativa ni comparación de un grupo pequeño exacto.
-
 Los casos guardados respetan límites enteros originales y cubren igualdad agregada, candidato no negativo único, cero, total negativo, extremos, historial reordenado y entrada decimal al cruzar el búfer. El runner por tokens comprueba respuestas guardadas. Para validación independiente pueden calcularse por separado totales previstos y reales, o buscar el candidato no negativo acotado. Los blancos entre Big y Bang! son flexibles; mayúsculas, puntuación y escritura numérica son exactas.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -112,4 +110,3 @@ Los casos guardados respetan límites enteros originales y cubren igualdad agreg
 | [1925_math_optimized.cpp](1925_math_optimized.cpp) | G++ 13.2 x64 | math | O(L+n) time; O(1) space | AC | 0.015 s | 124 KB | 11303650 |
 | [1925_math_optimized.java](1925_math_optimized.java) | Java 1.8 | math | O(L+n) time; O(1) space | AC | 0.078 s | 364 KB | 11303789 |
 | [1925_math_optimized.py](1925_math_optimized.py) | Python 3.12 x64 | math | O(L+n) time; O(L+n) space | AC | 0.078 s | 436 KB | 11302116 |
-| [1925_math_optimized.rs](1925_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.062 s | 56 KB | 11324855 |
