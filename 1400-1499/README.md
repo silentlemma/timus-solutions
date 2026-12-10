@@ -98,7 +98,7 @@
 | 1491 | [Totals after inclusive range additions](1491/) | prefix_sums | C++, Go, Python, Java, Rust |
 | 1492 | [Vasya's Dad 2](1492/) | math | C++, Go, Python, Java, Rust |
 | 1493 | [Lucky Neighbouring Ticket](1493/) | implementation | C++, Go, Python, Java, Rust |
-| 1494 | [Monobilliards](1494/) | simulation | C++, Go, Python, Java, Rust |
+| 1494 | [Checking a stack removal order](1494/) | simulation | C++, Go, Python, Java, Rust |
 | 1495 | [One-two, One-two 2](1495/) | bfs | C++, Go, Python, Java, Rust |
 | 1496 | [Repeated Team Names](1496/) | implementation | C++, Go, Python, Java, Rust |
 | 1497 | [Cutting a Square](1497/) | implementation | C++, Go, Python, Java, Rust |
