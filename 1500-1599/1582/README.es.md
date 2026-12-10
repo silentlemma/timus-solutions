@@ -94,7 +94,7 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-versión optimizada en Python. Mantiene el pago racional exacto y redondea directamente como floor((2*1000*numerator+denominator)/(2*denominator)), sin búsqueda binaria. Analiza notación decimal/científica desde bytes, elimina ceros de relleno antes de las potencias y construye los coeficientes enteros en grupos de nueve cifras. La agrupación evita el límite de conversión del coeficiente sin perder precisión ni redondeo de mitad hacia arriba. El Accepted registrado corresponde a PyPy 3.10. El exponente aún usa int(): un exponente con relleno excesivo de ceros puede alcanzar el límite de conversión en CPython; no se afirma compatibilidad irrestricta con ese caso. I es el tamaño de entrada y D el de los operandos normalizados; espacio O(I+D), con coste aritmético dependiente de D. Los coeficientes positivos y los tres resultados se conservan; vacía la salida antes de salir.
+versión alternativa en Python. Mantiene el pago racional exacto y redondea directamente como floor((2*1000*numerator+denominator)/(2*denominator)), sin búsqueda binaria. Analiza notación decimal/científica desde bytes, elimina ceros de relleno antes de las potencias y construye los coeficientes enteros en grupos de nueve cifras. La agrupación evita el límite de conversión del coeficiente sin perder precisión ni redondeo de mitad hacia arriba. El Accepted registrado corresponde a PyPy 3.10. El exponente aún usa int(): un exponente con relleno excesivo de ceros puede alcanzar el límite de conversión en CPython; no se afirma compatibilidad irrestricta con ese caso. I es el tamaño de entrada y D el de los operandos normalizados; espacio O(I+D), con coste aritmético dependiente de D. Los coeficientes positivos y los tres resultados se conservan; vacía la salida antes de salir.
 
 Para este PyPy Accepted, I son bytes crudos y W la anchura decimal máxima de operandos enteros normalizados, incluidos coeficientes, potencias y productos. Una cota escolar conservadora es O(I+W²) tiempo y O(I+W) espacio. Escanear/quitar relleno cuesta O(I); construir un coeficiente de W cifras en grupos de nueve cuesta O(W²) total. Solo hay tres cuotas y un número constante de potencias/productos/cocientes. Multiplicación y división escolares dan O(W²); los algoritmos internos más rápidos pueden mejorarla. Con cuotas válidas [0.01,100], la magnitud numérica del exponente se acota por longitud de mantisa más constante: su relleno no exige estado entero exponencial. Se mantiene la limitación de conversión del exponente en CPython indicada arriba.
 
@@ -126,9 +126,11 @@ Frente a versión básica en Rust: tiempo 0.046 s → 0.015 s; memoria 212 KB �
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-Comparación histórica del 18 de noviembre de 2026 con el comparador anterior: C++ optimizado figuraba 1/103 en tiempo y 7/103 en memoria; Python optimizado 23/34 y 1/34. No se recalculan aquí esos puestos archivados ni constituyen la admisión actual. La antigua falta de comparación Rust no describe la muestra guardada vigente.
+Comparación histórica del 18 de noviembre de 2026 con el comparador anterior: C++ alternativo figuraba 1/103 en tiempo y 7/103 en memoria; Python alternativo 23/34 y 1/34. No se recalculan aquí esos puestos archivados ni constituyen la admisión actual. La antigua falta de comparación Rust no describe la muestra guardada vigente.
 
-La cobertura actual usa C++/Java optimizados, bases existentes Go/CPython y Rust que cumple. Con menos de 1024 KB solo cuenta el tiempo. PyPy de redondeo directo sigue Accepted pero incumple el objetivo temporal numérico actual; conserva estrella y su par 0.109 s / 292 KB. La base CPython ya cubre Python sin duplicado. Ni ahorro de memoria PyPy ni mejora histórica del 30% conceden admisión actual.
+La cobertura actual usa C++/Java alternativos, bases existentes Go/CPython y Rust que cumple. Con menos de 1024 KB solo cuenta el tiempo. PyPy de redondeo directo sigue Accepted pero incumple el objetivo temporal numérico actual; permanece como alternativa algorítmica básica sin estrella, con sus mediciones Accepted emparejadas en la tabla. La base CPython ya cubre Python sin duplicado. Ni ahorro de memoria PyPy ni mejora histórica del 30% conceden admisión actual.
+
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
 ## Soluciones
 
@@ -141,6 +143,7 @@ La cobertura actual usa C++/Java optimizados, bases existentes Go/CPython y Rust
 | [1582_math.java](1582_math.java) | Java 1.8 | math | O(L^2) | AC | 0.109 s | 1780 KB | 11304013 |
 | [1582_math.py](1582_math.py) | Python 3.12 x64 | math | O(L^2) | AC | 0.078 s | 532 KB | 11304014 |
 | [1582_math.rs](1582_math.rs) | Rust 1.75 x64 | math | O(L^2) | AC | 0.046 s | 212 KB | 11304419 |
+| [1582_math_optimized.py](1582_math_optimized.py) | PyPy 3.10 x64 | math | O(I+W²); O(I+W) space | AC | 0.109 s | 292 KB | 11325490 |
 
 ### Optimizadas
 
@@ -149,6 +152,3 @@ La cobertura actual usa C++/Java optimizados, bases existentes Go/CPython y Rust
 | [1582_math_optimized.java](1582_math_optimized.java) | Java 1.8 | math | O(L^2) | AC | 0.093 s | 764 KB | 11304379 |
 | [1582_math_optimized.cpp](1582_math_optimized.cpp) | G++ 13.2 x64 | math | O(B+Q²) | AC | 0.015 s | 156 KB | 11325058 |
 | [1582_math_optimized.rs](1582_math_optimized.rs) | Rust 1.75 x64 | math | O(B+Q²) | AC | 0.015 s | 64 KB | 11325102 |
-| [1582_math_optimized.py](1582_math_optimized.py) \* | PyPy 3.10 x64 | math | O(I+W²); O(I+W) space | AC | 0.109 s | 292 KB | 11325490 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

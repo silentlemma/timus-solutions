@@ -91,7 +91,7 @@ Pitfalls:
 
 ## Optimized solutions
 
-optimized Python implementation. Keep the exact rational harmonic payout, but round it directly as floor((2*1000*numerator+denominator)/(2*denominator)) instead of binary-searching payouts. Parse decimal/scientific notation from bytes, remove zero padding before constructing powers, and build coefficient integers in nine-digit chunks. Chunking avoids the coefficient conversion digit limit without weakening precision or half-up rounding. The recorded Accepted is on PyPy 3.10. The exponent still uses int(), so an excessively zero-padded exponent can hit the conversion limit on CPython; unrestricted CPython input support is not claimed. I is input size and D the size of normalized integer operands; storage O(I+D), with big-integer operation costs depending on D. Positive odds and all three outcomes remain unchanged; flush before the standalone exit.
+alternative Python implementation. Keep the exact rational harmonic payout, but round it directly as floor((2*1000*numerator+denominator)/(2*denominator)) instead of binary-searching payouts. Parse decimal/scientific notation from bytes, remove zero padding before constructing powers, and build coefficient integers in nine-digit chunks. Chunking avoids the coefficient conversion digit limit without weakening precision or half-up rounding. The recorded Accepted is on PyPy 3.10. The exponent still uses int(), so an excessively zero-padded exponent can hit the conversion limit on CPython; unrestricted CPython input support is not claimed. I is input size and D the size of normalized integer operands; storage O(I+D), with big-integer operation costs depending on D. Positive odds and all three outcomes remain unchanged; flush before the standalone exit.
 
 For this accepted PyPy source, let I be raw input bytes and W the maximum decimal width of normalized integer operands, including coefficients, powers and products. A conservative schoolbook upper bound is O(I+W²) time and O(I+W) space. Scanning/removing padding costs O(I); building a W-digit coefficient in nine-digit chunks costs O(W²) in total, and only three odds and a constant number of power/product/quotient operations are needed. Schoolbook multiplication and division give O(W²) bounds; faster built-ins may improve this. For valid odds in [0.01,100], the numerical exponent magnitude is bounded by mantissa length plus a constant, so parsing its zero padding does not require exponentially large integer state. The separate CPython exponent-conversion limitation above still applies.
 
@@ -122,9 +122,11 @@ Compared with basic Rust implementation: time 0.046 s → 0.015 s; memory 212 KB
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-Historical comparison, 18 November 2026, under the earlier comparator: optimized C++ was recorded at time 1/103 and memory 7/103; optimized Python at time 23/34 and memory 1/34. These archived places are not recomputed here and are not the current admission test. The earlier lack of a Rust comparison does not describe the current cached cohort.
+Historical comparison, 18 November 2026, under the earlier comparator: alternative C++ was recorded at time 1/103 and memory 7/103; alternative Python at time 23/34 and memory 1/34. These archived places are not recomputed here and are not the current admission test. The earlier lack of a Rust comparison does not describe the current cached cohort.
 
-Current coverage uses optimized C++ and Java, the existing Go and CPython bases, and qualifying Rust files. Below 1024 KB only time counts. The distinct PyPy direct-rounding source remains Accepted but misses the current numerical time target; keep its existing star and its own 0.109 s / 292 KB pair. The CPython base already covers Python, so no duplicate optimized copy is needed. Neither the PyPy memory saving nor a historical 30% improvement establishes current admission.
+Current coverage uses alternative C++ and Java, the existing Go and CPython bases, and qualifying Rust files. Below 1024 KB only time counts. The distinct PyPy direct-rounding source remains Accepted but misses the current numerical time target; it remains an unmarked basic algorithm alternative with its own paired Accepted measurements in the table. The CPython base already covers Python, so no duplicate alternative copy is needed. Neither the PyPy memory saving nor a historical 30% improvement establishes current admission.
+
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
 ## Solutions
 
@@ -137,6 +139,7 @@ Current coverage uses optimized C++ and Java, the existing Go and CPython bases,
 | [1582_math.java](1582_math.java) | Java 1.8 | math | O(L^2) | AC | 0.109 s | 1780 KB | 11304013 |
 | [1582_math.py](1582_math.py) | Python 3.12 x64 | math | O(L^2) | AC | 0.078 s | 532 KB | 11304014 |
 | [1582_math.rs](1582_math.rs) | Rust 1.75 x64 | math | O(L^2) | AC | 0.046 s | 212 KB | 11304419 |
+| [1582_math_optimized.py](1582_math_optimized.py) | PyPy 3.10 x64 | math | O(I+W²); O(I+W) space | AC | 0.109 s | 292 KB | 11325490 |
 
 ### Optimized
 
@@ -145,6 +148,3 @@ Current coverage uses optimized C++ and Java, the existing Go and CPython bases,
 | [1582_math_optimized.java](1582_math_optimized.java) | Java 1.8 | math | O(L^2) | AC | 0.093 s | 764 KB | 11304379 |
 | [1582_math_optimized.cpp](1582_math_optimized.cpp) | G++ 13.2 x64 | math | O(B+Q²) | AC | 0.015 s | 156 KB | 11325058 |
 | [1582_math_optimized.rs](1582_math_optimized.rs) | Rust 1.75 x64 | math | O(B+Q²) | AC | 0.015 s | 64 KB | 11325102 |
-| [1582_math_optimized.py](1582_math_optimized.py) \* | PyPy 3.10 x64 | math | O(I+W²); O(I+W) space | AC | 0.109 s | 292 KB | 11325490 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
