@@ -79,10 +79,10 @@ operaciones numéricas, la cota temporal de las tablas. Si `L` es la longitud
 de la entrada incluidos los separadores, el tiempo total es `O(L + n)`:
 también hay que recorrer las secuencias largas de espacios. C++ y Go
 sencillos almacenan `O(n)` números; las versiones que guardan texto o líneas
-completas pueden usar espacio `O(L + n)`. Las versiones optimizadas conservan
+completas pueden usar espacio `O(L + n)`. Las versiones alternativas conservan
 el texto y escriben la salida como flujo; C++, Go, Java y Rust reservan
 `B = 256 * 1024` bytes incluso para entradas cortas (espacio `O(B)`), mientras
-que Python optimizado usa `O(L)` para la entrada y un bloque acotado de salida.
+que Python alternativo usa `O(L)` para la entrada y un bloque acotado de salida.
 
 La raíz en doble precisión es suficientemente exacta: al convertir un valor de
 hasta `10^18` a double el error relativo es como mucho `2^-53`, así que la raíz
@@ -100,7 +100,7 @@ Detalles a tener en cuenta:
 
 Las soluciones optimizadas (C++, Go, Java, Rust) guardan la entrada como texto y no como un arreglo de números. C++, Go y Java la leen en un solo búfer y analizan los números desde el final hacia atrás, que es justo el orden de la salida; Rust recorre los tokens del texto al revés. La raíz se imprime a mano: se multiplica por `10^4`, se redondea y se escribe como parte entera y cuatro cifras de la parte fraccionaria, sin el lento formateo de números de coma flotante. En lugar de un arreglo de hasta 131 000 números, en memoria quedan solo los 256 KB de la entrada.
 
-Python optimizado procesa la entrada al revés en bloques de unos 4 KB, cortando solo en un separador. Escribe las respuestas por bloques sin construir una lista de todas las raíces.
+Python alternativo procesa la entrada al revés en bloques de unos 4 KB, cortando solo en un separador. Escribe las respuestas por bloques sin construir una lista de todas las raíces.
 
 ## Notas por lenguaje
 
@@ -110,24 +110,26 @@ Python optimizado procesa la entrada al revés en bloques de unos 4 KB, cortando
 - **Java**: la solución simple lee con `BufferedReader` y `StringTokenizer` y acumula la salida en un `StringBuilder`; formatea con `Locale.US`, de lo contrario el separador decimal podría ser una coma.
 - **Rust**: la solución simple lee toda la entrada en un `String`, convierte a `u64` y formatea con `{:.4}` en una sola cadena de salida.
 
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1001_math.cpp](1001_math.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.125 s | 1576 KB | 11277417 |
 | [1001_math.go](1001_math.go) | Go 1.14 x64 | math | O(n) | AC | 0.125 s | 6588 KB | 11303052 |
 | [1001_math.java](1001_math.java) | Java 1.8 | math | O(n) | AC | 0.593 s | 11728 KB | 11303054 |
 | [1001_math.py](1001_math.py) | Python 3.12 x64 | math | O(n) | AC | 0.125 s | 11492 KB | 11277419 |
 | [1001_math.rs](1001_math.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.046 s | 3072 KB | 11303271 |
+| [1001_math_optimized.py](1001_math_optimized.py) | Python 3.12 x64 | math | O(n) | AC | 0.156 s | 2052 KB | 11303694 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1001_math_optimized.cpp](1001_math_optimized.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.031 s | 356 KB | 11303536 |
 | [1001_math_optimized.go](1001_math_optimized.go) | Go 1.14 x64 | math | O(n) | AC | 0.015 s | 1180 KB | 11303537 |
 | [1001_math_optimized.java](1001_math_optimized.java) | Java 1.8 | math | O(n) | AC | 0.125 s | 872 KB | 11303449 |
-| [1001_math_optimized.py](1001_math_optimized.py) | Python 3.12 x64 | math | O(n) | AC | 0.156 s | 2052 KB | 11303694 |
 | [1001_math_optimized.rs](1001_math_optimized.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.015 s | 464 KB | 11303538 |
