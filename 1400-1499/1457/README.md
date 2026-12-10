@@ -58,15 +58,13 @@ Pitfalls:
 
 optimized Python implementation. Read all integer tokens from the binary input stream into one list. Its first element is the count N. Starting the sum at −N cancels that header, so the remaining sum is exactly the sum of the positions. This lets the built-in sum traverse the integer list without slicing it. Divide once by N and print six decimal places. Time and temporary storage are both O(N).
 
-optimized Rust implementation. Keep the arithmetic mean that minimizes the sum of squared distances. Sum the N integer positions exactly, then perform only the final floating-point division and print six fractional digits. N<=1000 and positions<=10^6 bound the sum by 10^9, exactly representable in f64. Time O(N); numerical meaning and output precision are unchanged. Accumulate positions as they arrive, so the input String and value vector disappear. Auxiliary state O(1); printf emits the one f64 mean. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
 Optimized Java parses integers manually instead of Scanner and formats the mean without a general formatter. It rounds with exact integer arithmetic, (sum*10^6+N/2)/N, then writes the integer part and exactly six fractional digits.
 
 ## Language notes
 
 The shared [criteria](../../RATING_CRITERIA.md) govern the current rating target: top ten or top 15% for ordinary samples, replaced by the selected-reference/jitter/tick rule for 1–10 exact-compiler rivals. Memory is ignored only strictly below 1024 KB. Rival results below 0.015 s are excluded; only our time is floored. There is no separate first-place or 30%-improvement admission rule.
 
-The optimized CPython implementation provides qualifying Python coverage; the readable base remains. The cached Rust assessment explicitly falls back to the recorded older compiler within the same language family because there are no eligible current-compiler rivals. Both Rust implementations qualify under that recorded comparison. This is a documented fallback, not admission from an empty sample or a memory-only improvement.
+The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -86,4 +84,3 @@ The optimized CPython implementation provides qualifying Python coverage; the re
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1457_math_optimized.java](1457_math_optimized.java) | Java 1.8 | math | O(N) | AC | 0.109 s | 412 KB | 11303608 |
 | [1457_math_optimized.py](1457_math_optimized.py) | Python 3.12 x64 | math | O(N) | AC | 0.062 s | 432 KB | 11328147 |
-| [1457_math_optimized.rs](1457_math_optimized.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.031 s | 88 KB | 11324854 |

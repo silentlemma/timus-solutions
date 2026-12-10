@@ -58,15 +58,13 @@ Detalles a tener en cuenta:
 
 versión optimizada en Python. Lee todos los enteros de la entrada binaria en una lista. El primer elemento es el número de posiciones N. La suma comienza en −N para cancelar la cabecera y obtener exactamente la suma de las coordenadas. Así, la función sum recorre la lista sin copiar una porción. Divide el total por N e imprime seis decimales. Tanto el tiempo como el espacio auxiliar son O(N).
 
-versión optimizada en Rust. Conserva la media que minimiza la suma de distancias cuadradas. Suma exactamente N posiciones enteras y realiza solo la división final flotante con seis decimales. N<=1000 y posiciones<=10^6 acotan la suma a10^9, exacta en f64. Tiempo O(N), mismo significado y precisión. Acumula al leer, eliminando String y vector. Estado auxiliar O(1); printf emite la única media f64. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
 Java optimizado analiza enteros a mano en lugar de Scanner y formatea la media sin un formateador general. Redondea con aritmética entera exacta, (sum*10^6+N/2)/N, y escribe la parte entera y exactamente seis cifras decimales.
 
 ## Notas por lenguaje
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% en muestras normales, sustituidos por referencia/fluctuación/tick con 1–10 rivales del compilador exacto. Memoria se ignora sólo estrictamente bajo 1024 KB. Rivales menores de 0.015 s se excluyen; sólo nuestro tiempo usa suelo. No hay admisión aparte por primer puesto ni mejora del 30%.
 
-CPython optimizado proporciona cobertura válida y se conserva la base legible. La evaluación Rust usa explícitamente el compilador anterior registrado de la misma familia porque no hay rivales elegibles del compilador actual. Ambas versiones Rust cumplen esa comparación guardada. Es una alternativa documentada, no admisión por muestra vacía ni solo por mejora de memoria.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -86,4 +84,3 @@ CPython optimizado proporciona cobertura válida y se conserva la base legible. 
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1457_math_optimized.java](1457_math_optimized.java) | Java 1.8 | math | O(N) | AC | 0.109 s | 412 KB | 11303608 |
 | [1457_math_optimized.py](1457_math_optimized.py) | Python 3.12 x64 | math | O(N) | AC | 0.062 s | 432 KB | 11328147 |
-| [1457_math_optimized.rs](1457_math_optimized.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.031 s | 88 KB | 11324854 |
