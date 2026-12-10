@@ -61,14 +61,7 @@ to 2:
 
 which is exactly the target. `O(N)`.
 
-Let D be the output byte count. Generating 1..N takes O(D) time;
-D=Theta(N log(N+1)) with unbounded decimal width, but N<=1000 limits
-each integer to four digits, so O(N) table bounds use bounded width.
-C++ streams with O(1) auxiliary state. Go/Rust/Python bases keep the
-whole joined answer (Go/Rust also its parts), and Java a StringBuilder:
-O(N+D) storage. Optimized Go/Rust retain those constructions. Java
-optimized buffers are fixed for this range; batched Python holds at
-most 128 numbers' text at once. Full retained input adds its byte length.
+C++ streams the increasing sequence with O(1) auxiliary state. The Go, Rust and Python bases retain the joined answer; Java retains a StringBuilder, O(N+D) storage for D output bytes. The remaining Go/Rust alternatives retain those constructions, while Java uses bounded output buffers. N<=1000 bounds each number to four digits: generation is O(N) under that bounded width, or O(D) when counting output bytes.
 
 Pitfalls:
 
@@ -87,8 +80,6 @@ Exact-source Java 1.8 Accepted : 0.078 s / 336 KB. Saved 2026-11-20 compiler-coh
 
 - optimized Java implementation: 0.078 s / 336 KB; retained teaching base basic Java implementation: 0.093 s / 1592 KB.
 
-The Python version writes the same sorted sequence in batches of at most 128 numbers, limiting the size of each temporary string.
-
 ### Measured gains
 
 The figures below are measured changes against retained bases, not
@@ -96,12 +87,6 @@ an independent 30% admission rule. Current admission follows the shared
 [rating criteria](../../RATING_CRITERIA.md), with time only below 1 MiB
 and no separate first-place language target. Earlier run pairs and
 measured gains remain historical evidence; teaching sources are retained.
-
-- Historical Python snapshot, 16 November 2026: optimized 440 KB /
-  0.078 s versus base 452 KB / 0.062 s; saved time/memory ranks 4/45
-  and 12/45, base memory rank 15/45. The former top-30% explanation
-  is obsolete. Current cached admission confirms both Python sources
-  by time rank only below 1 MiB; these historical ranks are not refreshed.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
@@ -126,6 +111,8 @@ implementation for these languages.
 
 - All languages print `1 … N` joined by spaces.
 
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
 ## Solutions
 
 ### Simple
@@ -143,6 +130,5 @@ implementation for these languages.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1082_constructive_optimized.java](1082_constructive_optimized.java) | Java 1.8 | constructive | O(N log N) time; O(1) auxiliary space | AC | 0.078 s | 336 KB | 11327337 |
-| [1082_constructive_optimized.py](1082_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.078 s | 440 KB | 11307455 |
 | [1082_constructive_optimized.rs](1082_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.031 s | 288 KB | 11328494 |
 | [1082_constructive_parsing_optimized.go](1082_constructive_parsing_optimized.go) | Go 1.14 x64 | constructive, parsing | O(N) | AC | 0.015 s | 924 KB | 11328879 |

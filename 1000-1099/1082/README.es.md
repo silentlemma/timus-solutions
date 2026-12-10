@@ -62,14 +62,7 @@ ordenados. La cuenta es `k + 1` para cada `k` de `N` a 2:
 
 que es exactamente el objetivo. `O(N)`.
 
-Sea D el número de bytes emitidos. Generar 1..N usa O(D) tiempo;
-D=Theta(N log(N+1)) sin acotar el ancho decimal, pero N<=1000 limita
-cada número a cuatro cifras: las tablas O(N) usan ancho acotado. C++
-emite con O(1) estado auxiliar. Bases Go/Rust/Python conservan toda
-la respuesta unida (Go/Rust también partes) y Java un StringBuilder:
-O(N+D) espacio. Go/Rust optimizados conservan esas construcciones.
-Los búferes Java optimizados son fijos para este rango; Python por lotes
-retiene como máximo texto de 128 números. Entrada completa añade sus bytes.
+C++ emite la secuencia creciente con O(1) espacio auxiliar. Las bases Go/Rust/Python conservan la respuesta unida; Java un StringBuilder, O(N+D) para D bytes de salida. Las alternativas Go/Rust retienen esas estructuras y Java usa búferes acotados. N<=1000 limita a cuatro dígitos: O(N) con ancho acotado u O(D) contando salida.
 
 Detalles a tener en cuenta:
 
@@ -89,8 +82,6 @@ Accepted exacto Java 1.8 : 0.078 s / 336 KB. Comparación guardada del grupo de 
 
 - versión optimizada en Java: 0.078 s / 336 KB; base didáctica conservada versión básica en Java: 0.093 s / 1592 KB.
 
-La versión de Python imprime la misma secuencia ordenada en bloques de hasta 128 números para limitar el tamaño de cada cadena temporal.
-
 ### Mejora medida
 
 Las cifras siguientes son cambios medidos frente a bases conservadas,
@@ -98,12 +89,6 @@ no una admisión independiente por mejorar 30%. Hoy rigen los
 [criterios compartidos](../../RATING_CRITERIA.md), solo tiempo bajo
 1 MiB y sin meta separada de primer puesto. Los pares y ganancias de
 ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
-
-- Instantánea histórica Python, 16-11-2026: optimizado 440 KB / 0.078 s
-  frente a base 452 KB / 0.062 s; puestos guardados tiempo/memoria
-  4/45 y 12/45, base memoria 15/45. La antigua explicación top 30% es
-  obsoleta. La caché actual confirma ambos fuentes Python solo por
-  tiempo bajo 1 MiB; no se actualizan aquí los puestos históricos.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
@@ -128,6 +113,8 @@ implementación para alcanzar el objetivo.
 
 - Todos los lenguajes imprimen `1 … N` separados por espacios.
 
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
 ## Soluciones
 
 ### Sencillas
@@ -145,6 +132,5 @@ implementación para alcanzar el objetivo.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1082_constructive_optimized.java](1082_constructive_optimized.java) | Java 1.8 | constructive | O(N log N) time; O(1) auxiliary space | AC | 0.078 s | 336 KB | 11327337 |
-| [1082_constructive_optimized.py](1082_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.078 s | 440 KB | 11307455 |
 | [1082_constructive_optimized.rs](1082_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.031 s | 288 KB | 11328494 |
 | [1082_constructive_parsing_optimized.go](1082_constructive_parsing_optimized.go) | Go 1.14 x64 | constructive, parsing | O(N) | AC | 0.015 s | 924 KB | 11328879 |

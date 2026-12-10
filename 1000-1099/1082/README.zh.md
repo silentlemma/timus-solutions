@@ -53,12 +53,7 @@
 
 正好是目标值。`O(N)`。
 
-设 D 为输出字节数，生成 1..N 用 O(D) 时间。若十进制宽度无界，
-D=Theta(N log(N+1))；本题 N<=1000，每数至多四位，故表中 O(N)
-使用有界宽度约定。C++ 流式输出只需 O(1) 辅助状态。Go/Rust/Python
-基础版存完整连接答案（Go/Rust 还存各部分），Java 存 StringBuilder，
-空间 O(N+D)。优化 Go/Rust 保留这些构造。优化 Java 缓冲在此范围
-固定，分批 Python 每次至多保留 128 个数的文本。完整输入字节另计。
+C++流式输出递增序列，辅助空间O(1)。Go、Rust和Python基础版保存拼接答案，Java保存StringBuilder，计D字节输出时空间O(N+D)。剩余Go/Rust替代版仍保留这些结构，Java使用有界输出缓冲。N<=1000使每数至多四位：有界宽度下时间O(N)，按输出字节计为O(D)。
 
 注意事项：
 
@@ -75,19 +70,12 @@ Java 优化版. 保留使快速排序达到所需最坏情形的递增 1..N 构�
 
 - Java 优化版: 0.078 s / 336 KB; 保留教学基础版 Java 基础版: 0.093 s / 1592 KB.
 
-Python 优化版输出同一有序序列，每批最多 128 个数，从而限制临时字符串的大小。
-
 ### 实测改进
 
 以下是相对保留基础版的测量变化，不是改善 30% 的独立准入规则。
 当前采用统一[排名标准](../../RATING_CRITERIA.md)：低于 1 MiB
 只看时间，不另设语言第一名目标。旧运行的配对测量和收益仍是
 历史证据；教学源码保留。
-
-- Python 历史快照 2026-11-16：优化 440 KB / 0.078 s，对比基础
-  452 KB / 0.062 s；保存的时间/内存名次为 4/45、12/45，基础内存
-  第 15/45。原前 30% 解释已过时。当前缓存确认两个 Python 源码
-  低于 1 MiB，仅按时间名次合格；这里不刷新历史名次。
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
@@ -108,6 +96,8 @@ Go 仍逐数用 strconv.Itoa，并用 strings.Join 连接整个 parts 切片。
 
 - 各语言都输出用空格连接的 `1 … N`。
 
+表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
+
 ## 题解代码
 
 ### 简单版本
@@ -125,6 +115,5 @@ Go 仍逐数用 strconv.Itoa，并用 strings.Join 连接整个 parts 切片。
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1082_constructive_optimized.java](1082_constructive_optimized.java) | Java 1.8 | constructive | O(N log N) time; O(1) auxiliary space | AC | 0.078 s | 336 KB | 11327337 |
-| [1082_constructive_optimized.py](1082_constructive_optimized.py) | Python 3.12 x64 | constructive | O(N) | AC | 0.078 s | 440 KB | 11307455 |
 | [1082_constructive_optimized.rs](1082_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(N) | AC | 0.031 s | 288 KB | 11328494 |
 | [1082_constructive_parsing_optimized.go](1082_constructive_parsing_optimized.go) | Go 1.14 x64 | constructive, parsing | O(N) | AC | 0.015 s | 924 KB | 11328879 |
