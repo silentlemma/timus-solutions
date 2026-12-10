@@ -82,7 +82,7 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 
 ## Soluciones optimizadas
 
-versión optimizada en Python. Busca primer año Y con G(100−p)^Y≤L100^Y mediante duplicar cota y búsqueda binaria de potencias enteras exactas. Sin logaritmos,importar gcd/math ni multiplicación por cada año. G≤L incluido cero inmediato, igualdades exactas. Bits D y coste M(D): cota O(log²(Y+2)·M(D)) tiempo,O(D) espacio. Algoritmo de búsqueda con nombre propio, conserva versión anual sencilla.
+versión alternativa en Python. Busca primer año Y con G(100−p)^Y≤L100^Y mediante duplicar cota y búsqueda binaria de potencias enteras exactas. Sin logaritmos,importar gcd/math ni multiplicación por cada año. G≤L incluido cero inmediato, igualdades exactas. Bits D y coste M(D): cota O(log²(Y+2)·M(D)) tiempo,O(D) espacio. Algoritmo de búsqueda con nombre propio, conserva versión anual sencilla.
 
 La solución optimizada en Java guarda cada lado como un arreglo de
 dígitos en base 10⁹ que multiplica en su sitio, ampliando el arreglo
@@ -96,7 +96,7 @@ de 2³¹ − 1, en lugar de crear un `Scanner`: versión optimizada en Java.
 
 Java mantiene la comparación anual exacta con bloques mutables de base 10⁹. Para entradas iniciales acotadas, el almacenamiento vivo es O(Y+1) bloques más búferes, incluidos arreglos temporales al ampliar capacidad. Las tablas registran las implementaciones actuales completas; las observaciones no aíslan el efecto de un cambio particular.
 
-versión optimizada en Rust. Conserva la comparación exacta de G*(100-p)^Y y L*100^Y, reduciendo antes G/L y (100-p)/100 por sus mcd. Mantiene ambos productos en u128 mientras la multiplicación comprobada funcione; al desbordar convierte los dos valores previos intactos en dígitos u32 de base 10^9 y continúa exactamente. G<=L devuelve cero antes de reducir. Ningún logaritmo, flotante ni epsilon decide cuándo parar. Con Y años y hasta D dígitos, tiempo O((Y+1)·D), espacio O(D); los dígitos estrechos y la vía de enteros nativos reducen el coste. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
+versión alternativa en Rust. Conserva la comparación exacta de G*(100-p)^Y y L*100^Y, reduciendo antes G/L y (100-p)/100 por sus mcd. Mantiene ambos productos en u128 mientras la multiplicación comprobada funcione; al desbordar convierte los dos valores previos intactos en dígitos u32 de base 10^9 y continúa exactamente. G<=L devuelve cero antes de reducir. Ningún logaritmo, flotante ni epsilon decide cuándo parar. Con Y años y hasta D dígitos, tiempo O((Y+1)·D), espacio O(D); los dígitos estrechos y la vía de enteros nativos reducen el coste. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
@@ -122,14 +122,16 @@ por la referencia con 1–10 rivales del mismo compilador. Por debajo de
 requisito de primer puesto o mejora del 30%, ni corte por fecha o ID.
 
 La auditoría guardada admite ambos fuentes Rust por ranking ordinario
-de tiempo, incluido el optimizado (); la explicación
+de tiempo, incluido el alternativo (); la explicación
 anterior de falta de referencia queda obsoleta. C++, CPython sencillo y
-Java optimizado también cumplen ranking ordinario de tiempo. Go optimizado
+Java alternativo también cumplen ranking ordinario de tiempo. Go alternativo
 cumple la referencia del grupo pequeño del mismo compilador solo por tiempo.
 Go y Java sencillos no cumplen sus comparaciones, pero se conservan para
-enseñanza. El PyPy binario adicional no cumple tiempo y mantiene su marca;
+enseñanza. El PyPy binario adicional no cumple tiempo, pero se conserva como alternativa algorítmica básica sin marca;
 CPython ya cierra la posición Python. La discusión del 18 de noviembre de
 2026 es histórica; se conservan todas las mediciones Accepted emparejadas.
+
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
 ## Soluciones
 
@@ -142,14 +144,12 @@ CPython ya cierra la posición Python. La discusión del 18 de noviembre de
 | [1283_math.java](1283_math.java) | Java 1.8 | math | O((Y+1)²) | AC | 0.109 s | 5600 KB | 11284490 |
 | [1283_math.py](1283_math.py) | Python 3.12 x64 | math | O((Y+1)²) | AC | 0.078 s | 480 KB | 11284484 |
 | [1283_math.rs](1283_math.rs) | Rust 1.75 x64 | math | O((Y+1)²) | AC | 0.015 s | 232 KB | 11284494 |
+| [1283_math_optimized.rs](1283_math_optimized.rs) | Rust 1.75 x64 | math | O((Y+1)·D) | AC | 0.031 s | 68 KB | 11325092 |
+| [1283_binary_search_math.py](1283_binary_search_math.py) | PyPy 3.10 x64 | binary_search, math | O(log²(Y+2)·M(D)) time; O(D) space | AC | 0.125 s | 252 KB | 11338287 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1283_math_optimized.java](1283_math_optimized.java) | Java 1.8 | math | O((Y+1)²) | AC | 0.093 s | 396 KB | 11338281 |
-| [1283_math_optimized.rs](1283_math_optimized.rs) | Rust 1.75 x64 | math | O((Y+1)·D) | AC | 0.031 s | 68 KB | 11325092 |
-| [1283_binary_search_math.py](1283_binary_search_math.py) \* | PyPy 3.10 x64 | binary_search, math | O(log²(Y+2)·M(D)) time; O(D) space | AC | 0.125 s | 252 KB | 11338287 |
 | [1283_parsing_optimized.go](1283_parsing_optimized.go) | Go 1.14 x64 | parsing | O((Y+1)²) | AC | 0.031 s | 808 KB | 11331000 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
