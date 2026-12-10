@@ -68,20 +68,16 @@ Las coordenadas absolutas validan independientemente los tres casos: con whole=p
 
 versión optimizada en Java. Java mantiene los tres casos de orientación de los libros. Con whole=pages+2*cover, avanzar atraviesa 2*cover+(stop-start-1)*whole; retroceder, 2*pages+2*cover+(start-stop-1)*whole; dentro del mismo volumen, pages. Un búfer de entrada de 256 bytes y otro de salida directa de 128 bytes evitan Scanner y el formato general de cadenas. Los límites permiten aritmética int; tiempo y espacio auxiliar O(1).
 
-La alternativa Python breve multiplica la distancia absoluta de índices por el grosor completo y ajusta un bloque de páginas según la dirección. Para un solo volumen devuelve el grosor de sus páginas.
-
 ## Notas de lenguaje
 
-Todas las versiones usan aritmética entera acotada: un tomo mide como máximo 300 y la distancia 29800, por lo que bastan 32 bits. O(1) en la tabla describe la aritmética de cuatro valores. Leer I bytes cuesta O(I); la división por línea/entrada completa de Python y read_to_string de Rust retienen O(I) bytes. C++ usa scanf, Go fmt.Scan, Java didáctico Scanner; el otro Java tiene arreglos fijos de entrada 256, salida 128 y dígitos 20 bytes. Su distance conserva tres casos; la versión compacta de Python usa la diferencia de índices y ajusta un bloque de páginas.
-
-Las fuentes actuales verificadas de C++, Go, Rust y CPython básico cumplen los [criterios comunes](../../RATING_CRITERIA.md). La alternativa Java cubre rendimiento y conserva la base Scanner legible. CPython compacto también cumple. No hace falta duplicar una base que ya cubre ambos papeles.
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1638_math.cpp](1638_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 128 KB | 11288456 |
 | [1638_math.go](1638_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1060 KB | 11288457 |
 | [1638_math.java](1638_math.java) | Java 1.8 | math | O(1) | AC | 0.125 s | 1616 KB | 11288459 |
@@ -91,6 +87,5 @@ Las fuentes actuales verificadas de C++, Go, Rust y CPython básico cumplen los 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1638_math_optimized.java](1638_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 372 KB | 11335717 |
-| [1638_math_optimized.py](1638_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 392 KB | 11335711 |
