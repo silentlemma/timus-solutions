@@ -58,17 +58,13 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La alternativa Python conserva A=min(X,C), B=C-A y rechaza solo B>Y. C=0 da0 0. Integra solve/main y analiza tokens de bytes, con O(1) aritmética acotada y O(I) entrada adicional. Vacía stdout antes de os._exit(0); la finalización no garantiza ahorros portables. Se conserva la versión legible.
-
-versión optimizada en Rust. Conserva A=min(X,C), B=C-A. Son no negativos y A<=X; si B>Y no existe pareja válida, si no, la emite. C=0 da 0 0. Solo usa tres entradas y pocos enteros acotados, O(1) tiempo y estado. Lee tres i64 directamente y emite números sin String ni formato. El dominio no negativo del enunciado garantiza restas seguras. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
 La alternativa C++ lee los tres números con getchar directamente en vez de iostream, conservando la construcción acotada y el estado numérico constante.
 
 ## Notas por lenguaje
 
 Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
 
-CPython básico ya cubre Python conforme a la política común. La alternativa PyPy sigue Accepted con asterisco por tiempo; menor memoria no exime tiempo. C++ y Rust cumplen con bases y alternativas, y también las bases Java y Go. Go compara ambas métricas en un grupo exacto pequeño. Rust recurre explícitamente a versiones antiguas de su familia por falta de rivales actuales: rango numérico ordinario, no una referencia exacta inventada.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python, Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -87,7 +83,3 @@ CPython básico ya cubre Python conforme a la política común. La alternativa P
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [2035_math_optimized.cpp](2035_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 100 KB | 11303670 |
-| [2035_math_optimized.py](2035_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.14 s | 200 KB | 11324848 |
-| [2035_math_optimized.rs](2035_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 68 KB | 11324857 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
