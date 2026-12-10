@@ -77,15 +77,13 @@ Java optimizado conserva la recurrencia y tres contadores long. Los búferes fij
 
 versión optimizada en Python mantiene recurrencia y estado móvil(-1,0,1), sin eliminar tabla DP. Lee toda entrada de bytes, bucle en módulo, imprime, vacía stdout y os._exit(0). Solo evita finalizar intérprete; respuesta y aritmética asintótica iguales. Tres contadores: O(1) palabras acotadas para N≤55, más entrada O(I); cantidad de variables no implica bits constantes para N ilimitado. Parejas fuente/entorno no aíslan beneficio causal de una edición. Base intacta.
 
-versión optimizada en Rust. Mantiene a(k)=a(k-1)+a(k-3)+1 y el estado inicial (-1,0,1). Conserva tres acumuladores sin otra tabla, avanzando simultáneamente los valores previos. Tiempo O(N), tres enteros acotados. Para N<=55 las cuentas caben en64 bits con signo; basta a(N)<2^N. Mantiene acumuladores i64 y salida numérica directa, sin entrada decodificada ni formato Rust. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
 versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
 ## Notas por lenguaje
 
-La auditoría del código exacto admite C++ y Java/Python optimizados. Ambas Go cumplen: la base compara tiempo y memoria, y la optimizada queda bajo el umbral de exención y compara solo tiempo. Ambas Rust cumplen. Las bases Java/Python siguen como material docente. Se aplican los [criterios compartidos](../../RATING_CRITERIA.md).
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -105,5 +103,4 @@ La auditoría del código exacto admite C++ y Java/Python optimizados. Ambas Go 
 |---|---|---|---|---|---|---|---|
 | [1260_dp_optimized.java](1260_dp_optimized.java) | Java 1.8 | dp | O(N) time; O(1) auxiliary space | AC | 0.093 s | 308 KB | 11338284 |
 | [1260_dp_optimized.py](1260_dp_optimized.py) | Python 3.12 x64 | dp | O(N) | AC | 0.078 s | 564 KB | 11327021 |
-| [1260_dp_optimized.rs](1260_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.031 s | 56 KB | 11325091 |
 | [1260_dp_optimized.go](1260_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 932 KB | 11330999 |

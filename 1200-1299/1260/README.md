@@ -77,15 +77,13 @@ Optimized Java retains the recurrence and three long counters. Fixed input/outpu
 
 optimized Python implementation keeps the same recurrence and rolling state (-1,0,1), not an eliminated DP table. Read the whole byte input and run the loop at module scope, then print, flush stdout and call os._exit(0). This skips interpreter shutdown without changing the answer or asymptotic arithmetic. There are three counters: O(1) bounded-word algorithmic state for N≤55, plus input storage O(I); no claim that a slot count means constant bits for unbounded N. Measured source/runtime pairs do not isolate which code change caused a gain. The simple source remains available.
 
-optimized Rust implementation. Keep a(k)=a(k-1)+a(k-3)+1 and the same rolling initial state (-1,0,1). Three accumulators replace no additional table: each iteration simultaneously advances all three old values. Time O(N), three bounded integer slots. With N<=55 the counts fit signed 64 bits; a conservative bound a(N)<2^N suffices. Keep i64 accumulators and emit the final number directly; no decoded input or Rust output formatting is retained. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
 optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
 ## Language notes
 
-The source-matched audit qualifies C++ and optimized Java/Python. Both Go versions qualify: the readable version compares time and memory, while the optimized version is below the memory-waiver threshold and compares time only. Both Rust versions qualify. Readable Java/Python remain teaching alternatives. Apply the shared [rating criteria](../../RATING_CRITERIA.md).
+The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -105,5 +103,4 @@ The source-matched audit qualifies C++ and optimized Java/Python. Both Go versio
 |---|---|---|---|---|---|---|---|
 | [1260_dp_optimized.java](1260_dp_optimized.java) | Java 1.8 | dp | O(N) time; O(1) auxiliary space | AC | 0.093 s | 308 KB | 11338284 |
 | [1260_dp_optimized.py](1260_dp_optimized.py) | Python 3.12 x64 | dp | O(N) | AC | 0.078 s | 564 KB | 11327021 |
-| [1260_dp_optimized.rs](1260_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.031 s | 56 KB | 11325091 |
 | [1260_dp_optimized.go](1260_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 932 KB | 11330999 |
