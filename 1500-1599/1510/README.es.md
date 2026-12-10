@@ -73,15 +73,15 @@ Las alternativas C++ y Java analizan números en bloques de16 KB en vez de scanf
 
 La alternativa Python aplica int a cada una de N líneas directamente, sin dividir tokens. Conserva procesamiento por línea y la misma cancelación de mayoría.
 
-versión optimizada en Rust. Aplica la cancelación de Boyer–Moore al leer cada valor, con un candidato y un balance. La mayoría estricta garantizada sobrevive a las cancelaciones; no hacen falta una segunda pasada ni un vector de entrada. Tiempo O(N), espacio auxiliar O(1). Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
 versión optimizada en Go. Se conservan el voto exacto de Boyer–Moore y el analizador acotado con cursores locales. El resultado único se escribe con un búfer decimal en pila, sin despacho genérico. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Un búfer recargable de 8192 bytes sustituye el almacenamiento de toda la entrada, manteniendo tokens, lecturas parciales y fin de archivo. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
 
 ## Notas por lenguaje
 
-Todos usan la misma cancelación por pares. C++ y Java sustituyen el analizador estándar por búferes fijos de 16 KB; Go optimizado usa 8192 bytes rellenables. Python y Rust sencillo procesan una línea a la vez sin retener N billetes; el almacenamiento temporal incluye la línea actual y sus tokens. Con un valor por línea, el espacio queda acotado independientemente de N salvo blancos extraordinariamente largos. Python optimizado aplica int a la línea entera y el docente la divide; Rust optimizado lee bytes mediante C. Cambian constantes, no el voto O(N).
+Todas las fuentes restantes usan el invariante de cancelación. Las alternativas C++/Java usan búferes fijos de 16 KB; el parser Go usa 8192 bytes recargables. Python y Rust básico procesan una línea cada vez: su espacio temporal incluye la línea y tokens actuales, no las N notas. Con un valor por línea y anchos canónicos, el espacio auxiliar es acotado. Python optimizado convierte la línea completa y la base la separa. Cambian constantes, no la votación O(N).
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -102,5 +102,4 @@ Todos usan la misma cancelación por pares. C++ y Java sustituyen el analizador 
 | [1510_greedy_optimized.cpp](1510_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N) | AC | 0.031 s | 104 KB | 11303963 |
 | [1510_greedy_optimized.java](1510_greedy_optimized.java) | Java 1.8 | greedy | O(N) | AC | 0.140 s | 584 KB | 11303964 |
 | [1510_greedy_optimized.py](1510_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N) | AC | 0.203 s | 432 KB | 11303965 |
-| [1510_greedy_optimized.rs](1510_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N) | AC | 0.156 s | 56 KB | 11324862 |
 | [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 796 KB | 11335806 |

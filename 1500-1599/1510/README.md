@@ -72,15 +72,15 @@ The C++ and Java alternatives manually parse numbers from16 KB blocks instead of
 
 The Python alternative applies int directly to each of the N value lines rather than splitting them into tokens. It preserves one-line-at-a-time processing and the same majority cancellation rule.
 
-optimized Rust implementation. Use Boyer–Moore cancellation while reading each value, keeping only a candidate and a balance. The guaranteed strict majority survives cancellation; no second pass or input vector is needed. Time O(N), auxiliary space O(1). Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
-
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
 optimized Go implementation. Keep the exact Boyer–Moore vote and local-cursor bounded parser. Write its single result with a specialized stack decimal buffer instead of generic output dispatch. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Use an 8192-byte refillable input buffer instead of retaining the entire input. Tokens and partial/EOF reads retain their original meaning. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
 
 ## Language notes
 
-All files use the same cancellation invariant. C++ and Java replace standard token parsing with fixed 16 KB buffers; optimized Go uses an 8192-byte refillable buffer. Python and simple Rust process one input line at a time rather than retaining all N notes; their temporary storage includes the current line and its tokens. On the specified one-value-per-line format, auxiliary storage is bounded independently of N apart from unusually long whitespace. Optimized Python uses int over each entire value line, while its teaching version splits that line. Optimized Rust streams C-runtime bytes. These I/O choices change constants, not the O(N) vote.
+All remaining files use the cancellation invariant. C++/Java alternatives use fixed 16 KB input buffers; the Go parser uses an 8192-byte refillable buffer. Python and basic Rust process one input line at a time: their temporary storage includes the current line and tokens, not all N notes. With the specified one-value-per-line format, canonical token widths give bounded auxiliary space. Optimized Python converts the complete value line directly, while its base splits it. These choices change constants, not the O(N) vote.
+
+The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -101,5 +101,4 @@ All files use the same cancellation invariant. C++ and Java replace standard tok
 | [1510_greedy_optimized.cpp](1510_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N) | AC | 0.031 s | 104 KB | 11303963 |
 | [1510_greedy_optimized.java](1510_greedy_optimized.java) | Java 1.8 | greedy | O(N) | AC | 0.140 s | 584 KB | 11303964 |
 | [1510_greedy_optimized.py](1510_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N) | AC | 0.203 s | 432 KB | 11303965 |
-| [1510_greedy_optimized.rs](1510_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N) | AC | 0.156 s | 56 KB | 11324862 |
 | [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 796 KB | 11335806 |

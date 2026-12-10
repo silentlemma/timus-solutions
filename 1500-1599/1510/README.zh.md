@@ -69,15 +69,15 @@ C++、Java 替代版从16 KB块手工解析数值，代替 scanf、StreamTokeniz
 
 Python 替代版对 N 个数值行直接用 int，而不拆 token；保留逐行处理和相同多数抵消规则。
 
-Rust 优化版. 边读取边进行 Boyer–Moore 抵消，只保留候选值和余额。题目保证的严格多数会在抵消后保留，无需第二次遍历或输入向量。时间 O(N)，额外空间 O(1)。 Rust 通过 C 运行库输入输出，避免完整的解码输入输出 String 和 Rust 格式化。简单且已通过评测的源代码保持不变。
-
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
 Go 优化版. 保留精确 Boyer–Moore 投票和局部游标有界解析器，以专用栈十进制缓冲输出唯一结果，避免通用输出分派。 词元转换及数值输出按实际类型专门化，移除未使用的通用分支，保留算法和注释。 使用可补充的 8192 字节输入缓冲，避免保留完整输入，保持词元及部分读取、EOF 的语义。 在当前输入块内转换完整数字段，仅在词元或块边界提交局部游标。负值累积支持有符号最小值，去掉逐位符号分支或读取调用，保留 EOF 和可选符号。
 
 ## 各语言说明
 
-所有文件采用同一配对消去不变量。C++、Java 用固定 16 KB 缓冲替代标准词元解析，优化 Go 用 8192 字节可补充缓冲。Python 与简单 Rust 逐行处理，不保留全部 N 张纸币，临时存储含当前行及其词元。在每行一个值的规定格式下，除异常长空白外，额外存储不随 N 增长。优化 Python 将整行交给 int，教学版拆分该行词元。优化 Rust 通过 C 运行时逐字节读取。这些输入输出差别影响常数，不改变 O(N) 投票。
+所有剩余源码使用抵消不变量。C++/Java替代版输入缓冲固定16KB，Go解析器使用8192字节可重填缓冲。Python和基础Rust逐行处理，临时空间包括当前行和词元，而非全部N条记录。指定每行一个值且词元规范有界时，辅助空间有界。优化Python直接转换整条数值行，基础版先切分。仅常数改变，投票仍为O(N)。
+
+易读基础实现已为 Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -98,5 +98,4 @@ Go 优化版. 保留精确 Boyer–Moore 投票和局部游标有界解析器，
 | [1510_greedy_optimized.cpp](1510_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N) | AC | 0.031 s | 104 KB | 11303963 |
 | [1510_greedy_optimized.java](1510_greedy_optimized.java) | Java 1.8 | greedy | O(N) | AC | 0.140 s | 584 KB | 11303964 |
 | [1510_greedy_optimized.py](1510_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N) | AC | 0.203 s | 432 KB | 11303965 |
-| [1510_greedy_optimized.rs](1510_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N) | AC | 0.156 s | 56 KB | 11324862 |
 | [1510_parsing_optimized.go](1510_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) state + bounded input buffer | AC | 0.031 s | 796 KB | 11335806 |
