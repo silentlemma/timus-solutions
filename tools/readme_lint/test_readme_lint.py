@@ -221,11 +221,17 @@ class ReadmeTests(unittest.TestCase):
         (self.folder / "1000_math.go").write_text("package main\n", encoding="utf-8")
         self.assertTrue({"solution_link", "source_coverage"} <= self.codes())
 
-    def test_optimized_sources_require_description_and_grouped_tables(self):
+    def test_unlisted_historical_optimized_filename_needs_a_row(self):
         (self.folder / "1000_math_optimized.cpp").write_text("int main() {}\n", encoding="utf-8")
-        self.assertTrue(
-            {"optimized_description", "solution_groups", "source_coverage"} <= self.codes()
-        )
+        self.assertIn("source_coverage", self.codes())
+
+    def test_useful_algorithm_with_historical_suffix_can_be_basic(self):
+        (self.folder / "1000_math_optimized.cpp").write_text("int main() {}\n", encoding="utf-8")
+        for language, name in lint.DOCS.items():
+            grouped = "### " + lint.TITLES[language]["simple"][0] + "\n\n" + TABLE
+            grouped += "\n" + ROW.replace("1000_math.cpp", "1000_math_optimized.cpp")
+            self.mutate(TABLE, grouped, name)
+        self.assertEqual(self.codes(), set())
 
     def test_valid_distinct_optimized_sources_and_translated_groups(self):
         (self.folder / "1000_math_optimized.cpp").write_text("int main() {}\n", encoding="utf-8")

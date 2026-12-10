@@ -46,6 +46,9 @@ read the write-up, and only then the code.
 languages, the memory exception below 1024 KB, small-cohort comparisons and
 the meaning of asterisks in solution tables.
 
+[Implementation roles and tables](IMPLEMENTATION_POLICY.md) defines the basic and
+optimized sets, useful alternative algorithms and evidence for a separate fast file.
+
 ## Formatting and linting
 
 ```bash

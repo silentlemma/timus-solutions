@@ -433,39 +433,24 @@ def check_problem(folder, root):
                 "source_coverage",
                 "Solution rows and source files differ: " + ", ".join(sorted(set(rows) ^ sources)),
             )
-        grouped = bool(roles) or any("_optimized." in name for name in sources)
-        if grouped:
+        # Current roles are explicit table membership, not historical filenames.
+        has_fast = "fast" in row_groups.values()
+        if has_fast:
             if counts["optimized"] != 1:
-                add(
-                    path,
-                    1,
-                    "optimized_description",
-                    "Distinct optimized sources require an Optimized solutions explanation",
-                )
+                add(path, 1, "optimized_description", "Optimized rows need an explanation")
             if list(roles.values()) != ["simple", "fast"]:
-                add(
-                    path,
-                    1,
-                    "solution_groups",
-                    "Solutions must contain Simple then Optimized subsections, each once",
-                )
-            if not all(key in row_groups.values() for key in ("simple", "fast")):
-                add(
-                    path,
-                    1,
-                    "solution_groups",
-                    "Both Simple and Optimized tables need solution rows",
-                )
+                add(path, 1, "solution_groups", "Expected Simple then Optimized, each once")
+            if "simple" not in row_groups.values():
+                add(path, 1, "solution_groups", "A readable basic table must remain")
             for filename, key in row_groups.items():
-                if key not in ("simple", "fast") or ("_optimized." in filename and key != "fast"):
+                if key not in ("simple", "fast"):
                     add(path, 1, "solution_group", "Incorrect table group for " + filename)
-        elif counts["optimized"]:
-            add(
-                path,
-                1,
-                "solution_groups",
-                "An Optimized solutions section requires the two solution groups",
-            )
+        else:
+            if list(roles.values()) not in ([], ["simple"]):
+                add(path, 1, "solution_groups", "Without optimized rows, use only Basic")
+            for filename, key in row_groups.items():
+                if key not in (None, "simple"):
+                    add(path, 1, "solution_group", "Incorrect basic table group for " + filename)
         documents[language] = {
             "path": path,
             "structure": structure,
