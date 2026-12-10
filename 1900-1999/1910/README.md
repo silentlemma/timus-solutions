@@ -58,19 +58,17 @@ The optimized C++ solution does not store the sections: it reads them one by one
 
 Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule.
 
-**Rust.** The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
-
 The optimized Java version keeps the one-pass three-value window. Its digit loop uses a local cursor through a 4 KB refill buffer, replacing a helper call/shared-field updates per byte. It formats the positive sum and index directly into a 16-byte array and writes once. At most seven sum digits, three index digits and two separators are needed. Time is O(L+n), auxiliary space O(1).
 
 ## Language notes
 
-The five simple sources store the whole n-value sequence. C++ uses O(n) space; Go and Java use O(n+B), where B is the longest numeric token/scanner buffer. Basic Python retains split input and an integer list, and basic Rust retains a String and a parsed vector: their total space is O(L+n), with L input bytes. All take O(L+n) time, including parsing, and O(n) time for scanning triples. A strict improvement updates the best; the promised unique maximum avoids any tie ambiguity. At n=3 the only middle index is 2, and the maximum sum 3000000 fits every used integer type.
-
-Optimized C++/Java retain only two previous values and use O(1) working space with fixed input/output buffers. Java refills a 4096-byte input array; a token may span refills. It formats each answer into a 16-byte output array by writing digits in reverse and reversing that segment in place, without a separate digit scratch array. Optimized Rust also rolls two values, but read_to_end retains all L input bytes, so total space is O(L). Its C entry calls the solver and explicitly flushes Rust output before returning; the 64-byte output buffer holds the sum and middle index. Optimized Python's map converts lazily, but read().split() materializes the complete token list: O(L+n) space. It reads descriptor 0 and uses no exit shortcut. All these versions have O(L+n) time.
+The five basic sources keep the n-value sequence: C++ uses O(n), Go/Java O(n+B) for the token-reader bound B, and Python/Rust O(I+n) including physical input I. The retained C++/Java alternatives roll two previous values with fixed buffers and O(1) space. Java refills 4096 input bytes and formats both answers within a 16-byte output array. Total work is O(I+n). Strict improvement selects the promised unique maximum; n=3 has middle index 2, and the maximum triple sum 3000000 fits all integer types used.
 
 The example has consecutive sums 13,19,21,26,18, so the answer is 26 with middle position 5. Fixed cases use stored `.out` answers. Generated cases obtain the expected pair from the simple C++ version, which scans every adjacent triple. The generator ensures a unique maximum. The manifest does not run a separate prefix-sum oracle; native programs and actual PyPy are tested by the runner.
 
 The simple Go reader uses decimal strconv.Atoi on text tokens, avoiding fmt.Fscan base inference. It retains the array and the scan of adjacent triples.
+
+The readable basic implementations already provide source-verified qualifying coverage for Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -90,7 +88,3 @@ The simple Go reader uses decimal strconv.Atoi on text tokens, avoiding fmt.Fsca
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1910_implementation_optimized.cpp](1910_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(L+n) time; O(1) space | AC | 0.015 s | 128 KB | 11303648 |
 | [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(L+n) time; O(1) space | AC | 0.093 s | 324 KB | 11335180 |
-| [1910_implementation_optimized.py](1910_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(L+n) time; O(L+n) space | AC | 0.140 s | 240 KB | 11324269 |
-| [1910_implementation_optimized.rs](1910_implementation_optimized.rs) \* | Rust 1.75 x64 | implementation | O(L+n) time; O(L) space | AC | 0.046 s | 152 KB | 11334938 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

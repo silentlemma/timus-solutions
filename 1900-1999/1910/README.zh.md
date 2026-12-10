@@ -52,19 +52,17 @@ aᵢ（1 ≤ aᵢ ≤ 10⁶）。
 
 优化的 C++ 解法不保存各节：它用 `scanf` 逐个读入，只记住当前一节之前的两节，三节 之和只需要这些.
 
-**Rust。** C 入口直接调用求解函数，返回前刷新 Rust 输出；保留普通入口的原实现。
-
 优化 Java 版本保留三值滑动窗口单次扫描。 数字循环在 4 KB 补充缓冲中使用局部位置，替代逐字节调用辅助函数及更新共享字段。 正数和与下标直接写入 16 字节数组，一次输出；最多需七位和、三位下标及两个分隔符。
 
 ## 各语言说明
 
-五份基础版都保存整个数组。 C++ 空间 O(n)，Go/Java 为 O(n+B)，B 是最长数字记号/扫描缓冲。 Python 保存完整记号和整数列表，Rust 保存 String 和解析向量：总 O(L+n)，L 为输入字节数。 含读取时间 O(L+n)，三元组扫描 O(n)。 严格增大才更新；唯一最大保证无并列歧义。 n=3 时位置必为 2；和最多 3000000，适合各源码整数类型。
-
-优化 C++/Java 仅保留前两个值，固定输入输出缓冲使工作空间为 O(1)。 Java 补充 4096 字节输入数组，词元可以跨越补充边界。 每个答案的数字先逆序 写入 16 字节输出数组，再在该数组内反转对应片段，没有额外数字临时数组。 优化 Rust 同样滚动保存两个值，但 read_to_end 保留全部 L 字节，总空间 O(L)。 C 入口调用求解并在返回前显式刷新 Rust 输出；64 字节输出缓冲容纳和与下标。 优化 Python 的 map 惰性转换，但 read().split() 物化全部词元，空间 O(L+n)。 它从描述符 0 读取，不使用提前退出。 以上版本的时间均为 O(L+n)。
+五种基础源码保存n个数：C++空间O(n)，Go/Java计词元读取缓冲B为O(n+B)，Python/Rust计I字节输入为O(I+n)。保留的C++/Java替代版仅滚动保存前两个值及固定缓冲，空间O(1)。Java使用4096字节输入缓冲及16字节答案数组。总时间O(I+n)。严格改进选出题目保证的唯一最大值；n=3时中间下标为2，三数和至多3000000，所有所用整数类型均可表示。
 
 自编样例的和为 13,19,21,26,18，答案为 26、中间位置 5。 固定测试使用保存的 `.out` 答案；生成测试由 C++基础版 扫描所有相邻三元组，计算预期数对。 生成器确保最大值唯一，token 检查比较完整的和/位置数对。 清单不运行独立的前缀和参考程序；测试运行器检查目标程序，包括实际 PyPy。
 
 基础 Go 对文本记号使用十进制 strconv.Atoi，不依赖 fmt.Fscan 的进制推断；保留数组和相邻三元组扫描。
+
+易读基础实现已为 Python, Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -84,7 +82,3 @@ aᵢ（1 ≤ aᵢ ≤ 10⁶）。
 |----|----|----|-----|------|----|----|------|
 | [1910_implementation_optimized.cpp](1910_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(L+n) time; O(1) space | AC | 0.015 s | 128 KB | 11303648 |
 | [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(L+n) time; O(1) space | AC | 0.093 s | 324 KB | 11335180 |
-| [1910_implementation_optimized.py](1910_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(L+n) time; O(L+n) space | AC | 0.140 s | 240 KB | 11324269 |
-| [1910_implementation_optimized.rs](1910_implementation_optimized.rs) \* | Rust 1.75 x64 | implementation | O(L+n) time; O(L) space | AC | 0.046 s | 152 KB | 11334938 |
-
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
