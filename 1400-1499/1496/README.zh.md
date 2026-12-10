@@ -54,7 +54,11 @@ beta
 
 统计每支队伍的提交次数，每个次数大于一的名字恰输出一次。无需保持首次出现顺序，但这样可让输出稳定。C++ 计数文件使用有序 map，其他计数实现使用哈希表。下文分别给出详细的时间和空间界。
 
-令 L <= 30 为最大队名长度、D <= N 为不同队伍数、I 为输入字节数。C++ 使用有序 map，计入字符串比较后的最坏时间为 O(N L log(N+1))。Go、Java、Python、Rust 的计数实现使用哈希表；期望 O(NL) 假设计算哈希后表操作通常为常数时间，O(N²L) 是不依赖碰撞假设的保守上界，并非声称每种运行时都达到它。表及首次出现/输出列表连同名字占 O(DL)。Python、Rust 的全量读取及优化 Go 另保留 O(I) 输入；简单 Python 还保留 O(N) 个记号引用。独立 Python 排序文件使用 O(NL log(N+1)) 字符比较时间与 O(NL + I) 存储，包含全部名字及排序工作区。L 有界，在说明这一前提后才可化为通常仅关于 N 的估计。
+令 L <= 30 为最大队名长度、D <= N 为不同队伍数、I 为输入字节数。
+
+保留实现的空间（包括输入与输出）：C++/Go/Java/Python/Rust (基础版): `O(D*L+I+N)`; Go (单独保留的替代版): `O(D*L+D+L+B)`；优化 C++：`O(D*L+L)`；优化 Java：`O(D*L+L+B)`。C++立即输出重复名字；Java为每个不同队伍至多保留一条答案。这里L是最长名字长度，D是不同队伍数。 这里I为输入字节数，N/n为元素数，D为上文定义的数字位数或不同名字数，L为相应文本/行长度，B为固定I/O缓冲或最长词元缓冲。规范且有界的字段可使输入项为常量。数学算法及表格时间界保持不变。
+
+名字长度L<=30时，有序映射计数为O(N*L*log(N+1))。普通哈希操作下期望O(N*L)，不作碰撞假设的保守上界为O(N^2*L)；这不等于已证明某种对抗性失败。
 
 注意事项：
 
@@ -70,15 +74,13 @@ beta
 
 优化 C++ 用 `scanf` 将名字读入 31 字节缓冲，代替 `iostream`。优化 Java 读取 256 字节块，手工分离每个至多 30 字符的队名，代替 `Scanner`。
 
-独立的 Python 排序版先排序队名，再将每个相邻重复名称输出一次。它用排序替代频率字典，保留题目的重复报告规则；易读字典版仍然保留。
-
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-Go 优化版. 保留原有算法和边界处理，用数字及词元转换和可复用输出缓冲区替代 fmt。整个输入保存在字节缓冲区中，以存储输入的空间换取较少的通用输入输出开销。
+Go替代版哈希固定值键：30字节名字及长度，避免每次提交创建临时字节切片和字符串。uint8状态区分未见、见过一次及已输出；第二次出现时把名字字节和换行追加到固定答案缓冲。输出顺序任意，因此无需首次出现顺序列表。Lmax=30时哈希工作期望O(N·Lmax)，保守O(N²·Lmax)；保存不同值键及由最多100次提交限定的固定输入输出缓冲。
 
 ## 语言说明
 
-优化 C++、Java 在第二次出现时输出或收集队名，因此省掉独立的首次出现列表。优化 Go 保留计数及顺序算法，仅改变输入输出，仍保存完整输入。简单 Python 字典与独立排序文件是不同实现，并非同一个字典优化。当前精确源码审计确认简单 C++、Python、Rust 及所选优化 Go/Java；PyPy 排序替代版仍保留为 Accepted，但低于当前门槛，其标记表示这一点。准入遵循统一[标准](../../RATING_CRITERIA.md)，包括低于 1024 KB 时只比较时间。
+易读基础实现已为 Python 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -98,7 +100,4 @@ Go 优化版. 保留原有算法和边界处理，用数字及词元转换和可
 |----|----|----|-----|------|----|----|------|
 | [1496_implementation_optimized.cpp](1496_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(NL log(N+1)) | AC | 0.015 s | 184 KB | 11303613 |
 | [1496_implementation_optimized.java](1496_implementation_optimized.java) | Java 1.8 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.093 s | 428 KB | 11303755 |
-| [1496_sorting.py](1496_sorting.py) \* | PyPy 3.10 x64 | sorting | O(NL log(N+1)) | AC | 0.093 s | 220 KB | 11324351 |
-| [1496_implementation_optimized.go](1496_implementation_optimized.go) | Go 1.14 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.031 s | 976 KB | 11333021 |
-
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
+| [1496_implementation_optimized.go](1496_implementation_optimized.go) | Go 1.14 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.015 s | 836 KB | 11339605 |

@@ -55,7 +55,11 @@ beta
 
 Count the submissions for each team and print each name whose count exceeds one exactly once. Keeping first-appearance order is optional, but gives deterministic output. The C++ counting files use an ordered map; the other counting implementations use hash-based maps. Their detailed time and space bounds follow below.
 
-Let L <= 30 be the maximum name length, D <= N the number of distinct teams, and I the input byte length. C++ uses an ordered map: O(N L log(N+1)) worst-case time, including string comparisons. Go, Java, Python and Rust counting implementations use hash-based maps: expected O(NL) time assumes ordinary constant-time table operations after hashing; O(N²L) is a conservative collision-agnostic upper bound, not a claim that every runtime reaches it. The maps and first-appearance/output lists use O(DL) storage including names. Python and Rust whole-input readers, and optimized Go, additionally retain O(I) input storage; simple Python also retains O(N) token references. The separate Python sorting file uses O(NL log(N+1)) comparison time and O(NL + I) storage, including all names and sorting workspace. L is bounded, so these reduce to the usual N-based bounds only with that qualification.
+Let L <= 30 be the maximum name length, D <= N the number of distinct teams, and I the input byte length.
+
+Storage facts for the retained implementations, including input and output: C++/Go/Java/Python/Rust (basic): `O(D*L+I+N)`; Go (separate retained alternative): `O(D*L+D+L+B)`; optimized C++: `O(D*L+L)`; optimized Java: `O(D*L+L+B)`. C++ emits each repeated name immediately; Java buffers at most one answer entry per distinct team. Here L is the longest name and D is the number of distinct teams. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+
+For name length L<=30, ordered-map counting takes O(N*L*log(N+1)). Hash-based counting is expected O(N*L) with ordinary hash operations; a collision-agnostic upper bound is O(N^2*L). These hashing assumptions do not establish an adversarial failure.
 
 Pitfalls:
 
@@ -73,15 +77,13 @@ solutions, which the statement allows.
 
 Optimized C++ reads names with `scanf` into a 31-byte buffer instead of `iostream`. Optimized Java reads 256-byte blocks and extracts each team name, at most 30 characters, manually instead of using `Scanner`.
 
-The separate Python sorting version sorts the team names and reports each repeated adjacent name once. It replaces the frequency dictionary while preserving the task's duplicate-reporting rule; the readable dictionary version remains available.
-
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
+The Go alternative hashes fixed-width value keys: 30 name bytes and a length. This avoids a temporary byte slice and string for each submission. A uint8 state records unseen, seen once and already reported; the second submission appends the stored name bytes and a newline directly to a fixed output buffer. Output order is unrestricted, so no first-seen order list is needed. With Lmax=30 the hash work is expected O(N·Lmax), conservatively O(N²·Lmax); storage consists of distinct value keys plus fixed input/output buffers bounded by the stated maximum of 100 submissions.
 
 ## Language notes
 
-C++ and Java optimized files emit or collect a name on its second occurrence, so they omit a separate first-appearance list. Optimized Go retains the counting/order algorithm and changes input/output handling; it still retains all input bytes. The simple Python dictionary solution and its separate sorting alternative are different implementations, not the same dictionary optimization. The current source-bound audit qualifies simple C++, Python and Rust and the selected optimized Go/Java sources; the sorting PyPy alternative remains a retained Accepted below the current threshold, as its marker states. Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md), with time-only comparison below 1024 KB.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -101,7 +103,4 @@ C++ and Java optimized files emit or collect a name on its second occurrence, so
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1496_implementation_optimized.cpp](1496_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(NL log(N+1)) | AC | 0.015 s | 184 KB | 11303613 |
 | [1496_implementation_optimized.java](1496_implementation_optimized.java) | Java 1.8 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.093 s | 428 KB | 11303755 |
-| [1496_sorting.py](1496_sorting.py) \* | PyPy 3.10 x64 | sorting | O(NL log(N+1)) | AC | 0.093 s | 220 KB | 11324351 |
-| [1496_implementation_optimized.go](1496_implementation_optimized.go) | Go 1.14 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.031 s | 976 KB | 11333021 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+| [1496_implementation_optimized.go](1496_implementation_optimized.go) | Go 1.14 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.015 s | 836 KB | 11339605 |

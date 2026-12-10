@@ -56,7 +56,11 @@ beta
 
 Se cuentan los envíos de cada equipo y se imprime una sola vez cada nombre con contador superior a uno. El orden de primera aparición es opcional, pero hace estable la salida. Los contadores C++ usan map ordenado; los demás mapas hash. Las cotas detalladas de tiempo y memoria se indican debajo.
 
-Sean L <= 30 la longitud máxima del nombre, D <= N los equipos distintos e I los bytes de entrada. C++ usa map ordenado: O(N L log(N+1)) tiempo máximo contando comparaciones de cadenas. Los contadores Go, Java, Python y Rust usan mapas hash: O(NL) esperado supone operaciones ordinarias constantes después del hash; O(N²L) es una cota superior conservadora sin suponer ausencia de colisiones, no que todos los runtimes la alcancen. Mapas y listas de primera aparición/salida usan O(DL) incluyendo nombres. Los lectores completos Python/Rust y Go optimizado retienen además O(I) entrada; Python sencillo guarda también O(N) referencias a tokens. El archivo Python de ordenación usa O(NL log(N+1)) tiempo de comparación y O(NL + I) memoria, con todos los nombres y espacio de ordenación. L está acotado; solo con esa salvedad se reducen a las cotas habituales en N.
+Sean L <= 30 la longitud máxima del nombre, D <= N los equipos distintos e I los bytes de entrada.
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java/Python/Rust (básicas): `O(D*L+I+N)`; Go (alternativa separada conservada): `O(D*L+D+L+B)`; C++ optimizado: `O(D*L+L)`; Java optimizado: `O(D*L+L+B)`. C++ imprime cada nombre repetido inmediatamente; Java guarda como máximo una entrada de respuesta por equipo distinto. Aquí L es la longitud del nombre más largo y D el número de equipos distintos. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+
+Con longitud de nombre L<=30, contar con un mapa ordenado cuesta O(N*L*log(N+1)). El conteo hash es O(N*L) esperado con operaciones habituales; una cota conservadora sin asumir ausencia de colisiones es O(N^2*L). Esto no demuestra un fallo adversarial concreto.
 
 Detalles a tener en cuenta:
 
@@ -76,15 +80,13 @@ de las soluciones sencillas, lo que el enunciado permite.
 
 C++ optimizado lee nombres con `scanf` en un búfer de 31 bytes en lugar de `iostream`. Java optimizado lee bloques de 256 bytes y extrae a mano cada nombre, de hasta 30 caracteres, en lugar de usar `Scanner`.
 
-La versión separada de ordenación en Python ordena los nombres de equipos e informa una vez cada nombre repetido adyacente. Sustituye el diccionario de frecuencias y conserva la regla de duplicados; la versión legible con diccionario permanece disponible.
-
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
+La alternativa Go usa claves de valor fijas: 30 bytes de nombre y su longitud, sin crear un slice temporal y una cadena por envío. Un estado uint8 distingue no visto, visto una vez y ya emitido; la segunda aparición añade los bytes del nombre y un salto al búfer fijo. El orden es libre, por lo que no hace falta lista de primeras apariciones. Con Lmax=30, trabajo hash esperado O(N·Lmax), conservador O(N²·Lmax); se guardan claves distintas y búferes fijos limitados por los 100 envíos máximos.
 
 ## Notas por lenguaje
 
-C++ y Java optimizados emiten o recogen el nombre en su segunda aparición, omitiendo una lista separada de primera aparición. Go optimizado conserva conteo/orden y cambia entrada/salida; sigue guardando toda la entrada. El diccionario Python sencillo y su alternativa de ordenación son implementaciones distintas. La auditoría actual exacta admite C++, Python y Rust sencillos y los Go/Java optimizados elegidos; la alternativa PyPy ordenada se conserva Accepted por debajo del umbral, como indica su marca. La admisión sigue los [criterios comunes](../../RATING_CRITERIA.md), incluido solo tiempo por debajo de 1024 KB.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -104,7 +106,4 @@ C++ y Java optimizados emiten o recogen el nombre en su segunda aparición, omit
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1496_implementation_optimized.cpp](1496_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(NL log(N+1)) | AC | 0.015 s | 184 KB | 11303613 |
 | [1496_implementation_optimized.java](1496_implementation_optimized.java) | Java 1.8 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.093 s | 428 KB | 11303755 |
-| [1496_sorting.py](1496_sorting.py) \* | PyPy 3.10 x64 | sorting | O(NL log(N+1)) | AC | 0.093 s | 220 KB | 11324351 |
-| [1496_implementation_optimized.go](1496_implementation_optimized.go) | Go 1.14 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.031 s | 976 KB | 11333021 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+| [1496_implementation_optimized.go](1496_implementation_optimized.go) | Go 1.14 x64 | implementation | O(NL) expected; O(N²L) conservative worst | AC | 0.015 s | 836 KB | 11339605 |
