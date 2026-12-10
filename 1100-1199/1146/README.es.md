@@ -74,24 +74,16 @@ Enumerar rectángulos con prefijos bidimensionales da un oráculo independiente 
 
 versión optimizada en Python. Prefijos verticales signed short: N≤100 y valores −127..127 limitan prefijos a ±12700. Resta dos filas prefijo y aplica Kadane no vacío. Suma de positivos es cota superior válida; omite solo bandas incapaces de mejorar, separando matriz no positiva. Lee bloques de 512 bytes y libera últimos tokens/fila. Peor caso O(N³), O(N²) espacio; sin poda heurística ni rectángulo vacío. Conserva DP anterior.
 
-La alternativa Python anterior usa lector de4096 bytes, filas de bytes con signo y sumas de columnas con map. La de prefijos usa lector de512 bytes y prefijos verticales cortos con signo. Rust analiza BufRead manualmente, con matriz i8 plana y vector reutilizado de columnas. Empaquetar cambia constantes, no O(N^2) espacio de matriz; el trabajo peor sigue O(N^3).
-
 ## Notas por lenguaje
 
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
-puestos top diez/top 15% o referencia pequeña del compilador exacto
-cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
-aparte de primer puesto no da admisión. Se conservan bases significativas
-sin asteriscos de objetivos de optimización.
-
-- Todos los lenguajes hacen el mismo recorrido.
+Las bases legibles C++, Java y Rust cumplen por tiempo según la política común; Go cumple sus comparaciones requeridas. Python se cubre con prefijos signed short. La base Python incremental por columnas permanece Accepted como implementación didáctica aunque no alcance su objetivo numérico. Se usan bandas de filas y Kadane no vacío; los prefijos obtienen cada banda restando filas prefijas.
 
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1146_dp.cpp](1146_dp.cpp) | G++ 13.2 x64 | dp | O(N³) | AC | 0.015 s | 248 KB | 11279486 |
 | [1146_dp.go](1146_dp.go) | Go 1.14 x64 | dp | O(N³) | AC | 0.031 s | 1308 KB | 11279491 |
 | [1146_dp.java](1146_dp.java) | Java 1.8 | dp | O(N³) | AC | 0.078 s | 620 KB | 11279494 |
@@ -101,14 +93,5 @@ sin asteriscos de objetivos de optimización.
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1146_dp_optimized.py](1146_dp_optimized.py) \* | Python 3.12 x64 | dp | O(N³) | AC | 0.171 s | 632 KB | 11303714 |
+|---|---|---|---|---|---|---|---|
 | [1146_dp_prefix_sums.py](1146_dp_prefix_sums.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 940 KB | 11335768 |
-| [1146_dp_optimized.rs](1146_dp_optimized.rs) \* | Rust 1.75 x64 | dp | O(N³) | AC | 0.046 s | 212 KB | 11303715 |
-
-\* Ambas alternativas optimizadas con asterisco son Accepted, pero
-fallan criterios actuales: Python anterior falla puesto temporal
-ordinario; Rust falla referencia temporal pequeña. Ambas bajo 1 MiB,
-sin comparar memoria. Python de prefijos cumple tiempo. Bases
-Rust/C++/Java cumplen solo tiempo, Go ambas métricas pequeñas; Python
-didáctico queda sin estrella aunque no cumpla las métricas requeridas.

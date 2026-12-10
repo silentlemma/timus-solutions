@@ -74,24 +74,16 @@ Enumerating every rectangle with a two-dimensional prefix-sum table provides an 
 
 optimized Python implementation. Use signed-short vertical prefix arrays: N≤100 and entries −127..127 keep each prefix within ±12700. Each row-band is obtained by subtracting two prefix rows, then Kadane finds its best nonempty interval. Sum of all positive cells in a band is a sound upper bound; skip only bands that cannot beat the incumbent, handling all-nonpositive matrices separately. Parse 512-byte chunks and release the final token batch/row. O(N³) worst-case time, O(N²) storage; no heuristic pruning or empty rectangle. The incremental-column DP remains.
 
-The separate earlier Python alternative uses a4096-byte reader, signed-byte rows and map-based column additions. The prefix-array alternative uses a512-byte reader and signed-short vertical prefixes. Rust uses manual BufRead parsing, a flat i8 matrix and a reused column-sum vector. Packing changes storage constants, not the O(N^2) matrix bound; the alternatives retain O(N^3) worst-case work.
-
 ## Language notes
 
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
-
-- All languages run the same scan.
+The C++, Java and Rust readable bases provide qualifying time-only coverage under the shared policy; Go passes its required comparisons. Python is covered by the signed-short prefix-array alternative. The readable incremental-column Python base remains Accepted as a teaching implementation although it misses its numerical target. These sources use row-band compression and nonempty Kadane scans; the prefix variant obtains each band by subtracting prefix rows.
 
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1146_dp.cpp](1146_dp.cpp) | G++ 13.2 x64 | dp | O(N³) | AC | 0.015 s | 248 KB | 11279486 |
 | [1146_dp.go](1146_dp.go) | Go 1.14 x64 | dp | O(N³) | AC | 0.031 s | 1308 KB | 11279491 |
 | [1146_dp.java](1146_dp.java) | Java 1.8 | dp | O(N³) | AC | 0.078 s | 620 KB | 11279494 |
@@ -101,15 +93,5 @@ meaningful teaching versions without optimization-target stars.
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
-| [1146_dp_optimized.py](1146_dp_optimized.py) \* | Python 3.12 x64 | dp | O(N³) | AC | 0.171 s | 632 KB | 11303714 |
+|---|---|---|---|---|---|---|---|
 | [1146_dp_prefix_sums.py](1146_dp_prefix_sums.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 940 KB | 11335768 |
-| [1146_dp_optimized.rs](1146_dp_optimized.rs) \* | Rust 1.75 x64 | dp | O(N³) | AC | 0.046 s | 212 KB | 11303715 |
-
-\* Both starred optimized alternatives are Accepted but miss current
-criteria: old Python misses its ordinary time rank; Rust misses the
-small-cohort time reference. Both use less than 1 MiB, so memory is
-not an admission metric. The prefix-array Python source passes by
-time. Retained Rust/C++/Java bases pass time-only comparisons, Go
-passes both small-cohort metrics; teaching Python remains unstarred
-despite missing its required metrics.
