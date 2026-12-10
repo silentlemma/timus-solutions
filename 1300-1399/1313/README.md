@@ -64,9 +64,7 @@ read buffer is released after split. Both Rust files retain their complete input
 String as well as references and joined output. Their peak bound is `O(I+N²+Z+B)`,
 including the temporary read/split allocation in Python. Optimized Go retains full input, fields and output:
 `O(I+N²+Z+B)`. Optimized Java uses `O(N²+B)` with a byte grid and
-fixed input/output buffers. Optimized Python uses `O(N²+H+Z+B)`
-with a byte grid, current line/split words, bounded colour table and
-byte answer. With ordinary bounded-width colours these are `O(N²)`.
+fixed input/output buffers. Optimized Python uses O(I+N²+Z+B), including the temporary bulk read/split and packing peak. Afterwards it retains the byte grid, bounded colour table, joined diagonal texts and final Unicode answer. With ordinary bounded-width colours these are `O(N²)`.
 Including input and output byte work, time is `O(I+N²+Z)`.
 
 Pitfalls:
@@ -79,7 +77,7 @@ Pitfalls:
 
 The optimized Java solution replaces `StringTokenizer` and a String matrix with manual numeric parsing and a flat byte grid. It emits decimal digits into a 1 KB output buffer. The diagonal traversal is unchanged.
 
-Optimized Python uses a bytearray grid, constructs each colour's text once and builds a byte answer.
+Optimized Python packs numeric pixel values into a bytearray and releases input-token objects before building the answer. Upward/right diagonal steps reduce the flat index by N-1; a C-level byte slice gathers one diagonal and a local list comprehension selects cached Unicode colour texts. Unicode join creates each diagonal, then the complete one-line answer; it avoids the per-pixel buffer descriptors needed by a large bytes join. Temporary colour references use O(N) space; diagonal texts and the final answer use O(Z). N=1 is handled separately. It performs one bulk read/split, packs through map(int, ...), and deletes the token list before preparing colour texts.
 
 Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule.
 
@@ -100,7 +98,7 @@ Earlier performance discussions describe historical runs and snapshots, not a se
 | [1313_implementation.cpp](1313_implementation.cpp) | G++ 13.2 x64 | implementation | O(N^2) | AC | 0.015 s | 244 KB | 11284904 |
 | [1313_implementation.go](1313_implementation.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.046 s | 1352 KB | 11303290 |
 | [1313_implementation.java](1313_implementation.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 1176 KB | 11284908 |
-| [1313_implementation.py](1313_implementation.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 1892 KB | 11284907 |
+| [1313_implementation.py](1313_implementation.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 1744 KB | 11339743 |
 | [1313_implementation.rs](1313_implementation.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.031 s | 588 KB | 11284910 |
 
 ### Optimized
@@ -108,6 +106,6 @@ Earlier performance discussions describe historical runs and snapshots, not a se
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 412 KB | 11335406 |
-| [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.062 s | 484 KB | 11303739 |
+| [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 928 KB | 11339774 |
 | [1313_implementation_optimized.go](1313_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.001 s | 1248 KB | 11328649 |
 | [1313_implementation_optimized.rs](1313_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.015 s | 580 KB | 11328537 |

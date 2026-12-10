@@ -64,8 +64,7 @@ el búfer bruto de read se libera tras split. Ambos Rust conservan además la St
 completa de entrada. La cota máxima `O(I+N²+Z+B)` incluye la asignación temporal
 de read/split en Python. Go rápido guarda entrada completa, fields y salida:
 `O(I+N²+Z+B)`. Java rápido usa `O(N²+B)` con matriz de bytes y búferes
-fijos. Python rápido usa `O(N²+H+Z+B)` con matriz de bytes, línea actual
-y split, tabla de colores acotada y respuesta. Con números de ancho
+fijos. Python rápido usa O(I+N²+Z+B), incluyendo el pico temporal read/split y empaquetado. Después conserva matriz de bytes, tabla acotada de colores, diagonales y respuesta Unicode final. Con números de ancho
 habitual acotado todas usan `O(N²)`. Incluyendo E/S, tiempo `O(I+N²+Z)`.
 
 Detalles a tener en cuenta:
@@ -78,7 +77,7 @@ Detalles a tener en cuenta:
 
 Java rápido sustituye `StringTokenizer` y la matriz String por análisis numérico manual y una matriz plana de bytes, y escribe cifras en un búfer de 1 KB. El recorrido no cambia.
 
-Python rápido usa matriz bytearray, prepara una vez el texto de cada color y construye la respuesta en bytes.
+Python rápido empaqueta valores numéricos en bytearray y libera tokens antes de construir la respuesta. Al subir a la derecha el índice baja N-1: un corte de bytes en C recoge una diagonal y una comprensión local selecciona textos Unicode de colores preparados. Unicode join forma cada diagonal y luego la respuesta completa de una línea, sin los descriptores de búfer por píxel de un gran bytes join. Las referencias temporales usan O(N); diagonales y respuesta final O(Z). N=1 se trata aparte. Lee y divide toda la entrada una vez, empaqueta con map(int, ...) y elimina los tokens antes de preparar colores.
 
 **Go.** La base ya usa Scanner, strings de píxeles y strings.Join, no fmt. Esta versión lee todo mediante ioutil.ReadAll/bytes.Fields, convierte solo N, indexa un slice plano de tokens y añade sus bytes a un único búfer de salida. No convierte numéricamente los píxeles y conserva el recorrido.
 
@@ -97,7 +96,7 @@ Python rápido usa matriz bytearray, prepara una vez el texto de cada color y co
 | [1313_implementation.cpp](1313_implementation.cpp) | G++ 13.2 x64 | implementation | O(N^2) | AC | 0.015 s | 244 KB | 11284904 |
 | [1313_implementation.go](1313_implementation.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.046 s | 1352 KB | 11303290 |
 | [1313_implementation.java](1313_implementation.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 1176 KB | 11284908 |
-| [1313_implementation.py](1313_implementation.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 1892 KB | 11284907 |
+| [1313_implementation.py](1313_implementation.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 1744 KB | 11339743 |
 | [1313_implementation.rs](1313_implementation.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.031 s | 588 KB | 11284910 |
 
 ### Optimizadas
@@ -105,6 +104,6 @@ Python rápido usa matriz bytearray, prepara una vez el texto de cada color y co
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 412 KB | 11335406 |
-| [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.062 s | 484 KB | 11303739 |
+| [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 928 KB | 11339774 |
 | [1313_implementation_optimized.go](1313_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.001 s | 1248 KB | 11328649 |
 | [1313_implementation_optimized.rs](1313_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.015 s | 580 KB | 11328537 |

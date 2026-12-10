@@ -64,8 +64,7 @@ B — ограниченные буферы. C++ использует `O(N²+B)`
 полную String ввода. Пиковая оценка `O(I+N²+Z+B)` учитывает и временное выделение
 read/split в Python. Быстрый Go хранит весь ввод, fields и ответ:
 `O(I+N²+Z+B)`. Быстрый Java использует `O(N²+B)`: байтовая матрица
-и фиксированные буферы. Быстрый Python — `O(N²+H+Z+B)`: байтовая
-матрица, текущая строка и split, ограниченная таблица цветов и ответ.
+и фиксированные буферы. Быстрый Python использует O(I+N²+Z+B), включая временный пик read/split и упаковки. Затем хранятся байтовая матрица, ограниченная таблица цветов, строки диагоналей и окончательный Unicode-ответ.
 При обычной записи цветов ограниченной длины всё это `O(N²)`.
 С обработкой байтов ввода и вывода время `O(I+N²+Z)`.
 
@@ -79,7 +78,7 @@ read/split в Python. Быстрый Go хранит весь ввод, fields �
 
 Быстрый Java заменяет `StringTokenizer` и матрицу String ручным числовым парсером и плоской байтовой матрицей. Цифры записываются в выходной буфер на 1 КБ. Обход диагоналей не меняется.
 
-Быстрый Python хранит матрицу в bytearray, готовит текст каждого цвета один раз и собирает байтовый ответ.
+Быстрый Python упаковывает числовые значения пикселей в bytearray и освобождает входные токены до построения ответа. При движении вверх-вправо индекс уменьшается на N-1: байтовый срез на C собирает диагональ, а локальное списковое включение выбирает готовые Unicode-тексты цветов. Unicode join соединяет каждую диагональ, затем полный однострочный ответ, обходясь без буферного дескриптора на каждый пиксель большого bytes join. Временные ссылки на цвета занимают O(N), строки диагоналей и полный ответ — O(Z). N=1 обрабатывается отдельно. Весь ввод читается и разбивается один раз, значения упаковываются через map(int, ...), список токенов удаляется до подготовки текстов цветов.
 
 **Go.** База уже использует Scanner, строки пикселей и strings.Join, а не fmt. Новая версия читает весь ввод через ioutil.ReadAll/bytes.Fields, разбирает только N, индексирует плоский срез токенов пикселей и добавляет их байты в один буфер ответа. Пиксели не переводятся в числа, обход тот же.
 
@@ -98,7 +97,7 @@ read/split в Python. Быстрый Go хранит весь ввод, fields �
 | [1313_implementation.cpp](1313_implementation.cpp) | G++ 13.2 x64 | implementation | O(N^2) | AC | 0.015 s | 244 KB | 11284904 |
 | [1313_implementation.go](1313_implementation.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.046 s | 1352 KB | 11303290 |
 | [1313_implementation.java](1313_implementation.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 1176 KB | 11284908 |
-| [1313_implementation.py](1313_implementation.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 1892 KB | 11284907 |
+| [1313_implementation.py](1313_implementation.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 1744 KB | 11339743 |
 | [1313_implementation.rs](1313_implementation.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.031 s | 588 KB | 11284910 |
 
 ### Оптимизированные
@@ -106,6 +105,6 @@ read/split в Python. Быстрый Go хранит весь ввод, fields �
 | Решение | Язык | Подход | Асимптотика | Вердикт | Время | Память | Посылка |
 |---------|------|--------|-------------|---------|-------|--------|---------|
 | [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 412 KB | 11335406 |
-| [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.062 s | 484 KB | 11303739 |
+| [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 928 KB | 11339774 |
 | [1313_implementation_optimized.go](1313_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.001 s | 1248 KB | 11328649 |
 | [1313_implementation_optimized.rs](1313_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.015 s | 580 KB | 11328537 |

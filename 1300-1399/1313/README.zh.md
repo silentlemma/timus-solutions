@@ -57,8 +57,7 @@ C++ 用 `O(N²+B)` 并流式输出；简单 Go 用 `O(N²+T+Z+B)`，Java 用
 两个 Rust 版本还保留完整的输入 String。峰值空间 `O(I+N²+Z+B)` 也计入 Python
 在 read/split 阶段的临时分配。优化 Go 保存全部输入、fields 和输出，也是
 `O(I+N²+Z+B)`。优化 Java 用 `O(N²+B)`，包括字节矩阵及固定缓冲区。
-优化 Python 用 `O(N²+H+Z+B)`，包括字节矩阵、当前行及 split、有界颜色表
-和字节答案。通常颜色数字宽度有界时均为 `O(N²)`；含输入输出字节处理的时间
+优化Python占O(I+N²+Z+B)，含read/split及压缩时的瞬时峰值，此后保留字节矩阵、有界颜色表、对角线文本及最终Unicode答案。通常颜色数字宽度有界时均为 `O(N²)`；含输入输出字节处理的时间
 为 `O(I+N²+Z)`。
 
 注意事项：
@@ -70,7 +69,7 @@ C++ 用 `O(N²+B)` 并流式输出；简单 Go 用 `O(N²+T+Z+B)`，Java 用
 
 优化 Java 用手工数字解析和扁平 byte 矩阵替代 `StringTokenizer` 与 String 矩阵，并把数字写入 1 KB 输出缓冲区。 对角线遍历不变。
 
-优化 Python 用 bytearray 矩阵，每种颜色文本仅构造一次，并拼接字节答案。 该次运行内存更少、时间更多。
+优化Python把像素数值压入bytearray，在构造答案前释放输入词元。向右上移动时下标减少N-1，C层字节切片收集一条对角线，局部列表推导选择缓存的Unicode颜色文本。Unicode join先拼接各对角线，再形成完整单行答案，避免大规模bytes join为每个像素建立缓冲描述符。临时颜色引用占O(N)，对角线文本及最终答案占O(Z)。N=1单独处理。 全文只读取与分割一次，通过map(int, ...)压入数值，生成颜色文本前删除词元列表。
 
 Go优化版。 基础版已用 Scanner、像素字符串及 strings.Join，并未使用 fmt。 新版用 ioutil.ReadAll/bytes.Fields 读入全部输入， 仅解析 N，通过扁平像素词元切片索引并把词元字节追加到单个输出缓冲区。 像素不转为数值，遍历不变。
 
@@ -89,7 +88,7 @@ Rust优化版。 仅 N 从通用字符串解析改为 parse_integer::<usize>；�
 | [1313_implementation.cpp](1313_implementation.cpp) | G++ 13.2 x64 | implementation | O(N^2) | AC | 0.015 s | 244 KB | 11284904 |
 | [1313_implementation.go](1313_implementation.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.046 s | 1352 KB | 11303290 |
 | [1313_implementation.java](1313_implementation.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 1176 KB | 11284908 |
-| [1313_implementation.py](1313_implementation.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 1892 KB | 11284907 |
+| [1313_implementation.py](1313_implementation.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 1744 KB | 11339743 |
 | [1313_implementation.rs](1313_implementation.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.031 s | 588 KB | 11284910 |
 
 ### 优化版本
@@ -97,6 +96,6 @@ Rust优化版。 仅 N 从通用字符串解析改为 parse_integer::<usize>；�
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1313_implementation_optimized.java](1313_implementation_optimized.java) | Java 1.8 | implementation | O(N^2) | AC | 0.078 s | 412 KB | 11335406 |
-| [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.062 s | 484 KB | 11303739 |
+| [1313_implementation_optimized.py](1313_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N^2) | AC | 0.046 s | 928 KB | 11339774 |
 | [1313_implementation_optimized.go](1313_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N^2) | AC | 0.001 s | 1248 KB | 11328649 |
 | [1313_implementation_optimized.rs](1313_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N^2) | AC | 0.015 s | 580 KB | 11328537 |
