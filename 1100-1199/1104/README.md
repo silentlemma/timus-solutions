@@ -52,12 +52,7 @@ and the largest digit `m` once, then try `k` from `max(m + 1, 2)` up to
 36 and print the first one for which `k − 1` divides `S`. `O(L)` for `L`
 digits.
 
-The simple versions retain O(L) input characters; Python/Rust also
-materialize O(L) digit values. Summation and base search themselves
-need only O(1) arithmetic words. Optimized C++, Go and Java use fixed 4-KB input buffers; Python uses
-64-KB chunks, and optimized Rust delegates buffering to libc. Their
-auxiliary storage is O(1) in L. Python translate/sum may create another chunk-sized temporary,
-not a full-number copy; the output is bounded to a base or fixed text.
+The simple sources retain O(L) input; Python/Rust also materialize digit values. The sum and base search need O(1) arithmetic words. Retained C++/Go/Java streaming alternatives use fixed 4-KB buffers, Python uses 64-KB chunks and may create a chunk-sized translate/sum temporary. They do not retain the complete number. Their state and buffers are O(1) in L; output is bounded.
 
 The optimized Go scanner sums nonnegative digit values. Signed-magnitude conversion is confined to the generic output helper; the buffered writer handles partial writes. The current exact-source Accepted is listed in the table. The algorithm and readable base are preserved.
 
@@ -73,9 +68,7 @@ with Python's big integers and taking the remainder directly.
 
 ## Optimized solutions
 
-optimized Go implementation. Keep the digit-sum divisibility test: in radix b the number is congruent to its digit sum modulo b-1. Scan the input token once to accumulate the sum and greatest digit, starting the greatest value at one so the first candidate base is at least two. Try bases greatest+1..36 in increasing order and emit the first base b for which b-1 divides the sum, or exactly No solution. Both new versions stream bytes without retaining the number string; Rust also removes its digit vector. L<=10^6 bounds the sum by 35·10^6, safely within signed 32 bits. Time O(L+36), O(1) auxiliary state plus fixed runtime buffers. Portable os.Stdin.Read/os.Stdout.Write and direct integer conversion use fixed 4096-byte input and output buffers. Partial writes are handled before reusing the output buffer. The original simple Accepted source is preserved.
-
-optimized Rust implementation. Keep the digit-sum divisibility test: in radix b the number is congruent to its digit sum modulo b-1. Scan the input token once to accumulate the sum and greatest digit, starting the greatest value at one so the first candidate base is at least two. Try bases greatest+1..36 in increasing order and emit the first base b for which b-1 divides the sum, or exactly No solution. Both new versions stream bytes without retaining the number string; Rust also removes its digit vector. L<=10^6 bounds the sum by 35·10^6, safely within signed 32 bits. Time O(L+36), O(1) auxiliary state plus fixed runtime buffers. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
+The Go variant scans the token once for digit sum and maximum, then tests bases maximum+1 through 36 using divisibility by base-1. It uses portable reads/writes and fixed 4096-byte input/output buffers, completing partial writes. For L<=10^6, digit sum is at most 35*10^6. Work is O(L+36), auxiliary state O(1). The readable Rust source remains; it retains the full input and digit vector.
 
 The optimized solutions (C++, Java, Python) never store the line of up to
 `10^6` digits: they read the input in chunks of 4 KB (64 KB in Python) and
@@ -91,22 +84,20 @@ comparisons discard rival times below 0.015 s before cohort selection,
 while our own smaller times are floored only for comparison. Paired
 Accepted measurements remain raw. Use the shared current policy.
 
-optimized Rust implementation: eligible rivals now establish ordinary
-time-rank admission below 1 MiB. The measured memory reduction is not
-an alternative admission gate.
-
 Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
 ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
 reference when applicable, with time only below 1 MiB. A 30% gain and a
 separate first-place language target are not admission criteria. Keep
 meaningful teaching versions without optimization-target stars.
 
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1104_number_theory.cpp](1104_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(L) | AC | 0.093 s | 2640 KB | 11279172 |
 | [1104_number_theory.go](1104_number_theory.go) | Go 1.14 x64 | number_theory | O(L) | AC | 0.031 s | 6608 KB | 11279173 |
 | [1104_number_theory.java](1104_number_theory.java) | Java 1.8 | number_theory | O(L) | AC | 0.109 s | 5448 KB | 11279175 |
@@ -116,9 +107,8 @@ meaningful teaching versions without optimization-target stars.
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1104_number_theory_optimized.cpp](1104_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(L) | AC | 0.015 s | 96 KB | 11303551 |
 | [1104_number_theory_optimized.java](1104_number_theory_optimized.java) | Java 1.8 | number_theory | O(L) | AC | 0.109 s | 372 KB | 11303552 |
 | [1104_number_theory_optimized.py](1104_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(L) | AC | 0.109 s | 588 KB | 11303553 |
 | [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11330995 |
-| [1104_number_theory_optimized.rs](1104_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(L+36) | AC | 0.031 s | 60 KB | 11325127 |

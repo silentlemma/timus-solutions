@@ -53,13 +53,7 @@ calculan una vez la suma de dígitos `S` y el dígito mayor `m`, y se
 prueba `k` desde `max(m + 1, 2)` hasta 36, imprimiendo el primero para el
 que `k − 1` divide a `S`. `O(L)` para `L` dígitos.
 
-Las bases conservan O(L) caracteres de entrada; Python/Rust además
-materializan O(L) valores de cifras. Suma y búsqueda de base solo
-necesitan O(1) palabras. C++, Go y Java optimizados usan búferes de entrada
-fijos de 4 KB; Python usa bloques de 64 KB y Rust la entrada/salida
-con búfer de libc: espacio auxiliar O(1) según L. translate/sum
-Python puede crear otro temporal del tamaño de bloque, no del número
-entero. La salida es una base acotada o texto fijo.
+Las bases guardan O(L) entrada; Python/Rust materializan dígitos. Suma y búsqueda de base necesitan O(1) palabras aritméticas. Las alternativas C++/Go/Java usan búferes fijos de4KB; Python bloques de64KB y posibles temporales translate/sum del tamaño del bloque. No guardan el número completo: O(1) estado/búferes respecto a L, salida acotada.
 
 El lector Go optimizado suma valores de dígitos no negativos. La conversión de magnitud con signo pertenece al auxiliar genérico de salida; el escritor maneja escrituras parciales. La tabla identifica el Accepted del código actual. Se conservan el algoritmo y la base legible.
 
@@ -76,9 +70,7 @@ con los enteros grandes de Python y tomando el resto directamente.
 
 ## Soluciones optimizadas
 
-versión optimizada en Go. Conserva la divisibilidad por suma de dígitos: en base b el número coincide con ella módulo b-1. Recorre el token una vez para suma y dígito mayor, inicializado en uno para empezar al menos en base dos. Prueba greatest+1..36 en orden y emite la primera válida o exactamente No solution. Ambas versiones leen bytes sin guardar el número; Rust elimina también el vector de dígitos. L<=10^6 acota la suma a35·10^6, segura en32 bits con signo. Tiempo O(L+36), estado auxiliar O(1) más búferes fijos. os.Stdin.Read/os.Stdout.Write portables y conversión entera directa usan búferes fijos de entrada y salida de 4096 bytes. Se atienden escrituras parciales antes de reutilizar el búfer de salida. Se conserva la fuente sencilla original con Accepted.
-
-versión optimizada en Rust. Conserva la divisibilidad por suma de dígitos: en base b el número coincide con ella módulo b-1. Recorre el token una vez para suma y dígito mayor, inicializado en uno para empezar al menos en base dos. Prueba greatest+1..36 en orden y emite la primera válida o exactamente No solution. Ambas versiones leen bytes sin guardar el número; Rust elimina también el vector de dígitos. L<=10^6 acota la suma a35·10^6, segura en32 bits con signo. Tiempo O(L+36), estado auxiliar O(1) más búferes fijos. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
+Go obtiene suma y máximo en un recorrido y prueba bases desde máximo+1 hasta36 por divisibilidad entre base-1. Usa E/S portable y búferes fijos de4096 bytes, completando escrituras parciales. Para L<=10^6 la suma no supera35*10^6: O(L+36) tiempo y O(1) estado. Rust legible conserva entrada completa y vector de dígitos.
 
 Las soluciones optimizadas (C++, Java, Python) nunca guardan la línea de
 hasta `10^6` cifras: leen la entrada en trozos de 4 KB (64 KB en Python) y
@@ -94,22 +86,20 @@ Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
 nuestros tiempos menores solo se elevan para comparar. Se conservan
 pares Accepted originales y se usa la política común actual.
 
-versión optimizada en Rust: ahora hay rivales elegibles que
-confirman puesto temporal ordinario bajo 1 MiB. La reducción medida
-de memoria no es otra regla de admisión.
-
 La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
 puestos top diez/top 15% o referencia pequeña del compilador exacto
 cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
 aparte de primer puesto no da admisión. Se conservan bases significativas
 sin asteriscos de objetivos de optimización.
 
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1104_number_theory.cpp](1104_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(L) | AC | 0.093 s | 2640 KB | 11279172 |
 | [1104_number_theory.go](1104_number_theory.go) | Go 1.14 x64 | number_theory | O(L) | AC | 0.031 s | 6608 KB | 11279173 |
 | [1104_number_theory.java](1104_number_theory.java) | Java 1.8 | number_theory | O(L) | AC | 0.109 s | 5448 KB | 11279175 |
@@ -119,9 +109,8 @@ sin asteriscos de objetivos de optimización.
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1104_number_theory_optimized.cpp](1104_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(L) | AC | 0.015 s | 96 KB | 11303551 |
 | [1104_number_theory_optimized.java](1104_number_theory_optimized.java) | Java 1.8 | number_theory | O(L) | AC | 0.109 s | 372 KB | 11303552 |
 | [1104_number_theory_optimized.py](1104_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(L) | AC | 0.109 s | 588 KB | 11303553 |
 | [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11330995 |
-| [1104_number_theory_optimized.rs](1104_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(L+36) | AC | 0.031 s | 60 KB | 11325127 |
