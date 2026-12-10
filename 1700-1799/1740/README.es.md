@@ -46,7 +46,9 @@ Sea t(x) el tiempo de llegada a la posición x, con t(0)=0. La condición implic
 
 En nuestro ejemplo 17=2·6+5: dos períodos suman 8 horas y los cinco kilómetros restantes pueden acercarse a 0 o 4 horas; los límites son 8 y 12.
 
-Lo acotado entre 0 y h es el tiempo restante t(r), no la desviación periódica f(x)=t(x)−xh/k. Por ejemplo, repita períodos de dos kilómetros con 1/4 de hora en el primero y 3/4 en el segundo: cualquier tramo de dos kilómetros tarda una hora, pero f(1)=1/4−1/2=−1/4. El cálculo ya era correcto; se corrigieron siete comentarios sin alterar operaciones. Los productos no superan 10^6 y caben en 32 bits; aritmética O(1). Rust sencillo y Python optimizado leen los I bytes físicos completos, Python sencillo lee una línea completa, con O(I) máximo de entrada. Java optimizado usa búfer fijo de 1024 bytes con recargas y Rust optimizado usa entrada C y arreglo fijo de 20 dígitos. Tokens enteros y ocho decimales representan los mismos límites exactos.
+Lo acotado entre 0 y h es el tiempo restante t(r), no la desviación periódica f(x)=t(x)−xh/k. Por ejemplo, repita períodos de dos kilómetros con 1/4 de hora en el primero y 3/4 en el segundo: cualquier tramo de dos kilómetros tarda una hora, pero f(1)=1/4−1/2=−1/4. El cálculo ya era correcto; se corrigieron siete comentarios sin alterar operaciones. Los productos no superan 10^6 y caben en 32 bits; aritmética O(1).
+
+En las fuentes conservadas Rust lee toda la entrada y Python una línea: O(I) espacio máximo de entrada. Java usa un búfer fijo recargable de1024 bytes; Rust alternativo entrada C y veinte dígitos de salida. Tokens enteros y con ocho decimales expresan los mismos extremos exactos.
 
 Trampas:
 
@@ -67,23 +69,17 @@ el cálculo y la salida son los mismos: versión optimizada en C++.
 
 ### Mejora medida
 
-Cada solución conservada tiene Accepted verificado del código exacto en la tabla actual. Las parejas históricas no forman otra regla de admisión por porcentaje de mejora ni prueban aceleración portable. Comparar CPython con PyPy tampoco aísla la finalización del intérprete. Las revisiones anteriores de comentarios ya fueron enviadas y aceptadas; se mantienen las versiones didácticas.
-
-Python optimizado conserva l=q*k+r y calcula los límites enteros exactos q*h y (q+[r!=0])*h. Usa divmod y emite tokens enteros sin formatear ocho decimales; el juez numérico acepta valores iguales. Los productos no superan 10^6: aritmética acotada y estado O(1). El programa vacía stdout antes de os._exit(0). Omitir la finalización no cambia la fórmula ni la complejidad; el efecto depende del intérprete. Esta alternativa PyPy aceptada se conserva aparte de la base CPython legible que cumple los criterios.
-
-Frente a versión básica en Python: tiempo 0.078 s → 0.125 s; memoria 384 KB → 188 KB.
-
 Rust optimizado usa las mismas fórmulas de cociente y resto. Mantiene aritmética i64 y escribe enteros mediante el entorno de C, evitando f64, un String de entrada decodificado y el formato flotante de Rust. Ambos límites son enteros exactos dentro del dominio. Su código actual tiene Accepted verificado y se conserva la versión Rust legible.
 
-Frente a versión básica en Rust: tiempo 0.046 s → 0.015 s; memoria 252 KB → 48 KB.
+Los tiempos Rust registrados son iguales; la implementación optimizada reduce memoria frente a la base legible. Las tablas contienen las mediciones actuales emparejadas.
 
 ## Notas por lenguaje
 
 Todas las familias usan los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% en las métricas aplicables; memoria propia menor de 1024 KB implica solo tiempo. Con 1–10 rivales exactos rige la referencia escasa y el mayor límite entre relativo y un tick. Se excluyen tiempos ajenos menores de 0.015 s. No hay primer puesto obligatorio ni admisión por mejorar 30%.
 
-Para las mediciones archivadas, C++ tiene 68 rivales actuales y ambas fuentes pasan tiempo 1/69. Go tiene un rival exacto Go 1.14,  (0.031 s/1024 KB), con límites 0.046 s/1177.60 KB: la pareja archivada 0.031 s/1092 KB pasa ambos. Java tiene 89: base falla tiempo 57/90 y memoria 67/90; compacta de 368 KB pasa solo tiempo 4/90. CPython/PyPy tiene 28 rivales actuales, se aplican rangos ordinarios: base CPython de 384 KB pasa tiempo 3/29; compacta PyPy de 188 KB falla tiempo 22/29 pese a memoria 1/29, conservando su estrella.
-
 Rust no tiene resultados ajenos elegibles ni tras ampliar versiones del mismo lenguaje, por lo que no se afirma rango numérico. El registro privado ya aplica a Rust compacto una aprobación vinculada al enunciado, candidato y referente C++ actuales, conservando el origen del análisis asistido por modelo y la revalidación manual individual. Esta aprobación cubre Rust sin inventar un primer puesto. Candidato y referente actuales tienen Accepted propios; estos vínculos no esperan envíos ni renovación.
+
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
 ## Soluciones
 
@@ -103,7 +99,6 @@ Rust no tiene resultados ajenos elegibles ni tras ampliar versiones del mismo le
 |---|---|---|---|---|---|---|---|
 | [1740_math_optimized.cpp](1740_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.001 s | 124 KB | 11333874 |
 | [1740_math_optimized.java](1740_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 376 KB | 11333876 |
-| [1740_math_optimized.py](1740_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 188 KB | 11324913 |
 | [1740_math_optimized.rs](1740_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 48 KB | 11325145 |
 
-\* La alternativa PyPy no cumple el objetivo temporal guardado. El rango numérico Rust es desconocido; la cobertura procede de la aprobación cualitativa aplicada al código exacto, no de una posición medida.
+\* El rango numérico Rust es desconocido; la cobertura procede de la aprobación cualitativa aplicada al código exacto, no de una posición medida.
