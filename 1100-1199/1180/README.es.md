@@ -59,13 +59,11 @@ porque ninguna otra jugada de 1 o 2 deja un múltiplo de 3. `N mod 3` es la
 suma de dígitos módulo 3. `O(dígitos)`.
 
 Sea D el número de cifras. Todas las bases guardan la cadena:
-O(D) memoria de entrada y O(1) estado. Java crea además char[],
-también O(D). C++/Java/Rust por flujo mantienen O(1) estado y
-búferes acotados del entorno. Python de suma de bytes retiene
-la entrada: O(D) para la línea indicada, u O(I) contando espacios
-extra en I bytes. Todos procesan cifras en O(D); leer blancos
-adicionales cuesta O(I). No construyen el entero enorme. La suma
-de cifras no supera 9·251=2259, sin desbordar acumuladores nativos.
+O(D) memoria de entrada y O(1) estado.
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java/Python/Rust (básicas): `O(D)`; Java (alternativa separada conservada): `O(1)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+
+D<=251 acota la suma de dígitos por 2259, evitando desbordamiento de los acumuladores nativos.
 
 Detalles a tener en cuenta:
 
@@ -78,15 +76,11 @@ todo `N` hasta 399.
 
 ## Soluciones optimizadas
 
-Las variantes de C++/Java suman los dígitos mediante getchar/System.in.read y escriben la respuesta sin guardar la cadena numérica. Usan búferes acotados de E/S y O(1) de estado. Se conservan las versiones sencillas con cadenas.
-
-Python suma los códigos de los bytes: el cero ASCII vale 48, divisible por tres, así que el resto no cambia. Conserva los bytes: O(D) de tiempo y O(D) de almacenamiento de entrada. Vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete; el beneficio temporal depende del entorno.
-
-Rust actualiza el resto por cada dígito con la E/S de C, sin guardar una String de entrada ni construir una de salida. Tiempo O(D), estado auxiliar O(1).
+La variante Java incremental suma los dígitos mediante System.in.read y emite la respuesta breve sin conservar el número como cadena. Usa O(1) estado algorítmico y búferes acotados. Se conservan las bases legibles con cadenas.
 
 ## Notas por lenguaje
 
-Se aplican los [criterios compartidos](../../RATING_CRITERIA.md) y las evidencias de las tablas vinculadas al código. Las variantes Python usan intérpretes diferentes y sus mediciones no aíslan el coste de finalización. La lectura incremental cambia el almacenamiento, no la clasificación módulo tres. Basta una implementación admisible por lenguaje; una alternativa distinta puede conservar el asterisco. Se mantienen las versiones sencillas.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para C++, Python, Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -104,9 +98,4 @@ Se aplican los [criterios compartidos](../../RATING_CRITERIA.md) y las evidencia
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1180_games_optimized.cpp](1180_games_optimized.cpp) \* | G++ 13.2 x64 | games | O(digits) | AC | 0.031 s | 88 KB | 11303574 |
 | [1180_games_optimized.java](1180_games_optimized.java) | Java 1.8 | games | O(digits) | AC | 0.093 s | 328 KB | 11303452 |
-| [1180_games_optimized.py](1180_games_optimized.py) \* | PyPy 3.10 x64 | games | O(D) | AC | 0.125 s | 236 KB | 11324925 |
-| [1180_games_optimized.rs](1180_games_optimized.rs) | Rust 1.75 x64 | games | O(D) | AC | 0.031 s | 56 KB | 11325088 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
