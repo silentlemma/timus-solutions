@@ -67,12 +67,9 @@
 
 按余数计算的欧几里得算法需要 O(1+log min(a,b)) 次有界机器字操作。C++ 表项使用 G++ 13.2 libstdc++ 的 `std::gcd`：其二进制 GCD 对奇数操作数做减法，再移除二的幂，机器字操作界为 O(1+log max(a,b))。例如 a=1、b=2^k-1 时，即使 a 始终为一，也需要 k 轮减法。在题目限制下，操作数位宽有界。
 
-公式保存固定个有界整数字。C++/Go/Python 的 gcd 数值工作状态
-为常数；简单 Java/Rust 递归调用 gcd，占 O(log min(a,b)) 帧，
-不假定编译器消除尾递归。迭代优化版去掉该调用栈。另外简单
-Rust 保留 I 字节输入，Python 保留输入行，优化 Python 读全部
-原始输入；读取/split 峰值为 O(I)。读 I 字节另加 O(I) 时间。
-优化原生直接输入输出状态有界；答案是一个有界整数。
+公式保存固定个有界整数字。
+
+保留实现的空间（包括输入与输出）：C++/Go (所有保留版本): `O(1)`; Python (基础版): `O(I)`; Java/Rust (基础版): `O(I + log min(a,b))`; Java (单独保留的替代版): `O(1)`. 这里I为输入字节数，N/n为元素数，D为上文定义的数字位数或不同名字数，L为相应文本/行长度，B为固定I/O缓冲或最长词元缓冲。规范且有界的字段可使输入项为常量。数学算法及表格时间界保持不变。
 
 注意事项：
 
@@ -84,10 +81,6 @@ Rust 保留 I 字节输入，Python 保留输入行，优化 Python 读全部
 
 ## 优化解法
 
-Python 替代版保留 a+b-gcd(a,b)，a=N-1、b=M-1，以迭代取余代替导入 math.gcd。有限字长算术需 O(log min(N,M)) 步、O(1)数值状态，完整原始输入与 token 另需 O(I)存储。os._exit(0) 前刷新 stdout，改变进程收尾而非几何算法，不保证可移植时间或内存收益。保留易读原生库版。
-
-Rust 优化版. 保留网格穿越公式 a+b-gcd(a,b)，a=N-1、b=M-1。用迭代欧几里得余数循环求 gcd，保留角点修正。O(log min(N,M)) 次有界整数步骤，额外状态 O(1)，不是新的几何算法。 迭代循环替代递归 gcd，直接数字输入输出去掉保留的输入 String。 Rust 版本通过 C 运行库读写，不保留解码后的输入 String，也不构造格式化的输出 String。保留简单版本及其 Accepted。
-
 Java 替代版保持网格公式，以逐字节 System.in.read 代替 Scanner，迭代计算 gcd 而非递归。
 
 ## 各语言说明
@@ -96,16 +89,12 @@ Java 替代版保持网格公式，以逐字节 System.in.read 代替 Scanner，
 0.015 s 的对手，而本方更低时间只在比较时抬到下限。Accepted
 配对测量仍为原始数据，采用当前统一规则。
 
-Rust 优化版 的当前精确源码缓存有合格
-对手，确认 56 KB 时通过普通时间名次。内存减少是配对测量，
-不是准入豁免。简单 Rust/C++/Python 低于 1 MiB 仅按时间合格，
-简单 Go 通过小样本两项。简单 Java 未过目标，由优化版按时间
-覆盖。PyPy 备选仍未过时间，保留星号；CPython 基础版覆盖 Python。
-
 当前准入使用统一[排名标准](../../RATING_CRITERIA.md)：普通前十/前
 15%，或适用时精确编译器小样本参考；低于 1 MiB 只比时间。改善
 30% 或单独语言第一名不构成准入条件。保留有意义的教学版本，
 不添加优化目标星号。
+
+易读基础实现已为 Python, Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -124,7 +113,3 @@ Rust 优化版 的当前精确源码缓存有合格
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1139_number_theory_optimized.java](1139_number_theory_optimized.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.093 s | 336 KB | 11335810 |
-| [1139_number_theory_optimized.py](1139_number_theory_optimized.py) \* | PyPy 3.10 x64 | number_theory | O(log min(N,M)) | AC | 0.125 s | 220 KB | 11324847 |
-| [1139_number_theory_optimized.rs](1139_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(log min(N,M)) | AC | 0.031 s | 56 KB | 11324856 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。

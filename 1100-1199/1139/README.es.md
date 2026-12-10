@@ -72,13 +72,8 @@ esquinas interiores, con `g = gcd(a, b)`. En total
 Euclides por restos requiere O(1+log min(a,b)) operaciones sobre palabras acotadas. La fila C++ usa `std::gcd` de libstdc++ en G++ 13.2: el mcd binario resta operandos impares y elimina potencias de dos mediante desplazamientos, con cota O(1+log max(a,b)) en operaciones de palabra. Por ejemplo, a=1 y b=2^k-1 requieren k rondas de resta mientras a sigue valiendo uno. Los operandos tienen anchura acotada bajo los límites de entrada.
 
 La fórmula mantiene un número constante de palabras enteras acotadas.
-C++/Go/Python usan estado numérico constante para gcd; Java/Rust
-simples lo llaman recursivamente, con O(log min(a,b)) marcos, sin
-asumir eliminación de recursión de cola. Las optimizadas iterativas
-quitan esa pila. Rust simple retiene I bytes de entrada y Python la
-línea; Python optimizado lee toda la entrada bruta, con pico O(I)
-de lectura/split. Leer I bytes añade O(I) tiempo. La E/S nativa
-optimizada directa usa estado acotado; el resultado es un entero acotado.
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go (todas las conservadas): `O(1)`; Python (básicas): `O(I)`; Java/Rust (básicas): `O(I + log min(a,b))`; Java (alternativa separada conservada): `O(1)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Detalles a tener en cuenta:
 
@@ -91,10 +86,6 @@ Contar bloques por columnas con suelo y techo exactos permite validar independie
 
 ## Soluciones optimizadas
 
-La alternativa Python conserva a+b-gcd(a,b), a=N-1,b=M-1, y usa restos iterativos en vez de importar math.gcd. La aritmética acotada usa O(log min(N,M)) pasos y O(1) estado numérico; entrada completa y tokens añaden O(I) espacio. Vacía stdout antes de os._exit(0), cambiando finalización, no geometría. No garantiza mejora portable de tiempo o memoria. Se conserva la base legible con biblioteca nativa.
-
-versión optimizada en Rust. Conserva a+b-gcd(a,b), con a=N-1,b=M-1. Calcula el mcd mediante el bucle iterativo de Euclides. Mantiene la corrección por esquinas, con O(log min(N,M)) pasos enteros acotados y estado auxiliar O(1); no es otro algoritmo geométrico. El bucle reemplaza el mcd recursivo y la E/S numérica directa elimina el String de entrada retenido. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
 La alternativa Java conserva la fórmula, sustituye Scanner por System.in.read byte a byte y calcula gcd iterativamente, sin recursión.
 
 ## Notas por lenguaje
@@ -104,19 +95,13 @@ Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
 nuestros tiempos menores solo se elevan para comparar. Se conservan
 pares Accepted originales y se usa la política común actual.
 
-versión optimizada en Rust: la caché exacta actual tiene
-rivales elegibles y confirma puesto temporal ordinario con 56 KB.
-La reducción de memoria es medida pareada, no exención de admisión.
-Rust/C++/Python simples cumplen solo tiempo bajo 1 MiB; Go simple
-ambas métricas pequeñas. Java simple falla y queda cubierto por
-su optimizado apto por tiempo. PyPy alternativo falla tiempo y
-conserva asterisco; la base CPython cubre Python.
-
 La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
 puestos top diez/top 15% o referencia pequeña del compilador exacto
 cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
 aparte de primer puesto no da admisión. Se conservan bases significativas
 sin asteriscos de objetivos de optimización.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python, Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -135,7 +120,3 @@ sin asteriscos de objetivos de optimización.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1139_number_theory_optimized.java](1139_number_theory_optimized.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.093 s | 336 KB | 11335810 |
-| [1139_number_theory_optimized.py](1139_number_theory_optimized.py) \* | PyPy 3.10 x64 | number_theory | O(log min(N,M)) | AC | 0.125 s | 220 KB | 11324847 |
-| [1139_number_theory_optimized.rs](1139_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(log min(N,M)) | AC | 0.031 s | 56 KB | 11324856 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

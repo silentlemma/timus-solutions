@@ -72,14 +72,8 @@ and enters only one new block. The diagonal passes through the points
 Remainder-based Euclid takes O(1+log min(a,b)) bounded-word operations. The C++ row uses `std::gcd` from G++ 13.2 libstdc++, whose binary GCD subtracts odd operands and shifts away powers of two: its bound is O(1+log max(a,b)) word operations. For example, a=1 and b=2^k-1 require k subtraction rounds despite a staying one. These operands have bounded width under the stated input limits.
 
 The formula holds a constant number of bounded integer words.
-C++/Go/Python use constant numeric working state for gcd; simple
-Java/Rust call gcd recursively, with O(log min(a,b)) frames, without
-assuming compiler tail-call elimination. Their iterative optimized
-versions remove that call stack. Separately, Rust simple retains I
-input bytes and Python retains its input line (optimized Python reads
-all raw input); read/split peaks are O(I). Reading I bytes adds O(I)
-time to the arithmetic bound. Direct native optimized I/O uses bounded
-state; the result is one bounded integer.
+
+Storage facts for the retained implementations, including input and output: C++/Go (all retained): `O(1)`; Python (basic): `O(I)`; Java/Rust (basic): `O(I + log min(a,b))`; Java (separate retained alternative): `O(1)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Pitfalls:
 
@@ -92,10 +86,6 @@ Counting the crossed blocks column by column with exact floor and ceiling is an 
 
 ## Optimized solutions
 
-The Python alternative keeps a+b-gcd(a,b), with a=N-1 and b=M-1, and computes gcd using the iterative remainder loop instead of importing math.gcd. Bounded-word arithmetic takes O(log min(N,M)) steps and O(1) numeric state; full raw input and split tokens additionally use O(I) storage. It flushes stdout before os._exit(0), changing process finalization rather than the geometric algorithm. This does not guarantee a portable speed or memory improvement. The readable native-library version remains.
-
-optimized Rust implementation. Keep the grid-crossing formula a+b-gcd(a,b), with a=N-1,b=M-1. Compute gcd by the iterative Euclidean remainder loop. This preserves the corner-crossing correction and uses O(log min(N,M)) bounded-integer steps with O(1) auxiliary state; it is not a new geometric algorithm. The iterative loop replaces recursive gcd, while direct numeric I/O removes the retained input String. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
 The Java alternative keeps the grid formula, replaces Scanner with bytewise System.in.read and computes gcd iteratively instead of recursively.
 
 ## Language notes
@@ -105,19 +95,13 @@ comparisons discard rival times below 0.015 s before cohort selection,
 while our own smaller times are floored only for comparison. Paired
 Accepted measurements remain raw. Use the shared current policy.
 
-optimized Rust implementation: the current exact-source cache has
-eligible rivals and confirms ordinary time-rank admission at 56 KB.
-Memory reduction is a paired measurement, not an admission exemption.
-Simple Rust/C++/Python pass time only below 1 MiB; simple Go passes
-both small-cohort metrics. Simple Java fails and is covered by its
-optimized time-qualified source. The PyPy alternative still fails
-time and retains its optimized star; the CPython base covers Python.
-
 Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
 ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
 reference when applicable, with time only below 1 MiB. A 30% gain and a
 separate first-place language target are not admission criteria. Keep
 meaningful teaching versions without optimization-target stars.
+
+The readable basic implementations already provide source-verified qualifying coverage for Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -136,7 +120,3 @@ meaningful teaching versions without optimization-target stars.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1139_number_theory_optimized.java](1139_number_theory_optimized.java) | Java 1.8 | number_theory | O(log min(N, M)) | AC | 0.093 s | 336 KB | 11335810 |
-| [1139_number_theory_optimized.py](1139_number_theory_optimized.py) \* | PyPy 3.10 x64 | number_theory | O(log min(N,M)) | AC | 0.125 s | 220 KB | 11324847 |
-| [1139_number_theory_optimized.rs](1139_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(log min(N,M)) | AC | 0.031 s | 56 KB | 11324856 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
