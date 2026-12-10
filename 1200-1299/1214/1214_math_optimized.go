@@ -1,105 +1,78 @@
 package main
 
-import (
-	"io"
-	"io/ioutil"
-	"os"
-	"strconv"
-)
+import "syscall"
+
+const inputBufferSize = 64
+const outputBufferSize = 16
+const decimalBase = 10
+
+var inputBuffer [inputBufferSize]byte
+var inputPosition, inputLength int
+var outputBuffer [outputBufferSize]byte
+
+func readByte() byte {
+	if inputPosition == inputLength {
+		inputLength, _ = syscall.Read(syscall.Stdin, inputBuffer[:])
+		inputPosition = 0
+		if inputLength <= 0 {
+			return 0
+		}
+	}
+	value := inputBuffer[inputPosition]
+	inputPosition++
+	return value
+}
+
+// Standard syscall handles work on Windows and Unix without os.File polling wrappers.
+// Refill a bounded byte block; a numeric token may cross its boundary.
+func number() int {
+	c := readByte()
+	for c != 0 && c <= ' ' {
+		c = readByte()
+	}
+	sign := 1
+	if c == '-' {
+		sign = -1
+		c = readByte()
+	} else if c == '+' {
+		c = readByte()
+	}
+	value := 0
+	for c >= '0' && c <= '9' {
+		value = value*decimalBase + int(c-'0')
+		c = readByte()
+	}
+	return value * sign
+}
+
+func appendNumber(output []byte, value int) []byte {
+	if value < 0 {
+		output = append(output, '-')
+		value = -value
+	}
+	// Input magnitudes are at most 32000; five decimal digits suffice.
+	var digits [5]byte
+	length := len(digits)
+	for {
+		length--
+		digits[length] = byte(value%decimalBase) + '0'
+		value /= decimalBase
+		if value == 0 {
+			break
+		}
+	}
+	return append(output, digits[length:]...)
+}
 
 func main() {
-	var x, y int
-	fastScan(os.Stdin, &x, &y)
-	// each turn of the loop swaps x and y, and there are x + y turns; the
-	// sum survives, so an odd sum of positive numbers means one swap
+	x, y := number(), number()
+	// Each turn swaps x and y. The sum survives, so an odd positive sum means one swap.
 	if x > 0 && y > 0 && (x+y)%2 == 1 {
 		x, y = y, x
 	}
-	fastPrint(os.Stdout, true, true, x, y)
-}
-
-const numericBitSize = 64
-
-var fastInputData []byte
-var fastInputPosition int
-var fastInputLoaded bool
-
-// Read the single input stream once and convert tokens without fmt reflection.
-func fastScan(reader io.Reader, targets ...interface{}) (int, error) {
-	if !fastInputLoaded {
-		var err error
-		fastInputData, err = ioutil.ReadAll(reader)
-		if err != nil {
-			return 0, err
-		}
-		fastInputLoaded = true
-	}
-	for index, target := range targets {
-		for fastInputPosition < len(fastInputData) && fastInputData[fastInputPosition] <= ' ' {
-			fastInputPosition++
-		}
-		start := fastInputPosition
-		for fastInputPosition < len(fastInputData) && fastInputData[fastInputPosition] > ' ' {
-			fastInputPosition++
-		}
-		if start == fastInputPosition {
-			return index, io.EOF
-		}
-		word := string(fastInputData[start:fastInputPosition])
-		var err error
-		switch value := target.(type) {
-		case *string:
-			*value = word
-		case *int:
-			*value, err = strconv.Atoi(word)
-		case *int64:
-			*value, err = strconv.ParseInt(word, 10, numericBitSize)
-		case *uint64:
-			*value, err = strconv.ParseUint(word, 10, numericBitSize)
-		case *float64:
-			*value, err = strconv.ParseFloat(word, numericBitSize)
-		default:
-			panic("unsupported input type")
-		}
-		if err != nil {
-			return index, err
-		}
-	}
-	return len(targets), nil
-}
-
-var fastOutputBuffer = make([]byte, 0, 64)
-
-// Reuse one output buffer; io.Writer cannot retain it after Write returns.
-func fastPrint(writer io.Writer, spaced, newline bool, values ...interface{}) (int, error) {
-	buffer := fastOutputBuffer[:0]
-	previousString := false
-	for index, value := range values {
-		_, isString := value.(string)
-		if index > 0 && (spaced || (!previousString && !isString)) {
-			buffer = append(buffer, ' ')
-		}
-		switch value := value.(type) {
-		case string:
-			buffer = append(buffer, value...)
-		case int:
-			buffer = strconv.AppendInt(buffer, int64(value), 10)
-		case int64:
-			buffer = strconv.AppendInt(buffer, value, 10)
-		case uint64:
-			buffer = strconv.AppendUint(buffer, value, 10)
-		case float64:
-			buffer = strconv.AppendFloat(buffer, value, 'g', -1, numericBitSize)
-		case bool:
-			buffer = strconv.AppendBool(buffer, value)
-		default:
-			panic("unsupported output type")
-		}
-		previousString = isString
-	}
-	if newline {
-		buffer = append(buffer, '\n')
-	}
-	fastOutputBuffer = buffer
-	return writer.Write(buffer)
+	output := appendNumber(outputBuffer[:0], x)
+	output = append(output, ' ')
+	output = appendNumber(output, y)
+	output = append(output, '\n')
+	_, _ = syscall.Write(syscall.Stdout, output)
 }

@@ -74,21 +74,19 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 
 versión optimizada en Java. Conserva involución: intercambia solo si ambos son positivos y de paridad distinta. Rango ±32000 permite magnitudes int. Lee con 64 bytes; serializa y luego x hacia atrás en 32 bytes, con signos, espacio y salto. Elimina formateador long general y arreglo de cifras. Escribe y vacía todo antes de System.exit(0). Aritmética/estado constantes para estos límites; base intacta.
 
-Python conserva la involución: intercambia solo si ambos valores son positivos y la suma es impar. Analiza bytes, comprueba la paridad, vacía stdout y llama a os._exit(0). El trabajo aritmético es constante para dos enteros acotados. Se conservan la base CPython admisible y la alternativa PyPy; distintos intérpretes no aíslan el efecto de implementación.
-
-Go lee toda la entrada en un búfer de bytes y convierte los dos enteros con signo mediante strconv.Atoi. Conserva la misma involución y construye la respuesta con strconv.AppendInt en un búfer reutilizable. Los auxiliares genéricos de conversión de flotantes no se usan en esta tarea.
-
 versión optimizada en Rust. Conserva la misma involución: intercambia los valores solo si ambos son positivos y su suma es impar. Cero o valores negativos evitan el intercambio. Los valores impresos tienen valor absoluto hasta 32000, por lo que la suma cabe en i64. Tiempo y estado aritmético O(1). Lee solo dos enteros con signo, sin línea decodificada ni vector de valores. La transformación matemática no cambia. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
+La alternativa Go mantiene el mismo intercambio condicional. Rellena bloques de 64 bytes, analiza enteros acotados con signo y los escribe con un pequeño serializador decimal en un búfer de 16 bytes, sin strconv ni crecimiento dinámico. Bastan cinco cifras por magnitud; el signo se trata aparte, incluidos cero y valores negativos. Los handles estándar stdin/stdout de syscall evitan las capas os.File; se verificaron Windows y Linux con Go 1.14.
 
 Se aplican los [criterios compartidos](../../RATING_CRITERIA.md). Las tablas seleccionan mediciones completas vinculadas al código. Basta una implementación admisible por lenguaje; se conservan bases didácticas y alternativas distintas. Reducir memoria no demuestra por sí solo mayor velocidad.
 
 ## Notas por lenguaje
 
 La transformación matemática es idéntica en todos los lenguajes; difieren los lectores y la construcción de la salida. Se conservan las versiones sencillas y las mediciones del código exacto en las tablas.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -107,8 +105,5 @@ La transformación matemática es idéntica en todos los lenguajes; difieren los
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1214_math_optimized.java](1214_math_optimized.java) | Java 1.8 | math | O(1) bounded arithmetic and storage | AC | 0.093 s | 476 KB | 11335996 |
-| [1214_math_optimized.py](1214_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 204 KB | 11324914 |
 | [1214_math_optimized.rs](1214_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 60 KB | 11324868 |
-| [1214_math_optimized.go](1214_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.046 s | 936 KB | 11330996 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+| [1214_math_optimized.go](1214_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 304 KB | 11339701 |

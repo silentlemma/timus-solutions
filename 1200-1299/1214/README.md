@@ -70,21 +70,19 @@ result gave back the original pair each time.
 
 optimized Java implementation. Keep the same involution: swap exactly when both signed inputs are positive and have opposite parity. Values stay within ±32000, so int magnitudes are safe. Read through a 64-byte buffer; serialize y then x backwards into a 32-byte answer buffer, including signs, space and newline. This removes the general long formatter and separate digit array. Write and flush the complete answer before System.exit(0). Constant arithmetic/state for this bounded input. The teaching implementation remains.
 
-Python keeps the same involution: swap only if both values are positive and their sum is odd. It parses bytes, tests parity directly, flushes stdout and calls os._exit(0). Arithmetic work is constant for the two bounded integers. The qualifying CPython base and distinct PyPy alternative remain; measurements from different interpreters do not isolate an implementation cause.
-
 optimized Rust implementation. Keep the same involution: swap the two values exactly when both are positive and their sum is odd. Zero or a negative value bypasses the swap. The printed values are bounded by 32000 in absolute value, so the sum is safe in i64. Time and arithmetic state O(1). Read just two signed integers, avoiding the decoded line and parsed-value vector. The mathematical transformation is unchanged. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
-
-Go reads the complete input into a byte buffer and converts the two signed integer tokens with strconv.Atoi. It preserves the same involution and builds the answer with strconv.AppendInt in a reusable output buffer. The generic floating-point conversion helpers are not used by this task.
+The Go alternative keeps the same conditional swap. It refills a 64-byte input block, parses signed bounded integers directly and writes them with a small manual decimal serializer into a 16-byte output buffer. This avoids strconv and dynamic answer growth. Five digits suffice for each input magnitude; the sign is handled separately, including zero and negative inputs. The standard syscall stdin/stdout handles avoid os.File polling wrappers and are checked on both Windows and Linux with Go 1.14.
 
 ## Language notes
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md). The tables select complete source-matched measurements. Each language needs one qualifying implementation; meaningful teaching versions and distinct optional alternatives remain available. A memory reduction alone does not establish a speedup.
 
 The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -103,8 +101,5 @@ The source revisions discussed above have now received their own Accepted result
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1214_math_optimized.java](1214_math_optimized.java) | Java 1.8 | math | O(1) bounded arithmetic and storage | AC | 0.093 s | 476 KB | 11335996 |
-| [1214_math_optimized.py](1214_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 204 KB | 11324914 |
 | [1214_math_optimized.rs](1214_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.046 s | 60 KB | 11324868 |
-| [1214_math_optimized.go](1214_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.046 s | 936 KB | 11330996 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+| [1214_math_optimized.go](1214_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 304 KB | 11339701 |
