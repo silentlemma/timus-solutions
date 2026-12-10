@@ -55,7 +55,7 @@ achieves exactly that: the number of folds is the least m with
 
 Auxiliary space: let m=ceil(log₂ n), at most 30, and B be the formatted answer size. The teaching C++ stores m long long lengths in a vector; Python keeps m integers and creates decimal strings for joining; Go and Rust keep m decimal strings, and Java StringJoiner retains its formatted components. These versions use O(m) entries and O(B) output characters, plus input/runtime buffers. Under n≤10⁹ every fold value has at most nine decimal digits, so B=O(m) and the usual auxiliary bound is O(log n). The n=1 case stores no lengths.
 
-The C++ alternative reserves exactly 30 long long elements (240 payload bytes); this removes a dynamic fold container, not stdio’s own buffers. Java uses a 64-byte refillable input buffer and a fixed 384-byte answer buffer: at most 30 nine-digit lengths, 29 spaces, a two-digit count and two newlines need at most 303 bytes. Its int arithmetic is safe for n≤10⁹. The Rust alternative counts in one pass and emits in a second, retaining O(1) scalar state and a 20-byte digit buffer, plus C I/O buffers. Optimized Python still builds and joins all m strings: its space remains O(m+B), not O(1). The Go parsing alternative still retains ioutil.ReadAll input I and all fold strings, O(I+m+B); specializing I/O does not remove those containers.
+The C++ alternative reserves 30 long long elements, 240 payload bytes, besides stdio buffers. Java uses 64 input bytes and a 384-byte answer buffer; at most 30 nine-digit lengths, separators and count need 303 bytes, and int is safe for n<=10^9. Python retains all m formatted fold strings, O(m+B) for output bytes B. The Go parser retains full input I and fold strings, O(I+m+B). Rust uses its readable collected-answer implementation.
 
 Pitfalls:
 
@@ -80,10 +80,6 @@ optimized Python implementation. Keep folding floor(length/2) from the left, lea
 
 Compared with basic Python implementation: time 0.125 s → 0.125 s; memory 372 KB → 208 KB.
 
-optimized Rust implementation. Keep folding floor(length/2) from the left, leaving ceil(length/2). No legal fold can shrink the strip faster, so the minimum count is ceil(log₂ n), including zero folds for n=1. There are O(log n) bounded-integer steps under n<=10^9. Use a first halving pass to count, then repeat the same deterministic steps while emitting lengths. This avoids Vec<String> and joined output: O(1) auxiliary state, two O(log n) passes. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with basic Rust implementation: time 0.015 s → 0.062 s; memory 244 KB → 52 KB.
-
 The C++ alternative keeps the folds in a fixed stack array of 30 long long values (240 payload bytes), instead of a growing `std::vector`. Since n≤10⁹<2³⁰, at most thirty half-folds suffice. It does not allocate a dynamic fold container; stdio may still use its own runtime buffers. Source: optimized C++ implementation.
 
 ### Measured gains
@@ -102,17 +98,15 @@ optimized Go implementation. Specialize token conversion and numeric output to t
 
 ## Language notes
 
-Current coverage follows the shared [rating criteria](../../RATING_CRITERIA.md). There is no separate first-place target or 30% improvement admission. Strictly below 1024 KB compare time only; otherwise both metrics. Current covering files are the teaching C++ and Rust sources, parsing Go, optimized Java and optimized CPython. Distinct alternatives and all teaching files remain; qualifying bases need no identical copy.
-
 Go has two exact-version rivals; second  at 0.015 s / 952 KB gives limits 0.031 s / 1094.80 KB. The teaching 0.031 s / 1096 KB meets time but exceeds memory by 1.20 KB, while parsing  at 0.015 s / 916 KB compares time only and passes. Java  at 0.078 s / 452 KB is time 1/62 and passes without a star; teaching Java misses the ordinary time/memory ranks. CPython has NINE exact-version rivals: third  at 0.078 s / 412 KB sets time limit 0.093 s. Optimized  at 0.062 s / 620 KB passes that sparse-reference rule; teaching 0.125 s / 372 KB misses it. The historical family rank 1/21 does not provide a separate ordinary-rank alternative.
-
-Rust has no eligible current-version rival, but one older Rust 1.9 rival after same-language fallback. Ordinary ranks admit both the teaching and lower-memory C-runtime version; its reported 0.062 s remains slower than teaching 0.015 s, without requiring a separate improvement rule. C++ teaching and fixed-array versions both meet the time target. The old PyPy snapshot below is historical, not current coverage. All ten source files, comments and Accepted/compiler/time/memory pairs are unchanged.
 
 ### Historical PyPy snapshot: 18 November 2026
 
 This preserves the older interpreter comparison only; it does not establish current CPython admission.
 
 Earlier PyPy comparison: optimized Python implementation: time place 18/21, memory place 1/21 in this comparable sample.
+
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
 ## Solutions
 
@@ -133,5 +127,4 @@ Earlier PyPy comparison: optimized Python implementation: time place 18/21, memo
 | [1683_greedy_optimized.cpp](1683_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(log n) | AC | 0.015 s | 100 KB | 11304447 |
 | [1683_greedy_optimized.java](1683_greedy_optimized.java) | Java 1.8 | greedy | O(log N) time; bounded 384-byte answer | AC | 0.078 s | 452 KB | 11327867 |
 | [1683_greedy_optimized.py](1683_greedy_optimized.py) | Python 3.12 x64 | greedy | O(log n) | AC | 0.062 s | 620 KB | 11327033 |
-| [1683_greedy_optimized.rs](1683_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(log n) | AC | 0.062 s | 52 KB | 11325142 |
 | [1683_greedy_parsing_optimized.go](1683_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(log n) | AC | 0.015 s | 916 KB | 11328881 |

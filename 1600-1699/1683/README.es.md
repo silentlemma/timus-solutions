@@ -57,7 +57,7 @@ exactamente: el número de dobleces es el menor m con 2ᵐ ≥ n.
 
 Espacio auxiliar: m=ceil(log₂ n)≤30, B tamaño de respuesta formateada. C++ didáctico guarda m long long en vector; Python m enteros y cadenas para join; Go/Rust m cadenas, Java StringJoiner componentes formateados. Son O(m) entradas y O(B) caracteres, más búferes de entrada/runtime. Con n≤10⁹ cada longitud tiene como máximo nueve cifras: B=O(m), espacio usual O(log n). Con n=1 no hay longitudes.
 
-La alternativa C++ reserva 30 long long,240 bytes de elementos: elimina el contenedor dinámico, no búferes stdio. Java tiene entrada rellenable 64 bytes y respuesta fija 384:30 longitudes de nueve cifras,29 espacios, cuenta de dos cifras y dos saltos necesitan como máximo 303 bytes; int es seguro con n≤10⁹. Rust cuenta y emite en dos pasadas, O(1) escalares y 20 bytes de dígitos, más E/S C. Python optimizado aún guarda/une m cadenas: O(m+B), no O(1). Go de parser retiene entrada I con ioutil.ReadAll y cadenas, O(I+m+B); especializar E/S no elimina contenedores.
+C++ reserva30 long long,240 bytes de datos, además de stdio. Java usa64 bytes de entrada y384 de respuesta: hasta30 longitudes de nueve dígitos, separadores y contador requieren303 bytes; int es seguro para n<=10^9. Python retiene m cadenas, O(m+B) para B bytes de salida. Go retiene entrada I y cadenas, O(I+m+B). Rust usa su implementación legible con respuesta acumulada.
 
 Trampas:
 
@@ -82,10 +82,6 @@ versión optimizada en Python. Conserva doblar floor(length/2) desde la izquierd
 
 Frente a versión básica en Python: tiempo 0.125 s → 0.125 s; memoria 372 KB → 208 KB.
 
-versión optimizada en Rust. Conserva doblar floor(length/2) desde la izquierda, dejando ceil(length/2). Ningún pliegue legal reduce más deprisa: el mínimo es ceil(log₂ n), cero para n=1. Hace O(log n) pasos enteros acotados con n<=10^9. Una pasada cuenta y otra repite los mismos pasos al emitir longitudes, sin Vec<String> ni salida unida: estado auxiliar O(1), dos pasadas O(log n). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a versión básica en Rust: tiempo 0.015 s → 0.062 s; memoria 244 KB → 52 KB.
-
 La alternativa C++ guarda longitudes en array fijo de pila de30 long long (240 bytes), no `std::vector` creciente. Con n≤10⁹<2³⁰ bastan treinta medias plegadas. No reserva contenedor dinámico de longitudes; stdio puede usar sus propios búferes runtime. Fuente: versión optimizada en C++.
 
 ### Mejora medida
@@ -104,17 +100,15 @@ versión optimizada en Go. Se especializan la conversión de tokens y la salida 
 
 ## Notas por lenguaje
 
-La cobertura sigue los [criterios comunes](../../RATING_CRITERIA.md), sin objetivo aparte de primer puesto ni admisión por mejora 30%. Bajo 1024 KB solo tiempo; si no, ambas métricas. Cubren didácticos C++/Rust, Go de parser, Java/CPython optimizados. Se conservan alternativas distintas y bases sin copias idénticas.
-
 Go tiene dos rivales exactos: segundo  a 0,015 s / 952 KB da límites 0,031 s / 1094,80 KB. Base 0,031 s / 1096 KB pasa tiempo pero excede memoria 1,20 KB; parser  a 0,015 s / 916 KB solo compara tiempo y pasa. Java  a 0,078 s / 452 KB tiene tiempo 1/62 y pasa sin asterisco; base Java falla rangos ordinarios. CPython tiene NUEVE rivales exactos: tercero  a 0,078 s / 412 KB fija 0,093 s. Optimizado  a 0,062 s / 620 KB pasa esa referencia; base 0,125 s / 372 KB no. Puesto histórico familiar 1/21 no crea alternativa de ranking ordinario.
-
-Rust no tiene rival actual elegible, pero uno Rust 1.9 tras ampliar versiones; puestos ordinarios admiten base y alternativa C de menor memoria. Su 0,062 s sigue más lento que 0,015 s básico, sin requerir regla aparte de mejora. Ambas C++ cumplen tiempo. La muestra PyPy debajo es histórica, no cobertura actual. Diez fuentes, comentarios y pares Accepted/compilador/tiempo/memoria intactos.
 
 ### Muestra histórica PyPy: 18 de noviembre de 2026
 
 Se conserva comparación anterior de otro intérprete, no fundamento actual CPython.
 
 Comparación PyPy anterior: versión optimizada en Python: puesto de tiempo 18/21 y de memoria 1/21 en esta muestra comparable.
+
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
 ## Soluciones
 
@@ -135,5 +129,4 @@ Comparación PyPy anterior: versión optimizada en Python: puesto de tiempo 18/2
 | [1683_greedy_optimized.cpp](1683_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(log n) | AC | 0.015 s | 100 KB | 11304447 |
 | [1683_greedy_optimized.java](1683_greedy_optimized.java) | Java 1.8 | greedy | O(log N) time; bounded 384-byte answer | AC | 0.078 s | 452 KB | 11327867 |
 | [1683_greedy_optimized.py](1683_greedy_optimized.py) | Python 3.12 x64 | greedy | O(log n) | AC | 0.062 s | 620 KB | 11327033 |
-| [1683_greedy_optimized.rs](1683_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(log n) | AC | 0.062 s | 52 KB | 11325142 |
 | [1683_greedy_parsing_optimized.go](1683_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(log n) | AC | 0.015 s | 916 KB | 11328881 |

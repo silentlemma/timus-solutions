@@ -50,7 +50,7 @@ n（1 ≤ n ≤ 10⁹）。
 
 辅助空间：m=ceil(log₂ n)≤30，B为格式化答案长度。教学C++在vector存m个long long；Python存m整数及join用十进制字符串；Go/Rust存m字符串，Java StringJoiner保留格式化组件。需O(m)项、O(B)输出字符，加输入/运行时缓冲。n≤10⁹时每个折长至多九位，B=O(m)，通常辅助空间O(log n)。n=1无折长。
 
-C++替代固定30个long long，240元素字节，去掉动态折长容器而非stdio自有缓冲。Java有64字节续读输入、384字节固定答案：30个九位长度、29空格、两位次数、两个换行至多303字节，int在n≤10⁹安全。Rust两遍分别计数、直接输出，O(1)标量及20字节数字缓冲，另有C I/O。Python优化仍收集/连接m字符串，为O(m+B)，非O(1)。Go解析替代仍经ioutil.ReadAll保留I输入和全部折长字符串，O(I+m+B)，专用I/O不消除这些容器。
+C++替代版预留30个long long，共240字节载荷，另有stdio缓冲。Java使用64字节输入和384字节答案缓冲；至多30个九位长度、分隔符和计数需303字节，n<=10^9时int安全。Python保留m个折叠字符串，计B字节输出为O(m+B)。Go解析版保留I字节输入及折叠字符串，O(I+m+B)。Rust保留易读的收集答案实现。
 
 注意事项：
 
@@ -73,10 +73,6 @@ Python 优化版. 保留从左折 floor(length/2)，剩 ceil(length/2)。合法�
 
 与 Python 基础版 相比：时间 0.125 s → 0.125 s；内存 372 KB → 208 KB。
 
-Rust 优化版. 保留从左折 floor(length/2)，剩 ceil(length/2)。合法折叠不可能缩得更快，因此最少次数 ceil(log₂ n)，n=1 为零次。n<=10^9 下共 O(log n) 次有界整数步骤。 先一遍减半计数，再重复同样步骤直接输出，避免 Vec<String> 和拼接输出：额外状态 O(1)，两遍各 O(log n)。 Rust 版本通过 C 运行库读写，不保留解码后的输入 String，也不构造格式化的输出 String。保留简单版本及其 Accepted。
-
-与 Rust 基础版 相比：时间 0.015 s → 0.062 s；内存 244 KB → 52 KB。
-
 C++替代在栈上固定30个long long存折长（240元素字节），不用增长的`std::vector`。n≤10⁹<2³⁰，三十次半折足够；不分配动态折长容器，但stdio仍可有运行时缓冲。源码：C++ 优化版。
 
 ### 实测改进
@@ -91,17 +87,15 @@ Go 优化版. 词元转换及数值输出按实际类型专门化，移除未使
 
 ## 各语言说明
 
-按统一[排名规则](../../RATING_CRITERIA.md)，无单独第一名目标或提升30%准入；严格低于1024KB只比时间，否则两项。当前覆盖为教学C++/Rust、解析Go、优化Java/CPython，保留不同替代与全部教学源码，合格基础无需相同副本。
-
 Go两个精确对手取第二的0.015秒/952KB，限0.031秒/1094.80KB；教学0.031秒/1096KB时间通过但内存超1.20KB；解析的0.015秒/916KB只比时间通过。Java 为0.078秒/452KB，时间1/62通过无星号，教学Java未达普通时间/内存名次。CPython有九精确对手，第三的0.078秒/412KB给0.093秒阈值；优化的0.062秒/620KB通过此小样本规则，教学0.125秒/372KB失败。历史族名次1/21不提供额外普通名次准入。
-
-Rust无合格当前版对手，同语言版本回退后有一个Rust 1.9，普通名次允许教学及低内存C运行库版；后者报告0.062秒仍慢于教学0.015秒，不需独立改进准则。C++两版时间达标。下方旧PyPy快照属历史，不是当前覆盖。十源码、注释及Accepted/编译器/时间/内存对不变。
 
 ### 历史PyPy快照：2026年11月18日
 
 仅保留旧解释器对照，不作为当前CPython准入依据。
 
 早先的 PyPy 比较：Python 优化版：在该可比样本中，时间名次 18/21，内存名次 1/21。
+
+表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
 
 ## 解答
 
@@ -122,5 +116,4 @@ Rust无合格当前版对手，同语言版本回退后有一个Rust 1.9，普�
 | [1683_greedy_optimized.cpp](1683_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(log n) | AC | 0.015 s | 100 KB | 11304447 |
 | [1683_greedy_optimized.java](1683_greedy_optimized.java) | Java 1.8 | greedy | O(log N) time; bounded 384-byte answer | AC | 0.078 s | 452 KB | 11327867 |
 | [1683_greedy_optimized.py](1683_greedy_optimized.py) | Python 3.12 x64 | greedy | O(log n) | AC | 0.062 s | 620 KB | 11327033 |
-| [1683_greedy_optimized.rs](1683_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(log n) | AC | 0.062 s | 52 KB | 11325142 |
 | [1683_greedy_parsing_optimized.go](1683_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(log n) | AC | 0.015 s | 916 KB | 11328881 |
