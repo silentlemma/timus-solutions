@@ -58,17 +58,10 @@ El mejor palíndromo es el más largo y, entre iguales, el de menor
 inicio. `O(n²)` en el peor caso (una línea de una sola letra), solo
 unas 500 000 comparaciones para n = 1000.
 
-La expansión por centros usa `O(1)` índices después de leer el texto.
-Todas las bases guardan el texto: espacio auxiliar `O(n+B)` con
-búferes acotados B y posible copia de respuesta. C++, Java y Python
-pueden copiar la subcadena; Go y Rust pueden referirse al texto existente.
-Rust rápido aún lee toda la entrada en un Vec de bytes, también
-`O(n+B)`, no almacenamiento total constante. C++ rápido tiene array
-fijo W=1000; Java rápido W+1 bytes y lector1024: espacio real
-`O(W+B)`, o `O(n+B)` si la capacidad escala con la entrada. Python
-voraz guarda entrada, cortes candidatos y copias invertidas: pico
-`O(n+B)`, aunque los índices sean constantes. Comparar cortes puede
-costar `O(n)` por posición, dando tiempo peor `O(n²)`.
+La expansión por centros usa `O(1)` índices después de leer el texto. Todas las bases guardan el texto: espacio auxiliar `O(n+B)` con
+búferes acotados B y posible copia de respuesta.
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java/Python/Rust (básicas): `O(n+B)`; Rust (alternativa separada conservada): `O(n+B)`; C++ (alternativa separada conservada): `O(W+B), W=1000`; Python (alternativa separada conservada): `O(n+B)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 El algoritmo de Manacher lo haría en `O(n)`, pero con este tamaño no
 hace falta.
@@ -98,9 +91,7 @@ Hacer crecer el mejor palíndromo (Python): el que acaba en la letra siguiente s
 - Las soluciones sencillas leen la línea entera y quitan los espacios
   sobrantes, como un `\r` final, antes de buscar.
 
-La alternativa Java de bytes expande cada centro y escribe el intervalo elegido directamente desde su único arreglo de entrada.
-
-La base Java legible cumple y cubre ambos papeles sin copia. Su alternativa de bytes está Accepted con asterisco por tiempo; menor memoria no lo exime. Python cumple con la fuente voraz de porciones y su cota peor O(n^2) ya explicada. Las otras familias también tienen versiones exactas conformes a los [criterios comunes](../../RATING_CRITERIA.md).
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Java; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -121,7 +112,3 @@ La base Java legible cumple y cubre ambos papeles sin copia. Su alternativa de b
 | [1297_greedy.py](1297_greedy.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.109 s | 464 KB | 11303737 |
 | [1297_strings_optimized.cpp](1297_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 80 KB | 11335799 |
 | [1297_strings_optimized.rs](1297_strings_optimized.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.015 s | 192 KB | 11335805 |
-| [1297_strings_optimized.java](1297_strings_optimized.java) \* | Java 1.8 | strings | O(n^2) | AC | 0.14 s | 352 KB | 11335801 |
-
-
-\* Accepted; aún no alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse.

@@ -59,16 +59,9 @@ about 500 000 comparisons for n = 1000.
 
 Centre expansion itself uses `O(1)` index state after reading the
 text. All simple implementations store the text: `O(n+B)` auxiliary
-space including bounded I/O buffers B and any answer copy. C++, Java
-and Python may copy the selected substring; Go and Rust can refer to
-the existing text. Optimized Rust still reads the whole input into
-a byte Vec, so it also uses `O(n+B)`, not constant total storage.
-Optimized C++ has a fixed W=1000-byte array; optimized Java has a
-W+1-byte array and 1024-byte reader: `O(W+B)` actual storage, or
-`O(n+B)` if capacity scales with the input. Greedy Python retains the
-input plus candidate slices and their reversed copies: `O(n+B)` peak
-space, although its arithmetic index state is constant. Slice comparison
-can cost `O(n)` per position, giving `O(n²)` worst-case time.
+space including bounded I/O buffers B and any answer copy.
+
+Storage facts for the retained implementations, including input and output: C++/Go/Java/Python/Rust (basic): `O(n+B)`; Rust (separate retained alternative): `O(n+B)`; C++ (separate retained alternative): `O(W+B), W=1000`; Python (separate retained alternative): `O(n+B)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Manacher's algorithm would do it in `O(n)`, but it is not needed at
 this size.
@@ -96,9 +89,7 @@ Growing the best palindrome (Python): a palindrome ending at the next letter is 
 - The simple solutions read the line whole, and stray whitespace such
   as a final `\r` is dropped before the search.
 
-The Java byte-array alternative expands around every centre and writes the chosen interval directly from its single input array.
-
-The readable Java base qualifies and supplies both basic and fast coverage without a duplicate. Its distinct byte-array alternative is Accepted but remains starred because it misses the time target; lower memory does not waive time. Python qualifies through its separate greedy slice-based source, with the O(n^2) worst-case bound explained above. The other language families also have qualifying exact-source versions under the [shared criteria](../../RATING_CRITERIA.md).
+The readable basic implementations already provide source-verified qualifying coverage for Java; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -119,7 +110,3 @@ The readable Java base qualifies and supplies both basic and fast coverage witho
 | [1297_greedy.py](1297_greedy.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.109 s | 464 KB | 11303737 |
 | [1297_strings_optimized.cpp](1297_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 80 KB | 11335799 |
 | [1297_strings_optimized.rs](1297_strings_optimized.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.015 s | 192 KB | 11335805 |
-| [1297_strings_optimized.java](1297_strings_optimized.java) \* | Java 1.8 | strings | O(n^2) | AC | 0.14 s | 352 KB | 11335801 |
-
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
