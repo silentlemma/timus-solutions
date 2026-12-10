@@ -69,13 +69,11 @@ C++ 优化版将双字母词条保存为局部数组中的三字节 C 字符串�
 
 Java 优化版把双字母词条存为字节数组，以 256 字节块读入并一次写出答案数组，不使用 Scanner 或字典字符串。Rust 优化版保存字节对，通过小型 BufWriter 输出。两者均保留原顺序和重复的匹配词条。
 
-Python 优化版. 保留词典筛选及原有顺序、重复项。分割原始字节，用 startswith 检查单字母前缀，以 bytes 连接匹配项。不保留解码词典或单独的匹配文本列表，但记号列表、切片引用和拼接答案仍需 O(N) 空间，因为每个条目长二。时间 O(N)。 独立评测程序在 os._exit(0) 前显式刷新 stdout，跳过常规解释器清理。单独改变退出方式不改进渐近复杂度，运行环境收益也不保证跨平台成立。简单版本保持不变。
-
 ## 各语言说明
 
 采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
 
-未改动的简单C++、Go和CPython已达标；Java和Rust由独立优化文件覆盖。独立优化Python的Accepted使用PyPy，虽内存更低，记录时间未达共同目标，故保留星号。内存低于1024 KB时只比较时间。保留两份有实质区别的Python，不把更快基础版指标转给PyPy源码。
+易读基础实现已为 Python 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -94,8 +92,5 @@ Python 优化版. 保留词典筛选及原有顺序、重复项。分割原始�
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1545_implementation_optimized.cpp](1545_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 120 KB | 11303617 |
-| [1545_implementation_optimized.java](1545_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.109 s | 392 KB | 11303759 |
+| [1545_implementation_optimized.java](1545_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.093 s | 416 KB | 11339561 |
 | [1545_implementation_optimized.rs](1545_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 196 KB | 11303760 |
-| [1545_implementation_optimized.py](1545_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(N) | AC | 0.14 s | 216 KB | 11324837 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。

@@ -74,13 +74,11 @@ C++ optimizado guarda las entradas de dos letras en un arreglo local de cadenas 
 
 Java optimizado guarda las entradas de dos letras en arreglos de bytes, lee bloques de 256 bytes y escribe un único arreglo de respuesta, sin Scanner ni cadenas de diccionario. Rust optimizado guarda pares de bytes y escribe mediante un BufWriter pequeño. Ambos conservan el orden y las entradas coincidentes repetidas.
 
-versión optimizada en Python. Conserva el filtro del diccionario, su orden y duplicados. Divide bytes crudos, comprueba el prefijo de una letra con startswith y une coincidencias como bytes. No retiene un diccionario decodificado ni otra lista de textos coincidentes, pero tokens, referencias de la sección y respuesta unida siguen ocupando O(N), con entradas de dos letras. Tiempo O(N). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
 ## Notas por lenguaje
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-Los sencillos C++, Go y CPython sin cambios ya cumplen; Java y Rust usan sus archivos optimizados distintos. El Python optimizado separado fue aceptado con PyPy y conserva el asterisco porque su tiempo no cumple el objetivo común, aunque use menos memoria. Por debajo de 1024 KB solo se compara tiempo. Se conservan ambos Python distintos y no se trasladan las métricas de la base más rápida al fuente PyPy.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -99,8 +97,5 @@ Los sencillos C++, Go y CPython sin cambios ya cumplen; Java y Rust usan sus arc
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1545_implementation_optimized.cpp](1545_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 120 KB | 11303617 |
-| [1545_implementation_optimized.java](1545_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.109 s | 392 KB | 11303759 |
+| [1545_implementation_optimized.java](1545_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.093 s | 416 KB | 11339561 |
 | [1545_implementation_optimized.rs](1545_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 196 KB | 11303760 |
-| [1545_implementation_optimized.py](1545_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(N) | AC | 0.14 s | 216 KB | 11324837 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

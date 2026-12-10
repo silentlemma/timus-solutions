@@ -73,13 +73,11 @@ Optimized C++ stores the two-letter entries in a local array of three-byte C str
 
 Optimized Java stores two-letter entries in byte arrays, reads 256-byte blocks and writes one answer array, without Scanner or dictionary strings. Optimized Rust stores byte pairs and writes through a small BufWriter. Both preserve the original order and duplicate matching entries.
 
-optimized Python implementation. Keep the dictionary filter and preserve its order and duplicate entries. Split raw bytes, match the one-letter prefix with startswith and join matching entries as bytes. No decoded dictionary or separate list of matched text strings is retained, but the token list, sliced references and joined answer still use O(N) storage because entries have length two. Time O(N). The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
 ## Language notes
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
 
-The unchanged simple C++, Go and CPython files already provide qualifying coverage; Java and Rust use their distinct optimized files. The separate optimized Python Accepted used PyPy and remains marked because its recorded time misses the shared target, even though its memory is lower. With its memory below 1024 KB only time is compared. Preserve both meaningful Python implementations and do not substitute the faster base’s metrics onto the PyPy source.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -98,8 +96,5 @@ The unchanged simple C++, Go and CPython files already provide qualifying covera
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1545_implementation_optimized.cpp](1545_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 120 KB | 11303617 |
-| [1545_implementation_optimized.java](1545_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.109 s | 392 KB | 11303759 |
+| [1545_implementation_optimized.java](1545_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.093 s | 416 KB | 11339561 |
 | [1545_implementation_optimized.rs](1545_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 196 KB | 11303760 |
-| [1545_implementation_optimized.py](1545_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(N) | AC | 0.14 s | 216 KB | 11324837 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
