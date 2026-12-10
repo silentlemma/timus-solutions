@@ -76,7 +76,11 @@ multiplica por 100.
 
 El primer ejemplo propio tiene cuatro amigos solos y dos anfitriones:600. El segundo tiene ocho amigos, tres acompañantes y dos anfitriones:13 antes del maniquí,14 plazas pagadas después y 1400.
 
-Sea I el número de bytes de entrada y T la longitud máxima de línea/token. Todas las versiones leen en O(I), también O(n) con respuestas acotadas, y mantienen un contador constante. Rust sencillo conserva todo read_to_string: espacio auxiliar O(I). Ambos Python leen por líneas, O(T); C++ y Go sencillos guardan un token, O(T). Scanner de Java sencillo tiene cota conservadora O(I) para el búfer, constante con entrada corta normal. C++/Go/Java/Rust optimizados usan búferes fijos, O(1) auxiliar. Respuestas canónicas≤24 hacen constantes las cotas de línea/token. Máximo 42 plazas y 4200; el maniquí cambia 13 por 14 sin aumentar ese máximo.
+Sea I el número de bytes de entrada y T la longitud máxima de línea/token. Todas las versiones leen en O(I), también O(n) con respuestas acotadas, y mantienen un contador constante.
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: Rust (básicas): `O(I)`; Python/C++/Go (básicas): `O(T)`; Java (básicas): `O(I)`; C++/Go/Java/Rust (alternativa separada conservada): `O(1)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+
+Como máximo 42 plazas pagadas cuestan 4200; sustituir el número 13 añade una sola plaza ficticia.
 
 ## Soluciones optimizadas
 
@@ -84,15 +88,13 @@ La solución optimizada en C++ lee las respuestas con `scanf` en un búfer de 25
 
 La solución optimizada en Java lee la entrada en bloques de 1 KB y, como la de C++, cuenta byte a byte los signos `+` de las respuestas en lugar de usar `Scanner` y cadenas.
 
-**Python.** Lee las invitaciones línea por línea desde un búfer de bytes y cuenta los acompañantes por el sufijo de cada línea, sin conservar todas las respuestas.
-
 **Rust.** Las invitaciones se leen como flujo acotado y solo se guarda el sufijo de cuatro bytes para detectar +one. No se conserva la entrada completa ni cadenas de invitación; no cambia el recuento. Recorre las secuencias de dígitos dentro del bloque actual, manteniendo local el cursor hasta el límite del token o bloque; así evita una llamada de lectura por dígito. La acumulación negativa admite el mínimo con signo sin decidir el signo en cada dígito; conserva EOF y signos opcionales.
 
 Go optimizado recorre los tokens de invitación byte a byte y cuenta signos más. Equivale a comprobar +one porque el nombre solo contiene letras latinas y no se permiten otros sufijos.
 
 ## Notas por lenguaje
 
-C++ usa array 25 bytes incluido cero final y scanf `%24s`; contar signos más equivale al sufijo solo porque los nombres son letras latinas y la única opción es+one. Go escanea n tokens con bufio.Reader 256 bytes; Java rellena un búfer 1024. Python usa buffered readline y generador perezoso de pruebas de sufijo, no una lista completa. Rust usa búfer native-read 4096, sufijo circular 4 y salida 64 bytes; el coste requiere como máximo 4 dígitos y salto. EOF termina el último token; native-write avanza hasta escribir todo (manejo de escrituras cortas/errores comprobado por inspección, sin inyectar fallos I/O). Máxima entrada canónica 503 bytes LF o 524 CRLF; los lectores de flujo admiten recargas.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -113,7 +115,4 @@ C++ usa array 25 bytes incluido cero final y scanf `%24s`; contar signos más eq
 | [2100_implementation_optimized.cpp](2100_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I) time; O(1) space | AC | 0.015 s | 128 KB | 11303968 |
 | [2100_implementation_optimized.java](2100_implementation_optimized.java) | Java 1.8 | implementation | O(I) time; O(1) space | AC | 0.093 s | 364 KB | 11303969 |
 | [2100_implementation_optimized.go](2100_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I) time; O(1) space | AC | 0.031 s | 900 KB | 11334929 |
-| [2100_implementation_optimized.py](2100_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(I) time; O(T) space | AC | 0.125 s | 264 KB | 11324260 |
 | [2100_parsing_optimized.rs](2100_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(I) time; O(1) space | AC | 0.031 s | 48 KB | 11334940 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

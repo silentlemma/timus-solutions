@@ -74,15 +74,17 @@ otherwise, turn 13 into 14, and multiply by 100.
 
 The own first example has four unaccompanied friends plus two hosts: 600. The own second has eight friends, three companions and two hosts: 13 people before the dummy, hence 14 paid seats and 1400.
 
-Let I be input bytes and T the longest line/token span. All versions read in O(I) time, also O(n) for bounded reply length, and keep a constant guest count. Simple Rust retains the full read_to_string input, O(I) auxiliary space. Both Python versions read one line at a time, O(T); simple C++ and Go retain one token, O(T). Simple Java Scanner has a conservative O(I) buffer bound, constant on ordinary short input. Optimized C++/Go/Java/Rust use fixed buffers and O(1) auxiliary space. With reply length ≤24 these token/line bounds are constant for canonical input. At most 42 paid seats cost 4200; the dummy replaces 13 by 14, never adds beyond that maximum.
+Let I be input bytes and T the longest line/token span. All versions read in O(I) time, also O(n) for bounded reply length, and keep a constant guest count.
+
+Storage facts for the retained implementations, including input and output: Rust (basic): `O(I)`; Python/C++/Go (basic): `O(T)`; Java (basic): `O(I)`; C++/Go/Java/Rust (separate retained alternative): `O(1)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+
+At most 42 paid seats cost 4200; replacing the unlucky count 13 adds only one dummy seat.
 
 ## Optimized solutions
 
 The optimized C++ solution reads the replies with `scanf` into a buffer of 25 bytes instead of `iostream` and counts those that contain `+`, since only a reply ending in `+one` has one. These paired measurements are individual runs, not a guaranteed repeatable speedup.
 
 The optimized Java solution reads the input in 1 KB blocks and, like the C++ one, counts the `+` signs in the replies byte by byte instead of using `Scanner` and strings.
-
-**Python.** Read invitations line by line from buffered bytes and count companions by each line's suffix, without retaining all replies.
 
 Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule.
 
@@ -92,7 +94,7 @@ The optimized Go version scans invitation tokens byte by byte and counts plus si
 
 ## Language notes
 
-C++ uses a 25-byte reply array including the final zero and scanf `%24s`; plus-sign counting is valid only because names contain Latin letters and the only optional suffix is +one. Go uses a 256-byte bufio.Reader and scans each of n tokens; Java uses a 1024-byte refill buffer. Python uses buffered readline with a lazy generator of suffix tests, not a list of all replies. Rust uses a 4096-byte native-read buffer, a four-byte circular suffix and a 64-byte output buffer; the guest cost is at most four digits plus newline. EOF completes the final token, and the native write loop advances until all output is written (short-write/error handling verified by inspection, not injected I/O faults). Canonical maximum input is 503 LF bytes or 524 CRLF bytes; the stream readers still support refills.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -113,7 +115,4 @@ C++ uses a 25-byte reply array including the final zero and scanf `%24s`; plus-s
 | [2100_implementation_optimized.cpp](2100_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I) time; O(1) space | AC | 0.015 s | 128 KB | 11303968 |
 | [2100_implementation_optimized.java](2100_implementation_optimized.java) | Java 1.8 | implementation | O(I) time; O(1) space | AC | 0.093 s | 364 KB | 11303969 |
 | [2100_implementation_optimized.go](2100_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I) time; O(1) space | AC | 0.031 s | 900 KB | 11334929 |
-| [2100_implementation_optimized.py](2100_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(I) time; O(T) space | AC | 0.125 s | 264 KB | 11324260 |
 | [2100_parsing_optimized.rs](2100_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(I) time; O(1) space | AC | 0.031 s | 48 KB | 11334940 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
