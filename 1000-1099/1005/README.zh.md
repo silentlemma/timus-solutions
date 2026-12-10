@@ -96,24 +96,26 @@
 
 独立 Python 折半实现也排序两半子集和并反向双指针扫描，算术与存储不同于易读大整数位集，保留两种实现。
 
+表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
+
 ## 题解代码
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [1005_dp.cpp](1005_dp.cpp) | G++ 13.2 x64 | dp | O(n·S) | AC | 0.015 s | 1124 KB | 11277610 |
 | [1005_dp.go](1005_dp.go) | Go 1.14 x64 | dp | O(n·S) | AC | 0.062 s | 2000 KB | 11277623 |
 | [1005_dp.java](1005_dp.java) | Java 1.8 | dp | O(n·S) | AC | 0.109 s | 1388 KB | 11303450 |
 | [1005_dp.rs](1005_dp.rs) | Rust 1.75 x64 | dp | O(n·S) | AC | 0.031 s | 1144 KB | 11277646 |
 | [1005_dp_bitmask.py](1005_dp_bitmask.py) | Python 3.12 x64 | dp, bitmask | O(n·ceil(S/b)) | AC | 0.093 s | 920 KB | 11277630 |
+| [1005_meet_in_middle.java](1005_meet_in_middle.java) | Java 1.8 | meet_in_middle | usual O(K log K); conservative O(K²), K=2^ceil(n/2) | AC | 0.125 s | 464 KB | 11335755 |
+| [1005_meet_in_middle.rs](1005_meet_in_middle.rs) | Rust 1.75 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.062 s | 232 KB | 11335756 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [1005_bruteforce_bitmask.cpp](1005_bruteforce_bitmask.cpp) | G++ 13.2 x64 | bruteforce, bitmask | O(2^(n-1)) | AC | 0.015 s | 200 KB | 11277615 |
 | [1005_meet_in_middle.go](1005_meet_in_middle.go) | Go 1.14 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.031 s | 916 KB | 11335754 |
-| [1005_meet_in_middle.java](1005_meet_in_middle.java) | Java 1.8 | meet_in_middle | usual O(K log K); conservative O(K²), K=2^ceil(n/2) | AC | 0.125 s | 464 KB | 11335755 |
-| [1005_meet_in_middle.rs](1005_meet_in_middle.rs) | Rust 1.75 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.062 s | 232 KB | 11335756 |
 | [1005_meet_in_middle.py](1005_meet_in_middle.py) | Python 3.12 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.093 s | 584 KB | 11335758 |
