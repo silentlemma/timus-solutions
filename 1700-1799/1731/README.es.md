@@ -59,7 +59,9 @@ j = 0..m − 1. Entonces a_i + b_j = (j + 1)·n + 1 + i, y como i recorre
 determina su última cifra y el resto. Todas las masas son distintas y
 la mayor es menor que 3000. `O(n + m)`.
 
-Las masas no superan n·m+1≤2501, por lo que la anchura decimal está acotada. Todas las versiones tardan O(n+m), óptimo para escribir n+m valores. Ambas C++ emiten en flujo con estado auxiliar O(1). Go y Rust sencillo conservan dos colecciones de cadenas numéricas y sus líneas unidas; ambas Java usan StringBuilder y ambas Python unen cada fila: espacio máximo de salida O(n+m). Si I es el número de bytes físicos de entrada, Rust sencillo y Go/Python optimizados también retienen O(I); la lectura de una línea en Python sencillo también alcanza O(I) de entrada. Estas versiones usan O(I+n+m) auxiliar. Rust optimizado usa C getchar/putchar, un arreglo fijo de 20 dígitos y estado O(1). El arranque y los búferes de bibliotecas se distinguen de estas cotas algorítmicas.
+Las masas no superan n·m+1≤2501, por lo que la anchura decimal está acotada. Todas las versiones tardan O(n+m), óptimo para escribir n+m valores.
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: Go/Rust/Python (básicas): `O(I+n+m)`; Java (todas las conservadas): `O(I+n+m)`; C++ (todas las conservadas): `O(1)`; Rust (alternativa separada conservada): `O(1)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 En nuestro ejemplo salen 1 2 3 y 4 7 10 13. Las sumas forman cuatro intervalos disjuntos: 5..7, 8..10, 11..13 y 14..16.
 
@@ -89,10 +91,6 @@ Java optimizado lee n y m dígito a dígito desde System.in, sin construir Scann
 - versión optimizada en Java: reducción de tiempo +45.61%;
   reducción de memoria +76.20%; base: versión básica en Java.
 
-versión optimizada en Python. Mantiene masas 1..n para el primer tipo y j*n+1, j=1..m, para el segundo. El primer grupo queda por debajo del segundo, y las sumas de masas sucesivas del segundo ocupan intervalos disjuntos de n valores: cada regalo pesa distinto. Con n,m<=50 ninguna masa supera 2501. Emite las dos líneas en O(n+m) operaciones numéricas acotadas. Construye y une cada línea como antes; la primera usa map(str,range(...)). Las cadenas unidas aún requieren O(n+m) espacio máximo, no salida en flujo de espacio constante. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a versión básica en Python: tiempo 0.093 s → 0.125 s; memoria 416 KB → 208 KB.
-
 versión optimizada en Rust. Mantiene masas 1..n para el primer tipo y j*n+1, j=1..m, para el segundo. El primer grupo queda por debajo del segundo, y las sumas de masas sucesivas del segundo ocupan intervalos disjuntos de n valores: cada regalo pesa distinto. Con n,m<=50 ninguna masa supera 2501. Emite las dos líneas en O(n+m) operaciones numéricas acotadas. Imprime cada masa al generarla, sin los dos Vec<String> ni las líneas unidas. Estado auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 Frente a versión básica en Rust: tiempo 0.046 s → 0.031 s; memoria 220 KB → 56 KB.
@@ -107,7 +105,7 @@ Go aún conserva ambas colecciones []string y filas unidas; reutilizar el búfer
 
 Todas las familias usan los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% en las métricas aplicables; con memoria propia menor de 1024 KB solo se compara tiempo. Con 1–10 rivales en el compilador exacto, la referencia de muestra escasa sustituye los puestos ordinarios. Se excluyen tiempos rivales inferiores a 0.015 s; no se elevan al mínimo. Se toma el mayor límite entre el relativo y el de un tick. No rigen reglas de primer puesto obligatorio ni admisión por mejorar 30%. Una base apta no necesita copia.
 
-En las cohortes actuales almacenadas, C++ tiene 109 rivales y ambas fuentes, menores de 1024 KB, ocupan 1/110 en tiempo. Java tiene 85: base 0.171 s/1580 KB falla, tiempo 82/86 y memoria 42/86; compacta distinta 0.093 s/376 KB pasa por tiempo 2/86. CPython/PyPy tiene 39 rivales: la base CPython pasa tiempo 9/40; compacta PyPy falla tiempo 24/40 pese a memoria 1/40, por lo que conserva su estrella. Ese puesto de memoria no sustituye la prueba de tiempo.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -127,8 +125,5 @@ En las cohortes actuales almacenadas, C++ tiene 109 rivales y ambas fuentes, men
 |---|---|---|---|---|---|---|---|
 | [1731_constructive_optimized.cpp](1731_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(n + m) | AC | 0.015 s | 124 KB | 11304262 |
 | [1731_constructive_optimized.java](1731_constructive_optimized.java) | Java 1.8 | constructive | O(n + m) | AC | 0.093 s | 376 KB | 11304040 |
-| [1731_constructive_optimized.py](1731_constructive_optimized.py) \* | PyPy 3.10 x64 | constructive | O(n+m) | AC | 0.125 s | 208 KB | 11325001 |
 | [1731_constructive_optimized.rs](1731_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(n+m) | AC | 0.031 s | 56 KB | 11325108 |
 | [1731_constructive_optimized.go](1731_constructive_optimized.go) | Go 1.14 x64 | constructive | O(n + m) | AC | 0.031 s | 972 KB | 11328592 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

@@ -59,7 +59,9 @@ tells both i and j, the way a number tells its last digit and the rest
 in base n. All masses are distinct, and the largest is below 3000.
 `O(n + m)`.
 
-The masses are at most n·m+1≤2501, so decimal conversions have bounded width. All implementations take O(n+m) time, which is optimal for writing n+m values. Both C++ versions stream the answer with O(1) auxiliary state. Go and simple Rust retain two collections of numeric strings and joined lines; both Java versions build a StringBuilder, and both Python versions join each row: peak output storage O(n+m). If I denotes physical input bytes, simple Rust and optimized Go/Python also retain O(I) input; the simple Python line reader also has O(I) peak input storage. These versions therefore have O(I+n+m) total auxiliary storage, not constant. Optimized Rust streams through C getchar/putchar with a fixed 20-byte digit scratch array and O(1) state. Library startup/buffers are separate from these algorithmic bounds.
+The masses are at most n·m+1≤2501, so decimal conversions have bounded width. All implementations take O(n+m) time, which is optimal for writing n+m values.
+
+Storage facts for the retained implementations, including input and output: Go/Rust/Python (basic): `O(I+n+m)`; Java (all retained): `O(I+n+m)`; C++ (all retained): `O(1)`; Rust (separate retained alternative): `O(1)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 For our example, the construction prints 1 2 3 and 4 7 10 13. The gift sums occupy four disjoint intervals: 5..7, 8..10, 11..13 and 14..16.
 
@@ -88,10 +90,6 @@ Optimized Java reads n and m digit by digit directly from System.in instead of c
 - optimized Java implementation: time reduction +45.61%; memory
   reduction +76.20%; base: basic Java implementation.
 
-optimized Python implementation. Keep masses 1..n for the first kind and j*n+1 for j=1..m for the second. The first group is below the second, and the sums for successive second masses occupy disjoint n-value intervals, so every gift sum is unique. n,m<=50 keep every mass at most 2501. Emit the two required lines in O(n+m) bounded-width numeric operations. Construct and join each output line as before; the first line uses map(str,range(...)). The joined strings still require O(n+m) peak storage, rather than constant-space streaming. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with basic Python implementation: time 0.093 s → 0.125 s; memory 416 KB → 208 KB.
-
 optimized Rust implementation. Keep masses 1..n for the first kind and j*n+1 for j=1..m for the second. The first group is below the second, and the sums for successive second masses occupy disjoint n-value intervals, so every gift sum is unique. n,m<=50 keep every mass at most 2501. Emit the two required lines in O(n+m) bounded-width numeric operations. Print each mass as it is generated, without the two Vec<String> collections and joined lines. Auxiliary state O(1). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 Compared with basic Rust implementation: time 0.046 s → 0.031 s; memory 220 KB → 56 KB.
@@ -106,7 +104,7 @@ The Go source still retains both []string collections and joined rows; reusing i
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md) for every family: top 10 OR top 15% for the applicable metrics; our memory below 1024 KB means time alone. With 1–10 rivals on the exact compiler, the sparse reference rule replaces ordinary ranks. Rival times below 0.015 s are excluded, not rounded up. A one-tick time allowance is combined with the relative limit by taking the larger limit. No first-place-only or 30%-improvement admission rule applies. A meaningful qualifying base needs no duplicate source.
 
-In the cached current-compiler cohorts, C++ has 109 rivals and both sources are time place 1/110 with memory below 1024 KB. Java has 85 rivals: the simple 0.171 s/1580 KB misses both targets (time 82/86, memory 42/86), while the distinct compact 0.093 s/376 KB passes on time alone at 2/86. CPython/PyPy has 39 current rivals: the simple CPython source passes time at 9/40; the compact PyPy source misses at 24/40 despite memory place 1/40, so its existing star stays. Do not use that memory rank to override the time-only policy.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -126,8 +124,5 @@ In the cached current-compiler cohorts, C++ has 109 rivals and both sources are 
 |---|---|---|---|---|---|---|---|
 | [1731_constructive_optimized.cpp](1731_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(n + m) | AC | 0.015 s | 124 KB | 11304262 |
 | [1731_constructive_optimized.java](1731_constructive_optimized.java) | Java 1.8 | constructive | O(n + m) | AC | 0.093 s | 376 KB | 11304040 |
-| [1731_constructive_optimized.py](1731_constructive_optimized.py) \* | PyPy 3.10 x64 | constructive | O(n+m) | AC | 0.125 s | 208 KB | 11325001 |
 | [1731_constructive_optimized.rs](1731_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(n+m) | AC | 0.031 s | 56 KB | 11325108 |
 | [1731_constructive_optimized.go](1731_constructive_optimized.go) | Go 1.14 x64 | constructive | O(n + m) | AC | 0.031 s | 972 KB | 11328592 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
