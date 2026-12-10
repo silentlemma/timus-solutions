@@ -83,37 +83,15 @@ Las mediciones emparejadas Accepted actuales están en las tablas. Una diferenci
 - versión optimizada en Java: reducción de tiempo +0.00%; reducción de
   memoria +77.24%; base: versión básica en Java.
 
-versión optimizada en Python. Conserva m=n², k=n exactamente: m²=n⁴=k³*n. Cumple los límites sin factorizar n. Con n<=10^9 el mayor valor emitido es 10^18, seguro incluso en i64 con signo. Aritmética acotada y espacio O(1). Usa una llamada a print con separador de salto de línea en vez de dos; toda la aritmética sigue siendo entera. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a versión básica en Python: tiempo 0.062 s → 0.109 s; memoria 352 KB → 196 KB.
-
-versión optimizada en Rust. Conserva m=n², k=n exactamente: m²=n⁴=k³*n. Cumple los límites sin factorizar n. Con n<=10^9 el mayor valor emitido es 10^18, seguro incluso en i64 con signo. Aritmética acotada y espacio O(1). Emite los dos enteros directamente en líneas separadas, sin formato Rust ni String de entrada decodificada. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a versión básica en Rust: tiempo 0.015 s → 0.031 s; memoria 240 KB → 60 KB.
-
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
 versión optimizada en Go. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer
-puesto separado ni admisión sólo por mejora. Se excluyen rivales
-inferiores a 0.015 s. Bajo 1024 KB sólo cuenta tiempo. Java rápido
-cumple en 7/81 y CPython base en 1/45. PyPy rápido tiene 25/45:
-supera diez y el corte top 15% de 7; conserva el asterisco pese a
-memoria 1/45. Go tiene dos rivales exactos, segunda referencia:
-límite temporal 0.031 s y memoria 1150 KB para la base de 1068 KB;
-Go rápido sólo compara tiempo.
-
-Rust carece de rivales aun tras fallback del mismo lenguaje: estado
-numérico desconocido. La base Rust conserva una aprobación anterior
-vinculada a enunciado/fuentes, del lote asistido por modelo con
-excepciones adjudicadas manualmente. Su vínculo no cambia, pero no
-aprueba la fuente rápida distinta ni crea primer puesto numérico.
-La memoria menor por sí sola no establece admisión.
-
 La implementación Go actual ya dispone de Accepted verificado del código exacto, anotado en su fila. Nombrar las capacidades de búfer no cambió sus valores ni el algoritmo; esta revisión ya no espera otro envío.
+
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
 ## Soluciones
 
@@ -132,8 +110,4 @@ La implementación Go actual ya dispone de Accepted verificado del código exact
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1336_math_optimized.java](1336_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 356 KB | 11304378 |
-| [1336_math_optimized.py](1336_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 196 KB | 11324908 |
-| [1336_math_optimized.rs](1336_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 60 KB | 11324871 |
 | [1336_parsing_optimized.go](1336_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.015 s | 856 KB | 11331001 |
-
-\* PyPy falla la meta temporal conocida; Rust rápido no tiene referencia numérica ni aprobación cualitativa propia vinculada. La aprobación anterior sólo corresponde al Rust sencillo conservado.

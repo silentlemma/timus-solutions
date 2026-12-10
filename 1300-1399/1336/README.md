@@ -83,37 +83,15 @@ Current paired Accepted measurements belong to the solution tables. A one-tick t
 - optimized Java implementation: time reduction +0.00%; memory reduction
   +77.24%; base: basic Java implementation.
 
-optimized Python implementation. Keep the exact construction m=n², k=n, because m²=n⁴=k³*n. It satisfies the allowed output bounds without factoring n. At n<=10^9 the largest emitted value is 10^18, safe even in signed i64. O(1) bounded arithmetic and storage. Use one print call with a newline separator instead of two calls; all calculations remain integer. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with basic Python implementation: time 0.062 s → 0.109 s; memory 352 KB → 196 KB.
-
-optimized Rust implementation. Keep the exact construction m=n², k=n, because m²=n⁴=k³*n. It satisfies the allowed output bounds without factoring n. At n<=10^9 the largest emitted value is 10^18, safe even in signed i64. O(1) bounded arithmetic and storage. Emit the two integers directly on separate lines, avoiding Rust formatting and the decoded input String. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with basic Rust implementation: time 0.015 s → 0.031 s; memory 240 KB → 60 KB.
-
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
 optimized Go implementation. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
 
 ## Language notes
 
-Use the shared [criteria](../../RATING_CRITERIA.md), with no separate
-first-place target or improvement-only admission. Exclude rival times
-below 0.015 s. Memory below 1024 KB activates time-only comparison.
-Java optimized passes time rank 7/81; base CPython passes 1/45. PyPy
-optimized has time rank 25/45, beyond ten and the top-15% cutoff 7:
-its star remains despite memory rank 1/45. Go has two exact-version
-rivals and uses the second reference: time limit 0.031 s, plus memory
-limit 1150 KB for the 1068 KB base; optimized Go uses time only.
-
-Rust has no eligible rival after same-language fallback, so numerical
-qualification is unknown. The base Rust has an existing statement/source-
-bound model-assisted batch approval with manual exception adjudication;
-its binding remains unchanged. This does not approve the distinct fast
-Rust source or create a numerical first place. Its lower memory alone
-is not an admission rule.
-
 The current Go implementation already has verified exact-source Accepted evidence, recorded in its solution row. Naming its buffer capacities changed neither their values nor the construction algorithm; no submission remains pending for this revision.
+
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
 ## Solutions
 
@@ -132,8 +110,4 @@ The current Go implementation already has verified exact-source Accepted evidenc
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1336_math_optimized.java](1336_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 356 KB | 11304378 |
-| [1336_math_optimized.py](1336_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 196 KB | 11324908 |
-| [1336_math_optimized.rs](1336_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 60 KB | 11324871 |
 | [1336_parsing_optimized.go](1336_parsing_optimized.go) | Go 1.14 x64 | parsing | O(1) | AC | 0.015 s | 856 KB | 11331001 |
-
-\* PyPy misses the known time target; optimized Rust has no numerical reference or its own bound qualitative approval. The existing qualitative approval applies to the preserved simple Rust only.
