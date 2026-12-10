@@ -66,19 +66,17 @@ The first own example has T=200,s=100,price30: prices120,150,180 work, so k=4,5,
 
 T≤1000·(10+50+100+500+1000+5000)=6660000. Each ticket count is at most6660000, so signed32 arithmetic suffices even though several sources deliberately use64-bit. If A is the number of answers, A≤ceil(s/price)≤5000. The output has at most seven digits per answer; the new fixture with1000 largest notes and price1 prints4995001..5000000, all5000 seven-digit answers,40005 bytes including the header and newline.
 
-With bounded numeric widths, the table's O(A) time is constant work to read seven numbers plus writing A answers. More explicitly, physical parsing/output takes O(I+D), with I input bytes and D output characters. Space depends on the source: C++ base builds a string, Go builds strings and joins them, both Java sources use a StringBuilder, and Rust base builds a vector of strings plus the joined result, all O(A+D) output storage. Python keeps a constant-size range but print(*answers) materializes O(A) positional arguments. Python and both Rust sources also retain whole physical input, O(I). Streamed C++ uses bounded auxiliary buffers; compact Rust avoids answer collections through BufWriter but still needs O(I) for its input String. Excluding physical input, its extra output buffering is bounded. All eight programs remain unchanged.
+The seven retained programs output A answers. C++ basic, Go, both Java sources and Rust basic collect formatted output, O(A+D) for D output bytes. Python print(*range) materializes O(A) arguments despite the range itself being constant-size. Python/Rust also retain I input bytes. The C++ streaming alternative has bounded output buffers. Byte-aware work is O(I+D); table O(A) uses bounded integer widths.
 
 ## Optimized solutions
 
-C++ compact uses scanf/printf and emits answers immediately instead of constructing the base string; its output storage is bounded. Java compact reads decimal tokens directly from System.in instead of Scanner, and still accumulates a StringBuilder. Rust compact consumes seven values from an iterator and streams BufWriter output instead of collecting a vector of answer strings; its original read_to_string remains, so whole-input storage is not constant.
+The C++ alternative uses scanf/printf and emits answers immediately instead of building the base string, so output storage is bounded. Java parses decimal tokens directly instead of Scanner but still accumulates a StringBuilder. The readable Rust implementation retains its input String and collected answer strings.
 
 ## Language notes
 
 Use shared [criteria](../../RATING_CRITERIA.md): top10 OR top15% for all families; memory below1024KB means compare time alone. With1–10 exact-compiler peers use the prescribed reference and max(relative,one-tick) time allowance; exclude foreign times below0.015s. Cached observations below do not claim a fresh network snapshot.
 
-The readable C++/Go/Python versions already qualify, and compact Java supplies Java coverage alongside its Accepted teaching base. Both Rust versions qualify through the same-language compiler fallback. Java’s compact version is below the memory-waiver threshold and is assessed on time only. All current paired measurements and submission identifiers are kept in the solution tables; apply the shared [rating criteria](../../RATING_CRITERIA.md).
-
-Rust has no current peer, but fallback includes TWO Rust1.25 results. Base time1/3 and compact3/3 both pass ordinary top10 with memory ignored below1024KB. The exact-compiler sparse rule does not apply to that older fallback. No star changes, invented empty ranks or qualitative reviews are needed; all sources retain Accepted evidence.
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
 ## Solutions
 
@@ -98,4 +96,3 @@ Rust has no current peer, but fallback includes TWO Rust1.25 results. Base time1
 |---|---|---|---|---|---|---|---|
 | [1796_math_optimized.cpp](1796_math_optimized.cpp) | G++ 13.2 x64 | math | O(answers) | AC | 0.015 s | 128 KB | 11304279 |
 | [1796_math_optimized.java](1796_math_optimized.java) | Java 1.8 | math | O(answers) | AC | 0.093 s | 756 KB | 11338283 |
-| [1796_math_optimized.rs](1796_math_optimized.rs) | Rust 1.75 x64 | math | O(answers) | AC | 0.031 s | 248 KB | 11304332 |
