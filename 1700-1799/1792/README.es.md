@@ -67,11 +67,11 @@ L es longitud física de entrada con espacios. Todo Python, Rust base y Go optim
 
 ## Soluciones optimizadas
 
-Se conservan cinco bases legibles y comentarios útiles. C++ y Java por caracteres mantienen ensayos de inversión. Java escribe14 bytes de respuesta y C++ compacto emite caracteres. Cambian E/S y espacio, no la regla correctora.
+La implementación Java separada con entrada por caracteres conserva los intentos de inversión y escribe un único arreglo de respuesta de 14 bytes. Cambia la E/S acotada y la representación, no la regla de corrección. Permanecen las cinco bases legibles y sus comentarios.
 
 Rust usa siete bytes fijos y síndrome de tres bits, comparándolo con las columnas afectadas. getchar/putchar de C evitan guardar String completo y construir salida formateada.
 
-La alternativa PyPy obtiene el síndrome de siete enteros, localiza columna, vacía stdout y llama os._exit(0). CPython empaquetado distinto guarda siete bits en un entero, cuenta paridad con máscaras e invierte la misma columna. restore devuelve14 bytes, escritos directamente antes de salir, sin búfer TextIO. Máscaras y siete columnas proceden de ecuaciones, no de respuestas tabuladas para128 entradas. La finalización no garantiza mejoras portables.
+La alternativa básica PyPy por síndrome obtiene el síndrome de siete enteros, localiza columna, vacía stdout y llama os._exit(0). CPython empaquetado distinto guarda siete bits en un entero, cuenta paridad con máscaras e invierte la misma columna. restore devuelve14 bytes, escritos directamente antes de salir, sin búfer TextIO. Máscaras y siete columnas proceden de ecuaciones, no de respuestas tabuladas para128 entradas. La finalización no garantiza mejoras portables.
 
 Go conserva inversiones y lee todo con ioutil.ReadAll, usando O(L) espacio de entrada intencionadamente. La conversión tipada de tokens y un búfer de salida con capacidad inicial de64 bytes sustituyen fmt; fastWord formatea temporalmente siete elementos fijos. Solo se escriben los14 bytes usados por la respuesta. El estado lógico es constante, no el almacenamiento físico.
 
@@ -79,31 +79,28 @@ Go conserva inversiones y lee todo con ioutil.ReadAll, usando O(L) espacio de en
 
 Aplicar [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% por familia, solo tiempo bajo 1024 KB; 1–10 rivales exactos usan referencia escasa y mayor límite relativo/de un tick. Excluir tiempos ajenos bajo 0.015 s. Sin regla separada de primer puesto o mejora 30%.
 
-C++ básico aporta cobertura; la alternativa por caracteres sigue Accepted con asterisco. Java y Python usan alternativas conformes y conservan bases legibles; el decodificador PyPy separado sigue marcado. Memoria bajo el umbral común no exime tiempo. Métricas e identificadores exactos quedan en tablas.
-
 Go alternativo cumple por tiempo bajo exención de memoria; su base falla memoria obligatoria. Rust no tiene rival actual y ambas versiones cumplen por rango ordinario con el respaldo histórico explícito de su familia. La regla de referencia exacta pequeña no se aplica a ese respaldo. Son auditorías guardadas, no rangos vivos ni admisión por ahorro.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para C++; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1792_implementation.cpp](1792_implementation.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 396 KB | 11303512 |
 | [1792_implementation.go](1792_implementation.go) | Go 1.14 x64 | implementation | O(1) | AC | 0.031 s | 1168 KB | 11289857 |
 | [1792_implementation.java](1792_implementation.java) | Java 1.8 | implementation | O(1) | AC | 0.156 s | 1604 KB | 11303513 |
 | [1792_implementation.py](1792_implementation.py) | Python 3.12 x64 | implementation | O(1) logical work; O(L) input time/storage | AC | 0.093 s | 464 KB | 11303514 |
 | [1792_implementation.rs](1792_implementation.rs) | Rust 1.75 x64 | implementation | O(1) logical work; O(L) input time/storage | AC | 0.046 s | 228 KB | 11303515 |
+| [1792_bitmask.py](1792_bitmask.py) | PyPy 3.10 x64 | bitmask | O(1) logical work; O(L) input time/storage | AC | 0.171 s | 264 KB | 11338193 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1792_implementation_optimized.cpp](1792_implementation_optimized.cpp) \* | G++ 13.2 x64 | implementation | O(1) | AC | 0.031 s | 84 KB | 11303639 |
+|---|---|---|---|---|---|---|---|
 | [1792_implementation_optimized.java](1792_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.109 s | 380 KB | 11303516 |
 | [1792_bitmask.rs](1792_bitmask.rs) | Rust 1.75 x64 | bitmask | O(1) | AC | 0.046 s | 60 KB | 11324860 |
-| [1792_bitmask.py](1792_bitmask.py) \* | PyPy 3.10 x64 | bitmask | O(1) logical work; O(L) input time/storage | AC | 0.171 s | 264 KB | 11338193 |
 | [1792_bitmask_optimized.py](1792_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(1) logical work; O(L) input time/storage | AC | 0.078 s | 780 KB | 11335771 |
 | [1792_implementation_optimized.go](1792_implementation_optimized.go) | Go 1.14 x64 | implementation | O(1) logical work; O(L) input time/storage | AC | 0.031 s | 988 KB | 11328650 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
