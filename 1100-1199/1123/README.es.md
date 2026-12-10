@@ -80,8 +80,6 @@ límite de hasta 2001 cifras, incluidos los acarreos largos.
 
 ## Soluciones optimizadas
 
-versión optimizada en Python. Conserva reflejo decimal y acarreo por mitad izquierda cuando necesario. Muta bytearray, no reconstruye cadenas ni lista de caracteres. Mismos ceros iniciales; todos nueves ya dan candidato máximo. Emite bytes, vacía y sale de PyPy directamente. O(L) tiempo/espacio, conserva versión legible de cadenas.
-
 C++ optimizado lee con getchar en un arreglo de 2002 bytes para 2001 cifras y el terminador. Refleja y propaga el acarreo en otro arreglo fijo y compara con strcmp, evitando cadenas dinámicas y copias temporales. La E/S C y el almacenamiento fijo describen la versión completa; las mediciones no aíslan el efecto de eliminar iostream.
 
 ## Notas por lenguaje
@@ -95,6 +93,8 @@ implementación para alcanzar el objetivo.
 - versión básica en Rust.
 
 - Todos los lenguajes trabajan directamente con la cadena de cifras.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -113,6 +113,3 @@ implementación para alcanzar el objetivo.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1123_strings_optimized.cpp](1123_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(L) | AC | 0.015 s | 76 KB | 11338282 |
-| [1123_strings_optimized.py](1123_strings_optimized.py) \* | PyPy 3.10 x64 | strings | O(L) time; O(L) space | AC | 0.125 s | 236 KB | 11325699 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

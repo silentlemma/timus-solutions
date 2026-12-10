@@ -76,8 +76,6 @@ boundary cases up to 2001 digits, including long carries, agreed.
 
 ## Optimized solutions
 
-optimized Python implementation. Keep decimal mirroring and, when necessary, carry through the left half. Mutate one bytearray instead of rebuilding mirrored strings and a list of one-character strings. Normalize leading zeroes as before; all-nines handling follows from the mirrored candidate already being maximal. Emit raw digits, flush, then exit directly on PyPy. O(L) time and space; retain the readable string version.
-
 Optimized C++ reads through getchar into a 2002-byte array, enough for 2001 digits and the terminator. It mirrors and carries in a second fixed array and compares with strcmp, avoiding dynamic strings and temporary copies. C I/O and fixed storage describe the complete implementation; the measurements do not isolate an iostream-only memory effect.
 
 ## Language notes
@@ -91,6 +89,8 @@ implementation for these languages.
 - basic Rust implementation.
 
 - All languages work on the digit string directly.
+
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -109,6 +109,3 @@ implementation for these languages.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1123_strings_optimized.cpp](1123_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(L) | AC | 0.015 s | 76 KB | 11338282 |
-| [1123_strings_optimized.py](1123_strings_optimized.py) \* | PyPy 3.10 x64 | strings | O(L) time; O(L) space | AC | 0.125 s | 236 KB | 11325699 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

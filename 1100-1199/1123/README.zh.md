@@ -59,8 +59,6 @@
 
 ## 优化解法
 
-Python 优化版. 保留十进制镜像及必要时左半进位。原地 bytearray 替代重复镜像字符串及单字符列表。照旧去前导零，全九已是最大镜像候选。直接写数字、刷新并退出 PyPy。O(L) 时间空间，保留清晰字符串版。
-
 优化 C++ 用 getchar 读入 2002 字节数组，可放 2001 位及终止符。在第二个固定数组中镜像并进位，用 strcmp 比较，避免动态字符串和临时副本。C 输入输出与固定存储共同构成完整实现；观测不能单独归因于移除 iostream。
 
 ## 各语言说明
@@ -71,6 +69,8 @@ Python 优化版. 保留十进制镜像及必要时左半进位。原地 bytearr
 - Rust 基础版.
 
 - 各语言都直接在数字串上操作。
+
+易读基础实现已为 Python 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -89,6 +89,3 @@ Python 优化版. 保留十进制镜像及必要时左半进位。原地 bytearr
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1123_strings_optimized.cpp](1123_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(L) | AC | 0.015 s | 76 KB | 11338282 |
-| [1123_strings_optimized.py](1123_strings_optimized.py) \* | PyPy 3.10 x64 | strings | O(L) time; O(L) space | AC | 0.125 s | 236 KB | 11325699 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
