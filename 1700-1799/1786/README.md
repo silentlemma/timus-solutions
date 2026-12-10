@@ -49,7 +49,7 @@ For each start from 0 through n−6, independently convert its six letters into 
 
 The C++/Go/Java/Rust bases take O(n) time and retain O(n) text. Basic Python copies text[start:] for every window, Θ(n²) total copied characters and O(n) peak live suffix storage in addition to the retained original text. Its counters and iterators are constant-size, as is the working state of the other bases beyond their text. Python/Rust whole-input reading also retains O(I) input bytes when padding is counted separately.
 
-Optimized C++ uses a fixed 201-byte array and O(1) auxiliary storage under the stated 200-letter bound. Optimized Java still retains a StringBuilder, O(n) space. Optimized Python translates the text with six 256-byte tables into six aligned cost streams: O(n) time and O(n) retained cost/input space plus constant tables. Rust optimized retains just a six-byte ring and fixed decimal scratch, O(n) time and O(1) auxiliary space plus C runtime buffers. Thus a blanket O(n)-space claim for every implementation is misleading.
+Alternative C++ uses a fixed 201-byte array and O(1) auxiliary storage under the stated 200-letter bound. Alternative Java still retains a StringBuilder, O(n) space. Alternative Python translates the text with six 256-byte tables into six aligned cost streams: O(n) time and O(n) retained cost/input space plus constant tables. Rust alternative retains just a six-byte ring and fixed decimal scratch, O(n) time and O(1) auxiliary space plus C runtime buffers. Thus a blanket O(n)-space claim for every implementation is misleading.
 
 In the example, the best window is sAndrq: s→S and A→a each cost 5, q→o costs 5, total 15. The text sANDRO costs 30; zZZZZZ costs 60. Stored answers cover these charges, first/last windows and maximum length. Generated cases are compared against the readable C++ reference. A shortest-path search on the 52-letter operation graph is another possible independent oracle, not an executed check claimed by this suite.
 
@@ -67,6 +67,8 @@ Apply the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in all 
 
 Rust has no current-compiler foreign entry, but the same-language fallback contains one Rust1.25 result. Both current sources have time rank2/2 and pass the rank rule in this fallback, with memory ignored below1024 KB. The sparse exact-compiler reference rule does not apply to that older-compiler fallback. Rust admission is therefore numeric, not unknown or based on memory reduction; no manual exception or duplicate base is needed. All ranks are cached observations and leave the actual Accepted pairs unchanged.
 
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
 ## Solutions
 
 ### Simple
@@ -78,6 +80,7 @@ Rust has no current-compiler foreign entry, but the same-language fallback conta
 | [1786_strings.java](1786_strings.java) | Java 1.8 | strings | O(n) | AC | 0.109 s | 1576 KB | 11304048 |
 | [1786_strings.py](1786_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.109 s | 408 KB | 11304049 |
 | [1786_strings.rs](1786_strings.rs) | Rust 1.75 x64 | strings | O(n) | AC | 0.031 s | 216 KB | 11289809 |
+| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
 
 ### Optimized
 
@@ -85,5 +88,4 @@ Rust has no current-compiler foreign entry, but the same-language fallback conta
 |---|---|---|---|---|---|---|---|
 | [1786_strings_optimized.cpp](1786_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.015 s | 120 KB | 11304276 |
 | [1786_strings_optimized.java](1786_strings_optimized.java) | Java 1.8 | strings | O(n) | AC | 0.078 s | 392 KB | 11304277 |
-| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
 | [1786_strings_optimized.py](1786_strings_optimized.py) | Python 3.12 x64 | strings | O(L) time; O(L) space | AC | 0.093 s | 380 KB | 11338275 |

@@ -48,7 +48,7 @@ Para cada inicio entre 0 y n−6, convertir sus seis letras independientemente e
 
 Las bases C++/Go/Java/Rust tardan O(n) y conservan O(n) texto. Python básico copia text[start:] en cada ventana: Θ(n²) caracteres copiados en total y O(n) espacio de sufijo vivo además del texto original. Solo sus contadores e iteradores son constantes, igual que el estado de trabajo de las otras bases aparte del texto. La lectura completa en Python/Rust añade O(I) bytes si se contabiliza el relleno por separado.
 
-C++ optimizado usa un arreglo fijo de 201 bytes, O(1) espacio auxiliar bajo el límite de 200 letras. Java optimizado aún retiene StringBuilder, O(n). Python optimizado traduce el texto con seis tablas de 256 bytes en seis flujos alineados de costes: O(n) tiempo y O(n) espacio de texto/flujos más tablas constantes. Rust optimizado retiene solo un anillo de seis bytes y un temporal decimal fijo: O(n) tiempo y O(1) espacio auxiliar más búferes de C. Por tanto, atribuir O(n) espacio a todas las implementaciones resulta impreciso.
+C++ alternativo usa un arreglo fijo de 201 bytes, O(1) espacio auxiliar bajo el límite de 200 letras. Java alternativo aún retiene StringBuilder, O(n). Python alternativo traduce el texto con seis tablas de 256 bytes en seis flujos alineados de costes: O(n) tiempo y O(n) espacio de texto/flujos más tablas constantes. Rust alternativo retiene solo un anillo de seis bytes y un temporal decimal fijo: O(n) tiempo y O(1) espacio auxiliar más búferes de C. Por tanto, atribuir O(n) espacio a todas las implementaciones resulta impreciso.
 
 En el ejemplo la mejor ventana es sAndrq: s→S y A→a cuestan 5 cada uno y q→o otros 5, total 15. sANDRO cuesta 30 y zZZZZZ cuesta 60. Las respuestas almacenadas cubren esos costes, ventanas iniciales/finales y longitud máxima. Los casos generados se comparan con la referencia C++ legible. Un camino mínimo en el grafo de 52 letras sería otro oráculo independiente posible; esta batería no afirma haberlo ejecutado.
 
@@ -66,6 +66,8 @@ Aplicar los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% s
 
 Rust no tiene rival actual, pero ampliar al mismo lenguaje aporta una fuente Rust1.25. Ambas versiones actuales están en tiempo2/2 y pasan por puesto en esa ampliación, ignorando memoria bajo1024 KB. La referencia escasa del compilador exacto no se aplica a esta ampliación de versión antigua. Por tanto la admisión Rust es numérica, no desconocida ni por ahorro de memoria; no requiere excepción manual o duplicado de base. Los puestos son observaciones en caché y no cambian los pares Accepted.
 
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
 ## Soluciones
 
 ### Sencillas
@@ -77,6 +79,7 @@ Rust no tiene rival actual, pero ampliar al mismo lenguaje aporta una fuente Rus
 | [1786_strings.java](1786_strings.java) | Java 1.8 | strings | O(n) | AC | 0.109 s | 1576 KB | 11304048 |
 | [1786_strings.py](1786_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.109 s | 408 KB | 11304049 |
 | [1786_strings.rs](1786_strings.rs) | Rust 1.75 x64 | strings | O(n) | AC | 0.031 s | 216 KB | 11289809 |
+| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
 
 ### Optimizadas
 
@@ -84,5 +87,4 @@ Rust no tiene rival actual, pero ampliar al mismo lenguaje aporta una fuente Rus
 |---|---|---|---|---|---|---|---|
 | [1786_strings_optimized.cpp](1786_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.015 s | 120 KB | 11304276 |
 | [1786_strings_optimized.java](1786_strings_optimized.java) | Java 1.8 | strings | O(n) | AC | 0.078 s | 392 KB | 11304277 |
-| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
 | [1786_strings_optimized.py](1786_strings_optimized.py) | Python 3.12 x64 | strings | O(L) time; O(L) space | AC | 0.093 s | 380 KB | 11338275 |

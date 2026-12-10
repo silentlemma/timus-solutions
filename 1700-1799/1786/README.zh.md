@@ -46,7 +46,7 @@ xxsAndrqxx
 
 基础 C++/Go/Java/Rust 用 O(n) 时间并保留 O(n) 文本。基础 Python 为每个窗口复制 text[start:]，总复制量 Θ(n²)，除原文本外还占 O(n) 的活动后缀空间；只有计数器及迭代器为常量大小，其他基础版文本之外的工作状态也是常量。若另计填充空白，Python/Rust 整体读入还保留 O(I) 输入字节。
 
-优化 C++ 在最多 200 字母限制下使用固定 201 字节数组，额外空间 O(1)。优化 Java 仍保留 StringBuilder，空间 O(n)。优化 Python 用六张 256 字节表生成六条对齐费用流，时间 O(n)，文本及费用流空间 O(n)，表为常量。优化 Rust 只保留六字节环及固定数字临时区，时间 O(n)，额外空间 O(1)，另有 C 运行库缓冲。因此不能把所有实现都笼统说成 O(n) 空间。
+优化 C++ 在最多 200 字母限制下使用固定 201 字节数组，额外空间 O(1)。优化 Java 仍保留 StringBuilder，空间 O(n)。替代 Python 用六张 256 字节表生成六条对齐费用流，时间 O(n)，文本及费用流空间 O(n)，表为常量。替代 Rust 只保留六字节环及固定数字临时区，时间 O(n)，额外空间 O(1)，另有 C 运行库缓冲。因此不能把所有实现都笼统说成 O(n) 空间。
 
 示例最佳窗口 sAndrq 中，s→S、A→a 各 5，q→o 为 5，共 15。sANDRO 需 30，zZZZZZ 需 60。存储答案覆盖这些费用、首尾窗口及最大长度。生成用例与易读 C++ 参考程序比较。52 字母操作图的最短路可作为另一种独立验证方法，但本测试套件未声称执行过它。
 
@@ -64,6 +64,8 @@ Rust 用 C getchar 读取，在环中保留最后六个字母。递增大小后�
 
 Rust 没有当前编译器外部结果，但同语言回退有一份Rust1.25。两份当前源码时间均2/2，按该回退的排名规则通过，低于1024 KB不比较内存。精确编译器稀疏参考规则不适用于旧编译器回退。因此Rust是数值准入，并非未知或因省内存准入，不需手工例外或基础副本。名次是缓存观察，Accepted成对指标保持不变。
 
+表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
+
 ## 解答
 
 ### 简单版本
@@ -75,6 +77,7 @@ Rust 没有当前编译器外部结果，但同语言回退有一份Rust1.25。�
 | [1786_strings.java](1786_strings.java) | Java 1.8 | strings | O(n) | AC | 0.109 s | 1576 KB | 11304048 |
 | [1786_strings.py](1786_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.109 s | 408 KB | 11304049 |
 | [1786_strings.rs](1786_strings.rs) | Rust 1.75 x64 | strings | O(n) | AC | 0.031 s | 216 KB | 11289809 |
+| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
 
 ### 优化版本
 
@@ -82,5 +85,4 @@ Rust 没有当前编译器外部结果，但同语言回退有一份Rust1.25。�
 |---|---|---|---|---|---|---|---|
 | [1786_strings_optimized.cpp](1786_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.015 s | 120 KB | 11304276 |
 | [1786_strings_optimized.java](1786_strings_optimized.java) | Java 1.8 | strings | O(n) | AC | 0.078 s | 392 KB | 11304277 |
-| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
 | [1786_strings_optimized.py](1786_strings_optimized.py) | Python 3.12 x64 | strings | O(L) time; O(L) space | AC | 0.093 s | 380 KB | 11338275 |
