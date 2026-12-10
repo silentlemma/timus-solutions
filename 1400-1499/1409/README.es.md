@@ -60,11 +60,9 @@ C++ sustituye iostream por scanf/printf. Java analiza los dos enteros byte a byt
 
 Go optimizado lee ambos valores con un búfer de 64 bytes y añade los resultados directamente a bytes de salida reutilizables, sin fmt.
 
-Ambas versiones de Python realizan las mismas dos restas y usan input()/print(). La variante independiente se ejecuta a nivel de módulo en vez de main() y se mide con PyPy; la sencilla usa CPython. Esto no cambia el algoritmo matemático ni su complejidad asintótica.
-
 ## Notas por lenguaje
 
-Trabajo y estado aritméticos O(1). Go optimizado usa un lector de 64 bytes y salida en bytes sin fmt; Java analiza bytes directamente en vez de Scanner. Lectores de líneas/flujos completos pueden guardar además I bytes de entrada, especialmente Python/Rust, sin cambiar la cota aritmética constante.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -85,6 +83,3 @@ Trabajo y estado aritméticos O(1). Go optimizado usa un lector de 64 bytes y sa
 | [1409_math_optimized.cpp](1409_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.001 s | 124 KB | 11303605 |
 | [1409_math_optimized.java](1409_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 336 KB | 11303746 |
 | [1409_math_optimized.go](1409_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 912 KB | 11303745 |
-| [1409_math_optimized.py](1409_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.093 s | 248 KB | 11324298 |
-
-\* Accepted; las versiones marcadas aún no cumplen el objetivo de rendimiento de [RATING_CRITERIA.md](../../RATING_CRITERIA.md) y pueden optimizarse más.

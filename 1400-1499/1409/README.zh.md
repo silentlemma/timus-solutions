@@ -54,11 +54,9 @@ C++ 用 scanf/printf 替代 iostream。Java 从 `System.in` 逐字节解析两�
 
 Go 优化版通过 64 字节缓冲读取两个数，直接把结果追加到可复用的输出字节中，不使用 fmt。
 
-两份 Python 都执行相同的两次减法并使用 input()/print()。独立版本在模块级运行而非 main() 内，并采用 PyPy 测量；基础版采用 CPython。这不改变数学算法及其渐近复杂度。
-
 ## 各语言说明
 
-算术工作及状态 O(1)。 优化 Go 用 64 字节读取缓冲及输出字节，不用 fmt；Java 用直接字节解析替代 Scanner。 整行/整流读取可能另存 I 输入字节，尤其 Python/Rust，但算术界仍为常量。
+易读基础实现已为 Python 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -79,6 +77,3 @@ Go 优化版通过 64 字节缓冲读取两个数，直接把结果追加到可�
 | [1409_math_optimized.cpp](1409_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.001 s | 124 KB | 11303605 |
 | [1409_math_optimized.java](1409_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 336 KB | 11303746 |
 | [1409_math_optimized.go](1409_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 912 KB | 11303745 |
-| [1409_math_optimized.py](1409_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.093 s | 248 KB | 11324298 |
-
-\* 带星号的解法尚未达到目标排名，仍可优化。
