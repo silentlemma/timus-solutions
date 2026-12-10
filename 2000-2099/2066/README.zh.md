@@ -60,24 +60,24 @@
 
 Python 和 Rust 公式版不同于易读枚举版：利用输入有序且非负，将答案缩为两个表达式。Java 保留枚举，除更换数字解析器外，还复用静态运算符数组，避免在循环中反复转换字符串。输入存储与常数大小的算术状态分开计算。
 
+表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
+
 ## 解答
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [2066_bruteforce.cpp](2066_bruteforce.cpp) | G++ 13.2 x64 | bruteforce | O(1) | AC | 0.015 s | 176 KB | 11303806 |
 | [2066_bruteforce.go](2066_bruteforce.go) | Go 1.14 x64 | bruteforce | O(1) | AC | 0.031 s | 1080 KB | 11294375 |
 | [2066_bruteforce.java](2066_bruteforce.java) | Java 1.8 | bruteforce | O(1) | AC | 0.140 s | 1584 KB | 11303807 |
 | [2066_bruteforce.py](2066_bruteforce.py) | Python 3.12 x64 | bruteforce | O(1) | AC | 0.078 s | 532 KB | 11294380 |
 | [2066_bruteforce.rs](2066_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(1) | AC | 0.046 s | 224 KB | 11303808 |
+| [2066_math.py](2066_math.py) | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 212 KB | 11334957 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [2066_bruteforce_optimized.java](2066_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(1) | AC | 0.093 s | 400 KB | 11303798 |
-| [2066_math.py](2066_math.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 212 KB | 11334957 |
 | [2066_math.rs](2066_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.031 s | 156 KB | 11334939 |
-
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
