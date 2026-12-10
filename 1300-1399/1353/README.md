@@ -51,7 +51,7 @@ nine digits, ways[S] counts the numbers from 0 to 999 999 999 with sum
 S. Zero has sum 0, so it is never counted, and 10⁹ itself, with digit
 sum 1, adds one when S = 1. `O(9 · 81 · 10)`.
 
-Simple DP retains two rows, O(M) auxiliary space for M=81, a bounded constant for nine decimal digits. Rust also retains O(I) input bytes; the optimized read-all Python files use O(I) input space separately from their DP state.
+Simple DP retains two rows, O(M) auxiliary space for M=81, a bounded constant for nine decimal digits. Rust also retains O(I) input bytes; the alternative read-all Python files use O(I) input space separately from their DP state.
 
 Pitfalls:
 
@@ -70,7 +70,7 @@ Python replaces digit-sum DP with inclusion–exclusion on nine digits. Set T=mi
 
 optimized Java implementation. Retain the nine-digit DP and the extra number 10^9 when S=1. Replace ten digit transitions per sum by a sliding sum of ten previous states, reusing two long arrays of S+1 cells. The one input integer is parsed through a 1024-byte buffer instead of Scanner. Time O(9S), auxiliary space O(S); the basic ten-transition DP remains unchanged. Java qualifies by verified time rank 4/94; memory is excluded at 476 KB.
 
-optimized Python implementation. Keep digit DP, but calculate each next row with a sliding sum rather than ten additions per state. Only sums up to min(S,9k) are stored after k digits, using two rows; time O(9S), auxiliary space O(S). The input has one bounded integer. Flush the complete answer before os._exit(0), which skips interpreter teardown; this alone is not an algorithmic speed guarantee.
+alternative Python implementation. Keep digit DP, but calculate each next row with a sliding sum rather than ten additions per state. Only sums up to min(S,9k) are stored after k digits, using two rows; time O(9S), auxiliary space O(S). The input has one bounded integer. Flush the complete answer before os._exit(0), which skips interpreter teardown; this alone is not an algorithmic speed guarantee.
 
 optimized Rust implementation. Retain the same digit DP, replacing ten digit transitions by a sliding sum of ten previous states. Two fixed arrays of 82 u32 cells cover all sums through 81; only reachable sums are visited after each digit. For D=9 digits and M=9D, time is O(DM) and auxiliary space O(M), both bounded constants for this task. Counts never exceed the 10^9 possible digit strings and fit u32. C-runtime byte input/output avoids the standard Rust text and formatting allocations. Keep the extra 10^9 for S=1 and retain the simple source. The measured gain is memory; do not infer a speedup from a different historical run.
 
@@ -78,26 +78,25 @@ optimized Rust implementation. Retain the same digit DP, replacing ten digit tra
 
 Use the shared [criteria](../../RATING_CRITERIA.md), without a separate first-place or 30% improvement admission rule. Only memory strictly below 1024 KB is excluded; exactly 1024 KB requires both metrics. Exclude rivals below 0.015 s; floor only our own time. Paired snapshot measurements remain historical evidence.
 
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission ID |
-|----------|----------|----------|------------|---------|------|--------|----------|
+|---|---|---|---|---|---|---|---|
 | [1353_dp.cpp](1353_dp.cpp) | G++ 13.2 x64 | dp | O(9·81·10) | AC | 0.015 s | 184 KB | 11325593 |
 | [1353_dp.go](1353_dp.go) | Go 1.14 x64 | dp | O(9·81·10) | AC | 0.031 s | 1096 KB | 11325576 |
 | [1353_dp.java](1353_dp.java) | Java 1.8 | dp | O(9·81·10) | AC | 0.125 s | 1576 KB | 11325572 |
 | [1353_dp.py](1353_dp.py) | Python 3.12 x64 | dp | O(9·81·10) | AC | 0.093 s | 496 KB | 11325599 |
 | [1353_dp.rs](1353_dp.rs) | Rust 1.75 x64 | dp | O(9·81·10) | AC | 0.062 s | 216 KB | 11325616 |
+| [1353_dp_optimized.py](1353_dp_optimized.py) | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission ID |
-|----------|----------|----------|------------|---------|------|--------|----------|
+|---|---|---|---|---|---|---|---|
 | [1353_dp_optimized.java](1353_dp_optimized.java) | Java 1.8 | dp | O(9S) time; O(S) space | AC | 0.093 s | 476 KB | 11324972 |
-| [1353_dp_optimized.py](1353_dp_optimized.py) \* | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
 | [1353_combinatorics.py](1353_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 780 KB | 11335997 |
 | [1353_dp_optimized.rs](1353_dp_optimized.rs) | Rust 1.75 x64 | dp | O(DM) time; O(M) space | AC | 0.046 s | 64 KB | 11336004 |
-
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

@@ -57,7 +57,7 @@
 | 1350 | [Canteen](1350/) | implementation | C++, Go, Python, Java, Rust |
 | 1351 | [Good Gnusmas – Dead Gnusmas](1351/) | geometry | C++, Go, Python, Java, Rust |
 | 1352 | [Mersenne Primes](1352/) | number_theory | C++, Go, Python, Java, Rust |
-| 1353 | [Milliard Vasya's Function](1353/) | dp | C++, Go, Python, Java, Rust |
+| 1353 | [Counting bounded integers by digit sum](1353/) | dp | C++, Go, Python, Java, Rust |
 | 1354 | [Palindrome. Again Palindrome](1354/) | strings | C++, Go, Python, Java, Rust |
 | 1355 | [Bald Spot Revisited](1355/) | number_theory | C++, Go, Python, Java, Rust |
 | 1356 | [Something Easier](1356/) | number_theory | C++, Go, Python, Java, Rust |

@@ -71,7 +71,7 @@ Python sustituye el DP por inclusión–exclusión sobre nueve dígitos. Sea T=m
 
 versión optimizada en Java. Conserva el DP de nueve dígitos y añade 10^9 si S=1. Sustituye diez transiciones por suma por una ventana de diez estados previos, reutilizando dos arreglos long de S+1 celdas. Lee el único entero con un búfer de 1024 bytes en vez de Scanner. Tiempo O(9S), espacio auxiliar O(S); conserva intacto el DP sencillo. Java cumple por el puesto temporal verificado 4/94; con 476 KB se excluye memoria.
 
-versión optimizada en Python. Mantiene DP por dígitos, con suma deslizante en vez de diez adiciones por estado. Tras k dígitos guarda solo sumas hasta min(S,9k), en dos filas: O(9S) tiempo y O(S) espacio auxiliar. Hay un entero acotado de entrada. Vacía toda la salida antes de os._exit(0), que omite el cierre del intérprete; esto no garantiza aceleración algorítmica.
+versión alternativa en Python. Mantiene DP por dígitos, con suma deslizante en vez de diez adiciones por estado. Tras k dígitos guarda solo sumas hasta min(S,9k), en dos filas: O(9S) tiempo y O(S) espacio auxiliar. Hay un entero acotado de entrada. Vacía toda la salida antes de os._exit(0), que omite el cierre del intérprete; esto no garantiza aceleración algorítmica.
 
 versión optimizada en Rust. El mismo DP sustituye diez transiciones por una suma deslizante de diez estados. Dos arreglos fijos de 82 u32 cubren sumas hasta 81; visita solo sumas alcanzables por longitud. Para D=9 y M=9D, O(DM) tiempo y O(M) espacio auxiliar, constantes acotadas en esta tarea. Las cuentas no superan 10^9 cadenas y caben en u32. Entrada/salida por bytes del runtime C evita asignaciones de texto y formato de Rust. Conserva la sencilla y el extra 10^9 si S=1. La mejora medida es memoria; no deduce aceleración de otra ejecución histórica.
 
@@ -79,26 +79,25 @@ versión optimizada en Rust. El mismo DP sustituye diez transiciones por una sum
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni admisión por mejora del 30%. Sólo memoria estrictamente menor que 1024 KB excluye su comparación; exactamente 1024 KB requiere ambas. Se excluyen rivales bajo 0.015 s; sólo nuestro tiempo usa suelo. Las medidas emparejadas se conservan como historia del corte.
 
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|----------|
+|---|---|---|---|---|---|---|---|
 | [1353_dp.cpp](1353_dp.cpp) | G++ 13.2 x64 | dp | O(9·81·10) | AC | 0.015 s | 184 KB | 11325593 |
 | [1353_dp.go](1353_dp.go) | Go 1.14 x64 | dp | O(9·81·10) | AC | 0.031 s | 1096 KB | 11325576 |
 | [1353_dp.java](1353_dp.java) | Java 1.8 | dp | O(9·81·10) | AC | 0.125 s | 1576 KB | 11325572 |
 | [1353_dp.py](1353_dp.py) | Python 3.12 x64 | dp | O(9·81·10) | AC | 0.093 s | 496 KB | 11325599 |
 | [1353_dp.rs](1353_dp.rs) | Rust 1.75 x64 | dp | O(9·81·10) | AC | 0.062 s | 216 KB | 11325616 |
+| [1353_dp_optimized.py](1353_dp_optimized.py) | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|----------|
+|---|---|---|---|---|---|---|---|
 | [1353_dp_optimized.java](1353_dp_optimized.java) | Java 1.8 | dp | O(9S) time; O(S) space | AC | 0.093 s | 476 KB | 11324972 |
-| [1353_dp_optimized.py](1353_dp_optimized.py) \* | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
 | [1353_combinatorics.py](1353_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 780 KB | 11335997 |
 | [1353_dp_optimized.rs](1353_dp_optimized.rs) | Rust 1.75 x64 | dp | O(DM) time; O(M) space | AC | 0.046 s | 64 KB | 11336004 |
-
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
