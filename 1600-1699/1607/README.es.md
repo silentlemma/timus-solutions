@@ -67,11 +67,11 @@ Detalles a tener en cuenta:
 
 versión optimizada en Java y versión optimizada en Python usan la misma fórmula exacta. Si a≥c, devuelven a. Si no, q=⌊(c−a−1)/(b+d)⌋ cuenta rondas completas tras las que los precios siguen separados: q(b+d)<c−a; la ronda siguiente alcanza el acuerdo. El comprador propone a+(q+1)b; si alcanza c−qd, acepta ese precio del vendedor; si no, el vendedor acepta la oferta del comprador al rebajar a continuación. La respuesta es min(a+(q+1)b,c−qd). Restar uno trata bien la igualdad exacta. Todos los precios intermedios propuestos son menores que 20000 bajo los límites, por lo que bastan enteros con signo ordinarios. La aritmética acotada tarda O(1) y usa espacio auxiliar O(1); se conservan las simulaciones separadas.
 
-Java con fórmula usa entrada byte a byte desde System.in y salida decimal con búfer. La simulación optimizada separada especializa el análisis numérico y conserva el algoritmo por rondas. La simulación legible con Scanner permanece junto a ambas alternativas.
+Java con fórmula usa entrada byte a byte desde System.in y salida decimal con búfer. La simulación legible con Scanner permanece como implementación Java básica.
 
 Python con fórmula vacía stdout antes de os._exit(0). El mismo fuente puede ejecutarse con distintos intérpretes sin duplicar archivos. Omitir la finalización del intérprete no cambia la complejidad matemática, y las ejecuciones individuales no prueban una mejora portable.
 
-Las versiones matemáticas Java y Python ofrecen cobertura válida según los criterios comunes. La simulación Java separada con análisis manual conserva Accepted, pero no alcanza el umbral temporal y mantiene su asterisco.
+Las fórmulas Java y Python conservadas proporcionan cobertura que cumple. La simulación legible permanece en la base; la antigua simulación Java con entrada manual está en el archivo privado.
 
 ## Notas por lenguaje
 
@@ -79,12 +79,14 @@ Se aplica la [política común](../../RATING_CRITERIA.md) a las cinco familias: 
 
 La simulación tarda O(max(1,c−a)) como cota amplia, o más precisamente O(1+max(0,c−a)/(b+d)) rondas, con estado numérico O(1). La fórmula salta todas las rondas completas en trabajo constante. Python y Rust didáctico retienen texto de longitud I, con O(I) espacio adicional; analizarlo tarda O(I). Java math usa un búfer fijo de 1024 bytes para salida. Se conservan fuentes, comentarios sustanciales y todos los metadatos Accepted emparejados.
 
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1607_implementation.cpp](1607_implementation.cpp) | G++ 13.2 x64 | implementation | O(max(1, c - a)) | AC | 0.015 s | 132 KB | 11288177 |
 | [1607_implementation.go](1607_implementation.go) | Go 1.14 x64 | implementation | O(max(1, c - a)) | AC | 0.015 s | 1112 KB | 11288180 |
 | [1607_implementation.java](1607_implementation.java) | Java 1.8 | implementation | O(max(1, c - a)) | AC | 0.140 s | 1600 KB | 11288188 |
@@ -94,9 +96,6 @@ La simulación tarda O(max(1,c−a)) como cota amplia, o más precisamente O(1+m
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1607_implementation_optimized.java](1607_implementation_optimized.java) \* | Java 1.8 | implementation | O(max(1, c - a)) | AC | 0.125 s | 316 KB | 11303763 |
+|---|---|---|---|---|---|---|---|
 | [1607_math.java](1607_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11335517 |
 | [1607_math.py](1607_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 692 KB | 11327029 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

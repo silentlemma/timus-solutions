@@ -67,24 +67,24 @@ Pitfalls:
 
 optimized Java implementation and optimized Python implementation use the same exact formula. Return a if a≥c. Otherwise let q=⌊(c−a−1)/(b+d)⌋. After q complete rounds the prices are still apart: q(b+d)<c−a, while the next round reaches or crosses agreement. The buyer next offers a+(q+1)b; if it reaches c−qd, that seller price is accepted, otherwise the seller accepts the buyer offer on the following cut. Thus the answer is min(a+(q+1)b,c−qd). The subtraction of one handles exact equality correctly. All intermediate proposed prices remain below 20000 under the input bounds, so ordinary signed integers suffice. This is O(1) bounded integer arithmetic and auxiliary storage; the separate simulation versions remain unchanged.
 
-The formula Java version uses byte-wise System.in input and raw buffered decimal output. The separate optimized simulation specializes numeric parsing while preserving the round-by-round algorithm. The readable Scanner-based simulation remains available alongside both alternatives.
+The Java formula version uses byte-wise System.in input and raw buffered decimal output. The readable Scanner-based simulation remains as the basic Java implementation.
 
 Python with the formula explicitly flushes stdout before os._exit(0). The same source can run under different interpreters without duplicating files. Skipping interpreter finalization does not change the mathematical complexity, and individual judge runs do not establish a portable speedup.
 
-The Java and Python math versions supply qualifying coverage under the shared criteria. The separate Java simulation with a manual parser remains Accepted but misses the time threshold, so it retains its asterisk.
+The retained Java and Python closed-form implementations provide qualifying coverage. Readable iterative bargaining remains in the basic set; the superseded Java manual-input simulation is privately archived.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md) for all five language families: top 10 or top 15% in applicable metrics; memory strictly below 1024 KB means time only. The small-cohort reference and one-tick allowance also apply. C++, Go and Rust already obtain qualifying coverage from their teaching files; Java and Python use their math versions. Separate teaching versions need correctness and remain readable; a missed speed target does not remove them. There is no separate first-place target or 30% improvement admission rule.
-
 Simulation needs O(max(1,c−a)) time as a loose bound, or O(1+max(0,c−a)/(b+d)) rounds more precisely, and O(1) numeric state. The formula skips all full rounds in constant work. Python and teaching Rust retain raw input of length I, adding O(I) space; parsing takes O(I) time. Java math uses a fixed 1024-byte output buffer. Source contents, meaningful comments and paired Accepted metadata are unchanged.
+
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1607_implementation.cpp](1607_implementation.cpp) | G++ 13.2 x64 | implementation | O(max(1, c - a)) | AC | 0.015 s | 132 KB | 11288177 |
 | [1607_implementation.go](1607_implementation.go) | Go 1.14 x64 | implementation | O(max(1, c - a)) | AC | 0.015 s | 1112 KB | 11288180 |
 | [1607_implementation.java](1607_implementation.java) | Java 1.8 | implementation | O(max(1, c - a)) | AC | 0.140 s | 1600 KB | 11288188 |
@@ -94,9 +94,6 @@ Simulation needs O(max(1,c−a)) time as a loose bound, or O(1+max(0,c−a)/(b+d
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
-| [1607_implementation_optimized.java](1607_implementation_optimized.java) \* | Java 1.8 | implementation | O(max(1, c - a)) | AC | 0.125 s | 316 KB | 11303763 |
+|---|---|---|---|---|---|---|---|
 | [1607_math.java](1607_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11335517 |
 | [1607_math.py](1607_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 692 KB | 11327029 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
