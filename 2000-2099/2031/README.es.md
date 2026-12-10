@@ -80,8 +80,6 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-versión optimizada en Python. Mantiene recorrido de objetivos 1..99 y mapa de dígitos invertidos del enunciado. Tras la primera racha de n objetivos válidos emite etiquetas en orden inverso; si no existe, conserva Glupenky Pierre exacto. No cambia la búsqueda; en Python solo cambia entrada/ejecución y conserva la sencilla. O(99+n) tiempo, salida acotada por el dominio de dos dígitos. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
-
 versión optimizada en Rust. Conserva recorrido 1..99 y mapa exacto de dígitos invertidos. Emite cada etiqueta de dos bytes por runtime C sin construir String, y lee el entero sin retener texto. Mantiene inversión de objetivos, ceros iniciales y mensaje de fallo exacto. O(99+n) tiempo y O(1) espacio auxiliar; conserva solver sencillo con String.
 
 La alternativa C++ lee n con getchar y emite dígitos con putchar en vez de iostream y construir cadena. Conserva búsqueda de tramos legibles y mapa de giro.
@@ -94,7 +92,7 @@ versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sus
 
 Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
 
-CPython básico ya cumple y cubre Python. PyPy distinto sigue Accepted con asterisco por tiempo; menor memoria no lo exime. Ambos Rust cumplen rango ordinario mediante respaldo explícito de versiones antiguas de su familia, no regla exacta pequeña. Go usa referencia de dos rivales exactos, ambas métricas para base y solo tiempo para compacto bajo exención. Java básico también cumple. Se conservan bases legibles y alternativas distintas.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -113,8 +111,5 @@ CPython básico ya cumple y cubre Python. PyPy distinto sigue Accepted con aster
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [2031_bruteforce_optimized.cpp](2031_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(100+n) | AC | 0.015 s | 88 KB | 11303668 |
-| [2031_bruteforce_optimized.py](2031_bruteforce_optimized.py) \* | PyPy 3.10 x64 | bruteforce | O(99+n), fixed two-digit bound | AC | 0.14 s | 232 KB | 11325493 |
 | [2031_bruteforce_optimized.rs](2031_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(99+n) time; O(1) auxiliary space | AC | 0.015 s | 56 KB | 11325510 |
 | [2031_bruteforce_optimized.go](2031_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(100+n) | AC | 0.015 s | 944 KB | 11328623 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

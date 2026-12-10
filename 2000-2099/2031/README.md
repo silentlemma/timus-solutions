@@ -80,8 +80,6 @@ Pitfalls:
 
 ## Optimized solutions
 
-optimized Python implementation. Keep the fixed scan of targets 1..99 and the statement’s upside-down digit map. After the first run of n valid targets, emit transformed labels in reverse target order; otherwise retain the exact Glupenky Pierre message. The search algorithm is unchanged. Only input/execution overhead changes in Python; the simple solver remains. Time O(99+n), with output bounded by the fixed two-digit domain. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the measured memory improvement is runtime-specific and does not imply an asymptotic speedup.
-
 optimized Rust implementation. Retain the 1..99 run scan and exact upside-down digit map. Write each two-byte label directly through the C runtime instead of building an answer String; stream the one input integer without retaining input text. Preserve target reversal, leading zero labels and the exact failure message. Time O(99+n), auxiliary space O(1); the original simple String-based solver is retained.
 
 The C++ alternative reads n with getchar and emits digits individually with putchar instead of using iostream and constructing an output string. The readable-run search and rotation map are unchanged.
@@ -94,7 +92,7 @@ optimized Go implementation. Keep the archived algorithm and its boundary rules.
 
 The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule.
 
-Basic CPython already qualifies and covers Python. The distinct PyPy alternative remains Accepted but starred because it misses the time target; lower memory does not waive time. Both Rust files qualify by ordinary numerical ranking under an explicit older-version same-family fallback, not an exact-version sparse rule. Go uses its two-rival exact-version reference, comparing both metrics for the base and only time for the compact version below the memory-waiver threshold. Java basic also qualifies. All readable and distinct compact files remain.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -113,8 +111,5 @@ Basic CPython already qualifies and covers Python. The distinct PyPy alternative
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [2031_bruteforce_optimized.cpp](2031_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(100+n) | AC | 0.015 s | 88 KB | 11303668 |
-| [2031_bruteforce_optimized.py](2031_bruteforce_optimized.py) \* | PyPy 3.10 x64 | bruteforce | O(99+n), fixed two-digit bound | AC | 0.14 s | 232 KB | 11325493 |
 | [2031_bruteforce_optimized.rs](2031_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(99+n) time; O(1) auxiliary space | AC | 0.015 s | 56 KB | 11325510 |
 | [2031_bruteforce_optimized.go](2031_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(100+n) | AC | 0.015 s | 944 KB | 11328623 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

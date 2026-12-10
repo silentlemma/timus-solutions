@@ -68,8 +68,6 @@ r, r − 1, …, r − n + 1 倒过来输出：每个数先写旋转后的个位
 
 ## 优化解法
 
-Python 优化版. 保留对目标 1..99 的固定扫描和题定翻转数字映射。首段连续 n 个有效目标出现后，按目标倒序输出变换标签，否则保留精确消息 Glupenky Pierre。搜索算法不变；Python 只调整输入和执行开销，保留简单求解器。O(99+n) 时间，输出受固定两位数范围限制。 Accepted 行标明实际评测运行时及成对时间/内存。先 flush 输出，再以 os._exit(0) 跳过解释器清理；实测内存收益属于该运行时，不代表渐近加速。
-
 Rust 优化版. 保留 1..99 连续段扫描及精确翻转数字表。每个双字节标签直接由 C 运行时输出，不建立答案 String；输入整数流式解析，不留输入文本。保留目标倒序、标签前导零及精确失败消息。时间 O(99+n)、辅助空间 O(1)，原简单 String 版保留。
 
 C++ 替代版用 getchar 读 n，以 putchar 逐位输出而非 iostream 和构造输出字符串；可读连续段搜索和旋转映射不变。
@@ -82,7 +80,7 @@ Go 优化版. 保留原有算法和边界处理，用数字及词元转换和可
 
 五个语言族使用统一[排名标准](../../RATING_CRITERIA.md)：通常前十或前 15%，精确版本有 1–10 个对手时改用规定参考／刻度规则，自身内存小于 1024 KB 豁免。计数／选组前排除快于 0.015 秒的对手，只将自身更快时间归一化。没有独立第一名要求或 30% 改进准入。
 
-基础 CPython 已达标覆盖 Python。独立 PyPy 虽 Accepted，时间未过而带星号；内存较低不豁免时间。两个 Rust 明确回退同族旧版本按普通数值排名过，不套精确版本小群体规则。Go 用两个精确版本对手的参考，基础比较两项，紧凑版低于免比内存阈值只比时间。基础 Java 也过。保留所有易读与独立紧凑文件。
+易读基础实现已为 Python 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -101,8 +99,5 @@ Go 优化版. 保留原有算法和边界处理，用数字及词元转换和可
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [2031_bruteforce_optimized.cpp](2031_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(100+n) | AC | 0.015 s | 88 KB | 11303668 |
-| [2031_bruteforce_optimized.py](2031_bruteforce_optimized.py) \* | PyPy 3.10 x64 | bruteforce | O(99+n), fixed two-digit bound | AC | 0.14 s | 232 KB | 11325493 |
 | [2031_bruteforce_optimized.rs](2031_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(99+n) time; O(1) auxiliary space | AC | 0.015 s | 56 KB | 11325510 |
 | [2031_bruteforce_optimized.go](2031_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(100+n) | AC | 0.015 s | 944 KB | 11328623 |
-
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
