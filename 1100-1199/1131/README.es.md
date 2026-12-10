@@ -57,9 +57,7 @@ respuesta. Esta fase dura como mucho 30 horas. En caso contrario, cuando
 `O(log min(N, K))`.
 
 El algoritmo de duplicación solo guarda N, K, have y hours: O(1)
-palabras numéricas, sin recursión ni arreglos por ordenador. Python
-con bit_length usa también un número constante de enteros acotados.
-Son cotas del núcleo aritmético; leer I bytes añade O(I) tiempo. Rust
+palabras numéricas, sin recursión ni arreglos por ordenador. Son cotas del núcleo aritmético; leer I bytes añade O(I) tiempo. Rust
 conserva todo el String y un Vec con dos enteros; Python su línea o
 bytes brutos y tokens split, con pico O(I) de entrada, no un estado
 por ordenador. Los demás lectores procesan tokens/búferes acotados;
@@ -82,17 +80,7 @@ El manifiesto contiene doce casos guardados, comparados con sus respuestas esper
 
 La alternativa Java analiza ambos números byte a byte desde System.in en vez de Scanner. Conserva duplicación y división redondeada hacia arriba para el resto.
 
-La alternativa Python calcula d=(min(N,K)-1).bit_length(), el techo exacto de log2(min(N,K)), con d=0 si el mínimo es1. Tras d horas, el contador es2^d y hay min(N,2^d) equipos informados. Añade max(0,ceil((N-2^d)/K)); el límite cero trata el exceso. Es el mismo modelo sin logaritmos flotantes. Para N,K<=10^9 la aritmética es O(1) acotada; entrada y tokens retenidos añaden O(I) espacio. Vacía stdout antes de os._exit(0). La finalización no garantiza mejoras portables de tiempo o memoria. Se conserva la base legible.
-
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-versión optimizada en Rust. La entrada C llama al solver
-y vacía explícitamente stdout de Rust al volver. También sustituye
-el parser genérico por acumulación decimal directa (los negativos se
-acumulan con signo). Sigue leyendo el String completo, separando
-tokens y reuniendo dos enteros en un Vec. No cambian duplicación ni
-división hacia arriba: no es lectura en streaming acotada ni otro
-algoritmo matemático. Se conserva la base con entrada ordinaria.
 
 ## Notas por lenguaje
 
@@ -107,14 +95,7 @@ cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
 aparte de primer puesto no da admisión. Se conservan bases significativas
 sin asteriscos de objetivos de optimización.
 
-Los Accepted actuales del código exacto confirman las bases C++, Python
-y Rust por tiempo bajo 1 MiB, y Go por ambas métricas de la muestra
-pequeña. Java simple no alcanza el objetivo; su versión optimizada
-lo cumple por tiempo. La versión PyPy con bit_length y la implementación
-alternativa Rust no cumplen sus objetivos de tiempo y conservan sus
-asteriscos. Su menor memoria no las exime del criterio de tiempo.
-Las bases CPython y Rust ordinaria cubren sus familias sin copias
-optimizadas idénticas.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python, Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -133,7 +114,3 @@ optimizadas idénticas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1131_math_optimized.java](1131_math_optimized.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.093 s | 356 KB | 11335753 |
-| [1131_math_optimized.py](1131_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 196 KB | 11324846 |
-| [1131_math_implementation_optimized.rs](1131_math_implementation_optimized.rs) \* | Rust 1.75 x64 | math, implementation | O(log min(N, K)) | AC | 0.062 s | 168 KB | 11335751 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

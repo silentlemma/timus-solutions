@@ -52,8 +52,7 @@
 `N − have` 台还需要 `⌈(N − have) / K⌉` 小时。`O(log min(N, K))`。
 
 倍增算法只存 N、K、have、hours：O(1) 个数值字，无递归或按
-计算机分配的数组。bit_length Python 也只用固定个有界整数。
-这些是算术核心的界，读取 I 字节输入还需 O(I) 时间。Rust 保存
+计算机分配的数组。这些是算术核心的界，读取 I 字节输入还需 O(I) 时间。Rust 保存
 完整输入 String 及两个整数的 Vec；Python 保存输入行或原始
 字节和 split 记号，输入峰值 O(I)，并非每计算机状态数组。
 其余读取器处理有界记号/缓冲；在 N,K<=10^9 时答案是一个
@@ -74,16 +73,7 @@
 
 Java 替代版从 System.in 逐字节解析两个数而非 Scanner，保留倍增阶段与剩余电脑所需时间的向上取整。
 
-Python 替代版计算 d=(min(N,K)-1).bit_length()，即 log2(min(N,K)) 的精确向上取整，最小值为1时 d=0。d小时后工作计数为2^d，已有 min(N,2^d)台电脑获得程序。再加 max(0,ceil((N-2^d)/K))，以零截断处理超越 N。仍是两阶段模型，无浮点对数。N,K<=10^9 时算术有界 O(1)，保留原始输入和 token 另需 O(I) 空间。os._exit(0) 前刷新 stdout；进程收尾改变不保证可移植时间或内存收益。保留易读版。
-
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
-
-Rust 优化版 的 C 入口调用求解器，
-返回前显式刷新 Rust stdout。它还将通用字符串整数解析替换为
-十进制直接累积（负值按负号累积）。仍读取完整输入 String，
-拆分后将两个整数收集到 Vec；倍增循环和向上整除不变。
-这不是有界流式读取器，也未改变数学算法。普通入口的简单源码
-仍保留。
 
 ## 各语言说明
 
@@ -96,12 +86,7 @@ Rust 优化版 的 C 入口调用求解器，
 30% 或单独语言第一名不构成准入条件。保留有意义的教学版本，
 不添加优化目标星号。
 
-当前精确源码 Accepted 确认：简单 C++、Python 和 Rust 在低于 1 MiB
-时仅按时间合格，简单 Go 通过小样本的时间与内存两项标准。简单 Java
-未达目标，由优化版按时间覆盖。独立 PyPy bit_length 版和另一 Rust
-实现未过时间目标，保留星号；内存较低不能豁免时间标准。合格的
-CPython 基础版和普通 Rust 基础版直接覆盖各自语言家族，
-无需创建相同的优化副本。
+易读基础实现已为 Python, Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -120,7 +105,3 @@ CPython 基础版和普通 Rust 基础版直接覆盖各自语言家族，
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
 | [1131_math_optimized.java](1131_math_optimized.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.093 s | 356 KB | 11335753 |
-| [1131_math_optimized.py](1131_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 196 KB | 11324846 |
-| [1131_math_implementation_optimized.rs](1131_math_implementation_optimized.rs) \* | Rust 1.75 x64 | math, implementation | O(log min(N, K)) | AC | 0.062 s | 168 KB | 11335751 |
-
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。

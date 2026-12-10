@@ -56,8 +56,7 @@ remaining `N − have` computers need `⌈(N − have) / K⌉` more hours.
 `O(log min(N, K))`.
 
 The doubling algorithm keeps only N, K, have and hours: O(1) numeric
-words, with no recursion or per-computer arrays. The bit-length Python
-variant likewise uses a constant number of bounded integers. These
+words, with no recursion or per-computer arrays. These
 are arithmetic-kernel bounds; reading I input bytes also takes O(I)
 time. Rust retains the full input String and a vector of the two
 parsed integers; Python retains its input line or raw input and split
@@ -81,18 +80,7 @@ The manifest contains twelve stored cases, each checked against its saved expect
 
 The Java alternative parses the two numbers byte by byte from System.in instead of using Scanner. It keeps the doubling phase and ceiling division for the remaining computers.
 
-The Python alternative computes d=(min(N,K)-1).bit_length(), the exact ceiling of log2(min(N,K)), including d=0 when the minimum is one. After d hours the working count is 2^d, with min(N,2^d) informed computers. Add max(0,ceil((N-2^d)/K)) hours; clamping handles overshoot. This is the same two-phase model without floating logarithms. Under N,K<=10^9, arithmetic is bounded O(1); retained raw input and tokens add O(I) storage. It flushes stdout before os._exit(0). Process finalization changes give no portable speed or memory guarantee. The readable version remains.
-
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-optimized Rust implementation. The C entry calls the solver
-and explicitly flushes Rust stdout before returning. It also replaces
-the generic string parser with direct decimal accumulation (negative
-values are accumulated negatively). It still reads the full input
-String, splits it and collects the two integers in a Vec; the doubling
-loop and ceiling division are unchanged. This is no bounded streaming
-reader or different mathematical algorithm. The ordinary-entry simple
-source remains available.
 
 ## Language notes
 
@@ -107,14 +95,7 @@ reference when applicable, with time only below 1 MiB. A 30% gain and a
 separate first-place language target are not admission criteria. Keep
 meaningful teaching versions without optimization-target stars.
 
-The current exact-source Accepted receipts qualify the simple C++, Python,
-and Rust versions by time only below 1 MiB, and simple Go by both
-small-cohort metrics. Simple Java misses the target; its optimized
-version qualifies by time only. The separate PyPy bit-length and
-alternative Rust implementation miss their time targets and retain
-their stars. Their lower memory does not exempt them from the time
-criterion. The qualifying CPython and ordinary Rust bases provide
-their language-family coverage without identical optimized copies.
+The readable basic implementations already provide source-verified qualifying coverage for Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -133,7 +114,3 @@ their language-family coverage without identical optimized copies.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1131_math_optimized.java](1131_math_optimized.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.093 s | 356 KB | 11335753 |
-| [1131_math_optimized.py](1131_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.125 s | 196 KB | 11324846 |
-| [1131_math_implementation_optimized.rs](1131_math_implementation_optimized.rs) \* | Rust 1.75 x64 | math, implementation | O(log min(N, K)) | AC | 0.062 s | 168 KB | 11335751 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
