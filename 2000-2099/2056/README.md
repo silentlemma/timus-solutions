@@ -63,7 +63,7 @@ rules in order: a 3 anywhere gives `None`; all fives give `Named`; an
 average of at least 4.5 gives `High`, checked in integers as 2S ≥ 9n;
 everything else is `Common`. `O(n)`.
 
-The classification scan takes O(n) time and O(1) aggregate state. Let I be the input-text size and T the longest token or input line. Both Python files retain the whole input and split tokens, and the simple Rust file retains an input String: their auxiliary storage is O(I). The C++, Go and Java simple files process grades incrementally; apart from input buffering and a temporary token/line bounded by O(T), their retained state is constant. With ordinary bounded-size integer spellings, T is constant and these ports use O(1) auxiliary space. The custom Go parser keeps only its fixed 256-byte refill buffer and numeric accumulator, O(1) auxiliary space across refills. Reading actual text costs O(I); O(n) classification assumes bounded-size grade tokens.
+Python retains full input and split tokens; basic Rust retains an input String, O(I) storage. Basic C++/Go/Java classify incrementally, O(1) aggregate state plus their current token/line and I/O buffers. The Go custom parser has a fixed 256-byte refill buffer. Time is O(n) for ordinary bounded-width grades, or O(I) counting actual text.
 
 Pitfalls:
 
@@ -72,8 +72,6 @@ Pitfalls:
 - the 4.5 threshold is inclusive: one 4 and one 5 give `High`.
 
 ## Optimized solutions
-
-The optimized Python version parses grades numerically and records whether a 3 occurs and the number f of 4s. Without 3s the sum is 5n-f, so the average is at least 4.5 exactly when 2f<=n; f=0 gives Named. All four output strings stay unchanged. Classification takes O(n) time and O(1) numeric state, while reading and splitting retain O(I) input bytes. stdout is flushed before os._exit(0) bypasses normal Python shutdown. Skipping shutdown leaves the mathematical complexity unchanged and does not guarantee a portable speedup; the sum/minimum teaching source remains.
 
 The optimized C++ solution reads with `scanf` and prints with `puts` instead of `iostream` and `std::string`. It uses the same scholarship conditions.
 
@@ -85,12 +83,14 @@ The 18 November 2026 discussion used a saved snapshot without submission-ID or d
 
 Current admission and asterisks follow the shared [rating criteria](../../RATING_CRITERIA.md): top 10 or top 15%, replaced by the specified reference comparison in small exact-compiler samples. With our memory below 1024 KB, only time is compared. Earlier measurements describe their own historical runs.
 
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [2056_implementation.cpp](2056_implementation.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 420 KB | 11293663 |
 | [2056_implementation.go](2056_implementation.go) | Go 1.14 x64 | implementation | O(n) | AC | 0.046 s | 1096 KB | 11293666 |
 | [2056_implementation.java](2056_implementation.java) | Java 1.8 | implementation | O(n) | AC | 0.093 s | 420 KB | 11303532 |
@@ -100,7 +100,6 @@ Current admission and asterisks follow the shared [rating criteria](../../RATING
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [2056_implementation_optimized.cpp](2056_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 116 KB | 11303966 |
-| [2056_implementation_optimized.py](2056_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) time; O(I) space | AC | 0.078 s | 748 KB | 11335458 |
 | [2056_parsing_optimized.go](2056_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) auxiliary space | AC | 0.015 s | 268 KB | 11333017 |

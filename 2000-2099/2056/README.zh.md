@@ -59,7 +59,7 @@ None
 5 就是 `Named`；平均分至少 4.5 就是 `High`，用整数检查 2S ≥ 9n；其余情况为
 `Common`。`O(n)`。
 
-分类扫描时间 O(n)，聚合状态 O(1)。令 I 为输入文本大小，T 为最长词元或输入行长度。两个 Python 保留全部输入和切分词元，简单 Rust 保留输入 String，辅助存储为 O(I)。简单 C++、Go、Java 逐项处理成绩；除输入缓冲及至多 O(T) 的临时词元／行外，保留状态为常量。通常有界长度整数写法下 T 为常量，这些版本辅助空间 O(1)。自定义 Go 解析器只保留固定 256 字节补充缓冲及数值累加器，跨缓冲读取仍为 O(1) 空间。读取实际文本耗时 O(I)；O(n) 分类时间假设成绩词元长度有界。
+Python保留完整输入及切分词元，基础Rust保留输入String，空间O(I)。基础C++/Go/Java增量分类，聚合状态O(1)，另加当前词元/行及I/O缓冲。Go自定义解析器使用固定256字节重填缓冲。普通有界宽度成绩下时间O(n)，按实际文本计为O(I)。
 
 注意事项：
 
@@ -68,8 +68,6 @@ None
 - 4.5 的门槛包含等号：一个 4 和一个 5 得到 `High`。
 
 ## 优化解法
-
-Python 优化版按数值解析成绩，记录是否出现 3 及 4 的数量 f。没有 3 时总和为 5n-f，故平均分至少 4.5 当且仅当 2f<=n；f=0 对应 Named。四个输出字符串保持不变。分类时间 O(n)、数值状态 O(1)，但读入和分词仍保留 O(I) 输入字节。调用 os._exit(0) 跳过常规 Python 收尾前会刷新 stdout。这不改变数学复杂度，也不保证可移植的运行加速；保留求和与最小值的教学版。
 
 优化 C++ 用 `scanf` 读入、`puts` 输出，代替 `iostream` 和 `std::string`，奖学金条件不变。
 
@@ -81,12 +79,14 @@ Go 优化版. 使用有界字节缓冲解析十进制成绩，直接读取标准
 
 当前准入和星号遵循统一的[排名标准](../../RATING_CRITERIA.md)：前十或前 15%，同编译器的小样本改用规定的参考提交比较。我们的内存低于 1024 KB 时仅比较时间。此前测量描述各自的历史提交。
 
+表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
+
 ## 解答
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [2056_implementation.cpp](2056_implementation.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 420 KB | 11293663 |
 | [2056_implementation.go](2056_implementation.go) | Go 1.14 x64 | implementation | O(n) | AC | 0.046 s | 1096 KB | 11293666 |
 | [2056_implementation.java](2056_implementation.java) | Java 1.8 | implementation | O(n) | AC | 0.093 s | 420 KB | 11303532 |
@@ -96,7 +96,6 @@ Go 优化版. 使用有界字节缓冲解析十进制成绩，直接读取标准
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [2056_implementation_optimized.cpp](2056_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 116 KB | 11303966 |
-| [2056_implementation_optimized.py](2056_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) time; O(I) space | AC | 0.078 s | 748 KB | 11335458 |
 | [2056_parsing_optimized.go](2056_parsing_optimized.go) | Go 1.14 x64 | parsing | O(n) time; O(1) auxiliary space | AC | 0.015 s | 268 KB | 11333017 |
