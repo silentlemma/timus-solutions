@@ -82,13 +82,13 @@ Pitfalls:
 
 ## Optimized solutions
 
-optimized Python implementation. Add an exact generating-function algorithm beside the digit DP and combinatorial teaching versions. Put q=K−1 and B=2^36. Valid-string counts have generating function 1/(1−qx−qx²), so extract coefficient N as floor(B^(N+2)/(B²−qB−q)) mod B. For every legal N≥2,K≥2,N+K≤18, coefficients satisfy f_j≤K^j and the fractional tail is at most K^(N+1)/(B−K)<1. Thus no carry changes the extracted digit. All 99 legal pairs were checked against an independent binomial count on both runtimes. No floating point or embedded answers. This uses one division on O(N)-bit integers, with a maximum 649-bit numerator, not constant-cost arithmetic for unbounded N.
+alternative Python implementation. Add an exact generating-function algorithm beside the digit DP and combinatorial teaching versions. Put q=K−1 and B=2^36. Valid-string counts have generating function 1/(1−qx−qx²), so extract coefficient N as floor(B^(N+2)/(B²−qB−q)) mod B. For every legal N≥2,K≥2,N+K≤18, coefficients satisfy f_j≤K^j and the fractional tail is at most K^(N+1)/(B−K)<1. Thus no carry changes the extracted digit. All 99 legal pairs were checked against an independent binomial count on both runtimes. No floating point or embedded answers. This uses one division on O(N)-bit integers, with a maximum 649-bit numerator, not constant-cost arithmetic for unbounded N.
 
 optimized Java implementation. Keep the two-state DP for prefixes ending in zero or a nonzero digit; the transition and long arithmetic are unchanged. Parse both integers with a 128-byte reader, then reuse that same consumed array for at most nineteen decimal digits and newline. No per-character input calls or second answer array. O(N) DP time and O(1) state; the readable DP and combinatorial teaching versions remain.
 
 optimized Go implementation. Go keeps the two-state digit DP. Portable byte input and a fixed output buffer replace fmt-based parsing and printing; only the counts for the previous prefix are retained. There are O(N) bounded-integer updates and O(1) auxiliary storage.
 
-optimized Python implementation. The new Python source uses digit DP instead of the combinatorial sum. Let z and q count prefixes ending in zero and in a nonzero digit. Start with (z,q)=(0,K-1) to exclude a leading zero, then update (z,q)=(q,(z+q)(K-1)). A zero can follow only a nonzero digit, while any prefix admits K-1 nonzero extensions. This counts exactly the valid strings in O(N) updates and O(1) auxiliary integer slots. The combinatorial teaching source remains separate.
+alternative Python implementation. The new Python source uses digit DP instead of the combinatorial sum. Let z and q count prefixes ending in zero and in a nonzero digit. Start with (z,q)=(0,K-1) to exclude a leading zero, then update (z,q)=(q,(z+q)(K-1)). A zero can follow only a nonzero digit, while any prefix admits K-1 nonzero extensions. This counts exactly the valid strings in O(N) updates and O(1) auxiliary integer slots. The combinatorial teaching source remains separate.
 
 ## Language notes
 
@@ -96,26 +96,26 @@ optimized Python implementation. The new Python source uses digit DP instead of 
 - **C++** and **Python** also have the closed sum; Python's `math.comb`
   computes the binomial coefficients exactly.
 
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1009_combinatorics.cpp](1009_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(N^2) | AC | 0.001 s | 128 KB | 11277725 |
 | [1009_combinatorics.py](1009_combinatorics.py) | Python 3.12 x64 | combinatorics | O(N^2) | AC | 0.078 s | 404 KB | 11277735 |
 | [1009_dp.cpp](1009_dp.cpp) | G++ 13.2 x64 | dp | O(N) | AC | 0.015 s | 128 KB | 11277718 |
 | [1009_dp.go](1009_dp.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 1104 KB | 11277734 |
 | [1009_dp.java](1009_dp.java) | Java 1.8 | dp | O(N) | AC | 0.125 s | 1576 KB | 11277739 |
 | [1009_dp.rs](1009_dp.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.031 s | 216 KB | 11277743 |
+| [1009_dp.py](1009_dp.py) | PyPy 3.10 x64 | dp | O(N) | AC | 0.109 s | 196 KB | 11324917 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1009_dp_optimized.java](1009_dp_optimized.java) | Java 1.8 | dp | O(N) DP time; O(1) state | AC | 0.078 s | 300 KB | 11338252 |
 | [1009_dp_optimized.go](1009_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 796 KB | 11328257 |
-| [1009_dp.py](1009_dp.py) \* | PyPy 3.10 x64 | dp | O(N) | AC | 0.109 s | 196 KB | 11324917 |
 | [1009_math.py](1009_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 688 KB | 11335984 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
