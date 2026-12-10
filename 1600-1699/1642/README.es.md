@@ -94,15 +94,13 @@ versión optimizada en Java. Java conserva el obstáculo más próximo a cada la
 
 versión optimizada en C++. Conserva la barrera más cercana a cada lado en una pasada y aplica las mismas fórmulas de accesibilidad y distancias. El análisis y la impresión manual de bytes de C sustituyen la conversión entera con formato, con intermedios de 64 bits con signo. Sin lista de obstáculos: O(n) tiempo y O(1) estado de trabajo explícito.
 
-versión optimizada en Rust. Actualiza ambos límites de barrera al leer cada obstáculo, en vez de reunir la entrada y recorrer dos veces su vector. Las fórmulas de distancia no cambian. La entrada/salida numérica de C y dos límites dan O(n) tiempo y O(1) espacio auxiliar.
-
 ## Notas de lenguaje
 
-Todas usan la misma prueba de paredes cercanas. C++/Go/Java didácticos procesan en flujo con estado numérico acotado; Python primero convierte el texto completo y sus tokens en una lista de enteros; tras liberar el texto y los tokens temporales, recorre la lista y la copia del segmento de paredes; Rust guarda String y Vec<i32>: O(I+n) de espacio. Python optimizado aún lee/divide todos los I bytes antes de decidir; map perezoso no es análisis en flujo. os.write precede a os._exit, sin necesitar vaciar print. Java optimizado usa arreglos fijos de entrada/salida de 1024 bytes y diez bytes de dígitos, pudiendo retornar sin leer más paredes al probar imposibilidad. C++/Rust alternativos usan E/S de bytes C y veinte bytes de dígitos; persisten búferes de biblioteca. Rust exporta C main directamente en vez de usar la envoltura normal de Rust main; esto por sí solo no demuestra aceleración. Trabajo numérico peor O(n), análisis O(I), estado explícito de los programas en flujo O(1).
+No cambia el argumento del muro más cercano. Las bases C++/Go/Java leen en flujo con estado numérico acotado. Python básico guarda lista entera y copia de la porción de muros; Rust básico guarda String y Vec<i32>, O(I+n) espacio. Python alternativo sigue leyendo/separando toda la entrada antes de decidir: conversión perezosa no significa lectura incremental. Escribe con os.write antes de os._exit. Java tiene arreglos de entrada/salida de 1024 bytes y diez bytes de dígitos; C++ alternativo usa E/S C por bytes y veinte bytes de dígitos. Demostrada la imposibilidad, no hace falta leer el resto. Trabajo O(n) máximo más O(I) lectura; estado explícito O(1) en alternativas incrementales.
 
 La promesa aporta la pared opuesta necesaria al desvío alcanzable: distancias hasta 3000, sin usar el centinela 2000 como giro real. Aunque la cota numérica admite n=0, con x no nulo no cumple la promesa separada de encuentro en ambas direcciones. El algoritmo depende de ella.
 
-La caché actual admite Go, Rust didáctico y los cuatro optimizados; C++/Java/Python usan sus rápidos para cobertura, conservando los sencillos por claridad. Los [criterios comunes](../../RATING_CRITERIA.md) incluyen solo tiempo estrictamente bajo 1024 KB y sustitución de muestra pequeña/tick, sin meta de primer puesto separada. Se conservan todas las fuentes didácticas y comentarios útiles; las tablas identifican las mediciones emparejadas de las revisiones aceptadas actuales.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -122,5 +120,4 @@ La caché actual admite Go, Rust didáctico y los cuatro optimizados; C++/Java/P
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1642_implementation_optimized.java](1642_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.093 s | 416 KB | 11327458 |
 | [1642_implementation_optimized.cpp](1642_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 76 KB | 11336103 |
-| [1642_implementation_optimized.rs](1642_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.046 s | 48 KB | 11336082 |
 | [1642_implementation_optimized.py](1642_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) time; O(I) token storage | AC | 0.062 s | 704 KB | 11336017 |

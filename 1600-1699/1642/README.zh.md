@@ -83,15 +83,13 @@ Java 优化版. Java 保留零点两侧最近的障碍和相同的两种路程�
 
 C++ 优化版. 一遍输入保留左右最近障碍，再应用相同的可达性及两种路程公式。手动 C 字节解析和打印替代整数格式化转换，中间值为有符号 64 位。不保存障碍列表：时间 O(n)，显式工作状态 O(1)。
 
-Rust 优化版. 每读入一个障碍就更新两侧最近边界，无需收集输入并两次扫描向量。距离公式不变。C 运行库数值输入输出与两个边界变量给出 O(n) 时间、O(1) 额外空间。
-
 ## 语言说明
 
-各版使用同一最近墙论证。教学C++/Go/Java流式读取，数值状态有界；教学Python先把完整文本和split词元转为整数列表，临时文本及词元释放后再扫描整数列表和墙切片副本，Rust保留String与Vec<i32>，空间O(I+n)。优化Python仍在提前决定前读取并split全部I字节；惰性map不是流式解析。它先os.write后os._exit，无需刷新Python的缓冲print。优化Java有固定1024字节输入/输出及十字节数字数组，证明不可能后可不读剩余墙。C++/Rust替代版用C字节输入输出和20字节数字数组；库缓冲仍在。Rust替代版直接导出C main而不使用普通Rust main包装；这本身并不证明加速。最坏数值工作O(n)，原始解析O(I)，流式显式状态O(1)。
+最近墙论证不变。基础C++/Go/Java流式读取，数值状态有界。基础Python保留整数列表及墙切片副本，基础Rust保留String和Vec<i32>，空间O(I+n)。Python替代版仍先读取并切分全部输入，惰性转换不等于流式解析；os._exit前通过os.write输出。Java输入/输出数组各1024字节，另有10字节数字数组；C++替代版使用C字节I/O及20字节数字数组。证明不可能后无需读取余墙。最坏数值工作O(n)，另有O(I)读取；流式替代版显式状态O(1)。
 
 保证条件提供可达折返所需的反向墙，路程最多3000，哨兵2000不作为实际转折点。虽然数值范围允许n=0，但非零x时它不满足双向均遇出口/障碍的另一个保证；算法依赖该保证。
 
-当前缓存确认Go、教学Rust及四优化文件达标；C++/Java/Python由优化版覆盖，简单版为清晰性保留。统一[排名规则](../../RATING_CRITERIA.md)含严格低于1024KB只比时间及小样本/刻度规则，无独立第一名要求。全部教学源码和实质注释均保留；表格列出当前已接受修订的成对测量。
+易读基础实现已为 Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -111,5 +109,4 @@ Rust 优化版. 每读入一个障碍就更新两侧最近边界，无需收集�
 |----|----|----|-----|------|----|----|------|
 | [1642_implementation_optimized.java](1642_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.093 s | 416 KB | 11327458 |
 | [1642_implementation_optimized.cpp](1642_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 76 KB | 11336103 |
-| [1642_implementation_optimized.rs](1642_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.046 s | 48 KB | 11336082 |
 | [1642_implementation_optimized.py](1642_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) time; O(I) token storage | AC | 0.062 s | 704 KB | 11336017 |

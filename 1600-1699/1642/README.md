@@ -90,15 +90,13 @@ optimized Java implementation. Java retains the nearest obstacle on each side of
 
 optimized C++ implementation. Keep the nearest barrier on each side in one input pass, then apply the same reachability and two travel-distance formulas. Manual C byte parsing/printing replaces formatted integer conversion, using signed 64-bit intermediates. No obstacle list is retained: O(n) time and O(1) explicit working state.
 
-optimized Rust implementation. Update both nearest-barrier bounds as each obstacle arrives instead of collecting the input and scanning its vector twice. The distance formulas remain unchanged. C-runtime numeric input/output and two bound variables give O(n) time and O(1) auxiliary space.
-
 ## Language notes
 
-Every version uses the same nearest-wall argument. Teaching C++/Go/Java stream values with bounded numerical storage; teaching Python first converts the full input text and split tokens to an integer list, then scans that list and a copied wall slice after the temporary text and tokens are released, and teaching Rust retains String plus Vec<i32>, O(I+n) storage. Optimized Python still reads/splits all I input bytes before its early decision; lazy map conversion does not make it a streaming parser. It writes directly with os.write before os._exit, so no Python buffered-print flush is needed. Optimized Java has fixed 1024-byte input/output arrays and a ten-byte digit array, and may return before reading all walls once impossibility is proved. C++ and Rust alternatives use C byte I/O and a 20-byte digit array; library buffers remain. The Rust alternative exports C main directly instead of using the normal Rust main wrapper; this alone is not evidence of a speedup. Numerical work is O(n) worst-case, raw parsing O(I), and the streamed variants use O(1) explicit state.
+The nearest-wall argument is unchanged. Basic C++/Go/Java stream values with bounded numerical state. Basic Python retains an integer list and a copied wall slice; basic Rust retains String and Vec<i32>, O(I+n) space. The Python alternative still reads/splits the complete input before its early decision; lazy conversion does not make parsing streamed. It writes with os.write before os._exit. Java has fixed 1024-byte input/output arrays and a ten-byte digit array. The C++ alternative uses C byte I/O and a 20-byte digit array. Once impossibility is proved the remaining walls need not be read. Work is O(n) worst-case plus O(I) physical parsing; streamed alternatives have O(1) explicit state.
 
 The promise supplies the opposite-side wall needed by a reachable detour, so distances are at most 3000 and the sentinel 2000 is never used as a real turning point. Although the numerical bound permits n=0, such an instance with nonzero x cannot satisfy the separate both-directions encounter promise. The algorithm relies on that promise.
 
-The current cached audit finds Go and teaching Rust qualifying and all four optimized files qualifying; C++/Java/Python use their optimized versions for coverage while retaining simple files for clarity. The same [rating criteria](../../RATING_CRITERIA.md) apply to all families, including time only strictly below 1024 KB and the documented small-cohort/tick override. There is no separate first-place target. All teaching sources and substantive comments are preserved; the tables identify paired measurements for the current accepted revisions.
+The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -118,5 +116,4 @@ The current cached audit finds Go and teaching Rust qualifying and all four opti
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1642_implementation_optimized.java](1642_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.093 s | 416 KB | 11327458 |
 | [1642_implementation_optimized.cpp](1642_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 76 KB | 11336103 |
-| [1642_implementation_optimized.rs](1642_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.046 s | 48 KB | 11336082 |
 | [1642_implementation_optimized.py](1642_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) time; O(I) token storage | AC | 0.062 s | 704 KB | 11336017 |
