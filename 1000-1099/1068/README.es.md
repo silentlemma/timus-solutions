@@ -69,15 +69,9 @@ Las respuestas se comprobaron sumando los números uno a uno.
 
 **Go.** Mantiene progresión inclusiva de 1 a N: (abs(N−1)+1)(N+1)/2 en int64 cubre N positivo, cero y negativo sin bucle. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Sustituye la lectura y escritura con formato de la versión didáctica basada en fmt por llamadas al sistema y búferes de bytes fijos. Pruebas Linux y compilación cruzada Windows validan funcionamiento y compatibilidad de construcción. Se conserva fuente didáctica legible.
 
-**Python.** Conserva (1+N)*(abs(N-1)+1)//2 para la progresión, incluidos cero y N negativos. Lee el entero acotado de bytes crudos en vez de input(), sin llamada envolvente. Con |N|<=10000 el tiempo y espacio aritméticos siguen siendo O(1). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
 ## Notas por lenguaje
 
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md),
-sin meta propia de primer puesto ni regla de mejora del 30%. Bajo 1 MiB
-solo se compara tiempo. La caché confirma Java/Go optimizados y Python
-simple; PyPy optimizado aún falla su tiempo y conserva asterisco.
-Ahorrar memoria por sí solo no basta.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -96,7 +90,4 @@ Ahorrar memoria por sí solo no basta.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1068_math_optimized.java](1068_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 380 KB | 11335544 |
-| [1068_math_optimized.py](1068_math_optimized.py) \* | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 196 KB | 11324832 |
 | [1068_math_optimized.go](1068_math_optimized.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 260 KB | 11325649 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
