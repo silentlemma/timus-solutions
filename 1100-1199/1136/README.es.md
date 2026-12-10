@@ -89,7 +89,7 @@ de la pila como mucho una vez.
 C++, Go y Python vacían y reutilizan esa pila para un DFS raíz-izquierda-
 derecha, guardan las claves en un búfer order separado y lo imprimen al
 revés para obtener derecha-izquierda-raíz. Los arreglos de hijos, la pila
-reutilizada y order ocupan O(N) cada uno. El Rust versión optimizada en Rust
+reutilizada y order ocupan O(N) cada uno. El Rust versión alternativa en Rust
 usa un bit de visita en la pila y emite directamente el orden final, sin
 ese búfer. Las claves caben en u16 y N<=3000 deja un bit de índice para
 la marca. Entrada, árbol y recorrido siguen usando O(N) en total.
@@ -112,23 +112,25 @@ Go y Python comparan tiempo y memoria con su referencia de muestra pequeña;
 las demás entradas aptas solo tiempo porque usan menos de 1024 KB.
 Las bases legibles se conservan junto a los programas lineales distintos.
 
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1136_trees.cpp](1136_trees.cpp) | G++ 13.2 x64 | trees | O(N^2) | AC | 0.015 s | 348 KB | 11303079 |
 | [1136_trees.go](1136_trees.go) | Go 1.14 x64 | trees | O(N^2) | AC | 0.031 s | 2200 KB | 11303083 |
 | [1136_trees.java](1136_trees.java) | Java 1.8 | trees | O(N^2) | AC | 0.109 s | 640 KB | 11303090 |
 | [1136_trees.py](1136_trees.py) | Python 3.12 x64 | trees | O(N^2) | AC | 0.500 s | 1508 KB | 11303091 |
 | [1136_trees.rs](1136_trees.rs) | Rust 1.75 x64 | trees | O(N^2) | AC | 0.031 s | 804 KB | 11303094 |
+| [1136_dfs_trees.rs](1136_dfs_trees.rs) | Rust 1.75 x64 | dfs, trees | O(N) time; O(N) space | AC | 0.046 s | 92 KB | 11325515 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|----------|----------|---------|-------------|-----------|--------|---------|-------|
+|---|---|---|---|---|---|---|---|
 | [1136_trees_optimized.cpp](1136_trees_optimized.cpp) | G++ 13.2 x64 | trees | O(N) | AC | 0.015 s | 188 KB | 11303566 |
 | [1136_trees_optimized.go](1136_trees_optimized.go) | Go 1.14 x64 | trees | O(N) | AC | 0.031 s | 1052 KB | 11303567 |
 | [1136_trees_optimized.py](1136_trees_optimized.py) | Python 3.12 x64 | trees | O(N) | AC | 0.078 s | 1028 KB | 11303568 |
-| [1136_dfs_trees.rs](1136_dfs_trees.rs) | Rust 1.75 x64 | dfs, trees | O(N) time; O(N) space | AC | 0.046 s | 92 KB | 11325515 |
