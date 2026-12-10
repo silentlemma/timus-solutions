@@ -71,9 +71,14 @@ Con duplicados i·a[i]−prefijo sigue no negativo, puede ser cero. Máxima suma
 
 Todas retienen O(n) coordenadas. Bases C++/Go/Rust dos arrays64bits~16n bytes más pila; Python tokens completos, dos listas enteras y copia ordenada. Rust retiene String completo, O(I+n) con I bytes físicos; Python igual con objetos y O(n) referencias temporales de sort. Java dos long arrays; sort primitivo Java8 dual-pivot típico O(n log n), peor conservador O(n²), posible trabajo O(n) al fusionar runs detectados. Tabla Java distingue ambos. Otras tablas O(n log n) incluyen sort, parsing añade O(I), sin predecir RSS.
 
-C++ compacto fija dos arrays100000int,800000bytes incluso n=2,más4096entrada/pila. Go conserva dos int64 arrays16n y reader65536; ahorro no procede de ancho menor. Rust compactos dos vectores32bits8n+4096entrada,nativo256salida. Python dos array('i')8n en entorno fijado, pero sorted(array) crea lista enteros boxed y trabajo sort, extra O(n). readlines65536 es sugerencia, retorna líneas completas sin límite duro de bytes; hay lote de líneas/tokens/enteros y slices temporales, liberado antes de ordenar. map(mul)/sum iteran en C de CPython pero operan objetos enteros, no vectorización de enteros máquina.
+C++ compacto fija dos arrays100000int,800000bytes incluso n=2,más4096entrada/pila. Go conserva dos int64 arrays16n y reader65536; ahorro no procede de ancho menor. La versión Rust con búfer conservada usa dos vectores de 32 bits (8n bytes) y 4096 bytes de entrada. Python dos array('i')8n en entorno fijado, pero sorted(array) crea lista enteros boxed y trabajo sort, extra O(n). readlines65536 es sugerencia, retorna líneas completas sin límite duro de bytes; hay lote de líneas/tokens/enteros y slices temporales, liberado antes de ordenar. map(mul)/sum iteran en C de CPython pero operan objetos enteros, no vectorización de enteros máquina.
 
 ## Soluciones optimizadas
+
+La solución optimizada en Rust analiza los números a mano en bloques de
+4 KB en lugar de leer toda la entrada en una cadena, y guarda las
+coordenadas como `u32`, que basta porque no pasan de 10⁶, en lugar de
+`i64`; las sumas se calculan en `u64`.
 
 C++ optimizado guarda coordenadas en arreglos estáticos int en lugar de vectores long long; las coordenadas caben en int y las sumas siguen en long long. Analiza hasta 2n coordenadas desde bloques fread de 4 KiB. La base llama scanf una vez por pareja de coordenadas, no por coordenada individual.
 
@@ -90,16 +95,11 @@ mayor o igual que los `i` anteriores y menor o igual que los
 `range` de pesos se ejecuta entero en C:
 {versión optimizada en Python}.
 
-La solución optimizada en Rust analiza los números a mano en bloques de
-4 KB en lugar de leer toda la entrada en una cadena, y guarda las
-coordenadas como `u32`, que basta porque no pasan de 10⁶, en lugar de
-`i64`; las sumas se calculan en `u64`: {versión optimizada en Rust}.
-
-versión optimizada en Rust. Las coordenadas acotadas usan 32 bits y las sumas de distancias conservan 64 bits. No cambia la fórmula sobre coordenadas ordenadas. Se usan lecturas nativas acotadas y escrituras nativas completas, descriptores binarios de Windows y entrada C. NativeNumbers omite blancos ASCII, ignora límites de línea y produce enteros desde bloques acotados, sin conservar líneas completas. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
-
 ## Notas por lenguaje
 
 Se aplican los [criterios compartidos](../../RATING_CRITERIA.md) y la evidencia del código exacto en las tablas. Basta una versión admisible por lenguaje; se conservan bases y alternativas distintas. La referencia y la exención de memoria siguen la política común.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -121,6 +121,3 @@ Se aplican los [criterios compartidos](../../RATING_CRITERIA.md) y la evidencia 
 | [1726_sorting_optimized.go](1726_sorting_optimized.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.046 s | 2724 KB | 11333030 |
 | [1726_sorting_optimized.py](1726_sorting_optimized.py) | Python 3.12 x64 | sorting | O(n log n) | AC | 0.187 s | 6100 KB | 11304360 |
 | [1726_sorting_optimized.rs](1726_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.015 s | 984 KB | 11333946 |
-| [1726_parsing_optimized.rs](1726_parsing_optimized.rs) \* | Rust 1.75 x64 | parsing | O(n log n) | AC | 0.046 s | 872 KB | 11334005 |
-
-\* Esta versión obtuvo Accepted, pero aún no alcanza el objetivo de clasificación actual y puede mejorarse.

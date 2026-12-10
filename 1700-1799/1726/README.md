@@ -69,9 +69,14 @@ For duplicates, i·a[i]−prefix is still nonnegative, possibly zero. The exact 
 
 All implementations retain O(n) coordinate data. C++/Go/Rust teaching store two 64-bit arrays, about16n payload bytes, plus sorting stack; Python teaching retains split input tokens, two integer lists and a sorted copy. Rust teaching retains its entire input String, giving O(I+n) total storage with physical input size I. Python whole-input peak is likewise O(I+n), with object overhead. Python sorting can use O(n) temporary pointer storage. Java keeps two long arrays; Java 8 primitive dual-pivot sorting has typical O(n log n) time but a conservative O(n²) worst case, and may use O(n) workspace for merging detected runs. The Java table now distinguishes typical and worst case. Other table O(n log n) bounds include their sort; parsing adds O(I). None of these payload bounds predicts judge RSS.
 
-Compact C++ preallocates two100000-element int arrays (800000-byte payload even for n=2), plus4096 input bytes and sorting stack. Compact Go still stores two int64 arrays (16n bytes), with a65536-byte reader; its measured saving is not a coordinate-width change. Compact Rust variants store two32-bit vectors (8n bytes) plus4096 input bytes; native parsing also has256 output bytes. Compact Python retains two array('i') coordinate arrays (8n bytes on the pinned environment), but sorted(array) materializes a list of boxed integers and sorting scratch, so it still needs O(n) extra memory. Its readlines65536 size hint returns whole lines, not an exact hard byte cap; parsing retains a batch of lines/tokens/integers and slice temporaries. The batch is released before sorting. map(mul) and sum iterate in CPython C code while still creating/operating on Python integer objects; this is not machine-integer vectorization.
+Compact C++ preallocates two100000-element int arrays (800000-byte payload even for n=2), plus4096 input bytes and sorting stack. Compact Go still stores two int64 arrays (16n bytes), with a65536-byte reader; its measured saving is not a coordinate-width change. The retained buffered Rust implementation stores two 32-bit vectors (8n bytes) plus 4096 input bytes. Compact Python retains two array('i') coordinate arrays (8n bytes on the pinned environment), but sorted(array) materializes a list of boxed integers and sorting scratch, so it still needs O(n) extra memory. Its readlines65536 size hint returns whole lines, not an exact hard byte cap; parsing retains a batch of lines/tokens/integers and slice temporaries. The batch is released before sorting. map(mul) and sum iterate in CPython C code while still creating/operating on Python integer objects; this is not machine-integer vectorization.
 
 ## Optimized solutions
+
+The optimized Rust solution parses the numbers by hand from 4 KB blocks
+instead of reading the whole input into a string, and keeps the
+coordinates as `u32`, which holds them since they are at most 10⁶,
+instead of `i64`; the sums are taken in `u64`.
 
 Optimized C++ stores coordinates in static int arrays rather than long long vectors; the stated coordinate bound fits int, while distance sums remain long long. It parses up to 2n coordinates from 4 KiB fread blocks. The readable version performs one scanf call per coordinate pair, rather than one call per individual coordinate.
 
@@ -87,17 +92,11 @@ it enters the sum with weight `2i − (n − 1)`, and `sum(map(mul, …))`
 over the sorted values and a `range` of weights runs entirely in C:
 {optimized Python implementation}.
 
-The optimized Rust solution parses the numbers by hand from 4 KB blocks
-instead of reading the whole input into a string, and keeps the
-coordinates as `u32`, which holds them since they are at most 10⁶,
-instead of `i64`; the sums are taken in `u64`:
-{optimized Rust implementation}.
-
-optimized Rust implementation. Store bounded coordinates in 32-bit integers and retain 64-bit accumulated distance sums. The sorted-coordinate distance formula is unchanged. Use native bounded input and complete native output writes, with binary Windows descriptors and a C entry. NativeNumbers skips ASCII whitespace, ignores line boundaries and yields integer tokens directly from bounded byte blocks; it retains no complete lines. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
-
 ## Language notes
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md) and source-matched evidence in the solution tables. One qualifying implementation covers a language; readable teaching versions and distinct optional alternatives remain. Reference comparisons and the memory waiver follow the shared policy.
+
+The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -119,6 +118,3 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md) and source-matched ev
 | [1726_sorting_optimized.go](1726_sorting_optimized.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.046 s | 2724 KB | 11333030 |
 | [1726_sorting_optimized.py](1726_sorting_optimized.py) | Python 3.12 x64 | sorting | O(n log n) | AC | 0.187 s | 6100 KB | 11304360 |
 | [1726_sorting_optimized.rs](1726_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.015 s | 984 KB | 11333946 |
-| [1726_parsing_optimized.rs](1726_parsing_optimized.rs) \* | Rust 1.75 x64 | parsing | O(n log n) | AC | 0.046 s | 872 KB | 11334005 |
-
-\* This Accepted version does not meet the current rating target and can be improved.
