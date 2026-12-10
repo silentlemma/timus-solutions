@@ -63,7 +63,9 @@ después al otro. Con `N − 1` puntos restantes, el que ocupa el índice
 `(N − 2)/2` contando desde cero tiene `(N − 2)/2` antes y después.
 `O(N log N)`.
 
-Todas las versiones guardan O(N) coordenadas e índices/claves. Python/Rust sencillos conservan además O(I) bytes de entrada y O(N) tokens/valores; envolturas de comparación y trabajo de ordenación estable siguen O(N). Las bases C++/Go/Java leen en flujo y usan O(N) total, incluida ordenación. Java optimizado por heapsort de índices, Python por claves y Rust por puntos compactos/ordenación inestable también ocupan O(N); Python conserva O(N) claves y referencias temporales. Las versiones por líneas guardan asimismo una línea máxima de L bytes. La ordenación geométrica usa O(N log N) operaciones con coordenadas acotadas, más lectura de I bytes.
+Todas las versiones guardan O(N) coordenadas e índices/claves.
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: Python/Rust (básicas): `O(I+N)`; Java (alternativa separada conservada): `O(N)`; Python (alternativa separada conservada): `O(N+L)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Detalles a tener en cuenta:
 
@@ -98,20 +100,12 @@ altura del pivote reciben una clave menor que todas las demás. Las
 coordenadas se leen línea a línea en arreglos de enteros de 32 bits:
 {versión optimizada en Python}.
 
-La solución optimizada en Rust lee la entrada línea a línea en lugar de
-guardar todo el texto y un vector con todos sus números, guarda cada
-punto como dos coordenadas `i32` y su número en una estructura, ya que
-las coordenadas no pasan de `10⁶` en valor absoluto, desplaza los puntos
-una sola vez para que el pivote quede en el origen y los ordena con
-`sort_unstable_by` y productos cruzados en `i64`:
-{versión optimizada en Rust}.
-
 ## Notas por lenguaje
-
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la auditoría guardada ligada a fuentes. Cumplen C++/Go, ambas Java y ambas Rust; Python se cubre con la fuente optimizada por claves. Python sencillo falla el umbral numérico y queda didáctico sin estrella. Bajo 1024 KB solo cuenta tiempo; Go, Java base y ambas Python necesitan ambas métricas. Go/Rust usan referencias exactas de muestras pequeñas aplicables con margen de un tic temporal. No hay primer puesto ni admisión por mejora relativa separados. Todos los archivos y pares Accepted permanecen.
 
 - Python ordena con `functools.cmp_to_key`; Java ordena índices
   envueltos con una lambda que usa `Long.compare`.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -131,4 +125,3 @@ Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la auditoría guar
 |---|---|---|---|---|---|---|---|
 | [1207_geometry_optimized.java](1207_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) | AC | 0.109 s | 636 KB | 11304352 |
 | [1207_geometry_optimized.py](1207_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.093 s | 1780 KB | 11304354 |
-| [1207_geometry_optimized.rs](1207_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.046 s | 396 KB | 11304353 |

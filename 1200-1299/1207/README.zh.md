@@ -56,7 +56,9 @@
 侧。其余共有 `N − 1` 个点，从零开始编号时位于 `(N − 2)/2` 处的那个点前后各有
 `(N − 2)/2` 个点。`O(N log N)`。
 
-所有版本存 O(N) 坐标和点索引/键。基础 Python/Rust 另保留 O(I) 输入字节和 O(N) 词元/数值，比较包装与稳定排序工作区仍 O(N)。C++/Go/Java 基础版逐步读取，总算法空间（含排序）O(N)。优化 Java 的索引堆排序、Python 键排序和 Rust 紧凑点非稳定排序总空间也为 O(N)；Python 仍有 O(N) 键与临时引用。逐行版还保留最长 L 字节的行。坐标有界时几何排序 O(N log N) 操作，解析另按 I 字节工作。
+所有版本存 O(N) 坐标和点索引/键。
+
+保留实现的空间（包括输入与输出）：Python/Rust (基础版): `O(I+N)`; Java (单独保留的替代版): `O(N)`; Python (单独保留的替代版): `O(N+L)`. 这里I为输入字节数，N/n为元素数，D为上文定义的数字位数或不同名字数，L为相应文本/行长度，B为固定I/O缓冲或最长词元缓冲。规范且有界的字段可使输入项为常量。数学算法及表格时间界保持不变。
 
 注意事项：
 
@@ -81,17 +83,12 @@
 此取整后的键仍然互不相同且顺序不变；与基准点同高的点得到一个比其余所有键都小的
 键。坐标逐行读入 32 位整数数组：{Python 优化版}。
 
-优化的 Rust 解法逐行读取输入，而不是保存整段文本和其中所有数字组成的向量；每个点
-以两个 `i32` 坐标加编号存入一个结构体（坐标绝对值不超过 `10⁶`），先把所有点平移
-一次使基准点位于原点，再用 `sort_unstable_by` 按 `i64` 叉积排序：
-{Rust 优化版}。
-
 ## 各语言说明
-
-采用统一[排名标准](../../RATING_CRITERIA.md)及保存的源码绑定审计。C++/Go、两份 Java、两份 Rust 通过；Python 由优化键排序源码覆盖。基础 Python 未过数值门槛，仍教学保留且不标星。低于 1024 KB 只计时间；Go、基础 Java、两份 Python 需两项。Go/Rust 使用适用的精确编译器小样本参照比较，并允许一个时间刻度。无独立第一名或相对改进准入规则。全部源码与 Accepted 指标对保留。
 
 - Python 用 `functools.cmp_to_key` 排序；Java 用 `Long.compare` 的 lambda 对装箱的
   下标排序。
+
+易读基础实现已为 Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -111,4 +108,3 @@
 |---|---|---|---|---|---|---|---|
 | [1207_geometry_optimized.java](1207_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) | AC | 0.109 s | 636 KB | 11304352 |
 | [1207_geometry_optimized.py](1207_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.093 s | 1780 KB | 11304354 |
-| [1207_geometry_optimized.rs](1207_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.046 s | 396 KB | 11304353 |

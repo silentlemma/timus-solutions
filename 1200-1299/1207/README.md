@@ -62,7 +62,9 @@ point to the `k`-th, and every point after it on the other side. With
 `N − 1` other points, the one at index `(N − 2)/2` from zero has
 `(N − 2)/2` before and after it. `O(N log N)`.
 
-All versions store O(N) coordinates and point indices/keys. Simple Python/Rust also retain O(I) input bytes and O(N) token/value storage; the comparison wrappers or stable-sort workspaces remain O(N). C++/Go/Java bases read incrementally and need O(N) total algorithmic storage, including their sort workspace. The optimized Java primitive-index heapsort, Python keyed sort and Rust compact-point unstable sort all use O(N) total storage; keyed Python sorting still has O(N) keys and temporary references. Line-reading variants also retain a longest line of L bytes. The geometric sorts take O(N log N) operations on the bounded coordinates, with input parsing adding work in I bytes.
+All versions store O(N) coordinates and point indices/keys.
+
+Storage facts for the retained implementations, including input and output: Python/Rust (basic): `O(I+N)`; Java (separate retained alternative): `O(N)`; Python (separate retained alternative): `O(N+L)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Pitfalls:
 
@@ -95,19 +97,12 @@ order; points at the height of the pivot get a key below all others.
 The coordinates are read line by line into arrays of 32-bit integers:
 {optimized Python implementation}.
 
-The optimized Rust solution reads the input line by line instead of
-keeping the whole text and a vector of all its numbers, stores each
-point as two `i32` coordinates and its number in one struct, since the
-coordinates are at most `10⁶` in absolute value, shifts the points once
-so that the pivot is the origin, and sorts them with `sort_unstable_by`
-and cross products in `i64`: {optimized Rust implementation}.
-
 ## Language notes
-
-Apply the shared [rating criteria](../../RATING_CRITERIA.md) and saved source-bound audit. C++/Go, both Java and both Rust sources qualify; Python coverage uses the keyed optimized source. Simple Python misses the numerical target and remains an unstarred teaching version. Below 1024 KB compare time only; Go, Java base and both Python rows require both metrics. Go/Rust use their applicable small exact-compiler reference comparisons with the one-tick time allowance. No independent first-place or relative-improvement rule replaces this policy. Every file and paired Accepted measurement is preserved.
 
 - Python sorts with `functools.cmp_to_key`; Java sorts boxed indices with
   a lambda that uses `Long.compare`.
+
+The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -127,4 +122,3 @@ Apply the shared [rating criteria](../../RATING_CRITERIA.md) and saved source-bo
 |---|---|---|---|---|---|---|---|
 | [1207_geometry_optimized.java](1207_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) | AC | 0.109 s | 636 KB | 11304352 |
 | [1207_geometry_optimized.py](1207_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.093 s | 1780 KB | 11304354 |
-| [1207_geometry_optimized.rs](1207_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.046 s | 396 KB | 11304353 |
