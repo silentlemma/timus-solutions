@@ -56,7 +56,9 @@ first dimension: `s = D1 · (k1 + 1)`. Reading the multipliers with `s` in
 front, every bound is one less than the quotient of two neighbours:
 `k1 = s/D1 − 1` and `ki = D(i−1)/Di − 1`. `O(n)`.
 
-With bounded integer strides, arithmetic takes O(n) time. Basic C++/Go/Java store n+1 values, O(n) entries. Basic Python parses the whole input temporarily, then retains integer arrays and answer text; basic Rust retains its input String as well. Their peak space is O(I+n) for I input bytes. Optimized C++/Rust stream each ratio with O(1) arithmetic state and I/O buffers. Optimized Java accumulates O(n) output text. Optimized Python retains a bounded token block and O(n) answer text, O(n+B+T) space for block B and longest token T. Optimized Go retains both its sizes array and input bytes, O(I+n).
+With bounded integer strides, arithmetic takes O(n) time.
+
+Storage facts for the retained implementations, including input and output: C++/Go/Java (basic): `O(n)`; Python/Rust (basic): `O(I+n)`; C++/Rust (separate retained alternative): `O(1)`; Java (separate retained alternative): `O(n)`; Go (separate retained alternative): `O(n+B)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Pitfalls:
 
@@ -78,21 +80,19 @@ from `System.in` instead of creating a `Scanner`, and keeps only the
 previous multiplier instead of an array of all of them:
 {optimized Java implementation}.
 
-optimized Python implementation. Keep the same consecutive-ratio reconstruction: start with total size s and output previous/current-1 for each next multiplier. The final multiplier is processed in the same way; valid input supplies exact positive ratios. There are O(n) bounded-integer divisions. The 65536-byte chunk tokenizer carries only the unfinished token across reads, avoiding the complete decoded input and all input integers. It still builds the list of answer strings and joins it: O(n) output storage plus bounded parser storage under the token-size limits. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. The resource observations depend on the complete implementation and runtime; they do not isolate an exit-related memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
 optimized Rust implementation. Keep the same consecutive-ratio reconstruction: start with total size s and output previous/current-1 for each next multiplier. The final multiplier is processed in the same way; valid input supplies exact positive ratios. There are O(n) bounded-integer divisions. Read and emit each ratio immediately, retaining only previous and current. No input vector, per-answer strings or joined output are needed: O(1) auxiliary state. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
+The Go alternative reads tokens incrementally through a fixed 4096-byte buffer instead of retaining the whole input. It serializes answers with strconv into one byte buffer and writes it once, avoiding fmt and generic value interfaces. Only adjacent strides are retained; each bound is previous/current-1. Arithmetic state is O(1), the answer uses O(n) bytes and the input buffer is fixed; including input, time is O(I+n).
 
 ## Language notes
-
-The exact-source audit qualifies both C++ versions, optimized Go/Java, simple CPython and both Rust versions. Readable Go and Java remain teaching alternatives. Basic Go needs both time and memory comparisons and misses its memory reference; optimized Go is below the memory-waiver threshold and qualifies on time. The optional PyPy implementation is assessed by its current table marker; basic CPython already covers Python. Rust qualifies numerically through the same-language compiler fallback. Apply the shared [rating criteria](../../RATING_CRITERIA.md), using one qualifying implementation per language.
 
 The readable Rust proof comment states the full multiplier relation: a dimension multiplier times that dimension size equals the preceding multiplier, or the total size for the first dimension. The arithmetic and meaningful teaching version are preserved.
 
 The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -112,8 +112,5 @@ The source revisions discussed above have now received their own Accepted result
 |---|---|---|---|---|---|---|---|
 | [1228_math_optimized.cpp](1228_math_optimized.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.001 s | 128 KB | 11304270 |
 | [1228_math_optimized.java](1228_math_optimized.java) | Java 1.8 | math | O(n) | AC | 0.062 s | 352 KB | 11304271 |
-| [1228_math_optimized.py](1228_math_optimized.py) \* | PyPy 3.10 x64 | math | O(n) | AC | 0.109 s | 196 KB | 11338286 |
 | [1228_math_optimized.rs](1228_math_optimized.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.015 s | 52 KB | 11324870 |
-| [1228_math_optimized.go](1228_math_optimized.go) | Go 1.14 x64 | math | O(n) | AC | 0.031 s | 988 KB | 11330997 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+| [1228_math_optimized.go](1228_math_optimized.go) | Go 1.14 x64 | math | O(n) | AC | 0.001 s | 808 KB | 11339552 |

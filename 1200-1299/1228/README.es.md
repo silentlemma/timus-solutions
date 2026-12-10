@@ -57,7 +57,9 @@ bloque de la primera dimensión: `s = D1 · (k1 + 1)`. Leyendo los
 multiplicadores con `s` delante, cada límite es uno menos que el
 cociente de dos vecinos: `k1 = s/D1 − 1` y `ki = D(i−1)/Di − 1`. `O(n)`.
 
-Con enteros acotados, la aritmética tarda O(n). Las bases C++/Go/Java guardan n+1 valores, O(n) celdas. Python básico analiza temporalmente toda la entrada y después conserva arreglos enteros y texto de salida; Rust básico también mantiene su String de entrada. El pico es O(I+n) para I bytes. C++/Rust optimizados procesan cada cociente con O(1) estado aritmético y búferes. Java optimizado acumula O(n) salida. Python optimizado conserva un bloque de tokens acotado y O(n) respuesta: O(n+B+T) para bloque B y token máximo T. Go optimizado conserva el arreglo y los bytes de entrada, O(I+n).
+Con enteros acotados, la aritmética tarda O(n).
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java (básicas): `O(n)`; Python/Rust (básicas): `O(I+n)`; C++/Rust (alternativa separada conservada): `O(1)`; Java (alternativa separada conservada): `O(n)`; Go (alternativa separada conservada): `O(n+B)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Detalles a tener en cuenta:
 
@@ -82,19 +84,17 @@ directamente desde `System.in` en lugar de crear un `Scanner`, y guarda
 solo el multiplicador anterior en lugar de un arreglo con todos:
 {versión optimizada en Java}.
 
-versión optimizada en Python. Conserva la reconstrucción por cocientes consecutivos: empieza con el tamaño total s y emite previous/current-1 por cada multiplicador. El último se procesa igual; la entrada válida proporciona cocientes enteros positivos. Hace O(n) divisiones de enteros acotados. El lector por bloques de 65536 bytes arrastra solo el token incompleto, sin entrada decodificada completa ni todos los enteros. Aún construye y une la lista de respuestas: O(n) espacio de salida más almacenamiento del analizador acotado por el tamaño de tokens. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Los recursos observados dependen de la implementación completa y del entorno; no aíslan una ganancia de memoria debida a la salida. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
 versión optimizada en Rust. Conserva la reconstrucción por cocientes consecutivos: empieza con el tamaño total s y emite previous/current-1 por cada multiplicador. El último se procesa igual; la entrada válida proporciona cocientes enteros positivos. Hace O(n) divisiones de enteros acotados. Lee y emite cada cociente inmediatamente, conservando solo el anterior y actual. Sin vector de entrada, cadenas por respuesta ni salida unida: estado auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
+La alternativa Go lee tokens incrementalmente con un búfer fijo de 4096 bytes, sin conservar toda la entrada. Serializa la respuesta con strconv en un único búfer de bytes y lo escribe una vez, sin fmt ni interfaces genéricas de valores. Solo se conservan multiplicadores adyacentes; cada cota es previous/current-1. Estado aritmético O(1), respuesta O(n) bytes y búfer de entrada fijo; tiempo O(I+n) incluyendo lectura.
 
 ## Notas por lenguaje
 
-La auditoría del código exacto admite ambas C++, Go/Java optimizados, CPython básico y ambas Rust. Go/Java legibles quedan como alternativas docentes. Go básico compara tiempo y memoria y falla su referencia de memoria; Go optimizado queda bajo la exención y cumple en tiempo. El estado de la alternativa PyPy corresponde a su marca actual en la tabla; CPython básico ya cubre Python. Rust cumple numéricamente mediante el recurso a otros compiladores del mismo lenguaje. Rigen los [criterios compartidos](../../RATING_CRITERIA.md), con una implementación admisible por lenguaje.
-
 El comentario de Rust legible da la relación completa: el multiplicador por el tamaño de su dimensión da el multiplicador anterior, o el tamaño total para la primera dimensión. Se conservan aritmética y base didáctica.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -114,8 +114,5 @@ El comentario de Rust legible da la relación completa: el multiplicador por el 
 |---|---|---|---|---|---|---|---|
 | [1228_math_optimized.cpp](1228_math_optimized.cpp) | G++ 13.2 x64 | math | O(n) | AC | 0.001 s | 128 KB | 11304270 |
 | [1228_math_optimized.java](1228_math_optimized.java) | Java 1.8 | math | O(n) | AC | 0.062 s | 352 KB | 11304271 |
-| [1228_math_optimized.py](1228_math_optimized.py) \* | PyPy 3.10 x64 | math | O(n) | AC | 0.109 s | 196 KB | 11338286 |
 | [1228_math_optimized.rs](1228_math_optimized.rs) | Rust 1.75 x64 | math | O(n) | AC | 0.015 s | 52 KB | 11324870 |
-| [1228_math_optimized.go](1228_math_optimized.go) | Go 1.14 x64 | math | O(n) | AC | 0.031 s | 988 KB | 11330997 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+| [1228_math_optimized.go](1228_math_optimized.go) | Go 1.14 x64 | math | O(n) | AC | 0.001 s | 808 KB | 11339552 |

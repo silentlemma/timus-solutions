@@ -1,120 +1,63 @@
 package main
 
 import (
-	"io"
-	"io/ioutil"
+	"os"
 	"strconv"
 )
 
-import (
-	"bufio"
+const inputBufferSize = 4096
+const decimalBase = 10
 
-	"os"
-)
+var inputBuffer [inputBufferSize]byte
+var inputPosition, inputLength int
+
+func readByte() byte {
+	if inputPosition == inputLength {
+		inputLength, _ = os.Stdin.Read(inputBuffer[:])
+		inputPosition = 0
+		if inputLength == 0 {
+			return 0
+		}
+	}
+	value := inputBuffer[inputPosition]
+	inputPosition++
+	return value
+}
+
+// Refill a bounded byte block; a numeric token may cross its boundary.
+func number() int64 {
+	c := readByte()
+	for c != 0 && c <= ' ' {
+		c = readByte()
+	}
+	sign := int64(1)
+	if c == '-' {
+		sign = -1
+		c = readByte()
+	} else if c == '+' {
+		c = readByte()
+	}
+	value := int64(0)
+	for c >= '0' && c <= '9' {
+		value = value*decimalBase + int64(c-'0')
+		c = readByte()
+	}
+	return value * sign
+}
 
 func main() {
-	in := bufio.NewReader(os.Stdin)
-	var n int
-	var s int64
-	fastScan(in, &n, &s)
-	// each factor is the next one times the size of the next dimension, and
-	// the first one times the size of the first dimension is the whole array
-	sizes := make([]int64, n+1)
-	sizes[0] = s
-	for i := 1; i <= n; i++ {
-		fastScan(in, &sizes[i])
-	}
+	n, previous := int(number()), number()
+	output := make([]byte, 0, 128)
+	// Each factor times its dimension size is the previous stride (the total first).
+	// Only the adjacent pair is needed; no complete stride array is retained.
 	for i := 0; i < n; i++ {
+		current := number()
 		if i > 0 {
-			fastPrint(os.Stdout, false, false, " ")
+			output = append(output, ' ')
 		}
-		fastPrint(os.Stdout, false, false, sizes[i]/sizes[i+1]-1)
+		output = strconv.AppendInt(output, previous/current-1, decimalBase)
+		previous = current
 	}
-	fastPrint(os.Stdout, true, true)
-}
-
-const numericBitSize = 64
-
-var fastInputData []byte
-var fastInputPosition int
-var fastInputLoaded bool
-
-// Read the single input stream once and convert tokens without fmt reflection.
-func fastScan(reader io.Reader, targets ...interface{}) (int, error) {
-	if !fastInputLoaded {
-		var err error
-		fastInputData, err = ioutil.ReadAll(reader)
-		if err != nil {
-			return 0, err
-		}
-		fastInputLoaded = true
-	}
-	for index, target := range targets {
-		for fastInputPosition < len(fastInputData) && fastInputData[fastInputPosition] <= ' ' {
-			fastInputPosition++
-		}
-		start := fastInputPosition
-		for fastInputPosition < len(fastInputData) && fastInputData[fastInputPosition] > ' ' {
-			fastInputPosition++
-		}
-		if start == fastInputPosition {
-			return index, io.EOF
-		}
-		word := string(fastInputData[start:fastInputPosition])
-		var err error
-		switch value := target.(type) {
-		case *string:
-			*value = word
-		case *int:
-			*value, err = strconv.Atoi(word)
-		case *int64:
-			*value, err = strconv.ParseInt(word, 10, numericBitSize)
-		case *uint64:
-			*value, err = strconv.ParseUint(word, 10, numericBitSize)
-		case *float64:
-			*value, err = strconv.ParseFloat(word, numericBitSize)
-		default:
-			panic("unsupported input type")
-		}
-		if err != nil {
-			return index, err
-		}
-	}
-	return len(targets), nil
-}
-
-var fastOutputBuffer = make([]byte, 0, 64)
-
-// Reuse one output buffer; io.Writer cannot retain it after Write returns.
-func fastPrint(writer io.Writer, spaced, newline bool, values ...interface{}) (int, error) {
-	buffer := fastOutputBuffer[:0]
-	previousString := false
-	for index, value := range values {
-		_, isString := value.(string)
-		if index > 0 && (spaced || (!previousString && !isString)) {
-			buffer = append(buffer, ' ')
-		}
-		switch value := value.(type) {
-		case string:
-			buffer = append(buffer, value...)
-		case int:
-			buffer = strconv.AppendInt(buffer, int64(value), 10)
-		case int64:
-			buffer = strconv.AppendInt(buffer, value, 10)
-		case uint64:
-			buffer = strconv.AppendUint(buffer, value, 10)
-		case float64:
-			buffer = strconv.AppendFloat(buffer, value, 'g', -1, numericBitSize)
-		case bool:
-			buffer = strconv.AppendBool(buffer, value)
-		default:
-			panic("unsupported output type")
-		}
-		previousString = isString
-	}
-	if newline {
-		buffer = append(buffer, '\n')
-	}
-	fastOutputBuffer = buffer
-	return writer.Write(buffer)
+	output = append(output, '\n')
+	_, _ = os.Stdout.Write(output)
 }
