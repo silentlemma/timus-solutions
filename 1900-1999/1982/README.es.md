@@ -111,13 +111,6 @@ filas de `long long`. Como `n≤100` y cada coste no pasa de `10⁵`, las
 claves y la respuesta, como mucho 9 900 000, también caben en `int`, y
 `10⁵ + 1` sirve de infinito: {versión optimizada en C++}.
 
-La solución optimizada en Rust analiza los números desde un `BufReader`
-de 4 KB que se rellena solo, en lugar de leer toda la entrada en una
-cadena, y guarda los costes en un único vector plano de `u32` en lugar
-de un vector de filas de `u64`. Como `n≤100` y cada coste no pasa de
-`10⁵`, las claves y la respuesta, como mucho 9 900 000, también caben en
-`u32`, y `10⁵ + 1` sirve de infinito: {versión optimizada en Rust}.
-
 ### Mejora medida
 
 Las mediciones Accepted emparejadas siguientes describen compromisos de tiempo y memoria, no otra regla de admisión. Se conservan los códigos sencillos. Una reducción negativa indica mayor coste medido. La admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md); reducir un 30% no sustituye dichos criterios.
@@ -125,18 +118,13 @@ Las mediciones Accepted emparejadas siguientes describen compromisos de tiempo y
 - versión optimizada en C++: reducción de tiempo +0.00%; reducción de
   memoria +76.61%; base: versión básica en C++.
 
-
-
-- versión optimizada en Rust: reducción de tiempo -106.67%; reducción de
-  memoria +46.36%; base: versión básica en Rust.
-
 ## Notas por lenguaje
 
 El Go sencillo conservado cumple la comparación en caché del Go 1.14 exacto: cinco envíos ajenos seleccionan el tercero (0.031 s, 1500 KB). Los límites son 0.046 s y 1725 KB. Nuestros 0.031 s / 1260 KB cumplen ambos; se compara memoria porque el consumo propio es al menos 1024 KB. No hace falta duplicar el archivo como Go optimizado.
 
 - versión básica en Go.
 
-Los ocho códigos usan Prim denso con costes enteros y conservan la matriz. Entre las cinco versiones sencillas, C++, Go y Java usan claves y totales con signo de 64 bits, Rust usa u64 y Python enteros exactos. Los tipos estrechos de C++/Rust optimizados y las filas array de Python optimizado se explican arriba.
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
 ## Soluciones
 
@@ -156,4 +144,3 @@ Los ocho códigos usan Prim denso con costes enteros y conservan la matriz. Entr
 |---|---|---|---|---|---|---|---|
 | [1982_greedy_optimized.cpp](1982_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n^2) | AC | 0.015 s | 116 KB | 11304427 |
 | [1982_greedy_optimized.py](1982_greedy_optimized.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.078 s | 536 KB | 11326676 |
-| [1982_greedy_optimized.rs](1982_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(n^2) | AC | 0.031 s | 236 KB | 11304428 |

@@ -112,13 +112,6 @@ rows. Since `n≤100` and every cost is at most `10⁵`, the keys and the
 answer, at most 9,900,000, fit in `int` too, and `10⁵ + 1` serves as
 infinity: {optimized C++ implementation}.
 
-The optimized Rust solution parses the numbers from a 4 KB `BufReader`
-that refills itself, instead of reading the whole input into a string,
-and keeps the costs in one flat vector of `u32` instead of a vector of
-`u64` rows. Since `n≤100` and every cost is at most `10⁵`, the keys and
-the answer, at most 9,900,000, fit in `u32` too, and `10⁵ + 1` serves
-as infinity: {optimized Rust implementation}.
-
 ### Measured gains
 
 The following paired Accepted measurements describe time/memory tradeoffs, not a separate admission rule. Retained simple sources remain available. Negative reduction means an increased measured cost. Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md); a 30% reduction is not an alternative to those criteria.
@@ -126,18 +119,13 @@ The following paired Accepted measurements describe time/memory tradeoffs, not a
 - optimized C++ implementation: time reduction +0.00%; memory reduction
   +76.61%; base: basic C++ implementation.
 
-
-
-- optimized Rust implementation: time reduction -106.67%; memory reduction
-  +46.36%; base: basic Rust implementation.
-
 ## Language notes
 
 The retained Go base qualifies in the cached exact Go 1.14 comparison: five foreign submissions select the third (0.031 s, 1500 KB). The limits are 0.046 s and 1725 KB. Our 0.031 s / 1260 KB passes both; memory is compared because our use is at least 1024 KB. No duplicate optimized Go file is needed.
 
 - basic Go implementation.
 
-All eight sources use dense Prim with integer costs and retain the matrix. In the five simple implementations, C++, Go and Java use signed 64-bit keys/totals, Rust uses u64, and Python uses exact integers. The optimized C++/Rust narrow types and optimized Python array rows are described above.
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
 ## Solutions
 
@@ -157,4 +145,3 @@ All eight sources use dense Prim with integer costs and retain the matrix. In th
 |---|---|---|---|---|---|---|---|
 | [1982_greedy_optimized.cpp](1982_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n^2) | AC | 0.015 s | 116 KB | 11304427 |
 | [1982_greedy_optimized.py](1982_greedy_optimized.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.078 s | 536 KB | 11326676 |
-| [1982_greedy_optimized.rs](1982_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(n^2) | AC | 0.031 s | 236 KB | 11304428 |
