@@ -75,19 +75,15 @@ Pitfalls:
 
 optimized Java implementation. Store holes in a 16-bit mask. Each clockwise orientation scans the sixteen cells in reading order and builds the rotated mask in the same pass, using (r,c)->(c,3-r). Input skips whitespace without constructing text rows; output is a seventeen-byte array including newline, flushed before returning. No lookup table or general text formatter is used. Work and storage are O(1) for the fixed 4x4 problem; the teaching traversal remains separate.
 
-All current qualifying language roles use exact-source Accepted evidence and the [shared criteria](../../RATING_CRITERIA.md). Both C++ files qualify; Go passes both metrics against its sparse exact-version reference; optimized Java supplies Java coverage alongside its readable base. Basic CPython covers Python and the distinct PyPy coordinate alternative remains starred. Rust explicitly falls back to older versions of the same family, where both files pass ordinary time ranking; this is not an exact-version sparse-reference comparison. Metrics and receipts remain in the tables.
-
-The Python alternative rotates only hole coordinates by(r,c)->(c,3-r), sorting before each read to preserve row-major order, rather than constructing new grille strings. It gathers password bytes in one bytearray. Work and storage are constant for4x4. It flushes output before os._exit(0); process finalization changes do not guarantee portable time or memory gains. The readable traversal remains.
+Every family has exact-source qualifying coverage under the shared criteria. Both C++ files qualify; Go uses its sparse exact-version comparison, Java uses its separate mask implementation alongside the readable base, and Python uses the readable CPython source. Rust coverage comes from the readable source and its recorded same-family historical-compiler fallback. This is numerical comparison, not a peerless approval. Current measurements and receipts remain in the tables.
 
 The C++ alternative reads the two4x4 squares character by character into fixed arrays and emits visible letters with putchar as it traverses each orientation. The current Java mask implementation is described separately above.
-
-optimized Rust implementation. Represent the grille and sheet with fixed 4×4 arrays. Read bytes directly, emit the visible cells in row order for each orientation, and rotate the mask using another fixed array. Four orientations of a fixed-size board take O(1) time and auxiliary space, without nested Vec allocations or a collected answer. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
 
 ## Language notes
 
 Use [RATING_CRITERIA.md](../../RATING_CRITERIA.md) for every family: top 10 or top 15% of required metrics, overridden by the reference rule for 1–10 exact-version rival submissions. Exclude all our submissions before counting rivals; multiple submissions by another author count separately, so these are submission cohorts, not counts of distinct people. Exclude rival times below 0.015 s rather than flooring them; our time is floored there. Memory below 1024 KB means time only. N rivals gives the displayed denominator N+1, including our candidate, with tied ranks shared. No 30% improvement rule or separate first-place target applies.
 
-The PyPy alternative and CPython base are separate runtime observations, not a controlled same-interpreter comparison. Rust fallback includes two Rust1.25 submissions and one Rust1.58 submission; it is a numerical cohort rather than peerless qualitative approval. A qualifying basic file does not need an identical optimized copy.
+The readable basic implementations already provide source-verified qualifying coverage for Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -107,7 +103,3 @@ The PyPy alternative and CPython base are separate runtime observations, not a c
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1712_implementation_optimized.cpp](1712_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 84 KB | 11303634 |
 | [1712_implementation_optimized.java](1712_implementation_optimized.java) | Java 1.8 | implementation | O(1), fixed 4x4 grille | AC | 0.093 s | 332 KB | 11334244 |
-| [1712_implementation_optimized.rs](1712_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.046 s | 52 KB | 11324863 |
-| [1712_implementation_optimized.py](1712_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(1), fixed 4×4 grid | AC | 0.14 s | 256 KB | 11325478 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

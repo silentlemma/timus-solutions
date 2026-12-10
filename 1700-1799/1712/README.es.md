@@ -77,19 +77,15 @@ Trampas:
 
 versión optimizada en Java. Guarda agujeros en una máscara de 16 bits. Cada orientación recorre las dieciséis celdas en orden de lectura y construye la máscara rotada en el mismo paso, usando (r,c)->(c,3-r). La entrada omite blancos sin crear filas de texto; la salida es un arreglo de diecisiete bytes con salto, vaciado antes de terminar. Sin tabla de respuestas ni formato general. Tiempo/espacio O(1) para 4x4; recorrido didáctico separado.
 
-La cobertura actual usa Accepted exactos y los [criterios comunes](../../RATING_CRITERIA.md). Cumplen ambos C++; Go pasa ambas métricas frente a referencia exacta pequeña; Java optimizado cubre rapidez junto a su base legible. CPython básico cubre Python y la alternativa PyPy por coordenadas sigue marcada. Rust recurre explícitamente a versiones antiguas de su familia y ambos fuentes pasan rango temporal ordinario, sin aplicar referencia exacta pequeña. Métricas y registros quedan en tablas.
-
-Python alternativo gira solo coordenadas(r,c)->(c,3-r), ordenándolas antes de leer para mantener orden por filas, sin construir nuevas cadenas de rejilla. Reúne bytes en bytearray. Para4x4 el trabajo y espacio son constantes. Vacía salida antes de os._exit(0); la finalización no garantiza mejoras portables. Se conserva recorrido legible.
+Cada familia tiene cobertura que cumple los criterios con fuentes verificadas. Ambos C++ cumplen; Go usa su comparación de versión exacta con muestra pequeña, Java conserva su implementación de máscara junto a la base legible, Python usa la base CPython. Rust se cubre con la fuente básica y la ampliación registrada a compiladores históricos del mismo lenguaje. Es comparación numérica, no aprobación sin rivales. Las tablas conservan métricas y recibos actuales.
 
 La alternativa C++ lee ambos cuadros4x4 por caracteres en arreglos fijos y emite letras visibles con putchar al recorrer orientaciones. La versión Java actual por máscara se explica aparte arriba.
-
-versión optimizada en Rust. Representa la rejilla y la hoja con arreglos fijos de 4×4. Lee bytes directamente, emite las celdas visibles por filas en cada orientación y gira la máscara con otro arreglo fijo. Las cuatro orientaciones del tablero fijo cuestan O(1) tiempo y espacio auxiliar, sin Vec anidados ni una respuesta acumulada. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
 
 ## Notas por lenguaje
 
 Todas las familias siguen [RATING_CRITERIA.md](../../RATING_CRITERIA.md): top 10 o top 15% de métricas necesarias, sustituido por referencia con 1–10 envíos rivales de versión exacta. Se excluyen todos nuestros envíos antes de contar; varios envíos de otro autor cuentan separados, no se cuentan personas únicas. Se excluyen rivales bajo 0.015 s; nuestro tiempo tiene ese mínimo. Bajo 1024 KB solo tiempo. N envíos rivales dan denominador N+1 con candidato, empates comparten puesto. Sin regla del 30% ni primer puesto separado.
 
-PyPy alternativo y CPython básico son observaciones de runtimes distintos, no comparación controlada del mismo intérprete. El respaldo Rust incluye dos envíos1.25 y uno1.58: grupo numérico, no aprobación cualitativa sin rivales. Una base conforme no necesita copia optimizada idéntica.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python, Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -109,7 +105,3 @@ PyPy alternativo y CPython básico son observaciones de runtimes distintos, no c
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1712_implementation_optimized.cpp](1712_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 84 KB | 11303634 |
 | [1712_implementation_optimized.java](1712_implementation_optimized.java) | Java 1.8 | implementation | O(1), fixed 4x4 grille | AC | 0.093 s | 332 KB | 11334244 |
-| [1712_implementation_optimized.rs](1712_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.046 s | 52 KB | 11324863 |
-| [1712_implementation_optimized.py](1712_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(1), fixed 4×4 grid | AC | 0.14 s | 256 KB | 11325478 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

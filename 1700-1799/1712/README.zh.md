@@ -66,19 +66,15 @@ AbCdEfGhIjKlMnOp
 
 `Java 优化版`以16位掩码保存孔。每次顺时针方向按阅读顺序扫描16格，同时按(r,c)->(c,3-r)建立旋转掩码。输入跳过空白而不构造格子字符串，输出为含换行的17字节数组并在结束前刷新。不使用答案表或通用文本格式化。固定4x4问题时间空间O(1)，教学遍历独立保留。
 
-当前达标覆盖以精确源码 Accepted 和[公共标准](../../RATING_CRITERIA.md)为据。两个 C++ 均过；Go 通过精确版本小群体两项比较；优化 Java 覆盖速度并保留易读基础。基础 CPython 覆盖 Python，独立 PyPy 坐标替代版仍带星号。Rust 明确回退同族旧版本，两个文件按普通时间排名过，不套精确版本稀疏参考。测量与提交仅列于表。
-
-Python 替代版只按(r,c)->(c,3-r)旋转洞坐标，每次读取前排序以保持行优先，不创建新格栅字符串。以一个 bytearray 收集密码字节，4x4时间空间均常数。os._exit(0)前刷新输出；进程收尾改变不保证可移植收益。保留易读遍历。
+每个语言族均有按统一标准达标且源码已核实的实现。两个C++文件均达标；Go使用精确版本小样本比较，Java保留单独的位掩码实现及易读基础版，Python使用易读CPython版。Rust由基础源码及已记录的同语言历史编译器回退覆盖。这是数值比较，并非无对手人工批准。当前测量和提交记录在表中。
 
 C++ 替代版逐字符将两个4x4方格读入固定数组，遍历各方向时以 putchar 输出可见字母；当前 Java 掩码实现在上文另述。
-
-Rust 优化版. 以固定 4×4 数组表示格栅和纸面。直接读入字节，按行输出每种朝向下可见的格子，再用另一个固定数组旋转掩码。固定棋盘的四种朝向耗时和额外空间均为 O(1)，无需嵌套 Vec 分配或累积答案。 Rust 通过 C 运行库输入输出，避免完整的解码输入输出 String 和 Rust 格式化。简单且已通过评测的源代码保持不变。
 
 ## 各语言说明
 
 所有语言按[RATING_CRITERIA.md](../../RATING_CRITERIA.md)：所需指标前10或前15%，精确版本1–10对手则改参考规则。先排除本方所有提交；另一作者的多次提交分别计数，样本是提交而非独立人数。排除低于0.015 s的对手，本方时间以此为下限；内存低于1024KB仅比时间。N个对手显示分母N+1含本方，并列共享名次；无额外第一名或降低30%要求。
 
-PyPy 替代版与基础 CPython 属不同运行时观察，不是同解释器受控比较。Rust 回退含两个 Rust1.25提交和一个 Rust1.58提交，是数值群体而非无对手定性批准。达标基础文件无需相同优化副本。
+易读基础实现已为 Python, Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -98,7 +94,3 @@ PyPy 替代版与基础 CPython 属不同运行时观察，不是同解释器受
 |----|----|----|-----|------|----|----|------|
 | [1712_implementation_optimized.cpp](1712_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(1) | AC | 0.015 s | 84 KB | 11303634 |
 | [1712_implementation_optimized.java](1712_implementation_optimized.java) | Java 1.8 | implementation | O(1), fixed 4x4 grille | AC | 0.093 s | 332 KB | 11334244 |
-| [1712_implementation_optimized.rs](1712_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.046 s | 52 KB | 11324863 |
-| [1712_implementation_optimized.py](1712_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(1), fixed 4×4 grid | AC | 0.14 s | 256 KB | 11325478 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
