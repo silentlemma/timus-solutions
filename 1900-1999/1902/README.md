@@ -80,15 +80,15 @@ instead of `std::cin` and `std::cout`, so the program does without
 `iostream` and the memory it sets up; the output is the same:
 optimized C++ implementation.
 
-optimized Rust implementation. Process each encounter independently. Store twice its time as the exact integer start+duration+opponent_start, then print the quotient and either .0 or .5. No floating-point rounding, encounter list or output builder is needed: O(N) time and O(1) auxiliary space. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
-
 ## Language notes
 
-For L input bytes, all sources use O(L+n) time and O(1) arithmetic state per meeting. C++/Go stream numbers through buffered input and print each result; total working space is O(1) for canonical bounded-width tokens. Go reads each numeric token as text and uses strconv.Atoi explicitly in decimal: fmt.Fscan into an integer treats an initial zero as an octal prefix. This small input correction preserves the simple meeting formula. Python/Rust retain complete input tokens/String, so their conservative total space is O(L+n); Java streams input but stores O(n) output text. Compact Rust uses C getchar/putchar with fixed scalar/digit state, and no whole-input/output list. Its exact .0/.5 suffix is as valid as six decimal places. The integer numerator lies between 721 and 2599, so all ports avoid overflow and rounding. Reading exactly n entries matters; t is a duration, not an absolute time. For Go, B is the longest numeric token in bytes: the temporary string/scanner buffer uses O(B) total space if padding is not bounded; B is constant for canonical numbers. The Go table states that general bound.
+Each meeting uses O(1) arithmetic state; total time is O(I+n) for I input bytes. C++/Go stream numbers and answers; canonical bounded tokens give O(1) space. Go explicitly converts token text in decimal with strconv.Atoi, avoiding fmt.Fscan integer interpretation of a leading zero as octal. Python/Rust retain full input tokens/String, conservatively O(I+n) space; Java streams input but stores O(n) output text. The exact numerator is between 721 and 2599, so no overflow or floating-point rounding is needed. Read exactly n entries: t is a duration, not an absolute time. General Go space is O(B) for longest numeric token B, as stated in its table.
 
 Under the [shared criteria](../../RATING_CRITERIA.md), compare top ten or top 15% in the selected language cohort, except 1–10 exact-compiler rivals use the selected-reference test. Foreign times below 0.015 s are excluded first. Own memory strictly below 1024 KB means time only; otherwise both metrics apply. There is no 30% improvement or separate first-place waiver.
 
 All current solution-table rows have verified exact-source Accepted receipts.
+
+The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -107,4 +107,3 @@ All current solution-table rows have verified exact-source Accepted receipts.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1902_math_optimized.cpp](1902_math_optimized.cpp) | G++ 13.2 x64 | math | O(L+n) time; O(1) space | AC | 0.015 s | 124 KB | 11304349 |
-| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.031 s | 48 KB | 11338285 |

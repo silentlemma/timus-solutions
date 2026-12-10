@@ -77,15 +77,15 @@ lugar de `std::cin` y `std::cout`, así que el programa prescinde de
 `iostream` y de la memoria que este reserva; la salida es la misma:
 versión optimizada en C++.
 
-versión optimizada en Rust. Procesa cada encuentro por separado. Guarda el doble de su tiempo como el entero exacto start+duration+opponent_start e imprime el cociente y .0 o .5. No necesita redondeo de coma flotante, lista de encuentros ni toda la salida: O(N) tiempo y O(1) espacio auxiliar. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
 ## Notas por lenguaje
 
-Con L bytes de entrada, todas tardan O(L+n) y usan O(1) estado aritmético por encuentro. C++/Go leen y escriben por flujo: espacio de trabajo O(1) para tokens normales de longitud acotada. Go lee cada token como texto y usa strconv.Atoi decimal explícito: fmt.Fscan sobre un entero interpreta cero inicial como prefijo octal. Esta corrección pequeña conserva la fórmula sencilla. Python/Rust retienen entrada completa tokens/String: espacio total conservador O(L+n); Java lee por flujo pero acumula O(n) texto de salida. Rust compacto usa C getchar/putchar y estado fijo de dígitos, sin lista completa de entrada/salida. Los sufijos exactos .0/.5 son tan válidos como seis decimales. Numerador entre 721 y 2599: sin desbordamiento ni redondeo. Leer exactamente n entradas; t es duración. En Go, B es la longitud máxima de token numérico en bytes: cadena temporal/búfer del lector ocupan O(B) si no se acota el relleno; para números canónicos B es constante. La fila Go da esa cota general.
+Cada encuentro usa O(1) estado aritmético; el tiempo total es O(I+n) para I bytes de entrada. C++/Go leen y emiten en flujo, con O(1) espacio para tokens canónicos acotados. Go convierte texto explícitamente en decimal con strconv.Atoi para evitar la interpretación octal de ceros iniciales por fmt.Fscan. Python/Rust conservan la entrada/tokens completos, O(I+n) conservador; Java lee en flujo pero guarda O(n) texto de salida. El numerador exacto está entre 721 y 2599, sin desbordamiento ni redondeo flotante. Se leen exactamente n registros: t es duración. El espacio Go general es O(B) para el token más largo B, como indica su tabla.
 
 Los [criterios comunes](../../RATING_CRITERIA.md) usan top diez/top 15% del grupo elegido; con 1–10 rivales de compilador exacto se usa referencia seleccionada. Primero se excluyen tiempos ajenos menores de 0.015 s. Memoria propia estrictamente menor de 1024 KB implica solo tiempo; si no, ambas métricas. Sin exención por mejora del 30% ni primer puesto separado.
 
 Todas las filas actuales tienen Accepted verificados del código exacto.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -104,4 +104,3 @@ Todas las filas actuales tienen Accepted verificados del código exacto.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1902_math_optimized.cpp](1902_math_optimized.cpp) | G++ 13.2 x64 | math | O(L+n) time; O(1) space | AC | 0.015 s | 124 KB | 11304349 |
-| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.031 s | 48 KB | 11338285 |

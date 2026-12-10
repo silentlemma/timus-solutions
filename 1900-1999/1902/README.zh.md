@@ -73,15 +73,15 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 `std::cout`，因此程序不需要 `iostream` 及其分配的内存；输出不变：
 C++ 优化版。
 
-Rust 优化版. 逐次独立处理相遇。把时间的两倍保存为精确整数 start+duration+opponent_start，再输出商以及 .0 或 .5。无需浮点舍入、相遇列表或完整输出构造器，时间 O(N)，额外空间 O(1)。 Rust 通过 C 运行库输入输出，避免完整的解码输入输出 String 和 Rust 格式化。简单且已通过评测的源代码保持不变。
-
 ## 各语言说明
 
-L 为输入字节数，各版时间 O(L+n)，每次相遇的算术状态 O(1)。C++/Go 流式读取并逐个打印，对通常的有界长度数字，总工作空间 O(1)。Go 先读字符串，再由 strconv.Atoi 明确按十进制解析；fmt.Fscan 直接读整数会把开头零视为八进制前缀。此小改动保留简单公式。Python/Rust 留存完整输入记号/String，保守总空间 O(L+n)；Java 流式输入但积累 O(n) 输出文本。紧凑 Rust 用 C getchar/putchar 和固定数字状态，无完整输入/输出列表。精确 .0/.5 与六位小数同样有效。分子范围 721..2599，无溢出或舍入。只读 n 个进入时刻；t 是时长。 对 Go，B 为最长数字记号字节数；若补零长度不受限，临时字符串及扫描缓冲占 O(B)，通常数字写法的 B 为常数。Go 表行给出一般界。
+每次相遇仅需O(1)算术状态；计I字节输入时总时间O(I+n)。C++/Go流式读取及输出，规范有界词元时空间O(1)。Go通过strconv.Atoi显式十进制转换，避免fmt.Fscan整数把前导零解释为八进制。Python/Rust保存完整输入/词元，保守空间O(I+n)；Java流式读取但保存O(n)输出文本。精确分子在721至2599之间，无需担心溢出或浮点舍入。仅读n条，t是时长而非绝对时刻。按表所示，一般Go空间为最长数字词元B对应的O(B)。
 
 [统一标准](../../RATING_CRITERIA.md) 为语言组前十/前 15%，精确编译器 1–10 对手则用所选参考比较。先排除其他作者低于 0.015 秒的结果。本方严格不足 1024 KB 只比时间，否则两项。无 30% 改进豁免或独立第一名目标。
 
 当前解答表各行均有验证的精确源码 Accepted。
+
+易读基础实现已为 Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -100,4 +100,3 @@ L 为输入字节数，各版时间 O(L+n)，每次相遇的算术状态 O(1)。
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1902_math_optimized.cpp](1902_math_optimized.cpp) | G++ 13.2 x64 | math | O(L+n) time; O(1) space | AC | 0.015 s | 124 KB | 11304349 |
-| [1902_math_optimized.rs](1902_math_optimized.rs) | Rust 1.75 x64 | math | O(L+n) time; O(1) space | AC | 0.031 s | 48 KB | 11338285 |
