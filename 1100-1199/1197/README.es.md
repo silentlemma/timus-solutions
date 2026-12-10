@@ -76,7 +76,7 @@ La solución optimizada en C++ lee con `getchar` en lugar de `iostream` y cuenta
 
 Las bases enumeran las ocho jugadas de caballo. Go optimizado lee cada coordenada en dos bytes y escribe los recuentos con un búfer de bytes.
 
-La variante Python por tabla usa recuentos generados a partir de jugadas legales por `1197_math_table.py`. Lee bytes y vacía las respuestas antes de os._exit(0); el generador documenta el origen de la tabla, sin respuestas incrustadas sin explicación.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -97,6 +97,3 @@ La variante Python por tabla usa recuentos generados a partir de jugadas legales
 | [1197_implementation_optimized.cpp](1197_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.001 s | 84 KB | 11303578 |
 | [1197_implementation_optimized.java](1197_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(N) answer space | AC | 0.078 s | 192 KB | 11327340 |
 | [1197_implementation_optimized.go](1197_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N) | AC | 0.001 s | 908 KB | 11301829 |
-| [1197_math.py](1197_math.py) \* | PyPy 3.10 x64 | math | O(N) | AC | 0.093 s | 200 KB | 11324662 |
-
-\* PyPy por tabla no cumple el objetivo temporal; CPython sencillo sí lo cumple.

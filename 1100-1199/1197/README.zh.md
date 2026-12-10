@@ -70,7 +70,7 @@ e5
 
 基础解法枚举八种马步。Go 优化版把坐标读入两字节数组，以字节缓冲输出计数。
 
-Python 查表版使用 `1197_math_table.py` 从合法马步生成的计数。它读取原始字节，在 os._exit(0) 前刷新答案；生成器说明表的来源，而非嵌入来历不明的答案。
+易读基础实现已为 Python 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -91,6 +91,3 @@ Python 查表版使用 `1197_math_table.py` 从合法马步生成的计数。它
 | [1197_implementation_optimized.cpp](1197_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.001 s | 84 KB | 11303578 |
 | [1197_implementation_optimized.java](1197_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(N) answer space | AC | 0.078 s | 192 KB | 11327340 |
 | [1197_implementation_optimized.go](1197_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N) | AC | 0.001 s | 908 KB | 11301829 |
-| [1197_math.py](1197_math.py) \* | PyPy 3.10 x64 | math | O(N) | AC | 0.093 s | 200 KB | 11324662 |
-
-\* 查表 PyPy 未达到时间要求，基础 CPython 达标。

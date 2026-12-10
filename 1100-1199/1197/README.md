@@ -74,7 +74,7 @@ The optimized C++ solution reads with `getchar` instead of `iostream` and counts
 
 The simple solutions enumerate the eight knight moves. Optimized Go reads each coordinate into a two-byte array and writes the counts as buffered bytes.
 
-The Python lookup version uses counts generated from legal knight jumps by `1197_math_table.py`. It reads raw bytes and flushes answers before os._exit(0); the generator documents the table rather than embedding unexplained answers.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -95,6 +95,3 @@ The Python lookup version uses counts generated from legal knight jumps by `1197
 | [1197_implementation_optimized.cpp](1197_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.001 s | 84 KB | 11303578 |
 | [1197_implementation_optimized.java](1197_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(N) answer space | AC | 0.078 s | 192 KB | 11327340 |
 | [1197_implementation_optimized.go](1197_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N) | AC | 0.001 s | 908 KB | 11301829 |
-| [1197_math.py](1197_math.py) \* | PyPy 3.10 x64 | math | O(N) | AC | 0.093 s | 200 KB | 11324662 |
-
-\* Table-based PyPy misses the time target; simple CPython passes.
