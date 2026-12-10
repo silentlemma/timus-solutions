@@ -72,7 +72,7 @@ Detalles a tener en cuenta:
   al menos un número (prueba 06); no todo par con 1 ≤ K ≤ N es viable;
 - K = N da una sola fila y K = 1 una sola columna (pruebas 03, 04).
 
-Cada valor se visita una vez: O(N) para números acotados de tres cifras, más O(I) para leer I bytes. C++ y Go sencillos guardan O(N) valores y emiten filas. Java sencillo también guarda O(N) caracteres de salida; Rust y Python sencillos retienen O(I) texto/tokens y O(N) valores o salida. C++ y Rust de capacidad fija reservan 100 valores; Java y Python optimizados conservan O(N) espacio. Ninguno necesita otra tabla rectangular.
+Con valores de hasta tres dígitos se visitan N entradas: O(N) trabajo más O(I) lectura. C++/Go básicos guardan O(N) valores y emiten filas; Java también guarda salida. Rust/Python conservan entrada/tokens y valores/salida, O(I+N). Solo C++ de capacidad fija reserva100 valores; las alternativas Java/Python siguen usando O(N). No hace falta copia rectangular.
 
 ## Soluciones optimizadas
 
@@ -104,15 +104,11 @@ Son comparaciones históricas de mediciones emparejadas, no otra regla de admisi
 - versión optimizada en Java: reducción de tiempo +14.68%;
   reducción de memoria +56.56%; base: versión básica en Java.
 
-versión optimizada en Rust. Guarda hasta 100 valores en un arreglo u16 fijo, los indexa por columna y fila y emite directamente el relleno necesario. No conserva cadenas por valor, filas concatenadas ni toda la salida. El trabajo es O(N); el almacenamiento queda limitado al arreglo fijo y al estado de impresión numérica. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a versión básica en Rust: tiempo 0.015 s → 0.031 s; memoria 252 KB → 52 KB.
-
 ## Notas por lenguaje
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-La caché incluye otros autores sin corte por ID o fecha. Python usa la familia actual: CPython elegido ocupa 1/291 en tiempo. Comparación histórica PyPy: 279/291 en tiempo y 2/291 en memoria. Rust carece de rivales actuales, por lo que se usan dos antiguos (1.25 y 1.58); el optimizado ocupa 2/3 en tiempo y 1/3 en memoria y cumple por tiempo, no por una excepción de mejora. Son comparaciones guardadas, no recién descargadas. Las métricas Accepted siguen emparejadas con sus fuentes exactas.
+Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
 ## Soluciones
 
@@ -132,5 +128,4 @@ La caché incluye otros autores sin corte por ID o fecha. Python usa la familia 
 |---|---|---|---|---|---|---|---|
 | [1506_implementation_optimized.cpp](1506_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 100 KB | 11304437 |
 | [1506_implementation_optimized.java](1506_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.093 s | 424 KB | 11304438 |
-| [1506_implementation_optimized.rs](1506_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 52 KB | 11325099 |
 | [1506_implementation_optimized.py](1506_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) time; O(n) space | AC | 0.046 s | 720 KB | 11327027 |
