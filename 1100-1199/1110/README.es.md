@@ -58,14 +58,7 @@ Se prueba cada X de 0 a M-1 una sola vez, obteniendo todas y solo las
 raíces en orden. El resultado vacío justifica -1. Con N=1 el trabajo
 por candidato es constante.
 
-La potencia usa O(1) palabras aritméticas. C++ simple guarda O(M)
-raíces enteras; Go/Rust guardan cadenas y respuesta unida, Java un
-constructor de respuesta. Python simple guarda enteros y salida
-formateada. Con P bytes de salida se usa O(M+P); cada raíz tiene
-aquí como máximo tres cifras, luego O(M). La entrada retenida añade
-I bytes en Python/Rust y Go optimizado. C++ optimizado emite con O(1)
-estado; Java guarda O(M) marcas/bytes de salida; Python/Go optimizados
-aún conservan cadenas de raíces y respuesta unida. Búferes fijos aparte.
+La potencia usa O(1) palabras aritméticas. C++ simple guarda O(M) raíces enteras; Go/Rust simples guardan cadenas y respuesta unida, Java simple un constructor de respuesta. Python simple conserva enteros y salida formateada. Con P bytes de salida se usa O(M+P), aquí O(M) porque cada raíz tiene como máximo tres cifras. Python/Rust retienen I bytes de entrada. C++ optimizado emite con O(1) estado; Java optimizado guarda O(M) marcas/bytes; Python optimizado conserva cadenas y respuesta unida. Go optimizado añade las raíces decimales directamente a una respuesta de O(M) bytes, con búfer de entrada fijo de 4096 bytes y sin conservar toda la entrada ni cadenas de raíces separadas. Búferes de biblioteca aparte.
 
 Detalles a tener en cuenta:
 
@@ -95,10 +88,7 @@ La versión optimizada en C++ imprime cada raíz modular en cuanto la búsqueda 
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
-
-La revisión actual de versión optimizada en Go solo nombra las
-conversiones intactas de 64 bits y capacidad inicial de 64 bytes. Se conservan algoritmo, base y comentarios.
+La alternativa Go lee tokens incrementalmente con un búfer fijo de 4096 bytes, sin conservar toda la entrada. Serializa la respuesta con strconv en un único búfer de bytes y lo escribe una vez, sin fmt ni interfaces genéricas de valores. Se conservan la búsqueda ascendente de raíces y la potencia por cuadrados. La respuesta tiene como máximo M números de anchura acotada: O(M) espacio más el búfer fijo. Tiempo O(I+M log N), con I bytes de entrada.
 
 ## Notas por lenguaje
 
@@ -124,4 +114,4 @@ conversiones intactas de 64 bits y capacidad inicial de 64 bytes. Se conservan a
 | [1110_bruteforce_optimized.cpp](1110_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(M log N) | AC | 0.015 s | 128 KB | 11303557 |
 | [1110_bruteforce_optimized.java](1110_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(M log N) time; O(M) auxiliary space | AC | 0.078 s | 324 KB | 11335478 |
 | [1110_bruteforce_optimized.py](1110_bruteforce_optimized.py) | Python 3.12 x64 | bruteforce | O(M log N) | AC | 0.062 s | 624 KB | 11335534 |
-| [1110_bruteforce_optimized.go](1110_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(M log N) | AC | 0.031 s | 1020 KB | 11330989 |
+| [1110_bruteforce_optimized.go](1110_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(M log N) | AC | 0.015 s | 812 KB | 11339554 |

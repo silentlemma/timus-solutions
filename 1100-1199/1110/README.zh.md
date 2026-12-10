@@ -52,13 +52,7 @@ result，再将 b 平方、e 减半，保持该不变量；e=0 得到精确余�
 0..M-1 的每个 X 恰检查一次，因此保留全部且仅有的根，并已升序。
 结果为空时输出 -1。N=1 时每个候选仅需常数工作。
 
-幂函数只用 O(1) 算术字。简单 C++ 存 O(M) 个整数根；Go/Rust
-存根字符串和连接后的答案，Java 存答案构建器。简单 Python 存
-整数根及格式化输出。若输出为 P 字节，这些答案占 O(M+P)；
-这里每个根最多三位，故为 O(M)。Python/Rust 和优化 Go 的完整
-输入另加 I 字节。优化 C++ 直接输出，只用 O(1) 状态；Java 存
-O(M) 标记/输出字节；优化 Python/Go 仍存根字符串及连接答案。
-固定库输入输出缓冲另计。
+幂函数只用O(1)算术字。简单C++存O(M)个整数根；简单Go/Rust存根字符串和连接答案，简单Java存答案构建器。简单Python存整数根及格式化输出。若输出P字节，这些答案占O(M+P)；这里每根最多三位，故为O(M)。Python/Rust另存I字节输入。优化C++直接输出，只用O(1)状态；优化Java存O(M)标记/输出字节；优化Python存根字符串与连接答案。优化Go直接把十进制根追加到一个O(M)字节答案，使用固定4096字节输入缓冲，不保存全文或独立根字符串。库缓冲另计。
 
 注意事项：
 
@@ -82,10 +76,7 @@ C++ 优化版在升序搜索找到模根时立即输出，不把根收集到向�
 
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
-Go 优化版. 保留原有算法和边界处理，用数字及词元转换和可复用输出缓冲区替代 fmt。整个输入保存在字节缓冲区中，以存储输入的空间换取较少的通用输入输出开销。
-
-当前 Go 优化版 仅命名原有 64 位数值转换和
-64 字节初始输出容量。算法、简单版本及实质注释均保留。
+Go替代版以固定4096字节缓冲区增量读取词元，不保存全文。用strconv在一个字节缓冲区中构造答案并一次写出，避免fmt及通用值接口。升序枚举模根与平方求幂不变。答案至多含M个有界宽度数，除固定输入缓冲外占O(M)空间。时间O(I+M log N)，I为输入字节数。
 
 ## 语言说明
 
@@ -112,4 +103,4 @@ Go 优化版. 保留原有算法和边界处理，用数字及词元转换和可
 | [1110_bruteforce_optimized.cpp](1110_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(M log N) | AC | 0.015 s | 128 KB | 11303557 |
 | [1110_bruteforce_optimized.java](1110_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(M log N) time; O(M) auxiliary space | AC | 0.078 s | 324 KB | 11335478 |
 | [1110_bruteforce_optimized.py](1110_bruteforce_optimized.py) | Python 3.12 x64 | bruteforce | O(M log N) | AC | 0.062 s | 624 KB | 11335534 |
-| [1110_bruteforce_optimized.go](1110_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(M log N) | AC | 0.031 s | 1020 KB | 11330989 |
+| [1110_bruteforce_optimized.go](1110_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(M log N) | AC | 0.015 s | 812 KB | 11339554 |

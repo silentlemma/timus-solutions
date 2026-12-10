@@ -57,15 +57,7 @@ remainder. Every X in 0..M-1 is tested exactly once, so the retained
 values are precisely all roots, already ordered. The empty result
 therefore justifies -1. The N=1 case takes constant work per candidate.
 
-The power routine uses O(1) arithmetic words. Simple C++ stores O(M)
-root integers; Go/Rust store root strings and the joined answer, while
-Java stores the answer builder. Simple Python stores root integers and
-formatted output. If P is output bytes, these retained answers cost
-O(M+P); here each root has at most three digits, so this is O(M).
-Full retained input adds I bytes in Python/Rust and optimized Go.
-Optimized C++ emits roots directly with O(1) state; Java uses O(M)
-flags/output bytes; Python and Go optimized still retain root strings
-and their joined answer. Fixed library I/O buffers are additional.
+The power routine uses O(1) arithmetic words. Simple C++ stores O(M) root integers; simple Go/Rust store root strings and the joined answer, while simple Java stores an answer builder. Simple Python retains integer roots and formatted output. With P output bytes these answers use O(M+P), which is O(M) here because each root has at most three digits. Python/Rust retain I input bytes. Optimized C++ emits roots directly with O(1) state; optimized Java retains O(M) flags/output bytes; optimized Python retains root strings and its joined answer. Optimized Go appends decimal roots directly into one O(M) byte answer and uses a fixed 4096-byte input buffer, without retaining full input or separate root strings. Fixed library buffers are additional.
 
 Pitfalls:
 
@@ -94,10 +86,7 @@ The optimized C++ version prints each modular root as soon as the ascending sear
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
-
-The current optimized Go implementation revision only names unchanged
-64-bit numeric conversions and the 64-byte initial output capacity. The algorithm, simple version and substantive comments are preserved.
+The Go alternative reads tokens incrementally through a fixed 4096-byte buffer instead of retaining the whole input. It serializes answers with strconv into one byte buffer and writes it once, avoiding fmt and generic value interfaces. The ascending modular-root search and repeated-squaring power are unchanged. The output contains at most M bounded-width numbers: O(M) answer storage in addition to the fixed input buffer. Time is O(I+M log N), where I is input bytes.
 
 ## Language notes
 
@@ -125,4 +114,4 @@ The source revisions discussed above have now received their own Accepted result
 | [1110_bruteforce_optimized.cpp](1110_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(M log N) | AC | 0.015 s | 128 KB | 11303557 |
 | [1110_bruteforce_optimized.java](1110_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(M log N) time; O(M) auxiliary space | AC | 0.078 s | 324 KB | 11335478 |
 | [1110_bruteforce_optimized.py](1110_bruteforce_optimized.py) | Python 3.12 x64 | bruteforce | O(M log N) | AC | 0.062 s | 624 KB | 11335534 |
-| [1110_bruteforce_optimized.go](1110_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(M log N) | AC | 0.031 s | 1020 KB | 11330989 |
+| [1110_bruteforce_optimized.go](1110_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(M log N) | AC | 0.015 s | 812 KB | 11339554 |
