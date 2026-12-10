@@ -52,7 +52,11 @@ Detalles a tener en cuenta:
 
 - Veinte cifras siempre exceden signed 64, pero algunas caben en unsigned 64:10000000000000000000 y18446744073709551615 sí, 18446744073709551616 no. Ningún tipo de 64 bits cubre todo el dominio. El máximo 10^50 tiene 51 cifras; se necesita una cadena o un recorrido con resto acotado.
 
-D es el número de cifras e I los bytes de entrada. C++/Go/Java sencillos guardan la cadena O(D); Java crea además un array de D caracteres. Rust sencillo retiene toda la entrada O(I). Python sencillo lee la línea y construye un entero de O(D) bits antes del módulo; todo N legal cabe en 167 bits, por lo que la conversión se usa solo en este dominio, sin afirmar tiempo lineal para precisión arbitraria. La recurrencia explícita cuesta O(D) y estado aritmético O(1). C++ rápido usa getchar en flujo y Go un reader fijo de 128 bytes; Python rápido aún guarda la línea O(D), Rust rápido un Vec de toda la entrada O(I). Estas dos últimas versiones no reducen la entrada a espacio constante.
+D es el número de cifras e I los bytes de entrada.
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java/Python (básicas): `O(D)`; Rust (básicas): `O(I)`; C++/Go (alternativa separada conservada): `O(1)`; Rust (alternativa separada conservada): `O(I)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+
+La entrada tiene como máximo 51 dígitos decimales, es decir, 167 bits; la conversión exacta de Python se usa solo en este dominio acotado.
 
 ## Soluciones optimizadas
 
@@ -66,7 +70,7 @@ versión optimizada en Rust mantiene la recurrencia, lee toda la entrada en Vec<
 
 ## Notas por lenguaje
 
-La base Python convierte el token decimal completo con int(N)%7. La variante optimizada aplica Horner a la línea retenida y no construye ese entero grande. Ambas cubren Python con los [criterios compartidos](../../RATING_CRITERIA.md). C++ y Java sencillos ya cumplen, y ambas versiones Rust usan la comparación de muestra pequeña del compilador aplicable. Go sencillo sigue como enseñanza legible; su versión rápida separada proporciona la cobertura exigida. No hace falta duplicar un archivo rápido.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -86,5 +90,4 @@ La base Python convierte el token decimal completo con int(N)%7. La variante opt
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1243_math_optimized.cpp](1243_math_optimized.cpp) | G++ 13.2 x64 | math | O(len N) | AC | 0.001 s | 84 KB | 11303584 |
 | [1243_math_optimized.go](1243_math_optimized.go) | Go 1.14 x64 | math | O(len N) | AC | 0.015 s | 912 KB | 11303729 |
-| [1243_math_optimized.py](1243_math_optimized.py) | Python 3.12 x64 | math | O(len N) | AC | 0.062 s | 316 KB | 11324264 |
 | [1243_math_optimized.rs](1243_math_optimized.rs) | Rust 1.75 x64 | math | O(len N) | AC | 0.031 s | 192 KB | 11328705 |

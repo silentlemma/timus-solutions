@@ -52,7 +52,11 @@ Pitfalls:
 
 - Twenty decimal digits always exceed signed 64-bit range, but some fit unsigned 64-bit: 10000000000000000000 and 18446744073709551615 do; 18446744073709551616 does not. No 64-bit type covers the full input range. The maximum 10^50 has 51 digits; keep a decimal string or use the bounded-remainder scan.
 
-Let D be the number of decimal digits and I the input bytes. Simple C++/Go/Java retain the decimal string, O(D) storage; Java also creates a D-character array. Simple Rust retains the complete input, O(I). Simple Python reads the line and constructs an arbitrary-precision integer of O(D) bits before modulo; every legal value here fits 167 bits, so its library conversion is used only in this bounded domain, not claimed linear for arbitrary precision. The explicit digit recurrence takes O(D) time and O(1) arithmetic state. Fast C++ streams via getchar; fast Go uses a fixed 128-byte reader, both independent of D beyond buffers. Fast Python still retains its input line, O(D), despite scalar remainder state; fast Rust still reads all bytes into a Vec, O(I), before scanning. Neither of those latter files is a streaming-input space optimization.
+Let D be the number of decimal digits and I the input bytes.
+
+Storage facts for the retained implementations, including input and output: C++/Go/Java/Python (basic): `O(D)`; Rust (basic): `O(I)`; C++/Go (separate retained alternative): `O(1)`; Rust (separate retained alternative): `O(I)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+
+The input has at most 51 decimal digits, hence at most 167 bits; Python exact conversion is used only within this bounded domain.
 
 ## Optimized solutions
 
@@ -66,7 +70,7 @@ optimized Rust implementation keeps the same bounded-remainder recurrence, reads
 
 ## Language notes
 
-The basic Python version converts the complete decimal token with int(N)%7. Its distinct optimized counterpart applies Horner's rule to the retained line and never constructs that large integer. Both provide qualifying Python coverage under the shared [rating criteria](../../RATING_CRITERIA.md). Simple C++ and Java already qualify, and both Rust versions use the applicable sparse-compiler comparison. The simple Go implementation remains a readable teaching version; the separate fast Go version supplies qualifying coverage. No duplicate fast file is needed.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -86,5 +90,4 @@ The basic Python version converts the complete decimal token with int(N)%7. Its 
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1243_math_optimized.cpp](1243_math_optimized.cpp) | G++ 13.2 x64 | math | O(len N) | AC | 0.001 s | 84 KB | 11303584 |
 | [1243_math_optimized.go](1243_math_optimized.go) | Go 1.14 x64 | math | O(len N) | AC | 0.015 s | 912 KB | 11303729 |
-| [1243_math_optimized.py](1243_math_optimized.py) | Python 3.12 x64 | math | O(len N) | AC | 0.062 s | 316 KB | 11324264 |
 | [1243_math_optimized.rs](1243_math_optimized.rs) | Rust 1.75 x64 | math | O(len N) | AC | 0.031 s | 192 KB | 11328705 |
