@@ -116,8 +116,6 @@ cabiendo en un `long`. Por eso 100 veces el total es una fracción exacta
 de dos `long`, y el código la redondea con empates al par, como
 `printf`.
 
-versión optimizada en Rust. Conserva el orden voraz de pesos descendentes y el cálculo f64 total=2*sqrt(total*weight). La ordenación in situ no estable evita el búfer temporal de la estable; printf emite dos decimales sin formato Rust. El vector de pesos sigue ocupando O(N), con tiempo O(N log N). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
 ## Notas por lenguaje
 
 Rigen los [criterios compartidos](../../RATING_CRITERIA.md), sin
@@ -126,17 +124,7 @@ tiempos rivales bajo 0,015 s; solo el nuestro tiene suelo comparativo.
 Bajo 1024 KB solo cuenta tiempo, de lo contrario ambas métricas.
 Se usan puestos ordinarios o comparación pequeña de versión exacta.
 
-Rust carece de rivales elegibles incluso ampliando versiones: su
-resultado numérico es desconocido, no fallo medido. La revisión
-guardada asistida por modelo y adjudicación manual corresponde
-por separado al Rust simple; no es prueba independiente de cada
-fuente ni ranking numérico de la variante optimizada.
-
-La caché ligada a fuentes confirma ambos C++, Python y Java
-optimizado por puestos temporales ordinarios. Go cumple ambas
-métricas frente a un rival. Java simple permanece didáctico sin
-marcador aunque falle la meta. Las medidas Rust pareadas de arriba
-son observaciones históricas, no otra vía de admisión.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -156,9 +144,3 @@ son observaciones históricas, no otra vía de admisión.
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1161_greedy_optimized.cpp](1161_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.015 s | 136 KB | 11303573 |
 | [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.093 s | 448 KB | 11335994 |
-| [1161_greedy_optimized.rs](1161_greedy_optimized.rs) \* | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.046 s | 104 KB | 11325086 |
-
-\* El marcador Rust optimizado existente corresponde a meta numérica
-desconocida. Con 104 KB solo contaría tiempo si hubiera rivales. La
-política no cambia automáticamente el marcador por resultado
-desconocido o revisión guardada de la base.

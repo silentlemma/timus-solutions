@@ -112,8 +112,6 @@ mantissa is below `100·2^53` and still fits in a `long`. So 100 times
 the total is an exact fraction of two `long` values, and the code rounds
 it half to even, as `printf` does.
 
-optimized Rust implementation. Keep the descending-weight greedy order and the f64 fold total=2*sqrt(total*weight). An unstable in-place sort avoids the stable-sort temporary buffer; printf emits two fractional digits without Rust formatting. The weight vector still needs O(N) storage, and time remains O(N log N). The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
 ## Language notes
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md), with
@@ -122,18 +120,7 @@ rival times below 0.015 s; floor only our time for comparison.
 Below 1024 KB only time matters; otherwise compare both metrics.
 Ordinary ranks or the exact-version small-cohort override apply.
 
-Rust has no eligible rivals even after considering all versions.
-Its numerical result is unknown, not a measured failure. The saved
-model-assisted review with manual adjudication applies separately
-to the simple Rust source; it is not an independent proof of every
-source or a numerical ranking for the optimized variant.
-
-The source-bound cache confirms both C++ sources, Python and
-optimized Java by ordinary time ranks; Go passes the one-rival
-comparison in both metrics. Simple Java remains a teaching version
-without an optimization marker despite missing its target. Paired
-Rust measurements above remain historical observations, not an
-alternate admission criterion.
+The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -155,9 +142,3 @@ The earlier qualitative approval of basic Rust implementation has been individua
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1161_greedy_optimized.cpp](1161_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.015 s | 136 KB | 11303573 |
 | [1161_greedy_optimized.java](1161_greedy_optimized.java) | Java 1.8 | greedy | O(N²) worst case | AC | 0.093 s | 448 KB | 11335994 |
-| [1161_greedy_optimized.rs](1161_greedy_optimized.rs) \* | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.046 s | 104 KB | 11325086 |
-
-\* The existing optimized Rust marker concerns an unknown numerical
-target. With 104 KB only time would be compared if eligible rivals
-were available. Shared policy does not automatically change a
-marker for an unknown result or a saved review of the simple source.
