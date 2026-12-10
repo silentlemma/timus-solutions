@@ -72,7 +72,9 @@ Detalles a tener en cuenta:
   uno, también cuando hay dos espacios juntos (prueba 05);
 - leer palabra a palabra pierde los espacios.
 
-Con L caracteres, sumar cuesta O(L); grupos fijos o mapas de256entradas ocupan O(1) y el acumulador no supera3000. Quienes leen la línea retienen O(L)entrada. C++ y Go optimizados procesan bytes con búferes fijos, mientras Rust optimizado lee todo en Vec, O(I). Python optimizado conserva línea, resultado bytes.translate O(L) y mapa fijo de256bytes. El estado numérico constante se distingue de entrada y temporales; todos conservan trabajo matemático lineal.
+Con L caracteres, sumar cuesta O(L); grupos fijos o mapas de256entradas ocupan O(1) y el acumulador no supera3000. Quienes leen la línea retienen O(L)entrada.
+
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Java/Python (básicas): `O(L)`; Rust (básicas): `O(I)`; C++/Go (alternativa separada conservada): `O(1)`; Python (alternativa separada conservada): `O(L)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 ## Soluciones optimizadas
 
@@ -82,8 +84,6 @@ La versión optimizada en C++ construye una tabla de 256 entradas con las pulsac
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-versión optimizada en Rust lee bytes del eslogan, crea256costes y suma hasta el primer LF, conservando espacios. No hay entrada numérica ni recurrencia. Frente a buscar cadenas de teclas por carácter en Rust sencillo, cada byte usa una consulta indexada. Retiene todo el Vec y emite manualmente un entero acotado; un ayudante genérico de salida no cambia la tarea.
-
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
 versión optimizada en Go también crea el mapa y lee bytes con256bytes rellenables hasta LF o EOF. No analiza entrada numérica; solo convierte a decimal la respuesta no negativa acotada. Búferes y mapa fijos limitan memoria auxiliar.
@@ -92,7 +92,7 @@ versión optimizada en Go también crea el mapa y lee bytes con256bytes rellenab
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
 
-C++ y Java ya tienen cobertura suficiente con sus implementaciones didácticas sin cambios. La versión didáctica de Rust también cumple y se conserva su implementación alternativa basada en bytes. Go y Python se cubren con variantes basadas en bytes que alcanzan el objetivo. Las implementaciones didácticas independientes se conservan aunque sus métricas no alcancen el objetivo rápido. Todas aplican la misma posición en la tecla: `z` cuesta 2 pulsaciones, `!` cuesta 3 y el espacio cuesta 1. Se diferencian en la conservación de la línea, las búsquedas y el coste de salida. Cada medición está vinculada a los bytes exactos de un único envío Accepted.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -112,11 +112,4 @@ C++ y Java ya tienen cobertura suficiente con sus implementaciones didácticas s
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1567_implementation_optimized.cpp](1567_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 100 KB | 11303623 |
 | [1567_implementation_optimized.py](1567_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.062 s | 584 KB | 11335507 |
-| [1567_implementation_optimized.rs](1567_implementation_optimized.rs) \* | Rust 1.75 x64 | implementation | O(n) | AC | 0.046 s | 212 KB | 11335455 |
 | [1567_implementation_parsing_optimized.go](1567_implementation_parsing_optimized.go) | Go 1.14 x64 | implementation, parsing | O(n) | AC | 0.015 s | 804 KB | 11328868 |
-
-
-\* Accepted; aún no alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse.
-
-
-\* Accepted; aún no alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse.
