@@ -53,7 +53,7 @@ Output:
 
 ## Solution
 
-Process words in their given order. Append a word to the current line if the whole word, with one separating space when needed, fits. Otherwise start a new line with it. The nonempty word fits a new line because its length is at most w. The used-width sentinel −1 removes the separator before a line's first word; Rust's compact port instead tests `used == 0` explicitly. The number of pages is ceil(lines/h), with no blank trailing page.
+Process words in their given order. Append a word to the current line if the whole word, with one separating space when needed, fits. Otherwise start a new line with it. The nonempty word fits a new line because its length is at most w. The used-width sentinel −1 removes the separator before a line's first word. The number of pages is ceil(lines/h), with no blank trailing page.
 
 This implements the required wrapping rule directly. It also minimizes the number of lines for the fixed word order: after each line, greedy has consumed at least as many words as any valid competing layout with that many lines. An earlier break cannot make later words start earlier. Exact equality with w fits; only a strictly larger candidate starts a line.
 
@@ -67,21 +67,15 @@ A separate validation method is to construct literal rendered lines, group them 
 
 ## Optimized solutions
 
-C++ counts word characters with getchar and stores no word strings: O(B) time and O(1) auxiliary state, including fixed library buffers.
-
 Java counts word bytes directly in its 1024-byte input array. A word may span refills or end at EOF; no word String or joined text is stored. It retains the greedy width/line counters and formats the at-most-10000 answer through fixed 1024-byte output and 10-byte digit buffers. Total O(B) time, O(1) auxiliary space.
-
-Python's generator consumes binary input line by line and splits only the current line. It needs O(B) time and O(M) space, not a fixed chunk buffer. M includes the header and word lines. Each word line has length at most w; the header length must be included separately even without padding.
-
-Compact Rust reads the whole input into `Vec<u8>`. Its `Input.word` returns byte slices; only the first three fields are parsed numerically into `u64`. The remaining fields are words and are measured by slice length, not numeric tokens. It simulates wrapping with `used == 0` for an empty line, then formats one bounded integer into a 64-byte stack buffer and calls `stdout().lock().write_all`. This is word-wrap simulation, not a mathematical recurrence with only numeric input. O(B) time and O(B) storage remain necessary for the input Vec.
 
 ## Language notes
 
-The current Java alternative qualifies by time. Fast C++, Python and Rust coverage comes from their retained basic sources; the distinct compact alternatives remain Accepted but starred because they do not meet the shared time target. Go also qualifies, with both time and memory considered. Measurements and receipt identifiers are listed only in the tables.
-
-All nine sources implement the same wrapping rule and preserve word order. ASCII input makes byte length equal character length in C++, Go, Java, Python and Rust. Basic Java uses BufferedReader/StringBuilder/StringTokenizer, not Scanner. Word lengths ≤100, used width ≤100, lines/pages ≤n≤10000, so the counters and bounded output buffers are sufficient. All readable versions and distinct compact versions remain unchanged.
+All six remaining sources use the same wrapping rule and preserve word order. ASCII input makes byte length equal character length. Basic Java uses BufferedReader/StringBuilder/StringTokenizer, not Scanner. Word length and used width are at most 100; line and page counters are at most n<=10000, so the counters and bounded output buffers suffice.
 
 The [shared criteria](../../RATING_CRITERIA.md) govern all families without a separate first-place goal. Strictly below 1024 KB only time matters; otherwise both metrics matter. Rival times below 0.015 s are excluded; exact-version sparse groups use the reference override with at least one displayed tick. Any old-compiler fallback must be explicit.
+
+The readable basic implementations already provide source-verified qualifying coverage for C++, Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -99,9 +93,4 @@ The [shared criteria](../../RATING_CRITERIA.md) govern all families without a se
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1881_simulation_optimized.cpp](1881_simulation_optimized.cpp) \* | G++ 13.2 x64 | simulation | O(B) time; O(1) space | AC | 0.031 s | 128 KB | 11303646 |
 | [1881_simulation_optimized.java](1881_simulation_optimized.java) | Java 1.8 | simulation | O(B) time; O(1) space | AC | 0.093 s | 360 KB | 11335695 |
-| [1881_simulation_optimized.py](1881_simulation_optimized.py) \* | Python 3.12 x64 | simulation | O(B) time; O(M) space | AC | 0.093 s | 488 KB | 11303784 |
-| [1881_simulation_optimized.rs](1881_simulation_optimized.rs) \* | Rust 1.75 x64 | simulation | O(B) time; O(B) space | AC | 0.046 s | 216 KB | 11335686 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

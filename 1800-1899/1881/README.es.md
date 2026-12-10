@@ -54,7 +54,7 @@ Salida:
 
 ## Solución
 
-Se procesan las palabras en orden. Si una palabra entera cabe en la línea actual, con un espacio separador cuando corresponde, se añade; en otro caso inicia otra línea. Siempre cabe en una línea nueva porque es no vacía y su longitud no supera w. El centinela −1 elimina el espacio inicial; Rust compacto comprueba `used == 0` explícitamente. Se devuelve ceil(lines/h), sin página final vacía.
+Se procesan las palabras en orden. Si una palabra entera cabe en la línea actual, con un espacio separador cuando corresponde, se añade; en otro caso inicia otra línea. Siempre cabe en una línea nueva porque es no vacía y su longitud no supera w. El centinela −1 elimina el espacio inicial. Se devuelve ceil(lines/h), sin página final vacía.
 
 Esto implementa directamente el ajuste solicitado y minimiza las líneas con orden fijo: al terminar cada línea, el voraz consumió al menos tantas palabras como cualquier disposición válida con ese número de líneas. Un salto anticipado no adelanta las restantes. Una longitud exactamente w cabe; solo un exceso estricto fuerza salto.
 
@@ -68,21 +68,15 @@ Un método independiente consiste en construir líneas literales, agruparlas en 
 
 ## Soluciones optimizadas
 
-C++ cuenta caracteres con getchar sin guardar palabras: tiempo O(B), espacio auxiliar O(1), incluidos búferes fijos de biblioteca.
-
 Java cuenta bytes de palabra en su arreglo de 1024 bytes, incluso al cruzar recargas o acabar en EOF, sin String por palabra ni texto unido. Conserva ancho/líneas y escribe la respuesta≤10000 con búferes fijos de 1024 bytes de salida y 10 dígitos. Tiempo O(B), espacio O(1).
-
-El generador Python consume entrada binaria por líneas y divide solo la actual: tiempo O(B), espacio O(M), no un búfer de bloques fijo. M incluye la cabecera y las líneas de palabras. Cada línea de palabra tiene longitud a lo sumo w; la longitud de la cabecera se cuenta aparte incluso sin relleno.
-
-Rust compacto lee todo en `Vec<u8>`. `Input.word` devuelve porciones de bytes; solo los tres primeros campos se convierten a `u64`. Los restantes son palabras y se mide su longitud, no tokens numéricos. Simula ajuste con `used == 0` para línea vacía, formatea un entero acotado en 64 bytes de pila y llama `stdout().lock().write_all`. Es simulación de palabras, no una recurrencia matemática con solo entrada numérica. Tiempo O(B), espacio O(B) para Vec completo.
 
 ## Notas de lenguaje
 
-La alternativa Java actual cumple por tiempo. Las bases conservadas de C++, Python y Rust aportan cobertura rápida; sus alternativas compactas siguen Accepted pero con asterisco por no cumplir el tiempo común. Go también cumple, comparando tiempo y memoria. Las mediciones e identificadores se indican solo en tablas.
-
-Los nueve fuentes preservan orden y regla de ajuste. ASCII hace iguales longitudes en bytes y caracteres en todos los lenguajes. Java básico usa BufferedReader/StringBuilder/StringTokenizer, no Scanner. Longitud≤100, ancho ocupado≤100 y líneas/páginas≤n≤10000 aseguran contadores y búferes suficientes. Se preservan las versiones claras y compactas distintas sin cambios.
+Las seis fuentes restantes usan la misma regla de ajuste y conservan el orden. En ASCII coinciden longitudes en bytes y caracteres. Java básico usa BufferedReader/StringBuilder/StringTokenizer. La longitud de palabra y el ancho ocupado son como máximo 100; líneas y páginas no superan n<=10000, por lo que bastan los contadores y búferes acotados.
 
 Los [criterios comunes](../../RATING_CRITERIA.md) no exigen primer lugar separado. Estrictamente bajo 1024 KB solo tiempo, en otro caso ambas métricas. Se excluyen rivales inferiores a 0.015 s; grupos exactos escasos usan referencia con al menos un tick mostrado. Un fallback antiguo debe indicarse.
+
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para C++, Python, Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -100,9 +94,4 @@ Los [criterios comunes](../../RATING_CRITERIA.md) no exigen primer lugar separad
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1881_simulation_optimized.cpp](1881_simulation_optimized.cpp) \* | G++ 13.2 x64 | simulation | O(B) time; O(1) space | AC | 0.031 s | 128 KB | 11303646 |
 | [1881_simulation_optimized.java](1881_simulation_optimized.java) | Java 1.8 | simulation | O(B) time; O(1) space | AC | 0.093 s | 360 KB | 11335695 |
-| [1881_simulation_optimized.py](1881_simulation_optimized.py) \* | Python 3.12 x64 | simulation | O(B) time; O(M) space | AC | 0.093 s | 488 KB | 11303784 |
-| [1881_simulation_optimized.rs](1881_simulation_optimized.rs) \* | Rust 1.75 x64 | simulation | O(B) time; O(B) space | AC | 0.046 s | 216 KB | 11335686 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

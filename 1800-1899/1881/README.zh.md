@@ -48,7 +48,7 @@ code!
 
 ## 解法
 
-按原顺序处理单词。如果整个词连同必要的一个分隔空格能放入当前行，就追加；否则用它新起一行。词非空且长度不超过 w，故总能放入新行。占用宽度初值 −1 消除行首空格；紧凑 Rust 显式判断 `used == 0`。页数为 ceil(lines/h)，没有空的末页。
+按原顺序处理单词。如果整个词连同必要的一个分隔空格能放入当前行，就追加；否则用它新起一行。词非空且长度不超过 w，故总能放入新行。占用宽度初值 −1 消除行首空格。页数为 ceil(lines/h)，没有空的末页。
 
 这直接实现题意的换行规则。对固定词序也最少用行：每行结束时，贪心已放下的词不少于任何使用相同行数的合法排版。提前换行不能使剩余词更早开始。候选长度恰等于 w 仍能放下，只有严格超过才换行。
 
@@ -62,21 +62,16 @@ code!
 
 ## 优化解法
 
-C++ 用 getchar 数词字符，不存单词字符串；时间 O(B)，辅助状态 O(1)，包括固定库缓冲。
-
 Java 直接在1024字节输入数组数单词字节，支持跨块和词尾 EOF，不创建词 String 或全文。保留宽度/行数，并用固定1024字节输出缓冲与10字节数字缓冲写最多10000的答案。时间 O(B)，空间 O(1)。
-
-Python 生成器逐行读取二进制输入，仅拆分当前行，时间 O(B)，空间 O(M)，并非固定块缓冲。M 包括标题行和单词行。每个单词行长度不超过 w；即使没有额外填充，也须单独计入标题行长度。
-
-紧凑 Rust 将完整输入读入 `Vec<u8>`。`Input.word` 返回字节切片，只有前三字段转为 `u64`，后续字段是单词，取切片长度而非数值。`used == 0` 表示空行；一个有界整数答案在64字节栈缓冲格式化，再用 `stdout().lock().write_all` 写出。这是单词换行模拟，不是只有数字输入的数学递推。时间 O(B)，完整 Vec 仍占 O(B) 空间。
 
 ## 语言说明
 
-当前 Java 替代版通过时间标准。保留的基础 C++、Python、Rust 提供达标覆盖；独立紧凑替代版虽 Accepted，但未过公共时间目标，保留星号。Go 也达标，须比较时间和内存。测量及提交编号仅列于表中。
+保留的六份源码采用同一换行规则并保持词序。ASCII输入的字节数等于字符数。基础Java使用BufferedReader/StringBuilder/StringTokenizer。词长和已用行宽至多100，行数及页数至多n<=10000，因此计数器及有界输出缓冲足够。
 
-九个程序都保持词序，使用相同换行规则。ASCII 输入使所有语言的字节长度等于字符数。基础 Java 是 BufferedReader/StringBuilder/StringTokenizer，不是 Scanner。词长≤100、已用宽度≤100、行数/页数≤n≤10000，计数器和输出缓冲足够。可读与不同紧凑源均保留不变。
 
 [统一标准](../../RATING_CRITERIA.md) 无单独第一名目标。严格低于1024KB只比时间，否则比两项。排除快于0.015s的对手；精确版本小组用至少一个显示时钟步长的参考比较，旧编译器回退需明确说明。
+
+易读基础实现已为 C++, Python, Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -94,9 +89,4 @@ Python 生成器逐行读取二进制输入，仅拆分当前行，时间 O(B)�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1881_simulation_optimized.cpp](1881_simulation_optimized.cpp) \* | G++ 13.2 x64 | simulation | O(B) time; O(1) space | AC | 0.031 s | 128 KB | 11303646 |
 | [1881_simulation_optimized.java](1881_simulation_optimized.java) | Java 1.8 | simulation | O(B) time; O(1) space | AC | 0.093 s | 360 KB | 11335695 |
-| [1881_simulation_optimized.py](1881_simulation_optimized.py) \* | Python 3.12 x64 | simulation | O(B) time; O(M) space | AC | 0.093 s | 488 KB | 11303784 |
-| [1881_simulation_optimized.rs](1881_simulation_optimized.rs) \* | Rust 1.75 x64 | simulation | O(B) time; O(B) space | AC | 0.046 s | 216 KB | 11335686 |
-
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
