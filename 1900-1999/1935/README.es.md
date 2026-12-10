@@ -70,9 +70,9 @@ La alternativa C++ lee con scanf en vez de iostream y acumula suma y máximo sin
 
 ## Notas por lenguaje
 
-La fórmula requiere O(n) tiempo y O(1) estado para suma y máximo, sin ordenar realmente. Los programas sencillos de C++ y Go conservan n requisitos y usan O(n) espacio auxiliar. Ambas versiones de Python primero dividen toda la entrada en tokens y construyen una lista de enteros; los bytes originales y la secuencia temporal de tokens dejan de ser necesarios tras la conversión. Durante la reducción coexisten la lista de enteros y su copia parcial de requisitos; el momento de recuperar los temporales sin referencias depende del entorno; Rust sencillo conserva la String de entrada y un vector. Su espacio es O(L + n), donde L cuenta los bytes de entrada. Con números de una a tres cifras y espacios habituales, L = O(n). Java sencillo acumula al leer, sin un arreglo de requisitos: O(1) estado del algoritmo más el búfer de entrada y tokens de Scanner. Contando la lectura, el tiempo es O(L + n). Los C++ y Java optimizados leen en flujo con búferes fijos y O(1) espacio auxiliar.
+No hay ordenación: la fórmula necesita O(n) trabajo numérico y O(1) estado acumulador. Las bases C++/Go guardan n requisitos, O(n) espacio. Python básico conserva la lista entera y una porción de requisitos; Rust conserva String y vector: O(I+n) con I bytes de entrada. Java básico acumula al leer, O(1) estado numérico más el búfer de tokens de Scanner. Las alternativas C++/Java usan búferes fijos y O(1) espacio auxiliar. Incluyendo lectura física, el tiempo es O(I+n).
 
-La alternativa Python conserva suma más máximo y vacía la respuesta antes de os._exit(0). Cambia finalización, no algoritmo, sin garantía portable. La base CPython legible ya cumple; la alternativa PyPy distinta sigue Accepted con asterisco según los criterios comunes.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -92,6 +92,3 @@ La alternativa Python conserva suma más máximo y vacía la respuesta antes de 
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1935_greedy_optimized.cpp](1935_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.015 s | 124 KB | 11303651 |
 | [1935_greedy_optimized.java](1935_greedy_optimized.java) | Java 1.8 | greedy | O(N) time; fixed buffers | AC | 0.078 s | 356 KB | 11334109 |
-| [1935_greedy_optimized.py](1935_greedy_optimized.py) \* | PyPy 3.10 x64 | greedy | O(n) | AC | 0.140 s | 200 KB | 11324646 |
-
-\* Accepted; el envío marcado aún no alcanza el objetivo de clasificación y puede mejorarse.

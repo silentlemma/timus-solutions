@@ -68,9 +68,9 @@ The C++ alternative reads with scanf rather than iostream and computes the sum a
 
 ## Language notes
 
-The formula uses O(n) time and O(1) accumulator state; no actual sorting is performed. The simple C++ and Go programs retain n requirements, so their auxiliary storage is O(n). Both Python programs first tokenize the whole input and construct an integer list; the temporary raw bytes and token sequence are no longer needed after conversion. The integer list and its requirements slice coexist during reduction; reclamation of unreferenced temporaries depends on the runtime; simple Rust retains the input String and a vector. Their storage is O(L + n), where L is the input byte count. For the usual one-to-three-digit tokens and ordinary spacing, L = O(n). Simple Java accumulates while reading and stores no requirement array: O(1) algorithm state plus Scanner's input/token buffer. Including input reading, time is O(L + n). The optimized C++ and Java programs stream into fixed buffers with O(1) auxiliary storage.
+No sorting is performed: the formula uses O(n) numerical work and O(1) accumulator state. Basic C++/Go retain n requirements, O(n) space. Basic Python stores the parsed integer list and a requirements slice; Rust retains input String and a vector, O(I+n) total space for I input bytes. Basic Java accumulates while reading, with O(1) numerical state plus its Scanner token buffer. The C++/Java alternatives use fixed buffers and O(1) auxiliary space. Including physical parsing, time is O(I+n).
 
-The Python alternative retains sum plus maximum and flushes the answer before os._exit(0). It changes process finalization rather than the algorithm, with no portable performance guarantee. The readable CPython base already qualifies; the distinct PyPy alternative remains Accepted but starred under the shared criteria.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -90,6 +90,3 @@ The Python alternative retains sum plus maximum and flushes the answer before os
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1935_greedy_optimized.cpp](1935_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.015 s | 124 KB | 11303651 |
 | [1935_greedy_optimized.java](1935_greedy_optimized.java) | Java 1.8 | greedy | O(N) time; fixed buffers | AC | 0.078 s | 356 KB | 11334109 |
-| [1935_greedy_optimized.py](1935_greedy_optimized.py) \* | PyPy 3.10 x64 | greedy | O(n) | AC | 0.140 s | 200 KB | 11324646 |
-
-\* Accepted; the marked submission has not yet reached the rating target and may be improved.
