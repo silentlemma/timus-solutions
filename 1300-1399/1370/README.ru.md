@@ -82,23 +82,25 @@ N и M, затем N цифр по одной в строке.
 
 Чтение всех цифр требует O(N), с учётом I байтов ввода — O(I+N); лишь десять обращений после чтения занимают O(1). Простые C++/Go/Java хранят O(N) данных колеса и ограниченные буферы; Python/Rust сохраняют полный ввод и ссылки на цифры, O(I+N). Быстрая Java хранит O(N) байтов и фиксированные буферы. У быстрой C++ фиксированный массив 1000 байтов, O(MAX_N), константа при данном пределе. Быстрая Rust хранит десять байтов ответа и постоянное числовое состояние, O(1). Быстрая Python хранит десять байтов ответа, блок парсера 65536 байтов, его split-токены и незавершённый токен: O(B+L) для блока B и частичного токена L, без хранения колеса.
 
+Роли таблиц следуют [правилам реализаций](../../IMPLEMENTATION_POLICY.md). В базовой таблице сохранены понятные решения и полезные разные алгоритмы; проходящая база уже закрывает язык. Отдельные быстрые строки выбираются сначала по зафиксированному времени, затем по меньшей памяти при равном времени. Историческое имя варианта не переопределяет роль в таблице.
+
 ## Решения
 
 ### Простые
 
 | Решение | Язык | Подход | Асимптотика | Вердикт | Время | Память | Посылка |
-|---------|------|--------|-------------|---------|-------|--------|---------|
+|---|---|---|---|---|---|---|---|
 | [1370_implementation.cpp](1370_implementation.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 196 KB | 11285595 |
 | [1370_implementation.go](1370_implementation.go) | Go 1.14 x64 | implementation | O(N) | AC | 0.015 s | 1108 KB | 11285596 |
 | [1370_implementation.java](1370_implementation.java) | Java 1.8 | implementation | O(N) | AC | 0.125 s | 1892 KB | 11285599 |
 | [1370_implementation.py](1370_implementation.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 404 KB | 11285597 |
 | [1370_implementation.rs](1370_implementation.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 244 KB | 11285600 |
+| [1370_implementation_optimized.py](1370_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 732 KB | 11335769 |
 
 ### Оптимизированные
 
 | Решение | Язык | Подход | Асимптотика | Вердикт | Время | Память | Посылка |
-|---------|------|--------|-------------|---------|-------|--------|---------|
+|---|---|---|---|---|---|---|---|
 | [1370_implementation_optimized.cpp](1370_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 120 KB | 11303744 |
 | [1370_implementation_optimized.java](1370_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.093 s | 340 KB | 11303603 |
-| [1370_implementation_optimized.py](1370_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 732 KB | 11335769 |
 | [1370_implementation_optimized.rs](1370_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 52 KB | 11324865 |
