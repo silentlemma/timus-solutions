@@ -57,7 +57,7 @@
 老师的列表已经排好序，所以学生的每个年份都用二分查找；每次匹配都计数，包括学生
 一方的重复，而老师一方的重复不影响结果。`O(N + M log(N + 1))`。含两个计数，最多读取 1 015 002 个整数。缓冲解析改变输入开销；完整程序的计时不能单独确定读取和查找的成本。
 
-二分查找时间 O(N + M log(N + 1))，包含 N = 1；I 字节输入另加 O(I) 解析。C++/Go/Java 保存 O(N) 教师年份和固定输入缓冲；优化 Rust 同样如此，缓冲为 65536 字节。基础 Rust 另保留整个 O(I) 输入 String。Python 空间 O(U + L)，U 为教师不同年份数且 U ≤ N，L 为最长当前输入行字节数。两份 Python 都流式处理学生年份，不保留 M 个查询；哈希集合期望时间 O(N + M)，另加读取，不是碰撞最坏情况保证。
+二分工作O(N+M log(N+1))，另有O(I)读取。C++/Go/Java保存O(N)教师年份及有界读取缓冲。Rust保存输入String及教师向量，空间O(I+N)。两个Python版本均流式处理学生年份，保存U个不同教师年份和最长L字节行，空间O(U+L)；哈希集合期望时间O(N+M)，并非碰撞最坏保证。
 
 注意事项：
 
@@ -70,11 +70,9 @@
 
 优化 C++ 用 `fread` 按 64 KB 分块读取，再手工解析至多 1 015 002 个整数 token，而不是为每个 token 调用 `scanf`。二分查找不变。
 
-优化 Go 从 4 KB 缓冲读取器手工解析日期，代替 1 MB 缓冲的按词扫描器，将日期存为 `int32`，并使用自己的二分查找。优化 Rust 从 64 KB 缓冲解析日期，而不是保存完整输入字符串，日期存为 `u32`。优化 Python 利用规定的每行一个日期格式，逐行转换，并用 `map` 统计已知日期，代替显式 Python 循环。
+Go替代版使用4KB缓冲解析、int32教师年份及自行实现的二分。Python替代版逐行转换日期并用map计数。Rust由易读源码覆盖，保留输入String及教师年份向量。
 
 ## 各语言说明
-
-采用统一[排名标准](../../RATING_CRITERIA.md)及源码绑定缓存审计。全部优化版及基础 Rust 通过。其他基础版即使未过数值门槛仍作为不标星教学源码保留。低于 1024 KB 只计时间。两行 Python、基础 Go/Rust 均至少 1024 KB，需两项；优化 Python、基础 Rust 两项通过。Go、Rust 分别有 7、4 个精确版本对手，采用参照比较，时间允许一个显示刻度。无独立第一名或 30% 改进要求。
 
 - Python 把老师的年份放进集合；其他语言在排序数组上二分查找。
 - Python 逐行读取学生的年份。若一次性切分全部输入，内存中会同时存在一百万个小字符串，约 62 MB，
@@ -84,12 +82,14 @@ Java 优化版直接从字节缓冲解析年份，在有序基本类型数组中
 
 上述源码修订均已取得各自的 Accepted。解答表列出与最终源码对应的提交编号及同次运行的时间和内存；较早的观察对应此前的修订。所有有教学价值的简单实现均保留。
 
+表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
+
 ## 解答
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [1196_binary_search.cpp](1196_binary_search.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.687 s | 256 KB | 11283484 |
 | [1196_binary_search.go](1196_binary_search.go) | Go 1.14 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.171 s | 5576 KB | 11283485 |
 | [1196_binary_search.java](1196_binary_search.java) | Java 1.8 | binary_search | O(N + M log(N + 1)) | AC | 0.328 s | 592 KB | 11303453 |
@@ -99,9 +99,8 @@ Java 优化版直接从字节缓冲解析年份，在有序基本类型数组中
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
-|----|----|----|-----|------|----|----|------|
+|---|---|---|---|---|---|---|---|
 | [1196_binary_search_optimized.cpp](1196_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 248 KB | 11335527 |
 | [1196_binary_search_optimized.go](1196_binary_search_optimized.go) | Go 1.14 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.062 s | 996 KB | 11303718 |
-| [1196_binary_search_optimized.rs](1196_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 320 KB | 11303720 |
 | [1196_hashing_optimized.py](1196_hashing_optimized.py) | Python 3.12 x64 | hashing | O(N + M) expected | AC | 0.343 s | 1324 KB | 11303721 |
 | [1196_binary_search_optimized.java](1196_binary_search_optimized.java) | Java 1.8 | binary_search | O(N + M log(N + 1)) | AC | 0.218 s | 456 KB | 11331037 |

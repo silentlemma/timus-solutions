@@ -62,7 +62,7 @@ student's side, while repeats on the teacher's side change nothing.
 Buffered parsing changes input overhead; whole-program timings do not isolate
 reading from lookup costs.
 
-Binary searches take O(N + M log(N + 1)) time, including the N = 1 case; parsing additionally costs O(I) for I input bytes. C++/Go/Java retain O(N) teacher entries and fixed-size input buffers; optimized Rust does the same with a 65536-byte buffer. Simple Rust additionally retains the entire O(I) input String. Python uses O(U + L) storage for U distinct teacher years and the largest current input line of L bytes, with U ≤ N. Both Python variants stream student years rather than keeping M queries; expected hash-set time is O(N + M), plus input reading. This expected bound is not a worst-case hash-collision guarantee.
+Binary searches cost O(N+M log(N+1)) plus O(I) physical parsing. C++/Go/Java retain O(N) teacher entries and bounded readers. Rust retains the input String and teacher vector, O(I+N). Both Python variants stream student years, using O(U+L) storage for U distinct teacher years and longest line L; expected hash-set work is O(N+M), not a worst-case collision guarantee.
 
 Pitfalls:
 
@@ -77,11 +77,9 @@ a hash set, on every test.
 
 The optimized C++ solution manually parses up to 1,015,002 integer tokens from 64 KB blocks read with `fread`, instead of calling `scanf` for every token. The binary search is unchanged.
 
-The optimized Go solution manually parses dates from a 4 KB buffered reader instead of a 1 MB word scanner, stores them as `int32`, and uses its own binary search. Optimized Rust parses dates from a 64 KB buffer instead of retaining the whole input string and stores them as `u32`. Optimized Python uses the required one-date-per-line layout: it converts each input line and uses `map` to count known dates rather than an explicit Python loop.
+The Go variant uses a 4 KB buffered parser and int32 teacher dates with its own binary search. The Python alternative converts one date per input line and counts known dates with map. Rust coverage is supplied by its readable source; it retains the input String and teacher vector.
 
 ## Language notes
-
-Use the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound cached audit. All optimized versions pass; simple Rust also passes. The other simple sources remain unstarred teaching implementations even where their numerical targets are missed. Below 1024 KB only time counts. Both Python rows and simple Go/Rust use at least 1024 KB and require both metrics; optimized Python and simple Rust pass both. Go and Rust use the reference comparison for their 7 and 4 exact-version rivals, respectively; the time tolerance includes one displayed judge tick. There is no separate first-place or 30%-gain requirement.
 
 - Python puts the teacher's years in a set; the other languages binary
   search the sorted array.
@@ -93,12 +91,14 @@ The optimized Java solution parses years directly from buffered bytes and search
 
 The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
 
+Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1196_binary_search.cpp](1196_binary_search.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.687 s | 256 KB | 11283484 |
 | [1196_binary_search.go](1196_binary_search.go) | Go 1.14 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.171 s | 5576 KB | 11283485 |
 | [1196_binary_search.java](1196_binary_search.java) | Java 1.8 | binary_search | O(N + M log(N + 1)) | AC | 0.328 s | 592 KB | 11303453 |
@@ -108,9 +108,8 @@ The source revisions discussed above have now received their own Accepted result
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|----------|----------|----------|------------|---------|------|--------|------------|
+|---|---|---|---|---|---|---|---|
 | [1196_binary_search_optimized.cpp](1196_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 248 KB | 11335527 |
 | [1196_binary_search_optimized.go](1196_binary_search_optimized.go) | Go 1.14 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.062 s | 996 KB | 11303718 |
-| [1196_binary_search_optimized.rs](1196_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O(N + M log(N + 1)) | AC | 0.046 s | 320 KB | 11303720 |
 | [1196_hashing_optimized.py](1196_hashing_optimized.py) | Python 3.12 x64 | hashing | O(N + M) expected | AC | 0.343 s | 1324 KB | 11303721 |
 | [1196_binary_search_optimized.java](1196_binary_search_optimized.java) | Java 1.8 | binary_search | O(N + M log(N + 1)) | AC | 0.218 s | 456 KB | 11331037 |
