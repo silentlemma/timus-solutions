@@ -88,15 +88,13 @@ Yes
 
 优化 Java 从 `System.in` 逐字节解析六位数字，而不是使用 `Scanner`。
 
-Python 优化版通过除法和取余计算相邻票号的数位和，不构造十进制字符串。
-
 以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
 
 Go 优化版 仅计算一次两半的数位和，之后按准确进位、借位及边界保护更新邻号的和。用有界的可补充缓冲区直接解析十进制整数。输出是选定的 `Yes`/`No` 字节片段，循环推进以完成部分写入；没有通用数值格式化器或重复使用的答案缓冲。这只是相同固定宽度票号检查的常数因子差异。
 
 ## 语言说明
 
-简单 Python 使用六字符字符串，算术版本避免这些临时字符串。Java 用字节输入代替 Scanner；优化 Rust 去掉多余边界检查并写入字节字面量。这些差异不改变固定宽度算法的 O(1) 复杂度。保留下方配对测量，包括优化 Python 提交比简单版更慢的事实。
+易读基础实现已为 Python 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -116,5 +114,4 @@ Go 优化版 仅计算一次两半的数位和，之后按准确进位、借位�
 |----|----|----|-----|------|----|----|------|
 | [1493_implementation_optimized.java](1493_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.078 s | 308 KB | 11303750 |
 | [1493_implementation_optimized.rs](1493_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.031 s | 224 KB | 11303611 |
-| [1493_implementation_optimized.py](1493_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 372 KB | 11302025 |
 | [1493_math_parsing.go](1493_math_parsing.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11335460 |

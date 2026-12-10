@@ -91,15 +91,13 @@ Java y Rust optimizados comprueban los mismos dos vecinos sin límites redundant
 
 La solución optimizada en Java analiza las seis cifras byte a byte desde `System.in` en lugar de `Scanner`.
 
-La versión optimizada en Python calcula las sumas de dígitos mediante divisiones y restos, sin construir cadenas decimales para los billetes vecinos.
-
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
 versión optimizada en Go calcula una vez las sumas de ambas mitades y actualiza los vecinos con acarreos, préstamos y límites exactos. Analiza el entero decimal directamente con un búfer acotado que se rellena. La salida es el segmento de bytes elegido `Yes`/`No`; el bucle avanza tras escrituras parciales. No hay formateador numérico general ni búfer de respuesta reutilizado. Solo cambian factores constantes de la misma prueba de billetes de anchura fija.
 
 ## Notas por lenguaje
 
-Python sencillo usa cadenas de seis caracteres; las variantes aritméticas evitan esas cadenas temporales. Java sustituye Scanner por entrada de bytes; Rust optimizado omite límites redundantes y escribe bytes literales. Estos detalles no cambian el algoritmo O(1) de anchura fija. Se conservan las mediciones emparejadas, incluida la ejecución Python optimizada más lenta que la sencilla.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -119,5 +117,4 @@ Python sencillo usa cadenas de seis caracteres; las variantes aritméticas evita
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1493_implementation_optimized.java](1493_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.078 s | 308 KB | 11303750 |
 | [1493_implementation_optimized.rs](1493_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.031 s | 224 KB | 11303611 |
-| [1493_implementation_optimized.py](1493_implementation_optimized.py) | Python 3.12 x64 | implementation | O(1) | AC | 0.078 s | 372 KB | 11302025 |
 | [1493_math_parsing.go](1493_math_parsing.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11335460 |
