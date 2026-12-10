@@ -75,11 +75,11 @@ optimized Go implementation. Keep the archived algorithm and its boundary rules.
 
 ## Language notes
 
-The simple Python source reads and splits the full input, keeps T answer strings and joins them, using O(T) auxiliary storage at bounded case width. The distinct alternative reads one case line and prints its answer immediately, using O(1) auxiliary storage apart from fixed runtime buffers. Its formula and I/O changes occur together; the paired runs on different interpreters do not isolate either cause.
+The retained Python source reads and splits the complete input, stores T answer strings and joins them, using O(T) auxiliary storage for bounded-width cases. Its readable closed-form algorithm already qualifies; no separate interpreter/exit wrapper is needed.
 
 No language needs anything special.
 
-The simple CPython source supplies qualifying Python coverage under the shared rating policy. The distinct PyPy alternative subtracts within-group pairs using k·q·(q−1)/2+r·q; it is Accepted but remains starred because it misses the rating target. Different interpreters and I/O prevent attributing the measurements solely to the formula.
+The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -99,7 +99,4 @@ The simple CPython source supplies qualifying Python coverage under the shared r
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [2025_math_optimized.cpp](2025_math_optimized.cpp) | G++ 13.2 x64 | math | O(T) | AC | 0.015 s | 76 KB | 11335689 |
 | [2025_math_optimized.java](2025_math_optimized.java) | Java 1.8 | math | O(T) | AC | 0.093 s | 344 KB | 11327424 |
-| [2025_math_optimized.py](2025_math_optimized.py) \* | PyPy 3.10 x64 | math | O(T) | AC | 0.140 s | 224 KB | 11324249 |
 | [2025_math_optimized.go](2025_math_optimized.go) | Go 1.14 x64 | math | O(T) | AC | 0.015 s | 980 KB | 11328621 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

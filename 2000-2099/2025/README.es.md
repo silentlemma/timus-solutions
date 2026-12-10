@@ -75,11 +75,11 @@ versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sus
 
 ## Notas por lenguaje
 
-Python sencillo lee y divide toda la entrada, conserva T respuestas y las une: usa O(T) espacio auxiliar con anchura de caso acotada. La alternativa lee una línea por caso e imprime la respuesta inmediatamente, con O(1) espacio auxiliar aparte de búferes fijos del entorno. La fórmula y la E/S cambian juntas; las ejecuciones en intérpretes distintos no aíslan ninguna causa temporal.
+Python conservado lee y separa toda la entrada, guarda T respuestas y las une: O(T) espacio auxiliar para casos de ancho acotado. Su fórmula legible ya cumple los criterios; no necesita otra envoltura de intérprete/salida.
 
 Ningún lenguaje necesita nada especial.
 
-La base CPython cubre Python conforme a la política común. La alternativa PyPy resta pares internos mediante k·q·(q−1)/2+r·q; está Accepted pero conserva el asterisco al no cumplir la meta. Intérpretes y entrada/salida distintos impiden atribuir las mediciones solo a la fórmula.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -99,7 +99,4 @@ La base CPython cubre Python conforme a la política común. La alternativa PyPy
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [2025_math_optimized.cpp](2025_math_optimized.cpp) | G++ 13.2 x64 | math | O(T) | AC | 0.015 s | 76 KB | 11335689 |
 | [2025_math_optimized.java](2025_math_optimized.java) | Java 1.8 | math | O(T) | AC | 0.093 s | 344 KB | 11327424 |
-| [2025_math_optimized.py](2025_math_optimized.py) \* | PyPy 3.10 x64 | math | O(T) | AC | 0.140 s | 224 KB | 11324249 |
 | [2025_math_optimized.go](2025_math_optimized.go) | Go 1.14 x64 | math | O(T) | AC | 0.015 s | 980 KB | 11328621 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
