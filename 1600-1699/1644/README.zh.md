@@ -82,13 +82,11 @@ Python 用迭代器读取恰好 n 对数量和判断字节，不创建两个步�
 
 C++ C++ 优化版用scanf、十字节char数组和`%9s`；satisfied九字符加终止符恰好可容纳。首字母区分两个合法词。
 
-Rust 通过 C getchar 读取，按有效判断的首字节识别并消耗其余字节，不创建词元 String。用 C putchar 和固定数字数组输出答案。数值工作 O(n)，显式状态 O(1) 加 C 库缓冲区；保留基础版本。
-
 ## 各语言说明
 
-教学C++/Go/Java逐条读观察，仅保留两界和有界存活数值状态，另有通用I/O/字符串机制。教学Python保留分词字符串与两个引用列表切片；Rust保留输入String和`Vec<&str>`，空间O(I+n)。优化Python去掉切片，但保留分词字节输入。各版观察工作O(n)另加固定初始化/输出，即含n=0的O(n+1)；原始解析O(I)。
+基础C++/Go/Java随观察读取仅保存两个界及通用I/O设施。基础Python保存切分字符串及两个步长引用列表切片，Rust保存输入String和Vec<&str>，空间O(I+n)。Python替代版移除切片，仍保存切分字节输入。观察工作O(n+1)，包括n=0；原始读取另计O(I)。
 
-当前缓存确认C++/Go/Rust基础版及四优化版达标。教学Java/Python为清晰性保留，无需优化速度目标。各族遵循统一[排名规则](../../RATING_CRITERIA.md)，含严格低于1024KB只比时间、小样本精确编译器参考/刻度处理，无独立第一名或30%提升准入。2026年11月18日PyPy时间53/53、内存1/53及当时缺少Rust对手仅是历史观察，不是当前准入依据。当前数值达标不虚构过去名次。九份精确源码、实质注释和表内指标对均不变。
+易读基础实现已为 Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
 ## 解答
 
@@ -108,5 +106,4 @@ Rust 通过 C getchar 读取，按有效判断的首字节识别并消耗其余�
 |----|----|----|-----|------|----|----|------|
 | [1644_implementation_optimized.cpp](1644_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 128 KB | 11303768 |
 | [1644_implementation_optimized.java](1644_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.109 s | 368 KB | 11336009 |
-| [1644_implementation_optimized.rs](1644_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 64 KB | 11324867 |
 | [1644_implementation_optimized.py](1644_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) time; O(I) space | AC | 0.078 s | 736 KB | 11327032 |

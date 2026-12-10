@@ -87,13 +87,11 @@ Python consume exactamente n pares cantidad/veredicto mediante un iterador de by
 
 C++ versión optimizada en C++ usa scanf, un arreglo de char de diez bytes y `%9s`: satisfied tiene nueve caracteres y cabe con terminador. La primera letra distingue las dos palabras válidas.
 
-Rust lee con getchar de C, distingue el veredicto válido por su primer byte y consume el resto sin una String. putchar de C y una matriz fija de dígitos producen la respuesta. Trabajo numérico O(n), estado explícito O(1) más búferes de C; se conserva la base legible.
-
 ## Notas por lenguaje
 
-C++/Go/Java didácticos leen una observación y conservan dos límites, estado numérico vivo acotado más E/S/cadenas generales. Python didáctico retiene cadenas divididas y dos cortes de listas de referencias; Rust guarda String de entrada y `Vec<&str>`, espacio O(I+n). Python optimizado elimina cortes, pero conserva tokens de bytes. Todas hacen O(n) de observaciones más inicio/salida fijos: O(n+1), incluido n=0; analizar el texto cuesta O(I).
+Las bases C++/Go/Java conservan solo dos límites al leer observaciones, más la E/S general. Python básico guarda cadenas separadas y dos porciones de referencias con paso; Rust guarda String y Vec<&str>, O(I+n) espacio. Python alternativo elimina porciones, pero conserva la entrada separada en bytes. El trabajo de observación es O(n+1), incluyendo n=0; la lectura añade O(I).
 
-La caché actual admite las bases C++/Go/Rust y las cuatro alternativas optimizadas. Java/Python didácticos se conservan por claridad sin exigir velocidad optimizada. Rigen los [criterios comunes](../../RATING_CRITERIA.md): solo tiempo estrictamente bajo 1024 KB, referencia/tick para muestras pequeñas del compilador exacto, sin primer puesto separado ni mejora del 30% como admisión. Los puestos PyPy del 18 de noviembre de 2026, tiempo 53/53 y memoria 1/53, y la ausencia de rivales Rust entonces son observaciones históricas, no admisión actual. Cumplir hoy no inventa un puesto pasado. Las nueve fuentes exactas, comentarios útiles y pares de tablas no cambian.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
@@ -113,5 +111,4 @@ La caché actual admite las bases C++/Go/Rust y las cuatro alternativas optimiza
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1644_implementation_optimized.cpp](1644_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 128 KB | 11303768 |
 | [1644_implementation_optimized.java](1644_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.109 s | 368 KB | 11336009 |
-| [1644_implementation_optimized.rs](1644_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 64 KB | 11324867 |
 | [1644_implementation_optimized.py](1644_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) time; O(I) space | AC | 0.078 s | 736 KB | 11327032 |

@@ -87,13 +87,11 @@ Python consumes exactly n amount/verdict byte pairs through an iterator instead 
 
 C++ optimized C++ implementation uses scanf with a ten-byte char array and `%9s`; satisfied has nine characters, so it fits with its terminator. The first letter distinguishes the two valid words.
 
-Rust reads with C getchar, distinguishes each valid verdict by its first byte, and consumes the rest without a token String. C putchar and a fixed digit array produce the answer. Numerical work is O(n), explicit state O(1) plus C library buffers; the readable source remains.
-
 ## Language notes
 
-Teaching C++/Go/Java keep two bounds while reading one observation at a time, with bounded live numerical state plus general I/O/string machinery. Teaching Python retains split strings and two strided reference-list slices; teaching Rust retains the input String and `Vec<&str>`, O(I+n) space. Optimized Python removes those slices but still retains split byte input. All variants need O(n) observation work plus fixed setup/output (O(n+1) including n=0), and raw parsing costs O(I).
+Basic C++/Go/Java retain only the two bounds as observations arrive, plus general I/O machinery. Basic Python retains split strings and two strided reference-list slices; Rust retains the input String and Vec<&str>, O(I+n) storage. The Python alternative removes slices but still retains split byte input. Observation work is O(n+1), including n=0; raw parsing additionally costs O(I).
 
-The current cached audit finds qualifying C++, Go and Rust bases and all four optimized alternatives. Java/Python teaching files remain for clarity without an optimized speed requirement. All use the shared [rating criteria](../../RATING_CRITERIA.md), with time only strictly below 1024 KB, reference/tick handling for small exact-compiler cohorts, and no separate first-place or 30% improvement rule. The 18 November 2026 PyPy ranks 53/53 time, 1/53 memory and then-missing Rust comparator are historical observations, not current admission grounds. Current numerical passes do not invent an old rank. All nine exact source files, meaningful comments and paired table measurements are unchanged.
+The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 
@@ -113,5 +111,4 @@ The current cached audit finds qualifying C++, Go and Rust bases and all four op
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1644_implementation_optimized.cpp](1644_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.015 s | 128 KB | 11303768 |
 | [1644_implementation_optimized.java](1644_implementation_optimized.java) | Java 1.8 | implementation | O(N) time; O(1) auxiliary space | AC | 0.109 s | 368 KB | 11336009 |
-| [1644_implementation_optimized.rs](1644_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 64 KB | 11324867 |
 | [1644_implementation_optimized.py](1644_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n) time; O(I) space | AC | 0.078 s | 736 KB | 11327032 |
