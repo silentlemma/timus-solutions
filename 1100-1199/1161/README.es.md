@@ -91,7 +91,9 @@ Detalles a tener en cuenta:
 - con una sola criatura, su peso es la respuesta;
 - el orden importa: fusionar primero las ligeras puede dar un resultado más
   pesado;
-- el peso nunca pasa de 40000, muy dentro de la precisión de double.
+- el peso matemático permanece por debajo de 40000, lo que evita desbordar double; esto no garantiza la última centésima impresa.
+
+Limitación numérica aceptada: estas implementaciones conservan la aritmética binary64. En entradas válidas extremadamente cercanas a una frontera de media centésima, el redondeo durante las fusiones puede colocar el resultado al otro lado de esa frontera. En dos casos verificados de 52 criaturas, los resultados matemáticos están justo por encima y por debajo de 4122.125, pero ambos se convierten en 4122.125 en binary64. La centésima impresa depende entonces de la regla de desempate del formateador y puede diferir del redondeo correcto del resultado matemático. Se acepta expresamente esta limitación en vez de añadir aritmética de precisión arbitraria; la elección voraz sigue siendo válida. La tolerancia del comprobador local no demuestra el redondeo correcto para toda entrada válida.
 
 Las respuestas se compararon con probar todos los órdenes de fusión en 150
 colonias aleatorias de hasta siete criaturas.
@@ -113,16 +115,11 @@ así que el total real queda por debajo de 40000, aunque binary64 puede
 redondearlo a 40000. El desplazamiento sigue entre 37 y 52; 100 veces
 la mantisa es menor que `100·2^53` y sigue
 cabiendo en un `long`. Por eso 100 veces el total es una fracción exacta
-de dos `long`, y el código la redondea con empates al par, como
-`printf`.
+de dos `long`, y el código redondea ese binary64 ya calculado con empates al par. Esta conversión no recupera la precisión perdida durante las fusiones.
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md), sin
-primer puesto separado ni admisión por mejora del 30%. Se excluyen
-tiempos rivales bajo 0,015 s; solo el nuestro tiene suelo comparativo.
-Bajo 1024 KB solo cuenta tiempo, de lo contrario ambas métricas.
-Se usan puestos ordinarios o comparación pequeña de versión exacta.
+Se excluyen tiempos rivales bajo 0,015 s; solo el nuestro tiene suelo comparativo. Bajo 1024 KB solo cuenta tiempo, de lo contrario ambas métricas. Se usan puestos ordinarios o comparación pequeña de versión exacta.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 

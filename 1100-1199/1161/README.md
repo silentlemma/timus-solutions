@@ -92,7 +92,9 @@ Pitfalls:
 
 - with one creature, its weight is the answer;
 - the order matters: merging the lightest first can give a heavier result;
-- the weight never exceeds 40000, well within double precision.
+- the weight stays below 40000 mathematically, which avoids overflow in double; this does not guarantee the last printed cent.
+
+Accepted numerical limitation: these implementations retain binary64 arithmetic. On valid inputs extremely close to a half-cent boundary, rounding during the merges can put the final value on the wrong side of that boundary. In two verified 52-creature cases, the mathematical results lie just above and just below 4122.125, but both become 4122.125 in binary64. The printed cent then depends on the formatter's tie convention and may differ from correctly rounding the mathematical result. We explicitly accept this limitation instead of adding arbitrary-precision arithmetic; the greedy choice remains valid. The local checker tolerance does not prove correct rounding for every legal input.
 
 The answers were compared with trying every order of merges on 150
 random colonies of up to seven creatures.
@@ -110,15 +112,11 @@ real total stays below 40000, while binary64 may round it to 40000. The
 shift remains from 37 to 52; 100 times the
 mantissa is below `100·2^53` and still fits in a `long`. So 100 times
 the total is an exact fraction of two `long` values, and the code rounds
-it half to even, as `printf` does.
+that computed binary64 value half to even; this conversion does not recover precision lost during the merges.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md), with
-no separate first-place or 30% improvement admission rule. Exclude
-rival times below 0.015 s; floor only our time for comparison.
-Below 1024 KB only time matters; otherwise compare both metrics.
-Ordinary ranks or the exact-version small-cohort override apply.
+Exclude rival times below 0.015 s; floor only our time for comparison. Below 1024 KB only time matters; otherwise compare both metrics. Ordinary ranks or the exact-version small-cohort override apply.
 
 The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
