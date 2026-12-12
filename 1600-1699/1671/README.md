@@ -129,10 +129,7 @@ of strings: optimized Rust implementation.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+Every retained implementation has its own Accepted receipt; optimized table roles follow the shared implementation policy. The base sources are retained. Negative reduction means increased cost. The asterisk concerns the rating target only.
 
 - optimized C++ implementation: time reduction +83.42%; memory reduction
   +50.73%; base: basic C++ implementation.
@@ -170,7 +167,7 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | [1671_dsu.java](1671_dsu.java) | Java 1.8 | dsu | O((N + M) log N) | AC | 0.140 s | 6400 KB | 11304022 |
 | [1671_dsu.py](1671_dsu.py) | Python 3.12 x64 | dsu | O((N + M) log N) | AC | 0.328 s | 35904 KB | 11304037 |
 | [1671_dsu.rs](1671_dsu.rs) | Rust 1.75 x64 | dsu | O((N + M) log N) | AC | 0.046 s | 11480 KB | 11304038 |
-| [1671_dsu_optimized.py](1671_dsu_optimized.py) | Python 3.12 x64 | dsu | O((N + M) α(N)) | AC | 0.343 s | 10584 KB | 11304034 |
+| [1671_dsu_parsing.py](1671_dsu_parsing.py) | Python 3.12 x64 | dsu | O((N + M) α(N)) | AC | 0.343 s | 10584 KB | 11304034 |
 
 ### Optimized
 

@@ -131,10 +131,7 @@ lugar de unir un vector de cadenas: versión optimizada en Rust.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Cada implementación conservada tiene su propio Accepted; los roles optimizados siguen la política compartida de implementaciones. Se conservan los fuentes básicos. Una reducción negativa indica mayor coste. El asterisco solo se refiere al objetivo de clasificación.
 
 - versión optimizada en C++: reducción de tiempo +83.42%; reducción de
   memoria +50.73%; base: versión básica en C++.
@@ -172,7 +169,7 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | [1671_dsu.java](1671_dsu.java) | Java 1.8 | dsu | O((N + M) log N) | AC | 0.140 s | 6400 KB | 11304022 |
 | [1671_dsu.py](1671_dsu.py) | Python 3.12 x64 | dsu | O((N + M) log N) | AC | 0.328 s | 35904 KB | 11304037 |
 | [1671_dsu.rs](1671_dsu.rs) | Rust 1.75 x64 | dsu | O((N + M) log N) | AC | 0.046 s | 11480 KB | 11304038 |
-| [1671_dsu_optimized.py](1671_dsu_optimized.py) | Python 3.12 x64 | dsu | O((N + M) α(N)) | AC | 0.343 s | 10584 KB | 11304034 |
+| [1671_dsu_parsing.py](1671_dsu_parsing.py) | Python 3.12 x64 | dsu | O((N + M) α(N)) | AC | 0.343 s | 10584 KB | 11304034 |
 
 ### Optimizadas
 
