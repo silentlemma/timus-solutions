@@ -56,35 +56,35 @@ sus máximos reales.
 La solución optimizada en C++ construye el ciclo directamente como
 17.576 bytes de letras y lo escribe 56 veces con `fwrite`, seguido de
 sus primeras 15.744 letras, en lugar de llenar una cadena de un millón
-de letras; la salida es la misma: {versión optimizada en C++}.
+de letras; la salida es la misma.
 
 La solución optimizada en Go convierte el ciclo en un bloque de
 17.576 bytes de letras y lo escribe 56 veces con `bufio`, seguido de sus
 primeras 15.744 letras, en lugar de llenar un slice de un millón de
-bytes; la salida es la misma: {versión optimizada en Go}.
+bytes; la salida es la misma.
 
 La solución optimizada en Java construye el ciclo directamente como
 17.576 bytes de letras y lo escribe 56 veces, seguido de sus primeras
 15.744 letras, en lugar de usar un arreglo `int` y un arreglo de bytes
-de un millón de elementos cada uno; la salida es la misma:
-{versión optimizada en Java}.
+de un millón de elementos cada uno; la salida es la misma.
 
 La solución optimizada en Python construye el ciclo directamente en un
 `bytearray` de 17.576 letras y lo escribe 56 veces, seguido de sus
 primeras 15.744 letras, en lugar de crear una lista de números y una
-cadena de un millón de letras; la salida es la misma:
-{versión optimizada en Python}.
+cadena de un millón de letras; la salida es la misma.
 
 La solución optimizada en Rust convierte el ciclo en un bloque de
 17.576 bytes de letras y lo escribe 56 veces con un `BufWriter`, seguido
 de sus primeras 15.744 letras, en lugar de reunir un vector de un millón
-de bytes; la salida es la misma: {versión optimizada en Rust}.
+de bytes; la salida es la misma.
 
 ## Notas por lenguaje
 
 Todas usan la misma construcción recursiva y añaden salto final. Las bases materializan el millón de letras y lo pasan a una llamada de salida de alto nivel. Las optimizadas escriben bloques repetidos: 56 ciclos de 17576 bytes y prefijo de 15744, luego salto final. Una llamada con búfer o de alto nivel no implica una única llamada al sistema. Ambas formas generan la misma secuencia.
 
-La caché exacta y los [criterios compartidos](../../RATING_CRITERIA.md) confirman C++/Java optimizados y ambos Go/Python. C++/Java sencillos quedan didácticos sin estrella. Bajo 1024 KB solo cuenta tiempo; los Go y Python base que cumplen por encima exigen ambas y referencias exactas aplicables. Rust no tiene rivales en ninguna versión y carece de puesto numérico. Su base tiene revisión asistida por modelo guardada, ligada a enunciado/fuentes y adjudicación manual de excepciones del lote, no prueba individual independiente ni admisión por ahorrar memoria. Estas notas no cambian bytes candidato/referencia ni vínculo del enunciado.
+La caché exacta y los [criterios compartidos](../../RATING_CRITERIA.md) confirman C++/Java optimizados y ambos Go/Python. C++/Java sencillos quedan didácticos sin estrella. Bajo 1024 KB solo cuenta tiempo; los Go y Python base que cumplen por encima exigen ambas y referencias exactas aplicables.
+
+La instantánea completa guardada de Rust no contiene envíos ajenos admisibles. La fuente básica conserva su aprobación anterior vinculada al código y asistida por modelo con adjudicación manual. La fuente Rust optimizada tiene ahora su propia aprobación directa: se comparó todo el código con C++ optimizado, pasaron pruebas Docker recientes, las salidas de un millón de letras coinciden byte a byte y se contaron independientemente todas las frecuencias de letras, pares y triples. Estas decisiones cualitativas no asignan un puesto numérico.
 
 ## Soluciones
 

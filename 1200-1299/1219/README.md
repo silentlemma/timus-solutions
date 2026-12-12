@@ -55,36 +55,35 @@ its actual maxima.
 The optimized C++ solution builds the cycle directly as 17,576 bytes,
 one per letter, and writes it 56 times with `fwrite`, followed by its
 first 15,744 letters, instead of filling a string of a million letters;
-the output is the same: {optimized C++ implementation}.
+the output is the same.
 
 The optimized Go solution turns the cycle into a block of 17,576 bytes,
 one per letter, and writes it 56 times through `bufio`, followed by its
 first 15,744 letters, instead of filling a slice of a million bytes; the
-output is the same: {optimized Go implementation}.
+output is the same.
 
 The optimized Java solution builds the cycle directly as 17,576 bytes,
 one per letter, and writes it 56 times, followed by its first
 15,744 letters, instead of keeping an `int` array and a byte array of a
-million entries each; the output is the same:
-{optimized Java implementation}.
+million entries each; the output is the same.
 
 The optimized Python solution builds the cycle directly in a `bytearray`
 of 17,576 letters and writes it 56 times, followed by its first
 15,744 letters, instead of creating a list of numbers and a string of a
-million letters; the output is the same:
-{optimized Python implementation}.
+million letters; the output is the same.
 
 The optimized Rust solution turns the cycle into a block of
 17,576 bytes, one per letter, and writes it 56 times through a
 `BufWriter`, followed by its first 15,744 letters, instead of collecting
-a vector of a million bytes; the output is the same:
-{optimized Rust implementation}.
+a vector of a million bytes; the output is the same.
 
 ## Language notes
 
 All versions use the same recursive cycle construction and append a final newline. Simple versions materialize the million-letter answer and pass it to one high-level output call. Optimized versions make repeated block writes: 56 complete cycles of 17576 bytes and a prefix of 15744 bytes, then newline. Buffered or high-level writes are not necessarily single operating-system writes. Both forms produce the same letter sequence.
 
-The cached exact-source audit and shared [rating criteria](../../RATING_CRITERIA.md) qualify optimized C++/Java and both Go/Python sources. Simple C++/Java remain unstarred teaching versions. Below 1024 KB compare only time; qualifying Go and base Python above that boundary require both metrics, using applicable exact-compiler reference comparisons. Rust has no rivals in any compiler version, so no numerical rank is established. Its base source has a separately saved statement/source-bound model-assisted review with manual batch-exception adjudication, not independent individual proof or admission from memory gains. These notes leave its candidate/reference bytes and statement binding unchanged.
+The cached exact-source audit and shared [rating criteria](../../RATING_CRITERIA.md) qualify optimized C++/Java and both Go/Python sources. Simple C++/Java remain unstarred teaching versions. Below 1024 KB compare only time; qualifying Go and base Python above that boundary require both metrics, using applicable exact-compiler reference comparisons.
+
+The saved complete Rust-family snapshot has no eligible foreign submissions. The basic Rust source retains its earlier source-bound model-assisted approval with manual adjudication. The optimized Rust source now has its own direct source-bound approval: its full code was compared with optimized C++, fresh Docker tests passed, the million-letter outputs were byte-identical, and all single/pair/triple frequencies were independently counted. These qualitative decisions do not assign a numerical rank.
 
 ## Solutions
 
