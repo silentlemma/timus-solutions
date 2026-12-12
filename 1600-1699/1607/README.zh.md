@@ -63,6 +63,8 @@ Python 公式版在 os._exit(0) 前显式刷新 stdout。同一源码可使用�
 
 保留的Java和Python闭式公式实现提供达标覆盖。易读逐轮议价仍在基础表；旧Java手动输入模拟已存入私有归档。
 
+记录对比：Java：时间和内存均更低; Python：时间更低但内存更多. 这些来自评测的成对测量，不保证跨平台加速。
+
 ## 各语言说明
 
 模拟的宽松时间界为O(max(1,c−a))，更精确地为O(1+max(0,c−a)/(b+d))轮，数值状态O(1)。公式以常数次操作跳过完整轮次。Python与教学Rust保留长度I的原始输入，另占O(I)空间；解析耗时O(I)。Java公式版使用固定1024字节输出缓冲。源代码、有意义的注释与Accepted配对记录保持不变。
@@ -85,5 +87,5 @@ Python 公式版在 os._exit(0) 前显式刷新 stdout。同一源码可使用�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |---|---|---|---|---|---|---|---|
-| [1607_math.java](1607_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11335517 |
-| [1607_math.py](1607_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 692 KB | 11327029 |
+| [1607_math_optimized.java](1607_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11335517 |
+| [1607_math_optimized.py](1607_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 692 KB | 11327029 |

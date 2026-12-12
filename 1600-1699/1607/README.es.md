@@ -73,9 +73,9 @@ Python con fórmula vacía stdout antes de os._exit(0). El mismo fuente puede ej
 
 Las fórmulas Java y Python conservadas proporcionan cobertura que cumple. La simulación legible permanece en la base; la antigua simulación Java con entrada manual está en el archivo privado.
 
-## Notas por lenguaje
+Comparaciones registradas: Java: menos tiempo y memoria; Python: menos tiempo a costa de más memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
 
-Se aplica la [política común](../../RATING_CRITERIA.md) a las cinco familias: primeros 10 o 15% en las métricas aplicables; memoria estrictamente menor que 1024 KB implica solo tiempo. También se aplican la referencia de muestra pequeña y la tolerancia de un tick. C++, Go y Rust ya quedan cubiertos por archivos didácticos válidos; Java y Python, por las fórmulas. Las variantes didácticas separadas requieren corrección y se conservan por claridad aunque no cumplan una meta temporal. No hay meta separada de primer puesto ni admisión por mejora del 30%.
+## Notas por lenguaje
 
 La simulación tarda O(max(1,c−a)) como cota amplia, o más precisamente O(1+max(0,c−a)/(b+d)) rondas, con estado numérico O(1). La fórmula salta todas las rondas completas en trabajo constante. Python y Rust didáctico retienen texto de longitud I, con O(I) espacio adicional; analizarlo tarda O(I). Java math usa un búfer fijo de 1024 bytes para salida. Se conservan fuentes, comentarios sustanciales y todos los metadatos Accepted emparejados.
 
@@ -97,5 +97,5 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1607_math.java](1607_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11335517 |
-| [1607_math.py](1607_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 692 KB | 11327029 |
+| [1607_math_optimized.java](1607_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11335517 |
+| [1607_math_optimized.py](1607_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 692 KB | 11327029 |

@@ -73,6 +73,8 @@ Python with the formula explicitly flushes stdout before os._exit(0). The same s
 
 The retained Java and Python closed-form implementations provide qualifying coverage. Readable iterative bargaining remains in the basic set; the superseded Java manual-input simulation is privately archived.
 
+Recorded comparisons: Java: lower time and memory; Python: lower time at the cost of more memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
 Simulation needs O(max(1,c−a)) time as a loose bound, or O(1+max(0,c−a)/(b+d)) rounds more precisely, and O(1) numeric state. The formula skips all full rounds in constant work. Python and teaching Rust retain raw input of length I, adding O(I) space; parsing takes O(I) time. Java math uses a fixed 1024-byte output buffer. Source contents, meaningful comments and paired Accepted metadata are unchanged.
@@ -95,5 +97,5 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1607_math.java](1607_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11335517 |
-| [1607_math.py](1607_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 692 KB | 11327029 |
+| [1607_math_optimized.java](1607_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 368 KB | 11335517 |
+| [1607_math_optimized.py](1607_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 692 KB | 11327029 |
