@@ -61,7 +61,7 @@ Centre expansion itself uses `O(1)` index state after reading the
 text. All simple implementations store the text: `O(n+B)` auxiliary
 space including bounded I/O buffers B and any answer copy.
 
-Storage facts for the retained implementations, including input and output: C++/Go/Java/Python/Rust (basic): `O(n+B)`; Rust (separate retained alternative): `O(n+B)`; C++ (separate retained alternative): `O(W+B), W=1000`; Python (separate retained alternative): `O(n+B)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: C++/Go/Java/Python/Rust (basic): `O(n+B)`; Rust (separate retained alternative): `O(n+B)`; C++ (separate retained alternative): `O(W+B), W=1000`; Python (separate retained alternative): `O(n+B)`. Here n is the text length, B bounded I/O storage, and W the fixed maximum input capacity. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Manacher's algorithm would do it in `O(n)`, but it is not needed at
 this size.
@@ -83,6 +83,8 @@ Interval dynamic programming gives an independent way to validate palindrome len
 The C++ alternative reads letters with getchar into a fixed1000-byte array, stopping at whitespace, and writes the selected interval directly. Rust reads and writes bytes without an intermediate UTF-8 string. Both keep the same centre-expansion search and input-sized storage.
 
 Growing the best palindrome (Python): a palindrome ending at the next letter is at most two longer than the previous best, since removing its ends leaves a palindrome ending one letter earlier. Check only candidates of lengths best+2 and best+1 ending there, comparing each slice with its reversal. Native string operations reduce Python-level loops, but slicing and comparison still give O(n^2) worst-case time and O(n) peak storage.
+
+Recorded comparisons: Python: lower time at the cost of more memory; C++: equal time with less memory; Rust: lower time and memory. These are paired judge observations, not a portable speed guarantee.
 
 ## Language notes
 
@@ -107,6 +109,6 @@ The readable basic implementations already provide source-verified qualifying co
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1297_greedy.py](1297_greedy.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.109 s | 464 KB | 11303737 |
+| [1297_greedy_optimized.py](1297_greedy_optimized.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.109 s | 464 KB | 11303737 |
 | [1297_strings_optimized.cpp](1297_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 80 KB | 11335799 |
 | [1297_strings_optimized.rs](1297_strings_optimized.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.015 s | 192 KB | 11335805 |

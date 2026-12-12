@@ -61,7 +61,7 @@ unas 500 000 comparaciones para n = 1000.
 La expansión por centros usa `O(1)` índices después de leer el texto. Todas las bases guardan el texto: espacio auxiliar `O(n+B)` con
 búferes acotados B y posible copia de respuesta.
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java/Python/Rust (básicas): `O(n+B)`; Rust (alternativa separada conservada): `O(n+B)`; C++ (alternativa separada conservada): `O(W+B), W=1000`; Python (alternativa separada conservada): `O(n+B)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java/Python/Rust (básicas): `O(n+B)`; Rust (alternativa separada conservada): `O(n+B)`; C++ (alternativa separada conservada): `O(W+B), W=1000`; Python (alternativa separada conservada): `O(n+B)`. n es la longitud del texto, B el almacenamiento acotado de E/S y W la capacidad máxima fija de entrada. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 El algoritmo de Manacher lo haría en `O(n)`, pero con este tamaño no
 hace falta.
@@ -86,6 +86,8 @@ La alternativa C++ lee letras con getchar en1000 bytes hasta blanco y escribe el
 
 Hacer crecer el mejor palíndromo (Python): el que acaba en la letra siguiente supera al mejor anterior como mucho en2, pues quitar extremos deja uno que termina una letra antes. Comprueba longitudes best+2 y best+1 comparando porción y reverso. Las operaciones nativas reducen bucles Python, pero mantienen O(n^2) tiempo peor y O(n) espacio máximo.
 
+Comparaciones registradas: Python: menos tiempo a costa de más memoria; C++: igual tiempo con menos memoria; Rust: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
 - Las soluciones sencillas leen la línea entera y quitan los espacios
@@ -109,6 +111,6 @@ Las implementaciones básicas legibles ya proporcionan cobertura que cumple los 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1297_greedy.py](1297_greedy.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.109 s | 464 KB | 11303737 |
+| [1297_greedy_optimized.py](1297_greedy_optimized.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.109 s | 464 KB | 11303737 |
 | [1297_strings_optimized.cpp](1297_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n^2) | AC | 0.015 s | 80 KB | 11335799 |
 | [1297_strings_optimized.rs](1297_strings_optimized.rs) | Rust 1.75 x64 | strings | O(n^2) | AC | 0.015 s | 192 KB | 11335805 |
