@@ -73,7 +73,7 @@ Euclides por restos requiere O(1+log min(a,b)) operaciones sobre palabras acotad
 
 La fórmula mantiene un número constante de palabras enteras acotadas.
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go (todas las conservadas): `O(1)`; Python (básicas): `O(I)`; Java/Rust (básicas): `O(I + log min(a,b))`; Java (alternativa separada conservada): `O(1)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go (todas las conservadas): `O(1)`; Python (básicas): `O(I)`; Java/Rust (básicas): `O(I + log min(a,b))`; Java (alternativa separada conservada): `O(1)`. I cuenta bytes de entrada; a y b son las dimensiones reducidas usadas en el análisis del MCD anterior. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Detalles a tener en cuenta:
 
@@ -88,6 +88,8 @@ Contar bloques por columnas con suelo y techo exactos permite validar independie
 
 La alternativa Java conserva la fórmula, sustituye Scanner por System.in.read byte a byte y calcula gcd iterativamente, sin recursión.
 
+Comparaciones registradas: Java: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
 Las notas del 18 de noviembre de 2026 son una instantánea histórica.
@@ -95,11 +97,7 @@ Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
 nuestros tiempos menores solo se elevan para comparar. Se conservan
 pares Accepted originales y se usa la política común actual.
 
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
-puestos top diez/top 15% o referencia pequeña del compilador exacto
-cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
-aparte de primer puesto no da admisión. Se conservan bases significativas
-sin asteriscos de objetivos de optimización.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md): puestos top diez/top 15% o referencia pequeña del compilador exacto cuando corresponde; bajo 1 MiB solo tiempo. Se conservan bases significativas sin asteriscos de objetivos de optimización.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python, Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 

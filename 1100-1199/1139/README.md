@@ -73,7 +73,7 @@ Remainder-based Euclid takes O(1+log min(a,b)) bounded-word operations. The C++ 
 
 The formula holds a constant number of bounded integer words.
 
-Storage facts for the retained implementations, including input and output: C++/Go (all retained): `O(1)`; Python (basic): `O(I)`; Java/Rust (basic): `O(I + log min(a,b))`; Java (separate retained alternative): `O(1)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: C++/Go (all retained): `O(1)`; Python (basic): `O(I)`; Java/Rust (basic): `O(I + log min(a,b))`; Java (separate retained alternative): `O(1)`. Here I is the input byte count; a and b are the reduced grid dimensions from the GCD analysis above. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Pitfalls:
 
@@ -88,6 +88,8 @@ Counting the crossed blocks column by column with exact floor and ceiling is an 
 
 The Java alternative keeps the grid formula, replaces Scanner with bytewise System.in.read and computes gcd iteratively instead of recursively.
 
+Recorded comparisons: Java: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
 The 18 November 2026 notes describe a historical snapshot. Current
@@ -95,11 +97,7 @@ comparisons discard rival times below 0.015 s before cohort selection,
 while our own smaller times are floored only for comparison. Paired
 Accepted measurements remain raw. Use the shared current policy.
 
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md): ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort reference when applicable, with time only below 1 MiB. Keep meaningful teaching versions without optimization-target stars.
 
 The readable basic implementations already provide source-verified qualifying coverage for Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
