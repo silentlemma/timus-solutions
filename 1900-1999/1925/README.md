@@ -61,7 +61,7 @@ rounds: g₁ + … + gₙ + x = (b₁ − 2) + … + (bₙ − 2) + (k − 2). S
 x = k − 2 + Σ(bᵢ − gᵢ − 2); if it is negative, no input works and the
 answer is `Big Bang!`. Arithmetic takes O(n).
 
-Storage facts for the retained implementations, including input and output: C++ (basic): `O(n)`; Go (basic): `O(n+B)`; Java/Rust/Python (basic): `O(I+n)`; C++/Java (separate retained alternative): `O(1)`; Python (separate retained alternative): `O(I+n)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: C++ (basic): `O(n)`; Go (basic): `O(n+B)`; Java/Rust/Python (basic): `O(I+n)`; C++/Java (separate retained alternative): `O(1)`; Python (separate retained alternative): `O(I+n)`. Here I is the input byte count, n the number of past rounds and B bounded I/O storage. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Pitfalls:
 
@@ -80,13 +80,15 @@ The C++ alternative reads pairs with scanf and accumulates their contribution im
 
 The Java alternative parses numbers manually in 1 KB blocks rather than with Scanner and accumulates each pair directly instead of retaining history.
 
+Recorded comparisons: C++: equal time with less memory; Java: lower time and memory; Python: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
 The aggregate equation determines exactly one candidate x. Since b,g<=100 and n,k<=100, every signed running value lies between -10201 and 9898;32-bit signed arithmetic is safe. The final answer can exceed 100 and zero is valid. Do not reject an intermediate negative prefix: the own example starts at-1, falls to-12, then recovers to 184. The second example has final-9 and is impossible. Separate totals of intended and actual inputs, or direct search over nonnegative current inputs, verify the equation without copying the running-balance implementation.
 
 The basic Go version scans numeric fields as strings and converts them with decimal strconv.Atoi. This preserves decimal leading-zero input such as 0009 without fmt.Fscan inferring octal. Its readable history container and summation helper remain. Its exact current source is Accepted and qualifies, so the same file serves the basic and fast roles.
 
-The [shared criteria](../../RATING_CRITERIA.md) use top ten or top 15% for ALL families. With 1..10 exact-compiler rivals, selected reference plus judge tick REPLACES ranks. Foreign times STRICTLY below 0.015 s are EXCLUDED before choosing/counting cohorts; only our smaller time is floored to 0.015 s. Ties share rank. Own memory STRICTLY below 1024 KB means time only. There is no separate first-place requirement,30% improvement admission or automatic empty-group pass. The qualification summary uses saved audit snapshots rather than live rankings.
+The [shared criteria](../../RATING_CRITERIA.md) use top ten or top 15% for ALL families. With 1..10 exact-compiler rivals, selected reference plus judge tick REPLACES ranks. Foreign times STRICTLY below 0.015 s are EXCLUDED before choosing/counting cohorts; only our smaller time is floored to 0.015 s. Ties share rank. Own memory STRICTLY below 1024 KB means time only. There is no separate first-place requirement or automatic empty-group pass. The qualification summary uses saved audit snapshots rather than live rankings.
 
 Stored cases respect the original integer bounds and cover aggregate equality, a unique nonnegative candidate, zero and negative totals, extreme balances, reordered history and decimal input across a buffer boundary. The bundled token runner checks saved expected answers. For a separate independent validation, compute intended and actual totals separately or search the bounded nonnegative candidate range. Whitespace between Big and Bang! is flexible; capitalization, punctuation and numeric spelling are exact.
 

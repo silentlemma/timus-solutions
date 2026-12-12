@@ -60,7 +60,7 @@ rondas: g₁ + … + gₙ + x = (b₁ − 2) + … + (bₙ − 2) + (k − 2). P
 x = k − 2 + Σ(bᵢ − gᵢ − 2); si es negativo, ninguna entrada sirve y la
 respuesta es `Big Bang!`. Aritmética O(n).
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++ (básicas): `O(n)`; Go (básicas): `O(n+B)`; Java/Rust/Python (básicas): `O(I+n)`; C++/Java (alternativa separada conservada): `O(1)`; Python (alternativa separada conservada): `O(I+n)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++ (básicas): `O(n)`; Go (básicas): `O(n+B)`; Java/Rust/Python (básicas): `O(I+n)`; C++/Java (alternativa separada conservada): `O(1)`; Python (alternativa separada conservada): `O(I+n)`. I cuenta bytes de entrada, n las rondas pasadas y B los búferes acotados de E/S. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Detalles a tener en cuenta:
 
@@ -79,13 +79,15 @@ La alternativa C++ lee pares con scanf y acumula su contribución inmediatamente
 
 La alternativa Java analiza números a mano en bloques de 1 KB en lugar de Scanner y acumula cada par directamente sin guardar historial.
 
+Comparaciones registradas: C++: igual tiempo con menos memoria; Java: menos tiempo y memoria; Python: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
 La ecuación agregada fija un único x. n,k<=100 y b,g<=100 mantienen todo saldo entre-10201 y 9898, seguro en 32 bits. Respuesta puede exceder 100, cero válido. No rechazar un prefijo negativo: ejemplo propio empieza-1, llega-12 y recupera 184; segundo acaba-9 e imposible. Totales previsto/real separados o búsqueda directa de x no negativo verifican igualdad sin copiar saldo incremental.
 
 Go básico lee campos numéricos como cadenas y los convierte en decimal con strconv.Atoi. Así preserva entradas como 0009 sin inferencia octal de fmt.Fscan. Conserva el historial legible y la función de suma. La fuente actual exacta está Accepted y cumple, por lo que un archivo cubre ambos papeles.
 
-[Política común](../../RATING_CRITERIA.md): top diez/top 15% TODAS;1..10 rivales exactos sustituyen puestos por referencia y paso. Ajenos ESTRICTAMENTE bajo 0.015 s EXCLUIDOS antes de elegir/contar; solo propio menor se fija en 0.015. Empates comparten rango; memoria propia estrictamente bajo 1024 KB solo tiempo. Sin primera posición aparte, admisión 30%mejora ni grupo vacío automático. El resumen de cumplimiento usa instantáneas de auditoría guardadas, no clasificaciones en vivo.
+[Política común](../../RATING_CRITERIA.md): top diez/top 15% TODAS;1..10 rivales exactos sustituyen puestos por referencia y paso. Ajenos ESTRICTAMENTE bajo 0.015 s EXCLUIDOS antes de elegir/contar; solo propio menor se fija en 0.015. Empates comparten rango; memoria propia estrictamente bajo 1024 KB solo tiempo. El resumen de cumplimiento usa instantáneas de auditoría guardadas, no clasificaciones en vivo.
 
 Los casos guardados respetan límites enteros originales y cubren igualdad agregada, candidato no negativo único, cero, total negativo, extremos, historial reordenado y entrada decimal al cruzar el búfer. El runner por tokens comprueba respuestas guardadas. Para validación independiente pueden calcularse por separado totales previstos y reales, o buscar el candidato no negativo acotado. Los blancos entre Big y Bang! son flexibles; mayúsculas, puntuación y escritura numérica son exactas.
 
