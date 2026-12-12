@@ -120,4 +120,4 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 |---|---|---|---|---|---|---|---|
 | [1009_dp_optimized.java](1009_dp_optimized.java) | Java 1.8 | dp | O(N) DP time; O(1) state | AC | 0.078 s | 300 KB | 11338252 |
 | [1009_dp_optimized.go](1009_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 796 KB | 11328257 |
-| [1009_math.py](1009_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 688 KB | 11335984 |
+| [1009_math_optimized.py](1009_math_optimized.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 688 KB | 11335984 |
