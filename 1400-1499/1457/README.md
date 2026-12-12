@@ -60,9 +60,11 @@ optimized Python implementation. Read all integer tokens from the binary input s
 
 Optimized Java parses integers manually instead of Scanner and formats the mean without a general formatter. It rounds with exact integer arithmetic, (sum*10^6+N/2)/N, then writes the integer part and exactly six fractional digits.
 
+Recorded comparisons: Java: equal time with less memory; Python: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-The shared [criteria](../../RATING_CRITERIA.md) govern the current rating target: top ten or top 15% for ordinary samples, replaced by the selected-reference/jitter/tick rule for 1–10 exact-compiler rivals. Memory is ignored only strictly below 1024 KB. Rival results below 0.015 s are excluded; only our time is floored. There is no separate first-place or 30%-improvement admission rule.
+The shared [criteria](../../RATING_CRITERIA.md) govern the current rating target: top ten or top 15% for ordinary samples, replaced by the selected-reference/jitter/tick rule for 1–10 exact-compiler rivals. Memory is ignored only strictly below 1024 KB. Rival results below 0.015 s are excluded; only our time is floored.
 
 The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 

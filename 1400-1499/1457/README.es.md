@@ -60,9 +60,11 @@ versión optimizada en Python. Lee todos los enteros de la entrada binaria en un
 
 Java optimizado analiza enteros a mano en lugar de Scanner y formatea la media sin un formateador general. Redondea con aritmética entera exacta, (sum*10^6+N/2)/N, y escribe la parte entera y exactamente seis cifras decimales.
 
+Comparaciones registradas: Java: igual tiempo con menos memoria; Python: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% en muestras normales, sustituidos por referencia/fluctuación/tick con 1–10 rivales del compilador exacto. Memoria se ignora sólo estrictamente bajo 1024 KB. Rivales menores de 0.015 s se excluyen; sólo nuestro tiempo usa suelo. No hay admisión aparte por primer puesto ni mejora del 30%.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% en muestras normales, sustituidos por referencia/fluctuación/tick con 1–10 rivales del compilador exacto. Memoria se ignora sólo estrictamente bajo 1024 KB. Rivales menores de 0.015 s se excluyen; sólo nuestro tiempo usa suelo.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
