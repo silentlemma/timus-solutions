@@ -105,7 +105,7 @@ Pitfalls:
 
 optimized Python implementation. Keep the same greedy factorization by digits 9 down to 2 and reverse the collected digits. Zero gives 10, one gives 1, and a remaining factor gives -1. Byte input and a standalone execution path replace input() and the wrapper function. Time and auxiliary digit storage remain O(log(N+2)); no new asymptotic speedup is claimed. The Accepted row identifies the actual judge runtime and its paired time/memory. Output is flushed before os._exit(0) skips interpreter teardown; the effect on time and memory is runtime-specific and does not imply an asymptotic speedup.
 
-optimized Go implementation. Keep descending digit factorization and the special answers 10 for zero and 1 for one. Replace prepending formatted strings on every factor by appending byte digits to a fixed 32-cell array, then emit it backwards. Every factor is at least two and N<=10^9, so 32 cells suffice. This removes quadratic copying in the number of factors and repeated formatting; 256-byte input and 64-byte output buffers replace fmt/string machinery. Time O(log(N+2)), auxiliary storage O(1) under the stated input bound. The recorded admission is by ranking, not a claimed 30% measurement gain.
+optimized Go implementation. Keep descending digit factorization and the special answers 10 for zero and 1 for one. Replace prepending formatted strings on every factor by appending byte digits to a fixed 32-cell array, then emit it backwards. Every factor is at least two and N<=10^9, so 32 cells suffice. This removes quadratic copying in the number of factors and repeated formatting; 256-byte input and 64-byte output buffers replace fmt/string machinery. Time O(log(N+2)), auxiliary storage O(1) under the stated input bound.
 
 The optimized Java solution parses the number byte by byte from
 `System.in` instead of using `Scanner`, and appends the digits and
@@ -128,11 +128,7 @@ optimized Go implementation: time place 4/12, memory place 1/12 in this comparab
 
 Earlier PyPy comparison: optimized Python implementation: time place 442/482, memory place 2/482 in this comparable sample.
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply to every
-family: top ten or top 15%, replaced by the exact-compiler small-cohort
-comparison with 1–10 rivals. Compare only time below 1024 KB. A known failing
-optimized version receives a marker; there is no separate first-place goal
-or 30% base-improvement admission rule.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to every family: top ten or top 15%, replaced by the exact-compiler small-cohort comparison with 1–10 rivals. Compare only time below 1024 KB.
 
 ## Solutions
 

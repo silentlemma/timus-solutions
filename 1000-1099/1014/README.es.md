@@ -105,7 +105,7 @@ Detalles a tener en cuenta:
 
 versión optimizada en Python. Conserva la factorización voraz de 9 a 2 y la inversión de dígitos. Cero da 10, uno da 1 y un factor restante da -1. Entrada por bytes y ejecución directa sustituyen input() y la función envolvente. Tiempo y almacenamiento de dígitos siguen O(log(N+2)); no se afirma mejora asintótica. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; el efecto en tiempo y memoria depende del runtime y no implica aceleración asintótica.
 
-versión optimizada en Go. Mantiene factorización por dígitos descendentes y casos cero=>10, uno=>1. En vez de anteponer cadenas formateadas, añade bytes a32celdas fijas y emite al revés. Cada factor>=2 y N<=10^9 garantizan capacidad. Elimina copias cuadráticas en factores y formato repetido; búferes256/64sustituyen fmt/cadenas. Tiempo O(log(N+2)), espacio auxiliar O(1) en el rango. Admisión por clasificación, sin afirmar mejora medida del30%.
+versión optimizada en Go. Mantiene factorización por dígitos descendentes y casos cero=>10, uno=>1. En vez de anteponer cadenas formateadas, añade bytes a32celdas fijas y emite al revés. Cada factor>=2 y N<=10^9 garantizan capacidad. Elimina copias cuadráticas en factores y formato repetido; búferes256/64sustituyen fmt/cadenas. Tiempo O(log(N+2)), espacio auxiliar O(1) en el rango.
 
 La solución optimizada en Java analiza el número byte a byte desde
 `System.in` en lugar de usar `Scanner`, y añade las cifras al final e
@@ -129,11 +129,7 @@ versión optimizada en Go: puesto de tiempo 4/12 y de memoria 1/12 en esta muest
 
 Comparación PyPy anterior: versión optimizada en Python: puesto de tiempo 442/482 y de memoria 2/482 en esta muestra comparable.
 
-Todas las familias usan los [criterios compartidos](../../RATING_CRITERIA.md):
-diez primeros o 15% superior, sustituidos por la comparación del compilador
-exacto con 1–10 rivales. Solo se compara tiempo bajo 1024 KB. Se marca una
-versión optimizada cuyo incumplimiento es conocido; no hay meta independiente
-de primer puesto ni admisión alternativa por mejorar un 30% frente a la base.
+Todas las familias usan los [criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior, sustituidos por la comparación del compilador exacto con 1–10 rivales. Solo se compara tiempo bajo 1024 KB.
 
 ## Soluciones
 
