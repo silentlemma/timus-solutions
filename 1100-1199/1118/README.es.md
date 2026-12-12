@@ -104,11 +104,7 @@ frente a la base no es admisión independiente. C++/Python/Rust simples
 y Java optimizado también cumplen tiempo; Go cumple ambas métricas
 pequeñas. Java simple permanece didáctico por debajo de la meta.
 
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
-puestos top diez/top 15% o referencia pequeña del compilador exacto
-cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
-aparte de primer puesto no da admisión. Se conservan bases significativas
-sin asteriscos de objetivos de optimización.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md): puestos top diez/top 15% o referencia pequeña del compilador exacto cuando corresponde; bajo 1 MiB solo tiempo. Se conservan bases significativas sin asteriscos de objetivos de optimización.
 
 ## Soluciones
 

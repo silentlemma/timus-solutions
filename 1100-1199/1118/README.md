@@ -101,11 +101,7 @@ measured gain over the base is not a separate admission rule. Simple
 C++/Python/Rust and optimized Java also pass time rank; Go passes both
 small-cohort metrics. Simple Java remains a teaching version below target.
 
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md): ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort reference when applicable, with time only below 1 MiB. Keep meaningful teaching versions without optimization-target stars.
 
 ## Solutions
 
