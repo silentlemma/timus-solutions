@@ -74,11 +74,7 @@ comparisons discard rival times below 0.015 s before cohort selection,
 while our own smaller times are floored only for comparison. Paired
 Accepted measurements remain raw. Use the shared current policy.
 
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md): ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort reference when applicable, with time only below 1 MiB. Keep meaningful teaching versions without optimization-target stars.
 
 The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
