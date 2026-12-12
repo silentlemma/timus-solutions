@@ -74,7 +74,7 @@ Detalles a tener en cuenta:
 
 Con L caracteres, sumar cuesta O(L); grupos fijos o mapas de256entradas ocupan O(1) y el acumulador no supera3000. Quienes leen la línea retienen O(L)entrada.
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Java/Python (básicas): `O(L)`; Rust (básicas): `O(I)`; C++/Go (alternativa separada conservada): `O(1)`; Python (alternativa separada conservada): `O(L)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java/Python (básicas): `O(L)`; Rust (básicas): `O(I)`; C++/Go (alternativa separada conservada): `O(1)`; Python (alternativa separada conservada): `O(L)`. I indica bytes de entrada; N cuenta caracteres, L es la longitud de la línea almacenada y B representa los búferes acotados de E/S. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 ## Soluciones optimizadas
 
@@ -88,9 +88,11 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 versión optimizada en Go también crea el mapa y lee bytes con256bytes rellenables hasta LF o EOF. No analiza entrada numérica; solo convierte a decimal la respuesta no negativa acotada. Búferes y mapa fijos limitan memoria auxiliar.
 
+Comparaciones registradas: C++: igual tiempo con menos memoria; Python: menos tiempo a costa de más memoria; Go: igual tiempo con menos memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 

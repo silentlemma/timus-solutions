@@ -74,7 +74,7 @@ Pitfalls:
 
 For L slogan characters, summation is O(L); fixed key groups or 256-entry maps use O(1) storage and the accumulator is bounded by 3000. Sources that read the line retain O(L) input.
 
-Storage facts for the retained implementations, including input and output: C++/Java/Python (basic): `O(L)`; Rust (basic): `O(I)`; C++/Go (separate retained alternative): `O(1)`; Python (separate retained alternative): `O(L)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: C++/Go/Java/Python (basic): `O(L)`; Rust (basic): `O(I)`; C++/Go (separate retained alternative): `O(1)`; Python (separate retained alternative): `O(L)`. Here I denotes input bytes; N is the character count, L the stored line length and B bounded I/O storage. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 ## Optimized solutions
 
@@ -88,9 +88,11 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 optimized Go implementation also builds the byte-cost map and reads slogan bytes through a refillable 256-byte buffer until LF or EOF. It parses no numeric input; only the bounded nonnegative answer is converted to decimal. Fixed buffers and the map keep auxiliary storage bounded.
 
+Recorded comparisons: C++: equal time with less memory; Python: lower time at the cost of more memory; Go: equal time with less memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank.
 
 The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
