@@ -52,19 +52,20 @@ Detalles a tener en cuenta:
 
 - un tramo puede ser la secuencia entera, de hasta 1000 números
   (prueba 05);
-- los números iguales que no son vecinos forman tramos distintos
-  (prueba 04);
+- los valores iguales separados por al menos un valor distinto forman rachas separadas (prueba 04);
 - 10 es un solo número, así que hay que leer números y no caracteres.
 
 Todas las implementaciones didácticas almacenan O(N) números. C++ imprime directamente; Go/Java/Python/Rust también reúnen O(N) datos de salida, y Python/Rust leen O(I) texto completo. Python materializa un grupo con list(run), como máximo N elementos. Java/Rust de flujo guardan O(1) estado numérico: Java aún acumula O(N) caracteres y usa búfer fijo de 1024 bytes; Rust escribe mediante BufWriter fijo de 1024 bytes. El Go de parsing aún almacena O(N) números y cadenas de salida; su búfer recargable de 8192 bytes no hace constante la memoria total. Todos procesan O(N), más O(I) de lectura.
 
+La alternativa básica Rust en flujo analiza los bytes de la entrada bloqueada y escribe mediante BufWriter sin guardar la secuencia. Su ejecución registrada usa menos memoria y más tiempo que Rust básico, por lo que permanece como alternativa básica.
+
 ## Soluciones optimizadas
 
-Java y Rust procesan las rachas de entrada en flujo en vez de guardar la secuencia. Java analiza mediante un búfer de 1024 bytes y acumula la respuesta formateada en StringBuilder; Rust analiza los bytes de la entrada bloqueada y escribe con BufWriter. Las implementaciones básicas legibles se conservan.
+Java optimizado analiza las rachas con un búfer de entrada de 1024 bytes sin guardar la secuencia y acumula la respuesta formateada en StringBuilder. Go optimizado especializa la lectura de enteros y la salida, conservando las colecciones de números y respuesta. Ambos registran menor tiempo y memoria que sus versiones didácticas; esto no prueba una aceleración portable.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto.
 
 C++, Go, Python y Rust sencillos ya cubren los requisitos; Java usa su variante separada en flujo. Go alternativo especializa la lectura de enteros y la salida de cadenas, pero conserva las colecciones habituales de números y salida. Ambas versiones Rust cumplen el criterio temporal aplicable; la memoria por sí sola no prueba un cálculo más rápido.
 
@@ -81,7 +82,7 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | [1581_implementation.java](1581_implementation.java) | Java 1.8 | implementation | O(N) | AC | 0.125 s | 2404 KB | 11287900 |
 | [1581_implementation.py](1581_implementation.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 372 KB | 11303372 |
 | [1581_implementation.rs](1581_implementation.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 308 KB | 11303373 |
-| [1581_implementation_optimized.rs](1581_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 208 KB | 11303625 |
+| [1581_implementation_parsing.rs](1581_implementation_parsing.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 208 KB | 11303625 |
 
 ### Optimizadas
 

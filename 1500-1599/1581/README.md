@@ -51,18 +51,20 @@ values; for each run print its length and then its value. `O(N)`.
 Pitfalls:
 
 - a run may be the whole sequence, up to 1000 long (test 05);
-- equal numbers that are not neighbours make separate runs (test 04);
+- equal values separated by at least one different value form separate runs (test 04);
 - 10 is one number, so read numbers, not characters.
 
 All teaching files retain O(N) numbers. C++ prints directly; Go/Java/Python/Rust also collect O(N) output data, and whole-input Python/Rust retain O(I) input text. Python materializes one run at a time with list(run), at most N elements. The streaming Java/Rust algorithms keep O(1) numeric state: Java still accumulates O(N) answer characters with a fixed 1024-byte input buffer, while Rust streams through a fixed 1024-byte BufWriter. The separate Go parsing variant still stores the O(N) numbers and output strings; its 8192-byte refillable input does not make its total memory constant. Every variant does O(N) processing (plus O(I) input scan).
 
+The basic streaming Rust alternative parses locked input bytes and writes through BufWriter without storing the sequence. Its recorded run uses less memory but more time than basic Rust, so it remains a basic alternative.
+
 ## Optimized solutions
 
-Java and Rust stream input runs instead of storing the sequence. Java parses through a 1024-byte input buffer and accumulates the formatted answer in a StringBuilder; Rust parses locked input bytes and writes through BufWriter. The retained readable implementations remain available.
+Optimized Java parses a stream of runs through a 1024-byte input buffer, without retaining the sequence, and accumulates the formatted answer in StringBuilder. Optimized Go specializes integer parsing and output while retaining its number and output collections. Both record lower time and memory than their readable versions; this does not establish a portable speedup.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank.
 
 The simple C++, Go, Python and Rust implementations already supply qualifying coverage; Java uses its separate streaming version. Alternative Go specializes integer parsing and string output but retains the ordinary number and output collections. Both Rust versions meet their applicable time criterion; memory alone is not evidence of faster computation.
 
@@ -79,7 +81,7 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | [1581_implementation.java](1581_implementation.java) | Java 1.8 | implementation | O(N) | AC | 0.125 s | 2404 KB | 11287900 |
 | [1581_implementation.py](1581_implementation.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 372 KB | 11303372 |
 | [1581_implementation.rs](1581_implementation.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 308 KB | 11303373 |
-| [1581_implementation_optimized.rs](1581_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 208 KB | 11303625 |
+| [1581_implementation_parsing.rs](1581_implementation_parsing.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 208 KB | 11303625 |
 
 ### Optimized
 

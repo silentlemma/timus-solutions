@@ -49,18 +49,20 @@
 注意事项：
 
 - 一段可能就是整个序列，长达 1000（测试 05）；
-- 不相邻的相等数属于不同的段（测试 04）；
+- 相同数值之间至少有一个不同数值时，才形成不同的连续段（测试 04）；
 - 10 是一个数，所以要按数读入，而不是按字符。
 
 所有教学文件保存O(N)个数。C++直接输出，Go/Java/Python/Rust另收集O(N)答案数据，Python/Rust整段读取另保留O(I)输入。Python一次list(run)物化一段，至多N项。流式Java/Rust有O(1)数值状态；Java仍积累O(N)答案字符及固定1024字节输入缓冲，Rust用固定1024字节BufWriter流式输出。独立Go快速解析版仍保存O(N)数字及输出字符串，8192字节补充输入缓冲不使总内存恒定。各版处理O(N)，另有O(I)输入扫描。
 
+基础流式 Rust 变体解析锁定输入的字节并通过 BufWriter 写出，不保存完整序列。其记录比基础 Rust 使用更少内存、更多时间，因此仍属于基础替代实现。
+
 ## 优化解法
 
-Java 和 Rust 以流方式处理输入的连续段，不保存完整序列。Java 通过 1024 字节输入缓冲解析，并在 StringBuilder 中累计格式化答案；Rust 解析锁定输入流的字节，通过 BufWriter 写出。易读基础实现继续保留。
+优化 Java 通过 1024 字节输入缓冲解析连续段，不保存完整序列，在 StringBuilder 中累计格式化答案。优化 Go 专门处理整数解析和输出，仍保留数字与答案集合。两者记录的时间和内存都低于教学版；这不能证明可移植的加速。
 
 ## 各语言说明
 
-采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
+采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。
 
 简单 C++、Go、Python 和 Rust 已提供合格覆盖；Java 使用独立流式版本。Go 替代版专门处理整数解析和字符串输出，但仍保留通常的数字与输出集合。两份 Rust 均满足适用的时间标准；仅内存差异不能证明计算更快。
 
@@ -77,7 +79,7 @@ Java 和 Rust 以流方式处理输入的连续段，不保存完整序列。Jav
 | [1581_implementation.java](1581_implementation.java) | Java 1.8 | implementation | O(N) | AC | 0.125 s | 2404 KB | 11287900 |
 | [1581_implementation.py](1581_implementation.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 372 KB | 11303372 |
 | [1581_implementation.rs](1581_implementation.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 308 KB | 11303373 |
-| [1581_implementation_optimized.rs](1581_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 208 KB | 11303625 |
+| [1581_implementation_parsing.rs](1581_implementation_parsing.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.031 s | 208 KB | 11303625 |
 
 ### 优化版本
 
