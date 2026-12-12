@@ -112,9 +112,11 @@ C++ replaces iostream/string parsing with scanf("%d%c") and puts. The seat lette
 
 The basic Go and Rust already provide the qualifying version for those languages and are reused without identical optimized copies. The distinct simple C++/Java/Python sources remain for clarity even though their current times do not reach the fast threshold.
 
+Recorded comparisons: C++: lower time and memory; Java: lower time and memory; Python: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-The [shared rating policy](../../RATING_CRITERIA.md) applies to all families: compare only time when our memory is strictly below 1024 KB, both metrics otherwise. Exclude foreign times below 0.015 s before counting rivals; ties share a place. Exact-compiler groups of 1–10 replace ordinary rank with the selected reference and the prescribed larger relative/tick time allowance. There is no separate first-place criterion, language target or 30% improvement waiver. These are complete saved cohorts, not a newly fetched live ranking; no ID/date cutoff is applied.
+The [shared rating policy](../../RATING_CRITERIA.md) applies to all families: compare only time when our memory is strictly below 1024 KB, both metrics otherwise. Exclude foreign times below 0.015 s before counting rivals; ties share a place. Exact-compiler groups of 1–10 replace ordinary rank with the selected reference and the prescribed larger relative/tick time allowance. These are complete saved cohorts, not a newly fetched live ranking; no ID/date cutoff is applied.
 
 Optimized C++ and Java qualify under the shared policy. Their memory is below the waiver threshold, so only time is compared. The distinct readable bases remain teaching implementations; qualification does not require making those separate teaching versions fast.
 

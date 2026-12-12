@@ -114,9 +114,11 @@ C++ sustituye iostream y cadenas por scanf("%d%c") y puts. La letra sigue inmedi
 
 Go y Rust básicos ya cubren la versión rápida y se reutilizan sin copias optimizadas idénticas. Los C++/Java/Python sencillos distintos quedan por claridad, aunque sus tiempos actuales no superen el umbral rápido.
 
+Comparaciones registradas: C++: menos tiempo y memoria; Java: menos tiempo y memoria; Python: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-La [política común](../../RATING_CRITERIA.md) rige todas las familias: solo tiempo bajo 1024 KB estrictos, ambas métricas en otro caso. Se excluyen tiempos ajenos inferiores a 0.015 s antes del recuento; empates comparten puesto. Grupos exactos de 1–10 reemplazan ranking ordinario por referencia seleccionada y la mayor tolerancia relativa/de tick prescrita. No hay primer puesto aparte, meta propia del lenguaje ni dispensa por mejora del 30%. Son cohortes completas guardadas, no ranking recién consultado, sin corte por ID/fecha.
+La [política común](../../RATING_CRITERIA.md) rige todas las familias: solo tiempo bajo 1024 KB estrictos, ambas métricas en otro caso. Se excluyen tiempos ajenos inferiores a 0.015 s antes del recuento; empates comparten puesto. Grupos exactos de 1–10 reemplazan ranking ordinario por referencia seleccionada y la mayor tolerancia relativa/de tick prescrita. Son cohortes completas guardadas, no ranking recién consultado, sin corte por ID/fecha.
 
 C++ y Java optimizados cumplen la política común. Su memoria está bajo el umbral de exención y solo se compara tiempo. Se conservan las bases legibles para enseñanza; esas versiones didácticas separadas no necesitan cumplir el objetivo de rapidez.
 
