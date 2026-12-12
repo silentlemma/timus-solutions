@@ -45,7 +45,7 @@ Salida:
 
 ## Actualización de envíos aceptados
 
-Archivos actualizados: versión básica en Python, versión básica en Rust. Las tablas de soluciones muestran los nuevos Accepted correspondientes exactamente al código fuente de estos archivos. Las mediciones y posiciones comparativas anteriores pertenecen a versiones previas y se conservan como datos históricos. La auditoría en caché confirma implementaciones que cumplen los criterios en todos los lenguajes disponibles. Se conservan las versiones didácticas por su claridad; si un mismo archivo cubre también la versión rápida, debe cumplir el criterio de rendimiento.
+Las tablas identifican los Accepted actuales que coinciden con las fuentes exactas. El tiempo y la memoria de cada fila proceden juntos de ese único envío. Se conservan las versiones básicas legibles.
 
 ## Solución
 
@@ -75,9 +75,11 @@ Python optimizado conserva la fórmula de giros y la aritmética entera acotada.
 
 versión optimizada en Rust. Conserva la fórmula de giros: 2*(N-1) si N<=M, y 2*M-1 en otro caso. Incluye una fila o columna sin simulación. La respuesta puede superar 32 bits con signo, así que Rust usa i64 y Python enteros exactos. Aritmética acotada y espacio O(1). Guarda solo las dos dimensiones y la respuesta en vez del String de entrada y el vector. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
+Con el mínimo temporal compartido, las comparaciones emparejadas son: Java: menos tiempo y memoria; Python: menos tiempo a costa de más memoria; Rust: igual tiempo con menos memoria. Son observaciones del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-Los [criterios compartidos](../../RATING_CRITERIA.md) y caché exacta confirman C++/Go sencillos, Java/Python optimizados y ambos Rust. Java/Python sencillos quedan didácticos sin estrella si fallan el umbral numérico. Toda fila que cumple salvo Go está bajo 1024 KB y exige solo tiempo; Go con 1076 KB requiere ambas y referencia exacta. Rust usa grupo del mismo lenguaje, no admisión por muestra vacía o ahorro de memoria. Los puestos PyPy anteriores 283/296 en tiempo y 4/296 en memoria son históricos. No hay primer puesto separado ni regla del 30%.
+Se aplican los [criterios compartidos](../../RATING_CRITERIA.md) y recibos vinculados a las fuentes. Una versión básica que cumple cierra el lenguaje sin exigir una copia optimizada. Las versiones didácticas necesitan Accepted, pero solo deben satisfacer los umbrales de rendimiento si aportan la cobertura que cumple. La exención por poca memoria y las comparaciones por compilador exacto o por lenguaje siguen las reglas compartidas.
 
 ## Soluciones
 
@@ -85,16 +87,16 @@ Los [criterios compartidos](../../RATING_CRITERIA.md) y caché exacta confirman 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1224_math.cpp](1224_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 128 KB | 11283705 |
-| [1224_math.go](1224_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1076 KB | 11283706 |
-| [1224_math.java](1224_math.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 1564 KB | 11283708 |
-| [1224_math.py](1224_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 352 KB | 11330226 |
-| [1224_math.rs](1224_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 212 KB | 11330227 |
+| [1224_math.cpp](1224_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.001 s | 112 KB | 11340020 |
+| [1224_math.go](1224_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1052 KB | 11340021 |
+| [1224_math.java](1224_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 1572 KB | 11340022 |
+| [1224_math.py](1224_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 328 KB | 11340027 |
+| [1224_math.rs](1224_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 212 KB | 11340030 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1224_math_optimized.java](1224_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 380 KB | 11335681 |
+| [1224_math_optimized.java](1224_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 332 KB | 11340034 |
 | [1224_math_optimized.py](1224_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 660 KB | 11327019 |
 | [1224_math_optimized.rs](1224_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 56 KB | 11324853 |

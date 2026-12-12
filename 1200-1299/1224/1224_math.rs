@@ -9,6 +9,6 @@ fn main() {
         .collect();
     let (n, m) = (v[0], v[1]);
     // every full lap turns four times and peels two rows and two columns; the
-    // spiral ends in the middle of the shorter side, so only that side counts
+    // rows or columns run out first, with the initial horizontal sweep setting the branch
     println!("{}", if n <= m { 2 * (n - 1) } else { 2 * m - 1 });
 }

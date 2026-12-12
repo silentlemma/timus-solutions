@@ -44,7 +44,7 @@ Output:
 
 ## Acceptance update
 
-Refreshed files: basic Python implementation, basic Rust implementation. Their new exact-source Accepted results are listed in the solution tables. Earlier comparison measurements and rankings for these files refer to preceding source snapshots and are retained as historical evidence. The cached audit confirms qualifying coverage in every available language. Teaching versions are retained for clarity; a source that also serves as the fast version must meet the performance criterion.
+The solution tables identify the current source-matched Accepted results. Each row takes its time and memory together from that single submission. Readable basic versions are preserved.
 
 ## Solution
 
@@ -74,9 +74,11 @@ Optimized Python keeps the same spiral-turn formula and bounded integer arithmet
 
 optimized Rust implementation. Keep the spiral-turn formula: 2*(N-1) when N<=M, otherwise 2*M-1. It handles a single row or column without simulation. The result can exceed signed 32-bit range for the stated dimensions, so Rust uses i64 and Python exact integers. O(1) bounded arithmetic and storage. Retain only the two dimensions and answer rather than the input String and value vector. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
+Under the shared timer floor, paired comparisons are: Java: lower time and memory; Python: lower time at the cost of more memory; Rust: equal time with less memory. These are judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md) with cached exact-source receipts. Simple C++/Go, optimized Java/Python and both Rust versions qualify. Simple Java/Python remain unstarred teaching sources where they miss the numerical target. Every qualifying row except Go is below 1024 KB and requires time only; Go at 1076 KB requires both metrics and its exact-compiler reference comparison. Rust uses the same-language fallback, not admission from an empty sample or memory gain. Earlier PyPy ranks 283/296 in time and 4/296 in memory are historical. No separate first-place or 30%-gain rule applies.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and source-matched receipts. Qualifying basic code closes a language without requiring a duplicate optimized file. Teaching versions need Accepted but need not meet performance targets unless they supply the qualifying coverage. The memory waiver and exact-compiler or same-language fallback comparisons follow the shared criteria.
 
 ## Solutions
 
@@ -84,16 +86,16 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md) with cached exact-sou
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1224_math.cpp](1224_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 128 KB | 11283705 |
-| [1224_math.go](1224_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.015 s | 1076 KB | 11283706 |
-| [1224_math.java](1224_math.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 1564 KB | 11283708 |
-| [1224_math.py](1224_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 352 KB | 11330226 |
-| [1224_math.rs](1224_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 212 KB | 11330227 |
+| [1224_math.cpp](1224_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.001 s | 112 KB | 11340020 |
+| [1224_math.go](1224_math.go) | Go 1.14 x64 | math | O(1) | AC | 0.031 s | 1052 KB | 11340021 |
+| [1224_math.java](1224_math.java) | Java 1.8 | math | O(1) | AC | 0.109 s | 1572 KB | 11340022 |
+| [1224_math.py](1224_math.py) | Python 3.12 x64 | math | O(1) | AC | 0.078 s | 328 KB | 11340027 |
+| [1224_math.rs](1224_math.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 212 KB | 11340030 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1224_math_optimized.java](1224_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 380 KB | 11335681 |
+| [1224_math_optimized.java](1224_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 332 KB | 11340034 |
 | [1224_math_optimized.py](1224_math_optimized.py) | Python 3.12 x64 | math | O(1) | AC | 0.062 s | 660 KB | 11327019 |
 | [1224_math_optimized.rs](1224_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 56 KB | 11324853 |
