@@ -95,6 +95,8 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 versión optimizada en Go calcula una vez las sumas de ambas mitades y actualiza los vecinos con acarreos, préstamos y límites exactos. Analiza el entero decimal directamente con un búfer acotado que se rellena. La salida es el segmento de bytes elegido `Yes`/`No`; el bucle avanza tras escrituras parciales. No hay formateador numérico general ni búfer de respuesta reutilizado. Solo cambian factores constantes de la misma prueba de billetes de anchura fija.
 
+Comparaciones registradas: Java: menos tiempo y memoria; Rust: menos tiempo con igual memoria; Go: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
@@ -117,4 +119,4 @@ Las implementaciones básicas legibles ya proporcionan cobertura que cumple los 
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1493_implementation_optimized.java](1493_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.078 s | 308 KB | 11303750 |
 | [1493_implementation_optimized.rs](1493_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.031 s | 224 KB | 11303611 |
-| [1493_math_parsing.go](1493_math_parsing.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11335460 |
+| [1493_math_parsing_optimized.go](1493_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11335460 |

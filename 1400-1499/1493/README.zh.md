@@ -92,6 +92,8 @@ Yes
 
 Go 优化版 仅计算一次两半的数位和，之后按准确进位、借位及边界保护更新邻号的和。用有界的可补充缓冲区直接解析十进制整数。输出是选定的 `Yes`/`No` 字节片段，循环推进以完成部分写入；没有通用数值格式化器或重复使用的答案缓冲。这只是相同固定宽度票号检查的常数因子差异。
 
+记录对比：Java：时间和内存均更低; Rust：时间更低、内存相同; Go：时间和内存均更低. 这些来自评测的成对测量，不保证跨平台加速。
+
 ## 语言说明
 
 易读基础实现已为 Python 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
@@ -114,4 +116,4 @@ Go 优化版 仅计算一次两半的数位和，之后按准确进位、借位�
 |----|----|----|-----|------|----|----|------|
 | [1493_implementation_optimized.java](1493_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.078 s | 308 KB | 11303750 |
 | [1493_implementation_optimized.rs](1493_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.031 s | 224 KB | 11303611 |
-| [1493_math_parsing.go](1493_math_parsing.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11335460 |
+| [1493_math_parsing_optimized.go](1493_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11335460 |

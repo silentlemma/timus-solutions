@@ -93,6 +93,8 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 optimized Go implementation computes both half sums once and updates neighbouring sums with exact carry/borrow counts and endpoint guards. A bounded refill buffer parses the decimal integer directly. Output is the selected `Yes`/`No` byte slice, with a loop advancing over any partial writes; there is no general numeric-output formatter or reusable answer buffer. This changes constant factors of the same fixed-width ticket test.
 
+Recorded comparisons: Java: lower time and memory; Rust: lower time with unchanged memory; Go: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
 The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
@@ -115,4 +117,4 @@ The readable basic implementations already provide source-verified qualifying co
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [1493_implementation_optimized.java](1493_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.078 s | 308 KB | 11303750 |
 | [1493_implementation_optimized.rs](1493_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(1) | AC | 0.031 s | 224 KB | 11303611 |
-| [1493_math_parsing.go](1493_math_parsing.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11335460 |
+| [1493_math_parsing_optimized.go](1493_math_parsing_optimized.go) | Go 1.14 x64 | math, parsing | O(1) | AC | 0.015 s | 792 KB | 11335460 |
