@@ -78,15 +78,11 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 optimized Go implementation. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
 
+Recorded comparisons: Java: lower time and memory; Go: equal time with less memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-The cached 18 November 2026 comparison is historical evidence, not a
-live leaderboard. Current admission follows the shared
-[rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for
-all required metrics. Below 1024 KB only time counts; otherwise time
-and memory both count. There is no separate first-place requirement
-or 30% improvement alternative. Eligible rivals below 0.015 s are
-excluded, not raised to that floor; equal results share a rank.
+The cached 18 November 2026 comparison is historical evidence, not a live leaderboard. Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all required metrics. Below 1024 KB only time counts; otherwise time and memory both count. Eligible rivals below 0.015 s are excluded, not raised to that floor; equal results share a rank.
 
 With 1–10 exact-version rivals, use reference position min(3, count)
 instead of rank, with the larger of 15% time tolerance and one

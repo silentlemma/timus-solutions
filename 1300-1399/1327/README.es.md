@@ -79,16 +79,11 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 versión optimizada en Go. Se usa conversión directa por tipos con un búfer recargable de 256 bytes y salida compacta con escrituras completas. Los negativos se acumulan con signo, incluido el mínimo entero, sin reflexión de entrada ni despacho genérico de salida. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
 
+Comparaciones registradas: Java: menos tiempo y memoria; Go: igual tiempo con menos memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-La instantánea guardada del 18 de noviembre de 2026 es evidencia
-histórica, no una tabla en vivo. Se aplican los
-[criterios comunes](../../RATING_CRITERIA.md): top diez o top 15%
-en todas las métricas necesarias. Con menos de 1024 KB sólo cuenta
-el tiempo; de lo contrario cuentan tiempo y memoria. No hay una
-exigencia separada de primer puesto ni admisión por mejora del 30%.
-Se excluyen rivales más rápidos que 0.015 s, sin elevar su tiempo
-a ese suelo; resultados iguales comparten puesto.
+La instantánea guardada del 18 de noviembre de 2026 es evidencia histórica, no una tabla en vivo. Se aplican los [criterios comunes](../../RATING_CRITERIA.md): top diez o top 15% en todas las métricas necesarias. Con menos de 1024 KB sólo cuenta el tiempo; de lo contrario cuentan tiempo y memoria. Se excluyen rivales más rápidos que 0.015 s, sin elevar su tiempo a ese suelo; resultados iguales comparten puesto.
 
 Con 1–10 rivales en la versión exacta se elige la referencia
 min(3, número de rivales), sustituyendo la prueba de puestos. El
