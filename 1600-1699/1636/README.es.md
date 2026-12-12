@@ -74,9 +74,11 @@ El ejecutor compara respuestas guardadas y usa la implementación C++ básica de
 
 Java optimizado analiza enteros byte a byte desde System.in en lugar de Scanner y aplica la misma comparación estricta del tiempo sin penalizaciones. Conserva el texto de respuesta.
 
+Comparaciones registradas: Java: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-Aplica los [criterios actuales](../../RATING_CRITERIA.md) a todas las familias: primeros diez o 15% superior para la cohorte usual, con sustitución por referencia/tick para 1–10 rivales en el compilador exacto. Se excluyen rivales inferiores a 0,015 s, solo nuestro tiempo tiene ese suelo, y con nuestra memoria estrictamente menor que 1024 KB se compara solo tiempo. Ni una mejora del 30% ni una exigencia separada del primer puesto permiten admisión; sin rivales no hay aprobación numérica.
+Aplica los [criterios actuales](../../RATING_CRITERIA.md) a todas las familias: primeros diez o 15% superior para la cohorte usual, con sustitución por referencia/tick para 1–10 rivales en el compilador exacto. Se excluyen rivales inferiores a 0,015 s, solo nuestro tiempo tiene ese suelo, y con nuestra memoria estrictamente menor que 1024 KB se compara solo tiempo. Sin rivales no hay aprobación numérica.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 

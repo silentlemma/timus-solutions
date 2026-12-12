@@ -74,9 +74,11 @@ The bundled runner compares stored expected answers and uses the declared basic 
 
 Optimized Java parses integers byte by byte from System.in instead of using Scanner and applies the same strict corrected-time comparison. It prints the specified reply unchanged.
 
+Recorded comparisons: Java: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-Use the current shared [rating criteria](../../RATING_CRITERIA.md) for every family: top ten or top 15% when the usual cohort applies, with the documented reference/tick override for 1–10 rivals on the exact compiler. Exclude rival times below 0.015 s, floor only our own time, and compare only time when our memory is strictly below 1024 KB. A 30% improvement or separate first-place target is not an admission rule; missing rivals do not create a numerical pass.
+Use the current shared [rating criteria](../../RATING_CRITERIA.md) for every family: top ten or top 15% when the usual cohort applies, with the documented reference/tick override for 1–10 rivals on the exact compiler. Exclude rival times below 0.015 s, floor only our own time, and compare only time when our memory is strictly below 1024 KB. Missing rivals do not create a numerical pass.
 
 The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
