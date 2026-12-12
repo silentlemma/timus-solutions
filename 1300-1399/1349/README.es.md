@@ -85,6 +85,8 @@ La alternativa Python conserva los casos matemáticos: solo las potencias uno y 
 
 Las versiones optimizadas imprimen las mismas tres respuestas. Java analiza el exponente a mano con `System.in.read` en lugar de `Scanner`. Rust escribe los bytes de la respuesta con `write_all` en lugar de `println!`.
 
+Comparaciones registradas: Java: menos tiempo y memoria; Rust: menos tiempo y memoria; Python: menos tiempo a costa de más memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
 La selección matemática y el diccionario Python de dos respuestas
@@ -97,14 +99,7 @@ O(1), más búferes/tokens del analizador. Una cota conservadora de
 espacio total para escrituras arbitrariamente largas es O(I+1);
 la entrada canónica acotada y salida fija reducen todo a constantes.
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): excluir
-rivales bajo 0.015 s, sin primer puesto separado ni admisión por
-mejora del 30%. Java rápido cumple con tiempo 1/267. Go tiene dos
-rivales exactos; la segunda referencia mide 0.015 s / 1004 KB y
-los límites son 0.031 s / 1154.60 KB; sus
-1064 KB requieren ambas métricas. Rust tiene tres rivales exactos,
-la tercera referencia mide 0.046 s y el límite temporal es 0.062 s; ambas versiones cumplen sólo
-por tiempo. Se conservan pares históricos y fuentes sencillas útiles.
+Java rápido cumple con tiempo 1/267. Go tiene dos rivales exactos; la segunda referencia mide 0.015 s / 1004 KB y los límites son 0.031 s / 1154.60 KB; sus 1064 KB requieren ambas métricas. Rust tiene tres rivales exactos, la tercera referencia mide 0.046 s y el límite temporal es 0.062 s; ambas versiones cumplen sólo por tiempo. Se conservan pares históricos y fuentes sencillas útiles.
 
 ## Soluciones
 
