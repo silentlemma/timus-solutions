@@ -15,7 +15,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-El número S.
+El entero S, 1 ≤ S ≤ 81.
 
 ## Salida
 
@@ -77,7 +77,7 @@ versión optimizada en Rust. El mismo DP sustituye diez transiciones por una sum
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto separado ni admisión por mejora del 30%. Sólo memoria estrictamente menor que 1024 KB excluye su comparación; exactamente 1024 KB requiere ambas. Se excluyen rivales bajo 0.015 s; sólo nuestro tiempo usa suelo. Las medidas emparejadas se conservan como historia del corte.
+Sólo memoria estrictamente menor que 1024 KB excluye su comparación; exactamente 1024 KB requiere ambas. Se excluyen rivales bajo 0.015 s; sólo nuestro tiempo usa suelo. Las medidas emparejadas se conservan como historia del corte.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
@@ -92,12 +92,12 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | [1353_dp.java](1353_dp.java) | Java 1.8 | dp | O(9·81·10) | AC | 0.125 s | 1576 KB | 11325572 |
 | [1353_dp.py](1353_dp.py) | Python 3.12 x64 | dp | O(9·81·10) | AC | 0.093 s | 496 KB | 11325599 |
 | [1353_dp.rs](1353_dp.rs) | Rust 1.75 x64 | dp | O(9·81·10) | AC | 0.062 s | 216 KB | 11325616 |
-| [1353_dp_optimized.py](1353_dp_optimized.py) | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
+| [1353_dp_prefix_sums.py](1353_dp_prefix_sums.py) | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1353_dp_optimized.java](1353_dp_optimized.java) | Java 1.8 | dp | O(9S) time; O(S) space | AC | 0.093 s | 476 KB | 11324972 |
-| [1353_combinatorics.py](1353_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 780 KB | 11335997 |
+| [1353_combinatorics_optimized.py](1353_combinatorics_optimized.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 780 KB | 11335997 |
 | [1353_dp_optimized.rs](1353_dp_optimized.rs) | Rust 1.75 x64 | dp | O(DM) time; O(M) space | AC | 0.046 s | 64 KB | 11336004 |

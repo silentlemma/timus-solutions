@@ -15,7 +15,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The number S.
+The integer S, 1 ≤ S ≤ 81.
 
 ## Output
 
@@ -76,7 +76,7 @@ optimized Rust implementation. Retain the same digit DP, replacing ten digit tra
 
 ## Language notes
 
-Use the shared [criteria](../../RATING_CRITERIA.md), without a separate first-place or 30% improvement admission rule. Only memory strictly below 1024 KB is excluded; exactly 1024 KB requires both metrics. Exclude rivals below 0.015 s; floor only our own time. Paired snapshot measurements remain historical evidence.
+Only memory strictly below 1024 KB is excluded; exactly 1024 KB requires both metrics. Exclude rivals below 0.015 s; floor only our own time. Paired snapshot measurements remain historical evidence.
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
@@ -91,12 +91,12 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | [1353_dp.java](1353_dp.java) | Java 1.8 | dp | O(9·81·10) | AC | 0.125 s | 1576 KB | 11325572 |
 | [1353_dp.py](1353_dp.py) | Python 3.12 x64 | dp | O(9·81·10) | AC | 0.093 s | 496 KB | 11325599 |
 | [1353_dp.rs](1353_dp.rs) | Rust 1.75 x64 | dp | O(9·81·10) | AC | 0.062 s | 216 KB | 11325616 |
-| [1353_dp_optimized.py](1353_dp_optimized.py) | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
+| [1353_dp_prefix_sums.py](1353_dp_prefix_sums.py) | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission ID |
 |---|---|---|---|---|---|---|---|
 | [1353_dp_optimized.java](1353_dp_optimized.java) | Java 1.8 | dp | O(9S) time; O(S) space | AC | 0.093 s | 476 KB | 11324972 |
-| [1353_combinatorics.py](1353_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 780 KB | 11335997 |
+| [1353_combinatorics_optimized.py](1353_combinatorics_optimized.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 780 KB | 11335997 |
 | [1353_dp_optimized.rs](1353_dp_optimized.rs) | Rust 1.75 x64 | dp | O(DM) time; O(M) space | AC | 0.046 s | 64 KB | 11336004 |

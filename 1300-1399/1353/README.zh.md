@@ -14,7 +14,7 @@
 
 ## 输入
 
-一个数 S。
+整数 S，1 ≤ S ≤ 81。
 
 ## 输出
 
@@ -69,7 +69,7 @@ Rust 优化版. 同一数位 DP 的十次转移改为前十状态滑动和。两
 
 ## 各语言说明
 
-适用统一的[标准](../../RATING_CRITERIA.md)，没有单独第一名或改善 30% 准入。只有严格小于 1024 KB 才不比较内存；恰好 1024 KB 须比较两项。排除快于 0.015 s 的对手，仅我们自己的时间取下限。成对测量保留为快照历史。
+适用统一的[标准](../../RATING_CRITERIA.md)，只有严格小于 1024 KB 才不比较内存；恰好 1024 KB 须比较两项。排除快于 0.015 s 的对手，仅我们自己的时间取下限。成对测量保留为快照历史。
 
 表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
 
@@ -84,12 +84,12 @@ Rust 优化版. 同一数位 DP 的十次转移改为前十状态滑动和。两
 | [1353_dp.java](1353_dp.java) | Java 1.8 | dp | O(9·81·10) | AC | 0.125 s | 1576 KB | 11325572 |
 | [1353_dp.py](1353_dp.py) | Python 3.12 x64 | dp | O(9·81·10) | AC | 0.093 s | 496 KB | 11325599 |
 | [1353_dp.rs](1353_dp.rs) | Rust 1.75 x64 | dp | O(9·81·10) | AC | 0.062 s | 216 KB | 11325616 |
-| [1353_dp_optimized.py](1353_dp_optimized.py) | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
+| [1353_dp_prefix_sums.py](1353_dp_prefix_sums.py) | Python 3.12 x64 | dp | O(9S) time; O(S) space | AC | 0.093 s | 768 KB | 11336001 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 ID |
 |---|---|---|---|---|---|---|---|
 | [1353_dp_optimized.java](1353_dp_optimized.java) | Java 1.8 | dp | O(9S) time; O(S) space | AC | 0.093 s | 476 KB | 11324972 |
-| [1353_combinatorics.py](1353_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 780 KB | 11335997 |
+| [1353_combinatorics_optimized.py](1353_combinatorics_optimized.py) | Python 3.12 x64 | combinatorics | O(1) for fixed nine digits; exact integers | AC | 0.078 s | 780 KB | 11335997 |
 | [1353_dp_optimized.rs](1353_dp_optimized.rs) | Rust 1.75 x64 | dp | O(DM) time; O(M) space | AC | 0.046 s | 64 KB | 11336004 |
