@@ -78,9 +78,9 @@ versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sus
 
 ## Notas por lenguaje
 
-Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia y tolerancia de ticks prescritas con 1–10 rivales del compilador exacto. Nuestra memoria inferior a 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay meta separada de primer puesto ni admisión por mejora del 30%. Se conservan las bases correctas y significativas.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia y tolerancia de ticks prescritas con 1–10 rivales del compilador exacto. Nuestra memoria inferior a 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. Se conservan las bases correctas y significativas.
 
-Rust no tiene envíos ajenos admisibles, ni siquiera en compiladores antiguos, y su puesto numérico es desconocido. Una aprobación cualitativa vinculada al código compara Rust optimizado con C++ optimizado según el enunciado inglés. Es evidencia asistida por modelo con adjudicación manual, no un puesto numérico ni una prueba independiente de todas las versiones. El marcador se conserva mientras falten datos numéricos.
+En la instantánea completa guardada del mismo lenguaje, Rust no tiene envíos ajenos admisibles. La fuente Rust optimizada tiene su propia aprobación cualitativa vinculada al hash y al Accepted, comparada con C++ optimizado. Es evidencia asistida por modelo con adjudicación manual y no asigna un puesto numérico; satisface el criterio compartido para lenguajes sin rivales.
 
 Todos usan la misma recurrencia multinomial exacta por prefijos, multiplican antes de dividir y dejan de actualizar al llegar a seis. Las bases C++/Go/Python/Rust materializan n valores antes de resolver; Java básico ya lee incrementalmente y puede parar pronto. C++/Java/Rust optimizados leen tokens en flujo con estado numérico fijo. Python divide bloques de 4096 bytes y puede preleer un sufijo antes de detener consumo de tokens; retiene O(B) para tokens acotados y B=4096. Go optimizado aún lee todos los bytes y guarda n valores: reduce coste de fmt, no introduce flujo ni otra recurrencia. Con I bytes de entrada, leer cuesta O(I); las bases Python/Rust y Go optimizado retienen además O(I) bytes si el relleno de espacios no está acotado.
 
@@ -102,8 +102,6 @@ Todos usan la misma recurrencia multinomial exacta por prefijos, multiplican ant
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [2011_combinatorics_optimized.cpp](2011_combinatorics_optimized.cpp) | G++ 13.2 x64 | combinatorics | O(n) | AC | 0.015 s | 116 KB | 11303791 |
 | [2011_combinatorics_optimized.java](2011_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(n) | AC | 0.109 s | 496 KB | 11324782 |
-| [2011_combinatorics_optimized.rs](2011_combinatorics_optimized.rs) \* | Rust 1.75 x64 | combinatorics | O(n) | AC | 0.046 s | 64 KB | 11324869 |
+| [2011_combinatorics_optimized.rs](2011_combinatorics_optimized.rs) | Rust 1.75 x64 | combinatorics | O(n) | AC | 0.046 s | 64 KB | 11324869 |
 | [2011_combinatorics_optimized.py](2011_combinatorics_optimized.py) | Python 3.12 x64 | combinatorics | O(n) time; O(B) space | AC | 0.078 s | 732 KB | 11327046 |
 | [2011_combinatorics_optimized.go](2011_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(n) | AC | 0.031 s | 964 KB | 11328617 |
-
-\* Accepted; la clasificación numérica de esta versión Rust es desconocida, no un fallo medido. La auditoría registra una aprobación cualitativa del algoritmo, que no establece un puesto numérico. Se conserva el marcador existente mientras faltan datos numéricos comparables.

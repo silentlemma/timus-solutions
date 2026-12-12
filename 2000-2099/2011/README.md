@@ -77,9 +77,9 @@ optimized Go implementation. Keep the archived algorithm and its boundary rules.
 
 ## Language notes
 
-All five families use the shared [rating criteria](../../RATING_CRITERIA.md): ordinary top ten or top 15%, with the specified reference/tick comparison instead for 1–10 exact-compiler rivals. Memory below 1024 KB is waived. Foreign times below 0.015 s are excluded before counting or cohort selection; only our own faster times are floored. There is no separate first-place or 30% improvement admission rule. Meaningful simple sources need correctness and remain available.
+All five families use the shared [rating criteria](../../RATING_CRITERIA.md): ordinary top ten or top 15%, with the specified reference/tick comparison instead for 1–10 exact-compiler rivals. Memory below 1024 KB is waived. Foreign times below 0.015 s are excluded before counting or cohort selection; only our own faster times are floored. Meaningful simple sources need correctness and remain available.
 
-Rust has no eligible foreign submissions, even after considering older compilers, so its numerical ranking is unknown. A separate source-bound qualitative approval compares optimized Rust with optimized C++ under the English statement. It is model-assisted evidence with manual adjudication, not a numerical rank or an independent proof of every implementation. The existing marker remains while numerical data are unavailable.
+In the saved complete same-language snapshot, Rust has no eligible foreign submissions. The optimized Rust source has its own hash- and receipt-bound qualitative approval against optimized C++. This is model-assisted evidence with manual adjudication and assigns no numerical rank; it satisfies the shared peerless-language criterion.
 
 All versions use the same exact prefix multinomial recurrence, multiply before dividing, and stop updating at six. C++/Go/Python/Rust bases materialize n values before solving; base Java already reads incrementally and can stop early. Optimized C++/Java/Rust stream tokens, with fixed numeric state. Python splits 4096-byte chunks and may prefetch a suffix before stopping token consumption; it retains O(B) bytes for bounded tokens and B=4096. Go optimized still reads all bytes and materializes n values: its memory tradeoff is lower fmt overhead, not streaming or a new recurrence. With I raw input bytes, parsing costs O(I); whole-input Python/Rust bases and optimized Go also retain O(I) input bytes in addition to O(n) values if whitespace padding is unbounded.
 
@@ -101,8 +101,6 @@ All versions use the same exact prefix multinomial recurrence, multiply before d
 |----------|----------|----------|------------|---------|------|--------|------------|
 | [2011_combinatorics_optimized.cpp](2011_combinatorics_optimized.cpp) | G++ 13.2 x64 | combinatorics | O(n) | AC | 0.015 s | 116 KB | 11303791 |
 | [2011_combinatorics_optimized.java](2011_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(n) | AC | 0.109 s | 496 KB | 11324782 |
-| [2011_combinatorics_optimized.rs](2011_combinatorics_optimized.rs) \* | Rust 1.75 x64 | combinatorics | O(n) | AC | 0.046 s | 64 KB | 11324869 |
+| [2011_combinatorics_optimized.rs](2011_combinatorics_optimized.rs) | Rust 1.75 x64 | combinatorics | O(n) | AC | 0.046 s | 64 KB | 11324869 |
 | [2011_combinatorics_optimized.py](2011_combinatorics_optimized.py) | Python 3.12 x64 | combinatorics | O(n) time; O(B) space | AC | 0.078 s | 732 KB | 11327046 |
 | [2011_combinatorics_optimized.go](2011_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(n) | AC | 0.031 s | 964 KB | 11328617 |
-
-\* Accepted; this Rust version’s numerical ranking is unknown, not a measured failure. A separate qualitative algorithm approval is recorded in the audit; it does not establish a numerical rank. The existing marker is retained while comparable numerical evidence is unavailable.

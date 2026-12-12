@@ -66,9 +66,9 @@ Go 优化版. 保留原有算法和边界处理，用数字及词元转换和可
 
 ## 各语言说明
 
-五个语言族遵循统一[排名标准](../../RATING_CRITERIA.md)：通常前十或前 15%，精确编译器有 1–10 个对手时改用规定参考提交与刻度容差。自身内存小于 1024 KB 免比较。在计数、选组前排除快于 0.015 秒的对手，仅将自身更快时间归一化。没有独立第一名要求或按 30% 改进准入。保留有意义且正确的简单版。
+五个语言族遵循统一[排名标准](../../RATING_CRITERIA.md)：通常前十或前 15%，精确编译器有 1–10 个对手时改用规定参考提交与刻度容差。自身内存小于 1024 KB 免比较。在计数、选组前排除快于 0.015 秒的对手，仅将自身更快时间归一化。保留有意义且正确的简单版。
 
-Rust 即使考虑旧编译器也没有合格的他人提交，因此数值排名未知。独立的源码绑定定性认可按英文题意比较优化 Rust 与优化 C++。这是经人工裁决的模型辅助证据，不是数值排名，也不是所有实现的独立证明。缺少数值数据时保留原有星号。
+保存的完整同语言快照中，Rust 没有合格的他人提交。优化 Rust 有与其哈希和 Accepted 绑定的单独定性认可，参照优化 C++。这是经人工裁决的模型辅助证据，不赋予数值名次；它满足统一的无对手语言准入条件。
 
 所有版本采用相同的精确前缀不同排列数递推，先乘再除，达到六即停止更新。C++／Go／Python／Rust 基础版先保存 n 个值；基础 Java 本已逐个读取并可提前停止。优化 C++／Java／Rust 流式读取词元、数值状态固定。Python 拆分 4096 字节块，停止消费词元前可能预读后缀；对有界词元与 B=4096 使用 O(B) 空间。优化 Go 仍整段读取字节并保存 n 个值，其变化是减少 fmt 开销，并非流式读取或新递推。对 I 个原始输入字节，解析需 O(I)；若空白填充无界，Python／Rust 基础版及优化 Go 在 O(n) 数值之外保留 O(I) 输入字节。
 
@@ -90,8 +90,6 @@ Rust 即使考虑旧编译器也没有合格的他人提交，因此数值排名
 |----|----|----|-----|------|----|----|------|
 | [2011_combinatorics_optimized.cpp](2011_combinatorics_optimized.cpp) | G++ 13.2 x64 | combinatorics | O(n) | AC | 0.015 s | 116 KB | 11303791 |
 | [2011_combinatorics_optimized.java](2011_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(n) | AC | 0.109 s | 496 KB | 11324782 |
-| [2011_combinatorics_optimized.rs](2011_combinatorics_optimized.rs) \* | Rust 1.75 x64 | combinatorics | O(n) | AC | 0.046 s | 64 KB | 11324869 |
+| [2011_combinatorics_optimized.rs](2011_combinatorics_optimized.rs) | Rust 1.75 x64 | combinatorics | O(n) | AC | 0.046 s | 64 KB | 11324869 |
 | [2011_combinatorics_optimized.py](2011_combinatorics_optimized.py) | Python 3.12 x64 | combinatorics | O(n) time; O(B) space | AC | 0.078 s | 732 KB | 11327046 |
 | [2011_combinatorics_optimized.go](2011_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(n) | AC | 0.031 s | 964 KB | 11328617 |
-
-\* 已接受；这份 Rust 的数值排名未知，并非已测出的失败。审计另有算法定性批准，但它不代表数值名次。在缺少可比数值证据时保留原有标记。
