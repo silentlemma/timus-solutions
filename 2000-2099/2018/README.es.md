@@ -112,4 +112,4 @@ Se mantienen las dos ventanas de sumas prefijas y solo los estados DP que aún p
 | [2018_dp_prefix_sums_optimized.java](2018_dp_prefix_sums_optimized.java) | Java 1.8 | dp, prefix_sums | O(n) | AC | 0.093 s | 408 KB | 11303659 |
 | [2018_dp_prefix_sums_optimized.cpp](2018_dp_prefix_sums_optimized.cpp) | G++ 13.2 x64 | dp, prefix_sums | O(n) | AC | 0.015 s | 372 KB | 11336011 |
 | [2018_dp_prefix_sums_optimized.py](2018_dp_prefix_sums_optimized.py) | Python 3.12 x64 | dp, prefix_sums | O(n) | AC | 0.078 s | 520 KB | 11336013 |
-| [2018_dp_parsing.go](2018_dp_parsing.go) | Go 1.14 x64 | dp, parsing | O(n) time; O(min(n,a+b)) space | AC | 0.031 s | 800 KB | 11329131 |
+| [2018_dp_parsing_optimized.go](2018_dp_parsing_optimized.go) | Go 1.14 x64 | dp, parsing | O(n) time; O(min(n,a+b)) space | AC | 0.031 s | 800 KB | 11329131 |
