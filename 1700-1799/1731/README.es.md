@@ -61,7 +61,7 @@ la mayor es menor que 3000. `O(n + m)`.
 
 Las masas no superan n·m+1≤2501, por lo que la anchura decimal está acotada. Todas las versiones tardan O(n+m), óptimo para escribir n+m valores.
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: Go/Rust/Python (básicas): `O(I+n+m)`; Java (todas las conservadas): `O(I+n+m)`; C++ (todas las conservadas): `O(1)`; Rust (alternativa separada conservada): `O(1)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: Go/Rust/Python (básicas): `O(I+n+m)`; Java (todas las conservadas): `O(I+n+m)`; C++ (todas las conservadas): `O(1)`; Rust (alternativa separada conservada): `O(1)`. I indica bytes de entrada; n y m cuentan cajas de los dos tipos, y B representa los búferes acotados de E/S. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 En nuestro ejemplo salen 1 2 3 y 4 7 10 13. Las sumas forman cuatro intervalos disjuntos: 5..7, 8..10, 11..13 y 14..16.
 
@@ -103,7 +103,7 @@ Go aún conserva ambas colecciones []string y filas unidas; reutilizar el búfer
 
 ## Notas por lenguaje
 
-Todas las familias usan los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% en las métricas aplicables; con memoria propia menor de 1024 KB solo se compara tiempo. Con 1–10 rivales en el compilador exacto, la referencia de muestra escasa sustituye los puestos ordinarios. Se excluyen tiempos rivales inferiores a 0.015 s; no se elevan al mínimo. Se toma el mayor límite entre el relativo y el de un tick. No rigen reglas de primer puesto obligatorio ni admisión por mejorar 30%. Una base apta no necesita copia.
+Todas las familias usan los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% en las métricas aplicables; con memoria propia menor de 1024 KB solo se compara tiempo. Con 1–10 rivales en el compilador exacto, la referencia de muestra escasa sustituye los puestos ordinarios. Se excluyen tiempos rivales inferiores a 0.015 s; no se elevan al mínimo. Se toma el mayor límite entre el relativo y el de un tick. Una base apta no necesita copia.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 

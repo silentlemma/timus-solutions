@@ -61,7 +61,7 @@ in base n. All masses are distinct, and the largest is below 3000.
 
 The masses are at most n·m+1≤2501, so decimal conversions have bounded width. All implementations take O(n+m) time, which is optimal for writing n+m values.
 
-Storage facts for the retained implementations, including input and output: Go/Rust/Python (basic): `O(I+n+m)`; Java (all retained): `O(I+n+m)`; C++ (all retained): `O(1)`; Rust (separate retained alternative): `O(1)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: Go/Rust/Python (basic): `O(I+n+m)`; Java (all retained): `O(I+n+m)`; C++ (all retained): `O(1)`; Rust (separate retained alternative): `O(1)`. Here I denotes input bytes; n and m count boxes of the two kinds, and B denotes bounded I/O storage. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 For our example, the construction prints 1 2 3 and 4 7 10 13. The gift sums occupy four disjoint intervals: 5..7, 8..10, 11..13 and 14..16.
 
@@ -102,7 +102,7 @@ The Go source still retains both []string collections and joined rows; reusing i
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md) for every family: top 10 OR top 15% for the applicable metrics; our memory below 1024 KB means time alone. With 1–10 rivals on the exact compiler, the sparse reference rule replaces ordinary ranks. Rival times below 0.015 s are excluded, not rounded up. A one-tick time allowance is combined with the relative limit by taking the larger limit. No first-place-only or 30%-improvement admission rule applies. A meaningful qualifying base needs no duplicate source.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) for every family: top 10 OR top 15% for the applicable metrics; our memory below 1024 KB means time alone. With 1–10 rivals on the exact compiler, the sparse reference rule replaces ordinary ranks. Rival times below 0.015 s are excluded, not rounded up. A one-tick time allowance is combined with the relative limit by taking the larger limit. A meaningful qualifying base needs no duplicate source.
 
 The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
