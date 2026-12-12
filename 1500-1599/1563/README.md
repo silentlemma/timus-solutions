@@ -76,9 +76,11 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 Optimized Rust changes only parsing of the first positive count N through a direct decimal helper. It still reads the complete input into a String, retains borrowed name-line references in a Vec, and inserts complete names into HashSet. The hashing and line storage remain; the parser does not introduce a new asymptotic algorithm.
 
+Recorded comparisons: C++: equal time with less memory; Python: equal time with less memory; Rust: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank.
 
 All sources count exact complete-line names with hash sets/maps. C++ optimized reserves capacity and uses a30-character input buffer; byte Python streams lines without decoding. Rust optimized has only the count-parser change described above. Every family already has qualifying unchanged simple coverage; distinct accepted implementations remain for their practical I/O or representation tradeoffs, without duplicating files.
 

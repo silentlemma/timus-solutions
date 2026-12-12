@@ -77,9 +77,11 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 Rust optimizado solo cambia el análisis del primer conteo positivo N mediante un lector decimal directo. Sigue leyendo toda la entrada como String, conserva referencias a líneas en un Vec e inserta nombres completos en HashSet. No cambia el hash ni el almacenamiento de líneas, y no introduce un nuevo algoritmo asintótico.
 
+Comparaciones registradas: C++: igual tiempo con menos memoria; Python: igual tiempo con menos memoria; Rust: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto.
 
 Todos cuentan nombres exactos completos con conjuntos/mapas hash. C++ optimizado reserva capacidad y usa30caracteres de entrada; Python de bytes lee líneas en flujo sin decodificar. Rust optimizado solo cambia el análisis del contador. Cada familia ya tiene cobertura sencilla sin cambios que cumple; se conservan implementaciones Accepted distintas por sus compromisos de I/O o representación, sin duplicar archivos.
 
