@@ -64,19 +64,23 @@
 
 L 为含空白的物理输入长度。所有 Python、基础 Rust 及优化 Go 读取全文，输入时间/空间 O(L)，尽管字逻辑 O(1)。候选副本仅为八个七元素字。基础 C++/Java/Go 与原生逐字符/综合征版本用有界存储增量读取，但读取 L 字节仍需 O(L) 时间。答案包含七个 ASCII 数字、六个空格及行结束符：使用 LF 时为 14 字节，CRLF 时为 15 字节。Java 和 Python 的显式答案字节数组使用 LF。
 
+基础 PyPy 综合征替代版由七个整数算综合征，定位受影响列，刷新 stdout 后 os._exit(0)。
+
 ## 优化解法
 
 单独的Java字符输入实现保留逐位翻转尝试，并写出14字节答案数组。改变的是有界I/O和表示，不是纠错规则。五种易读基础实现及其注释均保留。
 
 Rust 使用固定七字节字和三位综合征，与各受影响校验列比较。C运行时 getchar/putchar 避免保存整个输入 String 和构造格式化输出。
 
-基础 PyPy 综合征替代版由七个整数算综合征，定位受影响列，刷新 stdout 后 os._exit(0)。独立打包 CPython 将七位存于一个整数，以掩码计奇偶并翻转相同列。restore 返回14字节模板，直接写字节后退出，无需刷新 TextIO。掩码和七列解码器来自校验方程，不是128种输入的答案表。进程收尾无可移植性能保证。
+独立打包 CPython 将七位存于一个整数，以掩码计奇偶并翻转相同列。restore 返回14字节模板，直接写字节后退出，无需刷新 TextIO。掩码和七列解码器来自校验方程，不是128种输入的答案表。进程收尾无可移植性能保证。
 
 Go 替代版保留试翻位，用 ioutil.ReadAll 读全部字节，输入存储有意为 O(L)。类型化 token 转换和64字节输出容量代替 fmt，fastWord 临时格式化固定七元素字。逻辑状态为常数，物理输入存储并非如此。
 
+记录对比：Java：时间和内存均更低; Rust：时间相同、内存更少; Python：时间更低但内存更多; Go：时间相同、内存更少. 这些来自评测的成对测量，不保证跨平台加速。
+
 ## 各语言说明
 
-统一[标准](../../RATING_CRITERIA.md)：所有语言族前十或前15%，低于1024 KB仅时间；1–10份精确编译器对手采用规定稀疏参考及相对/一刻度较大限。排除低于0.015 s外部时间，无额外第一名或30%改进规则。
+统一[标准](../../RATING_CRITERIA.md)：所有语言族前十或前15%，低于1024 KB仅时间；1–10份精确编译器对手采用规定稀疏参考及相对/一刻度较大限。排除低于0.015 s外部时间。
 
 Go 替代版内存低于豁免阈值，按时间达标；基础版未过必需内存比较。Rust 无当前编译器对手，明确回退同族历史版本，两个版本按普通数值排名达标，不对该回退套精确编译器小群体规则。依据保存审计，非实时排名或因内存节省准入。
 
@@ -100,6 +104,6 @@ Go 替代版内存低于豁免阈值，按时间达标；基础版未过必需�
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |---|---|---|---|---|---|---|---|
 | [1792_implementation_optimized.java](1792_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.109 s | 380 KB | 11303516 |
-| [1792_bitmask.rs](1792_bitmask.rs) | Rust 1.75 x64 | bitmask | O(1) | AC | 0.046 s | 60 KB | 11324860 |
+| [1792_bitmask_optimized.rs](1792_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O(1) | AC | 0.046 s | 60 KB | 11324860 |
 | [1792_bitmask_optimized.py](1792_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(1) logical work; O(L) input time/storage | AC | 0.078 s | 780 KB | 11335771 |
 | [1792_implementation_optimized.go](1792_implementation_optimized.go) | Go 1.14 x64 | implementation | O(1) logical work; O(L) input time/storage | AC | 0.031 s | 988 KB | 11328650 |

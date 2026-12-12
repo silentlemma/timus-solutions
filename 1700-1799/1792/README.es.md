@@ -65,19 +65,23 @@ En el primer ejemplo propio solo p₂ cambia de 1 a 0, sin cambiar datos. La seg
 
 L es longitud física de entrada con espacios. Todo Python, Rust base y Go optimizado leen toda entrada: O(L) tiempo/espacio de entrada pese a lógica O(1). Las copias candidatas solo contienen ocho palabras de siete elementos. Las bases C++/Java/Go y versiones nativas por carácter/síndrome consumen incrementalmente con almacenamiento acotado, pero leer L bytes todavía tarda O(L). La respuesta contiene siete dígitos ASCII, seis espacios y un final de línea: 14 bytes con LF o 15 con CRLF. Los arreglos explícitos de bytes de Java y Python usan LF.
 
+La alternativa básica PyPy por síndrome obtiene el síndrome de siete enteros, localiza columna, vacía stdout y llama os._exit(0).
+
 ## Soluciones optimizadas
 
 La implementación Java separada con entrada por caracteres conserva los intentos de inversión y escribe un único arreglo de respuesta de 14 bytes. Cambia la E/S acotada y la representación, no la regla de corrección. Permanecen las cinco bases legibles y sus comentarios.
 
 Rust usa siete bytes fijos y síndrome de tres bits, comparándolo con las columnas afectadas. getchar/putchar de C evitan guardar String completo y construir salida formateada.
 
-La alternativa básica PyPy por síndrome obtiene el síndrome de siete enteros, localiza columna, vacía stdout y llama os._exit(0). CPython empaquetado distinto guarda siete bits en un entero, cuenta paridad con máscaras e invierte la misma columna. restore devuelve14 bytes, escritos directamente antes de salir, sin búfer TextIO. Máscaras y siete columnas proceden de ecuaciones, no de respuestas tabuladas para128 entradas. La finalización no garantiza mejoras portables.
+CPython empaquetado distinto guarda siete bits en un entero, cuenta paridad con máscaras e invierte la misma columna. restore devuelve14 bytes, escritos directamente antes de salir, sin búfer TextIO. Máscaras y siete columnas proceden de ecuaciones, no de respuestas tabuladas para128 entradas. La finalización no garantiza mejoras portables.
 
 Go conserva inversiones y lee todo con ioutil.ReadAll, usando O(L) espacio de entrada intencionadamente. La conversión tipada de tokens y un búfer de salida con capacidad inicial de64 bytes sustituyen fmt; fastWord formatea temporalmente siete elementos fijos. Solo se escriben los14 bytes usados por la respuesta. El estado lógico es constante, no el almacenamiento físico.
 
+Comparaciones registradas: Java: menos tiempo y memoria; Rust: igual tiempo con menos memoria; Python: menos tiempo a costa de más memoria; Go: igual tiempo con menos memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-Aplicar [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% por familia, solo tiempo bajo 1024 KB; 1–10 rivales exactos usan referencia escasa y mayor límite relativo/de un tick. Excluir tiempos ajenos bajo 0.015 s. Sin regla separada de primer puesto o mejora 30%.
+Aplicar [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% por familia, solo tiempo bajo 1024 KB; 1–10 rivales exactos usan referencia escasa y mayor límite relativo/de un tick. Excluir tiempos ajenos bajo 0.015 s.
 
 Go alternativo cumple por tiempo bajo exención de memoria; su base falla memoria obligatoria. Rust no tiene rival actual y ambas versiones cumplen por rango ordinario con el respaldo histórico explícito de su familia. La regla de referencia exacta pequeña no se aplica a ese respaldo. Son auditorías guardadas, no rangos vivos ni admisión por ahorro.
 
@@ -101,6 +105,6 @@ Las implementaciones básicas legibles ya proporcionan cobertura que cumple los 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1792_implementation_optimized.java](1792_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.109 s | 380 KB | 11303516 |
-| [1792_bitmask.rs](1792_bitmask.rs) | Rust 1.75 x64 | bitmask | O(1) | AC | 0.046 s | 60 KB | 11324860 |
+| [1792_bitmask_optimized.rs](1792_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O(1) | AC | 0.046 s | 60 KB | 11324860 |
 | [1792_bitmask_optimized.py](1792_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(1) logical work; O(L) input time/storage | AC | 0.078 s | 780 KB | 11335771 |
 | [1792_implementation_optimized.go](1792_implementation_optimized.go) | Go 1.14 x64 | implementation | O(1) logical work; O(L) input time/storage | AC | 0.031 s | 988 KB | 11328650 |

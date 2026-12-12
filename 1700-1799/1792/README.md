@@ -65,19 +65,23 @@ In our first example only p₂ changes from 1 to 0; all four data bits stay inta
 
 Let L be physical input length, including whitespace. Whole-input Python teaching/bitmask sources, Rust teaching and optimized Go require O(L) input time/storage despite O(1) word logic. Python candidate copies contain only eight seven-element words; Rust similarly clones fixed words. C++/Java/Go teaching parsers and native character/syndrome implementations consume input incrementally with bounded storage, though reading L bytes still takes O(L) time. The answer contains seven ASCII digits, six spaces and a line ending: 14 bytes with LF or 15 with CRLF. The explicit Java and Python byte-array answers use LF.
 
+The basic PyPy syndrome alternative computes syndrome from seven integer values, locates its affected-check column, flushes stdout and calls os._exit(0).
+
 ## Optimized solutions
 
 The separate Java character-input implementation retains trial flips and writes one 14-byte answer array. It changes bounded I/O and representation, not the correction rule. All five readable basic implementations and their comments remain.
 
 Rust uses a fixed seven-byte word and the three-bit syndrome, comparing it with each affected-check column. C-runtime getchar/putchar avoid retaining the whole input String and constructing formatted output.
 
-The basic PyPy syndrome alternative computes syndrome from seven integer values, locates its affected-check column, flushes stdout and calls os._exit(0). The distinct packed CPython alternative stores the seven bits in one integer, counts parity through masks and flips the same column. Its restore function returns a14-byte template, written as raw bytes before direct exit, with no TextIO buffer to flush. The masks and seven-column decoder are derived from parity equations, not an answer table for128 inputs. Process finalization gives no portable performance guarantee.
+The distinct packed CPython alternative stores the seven bits in one integer, counts parity through masks and flips the same column. Its restore function returns a14-byte template, written as raw bytes before direct exit, with no TextIO buffer to flush. The masks and seven-column decoder are derived from parity equations, not an answer table for128 inputs. Process finalization gives no portable performance guarantee.
 
 The Go alternative retains trial flips and reads all bytes with ioutil.ReadAll, intentionally using O(L) input storage. Typed token conversion and64-byte output capacity replace fmt; fastWord temporarily formats the fixed seven-element word. Logical state is constant, while physical input storage is not.
 
+Recorded comparisons: Java: lower time and memory; Rust: equal time with less memory; Python: lower time at the cost of more memory; Go: equal time with less memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-Apply the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in every family, time alone below 1024 KB; 1–10 exact-compiler peers use the prescribed sparse reference and larger relative/one-tick time allowance. Exclude foreign times below 0.015 s. No separate first-place or 30% improvement rule remains.
+Apply the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in every family, time alone below 1024 KB; 1–10 exact-compiler peers use the prescribed sparse reference and larger relative/one-tick time allowance. Exclude foreign times below 0.015 s.
 
 The Go alternative qualifies by time with memory below the waiver threshold; its basic source misses the mandatory memory comparison. Rust has no current-compiler rival, so both versions qualify by ordinary numerical ranking against the explicit same-family historical fallback. The exact-compiler sparse-reference rule is not applied to that fallback. These are saved audit observations, not live ranks or admission for memory savings.
 
@@ -101,6 +105,6 @@ The readable basic implementations already provide source-verified qualifying co
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1792_implementation_optimized.java](1792_implementation_optimized.java) | Java 1.8 | implementation | O(1) | AC | 0.109 s | 380 KB | 11303516 |
-| [1792_bitmask.rs](1792_bitmask.rs) | Rust 1.75 x64 | bitmask | O(1) | AC | 0.046 s | 60 KB | 11324860 |
+| [1792_bitmask_optimized.rs](1792_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O(1) | AC | 0.046 s | 60 KB | 11324860 |
 | [1792_bitmask_optimized.py](1792_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(1) logical work; O(L) input time/storage | AC | 0.078 s | 780 KB | 11335771 |
 | [1792_implementation_optimized.go](1792_implementation_optimized.go) | Go 1.14 x64 | implementation | O(1) logical work; O(L) input time/storage | AC | 0.031 s | 988 KB | 11328650 |
