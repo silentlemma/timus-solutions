@@ -96,14 +96,11 @@ ese temporal contiene la respuesta completa. Su tamaño no está limitado por el
 
 versión optimizada en Rust. Conserva la ordenación por conteo, usando un arreglo fijo de M+1 contadores u16, M=25000, en lugar de usize y un String de entrada retenido. La frecuencia no supera N<=25000, por lo que u16 basta. Recorre todos los M valores en orden descendente y emite sus repeticiones; con N=0 la salida es vacía. Tiempo O(N+M), almacenamiento explícito de 50002 bytes en contadores y estado constante. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
+Comparaciones registradas: C++: menos tiempo y memoria; Python: menos tiempo y memoria; Rust: igual tiempo con menos memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-Los [criterios compartidos](../../RATING_CRITERIA.md) rigen todos los lenguajes:
-diez primeros o 15% superior para las métricas necesarias, reemplazados
-por la referencia con 1–10 rivales válidos del mismo compilador. Por
-debajo de 1024 KB solo se exige tiempo. Se excluyen rivales más rápidos
-que `0.015 s`; solo nuestro tiempo se eleva a ese mínimo. No hay otro
-requisito de primer puesto o mejora del 30%, ni corte por fecha o ID.
+Los [criterios compartidos](../../RATING_CRITERIA.md) rigen todos los lenguajes: diez primeros o 15% superior para las métricas necesarias, reemplazados por la referencia con 1–10 rivales válidos del mismo compilador. Por debajo de 1024 KB solo se exige tiempo. Se excluyen rivales más rápidos que `0.015 s`; solo nuestro tiempo se eleva a ese mínimo.
 
 La auditoría guardada admite ambos Rust por rango temporal ordinario, al igual que C++ y Python optimizados. Java cumple ambas comparaciones ordinarias y Go ambas del grupo exacto pequeño. Las bases C++ y Python permanecen didácticas. Los contadores u16 fijos Rust ocupan50002 bytes más E/S C acotada y estado numérico, espacio O(M+B). Es evidencia guardada, no rango vivo ni excepción por ahorro de memoria.
 

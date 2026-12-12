@@ -95,14 +95,11 @@ is the entire answer. The output temporary is not bounded by the input chunk.
 
 optimized Rust implementation. Keep counting sort, but use one fixed array of M+1 u16 counters, M=25000, rather than usize counters and a retained input String. A frequency is at most N<=25000, so u16 is sufficient. Descend through all M values and emit each occurrence, including the empty N=0 case. Time O(N+M), explicit counter storage 50002 bytes plus constant state. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
+Recorded comparisons: C++: lower time and memory; Python: lower time and memory; Rust: equal time with less memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply to every
-language: ordinary top ten or top 15% for required metrics, replaced
-by the exact-compiler reference rule for 1–10 eligible rival submissions.
-Below 1024 KB only time is required. Rival times below `0.015 s` are
-excluded; only our own time uses that floor. There is no separate
-first-place or 30%-improvement rule and no ID/date cutoff.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to every language: ordinary top ten or top 15% for required metrics, replaced by the exact-compiler reference rule for 1–10 eligible rival submissions. Below 1024 KB only time is required. Rival times below `0.015 s` are excluded; only our own time uses that floor.
 
 The saved audit qualifies both Rust versions by ordinary time ranking, as well as optimized C++ and Python. Java passes ordinary comparisons on both metrics; Go passes the sparse exact-compiler comparison on both. Separate basic C++ and Python remain readable teaching versions. Rust's fixed u16 counters occupy50002 bytes plus bounded C-runtime I/O and numeric scratch storage, O(M+B) auxiliary space. This uses saved audit evidence, not live ranks or memory savings as an admission exception.
 
