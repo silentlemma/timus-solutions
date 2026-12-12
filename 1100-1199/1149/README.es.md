@@ -55,7 +55,7 @@ el número `N − i + 1` y un paréntesis de cierre tras cada parte menos la
 última. La salida tiene unos `4·N²` caracteres, 165 mil para `N = 200`,
 construidos en una sola cadena. `O(N²)`.
 
-Sea D el número de caracteres emitidos. Las cinco bases guardan toda
+Sea D el número de caracteres emitidos. Cinco de las seis versiones básicas guardan toda
 la respuesta: O(D+N) caracteres/elementos, incluidas partes y cadena
 unida de Python; un seno temporal tiene O(N) caracteres con N<=200.
 Rust añade I bytes de entrada y Python su línea. Python alternativo
@@ -76,16 +76,19 @@ Las respuestas se compararon en todas las pruebas con una segunda
 construcción que envuelve la expresión de dentro hacia fuera, `(S)Aᵢ+…`,
 con `Aᵢ` construido por recursión.
 
+Alternativa básica Python en flujo: Python alternativo emite cada fragmento mientras amplía el prefijo seno anterior, reteniendo ese prefijo y el fragmento actual. Ambas versiones Python cumplen los criterios comunes; las mediciones proceden de ejecuciones distintas y no garantizan una aceleración portable.
+
 ## Soluciones optimizadas
 
 C++ optimizado usa `scanf`, `printf` y `putchar` en lugar de `iostream` y emite la expresión por fragmentos, sin retener una `std::string` completa.
 
-Java alternativo analiza bytes en lugar de Scanner y escribe mediante un búfer fijo de 4096 bytes. Python alternativo emite cada fragmento mientras amplía el prefijo seno anterior, reteniendo ese prefijo y el fragmento actual. Ambas versiones Python cumplen los criterios comunes; las mediciones proceden de ejecuciones distintas y no garantizan una aceleración portable.
+Java optimizado analiza bytes en lugar de Scanner y escribe mediante un búfer fijo de 4096 bytes.
+
+Comparaciones registradas: C++: igual tiempo con menos memoria; Java: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
 
 ## Notas por lenguaje
 
-- La solución sencilla en Python une partes; las demás soluciones
-  sencillas usan cadenas o búferes.
+- La construcción Python que acumula toda la respuesta une fragmentos; sus equivalentes C++, Go, Java y Rust usan cadenas o constructores. La alternativa básica Python adicional emite fragmentos en flujo.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
@@ -100,7 +103,7 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | [1149_strings.java](1149_strings.java) | Java 1.8 | strings | O(N²) | AC | 0.125 s | 4356 KB | 11280213 |
 | [1149_strings.py](1149_strings.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.046 s | 780 KB | 11280177 |
 | [1149_strings.rs](1149_strings.rs) | Rust 1.75 x64 | strings | O(N²) | AC | 0.015 s | 636 KB | 11280243 |
-| [1149_strings_optimized.py](1149_strings_optimized.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |
+| [1149_strings_implementation.py](1149_strings_implementation.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |
 
 ### Optimizadas
 

@@ -56,7 +56,7 @@ brackets; then for `i` from 1 to `N` it has `Aᵢ`, a plus, the number
 output has about `4·N²` characters, 165 thousand for `N = 200`, built in
 one string. `O(N²)`.
 
-Let D be the number of output characters. All five simple versions
+Let D be the number of output characters. Five of the six basic versions
 retain the complete answer: O(D+N) auxiliary character/list storage,
 including Python parts and the joined string; a temporary sine has
 O(N) characters under N<=200. Rust also retains its I input bytes,
@@ -78,16 +78,19 @@ The answers were compared with a second construction that wraps the
 expression from the inside out, `(S)Aᵢ+…`, with `Aᵢ` built by recursion,
 for every test.
 
+Basic streaming Python alternative: Alternative Python emits each fragment while extending the previous sine prefix, retaining that prefix and the current fragment. Both Python implementations meet the shared performance criteria; the recorded measurements belong to separate runs and give no portable speed guarantee.
+
 ## Optimized solutions
 
 The optimized C++ solution uses `scanf`, `printf` and `putchar` instead of `iostream` and emits the expression piece by piece instead of retaining a complete `std::string`.
 
-Alternative Java parses input bytewise instead of using Scanner and writes directly through a fixed 4096-byte buffer. Alternative Python emits each fragment while extending the previous sine prefix, retaining that prefix and the current fragment. Both Python implementations meet the shared performance criteria; the recorded measurements belong to separate runs and give no portable speed guarantee.
+Optimized Java parses input bytewise instead of Scanner and writes directly through a fixed 4096-byte buffer.
+
+Recorded comparisons: C++: equal time with less memory; Java: lower time and memory. These are paired judge observations, not a portable speed guarantee.
 
 ## Language notes
 
-- The simple Python solution joins parts; the other simple solutions use
-  strings or builders.
+- The full-answer Python construction joins parts; its C++, Go, Java and Rust counterparts use strings or builders. The additional basic Python alternative streams fragments.
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
@@ -102,7 +105,7 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | [1149_strings.java](1149_strings.java) | Java 1.8 | strings | O(N²) | AC | 0.125 s | 4356 KB | 11280213 |
 | [1149_strings.py](1149_strings.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.046 s | 780 KB | 11280177 |
 | [1149_strings.rs](1149_strings.rs) | Rust 1.75 x64 | strings | O(N²) | AC | 0.015 s | 636 KB | 11280243 |
-| [1149_strings_optimized.py](1149_strings_optimized.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |
+| [1149_strings_implementation.py](1149_strings_implementation.py) | Python 3.12 x64 | strings | O(N²) | AC | 0.062 s | 384 KB | 11303717 |
 
 ### Optimized
 
