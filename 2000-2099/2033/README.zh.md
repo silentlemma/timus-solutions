@@ -102,11 +102,13 @@ Rust 优化版。
 
 - Rust 优化版: 时间降低 +0.00%; 内存降低 +47.71%; 基础版本: Rust 基础版.
 
+Java 的成对记录显示优化版时间和内存均降低。Python 的成对记录显示时间降低，但内存用量增加。这些只是表中成对 Accepted 的测量观察，不能凭单次运行证明稳定加速。
+
 ## 各语言说明
 
-五个语言族使用统一[排名标准](../../RATING_CRITERIA.md)：通常前十或前 15%，精确版本有 1–10 个对手时改用规定参考／刻度规则，自身内存小于 1024 KB 豁免。计数／选组前排除快于 0.015 秒的对手，只将自身更快时间归一化。没有独立第一名要求或 30% 改进准入。
+五个语言族使用统一[排名标准](../../RATING_CRITERIA.md)：通常前十或前 15%，精确版本有 1–10 个对手时改用规定参考／刻度规则，自身内存小于 1024 KB 豁免。计数／选组前排除快于 0.015 秒的对手，只将自身更快时间归一化。
 
-采用共享[排名标准](../../RATING_CRITERIA.md)，完整且与源码匹配的测量见表。保留教学版本，逐语言检查是否有符合标准的实现；独立可选版本可以保留星号。
+采用共享[排名标准](../../RATING_CRITERIA.md)，完整且与源码匹配的测量见表。保留教学版本，逐语言检查是否有符合标准的实现。每份不同的优化源码也需要自己的达标证据；任何保留星号的解答行都阻止绿色状态，即使另一实现已覆盖该语言。
 
 ## 解答
 
@@ -124,7 +126,7 @@ Rust 优化版。
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2033_bruteforce.cpp](2033_bruteforce.cpp) | G++ 13.2 x64 | bruteforce | O(1) | AC | 0.015 s | 124 KB | 11304029 |
-| [2033_bruteforce.rs](2033_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(1) | AC | 0.046 s | 228 KB | 11304030 |
-| [2033_implementation.java](2033_implementation.java) | Java 1.8 | implementation | O(L), six records | AC | 0.109 s | 572 KB | 11325123 |
+| [2033_bruteforce_optimized.cpp](2033_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(1) | AC | 0.015 s | 124 KB | 11304029 |
+| [2033_bruteforce_optimized.rs](2033_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(1) | AC | 0.046 s | 228 KB | 11304030 |
+| [2033_implementation_optimized.java](2033_implementation_optimized.java) | Java 1.8 | implementation | O(L), six records | AC | 0.109 s | 572 KB | 11325123 |
 | [2033_hashing_optimized.py](2033_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I) expected time; O(M+Lmax) space | AC | 0.078 s | 500 KB | 11307496 |

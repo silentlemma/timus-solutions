@@ -123,11 +123,13 @@ Los cuatro archivos optimizados distintos tienen fuente Accepted verificada y cu
 - versión optimizada en Rust: reducción de tiempo +0.00%; reducción de memoria
   +47.71%; base: versión básica en Rust.
 
+La pareja Java registra menor tiempo y menor memoria en la versión optimizada. La pareja Python registra menor tiempo con mayor consumo de memoria. Son observaciones de los Accepted emparejados de las tablas, no una prueba de aceleración estable a partir de una sola ejecución.
+
 ## Notas por lenguaje
 
-Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores.
 
-Se usan los [criterios compartidos](../../RATING_CRITERIA.md) y las mediciones completas vinculadas al código en las tablas. Se conservan versiones didácticas. La cobertura se evalúa por lenguaje; una implementación opcional distinta puede conservar su marcador.
+Se usan los [criterios compartidos](../../RATING_CRITERIA.md) y las mediciones completas vinculadas al código en las tablas. Se conservan versiones didácticas. La cobertura se evalúa por lenguaje. Cada fuente optimizada distinta también necesita evidencia propia de que cumple los criterios; cualquier fila de solución con asterisco impide el estado verde, aunque otra implementación cubra ese lenguaje.
 
 ## Soluciones
 
@@ -145,7 +147,7 @@ Se usan los [criterios compartidos](../../RATING_CRITERIA.md) y las mediciones c
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2033_bruteforce.cpp](2033_bruteforce.cpp) | G++ 13.2 x64 | bruteforce | O(1) | AC | 0.015 s | 124 KB | 11304029 |
-| [2033_bruteforce.rs](2033_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(1) | AC | 0.046 s | 228 KB | 11304030 |
-| [2033_implementation.java](2033_implementation.java) | Java 1.8 | implementation | O(L), six records | AC | 0.109 s | 572 KB | 11325123 |
+| [2033_bruteforce_optimized.cpp](2033_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(1) | AC | 0.015 s | 124 KB | 11304029 |
+| [2033_bruteforce_optimized.rs](2033_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(1) | AC | 0.046 s | 228 KB | 11304030 |
+| [2033_implementation_optimized.java](2033_implementation_optimized.java) | Java 1.8 | implementation | O(L), six records | AC | 0.109 s | 572 KB | 11325123 |
 | [2033_hashing_optimized.py](2033_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I) expected time; O(M+Lmax) space | AC | 0.078 s | 500 KB | 11307496 |

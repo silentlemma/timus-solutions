@@ -123,11 +123,13 @@ All four distinct optimized files have verified Accepted evidence and meet the s
 - optimized Rust implementation: time reduction +0.00%; memory reduction +47.71%;
   base: basic Rust implementation.
 
+The Java pair records lower time and memory for the optimized version. The Python pair records lower time with higher memory use. These are observations from the paired Accepted receipts in the tables, not evidence of a stable speedup from one run.
+
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times.
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-matched measurements in the tables. Teaching versions are retained. Qualifying coverage is assessed separately for each language; a distinct optional implementation can keep its rating marker.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-matched measurements in the tables. Teaching versions are retained. Qualifying coverage is assessed separately for each language. Every distinct optimized source also needs its own qualifying evidence; any retained starred solution row blocks green readiness, even if another implementation covers that language.
 
 ## Solutions
 
@@ -145,7 +147,7 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-m
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2033_bruteforce.cpp](2033_bruteforce.cpp) | G++ 13.2 x64 | bruteforce | O(1) | AC | 0.015 s | 124 KB | 11304029 |
-| [2033_bruteforce.rs](2033_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(1) | AC | 0.046 s | 228 KB | 11304030 |
-| [2033_implementation.java](2033_implementation.java) | Java 1.8 | implementation | O(L), six records | AC | 0.109 s | 572 KB | 11325123 |
+| [2033_bruteforce_optimized.cpp](2033_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(1) | AC | 0.015 s | 124 KB | 11304029 |
+| [2033_bruteforce_optimized.rs](2033_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(1) | AC | 0.046 s | 228 KB | 11304030 |
+| [2033_implementation_optimized.java](2033_implementation_optimized.java) | Java 1.8 | implementation | O(L), six records | AC | 0.109 s | 572 KB | 11325123 |
 | [2033_hashing_optimized.py](2033_hashing_optimized.py) | Python 3.12 x64 | hashing | O(I) expected time; O(M+Lmax) space | AC | 0.078 s | 500 KB | 11307496 |
