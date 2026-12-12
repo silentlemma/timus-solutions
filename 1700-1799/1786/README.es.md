@@ -62,7 +62,7 @@ Rust lee con getchar de C y guarda seis letras en un anillo. Tras aumentar el ta
 
 ## Notas por lenguaje
 
-Aplicar los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior en toda familia, solo tiempo bajo1024 KB; con1–10 rivales exactos, referencia escasa y mayor límite relativo/de un tick. Excluir tiempos ajenos inferiores a0.015 s. Primer puesto y reducción30% no son condiciones independientes.
+Aplicar los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior en toda familia, solo tiempo bajo1024 KB; con1–10 rivales exactos, referencia escasa y mayor límite relativo/de un tick. Excluir tiempos ajenos inferiores a0.015 s.
 
 Rust no tiene rival actual, pero ampliar al mismo lenguaje aporta una fuente Rust1.25. Ambas versiones actuales están en tiempo2/2 y pasan por puesto en esa ampliación, ignorando memoria bajo1024 KB. La referencia escasa del compilador exacto no se aplica a esta ampliación de versión antigua. Por tanto la admisión Rust es numérica, no desconocida ni por ahorro de memoria; no requiere excepción manual o duplicado de base. Los puestos son observaciones en caché y no cambian los pares Accepted.
 
@@ -79,7 +79,7 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | [1786_strings.java](1786_strings.java) | Java 1.8 | strings | O(n) | AC | 0.109 s | 1576 KB | 11304048 |
 | [1786_strings.py](1786_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.109 s | 408 KB | 11304049 |
 | [1786_strings.rs](1786_strings.rs) | Rust 1.75 x64 | strings | O(n) | AC | 0.031 s | 216 KB | 11289809 |
-| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
+| [1786_strings_parsing.rs](1786_strings_parsing.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
 
 ### Optimizadas
 

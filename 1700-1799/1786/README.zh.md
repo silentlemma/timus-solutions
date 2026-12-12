@@ -60,7 +60,7 @@ Rust 用 C getchar 读取，在环中保留最后六个字母。递增大小后�
 
 ## 各语言说明
 
-使用统一[标准](../../RATING_CRITERIA.md)：所有语言族前十或前15%，低于1024 KB只看时间；1–10份精确编译器外部结果采用规定稀疏参考及相对/一刻度中较大时间限。排除快于0.015 s外部时间。第一名与资源降低30%均非独立准入条件。
+使用统一[标准](../../RATING_CRITERIA.md)：所有语言族前十或前15%，低于1024 KB只看时间；1–10份精确编译器外部结果采用规定稀疏参考及相对/一刻度中较大时间限。排除快于0.015 s外部时间。
 
 Rust 没有当前编译器外部结果，但同语言回退有一份Rust1.25。两份当前源码时间均2/2，按该回退的排名规则通过，低于1024 KB不比较内存。精确编译器稀疏参考规则不适用于旧编译器回退。因此Rust是数值准入，并非未知或因省内存准入，不需手工例外或基础副本。名次是缓存观察，Accepted成对指标保持不变。
 
@@ -77,7 +77,7 @@ Rust 没有当前编译器外部结果，但同语言回退有一份Rust1.25。�
 | [1786_strings.java](1786_strings.java) | Java 1.8 | strings | O(n) | AC | 0.109 s | 1576 KB | 11304048 |
 | [1786_strings.py](1786_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.109 s | 408 KB | 11304049 |
 | [1786_strings.rs](1786_strings.rs) | Rust 1.75 x64 | strings | O(n) | AC | 0.031 s | 216 KB | 11289809 |
-| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
+| [1786_strings_parsing.rs](1786_strings_parsing.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
 
 ### 优化版本
 

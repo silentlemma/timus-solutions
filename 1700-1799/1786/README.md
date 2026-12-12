@@ -63,7 +63,7 @@ Rust reads with C getchar and retains the last six letters in a ring. After incr
 
 ## Language notes
 
-Apply the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in all families, time alone below 1024 KB; for 1–10 exact-compiler foreign entries, use the prescribed sparse reference and the larger relative/one-tick time allowance. Exclude foreign times below 0.015 s. First place and 30% resource reductions are not separate admission conditions.
+Apply the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in all families, time alone below 1024 KB; for 1–10 exact-compiler foreign entries, use the prescribed sparse reference and the larger relative/one-tick time allowance. Exclude foreign times below 0.015 s.
 
 Rust has no current-compiler foreign entry, but the same-language fallback contains one Rust1.25 result. Both current sources have time rank2/2 and pass the rank rule in this fallback, with memory ignored below1024 KB. The sparse exact-compiler reference rule does not apply to that older-compiler fallback. Rust admission is therefore numeric, not unknown or based on memory reduction; no manual exception or duplicate base is needed. All ranks are cached observations and leave the actual Accepted pairs unchanged.
 
@@ -80,7 +80,7 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | [1786_strings.java](1786_strings.java) | Java 1.8 | strings | O(n) | AC | 0.109 s | 1576 KB | 11304048 |
 | [1786_strings.py](1786_strings.py) | Python 3.12 x64 | strings | O(n^2) | AC | 0.109 s | 408 KB | 11304049 |
 | [1786_strings.rs](1786_strings.rs) | Rust 1.75 x64 | strings | O(n) | AC | 0.031 s | 216 KB | 11289809 |
-| [1786_strings_optimized.rs](1786_strings_optimized.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
+| [1786_strings_parsing.rs](1786_strings_parsing.rs) | Rust 1.75 x64 | strings | O(N) | AC | 0.046 s | 60 KB | 11338276 |
 
 ### Optimized
 
