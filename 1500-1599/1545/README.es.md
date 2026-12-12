@@ -66,7 +66,7 @@ Detalles a tener en cuenta:
 - la letra debe ir primero: una coincidencia en el segundo lugar no
   cuenta (prueba 05).
 
-Filtrar entradas de dos bytes cuesta O(N). Los programas guardan el diccionario o referencias a tokens antes de la consulta, por lo que el almacenamiento es O(N), incluido un posible búfer de respuesta O(N). C++ optimizado reserva capacidad máxima Nmax = 1000; no es un algoritmo en flujo de espacio constante respecto al tamaño variable del diccionario. Los lectores de toda la entrada retienen además O(I) bytes, incluidos blancos. El recorrido solo añade O(1) estado aparte de entrada y salida retenidas.
+Filtrar entradas de dos bytes cuesta O(N). Los programas guardan el diccionario o referencias a tokens antes de la consulta, por lo que el almacenamiento es O(N), incluido un posible búfer de respuesta O(N). C++ optimizado reserva capacidad máxima Nmax = 1000; no es un algoritmo en flujo de espacio constante respecto al tamaño variable del diccionario. Los lectores de toda la entrada retienen además O(I) bytes, incluidos blancos. El bucle abstracto de comparación solo añade O(1) estado aparte de entrada y salida retenidas. Python crea además una porción temporal de la lista con O(N) referencias durante el filtrado, incluso sin coincidencias; el espacio total sigue siendo O(N + I).
 
 ## Soluciones optimizadas
 
@@ -74,9 +74,11 @@ C++ optimizado guarda las entradas de dos letras en un arreglo local de cadenas 
 
 Java optimizado guarda las entradas de dos letras en arreglos de bytes, lee bloques de 256 bytes y escribe un único arreglo de respuesta, sin Scanner ni cadenas de diccionario. Rust optimizado guarda pares de bytes y escribe mediante un BufWriter pequeño. Ambos conservan el orden y las entradas coincidentes repetidas.
 
+Comparaciones registradas: C++: igual tiempo con menos memoria; Java: igual tiempo con menos memoria; Rust: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
