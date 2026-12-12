@@ -78,40 +78,32 @@ The optimized Go solution sieves only the odd numbers, which halves the
 sieve, stores exactly 15000 primes as `uint32`, which holds them since
 they are below 163 842, instead of growing a slice of `int`, and reads
 the numbers byte by byte and prints them with `strconv` instead of
-`fmt`: {optimized Go implementation}.
+`fmt`.
 
 The optimized Java solution sieves only the odd numbers, which halves
 the sieve, keeps an array of exactly 15000 primes instead of
 163 842 slots, parses the input from 8 KB blocks instead of
 `StreamTokenizer`, and prints the digits through an 8 KB byte buffer
-instead of collecting the whole output in a `StringBuilder`:
-{optimized Java implementation}.
+instead of collecting the whole output in a `StringBuilder`.
 
 The optimized Python solution sieves only the odd numbers, which halves
 the `bytearray`, keeps the primes in an `array` of 32-bit unsigned
 integers, which holds them since they are below 163 842, instead of a
 list of Python integers, reads the queries line by line instead of
 splitting the whole input at once, and prints the answers in batches of
-1024: {optimized Python implementation}.
+1024.
 
 The optimized Rust solution sieves only the odd numbers, which halves
 the sieve, stores exactly 15000 primes as `u32`, which holds them since
 they are below 163 842, in a vector reserved in advance instead of a
 growing `Vec<usize>`, and writes the answers through a `BufWriter`
-instead of making a string for each answer and joining them:
-{optimized Rust implementation}.
+instead of making a string for each answer and joining them.
 
 The optimized C++ version keeps the same sieve algorithm, but represents only odd numbers in a packed bitset (about 10 KB). Its sorted list stores the low 16 bits of each of the 15000 primes in 30 KB. Every prime is below three times `2^16`; two boundary indices, computed while the primes are generated, tell whether to add zero, one or two multiples of `2^16` when answering. This preserves constant-time queries without a precomputed answer table. Total time is `O(L log log L + k)`, storage `O(L + P)` for sieve bound `L` and prime count `P`. The ordinary vector-based implementation remains the base version.
 
-{optimized C++ implementation}.
-
 ### Measured gains
 
-The figures below are measured changes against retained bases, not
-an independent 30% admission rule. Current admission follows the shared
-[rating criteria](../../RATING_CRITERIA.md), with time only below 1 MiB
-and no separate first-place language target. Earlier run pairs and
-measured gains remain historical evidence; teaching sources are retained.
+Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md), with time only below 1 MiB and no separate first-place language target. Earlier run pairs and measured gains remain historical evidence; teaching sources are retained.
 
 - optimized C++ implementation: time reduction +51.61%; memory
   reduction +30.19%; base: basic C++ implementation.

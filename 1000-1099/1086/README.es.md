@@ -78,40 +78,34 @@ La solución optimizada en Go criba solo los números impares, lo que
 reduce la criba a la mitad, guarda exactamente 15000 primos como
 `uint32`, que basta porque todos son menores que 163 842, en lugar de un
 slice de `int` que crece, y lee los números byte a byte y los imprime
-con `strconv` en lugar de `fmt`: {versión optimizada en Go}.
+con `strconv` en lugar de `fmt`.
 
 La solución optimizada en Java criba solo los números impares, lo que
 reduce la criba a la mitad, guarda un arreglo de exactamente 15000
 primos en lugar de 163 842 casillas, analiza la entrada en bloques de
 8 KB en lugar de usar `StreamTokenizer` e imprime los dígitos a través
 de un búfer de bytes de 8 KB en lugar de acumular toda la salida en un
-`StringBuilder`: {versión optimizada en Java}.
+`StringBuilder`.
 
 La solución optimizada en Python criba solo los números impares, lo que
 reduce el `bytearray` a la mitad, guarda los primos en un `array` de
 enteros sin signo de 32 bits, que basta porque todos son menores que
 163 842, en lugar de una lista de enteros de Python, lee las consultas
 línea a línea en lugar de dividir toda la entrada de una vez e imprime
-las respuestas en tandas de 1024: {versión optimizada en Python}.
+las respuestas en tandas de 1024.
 
 La solución optimizada en Rust criba solo los números impares, lo que
 reduce la criba a la mitad, guarda exactamente 15000 primos como `u32`,
 que basta porque todos son menores que 163 842, en un vector reservado
 de antemano en lugar de un `Vec<usize>` que crece, y escribe las
 respuestas con un `BufWriter` en lugar de crear una cadena por respuesta
-y unirlas: {versión optimizada en Rust}.
+y unirlas.
 
 La versión optimizada de C++ conserva la misma criba, pero representa solo los impares en un vector de bits compacto (unos 10 KB). La lista ordenada guarda los 16 bits bajos de cada uno de los 15000 primos en 30 KB. Todos son menores que tres veces `2^16`; dos índices límite, calculados al generar los primos, indican si hay que añadir cero, uno o dos múltiplos de `2^16` al responder. Las consultas siguen siendo constantes y no hay una tabla de respuestas precalculada. El tiempo total es `O(L log log L + k)` y el espacio `O(L + P)`, con límite de criba `L` y cantidad de primos `P`. La implementación con vectores normales se conserva como básica.
 
-{versión optimizada en C++}.
-
 ### Mejora medida
 
-Las cifras siguientes son cambios medidos frente a bases conservadas,
-no una admisión independiente por mejorar 30%. Hoy rigen los
-[criterios compartidos](../../RATING_CRITERIA.md), solo tiempo bajo
-1 MiB y sin meta separada de primer puesto. Los pares y ganancias de
-ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
+Hoy rigen los [criterios compartidos](../../RATING_CRITERIA.md), solo tiempo bajo 1 MiB y sin meta separada de primer puesto. Los pares y ganancias de ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
 
 - versión optimizada en C++: reducción de tiempo +51.61%;
   reducción de memoria +30.19%; base: versión básica en C++.
