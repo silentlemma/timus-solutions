@@ -105,11 +105,13 @@ Optimized C++ reads words with scanf into 31-byte arrays rather than iostream st
 
 Optimized Go parses requests manually from a 1 KB buffered reader instead of fmt.Fscan and answers immediately through a buffered writer, without retaining a command list.
 
+Recorded comparisons: C++: equal time with less memory; Go: lower time and memory; Java: lower time and memory; Python: lower time at the cost of more memory; Rust: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
 All five simple implementations keep commands and replies; C++ uses string vectors, Go slices of strings, Java String[] lists, Python parsed request lists and Rust owned strings plus the whole input String. Optimized C++ uses 31-byte scanf token arrays and replies with puts; Go uses 1 KB input/output buffers and a 30-byte token array; Java uses fixed 1 KB I/O buffers and per-account objects; Rust reads native bytes through getchar, keeps registered account byte vectors and writes replies through putchar. These four process requests without retaining their history. Python’s batch representation and actual exit lifetime are described above. ASCII 33–126 credentials of length at most 30 fit the fixed token arrays and remain case-sensitive.
 
-All five families use the shared [rating criteria](../../RATING_CRITERIA.md), including time-only comparison below 1024 KB and the prescribed reference/tick allowance for 1–10 exact-compiler rivals. Rivals faster than 0.015 s are excluded before cohort selection; only our own faster times are normalized to 0.015 s. There is no separate first-place target or 30% improvement rule. Distinct simple versions require correctness and remain even when only an optimized source covers the fast set.
+All five families use the shared [rating criteria](../../RATING_CRITERIA.md), including time-only comparison below 1024 KB and the prescribed reference/tick allowance for 1–10 exact-compiler rivals. Rivals faster than 0.015 s are excluded before cohort selection; only our own faster times are normalized to 0.015 s. Distinct simple versions require correctness and remain even when only an optimized source covers the fast set.
 
 ## Solutions
 

@@ -107,11 +107,13 @@ C++ optimizado lee palabras con scanf en arreglos de 31 bytes en lugar de cadena
 
 Go optimizado analiza peticiones a mano desde un lector de 1 KB en lugar de fmt.Fscan y responde por un escritor con búfer, sin conservar una lista de comandos.
 
+Comparaciones registradas: C++: igual tiempo con menos memoria; Go: menos tiempo y memoria; Java: menos tiempo y memoria; Python: menos tiempo a costa de más memoria; Rust: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
 Las cinco bases guardan órdenes y respuestas: vectores de cadenas C++, slices Go, listas String[] Java, listas de solicitudes Python y cadenas propias Rust junto a toda la String de entrada. C++ optimizado usa scanf con arreglos de 31 bytes y responde con puts; Go usa búferes de E/S de 1 KB y un token de 30 bytes; Java búferes fijos de 1 KB y objetos por cuenta; Rust lee bytes nativos con getchar, guarda vectores byte de cuentas registradas y escribe con putchar. Esos cuatro no retienen historial. La representación por lotes Python y vida real de sus locales al salir se describen arriba. Credenciales ASCII 33–126 de hasta 30 caracteres caben en los arreglos fijos y distinguen mayúsculas.
 
-Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md), con tiempo solo por debajo de 1024 KB y referencia/tolerancia de ticks prescritas para 1–10 rivales del compilador exacto. Antes de seleccionar el grupo se excluyen rivales más rápidos que 0.015 s; solo nuestros tiempos menores se normalizan a 0.015 s. No hay meta separada de primer puesto ni regla de mejora del 30%. Las versiones sencillas distintas necesitan corrección y se conservan aunque solo la optimizada cubra el conjunto rápido.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md), con tiempo solo por debajo de 1024 KB y referencia/tolerancia de ticks prescritas para 1–10 rivales del compilador exacto. Antes de seleccionar el grupo se excluyen rivales más rápidos que 0.015 s; solo nuestros tiempos menores se normalizan a 0.015 s. Las versiones sencillas distintas necesitan corrección y se conservan aunque solo la optimizada cubra el conjunto rápido.
 
 ## Soluciones
 
