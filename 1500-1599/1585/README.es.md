@@ -63,15 +63,17 @@ Detalles a tener en cuenta:
 
 Solo hay tres especies, así que contadores/mapas y nombres ocupan O(1) estado auxiliar.
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java (básicas): `O(1)`; Python/Rust (básicas): `O(I)`; C++/Java (alternativa separada conservada): `O(1)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java (básicas): `O(1)`; Python/Rust (básicas): `O(I)`; C++/Java (alternativa separada conservada): `O(1)`. I es el número de bytes de entrada y N el número de nombres de especies. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 ## Soluciones optimizadas
 
 Las tres especies empiezan por mayúsculas distintas E, L y M. Ni Penguin ni los dígitos de N contienen esas mayúsculas, así que contarlas en la entrada cuenta exactamente las especies. C++ optimizado usa getchar y puts en lugar de analizar palabras con iostream. Java optimizado cuenta las letras en bloques fijos de 256 bytes. El máximo único garantizado determina la respuesta.
 
+Los registros de C++ empatan en tiempo y la versión de conteo directo usa menos memoria. La alternativa Java registrada usa menos tiempo y menos memoria. Estas mediciones no prueban una aceleración portable: contar mayúsculas depende de la escritura fija de los tres nombres de especies permitidos.
+
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
@@ -93,5 +95,3 @@ Las implementaciones básicas legibles ya proporcionan cobertura que cumple los 
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1585_implementation_optimized.cpp](1585_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 88 KB | 11303626 |
 | [1585_implementation_optimized.java](1585_implementation_optimized.java) | Java 1.8 | implementation | O(N) | AC | 0.109 s | 328 KB | 11303761 |
-
-su lenguaje en el juez actual; quizá se pueda optimizar más.
