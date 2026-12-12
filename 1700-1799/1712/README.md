@@ -81,7 +81,7 @@ The C++ alternative reads the two4x4 squares character by character into fixed a
 
 ## Language notes
 
-Use [RATING_CRITERIA.md](../../RATING_CRITERIA.md) for every family: top 10 or top 15% of required metrics, overridden by the reference rule for 1–10 exact-version rival submissions. Exclude all our submissions before counting rivals; multiple submissions by another author count separately, so these are submission cohorts, not counts of distinct people. Exclude rival times below 0.015 s rather than flooring them; our time is floored there. Memory below 1024 KB means time only. N rivals gives the displayed denominator N+1, including our candidate, with tied ranks shared. No 30% improvement rule or separate first-place target applies.
+Use [RATING_CRITERIA.md](../../RATING_CRITERIA.md) for every family: top 10 or top 15% of required metrics, overridden by the reference rule for 1–10 exact-version rival submissions. Exclude all our submissions before counting rivals; multiple submissions by another author count separately, so these are submission cohorts, not counts of distinct people. Exclude rival times below 0.015 s rather than flooring them; our time is floored there. Memory below 1024 KB means time only. N rivals gives the displayed denominator N+1, including our candidate, with tied ranks shared.
 
 The readable basic implementations already provide source-verified qualifying coverage for Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
