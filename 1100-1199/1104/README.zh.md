@@ -61,7 +61,7 @@ B2B
 
 ## 优化解法
 
-Go替代版单次扫描求数字和及最大数字，再以和能否被基数减一整除测试最大数字加一至36。使用可移植读写及各4096字节缓冲，完成短写。L<=10^6时和至多35*10^6，时间O(L+36)、工作状态O(1)。易读Rust版保留完整输入及数字向量。
+Go替代版单次扫描求数字和及最大数字，再以和能否被基数减一整除测试从 `max(2, m + 1)` 到36的基数，其中 `m` 为最大数字。使用可移植读写及各4096字节缓冲，完成短写。L<=10^6时和至多35*10^6，时间O(L+36)、工作状态O(1)。易读Rust版保留完整输入及数字向量。
 
 优化解法（C++、Java、Python）根本不保存长达 `10^6` 位的那一行：它们按 4 KB
 （Python 为 64 KB）的块读取输入，边读边累加各位数字，因此无论长度多少都只需
@@ -74,10 +74,7 @@ Go替代版单次扫描求数字和及最大数字，再以和能否被基数减
 0.015 s 的对手，而本方更低时间只在比较时抬到下限。Accepted
 配对测量仍为原始数据，采用当前统一规则。
 
-当前准入使用统一[排名标准](../../RATING_CRITERIA.md)：普通前十/前
-15%，或适用时精确编译器小样本参考；低于 1 MiB 只比时间。改善
-30% 或单独语言第一名不构成准入条件。保留有意义的教学版本，
-不添加优化目标星号。
+当前准入使用统一[排名标准](../../RATING_CRITERIA.md)：普通前十/前 15%，或适用时精确编译器小样本参考；低于 1 MiB 只比时间。保留有意义的教学版本， 不添加优化目标星号。
 
 表格角色遵循[实现规则](../../IMPLEMENTATION_POLICY.md)。基础表保留易读实现与有用的不同算法；达标基础版已覆盖对应语言。单独优化行先按记录时间、同时间再按更小内存选择。历史调优文件名不改变当前表格角色。
 
@@ -100,4 +97,4 @@ Go替代版单次扫描求数字和及最大数字，再以和能否被基数减
 | [1104_number_theory_optimized.cpp](1104_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(L) | AC | 0.015 s | 96 KB | 11303551 |
 | [1104_number_theory_optimized.java](1104_number_theory_optimized.java) | Java 1.8 | number_theory | O(L) | AC | 0.109 s | 372 KB | 11303552 |
 | [1104_number_theory_optimized.py](1104_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(L) | AC | 0.109 s | 588 KB | 11303553 |
-| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11330995 |
+| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11340107 |

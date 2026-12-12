@@ -70,7 +70,7 @@ con los enteros grandes de Python y tomando el resto directamente.
 
 ## Soluciones optimizadas
 
-Go obtiene suma y máximo en un recorrido y prueba bases desde máximo+1 hasta36 por divisibilidad entre base-1. Usa E/S portable y búferes fijos de4096 bytes, completando escrituras parciales. Para L<=10^6 la suma no supera35*10^6: O(L+36) tiempo y O(1) estado. Rust legible conserva entrada completa y vector de dígitos.
+Go obtiene suma y máximo en un recorrido y prueba bases desde `max(2, m + 1)` hasta 36, donde `m` es el dígito máximo por divisibilidad entre base-1. Usa E/S portable y búferes fijos de4096 bytes, completando escrituras parciales. Para L<=10^6 la suma no supera35*10^6: O(L+36) tiempo y O(1) estado. Rust legible conserva entrada completa y vector de dígitos.
 
 Las soluciones optimizadas (C++, Java, Python) nunca guardan la línea de
 hasta `10^6` cifras: leen la entrada en trozos de 4 KB (64 KB en Python) y
@@ -86,11 +86,7 @@ Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
 nuestros tiempos menores solo se elevan para comparar. Se conservan
 pares Accepted originales y se usa la política común actual.
 
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
-puestos top diez/top 15% o referencia pequeña del compilador exacto
-cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
-aparte de primer puesto no da admisión. Se conservan bases significativas
-sin asteriscos de objetivos de optimización.
+La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md): puestos top diez/top 15% o referencia pequeña del compilador exacto cuando corresponde; bajo 1 MiB solo tiempo. Se conservan bases significativas sin asteriscos de objetivos de optimización.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
@@ -113,4 +109,4 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | [1104_number_theory_optimized.cpp](1104_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(L) | AC | 0.015 s | 96 KB | 11303551 |
 | [1104_number_theory_optimized.java](1104_number_theory_optimized.java) | Java 1.8 | number_theory | O(L) | AC | 0.109 s | 372 KB | 11303552 |
 | [1104_number_theory_optimized.py](1104_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(L) | AC | 0.109 s | 588 KB | 11303553 |
-| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11330995 |
+| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11340107 |

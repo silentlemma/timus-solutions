@@ -26,7 +26,6 @@ func nextByte() int {
 }
 
 // Complete partial writes before reusing the shared output buffer.
-
 func flushOutput() {
 	for start := 0; start < outputSize; {
 		count, err := os.Stdout.Write(outputBuffer[start:outputSize])

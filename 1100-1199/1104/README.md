@@ -68,7 +68,7 @@ with Python's big integers and taking the remainder directly.
 
 ## Optimized solutions
 
-The Go variant scans the token once for digit sum and maximum, then tests bases maximum+1 through 36 using divisibility by base-1. It uses portable reads/writes and fixed 4096-byte input/output buffers, completing partial writes. For L<=10^6, digit sum is at most 35*10^6. Work is O(L+36), auxiliary state O(1). The readable Rust source remains; it retains the full input and digit vector.
+The Go variant scans the token once for digit sum and maximum, then tests bases from `max(2, m + 1)` through 36, where `m` is the maximum digit using divisibility by base-1. It uses portable reads/writes and fixed 4096-byte input/output buffers, completing partial writes. For L<=10^6, digit sum is at most 35*10^6. Work is O(L+36), auxiliary state O(1). The readable Rust source remains; it retains the full input and digit vector.
 
 The optimized solutions (C++, Java, Python) never store the line of up to
 `10^6` digits: they read the input in chunks of 4 KB (64 KB in Python) and
@@ -84,11 +84,7 @@ comparisons discard rival times below 0.015 s before cohort selection,
 while our own smaller times are floored only for comparison. Paired
 Accepted measurements remain raw. Use the shared current policy.
 
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md): ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort reference when applicable, with time only below 1 MiB. Keep meaningful teaching versions without optimization-target stars.
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
@@ -111,4 +107,4 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | [1104_number_theory_optimized.cpp](1104_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(L) | AC | 0.015 s | 96 KB | 11303551 |
 | [1104_number_theory_optimized.java](1104_number_theory_optimized.java) | Java 1.8 | number_theory | O(L) | AC | 0.109 s | 372 KB | 11303552 |
 | [1104_number_theory_optimized.py](1104_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(L) | AC | 0.109 s | 588 KB | 11303553 |
-| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11330995 |
+| [1104_number_theory_optimized.go](1104_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(L+36) | AC | 0.031 s | 808 KB | 11340107 |
