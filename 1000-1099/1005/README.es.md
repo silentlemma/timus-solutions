@@ -89,18 +89,23 @@ Detalles a tener en cuenta:
   hasta `total` desperdicia memoria; basta con `total / 2`;
 - `n = 1`: la respuesta es el único peso.
 
+Encuentro a mitad (Go, Java, Python, Rust): divide pesos en mitades de hasta10 y ordena hasta1024 sumas por mitad. Recorre una lista hacia arriba y otra hacia abajo. Bajo la mitad total descarta la suma izquierda: valores derechos menores no mejoran esa pareja. Encima, descarta simétricamente la derecha. La prueba acota parejas descartadas, no exige mejora monótona de diferencias sucesivas. Para en total mod2, cota inferior absoluta. Ordenación y barrido usan tiempo usual O(n*2^(n/2)) y espacio O(2^(n/2)). Go y Java analizan búferes directamente; abajo figura la cota general conservadora de ordenación Java.
+
+Para listas de tamaño K = 2^ceil(n/2), el análisis habitual basado en ordenar da O(K log K) tiempo y O(K) memoria. Java 8 Arrays.sort(int[]) usa quicksort de dos pivotes para enteros primitivos: O(K log K) describe su rendimiento habitual, mientras que O(K²) es una cota superior general conservadora. No se afirma que estas listas estructuradas de sumas alcancen el caso cuadrático.
+
+Las implementaciones de encuentro a mitad en Java y Rust son alternativas básicas útiles de menor memoria, pero sus tiempos registrados superan los de sus DP. Go y Python optimizados usan también encuentro a mitad, sustituyendo la dependencia del peso total por almacenamiento de listas de sumas.
+
 ## Soluciones optimizadas
 
 Todos los subconjuntos (C++): con n<=20, el orden Gray cambia un solo peso y actualiza la suma en O(1). Por simetría de complementos se fija el último peso en la otra pila, reduciendo a la mitad la enumeración. Tiempo O(2^(n-1)), espacio O(n) para pesos, sin tabla de sumas.
 
-Encuentro a mitad (Go, Java, Rust): divide pesos en mitades de hasta10 y ordena hasta1024 sumas por mitad. Recorre una lista hacia arriba y otra hacia abajo. Bajo la mitad total descarta la suma izquierda: valores derechos menores no mejoran esa pareja. Encima, descarta simétricamente la derecha. La prueba acota parejas descartadas, no exige mejora monótona de diferencias sucesivas. Para en total mod2, cota inferior absoluta. Ordenación y barrido usan tiempo usual O(n*2^(n/2)) y espacio O(2^(n/2)). Go y Java analizan búferes directamente; abajo figura la cota general conservadora de ordenación Java.
+Las implementaciones de encuentro a mitad en Java y Rust son alternativas básicas útiles de menor memoria, pero sus tiempos registrados superan los de sus DP. Go y Python optimizados usan también encuentro a mitad, sustituyendo la dependencia del peso total por almacenamiento de listas de sumas.
 
-Para listas de tamaño K = 2^ceil(n/2), el análisis habitual basado en ordenar da O(K log K) tiempo y O(K) memoria. Java 8 Arrays.sort(int[]) usa quicksort de dos pivotes para enteros primitivos: O(K log K) describe su rendimiento habitual, mientras que O(K²) es una cota superior general conservadora. No se afirma que estas listas estructuradas de sumas alcancen el caso cuadrático.
+Comparaciones registradas: C++: igual tiempo con menos memoria; Go: menos tiempo y memoria; Python: igual tiempo con menos memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
 
 ## Notas por lenguaje
 
-- **C++**, **Go**, **Java**, **Rust**: las soluciones sencillas llenan
-  la tabla booleana de sumas, unos `2 · 10^7` pasos simples.
+- Las implementaciones DP de **C++**, **Go**, **Java** y **Rust** llenan la tabla booleana de sumas, unos `2 · 10^7` pasos. Las variantes básicas Java y Rust adicionales usan encuentro a mitad.
 - **Python**: el bitset sobre un entero grande; un doble bucle simple sobre
   pesos y sumas sería demasiado lento.
 
@@ -126,6 +131,6 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1005_bruteforce_bitmask.cpp](1005_bruteforce_bitmask.cpp) | G++ 13.2 x64 | bruteforce, bitmask | O(2^(n-1)) | AC | 0.015 s | 200 KB | 11277615 |
-| [1005_meet_in_middle.go](1005_meet_in_middle.go) | Go 1.14 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.031 s | 916 KB | 11335754 |
-| [1005_meet_in_middle.py](1005_meet_in_middle.py) | Python 3.12 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.093 s | 584 KB | 11335758 |
+| [1005_bruteforce_bitmask_optimized.cpp](1005_bruteforce_bitmask_optimized.cpp) | G++ 13.2 x64 | bruteforce, bitmask | O(2^(n-1)) | AC | 0.015 s | 200 KB | 11277615 |
+| [1005_meet_in_middle_optimized.go](1005_meet_in_middle_optimized.go) | Go 1.14 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.031 s | 916 KB | 11335754 |
+| [1005_meet_in_middle_optimized.py](1005_meet_in_middle_optimized.py) | Python 3.12 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.093 s | 584 KB | 11335758 |

@@ -88,18 +88,23 @@ Pitfalls:
   to `total` wastes memory; `total / 2` is enough;
 - `n = 1`: the answer is the only weight.
 
+Meet in the middle (Go, Java, Python, Rust): split weights into halves of at most ten and sort their subset sums, at most1024 per half. Walk one list upward and the other downward. Below half the total, discard the current left sum: smaller right sums cannot improve that pair. Above half, discard the current right sum by the symmetric argument. The bound concerns discarded pairs, not monotonic improvement of every successive difference. Stop at total mod2, the absolute lower bound. Sorting and scanning take O(n*2^(n/2)) usual time and O(2^(n/2)) storage. Go and Java use direct buffered parsing. The Java sorting caveat below supplies a conservative general bound.
+
+For half-list size K = 2^ceil(n/2), the usual sorting-based analysis is O(K log K) time and O(K) storage. Java 8 Arrays.sort(int[]) uses primitive dual-pivot quicksort: O(K log K) describes its usual performance, while O(K²) is a conservative general upper bound. This does not claim that the quadratic worst case is attainable by these structured subset-sum lists.
+
+The Java and Rust meet-in-the-middle implementations are useful lower-memory basic alternatives, but their recorded times exceed those of their DP counterparts. The optimized Go and Python implementations also use meet in the middle, trading a dependence on total weight for subset-list storage.
+
 ## Optimized solutions
 
 All subsets (C++): with n<=20, enumerate subsets in Gray-code order so each next subset changes one weight and its sum updates in O(1). Keep the last weight in the other pile by complement symmetry, halving the enumeration. Time O(2^(n-1)); auxiliary storage O(n) for weights, without a subset-sum table.
 
-Meet in the middle (Go, Java, Rust): split weights into halves of at most ten and sort their subset sums, at most1024 per half. Walk one list upward and the other downward. Below half the total, discard the current left sum: smaller right sums cannot improve that pair. Above half, discard the current right sum by the symmetric argument. The bound concerns discarded pairs, not monotonic improvement of every successive difference. Stop at total mod2, the absolute lower bound. Sorting and scanning take O(n*2^(n/2)) usual time and O(2^(n/2)) storage. Go and Java use direct buffered parsing. The Java sorting caveat below supplies a conservative general bound.
+The Java and Rust meet-in-the-middle implementations are useful lower-memory basic alternatives, but their recorded times exceed those of their DP counterparts. The optimized Go and Python implementations also use meet in the middle, trading a dependence on total weight for subset-list storage.
 
-For half-list size K = 2^ceil(n/2), the usual sorting-based analysis is O(K log K) time and O(K) storage. Java 8 Arrays.sort(int[]) uses primitive dual-pivot quicksort: O(K log K) describes its usual performance, while O(K²) is a conservative general upper bound. This does not claim that the quadratic worst case is attainable by these structured subset-sum lists.
+Recorded comparisons: C++: equal time with less memory; Go: lower time and memory; Python: equal time with less memory. These are paired judge observations, not a portable speed guarantee.
 
 ## Language notes
 
-- **C++**, **Go**, **Java**, **Rust**: the simple solutions fill the
-  boolean subset-sum table, about `2 · 10^7` simple steps.
+- The DP implementations in **C++**, **Go**, **Java** and **Rust** fill a boolean subset-sum table, about `2 · 10^7` simple steps. The additional basic Java and Rust versions instead use meet in the middle.
 - **Python**: the big-integer bitset; a plain double loop over the weights and
   sums would be far too slow.
 
@@ -125,6 +130,6 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1005_bruteforce_bitmask.cpp](1005_bruteforce_bitmask.cpp) | G++ 13.2 x64 | bruteforce, bitmask | O(2^(n-1)) | AC | 0.015 s | 200 KB | 11277615 |
-| [1005_meet_in_middle.go](1005_meet_in_middle.go) | Go 1.14 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.031 s | 916 KB | 11335754 |
-| [1005_meet_in_middle.py](1005_meet_in_middle.py) | Python 3.12 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.093 s | 584 KB | 11335758 |
+| [1005_bruteforce_bitmask_optimized.cpp](1005_bruteforce_bitmask_optimized.cpp) | G++ 13.2 x64 | bruteforce, bitmask | O(2^(n-1)) | AC | 0.015 s | 200 KB | 11277615 |
+| [1005_meet_in_middle_optimized.go](1005_meet_in_middle_optimized.go) | Go 1.14 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.031 s | 916 KB | 11335754 |
+| [1005_meet_in_middle_optimized.py](1005_meet_in_middle_optimized.py) | Python 3.12 x64 | meet_in_middle | O(n·2^(n/2)) | AC | 0.093 s | 584 KB | 11335758 |
