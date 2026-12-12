@@ -56,17 +56,17 @@ columna − fila. Recorriendo esa diferencia de N − 1 hasta −(N − 1), y
 las filas de cada diagonal desde arriba, las celdas salen en el orden
 de la numeración. `O(N²)`.
 
-Todas las sencillas guardan una matriz entera `O(N²)`. Sean I los bytes
+Las cinco implementaciones de recorrido guardan una matriz entera `O(N²)`. Sean I los bytes
 de entrada, H su línea, Z la salida completa, L la fila más larga y B
 los búferes acotados. C++/Go imprimen en flujo: espacio `O(N²+B)`.
 Java retiene todo el StringBuilder y su entrada tiene cota conservadora
-I: `O(N²+Z+I+B)`. Python sencillo une toda la salida y lee una línea:
+I: `O(N²+Z+I+B)`. Python con recorrido une toda la salida y lee una línea:
 `O(N²+Z+H+B)`; Rust sencillo guarda entrada/salida completas y textos
 temporales de una fila: `O(N²+I+Z+B)`. C++ con fórmula usa `O(B)`;
 Rust también, con su escritor de 1024 bytes. Java con fórmula reutiliza
 un StringBuilder de fila: `O(L+B)`. Python lee toda la entrada al
 convertir N y luego guarda N textos y una fila unida: pico `O(I+N+L+B)`.
-Con anchos habituales acotados: sencillas `O(N²)`, fórmula C++/Rust
+Con anchos habituales acotados: recorridos `O(N²)`, fórmula C++/Rust
 `O(1)`, Java/Python `O(N)`. Aritmética `O(N²)`, E/S añade `O(I+Z)` tiempo.
 
 Detalles a tener en cuenta:
@@ -77,16 +77,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-**Fórmula** (C++, Java, Rust). Calcula cada celda a partir de fila r y columna c numeradas desde cero, sin guardar la matriz. Su diagonal tiene len=N-|c-r| celdas. Si c>=r, las anteriores contienen len*(len-1)/2 celdas y el desplazamiento es r: el valor es len*(len-1)/2+r+1. Si c<r, contando hacia atrás desde la última celda resulta N*N-len*(len+1)/2+c+1. Las fórmulas reproducen el recorrido didáctico de diagonales. Java y Rust también analizan N byte a byte.
+**Fórmula** (C++, Java, Rust). Calcula cada celda a partir de fila r y columna c numeradas desde cero, sin guardar la matriz. Su diagonal tiene `len=N-|c-r|` celdas. Si `c>=r`, las anteriores contienen `len*(len-1)/2` celdas y el desplazamiento es r: el valor es `len*(len-1)/2+r+1`. Si `c<r`, contando hacia atrás desde la última celda resulta `N*N-len*(len+1)/2+c+1`. Las fórmulas reproducen el recorrido didáctico de diagonales. Java y Rust también analizan N byte a byte.
 
 Python con fórmula también calcula cada celda directamente y escribe una fila completa cada vez. Construye las cadenas de la fila actual y su unión, sin guardar toda la matriz. Las cotas detalladas anteriores incluyen esa fila y la conversión de entrada.
 
 Con índices desde cero, un recorrido independiente inicia rayos hacia abajo y a la derecha desde las columnas superiores N−1..0 y luego desde las filas del borde izquierdo 1..N−1. El segundo paso excluye (0,0), ya visitada por el primero. Para todo N de 1 a 100 visita cada celda una vez y asigna 1..N². Ambos puntos de entrada reales de Python se ejecutaron para cada N y sus matrices completas se compararon con este oráculo de rayos. También se comprobaron las doce matrices esperadas guardadas. Todas las implementaciones pasan además las pruebas del manifiesto, incluidos dos casos generados con semillas fijas y referencia C++.
 
+Comparaciones registradas: C++: igual tiempo con menos memoria; Java: menos tiempo y memoria; Rust: igual tiempo con menos memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-- Las soluciones sencillas llenan la tabla de la misma manera y la
-  imprimen al final.
+- Las cinco implementaciones de recorrido llenan la matriz antes de imprimirla. La alternativa básica Python con fórmula calcula e imprime una fila cada vez y usa espacio auxiliar `Θ(N)` bajo las cotas indicadas.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
@@ -107,6 +108,6 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1319_math.cpp](1319_math.cpp) | G++ 13.2 x64 | math | O(N^2) | AC | 0.001 s | 124 KB | 11303594 |
-| [1319_math.java](1319_math.java) | Java 1.8 | math | O(N^2) | AC | 0.062 s | 508 KB | 11303596 |
-| [1319_math.rs](1319_math.rs) | Rust 1.75 x64 | math | O(N^2) | AC | 0.001 s | 200 KB | 11303597 |
+| [1319_math_optimized.cpp](1319_math_optimized.cpp) | G++ 13.2 x64 | math | O(N^2) | AC | 0.001 s | 124 KB | 11303594 |
+| [1319_math_optimized.java](1319_math_optimized.java) | Java 1.8 | math | O(N^2) | AC | 0.062 s | 508 KB | 11303596 |
+| [1319_math_optimized.rs](1319_math_optimized.rs) | Rust 1.75 x64 | math | O(N^2) | AC | 0.001 s | 200 KB | 11303597 |
