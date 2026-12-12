@@ -75,9 +75,11 @@ C++, Java y Rust sustituyen nombres por ID enteros en vecinos y cola; los mapas 
 
 Go sustituye fmt.Fscan por escáner de palabras de 1024 bytes, usa ID hash, vecinos y distancias enteros, y ordena nombres antes de imprimir. Apellidos de hasta 20 bytes caben en el búfer de token. Python usa apellidos bytes, tokens por línea, sets que deduplican y lista creciente de descubrimientos como cola; el didáctico usa cadenas y deque. Son las mismas distancias.
 
+Comparaciones registradas: C++: igual tiempo con menos memoria; Go: igual tiempo con menos memoria; Java: menos tiempo y memoria; Rust: menos tiempo y memoria; Python: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior, solo tiempo bajo 1024 KB; cuando procede, la referencia prescrita del compilador exacto con margen mínimo de un tick sustituye los puestos. Se excluyen tiempos ajenos menores de 0.015 s antes de elegir muestra; los propios menores se elevan al límite. No hay regla separada de primer puesto ni mejora del 30%.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior, solo tiempo bajo 1024 KB; cuando procede, la referencia prescrita del compilador exacto con margen mínimo de un tick sustituye los puestos. Se excluyen tiempos ajenos menores de 0.015 s antes de elegir muestra; los propios menores se elevan al límite.
 
 ## Soluciones
 

@@ -74,9 +74,11 @@ C++, Java and Rust replace names in adjacency lists and the queue with integer I
 
 Go uses a word scanner with a 1024-byte token buffer rather than fmt.Fscan, hash IDs, integer adjacency and distance arrays, then sorts names for output. Each legal surname is at most 20 bytes, well within the token buffer. Python keeps surname bytes, reads team tokens by line, deduplicates teammate edges with sets and uses a growing discovery list as the queue; the teaching version retains strings and uses deque. Both compute the same shortest distances.
 
+Recorded comparisons: C++: equal time with less memory; Go: equal time with less memory; Java: lower time and memory; Rust: lower time and memory; Python: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
-The common [rating criteria](../../RATING_CRITERIA.md) apply uniformly: ordinary top ten OR top 15%, time only below 1024 KB; the prescribed exact-compiler small-cohort reference and one-tick time allowance replace ranks when applicable. Foreign times below 0.015 s are excluded before cohorts; our shorter times are floored. There is no separate first-place or 30% improvement policy.
+The common [rating criteria](../../RATING_CRITERIA.md) apply uniformly: ordinary top ten OR top 15%, time only below 1024 KB; the prescribed exact-compiler small-cohort reference and one-tick time allowance replace ranks when applicable. Foreign times below 0.015 s are excluded before cohorts; our shorter times are floored.
 
 ## Solutions
 
