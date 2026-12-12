@@ -75,6 +75,8 @@ La solución optimizada en Java analiza el número byte a byte desde `System.in`
 
 **Go.** Se conservan el algoritmo y sus casos límite. Se sustituye fmt por lectura decimal del único entero de entrada y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
+Comparaciones registradas: Java: menos tiempo y memoria; Python: menos tiempo a costa de más memoria; Go: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
 La versión Python con función generadora y la recurrencia iterativa son algoritmos distintos. Solo la primera necesita división de enteros grandes; las versiones recurrentes mantienen dos acumuladores. Las optimizaciones de Go y Java conservan la recurrencia y cambian el análisis o la salida.
@@ -98,5 +100,5 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1225_dp_optimized.java](1225_dp_optimized.java) | Java 1.8 | dp | O(N) | AC | 0.093 s | 316 KB | 11303728 |
-| [1225_math.py](1225_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 660 KB | 11336122 |
+| [1225_math_optimized.py](1225_math_optimized.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 660 KB | 11336122 |
 | [1225_dp_optimized.go](1225_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 924 KB | 11330987 |

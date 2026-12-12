@@ -74,6 +74,8 @@ Earlier performance discussions describe historical runs and snapshots, not a se
 
 **Go.** Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
+Recorded comparisons: Java: lower time and memory; Python: lower time at the cost of more memory; Go: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
 The generating-function Python version and the iterative Python recurrence are different algorithms. Only the former needs arbitrary-precision division; the recurrence versions keep two accumulators. The Go and Java optimizations retain the recurrence and change parsing or output.
@@ -97,5 +99,5 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1225_dp_optimized.java](1225_dp_optimized.java) | Java 1.8 | dp | O(N) | AC | 0.093 s | 316 KB | 11303728 |
-| [1225_math.py](1225_math.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 660 KB | 11336122 |
+| [1225_math_optimized.py](1225_math_optimized.py) | Python 3.12 x64 | math | One O(N)-bit integer division; O(N) bits | AC | 0.062 s | 660 KB | 11336122 |
 | [1225_dp_optimized.go](1225_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 924 KB | 11330987 |
