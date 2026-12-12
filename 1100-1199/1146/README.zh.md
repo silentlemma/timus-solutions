@@ -66,6 +66,8 @@ Kadane 扫描一遍即可求出：记录以当前列结尾的一段的最大和�
 
 Python 优化版. 有符号 short 存垂直前缀：N≤100、元素 −127..127，前缀在 ±12700。两前缀行之差给出行带，Kadane 求最佳非空区间。行带所有正数之和是可靠上界，仅跳过不能改善答案的带；全非正矩阵单独处理。512 字节分块解析并释放最后 token 批次与行。最坏 O(N³) 时间、O(N²) 空间，无启发式剪枝或空矩形。保留累加列 DP。
 
+记录对比：Python：时间和内存均更低. 这些来自评测的成对测量，不保证跨平台加速。
+
 ## 各语言说明
 
 易读C++、Java和Rust基础版按统一策略仅比较时间并达标；Go通过所需比较。Python由signed short前缀数组替代版覆盖。逐步累加列的易读Python基础版虽未达到数值目标，仍作为教学Accepted保留。各版使用行带压缩及非空Kadane扫描；前缀版通过两前缀行相减取得行带。
@@ -86,4 +88,4 @@ Python 优化版. 有符号 short 存垂直前缀：N≤100、元素 −127..127
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |---|---|---|---|---|---|---|---|
-| [1146_dp_prefix_sums.py](1146_dp_prefix_sums.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 940 KB | 11335768 |
+| [1146_dp_prefix_sums_optimized.py](1146_dp_prefix_sums_optimized.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 940 KB | 11335768 |

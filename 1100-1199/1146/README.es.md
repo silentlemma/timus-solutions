@@ -74,6 +74,8 @@ Enumerar rectángulos con prefijos bidimensionales da un oráculo independiente 
 
 versión optimizada en Python. Prefijos verticales signed short: N≤100 y valores −127..127 limitan prefijos a ±12700. Resta dos filas prefijo y aplica Kadane no vacío. Suma de positivos es cota superior válida; omite solo bandas incapaces de mejorar, separando matriz no positiva. Lee bloques de 512 bytes y libera últimos tokens/fila. Peor caso O(N³), O(N²) espacio; sin poda heurística ni rectángulo vacío. Conserva DP anterior.
 
+Comparaciones registradas: Python: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
+
 ## Notas por lenguaje
 
 Las bases legibles C++, Java y Rust cumplen por tiempo según la política común; Go cumple sus comparaciones requeridas. Python se cubre con prefijos signed short. La base Python incremental por columnas permanece Accepted como implementación didáctica aunque no alcance su objetivo numérico. Se usan bandas de filas y Kadane no vacío; los prefijos obtienen cada banda restando filas prefijas.
@@ -94,4 +96,4 @@ Las bases legibles C++, Java y Rust cumplen por tiempo según la política comú
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1146_dp_prefix_sums.py](1146_dp_prefix_sums.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 940 KB | 11335768 |
+| [1146_dp_prefix_sums_optimized.py](1146_dp_prefix_sums_optimized.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 940 KB | 11335768 |

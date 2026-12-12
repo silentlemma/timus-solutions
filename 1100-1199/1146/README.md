@@ -74,6 +74,8 @@ Enumerating every rectangle with a two-dimensional prefix-sum table provides an 
 
 optimized Python implementation. Use signed-short vertical prefix arrays: N≤100 and entries −127..127 keep each prefix within ±12700. Each row-band is obtained by subtracting two prefix rows, then Kadane finds its best nonempty interval. Sum of all positive cells in a band is a sound upper bound; skip only bands that cannot beat the incumbent, handling all-nonpositive matrices separately. Parse 512-byte chunks and release the final token batch/row. O(N³) worst-case time, O(N²) storage; no heuristic pruning or empty rectangle. The incremental-column DP remains.
 
+Recorded comparisons: Python: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
 ## Language notes
 
 The C++, Java and Rust readable bases provide qualifying time-only coverage under the shared policy; Go passes its required comparisons. Python is covered by the signed-short prefix-array alternative. The readable incremental-column Python base remains Accepted as a teaching implementation although it misses its numerical target. These sources use row-band compression and nonempty Kadane scans; the prefix variant obtains each band by subtracting prefix rows.
@@ -94,4 +96,4 @@ The C++, Java and Rust readable bases provide qualifying time-only coverage unde
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1146_dp_prefix_sums.py](1146_dp_prefix_sums.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 940 KB | 11335768 |
+| [1146_dp_prefix_sums_optimized.py](1146_dp_prefix_sums_optimized.py) | Python 3.12 x64 | dp, prefix_sums | O(N³) time; O(N²) storage | AC | 0.14 s | 940 KB | 11335768 |
