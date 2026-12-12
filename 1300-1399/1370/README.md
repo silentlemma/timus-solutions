@@ -66,13 +66,13 @@ Pitfalls:
 - the window can wrap past the last digit (example);
 - the answer is printed as digits, with its leading zeros (test 03).
 
+The basic streaming Python alternative reduces rotation to start=M mod N. While reading digit i, retain it only when offset=(i-start) mod N is below ten, storing it at that output offset. N>=11 makes the ten offsets distinct. This preserves wrapping and leading zeros without retaining a wheel list. Work is O(N), with ten answer bytes plus the bounded65536-byte tokenizer, split tokens and partial-token storage. Only the answer is decoded, stdout is flushed before os._exit(0), and no portable whole-process time or memory benefit is guaranteed. The readable version remains.
+
 ## Optimized solutions
 
 The Java alternative parses numbers manually, stores wheel digits as bytes and writes the ten selected digits in one output array. It retains the same circular-window indexing.
 
 The C++ alternative reads digit characters into a fixed array and emits the ten selected ones with putchar, without numeric conversion or an output std::string.
-
-The Python alternative reduces rotation to start=M mod N. While reading digit i, retain it only when offset=(i-start) mod N is below ten, storing it at that output offset. N>=11 makes the ten offsets distinct. This preserves wrapping and leading zeros without retaining a wheel list. Work is O(N), with ten answer bytes plus the bounded65536-byte tokenizer, split tokens and partial-token storage. Only the answer is decoded, stdout is flushed before os._exit(0), and no portable whole-process time or memory benefit is guaranteed. The readable version remains.
 
 optimized Rust implementation. Reduce the rotation to start=M mod N. While reading digit i, store it only if offset=(i-start) mod N is below ten, at that output offset. Since N>=11, these ten offsets are distinct and each is filled once. This preserves wraparound and leading zeros while dropping the stored wheel. O(N) time and ten output bytes. Use a fixed ten-byte array and O(1) numeric state; emit digits as ASCII bytes with no output String. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
@@ -80,7 +80,7 @@ optimized Rust implementation. Reduce the rotation to start=M mod N. While readi
 
 The [shared criteria](../../RATING_CRITERIA.md) apply. Both C++ sources and both CPython sources qualify. Java uses its alternative for qualifying coverage; its distinct basic version remains readable teaching code. Go passes both metrics against its exact-compiler sparse reference. Rust explicitly uses eligible older versions of the same family and both sources qualify by numerical ranking. The current rows record exact-source paired observations, not controlled evidence of startup or memory gains.
 
-Reading all digits costs O(N), or O(I+N) including I input bytes; only the ten lookups after reading are O(1). Simple C++/Go/Java retain O(N) wheel data plus bounded I/O buffers; Python/Rust retain full input and wheel references, O(I+N). Fast Java retains O(N) bytes plus its fixed parser/output buffers. Fast C++ has a fixed 1000-byte array, O(MAX_N), constant for this cap. Fast Rust retains ten answer bytes and constant numeric state, O(1) storage. Fast Python retains ten answer bytes plus a bounded 65536-byte parser chunk, split tokens and an unfinished token, O(B+L) for chunk size B and partial-token length L; it does not retain the wheel.
+Reading all digits costs O(N), or O(I+N) including I input bytes; only the ten lookups after reading are O(1). Simple C++/Go/Java retain O(N) wheel data plus bounded I/O buffers; Python/Rust retain full input and wheel references, O(I+N). Fast Java retains O(N) bytes plus its fixed parser/output buffers. Fast C++ has a fixed 1000-byte array, O(MAX_N), constant for this cap. Fast Rust retains ten answer bytes and constant numeric state, O(1) storage. Streaming Python retains ten answer bytes plus a bounded 65536-byte parser chunk, split tokens and an unfinished token, O(B+L) for chunk size B and partial-token length L; it does not retain the wheel.
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
@@ -95,7 +95,7 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | [1370_implementation.java](1370_implementation.java) | Java 1.8 | implementation | O(N) | AC | 0.125 s | 1892 KB | 11285599 |
 | [1370_implementation.py](1370_implementation.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 404 KB | 11285597 |
 | [1370_implementation.rs](1370_implementation.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 244 KB | 11285600 |
-| [1370_implementation_optimized.py](1370_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 732 KB | 11335769 |
+| [1370_implementation_parsing.py](1370_implementation_parsing.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 732 KB | 11335769 |
 
 ### Optimized
 
