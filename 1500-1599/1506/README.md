@@ -82,15 +82,13 @@ Compared with basic Python implementation: time 0.093 s → 0.125 s; memory 460 
 
 The optimized C++ solution keeps the numbers in a fixed array of 100
 `int` on the stack instead of a `std::vector`, since N ≤ 100, so the
-program allocates nothing on the heap:
-{optimized C++ implementation}.
+program allocates nothing on the heap.
 
 The optimized Java solution pads each cell itself: it converts the
 number with `Integer.toString` and puts spaces in front up to
 4 characters, instead of calling `String.format`, which creates a new
 formatter and parses the pattern for every cell. A number up to 999 has
-at most three digits, so every cell gets at least one space in front:
-{optimized Java implementation}.
+at most three digits, so every cell gets at least one space in front.
 
 ### Measured gains
 
@@ -104,7 +102,7 @@ These are historical paired-run comparisons, not a separate admission rule. The 
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank.
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 

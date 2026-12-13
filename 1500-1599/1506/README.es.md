@@ -84,15 +84,14 @@ Frente a versión básica en Python: tiempo 0.093 s → 0.125 s; memoria 460 KB 
 
 La solución optimizada en C++ guarda los números en un arreglo fijo de
 100 `int` en la pila en lugar de un `std::vector`, ya que N ≤ 100, así
-que el programa no reserva nada en el montón:
-{versión optimizada en C++}.
+que el programa no reserva nada en el montón.
 
 La solución optimizada en Java rellena cada celda por su cuenta:
 convierte el número con `Integer.toString` y pone espacios delante hasta
 4 caracteres, en lugar de llamar a `String.format`, que crea un
 formateador nuevo y analiza el patrón en cada celda. Un número de hasta
 999 tiene como mucho tres cifras, así que cada celda lleva al menos un
-espacio delante: {versión optimizada en Java}.
+espacio delante.
 
 ### Mejora medida
 
@@ -106,7 +105,7 @@ Son comparaciones históricas de mediciones emparejadas, no otra regla de admisi
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
