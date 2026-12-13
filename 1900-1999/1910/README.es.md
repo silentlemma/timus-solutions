@@ -52,11 +52,11 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-**Java.** Java conserva el máximo de una terna deslizante. Retiene solo los dos valores anteriores, añade el nuevo y actualiza la mejor suma y la posición central desde uno si mejora estrictamente. La unicidad prometida del máximo basta para esa comparación. Cada suma es como máximo 3000000 y cabe en int. Entrada de bytes fija y salida numérica directa evitan Scanner, concatenaciones y formato general de enteros; nunca guarda la secuencia. Tiempo O(N), espacio auxiliar O(1).
+**Java.** Java conserva el máximo de una terna deslizante. Retiene solo los dos valores anteriores, añade el nuevo y actualiza la mejor suma y la posición central desde uno si mejora estrictamente. La unicidad prometida del máximo basta para esa comparación. Cada suma es como máximo 3000000 y cabe en int. Entrada de bytes fija y salida numérica directa evitan Scanner, concatenaciones y formato general de enteros; nunca guarda la secuencia. Tiempo O(n), espacio auxiliar O(1).
 
 La solución optimizada en C++ no guarda las secciones: las lee una a una con `scanf` y recuerda solo las dos anteriores a la actual, que es todo lo que necesita un trío.
 
-La versión Java optimizada conserva la ventana de tres valores en una pasada. El bucle de dígitos usa un cursor local en un búfer recargable de 4 KB, en lugar de una llamada auxiliar y cambios de campos por byte. Formatea la suma positiva y el índice en un array de 16 bytes y escribe una vez. Bastan siete cifras para la suma, tres para el índice y dos separadores.
+La versión Java optimizada conserva la ventana de tres valores en una pasada. A diferencia de la versión básica conservada con Scanner, analiza los dígitos directamente con un cursor local en un búfer recargable de 4 KB y no guarda la secuencia de entrada. Formatea la suma positiva y el índice en un array de 16 bytes y escribe una vez. Bastan siete cifras para la suma, tres para el índice y dos separadores.
 
 ## Notas por lenguaje
 
@@ -68,21 +68,23 @@ Go sencillo analiza tokens de texto con strconv.Atoi decimal, evitando la infere
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python, Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
+Comparaciones de pares con el mínimo de tiempo compartido: C++: igual tiempo de comparación y menor memoria registrada; Java: menores tiempo y memoria registrados. Estas observaciones justifican los papeles conservados; el análisis y salida especializados añaden detalles de implementación, y ejecuciones aisladas no demuestran una aceleración causal reproducible.
+
 ## Soluciones
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1910_implementation.cpp](1910_implementation.cpp) | G++ 13.2 x64 | implementation | O(L+n) time; O(n) space | AC | 0.015 s | 192 KB | 11303319 |
-| [1910_implementation.go](1910_implementation.go) | Go 1.14 x64 | implementation | O(L+n) time; O(n+B) space | AC | 0.031 s | 1084 KB | 11333015 |
-| [1910_implementation.java](1910_implementation.java) | Java 1.8 | implementation | O(L+n) time; O(n+B) space | AC | 0.156 s | 2372 KB | 11303327 |
-| [1910_implementation.py](1910_implementation.py) | Python 3.12 x64 | implementation | O(L+n) time; O(L+n) space | AC | 0.062 s | 452 KB | 11303331 |
-| [1910_implementation.rs](1910_implementation.rs) | Rust 1.75 x64 | implementation | O(L+n) time; O(L+n) space | AC | 0.031 s | 236 KB | 11303334 |
+| [1910_implementation.cpp](1910_implementation.cpp) | G++ 13.2 x64 | implementation | O(I+n) time; O(n) space | AC | 0.015 s | 192 KB | 11303319 |
+| [1910_implementation.go](1910_implementation.go) | Go 1.14 x64 | implementation | O(I+n) time; O(n+B) space | AC | 0.031 s | 1084 KB | 11333015 |
+| [1910_implementation.java](1910_implementation.java) | Java 1.8 | implementation | O(I+n) time; O(n+B) space | AC | 0.156 s | 2372 KB | 11303327 |
+| [1910_implementation.py](1910_implementation.py) | Python 3.12 x64 | implementation | O(I+n) time; O(I+n) space | AC | 0.062 s | 452 KB | 11303331 |
+| [1910_implementation.rs](1910_implementation.rs) | Rust 1.75 x64 | implementation | O(I+n) time; O(I+n) space | AC | 0.031 s | 236 KB | 11303334 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1910_implementation_optimized.cpp](1910_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(L+n) time; O(1) space | AC | 0.015 s | 128 KB | 11303648 |
-| [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(L+n) time; O(1) space | AC | 0.093 s | 324 KB | 11335180 |
+| [1910_implementation_optimized.cpp](1910_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+n) time; O(1) space | AC | 0.015 s | 128 KB | 11303648 |
+| [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(I+n) time; O(1) space | AC | 0.093 s | 324 KB | 11335180 |

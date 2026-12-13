@@ -52,13 +52,13 @@ Pitfalls:
 
 ## Optimized solutions
 
-**Java.** Java keeps the same rolling triple maximum. Retain only the two preceding values, add each new value, and update the best sum and the one-based middle index on a strict improvement. The stated unique maximum makes this sufficient. Every sum is at most 3000000 and fits int. Fixed byte input and raw numeric output avoid Scanner, concatenated strings and general integer formatting; the input sequence is never stored. Time O(N), auxiliary space O(1).
+**Java.** Java keeps the same rolling triple maximum. Retain only the two preceding values, add each new value, and update the best sum and the one-based middle index on a strict improvement. The stated unique maximum makes this sufficient. Every sum is at most 3000000 and fits int. Fixed byte input and raw numeric output avoid Scanner, concatenated strings and general integer formatting; the input sequence is never stored. Time O(n), auxiliary space O(1).
 
 The optimized C++ solution does not store the sections: it reads them one by one with `scanf` and keeps only the two before the current one, which is all a triple needs.
 
 Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule.
 
-The optimized Java version keeps the one-pass three-value window. Its digit loop uses a local cursor through a 4 KB refill buffer, replacing a helper call/shared-field updates per byte. It formats the positive sum and index directly into a 16-byte array and writes once. At most seven sum digits, three index digits and two separators are needed. Time is O(L+n), auxiliary space O(1).
+The optimized Java version keeps the one-pass three-value window. Unlike the retained Scanner-based basic version, it parses digits directly with a local cursor through a 4 KB refill buffer and does not retain the input sequence. It formats the positive sum and index directly into a 16-byte array and writes once. At most seven sum digits, three index digits and two separators are needed. Time is O(I+n), auxiliary space O(1).
 
 ## Language notes
 
@@ -70,21 +70,23 @@ The simple Go reader uses decimal strconv.Atoi on text tokens, avoiding fmt.Fsca
 
 The readable basic implementations already provide source-verified qualifying coverage for Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
+Paired table comparisons with the shared time floor: C++: equal comparison time and lower recorded memory; Java: lower recorded time and memory. These observations support the retained roles; specialized parsing/output adds implementation detail, and individual runs do not establish repeatable causal speedups.
+
 ## Solutions
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1910_implementation.cpp](1910_implementation.cpp) | G++ 13.2 x64 | implementation | O(L+n) time; O(n) space | AC | 0.015 s | 192 KB | 11303319 |
-| [1910_implementation.go](1910_implementation.go) | Go 1.14 x64 | implementation | O(L+n) time; O(n+B) space | AC | 0.031 s | 1084 KB | 11333015 |
-| [1910_implementation.java](1910_implementation.java) | Java 1.8 | implementation | O(L+n) time; O(n+B) space | AC | 0.156 s | 2372 KB | 11303327 |
-| [1910_implementation.py](1910_implementation.py) | Python 3.12 x64 | implementation | O(L+n) time; O(L+n) space | AC | 0.062 s | 452 KB | 11303331 |
-| [1910_implementation.rs](1910_implementation.rs) | Rust 1.75 x64 | implementation | O(L+n) time; O(L+n) space | AC | 0.031 s | 236 KB | 11303334 |
+| [1910_implementation.cpp](1910_implementation.cpp) | G++ 13.2 x64 | implementation | O(I+n) time; O(n) space | AC | 0.015 s | 192 KB | 11303319 |
+| [1910_implementation.go](1910_implementation.go) | Go 1.14 x64 | implementation | O(I+n) time; O(n+B) space | AC | 0.031 s | 1084 KB | 11333015 |
+| [1910_implementation.java](1910_implementation.java) | Java 1.8 | implementation | O(I+n) time; O(n+B) space | AC | 0.156 s | 2372 KB | 11303327 |
+| [1910_implementation.py](1910_implementation.py) | Python 3.12 x64 | implementation | O(I+n) time; O(I+n) space | AC | 0.062 s | 452 KB | 11303331 |
+| [1910_implementation.rs](1910_implementation.rs) | Rust 1.75 x64 | implementation | O(I+n) time; O(I+n) space | AC | 0.031 s | 236 KB | 11303334 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1910_implementation_optimized.cpp](1910_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(L+n) time; O(1) space | AC | 0.015 s | 128 KB | 11303648 |
-| [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(L+n) time; O(1) space | AC | 0.093 s | 324 KB | 11335180 |
+| [1910_implementation_optimized.cpp](1910_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+n) time; O(1) space | AC | 0.015 s | 128 KB | 11303648 |
+| [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(I+n) time; O(1) space | AC | 0.093 s | 324 KB | 11335180 |

@@ -48,11 +48,11 @@ aᵢ（1 ≤ aᵢ ≤ 10⁶）。
 
 ## 优化解法
 
-**Java。** Java 保留滑动三元组最大值。 只保存前两个值，读入新值后求和，严格变大时更新最优和及从一开始的中间位置。 题目保证最大值唯一，因此严格比较足够。 和至多 3000000，可用 int。 固定字节输入与直接数字输出避免 Scanner、字符串拼接和通用整数格式化，不保存整个序列。 时间 O(N)，辅助空间 O(1)。
+**Java。** Java 保留滑动三元组最大值。 只保存前两个值，读入新值后求和，严格变大时更新最优和及从一开始的中间位置。 题目保证最大值唯一，因此严格比较足够。 和至多 3000000，可用 int。 固定字节输入与直接数字输出避免 Scanner、字符串拼接和通用整数格式化，不保存整个序列。 时间 O(n)，辅助空间 O(1)。
 
 优化的 C++ 解法不保存各节：它用 `scanf` 逐个读入，只记住当前一节之前的两节，三节 之和只需要这些.
 
-优化 Java 版本保留三值滑动窗口单次扫描。 数字循环在 4 KB 补充缓冲中使用局部位置，替代逐字节调用辅助函数及更新共享字段。 正数和与下标直接写入 16 字节数组，一次输出；最多需七位和、三位下标及两个分隔符。
+优化 Java 版本保留三值滑动窗口单次扫描。 与保留的 Scanner 基础版不同，它使用 4 KB 补充缓冲中的局部位置直接解析数字，不保存输入序列。 正数和与下标直接写入 16 字节数组，一次输出；最多需七位和、三位下标及两个分隔符。
 
 ## 各语言说明
 
@@ -64,21 +64,23 @@ aᵢ（1 ≤ aᵢ ≤ 10⁶）。
 
 易读基础实现已为 Python, Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
 
+应用统一时间下限后的表内成对比较：C++: 比较时间相同且记录内存更低; Java: 记录时间和内存均更低。这些观察支持保留的角色；专用解析与输出增加实现细节，单次运行不能证明可重复的因果加速。
+
 ## 解答
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1910_implementation.cpp](1910_implementation.cpp) | G++ 13.2 x64 | implementation | O(L+n) time; O(n) space | AC | 0.015 s | 192 KB | 11303319 |
-| [1910_implementation.go](1910_implementation.go) | Go 1.14 x64 | implementation | O(L+n) time; O(n+B) space | AC | 0.031 s | 1084 KB | 11333015 |
-| [1910_implementation.java](1910_implementation.java) | Java 1.8 | implementation | O(L+n) time; O(n+B) space | AC | 0.156 s | 2372 KB | 11303327 |
-| [1910_implementation.py](1910_implementation.py) | Python 3.12 x64 | implementation | O(L+n) time; O(L+n) space | AC | 0.062 s | 452 KB | 11303331 |
-| [1910_implementation.rs](1910_implementation.rs) | Rust 1.75 x64 | implementation | O(L+n) time; O(L+n) space | AC | 0.031 s | 236 KB | 11303334 |
+| [1910_implementation.cpp](1910_implementation.cpp) | G++ 13.2 x64 | implementation | O(I+n) time; O(n) space | AC | 0.015 s | 192 KB | 11303319 |
+| [1910_implementation.go](1910_implementation.go) | Go 1.14 x64 | implementation | O(I+n) time; O(n+B) space | AC | 0.031 s | 1084 KB | 11333015 |
+| [1910_implementation.java](1910_implementation.java) | Java 1.8 | implementation | O(I+n) time; O(n+B) space | AC | 0.156 s | 2372 KB | 11303327 |
+| [1910_implementation.py](1910_implementation.py) | Python 3.12 x64 | implementation | O(I+n) time; O(I+n) space | AC | 0.062 s | 452 KB | 11303331 |
+| [1910_implementation.rs](1910_implementation.rs) | Rust 1.75 x64 | implementation | O(I+n) time; O(I+n) space | AC | 0.031 s | 236 KB | 11303334 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1910_implementation_optimized.cpp](1910_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(L+n) time; O(1) space | AC | 0.015 s | 128 KB | 11303648 |
-| [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(L+n) time; O(1) space | AC | 0.093 s | 324 KB | 11335180 |
+| [1910_implementation_optimized.cpp](1910_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+n) time; O(1) space | AC | 0.015 s | 128 KB | 11303648 |
+| [1910_implementation_optimized.java](1910_implementation_optimized.java) | Java 1.8 | implementation | O(I+n) time; O(1) space | AC | 0.093 s | 324 KB | 11335180 |
