@@ -8,7 +8,7 @@ Original problem by Denis Nazarov, from the School Championship, March 2005.
 
 ## Task
 
-Given a word S1 of up to 10 000 Latin letters, find the shortest
+Given a word S1 of 1 to 10 000 Latin letters, find the shortest
 non-empty word S2 such that S1S2 is a palindrome, and print S1S2.
 
 Time limit: 1 second. Memory limit: 64 MB.
@@ -113,7 +113,7 @@ matched after the last letter is L. The table takes `unsigned short`,
 two bytes per entry, since a matched length is at most 9999 for a word
 of at most 10 000 letters. Instead of `iostream`, the word is read with
 `scanf` into a fixed array and printed with `fputs`, and the added
-letters go out one by one with `putchar`: {optimized C++ implementation}.
+letters go out one by one with `putchar`.
 
 The optimized Go solution never builds the string reverse(T) + `#` + T
 of about 2·|S1| letters. It computes the prefix function of reverse(S1)
@@ -122,7 +122,7 @@ the matching phase of Knuth–Morris–Pratt with T as the text: the length
 matched after the last letter is L. The table takes `uint16`, two bytes
 per entry, since a matched length is at most 9999 for a word of at most
 10 000 letters, and the answer is written through a `bufio.Writer`
-without building it as a string: {optimized Go implementation}.
+without building it as a string.
 
 The optimized Java solution never builds the string reverse(T) + `#` + T
 of about 2·|S1| letters. It computes the prefix function of reverse(S1)
@@ -131,11 +131,11 @@ the matching phase of Knuth–Morris–Pratt with T as the text: the length
 matched after the last letter is L. The table is a `char[]`, two bytes
 per entry, since a matched length is at most 9999 for a word of at most
 10 000 letters, and the answer is written through a `BufferedWriter`
-without building it as a string: {optimized Java implementation}.
+without building it as a string.
 
 ### Measured gains
 
-These paired measurements describe observed changes, without a universal 30% gain requirement. Python improves time by 28.4% and memory by 26.6%; other measured reductions below remain paired with their own bases. Simple sources remain. Negative reduction means increased cost.
+Python improves time by 28.4% and memory by 26.6%; other measured reductions below remain paired with their own bases. Simple sources remain. Negative reduction means increased cost.
 
 Qualification uses the shared [criteria](../../RATING_CRITERIA.md): only memory strictly below 1024 KB excludes memory comparison. Exactly 1024 KB requires both metrics; exclude rival times below 0.015 s and floor only our own. Python fast time 1/69 passes; Java fast 16/110 passes the top-15% cutoff 17. Their teaching bases do not pass. C++ base/fast time 1/114 passes. Go has three exact-compiler rivals, third-reference limits 0.8625 s / 9531.20 KB for the base; both pass, and fast Go below 1024 KB needs only time. Rust has one exact-compiler rival: its own 0.031 s / 336 KB passes the 0.062 s time limit. No first-place or improvement-based admission is required.
 
@@ -148,11 +148,9 @@ Qualification uses the shared [criteria](../../RATING_CRITERIA.md): only memory 
 - optimized Java implementation: time reduction +26.90%; memory
   reduction +30.42%; base: basic Java implementation.
 
-
-
 ## Language notes
 
-- All five solutions use the same prefix function on bytes or
+- All five language families use the same prefix function on bytes or
   characters.
 
 ## Solutions

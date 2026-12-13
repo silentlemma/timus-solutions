@@ -8,7 +8,7 @@ Problema original de Denis Nazarov, del Campeonato Escolar, marzo de 2005.
 
 ## Tarea
 
-Dada una palabra S1 de hasta 10 000 letras latinas, hay que hallar la
+Dada una palabra S1 de 1 a 10 000 letras latinas, hay que hallar la
 palabra no vacía más corta S2 tal que S1S2 sea un palíndromo, e imprimir
 S1S2.
 
@@ -116,7 +116,7 @@ tabla usa `unsigned short`, dos bytes por entrada, porque una longitud
 emparejada no pasa de 9999 en una palabra de hasta 10 000 letras. En
 lugar de `iostream`, la palabra se lee con `scanf` en un arreglo fijo y
 se imprime con `fputs`, y las letras añadidas salen una a una con
-`putchar`: {versión optimizada en C++}.
+`putchar`.
 
 La solución optimizada en Go nunca construye la cadena
 reverse(T) + `#` + T de unas 2·|S1| letras. Calcula la función de
@@ -125,8 +125,7 @@ invertidos, y después ejecuta la fase de búsqueda de Knuth–Morris–Pratt
 con T como texto: la longitud emparejada tras la última letra es L. La
 tabla usa `uint16`, dos bytes por entrada, porque una longitud
 emparejada no pasa de 9999 en una palabra de hasta 10 000 letras, y la
-respuesta se escribe con un `bufio.Writer` sin armarla como cadena:
-{versión optimizada en Go}.
+respuesta se escribe con un `bufio.Writer` sin armarla como cadena.
 
 La solución optimizada en Java nunca construye la cadena reverse(T) +
 `#` + T de unas 2·|S1| letras. Calcula la función de prefijos solo de
@@ -135,11 +134,11 @@ ejecuta la fase de búsqueda de Knuth–Morris–Pratt con T como texto: la
 longitud emparejada tras la última letra es L. La tabla es un `char[]`,
 dos bytes por entrada, porque una longitud emparejada no pasa de 9999 en
 una palabra de hasta 10 000 letras, y la respuesta se escribe con un
-`BufferedWriter` sin armarla como cadena: {versión optimizada en Java}.
+`BufferedWriter` sin armarla como cadena.
 
 ### Mejora medida
 
-Estas medidas emparejadas describen cambios observados, sin exigir una mejora universal del 30%. Python reduce tiempo un 28.4% y memoria un 26.6%; las demás reducciones siguientes corresponden a sus propias bases. Se conservan fuentes sencillas. Una reducción negativa indica mayor coste.
+Python reduce tiempo un 28.4% y memoria un 26.6%; las demás reducciones siguientes corresponden a sus propias bases. Se conservan fuentes sencillas. Una reducción negativa indica mayor coste.
 
 Rigen los [criterios comunes](../../RATING_CRITERIA.md): sólo memoria estrictamente menor que 1024 KB excluye comparación de memoria; exactamente 1024 KB requiere ambas métricas. Se excluyen rivales bajo 0.015 s y sólo nuestro tiempo usa suelo. Python rápido cumple tiempo 1/69; Java 16/110 cumple el corte del 15% de 17. Sus bases didácticas incumplen. C++ base/rápido cumple tiempo 1/114. Go tiene tres rivales exactos; la tercera referencia da límites 0.8625 s / 9531.20 KB para la base: ambos cumplen y Go rápido bajo 1024 KB sólo necesita tiempo. Rust tiene un rival exacto: 0.031 s / 336 KB cumple el límite temporal 0.062 s. Sin primer puesto separado ni admisión por mejora.
 
@@ -152,11 +151,9 @@ Rigen los [criterios comunes](../../RATING_CRITERIA.md): sólo memoria estrictam
 - versión optimizada en Java: reducción de tiempo +26.90%; reducción
   de memoria +30.42%; base: versión básica en Java.
 
-
-
 ## Notas por lenguaje
 
-- Las cinco soluciones usan la misma función de prefijos sobre bytes o
+- Los cinco lenguajes usan la misma función de prefijos sobre bytes o
   caracteres.
 
 ## Soluciones
