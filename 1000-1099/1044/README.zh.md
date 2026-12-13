@@ -78,16 +78,12 @@
 ## 优化解法
 
 优化的 C++ 解法把计数放在栈上一个 37 个元素的固定数组里，而不是 `std::vector`：
-因为 `N ≤ 8`，每一半最多四位，数字和最多 36。这样程序完全不需要容器库：
-{C++ 优化版}。
+因为 `N ≤ 8`，每一半最多四位，数字和最多 36。这样程序完全不需要容器库。
 
 优化的 Java 解法直接从 `System.in` 逐字节读入 `N`，而不是创建 `Scanner`，后者的
-正则表达式和区域设置数据比计数本身还费资源；计数方法不变：
-{Java 优化版}。
+正则表达式和区域设置数据比计数本身还费资源；计数方法不变。
 
 较快的 Go 版本使用数位和动态规划，代替枚举所有半张票号。追加一位相当于将计数与十个 1 卷积；滑动和使每个新计数只需常数时间。经过 `N/2` 步后，将计数的平方相加即得答案。时间为 `O(N²)`，额外空间为 `O(N)`。枚举版本保留为基础实现。
-
-{Go 优化版}.
 
 ### 实测改进
 
@@ -113,9 +109,11 @@ C++、Java、Python 使用当前缓存审计的时间名次。下面的百分比
 
 - Rust 基础版.
 
-- 各语言做同样的计数；Python 对 `str(x)` 求数字和。
+- 基础实现枚举半张票；基础 Python 对 `str(x)` 求数位和。优化 Python 和 Go 改用滑动窗口 DP 构造数位和分布。
 
 逐位构建数位和分布，用滑动和合并每个新状态的十种可能来源。保留的动态规划方案改变的是计数方法，而非幸运票的定义；其 Accepted 测量仅列于对应表格行。
+
+成对 Python Accepted 显示 DP 版本时间更低、内存更高。这是实测权衡，不保证单次记录代表稳定加速；保留易读的枚举实现。
 
 ## 题解代码
 
@@ -134,6 +132,6 @@ C++、Java、Python 使用当前缓存审计的时间名次。下面的百分比
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1044_bruteforce_optimized.cpp](1044_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(10^(N/2) · N) | AC | 0.001 s | 124 KB | 11304375 |
-| [1044_dp.go](1044_dp.go) | Go 1.14 x64 | dp | O(N²) | AC | 0.031 s | 804 KB | 11328261 |
+| [1044_dp_optimized.go](1044_dp_optimized.go) | Go 1.14 x64 | dp | O(N²) | AC | 0.031 s | 804 KB | 11328261 |
 | [1044_bruteforce_optimized.java](1044_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(10^(N/2) · N) | AC | 0.078 s | 316 KB | 11304376 |
-| [1044_dp.py](1044_dp.py) | Python 3.12 x64 | dp | O(N²) | AC | 0.046 s | 452 KB | 11324262 |
+| [1044_dp_optimized.py](1044_dp_optimized.py) | Python 3.12 x64 | dp | O(N²) | AC | 0.046 s | 380 KB | 11340279 |

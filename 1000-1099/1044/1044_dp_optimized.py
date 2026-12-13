@@ -6,6 +6,7 @@ def count_tickets(half):
     for _ in range(half):
         following = [0] * (len(ways) + DIGITS - 1)
         window = 0
+        # Appending a digit sums ten consecutive previous counts.
         for value in range(len(following)):
             if value < len(ways):
                 window += ways[value]

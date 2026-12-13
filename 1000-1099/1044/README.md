@@ -85,16 +85,13 @@ a fixed total sum; there the counts come from a DP and need big integers.
 The optimized C++ solution keeps the counts in a fixed array of
 37 entries on the stack instead of a `std::vector`: since `N ≤ 8`, a
 half has at most four digits and a digit sum of at most 36. The program
-then needs no container library at all: {optimized C++ implementation}.
+then needs no container library at all.
 
 The optimized Java solution reads `N` byte by byte from `System.in`
 instead of creating a `Scanner`, whose regular expressions and locale
-data cost more than the count itself; the count is the same:
-{optimized Java implementation}.
+data cost more than the count itself; the count is the same.
 
 The fast Go version uses digit-sum DP instead of enumerating all halves. Appending a digit convolves the current counts with ten ones; a sliding sum computes each new count in constant time. After `N/2` steps, summing the squared counts gives the same answer. Time is `O(N²)`, auxiliary memory `O(N)`. The enumeration remains the base implementation.
-
-{optimized Go implementation}.
 
 ### Measured gains
 
@@ -125,10 +122,11 @@ small-cohort reference on time alone at 216 KB. It needs no duplicate file.
 
 - basic Rust implementation.
 
-- All languages run the same count; Python takes digit sums of
-  `str(x)`.
+- The basic implementations enumerate half-tickets; basic Python takes digit sums of `str(x)`. Optimized Python and Go build the digit-sum distribution with the sliding-window DP instead.
 
 Build the digit-sum distribution one digit at a time. A sliding sum combines the ten possible previous sums for each new entry. This retained dynamic-programming alternative changes the counting strategy rather than the definition of a lucky ticket; its Accepted measurements remain in its table row.
+
+The paired Python Accepted records show lower time with higher memory for the DP version. This is a measured tradeoff, not a guarantee of stable speedup from one run; the readable enumeration remains.
 
 ## Solutions
 
@@ -147,6 +145,6 @@ Build the digit-sum distribution one digit at a time. A sliding sum combines the
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1044_bruteforce_optimized.cpp](1044_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(10^(N/2) · N) | AC | 0.001 s | 124 KB | 11304375 |
-| [1044_dp.go](1044_dp.go) | Go 1.14 x64 | dp | O(N²) | AC | 0.031 s | 804 KB | 11328261 |
+| [1044_dp_optimized.go](1044_dp_optimized.go) | Go 1.14 x64 | dp | O(N²) | AC | 0.031 s | 804 KB | 11328261 |
 | [1044_bruteforce_optimized.java](1044_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(10^(N/2) · N) | AC | 0.078 s | 316 KB | 11304376 |
-| [1044_dp.py](1044_dp.py) | Python 3.12 x64 | dp | O(N²) | AC | 0.046 s | 452 KB | 11324262 |
+| [1044_dp_optimized.py](1044_dp_optimized.py) | Python 3.12 x64 | dp | O(N²) | AC | 0.046 s | 380 KB | 11340279 |

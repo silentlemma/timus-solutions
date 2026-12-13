@@ -88,17 +88,14 @@ necesitan enteros grandes.
 La solución optimizada en C++ guarda los recuentos en un arreglo fijo de
 37 elementos en la pila en lugar de un `std::vector`: como `N ≤ 8`, una
 mitad tiene como mucho cuatro cifras y su suma de cifras no pasa de 36.
-Así el programa no necesita ninguna biblioteca de contenedores:
-{versión optimizada en C++}.
+Así el programa no necesita ninguna biblioteca de contenedores.
 
 La solución optimizada en Java lee `N` byte a byte de `System.in` en
 lugar de crear un `Scanner`, cuyas expresiones regulares y datos de
 configuración regional cuestan más que el propio recuento; el recuento
-es el mismo: {versión optimizada en Java}.
+es el mismo.
 
 La versión rápida de Go usa programación dinámica sobre la suma de los dígitos en vez de enumerar las mitades. Añadir un dígito convoluciona los conteos con diez unos; una suma deslizante calcula cada nuevo conteo en tiempo constante. Tras `N/2` pasos, se suman sus cuadrados. Tiempo `O(N²)` y memoria auxiliar `O(N)`. La enumeración se conserva como versión básica.
-
-{versión optimizada en Go}.
 
 ### Mejora medida
 
@@ -129,10 +126,11 @@ exacto, solo por tiempo con 216 KB. No hace falta duplicar el archivo.
 
 - versión básica en Rust.
 
-- Todos los lenguajes hacen el mismo recuento; Python suma las cifras de
-  `str(x)`.
+- Las bases enumeran medios billetes; Python básico suma las cifras de `str(x)`. Python y Go optimizados construyen la distribución con DP de ventana deslizante en lugar de enumerarla.
 
 Se construye la distribución de sumas dígito a dígito. Una suma deslizante reúne los diez estados previos posibles para cada entrada nueva. Esta alternativa de programación dinámica cambia el método de conteo, no la definición de billete afortunado; sus mediciones Accepted quedan en su fila de la tabla.
+
+Los Accepted emparejados de Python registran menor tiempo y mayor memoria para la DP. Es un intercambio medido, no una garantía de aceleración estable por una sola ejecución; se conserva la enumeración legible.
 
 ## Soluciones
 
@@ -151,6 +149,6 @@ Se construye la distribución de sumas dígito a dígito. Una suma deslizante re
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1044_bruteforce_optimized.cpp](1044_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(10^(N/2) · N) | AC | 0.001 s | 124 KB | 11304375 |
-| [1044_dp.go](1044_dp.go) | Go 1.14 x64 | dp | O(N²) | AC | 0.031 s | 804 KB | 11328261 |
+| [1044_dp_optimized.go](1044_dp_optimized.go) | Go 1.14 x64 | dp | O(N²) | AC | 0.031 s | 804 KB | 11328261 |
 | [1044_bruteforce_optimized.java](1044_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(10^(N/2) · N) | AC | 0.078 s | 316 KB | 11304376 |
-| [1044_dp.py](1044_dp.py) | Python 3.12 x64 | dp | O(N²) | AC | 0.046 s | 452 KB | 11324262 |
+| [1044_dp_optimized.py](1044_dp_optimized.py) | Python 3.12 x64 | dp | O(N²) | AC | 0.046 s | 380 KB | 11340279 |
