@@ -63,6 +63,14 @@
     {
       "name": "10",
       "note": "an exact payout of 7.5 rounds up despite binary floating point error"
+    },
+    {
+      "name": "11",
+      "note": "equal odds give 1000*k/3 strictly below 1000.5; exercise multiple nine-digit coefficient chunks"
+    },
+    {
+      "name": "12",
+      "note": "equal odds give the exact payout 1000.5, which rounds half up"
     }
   ]
 }
