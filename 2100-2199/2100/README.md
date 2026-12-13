@@ -76,7 +76,7 @@ The own first example has four unaccompanied friends plus two hosts: 600. The ow
 
 Let I be input bytes and T the longest line/token span. All versions read in O(I) time, also O(n) for bounded reply length, and keep a constant guest count.
 
-Storage facts for the retained implementations, including input and output: Rust (basic): `O(I)`; Python/C++/Go (basic): `O(T)`; Java (basic): `O(I)`; C++/Go/Java/Rust (separate retained alternative): `O(1)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: Rust (basic): `O(I)`; Python/C++/Go (basic): `O(T)`; Java (basic): `O(I)`; C++/Go/Java/Rust (separate retained alternative): `O(1)`. Here n is the number of replies, I the input size in bytes and T the longest line/token span. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 At most 42 paid seats cost 4200; replacing the unlucky count 13 adds only one dummy seat.
 
@@ -95,6 +95,8 @@ The optimized Go version scans invitation tokens byte by byte and counts plus si
 ## Language notes
 
 The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
+
+Paired table comparisons with the shared time floor: C++: lower recorded time and memory; Java: lower recorded time and memory; Go: equal comparison time and lower recorded memory; Rust: lower recorded time and memory. These observations support the retained roles; specialized parsing/output adds implementation detail, and individual runs do not establish repeatable causal speedups.
 
 ## Solutions
 

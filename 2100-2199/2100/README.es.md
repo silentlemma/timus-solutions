@@ -78,7 +78,7 @@ El primer ejemplo propio tiene cuatro amigos solos y dos anfitriones:600. El seg
 
 Sea I el número de bytes de entrada y T la longitud máxima de línea/token. Todas las versiones leen en O(I), también O(n) con respuestas acotadas, y mantienen un contador constante.
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: Rust (básicas): `O(I)`; Python/C++/Go (básicas): `O(T)`; Java (básicas): `O(I)`; C++/Go/Java/Rust (alternativa separada conservada): `O(1)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: Rust (básicas): `O(I)`; Python/C++/Go (básicas): `O(T)`; Java (básicas): `O(I)`; C++/Go/Java/Rust (alternativa separada conservada): `O(1)`. n es el número de respuestas, I el tamaño de la entrada en bytes y T la longitud máxima de línea o token. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Como máximo 42 plazas pagadas cuestan 4200; sustituir el número 13 añade una sola plaza ficticia.
 
@@ -95,6 +95,8 @@ Go optimizado recorre los tokens de invitación byte a byte y cuenta signos más
 ## Notas por lenguaje
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
+
+Comparaciones de pares con el mínimo de tiempo compartido: C++: menores tiempo y memoria registrados; Java: menores tiempo y memoria registrados; Go: igual tiempo de comparación y menor memoria registrada; Rust: menores tiempo y memoria registrados. Estas observaciones justifican los papeles conservados; el análisis y salida especializados añaden detalles de implementación, y ejecuciones aisladas no demuestran una aceleración causal reproducible.
 
 ## Soluciones
 
