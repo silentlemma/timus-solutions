@@ -1,4 +1,4 @@
-# 1639. Chocolate 2
+# 1639. Parity of Chocolate Breaks
 
 [Timus 1639](https://acm.timus.ru/problem.aspx?space=1&num=1639) · difficulty 32 · games
 
@@ -81,6 +81,8 @@ The optimized Rust version reads through a fixed 4096-byte native buffer and wri
 ## Language notes
 
 The game invariant gives O(1) bounded arithmetic and state; m·n≤2500 fits even 16 unsigned bits. For I raw input bytes, parsing takes O(I). Teaching C++/Go/Java stream values with fixed numeric state; teaching Python holds a line, teaching Rust a complete String, and optimized Python/Go read all input, requiring O(I) storage. Native Rust keeps a fixed input buffer and fixed answer bytes instead.
+
+Paired table comparisons with the shared time floor: Java: lower recorded time and memory; Python: equal comparison time and lower recorded memory; Go: equal comparison time and lower recorded memory; Rust: lower recorded time and memory. These observations support the retained roles; specialized parsing/output adds implementation detail, and individual runs do not establish repeatable causal speedups.
 
 ## Solutions
 

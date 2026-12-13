@@ -1,4 +1,4 @@
-# 1639. Chocolate 2
+# 1639. Paridad de las roturas del chocolate
 
 [Timus 1639](https://acm.timus.ru/problem.aspx?space=1&num=1639) · dificultad 32 · games
 
@@ -82,6 +82,8 @@ La versión optimizada en Rust usa un búfer nativo fijo de 4096 bytes y escribe
 ## Notas de lenguaje
 
 El invariante da O(1) de aritmética/estado acotado; m·n≤2500 cabe incluso en 16 bits sin signo. Leer I bytes cuesta O(I). C++/Go/Java didácticos procesan en flujo con estado numérico fijo; Python didáctico guarda una línea, Rust un String completo, y Python/Go optimizados leen todo, ocupando O(I). Rust nativo mantiene en cambio un búfer fijo y bytes de respuesta.
+
+Comparaciones de pares con el mínimo de tiempo compartido: Java: menores tiempo y memoria registrados; Python: igual tiempo de comparación y menor memoria registrada; Go: igual tiempo de comparación y menor memoria registrada; Rust: menores tiempo y memoria registrados. Estas observaciones justifican los papeles conservados; el análisis y salida especializados añaden detalles de implementación, y ejecuciones aisladas no demuestran una aceleración causal reproducible.
 
 ## Soluciones
 
