@@ -80,9 +80,11 @@ Detalles a tener en cuenta:
 
 Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
 
-## Soluciones optimizadas
-
 versión alternativa en Python. Busca primer año Y con G(100−p)^Y≤L100^Y mediante duplicar cota y búsqueda binaria de potencias enteras exactas. Sin logaritmos,importar gcd/math ni multiplicación por cada año. G≤L incluido cero inmediato, igualdades exactas. Bits D y coste M(D): cota O(log²(Y+2)·M(D)) tiempo,O(D) espacio. Algoritmo de búsqueda con nombre propio, conserva versión anual sencilla.
+
+versión alternativa en Rust. Conserva la comparación exacta de G*(100-p)^Y y L*100^Y, reduciendo antes G/L y (100-p)/100 por sus mcd. Mantiene ambos productos en u128 mientras la multiplicación comprobada funcione; al desbordar convierte los dos valores previos intactos en dígitos u32 de base 10^9 y continúa exactamente. G<=L devuelve cero antes de reducir. Ningún logaritmo, flotante ni epsilon decide cuándo parar. Con Y años y hasta D dígitos, tiempo O((Y+1)·D), espacio O(D); los dígitos estrechos y la vía de enteros nativos reducen el coste. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
+
+## Soluciones optimizadas
 
 La solución optimizada en Java guarda cada lado como un arreglo de
 dígitos en base 10⁹ que multiplica en su sitio, ampliando el arreglo
@@ -95,8 +97,6 @@ de 2³¹ − 1, en lugar de crear un `Scanner`: versión optimizada en Java.
 ### Mejora medida
 
 Java mantiene la comparación anual exacta con bloques mutables de base 10⁹. Para entradas iniciales acotadas, el almacenamiento vivo es O(Y+1) bloques más búferes, incluidos arreglos temporales al ampliar capacidad. Las tablas registran las implementaciones actuales completas; las observaciones no aíslan el efecto de un cambio particular.
-
-versión alternativa en Rust. Conserva la comparación exacta de G*(100-p)^Y y L*100^Y, reduciendo antes G/L y (100-p)/100 por sus mcd. Mantiene ambos productos en u128 mientras la multiplicación comprobada funcione; al desbordar convierte los dos valores previos intactos en dígitos u32 de base 10^9 y continúa exactamente. G<=L devuelve cero antes de reducir. Ningún logaritmo, flotante ni epsilon decide cuándo parar. Con Y años y hasta D dígitos, tiempo O((Y+1)·D), espacio O(D); los dígitos estrechos y la vía de enteros nativos reducen el coste. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
@@ -114,15 +114,10 @@ los valores iniciales acotados dan `D = O(Y+1)`.
 
 ## Notas por lenguaje
 
-Los [criterios compartidos](../../RATING_CRITERIA.md) rigen todos los lenguajes:
-diez primeros o 15% superior para las métricas necesarias, reemplazados
-por la referencia con 1–10 rivales del mismo compilador. Por debajo de
-1024 KB solo se compara tiempo. Se excluyen rivales más rápidos que
-`0.015 s`; solo nuestro tiempo se eleva a ese mínimo. No hay otro
-requisito de primer puesto o mejora del 30%, ni corte por fecha o ID.
+Los [criterios compartidos](../../RATING_CRITERIA.md) rigen todos los lenguajes: diez primeros o 15% superior para las métricas necesarias, reemplazados por la referencia con 1–10 rivales del mismo compilador. Por debajo de 1024 KB solo se compara tiempo. Se excluyen rivales más rápidos que `0.015 s`; solo nuestro tiempo se eleva a ese mínimo.
 
 La auditoría guardada admite ambos fuentes Rust por ranking ordinario
-de tiempo, incluido el alternativo (); la explicación
+de tiempo, incluido el alternativo ; la explicación
 anterior de falta de referencia queda obsoleta. C++, CPython sencillo y
 Java alternativo también cumplen ranking ordinario de tiempo. Go alternativo
 cumple la referencia del grupo pequeño del mismo compilador solo por tiempo.
@@ -144,7 +139,7 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | [1283_math.java](1283_math.java) | Java 1.8 | math | O((Y+1)²) | AC | 0.109 s | 5600 KB | 11284490 |
 | [1283_math.py](1283_math.py) | Python 3.12 x64 | math | O((Y+1)²) | AC | 0.078 s | 480 KB | 11284484 |
 | [1283_math.rs](1283_math.rs) | Rust 1.75 x64 | math | O((Y+1)²) | AC | 0.015 s | 232 KB | 11284494 |
-| [1283_math_optimized.rs](1283_math_optimized.rs) | Rust 1.75 x64 | math | O((Y+1)·D) | AC | 0.031 s | 68 KB | 11325092 |
+| [1283_math_parsing.rs](1283_math_parsing.rs) | Rust 1.75 x64 | math | O((Y+1)·D) | AC | 0.031 s | 68 KB | 11325092 |
 | [1283_binary_search_math.py](1283_binary_search_math.py) | PyPy 3.10 x64 | binary_search, math | O(log²(Y+2)·M(D)) time; O(D) space | AC | 0.125 s | 252 KB | 11338287 |
 
 ### Optimizadas

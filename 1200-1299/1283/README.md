@@ -78,9 +78,11 @@ Pitfalls:
   three years instead of two (test 06);
 - if the gold is already at most L, the answer is 0 (tests 03, 04).
 
-## Optimized solutions
-
 alternative Python implementation. Find the first year Y with G(100−p)^Y≤L100^Y by exponential bracketing and binary search on exact integer powers. No logarithm, gcd/math import or per-year big-integer multiplication loop is needed. Handle G≤L immediately, including zero; preserve exact equality boundaries. If D bounds operand bits and M(D) multiplication cost, conservative O(log²(Y+2)·M(D)) time and O(D) space. This search algorithm has a separate filename and the simple year-by-year version remains.
+
+alternative Rust implementation. Preserve exact comparison of G*(100-p)^Y and L*100^Y, but reduce G/L and (100-p)/100 by their gcds first. Keep both products in u128 while checked multiplication succeeds; on overflow promote both unchanged pre-multiplication values to base-10^9 u32 limbs and continue exactly. The guard G<=L returns zero before reduction. No logarithms, floating point or epsilon decide the stopping boundary. With Y years and at most D limbs, time O((Y+1)·D), storage O(D); narrow limbs and the native-integer fast path reduce overhead. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
+
+## Optimized solutions
 
 The optimized Java solution keeps each side as an array of base-10⁹
 digits that it multiplies in place, growing the array only when a new
@@ -93,8 +95,6 @@ creating a `Scanner`: optimized Java implementation.
 ### Measured gains
 
 Java retains exact annual comparison using mutable base-10⁹ limbs. For bounded initial inputs, live storage is O(Y+1) limbs plus I/O buffers, including temporary arrays while capacity grows. The tables record the current complete implementations; those observations do not isolate the resource effect of a particular change.
-
-alternative Rust implementation. Preserve exact comparison of G*(100-p)^Y and L*100^Y, but reduce G/L and (100-p)/100 by their gcds first. Keep both products in u128 while checked multiplication succeeds; on overflow promote both unchanged pre-multiplication values to base-10^9 u32 limbs and continue exactly. The guard G<=L returns zero before reduction. No logarithms, floating point or epsilon decide the stopping boundary. With Y years and at most D limbs, time O((Y+1)·D), storage O(D); narrow limbs and the native-integer fast path reduce overhead. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
@@ -112,15 +112,10 @@ I/O storage `B`; bounded initial values give `D = O(Y+1)`.
 
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply to all
-families: ordinary top ten or top 15% for the required metrics, with the
-1–10 exact-compiler rival reference override. Below 1024 KB, only time
-is compared. Rival rows faster than `0.015 s` are excluded; only our own
-time is floored to that value. There is no first-place or separate
-30%-improvement admission requirement, nor an ID or date cutoff.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15% for the required metrics, with the 1–10 exact-compiler rival reference override. Below 1024 KB, only time is compared. Rival rows faster than `0.015 s` are excluded; only our own time is floored to that value.
 
 The saved audit admits both Rust sources by ordinary time ranking,
-including alternative Rust (); the earlier no-reference
+including alternative Rust ; the earlier no-reference
 explanation is superseded. C++, simple CPython and alternative Java also
 pass ordinary time ranking. Alternative Go passes the sparse exact-compiler
 reference on time only. Simple Go and Java miss their required comparisons
@@ -145,7 +140,7 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | [1283_math.java](1283_math.java) | Java 1.8 | math | O((Y+1)²) | AC | 0.109 s | 5600 KB | 11284490 |
 | [1283_math.py](1283_math.py) | Python 3.12 x64 | math | O((Y+1)²) | AC | 0.078 s | 480 KB | 11284484 |
 | [1283_math.rs](1283_math.rs) | Rust 1.75 x64 | math | O((Y+1)²) | AC | 0.015 s | 232 KB | 11284494 |
-| [1283_math_optimized.rs](1283_math_optimized.rs) | Rust 1.75 x64 | math | O((Y+1)·D) | AC | 0.031 s | 68 KB | 11325092 |
+| [1283_math_parsing.rs](1283_math_parsing.rs) | Rust 1.75 x64 | math | O((Y+1)·D) | AC | 0.031 s | 68 KB | 11325092 |
 | [1283_binary_search_math.py](1283_binary_search_math.py) | PyPy 3.10 x64 | binary_search, math | O(log²(Y+2)·M(D)) time; O(D) space | AC | 0.125 s | 252 KB | 11338287 |
 
 ### Optimized
