@@ -74,7 +74,7 @@ Python 优化版. 独立数论算法以 O(log n) 求 Stern 前缀最大值，不
 
 优化的 Go 解法只保存下标不超过 50 000 的项，因为下标不超过 99 999 的递推式不会用
 到更靠后的项；项和前缀最大值都用 `uint16` 存储，这就够了，因为 99 999 以内没有超
-过 2584 的项；询问则逐字节读取，而不是用 `fmt.Fscan`：{Go 优化版}。
+过 2584 的项；询问则逐字节读取，而不是用 `fmt.Fscan`。
 
 ## 各语言说明
 
@@ -101,5 +101,5 @@ Python 优化版. 独立数论算法以 O(log n) 求 Stern 前缀最大值，不
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1079_dp_optimized.go](1079_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 1224 KB | 11304026 |
-| [1079_number_theory.java](1079_number_theory.java) | Java 1.8 | number_theory | O(log N) per query; O(log Nmax) precomputation | AC | 0.093 s | 408 KB | 11327743 |
-| [1079_number_theory.py](1079_number_theory.py) | Python 3.12 x64 | number_theory | O(log n) per query; O(log max n) algorithm state | AC | 0.062 s | 456 KB | 11326678 |
+| [1079_number_theory_optimized.java](1079_number_theory_optimized.java) | Java 1.8 | number_theory | O(log N) per query; O(log Nmax) precomputation | AC | 0.093 s | 408 KB | 11327743 |
+| [1079_number_theory_optimized.py](1079_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(log n) per query; O(log max n) algorithm state | AC | 0.062 s | 456 KB | 11326678 |

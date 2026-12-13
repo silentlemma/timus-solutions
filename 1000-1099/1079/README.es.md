@@ -84,7 +84,7 @@ La solución optimizada en Go guarda los términos solo hasta el índice
 50 000, porque la fórmula para un índice hasta 99 999 no mira más allá,
 almacena los términos y los máximos acumulados en `uint16`, que basta
 porque ningún término hasta 99 999 supera 2584, y lee las consultas byte
-a byte en lugar de usar `fmt.Fscan`: {versión optimizada en Go}.
+a byte en lugar de usar `fmt.Fscan`.
 
 ## Notas por lenguaje
 
@@ -112,5 +112,5 @@ Las implementaciones básicas legibles ya proporcionan cobertura que cumple los 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1079_dp_optimized.go](1079_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 1224 KB | 11304026 |
-| [1079_number_theory.java](1079_number_theory.java) | Java 1.8 | number_theory | O(log N) per query; O(log Nmax) precomputation | AC | 0.093 s | 408 KB | 11327743 |
-| [1079_number_theory.py](1079_number_theory.py) | Python 3.12 x64 | number_theory | O(log n) per query; O(log max n) algorithm state | AC | 0.062 s | 456 KB | 11326678 |
+| [1079_number_theory_optimized.java](1079_number_theory_optimized.java) | Java 1.8 | number_theory | O(log N) per query; O(log Nmax) precomputation | AC | 0.093 s | 408 KB | 11327743 |
+| [1079_number_theory_optimized.py](1079_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(log n) per query; O(log max n) algorithm state | AC | 0.062 s | 456 KB | 11326678 |

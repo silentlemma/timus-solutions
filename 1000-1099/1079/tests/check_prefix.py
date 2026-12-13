@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def main():
-    source = Path(__file__).resolve().parents[1] / "1079_number_theory.py"
+    source = Path(__file__).resolve().parents[1] / "1079_number_theory_optimized.py"
     spec = importlib.util.spec_from_file_location("stern_candidate", source)
     candidate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(candidate)
