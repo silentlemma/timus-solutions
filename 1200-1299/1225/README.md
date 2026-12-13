@@ -53,7 +53,7 @@ red with the colours swapped. By symmetry half of the rows of each length
 end in red, so `f(n) = f(n − 1) + f(n − 2)` with `f(1) = f(2) = 2`:
 twice the Fibonacci numbers. `O(N)`.
 
-The recurrence implementations retain two integer accumulators, `O(1)` arithmetic entries. Under N≤45 the largest answer 2269806340 fits their 64-bit types (Python integers are also bounded here). They do O(N) additions, plus reader/library buffers and output formatting. Rust reads one input line; Python and optimized Go retain their input bytes, so add O(I) input space for I bytes rather than calling every reader constant-space. The generating-function Python source instead allocates O(N) bits for its numerator/division workspace and result, with at most 2945 numerator bits here; its one division is not constant work for unbounded N.
+The recurrence implementations retain two integer accumulators, `O(1)` arithmetic entries. Under N≤45 the largest answer 2269806340 fits their 64-bit types (Python integers are also bounded here). They do O(N) additions, plus reader/library buffers and output formatting. Rust reads one input line; Python temporarily allocates input text or bytes during integer conversion, while optimized Go retains its explicit input buffer, so add O(I) input space for I bytes rather than calling every reader constant-space. The generating-function Python source instead allocates O(N) bits for its numerator/division workspace and result, with at most 2945 numerator bits here; its one division is not constant work for unbounded N.
 
 Pitfalls:
 
@@ -72,7 +72,7 @@ The optimized Java solution parses the number byte by byte from `System.in` inst
 
 Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule.
 
-**Go.** Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
+**Go.** Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a preallocated slice with capacity 24 bytes, holding one decimal answer and its newline for a single write. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
 Recorded comparisons: Java: lower time and memory; Python: lower time at the cost of more memory; Go: lower time and memory. These are paired judge observations, not a portable speed guarantee.
 

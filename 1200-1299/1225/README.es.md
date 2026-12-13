@@ -54,7 +54,7 @@ cambiados. Por simetría, la mitad de las filas de cada longitud acaba en
 rojo, así que `f(n) = f(n − 1) + f(n − 2)` con `f(1) = f(2) = 2`: el
 doble de los números de Fibonacci. `O(N)`.
 
-Las recurrencias retienen dos acumuladores enteros, `O(1)` entradas aritméticas. Para N≤45 el máximo 2269806340 cabe en tipos de 64 bits y los enteros Python también están acotados. Hacen O(N) sumas más lectura/búferes y formato. Rust conserva una línea; Python y Go optimizado retienen bytes de entrada: añadir O(I) espacio para I bytes, sin llamar constante a todo lector. El Python de función generadora usa O(N) bits de numerador/división/resultado, hasta 2945 bits de numerador aquí; una división no es trabajo constante para N arbitrario.
+Las recurrencias retienen dos acumuladores enteros, `O(1)` entradas aritméticas. Para N≤45 el máximo 2269806340 cabe en tipos de 64 bits y los enteros Python también están acotados. Hacen O(N) sumas más lectura/búferes y formato. Rust conserva una línea; Python asigna temporalmente texto o bytes al convertir el entero, mientras Go optimizado conserva su búfer explícito de entrada: añadir O(I) espacio para I bytes, sin llamar constante a todo lector. El Python de función generadora usa O(N) bits de numerador/división/resultado, hasta 2945 bits de numerador aquí; una división no es trabajo constante para N arbitrario.
 
 Detalles a tener en cuenta:
 
@@ -73,7 +73,7 @@ escrita aparte.
 
 La solución optimizada en Java analiza el número byte a byte desde `System.in` en lugar de usar `Scanner`.
 
-**Go.** Se conservan el algoritmo y sus casos límite. Se sustituye fmt por lectura decimal del único entero de entrada y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
+**Go.** Se conservan el algoritmo y sus casos límite. Se sustituye fmt por lectura decimal del único entero de entrada y un segmento preasignado con capacidad de 24 bytes para una respuesta decimal y su salto de línea, escrito en una sola operación. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
 Comparaciones registradas: Java: menos tiempo y memoria; Python: menos tiempo a costa de más memoria; Go: menos tiempo y memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.
 
