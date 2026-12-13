@@ -98,9 +98,9 @@ Trampas:
 - se acepta cualquier respuesta válida, así que las pruebas usan un
   comprobador.
 
-L≤20 es longitud máxima y B tamaño físico de entrada. Tres candidatos dan cantidad constante de comparaciones por grupo, pero cada comparación puede leer L caracteres. Trabajo didáctico O(nL) más E/S; O(n) de tablas considera L acotado. Todas las bases almacenan tres nombres por elemento y hasta n elecciones/referencias: espacio auxiliar O(nL), no O(1). C++ posee cadenas y copias elegidas; Go cadenas y cabeceras elegidas. Java además retiene entrada completa StringBuilder/tokenizador y salida StringBuilder. Python retiene tokens, ternas ordenadas, n enteros de orden y referencias antes de join. Rust presta nombres desde el String de entrada retenido y une salida. Java/Python/Rust de lectura completa usan O(B+nL) tiempo/espacio; C++/Go con búfer no retienen entrada física completa. Respuesta máxima n(L+1)≤336 bytes.
+L≤20 es longitud máxima y B tamaño físico de entrada. Tres candidatos dan cantidad constante de comparaciones por grupo, pero cada comparación puede leer L caracteres. Trabajo didáctico O(nL) más E/S; O(n) de tablas considera L acotado. Todas las bases almacenan tres nombres por elemento y hasta n elecciones/referencias: espacio auxiliar O(nL), no O(1). C++ posee cadenas y copias elegidas; Go cadenas y cabeceras elegidas. Java además retiene entrada completa StringBuilder/tokenizador y salida StringBuilder. Python retiene tokens, ternas ordenadas, n enteros de orden y referencias antes de join. Rust presta nombres desde el String de entrada retenido y une salida. Java/Python/Rust de lectura completa usan O(B+nL) tiempo/espacio; C++/Go con búfer no retienen entrada física completa. Una cadena válida ocupa como máximo n(L+1) bytes; IMPOSSIBLE con LF ocupa 11, por lo que ambos casos caben en max(11,n(L+1))≤336 bytes.
 
-Java rápida usa`3nL` bytes de nombres,`3n` longitudes y n(L+1) bytes de salida, sin ordenar ni copiar toda entrada. Python/Go rápidos retienen entrada: Python tokens de bytes y bytearray; Go fastInputData, cadenas propias y búfer reutilizado. Espacio O(B+nL). C++ rápido fija 1008 bytes de nombres,16 enteros y 16 punteros elegidos. Rust rápido almacena 48 cargas de 20 bytes y 16 nombres elegidos más longitudes/alineación, búfer 4096 bytes y salida 336 bytes; sin heap para entrada/nombres/salida. Capacidades máximas constantes bajo n≤16, almacenamiento generalizado O(nL).
+Con ancho fijo de ranura W=20, Java rápida reserva 3nW bytes de nombres, 3n longitudes y n(W+1) bytes de salida, sin ordenar ni copiar toda entrada. Python/Go rápidos retienen entrada: Python tokens de bytes y bytearray; Go fastInputData, cadenas propias y búfer reutilizado. Espacio O(B+nL). C++ rápido fija 1008 bytes de nombres,16 enteros y 16 punteros elegidos. Rust rápido almacena 48 cargas de 20 bytes y 16 nombres elegidos más longitudes/alineación, búfer 4096 bytes y salida 336 bytes; sin heap para entrada/nombres/salida. Capacidades máximas constantes bajo n≤16, almacenamiento generalizado O(nL).
 
 ## Soluciones optimizadas
 
@@ -110,7 +110,7 @@ versión optimizada en Java. Se conserva la regla voraz de elegir el menor nombr
 
 Frente a versión básica en Java: tiempo 0.140 s → 0.093 s; memoria 516 KB → 340 KB.
 
-versión optimizada en Python. Mantiene elegir el menor de tres nombres estrictamente mayor que el anterior. Recorre tres bytes sin ordenar ni filtrar listas; consume orden sin otro arreglo de enteros. Acumula un bytearray y lo sustituye por IMPOSSIBLE si falla después, sin salida parcial. Nombres ASCII minúsculos,L<=20: orden de bytes es lexicográfico. B bytes dan O(B+nL) tiempo/espacio, no espacio constante. Vacía antes de os._exit(0). Tiempo0.093=>0.062s, memoria492=>776KB: admisión por tiempo, sin ahorro de memoria.
+versión optimizada en Python. Mantiene elegir el menor de tres nombres estrictamente mayor que el anterior. Recorre tres cadenas de bytes sin ordenar ni filtrar listas; consume orden sin otro arreglo de enteros. Acumula un bytearray y lo sustituye por IMPOSSIBLE si falla después, sin salida parcial. Nombres ASCII minúsculos,L<=20: orden de bytes es lexicográfico. B bytes dan O(B+nL) tiempo/espacio, no espacio constante. Vacía antes de os._exit(0). Tiempo0.093=>0.062s, memoria492=>776KB: admisión por tiempo, sin ahorro de memoria.
 
 Frente a versión básica en Python: tiempo 0.093 s → 0.062 s; memoria 492 KB → 776 KB.
 
@@ -120,11 +120,11 @@ más el cero final, en lugar de un vector de vectores de `std::string`
 leídos con `iostream`. En lugar de ordenar los tres nombres de cada
 problema, los recorre con `strcmp` buscando el menor que va después de
 la elección anterior, guarda solo punteros a los nombres elegidos y los
-imprime con `puts`: {versión optimizada en C++}.
+imprime con `puts`.
 
 ### Mejora medida
 
-Se conservan bases y versiones rápidas distintas según [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Reducciones históricas emparejadas son mediciones, no condición universal del 30%; fluctuaciones del juez no prueban por sí solas mejora algorítmica.
+Se conservan bases y versiones rápidas distintas según [RATING_CRITERIA.md](../../RATING_CRITERIA.md).
 
 - versión optimizada en C++: reducción de tiempo +51.61%; reducción de
   memoria +74.75%; base: versión básica en C++.
@@ -133,16 +133,15 @@ Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Acc
 
 versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
-
 versión optimizada en Rust. Se usa almacenamiento fijo en pila para 16 registros de tres nombres de hasta 20 bytes. Se leen tokens acotados, se conserva la selección lexicográfica exacta y se escribe la respuesta una vez, sin asignaciones de entrada, nombres ni salida en el montón.
 
-Sigue fuente Rust histórica y su par medido. Archivo actual ligado a  (0.015 s / 56 KB) en tabla; no trasladar memoria antigua.
+El Rust optimizado actual tiene su propio Accepted ligado al fuente; las mediciones emparejadas están en la tabla.
 
 ## Notas por lenguaje
 
-Política única para cinco familias: top 10 o top 15% en métricas necesarias; con 1–10 rivales de versión exacta sustituye puestos por referencia. Se excluyen rivales bajo 0.015 s; nuestro tiempo tiene ese mínimo. Memoria bajo 1024 KB implica solo tiempo. Sin requisito adicional de primer puesto ni 30% de mejora.
+Política única para cinco familias: top 10 o top 15% en métricas necesarias; con 1–10 rivales de versión exacta sustituye puestos por referencia. Se excluyen rivales bajo 0.015 s; nuestro tiempo tiene ese mínimo. Memoria bajo 1024 KB implica solo tiempo.
 
-C++ rápido 100 KB pasa tiempo 1/88; base 71/88 se conserva. Java rápida 340 KB pasa tiempo 5/71; base 50/71 no necesita velocidad. Go un rival exacto  (0.031 s / 1056 KB), límite 0.046 s: rápido 0.031 s / 976 KB pasa solo tiempo; base 0.062 s / 1148 KB falla tiempo aunque cumple 1214.40 KB. CPython 9 rivales exactos: tercero  (0.078 s / 516 KB), límite 0.093 s. Ambos Python bajo 1024 KB pasan 0.093/0.062 s, ignorando puesto de memoria 20/21 del rápido. Rust un rival exacto  (0.015 s / 228 KB), límite 0.031 s: rápido actual  (0.015 s / 56 KB) cumple; base 0.046 s queda didáctica. Cohorte pequeña reemplaza puestos, sin alternativa. Una base apta no requiere copia.
+C++ rápido 100 KB pasa tiempo 1/88; base 71/88 se conserva. Java rápida 340 KB pasa tiempo 5/71; base 50/71 no necesita velocidad. Go un rival exacto  (0.031 s / 1056 KB), límite 0.046 s: rápido 0.031 s / 976 KB pasa solo tiempo; base 0.062 s / 1148 KB falla tiempo aunque cumple 1214.40 KB. CPython 9 rivales exactos: tercero  (0.078 s / 516 KB), límite 0.093 s. Ambos Python bajo 1024 KB pasan 0.093/0.062 s, ignorando puesto de memoria 20/21 del rápido. Rust un rival exacto  (0.015 s / 228 KB), límite 0.031 s: rápido actual  (0.015 s / 64 KB) cumple; base 0.046 s queda didáctica. Cohorte pequeña reemplaza puestos, sin alternativa. Una base apta no requiere copia.
 
 ## Soluciones
 
@@ -164,4 +163,4 @@ C++ rápido 100 KB pasa tiempo 1/88; base 71/88 se conserva. Java rápida 340 KB
 | [1711_greedy_optimized.py](1711_greedy_optimized.py) | Python 3.12 x64 | greedy | O(B+nL) | AC | 0.062 s | 776 KB | 11325459 |
 | [1711_greedy_optimized.java](1711_greedy_optimized.java) | Java 1.8 | greedy | O(B+nL) | AC | 0.093 s | 340 KB | 11325999 |
 | [1711_greedy_optimized.go](1711_greedy_optimized.go) | Go 1.14 x64 | greedy | O(n) | AC | 0.031 s | 976 KB | 11328588 |
-| [1711_greedy_parsing_optimized.rs](1711_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) | AC | 0.015 s | 56 KB | 11330236 |
+| [1711_greedy_parsing_optimized.rs](1711_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) | AC | 0.015 s | 64 KB | 11340292 |

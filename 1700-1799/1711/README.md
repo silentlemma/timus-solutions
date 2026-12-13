@@ -97,9 +97,9 @@ Pitfalls:
   the place of each problem;
 - any valid answer is accepted, so the tests use a checker.
 
-Let L≤20 be the longest name and B the physical input size. Three choices per item make sorting or scanning a triple constant in count, but each comparison can inspect L characters. The teaching algorithm uses O(nL) character work plus input/output; O(n) in the tables treats L as bounded. All teaching versions store three names per item and up to n selected names/references, so auxiliary storage is O(nL), not O(1). C++ owns strings, including selected copies; Go stores strings with selected headers. Java also retains the whole input StringBuilder/tokenizer and an output StringBuilder. Python retains split tokens, sorted triples, n integer order entries and chosen references before joining the answer. Rust borrows name slices from its retained input String and joins selected slices for output. Whole-input Java/Python/Rust therefore use O(B+nL) total storage and O(B+nL) time; buffered C++/Go do not retain the physical input. The complete answer is at most n(L+1)≤336 bytes.
+Let L≤20 be the longest name and B the physical input size. Three choices per item make sorting or scanning a triple constant in count, but each comparison can inspect L characters. The teaching algorithm uses O(nL) character work plus input/output; O(n) in the tables treats L as bounded. All teaching versions store three names per item and up to n selected names/references, so auxiliary storage is O(nL), not O(1). C++ owns strings, including selected copies; Go stores strings with selected headers. Java also retains the whole input StringBuilder/tokenizer and an output StringBuilder. Python retains split tokens, sorted triples, n integer order entries and chosen references before joining the answer. Rust borrows name slices from its retained input String and joins selected slices for output. Whole-input Java/Python/Rust therefore use O(B+nL) total storage and O(B+nL) time; buffered C++/Go do not retain the physical input. A successful chain uses at most n(L+1) bytes; IMPOSSIBLE plus LF uses 11, so either outcome fits max(11,n(L+1))≤336 bytes.
 
-Optimized Java uses`3nL` name bytes,`3n` lengths and n(L+1) output bytes, scanning triples without sorting; no full input copy is needed. Optimized Python and Go still retain the full input: Python keeps split byte tokens and a bytearray answer; Go keeps fastInputData plus owned name strings and writes through a reusable buffer. Their storage is O(B+nL), not just the parser cursor. Optimized C++ has fixed 1008 name bytes plus 16 integers and 16 chosen pointers. Optimized Rust stores 48 fixed 20-byte name payloads and 16 selected names with length/padding fields, a 4096-byte refill buffer and a 336-byte output array; no heap input/name/output allocation is needed. These fixed-capacity arrays have constant maximum size under n≤16, while the generalized name storage is O(nL).
+With fixed slot width W=20, optimized Java reserves 3nW name bytes, 3n lengths and n(W+1) output bytes, scanning triples without sorting; no full input copy is needed. Optimized Python and Go still retain the full input: Python keeps split byte tokens and a bytearray answer; Go keeps fastInputData plus owned name strings and writes through a reusable buffer. Their storage is O(B+nL), not just the parser cursor. Optimized C++ has fixed 1008 name bytes plus 16 integers and 16 chosen pointers. Optimized Rust stores 48 fixed 20-byte name payloads and 16 selected names with length/padding fields, a 4096-byte refill buffer and a 336-byte output array; no heap input/name/output allocation is needed. These fixed-capacity arrays have constant maximum size under n≤16, while the generalized name storage is O(nL).
 
 ## Optimized solutions
 
@@ -119,11 +119,11 @@ terminating zero, instead of a vector of vectors of `std::string` read
 through `iostream`. Instead of sorting the three names of a problem, it
 scans them with `strcmp` for the least one after the previous choice,
 remembers only pointers to the chosen names, and prints them with
-`puts`: {optimized C++ implementation}.
+`puts`.
 
 ### Measured gains
 
-Retain the meaningful teaching sources and distinct optimized implementations under [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Paired historical reductions below are measurements, not a universal 30% condition; repeated judge timings alone do not prove an algorithmic speedup.
+Retain the meaningful teaching sources and distinct optimized implementations under [RATING_CRITERIA.md](../../RATING_CRITERIA.md).
 
 - optimized C++ implementation: time reduction +51.61%; memory reduction
   +74.75%; base: basic C++ implementation.
@@ -132,16 +132,15 @@ The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and
 
 optimized Go implementation. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
-
 optimized Rust implementation. Use fixed stack storage for the allowed 16 records, three names per record and at most 20 bytes per name. Read names as bounded byte tokens, keep exact lexicographic min-above-previous selection and write the bounded answer once. No input, name or answer heap allocation is required.
 
-Historical Rust source snapshot and paired result follow. The current file is bound to  (0.015 s / 56 KB) in the table; do not transfer the older memory measurement to it.
+The current optimized Rust source has its own source-matched Accepted and paired measurements in the table.
 
 ## Language notes
 
-One shared policy applies to all five families: top 10 or top 15% for required metrics, replaced by the reference comparison when 1–10 exact-version rivals exist. Rival times below 0.015 s are excluded; our time is floored there. Memory below 1024 KB means time only. There is no separate first-place or 30% improvement requirement.
+One shared policy applies to all five families: top 10 or top 15% for required metrics, replaced by the reference comparison when 1–10 exact-version rivals exist. Rival times below 0.015 s are excluded; our time is floored there. Memory below 1024 KB means time only.
 
-Optimized C++100 KB passes time rank 1/88; teaching C++ rank 71/88 remains for clarity. Optimized Java 340 KB passes time 5/71, while teaching Java 50/71 does not need a speed pass. Go has one exact rival  (0.031 s / 1056 KB), time limit 0.046 s: optimized 0.031 s / 976 KB passes time only; teaching 0.062 s / 1148 KB misses time despite fitting its 1214.40 KB memory limit. CPython has 9 exact rivals; third  (0.078 s / 516 KB) gives time limit 0.093 s. Both Python sources below 1024 KB pass (0.093 and 0.062 s), regardless of the optimized source’s memory rank 20/21. Rust has one exact rival  (0.015 s / 228 KB), time limit 0.031 s: current optimized  (0.015 s / 56 KB) passes; teaching 0.046 s remains a simple version. Small-cohort limits replace ordinary ranks, not supplement them. No extra copy is needed where the base already qualifies.
+Optimized C++100 KB passes time rank 1/88; teaching C++ rank 71/88 remains for clarity. Optimized Java 340 KB passes time 5/71, while teaching Java 50/71 does not need a speed pass. Go has one exact rival  (0.031 s / 1056 KB), time limit 0.046 s: optimized 0.031 s / 976 KB passes time only; teaching 0.062 s / 1148 KB misses time despite fitting its 1214.40 KB memory limit. CPython has 9 exact rivals; third  (0.078 s / 516 KB) gives time limit 0.093 s. Both Python sources below 1024 KB pass (0.093 and 0.062 s), regardless of the optimized source’s memory rank 20/21. Rust has one exact rival  (0.015 s / 228 KB), time limit 0.031 s: current optimized  (0.015 s / 64 KB) passes; teaching 0.046 s remains a simple version. Small-cohort limits replace ordinary ranks, not supplement them. No extra copy is needed where the base already qualifies.
 
 ## Solutions
 
@@ -163,4 +162,4 @@ Optimized C++100 KB passes time rank 1/88; teaching C++ rank 71/88 remains for c
 | [1711_greedy_optimized.py](1711_greedy_optimized.py) | Python 3.12 x64 | greedy | O(B+nL) | AC | 0.062 s | 776 KB | 11325459 |
 | [1711_greedy_optimized.java](1711_greedy_optimized.java) | Java 1.8 | greedy | O(B+nL) | AC | 0.093 s | 340 KB | 11325999 |
 | [1711_greedy_optimized.go](1711_greedy_optimized.go) | Go 1.14 x64 | greedy | O(n) | AC | 0.031 s | 976 KB | 11328588 |
-| [1711_greedy_parsing_optimized.rs](1711_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) | AC | 0.015 s | 56 KB | 11330236 |
+| [1711_greedy_parsing_optimized.rs](1711_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) | AC | 0.015 s | 64 KB | 11340292 |

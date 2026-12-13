@@ -81,8 +81,8 @@ fn solve_entry() {
     native_write_all(&output[..size]);
 }
 
-// Input bounds guarantee that each decimal token fits its destination integer.
-// Accumulate negative values directly so the minimum signed integer also fits.
+// The native entry initializes I/O and delegates to the shared solver.
+// Integer conversion is implemented by NativeNumbers::next below.
 
 // Return after all native output writes have completed.
 #[no_mangle]
