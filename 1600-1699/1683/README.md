@@ -21,7 +21,7 @@ n (1 ≤ n ≤ 10⁹).
 
 ## Output
 
-The number of folds, then the measured lengths in order. Any shortest
+The first line contains the minimum number of folds. The second line contains the measured lengths in order, separated by spaces. Any shortest
 sequence is accepted.
 
 ## Checking
@@ -68,11 +68,11 @@ greedy one.
 
 ## Optimized solutions
 
-optimized Java implementation. Keep optimal repeated half-folds. For 1≤N≤10^9, ceil(log₂ N) is 32−numberOfLeadingZeros(N−1); N=1 gives zero folds. All fold lengths fit int, and at most thirty values fit a 384-byte complete answer buffer. Encode digits in place, write once and flush before System.exit(0), instead of building strings or using a generic long-output buffer. O(log N) folds and bounded auxiliary storage. The current 0.078 s / 452 KB receipt is separate from the old 0.093 s / 452 KB receipt; one timer tick alone is not a 30% gain. Teaching sources and Python runtime-selection evidence remain unchanged.
+optimized Java implementation. Keep optimal repeated half-folds. For 1≤N≤10^9, ceil(log₂ N) is 32−numberOfLeadingZeros(N−1); N=1 gives zero folds. All fold lengths fit int, and at most thirty values fit a 384-byte complete answer buffer. Encode digits in place, write once and flush before System.exit(0), instead of building strings or using a generic long-output buffer. O(log N) folds and bounded auxiliary storage. The current Java source has its own Accepted row in the table; earlier paired measurements describe previous receipts. One timer tick alone does not establish a stable speedup. Teaching sources and Python runtime-selection evidence remain unchanged.
 
-Exact-source Java 1.8 Accepted : 0.078 s / 452 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/62, memory 5/62. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. No separate language target applies; this qualifying Java row needs no asterisk. The previously documented optimized run  was 0.093 s / 452 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+The current optimized Java source has its own Accepted pair in the solution table. Its memory is below 1024 KB, so numerical admission compares only time. The saved Java cohort supplies the comparison; earlier receipt pairs are historical. The teaching Java source is preserved.
 
-- optimized Java implementation: 0.078 s / 452 KB; retained teaching base basic Java implementation: 0.125 s / 1664 KB.
+- The current Java pair records lower time and lower memory for the optimized source; its exact measurements are in the tables.
 
 optimized Python implementation is reused byte for byte, without another source file or a new algorithm. Its exact-source CPython 3.12 Accepted  measures 0.062 s / 620 KB. The saved 2026-11-20 current Python-family compiler cohort gives time rank 1/21, memory rank 21/21. Because this run uses less than 1024 KB, only time is required. Its current admission uses nine exact-CPython rivals and the third reference, not an ordinary top-ten/top-15% alternative; the displayed family ranks are descriptive historical figures. There is no separate language target or asterisk for this qualifying row. The same unchanged file also has its earlier PyPy 3.10 Accepted , 0.125 s / 208 KB. These are paired measurements from different runs: CPython supplies the selected time/rank result, while PyPy uses less memory. Earlier memory-saving observations in this section refer to that PyPy measurement, not to the CPython row. All teaching sources remain unchanged.
 
@@ -84,10 +84,7 @@ The C++ alternative keeps the folds in a fixed stack array of 30 long long value
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+Every retained implementation has its own Accepted receipt; optimized table roles follow the shared implementation policy. The base sources are retained. Negative reduction means increased cost. The asterisk concerns the rating target only.
 
 - optimized C++ implementation: time reduction +0.00%; memory reduction
   +47.92%; base: basic C++ implementation.
@@ -98,7 +95,7 @@ optimized Go implementation. Specialize token conversion and numeric output to t
 
 ## Language notes
 
-Go has two exact-version rivals; second  at 0.015 s / 952 KB gives limits 0.031 s / 1094.80 KB. The teaching 0.031 s / 1096 KB meets time but exceeds memory by 1.20 KB, while parsing  at 0.015 s / 916 KB compares time only and passes. Java  at 0.078 s / 452 KB is time 1/62 and passes without a star; teaching Java misses the ordinary time/memory ranks. CPython has NINE exact-version rivals: third  at 0.078 s / 412 KB sets time limit 0.093 s. Optimized  at 0.062 s / 620 KB passes that sparse-reference rule; teaching 0.125 s / 372 KB misses it. The historical family rank 1/21 does not provide a separate ordinary-rank alternative.
+Go has two exact-version rivals; second  at 0.015 s / 952 KB gives limits 0.031 s / 1094.80 KB. The teaching 0.031 s / 1096 KB meets time but exceeds memory by 1.20 KB, while parsing  at 0.015 s / 916 KB compares time only and passes. Java  at 0.078 s / 448 KB is time 1/62 and passes without a star; teaching Java misses the ordinary time/memory ranks. CPython has NINE exact-version rivals: third  at 0.078 s / 412 KB sets time limit 0.093 s. Optimized  at 0.062 s / 620 KB passes that sparse-reference rule; teaching 0.125 s / 372 KB misses it. The historical family rank 1/21 does not provide a separate ordinary-rank alternative.
 
 ### Historical PyPy snapshot: 18 November 2026
 
@@ -125,6 +122,6 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1683_greedy_optimized.cpp](1683_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(log n) | AC | 0.015 s | 100 KB | 11304447 |
-| [1683_greedy_optimized.java](1683_greedy_optimized.java) | Java 1.8 | greedy | O(log N) time; bounded 384-byte answer | AC | 0.078 s | 452 KB | 11327867 |
+| [1683_greedy_optimized.java](1683_greedy_optimized.java) | Java 1.8 | greedy | O(log N) time; bounded 384-byte answer | AC | 0.078 s | 448 KB | 11340282 |
 | [1683_greedy_optimized.py](1683_greedy_optimized.py) | Python 3.12 x64 | greedy | O(log n) | AC | 0.062 s | 620 KB | 11327033 |
 | [1683_greedy_parsing_optimized.go](1683_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(log n) | AC | 0.015 s | 916 KB | 11328881 |

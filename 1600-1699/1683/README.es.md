@@ -22,7 +22,7 @@ n (1 ≤ n ≤ 10⁹).
 
 ## Salida
 
-El número de dobleces y luego las longitudes medidas en orden. Se
+La primera línea contiene el mínimo número de dobleces. La segunda contiene las longitudes medidas en orden, separadas por espacios. Se
 acepta cualquier secuencia más corta.
 
 ## Evaluación
@@ -70,11 +70,11 @@ voraz.
 
 ## Soluciones optimizadas
 
-versión optimizada en Java. Conserva medias plegadas óptimas. Para 1≤N≤10^9, ceil(log₂ N)=32−numberOfLeadingZeros(N−1); N=1 da cero. Longitudes int y hasta treinta valores caben en respuesta completa de 384 bytes. Codifica cifras in situ, escribe una vez y vacía antes de System.exit(0), sin construir strings ni salida long general. O(log N) plegados, espacio auxiliar acotado. Par actual 0.078 s / 452 KB separado del viejo 0.093 s / 452 KB; un tick no prueba mejora del 30%. Bases y evidencia de runtime Python intactas.
+versión optimizada en Java. Conserva medias plegadas óptimas. Para 1≤N≤10^9, ceil(log₂ N)=32−numberOfLeadingZeros(N−1); N=1 da cero. Longitudes int y hasta treinta valores caben en respuesta completa de 384 bytes. Codifica cifras in situ, escribe una vez y vacía antes de System.exit(0), sin construir strings ni salida long general. O(log N) plegados, espacio auxiliar acotado. La fuente Java actual tiene su propia fila Accepted en la tabla; las mediciones anteriores corresponden a registros previos. Un tick no demuestra una aceleración estable. Bases y evidencia de runtime Python intactas.
 
-Accepted exacto Java 1.8 : 0.078 s / 452 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/62, memoria 5/62. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. No hay meta aparte: esta fila Java que cumple no necesita asterisco. El registro optimizado documentado antes  era 0.093 s / 452 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+La fuente Java optimizada actual tiene su propio par Accepted en la tabla. Su memoria queda bajo 1024 KB, por lo que la admisión numérica compara solo tiempo. La cohorte Java guardada aporta la comparación; los pares anteriores son históricos. Se conserva Java didáctico.
 
-- versión optimizada en Java: 0.078 s / 452 KB; base didáctica conservada versión básica en Java: 0.125 s / 1664 KB.
+- La pareja Java actual registra menor tiempo y menor memoria en el fuente optimizado; las mediciones exactas están en las tablas.
 
 versión optimizada en Python se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12  mide 0.062 s / 620 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 1/21, memoria 21/21. Bajo 1024 KB solo necesita tiempo. La admisión actual usa nueve rivales exactos CPython y tercera referencia, no alternativa diez primeros/15%; puestos familiares son históricos descriptivos. Sin objetivo aparte ni asterisco para esta fila válida. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 , 0.125 s / 208 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
 
@@ -86,10 +86,7 @@ La alternativa C++ guarda longitudes en array fijo de pila de30 long long (240 b
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Cada implementación conservada tiene su propio Accepted; los roles optimizados siguen la política compartida de implementaciones. Se conservan los fuentes básicos. Una reducción negativa indica mayor coste. El asterisco solo se refiere al objetivo de clasificación.
 
 - versión optimizada en C++: reducción de tiempo +0.00%; reducción de
   memoria +47.92%; base: versión básica en C++.
@@ -100,7 +97,7 @@ versión optimizada en Go. Se especializan la conversión de tokens y la salida 
 
 ## Notas por lenguaje
 
-Go tiene dos rivales exactos: segundo  a 0,015 s / 952 KB da límites 0,031 s / 1094,80 KB. Base 0,031 s / 1096 KB pasa tiempo pero excede memoria 1,20 KB; parser  a 0,015 s / 916 KB solo compara tiempo y pasa. Java  a 0,078 s / 452 KB tiene tiempo 1/62 y pasa sin asterisco; base Java falla rangos ordinarios. CPython tiene NUEVE rivales exactos: tercero  a 0,078 s / 412 KB fija 0,093 s. Optimizado  a 0,062 s / 620 KB pasa esa referencia; base 0,125 s / 372 KB no. Puesto histórico familiar 1/21 no crea alternativa de ranking ordinario.
+Go tiene dos rivales exactos: segundo  a 0,015 s / 952 KB da límites 0,031 s / 1094,80 KB. Base 0,031 s / 1096 KB pasa tiempo pero excede memoria 1,20 KB; parser  a 0,015 s / 916 KB solo compara tiempo y pasa. Java  a 0,078 s / 448 KB tiene tiempo 1/62 y pasa sin asterisco; base Java falla rangos ordinarios. CPython tiene NUEVE rivales exactos: tercero  a 0,078 s / 412 KB fija 0,093 s. Optimizado  a 0,062 s / 620 KB pasa esa referencia; base 0,125 s / 372 KB no. Puesto histórico familiar 1/21 no crea alternativa de ranking ordinario.
 
 ### Muestra histórica PyPy: 18 de noviembre de 2026
 
@@ -127,6 +124,6 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1683_greedy_optimized.cpp](1683_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(log n) | AC | 0.015 s | 100 KB | 11304447 |
-| [1683_greedy_optimized.java](1683_greedy_optimized.java) | Java 1.8 | greedy | O(log N) time; bounded 384-byte answer | AC | 0.078 s | 452 KB | 11327867 |
+| [1683_greedy_optimized.java](1683_greedy_optimized.java) | Java 1.8 | greedy | O(log N) time; bounded 384-byte answer | AC | 0.078 s | 448 KB | 11340282 |
 | [1683_greedy_optimized.py](1683_greedy_optimized.py) | Python 3.12 x64 | greedy | O(log n) | AC | 0.062 s | 620 KB | 11327033 |
 | [1683_greedy_parsing_optimized.go](1683_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(log n) | AC | 0.015 s | 916 KB | 11328881 |

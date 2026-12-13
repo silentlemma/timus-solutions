@@ -27,6 +27,7 @@ public class Main {
         }
         return negative ? -value : value;
     }
+    // At most 30 nine-digit lengths, separators and the count use at most 303 bytes.
     static final int OUTPUT_CAPACITY = 384;
     static int put(byte[] out, int at, int value) {
         int first = at;
@@ -42,6 +43,7 @@ public class Main {
         return at;
     }
     public static void main(String[] args) throws Exception {
+        // bit_length(n - 1) = ceil(log2(n)); n = 1 needs no folds.
         int n = nextInt(), count = Integer.SIZE - Integer.numberOfLeadingZeros(n - 1);
         byte[] out = new byte[OUTPUT_CAPACITY];
         int at = put(out, 0, count);

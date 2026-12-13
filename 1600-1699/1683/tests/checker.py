@@ -2,11 +2,21 @@
 each measuring between 1 cm and half of the current strip, ending with a
 strip of 1 cm."""
 
+import re
 import sys
 
 
 class Bad(Exception):
     pass
+
+
+def integer(word):
+    if re.fullmatch(r"[+-]?[0-9]+", word) is None:
+        raise Bad("non-integer token")
+    try:
+        return int(word)
+    except ValueError:
+        raise Bad("non-integer token") from None
 
 
 def check(source, expected, output):
@@ -15,14 +25,14 @@ def check(source, expected, output):
     words = open(output).read().split()
     if not words:
         raise Bad("empty output")
-    count = int(words[0])
+    count = integer(words[0])
     if count != want:
         raise Bad("%d folds instead of %d" % (count, want))
     if len(words) != count + 1:
         raise Bad("%d fold lengths for %d folds" % (len(words) - 1, count))
     length = n
     for word in words[1:]:
-        x = int(word)
+        x = integer(word)
         if not 1 <= x <= length - x:
             raise Bad("cannot fold %d cm of a strip of %d cm" % (x, length))
         length -= x
