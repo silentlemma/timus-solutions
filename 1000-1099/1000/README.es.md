@@ -89,6 +89,10 @@ La variante adicional de Python lee bytes sin decodificar toda la entrada, vací
 
 Rust analiza e imprime enteros con signo mediante el entorno C, evitando cadenas de E/S y formato genérico de Rust. Todas suman los mismos dos enteros; el almacenamiento de entrada se cuenta aparte del estado aritmético constante. Los cambios de entorno y finalización no garantizan una aceleración portable.
 
+En la pareja de Python de las tablas, la entrega optimizada registra menos tiempo, pero más memoria que la básica. Son observaciones de dos ejecuciones reales: no demuestran que los cambios de entrada/salida o terminación causaran esas diferencias ni garantizan una aceleración reproducible.
+
+Las dos implementaciones de Rust tienen el mismo tiempo de comparación tras aplicar el mínimo compartido de 0,015 segundos. La ventaja registrada de la optimizada es la menor memoria; los valores mostrados inferiores a un tic no demuestran por sí solos una aceleración.
+
 ## Notas por lenguaje
 
 - **C++**: `long long` y `scanf("%lld %lld")`.

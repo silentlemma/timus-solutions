@@ -87,6 +87,10 @@ The additional Python version reads raw bytes without decoding the whole input, 
 
 Rust parses and prints signed integers through the C runtime, avoiding Rust input/output strings and generic formatting. All versions still add the same two integers; differences in input storage are accounted for separately from constant-size arithmetic. Runtime and shutdown changes do not guarantee a portable speedup.
 
+For the Python pair in the tables, the optimized submission has lower recorded time but higher recorded memory than the basic one. These are observations from two actual runs; they do not establish that the I/O or exit changes caused either difference or guarantee a repeatable speedup.
+
+The two Rust entries have equal comparison time after applying the shared 0.015-second floor. The optimized entry's recorded advantage is lower memory; displayed sub-tick values alone do not demonstrate a speedup.
+
 ## Language notes
 
 - **C++**: `long long` and `scanf("%lld %lld")`.
