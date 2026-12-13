@@ -109,11 +109,11 @@ de 4 KB que rellena con `fread`, en lugar de `iostream`, y guarda los
 costes en una matriz fija de 100 × 100 `int` en lugar de un vector de
 filas de `long long`. Como `n≤100` y cada coste no pasa de `10⁵`, las
 claves y la respuesta, como mucho 9 900 000, también caben en `int`, y
-`10⁵ + 1` sirve de infinito: {versión optimizada en C++}.
+`10⁵ + 1` sirve de infinito.
 
 ### Mejora medida
 
-Las mediciones Accepted emparejadas siguientes describen compromisos de tiempo y memoria, no otra regla de admisión. Se conservan los códigos sencillos. Una reducción negativa indica mayor coste medido. La admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md); reducir un 30% no sustituye dichos criterios.
+Las mediciones Accepted emparejadas siguientes describen compromisos de tiempo y memoria, no otra regla de admisión. Se conservan los códigos sencillos. Una reducción negativa indica mayor coste medido.
 
 - versión optimizada en C++: reducción de tiempo +0.00%; reducción de
   memoria +76.61%; base: versión básica en C++.

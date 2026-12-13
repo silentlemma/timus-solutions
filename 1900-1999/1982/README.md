@@ -110,11 +110,11 @@ that it refills with `fread`, instead of `iostream`, and keeps the costs
 in a fixed 100 × 100 matrix of `int` instead of a vector of `long long`
 rows. Since `n≤100` and every cost is at most `10⁵`, the keys and the
 answer, at most 9,900,000, fit in `int` too, and `10⁵ + 1` serves as
-infinity: {optimized C++ implementation}.
+infinity.
 
 ### Measured gains
 
-The following paired Accepted measurements describe time/memory tradeoffs, not a separate admission rule. Retained simple sources remain available. Negative reduction means an increased measured cost. Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md); a 30% reduction is not an alternative to those criteria.
+The following paired Accepted measurements describe time/memory tradeoffs, not a separate admission rule. Retained simple sources remain available. Negative reduction means an increased measured cost.
 
 - optimized C++ implementation: time reduction +0.00%; memory reduction
   +76.61%; base: basic C++ implementation.
