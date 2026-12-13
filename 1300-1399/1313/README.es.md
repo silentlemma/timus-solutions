@@ -87,6 +87,10 @@ Python rápido empaqueta valores numéricos en bytearray y libera tokens antes d
 
 - Todas convierten N a entero. Solo los píxeles quedan como texto en Go, Java y Python sencillos, ambos Rust y Go rápido. C++ y Java/Python rápidos convierten también los píxeles a números.
 
+Los pares Rust registran un tic mostrado menos de tiempo y algo menos de memoria para la optimizada. Solo cambia la conversión de una dimensión acotada; las observaciones no aíslan su efecto ni demuestran una aceleración general reproducible.
+
+Comparaciones de pares con el mínimo de tiempo compartido: Java: igual tiempo de comparación y menor memoria registrada; Python: igual tiempo de comparación y menor memoria registrada; Go: menores tiempo y memoria registrados. Estas observaciones justifican los papeles conservados; el análisis y salida especializados añaden detalles de implementación, y ejecuciones aisladas no demuestran una aceleración causal reproducible.
+
 ## Soluciones
 
 ### Sencillas

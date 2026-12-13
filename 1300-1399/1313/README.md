@@ -89,6 +89,10 @@ Earlier performance discussions describe historical runs and snapshots, not a se
 
 - Every version parses N as an integer. Only pixel values stay as text in simple Go, Java, Python, both Rust files and optimized Go. C++ and optimized Java/Python parse the pixels numerically.
 
+The paired Rust receipts record one displayed tick less time and slightly lower memory for the optimized source. Since only the single bounded dimension conversion changes, the observations cannot isolate its effect or establish a repeatable general speedup.
+
+Paired table comparisons with the shared time floor: Java: equal comparison time and lower recorded memory; Python: equal comparison time and lower recorded memory; Go: lower recorded time and memory. These observations support the retained roles; specialized parsing/output adds implementation detail, and individual runs do not establish repeatable causal speedups.
+
 ## Solutions
 
 ### Simple
