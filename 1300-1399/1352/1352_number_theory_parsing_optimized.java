@@ -34,13 +34,15 @@ public class Main {
         int ch = readByte();
         while (ch >= 0 && ch <= ' ')
             ch = readByte();
+        if (ch < 0)
+            return -1;
         if (ch == '+')
             ch = readByte();
         int value = 0;
         while (ch > ' ') {
             if (ch < '0' || ch > '9')
                 throw new IOException("Invalid integer");
-            value = value * 10 + ch - '0';
+            value = value * 10 + (ch - '0');
             ch = readByte();
         }
         return value;
@@ -66,9 +68,12 @@ public class Main {
     }
 
     public static void main(String[] args) throws IOException {
-        int count = readInt();
-        for (int index = 0; index < count; index++)
-            writeNumber(EXPONENTS[readInt() - 1]);
+        // Consume the count line without numeric accumulation or narrowing.
+        int ch;
+        while ((ch = readByte()) >= 0 && ch != '\n') {
+        }
+        for (int n = readInt(); n >= 0; n = readInt())
+            writeNumber(EXPONENTS[n - 1]);
         flushOutput();
         // Preserve complete output before skipping standalone JVM teardown.
         System.out.flush();

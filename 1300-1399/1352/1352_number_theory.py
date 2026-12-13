@@ -9,9 +9,10 @@ EXPONENTS = (
 
 
 def main():
-    data = sys.stdin.read().split()
-    count = int(data[0])
-    print("\n".join(EXPONENTS[int(n) - 1] for n in data[1 : count + 1]))
+    # Each guaranteed query occupies one line; keep only the current record.
+    sys.stdin.readline()
+    for line in sys.stdin:
+        print(EXPONENTS[int(line) - 1])
 
 
 main()

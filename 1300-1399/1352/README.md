@@ -67,42 +67,25 @@ The retained table is the first 38 entries of the named scientific sequence [OEI
 
 ## Optimized solutions
 
-optimized Rust implementation. Keep the exact table of the first 38 Mersenne-prime exponents specified by the problem. Stream Q indices directly into that table and write each integer immediately through the C runtime, avoiding retained input/output Strings and per-answer to_string allocations. O(Q) time and O(1) auxiliary space under the fixed table; no new primality algorithm or additional answer table is introduced.
+The current table pairs show lower time and memory for optimized Go and Java than for their retained basic implementations. For Rust, the optimized historical sub-tick time and the current basic time are equal after applying the shared 0.015-second floor; its benefit is lower memory. These are observations from the listed paired runs, not proof of a stable hardware-independent speedup.
 
-Compared with basic Rust implementation: time 0.031 s → 0.001 s; memory 216 KB → 56 KB.
+The optimized Rust source uses the same fixed exponent table and direct C-runtime integer I/O. The readable Rust version uses standard buffered line iteration and formatted output. Both now stream the query batch; their source-specific paired measurements belong in the tables.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
 optimized Go implementation. Use direct typed conversion over a 256-byte refill buffer and compact output with complete writes. Signed integer conversion accumulates negative values directly, including the signed minimum; no reflection-based input or generic output dispatch is needed. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
 
+optimized Java implementation. Keep the same 38 Mersenne-prime exponents, with their OEIS citation. Parse queries and format answers through reusable 1 KiB byte buffers, avoiding StreamTokenizer, character decoding and temporary decimal strings. Write the final buffered bytes before Runtime.halt(0). The query count need not fit in either buffer: processing is streamed. The readable standard-library implementation is preserved.
 
-optimized Java implementation. Keep the same 38 Mersenne-prime exponents, with their OEIS citation. Parse queries and format answers through reusable 1 KiB byte buffers, avoiding StreamTokenizer, character decoding and temporary decimal strings. Write the final buffered bytes before Runtime.halt(0). The query count need not fit in either buffer: processing is streamed. The simple implementation remains unchanged.
-
-This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
+Each distinct optimized source must qualify using its own exact-source Accepted. Keep time and memory paired from one actual submission. Judge timing variation does not prove a stable general speedup.
 
 ## Language notes
 
-The unchanged CPython source was measured three more times: (0.078 s, 468 KB), (0.093 s, 400 KB), and (0.046 s, 312 KB). The table records the last actual Accepted pair; these repeated measurements do not constitute an algorithmic speedup. In the saved comparable current-interpreter sample, that run shares time place 1/30 and has memory place 11/30. With memory below 1 MiB, admission uses the time ranking. The readable baseline already meets it, so no duplicate optimized Python source is added.
+The readable CPython implementation now processes query lines and writes each answer incrementally. Its own current source-matched receipt is listed in the table; earlier whole-input trials do not certify the revised bytes. A qualifying basic implementation closes Python without an optimized duplicate.
 
-Use the shared [criteria](../../RATING_CRITERIA.md): no separate
-first-place target or 30% improvement admission. Only memory strictly
-below 1024 KB excludes memory comparison; at 1024 KB both metrics count.
-Rivals below 0.015 s are excluded; our own time is floored. Rust has
-three eligible older-compiler rivals in its same-language fallback;
-base/optimized time ranks 4/4 and 1/4 pass, not an empty-sample rule.
+Rust uses the documented same-language fallback with three eligible older-compiler rivals. Each Rust source is assessed using its own current table measurements; the cohort is not empty and no peerless qualitative exception is needed.
 
-The 38-entry table is fixed O(1) space. Simple C++/Go stream queries
-and answers with O(1) bounded storage. Simple Java accumulates O(T)
-output; Python retains split input and joined output, and Rust keeps
-input/output Strings, using O(I+T) space for I input bytes. The lookup
-kernel is O(T), full byte-input work O(I+T). Optimized Rust/Go/Java
-stream through fixed buffers, O(1) auxiliary storage.
-
-Only lint-required constants in optimized Go implementation were given names; their values, algorithm and comments are unchanged. Accepted  describes the preceding exact bytes and paired metrics.
-
-Only lint-required constants in optimized Java implementation were given names; their values, algorithm and comments are unchanged. Accepted  describes the preceding exact bytes and paired metrics.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+The fixed 38-entry table uses O(1) space. Every version processes queries and answers incrementally; none retains an O(T) answer container. C++/Go/Java use bounded stream buffers. Basic Python and Rust keep only the current line, with peak O(B+W) input/output storage for bounded stream buffers B and the longest physical input line W, including the count line. The first count record is consumed without narrowing in C++ and Java and skipped as a line in basic Python/Rust; on valid input, the remaining records are exactly the T queries. The lookup work is O(T), and full byte-input work is O(I+T) for I input bytes.
 
 ## Solutions
 
@@ -110,18 +93,18 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1352_number_theory.cpp](1352_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(T) | AC | 0.001 s | 116 KB | 11329301 |
+| [1352_number_theory.cpp](1352_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(T) | AC | 0.015 s | 116 KB | 11340287 |
 | [1352_number_theory.go](1352_number_theory.go) | Go 1.14 x64 | number_theory | O(T) | AC | 0.031 s | 1080 KB | 11329303 |
-| [1352_number_theory.java](1352_number_theory.java) | Java 1.8 | number_theory | O(T) | AC | 0.125 s | 428 KB | 11329302 |
-| [1352_number_theory.py](1352_number_theory.py) | Python 3.12 x64 | number_theory | O(T) | AC | 0.046 s | 312 KB | 11326033 |
-| [1352_number_theory.rs](1352_number_theory.rs) | Rust 1.75 x64 | number_theory | O(T) | AC | 0.031 s | 216 KB | 11329304 |
+| [1352_number_theory.java](1352_number_theory.java) | Java 1.8 | number_theory | O(T) | AC | 0.078 s | 592 KB | 11340288 |
+| [1352_number_theory.py](1352_number_theory.py) | Python 3.12 x64 | number_theory | O(T) | AC | 0.062 s | 384 KB | 11340295 |
+| [1352_number_theory.rs](1352_number_theory.rs) | Rust 1.75 x64 | number_theory | O(T) | AC | 0.015 s | 220 KB | 11340290 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(Q) time; O(1) auxiliary space | AC | 0.001 s | 56 KB | 11325503 |
+| [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.001 s | 56 KB | 11325503 |
 | [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 792 KB | 11331002 |
-| [1352_number_theory_parsing_optimized.java](1352_number_theory_parsing_optimized.java) | Java 1.8 | number_theory, parsing | O(T) time; O(1) auxiliary space | AC | 0.062 s | 496 KB | 11331042 |
+| [1352_number_theory_parsing_optimized.java](1352_number_theory_parsing_optimized.java) | Java 1.8 | number_theory, parsing | O(T) time; O(1) auxiliary space | AC | 0.046 s | 476 KB | 11340291 |
 
-**Current measurements.** The solution tables record the exact preserved sources and their latest Accepted runs. Earlier performance comparisons describe historical runs; current admission follows the shared [rating criteria](../../RATING_CRITERIA.md).
+**Current measurements.** The solution tables record the exact preserved sources and their selected source-matched Accepted runs. Earlier performance comparisons describe historical runs; current admission follows the shared [rating criteria](../../RATING_CRITERIA.md).

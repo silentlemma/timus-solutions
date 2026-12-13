@@ -1,4 +1,4 @@
-use std::io::{self, Read, Write};
+use std::io::{self, BufRead, Write};
 
 // the exponents p of the first 38 Mersenne primes 2^p - 1 (OEIS A000043)
 const EXPONENTS: [u32; 38] = [
@@ -8,16 +8,15 @@ const EXPONENTS: [u32; 38] = [
 ];
 
 fn main() {
-    let mut input = String::new();
-    io::stdin().read_to_string(&mut input).unwrap();
-    let mut it = input
-        .split_ascii_whitespace()
-        .map(|t| t.parse::<usize>().unwrap());
-    let count = it.next().unwrap();
-    let mut out = String::new();
-    for n in it.take(count) {
-        out.push_str(&EXPONENTS[n - 1].to_string());
-        out.push('\n');
+    let input = io::stdin();
+    let mut lines = input.lock().lines();
+    // Skip T without narrowing it; all remaining guaranteed lines are queries.
+    let _ = lines.next();
+    let output = io::stdout();
+    let mut out = io::BufWriter::new(output.lock());
+    for line in lines {
+        let n: usize = line.unwrap().trim().parse().unwrap();
+        writeln!(out, "{}", EXPONENTS[n - 1]).unwrap();
     }
-    io::stdout().write_all(out.as_bytes()).unwrap();
+    out.flush().unwrap();
 }

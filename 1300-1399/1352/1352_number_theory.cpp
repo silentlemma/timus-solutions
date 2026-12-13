@@ -9,14 +9,11 @@ const int EXPONENTS[] = {
 };
 
 int main() {
-    int count = 0;
-    if (scanf("%d", &count) != 1)
+    // The guaranteed remaining records are the queries; do not narrow their count.
+    if (scanf("%*s") == EOF)
         return 0;
-    for (int i = 0; i < count; i++) {
-        int n = 0;
-        if (scanf("%d", &n) != 1)
-            return 0;
+    int n = 0;
+    while (scanf("%d", &n) == 1)
         printf("%d\n", EXPONENTS[n - 1]);
-    }
     return 0;
 }
