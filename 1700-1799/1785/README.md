@@ -73,6 +73,8 @@ Go uses descending switch conditions rather than parallel threshold/name arrays.
 
 Python uses the same descending conditions, flushes stdout and then calls os._exit(0). This avoids normal interpreter finalization; it changes neither O(1) classification nor the nine word spellings, and gives no portable timing guarantee. The existing single optimized file is unchanged.
 
+For the Python pair in the tables, the optimized submission has lower recorded time but higher recorded memory than the basic one. These are observations from two actual runs; they do not establish that the I/O or exit changes caused either difference or guarantee a repeatable speedup.
+
 ## Language notes
 
 Every implementation classifies the number using the same nine ranges. Rust already uses one readable implementation for both the basic and fast sets; it does not need a duplicate file. The other optimized versions change how the number is read or the fixed word is written.

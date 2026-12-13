@@ -73,6 +73,8 @@ Go usa condiciones switch descendentes en vez de arreglos paralelos. Analiza un 
 
 Python usa las mismas condiciones descendentes, vacía stdout y llama os._exit(0), evitando la finalización normal del intérprete. La clasificación sigue siendo O(1), las nueve palabras no cambian y no se garantiza una mejora temporal portable. El único archivo optimizado existente queda intacto.
 
+En la pareja de Python de las tablas, la entrega optimizada registra menos tiempo, pero más memoria que la básica. Son observaciones de dos ejecuciones reales: no demuestran que los cambios de entrada/salida o terminación causaran esas diferencias ni garantizan una aceleración reproducible.
+
 ## Notas por lenguaje
 
 Todas las implementaciones clasifican el número en los mismos nueve intervalos. En Rust una implementación legible sirve tanto de base como de versión rápida, sin duplicar archivos. Las demás versiones optimizadas cambian la lectura del número o la escritura de la palabra fija.
