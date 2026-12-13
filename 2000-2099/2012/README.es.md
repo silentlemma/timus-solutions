@@ -64,6 +64,8 @@ Las soluciones optimizadas en C++ y Java comprueban la misma desigualdad. C++ le
 
 La solución optimizada en Rust escribe la respuesta como bytes en una sola llamada en lugar de usar `println!`.
 
+En la pareja de Python de las tablas, la entrega optimizada registra menos tiempo, pero más memoria que la básica. Son observaciones de dos ejecuciones reales: no demuestran que los cambios de entrada/salida o terminación causaran esas diferencias ni garantizan una aceleración reproducible.
+
 ## Notas por lenguaje
 
 Go optimizado usa bufio.Reader de 64 bytes y análisis decimal directo en lugar de fmt.Fscan.

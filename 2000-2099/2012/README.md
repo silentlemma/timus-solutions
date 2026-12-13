@@ -64,6 +64,8 @@ The optimized C++ and Java solutions check the same inequality. C++ reads with `
 
 The optimized Rust solution writes the answer as bytes in one call instead of using `println!`.
 
+For the Python pair in the tables, the optimized submission has lower recorded time but higher recorded memory than the basic one. These are observations from two actual runs; they do not establish that the I/O or exit changes caused either difference or guarantee a repeatable speedup.
+
 ## Language notes
 
 Go's optimized file uses a 64-byte bufio.Reader and direct decimal-byte parsing instead of fmt.Fscan.
