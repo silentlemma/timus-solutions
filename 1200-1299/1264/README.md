@@ -63,6 +63,8 @@ Pitfalls:
 
 The optimized Python version computes the same direct product N*(M+1), with no simulated array. It calls open(0,"rb", buffering=0).read().split(), converts the two byte tokens with int, and uses ordinary print at module scope. It flushes stdout and calls os._exit(0). There is no custom decimal-output buffer or special arithmetic algorithm. Arithmetic is O(1) for bounded inputs; reading/tokenizing uses O(I) peak input storage and linear byte work, not constant total storage for arbitrary whitespace. Exit only changes shutdown; these measurements do not isolate its causal effect or guarantee a portable gain. Simple Python remains available.
 
+For the Python pair in the tables, the optimized submission has lower recorded time but higher recorded memory than the basic one. These are observations from two actual runs; they do not establish that the I/O or exit changes caused either difference or guarantee a repeatable speedup.
+
 ## Language notes
 
 The bound N, M <= 40000 gives N*(M+1) <= 1600040000, so Java int is sufficient. Go retains int64 and Python uses exact integers. C++ and Rust already use their readable versions for fast coverage. All versions keep the same counting formula. The separate Go, Java and Python versions change parsing and output; Java also narrows arithmetic to int within the proved bound, and Python flushes stdout before an immediate process exit.

@@ -63,6 +63,8 @@ Detalles a tener en cuenta:
 
 La versión optimizada en Python mantiene `N*(M+1)`, sin simular un array. Usa `open(0, "rb", buffering=0).read().split()`, convierte los dos tokens de bytes con `int` e imprime con `print` a nivel de módulo; vacía stdout antes de `os._exit(0)`. No hay búfer decimal propio ni otro algoritmo aritmético. La aritmética es O(1) para entradas acotadas; la lectura y división en tokens requieren O(I) de memoria máxima y trabajo lineal en bytes, no espacio total constante para blancos arbitrarios. La salida inmediata solo cambia la finalización; las medidas no aíslan su efecto causal ni garantizan una mejora portable. Se conserva la base Python.
 
+En la pareja de Python de las tablas, la entrega optimizada registra menos tiempo, pero más memoria que la básica. Son observaciones de dos ejecuciones reales: no demuestran que los cambios de entrada/salida o terminación causaran esas diferencias ni garantizan una aceleración reproducible.
+
 ## Notas por lenguaje
 
 Con N, M ≤ 40000, el producto N*(M+1) no supera 1600040000, por lo que Java int basta. Go conserva int64 y Python usa enteros exactos. Las versiones legibles de C++ y Rust ya sirven como rápidas. Todas conservan la misma fórmula de conteo. Las variantes de Go, Java y Python cambian el análisis de entrada y la salida; Java también usa int dentro del límite demostrado, y Python vacía stdout antes de terminar el proceso de inmediato.
