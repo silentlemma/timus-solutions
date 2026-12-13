@@ -60,9 +60,11 @@ C++ replaces iostream with scanf/printf. Java parses the two integers byte by by
 
 The optimized Go version reads both counts through a 64-byte buffer and appends the two results directly to reusable output bytes, without fmt.
 
+The two C++ entries have equal comparison time after applying the shared 0.015-second floor. The optimized entry's recorded advantage is lower memory; displayed sub-tick values alone do not demonstrate a speedup.
+
 ## Language notes
 
-The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
+The readable basic implementations already provide source-verified qualifying coverage for Python and Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 

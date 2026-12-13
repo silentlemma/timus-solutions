@@ -60,9 +60,11 @@ C++ sustituye iostream por scanf/printf. Java analiza los dos enteros byte a byt
 
 Go optimizado lee ambos valores con un búfer de 64 bytes y añade los resultados directamente a bytes de salida reutilizables, sin fmt.
 
+Las dos implementaciones de C++ tienen el mismo tiempo de comparación tras aplicar el mínimo compartido de 0,015 segundos. La ventaja registrada de la optimizada es la menor memoria; los valores mostrados inferiores a un tic no demuestran por sí solos una aceleración.
+
 ## Notas por lenguaje
 
-Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python y Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
