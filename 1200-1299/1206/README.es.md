@@ -75,18 +75,17 @@ Accepted histórico de fuente exacta Java 1.8 : 0.109 s / 308 KB; comparación g
 
 - versión optimizada en Java: 0.109 s / 308 KB; base didáctica conservada versión básica en Java: 0.14 s / 1748 KB.
 
-El Accepted seleccionado de fuente exacta CPython 3.12  de versión optimizada en Python es 0.078 s / 612 KB; puestos guardados del 2026-11-20: tiempo 2/76, memoria 60/76. Bajo 1024 KB cumple solo por tiempo. Frente a la base actual  de 0.109 s / 416 KB, baja tiempo 28.44% y sube memoria 47.12%: ninguna métrica mejora 30%. PyPy 3.10 histórico  es el par distinto 0.140 s / 252 KB; la comparación posterior de ahorro de memoria se refiere a él, no a la fila CPython seleccionada.
+El Accepted seleccionado de fuente exacta CPython 3.12  de versión optimizada en Python es 0.078 s / 612 KB; puestos guardados del 2026-11-20: tiempo 2/76, memoria 60/76. Bajo 1024 KB cumple solo por tiempo. Frente a la base actual  de 0.109 s / 416 KB, baja tiempo 28.44% y sube memoria 47.12%. PyPy 3.10 histórico  es el par distinto 0.140 s / 252 KB; la comparación posterior de ahorro de memoria se refiere a él, no a la fila CPython seleccionada.
 
 La solución optimizada en C++ multiplica igualmente las cifras decimales
 por 55, pero en un arreglo fijo de 100 elementos en la pila en lugar de
 un `std::vector` que crece: como `K ≤ 50`, la respuesta `36 · 55^(K−1)`
 es menor que `100^K` y tiene como mucho 100 cifras (en realidad, como
-mucho 87). Sin `<vector>` el programa no lleva código de contenedores:
-{versión optimizada en C++}.
+mucho 87). Sin `<vector>` el programa no lleva código de contenedores.
 
 ### Mejora medida
 
-Son diferencias históricas entre registros Accepted emparejados, no una regla universal de admisión por mejora del 30%. Las bases se conservan; reducción negativa indica aumento. La admisión actual sigue la política compartida de ranking.
+Las bases se conservan; reducción negativa indica aumento. La admisión actual sigue la política compartida de ranking.
 
 - versión optimizada en C++: reducción de tiempo +0.00%;
   reducción de memoria +46.81%; base: versión básica en C++.
@@ -97,7 +96,7 @@ Frente a versión básica en Python: tiempo 0.109 s → 0.14 s; memoria 416 KB �
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché ligada a fuentes. Cumplen ambos C++, Go, Rust y Java/Python optimizados vinculados a sus registros. Java/Python sencillos fallan y quedan didácticos sin estrella.  Bajo 1024 KB solo cuenta tiempo; Go con 1200 KB necesita ambas frente a dos rivales exactos. Rust usa referencia de su único rival. No hay primer puesto, admisión por mejora del 30% ni sustitución de cobertura actual por puestos PyPy antiguos.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché ligada a fuentes. Cumplen ambos C++, Go, Rust y Java/Python optimizados vinculados a sus registros. Java/Python sencillos fallan y quedan didácticos sin estrella. Bajo 1024 KB solo cuenta tiempo; Go con 1200 KB necesita ambas frente a dos rivales exactos. Rust usa referencia de su único rival.
 
 ## Soluciones
 

@@ -72,18 +72,17 @@ Historical exact-source Java 1.8 Accepted  is 0.109 s / 308 KB; saved 2026-11-20
 
 - optimized Java implementation: 0.109 s / 308 KB; retained teaching base basic Java implementation: 0.14 s / 1748 KB.
 
-The selected exact-source CPython 3.12 Accepted  for optimized Python implementation is 0.078 s / 612 KB; saved 2026-11-20 ranks are time 2/76, memory 60/76. Below 1024 KB it passes on time alone. Compared with current base , 0.109 s / 416 KB, time decreases by 28.44% and memory increases by 47.12%: this is not a 30% gain in either metric. Historical PyPy 3.10  is the distinct pair 0.140 s / 252 KB; the memory-saving comparison later refers to that run, not to the selected CPython row.
+The selected exact-source CPython 3.12 Accepted  for optimized Python implementation is 0.078 s / 612 KB; saved 2026-11-20 ranks are time 2/76, memory 60/76. Below 1024 KB it passes on time alone. Compared with current base , 0.109 s / 416 KB, time decreases by 28.44% and memory increases by 47.12%. Historical PyPy 3.10  is the distinct pair 0.140 s / 252 KB; the memory-saving comparison later refers to that run, not to the selected CPython row.
 
 The optimized C++ solution multiplies the same decimal digits by 55, but
 in a fixed array of 100 entries on the stack instead of a growing
 `std::vector`: since `K ≤ 50`, the answer `36 · 55^(K−1)` is below
 `100^K` and has at most 100 digits (in fact at most 87). Without
-`<vector>` the program carries no container code at all:
-{optimized C++ implementation}.
+`<vector>` the program carries no container code at all.
 
 ### Measured gains
 
-These are historical differences between the paired Accepted runs, not a universal 30%-gain admission rule. The simple sources remain; negative reduction denotes increased cost. Current admission is evaluated by the shared rating policy.
+The simple sources remain; negative reduction denotes increased cost. Current admission is evaluated by the shared rating policy.
 
 - optimized C++ implementation: time reduction +0.00%; memory
   reduction +46.81%; base: basic C++ implementation.
@@ -94,7 +93,7 @@ Compared with basic Python implementation: time 0.109 s → 0.14 s; memory 416 K
 
 ## Language notes
 
-Apply the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound cache. Both C++, Go, Rust and the receipt-bound optimized Java/Python sources meet the numerical criteria. Simple Java/Python miss them and remain unstarred teaching versions.  Below 1024 KB compare time only; Go at 1200 KB requires both metrics and uses its two exact-version rivals. Rust uses its one-rival reference comparison. No separate first-place, 30%-gain or historical PyPy rank replaces current coverage.
+Apply the shared [rating criteria](../../RATING_CRITERIA.md) and source-bound cache. Both C++, Go, Rust and the receipt-bound optimized Java/Python sources meet the numerical criteria. Simple Java/Python miss them and remain unstarred teaching versions. Below 1024 KB compare time only; Go at 1200 KB requires both metrics and uses its two exact-version rivals. Rust uses its one-rival reference comparison.
 
 The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
 
