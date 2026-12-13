@@ -67,6 +67,8 @@ Java uses the same cooking bound with a 256-byte refill array, a 128-byte output
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
+Paired table comparisons with the shared time floor: Java: lower recorded time and memory; C++: equal comparison time and lower recorded memory; Go: equal comparison time and lower recorded memory. These observations support the retained roles; specialized parsing/output adds implementation detail, and individual runs do not establish repeatable causal speedups.
+
 ## Solutions
 
 ### Simple

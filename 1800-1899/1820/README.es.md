@@ -67,6 +67,8 @@ Java usa la misma cota, entrada recargable de 256 bytes, salida de 128 y veinte 
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
+Comparaciones de pares con el mínimo de tiempo compartido: Java: menores tiempo y memoria registrados; C++: igual tiempo de comparación y menor memoria registrada; Go: igual tiempo de comparación y menor memoria registrada. Estas observaciones justifican los papeles conservados; el análisis y salida especializados añaden detalles de implementación, y ejecuciones aisladas no demuestran una aceleración causal reproducible.
+
 ## Soluciones
 
 ### Sencillas
