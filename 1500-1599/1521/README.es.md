@@ -8,7 +8,7 @@ Problema original de Ilya Grebnov, Nikita Rybak y Dmitry Kovalioff, de Timus Top
 
 ## Tarea
 
-N soldados (1 ≤ N ≤ 100000), numerados de 1 a N, marchan en círculo. En
+N soldados (1 ≤ N ≤ 100000), numerados de 1 a N, marchan en círculo. Al principio el siguiente soldado por delante tiene el número inmediatamente mayor, pasando de N a 1. En
 cada ronda sale un soldado: primero el soldado K (1 ≤ K ≤ N), y luego
 cada vez el que está K puestos por delante del último en salir,
 contando solo los que siguen marchando. Hay que escribir los soldados
@@ -49,7 +49,7 @@ Salida:
 Se numeran los soldados que siguen marchando 0, 1, … en el orden del
 círculo. Si el último en salir tenía el rango r entre ellos, el
 siguiente tiene el rango (r + K − 1) mod (soldados restantes), porque
-el puesto del que sale lo ocupa el soldado de detrás. Un árbol de
+el puesto del que sale lo ocupa el siguiente superviviente por delante; al quitar la última posición, el rango vuelve a cero. Un árbol de
 Fenwick guarda 1 por cada soldado que sigue marchando; descender por
 potencias de dos encuentra el soldado de un rango dado en `O(log N)`,
 y quitar un soldado es una actualización puntual. `O(N log N)` en
@@ -64,14 +64,6 @@ Detalles a tener en cuenta:
 
 Todos mantienen O(N) contadores Fenwick, sin eliminación cuadrática de listas. Sea L la salida decimal completa, O(N log N) caracteres, e I la entrada. C++, Java y Rust sencillos retienen un constructor de L caracteres; Python sencillo guarda N índices retirados y crea la salida final L. Usan O(N + L) almacenamiento más O(I) entrada donde se retenga. Go sencillo ya usa bufio.Writer acotado, sin guardar todo el orden. Los nativos alternativos emiten con búferes fijos (C++ también reserva el árbol máximo); Python alternativo retiene hasta B = 1024 cadenas, O(B log N) caracteres, junto al árbol O(N). Rust y Python retienen O(I) entrada; los otros búferes son acotados. El S indefinido de la tabla Python se sustituye por B.
 
-## Soluciones optimizadas
-
-versión optimizada en Python usa una lista Python, igual que el docente actual. Frente a esa base inicializa i & -i directamente, fusiona selección y retirada en un descenso binario y vacía lotes de hasta B = 1024 resultados en vez de guardar todo el orden. El docente actual también usa una lista, no un arreglo compacto sustituido. Tiempo O(N log N), árbol O(N) entradas y O(B log N) caracteres de salida. Se conserva la versión sencilla de dos recorridos.
-
-La fila Python optimizada actual usa PyPy y cumple los criterios compartidos de tiempo y memoria. Las observaciones anteriores de CPython pertenecen a otro intérprete y a otra medición emparejada; no aíslan una mejora algorítmica. Cada tiempo y memoria corresponden siempre al mismo envío indicado.
-
-- versión optimizada en Python: 0.218 s / 6620 KB; base didáctica conservada versión básica en Python (Python 3.12 x64): 0.64 s / 12028 KB.
-
 La solución alternativa en C++ llena el árbol directamente, cada nodo con
 la longitud de su intervalo, ya que al principio marchan todos los
 soldados, y retira al soldado durante la propia búsqueda: los nodos
@@ -79,7 +71,15 @@ donde el descenso no avanza son justo aquellos cuyo intervalo contiene
 al soldado encontrado, así que los decrementa por el camino en lugar de
 hacer una segunda pasada. Guarda el árbol en un arreglo estático e
 imprime cada número enseguida con `printf` en lugar de reunir la salida
-en una cadena: {versión alternativa en C++}.
+en una cadena.
+
+## Soluciones optimizadas
+
+versión optimizada en Python usa una lista Python, igual que el docente actual. Frente a esa base inicializa i & -i directamente, fusiona selección y retirada en un descenso binario y vacía lotes de hasta B = 1024 resultados en vez de guardar todo el orden. El docente actual también usa una lista, no un arreglo compacto sustituido. Tiempo O(N log N), árbol O(N) entradas y O(B log N) caracteres de salida. Se conserva la versión sencilla de dos recorridos.
+
+La fila Python optimizada actual usa PyPy y cumple los criterios compartidos de tiempo y memoria. Las observaciones anteriores de CPython pertenecen a otro intérprete y a otra medición emparejada; no aíslan una mejora algorítmica. Cada tiempo y memoria corresponden siempre al mismo envío indicado.
+
+- versión optimizada en Python: 0.218 s / 6620 KB; base didáctica conservada versión básica en Python (Python 3.12 x64): 0.64 s / 12028 KB.
 
 La solución optimizada en Go llena el árbol directamente, cada nodo con
 la longitud de su intervalo, ya que al principio marchan todos los
@@ -89,7 +89,7 @@ al soldado encontrado, así que los decrementa por el camino en lugar de
 hacer una segunda pasada. Los contadores son `int32`, que basta porque
 no pasan de N ≤ 100000; N y K se leen byte a byte en lugar de con
 `fmt.Scan`, y los números se formatean con `strconv.AppendInt` en un
-único búfer reutilizado: {versión optimizada en Go}.
+único búfer reutilizado.
 
 La solución optimizada en Java llena el árbol directamente, cada nodo
 con la longitud de su intervalo, ya que al principio marchan todos los
@@ -99,7 +99,7 @@ al soldado encontrado, así que los decrementa por el camino en lugar de
 hacer una segunda pasada. Lee N y K cifra a cifra desde `System.in` en
 lugar de usar `BufferedReader` y `StringTokenizer`, y escribe los
 dígitos con un `BufferedOutputStream` de 4 KB en lugar de reunir la
-salida en un `StringBuilder`: {versión optimizada en Java}.
+salida en un `StringBuilder`.
 
 La solución optimizada en Rust llena el árbol directamente, cada nodo
 con la longitud de su intervalo, ya que al principio marchan todos los
@@ -108,8 +108,7 @@ donde el descenso no avanza son justo aquellos cuyo intervalo contiene
 al soldado encontrado, así que los decrementa por el camino en lugar de
 hacer una segunda pasada. Los contadores son `u32` en lugar de `usize`;
 `u32` basta porque no pasan de N ≤ 100000, y los números pasan por un
-`BufWriter` en lugar de reunirse en un `String`:
-{versión optimizada en Rust}.
+`BufWriter` en lugar de reunirse en un `String`.
 
 ### Mejora medida
 
@@ -131,7 +130,7 @@ Son comparaciones históricas de mediciones emparejadas, no otra regla de admisi
 
 La recurrencia de rango es común; todos los optimizados fusionan retirada y selección. Go usa int32 en vez de int nativo, Rust u32 en vez de usize; Java usa int en ambos y emite por BufferedOutputStream de 4 KB. Ambos Python usan listas: distinguen al optimizado actual los lotes y descenso fusionado, no sustituir el tipo del árbol docente.
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
@@ -146,7 +145,7 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | [1521_fenwick.java](1521_fenwick.java) | Java 1.8 | fenwick | O(N log N) | AC | 0.171 s | 5016 KB | 11287374 |
 | [1521_fenwick.py](1521_fenwick.py) | Python 3.12 x64 | fenwick | O(N log N) | AC | 0.640 s | 12028 KB | 11287373 |
 | [1521_fenwick.rs](1521_fenwick.rs) | Rust 1.75 x64 | fenwick | O(N log N) | AC | 0.031 s | 2512 KB | 11287375 |
-| [1521_fenwick_optimized.cpp](1521_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(N log N) | AC | 0.046 s | 516 KB | 11304369 |
+| [1521_fenwick_implementation.cpp](1521_fenwick_implementation.cpp) | G++ 13.2 x64 | fenwick | O(N log N) | AC | 0.046 s | 516 KB | 11304369 |
 
 ### Optimizadas
 
