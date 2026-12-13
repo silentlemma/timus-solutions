@@ -65,7 +65,7 @@ Start with q₀=0. During minute i there are qᵢ₋₁+aᵢ available cars, and
 
 Input storage differs.
 
-Storage facts for the retained implementations, including input and output: C++/Go/Java (all retained): `O(1)`; Python (basic): `O(I+n)`; Rust (basic): `O(I)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: C++/Go/Java (all retained): `O(1)`; Python (basic): `O(I+n)`; Rust (basic): `O(I)`. Here I denotes the input size in bytes and n the number of minutes. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Since aᵢ≤100 and k≥1, 0≤qᵢ≤99 i≤9900. Before service qᵢ₋₁+aᵢ≤9901; ordinary signed int is sufficient and output is at most four digits plus newline. Our examples have queues 0, 4, 2, 0, 6 and 6, 3, 0, 2. In the first, sum(aᵢ)−nk=1, not 6; reversing its arrivals leaves 1, not 6. The published runner uses the manifest's C++ reference for generated cases and compares stored expected outputs for fixed cases. FIFO removal and the maximum suffix sum are alternative mathematical cross-checks, not additional published test oracles.
 
@@ -77,7 +77,7 @@ Go parses digits locally through a 256-byte refill buffer; a token can span refi
 
 ## Language notes
 
-The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
+The readable basic implementations already provide source-verified qualifying coverage for Python and Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
 ## Solutions
 

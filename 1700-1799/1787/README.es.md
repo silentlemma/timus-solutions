@@ -65,7 +65,7 @@ Partir de q₀=0. En el minuto i hay qᵢ₋₁+aᵢ coches y salen min(k, qᵢ�
 
 El almacenamiento de entrada difiere.
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java (todas las conservadas): `O(1)`; Python (básicas): `O(I+n)`; Rust (básicas): `O(I)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java (todas las conservadas): `O(1)`; Python (básicas): `O(I+n)`; Rust (básicas): `O(I)`. I indica el tamaño de la entrada en bytes y n el número de minutos. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Con aᵢ≤100 y k≥1, 0≤qᵢ≤99 i≤9900; antes del servicio qᵢ₋₁+aᵢ≤9901. int con signo basta y la salida ocupa hasta cuatro cifras más salto de línea. Los ejemplos propios tienen colas 0, 4, 2, 0, 6 y 6, 3, 0, 2. En el primero suma(aᵢ)−nk=1, no 6; invertir llegadas deja 1, no 6. El ejecutor publicado usa la referencia C++ del manifiesto para los casos generados y respuestas guardadas para los fijos. Una cola FIFO y la máxima suma de sufijo son comprobaciones matemáticas alternativas, no oráculos adicionales de la suite publicada.
 
@@ -77,7 +77,7 @@ Go analiza dígitos con cursor local en búfer recargable de 256 bytes; un token
 
 ## Notas por lenguaje
 
-Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
+Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python y Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
 ## Soluciones
 
