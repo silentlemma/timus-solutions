@@ -14,7 +14,7 @@ A route has length l kilometres. Travel time may vary within it, but every inter
 
 ## Input
 
-Integers l, k and h (1 ≤ k ≤ l ≤ 1000, 1 ≤ h ≤ 1000).
+The single line contains three space-separated integers l, k and h (1 ≤ k ≤ l ≤ 1000, 1 ≤ h ≤ 1000).
 
 ## Output
 
@@ -61,7 +61,7 @@ optimized Java implementation. Keep l=qk+r and the exact integer bounds qh and (
 
 Optimized Java reads through a 1024-byte refill buffer instead of the basic java.util.Scanner; it does not replace StreamTokenizer. Its numerical output and refill logic are unchanged by the explanatory-comment correction. The current source already has its own verified Accepted in the table, so earlier Java measurements do not certify or override a different source revision.
 
-- optimized Java implementation: 0.093 s / 368 KB; retained teaching base basic Java implementation: 0.14 s / 1792 KB; time change -33.6%; memory change -79.5%.
+- The current Java pair records lower time and memory for the optimized source. The actual paired receipts are in the tables; these observations do not prove a stable speedup from one run.
 
 The optimized C++ solution reads the three numbers with `scanf` instead
 of `std::cin`, so the program does not carry the `iostream` machinery at
@@ -76,7 +76,7 @@ The recorded Rust times are equal; the optimized implementation reduces memory c
 
 ## Language notes
 
-Apply the shared [criteria](../../RATING_CRITERIA.md) to every family: top 10 OR top 15% in relevant metrics; our memory below 1024 KB means time alone. Exact-compiler cohorts of 1–10 rivals use the sparse-reference override, with the larger of the relative and one-tick time limits. Exclude foreign times below 0.015 s. No first-place-only or 30%-improvement admission rule applies.
+Apply the shared [criteria](../../RATING_CRITERIA.md) to every family: top 10 OR top 15% in relevant metrics; our memory below 1024 KB means time alone. Exact-compiler cohorts of 1–10 rivals use the sparse-reference override, with the larger of the relative and one-tick time limits. Exclude foreign times below 0.015 s.
 
 Rust has no eligible foreign results even after same-language fallback, so no numerical rank is claimed. The private ledger already applies a current statement/candidate/C++-reference approval to the compact Rust source, preserving its original model-assisted review and individual manual revalidation provenance. This qualitative approval supplies Rust coverage; it does not invent a numerical first place. Current candidate and reference bytes have their own Accepted. No source submission or approval renewal is pending for these bindings.
 
@@ -100,6 +100,4 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 |---|---|---|---|---|---|---|---|
 | [1740_math_optimized.cpp](1740_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.001 s | 124 KB | 11333874 |
 | [1740_math_optimized.java](1740_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 376 KB | 11333876 |
-| [1740_math_optimized.rs](1740_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 48 KB | 11325145 |
-
-\* Rust numerical ranking is unknown; its family coverage is supplied by the applied source-bound qualitative approval, not by a measured rank.
+| [1740_math_optimized.rs](1740_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 48 KB | 11325145 |

@@ -14,7 +14,7 @@ Una ruta mide l kilómetros. El tiempo puede distribuirse de distintas formas, p
 
 ## Entrada
 
-Los enteros l, k y h (1 ≤ k ≤ l ≤ 1000, 1 ≤ h ≤ 1000).
+Una línea contiene tres enteros separados por espacios l, k y h (1 ≤ k ≤ l ≤ 1000, 1 ≤ h ≤ 1000).
 
 ## Salida
 
@@ -61,7 +61,7 @@ versión optimizada en Java. Conserva l=qk+r y los límites enteros exactos qh y
 
 Java optimizado usa un búfer recargable de 1024 bytes en lugar del java.util.Scanner básico, no de StreamTokenizer. Corregir el comentario explicativo no alteró la salida numérica ni las recargas. El código actual ya tiene su Accepted verificado en la tabla; las mediciones Java anteriores no certifican ni sustituyen otra revisión.
 
-- versión optimizada en Java: 0.093 s / 368 KB; base didáctica conservada versión básica en Java: 0.14 s / 1792 KB; cambio de tiempo -33.6%; cambio de memoria -79.5%.
+- La pareja Java actual registra menor tiempo y menor memoria en el fuente optimizado. Los registros emparejados reales están en las tablas; una sola ejecución no demuestra una aceleración estable.
 
 La solución optimizada en C++ lee los tres números con `scanf` en lugar
 de `std::cin`, así que el programa no lleva la maquinaria de `iostream`;
@@ -75,7 +75,7 @@ Los tiempos Rust registrados son iguales; la implementación optimizada reduce m
 
 ## Notas por lenguaje
 
-Todas las familias usan los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% en las métricas aplicables; memoria propia menor de 1024 KB implica solo tiempo. Con 1–10 rivales exactos rige la referencia escasa y el mayor límite entre relativo y un tick. Se excluyen tiempos ajenos menores de 0.015 s. No hay primer puesto obligatorio ni admisión por mejorar 30%.
+Todas las familias usan los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% en las métricas aplicables; memoria propia menor de 1024 KB implica solo tiempo. Con 1–10 rivales exactos rige la referencia escasa y el mayor límite entre relativo y un tick. Se excluyen tiempos ajenos menores de 0.015 s.
 
 Rust no tiene resultados ajenos elegibles ni tras ampliar versiones del mismo lenguaje, por lo que no se afirma rango numérico. El registro privado ya aplica a Rust compacto una aprobación vinculada al enunciado, candidato y referente C++ actuales, conservando el origen del análisis asistido por modelo y la revalidación manual individual. Esta aprobación cubre Rust sin inventar un primer puesto. Candidato y referente actuales tienen Accepted propios; estos vínculos no esperan envíos ni renovación.
 
@@ -99,6 +99,4 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 |---|---|---|---|---|---|---|---|
 | [1740_math_optimized.cpp](1740_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.001 s | 124 KB | 11333874 |
 | [1740_math_optimized.java](1740_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 376 KB | 11333876 |
-| [1740_math_optimized.rs](1740_math_optimized.rs) \* | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 48 KB | 11325145 |
-
-\* El rango numérico Rust es desconocido; la cobertura procede de la aprobación cualitativa aplicada al código exacto, no de una posición medida.
+| [1740_math_optimized.rs](1740_math_optimized.rs) | Rust 1.75 x64 | math | O(1) | AC | 0.015 s | 48 KB | 11325145 |
