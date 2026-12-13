@@ -71,6 +71,8 @@ versión optimizada en Rust evalúa la misma fórmula cerrada N(N+1)(N+2)/2 con 
 
 Todas usan la misma fórmula. Las docentes nativas usan aritmética de 64 bits y Python enteros de tamaño acotado en este dominio. El análisis Java, I/O especializado Go y salida decimal Rust cambian costes constantes, no la matemática. Python optimizado evalúa la fórmula al nivel de módulo con descriptores binarios.
 
+Tras aplicar el mínimo compartido de 0,015 segundos, ambas entregas Rust tienen el mismo tiempo de comparación. La optimizada registra menos memoria, lo que justifica su papel; el tiempo bruto inferior a un tic no demuestra aceleración.
+
 ## Soluciones
 
 ### Sencillas

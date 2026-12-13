@@ -70,6 +70,8 @@ optimized Rust implementation evaluates the same closed formula N(N+1)(N+2)/2 wi
 
 All implementations use the same formula. Native teaching versions use 64-bit arithmetic; Python uses bounded-size integers for this input range. Java byte parsing, Go specialized I/O and Rust decimal output affect constant overhead, not the mathematics. The optimized Python file performs the formula at module scope with binary descriptors.
 
+After applying the shared 0.015-second floor, both Rust receipts have equal comparison time. The optimized receipt records lower memory, supporting its role; the raw sub-tick time alone does not demonstrate a speedup.
+
 ## Solutions
 
 ### Simple
