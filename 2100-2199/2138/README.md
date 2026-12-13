@@ -74,9 +74,11 @@ The arithmetic performs four steps with O(1) bounded words. With I input bytes t
 
 Optimized Java replaces Scanner input with a digit loop over System.in. GOOD/BAD contain no digits and the legal input has one numeric field, so accumulating all digits is valid here. Both Java versions retain four base-256 reversal steps and System.out.println. Python extracts bytes with masks and shifts. Both Rust versions read the whole input String and use swap_bytes; the optimized parser replaces str::parse with explicit decimal accumulation. Its signed branch is unused on this nonnegative input. Readable alternatives remain.
 
+In the paired Accepted records, Python has equal recorded time and lower memory, although it still buffers the complete input. Rust records lower time and memory, at the cost of a longer explicit parser instead of library number conversion; it also still buffers the complete input. Its single-tick time difference is an observation, not proof of a stable or asymptotic speedup.
+
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) use ordinary top 10 OR top 15%, ties sharing ranks and rounded-up percentages. EXACT-compiler 1–10 foreign rivals REPLACE ranks with reference 1/2/3,15% slack and at least one timer tick. OUR memory<1024 KB waives memory; otherwise BOTH metrics apply. Exclude our author and foreign times below 0.015 s BEFORE cohort selection; floor only our faster times. There is no separate first-place,top 30%,30%-improvement or ID/date admission rule.
+The shared [rating criteria](../../RATING_CRITERIA.md) use ordinary top 10 OR top 15%, ties sharing ranks and rounded-up percentages. EXACT-compiler 1–10 foreign rivals REPLACE ranks with reference 1/2/3,15% slack and at least one timer tick. OUR memory<1024 KB waives memory; otherwise BOTH metrics apply. Exclude our author and foreign times below 0.015 s BEFORE cohort selection; floor only our faster times.
 
 Basic Java qualifies on time but misses memory, so the combined target fails. Optimized Java is below the memory threshold, qualifies on time alone and covers the Java position. All five language families have qualifying exact-source Accepted evidence; retained readable variants remain. Measurements are recorded only in the tables.
 
@@ -99,5 +101,5 @@ C++ unsigned and Rust u32 hold all four bytes; Go uses uint64 and Java long, avo
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [2138_math_optimized.java](2138_math_optimized.java) | Java 1.8 | math | O(I+1) | AC | 0.109 s | 344 KB | 11304333 |
-| [2138_bitmask.py](2138_bitmask.py) | Python 3.12 x64 | bitmask | O(I+1) | AC | 0.078 s | 348 KB | 11324232 |
+| [2138_bitmask_optimized.py](2138_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(I+1) | AC | 0.078 s | 348 KB | 11324232 |
 | [2138_math_optimized.rs](2138_math_optimized.rs) | Rust 1.75 x64 | math | O(I+1) | AC | 0.015 s | 224 KB | 11328633 |

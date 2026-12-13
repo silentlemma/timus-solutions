@@ -66,9 +66,11 @@ BAD
 
 优化 Java 用 System.in 数字循环替代 Scanner。GOOD/BAD 不含数字，合法输入只有一个数字字段，故汇集所有数字在本题有效。两份 Java 都保留四步 256 进制反转与 System.out.println。Python 用掩码及移位提取字节。两份 Rust 都读入完整 String 并调用 swap_bytes；优化版用显式十进制累积替代 str::parse，其有符号分支不用于本题非负输入。保留易读版本。
 
+成对 Accepted 中，Python 的实测时间相同、内存更低，但仍保存完整输入。Rust 的实测时间和内存更低，代价是以更长的显式解析器替代库的数字转换；它也仍保存完整输入。一个计时刻度的差异只是观察，不能证明稳定或渐近加速。
+
 ## 各语言说明
 
-[统一标准](../../RATING_CRITERIA.md)：普通top10或top15%，同值同名次、百分比向上；精确编译器1–10外部对手改用第1／2／3参考、15%且至少一刻度替代名次。我方内存<1024KB免内存，否则两项；选群体前排除自己及外部<0.015s，仅抬我方更小值。无另行第一名、top30%、改善30%或ID／日期规则。
+[统一标准](../../RATING_CRITERIA.md)：普通top10或top15%，同值同名次、百分比向上；精确编译器1–10外部对手改用第1／2／3参考、15%且至少一刻度替代名次。我方内存<1024KB免内存，否则两项；选群体前排除自己及外部<0.015s，仅抬我方更小值。
 
 基础 Java 时间达标而内存未达标，因此组合标准不通过。优化 Java 低于内存阈值，只比时间且达标，覆盖 Java。五个语言族均有达标的精确源码 Accepted；保留易读版本。指标仅列于表中。
 
@@ -91,5 +93,5 @@ C++ unsigned／Rust u32容四字节，Go uint64／Java long避免有符号32位�
 | 代码 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [2138_math_optimized.java](2138_math_optimized.java) | Java 1.8 | math | O(I+1) | AC | 0.109 s | 344 KB | 11304333 |
-| [2138_bitmask.py](2138_bitmask.py) | Python 3.12 x64 | bitmask | O(I+1) | AC | 0.078 s | 348 KB | 11324232 |
+| [2138_bitmask_optimized.py](2138_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(I+1) | AC | 0.078 s | 348 KB | 11324232 |
 | [2138_math_optimized.rs](2138_math_optimized.rs) | Rust 1.75 x64 | math | O(I+1) | AC | 0.015 s | 224 KB | 11328633 |
