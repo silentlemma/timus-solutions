@@ -64,6 +64,8 @@ Python llama realmente a `open(0, "rb", buffering=0).read().split()`, lee toda l
 
 Rust usa `getchar`/`putchar` del entorno C, conversión entera directa y un array fijo de 20 bytes, sin String de entrada/vector de la base. Java lee `System.in` byte a byte en lugar de `Scanner`. Go, Java y Rust rápidos por flujo usan almacenamiento auxiliar de E/S acotado.
 
+En la pareja de Python de las tablas, la entrega optimizada registra menos tiempo, pero más memoria que la básica. Son observaciones de dos ejecuciones reales: no demuestran que los cambios de entrada/salida o terminación causaran esas diferencias ni garantizan una aceleración reproducible.
+
 ## Notas por lenguaje
 
 Todas las implementaciones calculan el mismo producto entero acotado. Los enteros de Python son exactos y los tipos nativos utilizados también admiten el área máxima. Las optimizaciones cambian la entrada, la salida y la representación, no el algoritmo matemático.

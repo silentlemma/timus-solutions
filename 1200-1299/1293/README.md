@@ -64,6 +64,8 @@ Python actually calls `open(0, "rb", buffering=0).read().split()`, reading the w
 
 Rust uses C-runtime `getchar`/`putchar`, direct integer conversion and a fixed 20-byte digit array, avoiding the base input String/value vector. Java reads `System.in` byte by byte instead of `Scanner`. Buffered/streamed fast Go, Java and Rust use bounded auxiliary I/O storage.
 
+For the Python pair in the tables, the optimized submission has lower recorded time but higher recorded memory than the basic one. These are observations from two actual runs; they do not establish that the I/O or exit changes caused either difference or guarantee a repeatable speedup.
+
 ## Language notes
 
 Every implementation uses the same bounded integer product. Python integers are exact; the native integer types also cover the maximum area. The optimized versions change input/output and representation, not the mathematical algorithm.
