@@ -2,6 +2,7 @@
 program count exactly (N * N + 3 * N - 4) / 2 steps, by running its
 partition with an explicit stack."""
 
+import re
 import sys
 
 LIMIT = 10**9
@@ -44,8 +45,11 @@ def steps(a):
 def main():
     inp, _, output = sys.argv[1:4]
     n = int(open(inp).read().split()[0])
+    words = open(output).read().split()
+    if any(re.fullmatch(r"[+-]?[0-9]+", word) is None for word in words):
+        fail("non-integer token")
     try:
-        a = [int(x) for x in open(output).read().split()]
+        a = [int(x) for x in words]
     except ValueError:
         fail("non-integer token")
     if len(a) != n:

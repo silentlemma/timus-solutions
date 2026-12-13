@@ -8,14 +8,21 @@ Original problem by Nikita Shamgunov, from the Third Team Programming Contest fo
 
 ## Task
 
-A given program reads `N` integers (`1 ≤ N ≤ 1000`) and sorts them with
-a quicksort: the first element of a range is the pivot, and two indices
-move towards each other, `j` from the right while elements are greater
-than the pivot and `i` from the left while they are smaller, swapping
-when they have not crossed (Hoare's partition). The program counts every
-single move of `i` and `j` over all calls and wins if the total is
-exactly `(N² + 3N − 4)/2`. Print `N` integers within `10^9` in absolute
-value that make it win.
+A given program reads `N` integers (`1 ≤ N ≤ 1000`) and applies the following counted quicksort. Every individual movement of `i` or `j` adds one, including the first movement of each scan. A singleton or empty range contributes zero. The first element is the pivot; swap only for `i < j`, otherwise split at `j`. Print `N` integers of absolute value at most `10^9` for which the total count is exactly `(N² + 3N − 4)/2`.
+
+```text
+Q(l, r):
+    if l >= r: return 0
+    x = A[l]; i = l - 1; j = r + 1; c = 0
+    repeat:
+        repeat: j -= 1; c += 1
+        until A[j] <= x
+        repeat: i += 1; c += 1
+        until A[i] >= x
+        if i >= j: break
+        swap(A[i], A[j])
+    return c + Q(l, j) + Q(j + 1, r)
+```
 
 Time limit: 1 second. Memory limit: 64 MB.
 
@@ -74,7 +81,7 @@ the count.
 
 ## Optimized solutions
 
-optimized Java implementation. Keep the ascending 1..N construction that produces the required quicksort worst case. Emit each integer through a reusable digit array and a 4096-byte output buffer rather than building the complete StringBuilder. Work is proportional to the number of emitted digits, O(N log N); auxiliary output storage is fixed. The constructive argument and teaching source remain.
+optimized Java implementation. Keep the ascending 1..N construction that gives the required exact count through maximally unbalanced partitions. Emit each integer through a reusable digit array and a 4096-byte output buffer rather than building the complete StringBuilder. Work is proportional to the number of emitted digits, O(N log N); auxiliary output storage is fixed. The constructive argument and teaching source remain.
 
 Exact-source Java 1.8 Accepted : 0.078 s / 336 KB. Saved 2026-11-20 compiler-cohort comparison: time 1/165, memory 1/165. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. The current time-only criterion is met; no separate language target applies and the row remains unstarred. The previously documented optimized run  was 0.109 s / 364 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
 
@@ -82,11 +89,7 @@ Exact-source Java 1.8 Accepted : 0.078 s / 336 KB. Saved 2026-11-20 compiler-coh
 
 ### Measured gains
 
-The figures below are measured changes against retained bases, not
-an independent 30% admission rule. Current admission follows the shared
-[rating criteria](../../RATING_CRITERIA.md), with time only below 1 MiB
-and no separate first-place language target. Earlier run pairs and
-measured gains remain historical evidence; teaching sources are retained.
+Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md), with time only below 1 MiB and no separate first-place language target. Earlier run pairs and measured gains remain historical evidence; teaching sources are retained.
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
@@ -99,6 +102,8 @@ slice with strings.Join; the specialized fastPrint receives that one
 string and appends it to a reusable buffer. It does not convert output
 integers directly or stream them one by one. The input conversion is
 specialized separately. All versions construct the same ascending sequence.
+
+The Rust pair records one tick lower time with higher memory. Only the single positive input token, at most four digits, is parsed differently; retained input, the output vector and joined output remain. These paired observations do not establish a general or asymptotic speedup.
 
 ## Language notes
 

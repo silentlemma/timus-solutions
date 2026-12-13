@@ -8,14 +8,21 @@ Problema original de Nikita Shamgunov, de la Tercera Competición por Equipos de
 
 ## Tarea
 
-Un programa dado lee `N` enteros (`1 ≤ N ≤ 1000`) y los ordena con un
-quicksort: el pivote es el primer elemento del rango, y dos índices se
-mueven uno hacia el otro, `j` desde la derecha mientras los elementos son
-mayores que el pivote e `i` desde la izquierda mientras son menores,
-intercambiando mientras no se crucen (partición de Hoare). El programa
-cuenta cada movimiento de `i` y de `j` en todas las llamadas y gana si
-el total es exactamente `(N² + 3N − 4)/2`. Imprime `N` enteros de valor
-absoluto hasta `10^9` que lo hagan ganar.
+El programa lee `N` enteros (`1 ≤ N ≤ 1000`) y ejecuta el quicksort contado que se precisa abajo. Cada movimiento individual de `i` o `j` suma uno, incluido el primero de cada exploración. Un rango vacío o unitario aporta cero. El pivote es el primer elemento; solo se intercambia si `i < j`, y en otro caso se divide en `j`. Imprime `N` enteros de valor absoluto no mayor que `10^9` cuyo recuento total sea exactamente `(N² + 3N − 4)/2`.
+
+```text
+Q(l, r):
+    if l >= r: return 0
+    x = A[l]; i = l - 1; j = r + 1; c = 0
+    repeat:
+        repeat: j -= 1; c += 1
+        until A[j] <= x
+        repeat: i += 1; c += 1
+        until A[i] >= x
+        if i >= j: break
+        swap(A[i], A[j])
+    return c + Q(l, j) + Q(j + 1, r)
+```
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
@@ -76,7 +83,7 @@ cuenta.
 
 ## Soluciones optimizadas
 
-versión optimizada en Java. Conserva la construcción ascendente 1..N para el peor caso exigido de quicksort. Emite cada entero con un arreglo de dígitos reutilizado y búfer de 4096 bytes, sin construir todo el StringBuilder. Trabajo proporcional a los dígitos emitidos, O(N log N), y espacio auxiliar fijo. Conserva el argumento constructivo y la base didáctica.
+versión optimizada en Java. Conserva la construcción ascendente 1..N que obtiene el recuento exacto exigido mediante particiones máximamente desequilibradas. Emite cada entero con un arreglo de dígitos reutilizado y búfer de 4096 bytes, sin construir todo el StringBuilder. Trabajo proporcional a los dígitos emitidos, O(N log N), y espacio auxiliar fijo. Conserva el argumento constructivo y la base didáctica.
 
 Accepted exacto Java 1.8 : 0.078 s / 336 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 1/165, memoria 1/165. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Se cumple el criterio actual solo temporal; no hay meta separada del lenguaje y la fila sigue sin asterisco. El registro optimizado documentado antes  era 0.109 s / 364 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
 
@@ -84,11 +91,7 @@ Accepted exacto Java 1.8 : 0.078 s / 336 KB. Comparación guardada del grupo de 
 
 ### Mejora medida
 
-Las cifras siguientes son cambios medidos frente a bases conservadas,
-no una admisión independiente por mejorar 30%. Hoy rigen los
-[criterios compartidos](../../RATING_CRITERIA.md), solo tiempo bajo
-1 MiB y sin meta separada de primer puesto. Los pares y ganancias de
-ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
+Hoy rigen los [criterios compartidos](../../RATING_CRITERIA.md), solo tiempo bajo 1 MiB y sin meta separada de primer puesto. Los pares y ganancias de ejecuciones anteriores siguen como evidencia histórica; se guardan las bases.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
@@ -101,6 +104,8 @@ con strings.Join. El fastPrint especializado recibe esa única cadena y
 la añade al búfer reutilizable; no convierte enteros de salida
 directamente ni los emite uno a uno. La conversión de entrada se
 especializa aparte. Todas las versiones construyen la misma secuencia creciente.
+
+La pareja Rust registra un tick menos de tiempo con mayor memoria. Solo cambia el análisis del único token positivo de entrada, de hasta cuatro cifras; se conservan la entrada, el vector y la salida unida. Estas observaciones emparejadas no demuestran una aceleración general ni asintótica.
 
 ## Notas por lenguaje
 
