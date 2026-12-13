@@ -70,13 +70,15 @@
 
 **Python。** 保留精确 isqrt 判定：8*(K-1)+1 为完全平方数时位置 K 入选。 输入改用 4096 字节块并保留未完 token。 一次 extend 加入数字和分隔符，输出 bytearray 达到 4096 字节即写出，不积累全部问题和答案。 整块恰好写满时也补最终换行。 整数有界，算术工作 O(N)，输入输出缓冲有界；没有浮点舍入或答案表。 直接写出及 os._exit(0) 均在 main 内。
 
-优化 C++ 源码保留浮点平方根校正及精确整数比较。 它通过 16 KB `fread` 缓冲解析输入，以 4 KB `fwrite` 缓冲输出数字和分隔符，替代逐字符 `getchar`/`putchar`。 词元可跨越读取边界，不保留完整答案字符串。 算术与顺序不变：有界长度位置的处理为 O(N)，固定缓冲空间 O(B)。 Rust 保留 1 KB 输入缓冲和 `BufWriter`。
+优化 C++ 源码保留浮点平方根校正及精确整数比较。 它通过 16 KB `fread` 缓冲解析输入，以 4 KB `fwrite` 缓冲输出数字和分隔符，替代保留基础版的 `scanf` 输入和累积完整答案后用 `fputs` 输出的方式。 词元可跨越读取边界，不保留完整答案字符串。 算术与顺序不变：有界长度位置的处理为 O(N)，固定缓冲空间 O(B)。 Rust 保留 1 KB 输入缓冲和 `BufWriter`。
 
 ## 各语言说明
 
 - Python 用精确的 `math.isqrt`；其他语言用整数比较修正浮点平方根。
 
 Go 和 Java 的基础实现已满足性能要求，同时承担两种角色。C++、Python、Rust 则在易读基础版旁保留独立优化实现。
+
+应用统一时间下限后的表内成对比较：C++: 记录时间和内存均更低; Python: 记录时间和内存均更低; Rust: 比较时间相同且记录内存更低。这些观察支持保留的角色；专用解析与输出增加实现细节，单次运行不能证明可重复的因果加速。
 
 ## 解答
 
@@ -94,6 +96,6 @@ Go 和 Java 的基础实现已满足性能要求，同时承担两种角色。C+
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1209_math_optimized.cpp](1209_math_optimized.cpp) | G++ 13.2 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 96 KB | 11335144 |
+| [1209_math_optimized.cpp](1209_math_optimized.cpp) | G++ 13.2 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 96 KB | 11340794 |
 | [1209_math_optimized.py](1209_math_optimized.py) | Python 3.12 x64 | math | O(N) time; bounded I/O buffers | AC | 0.078 s | 780 KB | 11335137 |
 | [1209_math_optimized.rs](1209_math_optimized.rs) | Rust 1.75 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 188 KB | 11303961 |

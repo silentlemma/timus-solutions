@@ -55,7 +55,7 @@ static void flush() {
 }
 
 // Each answer is still a digit and a separator; only a bounded block is kept,
-// not the whole output string. fwrite replaces the per-character putchar calls.
+// not the whole output string accumulated by the basic version for fputs.
 static void emit(char c) {
     output[used++] = c;
     if (used == OUTPUT_SIZE)

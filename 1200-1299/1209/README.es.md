@@ -75,13 +75,15 @@ junto a los unos.
 
 **Python.** Conserva la prueba exacta isqrt: K se selecciona si 8*(K-1)+1 es cuadrado perfecto. Lee bloques de 4096 bytes conservando el token incompleto. Añade dígito y separador juntos a bytearray y vacía a los 4096 bytes, sin acumular consultas ni respuestas completas. Añade el salto final incluso con un bloque exactamente lleno. Enteros acotados dan O(N) trabajo aritmético y búferes limitados, sin redondeo flotante ni tabla de respuestas. Escritura directa y os._exit(0) dentro de main.
 
-El fuente C++ optimizado conserva la raíz flotante corregida y las comparaciones enteras exactas. Ahora analiza mediante un búfer `fread` de 16 KB y emite pares cifra/separador con un búfer `fwrite` de 4 KB, sustituyendo llamadas `getchar`/`putchar` por carácter. Los tokens pueden cruzar recargas; no se guarda toda la respuesta. Aritmética y orden no cambian: O(N) para posiciones de longitud acotada y O(B) para búferes fijos. Las ejecuciones individuales no aíslan una aceleración causal. Rust conserva su entrada de 1 KB y `BufWriter`.
+El fuente C++ optimizado conserva la raíz flotante corregida y las comparaciones enteras exactas. Ahora analiza mediante un búfer `fread` de 16 KB y emite pares cifra/separador con un búfer `fwrite` de 4 KB, en lugar de la entrada con `scanf` y la cadena completa de respuesta impresa con `fputs` de la versión básica conservada. Los tokens pueden cruzar recargas; no se guarda toda la respuesta. Aritmética y orden no cambian: O(N) para posiciones de longitud acotada y O(B) para búferes fijos. Las ejecuciones individuales no aíslan una aceleración causal. Rust conserva su entrada de 1 KB y `BufWriter`.
 
 ## Notas por lenguaje
 
 - Python usa `math.isqrt`, que es exacta; los demás lenguajes corrigen la raíz en coma flotante con comparaciones enteras.
 
 Las implementaciones sencillas de Go y Java ya cumplen los criterios de rendimiento y sirven para ambos papeles. C++, Python y Rust conservan versiones optimizadas distintas junto a sus bases legibles.
+
+Comparaciones de pares con el mínimo de tiempo compartido: C++: menores tiempo y memoria registrados; Python: menores tiempo y memoria registrados; Rust: igual tiempo de comparación y menor memoria registrada. Estas observaciones justifican los papeles conservados; el análisis y salida especializados añaden detalles de implementación, y ejecuciones aisladas no demuestran una aceleración causal reproducible.
 
 ## Soluciones
 
@@ -99,6 +101,6 @@ Las implementaciones sencillas de Go y Java ya cumplen los criterios de rendimie
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1209_math_optimized.cpp](1209_math_optimized.cpp) | G++ 13.2 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 96 KB | 11335144 |
+| [1209_math_optimized.cpp](1209_math_optimized.cpp) | G++ 13.2 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 96 KB | 11340794 |
 | [1209_math_optimized.py](1209_math_optimized.py) | Python 3.12 x64 | math | O(N) time; bounded I/O buffers | AC | 0.078 s | 780 KB | 11335137 |
 | [1209_math_optimized.rs](1209_math_optimized.rs) | Rust 1.75 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 188 KB | 11303961 |

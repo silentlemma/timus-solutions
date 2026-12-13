@@ -74,13 +74,15 @@ the ones.
 
 **Python.** Keep the exact isqrt test: K is selected iff 8*(K-1)+1 is a perfect square. The reader now uses 4096-byte blocks and carries incomplete tokens. Extend an output bytearray with a digit and separator together, flushing at 4096 bytes; do not retain all queries or answers. A final newline also handles an exactly full output block. Bounded input integers give O(N) arithmetic work with bounded I/O buffers; no floating-point rounding or answer table. Raw output and os._exit(0) are inside main.
 
-The optimized C++ source still uses the corrected floating square root and exact integer comparisons. It now parses through a 16 KB `fread` buffer and emits digit/separator pairs through a 4 KB `fwrite` buffer, replacing per-character `getchar`/`putchar` calls. Tokens may cross refills; the answer string is not retained in full. Arithmetic and order are unchanged, with O(N) work for bounded-width positions and O(B) storage for fixed buffers. Individual judge runs do not isolate a causal speedup. Rust keeps its 1 KB input buffer and `BufWriter`.
+The optimized C++ source still uses the corrected floating square root and exact integer comparisons. It now parses through a 16 KB `fread` buffer and emits digit/separator pairs through a 4 KB `fwrite` buffer, instead of the retained basic version's `scanf` input and accumulated answer string printed with `fputs`. Tokens may cross refills; the answer string is not retained in full. Arithmetic and order are unchanged, with O(N) work for bounded-width positions and O(B) storage for fixed buffers. Individual judge runs do not isolate a causal speedup. Rust keeps its 1 KB input buffer and `BufWriter`.
 
 ## Language notes
 
 - Python uses `math.isqrt`, which is exact; the other languages correct the floating-point root with integer comparisons.
 
 The simple Go and Java implementations already meet the performance criteria and serve both roles. Separate optimized C++, Python and Rust implementations are retained alongside their readable bases.
+
+Paired table comparisons with the shared time floor: C++: lower recorded time and memory; Python: lower recorded time and memory; Rust: equal comparison time and lower recorded memory. These observations support the retained roles; specialized parsing/output adds implementation detail, and individual runs do not establish repeatable causal speedups.
 
 ## Solutions
 
@@ -98,6 +100,6 @@ The simple Go and Java implementations already meet the performance criteria and
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1209_math_optimized.cpp](1209_math_optimized.cpp) | G++ 13.2 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 96 KB | 11335144 |
+| [1209_math_optimized.cpp](1209_math_optimized.cpp) | G++ 13.2 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 96 KB | 11340794 |
 | [1209_math_optimized.py](1209_math_optimized.py) | Python 3.12 x64 | math | O(N) time; bounded I/O buffers | AC | 0.078 s | 780 KB | 11335137 |
 | [1209_math_optimized.rs](1209_math_optimized.rs) | Rust 1.75 x64 | math | O(N) time; bounded I/O buffers | AC | 0.015 s | 188 KB | 11303961 |
