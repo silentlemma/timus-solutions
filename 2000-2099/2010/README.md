@@ -87,12 +87,11 @@ the origin from each.
 
 The optimized C++ solution reads with `scanf` and prints with `printf`
 instead of `iostream`, so the program does not carry the stream library
-at all; the formulas and the 64-bit arithmetic are the same:
-{optimized C++ implementation}.
+at all; the formulas and the 64-bit arithmetic are the same.
 
 ### Measured gains
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply to all five families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 rivals on the exact compiler. Our memory below 1024 KB is waived. Foreign times below 0.015 s are excluded before cohort selection/counting; only our own faster times are floored. The percentages below describe paired historical measurements, not a separate 30% admission rule. Simple versions remain.
+The shared [rating criteria](../../RATING_CRITERIA.md) apply to all five families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 rivals on the exact compiler. Our memory below 1024 KB is waived. Foreign times below 0.015 s are excluded before cohort selection/counting; only our own faster times are floored. Simple versions remain.
 
 - optimized C++ implementation: time reduction +51.61%; memory reduction
   +75.00%; base: basic C++ implementation.

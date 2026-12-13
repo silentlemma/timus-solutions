@@ -86,12 +86,11 @@ diagonales completas con el tablero y quitar el origen de cada una.
 
 La solución optimizada en C++ lee con `scanf` e imprime con `printf` en
 lugar de `iostream`, así que el programa no lleva la biblioteca de
-flujos; las fórmulas y la aritmética de 64 bits son las mismas:
-{versión optimizada en C++}.
+flujos; las fórmulas y la aritmética de 64 bits son las mismas.
 
 ### Mejora medida
 
-Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por la referencia y tolerancia de ticks prescritas con 1–10 rivales del compilador exacto. Nuestra memoria inferior a 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. Los porcentajes siguientes describen mediciones históricas emparejadas, no otra regla de admisión por mejora del 30%. Se conservan las bases.
+Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por la referencia y tolerancia de ticks prescritas con 1–10 rivales del compilador exacto. Nuestra memoria inferior a 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. Se conservan las bases.
 
 - versión optimizada en C++: reducción de tiempo +51.61%; reducción de
   memoria +75.00%; base: versión básica en C++.
