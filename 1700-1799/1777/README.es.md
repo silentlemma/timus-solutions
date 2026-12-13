@@ -18,7 +18,7 @@ Límite de tiempo: 0.5 segundos. Memoria: 64 MB.
 
 ## Entrada
 
-Los tres tamaños distintos x₁, x₂, x₃ (1 ≤ xᵢ ≤ 10¹⁸).
+Una línea contiene tres enteros distintos entre sí x₁, x₂, x₃ (1 ≤ xᵢ ≤ 10¹⁸), separados por espacios.
 
 ## Salida
 
@@ -62,15 +62,15 @@ Java simplifica misma fórmula: g<a implica b−g≥a−g y next=min(g,a−g); s
 
 Rust compacto mantiene vector dinámico ordenado, escanea diferencias vecinas e inserta con binary_search. Si g ya existe, cuenta siguiente persona y devuelve sin añadir físicamente duplicado. Escaneos/movimientos O(s²) tiempo/O(s) espacio; s≤121 ahora demostrado, no supuesto de observación85. C getchar/putchar y retorno normal por C main evitan String decodificado/formateado; temporal20dígitos suficiente.
 
-Pares Accepted conservados: C++ compacto0.015s/100KB frente base0.015s/192KB,memoria47.92%menor; Java exacto es0.109s/404KB frente base0.14s/1704KB. Optimizado anterior 0.14s/440KB es par histórico distinto. Rust compacto0.031s/76KB frente base0.046s/252KB. Reducciones medidas no son regla separada30%,meta primer puesto ni aceleración universal. Bases simples conservadas.
+Pares Accepted conservados: C++ compacto0.015s/100KB frente base0.015s/192KB,memoria47.92%menor; Java exacto es0.109s/404KB frente base0.14s/1704KB. Optimizado anterior 0.14s/440KB es par histórico distinto. Rust compacto0.031s/76KB frente base0.046s/252KB. Bases simples conservadas.
 
 ## Notas por lenguaje
 
-Aplicar [criterios comunes](../../RATING_CRITERIA.md): top10 O top15% todas familias, solo tiempo bajo1024KB. Con1–10resultados ajenos exactos usar referencia escasa en vez de puesto y mayor límite relativo/de un tick. Excluir tiempos ajenos menores0.015s, no subirlos al mínimo. Instantáneas18noviembre históricas; sin meta separada primer puesto ni admisión30%mejora.
+Aplicar [criterios comunes](../../RATING_CRITERIA.md): top10 O top15% todas familias, solo tiempo bajo1024KB. Con1–10resultados ajenos exactos usar referencia escasa en vez de puesto y mayor límite relativo/de un tick. Excluir tiempos ajenos menores0.015s, no subirlos al mínimo.
 
 Caché C++79rivales:base192KB y compacto100KB pasan solo tiempo1/80. Go tres exactos,tercero(0.031s/992KB),límites0.046s/1140.80KB:base0.031s/1124KB pasa AMBAS; límite temporal de un tick completo mostrado. Java76:base tiempo38/77 memoria37/77 falla,compacto404KB solo tiempo8/77 pasa,sin estrella separada de primer puesto. CPython14exactos,ranking familiar normal entre22Python/PyPy,base436KB solo tiempo9/23 pasa.
 
-Rust sin rivales actuales amplía al mismo lenguaje: DOS resultados ajenosRust1.25. Base252KB y compacto76KB pasan solo TIEMPO3/3 por top10. Admisión Rust compacto tiene evidencia numérica de ampliación, no muestra vacía,30%reducción ni revisión manual sin rivales. Almacenamiento dinámico/cota demostrada garantizan corrección aparte del ranking. Se conservan IDs Accepted y pares tiempo/memoria de tablas.
+Rust sin rivales actuales amplía al mismo lenguaje: DOS resultados ajenosRust1.25. Base252KB y compacto76KB pasan solo TIEMPO3/3 por top10. Almacenamiento dinámico/cota demostrada garantizan corrección aparte del ranking. Se conservan IDs Accepted y pares tiempo/memoria de tablas.
 
 ## Soluciones
 
