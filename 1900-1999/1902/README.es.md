@@ -81,7 +81,7 @@ versión optimizada en C++.
 
 Cada encuentro usa O(1) estado aritmético; el tiempo total es O(I+n) para I bytes de entrada. C++/Go leen y emiten en flujo, con O(1) espacio para tokens canónicos acotados. Go convierte texto explícitamente en decimal con strconv.Atoi para evitar la interpretación octal de ceros iniciales por fmt.Fscan. Python/Rust conservan la entrada/tokens completos, O(I+n) conservador; Java lee en flujo pero guarda O(n) texto de salida. El numerador exacto está entre 721 y 2599, sin desbordamiento ni redondeo flotante. Se leen exactamente n registros: t es duración. El espacio Go general es O(B) para el token más largo B, como indica su tabla.
 
-Los [criterios comunes](../../RATING_CRITERIA.md) usan top diez/top 15% del grupo elegido; con 1–10 rivales de compilador exacto se usa referencia seleccionada. Primero se excluyen tiempos ajenos menores de 0.015 s. Memoria propia estrictamente menor de 1024 KB implica solo tiempo; si no, ambas métricas. Sin exención por mejora del 30% ni primer puesto separado.
+Los [criterios comunes](../../RATING_CRITERIA.md) usan top diez/top 15% del grupo elegido; con 1–10 rivales de compilador exacto se usa referencia seleccionada. Primero se excluyen tiempos ajenos menores de 0.015 s. Memoria propia estrictamente menor de 1024 KB implica solo tiempo; si no, ambas métricas.
 
 Todas las filas actuales tienen Accepted verificados del código exacto.
 

@@ -84,7 +84,7 @@ optimized C++ implementation.
 
 Each meeting uses O(1) arithmetic state; total time is O(I+n) for I input bytes. C++/Go stream numbers and answers; canonical bounded tokens give O(1) space. Go explicitly converts token text in decimal with strconv.Atoi, avoiding fmt.Fscan integer interpretation of a leading zero as octal. Python/Rust retain full input tokens/String, conservatively O(I+n) space; Java streams input but stores O(n) output text. The exact numerator is between 721 and 2599, so no overflow or floating-point rounding is needed. Read exactly n entries: t is a duration, not an absolute time. General Go space is O(B) for longest numeric token B, as stated in its table.
 
-Under the [shared criteria](../../RATING_CRITERIA.md), compare top ten or top 15% in the selected language cohort, except 1–10 exact-compiler rivals use the selected-reference test. Foreign times below 0.015 s are excluded first. Own memory strictly below 1024 KB means time only; otherwise both metrics apply. There is no 30% improvement or separate first-place waiver.
+Under the [shared criteria](../../RATING_CRITERIA.md), compare top ten or top 15% in the selected language cohort, except 1–10 exact-compiler rivals use the selected-reference test. Foreign times below 0.015 s are excluded first. Own memory strictly below 1024 KB means time only; otherwise both metrics apply.
 
 All current solution-table rows have verified exact-source Accepted receipts.
 
