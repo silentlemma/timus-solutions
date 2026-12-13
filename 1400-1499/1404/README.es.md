@@ -76,6 +76,8 @@ Descifrar tarda O(n). Las bases conservan palabra y/o respuesta en O(n) espacio;
 
 Se aplican los [criterios comunes](../../RATING_CRITERIA.md). Cumplen ambos C++; Java y Python usan alternativas distintas y conservan bases legibles. Rust y ambos Go cumplen sus grupos pequeños; Go básico compara ambas métricas y el compacto está bajo la exención de memoria. Las mediciones pareadas quedan en tablas.
 
+Los pares de las tablas registran menos tiempo y más memoria para Python optimizado. Una observación favorable no demuestra una aceleración general.
+
 ## Soluciones
 
 ### Sencillas

@@ -76,6 +76,8 @@ Decoding takes O(n) time. Simple versions retain the word and/or answer in O(n) 
 
 The shared [criteria](../../RATING_CRITERIA.md) apply. Both C++ sources qualify, while Java and Python use their distinct alternatives for qualifying coverage and retain readable bases. Rust and both Go sources qualify under their sparse-cohort comparisons; basic Go requires both metrics, while its compact alternative is below the memory-waiver threshold. Exact paired measurements remain in the tables.
 
+The paired table receipts record lower time at higher memory for optimized Python. A single favorable observation does not establish a general speedup.
+
 ## Solutions
 
 ### Simple
