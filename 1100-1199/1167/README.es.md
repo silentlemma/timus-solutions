@@ -119,12 +119,7 @@ los rangos vacíos nunca entran en la pila: versión optimizada en Python.
 
 ### Mejora medida
 
-Los cambios pareados siguientes son medidas, no admisión
-independiente por mejora del 30%. Rigen los
-[criterios compartidos](../../RATING_CRITERIA.md); la caché ligada
-a fuentes confirma las diez versiones por sus métricas. Bajo
-1024 KB solo tiempo; Go/Java simples necesitan ambas métricas.
-Bases intactas. Reducción negativa significa mayor coste.
+Rigen los [criterios compartidos](../../RATING_CRITERIA.md); la caché ligada a fuentes confirma las diez versiones por sus métricas. Bajo 1024 KB solo tiempo; Go/Java simples necesitan ambas métricas. Bases intactas. Reducción negativa significa mayor coste.
 
 - versión optimizada en C++: reducción de tiempo +0.00%; reducción de
   memoria +44.90%; base: versión básica en C++.

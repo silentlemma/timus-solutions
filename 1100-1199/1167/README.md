@@ -117,13 +117,7 @@ ranges never go on the stack: optimized Python implementation.
 
 ### Measured gains
 
-The paired changes below are recorded measurements, not an
-independent 30% admission rule. Use the shared
-[rating criteria](../../RATING_CRITERIA.md); the source-bound cache
-confirms all ten retained versions under their applicable metrics.
-Below 1024 KB only time is compared; simple Go/Java require both
-metrics. Simple versions remain unchanged. Negative reduction
-means increased cost.
+Use the shared [rating criteria](../../RATING_CRITERIA.md); the source-bound cache confirms all ten retained versions under their applicable metrics. Below 1024 KB only time is compared; simple Go/Java require both metrics. Simple versions remain unchanged. Negative reduction means increased cost.
 
 - optimized C++ implementation: time reduction +0.00%; memory reduction
   +44.90%; base: basic C++ implementation.
