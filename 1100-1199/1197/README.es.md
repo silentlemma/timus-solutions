@@ -78,6 +78,10 @@ Las bases enumeran las ocho jugadas de caballo. Go optimizado lee cada coordenad
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
+Los tiempos de Go básico y optimizado en las tablas son iguales tras aplicar el mínimo compartido de 0,015 segundos. La entrega optimizada registra menos memoria, lo que justifica su papel; el tiempo mostrado inferior a un tic no demuestra por sí solo una aceleración.
+
+Comparaciones de pares con el mínimo de tiempo compartido: C++: igual tiempo de comparación y menor memoria registrada; Java: menores tiempo y memoria registrados. Estas observaciones justifican los papeles conservados; el análisis y salida especializados añaden detalles de implementación, y ejecuciones aisladas no demuestran una aceleración causal reproducible.
+
 ## Soluciones
 
 ### Sencillas

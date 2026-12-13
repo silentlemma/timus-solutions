@@ -76,6 +76,10 @@ The simple solutions enumerate the eight knight moves. Optimized Go reads each c
 
 The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
+The basic and optimized Go timings in the tables are equal after applying the shared 0.015-second floor. The optimized receipt records lower memory, which supports its optimized role; the displayed sub-tick time alone does not demonstrate a speedup.
+
+Paired table comparisons with the shared time floor: C++: equal comparison time and lower recorded memory; Java: lower recorded time and memory. These observations support the retained roles; specialized parsing/output adds implementation detail, and individual runs do not establish repeatable causal speedups.
+
 ## Solutions
 
 ### Simple
