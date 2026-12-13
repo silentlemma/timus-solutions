@@ -75,6 +75,8 @@ C++ 使用 getchar 和固定 4000 个 int 的数组：始终分配 16000 字节�
 
 基础 C++/Go/Java/Rust 使用排序指针，Python 使用集合。 Go 是 bufio 加 fmt.Fscan；Java 是 BufferedReader 加 StreamTokenizer，不是 Scanner。 10⁹ 以内数值适合所用 32 位整数，StreamTokenizer 的 double 在转整数前也能精确表示。 答案最多 4000。 可读版本与不同的紧凑实现均保留；基础版本达标时无需复制优化文件。
 
+应用统一时间下限后的表内成对比较：C++: 比较时间相同且记录内存更低; Rust: 记录时间和内存均更低; Python: 比较时间相同且记录内存更低。这些观察支持保留的角色；专用解析与输出增加实现细节，单次运行不能证明可重复的因果加速。
+
 ## 解答
 
 ### 简单版本

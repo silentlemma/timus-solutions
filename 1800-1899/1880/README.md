@@ -79,6 +79,8 @@ For ordinary bounded decimal tokens, Python's expected time is O(I + N) as an up
 
 C++/Go/Java/Rust basic versions use sorted pointers; Python uses sets. Go uses bufio with fmt.Fscan; Java uses BufferedReader with StreamTokenizer, not Scanner. Values through 10⁹ fit the stored 32-bit integers and are exactly represented by StreamTokenizer's numeric double before conversion. The answer is at most 4000. Readable versions remain alongside distinct compact implementations; no duplicate optimized files are needed for basic ports that already qualify.
 
+Paired table comparisons with the shared time floor: C++: equal comparison time and lower recorded memory; Rust: lower recorded time and memory; Python: equal comparison time and lower recorded memory. These observations support the retained roles; specialized parsing/output adds implementation detail, and individual runs do not establish repeatable causal speedups.
+
 ## Solutions
 
 ### Simple

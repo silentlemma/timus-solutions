@@ -79,6 +79,8 @@ Con tokens decimales ordinarios de longitud acotada, el tiempo esperado de Pytho
 
 C++/Go/Java/Rust básicos usan punteros ordenados; Python, conjuntos. Go usa bufio con fmt.Fscan; Java BufferedReader con StreamTokenizer, no Scanner. Los valores hasta 10⁹ caben en los enteros de 32 bits usados y se representan exactamente en el double de StreamTokenizer antes de convertir. La respuesta no supera 4000. Se preservan fuentes claros y compactos distintos; no se duplican bases ya suficientes para crear nombres optimizados.
 
+Comparaciones de pares con el mínimo de tiempo compartido: C++: igual tiempo de comparación y menor memoria registrada; Rust: menores tiempo y memoria registrados; Python: igual tiempo de comparación y menor memoria registrada. Estas observaciones justifican los papeles conservados; el análisis y salida especializados añaden detalles de implementación, y ejecuciones aisladas no demuestran una aceleración causal reproducible.
+
 ## Soluciones
 
 ### Sencillas
