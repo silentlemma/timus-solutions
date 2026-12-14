@@ -12,7 +12,7 @@ def fail(reason):
 def main():
     _, expected, output = sys.argv[1:4]
     want = open(expected).read().split()
-    got = open(output).read().split()
+    got = open(output, encoding="utf-8", errors="replace").read().split()
     if len(set(got)) != len(got):
         fail("a name is printed twice")
     if set(got) != set(want):
