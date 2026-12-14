@@ -73,7 +73,7 @@ versión optimizada en Java. Conserva el DP de nueve dígitos y añade 10^9 si S
 
 versión alternativa en Python. Mantiene DP por dígitos, con suma deslizante en vez de diez adiciones por estado. Tras k dígitos guarda solo sumas hasta min(S,9k), en dos filas: O(9S) tiempo y O(S) espacio auxiliar. Hay un entero acotado de entrada. Vacía toda la salida antes de os._exit(0), que omite el cierre del intérprete; esto no garantiza aceleración algorítmica.
 
-versión optimizada en Rust. El mismo DP sustituye diez transiciones por una suma deslizante de diez estados. Dos arreglos fijos de 82 u32 cubren sumas hasta 81; visita solo sumas alcanzables por longitud. Para D=9 y M=9D, O(DM) tiempo y O(M) espacio auxiliar, constantes acotadas en esta tarea. Las cuentas no superan 10^9 cadenas y caben en u32. Entrada/salida por bytes del runtime C evita asignaciones de texto y formato de Rust. Conserva la sencilla y el extra 10^9 si S=1. La mejora medida es memoria; no deduce aceleración de otra ejecución histórica.
+versión optimizada en Rust. El mismo DP sustituye diez transiciones por una suma deslizante de diez estados. Dos arreglos fijos de 82 u32 cubren sumas hasta 81; visita solo sumas alcanzables por longitud. Para D=9 y M=9D, O(DM) tiempo y O(M) espacio auxiliar, constantes acotadas en esta tarea. Las cuentas no superan 10^9 cadenas y caben en u32. Entrada/salida por bytes del runtime C evita asignaciones de texto y formato de Rust. Conserva la sencilla y el extra 10^9 si S=1. Los pares actuales registran menos memoria y un tic mostrado menos de tiempo. Estas observaciones no demuestran una aceleración general reproducible.
 
 ## Notas por lenguaje
 
