@@ -52,7 +52,7 @@ is always even, since its two factors add up to an odd number when
 Pitfalls:
 
 - `N` may be zero or negative: then the interval runs from `N` up to 1, and
-  `N(N + 1)/2` gives a wrong answer, for example 0 instead of 1 for
+  `N(N + 1)/2` can give a wrong answer, for example 0 instead of 1 for
   `N = 0`;
 - the sum is about 5·10^7 in magnitude and fits signed 32 bits. Optimized
   Java also multiplies in int: the intermediate product stays below
@@ -70,6 +70,8 @@ The answers were checked against adding the numbers one by one.
 ## Language notes
 
 The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
+
+Current paired comparisons with the shared time floor: Java: lower recorded time and memory; Go: lower recorded time and memory. These are whole-process observations, separate from the asymptotic storage bounds above; they do not establish causal or repeatable general speedups.
 
 ## Solutions
 

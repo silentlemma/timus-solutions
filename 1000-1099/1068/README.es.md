@@ -54,7 +54,7 @@ un número impar, y si no son `N + 1` y `N`, así que la división es exacta.
 Detalles a tener en cuenta:
 
 - `N` puede ser cero o negativo: entonces el intervalo va de `N` hasta 1, y
-  `N(N + 1)/2` da una respuesta errónea, por ejemplo 0 en lugar de 1 para
+  `N(N + 1)/2` puede dar una respuesta errónea, por ejemplo 0 en lugar de 1 para
   `N = 0`;
 - la suma, de magnitud cercana a 5·10^7, cabe en 32 bits con signo.
   Java optimizado también multiplica en int: producto intermedio de
@@ -72,6 +72,8 @@ Las respuestas se comprobaron sumando los números uno a uno.
 ## Notas por lenguaje
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
+
+Comparaciones actuales de pares con el mínimo de tiempo compartido: Java: menores tiempo y memoria registrados; Go: menores tiempo y memoria registrados. Son observaciones del proceso completo, distintas de las cotas asintóticas anteriores; no demuestran aceleraciones causales ni generales reproducibles.
 
 ## Soluciones
 
