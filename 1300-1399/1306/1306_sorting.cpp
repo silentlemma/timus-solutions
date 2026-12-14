@@ -5,8 +5,8 @@
 const int MAXN = 250000;
 const int KEEP = MAXN / 2 + 1;
 
-// the KEEP smallest numbers seen so far, as a max-heap: half the input is
-// enough: odd N uses the largest; even N uses the mean of the two largest
+// Keep up to floor(n/2)+1 smallest values seen so far; fewer during filling.
+// KEEP is array capacity. Odd n uses the largest; even n averages the top two.
 unsigned heap[KEEP];
 
 int main() {

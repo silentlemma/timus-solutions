@@ -1,4 +1,4 @@
-# 1306. Sequence Median
+# 1306. Find the median by retaining the lower half
 
 [Timus 1306](https://acm.timus.ru/problem.aspx?space=1&num=1306) · difficulty 145 · sorting
 
@@ -25,8 +25,7 @@ The median with one decimal.
 
 ## Checking
 
-Exact comparison (`judging: exact` in `tests/tests.json`): one line
-with the exact median, one decimal digit (`.0` or `.5`) and a newline.
+The local `exact` checker normalizes CRLF/LF and removes trailing whitespace from the complete output. It otherwise preserves internal spaces, line breaks and decimal spelling. The programs normally emit one line with the exact median and one decimal digit (`.0` or `.5`); a final newline is conventional, not mandatory.
 
 ## Examples
 
@@ -89,23 +88,13 @@ The optimized C++ solution parses the numbers by hand from a 4 KB buffer
 instead of `scanf`. It builds the heap of the first ⌊N/2⌋ + 1 numbers at
 once with `std::make_heap`, in linear time, instead of pushing them one
 by one, and replaces the top with a single downward sift instead of
-`pop_heap` followed by `push_heap`: {1306_sorting_optimized.cpp}.
+`pop_heap` followed by `push_heap`: C++ optimized implementation.
 
 ### Measured gains
 
-The percentages below compare the recorded Accepted runs; they are
-not admission thresholds. See [Rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% rules, replaced for 1–10 exact-version rivals
-by the selected-reference comparison with 15% or one timer tick.
-Below 1024 KB only time is compared. Meaningful simple versions stay.
-The C++ fast run meets its recorded time criterion; the Rust base
-also meets its recorded small-cohort time criterion. Source identity
-and numerical qualification are separate requirements.
+The selected pairs in the tables compare complete Accepted programs. The optimized C++ uses bulk heap construction and one downward sift instead of repeated heap insertions and pop/push replacement; its fixed array capacity is unchanged. Current source-matched time and memory are listed only in the implementation rows. Readable basics remain, and the qualifying Rust basic covers its family without another file. Apply the shared [rating criteria](../../RATING_CRITERIA.md), using time only for candidate memory strictly below 1024 KB.
 
-Only comments changed in the simple C++ and Rust files. Algorithms and other useful comments are preserved.
-
-- `1306_sorting_optimized.cpp`: time reduction +84.73%; memory reduction
-  +8.97%; base: `1306_sorting.cpp`.
+The selected optimized C++ receipt has both lower time and lower process memory than the basic C++ receipt. The fixed heap capacity is unchanged; these whole-program measurements do not isolate the effect of any single optimization.
 
 ## Language notes
 
@@ -121,7 +110,7 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1306_sorting.cpp](1306_sorting.cpp) | G++ 13.2 x64 | sorting | O(N log N) | AC | 0.218 s | 608 KB | 11331139 |
+| [1306_sorting.cpp](1306_sorting.cpp) | G++ 13.2 x64 | sorting | O(N log N) | AC | 0.218 s | 608 KB | 11341075 |
 | [1306_sorting.rs](1306_sorting.rs) | Rust 1.75 x64 | sorting | O(N log N) | AC | 0.031 s | 704 KB | 11331103 |
 
 ### Optimized

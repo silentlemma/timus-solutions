@@ -1,4 +1,4 @@
-# 1306. Mediana de una sucesión
+# 1306. Hallar la mediana conservando la mitad inferior
 
 [Timus 1306](https://acm.timus.ru/problem.aspx?space=1&num=1306) · dificultad 145 · sorting
 
@@ -25,8 +25,7 @@ La mediana con un decimal.
 
 ## Comprobación
 
-Comparación exacta (`judging: exact` en `tests/tests.json`): una línea
-con la mediana exacta, un decimal (`.0` o `.5`) y salto de línea.
+El comprobador `exact` normaliza CRLF/LF y elimina blancos finales de la salida completa. Conserva los espacios, saltos internos y la escritura decimal. Los programas suelen emitir una línea con la mediana exacta y una cifra decimal (`.0` o `.5`); el salto final es habitual, no obligatorio.
 
 ## Ejemplos
 
@@ -93,23 +92,13 @@ de 4 KB en lugar de `scanf`. Construye de una vez el montículo con los
 primeros ⌊N/2⌋ + 1 números mediante `std::make_heap`, en tiempo lineal,
 en lugar de insertarlos uno a uno, y reemplaza la cima con un solo
 hundimiento en lugar de `pop_heap` seguido de `push_heap`:
-{1306_sorting_optimized.cpp}.
+versión optimizada de C++.
 
 ### Mejora medida
 
-Los porcentajes comparan los Accepted guardados; no son umbrales de
-admisión. Véanse los [criterios](../../RATING_CRITERIA.md): top-10/top-15%,
-sustituidos con 1–10 rivales de la misma versión por la referencia
-seleccionada y tolerancia del 15% o un tick. Con menos de 1024 KB se
-compara solo tiempo. Se conservan versiones sencillas útiles. C++ rápido
-cumple su criterio temporal guardado y Rust básico la comparación temporal
-de su grupo pequeño. Identidad del fuente y métricas se verifican aparte.
+Las parejas de las tablas comparan programas Accepted completos. C++ optimizado construye el heap de una vez y usa un descenso en lugar de inserciones repetidas y reemplazo pop/push; la capacidad fija del arreglo no cambia. El tiempo y memoria actuales verificados por fuente figuran solo en sus filas. Permanecen las bases legibles; Rust básico cubre su familia sin otro archivo. Se aplican los [criterios compartidos](../../RATING_CRITERIA.md), solo tiempo para memoria estrictamente menor que 1024 KB.
 
-Solo se corrigieron comentarios en C++ y Rust sencillos. Se preservan
-los algoritmos y los demás comentarios útiles.
-
-- `1306_sorting_optimized.cpp`: reducción de tiempo +84.73%; reducción
-  de memoria +8.97%; base: `1306_sorting.cpp`.
+La pareja seleccionada de C++ optimizado tiene menor tiempo y menor memoria de proceso que la base C++. La capacidad fija del montículo no cambia; las medidas del programa completo no aíslan el efecto de una optimización concreta.
 
 ## Notas por lenguaje
 
@@ -123,7 +112,7 @@ los algoritmos y los demás comentarios útiles.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1306_sorting.cpp](1306_sorting.cpp) | G++ 13.2 x64 | sorting | O(N log N) | AC | 0.218 s | 608 KB | 11331139 |
+| [1306_sorting.cpp](1306_sorting.cpp) | G++ 13.2 x64 | sorting | O(N log N) | AC | 0.218 s | 608 KB | 11341075 |
 | [1306_sorting.rs](1306_sorting.rs) | Rust 1.75 x64 | sorting | O(N log N) | AC | 0.031 s | 704 KB | 11331103 |
 
 ### Optimizadas
