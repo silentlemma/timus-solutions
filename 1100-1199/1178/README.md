@@ -21,12 +21,16 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Output
 
+Cities are numbered 1 through N in input order: city i is the ith coordinate pair. Output these original identifiers; sorting the cities does not renumber them.
+
 `N/2` lines, each with the numbers of the two cities a road joins.
 
 ## Checking
 
 Any plan is accepted if it pairs every city exactly once and no two roads
 meet; the checker compares the roads whose x-ranges overlap.
+
+The checker requires exactly N/2 road lines, with two ASCII decimal city indices on each line. Horizontal whitespace and trailing whitespace are allowed; merging roads onto one line or splitting one road across lines is rejected. It then verifies the permutation and nonintersection conditions.
 
 ## Examples
 
@@ -63,22 +67,6 @@ vertical when its two cities share `x`, but then no other city lies on
 that line, as no three cities are on one line. So no two roads meet.
 `O(N log N)`.
 
-Storage is O(N) words for city coordinates/indices or packed keys,
-plus library-sort workspace: linear for stable Java/Python/Rust
-sorts, logarithmic stack for C++/Go and optimized Rust. The O(N)
-city array is still necessary when sorting in place. Java/Python/Rust
-bases additionally retain I input bytes or characters; Java/Rust
-output strings and Python output lines can occupy O(N log(N+1))
-characters. Optimized Java retains such an output string too,
-whereas optimized Python/Rust emit through bounded buffers.
-Java/Rust optimized input buffers are 4 KB; Python keeps one
-input line at a time. The coordinate/index bounds keep each
-packed key fixed in size (Python needs at most 76 bits). Overall
-time is O(I+N log N+N log(N+1)) including decimal output, and
-O(N log N) when bounded-size coordinates/labels are counted as words.
-
-Java 8 primitive long sorting may also allocate a linear merge buffer; its dual-pivot quicksort path has O(N²) worst-case time, despite usual O(N log N) behavior.
-
 Pitfalls:
 
 - ties on `x` need no special care, though the solutions break them by
@@ -89,54 +77,15 @@ Pitfalls:
 Every printed plan passed the checker on all tests, including ten
 thousand cities on conics with many shared `x` values.
 
+All versions retain O(N) city coordinates/indices or packed keys, plus sort workspace. Basic Java/Python/Rust retain full input O(I); output strings/lines can add O(N log(N+1)) characters. Optimized Java also retains output text and may allocate linear primitive-sort workspace; its typical sort is O(N log N), conservative worst case O(N²). Python retains one input line, O(N) fixed-width packed keys and linear sort workspace, emitting pairs directly. C++/Go sort stacks are logarithmic. Ordinary bounded coordinate/index widths give O(N log N) word time except the Java worst case; physical input/output costs are included separately.
+
 ## Optimized solutions
 
-The optimized Java solution parses the numbers by hand from a 4 KB
-buffer instead of collecting all lines into one string for a
-`StringTokenizer`, and sorts a plain `long` array instead of boxed
-`Integer` city numbers with a comparator. Each key is `x + 10⁹`, at most
-2·10⁹ and so 31 bits, shifted above the 14-bit city index (less than
-10000 < 2¹⁴). Only `x` is in the key: since no three cities are on one
-line, at most two share an `x`, and one pass afterwards swaps such a
-neighbouring pair when their `y` are in the wrong order:
-{1178_geometry_optimized.java}.
-
-The optimized Python solution relies on one city per line and reads the
-lines one by one instead of splitting the whole input. It packs each
-city into one integer, `x + 10⁹` and `y + 10⁹` of 31 bits each above the
-14-bit city number, so that a plain `sort` orders the cities by `(x, y)`
-without a key function or tuples, and it writes the pairs as it goes
-instead of collecting a list of lines: {1178_geometry_optimized.py}.
-
-The optimized Rust solution parses the numbers by hand from a 4 KB
-buffer instead of reading the whole input into a `String` and a vector
-of all numbers. It sorts `(x, y, number)` tuples of `i32`, enough for
-coordinates up to `10⁹` in absolute value, with `sort_unstable`, which
-needs no extra buffer, and writes through a `BufWriter`:
-{1178_geometry_optimized.rs}.
-
-### Measured gains
-
-All optimized sources meet the shared [rating criteria](../../RATING_CRITERIA.md)
-according to the source-bound cache. Below 1024 KB only time is
-compared: optimized Java/Rust and simple C++/Rust. Optimized Python
-and simple Go require both metrics and pass. Java/Python bases
-remain unstarred teaching versions despite missing the target.
-The following percentages describe measured tradeoffs, not an
-independent 30% admission requirement; simple sources are preserved.
-
-- `1178_geometry_optimized.java`: time reduction +33.57%; memory
-  reduction +85.16%; base: `1178_geometry.java`.
-
-- `1178_geometry_optimized.py`: time reduction +0.00%; memory reduction
-  +66.30%; base: `1178_geometry.py`.
-
-- `1178_geometry_optimized.rs`: time reduction -106.67%; memory
-  reduction +61.78%; base: `1178_geometry.rs`.
+Java parses numbers through a 4096-byte buffer and packs each x coordinate and 14-bit city index into a long. Primitive sorting avoids boxed indices and a comparator; a later pass orders the at-most-two equal-x cities by y. Python reads one city per line and packs 31-bit x and y fields above the 14-bit index, sorting plain integers and emitting each pair without an output list. Both implement the same noncrossing adjacent-pair argument. The selected Java pair uses less time and memory; Python ties time with less memory. The slower duplicate Rust parser is preserved privately; its qualifying readable basic remains.
 
 ## Language notes
 
-- All languages sort the cities by `x`, breaking ties by `y`.
+Qualification follows the shared [rating criteria](../../RATING_CRITERIA.md), using paired measurements from each source and runtime. A candidate strictly below 1024 KB is compared on time only. Basic versions remain for correctness and readability; an already qualifying basic covers its family without a duplicate. Different runtimes and single timer ticks do not establish causal algorithmic speedups.
 
 ## Solutions
 
@@ -156,4 +105,3 @@ independent 30% admission requirement; simple sources are preserved.
 |---|---|---|---|---|---|---|---|
 | [1178_geometry_optimized.java](1178_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) typical; O(N²) worst-case sort | AC | 0.093 s | 1020 KB | 11305836 |
 | [1178_geometry_optimized.py](1178_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.078 s | 1104 KB | 11305838 |
-| [1178_geometry_optimized.rs](1178_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.031 s | 292 KB | 11305833 |

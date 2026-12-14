@@ -21,6 +21,8 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Salida
 
+Las ciudades se numeran de 1 a N en el orden de entrada: la ciudad i es el i-ésimo par de coordenadas. Se imprimen esos identificadores originales; ordenarlas no cambia su numeración.
+
 `N/2` líneas, cada una con los números de las dos ciudades que une una
 carretera.
 
@@ -29,6 +31,8 @@ carretera.
 Se acepta cualquier plan que empareje cada ciudad exactamente una vez y en
 el que dos carreteras nunca se toquen; el comprobador compara las
 carreteras cuyos rangos de `x` se solapan.
+
+El verificador exige exactamente N/2 líneas de carreteras, con dos índices decimales ASCII por línea. Se admiten espacios horizontales y espacio en blanco final; se rechaza unir carreteras en una línea o dividir una carretera entre líneas. Después comprueba la permutación y la ausencia de intersecciones.
 
 ## Ejemplos
 
@@ -66,22 +70,6 @@ sus dos ciudades comparten `x`, pero entonces no hay otra ciudad en esa
 recta, pues no hay tres ciudades alineadas. Así que dos carreteras nunca
 se tocan. `O(N log N)`.
 
-Se usan O(N) palabras para coordenadas/índices o claves empaquetadas,
-más el espacio de ordenación: lineal en las ordenaciones estables
-de Java/Python/Rust, pila logarítmica en C++/Go y Rust optimizado.
-Ordenar in situ no elimina el propio arreglo O(N). Las bases
-Java/Python/Rust retienen además I bytes o caracteres de entrada;
-cadenas de salida Java/Rust y líneas Python pueden ocupar
-O(N log(N+1)) caracteres. Java optimizado también reúne la salida,
-mientras Python/Rust optimizados emiten con búferes acotados.
-Los lectores Java/Rust optimizados usan 4 KB; Python guarda una
-línea de entrada. Las cotas fijan el tamaño de cada clave (hasta
-76 bits en Python). Con entrada y salida decimal, tiempo
-O(I+N log N+N log(N+1)); O(N log N) contando coordenadas y
-etiquetas acotadas como palabras.
-
-La ordenación long de Java 8 también puede reservar un búfer lineal de mezcla; su ruta dual-pivot quicksort tiene peor caso O(N²), aunque suele ser O(N log N).
-
 Detalles a tener en cuenta:
 
 - los empates en `x` no necesitan cuidado especial, aunque las soluciones
@@ -92,57 +80,15 @@ Detalles a tener en cuenta:
 Cada plan impreso pasó el comprobador en todas las pruebas, incluidas diez
 mil ciudades sobre cónicas con muchos valores de `x` compartidos.
 
+Todas las versiones guardan O(N) coordenadas/índices o claves, más espacio de ordenación. Java/Python/Rust básicos conservan entrada completa O(I); cadenas de salida pueden añadir O(N log(N+1)) caracteres. Java optimizado también conserva texto y puede reservar espacio lineal de ordenación primitiva; tiempo típico O(N log N), peor conservador O(N²). Python guarda una línea, O(N) claves de ancho acotado y espacio lineal de ordenación, emitiendo directamente. Pilas C++/Go logarítmicas. Los anchos acotados dan tiempo en palabras O(N log N), salvo el peor caso Java; E/S física se cuenta aparte.
+
 ## Soluciones optimizadas
 
-La solución optimizada en Java analiza los números a mano desde un búfer
-de 4 KB en lugar de juntar todas las líneas en una cadena para un
-`StringTokenizer`, y ordena un arreglo simple de `long` en lugar de
-números `Integer` con un comparador. Cada clave es `x + 10⁹`, como mucho
-2·10⁹ y por tanto 31 bits, desplazado encima del índice de ciudad de
-14 bits (menor que 10000 < 2¹⁴). En la clave solo está `x`: como no hay
-tres ciudades en una recta, como mucho dos comparten una `x`, y una
-pasada posterior intercambia ese par vecino cuando sus `y` están en mal
-orden: {1178_geometry_optimized.java}.
-
-La solución optimizada en Python aprovecha que cada ciudad va en su
-propia línea y lee las líneas una a una en lugar de partir toda la
-entrada. Empaqueta cada ciudad en un solo entero, `x + 10⁹` e `y + 10⁹`
-de 31 bits cada uno encima del número de ciudad de 14 bits, así que un
-`sort` simple ordena las ciudades por `(x, y)` sin función clave ni
-tuplas, y escribe los pares sobre la marcha en lugar de reunir una lista
-de líneas: {1178_geometry_optimized.py}.
-
-La solución optimizada en Rust analiza los números a mano desde un búfer
-de 4 KB en lugar de leer toda la entrada en un `String` y un vector con
-todos los números. Ordena tuplas `(x, y, número)` de `i32`, suficientes
-para coordenadas de hasta `10⁹` en valor absoluto, con `sort_unstable`,
-que no necesita búfer adicional, y escribe a través de un `BufWriter`:
-{1178_geometry_optimized.rs}.
-
-### Mejora medida
-
-La caché ligada a fuentes confirma todas las versiones optimizadas
-según los [criterios compartidos](../../RATING_CRITERIA.md). Bajo
-1024 KB solo tiempo: Java/Rust optimizados y C++/Rust simples.
-Python optimizado y Go simple cumplen ambas métricas. Las bases
-Java/Python siguen didácticas sin estrellas aunque no alcancen
-el objetivo. Los porcentajes siguientes describen compromisos
-medidos, no un requisito adicional de mejora del 30%; se
-conservan los fuentes simples.
-
-- `1178_geometry_optimized.java`: reducción de tiempo +33.57%; reducción
-  de memoria +85.16%; base: `1178_geometry.java`.
-
-- `1178_geometry_optimized.py`: reducción de tiempo +0.00%; reducción de
-  memoria +66.30%; base: `1178_geometry.py`.
-
-- `1178_geometry_optimized.rs`: reducción de tiempo -106.67%; reducción
-  de memoria +61.78%; base: `1178_geometry.rs`.
+Java analiza números con un búfer de 4096 bytes y empaqueta x e índice de 14 bits en long. La ordenación primitiva evita índices objeto y comparador; una pasada posterior ordena por y las como máximo dos ciudades con igual x. Python lee una ciudad por línea y empaqueta x e y de 31 bits encima del índice de 14 bits; ordena enteros y emite parejas sin lista de salida. Ambos usan el mismo argumento de parejas adyacentes sin cruces. Java reduce tiempo y memoria; Python empata en tiempo con menos memoria. El parser Rust duplicado y más lento se preserva en privado, quedando su base legible admisible.
 
 ## Notas por lenguaje
 
-- Todos los lenguajes ordenan las ciudades por `x` y, a igual `x`, por
-  `y`.
+La admisión sigue los [criterios compartidos](../../RATING_CRITERIA.md), con parejas de medidas de cada fuente y entorno. Para un candidato estrictamente por debajo de 1024 KB se compara solo tiempo. Las bases se conservan por corrección y legibilidad; una base admisible cubre su familia sin duplicado. Distintos entornos y un solo tic no demuestran una aceleración algorítmica causal.
 
 ## Soluciones
 
@@ -162,4 +108,3 @@ conservan los fuentes simples.
 |---|---|---|---|---|---|---|---|
 | [1178_geometry_optimized.java](1178_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) typical; O(N²) worst-case sort | AC | 0.093 s | 1020 KB | 11305836 |
 | [1178_geometry_optimized.py](1178_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.078 s | 1104 KB | 11305838 |
-| [1178_geometry_optimized.rs](1178_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.031 s | 292 KB | 11305833 |

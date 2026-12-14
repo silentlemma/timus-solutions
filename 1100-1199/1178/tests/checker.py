@@ -1,6 +1,7 @@
 """Checker: N/2 roads that pair up all cities, no two of which cross; only
 roads whose x-ranges overlap are compared, so ordinary plans check fast."""
 
+import re
 import sys
 
 
@@ -20,7 +21,15 @@ def main():
     n = int(data[0])
     pts = [None] + [(int(data[2 * i - 1]), int(data[2 * i])) for i in range(1, n + 1)]
     try:
-        nums = [int(t) for t in open(output).read().split()]
+        lines = open(output).read().rstrip().splitlines()
+        if len(lines) != n // 2:
+            fail("expected one road per line")
+        tokens = [line.split() for line in lines]
+        if any(len(pair) != 2 for pair in tokens):
+            fail("expected two city indices per road line")
+        if any(re.fullmatch(r"[+-]?[0-9]+", t) is None for pair in tokens for t in pair):
+            fail("expected decimal city indices")
+        nums = [int(t) for pair in tokens for t in pair]
     except ValueError:
         fail("not numbers")
     if len(nums) != n or sorted(nums) != list(range(1, n + 1)):
