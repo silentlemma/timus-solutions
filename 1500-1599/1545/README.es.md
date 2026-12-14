@@ -25,7 +25,7 @@ no hay ninguna.
 
 ## Evaluación
 
-El repositorio usa un comprobador semántico y acepta cualquier salida que satisfaga estas condiciones. El comprobador del repositorio divide la salida en tokens y compara listas ordenadas con sus multiplicidades. Las coincidencias pueden aparecer en cualquier orden; deben conservarse los duplicados.
+El repositorio usa un comprobador semántico y acepta cualquier salida que satisfaga estas condiciones. El comprobador exige una entrada por línea de respuesta y compara listas ordenadas conservando multiplicidades. Si no hay coincidencias, se admite salida vacía. Las coincidencias pueden aparecer en cualquier orden; deben conservarse los duplicados.
 
 ## Ejemplos
 

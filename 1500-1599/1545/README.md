@@ -24,7 +24,7 @@ none.
 
 ## Checking
 
-The repository uses a semantic checker and accepts any output satisfying these conditions. The repository checker splits output into tokens and compares sorted token lists, preserving multiplicities. Matching entries may appear in any order; duplicates must be retained.
+The repository uses a semantic checker and accepts any output satisfying these conditions. The repository checker requires one entry per answer line, then compares sorted entry lists while preserving multiplicities. Empty output is valid when there are no matches. Matching entries may appear in any order; duplicates must be retained.
 
 ## Examples
 
