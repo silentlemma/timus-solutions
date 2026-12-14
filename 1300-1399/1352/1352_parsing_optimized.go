@@ -12,11 +12,11 @@ var exponents = []int{
 }
 
 func main() {
-	count := integer()
+	skipCount()
 	const outputCapacity = 4096
 	out := make([]byte, 0, outputCapacity)
-	for i := 0; i < count; i++ {
-		out = appendInteger(out, int64(exponents[integer()-1]))
+	for n := integer(); n != 0; n = integer() {
+		out = appendInteger(out, int64(exponents[n-1]))
 		out = append(out, '\n')
 		if len(out) > outputCapacity-integerScratchBytes {
 			writeBytes(out)
@@ -32,8 +32,33 @@ const integerScratchBytes = 24
 var inputBuffer [inputBufferBytes]byte
 var inputPosition, inputLength int
 
-// Keep only a bounded refill buffer and the current token; Read may return partial data.
+// Skip the unbounded count token; valid input contains exactly the declared queries.
+func skipCount() {
+	byteValue := headerByte()
+	for byteValue >= 0 && byteValue <= ' ' {
+		byteValue = headerByte()
+	}
+	for byteValue > ' ' {
+		byteValue = headerByte()
+	}
+}
+
 // Refill a fixed byte buffer; EOF is separate from every possible input byte.
+func headerByte() int {
+	if inputPosition == inputLength {
+		inputLength, _ = os.Stdin.Read(inputBuffer[:])
+		inputPosition = 0
+		if inputLength == 0 {
+			return -1
+		}
+	}
+	value := inputBuffer[inputPosition]
+	inputPosition++
+	return int(value)
+}
+
+// Keep only a bounded refill buffer and the current token; Read may return partial data.
+// Query indices are positive, so zero denotes EOF before the next query.
 
 // Read the single input stream once and convert tokens without fmt reflection.
 // Parse decimal input directly to avoid fmt's reflection and token allocations.

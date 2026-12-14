@@ -37,8 +37,15 @@ fn read_number() -> Option<i64> {
     Some(value)
 }
 
-fn number() -> i64 {
-    read_number().unwrap()
+fn skip_count() {
+    // The count is unbounded; valid input supplies exactly the declared query records.
+    let mut byte = read_byte();
+    while byte >= 0 && byte <= b' ' as i32 {
+        byte = read_byte();
+    }
+    while byte > b' ' as i32 {
+        byte = read_byte();
+    }
 }
 
 fn write_byte(byte: u8) {
@@ -77,9 +84,9 @@ pub extern "C" fn main() -> i32 {
         9689, 9941, 11213, 19937, 21701, 23209, 44497, 86243, 110503, 132049, 216091, 756839,
         859433, 1257787, 1398269, 2976221, 3021377, 6972593,
     ];
-    let count = number();
-    for _ in 0..count {
-        write_number(i64::from(EXPONENTS[number() as usize - 1]));
+    skip_count();
+    while let Some(n) = read_number() {
+        write_number(i64::from(EXPONENTS[n as usize - 1]));
         write_byte(b'\n');
     }
 

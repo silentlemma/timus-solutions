@@ -67,7 +67,7 @@ The retained table is the first 38 entries of the named scientific sequence [OEI
 
 ## Optimized solutions
 
-The current table pairs show lower time and memory for optimized Go and Java than for their retained basic implementations. For Rust, the optimized historical sub-tick time and the current basic time are equal after applying the shared 0.015-second floor; its benefit is lower memory. These are observations from the listed paired runs, not proof of a stable hardware-independent speedup.
+The current Java pair records lower time and memory than its basic counterpart. Go records equal comparison time with lower memory; Rust also ties its basic comparison time after applying the shared 0.015-second floor and uses less recorded memory. Each comparison uses the exact source-specific Accepted pair listed in the tables. These are whole-program observations, not proof of a stable hardware-independent speedup.
 
 The optimized Rust source uses the same fixed exponent table and direct C-runtime integer I/O. The readable Rust version uses standard buffered line iteration and formatted output. Both now stream the query batch; their source-specific paired measurements belong in the tables.
 
@@ -85,7 +85,7 @@ The readable CPython implementation now processes query lines and writes each an
 
 Rust uses the documented same-language fallback with three eligible older-compiler rivals. Each Rust source is assessed using its own current table measurements; the cohort is not empty and no peerless qualitative exception is needed.
 
-The fixed 38-entry table uses O(1) space. Every version processes queries and answers incrementally; none retains an O(T) answer container. C++/Go/Java use bounded stream buffers. Basic Python and Rust keep only the current line, with peak O(B+W) input/output storage for bounded stream buffers B and the longest physical input line W, including the count line. The first count record is consumed without narrowing in C++ and Java and skipped as a line in basic Python/Rust; on valid input, the remaining records are exactly the T queries. The lookup work is O(T), and full byte-input work is O(I+T) for I input bytes.
+The fixed 38-entry table uses O(1) space. Every version processes queries and answers incrementally; none retains an O(T) answer container. C++/Go/Java use bounded stream buffers. Basic Go additionally retains the count string of length W, using O(W) storage; optimized Go/Rust discard it in bounded space. Basic Python and Rust keep only the current line, with peak O(B+W) input/output storage for bounded stream buffers B and the longest physical input line W, including the count line. The first count record is consumed without narrowing: C++/Java and optimized Go/Rust discard its token, basic Go reads a string, and basic Python/Rust skip its line; on valid input, the remaining records are exactly the T queries. The lookup work is O(T), and full byte-input work is O(I+T) for I input bytes.
 
 ## Solutions
 
@@ -94,7 +94,7 @@ The fixed 38-entry table uses O(1) space. Every version processes queries and an
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1352_number_theory.cpp](1352_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(T) | AC | 0.015 s | 116 KB | 11340287 |
-| [1352_number_theory.go](1352_number_theory.go) | Go 1.14 x64 | number_theory | O(T) | AC | 0.031 s | 1080 KB | 11329303 |
+| [1352_number_theory.go](1352_number_theory.go) | Go 1.14 x64 | number_theory | O(T) | AC | 0.015 s | 1124 KB | 11340838 |
 | [1352_number_theory.java](1352_number_theory.java) | Java 1.8 | number_theory | O(T) | AC | 0.078 s | 592 KB | 11340288 |
 | [1352_number_theory.py](1352_number_theory.py) | Python 3.12 x64 | number_theory | O(T) | AC | 0.062 s | 384 KB | 11340295 |
 | [1352_number_theory.rs](1352_number_theory.rs) | Rust 1.75 x64 | number_theory | O(T) | AC | 0.015 s | 220 KB | 11340290 |
@@ -103,8 +103,8 @@ The fixed 38-entry table uses O(1) space. Every version processes queries and an
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.001 s | 56 KB | 11325503 |
-| [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 792 KB | 11331002 |
+| [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.015 s | 56 KB | 11340841 |
+| [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 796 KB | 11340847 |
 | [1352_number_theory_parsing_optimized.java](1352_number_theory_parsing_optimized.java) | Java 1.8 | number_theory, parsing | O(T) time; O(1) auxiliary space | AC | 0.046 s | 476 KB | 11340291 |
 
 **Current measurements.** The solution tables record the exact preserved sources and their selected source-matched Accepted runs. Earlier performance comparisons describe historical runs; current admission follows the shared [rating criteria](../../RATING_CRITERIA.md).

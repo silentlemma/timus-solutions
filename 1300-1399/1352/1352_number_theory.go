@@ -17,11 +17,14 @@ func main() {
 	in := bufio.NewReader(os.Stdin)
 	out := bufio.NewWriter(os.Stdout)
 	defer out.Flush()
-	var count int
+	// The count has no stated bound; valid input supplies exactly that many queries.
+	var count string
 	fmt.Fscan(in, &count)
-	for i := 0; i < count; i++ {
+	for {
 		var n int
-		fmt.Fscan(in, &n)
+		if _, err := fmt.Fscan(in, &n); err != nil {
+			break
+		}
 		fmt.Fprintln(out, exponents[n-1])
 	}
 }

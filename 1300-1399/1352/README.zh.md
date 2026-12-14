@@ -62,7 +62,7 @@ T 行，每行一个指数。
 
 ## 优化解法
 
-当前表中各次提交的配对数据表明，优化 Go 和 Java 相比保留的基础实现耗时和内存都更低。对于 Rust，优化版历史上低于计时刻度的时间与当前基础版时间，在应用统一的 0.015 秒下限后相同；其优势是更低的内存。这些只是表中实际配对运行的观测结果，并不证明在所有硬件上都有稳定加速。
+当前 Java 成对记录的时间和内存都低于基础版本。Go 的比较时间相同，实测内存更低；Rust 在应用统一的 0.015 秒下限后也与基础版本时间相同，实测内存更低。每次比较都使用表格中对应精确源文件的 Accepted 时间与内存对。这些是完整程序的观测结果，不证明在所有硬件上都有稳定加速。
 
 优化 Rust 使用同一固定指数表及 C 运行库的直接整数输入输出。易读 Rust 使用标准库缓冲行迭代与格式化输出。两者现在都流式处理查询批次；各自源码的成对测量列于表中。
 
@@ -82,6 +82,8 @@ Rust 使用同语言旧编译器回退，包含三个合格对手。每份 Rust 
 
 固定的 38 项表占 O(1) 空间。所有版本逐步处理查询和回答，不保留 O(T) 输出容器。C++/Go/Java 使用有界流缓冲。基础 Python 和 Rust 仅保留当前行，输入输出峰值空间 O(B+W)，其中 B 为有界流缓冲，W 为最长物理输入行，包含计数行。C++ 和 Java 消费计数但不将其缩窄，基础 Python/Rust 跳过计数行；在合法输入中，剩余记录恰是 T 个查询。查表工作 O(T)，完整字节处理工作 O(I+T)，I 为输入字节数。
 
+计数不会转换为定长整数循环上界：基础 Go 将计数词元读为字符串，优化 Go/Rust 跳过该词元，然后读取到 EOF；合法输入中恰好有 T 条查询。基础 Go 可能保存长度 W 的计数字符串，需 O(W) 字节；优化解析器只保留有界缓冲区。
+
 ## 解答
 
 ### 简单版本
@@ -89,7 +91,7 @@ Rust 使用同语言旧编译器回退，包含三个合格对手。每份 Rust 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1352_number_theory.cpp](1352_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(T) | AC | 0.015 s | 116 KB | 11340287 |
-| [1352_number_theory.go](1352_number_theory.go) | Go 1.14 x64 | number_theory | O(T) | AC | 0.031 s | 1080 KB | 11329303 |
+| [1352_number_theory.go](1352_number_theory.go) | Go 1.14 x64 | number_theory | O(T) | AC | 0.015 s | 1124 KB | 11340838 |
 | [1352_number_theory.java](1352_number_theory.java) | Java 1.8 | number_theory | O(T) | AC | 0.078 s | 592 KB | 11340288 |
 | [1352_number_theory.py](1352_number_theory.py) | Python 3.12 x64 | number_theory | O(T) | AC | 0.062 s | 384 KB | 11340295 |
 | [1352_number_theory.rs](1352_number_theory.rs) | Rust 1.75 x64 | number_theory | O(T) | AC | 0.015 s | 220 KB | 11340290 |
@@ -98,8 +100,8 @@ Rust 使用同语言旧编译器回退，包含三个合格对手。每份 Rust 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.001 s | 56 KB | 11325503 |
-| [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 792 KB | 11331002 |
+| [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.015 s | 56 KB | 11340841 |
+| [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 796 KB | 11340847 |
 | [1352_number_theory_parsing_optimized.java](1352_number_theory_parsing_optimized.java) | Java 1.8 | number_theory, parsing | O(T) time; O(1) auxiliary space | AC | 0.046 s | 476 KB | 11340291 |
 
 **当前测量。** 解法表记录所保留精确源码的选定 Accepted 结果。此前的性能比较描述历史提交；当前准入遵循统一的[排名标准](../../RATING_CRITERIA.md)。

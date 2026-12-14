@@ -68,7 +68,7 @@ La tabla conserva las primeras 38 entradas de la secuencia científica identific
 
 ## Soluciones optimizadas
 
-Las parejas actuales de las tablas muestran menos tiempo y memoria para Go y Java optimizados que para sus implementaciones básicas conservadas. En Rust, el tiempo histórico inferior a un tic de la versión optimizada y el tiempo básico actual son iguales tras aplicar el mínimo compartido de 0,015 segundos; la ventaja es la menor memoria. Son observaciones de las ejecuciones emparejadas indicadas, no una prueba de aceleración estable en cualquier equipo.
+La pareja actual de Java registra menor tiempo y memoria que su versión básica. Go empata en tiempo de comparación y usa menos memoria; Rust también empata con su base tras aplicar el mínimo compartido de 0,015 segundos y registra menos memoria. Cada comparación usa la pareja Accepted del código exacto indicada en las tablas. Son observaciones del programa completo, no pruebas de una aceleración estable en cualquier hardware.
 
 Rust optimizado usa la misma tabla fija y E/S entera directa del entorno C. Rust legible usa iteración estándar de líneas con búfer y salida formateada. Ambos procesan ahora el lote como flujo; las mediciones emparejadas de cada fuente están en las tablas.
 
@@ -88,6 +88,8 @@ Rust usa el fallback documentado del mismo lenguaje con tres rivales elegibles d
 
 La tabla fija de 38 entradas ocupa O(1). Todas las versiones procesan consultas y respuestas de forma incremental, sin contenedor de salida O(T). C++/Go/Java usan búferes de flujo acotados. Python y Rust básicos conservan solo la línea actual: pico O(B+W), donde B son los búferes acotados y W la línea física más larga, incluida la del contador. C++ y Java consumen el contador sin estrecharlo; Python/Rust básicos descartan su línea. En entradas válidas, los registros restantes son exactamente las T consultas. Las búsquedas cuestan O(T), y el trabajo completo O(I+T) para I bytes de entrada.
 
+El contador no se convierte en un límite entero: Go básico lee su token como cadena y Go/Rust optimizados lo descartan. Después procesan los registros hasta EOF; en la entrada válida son exactamente las T consultas. Go básico puede conservar O(W) bytes del contador, siendo W su longitud; los analizadores optimizados conservan sus búferes acotados.
+
 ## Soluciones
 
 ### Sencillas
@@ -95,7 +97,7 @@ La tabla fija de 38 entradas ocupa O(1). Todas las versiones procesan consultas 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1352_number_theory.cpp](1352_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(T) | AC | 0.015 s | 116 KB | 11340287 |
-| [1352_number_theory.go](1352_number_theory.go) | Go 1.14 x64 | number_theory | O(T) | AC | 0.031 s | 1080 KB | 11329303 |
+| [1352_number_theory.go](1352_number_theory.go) | Go 1.14 x64 | number_theory | O(T) | AC | 0.015 s | 1124 KB | 11340838 |
 | [1352_number_theory.java](1352_number_theory.java) | Java 1.8 | number_theory | O(T) | AC | 0.078 s | 592 KB | 11340288 |
 | [1352_number_theory.py](1352_number_theory.py) | Python 3.12 x64 | number_theory | O(T) | AC | 0.062 s | 384 KB | 11340295 |
 | [1352_number_theory.rs](1352_number_theory.rs) | Rust 1.75 x64 | number_theory | O(T) | AC | 0.015 s | 220 KB | 11340290 |
@@ -104,8 +106,8 @@ La tabla fija de 38 entradas ocupa O(1). Todas las versiones procesan consultas 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.001 s | 56 KB | 11325503 |
-| [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 792 KB | 11331002 |
+| [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.015 s | 56 KB | 11340841 |
+| [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 796 KB | 11340847 |
 | [1352_number_theory_parsing_optimized.java](1352_number_theory_parsing_optimized.java) | Java 1.8 | number_theory, parsing | O(T) time; O(1) auxiliary space | AC | 0.046 s | 476 KB | 11340291 |
 
 **Mediciones actuales.** Las tablas registran las ejecuciones Accepted seleccionadas del código exacto conservado. Las comparaciones anteriores describen ejecuciones históricas; la admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md).
