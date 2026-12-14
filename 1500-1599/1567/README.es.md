@@ -84,8 +84,6 @@ La versión optimizada en C++ construye una tabla de 256 entradas con las pulsac
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
 versión optimizada en Go también crea el mapa y lee bytes con256bytes rellenables hasta LF o EOF. No analiza entrada numérica; solo convierte a decimal la respuesta no negativa acotada. Búferes y mapa fijos limitan memoria auxiliar.
 
 Comparaciones registradas: C++: igual tiempo con menos memoria; Python: menos tiempo a costa de más memoria; Go: igual tiempo con menos memoria. Son observaciones de mediciones emparejadas del juez, no garantía de aceleración portable.

@@ -84,8 +84,6 @@ The optimized C++ version builds a 256-entry table giving the number of presses 
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
 optimized Go implementation also builds the byte-cost map and reads slogan bytes through a refillable 256-byte buffer until LF or EOF. It parses no numeric input; only the bounded nonnegative answer is converted to decimal. Fixed buffers and the map keep auxiliary storage bounded.
 
 Recorded comparisons: C++: equal time with less memory; Python: lower time at the cost of more memory; Go: equal time with less memory. These are paired judge observations, not a portable speed guarantee.
