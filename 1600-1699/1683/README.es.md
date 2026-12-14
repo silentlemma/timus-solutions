@@ -27,7 +27,7 @@ acepta cualquier secuencia más corta.
 
 ## Evaluación
 
-El repositorio usa `judging: checker`: convierte tokens separados por blancos a enteros. El primero es la cuenta, igual al primer entero de la referencia, seguido de exactamente tantas longitudes. No usa el resto de la secuencia de referencia. Para x exige 1≤x≤current−x y resta x; al terminar debe quedar uno. Acepta cualquier secuencia mínima legal sin exigir saltos; conversión int admite signo más y ceros iniciales. Rechaza longitudes ausentes/sobrantes, más de media tira, cero/negativas o longitud final mayor que uno. Con n=1 basta token 0, segunda línea vacía opcional. Nuestro n=11 muestra una alternativa a las mitades del programa.
+El repositorio usa `judging: checker`: exige la cuenta en la primera línea y las longitudes en la segunda, convirtiendo sus tokens enteros. El primero es la cuenta, igual al primer entero de la referencia, seguido de exactamente tantas longitudes. No usa el resto de la secuencia de referencia. Para x exige 1≤x<current y actualiza current:=max(x,current−x); al terminar debe quedar uno. Acepta cualquier secuencia mínima legal con esa disposición en dos líneas; conversión int admite signo más y ceros iniciales. Rechaza longitudes ausentes/sobrantes, un pliegue fuera de la tira actual, cero/negativas o longitud final mayor que uno. Con n=1 basta token 0, segunda línea vacía opcional. Nuestro n=11 muestra una alternativa a las mitades del programa.
 
 ## Ejemplos
 
@@ -48,12 +48,7 @@ Salida:
 
 ## Solución
 
-Doblar x cm de una tira de longitud L solo es posible si la solapa cabe
-sobre el resto, x ≤ L − x, y entonces queda una tira de
-L − x ≥ ⌈L / 2⌉. Así que ningún doblez reduce la tira a menos de la
-mitad redondeada hacia arriba, y doblar ⌊L / 2⌋ cada vez lo consigue
-exactamente: el número de dobleces es el menor m con 2ᵐ ≥ n.
-`O(log n)`.
+Doblar a una distancia entera x, con 1 ≤ x < L, refleja la parte izquierda hacia la derecha. La longitud ocupada pasa a max(x, L − x), al menos ⌈L / 2⌉; la parte doblada puede sobresalir del resto. Elegir x = ⌊L / 2⌋ alcanza ese límite sin sobresalir. Por tanto, el mínimo de dobleces es el menor m con 2ᵐ ≥ n, es decir, ceil(log₂ n), y la construcción conservada realiza O(log n) pasos.
 
 Espacio auxiliar: m=ceil(log₂ n)≤30, B tamaño de respuesta formateada. C++ didáctico guarda m long long en vector; Python m enteros y cadenas para join; Go/Rust m cadenas, Java StringJoiner componentes formateados. Son O(m) entradas y O(B) caracteres, más búferes de entrada/runtime. Con n≤10⁹ cada longitud tiene como máximo nueve cifras: B=O(m), espacio usual O(log n). Con n=1 no hay longitudes.
 
@@ -70,42 +65,17 @@ voraz.
 
 ## Soluciones optimizadas
 
-versión optimizada en Java. Conserva medias plegadas óptimas. Para 1≤N≤10^9, ceil(log₂ N)=32−numberOfLeadingZeros(N−1); N=1 da cero. Longitudes int y hasta treinta valores caben en respuesta completa de 384 bytes. Codifica cifras in situ, escribe una vez y vacía antes de System.exit(0), sin construir strings ni salida long general. O(log N) plegados, espacio auxiliar acotado. La fuente Java actual tiene su propia fila Accepted en la tabla; las mediciones anteriores corresponden a registros previos. Un tick no demuestra una aceleración estable. Bases y evidencia de runtime Python intactas.
+Todas las variantes usan la misma construcción óptima de pliegues por mitades. La implementación separada de C++ guarda como máximo treinta longitudes en un arreglo local fijo de 30 valores long long (240 bytes de datos), en lugar de ampliar un vector. Evita un contenedor dinámico de pliegues; stdio y el entorno de ejecución aún pueden reservar búferes. Su menor tiempo mostrado queda por debajo del mínimo de comparación: tras aplicar ese mínimo a ambos tiempos, la ventaja conservada es la menor memoria registrada.
 
-La fuente Java optimizada actual tiene su propio par Accepted en la tabla. Su memoria queda bajo 1024 KB, por lo que la admisión numérica compara solo tiempo. La cohorte Java guardada aporta la comparación; los pares anteriores son históricos. Se conserva Java didáctico.
+Java calcula el número de pliegues como 32−numberOfLeadingZeros(n−1), incluido cero para n=1, y codifica toda la respuesta directamente en un arreglo de 384 bytes. Como máximo treinta longitudes de nueve cifras, los separadores y el contador necesitan 303 bytes. Escribe y vacía la salida una vez antes de System.exit(0), sin retener cadenas de componentes formateados. Su pareja actual registra menor tiempo y memoria que Java básico.
 
-- La pareja Java actual registra menor tiempo y menor memoria en el fuente optimizado; las mediciones exactas están en las tablas.
+Python calcula el contador con (n−1).bit_length(), conserva las longitudes formateadas y las une; después vacía stdout antes de os._exit(0). El almacenamiento de salida sigue siendo O(log n); omitir la finalización normal no mejora la complejidad asintótica ni garantiza una ventaja temporal portable. La pareja seleccionada de CPython es más rápida que Python básico, pero registra más memoria del proceso. Las ejecuciones anteriores de PyPy del mismo código optimizado son históricas y no proporcionan las métricas actuales de la tabla.
 
-versión optimizada en Python se reutiliza byte por byte, sin otro archivo ni un algoritmo nuevo. Su Accepted de fuente exacto en CPython 3.12  mide 0.062 s / 620 KB. En el grupo guardado de compiladores actuales de la familia Python, 2026-11-20: puesto temporal 1/21, memoria 21/21. Bajo 1024 KB solo necesita tiempo. La admisión actual usa nueve rivales exactos CPython y tercera referencia, no alternativa diez primeros/15%; puestos familiares son históricos descriptivos. Sin objetivo aparte ni asterisco para esta fila válida. El mismo archivo tiene también el Accepted anterior en PyPy 3.10 , 0.125 s / 208 KB. Son pares medidos en ejecuciones distintas: se elige el tiempo y puesto de CPython, mientras PyPy usa menos memoria. Las observaciones anteriores sobre ahorro de memoria en esta sección se refieren a esa medición PyPy, no a la fila CPython. Todos los fuentes didácticos siguen intactos.
-
-versión optimizada en Python. Conserva doblar floor(length/2) desde la izquierda, dejando ceil(length/2). Ningún pliegue legal reduce más deprisa: el mínimo es ceil(log₂ n), cero para n=1. Hace O(log n) pasos enteros acotados con n<=10^9. Calcula la cuenta con (n-1).bit_length() antes de generar longitudes. Aún guarda y une las cadenas de todos los pliegues: espacio de salida O(log n). El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a versión básica en Python: tiempo 0.125 s → 0.125 s; memoria 372 KB → 208 KB.
-
-La alternativa C++ guarda longitudes en array fijo de pila de30 long long (240 bytes), no `std::vector` creciente. Con n≤10⁹<2³⁰ bastan treinta medias plegadas. No reserva contenedor dinámico de longitudes; stdio puede usar sus propios búferes runtime. Fuente: versión optimizada en C++.
-
-### Mejora medida
-
-Cada implementación conservada tiene su propio Accepted; los roles optimizados siguen la política compartida de implementaciones. Se conservan los fuentes básicos. Una reducción negativa indica mayor coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- versión optimizada en C++: reducción de tiempo +0.00%; reducción de
-  memoria +47.92%; base: versión básica en C++.
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-versión optimizada en Go. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
+El analizador Go optimizado especializa la conversión numérica y la salida, conservando los bytes de entrada y las cadenas de pliegues. Su tiempo seleccionado empata con Go básico y registra menor memoria. Son observaciones emparejadas del programa completo, no mediciones aisladas de una técnica.
 
 ## Notas por lenguaje
 
-Go tiene dos rivales exactos: segundo  a 0,015 s / 952 KB da límites 0,031 s / 1094,80 KB. Base 0,031 s / 1096 KB pasa tiempo pero excede memoria 1,20 KB; parser  a 0,015 s / 916 KB solo compara tiempo y pasa. Java  a 0,078 s / 448 KB tiene tiempo 1/62 y pasa sin asterisco; base Java falla rangos ordinarios. CPython tiene NUEVE rivales exactos: tercero  a 0,078 s / 412 KB fija 0,093 s. Optimizado  a 0,062 s / 620 KB pasa esa referencia; base 0,125 s / 372 KB no. Puesto histórico familiar 1/21 no crea alternativa de ranking ordinario.
-
-### Muestra histórica PyPy: 18 de noviembre de 2026
-
-Se conserva comparación anterior de otro intérprete, no fundamento actual CPython.
-
-Comparación PyPy anterior: versión optimizada en Python: puesto de tiempo 18/21 y de memoria 1/21 en esta muestra comparable.
-
-Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+Rust ya cumple con su implementación básica legible; no necesita una copia. Las filas optimizadas de C++, Java, Python y Go tienen cada una su propio Accepted del código exacto. Las cuatro usan menos de 1024 KB, por lo que su admisión numérica compara solo el tiempo. La selección del papel optimizado es independiente: primero el tiempo registrado y, a igual tiempo de comparación, menor memoria. El aumento de memoria de Python es un compromiso explícito. El tiempo bruto de C++ se conserva en la tabla y solo se aplica el mínimo al comparar según la política. Se mantienen las versiones básicas útiles.
 
 ## Soluciones
 
@@ -113,17 +83,17 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1683_greedy.cpp](1683_greedy.cpp) | G++ 13.2 x64 | greedy | O(log n) | AC | 0.015 s | 192 KB | 11288846 |
-| [1683_greedy.go](1683_greedy.go) | Go 1.14 x64 | greedy | O(log n) | AC | 0.031 s | 1096 KB | 11288848 |
-| [1683_greedy.java](1683_greedy.java) | Java 1.8 | greedy | O(log n) | AC | 0.125 s | 1664 KB | 11288850 |
-| [1683_greedy.py](1683_greedy.py) | Python 3.12 x64 | greedy | O(log n) | AC | 0.125 s | 372 KB | 11288849 |
-| [1683_greedy.rs](1683_greedy.rs) | Rust 1.75 x64 | greedy | O(log n) | AC | 0.015 s | 244 KB | 11288851 |
+| [1683_greedy.cpp](1683_greedy.cpp) | G++ 13.2 x64 | greedy | O(log n) | AC | 0.015 s | 176 KB | 11340826 |
+| [1683_greedy.go](1683_greedy.go) | Go 1.14 x64 | greedy | O(log n) | AC | 0.031 s | 1100 KB | 11340827 |
+| [1683_greedy.java](1683_greedy.java) | Java 1.8 | greedy | O(log n) | AC | 0.125 s | 1616 KB | 11340828 |
+| [1683_greedy.py](1683_greedy.py) | Python 3.12 x64 | greedy | O(log n) | AC | 0.093 s | 332 KB | 11340830 |
+| [1683_greedy.rs](1683_greedy.rs) | Rust 1.75 x64 | greedy | O(log n) | AC | 0.015 s | 232 KB | 11340833 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1683_greedy_optimized.cpp](1683_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(log n) | AC | 0.015 s | 100 KB | 11304447 |
+| [1683_greedy_optimized.cpp](1683_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(log n) | AC | 0.001 s | 112 KB | 11340835 |
 | [1683_greedy_optimized.java](1683_greedy_optimized.java) | Java 1.8 | greedy | O(log N) time; bounded 384-byte answer | AC | 0.078 s | 448 KB | 11340282 |
 | [1683_greedy_optimized.py](1683_greedy_optimized.py) | Python 3.12 x64 | greedy | O(log n) | AC | 0.062 s | 620 KB | 11327033 |
-| [1683_greedy_parsing_optimized.go](1683_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(log n) | AC | 0.015 s | 916 KB | 11328881 |
+| [1683_greedy_parsing_optimized.go](1683_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(log n) | AC | 0.031 s | 916 KB | 11340836 |

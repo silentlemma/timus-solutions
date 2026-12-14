@@ -4,8 +4,8 @@ import java.util.StringJoiner;
 public class Main {
     public static void main(String[] args) {
         long n = new Scanner(System.in).nextLong();
-        // a fold of x cm needs x <= length - x, so a strip shrinks at best to
-        // half its length, rounded up; folding exactly half each time reaches that
+        // A fold at x leaves max(x, length - x), at least ceil(length / 2).
+        // Folding floor(length / 2) attains this bound without overhang.
         StringJoiner folds = new StringJoiner(" ");
         int count = 0;
         while (n > 1) {

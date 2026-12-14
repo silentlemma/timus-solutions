@@ -4,8 +4,8 @@ constexpr int MAX_FOLDS = 30;
 int main() {
     long long n;
     scanf("%lld", &n);
-    // a fold of x cm needs x <= length - x, so a strip shrinks at best to
-    // half its length, rounded up; folding exactly half each time reaches that
+    // A fold at x leaves max(x, length - x), at least ceil(length / 2).
+    // Folding floor(length / 2) attains this bound without overhang.
     // n <= 10^9 < 2^30, so at most 30 halvings reach length one.
     long long folds[MAX_FOLDS];
     int count = 0;
