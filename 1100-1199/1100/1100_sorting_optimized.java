@@ -7,8 +7,8 @@ public class Main {
     private static int position;
     private static int length;
 
-    // numbers are read and written by hand through 8 KB buffers: with 150 000
-    // lines this is much faster than StreamTokenizer and PrintWriter
+    // Manual decimal conversion reads and writes numbers through 8 KB buffers,
+    // avoiding per-number tokenizer and formatted output calls.
     private static int readByte() throws java.io.IOException {
         if (position == length) {
             length = System.in.read(input);

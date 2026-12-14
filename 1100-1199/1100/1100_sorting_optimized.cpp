@@ -5,8 +5,8 @@ constexpr int MOST = 100;
 constexpr int BUFFER_SIZE = 8192;
 constexpr int DECIMAL_DIGITS = 10;
 
-// numbers are read and written by hand through 8 KB buffers: with 150 000
-// lines this is much faster than scanf and printf
+// Manual decimal conversion reads and writes numbers through 8 KB buffers,
+// avoiding per-number formatted I/O calls.
 class Input {
     char buffer[BUFFER_SIZE];
     int position = 0;

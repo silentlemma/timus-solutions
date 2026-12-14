@@ -95,6 +95,8 @@ The optimized C++, Java and Rust implementations parse and format numbers direct
 - Java does a stable counting sort with prefix sums over the scores
   instead of lists.
 
+Current paired comparisons with the shared time floor: C++: lower recorded time and memory; Java: lower recorded time and memory; Rust: lower recorded time and memory. These are whole-process observations, separate from the asymptotic storage bounds above; they do not establish causal or repeatable general speedups.
+
 ## Solutions
 
 ### Simple
@@ -111,6 +113,6 @@ The optimized C++, Java and Rust implementations parse and format numbers direct
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |----------|----------|----------|------------|---------|------|--------|------------|
-| [1100_sorting_optimized.cpp](1100_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N) | AC | 0.031 s | 1388 KB | 11303548 |
-| [1100_sorting_optimized.java](1100_sorting_optimized.java) | Java 1.8 | sorting | O(N) | AC | 0.109 s | 1736 KB | 11303549 |
+| [1100_sorting_optimized.cpp](1100_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N) | AC | 0.031 s | 1376 KB | 11340820 |
+| [1100_sorting_optimized.java](1100_sorting_optimized.java) | Java 1.8 | sorting | O(N) | AC | 0.109 s | 1772 KB | 11340824 |
 | [1100_sorting_optimized.rs](1100_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N) | AC | 0.046 s | 1716 KB | 11337911 |

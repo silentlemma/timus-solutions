@@ -100,6 +100,8 @@ C++, Java y Rust optimizados analizan y formatean números directamente mediante
 - Java hace una ordenación estable por conteo con sumas de prefijos sobre
   las puntuaciones en lugar de listas.
 
+Comparaciones actuales de pares con el mínimo de tiempo compartido: C++: menores tiempo y memoria registrados; Java: menores tiempo y memoria registrados; Rust: menores tiempo y memoria registrados. Son observaciones del proceso completo, distintas de las cotas asintóticas anteriores; no demuestran aceleraciones causales ni generales reproducibles.
+
 ## Soluciones
 
 ### Sencillas
@@ -116,6 +118,6 @@ C++, Java y Rust optimizados analizan y formatean números directamente mediante
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
-| [1100_sorting_optimized.cpp](1100_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N) | AC | 0.031 s | 1388 KB | 11303548 |
-| [1100_sorting_optimized.java](1100_sorting_optimized.java) | Java 1.8 | sorting | O(N) | AC | 0.109 s | 1736 KB | 11303549 |
+| [1100_sorting_optimized.cpp](1100_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N) | AC | 0.031 s | 1376 KB | 11340820 |
+| [1100_sorting_optimized.java](1100_sorting_optimized.java) | Java 1.8 | sorting | O(N) | AC | 0.109 s | 1772 KB | 11340824 |
 | [1100_sorting_optimized.rs](1100_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N) | AC | 0.046 s | 1716 KB | 11337911 |

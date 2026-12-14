@@ -83,6 +83,8 @@ C++、Java 和 Rust 优化版通过固定 8 KB 缓冲直接解析和格式化数
 - Python 把编号放在 `array("i")` 类型的桶里，每个编号四个字节。
 - Java 用按分数做前缀和的稳定计数排序代替列表。
 
+应用统一时间下限后的当前成对比较：C++: 记录时间和内存均更低; Java: 记录时间和内存均更低; Rust: 记录时间和内存均更低。这些是整个进程的测量，与上述渐近空间界不同，不能证明因果关系或普遍可重复的加速。
+
 ## 题解代码
 
 ### 简单版本
@@ -99,6 +101,6 @@ C++、Java 和 Rust 优化版通过固定 8 KB 缓冲直接解析和格式化数
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
 |----|----|----|-----|------|----|----|------|
-| [1100_sorting_optimized.cpp](1100_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N) | AC | 0.031 s | 1388 KB | 11303548 |
-| [1100_sorting_optimized.java](1100_sorting_optimized.java) | Java 1.8 | sorting | O(N) | AC | 0.109 s | 1736 KB | 11303549 |
+| [1100_sorting_optimized.cpp](1100_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(N) | AC | 0.031 s | 1376 KB | 11340820 |
+| [1100_sorting_optimized.java](1100_sorting_optimized.java) | Java 1.8 | sorting | O(N) | AC | 0.109 s | 1772 KB | 11340824 |
 | [1100_sorting_optimized.rs](1100_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(N) | AC | 0.046 s | 1716 KB | 11337911 |
