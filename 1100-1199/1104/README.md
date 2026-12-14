@@ -68,7 +68,7 @@ with Python's big integers and taking the remainder directly.
 
 ## Optimized solutions
 
-The Go variant scans the token once for digit sum and maximum, then tests bases from `max(2, m + 1)` through 36, where `m` is the maximum digit using divisibility by base-1. It uses portable reads/writes and fixed 4096-byte input/output buffers, completing partial writes. For L<=10^6, digit sum is at most 35*10^6. Work is O(L+36), auxiliary state O(1). The readable Rust source remains; it retains the full input and digit vector.
+The Go variant scans the token once for digit sum and maximum, then tests bases from `max(2, m + 1)` through 36, where `m` is the maximum digit; each candidate base is checked by divisibility of the digit sum by base-1. It uses portable reads/writes and fixed 4096-byte input/output buffers, completing partial writes. For L<=10^6, digit sum is at most 35*10^6. Work is O(L+36), auxiliary state O(1). The readable Rust source remains; it retains the full input and digit vector.
 
 The optimized solutions (C++, Java, Python) never store the line of up to
 `10^6` digits: they read the input in chunks of 4 KB (64 KB in Python) and

@@ -70,7 +70,7 @@ con los enteros grandes de Python y tomando el resto directamente.
 
 ## Soluciones optimizadas
 
-Go obtiene suma y máximo en un recorrido y prueba bases desde `max(2, m + 1)` hasta 36, donde `m` es el dígito máximo por divisibilidad entre base-1. Usa E/S portable y búferes fijos de4096 bytes, completando escrituras parciales. Para L<=10^6 la suma no supera35*10^6: O(L+36) tiempo y O(1) estado. Rust legible conserva entrada completa y vector de dígitos.
+Go obtiene suma y máximo en un recorrido y prueba bases desde `max(2, m + 1)` hasta 36, donde `m` es el dígito máximo; cada base se comprueba por la divisibilidad de la suma de dígitos entre base-1. Usa E/S portable y búferes fijos de4096 bytes, completando escrituras parciales. Para L<=10^6 la suma no supera35*10^6: O(L+36) tiempo y O(1) estado. Rust legible conserva entrada completa y vector de dígitos.
 
 Las soluciones optimizadas (C++, Java, Python) nunca guardan la línea de
 hasta `10^6` cifras: leen la entrada en trozos de 4 KB (64 KB en Python) y
