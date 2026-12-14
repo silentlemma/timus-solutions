@@ -176,5 +176,3 @@ Rigen los [criterios comunes](../../RATING_CRITERIA.md): sólo memoria estrictam
 | [1354_strings_optimized.go](1354_strings_optimized.go) | Go 1.14 x64 | strings | O(len(S1)) | AC | 0.031 s | 960 KB | 11304450 |
 | [1354_strings_optimized.java](1354_strings_optimized.java) | Java 1.8 | strings | O(len(S1)) | AC | 0.125 s | 668 KB | 11304452 |
 | [1354_strings_optimized.py](1354_strings_optimized.py) | Python 3.12 x64 | strings | O(len(S1)) | AC | 0.078 s | 892 KB | 11326670 |
-
-\* Aceptada; aún no cumple el objetivo de clasificación. Puede optimizarse más.
