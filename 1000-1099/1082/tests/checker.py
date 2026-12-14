@@ -45,7 +45,12 @@ def steps(a):
 def main():
     inp, _, output = sys.argv[1:4]
     n = int(open(inp).read().split()[0])
-    words = open(output).read().split()
+    text = open(output, encoding="utf-8", errors="replace").read()
+    if text.endswith("\n"):
+        text = text[:-1]
+    if "\n" in text:
+        fail("expected all numbers on one output line")
+    words = text.split()
     if any(re.fullmatch(r"[+-]?[0-9]+", word) is None for word in words):
         fail("non-integer token")
     try:

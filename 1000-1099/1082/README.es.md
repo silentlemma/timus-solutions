@@ -36,9 +36,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Evaluación
 
-Se acepta cualquier conjunto de números adecuado. El comprobador ejecuta
-la misma partición sobre la salida y compara la cuenta con
-`(N² + 3N − 4)/2`.
+Se acepta cualquier secuencia adecuada. El comprobador exige exactamente N enteros en una sola línea física, con un salto final opcional. Ejecuta la misma partición sobre el arreglo candidato y compara la cuenta de movimientos con `(N² + 3N − 4)/2`.
 
 ## Ejemplos
 

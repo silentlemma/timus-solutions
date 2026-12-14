@@ -36,8 +36,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Checking
 
-Any suitable numbers are accepted. The checker runs the same partition on
-the output and compares the count with `(N² + 3N − 4)/2`.
+Any suitable numbers are accepted. The checker requires exactly N integers on one physical output line, with an optional final newline. It runs the same partition on the candidate array and compares its movement count with `(N² + 3N − 4)/2`.
 
 ## Examples
 
