@@ -18,7 +18,7 @@ Una línea contiene tres enteros separados por espacios l, k y h (1 ≤ k ≤ l 
 
 ## Salida
 
-El menor y el mayor tiempo, con un error de a lo sumo 10⁻⁵.
+Imprime el menor y después el mayor tiempo en una línea, separados por un espacio, con un error de a lo sumo 10⁻⁵.
 
 ## Evaluación
 

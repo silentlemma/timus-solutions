@@ -18,7 +18,7 @@ The single line contains three space-separated integers l, k and h (1 ≤ k ≤ 
 
 ## Output
 
-The shortest and the longest time, with an error of at most 10⁻⁵.
+Print the shortest followed by the longest time on one line, separated by a space, with an error of at most 10⁻⁵.
 
 ## Checking
 
