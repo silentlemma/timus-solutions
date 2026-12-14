@@ -74,6 +74,8 @@ Java replaces Scanner with direct per-byte System.in integer parsing, retaining 
 
 All versions use the same proved constant-size formula; only parsing, buffering and formatting differ. Simple C++, Go and Rust already qualify and may cover their families without identical copies. Simple Java/Python remain teaching versions; their distinct compact versions provide qualifying coverage. There is one shared [rating goal](../../RATING_CRITERIA.md), not a separate language target for markers: top ten OR top 15%, only time strictly below 1024 KB;1–10 exact-compiler rivals use the prescribed first/second/third reference with 15% tolerance and at least one displayed tick. Exclude foreign times below 0.015 s before selecting the cohort, with explicit old-compiler fallback when needed.
 
+The paired table receipts record lower time at higher memory for optimized Python. A single favorable observation does not establish a general speedup.
+
 ## Solutions
 
 ### Simple

@@ -74,6 +74,8 @@ Java sustituye Scanner por análisis entero byte a byte desde System.in, conserv
 
 Todas las versiones usan la misma fórmula constante probada; solo cambian análisis, búferes y formato. C++, Go y Rust básicos ya cumplen y cubren familias sin copias idénticas. Java/Python básicos quedan didácticos y los compactos distintos aportan cobertura. Existe una única [meta de clasificación](../../RATING_CRITERIA.md), no una meta lingüística separada para marcadores: top 10 O top 15%, solo tiempo estrictamente bajo 1024 KB;1–10 exactos usan referencia primera/segunda/tercera indicada,15% y al menos un tick mostrado. Se excluyen tiempos ajenos inferiores a 0.015 s antes de elegir cohorte, declarando fallback antiguo si procede.
 
+Los pares de las tablas registran menos tiempo y más memoria para Python optimizado. Una observación favorable no demuestra una aceleración general.
+
 ## Soluciones
 
 ### Sencillas
