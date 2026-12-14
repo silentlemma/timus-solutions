@@ -80,6 +80,12 @@ Se aplican los [criterios compartidos](../../RATING_CRITERIA.md), con referencia
 
 Ejemplos propios 9 y 28 suman 45 y 406. Los 50 valores canónicos cubren TODO el dominio finito, incluidos el caso sin turnos n=1 y n=4, de residuo 0 módulo 4: cobertura exhaustiva, no una copia adicional de ejemplo. El nuevo caso 51 comprueba el valor 9 con ceros iniciales al cruzar el límite de recarga del búfer. Pruebas independientes propagan TODOS los totales con signos y resuelven juego literal por minimax eligiendo cualquier hueco para n pequeño, sin fórmula ni módulo cuatro. Salida por texto de tokens: espacios flexibles, mayúsculas/grafía exactas.
 
+Los pares de las tablas registran menos tiempo y más memoria para Python optimizado. Una observación favorable no demuestra una aceleración general.
+
+El par C++ empata tras aplicar el mínimo de tiempo compartido, y la entrega optimizada registra menos memoria. Estas observaciones justifican su papel sin demostrar una aceleración general.
+
+Comparaciones actuales de pares con el mínimo de tiempo compartido: C++: igual tiempo de comparación con menor memoria registrada; Java: menores tiempo y memoria registrados; Python: menor tiempo registrado a costa de más memoria; Go: menores tiempo y memoria registrados. Son observaciones del proceso completo, distintas de las cotas asintóticas anteriores; no demuestran aceleraciones causales ni generales reproducibles.
+
 ## Soluciones
 
 ### Sencillas

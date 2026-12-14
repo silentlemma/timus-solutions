@@ -80,6 +80,12 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md), including exact-comp
 
 The illustrated own examples use 9 and 28, with sums 45 and 406. All 50 canonical values remain a complete finite-domain test set, including the no-move case n=1 and n=4 with residue 0 modulo four; their presence is exhaustive coverage, not an extra copied sample fixture. New 51 tests numeric 9 across buffer refills with leading zeros. Independent tests propagate ALL reachable signed totals and solve the literal gap-picking game by minimax for small n, without relying on the formula or modulo-four rule. Output comparison is textual tokens: whitespace is flexible, case and spelling exact.
 
+The paired table receipts record lower time at higher memory for optimized Python. A single favorable observation does not establish a general speedup.
+
+The C++ pair ties after applying the shared time floor, while the optimized receipt records lower memory. These paired observations support its role without establishing a general speedup.
+
+Current paired comparisons with the shared time floor: C++: equal comparison time with lower recorded memory; Java: lower recorded time and memory; Python: lower recorded time at higher memory; Go: lower recorded time and memory. These are whole-process observations, separate from the asymptotic storage bounds above; they do not establish causal or repeatable general speedups.
+
 ## Solutions
 
 ### Simple
