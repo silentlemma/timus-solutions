@@ -22,7 +22,7 @@ int main() {
         halves += left != (i < n / 2);
         parity += left != (i % 2 == 0);
     }
-    // the remaining rows carry no orientation information, but are still consumed.
+    // The first row determines orientations; the redundant remaining rows are consumed.
     scanf(row_format, row);
     scanf(row_format, row);
     printf("%d\n", std::min({halves, n - halves, parity, n - parity}));

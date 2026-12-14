@@ -78,23 +78,19 @@ para "las posiciones pares miran a la izquierda y las impares a la
 derecha". La respuesta es el menor de los cuatro números, hallado en
 O(n).
 
-Sea I bytes de entrada. Tiempo completo O(I+n), O(n) para el dibujo canónico de cuatro líneas. Contadores de orientación O(1) palabras; almacenamiento de entrada adicional: bases C++/Go/Java/Python conservan fila superior O(n), Rust conserva String completo O(I). Python optimizado conserva bytes y crea row[::10], pico O(n), no constante. C++ optimizado asigna realmente row[500] y row_format[16]: O(MAX_N), MAX_N=100, constante con este límite. Java optimizado usa búfer4096 bytes y arreglo de salida21 bytes, espacio de trabajo O(1) independiente de n. Blancos iniciales arbitrarios afectan bytes leídos, no añaden palomas; la lectura no desaparece.
+Sea I bytes de entrada. Tiempo completo O(I+n), O(n) para el dibujo canónico de cuatro líneas. Contadores de orientación O(1) palabras; almacenamiento de entrada adicional: bases C++/Go/Java/Python conservan fila superior O(n), Rust conserva String completo O(I). Python de conteo conserva bytes y crea row[::10], pico O(n), no constante. C++ optimizado asigna realmente row[500] y row_format[16]: O(MAX_N), MAX_N=100, constante con este límite. Java optimizado usa búfer4096 bytes y arreglo de salida21 bytes, espacio de trabajo O(1) independiente de n. Blancos iniciales arbitrarios afectan bytes leídos, no añaden palomas; la lectura no desaparece.
 
 El primer ejemplo propio tiene diez palomas y mínimo cuatro giros. El segundo tiene seis; una de las últimas dos posiciones rompe un patrón adecuado, mínimo uno. Ambos dibujos se construyeron aquí y se guardan exactamente en pruebas.
 
 ## Soluciones optimizadas
 
-Todas las versiones resuelven los cuatro objetivos de Hamming. C++ optimizado sustituye iostream/string por scanf y arreglo500 bytes, suficiente para499 caracteres y NUL, y consume explícitamente las dos filas inferiores. Bases C++/Go/Java/Python solo usan fila superior, Rust lee todo. Java optimizado lee fila superior directamente con búfer recargable real4096 bytes, avanzando cinco columnas entre primeros caracteres y cuatro después de última paloma. Evita Scanner, String superior y salida numérica formateada. No necesita drenar explícitamente filas inferiores, aunque el búfer puede haberlas recibido.
+C++ usa scanf y una fila fija de 500 bytes en lugar de iostream/string: caben hasta 499 caracteres y NUL. La primera fila determina toda orientación; las otras dos son redundantes para el cálculo, aunque la intermedia también dibuja direcciones. C++ consume ambas inferiores. Java lee los primeros caracteres mediante un búfer de 4096 bytes, avanzando por bloques de cinco columnas; evita Scanner, String de la fila y salida numérica formateada. El búfer puede leer filas inferiores sin drenarlas explícitamente. Ambas variantes mantienen las cuatro distancias de discrepancia.
 
-Python optimizado cuenta L palomas izquierdas, F en primera mitad y E en posiciones pares desde cero. Con h=n/2, mínimo del par por mitades h−|2F−L|; del par alternado h−|2E−L|. Respuesta h−max(|2F−L|,|2E−L|). Corte row[::10] selecciona cada segundo primer carácter; no hay otros signos menor en fila válida. Son diferencias de conteo, no prueba de rapidez inherente de PyPy.
-
-Pares Accepted intactos: C++ base#11304075 0.015s/392KB, optimizado#11304538 0.015s/104KB; Java base#11304076 0.125s/1576KB, optimizado#11327419 0.093s/360KB. Java optimizado anterior#11304539 0.14s/392KB es observación histórica separada, no recibo del archivo actual. Python base#11295006 0.078s/412KB usa CPython3.12, optimizado#11323575 0.125s/244KB usa PyPy3.10. Diferencias entre runtimes no prueban aceleración de implementación ni admisión actual. Se elimina regla antigua30%. Cinco bases legibles y tres variantes distintas preservadas.
+Las parejas de las tablas muestran igual tiempo y menos memoria en C++, menor tiempo y memoria en Java. La identidad Python es otro algoritmo básico: si L miran a la izquierda, F de ellos están en la primera mitad y E en posiciones pares de índice cero, la respuesta es h−max(|2F−L|,|2E−L|), h=n/2. Cada pareja de costes opuestos se escribe h±(2F−L) o h±(2E−L). El slice con salto elige los primeros caracteres alternos. El PyPy elegido usa menos memoria pero más tiempo que el bucle CPython directo: es una alternativa didáctica, no más rápida; distintos entornos no aíslan una ganancia algorítmica.
 
 ## Notas por lenguaje
 
-Toda familia usa [criterios compartidos](../../RATING_CRITERIA.md), sin objetivo separado por lenguaje ni primer puesto. Normalmente top10 O top15%, empates compartidos y porcentajes arriba. Con1–10 envíos ajenos elegibles del compilador exacto, referencia primera/segunda/tercera sustituye puestos,15% de holgura y al menos un tick mostrado de tiempo. Memoria nuestra<1024KB se omite; si no, AMBAS métricas. Antes de elegir cohorte excluir autor propio y tiempos ajenos<0.015s; suelo solo a nuestros tiempos menores. Sin regla de mejora30% ni admisión por falta de rivales.
-
-Caché actual C++ base/optimizado cumplen tiempo1/134, memoria omitida incluso base66/134. Java optimizado cumple tiempo1/54; base7/54 cumple tiempo pero memoria14/54 falla top10 y top15%, queda didáctica. Python base cumple tiempo2/79 con memoria omitida; PyPy64/79 falla pese a memoria1/79, estrella original conservada. CPython base ya cubre familia sin copia. Go tiene TRES rivales exactos1.14, tercero#10538521 0.031s/1064KB: límites0.046s/1223.60KB, nuestro0.015s/1100KB cumple AMBAS. Rust tiene UN rival exacto1.75,#11187940 0.046s/464KB, límite temporal0.062s; nuestro0.046s/240KB cumple solo tiempo. Son observaciones guardadas, no puestos vivos ni prueba portable de aceleración.
+La auditoría numérica admite C++/Go/CPython/Rust básicos y C++/Java optimizados. Java básico permanece por claridad. El Python básico de conteo requiere corrección, no clasificación rápida; CPython directo cubre esa familia. Se aplican los [criterios compartidos](../../RATING_CRITERIA.md), referencias pequeñas del compilador exacto y solo tiempo con memoria estrictamente menor que 1024 KB. Cada recibo pertenece a sus bytes y entorno.
 
 ## Soluciones
 
@@ -107,13 +103,12 @@ Caché actual C++ base/optimizado cumplen tiempo1/134, memoria omitida incluso b
 | [2149_implementation.java](2149_implementation.java) | Java 1.8 | implementation | O(I+n) | AC | 0.125 s | 1576 KB | 11304076 |
 | [2149_implementation.py](2149_implementation.py) | Python 3.12 x64 | implementation | O(I+n) | AC | 0.078 s | 412 KB | 11295006 |
 | [2149_implementation.rs](2149_implementation.rs) | Rust 1.75 x64 | implementation | O(I+n) | AC | 0.046 s | 240 KB | 11295008 |
+| [2149_math.py](2149_math.py) | PyPy 3.10 x64 | math | O(I+n) | AC | 0.125 s | 244 KB | 11323575 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2149_implementation_optimized.cpp](2149_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+n) | AC | 0.015 s | 104 KB | 11304538 |
+| [2149_implementation_optimized.cpp](2149_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+n) | AC | 0.015 s | 116 KB | 11341076 |
 | [2149_implementation_optimized.java](2149_implementation_optimized.java) | Java 1.8 | implementation | O(I+n) | AC | 0.093 s | 360 KB | 11327419 |
-| [2149_implementation_optimized.py](2149_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(I+n) | AC | 0.125 s | 244 KB | 11323575 |
 
-\* Aceptada; aún no cumple el objetivo de clasificación. Puede optimizarse más.
