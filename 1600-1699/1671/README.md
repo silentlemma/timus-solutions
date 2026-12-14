@@ -8,18 +8,13 @@ Original problem by Dmitry Poletaev (prepared by Alex Samsonov), from the Ural S
 
 ## Task
 
-A cobweb has N knots and M threads between pairs of knots. Q of the
-threads are cut one by one in a given order. After each cut, print how
-many pieces (connected parts) the web falls into.
+An undirected graph has N vertices and M edges. Delete Q distinct edges in the specified order. After each deletion, report the number of connected components.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N and M (2 ≤ N ≤ 100000, 1 ≤ M ≤ 100000), the M threads as pairs of
-different knots numbered from 1 to N, then Q (1 ≤ Q ≤ M) and the
-numbers of the threads to cut, all different; the threads are numbered
-from 1 to M in input order.
+The first line contains N and M (2 ≤ N ≤ 100000, 1 ≤ M ≤ 100000). Each of the next M lines gives two distinct endpoints numbered from 1 to N. Edges are numbered from 1 to M in input order. The following line contains Q (1 ≤ Q ≤ M); the last line contains the Q distinct edge indices to delete, in deletion order.
 
 ## Output
 
@@ -152,7 +147,7 @@ All teaching versions use path compression without union by size: the stated O((
 
 C++/Java alternatives stream through fixed 8192-byte input buffers; Go uses refillable 65536-byte reader/writer buffers, not a cap on total input. Python teaching retains all input byte tokens; the alternative retains 2 M endpoints and Q cut/answer entries in `array("I")` (four-byte elements on the judge), a Python-int parent list and M-byte marker. It only tokenizes one line at a time, but the last cut line can itself contain Q values, and the final join still materializes output strings. If I is raw input size, L the longest line and B formatted output size, read-all Python/Rust variants retain O(I) input and assembled-output variants O(B); streamed Python can transiently use O(L+B). Alternative Rust still reads ALL raw bytes with read_to_end; it avoids the second full integer vector, not the input bytes. Its endpoint pairs/cuts use `u32`, parents use `i32`, with magnitudes at most 100000.
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-matched measurements in the tables. Teaching versions are retained. Qualifying coverage is assessed separately for each language; a distinct optional implementation can keep its rating marker.
+Use the shared [rating criteria](../../RATING_CRITERIA.md) and complete source-matched measurements in the tables. Teaching versions are retained. Qualifying coverage is assessed separately for each language; a distinct optional implementation can keep its rating marker, but every retained star blocks green readiness. Each separately labelled optimized source needs its own qualification.
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 

@@ -8,18 +8,13 @@ Problema original de Dmitry Poletaev (preparado por Alex Samsonov), del Ural SU 
 
 ## Tarea
 
-Una telaraña tiene N nudos y M hilos entre pares de nudos. Q de los
-hilos se rompen uno a uno en un orden dado. Tras cada corte hay que
-imprimir en cuántos trozos (partes conexas) queda la telaraña.
+Un grafo no dirigido tiene N vértices y M aristas. Elimina Q aristas distintas en el orden indicado e informa del número de componentes conexas después de cada eliminación.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y M (2 ≤ N ≤ 100000, 1 ≤ M ≤ 100000), los M hilos como pares de nudos
-distintos numerados de 1 a N, luego Q (1 ≤ Q ≤ M) y los números de los
-hilos a romper, todos distintos; los hilos se numeran de 1 a M en el
-orden de entrada.
+La primera línea contiene N y M (2 ≤ N ≤ 100000, 1 ≤ M ≤ 100000). Cada una de las M líneas siguientes contiene dos extremos distintos numerados de 1 a N. Las aristas se numeran de 1 a M en orden de entrada. La siguiente línea contiene Q (1 ≤ Q ≤ M); la última contiene los Q índices distintos de las aristas que se eliminan, en ese orden.
 
 ## Salida
 
@@ -154,7 +149,7 @@ Todas las versiones didácticas comprimen caminos sin unión por tamaño: O((N+M
 
 C++/Java alternativos leen bloques fijos de 8192 bytes; Go usa lector/escritor rellenables de 65536 bytes, no límite de entrada total. Python didáctico retiene todos los tokens de bytes; el alternativo usa `array("I")` para 2 M extremos y Q índices/respuestas (cuatro bytes por elemento en el juez), padres Python-int y M bytes de marcas. Solo tokeniza una línea a la vez, pero la última puede contener Q cortes y join materializa cadenas finales. Si I es entrada bruta, L línea más larga y B salida, Python/Rust read-all retienen O(I), las salidas reunidas O(B), y Python por líneas puede usar O(L+B) temporal. Rust alternativo aún conserva TODOS los bytes mediante read_to_end: evita el segundo vector entero, no los bytes. Extremos/cortes `u32`, padres `i32`, magnitudes≤100000.
 
-Se usan los [criterios compartidos](../../RATING_CRITERIA.md) y las mediciones completas vinculadas al código en las tablas. Se conservan versiones didácticas. La cobertura se evalúa por lenguaje; una implementación opcional distinta puede conservar su marcador.
+Se usan los [criterios compartidos](../../RATING_CRITERIA.md) y las mediciones completas vinculadas al código en las tablas. Se conservan versiones didácticas. La cobertura se evalúa por lenguaje; una implementación opcional distinta puede conservar su marcador, pero cualquier estrella conservada impide el estado verde. Cada fuente etiquetada como optimizada necesita su propia calificación.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
