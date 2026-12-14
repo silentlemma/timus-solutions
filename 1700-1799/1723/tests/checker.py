@@ -15,15 +15,15 @@ def occurrences(text, word):
 def check(source, expected, output):
     text = open(source).read().split()[0]
     want = open(expected).read().split()[0]
-    got = open(output).read().split()
+    got = open(output, encoding="utf-8", errors="replace").read().split()
     if len(got) != 1:
         raise Bad("expected one word")
     word = got[0]
     if word not in text:
-        raise Bad("%s is not a substring of the spell" % word)
+        raise Bad("candidate is not a substring of the spell")
     count, best = occurrences(text, word), occurrences(text, want)
     if count != best:
-        raise Bad("%s occurs %d times, the best spell %d" % (word, count, best))
+        raise Bad("candidate occurrence count is not optimal")
 
 
 def main():
