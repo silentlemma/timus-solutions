@@ -1,4 +1,4 @@
-# 1731. Dill
+# 1731. Distinct Pair Sums
 
 [Timus 1731](https://acm.timus.ru/problem.aspx?space=1&num=1731) · difficulty 106 · constructive
 
@@ -10,10 +10,7 @@ Original problem by Eugene Kurpilyansky (prepared by Sofia Tekhazheva), from the
 
 Time limit: 0.5 seconds. Memory limit: 64 MB.
 
-Choose the masses of n boxes of the first kind of dill and m boxes of
-the second kind, all distinct positive integers up to 10⁹, such that
-there is no way to give two neighbours one box of each kind with equal
-total weights.
+Construct two collections containing n and m masses. All n+m masses must be distinct positive integers at most 10⁹. Every sum formed by choosing one mass from each collection must be different from every other such cross-collection sum.
 
 ## Input
 
@@ -28,7 +25,7 @@ second kind on the next. Any fitting masses are accepted.
 
 The repository uses a semantic checker and accepts any output satisfying these conditions. The repository checker requires exactly two lines with n and m integer masses. All n+m masses must be distinct and in [1,10^9], and all n*m pair sums must be distinct. A construction always exists, so a failure message is not accepted.
 
-Outer whitespace and blank lines are stripped before checking the two rows; internal extra rows or missing/extra values fail. The checker recomputes feasibility from the input and does not read the expected-output file. Alternative valid constructions and row permutations are allowed.
+Outer whitespace and blank lines are stripped before checking the two rows; internal extra rows or missing/extra values fail. The checker recomputes feasibility from the input and does not read the expected-output file. Alternative valid constructions and independent permutations within each row are allowed; the row lengths remain n and m.
 
 ## Examples
 
@@ -49,9 +46,7 @@ Output:
 
 ## Solution
 
-Two gifts a + b and a′ + b′ share no box, and since all masses differ,
-two sums with a common box differ anyway. So the condition is that all
-the n·m sums a_i + b_j are distinct.
+Two distinct cross-pairs with equal sums cannot share an entry: a + b = a + b′ forces b = b′, and the same argument applies to a shared second entry. We construct all n·m cross-pair sums to be distinct.
 
 Take a_i = i for i = 1..n and b_j = (j + 1)·n + 1 for j = 0..m − 1.
 Then a_i + b_j = (j + 1)·n + 1 + i, and since i runs over 1..n, the sum

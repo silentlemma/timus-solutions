@@ -1,4 +1,4 @@
-# 1731. Eneldo
+# 1731. Sumas de pares distintas
 
 [Timus 1731](https://acm.timus.ru/problem.aspx?space=1&num=1731) · dificultad 106 · constructive
 
@@ -8,12 +8,9 @@ Problema original de Eugene Kurpilyansky (preparado por Sofia Tekhazheva), del C
 
 ## Tarea
 
-Límite de tiempo: 0.5 segundos. Memoria: 64 MB.
+Límite de tiempo: 0.5 segundos. Límite de memoria: 64 MB.
 
-Elegir las masas de n cajas de eneldo de la primera clase y m cajas de
-la segunda, todas enteros positivos distintos hasta 10⁹, de modo que no
-haya forma de regalar a dos vecinos una caja de cada clase con pesos
-totales iguales.
+Construye dos colecciones con n y m masas. Las n+m masas deben ser enteros positivos distintos no mayores que 10⁹. Todas las sumas formadas eligiendo una masa de cada colección deben ser distintas entre sí.
 
 ## Entrada
 
@@ -49,9 +46,7 @@ Salida:
 
 ## Solución
 
-Dos regalos a + b y a′ + b′ no comparten cajas, y dos sumas con una
-caja en común ya difieren porque todas las masas son distintas. Así
-que la condición es que las n·m sumas a_i + b_j sean todas distintas.
+Dos pares cruzados distintos con la misma suma no pueden compartir una entrada: a + b = a + b′ obliga a b = b′, y lo mismo ocurre al compartir la segunda entrada. Construimos las n·m sumas cruzadas para que sean todas distintas.
 
 Se toma a_i = i para i = 1..n y b_j = (j + 1)·n + 1 para
 j = 0..m − 1. Entonces a_i + b_j = (j + 1)·n + 1 + i, y como i recorre
