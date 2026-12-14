@@ -82,7 +82,7 @@ Recorded comparisons: C++: equal time with less memory; Python: equal time with 
 
 Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank.
 
-All sources count exact complete-line names with hash sets/maps. C++ optimized reserves capacity and uses a30-character input buffer; byte Python streams lines without decoding. Rust optimized has only the count-parser change described above. Every family already has qualifying unchanged simple coverage; distinct accepted implementations remain for their practical I/O or representation tradeoffs, without duplicating files.
+All sources count exact complete-line names with hash sets/maps. C++ optimized reserves capacity and uses a 31-slot input array for names of up to 30 characters; byte Python streams lines without decoding. Rust optimized has only the count-parser change described above. Every family already has qualifying unchanged simple coverage; distinct accepted implementations remain for their practical I/O or representation tradeoffs, without duplicating files.
 
 ## Solutions
 
