@@ -65,8 +65,7 @@
 所有简单版都保留 N 个读数。活跃双端队列占 O(M)，但 Go/Java
 用移动头的 O(N) 后备数组，过期前缀不会使容量降为 O(M)。
 C++/Java/Python/Rust 累计 P 字节输出或答案及格式化结果，Go
-流式写出。Python 解析峰值含 I 字节/记号及整数列表和 values
-切片；Rust 保留 I 字节输入 String。相应总量为 O(N+I+P)。
+流式写出。Python 先用临时输入记号构造整数列表，释放这些记号后才分配 values 切片；两者是独立的线性空间阶段；Rust 保留 I 字节输入 String。相应总量为 O(N+I+P)。
 流式优化 C++/Java/Rust 和紧凑 Python 使用 O(M) 队列及有界
 输入输出缓冲。优化 Go 仍存所有读数及 N 容量队列，占 O(N)。
 

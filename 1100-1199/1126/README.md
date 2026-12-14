@@ -75,8 +75,7 @@ All simple versions retain N readings. Their live deque needs O(M)
 entries, but Go/Java allocate O(N) queue backing arrays with a moving
 head; expired prefixes do not become O(M) storage. C++/Java/Python/Rust
 retain P output bytes or answer values plus formatted output; Go
-streams through a fixed writer. Python input parsing peaks with I
-bytes/tokens plus its integer list and values slice; Rust retains its
+streams through a fixed writer. Python first builds an integer list using temporary input tokens, then releases those tokens before allocating the values slice; these are separate linear-storage phases; Rust retains its
 I-byte input String. Total simple storage is O(N+I+P) where applicable.
 Streaming optimized C++/Java/Rust and packed Python use O(M) queue
 storage plus bounded input/output buffers. The optimized Go remains

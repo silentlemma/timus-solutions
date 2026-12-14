@@ -75,8 +75,7 @@ millones de pasos.
 Todas las bases retienen N lecturas. La cola viva tiene O(M) entradas,
 pero Go/Java reservan arreglos O(N) con cabeza móvil; el prefijo vencido
 no reduce capacidad a O(M). C++/Java/Python/Rust acumulan P bytes o
-respuestas y formato; Go emite por flujo. El pico Python incluye I
-bytes/tokens, enteros y slice values; Rust conserva String de I bytes.
+respuestas y formato; Go emite por flujo. Python primero construye la lista de enteros con tokens temporales; estos se liberan antes de asignar el slice values, en dos fases separadas de espacio lineal; Rust conserva String de I bytes.
 Total O(N+I+P) donde corresponda. C++/Java/Rust optimizados por flujo
 y Python compacto usan O(M) cola y búferes acotados. Go optimizado
 aún guarda todas las lecturas y cola de capacidad N: O(N).
@@ -96,7 +95,7 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 
 ## Soluciones optimizadas
 
-versión optimizada en Python. Mantiene la deque monótona, codificando cada entrada como (value<<15)|index: con N<=25000 bastan 15 bits de índice. El orden entero compara primero valor y luego edad; una lectura igual más reciente sustituye a la antigua. Elimina la cabeza caducada y las colas dominadas, y obtiene el máximo con >>15. Cada entrada entra y sale una vez: O(N) amortizado y O(M) entradas. El lector de 4096 bytes conserva tokens parciales y escribe lotes de 512 respuestas. Las escrituras directas y os._exit(0) dentro de main evitan la limpieza normal. La base didáctica conserva una deque de índices de su lista de lecturas.
+versión optimizada en Python. Mantiene la deque monótona, codificando cada entrada como (value<<15)|index: con N<=25000 bastan 15 bits de índice. El orden entero compara primero valor y luego edad; una lectura igual más reciente sustituye a la antigua. Elimina la cabeza caducada y las colas dominadas, y obtiene el máximo con >>15. Cada entrada se inserta una vez y se elimina como máximo una vez: O(N) amortizado y O(M) entradas. El lector de 4096 bytes conserva tokens parciales y escribe lotes de 512 respuestas. Las escrituras directas y os._exit(0) dentro de main evitan la limpieza normal. La base didáctica conserva una deque de índices de su lista de lecturas.
 
 C++ y Java optimizados procesan cada lectura inmediatamente y conservan solo O(M) elementos de deque, sin guardar todas las lecturas. C++ usa getchar; Java analiza bytes, mantiene la deque en un anillo de M celdas y escribe mediante un búfer acotado.
 
