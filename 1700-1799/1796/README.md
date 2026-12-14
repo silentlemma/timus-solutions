@@ -66,7 +66,7 @@ The first own example has T=200,s=100,price30: prices120,150,180 work, so k=4,5,
 
 T≤1000·(10+50+100+500+1000+5000)=6660000. Each ticket count is at most6660000, so signed32 arithmetic suffices even though several sources deliberately use64-bit. If A is the number of answers, A≤ceil(s/price)≤5000. The output has at most seven digits per answer; the new fixture with1000 largest notes and price1 prints4995001..5000000, all5000 seven-digit answers,40005 bytes including the header and newline.
 
-The seven retained programs output A answers. C++ basic, Go, both Java sources and Rust basic collect formatted output, O(A+D) for D output bytes. Python print(*range) materializes O(A) arguments despite the range itself being constant-size. Python/Rust also retain I input bytes. The C++ streaming alternative has bounded output buffers. Byte-aware work is O(I+D); table O(A) uses bounded integer widths.
+The seven retained programs output A answers. C++ basic, Go, both Java sources and Rust basic collect formatted output, O(A+D) for D output bytes. Python print(*range) materializes O(A) arguments despite the range itself being constant-size. Python temporarily uses O(I) input text and tokens while parsing, then releases them after conversion; Rust retains its input String. The C++ streaming alternative has bounded output buffers. Byte-aware work is O(I+D); table O(A) uses bounded integer widths.
 
 ## Optimized solutions
 

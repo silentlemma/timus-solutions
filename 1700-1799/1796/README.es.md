@@ -66,7 +66,7 @@ Primer ejemplo propio T=200,s=100,precio30: gastos120,150,180 dan4,5,6 entradas.
 
 T≤1000·(10+50+100+500+1000+5000)=6660000 y entradas≤6660000; bastan32 bits con signo aunque varios fuentes usan64. Si A es el número de respuestas, A≤ceil(s/price)≤5000. Cada respuesta tiene hasta siete cifras;1000 billetes máximos con precio1 producen4995001..5000000,5000 respuestas de siete cifras y40005 bytes incluyendo cabecera/saltos.
 
-Los siete programas conservados emiten A respuestas. C++ básico, Go, ambos Java y Rust básico acumulan salida, O(A+D) para D bytes. Python print(*range) materializa O(A) argumentos aunque range sea constante. Python/Rust retienen I bytes de entrada. C++ incremental usa salida acotada. El trabajo por bytes es O(I+D); O(A) en tablas supone ancho numérico acotado.
+Los siete programas conservados emiten A respuestas. C++ básico, Go, ambos Java y Rust básico acumulan salida, O(A+D) para D bytes. Python print(*range) materializa O(A) argumentos aunque range sea constante. Python usa temporalmente O(I) bytes de texto y tokens al leer, liberándolos tras convertir los enteros; Rust conserva su String de entrada. C++ incremental usa salida acotada. El trabajo por bytes es O(I+D); O(A) en tablas supone ancho numérico acotado.
 
 ## Soluciones optimizadas
 
