@@ -77,7 +77,7 @@ optimized Go implementation. Keep the archived algorithm and its boundary rules.
 
 The retained Python source reads and splits the complete input, stores T answer strings and joins them, using O(T) auxiliary storage for bounded-width cases. Its readable closed-form algorithm already qualifies; no separate interpreter/exit wrapper is needed.
 
-No language needs anything special.
+Basic Java retains T formatted answers in its StringBuilder, using O(T) answer characters for bounded-width cases. Basic Rust retains the input String, using O(I)=O(T) input bytes. Basic C++ and Go use fixed streaming buffers; the optimized Java buffers are fixed under the promised limits. The existing readable basic Rust implementation also qualifies, so it needs no optimized copy.
 
 The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 

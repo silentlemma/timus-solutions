@@ -12,7 +12,7 @@
     { "name": "008", "note": "an odd split of five objects appended to smaller partitions" },
     { "name": "009", "note": "five objects distributed into one singleton and two pairs" },
     { "name": "010", "note": "a single pair among singleton groups at the end of a nine-case batch" },
-    { "name": "011", "note": "a full batch covering all legal partitions of two through five objects" },
+    { "name": "011", "note": "a full batch covering every legal (n,k) parameter pair for n from two through five" },
     { "name": "012", "note": "exhaustive tiny inputs mixing equal groups and remainder splits" },
     { "name": "013", "note": "divisible and remainder splits of 36 objects across several quotient changes" },
     { "name": "014", "note": "groups of one or two objects when the group count exceeds half of 50" },

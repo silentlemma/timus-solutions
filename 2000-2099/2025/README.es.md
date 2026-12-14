@@ -77,7 +77,7 @@ versión optimizada en Go. Se conservan el algoritmo y sus casos límite. Se sus
 
 Python conservado lee y separa toda la entrada, guarda T respuestas y las une: O(T) espacio auxiliar para casos de ancho acotado. Su fórmula legible ya cumple los criterios; no necesita otra envoltura de intérprete/salida.
 
-Ningún lenguaje necesita nada especial.
+Java básica conserva T respuestas formateadas en su StringBuilder, O(T) caracteres con anchuras acotadas. Rust básica conserva el String de entrada, O(I)=O(T) bytes. C++ y Go básicos usan búferes fijos en flujo; los búferes Java optimizados son fijos bajo los límites dados. La Rust básica legible ya cumple los criterios y no necesita una copia optimizada.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
