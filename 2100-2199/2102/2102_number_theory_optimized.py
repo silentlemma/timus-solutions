@@ -50,4 +50,5 @@ def has_target_factors(n):
 
 answer = has_target_factors(int(sys.stdin.buffer.read()))
 os.write(1, b"Yes\n" if answer else b"No\n")
+# Raw output is already written; immediate exit skips normal interpreter teardown.
 os._exit(0)

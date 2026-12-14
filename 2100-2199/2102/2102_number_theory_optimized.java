@@ -1,5 +1,7 @@
 public class Main {
-    static final int TARGET = 20, THREE = 3, FIVE = 5, SIX = 6, DECIMAL = 10;
+    static final int TARGET = 20, THREE = 3, FIVE = 5, DECIMAL = 10;
+    // Starting at seven, these gaps enumerate exactly the residues coprime to thirty.
+    static final int[] WHEEL = {4, 2, 4, 2, 4, 6, 2, 6};
 
     static long nextLong() throws java.io.IOException {
         int c = System.in.read();
@@ -31,25 +33,32 @@ public class Main {
             n /= THREE;
             count++;
         }
+        while (n % FIVE == 0) {
+            n /= FIVE;
+            count++;
+        }
         if (count >= TARGET)
             return count == TARGET && n == 1;
         int remaining = TARGET - count;
         if (remaining <= 2) {
             long root = (long)Math.sqrt(n);
+            // A square doubles prime multiplicities; exactly two require a prime root.
             if (root * root == n) {
                 if (remaining != 2 || root < 2)
                     return false;
-                long trial = FIVE, jump = 2;
+                long trial = 7;
+                int wheel = 0;
                 while (trial * trial <= root) {
                     if (root % trial == 0)
                         return false;
-                    trial += jump;
-                    jump = SIX - jump;
+                    trial += WHEEL[wheel];
+                    wheel = (wheel + 1) & 7;
                 }
                 return true;
             }
         }
-        long divisor = FIVE, step = 2;
+        long divisor = 7;
+        int wheel = 0;
         while (count < TARGET && divisor * divisor <= n) {
             // All remaining prime factors are at least this untested divisor.
             if (TARGET - count > 2 && !enough(n, divisor, TARGET - count))
@@ -58,8 +67,8 @@ public class Main {
                 n /= divisor;
                 count++;
             }
-            divisor += step;
-            step = SIX - step;
+            divisor += WHEEL[wheel];
+            wheel = (wheel + 1) & 7;
         }
         if (n > 1 && divisor * divisor > n) {
             count++;
