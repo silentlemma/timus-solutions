@@ -63,14 +63,12 @@ escribe las cifras de atrás hacia delante en un arreglo fijo de
 23 caracteres en lugar de insertar cada una al principio de un
 `std::string`: como `N ≤ 21`, la respuesta es menor que 21·21! < 10²²,
 así que 22 cifras y el cero final siempre caben. Sin `<string>` el
-propio programa no reserva memoria dinámica:
-{versión optimizada en C++}.
+propio programa no reserva memoria dinámica.
 
 La solución optimizada en Java lee N byte a byte de `System.in` en lugar
 de crear un `Scanner`, cuyas expresiones regulares y datos de
 configuración regional cuestan más que las propias multiplicaciones, que
-no pasan de veinte; la suma sigue siendo un `BigInteger`:
-{versión optimizada en Java}.
+no pasan de veinte; la suma sigue siendo un `BigInteger`.
 
 ### Mejora medida
 

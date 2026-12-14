@@ -62,12 +62,12 @@ the digits backwards into a fixed array of 23 characters instead of
 inserting each one at the front of an `std::string`: since `N ≤ 21`, the
 answer is below 21·21! < 10²², so 22 digits and the terminating zero
 always fit. Without `<string>` the program itself allocates nothing on
-the heap: {optimized C++ implementation}.
+the heap.
 
 The optimized Java solution reads N byte by byte from `System.in`
 instead of creating a `Scanner`, whose regular expressions and locale
 data cost more than the at most twenty multiplications; the sum is still
-a `BigInteger`: {optimized Java implementation}.
+a `BigInteger`.
 
 ### Measured gains
 
