@@ -131,6 +131,8 @@ Comparación PyPy anterior: versión optimizada en Python: puesto de tiempo 442/
 
 Todas las familias usan los [criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior, sustituidos por la comparación del compilador exacto con 1–10 rivales. Solo se compara tiempo bajo 1024 KB.
 
+Los pares Python registran menos tiempo y más memoria. Estas observaciones no demuestran una aceleración general reproducible.
+
 ## Soluciones
 
 ### Sencillas

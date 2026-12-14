@@ -130,6 +130,8 @@ Earlier PyPy comparison: optimized Python implementation: time place 442/482, me
 
 The shared [rating criteria](../../RATING_CRITERIA.md) apply to every family: top ten or top 15%, replaced by the exact-compiler small-cohort comparison with 1–10 rivals. Compare only time below 1024 KB.
 
+The paired Python receipts record lower time at higher memory. These observations do not establish a general repeatable speedup.
+
 ## Solutions
 
 ### Simple
