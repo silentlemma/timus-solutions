@@ -59,7 +59,7 @@ A split with child sizes c₁,…,cₜ contributes Σᵢ<ⱼ cᵢcⱼ. Summing t
 
 ## Optimized solutions
 
-optimized Java implementation. Keep n*(n-1)/2-married in exact int arithmetic. As before, hierarchy records are irrelevant and are not parsed after the two header counts. All numeric fields used by the computation are consumed before output. Reuse one 256-byte array for input and then output, reserving twelve bytes per signed int; reverse only its newly written digits. This removes separate input/output/digit arrays without overwriting any value still needed by the algorithm. Time for parsing/output is linear in consumed bytes; buffer storage is fixed.
+optimized Java implementation. Keep n*(n-1)/2-married in exact int arithmetic. As before, hierarchy records are irrelevant and are not parsed after the two header counts. All numeric fields used by the computation are consumed before output. Reuse one 256-byte array for input and then output, reserving twelve bytes per signed int; reverse only its newly written digits. Compared with the retained basic implementation, manual parsing, safe int arithmetic and direct byte output replace Scanner, long arithmetic and println. The shared buffer is reused only after all required input values have been consumed. Time for parsing/output is linear in consumed bytes; buffer storage is fixed.
 
 The Go alternative retains N(N-1)/2-K with scalar arithmetic. It uses bounded256-byte input and64-byte output buffers with Go1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. This avoids fmt/bufio/os.File setup. Linux functional tests and Windows cross-builds cover different checks; exact Windows judge acceptance is recorded separately in the tables. The readable source remains.
 
@@ -72,6 +72,8 @@ optimized Rust implementation. Use the same pair-count invariant while reading o
 ## Language notes
 
 All versions compute from N and K only; hierarchy records need not be parsed. Use the shared [rating criteria](../../RATING_CRITERIA.md). The cached source-bound audit qualifies all optimized versions and simple Go/Rust. Simple C++/Java/Python miss the numerical target and remain unstarred teaching versions. Below 1024 KB only time counts; simple Go at 1064 KB uses both metrics. Go and Rust have no exact-version rivals, so their numerical comparisons use all versions of the same language, not a fabricated first-place or improvement-only exception.
+
+The paired table receipts record lower time at higher memory for optimized Python. A single favorable observation does not establish a general speedup.
 
 ## Solutions
 

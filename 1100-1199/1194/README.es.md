@@ -60,7 +60,7 @@ Una división con tamaños hijos c₁,…,cₜ aporta Σᵢ<ⱼ cᵢcⱼ. Al sum
 
 ## Soluciones optimizadas
 
-versión optimizada en Java. Conserva n*(n-1)/2-married exacto en int. Igual que antes, los registros jerárquicos tras los dos conteos no afectan ni se analizan. Consume todos los campos numéricos usados antes de emitir. Reutiliza un arreglo de 256 bytes primero para entrada y luego salida, reservando doce bytes por int con signo y revirtiendo solo los dígitos nuevos. Elimina arreglos separados sin sobrescribir datos aún necesarios. Análisis/salida lineales en bytes consumidos, búfer fijo.
+versión optimizada en Java. Conserva n*(n-1)/2-married exacto en int. Igual que antes, los registros jerárquicos tras los dos conteos no afectan ni se analizan. Consume todos los campos numéricos usados antes de emitir. Reutiliza un arreglo de 256 bytes primero para entrada y luego salida, reservando doce bytes por int con signo y revirtiendo solo los dígitos nuevos. Frente a la base conservada, el análisis manual, la aritmética int segura y la salida directa en bytes sustituyen Scanner, la aritmética long y println. El búfer compartido se reutiliza solo después de consumir todos los valores necesarios. Análisis/salida lineales en bytes consumidos, búfer fijo.
 
 La alternativa Go conserva N(N-1)/2-K con escalares. Usa256 bytes de entrada y64 de salida con syscall.Read/Write de Go1.14, reintentando EINTR y escrituras parciales y tratando EOF cero. Evita preparar fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows verifican cosas distintas; el Accepted exacto del juez Windows figura aparte en tablas. Se conserva la base legible.
 
@@ -73,6 +73,8 @@ versión optimizada en Rust. Usa el mismo invariante de parejas leyendo solo dos
 ## Notas por lenguaje
 
 Todas las versiones calculan solo con N y K; no es necesario analizar el registro. Rigen los [criterios compartidos](../../RATING_CRITERIA.md). La caché ligada a fuentes califica todas las optimizadas y las bases Go/Rust. Las bases C++/Java/Python fallan el umbral numérico y siguen didácticas sin estrella. Bajo 1024 KB solo cuenta tiempo; Go sencillo con 1064 KB usa ambas métricas. Go y Rust carecen de rivales exactos y comparan todas las versiones del mismo lenguaje, sin inventar primer puesto ni admisión solo por mejora.
+
+Los pares de las tablas registran menos tiempo y más memoria para Python optimizado. Una observación favorable no demuestra una aceleración general.
 
 ## Soluciones
 
