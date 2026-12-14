@@ -8,7 +8,7 @@ Problema original del folclore, del XV Campeonato Abierto de los Urales de Progr
 
 ## Tarea
 
-El número de Isenbaev vale 0 para el propio Vladislav Isenbaev, 1 para
+El número de Isenbaev vale 0 para el participante con apellido `Isenbaev`, 1 para
 sus compañeros de equipo, 2 para los compañeros de estos que nunca
 jugaron con Isenbaev, y así sucesivamente. Dados los equipos, imprimir
 el número de cada concursante, o "undefined" si no hay cadena de equipos
@@ -18,7 +18,7 @@ Tiempo límite: 0.5 segundos. Memoria límite: 64 MB.
 
 ## Entrada
 
-n (1 ≤ n ≤ 100), luego n equipos de tres apellidos (una mayúscula
+La primera línea contiene solo n (1 ≤ n ≤ 100). Cada una de las siguientes n líneas contiene un equipo de tres apellidos no vacíos formados por letras inglesas (una mayúscula
 seguida de minúsculas, como mucho 20 letras). El apellido de Isenbaev
 es "Isenbaev".
 

@@ -8,7 +8,7 @@ Original problem: folklore, from the Fifteenth Ural Championship in Sports Progr
 
 ## Task
 
-Isenbaev's number is 0 for Vladislav Isenbaev, 1 for Isenbaev's
+Isenbaev's number is 0 for the contestant named `Isenbaev`, 1 for Isenbaev's
 teammates, 2 for their teammates who never played with Isenbaev, and so
 on. Given the teams, print the number of every contestant, or
 "undefined" if there is no chain of teams to Isenbaev.
@@ -17,7 +17,7 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-n (1 ≤ n ≤ 100), then n teams of three surnames (an uppercase letter
+The first line contains n alone (1 ≤ n ≤ 100). Each of the next n lines contains one team of three nonempty surnames made of English letters (an uppercase letter
 followed by lowercase ones, at most 20 letters). Isenbaev's surname is
 "Isenbaev".
 
