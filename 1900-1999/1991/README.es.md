@@ -19,7 +19,7 @@ Límites: `1≤n,k≤10000`, `0≤a_i≤100000`. Tiempo: 1 segundo; memoria: 64 
 
 ## Entrada
 
-La primera línea contiene `n k`; la siguiente, los `n` suministros.
+La primera línea contiene `n k`; la siguiente, las `n` cantidades de suministros.
 
 ## Salida
 
@@ -44,7 +44,7 @@ Salida:
 5 7
 ```
 
-Los pares `(sobrantes,objetivos)` por intervalo son `(0,3)`, `(3,0)`,
+Los pares `(sobrantes,objetivos)` por grupo son `(0,3)`, `(3,0)`,
 `(0,0)`, `(0,4)` y `(2,0)`. La suma es `(5,7)`.
 
 ## Solución
@@ -77,6 +77,8 @@ versión optimizada en Rust mantiene la misma aritmética por grupo y primero le
 Todos los archivos usan la misma aritmética por grupo. El máximo total sin usar es 999,990,000 y el máximo de objetivos restantes es 100,000,000; ambos caben en un entero con signo de 32 bits. C++, Go y Java aun así acumulan en tipos con signo de 64 bits; Rust sencillo usa u64, Rust optimizado totales con signo de 64 bits y Python enteros exactos. El almacenamiento de entrada se describe arriba.
 
 La versión optimizada en Python acumula los dos totales al consumir el iterador de enteros, sin materializar ni dividir una lista de enteros.
+
+El par C++ empata tras aplicar el mínimo de tiempo compartido, y la entrega optimizada registra menos memoria. Estas observaciones justifican su papel sin demostrar una aceleración general.
 
 ## Soluciones
 

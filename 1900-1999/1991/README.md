@@ -44,7 +44,7 @@ Output:
 5 7
 ```
 
-The per-interval pairs `(unused,targets)` are `(0,3)`, `(3,0)`,
+The per-group pairs `(unused,targets)` are `(0,3)`, `(3,0)`,
 `(0,0)`, `(0,4)` and `(2,0)`. Their sum is `(5,7)`.
 
 ## Solution
@@ -76,6 +76,8 @@ optimized Rust implementation keeps the same per-group arithmetic and first read
 All files use the same per-group arithmetic. The stated maximum unused total is 999,990,000 and the maximum remaining-target total is 100,000,000, both within signed 32-bit range. C++, Go and Java nevertheless accumulate in signed 64-bit types; simple Rust uses u64, optimized Rust uses signed 64-bit totals, and Python uses exact integers. Input-storage differences are described above.
 
 The optimized Python version accumulates the two totals while consuming the integer iterator, without materializing or slicing a list of integers.
+
+The C++ pair ties after applying the shared time floor, while the optimized receipt records lower memory. These paired observations support its role without establishing a general speedup.
 
 ## Solutions
 
