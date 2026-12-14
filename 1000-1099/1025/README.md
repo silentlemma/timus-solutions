@@ -108,6 +108,8 @@ sources and Python use library sorting; optimized Go and Java use bounded
 insertion sort; optimized Rust partitions at the last needed group and
 sums that prefix without fully sorting it.
 
+The paired table receipts record lower time at higher memory for optimized Python. A single favorable observation does not establish a general speedup.
+
 ## Solutions
 
 ### Simple

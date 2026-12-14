@@ -108,6 +108,8 @@ Python usan ordenación de biblioteca; Go y Java optimizados usan inserción
 acotada; Rust optimizado particiona por el último grupo necesario y suma
 el prefijo sin ordenar todo.
 
+Los pares de las tablas registran menos tiempo y más memoria para Python optimizado. Una observación favorable no demuestra una aceleración general.
+
 ## Soluciones
 
 ### Sencillas
