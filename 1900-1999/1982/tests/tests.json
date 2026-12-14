@@ -279,7 +279,7 @@
     },
     {
       "name": "max_random_many",
-      "generator": "1982 random_many",
+      "generator": "1983 random_many",
       "note": "ninety-nine supplied cities let the sole remaining city choose its cheapest random link"
     },
     {

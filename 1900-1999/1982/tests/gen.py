@@ -1,4 +1,4 @@
-"""Usage: gen.py SEED MODE; modes: uniform_max_one, uniform_max_half, uniform_max_all, uniform_unit_half, line_one, line_half, line_all, one_missing, random_one, random_half, random_many, hub."""
+"""Usage: gen.py SEED MODE. The MODES tuple lists all supported graph shapes."""
 
 import random
 
