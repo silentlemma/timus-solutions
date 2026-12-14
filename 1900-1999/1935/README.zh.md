@@ -2,7 +2,7 @@
 
 [Timus 1935](https://acm.timus.ru/problem.aspx?space=1&num=1935) · 难度 80 · greedy
 
-Original problem from Open Ural FU Championship 2012 | by Tatiana Sharypova (prepared by Oleg Dolgorukov).
+原题出自 2012 年乌拉尔联邦大学公开锦标赛，作者 Tatiana Sharypova，由 Oleg Dolgorukov 准备。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
