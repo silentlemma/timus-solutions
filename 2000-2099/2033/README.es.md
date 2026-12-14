@@ -96,7 +96,7 @@ Trampas:
 
 versión optimizada en Python. Lee tokens binarios por líneas; guarda [recuento, precio_mínimo] mutable por modelo, sin tuplas de registros ni lista de tokens de todo el archivo. Cuenta seis registros incluso con nombres repetidos, preservando ceros iniciales de modelos. Maximiza frecuencia, después minimiza precio; el orden lexicográfico solo resuelve un empate final permitido. Para I bytes, M modelos y longitud máxima de línea Lmax: O(I) tiempo esperado y O(M+Lmax) espacio auxiliar con nombres de hasta 20 caracteres. Conserva la base legible con registros y mapa.
 
-versión optimizada en Java. Sustituye agrupación hash por recorrer hasta seis nombres en arreglos fijos. Cuenta cada compra aunque se repita la persona y guarda el precio mínimo por modelo. Preserva cadenas y ceros iniciales, usando orden lexicográfico solo para empates permitidos tras cuenta/precio. Seis registros dan O(L) trabajo de caracteres y espacio de seis nombres, sin Record ni HashMap. El nombre público es implementation porque ya no usa hash; mantiene los bytes Accepted y la versión didáctica hashing.
+versión optimizada en Java. Sustituye agrupación hash por recorrer hasta seis nombres en arreglos fijos. Cuenta cada compra aunque se repita la persona y guarda el precio mínimo por modelo. Preserva cadenas y ceros iniciales, usando orden lexicográfico solo para empates permitidos tras cuenta/precio. Seis registros dan O(L) trabajo de caracteres y espacio de seis nombres, sin Record ni HashMap. La etiqueta del enfoque es implementation porque ya no usa hash; mantiene los bytes Accepted y la versión didáctica hashing.
 
 La solución optimizada en C++ prescinde de la tabla hash: con solo seis
 registros compara cada registro con los seis, contando los registros del
