@@ -64,7 +64,7 @@ point to the `k`-th, and every point after it on the other side. With
 
 All versions store O(N) coordinates and point indices/keys.
 
-Storage facts for the retained implementations, including input and output: Python/Rust (basic): `O(I+N)`; Java (separate retained alternative): `O(N)`; Python (separate retained alternative): `O(N+L)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: Python/Rust (basic): `O(I+N)`; Java (separate retained alternative): `O(N)`; Python (separate retained alternative): `O(N+L)`. Here N is the point count, I the total input byte count and L the longest input line. With canonical bounded-width coordinates, I grows as Theta(N), while L and the fixed refill buffer are bounded. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Pitfalls:
 

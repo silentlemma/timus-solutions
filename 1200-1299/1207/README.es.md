@@ -65,7 +65,7 @@ después al otro. Con `N − 1` puntos restantes, el que ocupa el índice
 
 Todas las versiones guardan O(N) coordenadas e índices/claves.
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: Python/Rust (básicas): `O(I+N)`; Java (alternativa separada conservada): `O(N)`; Python (alternativa separada conservada): `O(N+L)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: Python/Rust (básicas): `O(I+N)`; Java (alternativa separada conservada): `O(N)`; Python (alternativa separada conservada): `O(N+L)`. Aquí N es el número de puntos, I el total de bytes de entrada y L la línea de entrada más larga. Con coordenadas canónicas de anchura acotada, I crece como Theta(N), mientras L y el búfer fijo de recarga están acotados. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Detalles a tener en cuenta:
 
