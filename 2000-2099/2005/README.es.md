@@ -77,6 +77,8 @@ C++, Go, Java y Rust sencillos prueban triples de índices intermedios y rechaza
 
 Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior ordinario, referencia/tolerancia de ticks prescritas con 1–10 rivales del compilador exacto y tiempo solo bajo 1024 KB. Se excluyen rivales más rápidos que 0.015 s antes de contar/elegir el grupo; solo nuestros tiempos menores se normalizan a 0.015 s. Se conservan versiones sencillas significativas junto a optimizadas distintas.
 
+Los pares Python registran menos tiempo y más memoria. Estas observaciones no demuestran una aceleración general reproducible.
+
 ## Soluciones
 
 ### Sencillas

@@ -77,6 +77,8 @@ The simple C++, Go, Java and Rust files test triples of middle indices and rejec
 
 The shared [rating criteria](../../RATING_CRITERIA.md) apply to all five families: top ten or top 15% under the ordinary rule, the prescribed reference/tick comparison for 1–10 exact-compiler rivals, and time only below 1024 KB. Rival times below 0.015 s are excluded before cohort counting/selection; only our own faster time is floored to 0.015 s. Meaningful simple versions remain alongside distinct optimized ones.
 
+The paired Python receipts record lower time at higher memory. These observations do not establish a general repeatable speedup.
+
 ## Solutions
 
 ### Simple
