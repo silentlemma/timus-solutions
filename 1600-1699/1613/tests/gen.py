@@ -1,6 +1,7 @@
 """One test from a seed and a mode; modes 1-3 use 69999 cities and queries.
 Mode 1 draws counts from a few values, mode 2 from all values up to
-10^9 - 1 with queries asking for counts that exist somewhere, mode 3
+10^9 - 1; each query chooses a stored count with probability 0.8
+or a uniformly random count with probability 0.2. Mode 3
 gives every city the same count, mode 4 is a small test. Mode 5 uses
 24 random cities with counts 1 through 8 and asks every interval about
 each count 1 through 10, in shuffled query order. Mode 6 uses one city

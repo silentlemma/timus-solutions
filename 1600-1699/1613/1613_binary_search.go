@@ -7,7 +7,7 @@ import (
 	"strconv"
 )
 
-const bufSize = 1 << 20 // the longest line: 69999 counts
+const bufSize = 1 << 20 // fixed 1 MiB allocation; ScanWords processes individual numbers
 
 func main() {
 	in := bufio.NewScanner(os.Stdin)

@@ -1,4 +1,4 @@
-# 1613. For Fans of Statistics
+# 1613. Test whether a passenger count occurs in a city interval
 
 [Timus 1613](https://acm.timus.ru/problem.aspx?space=1&num=1613) · difficulty 141 · binary_search
 
@@ -17,8 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-n, the n counts, q, then q lines `l r x` with 1 ≤ l ≤ r ≤ n and
-1 ≤ x < 10⁹.
+The first line contains n. The second contains n passenger counts; its i-th value belongs to city i. The third line contains q. Each of the next q lines contains `l r x`, where 1 ≤ l ≤ r ≤ n and 1 ≤ x < 10⁹.
 
 ## Output
 
@@ -74,7 +73,7 @@ below 10⁹ < 2³⁰, above 17 bits for the city number, since
 `n ≤ 69 999 < 2¹⁷`. A fixed array of these keys is sorted as plain
 numbers, a query is one `lower_bound` for `(x << 17) + l` followed by a
 comparison with `(x << 17) + r`, and each answer goes out with `putchar`
-instead of into a `std::string`: [1613_binary_search_optimized.cpp](1613_binary_search_optimized.cpp).
+instead of into a `std::string`.
 
 The optimized Go solution parses the numbers byte by byte from a
 `bufio.Reader` instead of a `bufio.Scanner` with a 1 MB buffer and
@@ -82,60 +81,41 @@ The optimized Go solution parses the numbers byte by byte from a
 order with one `uint64` slice of packed pairs: the count, below
 10⁹ < 2³⁰, above 17 bits for the city number, since `n ≤ 69 999 < 2¹⁷`.
 A query is one `sort.Search` for `(x << 17) + l` and a comparison with
-`(x << 17) + r`, and the answers go straight into the `bufio.Writer`:
-[1613_binary_search_optimized.go](1613_binary_search_optimized.go).
+`(x << 17) + r`, and the answers go straight into the `bufio.Writer`.
 
 The optimized Java solution parses the numbers by hand from a 64 KB
 buffer instead of `StreamTokenizer` and packs each pair into one `long`,
 the count above 17 bits for the city number (`n ≤ 69 999 < 2¹⁷`).
 Sorting a plain `long` array needs no `int[]` object per city and no
 comparator, and a query is one `Arrays.binarySearch` for
-`(x << 17) | l`: [1613_binary_search_optimized.java](1613_binary_search_optimized.java).
+`(x << 17) | l`.
 
 The optimized Python solution reads the input in 8 KB chunks and
 converts the tokens chunk by chunk instead of splitting the whole input
 at once. It packs each pair into one integer, the count above 17 bits
 for the city number (`n ≤ 69 999 < 2¹⁷`), so that the sorted list holds
 plain integers instead of tuples, and collects the answers in a
-`bytearray` instead of a list of strings:
-[1613_binary_search_optimized.py](1613_binary_search_optimized.py).
+`bytearray` instead of a list of strings.
 
 The optimized Rust solution parses the numbers by hand from a 4 KB
 buffer instead of reading the whole input, up to about 2 MB, into a
-`String`; the sorted pairs and the binary search are the same:
-[1613_binary_search_optimized.rs](1613_binary_search_optimized.rs).
+`String`; the sorted pairs and the binary search are the same.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1613_binary_search_optimized.cpp`: time reduction +81.87%; memory
-  reduction +18.18%; base: `1613_binary_search.cpp`.
-
-- `1613_binary_search_optimized.go`: time reduction +25.81%; memory
-  reduction +74.47%; base: `1613_binary_search.go`.
-
-- `1613_binary_search_optimized.java`: time reduction +30.13%; memory
-  reduction +45.22%; base: `1613_binary_search.java`.
-
-- `1613_binary_search_optimized.py`: time reduction +31.78%; memory
-  reduction +83.68%; base: `1613_binary_search.py`.
-
-- `1613_binary_search_optimized.rs`: time reduction +0.00%; memory
-  reduction +79.96%; base: `1613_binary_search.rs`.
+The selected paired measurements in the tables show faster C++/Go/Java/Python and equal-time, lower-memory Rust. These are observations of complete programs on the listed runtimes; the implementation mechanisms explain the storage differences. Meaningful basic versions remain.
 
 ## Language notes
 
-Let I be the raw input length. Sorting costs O(n log(n+1)) and each query O(log(n+1)), giving O(I+(n+q)log(n+1)) total time, including output. With bounded-width integers I is O(n+q); the table uses O((n+q)log(n+1)) to cover n=1, when q queries and q output digits still require linear work. The sorted key/value pairs are unique because city IDs differ, even for equal passenger counts. Thus Java’s binarySearch either finds the unique exact packed key or returns the lower-bound insertion point. A 17-bit city field keeps all 69999 IDs distinct; a 30-bit count gives a key below 2^47, safely positive in Java long and fitting uint64.
+Except for the primitive optimized Java sort discussed below, let I be the raw input length. Sorting costs O(n log(n+1)) and each query O(log(n+1)), giving O(I+(n+q)log(n+1)) total time, including output. With bounded-width integers I is O(n+q); the table uses O((n+q)log(n+1)) to cover n=1, when q queries and q output digits still require linear work. The sorted key/value pairs are unique because city IDs differ, even for equal passenger counts. Thus Java’s binarySearch either finds the unique exact packed key or returns the lower-bound insertion point. A 17-bit city field keeps all 69999 IDs distinct; a 30-bit count gives a key below 2^47, safely positive in Java long and fitting uint64.
 
 Teaching C++/Java store O(n) pairs and O(q) output; Java additionally has one int[] per city and object-sort workspace. Teaching Go allocates four n-sized int slices, q output bytes and a fixed 1 MiB Scanner buffer. Teaching Python retains all input tokens, n tuples and q answer strings, O(I+n+q) storage; teaching Rust retains the input String, n pairs and q output bytes, also O(I+n+q). Sort workspace/stack is included in these bounds. All teaching versions and meaningful comments are retained.
 
 Packed Go stores n uint64 keys and streams answers through a fixed writer: O(n) numeric storage plus fixed I/O buffers and O(log(n+1)) sort stack. Packed C++ reserves a fixed 69999-key array,559992 bytes, plus 4096 input bytes and sort stack, regardless of actual n, and streams output without a q-sized answer. Optimized Java keeps n longs, q chars plus the copied output String, and a 64 KiB input buffer: O(n+q) storage. Optimized Python keeps n packed integers, q answer bytes, an 8192-byte refill and bounded unfinished integer/token chunks; sort temporaries and output copies stay O(n+q). It does not retain the entire input, even if supplied on one long line. Optimized Rust still uses n (u32,u32) pairs, q output bytes and a 4096-byte refill: O(n+q) storage, with no full input String.
 
-The current cached audit qualifies every optimized row; Go, Java and Rust teaching versions also qualify. C++ and Python use their optimized alternatives for rating coverage. Apply the shared [rating criteria](../../RATING_CRITERIA.md), using only time when memory is strictly below 1024 KB. The reductions above describe paired historical Accepted observations, not a separate 30% admission rule. Source bytes and all compiler/Accepted/time/memory pairs are unchanged.
+All optimized rows qualify in the cached audit. Basic Go, Java and Rust also qualify; C++ and Python use the compact alternatives for rating coverage. Apply the shared [rating criteria](../../RATING_CRITERIA.md), comparing only time when candidate memory is strictly below 1024 KB.
+
+For primitive `long[]`, Java 8 uses dual-pivot quicksort: sorting is typically O(n log(n+1)), with conservative worst-case O(n²). The optimized Java total is therefore typically O(I+(n+q)log(n+1)), and conservatively O(I+n²+q log(n+1)); this differs from the object sort in the teaching Java version.
 
 ## Solutions
 
@@ -144,7 +124,7 @@ The current cached audit qualifies every optimized row; Go, Java and Rust teachi
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1613_binary_search.cpp](1613_binary_search.cpp) | G++ 13.2 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.171 s | 748 KB | 11288259 |
-| [1613_binary_search.go](1613_binary_search.go) | Go 1.14 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.062 s | 5876 KB | 11288261 |
+| [1613_binary_search.go](1613_binary_search.go) | Go 1.14 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.062 s | 5884 KB | 11341113 |
 | [1613_binary_search.java](1613_binary_search.java) | Java 1.8 | binary_search | O((n + q) log(n + 1)) | AC | 0.156 s | 3388 KB | 11304478 |
 | [1613_binary_search.py](1613_binary_search.py) | Python 3.12 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.343 s | 26612 KB | 11288262 |
 | [1613_binary_search.rs](1613_binary_search.rs) | Rust 1.75 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.062 s | 3692 KB | 11288265 |
@@ -155,6 +135,6 @@ The current cached audit qualifies every optimized row; Go, Java and Rust teachi
 |---|---|---|---|---|---|---|---|
 | [1613_binary_search_optimized.cpp](1613_binary_search_optimized.cpp) | G++ 13.2 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.031 s | 612 KB | 11304474 |
 | [1613_binary_search_optimized.go](1613_binary_search_optimized.go) | Go 1.14 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.046 s | 1500 KB | 11304475 |
-| [1613_binary_search_optimized.java](1613_binary_search_optimized.java) | Java 1.8 | binary_search | O((n + q) log(n + 1)) | AC | 0.109 s | 1856 KB | 11304479 |
+| [1613_binary_search_optimized.java](1613_binary_search_optimized.java) | Java 1.8 | binary_search | O(n² + q log(n + 1)) worst case | AC | 0.109 s | 1856 KB | 11304479 |
 | [1613_binary_search_optimized.py](1613_binary_search_optimized.py) | Python 3.12 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.234 s | 4344 KB | 11304476 |
 | [1613_binary_search_optimized.rs](1613_binary_search_optimized.rs) | Rust 1.75 x64 | binary_search | O((n + q) log(n + 1)) | AC | 0.062 s | 740 KB | 11304477 |
