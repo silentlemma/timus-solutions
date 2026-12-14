@@ -1,4 +1,4 @@
-# 1446. El Sombrero Seleccionador
+# 1446. Agrupación estable por casas
 
 [Timus 1446](https://acm.timus.ru/problem.aspx?space=1&num=1446) · dificultad 91 · implementation
 

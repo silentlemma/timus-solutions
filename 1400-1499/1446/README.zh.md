@@ -1,4 +1,4 @@
-# 1446. 分院帽
+# 1446. 按学院稳定分组
 
 [Timus 1446](https://acm.timus.ru/problem.aspx?space=1&num=1446) · 难度 91 · implementation
 

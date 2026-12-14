@@ -1,4 +1,4 @@
-# 1446. Волшебная шляпа
+# 1446. Устойчивое распределение по факультетам
 
 [Timus 1446](https://acm.timus.ru/problem.aspx?space=1&num=1446) · сложность 91 · implementation
 

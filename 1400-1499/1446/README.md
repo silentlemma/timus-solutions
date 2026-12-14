@@ -1,4 +1,4 @@
-# 1446. Sorting Hat
+# 1446. Stable House Groups
 
 [Timus 1446](https://acm.timus.ru/problem.aspx?space=1&num=1446) · difficulty 91 · implementation
 
