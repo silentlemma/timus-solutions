@@ -1,4 +1,4 @@
-# 1572. Yekaterinozavodsk Great Well
+# 1572. Clearance of flat covers through an opening
 
 [Timus 1572](https://acm.timus.ru/problem.aspx?space=1&num=1572) · difficulty 146 · geometry
 
@@ -18,8 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The type and size of the well, then N (1 ≤ N ≤ 100) and the type and
-size of each cover.
+Line 1 contains the well type and size, separated by a space. Line 2 contains N (1 ≤ N ≤ 100). Each of the next N lines contains one cover type and size, separated by a space. Circle=1, square=2, equilateral triangle=3. Circle size is its radius; square and triangle sizes are their side lengths. Sizes are integers from 1 to 100.
 
 ## Output
 
@@ -36,11 +35,12 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-2 10
-3
-3 20
-1 5
-2 11
+2 12
+4
+3 28
+1 8
+2 17
+3 18
 ```
 
 Output:
@@ -54,16 +54,17 @@ Output:
 Input:
 
 ```
-1 5
-2
-2 10
-1 6
+1 7
+3
+2 14
+1 8
+3 16
 ```
 
 Output:
 
 ```
-1
+2
 ```
 
 ## Solution
@@ -87,41 +88,20 @@ Pitfalls:
 - the size of a circle is its radius, not its diameter;
 - a triangle passes by its height, not by its side, so a triangle of
   side 16 still goes into a square well of side 10 (test 06);
-- equal sizes pass: a square of side 10 goes through a circle of
-  radius 5 (the second example), so floating-point comparisons need care.
+- equal sizes pass: a square of side 14 goes through a circle of
+  radius 7 (the second example), so floating-point comparisons need care.
 
-Geometric work is O(N) with O(1) numeric state: one scaled hole value, one cover pair and an answer count. Simple C++/Go/Java process covers as they arrive, with ordinary input buffers. Simple Python additionally retains all input tokens and an N-pair covers list, O(I+N) storage; simple Rust retains the input String and parsed numeric Vec, also O(I+N). Optimized Rust discards each parsed cover and keeps bounded buffers. Optimized Python likewise discards covers and tokenizes in 4096-byte chunks; its storage is O(B+T) for fixed chunk size B and the pending token length T, separate from constant geometric state. No source needs an N-cell geometric DP table.
+The threshold is necessary even for arbitrary continuous motion from above to below the opening plane. When a circular cover centre crosses, the intersection contains a diameter 2r; a square has a central chord of length at least its side a. For a triangle consider when the median of its three vertex heights crosses zero: one other height is nonpositive and the other nonnegative, with equality allowed. The intersection joins the median-height vertex to the opposite edge, possibly at its endpoint, so its length is at least the altitude a√3/2. If two vertices lie in the plane, their whole edge is present and has length a, also at least that altitude. Coincident-plane cases contain the whole cover and satisfy the same bound. The segment must lie inside the opening and cannot exceed its longest segment. Sufficiency follows by holding the cover upright with horizontal extent equal to its threshold, aligning it within a longest opening segment, and translating down: every intersection chord stays inside that segment.
 
 ## Optimized solutions
 
-`1572_geometry_optimized.py` remains byte-identical. Its exact CPython 3.12 Accepted #11325457 is 0.078 s / 720 KB. The saved 20 November 2026 comparison recorded time 4/28 and memory 18/28; memory below 1024 KB leaves time alone, so the top-ten target passes and there is no Python marker. The earlier PyPy 3.10 run #11325701 at 0.140 s / 264 KB is retained as a separate historical runtime comparison. These pairs belong to separate runs and are never combined; all teaching sources remain.
-
-`1572_geometry_optimized.py`. Keep exact squared-chord comparisons using NARROWEST/WIDEST shape coefficients, including equality. Read each cover, test its scaled integer square, then discard it instead of retaining the covers list. O(n) time and constant geometric state plus token buffers. Flush the single answer before direct interpreter exit; the simple geometric derivation remains.
-
-Compared with `1572_geometry.py`: selected CPython time 0.093 s → 0.078 s; memory 384 KB → 720 KB. Time is lower by 16.13%, while memory increases by 87.5%; this run qualifies by its time rank, not a 30% improvement. The earlier 0.14 s / 264 KB PyPy measurement is retained above as a memory tradeoff.
-
-`1572_geometry_optimized.rs`. Keep the same exact squared-chord comparison using NARROWEST and WIDEST shape factors, including equality. Read each cover directly, compare its u64 scaled square with the hole and discard it, instead of retaining the whole parsed vector. Direct output replaces formatting. O(n) time and O(1) auxiliary space; the readable geometric derivation and basic source remain.
-
-Compared with `1572_geometry.rs`: time 0.031 s → 0.046 s; memory 228 KB → 60 KB.
-
-The optimized Java solution parses the numbers by hand from a 4 KB
-buffer filled from `System.in` instead of creating a `Scanner`, so the
-JVM does not load the scanner and its regular expressions; the
-comparison of the squared lengths is the same:
-{1572_geometry_optimized.java}.
-
-### Measured gains
-
-Paired measurements describe each implementation’s own observed tradeoff. Current admission follows the shared rating policy, including time-only comparison below 1024 KB; a universal 30% gain is not required. The selected Python result meets its time target, and the Java percentages below retain their own comparison pairs. Negative reduction denotes increased cost.
-
-- `1572_geometry_optimized.java`: time reduction +44.29%; memory
-  reduction +80.86%; base: `1572_geometry.java`.
+Java uses a 4096-byte integer input buffer instead of Scanner; exact scaled-square geometry is unchanged. Python parses in 4096-byte chunks, compares and discards each cover instead of retaining a list, then flushes before direct exit. Both keep O(N) geometric work and O(1) numeric state, plus token buffers. Current paired observations show lower Java time and memory, and lower Python time with higher memory. The slower duplicate Rust parser is preserved privately; its qualifying readable basic remains.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+Let I be the input-byte count. Basic C++, Go and Java consume and compare one cover at a time, retaining O(1) numeric state plus bounded parser buffers for the stated small integer fields. Basic Python retains the full split input and a list of N cover tuples; basic Rust retains its input String and a vector of 2N+3 integers. These two readers use O(I+N) auxiliary storage, which is O(N) for the stated bounded-width fields and ordinary layout. Optimized Python discards each parsed cover and keeps its fixed 4096-byte input chunk plus a bounded token tail; optimized Java also uses a fixed input buffer. Every implementation performs O(N) geometric comparisons.
 
-Current qualifying coverage uses unchanged simple C++/Go/Rust and distinct optimized Java/Python. Separate teaching Java/Python remain even though their own metrics miss the target. Rust has eligible numerical same-family evidence in the current audit; the old no-rival/improvement admission claim is obsolete. All source hashes, example/test bytes and Accepted measurement pairs remain unchanged.
+Qualification follows the shared [rating criteria](../../RATING_CRITERIA.md), using paired measurements from each source and runtime. A candidate strictly below 1024 KB is compared on time only. Basic versions remain for correctness and readability; an already qualifying basic covers its family without a duplicate. Different runtimes and single timer ticks do not establish causal algorithmic speedups.
 
 ## Solutions
 
@@ -140,5 +120,4 @@ Current qualifying coverage uses unchanged simple C++/Go/Rust and distinct optim
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1572_geometry_optimized.java](1572_geometry_optimized.java) | Java 1.8 | geometry | O(N) | AC | 0.078 s | 340 KB | 11304529 |
-| [1572_geometry_optimized.rs](1572_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n) time; O(1) space | AC | 0.046 s | 60 KB | 11325506 |
 | [1572_geometry_optimized.py](1572_geometry_optimized.py) | Python 3.12 x64 | geometry | O(n) time; O(1) state plus bounded token buffers | AC | 0.078 s | 720 KB | 11325457 |

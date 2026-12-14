@@ -1,4 +1,4 @@
-# 1572. El Gran Pozo de Yekaterinozavodsk
+# 1572. Paso de tapas planas por una abertura
 
 [Timus 1572](https://acm.timus.ru/problem.aspx?space=1&num=1572) · dificultad 146 · geometry
 
@@ -18,8 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-El tipo y el tamaño del pozo, y luego N (1 ≤ N ≤ 100) y el tipo y el
-tamaño de cada tapa.
+La línea 1 contiene el tipo y tamaño del pozo separados por un espacio; la 2 contiene N (1 ≤ N ≤ 100). Cada una de las N siguientes contiene tipo y tamaño de una tapa separados por un espacio. Círculo=1, cuadrado=2, triángulo equilátero=3. Tamaño es radio para el círculo y longitud del lado para cuadrado y triángulo. Son enteros de 1 a 100.
 
 ## Salida
 
@@ -36,11 +35,12 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-2 10
-3
-3 20
-1 5
-2 11
+2 12
+4
+3 28
+1 8
+2 17
+3 18
 ```
 
 Salida:
@@ -54,16 +54,17 @@ Salida:
 Entrada:
 
 ```
-1 5
-2
-2 10
-1 6
+1 7
+3
+2 14
+1 8
+3 16
 ```
 
 Salida:
 
 ```
-1
+2
 ```
 
 ## Solución
@@ -87,42 +88,21 @@ Detalles a tener en cuenta:
 - el tamaño de un círculo es su radio, no su diámetro;
 - un triángulo pasa por su altura, no por su lado, así que un triángulo
   de lado 16 aún entra en un pozo cuadrado de lado 10 (prueba 06);
-- los tamaños iguales pasan: un cuadrado de lado 10 pasa por un círculo
-  de radio 5 (el segundo ejemplo), así que las comparaciones en coma
+- los tamaños iguales pasan: un cuadrado de lado 14 pasa por un círculo
+  de radio 7 (el segundo ejemplo), así que las comparaciones en coma
   flotante requieren cuidado.
 
-El trabajo geométrico es O(N) y el estado numérico O(1): valor del hueco, un par de tapa y contador. C++/Go/Java sencillos procesan al leer con búferes habituales. Python sencillo retiene tokens y lista de N pares, O(I+N); Rust sencillo retiene String y Vec numérico, también O(I+N). Rust optimizado descarta cada tapa y usa búferes acotados. Python optimizado también descarta tapas y analiza bloques de 4096 bytes; ocupa O(B+T), con bloque fijo B y token pendiente T, aparte de la geometría constante. No se necesita una tabla DP de N celdas.
+El umbral es necesario incluso con movimiento continuo arbitrario desde arriba hasta abajo del plano. Cuando cruza el centro del círculo, la intersección contiene un diámetro 2r; una cuerda central del cuadrado mide al menos su lado a. Para el triángulo consideramos cuando la mediana de las alturas de los tres vértices cruza cero: una de las otras alturas es no positiva y la otra no negativa, admitiendo igualdad. La intersección une el vértice de altura mediana con el lado opuesto, posiblemente en un extremo, así que mide al menos la altura a√3/2. Si dos vértices están en el plano, está presente toda su arista de longitud a, también suficiente. Si los planos coinciden, contienen la tapa completa y la misma cota vale. El segmento debe estar dentro de la abertura y no superar su segmento máximo. Basta mantener la tapa vertical con extensión horizontal igual al umbral, alinearla dentro de un segmento máximo y bajarla; todas las cuerdas quedan contenidas.
 
 ## Soluciones optimizadas
 
-`1572_geometry_optimized.py` sigue idéntico. Su Accepted exacto CPython 3.12 #11325457 es 0.078 s / 720 KB. El corte guardado 20 de noviembre de 2026 registraba tiempo 4/28 y memoria 18/28; bajo 1024 KB solo cuenta tiempo, cumple los diez primeros y no hay marca Python. El PyPy 3.10 anterior #11325701 con 0.140 s / 264 KB se conserva como comparación histórica separada. Son pares de ejecuciones distintas y no se combinan; se conservan los docentes.
-
-`1572_geometry_optimized.py`. Conserva comparación exacta de cuerdas cuadradas por NARROWEST/WIDEST, incluida igualdad. Lee, compara cuadrado escalado y descarta cada tapa, sin lista. O(n) tiempo y estado geométrico constante más buffers. Vacía respuesta antes de salir del intérprete; conserva derivación sencilla.
-
-Frente a `1572_geometry.py`: CPython seleccionado, tiempo 0.093 s → 0.078 s; memoria 384 KB → 720 KB. El tiempo baja 16.13%, pero la memoria sube 87.5%; se admite por puesto temporal, no por mejora del 30%. Arriba se conserva la medición anterior PyPy de 0.14 s / 264 KB como alternativa de memoria.
-
-`1572_geometry_optimized.rs`. Conserva comparación exacta de cuerdas cuadradas mediante factores NARROWEST/WIDEST, incluida igualdad. Lee cada tapa, compara cuadrado escalado u64 y descarta, sin vector completo. Salida directa sustituye formato. O(n) tiempo y O(1) espacio auxiliar; conserva derivación geométrica y fuente básica.
-
-Frente a `1572_geometry.rs`: tiempo 0.031 s → 0.046 s; memoria 228 KB → 60 KB.
-
-La solución optimizada en Java analiza los números a mano desde un búfer
-de 4 KB que se llena desde `System.in`, en lugar de crear un `Scanner`,
-así que la JVM no carga el escáner ni sus expresiones regulares; la
-comparación de las longitudes al cuadrado es la misma:
-{1572_geometry_optimized.java}.
-
-### Mejora medida
-
-Los pares describen el compromiso observado de cada implementación. La admisión actual sigue la política común, solo tiempo bajo 1024 KB; no exige una mejora universal del 30%. El Python elegido cumple tiempo y los porcentajes Java siguientes mantienen sus propios pares. Una reducción negativa indica mayor coste.
-
-- `1572_geometry_optimized.java`: reducción de tiempo +44.29%; reducción
-  de memoria +80.86%; base: `1572_geometry.java`.
+Java usa un búfer entero de 4096 bytes en vez de Scanner; la geometría exacta de cuadrados escalados no cambia. Python analiza bloques de 4096 bytes, compara y descarta cada tapa sin lista, y vacía la salida antes de salir directamente. Ambos mantienen O(N) trabajo geométrico y O(1) estado numérico, más búferes. Las parejas muestran menor tiempo y memoria en Java, menor tiempo con más memoria en Python. Rust duplicado y más lento se preserva en privado; permanece su base legible admisible.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Sea I el número de bytes de entrada. Las bases C++, Go y Java leen y comparan una tapa cada vez: O(1) estado numérico y búferes acotados para los pequeños campos enteros del enunciado. Python básico conserva toda la entrada separada y N tuplas de tapas; Rust básico conserva el String y un vector de 2N+3 enteros. Ambos usan O(I+N) espacio auxiliar, O(N) con campos de anchura acotada y formato ordinario. Python optimizado descarta cada tapa y retiene un bloque fijo de 4096 bytes más una cola de token acotada; Java optimizado también emplea un búfer fijo. Todos realizan O(N) comparaciones geométricas.
 
-La cobertura actual usa C++/Go/Rust sencillos sin cambios y Java/Python optimizados distintos. Los docentes Java/Python siguen aunque sus propias métricas no cumplan. Rust tiene evidencia numérica elegible de su familia; la antigua admisión sin rivales por mejora está obsoleta. No cambian hashes, ejemplos / pruebas ni pares Accepted.
+La admisión sigue los [criterios compartidos](../../RATING_CRITERIA.md), con parejas de medidas de cada fuente y entorno. Para un candidato estrictamente por debajo de 1024 KB se compara solo tiempo. Las bases se conservan por corrección y legibilidad; una base admisible cubre su familia sin duplicado. Distintos entornos y un solo tic no demuestran una aceleración algorítmica causal.
 
 ## Soluciones
 
@@ -141,5 +121,4 @@ La cobertura actual usa C++/Go/Rust sencillos sin cambios y Java/Python optimiza
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1572_geometry_optimized.java](1572_geometry_optimized.java) | Java 1.8 | geometry | O(N) | AC | 0.078 s | 340 KB | 11304529 |
-| [1572_geometry_optimized.rs](1572_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n) time; O(1) space | AC | 0.046 s | 60 KB | 11325506 |
 | [1572_geometry_optimized.py](1572_geometry_optimized.py) | Python 3.12 x64 | geometry | O(n) time; O(1) state plus bounded token buffers | AC | 0.078 s | 720 KB | 11325457 |
