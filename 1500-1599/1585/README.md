@@ -63,7 +63,7 @@ Pitfalls:
 
 Only three species exist, so counters/maps and stored species names take O(1) auxiliary state.
 
-Storage facts for the retained implementations, including input and output: C++/Go/Java (basic): `O(1)`; Python/Rust (basic): `O(I)`; C++/Java (separate retained alternative): `O(1)`. Here I is the input byte count and N the number of species names. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: C++/Go/Java (basic): `O(1)`; Python/Rust (basic): `O(I)`; C++/Java (separate retained alternative): `O(1)`. Here I is the input byte count and N the number of species names. Bounded species names give I = Θ(N): whole-input Python and Rust use Θ(N) storage, while streaming implementations and the three counters use O(1). The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 ## Optimized solutions
 

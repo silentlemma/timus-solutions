@@ -63,7 +63,7 @@ Detalles a tener en cuenta:
 
 Solo hay tres especies, así que contadores/mapas y nombres ocupan O(1) estado auxiliar.
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java (básicas): `O(1)`; Python/Rust (básicas): `O(I)`; C++/Java (alternativa separada conservada): `O(1)`. I es el número de bytes de entrada y N el número de nombres de especies. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java (básicas): `O(1)`; Python/Rust (básicas): `O(I)`; C++/Java (alternativa separada conservada): `O(1)`. I es el número de bytes de entrada y N el número de nombres de especies. Los nombres de especies tienen longitud acotada, de modo que I = Θ(N): Python y Rust con lectura completa usan Θ(N) memoria; las implementaciones en flujo y los tres contadores usan O(1). El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 ## Soluciones optimizadas
 
