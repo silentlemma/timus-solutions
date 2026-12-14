@@ -8,10 +8,7 @@ Original problem: folklore, proposed by Leonid Volkov, from the Seventh Ural Sta
 
 ## Task
 
-A group of eagles with `1 ≤ N ≤ 3000` heads in total has an IQ equal to
-the product of the head counts of its eagles. Find the largest possible
-IQ; in other words, the largest product of positive integers that add up
-to `N`.
+For `1 ≤ N ≤ 3000`, split N into one or more positive integers so that their product is as large as possible. Output that product exactly.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
@@ -45,63 +42,21 @@ Output:
 
 ## Solution
 
-A part of 4 or more can be split into 2 and the rest without lowering the
-product, and a part of 5 or more raises it that way (`2(k − 2) > k` for
-`k > 4`), while a part of 1 only wastes a head. So an optimal split uses
-only 2s, 3s and 4s, and a 4 is the same as 2 + 2. Three 2s are worse than
-two 3s (`8 < 9`), so there are at most two 2s. That leaves: all 3s when
-`3` divides `N`, one 2 more when the remainder is 2, and two 2s (or one
-4) instead of a 3 when the remainder is 1. For `N` up to 3 the eagle
-alone is best. The product has up to 478 digits. `O(N²)` digit
-operations for the repeated multiplication by 3.
+For N≤3 a single summand is optimal. For larger N, a part k>4 can be replaced by 2 and k−2, increasing the product since 2(k−2)>k; a 4 may be replaced by two 2s without change. If a partition has a 1 and another positive part k, merging them preserves the sum and strictly raises their product contribution: 1·k = k < k+1. Thus an optimal partition with another part cannot contain a 1. Thus use 2s and 3s; three 2s are inferior to two 3s because 8<9, leaving at most two 2s. Use all 3s for remainder zero, one 2 for remainder two, or replace a 3 and the leftover 1 by 4 for remainder one.
 
-The result has O(N) digits/bits. Growing decimal vectors, big-integer values and decimal output require O(N) live value/output space plus library arithmetic workspace; the optimized C++ source instead reserves a fixed 1000-entry digit array. Repeated small multiplication has a conservative O(N²) digit-work bound. Library exponentiation uses larger multiplications; the common bound is not a claim that built-in power repeats N multiplications.
+At N=3000 the result has at most 478 decimal digits, far beyond 64 bits. Repeated multiplication by a small integer uses conservative O(N²) digit work and O(N) live result/output storage, plus arithmetic library workspace. Built-in power may use larger multiplications rather than literally repeating N operations. The C++ compact variant reserves a fixed 1000-digit array.
 
-Pitfalls:
-
-- `N = 1` gives 1, and `N = 4` gives 4;
-- a remainder of 1 must not be kept as a factor of 1;
-- the answer is far beyond 64 bits.
-
-The answers were checked against a brute force over all splits for every
-`N` up to 59, and compared with a separately written solution on every
-test.
+Pitfalls: N=1 gives 1; N=4 gives 4; never keep a remainder 1 as a factor. The local checker compares exact decimal output text, normalizing line endings and ignoring trailing whitespace. Stored and generated cases exercise small boundaries and the largest input.
 
 ## Optimized solutions
 
-`1222_math_optimized.java`. Keep the optimal split into threes, replacing a remainder one by a factor four; handle N<4 separately. Compute the same product in base-10^9 limbs with online multipliers up to 3^18, without BigInteger or precomputed answers. Each long intermediate is below 10^9*3^18<2^63. Decimal output pads lower limbs to nine digits. Conservative O(N²) arithmetic work and O(N) storage; the simple mathematical version remains.
+Java computes the same optimal decomposition using base-10^9 limbs and online multipliers up to 3^18, avoiding BigInteger. Each long intermediate stays below 10^9·3^18<2^63; lower limbs print padded to nine digits. Rust also uses nine decimal digits per u32 limb, repeatedly multiplying by the small integer three: 3·(10^9−1)+2<2^32. It emits padded groups directly without a full decimal String. Both retain conservative O(N²) limb work and O(N) result storage. C++ replaces the growing decimal vector by a fixed global 1000-digit array. These are storage and constant-factor changes to the same proved decomposition.
 
-Exact-source Java 1.8 Accepted #11327402 is 0.093 s / 348 KB. Saved 2026-11-20 comparison: time 12/136, memory 2/136. It qualifies by time only below 1024 KB, without a separate first-place target or asterisk. Earlier optimized #11304486 at 0.125 s / 484 KB is a distinct historical pair, not this current file receipt. The simple Java algorithm is preserved; its comment-only revision is tracked below.
-
-- `1222_math_optimized.java`: 0.093 s / 348 KB; retained teaching base `1222_math.java`: 0.093 s / 1708 KB.
-
-`1222_math_optimized.rs`. Keep the optimal decomposition into threes, using a four for remainder one. Pack nine decimal digits per u32 limb rather than one decimal digit per limb, and emit padded nine-digit groups directly without constructing a decimal String. Multiplication by three fits u32 because 3*(10^9-1)+2<2^32. Repeated small multiplications remain O(n²) limb work and O(n) output-digit storage; the gain is a smaller representation, not a new asymptotic algorithm. The simple decimal-limb version remains.
-
-Compared with `1222_math.rs`: time 0.031 s → 0.015 s; memory 208 KB → 64 KB.
-
-The optimized C++ solution multiplies a fixed global array of 1000
-decimal digits instead of a `std::vector` that grows with the product,
-so the program needs no dynamic memory; for `N ≤ 3000` the product has
-at most 478 digits: {1222_math_optimized.cpp}.
-
-### Measured gains
-
-These are historical differences between paired Accepted values, not a universal 30%-gain admission rule. Simple versions remain. Negative reduction means increased cost; raw timing below one tick is not a portable speedup guarantee.
-
-- `1222_math_optimized.cpp`: time reduction +0.00%; memory reduction
-  +45.83%; base: `1222_math.cpp`.
-
-`1222_math_optimized.py` keeps the same exact maximum-product formula, using threes and replacing remainder one with four. It uses pow rather than ** and explicitly flushes stdout before os._exit(0). Its O(N)-bit result has a conservative schoolbook arithmetic/decimal-conversion bound O(N²), with O(N) value/output storage plus runtime workspace. The separate PyPy 0.109 s / 248 KB and base CPython 0.078 s / 396 KB pairs show different interpreter/run costs; they do not isolate a causal gain from exit or pow. The simple algorithm is preserved, with its proof-comment correction tracked below.
-
-Compared with `1222_math.py`: time 0.078 s → 0.109 s; memory 396 KB → 248 KB.
+The paired table receipts show equal C++ time with less memory, less Java time and memory, and equal Rust time with less memory. The slower duplicate PyPy power/exit variant has been preserved privately with its comments. The current source-matched tables are authoritative; no old pending-receipt or superseded byte revision is presented as current.
 
 ## Language notes
 
-Apply the shared [rating criteria](../../RATING_CRITERIA.md) to the cached source-bound receipts. Both C++, Go, base CPython, optimized Java and both Rust receipts qualify. Simple Java misses required memory; the PyPy alternative misses time and keeps its marker. Below1024 KB compare only time; Go at 1184 KB requires both metrics and its exact-compiler reference. Rust uses the same-language fallback: both 0.031 s / 208 KB and 0.015 s / 64 KB qualify numerically, not from an empty table or memory-gain exception. Old PyPy ranks 19/61 (time), 3/61 (memory) are historical, not a current first-place target.
-
-This review corrects only the proof comment in `1222_math.cpp`, `1222_math_optimized.cpp`, `1222_math.go`, `1222_math.java`, `1222_math.py` and `1222_math.rs`: splitting a part above 4 strictly improves its product; 4=2+2 only ties. Executable text and every other comment are unchanged. Their table receipts and qualification above describe the historical exact bytes.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+The cached numerical audit qualifies both C++ versions, basic Go and CPython, compact Java and both Rust versions. Readable Java remains even though its basic receipt misses the memory target. Apply the shared [rating criteria](../../RATING_CRITERIA.md), using only time for candidate memory strictly below 1024 KB. Every listed receipt verifies its own exact current source; meaningful basics and comments are preserved.
 
 ## Solutions
 
@@ -121,7 +76,5 @@ The source revisions discussed above have now received their own Accepted result
 |---|---|---|---|---|---|---|---|
 | [1222_math_optimized.cpp](1222_math_optimized.cpp) | G++ 13.2 x64 | math | O(N²) | AC | 0.015 s | 112 KB | 11331136 |
 | [1222_math_optimized.java](1222_math_optimized.java) | Java 1.8 | math | O(N²) time; O(N) space | AC | 0.093 s | 348 KB | 11327402 |
-| [1222_math_optimized.py](1222_math_optimized.py) \* | PyPy 3.10 x64 | math | O(N²) | AC | 0.109 s | 248 KB | 11324929 |
 | [1222_math_optimized.rs](1222_math_optimized.rs) | Rust 1.75 x64 | math | O(n²) limb work; O(n) digits | AC | 0.015 s | 64 KB | 11325523 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
