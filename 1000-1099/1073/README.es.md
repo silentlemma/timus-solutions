@@ -111,9 +111,10 @@ pequeña. Se reutilizan las bases sin copias optimizadas idénticas.
 - versión básica en Go.
 - versión básica en Rust.
 
-- Python usa `math.isqrt`, que es exacta; los demás lenguajes redondean la
-  raíz cuadrada en coma flotante, lo que es exacto para números tan
-  pequeños.
+- Python usa `math.isqrt` exacta. Los otros lenguajes obtienen un candidato
+  entero a partir de una raíz en coma flotante y verifican su cuadrado con
+  aritmética entera exacta; la precisión basta para elegirlo en todo el rango.
+  El recorrido optimizado de pares de Java parte por separado de floor(sqrt(n)).
 
 ## Soluciones
 

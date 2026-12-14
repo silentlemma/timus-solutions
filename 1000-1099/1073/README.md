@@ -107,8 +107,10 @@ Reuse qualifying bases without identical optimized copies.
 - basic Go implementation.
 - basic Rust implementation.
 
-- Python uses `math.isqrt`, which is exact; the other languages round
-  the floating-point square root, which is exact for numbers this small.
+- Python uses exact `math.isqrt`. The other languages use a floating-point
+  square root to obtain an integer candidate, then verify its square with exact
+  integer arithmetic; precision suffices for that candidate throughout this range.
+  The optimized Java pair scan separately starts from a floored square root.
 
 ## Solutions
 
