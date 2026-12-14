@@ -77,6 +77,8 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% f
 
 The readable basic implementations already provide source-verified qualifying coverage for Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
+The ordinary numerical routes above do not establish a rank for Rust: it has no eligible peers. Its numerical rank remains unknown; the unchanged source is covered by the existing source-bound qualitative algorithm approval.
+
 ## Solutions
 
 ### Simple

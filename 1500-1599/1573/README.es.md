@@ -78,6 +78,8 @@ Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% sup
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python, Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
+Las vías numéricas anteriores no establecen un puesto para Rust, que no tiene rivales elegibles. Su puesto numérico sigue siendo desconocido; el código sin cambios está cubierto por la aprobación cualitativa del algoritmo vinculada a esa fuente.
+
 ## Soluciones
 
 ### Sencillas
