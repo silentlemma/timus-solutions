@@ -74,13 +74,15 @@ The Python alternative applies int directly to each of the N value lines rather 
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-optimized Go implementation. Keep the exact Boyer–Moore vote and local-cursor bounded parser. Write its single result with a specialized stack decimal buffer instead of generic output dispatch. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Use an 8192-byte refillable input buffer instead of retaining the entire input. Tokens and partial/EOF reads retain their original meaning. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
+optimized Go implementation. Keep the exact Boyer–Moore vote and local-cursor bounded parser. Write its single result with a specialized stack decimal buffer instead of generic output dispatch. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Both retained Go versions stream input. The optimized version replaces Scanner and Atoi with direct decimal parsing through an 8192-byte refillable buffer. Tokens and partial/EOF reads retain their original meaning. Convert complete digit runs within the current input block, keeping the cursor local until a token or block boundary. Negative accumulation handles the full signed minimum and removes a sign branch or byte-reader call per digit; EOF and optional signs are preserved.
 
 ## Language notes
 
 All remaining files use the cancellation invariant. C++/Java alternatives use fixed 16 KB input buffers; the Go parser uses an 8192-byte refillable buffer. Python and basic Rust process one input line at a time: their temporary storage includes the current line and tokens, not all N notes. With the specified one-value-per-line format, canonical token widths give bounded auxiliary space. Optimized Python converts the complete value line directly, while its base splits it. These choices change constants, not the O(N) vote.
 
 The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
+
+The paired table receipts record lower time at higher memory for optimized Java. A single favorable observation does not establish a general speedup.
 
 ## Solutions
 

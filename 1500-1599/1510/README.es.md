@@ -75,13 +75,15 @@ La alternativa Python aplica int a cada una de N líneas directamente, sin divid
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-versión optimizada en Go. Se conservan el voto exacto de Boyer–Moore y el analizador acotado con cursores locales. El resultado único se escribe con un búfer decimal en pila, sin despacho genérico. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Un búfer recargable de 8192 bytes sustituye el almacenamiento de toda la entrada, manteniendo tokens, lecturas parciales y fin de archivo. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
+versión optimizada en Go. Se conservan el voto exacto de Boyer–Moore y el analizador acotado con cursores locales. El resultado único se escribe con un búfer decimal en pila, sin despacho genérico. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Ambas versiones Go conservadas procesan la entrada incrementalmente. La optimizada sustituye Scanner y Atoi por análisis decimal directo con un búfer recargable de 8192 bytes, manteniendo tokens, lecturas parciales y fin de archivo. Los dígitos completos se convierten dentro del bloque, manteniendo local el cursor hasta un límite. La acumulación negativa admite el mínimo con signo y evita una rama o llamada por dígito, conservando EOF y signos opcionales.
 
 ## Notas por lenguaje
 
 Todas las fuentes restantes usan el invariante de cancelación. Las alternativas C++/Java usan búferes fijos de 16 KB; el parser Go usa 8192 bytes recargables. Python y Rust básico procesan una línea cada vez: su espacio temporal incluye la línea y tokens actuales, no las N notas. Con un valor por línea y anchos canónicos, el espacio auxiliar es acotado. Python optimizado convierte la línea completa y la base la separa. Cambian constantes, no la votación O(N).
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
+
+Los pares de las tablas registran menos tiempo y más memoria para Java optimizado. Una observación favorable no demuestra una aceleración general.
 
 ## Soluciones
 
