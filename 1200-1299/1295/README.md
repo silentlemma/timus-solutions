@@ -1,4 +1,4 @@
-# 1295. Crazy Notions
+# 1295. Trailing decimal zeros from modular powers
 
 [Timus 1295](https://acm.timus.ru/problem.aspx?space=1&num=1295) · difficulty 151 · number_theory
 
@@ -84,79 +84,17 @@ Pitfalls:
 The results were compared with the exact big-integer sum for every n
 up to 3000.
 
+For the direct formula, modulo 5 the sum is nonzero exactly when n is divisible by 4, so those cases have no trailing zero. An even n not divisible by 4 has exactly one factor two, so it has one zero. For odd n≥3, expanding 4=(5−1) and 3=(5−2) modulo 25 gives S≡5n(1+2^(n−1)). If n≡3 mod4 the parenthesis is zero modulo 5; if n≡1 mod4 it equals two modulo 5, requiring n≡0 mod5, or n≡5 mod20. Combined with the modulo-8 bound, these and only these odd cases have two zeros. n=1 separately gives one. Thus the closed formula follows, without an embedded answer sequence.
+
 ## Optimized solutions
 
-`1295_math.java`. A closed congruence formula replaces modular exponentiation: n divisible by 4 gives zero trailing zeros; n mod 4=3 or n mod 20=5 gives two; otherwise one. Modulo 5 decides existence, the odd-case expansion modulo 25 decides the second zero, and modulo 8 excludes a third (n=1 separately gives 10). No answer table is embedded. Arithmetic work and storage are O(1), plus reading the decimal input. Name this different algorithm math; retain both the modular-power alternative and the teaching source. The actual formula was checked for every n=1..300000 against independent modular powers.
+Java replaces modular powers with the proved congruence formula: zero for n mod4=0, two for n mod4=3 or n mod20=5, otherwise one. Direct decimal input and constant answer bytes avoid Scanner and general formatting. Arithmetic and scalar storage are O(1), plus O(I) input scanning. The superseded buffered modular-power adapter is archived privately with its comments; the readable Scanner modular-power algorithm remains.
 
-Exact-source Java 1.8 #11327403 is `0.078 s / 340 KB`, with saved
-20 November 2026 time/memory ranks 2/67 and 2/67. Below 1024 KB only
-time is required, so this formula version qualifies. The distinct
-modular-power variant #11305839 is `0.109 s / 324 KB`; its time
-rank 12/67 misses both top ten and the top-15% cutoff 11, explaining
-its retained star. This is not a separate first-place language target.
-
-- `1295_math.java`: 0.078 s / 340 KB; retained teaching base `1295_number_theory.java` (Java 1.8): 0.125 s / 1600 KB.
-
-The unchanged Python file has selected CPython 3.12 #11327024
-`0.062 s / 660 KB`, saved time rank 1/57 and memory rank 30/57. It
-qualifies by time only. Base #11284644 is `0.093 s / 464 KB`: the
-selected run is faster but uses more memory. Its earlier documented
-PyPy 3.10 #11325070 is `0.125 s / 200 KB`, slower with less memory.
-Keep these run/compiler pairs separate; later memory-saving remarks
-refer to that historical PyPy pair. Reuse the same file without a
-duplicate source or another language-specific admission target.
-
-The optimized Java solution parses `n` by hand from a 4 KB buffer filled
-from `System.in` instead of creating a `Scanner`, so the JVM does not
-load the scanner and its regular expressions; the powers modulo 100 are
-the same: {1295_number_theory_optimized.java}.
-
-### Measured gains
-
-The pairs below describe individual measured changes, not a universal
-30% gain or an alternative admission rule. In particular Go #11328536
-versus base #11284638 remains `0.031 s`; memory changes from 1080 to
-936 KB, a 13.3% reduction. It qualifies by the sparse time comparison,
-not by a 30% saving. Negative reduction means increased cost; all
-teaching sources and distinct earlier implementations remain.
-
-- `1295_number_theory_optimized.java`: time reduction +12.80%; memory
-  reduction +79.75%; base: `1295_number_theory.java`.
-
-`1295_number_theory_optimized.py`. Keep the same modulo-100 argument for the number of trailing zeroes. Compute 1+pow(2,n,100)+pow(3,n,100)+pow(4,n,100) directly rather than a generator over four bases. Modular exponentiation never constructs the huge powers. The proven bound of at most two trailing zeroes makes remainder zero mean two, divisibility by ten mean one, otherwise zero. Time O(log n) bounded modular operations and O(1) state. The standalone judge program explicitly flushes stdout before os._exit(0), skipping normal interpreter finalization. Its own Accepted measures the memory gain. The exit change alone does not improve asymptotic complexity, and its runtime benefit is not a portable guarantee. The simple version remains unchanged.
-
-Compared with `1295_number_theory.py`: time 0.093 s → 0.125 s; memory 464 KB → 200 KB.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1295_number_theory_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
-
-Accepted #11328536 (Go 1.14 x64): **0.031 s / 936 KB**. Archived comparison: `1295_number_theory.go` (Go 1.14 x64) — 0.031 s / 1080 KB (#11284638).
+Python keeps the modulo-100 proof and computes the three built-in modular powers directly rather than iterating a generator over the bases. It flushes output before direct process exit. This retains O(log n) bounded modular work and O(1) numeric state, plus input handling; it does not construct huge powers or improve the asymptotic algorithm. Its selected CPython pair has lower time and higher memory than its basic, with both below the memory-waiver threshold. Go keeps modular exponentiation but replaces general fmt input/output with decimal conversion and a reusable output buffer, retaining the complete small input bytes. Its selected pair ties time and lowers memory. All measured costs refer to complete programs on their listed runtimes.
 
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply to all languages:
-ordinary top ten or top 15% for required metrics, replaced by the
-reference comparison with 1–10 eligible exact-compiler rivals. Below
-1024 KB only time is required. Rival times below `0.015 s` are excluded;
-only our own time uses that floor. Ties share rank and percentage
-cutoffs round up. No date/ID cutoff, separate first-place requirement
-or admission just for a 30% improvement applies. All algorithms, comments and paired Accepted cells stay unchanged.
-
-The earlier 18 November PyPy ranks 37/57 (time), 1/57 (memory) are
-historical. The source-bound frozen audit admits C++, formula Java,
-selected CPython, optimized Go and simple Rust. Go’s three-rival
-time limit is `0.062 s`; base Go misses its 1076.40 KB memory limit.
-Rust passes the one-rival time limit `0.062 s`. Simple Go, Java and
-Python remain teaching versions despite missing required comparisons.
-
-Current Go only extracts conversion bit width 64 into `numericBits`
-to satisfy strict lint. #11328536 and the comparisons above describe
-preceding exact bytes.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+The cached numerical audit qualifies basic C++/Rust and the retained optimized Java/Go/CPython sources. Basic Go/Java/Python remain for readability without requiring their own fast ratings. The current implementation rows contain exact-source Accepted pairs; historical runtimes are not mixed with them. Qualification follows the shared [rating criteria](../../RATING_CRITERIA.md), using paired measurements from each source and runtime. A candidate strictly below 1024 KB is compared on time only. Basic versions remain for correctness and readability; an already qualifying basic covers its family without a duplicate. Different runtimes and single timer ticks do not establish causal algorithmic speedups.
 
 ## Solutions
 
@@ -174,9 +112,7 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1295_number_theory_optimized.java](1295_number_theory_optimized.java) \* | Java 1.8 | number_theory | O(log n) | AC | 0.109 s | 324 KB | 11305839 |
-| [1295_math.java](1295_math.java) | Java 1.8 | math | O(1) arithmetic/storage + decimal input | AC | 0.078 s | 340 KB | 11327403 |
+| [1295_math_optimized.java](1295_math_optimized.java) | Java 1.8 | math | O(1) arithmetic/storage + decimal input | AC | 0.078 s | 340 KB | 11327403 |
 | [1295_number_theory_optimized.py](1295_number_theory_optimized.py) | Python 3.12 x64 | number_theory | O(log n) | AC | 0.062 s | 660 KB | 11327024 |
 | [1295_number_theory_optimized.go](1295_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(log n) | AC | 0.031 s | 932 KB | 11331007 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
