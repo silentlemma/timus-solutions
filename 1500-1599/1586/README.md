@@ -1,4 +1,4 @@
-# 1586. Threeprime Numbers
+# 1586. Count numbers whose consecutive digit triples are prime
 
 [Timus 1586](https://acm.timus.ru/problem.aspx?space=1&num=1586) · difficulty 144 · dp
 
@@ -33,13 +33,13 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-4
+5
 ```
 
 Output:
 
 ```
-204
+374
 ```
 
 ## Solution
@@ -61,9 +61,9 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1586_dp_optimized.rs`. Keep DP on the last two digits for prime three-digit windows. Sieve primes below 1000 once and precompute their u8 (prefix,suffix) transitions, so each DP step avoids repeated division/modulo of the prime. Two fixed 100-cell u32 rows replace allocated u64 vectors. Each addition is below twice 1,000,000,009, fitting u32 and needing only one subtraction; sum the final row in u64. With P valid prime transitions, time O(1000 log log 1000+nP), fixed O(1000) storage. Input/output are direct.
+Rust optimized implementation. Keep DP on the last two digits for prime three-digit windows. Sieve primes below 1000 once and precompute their u8 (prefix,suffix) transitions, so each DP step avoids repeated division/modulo of the prime. Two fixed 100-cell u32 rows replace allocated u64 vectors. Each addition is below twice 1,000,000,009, fitting u32 and needing only one subtraction; sum the final row in u64. With P valid prime transitions, time O(1000 log log 1000+nP), fixed O(1000) storage. Input/output are direct.
 
-Compared with `1586_dp.rs`: time 0.015 s → 0.015 s; memory 240 KB → 52 KB.
+Compared with Rust basic implementation: time 0.015 s → 0.015 s; memory 240 KB → 52 KB.
 
 The optimized C++ solution stores the two-digit start and end of every
 prime transition once, in fixed arrays, instead of taking `p / 10` and
@@ -71,12 +71,12 @@ prime transition once, in fixed arrays, instead of taking `p / 10` and
 instead of a new `vector` for every digit. The counts are `int` instead
 of `long long`, and each addition is reduced by one conditional
 subtraction instead of `%`: two residues below 10⁹ + 9 add up to less
-than 2³¹: {1586_dp_optimized.cpp}.
+than 2³¹: C++ optimized implementation.
 
 The optimized Go solution stores the two-digit start and end of every
 prime transition once, in fixed arrays, and reuses two fixed arrays of
 counts instead of a new slice for every digit; each addition is reduced
-by one conditional subtraction instead of `%`: {1586_dp_optimized.go}.
+by one conditional subtraction instead of `%`: Go optimized implementation.
 
 The optimized Java solution reads `n` byte by byte with `System.in.read`
 instead of a `Scanner`, stores the two-digit start and end of every
@@ -85,7 +85,7 @@ boxed `Integer` primes, and swaps two count arrays instead of allocating
 a new one for every digit. The counts are `int` instead of `long`, and
 each addition is reduced by one conditional subtraction instead of `%`:
 two residues below 10⁹ + 9 add up to less than 2³¹:
-{1586_dp_optimized.java}.
+Java optimized implementation.
 
 For `n = 3` the optimized Python solution prints the number of
 three-digit primes, 143. For `n ≥ 4` it raises a transition matrix to a
@@ -95,29 +95,29 @@ on, both of the last two digits end a three-digit prime, so each is 1,
 leading from one pair to another. The counts for four digits times this
 matrix to the power `n − 4`, computed by repeated squaring with at most
 14 squarings for `n ≤ 10000`, give the answer, `O(16³ log n)` in all:
-{1586_dp_matrix.py}.
+Python optimized implementation.
 
 ### Measured gains
 
-The following percentages describe observed Accepted runs of the named source/compiler pairs. They are not a separate 30% admission rule. Negative reduction means increased cost. Meaningful simple and distinct optimized sources remain available under the shared rating policy.
+The selected paired table measurements are observations, not a separate admission rule. The current cached numerical audit qualifies every retained optimized source; C++/Go/Rust also have qualifying basic versions. Java uses compact DP and Python uses matrix exponentiation for rating coverage. Apply the shared [rating criteria](../../RATING_CRITERIA.md), including sparse-cohort timer-tick rules and the strictly-below-1024-KB memory waiver. Runtime measurements describe complete implementations, while the explanations above identify actual algorithm and storage differences.
 
-- `1586_dp_optimized.cpp`: time reduction +0.00%; memory reduction
-  +47.06%; base: `1586_dp.cpp`.
+- C++ optimized implementation: time reduction +0.00%; memory reduction
+  +47.06%; base: C++ basic implementation.
 
-- `1586_dp_optimized.go`: time reduction +0.00%; memory reduction
-  +83.27%; base: `1586_dp.go`.
+- Go optimized implementation: time reduction +0.00%; memory reduction
+  +83.27%; base: Go basic implementation.
 
-- `1586_dp_optimized.java`: time reduction +36.26%; memory reduction
-  +93.08%; base: `1586_dp.java`.
+- Java optimized implementation: time reduction +36.26%; memory reduction
+  +93.08%; base: Java basic implementation.
 
-- `1586_dp_matrix.py`: time reduction +76.15%; memory reduction -44.26%;
-  base: `1586_dp.py`.
+- Python optimized implementation: time reduction +76.15%; memory reduction -44.26%;
+  base: Python basic implementation.
+
+The teaching suffix DP keeps only the current and next 100-entry rows plus the fixed list of 143 primes, O(100+143) live numeric cells independent of n; allocating a replacement row does not retain previous rows. Python matrix powering keeps a constant number of 16-by-16 matrices, temporary columns, the initial 100-entry vectors and the prime list: O(16²+100+143) live cells, also independent of n. Residues and temporary products have bounded width under the stated modulus; input text buffering is additional.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
-
-Compare each candidate with eligible other-author submissions: all submissions of our author are excluded from the rival cohort, regardless of source, date or ID. Apply exact-compiler selection and the documented same-language fallback before choosing a sparse reference. Candidate times below 0.015 s are floored, while rival times below 0.015 s are excluded; these are different operations. The former 18 November 2026 note about absent Rust comparisons and improvement-based admission is historical. Current cached numeric comparison admits both exact Rust sources by time alone (240 KB and 52 KB); no first-place-plus-memory or 30% alternative is needed. C++ and Go retain qualifying bases as well as distinct optimized implementations; Java uses its optimized DP and Python its matrix version. The table pairs and descriptive reductions above keep their own source/runtime identities.
+The optimized matrix is built from prime transitions at runtime. It is not an embedded offline answer sequence. The basic digit-by-digit DP remains available and is easier to trace.
 
 ## Solutions
 
@@ -138,5 +138,5 @@ Compare each candidate with eligible other-author submissions: all submissions o
 | [1586_dp_optimized.cpp](1586_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(n) | AC | 0.015 s | 108 KB | 11304491 |
 | [1586_dp_optimized.go](1586_dp_optimized.go) | Go 1.14 x64 | dp | O(n) | AC | 0.031 s | 1080 KB | 11304492 |
 | [1586_dp_optimized.java](1586_dp_optimized.java) | Java 1.8 | dp | O(n) | AC | 0.109 s | 420 KB | 11304525 |
-| [1586_dp_matrix.py](1586_dp_matrix.py) | Python 3.12 x64 | dp, matrix | O(16³ log n) | AC | 0.093 s | 704 KB | 11304526 |
+| [1586_dp_matrix_optimized.py](1586_dp_matrix_optimized.py) | Python 3.12 x64 | dp, matrix | O(16³ log n) | AC | 0.093 s | 704 KB | 11304526 |
 | [1586_dp_optimized.rs](1586_dp_optimized.rs) | Rust 1.75 x64 | dp | O(1000 log log 1000+nP) time; O(1000) space | AC | 0.015 s | 52 KB | 11325529 |
