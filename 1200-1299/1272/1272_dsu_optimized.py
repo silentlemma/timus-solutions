@@ -19,6 +19,7 @@ def numbers():
 
 def finish(answer):
     write(1, (str(answer) + "\n").encode())
+    # The raw answer write completes before skipping interpreter teardown.
     _exit(0)
 
 

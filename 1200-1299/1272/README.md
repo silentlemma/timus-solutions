@@ -1,4 +1,4 @@
-# 1272. Non-Yekaterinburg subway
+# 1272. Connect tunnel components using as few bridges as possible
 
 [Timus 1272](https://acm.timus.ru/problem.aspx?space=1&num=1272) · difficulty 144 · dsu
 
@@ -8,10 +8,7 @@ Original problem by Magaz Asanov (prepared by Igor Goldberg), from the Ural Stat
 
 ## Task
 
-A town stands on 1 ≤ N ≤ 10 000 islands joined by 0 ≤ K ≤ 12 000
-tunnels and 0 ≤ M ≤ 12 000 bridges, and all of them together connect
-every island. A subway must connect all islands using some of these
-links, with as few bridges as possible. How many bridges does it need?
+A town has 1 ≤ N ≤ 10000 islands, 0 ≤ K ≤ 12000 tunnels and 0 ≤ M ≤ 12000 bridges. All available links together connect the islands. Build a connected subway using the minimum total number of crossings; among such networks, minimize bridges. Output that bridge count.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
@@ -54,75 +51,21 @@ Output:
 
 ## Solution
 
-Tunnels cost nothing, so take all of them: they split the islands into
-groups that are already connected. Each bridge can join at most two
-groups into one, and since the whole network is connected, bridges can
-always be chosen to join the groups one by one. So the answer is the
-number of tunnel groups minus one, counted with a union–find structure
-over the tunnels; bridge endpoints are ignored.
-`O((N+K)log(N+1))`.
+A connected N-vertex network needs at least N−1 crossings, attained by a spanning tree. Union the endpoints of every tunnel to find C tunnel components. For the actual tree keep only the successful tunnel unions: they form a forest with N−C edges. Any connection of the C components needs at least C−1 bridges. The connected full network guarantees a bridge spanning tree after contraction, so those bridges exist. This constructs N−1 crossings with the minimum C−1 bridges. Repeated tunnels, self-loops and bridges internal to a tunnel component do not change the argument.
 
-Pitfalls:
-
-- the bridges do not matter, only that they connect the groups, which
-  the statement promises;
-- tunnels may repeat or join an island to itself (test 05);
-- with one island, or tunnels alone connecting everything, the answer
-  is 0 (tests 02, 04).
-
-All simple files and the native fast files link roots without rank and use path halving. The logarithmic DSU bound is amortized, including naive linking ([Tarjan–van Leeuwen, Lemmas 7–8](https://doi.org/10.1145/62.2160)); one find can be linear. It is not an inverse-Ackermann claim for those implementations. Let Iᶜ be input bytes actually consumed, including bounded reader prefetch. Time is O((N+K)log(N+1)+Iᶜ). Simple C++/Go/Java stop parsing after tunnels; Python/Rust simple read the full file. Fast C++/Go/Rust consume bridge records, while fast Java and Python need only a prefix. Thus M contributes through consumed input where applicable.
-
-Simple C++/Go/Java keep N+1 parents plus bounded reader B: O(N+B). Simple Python retains split whole input, and Rust the entire String: O(N+I). Fast Go uses N+1 uint16 parents; Rust/Java N+1 native parents plus bounded buffers: O(N+B). Fast C++ reserves 10001 parent slots regardless of N, O(W+B) for W=10000. Fast Python uses N+1 negative size/root entries plus 1024-byte token chunks, O(N+B); n=1 or k=0 returns before DSU allocation. No bridge list is stored by the streamed versions.
+Basic native implementations link roots without rank and use path halving. Their amortized DSU bound is O((N+K)log(N+1)), not inverse Ackermann; one find can be linear ([Tarjan–van Leeuwen, Lemmas 7–8](https://doi.org/10.1145/62.2160)). Include O(Iᶜ) for bytes actually consumed and bounded reader prefetch. Basic C++/Go/Java stop after tunnels, while basic Python/Rust read the whole input. They keep N+1 parent entries plus bounded buffers or retained O(I) text/tokens. No bridge list is needed. With N=1 or one tunnel component the answer is zero.
 
 ## Optimized solutions
 
-`1272_dsu_optimized.py` combines union by size with path splitting. It saves the old parent as next_vertex, rewires the current node toward its grandparent, then advances to the old parent; halving would advance to the new parent. Negative root entries store sizes. Connected full input guarantees answer components−1, so no bridge records are needed; finish at one component, or return N−1 without DSU if n=1 or k=0. Parse only needed tokens in 1024-byte chunks. DSU work is O(N+K·α(N)) amortized, plus consumed-byte input, and O(N+B) space. No algorithm was changed by this documentation correction.
+C++ parses from a 4096-byte buffer and reserves 10001 global parent cells rather than a vector; Go parses bytes through bufio.Reader and stores parents as uint16, sufficient for IDs≤10000. Both retain unranked path halving and consume bridge records without storing them. Their time is O((N+K)log(N+1)+Iᶜ), with O(W+B) fixed C++ storage for W=10000, or O(N+B) Go storage.
 
-Historical exact-source Python 3.12 #11327776 remains 0.078 s / 784 KB. Saved 2026-11-20 cohort time 3/99, memory 2/99: below 1024 KB only time is required, without a separate first-place target. Earlier #11304489 is the distinct historical pair 0.109 s / 1076 KB.
+Python combines union by size with path splitting: save the old parent, rewire toward the grandparent and advance to the old parent, rather than halving's new parent. Negative roots hold sizes. It parses needed tokens in 1024-byte chunks and stops at one component; N=1 or K=0 returns without a DSU. Work is amortized O(N+K·α(N)+Iᶜ), space O(N+B). The readable DSU versions remain.
 
-- `1272_dsu_optimized.py`: 0.078 s / 784 KB; retained teaching base `1272_dsu.py`: 0.093 s / 3328 KB.
-
-`1272_dsu_optimized.java` keeps unranked root linking with path halving, replacing StreamTokenizer with fixed-byte input. It ignores bridge suffix records after processing tunnels. Its DSU term has the same amortized logarithmic bound as the simple native versions; O(N+K·N) is only a looser per-find bound, not a different algorithm. Storage O(N+B). Historical Java pairs remain 0.140 s / 488 KB for the base and 0.109 s / 512 KB for fast input.
-
-Compared with `1272_dsu.java`: time 0.140 s → 0.109 s; memory 488 KB → 512 KB.
-
-The optimized C++ solution parses the numbers by hand from a 4 KB buffer
-instead of `scanf` and keeps the parents in a fixed global array of
-10 001 cells, enough for `N ≤ 10 000`, instead of a `std::vector`. It
-also reads the bridges to the end, which the simple solution leaves
-unread: [1272_dsu_optimized.cpp](1272_dsu_optimized.cpp).
-
-The optimized Go solution parses the numbers byte by byte from the
-`bufio.Reader` instead of `fmt.Fscan` and keeps the parents as `uint16`,
-which holds island numbers up to 10 000, instead of `int`. It also reads
-the bridges to the end, which the simple solution leaves unread:
-[1272_dsu_optimized.go](1272_dsu_optimized.go).
-
-The optimized Rust solution parses the numbers by hand from a 4 KB
-buffer refilled from standard input instead of reading the whole input
-into a `String`, so only the parents and the buffer stay in memory:
-[1272_dsu_optimized.rs](1272_dsu_optimized.rs).
-
-### Measured gains
-
-The paired gains below are historical observations. Admission uses the shared rating policy; no separate 30%-resource-gain rule or first-place requirement applies. Keep meaningful simple implementations even if they miss required metrics.
-
-- `1272_dsu_optimized.cpp`: time reduction +51.61%; memory reduction
-  +49.12%; base: `1272_dsu.cpp`.
-
-- `1272_dsu_optimized.go`: time reduction -106.67%; memory reduction
-  +35.85%; base: `1272_dsu.go`.
-
-- `1272_dsu_optimized.rs`: time reduction +0.00%; memory reduction
-  +63.93%; base: `1272_dsu.rs`.
+The paired table receipts show tied time and lower memory in C++ and Go, and lower time and memory in Python. The Java input adapter gave equal time with higher memory than its basic; streaming Rust was slower than its qualifying basic. Those redundant candidates are preserved privately with their comments.
 
 ## Language notes
 
-Source-bound saved audit: fast C++/Java/Python qualify by ordinary time; both Rust pairs by ordinary time; both Go pairs by the sparse exact-compiler reference (base 1428 KB requires both metrics, fast 916 KB only time). Simple C++/Java/Python miss required comparisons and remain teaching files. The shared [rating criteria](../../RATING_CRITERIA.md) apply to every family, with time only below 1024 KB. Historical Java cohort 6/90 time and 2/90 memory is retained as an old snapshot, not a separate admission rule. All nine newly commented hashes still need fresh exact-source Accepted; fast Java is unchanged.
-
-The statement “every bridge joins two tunnel components” was corrected in all nine files: bridges may be internal, but the promised connected full network supplies enough crossing bridges. Only these explanatory lines changed; executable code, simple versions and all other meaningful comments are preserved. Table IDs/time/memory remain historical paired Accepted measurements.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+The cached numerical audit qualifies retained C++/Go alternatives and basic Java/Rust. Python uses its compact weighted DSU for coverage; its readable basic remains without a fast-ranking requirement. Current tables contain exact-source Accepted pairs, with no pending-receipt claim. Apply the shared [rating criteria](../../RATING_CRITERIA.md), using time alone strictly below 1024 KB.
 
 ## Solutions
 
@@ -142,6 +85,4 @@ The source revisions discussed above have now received their own Accepted result
 |---|---|---|---|---|---|---|---|
 | [1272_dsu_optimized.cpp](1272_dsu_optimized.cpp) | G++ 13.2 x64 | dsu | O((N+K)log(N+1)+Iᶜ) amortized | AC | 0.015 s | 128 KB | 11331138 |
 | [1272_dsu_optimized.go](1272_dsu_optimized.go) | Go 1.14 x64 | dsu | O((N+K)log(N+1)+Iᶜ) amortized | AC | 0.031 s | 924 KB | 11331006 |
-| [1272_dsu_optimized.py](1272_dsu_optimized.py) | Python 3.12 x64 | dsu | O(N+K·α(N)+Iᶜ) amortized | AC | 0.078 s | 888 KB | 11331065 |
-| [1272_dsu_optimized.rs](1272_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O((N+K)log(N+1)+Iᶜ) amortized | AC | 0.062 s | 268 KB | 11331102 |
-| [1272_dsu_optimized.java](1272_dsu_optimized.java) | Java 1.8 | dsu | O((N+K)log(N+1)+Iᶜ) amortized | AC | 0.109 s | 512 KB | 11325012 |
+| [1272_dsu_optimized.py](1272_dsu_optimized.py) | Python 3.12 x64 | dsu | O(N+K·α(N)+Iᶜ) amortized | AC | 0.078 s | 828 KB | 11341130 |
