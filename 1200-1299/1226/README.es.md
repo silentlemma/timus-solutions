@@ -73,20 +73,18 @@ La solución optimizada en C++ lee el texto con `getchar` y guarda solo
 la palabra actual en un búfer de 255 bytes, que basta porque una palabra
 no cruza de una línea a otra y una línea tiene como mucho 255
 caracteres; imprime la palabra al revés en cuanto la termina algo que no
-es letra, en lugar de reunir todo el texto en un `std::string`:
-{versión optimizada en C++}.
+es letra, en lugar de reunir todo el texto en un `std::string`.
 
 La solución optimizada en Java lee toda la entrada como bytes en bloques
 de 64 KB e invierte las secuencias de letras en su sitio dentro de ese
 arreglo de bytes, en lugar de decodificar caracteres con un reader y un
-writer y crear una cadena por palabra: {versión optimizada en Java}.
+writer y crear una cadena por palabra.
 
 La solución optimizada en Python procesa una línea cada vez en un
 `bytearray` e invierte las secuencias de letras con rebanadas, en lugar
 de importar el módulo de expresiones regulares y sustituir sobre todo el
 texto; una palabra no cruza de una línea a otra, así que es seguro.
-Ahorra memoria, pero el bucle sobre cada carácter corre en Python y
-cuesta tiempo: {versión optimizada en Python}.
+Ahorra memoria, pero el bucle por carácter se ejecuta en Python y puede añadir sobrecarga. Las mediciones emparejadas muestran menor tiempo y memoria totales; un solo tick no demuestra una aceleración causal estable.
 
 ## Notas por lenguaje
 

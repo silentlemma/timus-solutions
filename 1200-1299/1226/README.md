@@ -73,19 +73,18 @@ The optimized C++ solution reads the text with `getchar` and keeps only
 the current word, in a buffer of 255 bytes, which is enough since a word
 cannot cross a line and a line has at most 255 characters; it prints the
 word backwards as soon as a non-letter ends it, instead of collecting
-the whole text in a `std::string`: {optimized C++ implementation}.
+the whole text in a `std::string`.
 
 The optimized Java solution reads the whole input as bytes in 64 KB
 blocks and reverses the runs of letters in place in that byte array,
 instead of decoding characters through a reader and a writer and making
-a string for every word: {optimized Java implementation}.
+a string for every word.
 
 The optimized Python solution handles one line at a time in a
 `bytearray` and reverses the runs of letters by slicing, instead of
 importing the regular expression module and substituting over the whole
 text; a word cannot cross a line, so this is safe. It saves memory, but
-the loop over every character runs in Python and costs time:
-{optimized Python implementation}.
+the character loop runs at the Python level and can add processing overhead. The paired receipts nevertheless show lower overall time and memory; a one-tick observation does not establish a stable causal speedup.
 
 ## Language notes
 
