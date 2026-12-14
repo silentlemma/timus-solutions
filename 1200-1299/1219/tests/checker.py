@@ -17,10 +17,11 @@ def fail(reason):
 
 def main():
     output = sys.argv[3]
-    text = open(output).read().split()
-    if len(text) != 1:
+    s = open(output, encoding="utf-8", errors="replace").read()
+    if s.endswith("\n"):
+        s = s[:-1]
+    if "\n" in s:
         fail("expected a single line of letters")
-    s = text[0]
     if len(s) != LENGTH or set(s) - set(string.ascii_lowercase):
         fail("expected %d lowercase letters, got %d characters" % (LENGTH, len(s)))
     for size, limit in LIMITS.items():
