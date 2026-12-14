@@ -32,7 +32,7 @@
     { "name": "028", "note": "duplicate registrations for both letter cases followed by an incorrect uppercase login" },
     { "name": "029", "note": "missing lowercase lookup before registration while the uppercase variant stays absent" },
     { "name": "030", "note": "many duplicate registrations interleaved with incorrect passwords and offline logouts" },
-    { "name": "031", "note": "command-word registration followed only by requests for other missing names" },
+    { "name": "031", "note": "two successful registrations, including a command-word name, interleaved with missing-user requests" },
     { "name": "032", "note": "repeated wrong passwords and duplicate registrations never bring any account online" },
     { "name": "033", "note": "repeated attempts to replace a null-word account\u0027s password among absent-user requests" },
     { "name": "034", "note": "password errors take precedence over online status and duplicate registration preserves the session" },
