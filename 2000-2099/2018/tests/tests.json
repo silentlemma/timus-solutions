@@ -34,7 +34,7 @@
     { "name": "030", "note": "four hundred positions with the limit on ones nearly four times that on twos" },
     { "name": "031", "note": "similar unequal windows both shorter than half of a long odd sequence" },
     { "name": "032", "note": "runs of twos stop at pairs while ones may span over a hundred positions" },
-    { "name": "033", "note": "a short odd sequence permitting long runs of ones but at most thirty-seven twos" },
+    { "name": "033", "note": "a short odd sequence permitting long runs of ones but at most thirty-seven consecutive twos" },
     { "name": "034", "note": "many complete window shifts with both caps slightly above a hundred" },
     { "name": "035", "note": "an odd length exceeding twice the combined run caps" },
     { "name": "036", "note": "a long sequence with ones capped near a quarter of the length and twos much tighter" },
