@@ -75,7 +75,7 @@ hasta 10.
 
 Java optimizado conserva la recurrencia y tres contadores long. Los búferes fijos y el análisis/formato decimal manual sustituyen Scanner.nextInt() y println de la base. Para 1 ≤ N ≤ 55 hay como máximo 54 pasos: O(N) tiempo y O(1) palabras acotadas auxiliares.
 
-versión optimizada en Python mantiene recurrencia y estado móvil(-1,0,1), sin eliminar tabla DP. Lee toda entrada de bytes, bucle en módulo, imprime, vacía stdout y os._exit(0). Solo evita finalizar intérprete; respuesta y aritmética asintótica iguales. Tres contadores: O(1) palabras acotadas para N≤55, más entrada O(I); cantidad de variables no implica bits constantes para N ilimitado. Parejas fuente/entorno no aíslan beneficio causal de una edición. Base intacta.
+versión optimizada en Python mantiene recurrencia y estado móvil(-1,0,1), sin eliminar tabla DP. Lee toda entrada de bytes, bucle en módulo, imprime, vacía stdout y os._exit(0). Solo evita finalizar intérprete; respuesta y aritmética asintótica iguales. Tres contadores: O(1) palabras acotadas para N≤55, más entrada O(I); cantidad de variables no implica bits constantes para N ilimitado. La pareja de Python optimizada registra menor tiempo y mayor memoria de proceso que la básica. Parejas fuente/entorno no aíslan beneficio causal de una edición. Base intacta.
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
