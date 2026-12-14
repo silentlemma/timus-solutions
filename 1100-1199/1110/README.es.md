@@ -82,7 +82,7 @@ de tres argumentos y una respuesta unida. La optimizada guarda cadenas
 directamente en vez de enteros convertidos al imprimir, lee mediante
 stdin.buffer, escribe sin salto final, vacía explícitamente y llama
 a os._exit(0). Conserva los tests de raíces, orden creciente y -1 si
-no hay ninguna. Cambia salida/finalización, no la enumeración modular.
+no hay ninguna. Cambia salida/finalización, no la enumeración modular. Los pares de las tablas registran menos tiempo y más memoria para Python optimizado. Un solo tic mostrado no demuestra por sí mismo una aceleración general.
 
 La versión optimizada en C++ imprime cada raíz modular en cuanto la búsqueda ascendente la encuentra, sin reunir las raíces en un vector. Conserva el orden creciente y escribe -1 si no existe ninguna raíz.
 

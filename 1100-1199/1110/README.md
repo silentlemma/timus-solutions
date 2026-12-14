@@ -80,7 +80,7 @@ root strings directly instead of an integer list converted at printing,
 reads through stdin.buffer, writes without a final newline, explicitly
 flushes and calls os._exit(0). Root tests and ascending order are
 unchanged; an empty list still emits -1. This changes output/runtime
-handling, not the exhaustive modular algorithm.
+handling, not the exhaustive modular algorithm. The paired table receipts record lower time at higher memory for optimized Python. A single displayed tick does not by itself establish a general speedup.
 
 The optimized C++ version prints each modular root as soon as the ascending search finds it, instead of collecting the roots in a vector. It preserves increasing output order and prints -1 when no root exists.
 
