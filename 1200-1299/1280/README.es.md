@@ -1,4 +1,4 @@
-# 1280. Ordenación topológica
+# 1280. Verificar precedencias mediante posiciones de la permutación inversa
 
 [Timus 1280](https://acm.timus.ru/problem.aspx?space=1&num=1280) · dificultad 140 · graphs
 
@@ -72,15 +72,11 @@ NO
 
 ## Solución
 
-No hace falta ordenar nada: se guarda el lugar de cada asignatura en el
-orden dado y se comprueba que cada regla va hacia delante, es decir, que
-s está antes que u. Si las reglas tienen un ciclo, alguna regla del
-ciclo va hacia atrás en cualquier orden, así que la comprobación ya
-dice `NO`, como pide el enunciado. Sean `I` los bytes de entrada y `B`
-los búferes fijos de E/S. Todas las versiones sencillas toman
-`O(I + N + M)` de tiempo. C++, Go y Java ocupan `O(N + M + B)` de
-espacio auxiliar para posiciones, dos arrays de extremos y búferes.
-Python y Rust conservan además toda la entrada: `O(I + N + M + B)`.
+Guardamos las M reglas. Construimos la permutación inversa `place[order[i]] = i`, posición de cada materia en el orden propuesto. Una regla s→u se cumple exactamente si `place[s] < place[u]`; devolvemos YES si todas cumplen. Es necesario y suficiente porque el requisito consiste precisamente en esas relaciones de precedencia.
+
+Sea I la entrada en bytes y B la capacidad acotada del búfer. Tiempo básico O(I+N+M). C++/Go/Java con búfer guardan O(N+M+B) espacio; Python/Rust de entrada completa añaden O(I) texto/tokens, total O(I+N+M). Con tokens de ancho acotado y formato normal, tiempo O(N+M).
+
+Comprobar la permutación propuesta también detecta ciclos: todo ciclo dirigido contiene una regla que no apunta estrictamente hacia delante. En otro caso, las desigualdades estrictas de posiciones alrededor del ciclo se contradirían. Un bucle tiene posiciones iguales y también se rechaza. No hace falta otra ordenación topológica.
 
 Detalles a tener en cuenta:
 
@@ -98,33 +94,30 @@ de 4 KB en lugar de `scanf` y guarda las reglas como una matriz de bits,
 una fila `std::bitset` por asignatura, en lugar de dos arreglos de `int`
 para hasta 100 000 reglas. Con `N ≤ 1000` la matriz ocupa unos 125 KB, y
 las reglas repetidas comparten un bit. La comprobación recorre luego los
-`N²` pares de asignaturas, como mucho un millón de bits:
-[1280_graphs_optimized.cpp](1280_graphs_optimized.cpp).
+`N²` pares de asignaturas, como mucho un millón de bits.
 
 La solución optimizada en Go analiza los números byte a byte desde el
 `bufio.Reader` en lugar de `fmt.Fscan` y guarda los extremos de las
 reglas en dos slices de `uint16`, que admiten números de asignatura
-hasta 1000, en lugar de slices de `int` cuatro veces más grandes:
-[1280_graphs_optimized.go](1280_graphs_optimized.go).
+hasta 1000, en lugar de slices de `int` cuatro veces más grandes.
 
 La solución optimizada en Java analiza los números a mano desde un búfer
 de 4 KB en lugar de `StreamTokenizer` y guarda las reglas como una
 matriz de bits en un arreglo de `long`, `N` filas de `⌈N / 64⌉`
 palabras, unos 125 KB con `N ≤ 1000`, en lugar de dos arreglos de `int`
 para hasta 100 000 reglas. La comprobación recorre luego los `N²` pares
-de asignaturas: [1280_graphs_optimized.java](1280_graphs_optimized.java).
+de asignaturas.
 
 La solución optimizada en Python lee la entrada en trozos de 8 KB y
 convierte los tokens trozo a trozo en lugar de partir toda la entrada de
 una vez, y guarda los extremos de las reglas en un `array("H")` de
 números sin signo de 16 bits, que admiten números de asignatura hasta
-1000, en lugar de una lista de tuplas: [1280_graphs_optimized.py](1280_graphs_optimized.py).
+1000, en lugar de una lista de tuplas.
 
 La solución optimizada en Rust analiza los números a mano desde un búfer
 de 4 KB en lugar de leer toda la entrada en un `String`, y guarda las
 reglas como pares `(u16, u16)`, que admiten números de asignatura hasta
-1000, en lugar de pares `(usize, usize)` cuatro veces más grandes:
-[1280_graphs_optimized.rs](1280_graphs_optimized.rs).
+1000, en lugar de pares `(usize, usize)` cuatro veces más grandes.
 
 Go, Python y Rust optimizados conservan los extremos, posiciones y
 búferes acotados: espacio `O(N + M + B)` y tiempo `O(I + N + M)`.
@@ -138,8 +131,7 @@ las parejas en `O(I + M + N²)`; las reglas repetidas comparten un bit.
 
 ### Mejora medida
 
-Los porcentajes comparan los pares exactos de envíos de las tablas y
-describen mejoras históricas, no otro requisito de admisión del 30%.
+Las comparaciones usan las parejas seleccionadas de las tablas.
 La auditoría guardada admite todos los fuentes optimizados por los
 [criterios compartidos](../../RATING_CRITERIA.md): C++, Java y Rust usan
 ranking ordinario solo por tiempo, al estar por debajo de 1024 KB; Go
@@ -147,20 +139,20 @@ y Python usan la referencia del grupo pequeño del mismo compilador
 en tiempo y memoria. Se conservan las versiones sencillas significativas,
 incluidos C++ y Python base cuyos envíos no cumplen el criterio rápido.
 
-- `1280_graphs_optimized.cpp`: reducción de tiempo +86.24%; reducción de
-  memoria +76.23%; base: `1280_graphs.cpp`.
+- versión optimizada de C++: reducción de tiempo +86.24%; reducción de
+  memoria +76.23%; base: versión básica de C++.
 
-- `1280_graphs_optimized.go`: reducción de tiempo +75.20%; reducción de
-  memoria +61.24%; base: `1280_graphs.go`.
+- versión optimizada de Go: reducción de tiempo +75.20%; reducción de
+  memoria +61.24%; base: versión básica de Go.
 
-- `1280_graphs_optimized.java`: reducción de tiempo +0.00%; reducción de
-  memoria +57.10%; base: `1280_graphs.java`.
+- versión optimizada de Java: reducción de tiempo +0.00%; reducción de
+  memoria +57.10%; base: versión básica de Java.
 
-- `1280_graphs_optimized.py`: reducción de tiempo +0.00%; reducción de
-  memoria +92.63%; base: `1280_graphs.py`.
+- versión optimizada de Python: reducción de tiempo +0.00%; reducción de
+  memoria +92.63%; base: versión básica de Python.
 
-- `1280_graphs_optimized.rs`: reducción de tiempo +0.00%; reducción de
-  memoria +84.16%; base: `1280_graphs.rs`.
+- versión optimizada de Rust: reducción de tiempo +0.00%; reducción de
+  memoria +84.16%; base: versión básica de Rust.
 
 ## Notas por lenguaje
 

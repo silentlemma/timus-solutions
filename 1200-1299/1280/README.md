@@ -1,4 +1,4 @@
-# 1280. Topological sorting
+# 1280. Verify precedence rules through inverse permutation positions
 
 [Timus 1280](https://acm.timus.ru/problem.aspx?space=1&num=1280) · difficulty 140 · graphs
 
@@ -72,15 +72,11 @@ NO
 
 ## Solution
 
-There is no need to sort anything: record the place of each subject in
-the given order and check that every rule goes forward, that is, s
-comes before u. If the rules contain a cycle, some rule on it must go
-backwards in any order, so the check already says `NO`, as the
-statement wants. Let `I` be the input bytes and `B` the fixed I/O
-buffers. All simple versions take `O(I + N + M)` time. C++, Go and Java
-use `O(N + M + B)` auxiliary space for positions, the two endpoint arrays
-and buffers. Python and Rust retain the whole input as well, requiring
-`O(I + N + M + B)` space.
+Store the M prerequisite pairs. Build the inverse permutation `place[order[i]] = i`, mapping each subject to its position in the proposed order. A rule s→u is satisfied exactly when `place[s] < place[u]`; return YES precisely when every rule satisfies this inequality. This is both necessary and sufficient because the requirement contains exactly these before-relations.
+
+Let I be input bytes and B the bounded input-buffer capacity. Basic time is O(I+N+M). Buffered C++/Go/Java keep O(N+M+B) auxiliary storage; whole-input Python/Rust additionally retain O(I) text/tokens, for O(I+N+M) storage. Bounded-width tokens give O(N+M) time under ordinary input formatting.
+
+Checking the proposed permutation also detects cycles: every directed cycle contains a rule that fails to point strictly forward. Otherwise the strict position inequalities around the cycle would contradict themselves. A self-loop has equal endpoint positions, so it is rejected too. A separate topological sort is unnecessary.
 
 Pitfalls:
 
@@ -98,31 +94,29 @@ instead of `scanf` and keeps the rules as a bit matrix, one
 `std::bitset` row per subject, instead of two `int` arrays of up to
 100 000 rules. For `N ≤ 1000` the matrix takes about 125 KB, and
 repeated rules share one bit. The check then tests all `N²` pairs of
-subjects, at most a million bits: [1280_graphs_optimized.cpp](1280_graphs_optimized.cpp).
+subjects, at most a million bits.
 
 The optimized Go solution parses the numbers byte by byte from the
 `bufio.Reader` instead of `fmt.Fscan` and keeps the ends of the rules in
 two `uint16` slices, which hold subject numbers up to 1000, instead of
-`int` slices four times as large: [1280_graphs_optimized.go](1280_graphs_optimized.go).
+`int` slices four times as large.
 
 The optimized Java solution parses the numbers by hand from a 4 KB
 buffer instead of `StreamTokenizer` and keeps the rules as a bit matrix
 in a `long` array, `N` rows of `⌈N / 64⌉` words, about 125 KB for
 `N ≤ 1000`, instead of two `int` arrays of up to 100 000 rules. The
-check then tests all `N²` pairs of subjects:
-[1280_graphs_optimized.java](1280_graphs_optimized.java).
+check then tests all `N²` pairs of subjects.
 
 The optimized Python solution reads the input in 8 KB chunks and
 converts the tokens chunk by chunk instead of splitting the whole input
 at once, and keeps the ends of the rules in an `array("H")` of unsigned
 16-bit numbers, which hold subject numbers up to 1000, instead of a list
-of tuples: [1280_graphs_optimized.py](1280_graphs_optimized.py).
+of tuples.
 
 The optimized Rust solution parses the numbers by hand from a 4 KB
 buffer instead of reading the whole input into a `String`, and keeps the
 rules as `(u16, u16)` pairs, which hold subject numbers up to 1000,
-instead of `(usize, usize)` pairs four times as large:
-[1280_graphs_optimized.rs](1280_graphs_optimized.rs).
+instead of `(usize, usize)` pairs four times as large.
 
 Optimized Go, Python and Rust keep the endpoint arrays plus positions
 and bounded input buffers, using `O(N + M + B)` space and
@@ -136,8 +130,7 @@ test every pair; repeated rules share a bit.
 
 ### Measured gains
 
-These percentages compare the exact paired receipts in the tables and
-describe historical gains, not an additional 30% admission requirement.
+The comparisons use the selected paired measurements in the tables.
 The saved audit admits every optimized source under the shared
 [rating criteria](../../RATING_CRITERIA.md): C++, Java and Rust use the
 ordinary ranking rule on time only (all below 1024 KB); Go and Python
@@ -145,20 +138,20 @@ use the exact-compiler sparse-cohort reference rule on time and memory.
 Meaningful simple versions are retained, including base C++ and Python
 whose saved receipts do not meet the optimized admission criteria.
 
-- `1280_graphs_optimized.cpp`: time reduction +86.24%; memory reduction
-  +76.23%; base: `1280_graphs.cpp`.
+- C++ optimized implementation: time reduction +86.24%; memory reduction
+  +76.23%; base: C++ basic implementation.
 
-- `1280_graphs_optimized.go`: time reduction +75.20%; memory reduction
-  +61.24%; base: `1280_graphs.go`.
+- Go optimized implementation: time reduction +75.20%; memory reduction
+  +61.24%; base: Go basic implementation.
 
-- `1280_graphs_optimized.java`: time reduction +0.00%; memory reduction
-  +57.10%; base: `1280_graphs.java`.
+- Java optimized implementation: time reduction +0.00%; memory reduction
+  +57.10%; base: Java basic implementation.
 
-- `1280_graphs_optimized.py`: time reduction +0.00%; memory reduction
-  +92.63%; base: `1280_graphs.py`.
+- Python optimized implementation: time reduction +0.00%; memory reduction
+  +92.63%; base: Python basic implementation.
 
-- `1280_graphs_optimized.rs`: time reduction +0.00%; memory reduction
-  +84.16%; base: `1280_graphs.rs`.
+- Rust optimized implementation: time reduction +0.00%; memory reduction
+  +84.16%; base: Rust basic implementation.
 
 ## Language notes
 
