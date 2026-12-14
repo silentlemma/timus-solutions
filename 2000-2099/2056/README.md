@@ -85,6 +85,10 @@ Current admission and asterisks follow the shared [rating criteria](../../RATING
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
+The C++ pair ties after applying the shared time floor, while the optimized receipt records lower memory. These paired observations support its role without establishing a general speedup.
+
+Current paired comparisons with the shared time floor: C++: equal comparison time with lower recorded memory; Go: lower recorded time and memory. These are whole-process observations, separate from the asymptotic storage bounds above; they do not establish causal or repeatable general speedups.
+
 ## Solutions
 
 ### Simple
