@@ -1,4 +1,4 @@
-# 1084. The part of a square garden a tethered goat can reach
+# 1084. Area common to a square and a concentric disk
 
 [Timus 1084](https://acm.timus.ru/problem.aspx?space=1&num=1084) · difficulty 151 · geometry
 
@@ -8,28 +8,21 @@ Original problem by Irina Danilina, from the Third Team Programming Contest for 
 
 ## Task
 
-A goat is tied with a rope of length `r` to a peg in the centre of a
-square garden with side `a` (both integers from 1 to 100). It eats
-everything it can reach without leaving the garden. Find the eaten area
-with three digits after the decimal point.
+A square of side a and a disk of radius r have the same centre. Both a and r are integers from 1 to 100 metres. Find their intersection area in square metres, with three digits after the decimal point.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`a` and `r`.
+The sole line contains the two space-separated integers a and r, in metres (1 ≤ a,r ≤ 100).
 
 ## Output
 
-The eaten area.
+The intersection area in square metres, to three decimal places.
 
 ## Checking
 
-The repository float:0.0011 mode requires finite numbers and checks
-abs(actual-expected) <= 0.0011 * max(1, abs(expected)). This includes
-both an absolute floor and relative tolerance; it is not a guarantee
-that only the last printed digit may differ. The task still asks for
-three digits after the decimal point.
+The task-specific checker accepts one finite decimal area and requires abs(actual-expected) <= 0.0011 against the stored three-decimal answer, using decimal arithmetic. This is an absolute tolerance in square metres and never scales with the area. Extra tokens and nonfinite values fail. The task asks for three digits after the decimal point; the near-corner regression rejects premature whole-square coverage.
 
 ## Examples
 
@@ -38,13 +31,13 @@ three digits after the decimal point.
 Input:
 
 ```
-10 6
+12 7
 ```
 
 Output:
 
 ```
-95.091
+134.416
 ```
 
 ## Solution
@@ -78,28 +71,25 @@ The optimized Java solution parses the two integers by hand from a 4 KB
 buffer filled from `System.in` instead of creating a `Scanner`, so the
 JVM does not load the scanner and its regular expressions; the formula
 and the output with `String.format` are the same:
-{1084_geometry_optimized.java}.
+Java optimized implementation.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
+The selected pairs in the tables describe observed complete-program costs. The implementation details above explain the actual storage and algorithm differences; useful basic versions remain.
 
-- `1084_geometry_optimized.java`: time reduction +25.60%; memory
-  reduction +49.11%; base: `1084_geometry.java`.
+- Java optimized implementation: time reduction +25.60%; memory
+  reduction +49.11%; base: Java basic implementation.
 
 ### Accepted source update
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1084_geometry_parsing_optimized.rs`. Replace the simple Rust full-input
+Rust optimized implementation. Replace the simple Rust full-input
 read_to_string, token splitting and f64 parsing with bounded integer
 byte input. Keep the same circle-area formula; format the result through
 printf rather than Rust formatting. The base never used scanf.
 
-Accepted #11328987 (Rust 1.75 x64): **0.015 s / 88 KB**. Archived comparison: `1084_geometry.rs` (Rust 1.75 x64) — 0.031 s / 268 KB (#11279037).
+Accepted  (Rust 1.75 x64): **0.015 s / 88 KB**. Archived comparison: Rust basic implementation (Rust 1.75 x64) — 0.031 s / 268 KB ().
 
 ## Language notes
 
@@ -108,9 +98,9 @@ already meet the time and memory targets. Their existing files are kept
 as the base solutions; the rating target needs no additional
 implementation for these languages.
 
-- [1084_geometry.cpp](1084_geometry.cpp).
-- [1084_geometry.go](1084_geometry.go).
-- [1084_geometry.rs](1084_geometry.rs).
+- C++ basic implementation.
+- Go basic implementation.
+- Rust basic implementation.
 
 - C++ takes `π` as `acos(-1)`, since `M_PI` is not part of standard C++.
 - Java formats the answer with `Locale.US` to get a decimal point.

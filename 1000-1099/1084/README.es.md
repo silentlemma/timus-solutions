@@ -1,4 +1,4 @@
-# 1084. La parte de un huerto cuadrado que alcanza una cabra atada
+# 1084. Área común a un cuadrado y un disco concéntrico
 
 [Timus 1084](https://acm.timus.ru/problem.aspx?space=1&num=1084) · dificultad 151 · geometry
 
@@ -8,27 +8,21 @@ Problema original de Irina Danilina, de la Tercera Competición por Equipos de P
 
 ## Tarea
 
-Una cabra está atada con una cuerda de longitud `r` a una estaca en el
-centro de un huerto cuadrado de lado `a` (ambos enteros de 1 a 100). Se
-come todo lo que alcanza sin salir del huerto. Halla el área comida con
-tres cifras tras el punto decimal.
+Un cuadrado de lado a y un disco de radio r tienen el mismo centro. a y r son enteros de 1 a 100 metros. Calcula su área común en metros cuadrados, con tres cifras decimales.
 
-Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
+Límite de tiempo: 1 segundo. Memoria: 64 MB.
 
 ## Entrada
 
-`a` y `r`.
+La única línea contiene los enteros a y r separados por un espacio, en metros (1 ≤ a,r ≤ 100).
 
 ## Salida
 
-El área comida.
+El área común en metros cuadrados, con tres cifras decimales.
 
 ## Evaluación
 
-El modo float:0.0011 del repositorio exige números finitos y comprueba
-abs(actual-expected) <= 0.0011 * max(1, abs(expected)). Incluye suelo
-absoluto y tolerancia relativa, sin garantizar que solo pueda diferir
-la última cifra impresa. El problema sigue pidiendo tres decimales.
+El verificador específico acepta un área decimal finita y exige abs(actual-expected) <= 0.0011 respecto a la respuesta guardada con tres decimales, mediante aritmética decimal. La tolerancia es absoluta, en metros cuadrados, y no crece con el área. Rechaza tokens extra y valores no finitos. El problema pide tres decimales; la regresión cercana a las esquinas rechaza devolver prematuramente todo el cuadrado.
 
 ## Ejemplos
 
@@ -37,13 +31,13 @@ la última cifra impresa. El problema sigue pidiendo tres decimales.
 Entrada:
 
 ```
-10 6
+12 7
 ```
 
 Salida:
 
 ```
-95.091
+134.416
 ```
 
 ## Solución
@@ -77,28 +71,25 @@ La solución optimizada en Java analiza los dos enteros a mano desde un
 búfer de 4 KB que se llena desde `System.in`, en lugar de crear un
 `Scanner`, así que la JVM no carga el escáner ni sus expresiones
 regulares; la fórmula y la salida con `String.format` son las mismas:
-{1084_geometry_optimized.java}.
+versión optimizada de Java.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
+Las parejas de las tablas describen costes observados de programas completos. Los detalles anteriores explican las diferencias reales de almacenamiento y algoritmo; se conservan las bases útiles.
 
-- `1084_geometry_optimized.java`: reducción de tiempo +25.60%; reducción
-  de memoria +49.11%; base: `1084_geometry.java`.
+- versión optimizada de Java: reducción de tiempo +25.60%; reducción
+  de memoria +49.11%; base: versión básica de Java.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1084_geometry_parsing_optimized.rs` sustituye read_to_string completo,
+versión optimizada de Rust sustituye read_to_string completo,
 separación de tokens y análisis f64 de la base Rust por entrada entera
 de bytes acotada. Conserva la fórmula y usa printf en vez de formato
 Rust. La base no usaba scanf.
 
-Accepted #11328987 (Rust 1.75 x64): **0.015 s / 88 KB**. Comparación archivada: `1084_geometry.rs` (Rust 1.75 x64) — 0.031 s / 268 KB (#11279037).
+Accepted  (Rust 1.75 x64): **0.015 s / 88 KB**. Comparación archivada: versión básica de Rust (Rust 1.75 x64) — 0.031 s / 268 KB ().
 
 ## Notas por lenguaje
 
@@ -107,9 +98,9 @@ básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
 archivos en el conjunto básico; estos lenguajes no necesitan otra
 implementación para alcanzar el objetivo.
 
-- [1084_geometry.cpp](1084_geometry.cpp).
-- [1084_geometry.go](1084_geometry.go).
-- [1084_geometry.rs](1084_geometry.rs).
+- versión básica de C++.
+- versión básica de Go.
+- versión básica de Rust.
 
 - C++ toma `π` como `acos(-1)`, ya que `M_PI` no forma parte del C++
   estándar.
