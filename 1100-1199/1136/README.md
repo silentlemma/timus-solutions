@@ -80,7 +80,7 @@ methods checks output agreement, not validity of an arbitrary sequence.
 
 ## Optimized solutions
 
-The distinct C++, Go, Python and Rust fast programs rebuild the same tree
+The distinct linear-approach C++, Go, Python and Rust programs rebuild the same tree
 with a monotone stack in O(N) time and O(N) storage. Read keys in reversed
 postorder. If the next key exceeds the stack top, it is that node's right
 child. Otherwise pop larger keys; the last popped node is its parent and
@@ -116,6 +116,8 @@ use time only because their memory is below 1024 KB. The readable files
 remain available beside the distinct linear implementations.
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
+The linear Rust implementation remains a basic alternative: it records lower memory but higher time than the insertion-based Rust source. Its better asymptotic complexity does not override the time-first role comparison.
 
 ## Solutions
 

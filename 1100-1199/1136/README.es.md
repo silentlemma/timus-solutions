@@ -79,7 +79,7 @@ comprueba sus salidas, no valida una secuencia arbitraria.
 
 ## Soluciones optimizadas
 
-Los archivos rápidos distintos de C++, Go, Python y Rust reconstruyen el
+Los programas distintos del método lineal en C++, Go, Python y Rust reconstruyen el
 mismo árbol con pila monótona en O(N) tiempo y espacio. Se lee el postorden
 invertido. Si la clave siguiente supera la cima, es su hijo derecho.
 En otro caso se extraen claves mayores; la última extraída es el padre,
@@ -113,6 +113,8 @@ las demás entradas aptas solo tiempo porque usan menos de 1024 KB.
 Las bases legibles se conservan junto a los programas lineales distintos.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
+La implementación lineal Rust sigue como alternativa básica: registra menos memoria pero más tiempo que la versión Rust por inserción. Su mejor complejidad asintótica no anula la comparación de papeles con prioridad al tiempo.
 
 ## Soluciones
 
