@@ -33,13 +33,13 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-4
+6
 ```
 
 Output:
 
 ```
-670
+55252
 ```
 
 ### Example 2
@@ -47,13 +47,13 @@ Output:
 Input:
 
 ```
-2
+8
 ```
 
 Output:
 
 ```
-10
+4816030
 ```
 
 ## Solution
@@ -116,7 +116,7 @@ isolated speedup.
 
 ## Language notes
 
-The snapshot of 2026-10-31 below is historical. Rust's base remains a
+Rust's base remains a
 covering source under the current cached audit, using the exact-compiler
 small-cohort reference on time alone at 216 KB. It needs no duplicate file.
 

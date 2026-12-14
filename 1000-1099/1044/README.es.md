@@ -34,13 +34,13 @@ La salida se compara token a token; los espacios en blanco extra no importan.
 Entrada:
 
 ```
-4
+6
 ```
 
 Salida:
 
 ```
-670
+55252
 ```
 
 ### Ejemplo 2
@@ -48,13 +48,13 @@ Salida:
 Entrada:
 
 ```
-2
+8
 ```
 
 Salida:
 
 ```
-10
+4816030
 ```
 
 ## Solución
@@ -120,7 +120,7 @@ estable del cálculo aislado.
 
 ## Notas por lenguaje
 
-La instantánea de 2026-10-31 de abajo es histórica. La auditoría actual
+La auditoría actual
 en caché confirma la base Rust mediante referencia pequeña del compilador
 exacto, solo por tiempo con 216 KB. No hace falta duplicar el archivo.
 
