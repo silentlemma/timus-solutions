@@ -61,7 +61,7 @@ Look up the position of every label in the table and walk there: going
 from position p to position q takes |p − q| steps. Add up these
 distances, starting at position 0. `O(n)`.
 
-The scan takes O(n) time. The distance accumulator itself needs O(1) state. The fixed 27-label dictionary and names of at most seven letters are constant-size data: both C++ files, Go, both Java files and alternative Rust implementation process input incrementally and use O(1) auxiliary space, including their bounded input buffers. Both Python files retain the whole input and split tokens; basic Rust implementation retains an input String, and alternative Rust implementation retains a byte Vec. These four implementations therefore use O(n) auxiliary space, since label lengths are bounded. Scanning that retained input byte by byte does not make its storage constant.
+The scan takes O(n) time. The distance accumulator itself needs O(1) state. The fixed 27-label dictionary and names of at most seven letters are constant-size data: both C++ files, Go, both Java files and the streaming ordinary-entry Rust basic process input incrementally and use O(1) auxiliary space, including their bounded input buffers. Both Python files retain the whole input and split tokens; basic Rust implementation retains an input String, and the optimized C-entry Rust implementation retains a byte Vec. These four implementations therefore use O(n) auxiliary space, since label lengths are bounded. Scanning that retained input byte by byte does not make its storage constant.
 
 In the example the positions are 0 → 2 → 1 → 0 → 2 → 2 → 1, and the steps are
 2 + 1 + 1 + 2 + 0 + 1 = 7.
@@ -88,6 +88,8 @@ No language needs anything special.
 The optimized Python version identifies the cabinet from the first byte of each name, using the same three groups of initials.
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
+
+Current paired comparisons with the shared time floor: C++: equal comparison time with lower recorded memory; Java: lower recorded time and memory; Python: lower recorded time with equal memory; Rust (against both basic variants): lower recorded time and memory. These are whole-process observations, separate from the asymptotic storage bounds above; they do not establish causal or repeatable general speedups.
 
 ## Solutions
 

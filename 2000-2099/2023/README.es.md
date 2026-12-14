@@ -60,7 +60,7 @@ Se busca la posición de cada etiqueta en la tabla y se camina hasta
 ella: ir de la posición p a la q cuesta |p − q| pasos. Se suman estas
 distancias, empezando en la posición 0. `O(n)`.
 
-El recorrido cuesta O(n) tiempo y el acumulador de distancia solo necesita O(1) estado. El diccionario fijo de 27 etiquetas y los nombres de hasta siete letras son datos de tamaño constante. Los dos C++, Go, los dos Java y versión alternativa en Rust procesan la entrada incrementalmente y usan O(1) espacio auxiliar, incluidos sus búferes acotados. Ambos Python retienen toda la entrada y sus tokens; versión básica en Rust retiene un String de entrada y versión alternativa en Rust un Vec de bytes. Estos cuatro usan O(n) espacio auxiliar porque las longitudes de las etiquetas están acotadas. Recorrer byte a byte una entrada retenida no vuelve constante su almacenamiento.
+El recorrido cuesta O(n) tiempo y el acumulador de distancia solo necesita O(1) estado. El diccionario fijo de 27 etiquetas y los nombres de hasta siete letras son datos de tamaño constante. Los dos C++, Go, los dos Java y la base Rust incremental con entrada ordinaria procesan la entrada incrementalmente y usan O(1) espacio auxiliar, incluidos sus búferes acotados. Ambos Python retienen toda la entrada y sus tokens; versión básica en Rust retiene un String de entrada y la versión Rust optimizada con entrada C un Vec de bytes. Estos cuatro usan O(n) espacio auxiliar porque las longitudes de las etiquetas están acotadas. Recorrer byte a byte una entrada retenida no vuelve constante su almacenamiento.
 
 En el ejemplo las posiciones son 0 → 2 → 1 → 0 → 2 → 2 → 1, y los pasos
 2 + 1 + 1 + 2 + 0 + 1 = 7.
@@ -87,6 +87,8 @@ Ningún lenguaje necesita nada especial.
 La versión optimizada en Python identifica el armario a partir del primer byte de cada nombre, con los mismos tres grupos de iniciales.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
+
+Comparaciones actuales de pares con el mínimo de tiempo compartido: C++: igual tiempo de comparación con menor memoria registrada; Java: menores tiempo y memoria registrados; Python: menor tiempo registrado con igual memoria; Rust (frente a ambas bases): menores tiempo y memoria registrados. Son observaciones del proceso completo, distintas de las cotas asintóticas anteriores; no demuestran aceleraciones causales ni generales reproducibles.
 
 ## Soluciones
 
