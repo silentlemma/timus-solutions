@@ -8,20 +8,17 @@ Problema original de Alexey Danilyuk, del Concurso Regional por Equipos de Progr
 
 ## Tarea
 
-Hay n montones de nueces, cada uno con un número impar de nueces. Dos
-jugadores alternan turnos; una jugada divide un montón en tres montones
-no vacíos, cada uno de nuevo con un número impar de nueces. Quien no
-puede jugar pierde. Daenerys juega primero y luego Stannis. Hallar el
-ganador con juego óptimo. Los límites son 1 segundo y 64 MB.
+Hay n montones de fichas, todos de tamaño impar. Dos jugadores alternan turnos; cada jugada divide un montón en tres montones no vacíos de tamaño impar. Pierde quien no puede jugar. Determina si gana el primer o el segundo jugador con juego óptimo.
+
+Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Un n impar, 1 ≤ n ≤ 777, y después n tamaños impares de montones entre
-1 y 54321.
+La primera línea contiene un entero impar n, 1 ≤ n ≤ 777. La segunda contiene n tamaños impares de montones, separados por espacios y entre 1 y 54321.
 
 ## Salida
 
-`Daenerys` si ella gana, y `Stannis` en otro caso.
+Imprime `Daenerys` si gana el primer jugador; de lo contrario, `Stannis`.
 
 ## Evaluación
 
@@ -77,14 +74,14 @@ Daenerys
 ## Solución
 
 Aquí la estrategia no importa. Una jugada cambia un montón por tres, así
-que el número de montones crece exactamente en dos, y el total de nueces
+que el número de montones crece exactamente en dos, y el total de fichas
 no cambia. El juego termina exactamente cuando cada montón tiene una
-nuez: un montón de 3 o más nueces (impar) siempre se puede dividir como
-1 + 1 + (a − 2). En ese momento hay tantos montones como nueces, de modo
+ficha: un montón de 3 o más fichas (impar) siempre se puede dividir como
+1 + 1 + (a − 2). En ese momento hay tantos montones como fichas, de modo
 que el número de jugadas es siempre (S − n) / 2, la suma de
 (aᵢ − 1) / 2 sobre los montones.
 
-Daenerys realiza las jugadas impares. Los ejemplos propios tienen 3,6 y 29 jugadas: Daenerys, Stannis, Daenerys. Las contribuciones del tercero son 5+8+2+10+4=29. Trabajo O(n).
+El primer jugador realiza las jugadas impares. Los ejemplos propios tienen 3,6 y 29 jugadas: Daenerys, Stannis, Daenerys. Las contribuciones del tercero son 5+8+2+10+4=29. Trabajo O(n).
 
 ## Soluciones optimizadas
 
@@ -99,6 +96,8 @@ Python optimizado mantiene el invariante: cada montón aporta (a−1)//2 y el XO
 La comparación del 18 de noviembre de 2026 es histórica, sin corte ID/fecha. Se aplican los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior en todas las métricas requeridas y familias. Bajo 1024 KB solo tiempo; en otro caso ambas. Con 1–10 rivales del compilador exacto se sustituyen puestos por referencia min(3,count), margen 15% y al menos un tick mostrado para tiempo; se toma el mayor límite, no su suma. Se excluyen resultados AJENOS inferiores a 0.015 s antes de contar/elegir compiladores y comparar memoria; solo NUESTRO tiempo se limita inferiormente a 0.015 s. Compiladores actuales primero; sin rivales se registra recurso al mismo lenguaje histórico.
 
 Comparación PyPy anterior: versión optimizada en Python: puesto de tiempo 33/50 y de memoria 1/50 en esta muestra comparable.
+
+Los pares Python registran menos tiempo y más memoria. Un tic mostrado favorable no demuestra una aceleración general reproducible.
 
 ## Soluciones
 

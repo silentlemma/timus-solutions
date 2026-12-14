@@ -8,19 +8,17 @@ Original problem by Alexey Danilyuk, from the Ural Regional Team Programming Con
 
 ## Task
 
-There are n heaps of nuts, each with an odd number of nuts. Two players
-take turns; a move splits one heap into three non-empty heaps, each again
-with an odd number of nuts. A player who cannot move loses. Daenerys
-moves first, then Stannis. Find the winner under optimal play. The limits
-are 1 second and 64 MB.
+There are n heaps of counters, each of odd size. Two players alternate turns. A move splits one heap into three nonempty heaps of odd size. A player unable to move loses. Determine whether the first or second player wins with optimal play.
+
+Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-An odd n, 1 ≤ n ≤ 777, then n odd heap sizes from 1 to 54321.
+The first line contains an odd integer n, 1 ≤ n ≤ 777. The second line contains n space-separated odd heap sizes, each from 1 to 54321.
 
 ## Output
 
-`Daenerys` if she wins, otherwise `Stannis`.
+Print `Daenerys` if the first player wins, otherwise `Stannis`.
 
 ## Checking
 
@@ -76,13 +74,13 @@ Daenerys
 ## Solution
 
 No strategy matters here. A move replaces one heap by three, so the
-number of heaps grows by exactly two, and the total number of nuts never
-changes. The game is over exactly when every heap holds one nut: a heap
-of 3 or more odd nuts can always be split as 1 + 1 + (a − 2). At that
-point there are as many heaps as nuts, so the number of moves made is
+number of heaps grows by exactly two, and the total number of counters never
+changes. The game is over exactly when every heap holds one counter: a heap
+of 3 or more odd counters can always be split as 1 + 1 + (a − 2). At that
+point there are as many heaps as counters, so the number of moves made is
 always (S − n) / 2, the sum of (aᵢ − 1) / 2 over the heaps.
 
-Daenerys makes the odd-numbered moves. In the own examples there are 3,6 and 29 moves respectively, so the answers are Daenerys, Stannis and Daenerys. The third contributions are 5+8+2+10+4=29. Work is O(n).
+The first player makes the odd-numbered moves. In the own examples there are 3,6 and 29 moves respectively, so the answers are Daenerys, Stannis and Daenerys. The third contributions are 5+8+2+10+4=29. Work is O(n).
 
 ## Optimized solutions
 
@@ -97,6 +95,8 @@ Optimized Python keeps the same move-count invariant: each heap contributes (a�
 The 18 November 2026 comparison is historical, without ID/date cutoff. Current admission and markers use the shared [rating criteria](../../RATING_CRITERIA.md): top ten OR top 15% for every required metric and every family. Below 1024 KB compare time alone; otherwise compare both. With 1–10 exact-compiler rivals, ranks are replaced by reference min(3,count), allowing 15% regression and at least one displayed tick for time; take the larger time cap, not their sum. Exclude FOREIGN submissions below 0.015 s before counting/selecting compiler cohorts and comparing memory; floor only OUR time at 0.015 s. Prefer current compilers and record same-language historical fallback if there are no rivals.
 
 Earlier PyPy comparison: optimized Python implementation: time place 33/50, memory place 1/50 in this comparable sample.
+
+The paired Python receipts record lower time at higher memory. One favorable displayed tick does not establish a general repeatable speedup.
 
 ## Solutions
 
