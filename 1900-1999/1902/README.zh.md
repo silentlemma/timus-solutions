@@ -1,8 +1,8 @@
-# 1902. Meeting Times
+# 1902. 相遇时刻
 
 [Timus 1902](https://acm.timus.ru/problem.aspx?space=1&num=1902) · 难度 116 · math
 
-Original problem by Denis Dublennykh, from Ural Championship 2012.
+原题作者为 Denis Dublennykh，出自 2012 年乌拉尔锦标赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
@@ -15,7 +15,7 @@ Original problem by Denis Dublennykh, from Ural Championship 2012.
 ## 输入
 
 第一行给出整数 n、t、s，其中 1 ≤ n ≤ 100、1 ≤ t ≤ 100、360 ≤ s ≤ 1200。
-接着给出 n 个严格递增的整数进入时刻：s−t < s₁ < … < sₙ < s+t。
+第二行给出 n 个严格递增的整数进入时刻：s−t < s₁ < … < sₙ < s+t。
 所有限制同时满足，因此输入中的 n 和 t 也必须能容纳这些不同的整数。
 
 ## 输出
@@ -82,6 +82,8 @@ C++ 优化版。
 当前解答表各行均有验证的精确源码 Accepted。
 
 易读基础实现已为 Rust 提供满足标准且源代码已验证的语言族覆盖，因此这些语言族不需要额外快速文件。表格保留每个剩余实现自己的Accepted及成对测量。
+
+表中 L=I 均表示输入字节数，因此 O(L+n) 与 O(I+n) 是同一界。
 
 ## 解答
 

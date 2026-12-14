@@ -1,8 +1,8 @@
-# 1902. Meeting Times
+# 1902. Horas de encuentro
 
 [Timus 1902](https://acm.timus.ru/problem.aspx?space=1&num=1902) · dificultad 116 · math
 
-Original problem by Denis Dublennykh, from Ural Championship 2012.
+Problema original de Denis Dublennykh, del Campeonato de los Urales de 2012.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -16,7 +16,7 @@ en recorrerlo. Calcula los encuentros. Límites: 1 segundo y 64 MB.
 ## Entrada
 
 La primera línea contiene los enteros n, t, s, con 1 ≤ n ≤ 100, 1 ≤ t ≤ 100 y 360 ≤ s ≤ 1200.
-Después vienen n entradas enteras estrictamente crecientes:
+La segunda línea contiene n instantes de entrada enteros estrictamente crecientes:
 s−t < s₁ < … < sₙ < s+t. Se cumplen todas las restricciones simultáneamente.
 
 ## Salida
@@ -86,6 +86,8 @@ Los [criterios comunes](../../RATING_CRITERIA.md) usan top diez/top 15% del grup
 Todas las filas actuales tienen Accepted verificados del código exacto.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
+
+Las tablas usan L=I para los bytes de entrada; O(L+n) y O(I+n) denotan la misma cota.
 
 ## Soluciones
 

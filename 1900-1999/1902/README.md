@@ -22,7 +22,7 @@ of these constraints occur.
 
 ## Output
 
-Print the n encounter times in input order, separated by whitespace.
+Print the n encounter times in input order, separated by spaces or line breaks.
 Absolute or relative error at most 10⁻⁶ is accepted.
 
 ## Checking
@@ -89,6 +89,8 @@ Under the [shared criteria](../../RATING_CRITERIA.md), compare top ten or top 15
 All current solution-table rows have verified exact-source Accepted receipts.
 
 The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
+
+The tables use L=I for the input byte count, so O(L+n) and O(I+n) denote the same bound.
 
 ## Solutions
 
