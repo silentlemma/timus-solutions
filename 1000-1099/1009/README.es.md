@@ -100,6 +100,8 @@ versión alternativa en Python. El nuevo código de Python usa DP por cifras en 
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
+CPython optimizado registra menos tiempo y más memoria que la base combinatoria CPython y la base DP PyPy. Esta última usa otro intérprete; las observaciones no aíslan efectos del algoritmo ni demuestran aceleración portable.
+
 ## Soluciones
 
 ### Sencillas

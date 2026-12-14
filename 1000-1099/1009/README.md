@@ -98,6 +98,8 @@ alternative Python implementation. The new Python source uses digit DP instead o
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
+Optimized CPython records lower time and higher memory than both the CPython combinatorial basic and the PyPy DP basic. The latter uses a different interpreter; these observations cannot isolate algorithmic effects or establish a portable speedup.
+
 ## Solutions
 
 ### Simple
