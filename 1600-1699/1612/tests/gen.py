@@ -37,10 +37,15 @@ def main():
         short = [i for i, w in enumerate(words) if len(w) <= len("tram") + 1]
         rng.shuffle(short)
         half = len(short) // 2
-        for i in short[:half]:
-            words[i] = "tram" + words[i][-1]
-        for i in short[half : 2 * half]:
-            words[i] = "trolleybus" + words[i][-1]
+        # Replace balanced pairs only while their actual growth fits, including final newline.
+        for i, j in zip(short[:half], short[half : 2 * half]):
+            tram = "tram" + words[i][-1]
+            trolleybus = "trolleybus" + words[j][-1]
+            growth = len(tram) + len(trolleybus) - len(words[i]) - len(words[j])
+            if size + growth + 1 > MOST:
+                break
+            words[i], words[j] = tram, trolleybus
+            size += growth
     sys.stdout.write("".join(words).rstrip() + "\n")
 
 

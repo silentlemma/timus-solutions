@@ -44,7 +44,7 @@
     {
       "name": "gen1",
       "generator": "1 1",
-      "note": "10000 characters with near misses"
+      "note": "near-limit message with near misses (not exactly 10000 characters)"
     },
     {
       "name": "gen2",

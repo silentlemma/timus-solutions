@@ -1,4 +1,4 @@
-# 1612. El foro del tranvía
+# 1612. Identificar al autor por frecuencias de palabras completas
 
 [Timus 1612](https://acm.timus.ru/problem.aspx?space=1&num=1612) · dificultad 152 · strings
 
@@ -90,40 +90,39 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1612_strings_optimized.go`. Dos estados de palabra en flujo reconocen tram y trolleybus. Solo letras ASCII minúsculas forman palabra; separadores y EOF la cierran. Evita cadena completa y lista FieldsFunc, con misma semántica de palabras enteras. O(I) tiempo para I bytes y espacio constante. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
+versión optimizada de Go. Dos estados de palabra en flujo reconocen tram y trolleybus. Solo letras ASCII minúsculas forman palabra; separadores y EOF la cierran. Evita cadena completa y lista FieldsFunc, con misma semántica de palabras enteras. O(I) tiempo para I bytes y espacio constante. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
 
-Frente a `1612_strings.go`: tiempo 0.031 s → 0.015 s; memoria 1124 KB → 296 KB.
+Frente a versión básica de Go: tiempo 0.031 s → 0.015 s; memoria 1124 KB → 296 KB.
 
 La solución optimizada en C++ reúne cada palabra en un arreglo fijo de
 `char` de 11 bytes en lugar de un `std::string`: solo pueden coincidir
 palabras de como mucho 10 letras, la longitud de `trolleybus`, así que
 las letras posteriores a la décima solo se cuentan, sin guardarse.
-Comprueba las letras con una comparación de rango en lugar de `islower`:
-[1612_strings_optimized.cpp](1612_strings_optimized.cpp).
+Comprueba las letras con una comparación de rango en lugar de `islower`.
 
 La solución optimizada en Java lee los bytes desde un búfer de 4 KB en
 lugar de reunir todo el mensaje en un `StringBuilder` y partirlo con una
 expresión regular. De la palabra actual solo guarda su longitud y si
 sigue siendo prefijo de `tram` y de `trolleybus`, así que nunca guarda
-ninguna palabra: [1612_strings_optimized.java](1612_strings_optimized.java).
+ninguna palabra.
 
 ### Mejora medida
 
-Las reducciones de C++ y Java siguientes son observaciones históricas emparejadas frente a sus bases, no una regla universal de admisión. Todos los archivos optimizados actuales tienen Accepted del fuente exacto. Python #11328576 mide 0.078 s / 732 KB frente a la base #11288253 con 0.093 s / 444 KB: el tiempo baja aproximadamente 16.13%, pero la memoria sube 64.86%. No reduce un 30% ninguna métrica. Cumple la política compartida por puesto temporal porque usa menos de 1024 KB. Un porcentaje de reducción o un tick ruidoso no garantiza aceleración portable. Se conservan los fuentes básicos.
+Las parejas de las tablas describen costes observados de programas completos. Los detalles anteriores explican las diferencias reales de almacenamiento y algoritmo; se conservan las bases útiles.
 
-- `1612_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +56.41%; base: `1612_strings.cpp`.
+- versión optimizada de C++: reducción de tiempo +0.00%; reducción de
+  memoria +56.41%; base: versión básica de C++.
 
-- `1612_strings_optimized.java`: reducción de tiempo +14.68%; reducción
-  de memoria +51.90%; base: `1612_strings.java`.
+- versión optimizada de Java: reducción de tiempo +14.68%; reducción
+  de memoria +51.90%; base: versión básica de Java.
 
 ### Nuevas versiones aceptadas
 
 Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1612_strings_optimized.py`. Se separan las palabras ASCII con una tabla de traducción de bytes en lugar de expresiones regulares, manteniendo sus límites. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
+versión optimizada de Python. Se separan las palabras ASCII con una tabla de traducción de bytes en lugar de expresiones regulares, manteniendo sus límites. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
 
-Accepted #11328576 (Python 3.12 x64): **0.078 s / 732 KB**. Comparación archivada: `1612_strings.py` (Python 3.12 x64) — 0.093 s / 444 KB (#11288253).
+Accepted  (Python 3.12 x64): **0.078 s / 732 KB**. Comparación archivada: versión básica de Python (Python 3.12 x64) — 0.093 s / 444 KB ().
 
 ## Notas por lenguaje
 
@@ -133,7 +132,7 @@ Go didáctico conserva toda la entrada, la copia convertida a string y un slice 
 
 Go optimizado usa 256 bytes de entrada y 64 de salida, dos indicadores de prefijo y un contador de longitud; Java optimizado usa un búfer de 4096 bytes y el mismo estado de reconocimiento. Ambos usan O(1) espacio auxiliar. Solo coinciden palabras ASCII completas; las largas no coinciden, los separadores reinician el estado y EOF termina una palabra sin salto final. Las pruebas nuevas cubren los límites de 256/4096 bytes.
 
-La nota archivada del 2026-10-31 registraba cobertura de las bases Go/Rust. Según la caché actual cumplen las bases C++, Go, Python y Rust; Java usa la variante optimizada en flujo y cumplen todas las filas optimizadas. Se aplican los [criterios compartidos](../../RATING_CRITERIA.md): memoria estrictamente menor que 1024 KB implica solo tiempo; Go didáctico con 1124 KB sigue comparando ambas métricas. No hay admisión separada por mejora del 30%. Se conservan fuentes, comentarios sustanciales y pares de compilador/Accepted/tiempo/memoria.
+Las parejas de las tablas describen costes observados de programas completos. Los detalles anteriores explican las diferencias reales de almacenamiento y algoritmo; se conservan las bases útiles.
 
 ## Soluciones
 

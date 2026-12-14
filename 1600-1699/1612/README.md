@@ -1,4 +1,4 @@
-# 1612. Tram Forum
+# 1612. Identify an author by whole-word frequencies
 
 [Timus 1612](https://acm.timus.ru/problem.aspx?space=1&num=1612) · difficulty 152 · strings
 
@@ -90,39 +90,39 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1612_strings_optimized.go`. Recognize tram and trolleybus using two streaming word states. Only lowercase ASCII letters form a word; separators and EOF finalize it. Avoid the full input string and FieldsFunc token list, retaining the same whole-word semantics. O(I) time for I input bytes and constant auxiliary storage. Use bounded 256-byte input and 64-byte output buffers with Go 1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. This removes fmt/bufio/os.File initialization overhead. Linux tests and Windows cross-builds establish functional/build checks; the paired memory figures below come from our own exact Windows judge Accepted. Preserve the readable teaching source.
+Go optimized implementation. Recognize tram and trolleybus using two streaming word states. Only lowercase ASCII letters form a word; separators and EOF finalize it. Avoid the full input string and FieldsFunc token list, retaining the same whole-word semantics. O(I) time for I input bytes and constant auxiliary storage. Use bounded 256-byte input and 64-byte output buffers with Go 1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. This removes fmt/bufio/os.File initialization overhead. Linux tests and Windows cross-builds establish functional/build checks; the paired memory figures below come from our own exact Windows judge Accepted. Preserve the readable teaching source.
 
-Compared with `1612_strings.go`: time 0.031 s → 0.015 s; memory 1124 KB → 296 KB.
+Compared with Go basic implementation: time 0.031 s → 0.015 s; memory 1124 KB → 296 KB.
 
 The optimized C++ solution collects a word in a fixed `char` array of
 11 bytes instead of a `std::string`: only words of at most 10 letters,
 the length of `trolleybus`, can match, so letters after the tenth are
 only counted, not stored. It tests letters with a range check instead of
-`islower`: [1612_strings_optimized.cpp](1612_strings_optimized.cpp).
+`islower`.
 
 The optimized Java solution reads the bytes from a 4 KB buffer instead
 of collecting the whole message in a `StringBuilder` and splitting it
 with a regular expression. For the current word it only keeps its length
 and whether it is still a prefix of `tram` and of `trolleybus`, so no
-word is ever stored: [1612_strings_optimized.java](1612_strings_optimized.java).
+word is ever stored.
 
 ### Measured gains
 
-The following C++ and Java reductions are historical paired observations against their listed bases, not a universal admission rule. All current optimized files have exact-source Accepted. Python #11328576 instead measures 0.078 s / 732 KB against base #11288253 at 0.093 s / 444 KB: time falls by about 16.13%, while memory increases by about 64.86%. It does not achieve a 30% reduction in either metric. It qualifies under the shared time-ranking rule because its memory is below 1024 KB. A reduction percentage or one noisy timing tick is not a portable speed guarantee. Base sources are retained.
+The selected pairs in the tables describe observed complete-program costs. The implementation details above explain the actual storage and algorithm differences; useful basic versions remain.
 
-- `1612_strings_optimized.cpp`: time reduction +0.00%; memory reduction
-  +56.41%; base: `1612_strings.cpp`.
+- C++ optimized implementation: time reduction +0.00%; memory reduction
+  +56.41%; base: C++ basic implementation.
 
-- `1612_strings_optimized.java`: time reduction +14.68%; memory
-  reduction +51.90%; base: `1612_strings.java`.
+- Java optimized implementation: time reduction +14.68%; memory
+  reduction +51.90%; base: Java basic implementation.
 
 ### Accepted source update
 
 The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1612_strings_optimized.py`. Use a byte translation table to separate ASCII words instead of regular expressions, preserving the original word boundaries. The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
+Python optimized implementation. Use a byte translation table to separate ASCII words instead of regular expressions, preserving the original word boundaries. The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
 
-Accepted #11328576 (Python 3.12 x64): **0.078 s / 732 KB**. Archived comparison: `1612_strings.py` (Python 3.12 x64) — 0.093 s / 444 KB (#11288253).
+Accepted  (Python 3.12 x64): **0.078 s / 732 KB**. Archived comparison: Python basic implementation (Python 3.12 x64) — 0.093 s / 444 KB ().
 
 ## Language notes
 
@@ -132,7 +132,7 @@ Teaching Go keeps all input plus its string conversion and FieldsFunc slice of W
 
 Optimized Go uses 256-byte input and 64-byte output buffers plus two prefix flags and a length counter; optimized Java uses a 4096-byte input buffer with the same recognition state. Both have O(1) auxiliary storage. Only exact ASCII words match; longer words remain nonmatches, separators reset recognition, and EOF completes a word without a final newline. The new buffer-edge tests exercise 256/4096-byte boundaries.
 
-The archived 2026-10-31 note recorded Go/Rust base coverage. In the current cached audit C++, Go, Python and Rust bases qualify; Java uses its optimized stream implementation, and every optimized row qualifies. Apply the shared [rating criteria](../../RATING_CRITERIA.md), excluding memory when it is strictly below 1024 KB; teaching Go at 1124 KB still compares both metrics. No separate 30% admission rule is used. All sources, meaningful comments and paired compiler/Accepted/time/memory metadata are unchanged.
+The selected pairs in the tables describe observed complete-program costs. The implementation details above explain the actual storage and algorithm differences; useful basic versions remain.
 
 ## Solutions
 
