@@ -63,8 +63,7 @@ There are no miracles in life
 Red lands should pay for red mana and blue lands for blue mana first,
 since any land can pay the any-color part. What they leave unpaid,
 max(0, X − A) + max(0, Y − B), has to come from the dual lands. After
-that every remaining land of any kind can pay for the Z mana of any
-color, so the second condition is A + B + C ≥ X + Y + Z. Both together
+that each remaining land contributes one unit toward the Z mana of any color; at least Z lands must remain, so the second condition is A + B + C ≥ X + Y + Z. Both together
 are necessary and sufficient. The sums reach 3 · 10⁹, beyond signed 32-bit
 integers.
 

@@ -63,8 +63,7 @@ There are no miracles in life
 Las tierras rojas deben pagar primero el maná rojo y las azules el azul,
 porque la parte de cualquier color la puede pagar cualquier tierra. Lo
 que dejan sin pagar, max(0, X − A) + max(0, Y − B), tiene que salir de
-las tierras dobles. Después cada tierra restante de cualquier clase puede
-pagar el maná Z de cualquier color, así que la segunda condición es
+las tierras dobles. Después cada tierra restante aporta una unidad hacia el maná Z de cualquier color; deben quedar al menos Z tierras, así que la segunda condición es
 A + B + C ≥ X + Y + Z. Las dos juntas son necesarias y suficientes. Las
 sumas llegan a 3 · 10⁹, más allá de los enteros con signo de 32 bits.
 
