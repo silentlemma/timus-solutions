@@ -68,13 +68,13 @@ El invariante prueba unicidad de forma elemental. Tras cada prefijo la pila es i
 
 C++ lee bloques de 4096 bytes hacia pila char estática de 200000: 204096 bytes de elementos, antes de escalares/alineación/stdio, reservados incluso con entrada corta. Fwrite emite prefijo vivo y después salto aparte. Java tiene pila de 200000 bytes y entrada de 1024: 201024 bytes de elementos antes de cabeceras/runtime; crear arreglo fijo inicializa MAX_LENGTH elementos. Escribe prefijo, salto y flush. Quitan cadena completa separada, pero reservan O(MAX_LENGTH), no O(1); Java incluye O(MAX_LENGTH+n) inicialización/proceso.
 
-Rust reserva vector de bytes MAX_LENGTH+2, lee toda entrada y compacta dentro: escritura nunca supera lectura. Trunca, añade salto y write_all. Sin pila separada, solo O(1) escalares adicionales al búfer reservado O(MAX_LENGTH), pero no lee en flujo. Python lee bloques de 4096 a bytearray dinámico y emite pila y salto directamente, sin retener entrada completa ni decodificar salida. Aún necesita O(h+4096), peor O(n+4096). Filtrar no minúsculas omite fin de línea; entrada válida sigue siendo una línea minúscula.
+Rust reserva vector de bytes MAX_LENGTH+2, lee toda entrada y compacta dentro: escritura nunca supera lectura. Trunca, añade salto y write_all. Sin pila separada, solo O(1) escalares adicionales al búfer reservado O(MAX_LENGTH), pero no lee en flujo. Python lee bloques de 4096 a bytearray dinámico y emite pila y salto directamente, con entrada acotada al bloque, que puede contener toda una línea corta, sin copia completa adicional ni decodificar salida. Aún necesita O(h+4096), peor O(n+4096). Filtrar no minúsculas omite fin de línea; entrada válida sigue siendo una línea minúscula.
 
 ## Notas por lenguaje
 
 C++ didáctico retiene dos cadenas dinámicas; Go entrada, slice byte reservado al largo de entrada y conversión final a string para fmt.Println. Java retiene String de entrada, copia toCharArray y pila StringBuilder de caracteres. Python guarda bytes de entrada, bytearray y salida decodificada; Rust String de entrada y Vec<u8> separado, consumido luego por String::from_utf8 sin requerir otra copia de pila de salida. Peor espacio dinámico O(n). Se conservan compactos distintos junto a didácticos.
 
-La caché confirma cobertura por familia bajo [criterios comunes](../../RATING_CRITERIA.md): solo tiempo estrictamente bajo 1024 KB; ambas métricas desde ese límite. Se aplican referencia exacta pequeña/tick, sin exigir primer puesto o mejora relativa. C++ compacto pasa, sencillo se conserva por claridad/corrección; otras bases y cuatro alternativas pasan. No hacen falta copias rápidas idénticas. Nueve fuentes, comentarios y pares Accepted/compilador/tiempo/memoria permanecen intactos.
+La caché confirma cobertura por familia bajo [criterios comunes](../../RATING_CRITERIA.md): solo tiempo estrictamente bajo 1024 KB; ambas métricas desde ese límite. Se aplican referencia exacta pequeña/tick, sin exigir primer puesto o mejora relativa. C++ compacto pasa, sencillo se conserva por claridad/corrección; otras bases y cuatro alternativas pasan. No hacen falta copias rápidas idénticas. Se conservan las fuentes básicas legibles. El comentario Python corregido tiene su propia pareja Accepted vinculada al código en las tablas actuales.
 
 ## Soluciones
 
@@ -94,5 +94,5 @@ La caché confirma cobertura por familia bajo [criterios comunes](../../RATING_C
 |----------|----------|---------|-------------|-----------|--------|---------|-------|
 | [1654_implementation_optimized.cpp](1654_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n+1) time; O(MAX_LENGTH+4096) reserved bytes | AC | 0.015 s | 284 KB | 11303631 |
 | [1654_implementation_optimized.java](1654_implementation_optimized.java) | Java 1.8 | implementation | O(n+MAX_LENGTH) time; O(MAX_LENGTH+1024) byte arrays | AC | 0.078 s | 660 KB | 11303632 |
-| [1654_implementation_optimized.py](1654_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n+1) time; O(h+4096) stack/chunk bytes, h<=n | AC | 0.093 s | 820 KB | 11303769 |
+| [1654_implementation_optimized.py](1654_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n+1) time; O(h+4096) stack/chunk bytes, h<=n | AC | 0.109 s | 808 KB | 11340825 |
 | [1654_implementation_optimized.rs](1654_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n+1) processing; O(MAX_LENGTH) reserved buffer, O(1) extra state | AC | 0.015 s | 396 KB | 11303633 |

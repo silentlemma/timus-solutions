@@ -61,13 +61,13 @@ e
 
 C++以4096字节块读入静态200000字节char栈；合计204096元素字节，不含标量/对齐/stdio，小输入也预留。fwrite输出有效前缀，换行另写。Java为200000字节栈加1024输入，共201024元素字节，不含对象头/运行时缓冲；分配固定数组也初始化MAX_LENGTH元素。写前缀、换行并flush。无完整输入串，但显式空间O(MAX_LENGTH)，不是O(1)；Java时间含O(MAX_LENGTH+n)初始化/处理。
 
-Rust预留MAX_LENGTH+2容量字节向量，完整读入并原地压缩，写位置不超过读位置，再truncate、追加换行并write_all。不另建栈，除O(MAX_LENGTH)预留输入/输出缓冲外仅O(1)标量，但不是流式输入。Python以4096字节块读入动态bytearray栈，直接写栈和换行；不保留完整输入或解码输出串，仍需O(h+4096)、最坏O(n+4096)空间。替代版过滤非小写字节以跳过行尾；合法输入仍是单行小写字母。
+Rust预留MAX_LENGTH+2容量字节向量，完整读入并原地压缩，写位置不超过读位置，再truncate、追加换行并write_all。不另建栈，除O(MAX_LENGTH)预留输入/输出缓冲外仅O(1)标量，但不是流式输入。Python以4096字节块读入动态bytearray栈，直接写栈和换行；有界输入块可能容纳整条短输入行，但不另存完整输入副本或解码输出串，仍需O(h+4096)、最坏O(n+4096)空间。替代版过滤非小写字节以跳过行尾；合法输入仍是单行小写字母。
 
 ## 各语言说明
 
 教学C++保留两条动态字符串；Go保留输入串、按输入长度预留的byte切片，并为fmt.Println把最终栈转字符串。Java有输入String、toCharArray副本和字符StringBuilder栈。Python保留输入字节、bytearray及解码输出串；Rust有输入String及独立Vec<u8>，后者被String::from_utf8消费，无需再复制一个输出栈。最坏动态空间均O(n)。有实质区别的紧凑版和教学版并存。
 
-当前缓存按统一[排名规则](../../RATING_CRITERIA.md)确认每族覆盖：严格低于1024KB只比时间，达到或超过则两项；精确编译器小样本参考/刻度规则仍适用，无第一名或相对提升要求。紧凑C++达标，简单版为清晰正确保留；其他基础版及四替代版均达标，无需相同快速副本。九份源码、注释及Accepted/编译器/时间/内存对不变。
+当前缓存按统一[排名规则](../../RATING_CRITERIA.md)确认每族覆盖：严格低于1024KB只比时间，达到或超过则两项；精确编译器小样本参考/刻度规则仍适用，无第一名或相对提升要求。紧凑C++达标，简单版为清晰正确保留；其他基础版及四替代版均达标，无需相同快速副本。保留易读的基础源文件。修正注释后的 Python 源文件在当前表格中拥有与精确代码匹配的 Accepted 测量对。
 
 ## 解答
 
@@ -87,5 +87,5 @@ Rust预留MAX_LENGTH+2容量字节向量，完整读入并原地压缩，写位�
 |----|----|----|-----|------|----|----|------|
 | [1654_implementation_optimized.cpp](1654_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(n+1) time; O(MAX_LENGTH+4096) reserved bytes | AC | 0.015 s | 284 KB | 11303631 |
 | [1654_implementation_optimized.java](1654_implementation_optimized.java) | Java 1.8 | implementation | O(n+MAX_LENGTH) time; O(MAX_LENGTH+1024) byte arrays | AC | 0.078 s | 660 KB | 11303632 |
-| [1654_implementation_optimized.py](1654_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n+1) time; O(h+4096) stack/chunk bytes, h<=n | AC | 0.093 s | 820 KB | 11303769 |
+| [1654_implementation_optimized.py](1654_implementation_optimized.py) | Python 3.12 x64 | implementation | O(n+1) time; O(h+4096) stack/chunk bytes, h<=n | AC | 0.109 s | 808 KB | 11340825 |
 | [1654_implementation_optimized.rs](1654_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(n+1) processing; O(MAX_LENGTH) reserved buffer, O(1) extra state | AC | 0.015 s | 396 KB | 11303633 |

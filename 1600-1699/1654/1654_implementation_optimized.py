@@ -4,8 +4,8 @@ INPUT_BUFFER_SIZE = 4096
 
 
 def main():
-    # the text is read in 4 KB blocks and walked as bytes, skipping anything
-    # that is not a lowercase letter, so the line is never held whole
+    # Process 4 KB input blocks as bytes, skipping non-lowercase separators.
+    # Input buffering is bounded; a short complete line can fit in one block.
     first_letter, last_letter = ord("a"), ord("z")
     stack = bytearray()
     append = stack.append
