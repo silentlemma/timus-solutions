@@ -88,6 +88,8 @@ Rust optimizado analiza los números a mano desde los bytes de `stdin().lock()`,
 - `String.format` de Java redondea la mitad hacia arriba, así que Java
   toma un `BigDecimal` del mismo double y lo redondea con `HALF_EVEN`.
 
+Comparaciones actuales de pares con el mínimo de tiempo compartido: C++: menores tiempo y memoria registrados; Python: igual tiempo de comparación con menor memoria registrada; Rust: igual tiempo de comparación con menor memoria registrada. Son observaciones del proceso completo, distintas de las cotas asintóticas anteriores; no demuestran aceleraciones causales ni generales reproducibles.
+
 ## Soluciones
 
 ### Sencillas

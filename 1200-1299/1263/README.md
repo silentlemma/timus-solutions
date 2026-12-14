@@ -87,6 +87,8 @@ The optimized Rust solution parses numbers manually from the bytes of locked sta
 - Java's `String.format` rounds half up, so Java takes `BigDecimal` of
   the same double and rounds it with `HALF_EVEN`.
 
+Current paired comparisons with the shared time floor: C++: lower recorded time and memory; Python: equal comparison time with lower recorded memory; Rust: equal comparison time with lower recorded memory. These are whole-process observations, separate from the asymptotic storage bounds above; they do not establish causal or repeatable general speedups.
+
 ## Solutions
 
 ### Simple
