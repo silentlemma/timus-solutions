@@ -17,7 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-Integer N and K, 1<=K<=N<=500, then N colours (1 black, 0 white).
+The first line contains integers N and K, 1<=K<=N<=500. Each of the next N lines contains one colour (1 black, 0 white).
 
 ## Output
 
@@ -61,7 +61,7 @@ black times white, read off prefix counts of black horses. That is
 compiled languages but slow for Python.
 
 The cost has a useful property. For `a ≤ b ≤ c ≤ d`, write `x`, `y`, `z`
-for the pieces `a..b`, `b..c`, `c..d`; then
+for the pieces `[a,b)`, `[b,c)`, `[c,d)`; then
 `cost(a, d) + cost(b, c) − cost(a, c) − cost(b, d) = Bx·Wz + Bz·Wx ≥ 0`,
 with `B` and `W` the black and white counts. By this quadrangle
 inequality, the best last split never moves left when `i` grows. So each

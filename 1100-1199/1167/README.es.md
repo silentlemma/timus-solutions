@@ -17,7 +17,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Enteros N y K, 1<=K<=N<=500, seguidos de N colores (1 negro, 0 blanco).
+La primera línea contiene N y K, 1<=K<=N<=500. Cada una de las siguientes N líneas contiene un color (1 negro, 0 blanco).
 
 ## Salida
 
@@ -61,7 +61,7 @@ negros por blancos, sacado de sumas prefijas de caballos negros. Eso es
 lenguajes compilados pero lento para Python.
 
 El coste tiene una propiedad útil. Para `a ≤ b ≤ c ≤ d`, sean `x`, `y`,
-`z` los trozos `a..b`, `b..c`, `c..d`; entonces
+`z` los trozos `[a,b)`, `[b,c)`, `[c,d)`; entonces
 `cost(a, d) + cost(b, c) − cost(a, c) − cost(b, d) = Bx·Wz + Bz·Wx ≥ 0`,
 con `B` y `W` las cuentas de negros y blancos. Por esta desigualdad del
 cuadrilátero, el mejor último corte nunca se mueve a la izquierda cuando
