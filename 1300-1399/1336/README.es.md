@@ -24,7 +24,7 @@ m en la primera línea y k en la segunda.
 
 ## Comprobación
 
-El comprobador del repositorio exige dos tokens enteros de dígitos m,k, ambos en [1,10^100], y verifica m²=k³*n con aritmética entera exacta.
+El comprobador exige un entero decimal por línea: m y k deben estar en [1,10^100], y verifica m²=k³*n con aritmética entera exacta.
 
 ## Ejemplos
 
@@ -74,7 +74,7 @@ La solución optimizada en Java lee n byte a byte de `System.in` en lugar
 de crear un `Scanner`, cuyas expresiones regulares y datos de
 configuración regional son el gasto principal de un programa que hace
 una sola multiplicación; n² sigue cabiendo en `long`, porque no pasa de
-10¹⁸: {versión optimizada en Java}.
+10¹⁸.
 
 ### Mejora medida
 

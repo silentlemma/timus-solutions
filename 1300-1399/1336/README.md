@@ -24,7 +24,7 @@ m on the first line and k on the second.
 
 ## Checking
 
-The checker accepts any m and k from 1 to 10¹⁰⁰ with m² = k³ · n.
+The checker requires one decimal integer per line and accepts any m and k from 1 to 10¹⁰⁰ with m² = k³ · n.
 
 ## Examples
 
@@ -73,8 +73,7 @@ Pitfalls:
 The optimized Java solution reads n byte by byte from `System.in`
 instead of creating a `Scanner`, whose regular expressions and locale
 data are the main cost of a program that does one multiplication; n²
-still fits in `long`, since it is at most 10¹⁸:
-{optimized Java implementation}.
+still fits in `long`, since it is at most 10¹⁸.
 
 ### Measured gains
 
