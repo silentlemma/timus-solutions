@@ -132,7 +132,7 @@ func integer() int {
 	}
 }
 
-// Reuse one output buffer; io.Writer cannot retain it after Write returns.
+// Drain partial writes from the supplied slice; formatting uses local fixed arrays.
 func writeBytes(data []byte) {
 	for len(data) > 0 {
 		count, err := os.Stdout.Write(data)

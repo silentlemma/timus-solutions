@@ -78,7 +78,7 @@
     },
     {
       "name": "18",
-      "note": "both amounts zero return before any ratio reduction"
+      "note": "both amounts zero give a zero-year answer; hybrid Rust returns before its initial-ratio reduction"
     }
   ]
 }
