@@ -8,7 +8,7 @@ Original problem by Alex Samsonov, from the Thirteenth Ural State University Ope
 
 ## Task
 
-One hundred bound volumes stand tightly packed, numbered from left to right, with their spines facing out. Each has a block of pages of thickness p and two covers, each of thickness c. Find the straight distance, perpendicular to the pages, from the first-page boundary of volume a to the last-page boundary of volume b; a and b may be equal. With this orientation, the first page faces right and the last page faces left. All thicknesses and distances are in millimetres.
+One hundred bound volumes stand tightly packed, numbered from left to right, with their spines facing out. Each has a block of pages of thickness p and two covers, each of thickness c. Find the straight distance, perpendicular to the pages, from the first-page boundary of volume a to the last-page boundary of volume b; the narrative speaks of another volume, while the numerical bounds do not explicitly exclude a=b. The implementations also handle equality with distance p. With this orientation, the first page faces right and the last page faces left. All thicknesses and distances are in millimetres.
 
 Time limit: 1 second. Memory limit: 64 MB.
 

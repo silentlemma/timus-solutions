@@ -8,7 +8,7 @@ Problema original de Alex Samsonov, del XIII Campeonato Abierto de Programación
 
 ## Tarea
 
-Cien tomos encuadernados están juntos, numerados de izquierda a derecha y con los lomos hacia fuera. Cada uno tiene un bloque de páginas de grosor p y dos tapas de grosor c cada una. Calcula la distancia recta perpendicular a las páginas entre el límite de la primera página del tomo a y el de la última del tomo b; a y b pueden coincidir. Con esta orientación, la primera página mira a la derecha y la última a la izquierda. Las medidas son milímetros.
+Cien tomos encuadernados están juntos, numerados de izquierda a derecha y con los lomos hacia fuera. Cada uno tiene un bloque de páginas de grosor p y dos tapas de grosor c cada una. Calcula la distancia recta perpendicular a las páginas entre el límite de la primera página del tomo a y el de la última del tomo b; la narración habla de otro tomo, pero las cotas numéricas no excluyen explícitamente a=b. Las implementaciones también admiten la igualdad, con distancia p. Con esta orientación, la primera página mira a la derecha y la última a la izquierda. Las medidas son milímetros.
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
