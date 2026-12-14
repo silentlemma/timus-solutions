@@ -1,6 +1,7 @@
 public class Main {
     private static final int CHOICES = 3;
     private static final int NAME_WIDTH = 20;
+    // Each ASCII name occupies a 20-byte slot; separate lengths identify its used prefix.
     private static byte[] names, nameLengths;
 
     static int read() throws java.io.IOException { return System.in.read(); }
@@ -38,6 +39,7 @@ public class Main {
             if (difference != 0)
                 return difference;
         }
+        // Equal common prefixes are ordered by length: a proper prefix comes first.
         return nameLengths[left] - nameLengths[right];
     }
 

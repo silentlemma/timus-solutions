@@ -28,7 +28,7 @@ Se acepta cualquier elección válida.
 
 ## Evaluación
 
-El repositorio usa un comprobador semántico y acepta cualquier salida que satisfaga estas condiciones. El comprobador acepta IMPOSSIBLE exactamente si lo hace la referencia guardada. Si no, exige n tokens, cada nombre ofrecido para el problema en el orden dado, estrictamente crecientes. Acepta cualquier elección válida, sin comparar saltos de línea.
+El repositorio usa un comprobador semántico y acepta cualquier salida que satisfaga estas condiciones. El comprobador acepta IMPOSSIBLE exactamente si lo hace la referencia guardada. Si no, exige n tokens, cada nombre ofrecido para el problema en el orden dado, estrictamente crecientes. Acepta cualquier elección válida, con exactamente un nombre por línea física; rechaza líneas vacías o con varios nombres.
 
 El checker confía en el indicador imposible de referencia y no resuelve existencia aparte. Una comprobación independiente pequeña puede enumerar las 3^n elecciones y verificar cada nombre con su problema. Ambos ejemplos mostrados se eligieron independientemente; las regresiones registradas son las que figuran en el manifiesto.
 
@@ -106,9 +106,9 @@ Con ancho fijo de ranura W=20, Java rápida reserva 3nW bytes de nombres, 3n lon
 
 Las comparaciones siguientes describen ejecuciones y fuentes históricas. IDs Accepted y pares actuales del código exacto están en tablas; un porcentaje histórico no es otra regla de admisión.
 
-versión optimizada en Java. Se conserva la regla voraz de elegir el menor nombre viable. Se leen bytes ASCII directamente del flujo System.in existente, se guardan los tres nombres de cada elemento en un banco plano de bytes con longitudes separadas y se examinan los candidatos sin ordenar arreglos de String. Se compara el prefijo común y después las longitudes, respetando el orden de los prefijos propios. La respuesta completa se acumula en un arreglo de bytes y se escribe con System.out.write y flush; si un elemento posterior resulta imposible, se descarta la respuesta parcial. Para B bytes de entrada y nombres de longitud L<=20, el tiempo es O(B+nL) y el espacio auxiliar O(nL). Tres ejecuciones adicionales del mismo archivo exacto dieron (0.125 s, 384 KB), (0.093 s, 340 KB) y (0.125 s, 336 KB). La tabla utiliza la segunda ejecución real: reduce el tiempo un 33.57% y la memoria un 34.11% respecto a la versión Java sencilla conservada. La variación se muestra explícitamente; no se combina 0.093 s de una ejecución con 336 KB de otra.
+versión optimizada en Java. Se conserva la regla voraz de elegir el menor nombre viable. Se leen bytes ASCII directamente del flujo System.in existente, se guardan los tres nombres de cada elemento en un banco plano de bytes con longitudes separadas y se examinan los candidatos sin ordenar arreglos de String. Se compara el prefijo común y después las longitudes, respetando el orden de los prefijos propios. La respuesta completa se acumula en un arreglo de bytes y se escribe con System.out.write y flush; si un elemento posterior resulta imposible, se descarta la respuesta parcial. Para B bytes de entrada y nombres de longitud L<=20, el tiempo es O(B+nL) y el espacio auxiliar O(nL). Las pruebas anteriores de la revisión previa de comentarios variaron en tiempo y memoria. La tabla actual usa una pareja de mediciones de un único Accepted vinculado al código, sin combinar ejecuciones.
 
-Frente a versión básica en Java: tiempo 0.140 s → 0.093 s; memoria 516 KB → 340 KB.
+La pareja actual de Java muestra menos tiempo y memoria que la versión básica; la diferencia observada no demuestra una aceleración reproducible de la E/S por separado.
 
 versión optimizada en Python. Mantiene elegir el menor de tres nombres estrictamente mayor que el anterior. Recorre tres cadenas de bytes sin ordenar ni filtrar listas; consume orden sin otro arreglo de enteros. Acumula un bytearray y lo sustituye por IMPOSSIBLE si falla después, sin salida parcial. Nombres ASCII minúsculos,L<=20: orden de bytes es lexicográfico. B bytes dan O(B+nL) tiempo/espacio, no espacio constante. Vacía antes de os._exit(0). Tiempo0.093=>0.062s, memoria492=>776KB: admisión por tiempo, sin ahorro de memoria.
 
@@ -141,7 +141,7 @@ El Rust optimizado actual tiene su propio Accepted ligado al fuente; las medicio
 
 Política única para cinco familias: top 10 o top 15% en métricas necesarias; con 1–10 rivales de versión exacta sustituye puestos por referencia. Se excluyen rivales bajo 0.015 s; nuestro tiempo tiene ese mínimo. Memoria bajo 1024 KB implica solo tiempo.
 
-C++ rápido 100 KB pasa tiempo 1/88; base 71/88 se conserva. Java rápida 340 KB pasa tiempo 5/71; base 50/71 no necesita velocidad. Go un rival exacto  (0.031 s / 1056 KB), límite 0.046 s: rápido 0.031 s / 976 KB pasa solo tiempo; base 0.062 s / 1148 KB falla tiempo aunque cumple 1214.40 KB. CPython 9 rivales exactos: tercero  (0.078 s / 516 KB), límite 0.093 s. Ambos Python bajo 1024 KB pasan 0.093/0.062 s, ignorando puesto de memoria 20/21 del rápido. Rust un rival exacto  (0.015 s / 228 KB), límite 0.031 s: rápido actual  (0.015 s / 64 KB) cumple; base 0.046 s queda didáctica. Cohorte pequeña reemplaza puestos, sin alternativa. Una base apta no requiere copia.
+C++ rápido 100 KB pasa tiempo 1/88; base 71/88 se conserva. La Java optimizada actual cumple el criterio de tiempo; base 50/71 no necesita velocidad. Go un rival exacto  (0.031 s / 1056 KB), límite 0.046 s: rápido 0.031 s / 976 KB pasa solo tiempo; base 0.062 s / 1148 KB falla tiempo aunque cumple 1214.40 KB. CPython 9 rivales exactos: tercero  (0.078 s / 516 KB), límite 0.093 s. Ambos Python bajo 1024 KB pasan 0.093/0.062 s, ignorando puesto de memoria 20/21 del rápido. Rust un rival exacto  (0.015 s / 228 KB), límite 0.031 s: rápido actual  (0.015 s / 64 KB) cumple; base 0.046 s queda didáctica. Cohorte pequeña reemplaza puestos, sin alternativa. Una base apta no requiere copia.
 
 ## Soluciones
 
@@ -161,6 +161,6 @@ C++ rápido 100 KB pasa tiempo 1/88; base 71/88 se conserva. Java rápida 340 KB
 |---|---|---|---|---|---|---|---|
 | [1711_greedy_optimized.cpp](1711_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.015 s | 100 KB | 11304441 |
 | [1711_greedy_optimized.py](1711_greedy_optimized.py) | Python 3.12 x64 | greedy | O(B+nL) | AC | 0.062 s | 776 KB | 11325459 |
-| [1711_greedy_optimized.java](1711_greedy_optimized.java) | Java 1.8 | greedy | O(B+nL) | AC | 0.093 s | 340 KB | 11325999 |
+| [1711_greedy_optimized.java](1711_greedy_optimized.java) | Java 1.8 | greedy | O(B+nL) | AC | 0.078 s | 324 KB | 11340804 |
 | [1711_greedy_optimized.go](1711_greedy_optimized.go) | Go 1.14 x64 | greedy | O(n) | AC | 0.031 s | 976 KB | 11328588 |
 | [1711_greedy_parsing_optimized.rs](1711_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) | AC | 0.015 s | 64 KB | 11340292 |

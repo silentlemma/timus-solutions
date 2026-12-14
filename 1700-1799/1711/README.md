@@ -28,7 +28,7 @@ Any valid choice is accepted.
 
 ## Checking
 
-The repository uses a semantic checker and accepts any output satisfying these conditions. The repository checker accepts IMPOSSIBLE exactly when the stored reference does. Otherwise it requires exactly n name tokens, each offered for the corresponding problem in the prescribed order, and strictly increasing names. Any valid choice is accepted; line breaks are not compared.
+The repository uses a semantic checker and accepts any output satisfying these conditions. The repository checker accepts IMPOSSIBLE exactly when the stored reference does. Otherwise it requires exactly n name tokens, each offered for the corresponding problem in the prescribed order, and strictly increasing names. Any valid choice is accepted, with exactly one name per physical line; blank or combined name lines are rejected.
 
 The checker trusts the reference impossibility flag rather than solving existence independently. An independent small-input cross-check can enumerate the 3^n choices and verify each reported name against its problem. Both displayed examples are independently chosen repository cases; the actual registered regressions are those listed in the manifest.
 
@@ -105,9 +105,9 @@ With fixed slot width W=20, optimized Java reserves 3nW name bytes, 3n lengths a
 
 The following measurement comparisons describe historical runs and source snapshots. Current exact-source Accepted IDs and paired measurements are in the tables; a historical percentage is not a separate inclusion rule.
 
-optimized Java implementation. Keep the same least-feasible-name greedy rule. Read ASCII bytes directly from the existing System.in stream, store the three names per item in one flat byte bank with separate lengths, and scan candidates instead of sorting String arrays. Compare only the common prefix and then the lengths, so proper prefixes remain ordered correctly. Buffer the complete answer in a byte array and use ordinary System.out.write plus flush; if a later item is impossible, discard the partial answer. With B input bytes and name length L<=20, time is O(B+nL) and auxiliary storage O(nL). Three additional runs of these exact source bytes returned (0.125 s, 384 KB), (0.093 s, 340 KB), and (0.125 s, 336 KB). The table uses the actual middle run: time and memory reductions are 33.57% and 34.11% against the retained Java baseline. The variation is shown explicitly; the selected 0.093 s is not paired with the third run's 336 KB.
+optimized Java implementation. Keep the same least-feasible-name greedy rule. Read ASCII bytes directly from the existing System.in stream, store the three names per item in one flat byte bank with separate lengths, and scan candidates instead of sorting String arrays. Compare only the common prefix and then the lengths, so proper prefixes remain ordered correctly. Buffer the complete answer in a byte array and use ordinary System.out.write plus flush; if a later item is impossible, discard the partial answer. With B input bytes and name length L<=20, time is O(B+nL) and auxiliary storage O(nL). Earlier trials of the previous comment revision varied in time and memory. The current table uses one source-matched Accepted pair, without combining measurements from different runs.
 
-Compared with basic Java implementation: time 0.140 s → 0.093 s; memory 516 KB → 340 KB.
+The current Java pair has lower displayed time and memory than the basic Java pair; the observed difference does not establish a repeatable isolated I/O speedup.
 
 optimized Python implementation. Keep the greedy rule: choose the smallest of the three names strictly larger than the previous name. Scan the three byte strings directly instead of sorting every triple and constructing a filtered list; consume the order tokens without a separate integer-order list. Accumulate output in one bytearray, replacing it by IMPOSSIBLE if a later choice fails, so no partial answer escapes. Names are lowercase ASCII of length L<=20, making byte order identical to lexical order. With B input bytes, time O(B+nL), storage O(B+nL), not constant space. Flush before os._exit(0). The measured time improves from 0.093 to 0.062 seconds, while memory increases from 492 to 776 KB; admission is the time gain, not a memory saving.
 
@@ -140,7 +140,7 @@ The current optimized Rust source has its own source-matched Accepted and paired
 
 One shared policy applies to all five families: top 10 or top 15% for required metrics, replaced by the reference comparison when 1–10 exact-version rivals exist. Rival times below 0.015 s are excluded; our time is floored there. Memory below 1024 KB means time only.
 
-Optimized C++100 KB passes time rank 1/88; teaching C++ rank 71/88 remains for clarity. Optimized Java 340 KB passes time 5/71, while teaching Java 50/71 does not need a speed pass. Go has one exact rival  (0.031 s / 1056 KB), time limit 0.046 s: optimized 0.031 s / 976 KB passes time only; teaching 0.062 s / 1148 KB misses time despite fitting its 1214.40 KB memory limit. CPython has 9 exact rivals; third  (0.078 s / 516 KB) gives time limit 0.093 s. Both Python sources below 1024 KB pass (0.093 and 0.062 s), regardless of the optimized source’s memory rank 20/21. Rust has one exact rival  (0.015 s / 228 KB), time limit 0.031 s: current optimized  (0.015 s / 64 KB) passes; teaching 0.046 s remains a simple version. Small-cohort limits replace ordinary ranks, not supplement them. No extra copy is needed where the base already qualifies.
+Optimized C++100 KB passes time rank 1/88; teaching C++ rank 71/88 remains for clarity. Current optimized Java passes the time criterion, while teaching Java 50/71 does not need a speed pass. Go has one exact rival  (0.031 s / 1056 KB), time limit 0.046 s: optimized 0.031 s / 976 KB passes time only; teaching 0.062 s / 1148 KB misses time despite fitting its 1214.40 KB memory limit. CPython has 9 exact rivals; third  (0.078 s / 516 KB) gives time limit 0.093 s. Both Python sources below 1024 KB pass (0.093 and 0.062 s), regardless of the optimized source’s memory rank 20/21. Rust has one exact rival  (0.015 s / 228 KB), time limit 0.031 s: current optimized  (0.015 s / 64 KB) passes; teaching 0.046 s remains a simple version. Small-cohort limits replace ordinary ranks, not supplement them. No extra copy is needed where the base already qualifies.
 
 ## Solutions
 
@@ -160,6 +160,6 @@ Optimized C++100 KB passes time rank 1/88; teaching C++ rank 71/88 remains for c
 |---|---|---|---|---|---|---|---|
 | [1711_greedy_optimized.cpp](1711_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n) | AC | 0.015 s | 100 KB | 11304441 |
 | [1711_greedy_optimized.py](1711_greedy_optimized.py) | Python 3.12 x64 | greedy | O(B+nL) | AC | 0.062 s | 776 KB | 11325459 |
-| [1711_greedy_optimized.java](1711_greedy_optimized.java) | Java 1.8 | greedy | O(B+nL) | AC | 0.093 s | 340 KB | 11325999 |
+| [1711_greedy_optimized.java](1711_greedy_optimized.java) | Java 1.8 | greedy | O(B+nL) | AC | 0.078 s | 324 KB | 11340804 |
 | [1711_greedy_optimized.go](1711_greedy_optimized.go) | Go 1.14 x64 | greedy | O(n) | AC | 0.031 s | 976 KB | 11328588 |
 | [1711_greedy_parsing_optimized.rs](1711_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n) | AC | 0.015 s | 64 KB | 11340292 |
