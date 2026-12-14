@@ -114,7 +114,8 @@ func sineBounds(angle int64, scale *big.Int) interval {
 			break
 		}
 	}
-	// After the second term, the alternating tail is below one scaled unit.
+	// The loop stops with decreasing terms and the next upper term at most one unit.
+	// The remaining alternating tail is therefore bounded by one scaled unit.
 	low := subtract(subtract(positiveLow, negativeHigh), big.NewInt(1))
 	if low.Sign() < 0 {
 		low = big.NewInt(0)

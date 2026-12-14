@@ -78,7 +78,7 @@ Python 用大整数，简单 Go 用 math/big，Java 用 BigInteger。C++、Rust 
 
 Python 在存在相应设置时禁用十进制整数转换长度限制，以打印长答案。K token 支持指数符号、前导零及大写 E；整数解析不丢失 K-1，给定 pi 始终为有理数，不替换为库常量。
 
-共 30 个测试，八个程序均有对应当前精确源码的 Accepted。优化 Go 还在 Go 1.14.15、Windows x64 目标上通过了仓库全部 30 个测试及 175 个额外差分检查；独立有理参考和大整数探针提供更多证据。按统一[排名标准](../../RATING_CRITERIA.md)，984 KB 小于 1024 KB，因此优化 Go 只比较时间；保存的同编译器参考比较已通过。独立教学版本要求正确，每个必需语言都有达标实现。
+共 30 个测试，八个程序均有对应当前精确源码的 Accepted。优化 Go 还在 Go 1.14.15、Windows x64 目标上通过了仓库全部 30 个测试及 175 个额外差分检查；独立有理参考和大整数探针提供更多证据。按统一[排名标准](../../RATING_CRITERIA.md)，988 KB 小于 1024 KB，因此优化 Go 只比较时间；保存的同编译器参考比较已通过。独立教学版本要求正确，每个必需语言都有达标实现。
 
 ## 解答
 
@@ -88,16 +88,16 @@ Python 在存在相应设置时禁用十进制整数转换长度限制，以打�
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1192_math.cpp](1192_math.cpp) | G++ 13.2 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 408 KB | 11331134 |
-| [1192_math.go](1192_math.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.031 s | 1212 KB | 11330998 |
-| [1192_math.java](1192_math.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.109 s | 1744 KB | 11331038 |
+| [1192_math.cpp](1192_math.cpp) | G++ 13.2 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 404 KB | 11340816 |
+| [1192_math.go](1192_math.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 1208 KB | 11340797 |
+| [1192_math.java](1192_math.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.109 s | 1740 KB | 11340798 |
 | [1192_math.py](1192_math.py) | Python 3.12 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.078 s | 708 KB | 11331060 |
-| [1192_math.rs](1192_math.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.062 s | 248 KB | 11331097 |
+| [1192_math.rs](1192_math.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.031 s | 244 KB | 11340799 |
 
 ### 优化版本
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1192_math_optimized.go](1192_math_optimized.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n) | AC | 0.031 s | 984 KB | 11331459 |
-| [1192_math_optimized.java](1192_math_optimized.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.093 s | 844 KB | 11331040 |
-| [1192_math_optimized.rs](1192_math_optimized.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 128 KB | 11331098 |
+| [1192_math_optimized.go](1192_math_optimized.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n) | AC | 0.015 s | 988 KB | 11340800 |
+| [1192_math_optimized.java](1192_math_optimized.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.093 s | 768 KB | 11340801 |
+| [1192_math_optimized.rs](1192_math_optimized.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 128 KB | 11340802 |

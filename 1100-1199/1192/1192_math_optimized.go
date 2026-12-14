@@ -329,7 +329,8 @@ func sineBounds(angle uint64, scale nat) (nat, nat) {
 			break
 		}
 	}
-	// After the second term, the alternating tail is below one scaled unit.
+	// The loop stops with decreasing terms and the next upper term at most one unit.
+	// The remaining alternating tail is therefore bounded by one scaled unit.
 	low := positiveLow.saturatingSubtract(negativeHigh).saturatingSubtract(small(1))
 	high := positiveHigh.saturatingSubtract(negativeLow).add(small(1))
 	return low, high

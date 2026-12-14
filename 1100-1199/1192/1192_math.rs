@@ -283,7 +283,8 @@ fn sine_bounds(angle: u64, scale: &Nat) -> (Nat, Nat) {
         }
         index += 1;
     }
-    // After the second term, the alternating tail is below one scaled unit.
+    // The loop stops with decreasing terms and the next upper term at most one unit.
+    // The remaining alternating tail is therefore bounded by one scaled unit.
     let low = positive_low
         .saturating_subtract(&negative_high)
         .saturating_subtract(&Nat::new(1));

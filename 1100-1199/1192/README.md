@@ -77,7 +77,7 @@ Optimized Go reads the input once with ioutil.ReadAll and bytes.Fields, then wri
 
 Python disables the decimal integer-conversion digit limit when that setting exists, so a long valid answer can be printed. Decimal/scientific K tokens support signs on the exponent, leading zeroes and uppercase E. Integer parsing avoids losing K-1; the fixed pi is represented as a rational, never replaced by a library pi constant.
 
-Tests contain 30 cases. All eight programmes have their own source-matched Accepted evidence. Optimized Go also passed the 30 repository tests and 175 additional differential checks under Go 1.14.15 targeting Windows x64; independent rational reference checks and natural-arithmetic probes provide further evidence. Under the shared [rating criteria](../../RATING_CRITERIA.md), 984 KB is below 1024 KB, so the optimized Go result is assessed by time alone. Its cached exact-compiler reference comparison passes. Meaningful separate teaching versions need correctness, while each required language has a qualifying implementation.
+Tests contain 30 cases. All eight programmes have their own source-matched Accepted evidence. Optimized Go also passed the 30 repository tests and 175 additional differential checks under Go 1.14.15 targeting Windows x64; independent rational reference checks and natural-arithmetic probes provide further evidence. Under the shared [rating criteria](../../RATING_CRITERIA.md), 988 KB is below 1024 KB, so the optimized Go result is assessed by time alone. Its cached exact-compiler reference comparison passes. Meaningful separate teaching versions need correctness, while each required language has a qualifying implementation.
 
 ## Solutions
 
@@ -87,16 +87,16 @@ The following measurements belong to the exact current source files after the pr
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1192_math.cpp](1192_math.cpp) | G++ 13.2 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 408 KB | 11331134 |
-| [1192_math.go](1192_math.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.031 s | 1212 KB | 11330998 |
-| [1192_math.java](1192_math.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.109 s | 1744 KB | 11331038 |
+| [1192_math.cpp](1192_math.cpp) | G++ 13.2 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 404 KB | 11340816 |
+| [1192_math.go](1192_math.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 1208 KB | 11340797 |
+| [1192_math.java](1192_math.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.109 s | 1740 KB | 11340798 |
 | [1192_math.py](1192_math.py) | Python 3.12 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.078 s | 708 KB | 11331060 |
-| [1192_math.rs](1192_math.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.062 s | 248 KB | 11331097 |
+| [1192_math.rs](1192_math.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.031 s | 244 KB | 11340799 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1192_math_optimized.go](1192_math_optimized.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n) | AC | 0.031 s | 984 KB | 11331459 |
-| [1192_math_optimized.java](1192_math_optimized.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.093 s | 844 KB | 11331040 |
-| [1192_math_optimized.rs](1192_math_optimized.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 128 KB | 11331098 |
+| [1192_math_optimized.go](1192_math_optimized.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n) | AC | 0.015 s | 988 KB | 11340800 |
+| [1192_math_optimized.java](1192_math_optimized.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.093 s | 768 KB | 11340801 |
+| [1192_math_optimized.rs](1192_math_optimized.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 128 KB | 11340802 |

@@ -87,7 +87,8 @@ public class Main {
                 break;
             index++;
         }
-        // After the second term, the alternating tail is below one scaled unit.
+        // The loop stops with decreasing terms and the next upper term at most one unit.
+        // The remaining alternating tail is therefore bounded by one scaled unit.
         BigInteger low =
             positiveLow.subtract(negativeHigh).subtract(BigInteger.ONE).max(BigInteger.ZERO);
         BigInteger high = positiveHigh.subtract(negativeLow).add(BigInteger.ONE);

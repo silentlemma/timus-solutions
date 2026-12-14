@@ -72,13 +72,13 @@ Las ocho fuentes comparten matemáticas certificadas, sin una ruta rápida binar
 
 Python usa enteros arbitrarios, Go sencillo math/big y Java BigInteger. C++, Rust y Go optimizado incluyen naturales de base 10^9, multiplicación escolar y división larga exacta. Un divisor de una palabra tiene ruta directa; la división larga busca cada palabra del cociente por bisección y el invariante del resto garantiza que sea menor que la base. Productos y acarreos son menores de 10^18 y caben en 64 bits sin signo. Estas implementaciones no requieren una biblioteca aritmética externa.
 
-Go optimizado lee una vez mediante ioutil.ReadAll y bytes.Fields y escribe un búfer con os.Stdout, sin E/S propia de llamadas al sistema. Conserva las cotas adaptativas de seno y retención; entrada, salida y aritmética están incluidas en O(n). Se mantiene la base fmt/math/big.
+Go optimizado lee una vez mediante ioutil.ReadAll y bytes.Fields y escribe un búfer con os.Stdout, sin E/S propia de llamadas al sistema. Conserva las cotas adaptativas de seno y retención; el almacenamiento conjunto de entrada, salida y aritmética está incluido en la cota O(n). Se mantiene la base fmt/math/big.
 
 ## Notas por lenguaje
 
 Python desactiva el límite de conversión decimal cuando existe para imprimir respuestas largas. Tokens K admiten signo del exponente, ceros iniciales y E mayúscula; análisis entero conserva K-1 y pi dado sigue racional, sin sustituirlo por constante de biblioteca.
 
-Hay 30 casos. Los ocho programas tienen Accepted propio ligado a sus fuentes actuales. Go optimizado también pasó los 30 casos del repositorio y 175 comprobaciones diferenciales con Go 1.14.15 para Windows x64; la referencia racional independiente y las pruebas aritméticas añaden evidencia. Según los [criterios comunes](../../RATING_CRITERIA.md), 984 KB es menor que 1024 KB, por lo que Go optimizado se evalúa solo por tiempo. Cumple la comparación con la referencia guardada del mismo compilador. Las versiones didácticas separadas deben ser correctas; cada lenguaje requerido tiene una implementación que cumple el criterio.
+Hay 30 casos. Los ocho programas tienen Accepted propio ligado a sus fuentes actuales. Go optimizado también pasó los 30 casos del repositorio y 175 comprobaciones diferenciales con Go 1.14.15 para Windows x64; la referencia racional independiente y las pruebas aritméticas añaden evidencia. Según los [criterios comunes](../../RATING_CRITERIA.md), 988 KB es menor que 1024 KB, por lo que Go optimizado se evalúa solo por tiempo. Cumple la comparación con la referencia guardada del mismo compilador. Las versiones didácticas separadas deben ser correctas; cada lenguaje requerido tiene una implementación que cumple el criterio.
 
 ## Soluciones
 
@@ -88,16 +88,16 @@ Las medidas siguientes corresponden a los fuentes actuales exactos tras la repar
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1192_math.cpp](1192_math.cpp) | G++ 13.2 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 408 KB | 11331134 |
-| [1192_math.go](1192_math.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.031 s | 1212 KB | 11330998 |
-| [1192_math.java](1192_math.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.109 s | 1744 KB | 11331038 |
+| [1192_math.cpp](1192_math.cpp) | G++ 13.2 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 404 KB | 11340816 |
+| [1192_math.go](1192_math.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 1208 KB | 11340797 |
+| [1192_math.java](1192_math.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.109 s | 1740 KB | 11340798 |
 | [1192_math.py](1192_math.py) | Python 3.12 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.078 s | 708 KB | 11331060 |
-| [1192_math.rs](1192_math.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.062 s | 248 KB | 11331097 |
+| [1192_math.rs](1192_math.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.031 s | 244 KB | 11340799 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1192_math_optimized.go](1192_math_optimized.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n) | AC | 0.031 s | 984 KB | 11331459 |
-| [1192_math_optimized.java](1192_math_optimized.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.093 s | 844 KB | 11331040 |
-| [1192_math_optimized.rs](1192_math_optimized.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 128 KB | 11331098 |
+| [1192_math_optimized.go](1192_math_optimized.go) | Go 1.14 x64 | math | O(R(T+log n)n²); O(n) | AC | 0.015 s | 988 KB | 11340800 |
+| [1192_math_optimized.java](1192_math_optimized.java) | Java 1.8 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.093 s | 768 KB | 11340801 |
+| [1192_math_optimized.rs](1192_math_optimized.rs) | Rust 1.75 x64 | math | O(R(T+log n)n²); O(n)+W(n) | AC | 0.015 s | 128 KB | 11340802 |

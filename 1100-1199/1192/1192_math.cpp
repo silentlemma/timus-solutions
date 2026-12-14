@@ -258,7 +258,8 @@ std::pair<Nat, Nat> sineBounds(u64 angle, const Nat &scale) {
         if (index >= 1 && termHigh.compare(Nat(1)) <= 0)
             break;
     }
-    // After the second term, the alternating tail is below one scaled unit.
+    // The loop stops with decreasing terms and the next upper term at most one unit.
+    // The remaining alternating tail is therefore bounded by one scaled unit.
     return {positiveLow.saturatingSubtract(negativeHigh).saturatingSubtract(Nat(1)),
             positiveHigh.saturatingSubtract(negativeLow).add(Nat(1))};
 }
