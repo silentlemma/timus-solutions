@@ -72,6 +72,8 @@ optimized Rust implementation keeps the same bounded-remainder recurrence, reads
 
 The readable basic implementations already provide source-verified qualifying coverage for Python; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
 
+The C++ pair ties after applying the shared time floor, while the optimized receipt records lower memory. These paired observations support its role without establishing a general speedup.
+
 ## Solutions
 
 ### Simple

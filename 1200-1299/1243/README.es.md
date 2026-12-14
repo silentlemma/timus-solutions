@@ -72,6 +72,8 @@ versión optimizada en Rust mantiene la recurrencia, lee toda la entrada en Vec<
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Python; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
 
+El par C++ empata tras aplicar el mínimo de tiempo compartido, y la entrega optimizada registra menos memoria. Estas observaciones justifican su papel sin demostrar una aceleración general.
+
 ## Soluciones
 
 ### Sencillas
