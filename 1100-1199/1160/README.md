@@ -6,8 +6,6 @@ Original problem by Andrew Stankevich, from the Northern Subregion of the ACM IC
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 `2 ≤ N ≤ 1000` hubs can be joined by `1 ≤ M ≤ 15000` possible cables of
@@ -29,14 +27,13 @@ to connect all N hubs, so a spanning tree always exists.
 
 ## Output
 
-The longest cable, the number of cables `P`, then `P` pairs of hubs.
+Print the minimum possible longest cable length, then the number P of selected cables, then P endpoint pairs. Separate numbers by spaces and/or line breaks. The example uses one header number per line and one line per cable, but that layout is optional. Any plan with the optimal longest length is allowed.
 
 ## Checking
 
-Any plan is accepted if it connects all hubs with possible cables and its
-longest cable is the smallest possible. The checker finds that smallest
-length on its own, by binary search over the lengths with a connectivity
-test, and verifies the printed length and plan.
+The semantic checker compares integer tokens and ignores whitespace layout. It checks the declared number of endpoint pairs, that every cable is available and no undirected cable is selected twice, connectivity of all hubs, and agreement between the declared longest length and the selected cables. It independently finds the optimal bottleneck by binary search over cable lengths with connectivity tests. A valid plan need not be a tree; the submitted programs use the example’s optional line layout.
+
+Candidate output uses whitespace-separated ASCII decimal integers with an optional sign; embedded underscores are rejected.
 
 ## Examples
 
@@ -45,22 +42,24 @@ test, and verifies the printed length and plan.
 Input:
 
 ```
-4 6
-1 2 1
-1 3 1
-1 4 2
-2 3 1
-3 4 1
-2 4 1
+5 7
+1 2 4
+2 3 2
+3 4 4
+4 5 1
+1 5 9
+2 5 6
+1 3 4
 ```
 
 Output:
 
 ```
-1
-3
+4
+4
+4 5
+2 3
 1 2
-1 3
 3 4
 ```
 
@@ -100,99 +99,25 @@ Pitfalls:
   one considered, gives the answer;
 - equal lengths need no special care.
 
-The answers were checked by the checker on every test and on 60 random
-networks.
+Stored and generated tests use the semantic checker, which independently computes the optimal bottleneck. They cover ties, tree inputs and larger connected networks.
 
 ## Optimized solutions
 
-The optimized C++ solution parses the numbers by hand from a 4 KB buffer
-instead of `scanf` and keeps the cables in a fixed array of 8-byte
-records: the length in an `int` and the two hubs in `uint16_t`, which
-holds hub numbers up to 1000. It sorts them in place with `std::sort`
-instead of `std::stable_sort`, which needs a temporary copy, stops
-Kruskal's algorithm after `N − 1` cables and prints with `printf`
-instead of building the output in a string: [1160_dsu_optimized.cpp](1160_dsu_optimized.cpp).
+The C++ variant reads from a 4 KB buffer and stores each edge in an 8-byte record: a 32-bit length and two 16-bit hub numbers. The bounds permit these types. A fixed array reserves all 15000 records, std::sort avoids the stable-sort copy, and Kruskal stops after N−1 selected edges. Buffered numeric output avoids building the teaching version’s complete answer string. The selected pair records lower time and memory.
 
-The optimized Java solution parses the numbers by hand from a 4 KB
-buffer instead of `StreamTokenizer` and packs each cable into one
-`long`: two hubs of 10 bits each, enough for numbers up to 1000, and the
-length, up to 10⁶, above them. Sorting the plain `long` array orders the
-cables by length with no array per cable and no comparator, and
-Kruskal's algorithm stops after `N − 1` cables:
-[1160_dsu_optimized.java](1160_dsu_optimized.java).
+Java packs each cable into a long: the length occupies the high bits and each hub uses ten bits. The largest key fits in forty bits under the given limits. Primitive-array sorting avoids edge objects; the parser uses a 4 KB buffer. Keep the distinction between typical O(M log M) work and the conservative O(M²) worst-case bound already explained above. The selected pair records lower time and memory.
 
-The optimized Python solution reads the input in 8 KB chunks and
-converts the tokens chunk by chunk instead of splitting the whole input
-at once. It packs each cable into one integer, the length above two
-10-bit hub numbers (hubs are at most 1000), so that a plain `sort`
-orders the cables by length without tuples or a key function, and
-Kruskal's algorithm stops after `N − 1` cables: [1160_dsu_optimized.py](1160_dsu_optimized.py).
+The compact Python variant also packs each cable into one integer, rather than retaining a triple and all split input tokens. It converts bounded chunks of 8192 bytes and keeps only an unfinished token between reads. Sorting remains O(M log M); edges, parents and selected output require O(M+N) bounded-width records. This representation reduces process memory without changing the graph algorithm.
 
-The optimized Rust solution parses the numbers by hand from a 4 KB
-buffer instead of reading the whole input into a `String`. Each cable is
-an 8-byte tuple of a `u32` length and two `u16` hubs instead of three
-`usize` values, the sorting is `sort_unstable`, which needs no extra
-buffer, Kruskal's algorithm stops after `N − 1` cables, and the output
-goes through a `BufWriter`: [1160_dsu_optimized.rs](1160_dsu_optimized.rs).
+Go retains the complete Kruskal loop and stable sorting. Direct typed conversion replaces fmt.Fscan while retaining I input bytes. Both Go versions already write through bufio.Writer with strconv.Itoa; this is not a new output-buffer optimization. Its selected time is lower, but its recorded process memory is higher than basic Go.
 
-### Measured gains
-
-These are paired historical measurements, not a universal 30%
-admission rule. In particular the Go I/O receipt improves
-0.062 to 0.046 s (25.8%) but increases memory 1808 to 2240 KB
-(23.9%); it does not achieve 30% in either metric. Current admission
-uses the shared [rating criteria](../../RATING_CRITERIA.md). The
-source-bound cached audit confirms all preceding optimized receipts
-under their applicable metrics; simple versions remain available.
-Negative reduction below means increased cost.
-
-- `1160_dsu_optimized.cpp`: time reduction +51.61%; memory reduction
-  +52.29%; base: `1160_dsu.cpp`.
-
-- `1160_dsu_optimized.java`: time reduction +54.39%; memory reduction
-  +78.51%; base: `1160_dsu.java`.
-
-- `1160_dsu_optimized.py`: time reduction -19.23%; memory reduction
-  +72.78%; base: `1160_dsu.py`.
-
-- `1160_dsu_optimized.rs`: time reduction -106.67%; memory reduction
-  +69.20%; base: `1160_dsu.rs`.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1160_dsu_optimized.go` retains the full Kruskal loop, stable sort
-and output path. Only fmt.Fscan is replaced by fastScan, which
-reads all I input bytes and converts tokens. Both Go versions
-already emit via bufio.Writer.WriteString and strconv.Itoa; there
-is no fastPrint or newly reused output buffer in this file.
-
-Accepted #11328510 (Go 1.14 x64): **0.046 s / 2240 KB**. Archived comparison: `1160_dsu.go` (Go 1.14 x64) — 0.062 s / 1808 KB (#11304467).
-
-The current optimized Go revision only names the unchanged
-64-bit width in three strconv conversion branches. Accepted
-#11328510 (0.046 s / 2240 KB) and the table describe the preceding
-bytes. This constant-only revision awaits fresh exact-source
-Accepted; its algorithm, output path and all simple versions remain.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1160_dsu_implementation_optimized.rs`. Read tokens through a bounded native byte buffer; short tokens stay inline and only long tokens allocate spill storage. Decimal conversion retains the signed bounds without keeping the full command input. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
-
-Accepted #11328948 (Rust 1.75 x64): **0.015 s / 656 KB**. Archived comparison: `1160_dsu.rs` (Rust 1.75 x64) — 0.015 s / 1104 KB (#11281779).
-
-The current native-input Rust revision only names the unchanged
-32-byte inline token capacity. Accepted #11328948
-(0.015 s / 656 KB) describes its preceding bytes; this constant-only
-revision also awaits fresh exact-source Accepted.
+Compact Rust reads through a 4096-byte buffer, stores each edge as a u32 length plus two u16 endpoints, sorts in place with sort_unstable, stops after N−1 chosen edges and writes incrementally through BufWriter. The readable basic Rust implementation is preserved. The superseded native-input tuning variant has no different graph algorithm and is retained in the private archive.
 
 ## Language notes
 
-- All languages sort the cables and run the same union with path
-  halving.
+All five language families have source-matched Accepted evidence. Numerical admission follows the shared [rating criteria](../../RATING_CRITERIA.md); the sub-1024-KB memory waiver belongs to that numerical test, not to the separate optimized-role comparison. Each row keeps the time and memory of one actual receipt.
+
+The compact Python and Rust pairs tie their corresponding readable basics in time and use less memory. Their basic files remain for clarity. This is a comparison of the selected whole-program measurements, not a guarantee of a stable speedup on every run.
 
 ## Solutions
 
@@ -212,7 +137,6 @@ revision also awaits fresh exact-source Accepted.
 |---|---|---|---|---|---|---|---|
 | [1160_dsu_optimized.cpp](1160_dsu_optimized.cpp) | G++ 13.2 x64 | dsu | O(M log M) | AC | 0.015 s | 208 KB | 11304463 |
 | [1160_dsu_optimized.java](1160_dsu_optimized.java) | Java 1.8 | dsu | O(M²) worst case | AC | 0.078 s | 752 KB | 11304464 |
-| [1160_dsu_optimized.py](1160_dsu_optimized.py) | Python 3.12 x64 | dsu | O(M log M) | AC | 0.093 s | 1596 KB | 11304465 |
-| [1160_dsu_optimized.rs](1160_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O(M log M) | AC | 0.031 s | 340 KB | 11304466 |
+| [1160_dsu_optimized.py](1160_dsu_optimized.py) | Python 3.12 x64 | dsu | O(M log M) | AC | 0.078 s | 1448 KB | 11340915 |
+| [1160_dsu_optimized.rs](1160_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O(M log M) | AC | 0.015 s | 344 KB | 11341072 |
 | [1160_dsu_optimized.go](1160_dsu_optimized.go) | Go 1.14 x64 | dsu | O(M log² M) | AC | 0.031 s | 2232 KB | 11331003 |
-| [1160_dsu_implementation_optimized.rs](1160_dsu_implementation_optimized.rs) | Rust 1.75 x64 | dsu, implementation | O(M log M) | AC | 0.031 s | 656 KB | 11331099 |

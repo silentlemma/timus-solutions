@@ -1,6 +1,6 @@
 """A connected network: a seed, N, M and a mode. Modes 0-3 start with a
 random spanning tree, then random extra pairs without repeats. Mode 0 draws lengths
-up to 10^6, mode 1 makes all lengths equal, mode 2 draws them from 1 to 5,
+from 1 through 999999, mode 1 makes all lengths equal, mode 2 draws them from 1 to 5,
 mode 3 puts one bridge of the largest length that every plan needs,
 mode 4 plants a length-1 spanning cycle among longer random chords."""
 

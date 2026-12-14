@@ -3,6 +3,7 @@ connections, join every hub, and have that longest length; it must be the
 smallest possible, found here by binary search over the lengths with a
 connectivity test."""
 
+import re
 import sys
 
 
@@ -46,7 +47,12 @@ def main():
         else:
             lo = mid + 1
     best = values[lo]
-    got = open(output).read().split()
+    try:
+        got = open(output, encoding="utf-8").read().split()
+    except UnicodeDecodeError:
+        fail("output is not valid UTF-8")
+    if any(re.fullmatch(r"[+-]?[0-9]+", token) is None for token in got):
+        fail("expected decimal integer tokens")
     try:
         told, p = int(got[0]), int(got[1])
         cables = [(int(got[2 + 2 * k]), int(got[3 + 2 * k])) for k in range(p)]
@@ -56,6 +62,8 @@ def main():
         fail("extra output")
     if any(c not in length for c in cables):
         fail("a cable that cannot be laid")
+    if len({tuple(sorted(cable)) for cable in cables}) != p:
+        fail("a cable is selected more than once")
     if not connected(n, cables):
         fail("the hubs are not all connected")
     if told != max(length[c] for c in cables):
