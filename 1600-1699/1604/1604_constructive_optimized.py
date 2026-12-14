@@ -21,6 +21,7 @@ def arrange(counts):
     largest = max(range(len(counts)), key=counts.__getitem__)
     answer = array("H", [largest + 1]) * total
     dominant = counts[largest] > (total + 1) // 2
+    # Keep the forced majority prefix, or reserve its even slots in the balanced case.
     at = 2 * counts[largest] - total if dominant else 2 * counts[largest]
     if not dominant and at >= total:
         at = 1
@@ -36,6 +37,7 @@ def arrange(counts):
                 answer[at : at + 2 * take : 2] = array("H", [kind + 1]) * take
                 count -= take
                 at += 2 * take
+                # Continue at odd slots only after every remaining even slot is filled.
                 if at >= total:
                     at = 1
     return answer
@@ -49,6 +51,7 @@ def main():
     target = open(1, "wb", buffering=0)
     for first in range(0, len(answer), OUTPUT_BLOCK):
         target.write((" ".join(map(str, answer[first : first + OUTPUT_BLOCK])) + "\n").encode())
+    # Unbuffered writes complete the answer before skipping interpreter teardown.
     _exit(0)
 
 

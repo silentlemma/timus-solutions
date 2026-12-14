@@ -1,4 +1,4 @@
-# 1604. En el País de los Tontos
+# 1604. Ordenar letreros repetidos minimizando vecinos iguales
 
 [Timus 1604](https://acm.timus.ru/problem.aspx?space=1&num=1604) · dificultad 139 · greedy
 
@@ -18,8 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-k y luego n₁, …, nₖ, donde 1 ≤ k ≤ 10000, cada nᵢ es positivo
-y su suma no supera 10000.
+La primera línea contiene k, el número de tipos (1 ≤ k ≤ 10000). La segunda contiene k enteros positivos n₁, …, nₖ separados por espacios. Su suma es como máximo 10000.
 
 ## Salida
 
@@ -27,7 +26,7 @@ Imprimir exactamente n=Σnᵢ IDs enteros en orden, cada uno en 1..k, usando i e
 
 ## Comprobación
 
-El verificador separa por blancos y exige exactamente n tokens enteros formados solo por dígitos. Comprueba cada multiplicidad nᵢ; junto con la longitud esto excluye IDs fuera de 1..k. Exige max(0,2 m−n−1) pares adyacentes iguales, con m=max nᵢ: son n−max(0,2 m−n−1) cambios. No compara con el archivo testigo esperado; admite otro orden óptimo y espacios/saltos arbitrarios entre IDs. Rechaza tokens faltantes/extra, cantidades o IDs incorrectos y adyacencias subóptimas.
+El verificador separa por blancos y exige exactamente n tokens enteros decimales ASCII con signo opcional. Comprueba cada multiplicidad nᵢ; junto con la longitud esto excluye IDs fuera de 1..k. Exige max(0,2 m−n−1) pares adyacentes iguales, con m=max nᵢ: son n−max(0,2 m−n−1) cambios. No compara con el archivo testigo esperado; admite otro orden óptimo y espacios/saltos arbitrarios entre IDs. Rechaza tokens faltantes/extra, cantidades o IDs incorrectos y adyacencias subóptimas.
 
 ## Ejemplos
 
@@ -46,7 +45,7 @@ Salida:
 1 2 1 3 1
 ```
 
-Aquí m=3,n=5 y el mínimo de vecinos iguales es 0. El tipo 1 aparece tres veces y los otros una; intercambiar 2 y 3 también es válido. El ejemplo anterior queda como prueba 08.
+Aquí m=3,n=5 y el mínimo de vecinos iguales es 0. El tipo 1 aparece tres veces y los otros una; intercambiar 2 y 3 también es válido.
 
 ## Solución
 
@@ -61,6 +60,12 @@ señales restantes, salvo que haya sido la señal anterior, y entonces el
 tipo con la segunda mayor cantidad. Un montículo da ambos en
 `O(log(k+1))`, así que todo el orden cuesta `O(n log(k+1))`.
 
+El voraz alcanza la cota. Si un tipo A tiene M copias y los demás suman K, con M>K+1, el heap alterna A con otro tipo hasta agotar los demás. A sigue siendo el más numeroso después de cada pareja; su sufijo final tiene exactamente M−K−1 adyacencias iguales.
+
+En otro caso, con r señales restantes, mantenemos: el tipo anterior tiene como máximo floor(r/2) copias y cualquier otro, ceil(r/2). Elegimos el tipo más numeroso distinto del anterior. Su nuevo recuento no supera floor((r−1)/2). Si r es impar, como máximo un tipo elegible puede tener ceil(r/2) copias y será elegido; los demás caben en ceil((r−1)/2). Si r es par, esa última cota no cambia. El invariante continúa y siempre existe otro tipo hasta terminar. No hay adyacencias iguales. Así queda probada la optimalidad en ambos casos.
+
+El heap usa O(k) de memoria de trabajo. Las versiones básicas de C++, Java, Python y Rust también guardan O(n) de salida; las de Python y Rust tienen además O(I) de almacenamiento de entrada en el pico, con I igual al número de bytes de entrada e incluidos los contenedores de tokens. Go básico emite la respuesta gradualmente. Go y Java optimizados usan O(k) de datos vivos del algoritmo más búferes fijos; C++ optimizado reserva siempre 10000 enteros para el heap, aunque k sea menor. Son cotas de datos vivos, no medidas de todo el proceso o la JVM.
+
 Las pruebas usan un verificador que cuenta los vecinos iguales y los
 compara con la cota. La cota se contrastó con una búsqueda exhaustiva
 sobre todos los órdenes de conjuntos pequeños de señales.
@@ -74,81 +79,19 @@ Detalles a tener en cuenta:
   tomar los tipos por turnos sin mirar las cantidades puede agotar los
   otros tipos demasiado pronto (prueba 07).
 
-Para todo k≥1, el heap usa O(n log(k+1)), incluida la salida Θ(n) cuando k=1; n≥k también cubre construirlo. Se cuentan operaciones enteras acotadas e IDs emitidos; analizar texto se cuenta aparte. Heap vivo O(k), estado voraz O(1). Bases C++/Java/Python y Rust base/parseo retienen O(n) respuestas o texto decimal (hasta cinco dígitos por ID); Go base emite con búfer y heap vivo O(k). C++ empaquetado también emite en flujo, pero reserva 10000 ints aunque k sea menor. Go tipado y Java optimizado usan heap O(k) y búferes fijos. Python empaquetado mantiene heap O(k) y bloques de 256 IDs, liberando tokens antes del bucle; entrada/tokens completos añaden O(I) al leer. Rust en flujo conserva O(I+k) entrada/heap; Rust de parseo además retiene toda la salida. Costes del asignador/GC son distintos de estas cotas de datos vivos.
-
 ## Soluciones optimizadas
 
-`1604_constructive.py`. Construcción distinta sin heap. Aquí T=n y K=k. Se elige la clase A más frecuente. Si f_A≤ceil(T/2), coloca A primero en posiciones pares y otros en pares/impares restantes; frecuencias≤f_A evitan que grupo que cruza toque su propio tramo par. Si domina, empieza con 2 f_A−T copias de A y alterna cada otro signo con A: logra cota inevitable max(0,2 f_A−T−1) vecinos iguales. Cualquier testigo óptimo sirve, sin exigir orden del heap. K,T≤10000 caben en contadores/IDs uint16; La entrada se repone en bloques de 512 bytes reteniendo el token incompleto; la salida usa bloques de 128 IDs. Los temporales de cortes permanecen en O(T). O(K+T) tiempo/espacio, sin índice ordenado. Conserva heap didáctico y optimizado. CPython elegido 0.062 s / 944 KB.
+Python usa una construcción lineal distinta del heap. Elige un tipo A de frecuencia máxima y rellena un arreglo de enteros sin signo de 16 bits con A. En el caso equilibrado reserva sus posiciones pares, completa las pares restantes y vuelve a las impares. Cada grupo restante tiene como máximo tantas copias como A; un grupo que cruza el salto no alcanza su propio tramo par. Si A domina, deja un prefijo de 2M−n copias de A y sustituye una de cada dos posiciones por otros tipos. El prefijo aporta exactamente max(0,2M−n−1) vecinos iguales. Los bloques de entrada de 512 bytes y salida de 128 IDs evitan copias completas del texto; k,n≤10000 garantiza los campos de 16 bits. Tiempo y espacio O(k+n).
 
-Fuente exacto: Python 3.12 x64 Accepted #11327876: 0.062 s / 944 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 1/112; 1/112. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Ambas son primeras, sin asterisco. La variante anterior conservada tiene su par propio #11304460 (Python 3.12 x64): 0.093 s / 1028 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
+C++ empaqueta recuento e ID en count·2¹⁴+kind: ambos son menores que 2¹⁴. Un heap fijo de 10000 enteros sustituye los pares y emite directamente. Go usa un heap tipado para evitar boxing y analiza bytes con bufio.Reader. Java usa una clase comparadora ordinaria en vez de lambda y reutiliza el arreglo extraído al reducir su recuento; la salida con búfer evita guardar toda la respuesta. Todos conservan el voraz demostrado.
 
-- `1604_constructive.py`: 0.062 s / 944 KB; base didáctica conservada `1604_greedy.py` (Python 3.12 x64): 0.093 s / 1776 KB.
+Rust conserva BinaryHeap y la lista de salida didácticos, pero convierte directamente los tokens decimales en lugar del parser general. Sigue guardando todo el texto de entrada y las cadenas de salida. La pareja seleccionada de este parser empata en tiempo con la base legible y usa menos memoria; el heap de salida en flujo, redundante y más lento, se archiva en privado.
 
-La solución optimizada en C++ empaqueta un tipo y su cuenta en un solo
-`int`, cuenta·2¹⁴ + tipo: los dos valen como mucho 10000, menos que
-2¹⁴ = 16384, así que los campos no se solapan, y comparar los números
-empaquetados compara primero las cuentas y luego los tipos, igual que
-con los pares. El montículo es un arreglo fijo de 10000 de esos números
-manejado con `std::push_heap` y `std::pop_heap` en lugar de una
-`priority_queue` de pares, y los tipos se imprimen con `printf` según
-salen en lugar de juntarse en una cadena: [1604_greedy_optimized.cpp](1604_greedy_optimized.cpp).
-
-La solución optimizada en Go escribe su propio montículo sobre un slice
-de señales con espacio reservado para k entradas, en lugar de
-`container/heap`, que convierte cada señal que entra y sale en un valor
-`interface{}` y le reserva memoria. Los números se leen byte a byte del
-`bufio.Reader` en lugar de con `fmt.Fscan`: [1604_greedy_optimized.go](1604_greedy_optimized.go).
-
-La solución optimizada en Java pasa a la `PriorityQueue` una clase
-`Comparator` normal en lugar de una lambda, cuyo primer uso carga
-maquinaria adicional del entorno de ejecución. Cuando se coloca un tipo,
-su arreglo ya ha salido del montículo, así que la solución baja la
-cuenta en ese mismo arreglo y lo devuelve en lugar de crear uno nuevo
-por cada señal. Los tipos salen por un `BufferedWriter` en lugar de un
-`StringBuilder`: [1604_greedy_optimized.java](1604_greedy_optimized.java).
-
-La solución optimizada en Python empaqueta la entrada del montículo
-(−cuenta, tipo) en un solo entero, −cuenta·(k + 1) + tipo, en lugar de
-una tupla: el tipo va de 1 a k, por debajo de la base k + 1, así que
-los enteros se comparan exactamente igual que las tuplas, y `divmod`
-recupera los dos campos. Lee la entrada como bytes, libera la lista de
-tokens antes del bucle principal y escribe los tipos en tandas de 256 en
-lugar de guardar todo el orden en memoria: [1604_greedy_optimized.py](1604_greedy_optimized.py).
-
-La solución optimizada en Rust escribe cada tipo con un `BufWriter` en
-cuanto lo coloca, en lugar de juntar hasta 10000 cadenas en un `Vec` y
-unirlas en otra cadena más: [1604_greedy_optimized.rs](1604_greedy_optimized.rs).
-
-### Mejora medida
-
-Los porcentajes siguientes comparan históricamente las parejas de recibos de las tablas; no son requisitos actuales de admisión. Todas las versiones siguen Accepted. Reducción negativa indica mayor coste; una pareja de tiempos no demuestra aceleración general. El asterisco solo corresponde al objetivo común de clasificación.
-
-- `1604_greedy_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +49.32%; base: `1604_greedy.cpp`.
-
-- `1604_greedy_optimized.go`: reducción de tiempo +51.61%; reducción de
-  memoria +49.27%; base: `1604_greedy.go`.
-
-- `1604_greedy_optimized.java`: reducción de tiempo +19.87%; reducción
-  de memoria +64.35%; base: `1604_greedy.java`.
-
-- `1604_greedy_optimized.py`: reducción de tiempo +0.00%; reducción de
-  memoria +42.12%; base: `1604_greedy.py`.
-
-- `1604_greedy_optimized.rs`: reducción de tiempo -313.33%; reducción de
-  memoria +56.70%; base: `1604_greedy.rs`.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1604_greedy_parsing_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
-
-Accepted #11328575 (Rust 1.75 x64): **0.031 s / 988 KB**. Comparación archivada: `1604_greedy.rs` (Rust 1.75 x64) — 0.015 s / 1044 KB (#11288144).
+Las tablas conservan cada pareja Accepted seleccionada. C++ empata en tiempo con menos memoria; Go y Java reducen ambas medidas. Python lineal mejora ambas frente al heap didáctico. El heap Python empaquetado y el Rust de salida en flujo se preservan en privado con sus comentarios. Permanecen las versiones básicas legibles.
 
 ## Notas de lenguaje
 
-Se conservan doce implementaciones distintas. La cobertura numérica actual viene de heaps base/optimizados C++/Go/Java, Python `1604_constructive.py` y Rust `1604_greedy_parsing_optimized.rs`, cada uno con Accepted ligado a su fuente. Python empaquetado y Rust en flujo conservan sus asteriscos de clasificación, no de incorrección. Las bases separadas requieren corrección, no clasificación rápida. Los [criterios compartidos](../../RATING_CRITERIA.md) ignoran memoria solo estrictamente por debajo de 1024 KB: Python constructivo de 944 KB y Rust de parseo de 988 KB usan solo tiempo; Python de 1028 KB, Go de 1108 KB y Java de 1232 KB comparan ambas métricas aplicables. Rust de parseo conserva la lista de salida base, no es el archivo en flujo. Los porcentajes históricos siguientes no son otra admisión por mejorar 30%. Bytes, comentarios y parejas Accepted permanecen intactos.
+Los [criterios compartidos](../../RATING_CRITERIA.md) se aplican por separado al candidato de cada lenguaje; se ignora memoria solo si ese candidato usa estrictamente menos de 1024 KB. Las bases deben ser correctas y legibles; una base que ya cumple cubre su familia sin duplicado.
 
 ## Soluciones
 
@@ -169,9 +112,6 @@ Se conservan doce implementaciones distintas. La cobertura numérica actual vien
 | [1604_greedy_optimized.cpp](1604_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(n log(k+1)) | AC | 0.015 s | 148 KB | 11304457 |
 | [1604_greedy_optimized.go](1604_greedy_optimized.go) | Go 1.14 x64 | greedy | O(n log(k+1)) | AC | 0.015 s | 1108 KB | 11304458 |
 | [1604_greedy_optimized.java](1604_greedy_optimized.java) | Java 1.8 | greedy | O(n log(k+1)) | AC | 0.125 s | 1232 KB | 11304459 |
-| [1604_greedy_optimized.py](1604_greedy_optimized.py) \* | Python 3.12 x64 | greedy | O(n log(k+1)) | AC | 0.093 s | 1028 KB | 11304460 |
-| [1604_constructive.py](1604_constructive.py) | Python 3.12 x64 | constructive | O(K+T) time and storage | AC | 0.062 s | 944 KB | 11327876 |
-| [1604_greedy_optimized.rs](1604_greedy_optimized.rs) \* | Rust 1.75 x64 | greedy | O(n log(k+1)) | AC | 0.062 s | 452 KB | 11304461 |
-| [1604_greedy_parsing_optimized.rs](1604_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n log(k+1)) | AC | 0.031 s | 988 KB | 11328575 |
+| [1604_constructive_optimized.py](1604_constructive_optimized.py) | Python 3.12 x64 | constructive | O(k+n) | AC | 0.078 s | 944 KB | 11341135 |
+| [1604_greedy_parsing_optimized.rs](1604_greedy_parsing_optimized.rs) | Rust 1.75 x64 | greedy, parsing | O(n log(k+1)) | AC | 0.015 s | 1004 KB | 11341055 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

@@ -5,7 +5,7 @@
     {
       "name": "01",
       "example": true,
-      "note": "own3-kindexamplewithnoequalneighbors;anyoptimalorderisaccepted"
+      "note": "Original three-kind example with no equal neighbors; any optimal order is accepted."
     },
     {
       "name": "02",
@@ -17,7 +17,7 @@
     },
     {
       "name": "04",
-      "note": "one kind needs the others between its signs"
+      "note": "two-kind equality boundary with the largest count in the final kind; all equal adjacencies can be avoided"
     },
     {
       "name": "05",
