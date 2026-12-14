@@ -66,7 +66,7 @@ func appendNumber(output []byte, value int) []byte {
 
 func main() {
 	x, y := number(), number()
-	// Each turn swaps x and y. The sum survives, so an odd positive sum means one swap.
+	// Each turn swaps x and y. For two positive operands, an odd sum means one swap.
 	if x > 0 && y > 0 && (x+y)%2 == 1 {
 		x, y = y, x
 	}
