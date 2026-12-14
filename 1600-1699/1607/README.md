@@ -50,8 +50,7 @@ Output:
 Play the haggle out. If a is already at least c, the seller takes it.
 Otherwise the buyer raises by b; if that reaches the seller's price, the buyer
 agrees to it. Then the seller lowers by d; if that reaches the buyer's
-offer, the seller agrees to the offer. The gap shrinks by at least 2 per
-round, so at most about 5000 rounds are played: `O(max(1, c - a))`. The results
+offer, the seller agrees to the offer. Each nonterminating full round reduces the gap by b+d, at least 2; at most one final round terminates early. Thus at most 5000 rounds are played: `O(max(1, c - a))`. The results
 were compared with an independent implementation on 800 random
 inputs.
 

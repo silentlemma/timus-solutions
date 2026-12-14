@@ -50,8 +50,7 @@ Salida:
 Se simula el regateo. Si a ya es al menos c, el vendedor lo acepta. Si
 no, el comprador sube b; si eso alcanza el precio del vendedor, el comprador acepta ese
 precio. Luego el vendedor baja d; si eso alcanza la oferta de el comprador, el
-vendedor la acepta. La distancia se reduce al menos en 2 por ronda, así
-que hay como mucho unas 5000 rondas: `O(max(1, c - a))`. Los resultados se
+vendedor la acepta. Cada ronda completa no terminal reduce la distancia en b+d, al menos 2; como máximo una ronda final termina antes. Por tanto, se juegan como máximo 5000 rondas: `O(max(1, c - a))`. Los resultados se
 compararon con una implementación independiente en 800 entradas
 aleatorias.
 
