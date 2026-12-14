@@ -22,7 +22,7 @@ La primera línea contiene enteros n,x, 0≤n≤100. La segunda da n coordenadas
 
 ## Salida
 
-Dos distancias, primero hacia delante, o `Impossible`.
+Imprime las distancias hacia delante y hacia atrás en una línea, separadas por un espacio, o `Impossible`.
 
 ## Evaluación
 
@@ -101,6 +101,8 @@ No cambia el argumento del muro más cercano. Las bases C++/Go/Java leen en fluj
 La promesa aporta la pared opuesta necesaria al desvío alcanzable: distancias hasta 3000, sin usar el centinela 2000 como giro real. Aunque la cota numérica admite n=0, con x no nulo no cumple la promesa separada de encuentro en ambas direcciones. El algoritmo depende de ella.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
+
+Los pares Python registran menos tiempo y más memoria. Estas observaciones no demuestran una aceleración general reproducible.
 
 ## Soluciones
 

@@ -22,7 +22,7 @@ The first line contains integers n,x, 0≤n≤100. The second contains n distinc
 
 ## Output
 
-Two distances, forward first, or `Impossible`.
+Print the forward and backward distances on one line, separated by a space, or print `Impossible`.
 
 ## Checking
 
@@ -97,6 +97,8 @@ The nearest-wall argument is unchanged. Basic C++/Go/Java stream values with bou
 The promise supplies the opposite-side wall needed by a reachable detour, so distances are at most 3000 and the sentinel 2000 is never used as a real turning point. Although the numerical bound permits n=0, such an instance with nonzero x cannot satisfy the separate both-directions encounter promise. The algorithm relies on that promise.
 
 The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
+
+The paired Python receipts record lower time at higher memory. These observations do not establish a general repeatable speedup.
 
 ## Solutions
 
