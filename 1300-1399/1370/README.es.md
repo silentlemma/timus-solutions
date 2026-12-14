@@ -82,7 +82,7 @@ versión optimizada en Rust. Reduce el giro a start=M mod N. Al leer el dígito 
 
 Se aplican los [criterios comunes](../../RATING_CRITERIA.md). Cumplen ambos C++ y ambos CPython. Java usa su alternativa y conserva una base didáctica legible. Go cumple ambas métricas frente a referencia exacta pequeña. Rust usa explícitamente versiones antiguas elegibles de su familia y ambos fuentes cumplen rango numérico. Las filas son observaciones pareadas exactas, no evidencia controlada de ganancias de inicio o memoria.
 
-Leer todos los dígitos cuesta O(N), u O(I+N) incluyendo I bytes de entrada; sólo las diez consultas posteriores son O(1). C++/Go/Java sencillos retienen O(N) datos de rueda más búferes acotados; Python/Rust retienen entrada completa y referencias, O(I+N). Java rápido conserva O(N) bytes y búferes fijos. C++ rápido tiene arreglo fijo de 1000 bytes, O(MAX_N), constante para este límite. Rust rápido guarda diez bytes de respuesta y estado numérico constante, O(1). Python en flujo guarda diez bytes, un bloque de 65536 bytes, sus tokens divididos y un token incompleto: O(B+L), bloque B y longitud parcial L, sin retener la rueda.
+Leer todos los dígitos cuesta O(N), u O(I+N) incluyendo I bytes de entrada; sólo las diez consultas posteriores son O(1). C++/Go/Java sencillos retienen O(N) datos de rueda más búferes acotados; Python/Rust retienen entrada completa y referencias, O(I+N). Java rápido conserva O(N) bytes y búferes fijos. C++ rápido tiene arreglo fijo de 1000 bytes, O(MAX_N), constante para este límite. Rust rápido guarda diez bytes de respuesta y estado numérico constante, O(1). Python en flujo guarda diez bytes, un bloque de 65536 bytes, sus tokens divididos y un token incompleto: O(B+L), bloque B y longitud parcial L, sin un arreglo separado para la rueda. El tokenizador suspendido aún puede retener un bloque y tokens que contienen toda la entrada ordinaria.
 
 Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY.md). La básica conserva soluciones legibles y algoritmos diferentes útiles; una base que cumple ya cubre su lenguaje. Las filas optimizadas se eligen primero por tiempo registrado y luego por menor memoria a igual tiempo. Los nombres históricos no determinan el papel en la tabla.
 
@@ -97,7 +97,7 @@ Las tablas siguen la [política de implementaciones](../../IMPLEMENTATION_POLICY
 | [1370_implementation.java](1370_implementation.java) | Java 1.8 | implementation | O(N) | AC | 0.125 s | 1892 KB | 11285599 |
 | [1370_implementation.py](1370_implementation.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 404 KB | 11285597 |
 | [1370_implementation.rs](1370_implementation.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 244 KB | 11285600 |
-| [1370_implementation_parsing.py](1370_implementation_parsing.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 732 KB | 11335769 |
+| [1370_implementation_parsing.py](1370_implementation_parsing.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 776 KB | 11340809 |
 
 ### Optimizadas
 

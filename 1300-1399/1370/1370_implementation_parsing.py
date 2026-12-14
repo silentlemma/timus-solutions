@@ -31,7 +31,7 @@ start = clicks % count
 visible = bytearray(WINDOW)
 for index in range(count):
     digit = next(tokens)
-    # Offsets 0..9 select the ten visible positions without retaining the wheel.
+    # Offsets 0..9 select the ten visible positions without a separate wheel array.
     offset = (index - start) % count
     if offset < WINDOW:
         visible[offset] = digit + ZERO

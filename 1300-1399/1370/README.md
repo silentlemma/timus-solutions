@@ -80,7 +80,7 @@ optimized Rust implementation. Reduce the rotation to start=M mod N. While readi
 
 The [shared criteria](../../RATING_CRITERIA.md) apply. Both C++ sources and both CPython sources qualify. Java uses its alternative for qualifying coverage; its distinct basic version remains readable teaching code. Go passes both metrics against its exact-compiler sparse reference. Rust explicitly uses eligible older versions of the same family and both sources qualify by numerical ranking. The current rows record exact-source paired observations, not controlled evidence of startup or memory gains.
 
-Reading all digits costs O(N), or O(I+N) including I input bytes; only the ten lookups after reading are O(1). Simple C++/Go/Java retain O(N) wheel data plus bounded I/O buffers; Python/Rust retain full input and wheel references, O(I+N). Fast Java retains O(N) bytes plus its fixed parser/output buffers. Fast C++ has a fixed 1000-byte array, O(MAX_N), constant for this cap. Fast Rust retains ten answer bytes and constant numeric state, O(1) storage. Streaming Python retains ten answer bytes plus a bounded 65536-byte parser chunk, split tokens and an unfinished token, O(B+L) for chunk size B and partial-token length L; it does not retain the wheel.
+Reading all digits costs O(N), or O(I+N) including I input bytes; only the ten lookups after reading are O(1). Simple C++/Go/Java retain O(N) wheel data plus bounded I/O buffers; Python/Rust retain full input and wheel references, O(I+N). Fast Java retains O(N) bytes plus its fixed parser/output buffers. Fast C++ has a fixed 1000-byte array, O(MAX_N), constant for this cap. Fast Rust retains ten answer bytes and constant numeric state, O(1) storage. Streaming Python retains ten answer bytes plus a bounded 65536-byte parser chunk, split tokens and an unfinished token, O(B+L) for chunk size B and partial-token length L; it avoids a separate wheel array. The suspended tokenizer can still retain a block and tokens containing the entire ordinary input.
 
 Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLICY.md). The basic table preserves readable solutions and useful different algorithms; a qualifying basic already closes its language. Separate optimized rows are selected by recorded time first and lower memory at equal time. Historical tuning names do not override the table roles.
 
@@ -95,7 +95,7 @@ Current table roles follow the [implementation policy](../../IMPLEMENTATION_POLI
 | [1370_implementation.java](1370_implementation.java) | Java 1.8 | implementation | O(N) | AC | 0.125 s | 1892 KB | 11285599 |
 | [1370_implementation.py](1370_implementation.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 404 KB | 11285597 |
 | [1370_implementation.rs](1370_implementation.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 244 KB | 11285600 |
-| [1370_implementation_parsing.py](1370_implementation_parsing.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 732 KB | 11335769 |
+| [1370_implementation_parsing.py](1370_implementation_parsing.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.062 s | 776 KB | 11340809 |
 
 ### Optimized
 
