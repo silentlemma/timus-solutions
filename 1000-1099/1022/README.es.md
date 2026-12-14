@@ -31,6 +31,8 @@ Se acepta cualquier orden válido. El verificador comprueba que la salida es
 una permutación de `1..N` y que cada miembro va antes que cada uno de sus
 hijos (lo que por inducción da «antes que todos sus descendientes»).
 
+La salida candidata usa enteros decimales ASCII con signo opcional, separados por espacios en blanco; se rechazan los guiones bajos internos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -99,54 +101,15 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1022_bfs_graphs_optimized.java`. Java conserva la ordenación topológica de Kahn, pero empaqueta cada fila de adyacencia en palabras long en lugar de celdas boolean. Un hijo repetido no incrementa otra vez el grado de entrada. Al extraer un vértice de grado cero, recorre solo los bits activos mediante numberOfTrailingZeros y bits&=bits-1; añade cada hijo cuando su grado llega a cero. Un arreglo int sirve de cola y respuesta, sin listas de objetos ni StringBuilder. Búferes separados de entrada y salida de 4096 bytes convierten decimales por flujos ordinarios. Con E aristas listadas: tiempo O(N*ceil(N/64)+E), almacenamiento O(N*ceil(N/64)+N), más búferes fijos. Conserva las bases Kahn y DFS.
+Java conserva Kahn y empaqueta las filas de adyacencia en palabras `long`. Ignora hijos repetidos antes de aumentar el grado de entrada. Recorre los bits activos con `numberOfTrailingZeros` y `bits ^= 1L << bitIndex`; un arreglo de enteros sirve de cola y respuesta. Dos búferes de 4096 bytes analizan y emiten números sin listas de objetos ni StringBuilder. Incluida la entrada, tiempo O(I + N ceil(N/64) + E) y espacio O(N ceil(N/64) + N), más búferes fijos.
 
-Accepted exacto Java 1.8 #11327520: 0.078 s / 380 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 5/179, memoria 2/179. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Esta fila Java que cumple no lleva asterisco según los criterios compartidos. El registro optimizado documentado antes #11304481 era 0.093 s / 360 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
+Python usa Kahn y una lista creciente como cola y respuesta. Divide de una vez la entrada acotada; procesa cada vértice y arista una vez, en O(I + N + E) tiempo y espacio. Vacía la salida antes de salir directamente. Se conserva la alternativa DFS legible.
 
-- `1022_bfs_graphs_optimized.java`: 0.078 s / 380 KB; base didáctica conservada `1022_bfs_graphs.java`: 0.125 s / 1828 KB.
-
-`1022_bfs_graphs.py`. Conserva Kahn, indegrados y una lista creciente como FIFO y respuesta. Con hasta 100 vértices, divide una vez la entrada acotada de bytes en lugar de generadores Python por bloques/tokens. Cada arista/vértice se procesa una vez: O(V+E) tiempo y espacio con entrada. Vacía antes de salir; conserva el DFS didáctico.
-
-Accepted exacto CPython 3.12 #11327003: 0.062 s / 724 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 4/54, memoria 44/54. Por debajo de 1024 KB, admisión estricta solo por tiempo.
-
-- `1022_bfs_graphs.py`: 0.062 s / 724 KB; base didáctica conservada `1022_dfs_graphs.py` (Python 3.12 x64): 0.078 s / 512 KB; cambio de tiempo -20.5%; cambio de memoria +41.4%.
-
-Nota histórica: una comparación anterior con `1022_dfs_graphs.py` registró
-0.078 s → 0.093 s y 512 KB → 256 KB. No son las mediciones actuales del
-código exacto de `1022_bfs_graphs.py`; su par Accepted actual de arriba
-es 0.062 s / 724 KB.
-
-La solución optimizada en C++ con el algoritmo de Kahn guarda las
-relaciones en una matriz fija de `bool` de 101 × 101 celdas, unos 10 KB
-porque `N ≤ 100`, y la cola en un arreglo fijo, en lugar de un `vector`
-de `vector` que crece con cada relación. Al sacar un miembro de la cola
-recorre toda su fila de la matriz, `O(N²)` en total, lo que no cuesta
-nada con 100 miembros: {1022_bfs_graphs_optimized.cpp}.
-
-### Mejora medida
-
-Cada fuente optimizada tiene su propio Accepted. Los cambios pareados son
-mediciones, no una admisión universal por mejorar un 30%. El par actual de
-Python reduce tiempo alrededor del 20.5% y aumenta memoria; la admisión
-sigue los [criterios compartidos](../../RATING_CRITERIA.md). Se conservan
-las bases distintas; una reducción negativa indica mayor coste.
-
-- `1022_bfs_graphs_optimized.cpp`: reducción de tiempo +0.00%; reducción
-  de memoria +45.10%; base: `1022_bfs_graphs.cpp`.
+C++ Kahn usa una matriz booleana fija de 101 × 101 y una cola fija. Recorre una fila completa por vértice emitido: tiempo O(I + N²); la matriz ocupa unos 10 KB incluso para N pequeño. Se conservan Kahn con listas y DFS básicos.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
-
-- [1022_bfs_graphs.go](1022_bfs_graphs.go).
-- [1022_dfs_graphs.rs](1022_dfs_graphs.rs).
-
-- **C++**, **Go**, **Java**: algoritmo de Kahn.
-- **C++**, **Rust**: DFS recursiva (la profundidad es como mucho 100);
-  **Python**: la misma DFS con una pila explícita de iteradores.
+Las parejas de las tablas muestran igual tiempo y menos memoria en C++, menor tiempo y memoria en Java, y menor tiempo con más memoria en Python. Las mediciones de entornos distintos describen programas completos y no aíslan una mejora algorítmica. La auditoría guardada admite estas filas optimizadas; Go y Rust básicos también cumplen y no requieren otro archivo. Se aplican los [criterios compartidos](../../RATING_CRITERIA.md), solo tiempo con memoria del candidato estrictamente menor que 1024 KB.
 
 ## Soluciones
 
@@ -166,5 +129,5 @@ implementación para alcanzar el objetivo.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1022_bfs_graphs_optimized.cpp](1022_bfs_graphs_optimized.cpp) | G++ 13.2 x64 | bfs, graphs | O(N²) | AC | 0.015 s | 112 KB | 11304480 |
-| [1022_bfs_graphs_optimized.java](1022_bfs_graphs_optimized.java) | Java 1.8 | bfs, graphs | O(N ceil(N/64) + E) time; O(N ceil(N/64) + N) space | AC | 0.078 s | 380 KB | 11327520 |
-| [1022_bfs_graphs.py](1022_bfs_graphs.py) | Python 3.12 x64 | bfs, graphs | O(V+E) time; O(V+E) space | AC | 0.062 s | 724 KB | 11327003 |
+| [1022_bfs_graphs_optimized.java](1022_bfs_graphs_optimized.java) | Java 1.8 | bfs, graphs | O(N ceil(N/64) + E) time; O(N ceil(N/64) + N) space | AC | 0.078 s | 372 KB | 11341123 |
+| [1022_bfs_graphs_optimized.py](1022_bfs_graphs_optimized.py) | Python 3.12 x64 | bfs, graphs | O(V+E) time; O(V+E) space | AC | 0.062 s | 724 KB | 11327003 |

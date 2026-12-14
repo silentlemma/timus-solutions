@@ -30,6 +30,8 @@ Any valid order is accepted. The checker verifies that the output is a
 permutation of `1..N` and that every member comes before each of its
 children (which gives "before all descendants" by induction).
 
+Candidate output uses whitespace-separated ASCII decimal integers with an optional sign; embedded underscores are rejected.
+
 ## Examples
 
 ### Example 1
@@ -97,54 +99,15 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1022_bfs_graphs_optimized.java`. Java keeps Kahn topological sorting, but each adjacency row is packed into long words rather than boolean cells. A repeated child is ignored before increasing indegree. Dequeue each zero-indegree vertex and scan only set bits of its child words with numberOfTrailingZeros and bits&=bits-1, adding a child when its indegree becomes zero. An int array serves as the queue and answer; no boxed vertex lists or StringBuilder are used. Separate 4096-byte input/output buffers parse and emit decimal values directly through ordinary streams. With E listed edges, time O(N*ceil(N/64)+E), storage O(N*ceil(N/64)+N), plus fixed byte buffers. Teaching Kahn and DFS sources remain unchanged.
+Java retains Kahn's algorithm but packs adjacency rows into `long` words. Repeated children are ignored before incrementing indegree. Set bits are visited with `numberOfTrailingZeros` and `bits ^= 1L << bitIndex`; an integer array is both queue and answer. Separate 4096-byte stream buffers parse and emit numbers without boxed vertex lists or a StringBuilder. Including input, time is O(I + N ceil(N/64) + E) and storage O(N ceil(N/64) + N), plus fixed buffers.
 
-Exact-source Java 1.8 Accepted #11327520: 0.078 s / 380 KB. Saved 2026-11-20 compiler-cohort comparison: time 5/179, memory 2/179. Below 1024 KB strict admission uses time only: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. This qualifying Java row is unstarred under the shared rating criteria. The previously documented optimized run #11304481 was 0.093 s / 360 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Python uses Kahn's algorithm and a growing list as queue and answer. The bounded input is split once; every vertex and edge is processed once, in O(I + N + E) time and storage. Output is flushed before direct exit. The readable DFS alternative remains.
 
-- `1022_bfs_graphs_optimized.java`: 0.078 s / 380 KB; retained teaching base `1022_bfs_graphs.java`: 0.125 s / 1828 KB.
-
-`1022_bfs_graphs.py`. Keep Kahn topological sorting, indegrees and one growing list used as both FIFO and answer. With at most 100 vertices, split the whole bounded byte input once instead of using Python chunk/token generators. Each edge and vertex is still processed once: O(V+E) time and storage including input. Flush before direct exit. The different DFS teaching algorithm remains unchanged.
-
-Exact-source CPython 3.12 Accepted #11327003: 0.062 s / 724 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 4/54, memory rank 44/54. Below 1024 KB, strict admission uses time only.
-
-- `1022_bfs_graphs.py`: 0.062 s / 724 KB; retained teaching base `1022_dfs_graphs.py` (Python 3.12 x64): 0.078 s / 512 KB; time change -20.5%; memory change +41.4%.
-
-Historical note: an earlier comparison recorded 0.078 s → 0.093 s and
-512 KB → 256 KB against `1022_dfs_graphs.py`. Those are not the current
-source-bound measurements of `1022_bfs_graphs.py`; its current Accepted
-pair above is 0.062 s / 724 KB.
-
-The optimized C++ solution of Kahn's algorithm keeps the links in a
-fixed `bool` matrix of 101 × 101 cells, about 10 KB since `N ≤ 100`, and
-the queue in a fixed array, instead of a `vector` of `vector`s that
-grows with every link. Taking a member from the queue, it scans the
-whole row of the matrix, `O(N²)` in total, which costs nothing for 100
-members: {1022_bfs_graphs_optimized.cpp}.
-
-### Measured gains
-
-Each optimized source has its own Accepted. The paired changes are
-measurements, not a universal 30% admission rule. The current Python pair
-reduces time by about 20.5% while increasing memory; qualification follows
-the shared [rating criteria](../../RATING_CRITERIA.md). Meaningful teaching
-sources remain. Negative reduction denotes increased cost.
-
-- `1022_bfs_graphs_optimized.cpp`: time reduction +0.00%; memory
-  reduction +45.10%; base: `1022_bfs_graphs.cpp`.
+C++ Kahn uses a fixed 101 × 101 boolean adjacency matrix and fixed queue. It scans one complete row per emitted vertex, so time is O(I + N²); the fixed matrix occupies about 10 KB even for small N. The basic adjacency-list Kahn and DFS implementations remain.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
-
-- [1022_bfs_graphs.go](1022_bfs_graphs.go).
-- [1022_dfs_graphs.rs](1022_dfs_graphs.rs).
-
-- **C++**, **Go**, **Java**: Kahn's algorithm.
-- **C++**, **Rust**: recursive DFS (the depth is at most 100); **Python**:
-  the same DFS with an explicit stack of iterators.
+The paired table measurements show equal C++ time with lower memory, faster Java with lower memory, and faster Python with higher memory. Different runtime measurements describe whole programs rather than isolating an algorithmic speedup. The cached numerical audit qualifies these optimized rows; its Go and Rust basic versions also qualify, so no additional file is needed for either family. Apply the shared [rating criteria](../../RATING_CRITERIA.md), using time only for candidate memory strictly below 1024 KB.
 
 ## Solutions
 
@@ -164,5 +127,5 @@ implementation for these languages.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1022_bfs_graphs_optimized.cpp](1022_bfs_graphs_optimized.cpp) | G++ 13.2 x64 | bfs, graphs | O(N²) | AC | 0.015 s | 112 KB | 11304480 |
-| [1022_bfs_graphs_optimized.java](1022_bfs_graphs_optimized.java) | Java 1.8 | bfs, graphs | O(N ceil(N/64) + E) time; O(N ceil(N/64) + N) space | AC | 0.078 s | 380 KB | 11327520 |
-| [1022_bfs_graphs.py](1022_bfs_graphs.py) | Python 3.12 x64 | bfs, graphs | O(V+E) time; O(V+E) space | AC | 0.062 s | 724 KB | 11327003 |
+| [1022_bfs_graphs_optimized.java](1022_bfs_graphs_optimized.java) | Java 1.8 | bfs, graphs | O(N ceil(N/64) + E) time; O(N ceil(N/64) + N) space | AC | 0.078 s | 372 KB | 11341123 |
+| [1022_bfs_graphs_optimized.py](1022_bfs_graphs_optimized.py) | Python 3.12 x64 | bfs, graphs | O(V+E) time; O(V+E) space | AC | 0.062 s | 724 KB | 11327003 |

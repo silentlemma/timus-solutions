@@ -1,6 +1,7 @@
 """Checker: the output is an order of all members 1..N in which every member
 comes before each of its children (and so before all descendants)."""
 
+import re
 import sys
 
 
@@ -13,7 +14,10 @@ def main():
         children.append(data[pos:end])
         pos = end + 1
     try:
-        order = [int(x) for x in open(output).read().split()]
+        tokens = open(output).read().split()
+        if any(re.fullmatch(r"[+-]?[0-9]+", token) is None for token in tokens):
+            raise ValueError("expected decimal integers")
+        order = [int(x) for x in tokens]
     except ValueError:
         print("non-integer token")
         sys.exit(1)

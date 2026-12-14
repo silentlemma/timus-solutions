@@ -26,6 +26,8 @@
 接受任何合法顺序。检查器验证输出是 `1..N` 的一个排列，且每个成员都在其每个孩子之前（由归纳即得在所有后代
 之前）。
 
+候选输出使用空白分隔的 ASCII 十进制整数，可带正负号；数字内部不允许下划线。
+
 ## 样例
 
 ### 样例 1
@@ -86,45 +88,15 @@
 
 ## 优化解法
 
-`1022_bfs_graphs_optimized.java`. Java 保留 Kahn 拓扑排序，将每行邻接关系打包到 long 字中，不再逐个保存 boolean 单元。重复的子节点不会再次增加入度。取出零入度顶点后，用 numberOfTrailingZeros 和 bits&=bits-1 只遍历邻接字中的置位；子节点入度变零即入队。一个 int 数组同时充当队列和答案，不用装箱顶点列表或 StringBuilder。分别为 4096 字节的输入输出缓冲区通过普通流直接解析并输出十进制数。E 为列出的边数时，时间 O(N*ceil(N/64)+E)，存储 O(N*ceil(N/64)+N)，另加固定字节缓冲区。保留教学 Kahn 与 DFS 版本。
+Java 保留 Kahn 算法，把邻接行压入 `long` 字中；增加入度前忽略重复孩子。用 `numberOfTrailingZeros` 和 `bits ^= 1L << bitIndex` 遍历置位，一个 int 数组兼作队列和答案。独立的 4096 字节流缓冲直接解析、输出数字，无装箱顶点列表或 StringBuilder。计入输入后时间 O(I + N ceil(N/64) + E)，空间 O(N ceil(N/64) + N)，另有固定缓冲。
 
-精确源代码 Java 1.8 Accepted #11327520：0.078 s / 380 KB。2026-11-20 保存的编译器组比较：时间 5/179、内存 2/179。低于 1024 KB 时严格收录只看时间：前十或前 15%，相同指标共享名次，百分比名额向上取整。按统一排名标准，此已达标的 Java 行无需星号。此前记录的优化运行 #11304481 为 0.093 s / 360 KB，是独立历史指标对，并非本源代码的当前测量。保留教学版不变。
+Python 使用 Kahn 和一个不断增长的列表作为队列、答案。一次分割有界输入，每个顶点和边只处理一次，时间、空间 O(I + N + E)。直接退出前刷新输出。易读的 DFS 方案保留。
 
-- `1022_bfs_graphs_optimized.java`: 0.078 s / 380 KB; 保留教学基础版 `1022_bfs_graphs.java`: 0.125 s / 1828 KB.
-
-`1022_bfs_graphs.py`. 保留 Kahn 拓扑排序、入度及同时用作 FIFO/答案的增长列表。至多 100 个顶点时，一次拆分有界的完整字节输入，替代 Python 分块/token 生成器。每边、每顶点只处理一次：含输入的时间、空间 O(V+E)。刷新后直接退出；保留独立 DFS 教学算法。
-
-精确源代码 CPython 3.12 Accepted #11327003：0.062 s / 724 KB。2026-11-20 保存的当前语言族编译器组比较：时间排名 4/54，内存排名 44/54。低于 1024 KB，严格收录只看时间。
-
-- `1022_bfs_graphs.py`: 0.062 s / 724 KB; 保留的教学基础版 `1022_dfs_graphs.py` (Python 3.12 x64): 0.078 s / 512 KB; 时间变化 -20.5%; 内存变化 +41.4%.
-
-历史备注：此前与 `1022_dfs_graphs.py` 的比较曾记为 0.078 s → 0.093 s、
-512 KB → 256 KB。这不是当前精确 `1022_bfs_graphs.py` 源码的测量；
-其上方当前 Accepted 配对为 0.062 s / 724 KB。
-
-优化的 C++ Kahn 算法解法把关系存放在固定的 101 × 101 `bool` 矩阵中，由于
-`N ≤ 100`，只占约 10 KB，队列也放在固定数组里，而不是用随每条关系增长的 `vector`
-嵌套 `vector`。从队列取出一个成员时，它扫描矩阵的整行，总共 `O(N²)`，对 100 个成
-员来说微不足道：{1022_bfs_graphs_optimized.cpp}。
-
-### 实测改进
-
-每份优化源码都有自己的 Accepted。配对差异是测量结果，并非统一要求改善
-30% 的准入规则。当前 Python 配对时间减少约 20.5%，内存增加；准入依据
-统一的[排名标准](../../RATING_CRITERIA.md)。保留有意义的教学源码，
-负减少比例表示开销增加。
-
-- `1022_bfs_graphs_optimized.cpp`: 时间降低 +0.00%; 内存降低 +45.10%; 基础版本: `1022_bfs_graphs.cpp`.
+C++ Kahn 使用固定 101 × 101 布尔邻接矩阵与固定队列；每输出一个顶点扫描整行，时间 O(I + N²)。即使 N 很小，固定矩阵也占约 10 KB。保留邻接表 Kahn 和 DFS 基础版本。
 
 ## 各语言说明
 
-在 2026-10-31 的排名快照中，下列基础实现已达到时间和内存目标。保留现有基础解法文件；这些语言无需额外实现即可满足排名目标。
-
-- [1022_bfs_graphs.go](1022_bfs_graphs.go).
-- [1022_dfs_graphs.rs](1022_dfs_graphs.rs).
-
-- **C++**、**Go**、**Java**：Kahn 算法。
-- **C++**、**Rust**：递归 DFS（深度至多 100）；**Python**：用显式迭代器栈实现同样的 DFS。
+表中成对测量显示 C++ 时间相同、内存更少，Java 时间和内存更少，Python 时间更少但内存更多。不同运行环境的测量代表整个程序，并非独立的算法加速证明。缓存数值审计认可这些优化行；基础 Go、Rust 也达标，不需额外文件。采用[统一标准](../../RATING_CRITERIA.md)，候选内存严格小于 1024 KB 时只比较时间。
 
 ## 题解代码
 
@@ -144,5 +116,5 @@
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1022_bfs_graphs_optimized.cpp](1022_bfs_graphs_optimized.cpp) | G++ 13.2 x64 | bfs, graphs | O(N²) | AC | 0.015 s | 112 KB | 11304480 |
-| [1022_bfs_graphs_optimized.java](1022_bfs_graphs_optimized.java) | Java 1.8 | bfs, graphs | O(N ceil(N/64) + E) time; O(N ceil(N/64) + N) space | AC | 0.078 s | 380 KB | 11327520 |
-| [1022_bfs_graphs.py](1022_bfs_graphs.py) | Python 3.12 x64 | bfs, graphs | O(V+E) time; O(V+E) space | AC | 0.062 s | 724 KB | 11327003 |
+| [1022_bfs_graphs_optimized.java](1022_bfs_graphs_optimized.java) | Java 1.8 | bfs, graphs | O(N ceil(N/64) + E) time; O(N ceil(N/64) + N) space | AC | 0.078 s | 372 KB | 11341123 |
+| [1022_bfs_graphs_optimized.py](1022_bfs_graphs_optimized.py) | Python 3.12 x64 | bfs, graphs | O(V+E) time; O(V+E) space | AC | 0.062 s | 724 KB | 11327003 |

@@ -76,10 +76,11 @@ public class Main {
             for (int word = 0; word < words; word++) {
                 long options = children[queue[i]][word];
                 while (options != 0) {
-                    int child = word * Long.SIZE + Long.numberOfTrailingZeros(options);
+                    int bitIndex = Long.numberOfTrailingZeros(options);
+                    int child = word * Long.SIZE + bitIndex;
                     if (--parents[child] == 0)
                         queue[size++] = child;
-                    options &= options - 1;
+                    options ^= 1L << bitIndex;
                 }
             }
         for (int i = 0; i < size; i++)
