@@ -88,11 +88,13 @@ The aggregate equation determines exactly one candidate x. Since b,g<=100 and n,
 
 The basic Go version scans numeric fields as strings and converts them with decimal strconv.Atoi. This preserves decimal leading-zero input such as 0009 without fmt.Fscan inferring octal. Its readable history container and summation helper remain. Its exact current source is Accepted and qualifies, so the same file serves the basic and fast roles.
 
-The [shared criteria](../../RATING_CRITERIA.md) use top ten or top 15% for ALL families. With 1..10 exact-compiler rivals, selected reference plus judge tick REPLACES ranks. Foreign times STRICTLY below 0.015 s are EXCLUDED before choosing/counting cohorts; only our smaller time is floored to 0.015 s. Ties share rank. Own memory STRICTLY below 1024 KB means time only. There is no separate first-place requirement or automatic empty-group pass. The qualification summary uses saved audit snapshots rather than live rankings.
+The [shared criteria](../../RATING_CRITERIA.md) use top ten or top 15% for ALL families. With 1–10 exact-compiler rivals, reference comparison REPLACES ranks: time may exceed the reference by 15% or one displayed tick, whichever allowance is larger; memory may exceed it by 15% when our usage is at least 1024 KB. Foreign times STRICTLY below 0.015 s are EXCLUDED before choosing/counting cohorts; only our smaller time is floored to 0.015 s. Ties share rank. Own memory STRICTLY below 1024 KB means time only. There is no separate first-place requirement or automatic empty-group pass. The qualification summary uses saved audit snapshots rather than live rankings.
 
 Stored cases respect the original integer bounds and cover aggregate equality, a unique nonnegative candidate, zero and negative totals, extreme balances, reordered history and decimal input across a buffer boundary. The bundled token runner checks saved expected answers. For a separate independent validation, compute intended and actual totals separately or search the bounded nonnegative candidate range. Whitespace between Big and Bang! is flexible; capitalization, punctuation and numeric spelling are exact.
 
 The readable basic implementations already provide source-verified qualifying coverage for Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
+
+The tables use L=I for the input byte count, so O(L+n) and O(I+n) denote the same bound.
 
 ## Solutions
 

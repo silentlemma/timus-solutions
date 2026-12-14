@@ -87,11 +87,13 @@ La ecuación agregada fija un único x. n,k<=100 y b,g<=100 mantienen todo saldo
 
 Go básico lee campos numéricos como cadenas y los convierte en decimal con strconv.Atoi. Así preserva entradas como 0009 sin inferencia octal de fmt.Fscan. Conserva el historial legible y la función de suma. La fuente actual exacta está Accepted y cumple, por lo que un archivo cubre ambos papeles.
 
-[Política común](../../RATING_CRITERIA.md): top diez/top 15% TODAS;1..10 rivales exactos sustituyen puestos por referencia y paso. Ajenos ESTRICTAMENTE bajo 0.015 s EXCLUIDOS antes de elegir/contar; solo propio menor se fija en 0.015. Empates comparten rango; memoria propia estrictamente bajo 1024 KB solo tiempo. El resumen de cumplimiento usa instantáneas de auditoría guardadas, no clasificaciones en vivo.
+[Política común](../../RATING_CRITERIA.md): top diez/top 15% TODAS;Con 1–10 rivales del compilador exacto, la comparación de referencia SUSTITUYE los puestos: el margen temporal es el mayor entre 15% y un tic mostrado; la memoria admite 15% más cuando usamos al menos 1024 KB. Ajenos ESTRICTAMENTE bajo 0.015 s EXCLUIDOS antes de elegir/contar; solo propio menor se fija en 0.015. Empates comparten rango; memoria propia estrictamente bajo 1024 KB solo tiempo. El resumen de cumplimiento usa instantáneas de auditoría guardadas, no clasificaciones en vivo.
 
 Los casos guardados respetan límites enteros originales y cubren igualdad agregada, candidato no negativo único, cero, total negativo, extremos, historial reordenado y entrada decimal al cruzar el búfer. El runner por tokens comprueba respuestas guardadas. Para validación independiente pueden calcularse por separado totales previstos y reales, o buscar el candidato no negativo acotado. Los blancos entre Big y Bang! son flexibles; mayúsculas, puntuación y escritura numérica son exactas.
 
 Las implementaciones básicas legibles ya proporcionan cobertura que cumple los criterios con fuentes verificadas para Rust; esas familias no necesitan otro archivo rápido. Las tablas conservan el Accepted propio y las mediciones emparejadas de cada implementación restante.
+
+Las tablas usan L=I para el número de bytes de entrada; O(L+n) y O(I+n) son la misma cota.
 
 ## Soluciones
 
