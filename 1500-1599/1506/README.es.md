@@ -84,7 +84,7 @@ Frente a versión básica en Python: tiempo 0.093 s → 0.125 s; memoria 460 KB 
 
 La solución optimizada en C++ guarda los números en un arreglo fijo de
 100 `int` en la pila en lugar de un `std::vector`, ya que N ≤ 100, así
-que el programa no reserva nada en el montón.
+que el arreglo numérico no necesita reserva dinámica; scanf y printf aún pueden usar búferes del runtime.
 
 La solución optimizada en Java rellena cada celda por su cuenta:
 convierte el número con `Integer.toString` y pone espacios delante hasta

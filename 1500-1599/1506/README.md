@@ -82,7 +82,7 @@ Compared with basic Python implementation: time 0.093 s → 0.125 s; memory 460 
 
 The optimized C++ solution keeps the numbers in a fixed array of 100
 `int` on the stack instead of a `std::vector`, since N ≤ 100, so the
-program allocates nothing on the heap.
+numeric array needs no dynamic allocation; scanf and printf may still use runtime buffers.
 
 The optimized Java solution pads each cell itself: it converts the
 number with `Integer.toString` and puts spaces in front up to
