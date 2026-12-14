@@ -17,7 +17,7 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-n and m (1 ≤ n ≤ 2 · 10⁹; 0 ≤ m ≤ 3000), then m bills, integers from 1
+The first line contains n and m (1 ≤ n ≤ 2 · 10⁹; 0 ≤ m ≤ 3000). Each of the next m lines contains one bill, an integer from 1
 to 2 · 10⁶.
 
 ## Output

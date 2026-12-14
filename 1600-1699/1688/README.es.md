@@ -17,7 +17,7 @@ Límite de tiempo: 0,5 segundos. Memoria: 64 MB.
 
 ## Entrada
 
-n y m (1 ≤ n ≤ 2 · 10⁹; 0 ≤ m ≤ 3000), y luego m cuentas, enteros de 1
+La primera línea contiene n y m (1 ≤ n ≤ 2 · 10⁹; 0 ≤ m ≤ 3000). Cada una de las siguientes m líneas contiene una cuenta, un entero de 1
 a 2 · 10⁶.
 
 ## Salida
