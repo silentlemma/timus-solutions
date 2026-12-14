@@ -61,6 +61,7 @@ public class Main {
         int n2 = nextInt(), included = nextInt(), c2 = nextInt();
         int n3 = nextInt(), calls = nextInt(), minutes = 0;
         for (int i = 0; i < calls; i++)
+            // Reading minutes consumes the colon, so the next integer read starts at seconds.
             minutes += paid(nextInt(), nextInt());
         bill("Basic:     ", n1 + c1 * minutes);
         bill("Combined:  ", n2 + c2 * Math.max(0, minutes - included));

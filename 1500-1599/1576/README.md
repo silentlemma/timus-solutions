@@ -1,4 +1,4 @@
-# 1576. Telephone Tariffs
+# 1576. Bills for separately rounded phone calls
 
 [Timus 1576](https://acm.timus.ru/problem.aspx?space=1&num=1576) · difficulty 147 · implementation
 
@@ -18,9 +18,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N1 and C1, then N2, T and C2, then N3, all integers from 1 to 1000,
-then K (1 ≤ K ≤ 1000) and the K call lengths as mm:ss, where
-0 ≤ mm, ss ≤ 59.
+Line 1 contains N1 and C1; line 2 contains N2, T and C2; line 3 contains N3. These six integers are from 1 to 1000. Line 4 contains K (1 ≤ K ≤ 1000). Each of the next K lines contains one duration `mm:ss`, with 0 ≤ mm, ss ≤ 59.
 
 ## Output
 
@@ -37,23 +35,23 @@ Repository tests compare the complete output text, ignoring only trailing whites
 Input:
 
 ```
-135 1
-220 10 1
-300
+120 3
+200 5 4
+600
 5
-00:05
-00:10
-09:59
-07:00
+00:06
+00:07
+01:00
 01:01
+02:59
 ```
 
 Output:
 
 ```
-Basic:     155
-Combined:  230
-Unlimited: 300
+Basic:     141
+Combined:  208
+Unlimited: 600
 ```
 
 ### Example 2
@@ -61,19 +59,20 @@ Unlimited: 300
 Input:
 
 ```
-10 2
-100 1 1
-1000
-1
-03:00
+25 2
+80 6 3
+250
+2
+02:00
+00:06
 ```
 
 Output:
 
 ```
-Basic:     16
-Combined:  102
-Unlimited: 1000
+Basic:     29
+Combined:  80
+Unlimited: 250
 ```
 
 ## Solution
@@ -95,23 +94,21 @@ The bill formula and running minute total use O(1) numeric state. Simple C++/Go/
 
 ## Optimized solutions
 
-`1576_implementation_optimized.java`. Java reads each mm:ss call as two integers without splitting a string. Calls of at most six seconds are free; otherwise paid minutes are mm+(ss>0). Only their sum is retained. The same three tariff formulas use int arithmetic: at most 1000 calls of 60 paid minutes and tariff values up to 1000 bound the largest bill by 60001000. Reusable 1024-byte input/output buffers emit the exact labels, spaces and decimal values without StringBuilder concatenation. Time O(K), auxiliary space O(1). All 3600 minute/second pairs were checked against second-based rounding.
+Java optimized implementation. Java reads each mm:ss call as two integers without splitting a string. Calls of at most six seconds are free; otherwise paid minutes are mm+(ss>0). Only their sum is retained. The same three tariff formulas use int arithmetic: at most 1000 calls of 60 paid minutes and tariff values up to 1000 bound the largest bill by 60001000. Reusable 1024-byte input/output buffers emit the exact labels, spaces and decimal values without StringBuilder concatenation. Time O(K), auxiliary space O(1). All 3600 minute/second pairs were checked against second-based rounding.
 
-Exact Java 1.8 Accepted #11327448 remains 0.078 s / 356 KB. The saved 20 November 2026 cohort recorded time 1/54 and memory 1/54; with memory below 1024 KB the shared policy evaluates time only and the source qualifies. The preceding optimized #11304530 at 0.125 s / 376 KB is retained as its own historical pair. Teaching source bytes and all table measurements remain unchanged.
+The selected table measurements give Java lower time and memory than the readable base, while all three billing formulas remain the same.
 
-- `1576_implementation_optimized.java`: 0.078 s / 356 KB; retained teaching base `1576_implementation.java`: 0.109 s / 2244 KB.
+Rust optimized implementation. Keep free calls of at most six seconds and rounding every charged call up to a whole minute. Stream k mm:ss durations directly: the integer reader consumes the colon between the two fields, avoiding token searches and string splits. Accumulate only total charged minutes and preserve all three tariff formulas, labels and alignment spaces. O(k) time, O(1) auxiliary storage; no sorting or change to billing rules.
 
-`1576_implementation_optimized.rs`. Keep free calls of at most six seconds and rounding every charged call up to a whole minute. Stream k mm:ss durations directly: the integer reader consumes the colon between the two fields, avoiding token searches and string splits. Accumulate only total charged minutes and preserve all three tariff formulas, labels and alignment spaces. O(k) time, O(1) auxiliary storage; no sorting or change to billing rules.
-
-Compared with `1576_implementation.rs`: time 0.015 s → 0.015 s; memory 232 KB → 52 KB.
+Compared with Rust basic implementation: time 0.015 s → 0.015 s; memory 232 KB → 52 KB.
 
 ### Measured gains
 
-These paired measurements describe each version’s own observed time/memory tradeoff. Current admission uses the shared ranking policy, rather than a separate 30% improvement route. Both simple and distinct implementations are retained with their own exact-source Accepted pairs.
+The selected pairs in the tables describe observed complete-program costs. The implementation details above explain the actual storage and algorithm differences; useful basic versions remain.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15% for all five families; below 1024 KB compare time only. With 1–10 eligible rivals on the exact compiler, replace ranks by the robust first/second/third reference and the 15% allowance, with at least one displayed timer tick for time. Rival runs below 0.015 s are excluded before cohort selection; a candidate time below 0.015 s is instead floored to 0.015 s. Ties share a rank. A 30% improvement or a separate first-place language target is not a current admission route.
+Qualification follows the shared [rating criteria](../../RATING_CRITERIA.md), using paired measurements from each source and runtime. A candidate strictly below 1024 KB is compared on time only. Basic versions remain for correctness and readability; an already qualifying basic covers its family without a duplicate. Different runtimes and single timer ticks do not establish causal algorithmic speedups.
 
 Current coverage uses qualifying unchanged simple C++/Go/Python/Rust and the distinct optimized Java. The simple Java remains for teaching. Rust has eligible same-family numerical evidence in the current audit, so the older no-rival/improvement narrative is superseded. All versions apply the same per-call free threshold and rounding, then the same three billing formulas; parsing and retained input account for their space differences.
 
@@ -131,5 +128,5 @@ Current coverage uses qualifying unchanged simple C++/Go/Python/Rust and the dis
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1576_implementation_optimized.java](1576_implementation_optimized.java) | Java 1.8 | implementation | O(K) time; O(1) auxiliary space | AC | 0.078 s | 356 KB | 11327448 |
+| [1576_implementation_optimized.java](1576_implementation_optimized.java) | Java 1.8 | implementation | O(K) time; O(1) auxiliary space | AC | 0.093 s | 376 KB | 11341099 |
 | [1576_implementation_optimized.rs](1576_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(k) time; O(1) space | AC | 0.015 s | 52 KB | 11325528 |

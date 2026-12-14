@@ -1,4 +1,4 @@
-# 1576. Tarifas telefónicas
+# 1576. Facturas de llamadas redondeadas por separado
 
 [Timus 1576](https://acm.timus.ru/problem.aspx?space=1&num=1576) · dificultad 147 · implementation
 
@@ -19,8 +19,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N1 y C1, luego N2, T y C2, luego N3, todos enteros de 1 a 1000, y luego
-K (1 ≤ K ≤ 1000) y las K duraciones como mm:ss, donde 0 ≤ mm, ss ≤ 59.
+La línea 1 contiene N1 y C1; la 2, N2, T y C2; la 3, N3. Los seis enteros están entre 1 y 1000. La línea 4 contiene K (1 ≤ K ≤ 1000). Cada una de las K líneas siguientes contiene una duración `mm:ss`, con 0 ≤ mm, ss ≤ 59.
 
 ## Salida
 
@@ -37,23 +36,23 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-135 1
-220 10 1
-300
+120 3
+200 5 4
+600
 5
-00:05
-00:10
-09:59
-07:00
+00:06
+00:07
+01:00
 01:01
+02:59
 ```
 
 Salida:
 
 ```
-Basic:     155
-Combined:  230
-Unlimited: 300
+Basic:     141
+Combined:  208
+Unlimited: 600
 ```
 
 ### Ejemplo 2
@@ -61,19 +60,20 @@ Unlimited: 300
 Entrada:
 
 ```
-10 2
-100 1 1
-1000
-1
-03:00
+25 2
+80 6 3
+250
+2
+02:00
+00:06
 ```
 
 Salida:
 
 ```
-Basic:     16
-Combined:  102
-Unlimited: 1000
+Basic:     29
+Combined:  80
+Unlimited: 250
 ```
 
 ## Solución
@@ -97,23 +97,21 @@ Fórmulas y total de minutos usan O(1) estado numérico. C++/Go/Java sencillos c
 
 ## Soluciones optimizadas
 
-`1576_implementation_optimized.java`. Java lee cada llamada mm:ss como dos enteros sin dividir cadenas. Las llamadas de hasta seis segundos son gratuitas; las demás pagan mm+(ss>0) minutos. Solo conserva la suma. Las tres fórmulas tarifarias siguen iguales y usan int: hasta 1000 llamadas de 60 minutos facturados y tarifas de hasta 1000 limitan la factura máxima a 60001000. Búferes reutilizables de entrada y salida de 1024 bytes emiten las etiquetas, espacios y números exactos sin concatenación StringBuilder. Tiempo O(K), espacio auxiliar O(1). Los 3600 pares de minutos y segundos se verificaron mediante redondeo desde segundos.
+versión optimizada de Java. Java lee cada llamada mm:ss como dos enteros sin dividir cadenas. Las llamadas de hasta seis segundos son gratuitas; las demás pagan mm+(ss>0) minutos. Solo conserva la suma. Las tres fórmulas tarifarias siguen iguales y usan int: hasta 1000 llamadas de 60 minutos facturados y tarifas de hasta 1000 limitan la factura máxima a 60001000. Búferes reutilizables de entrada y salida de 1024 bytes emiten las etiquetas, espacios y números exactos sin concatenación StringBuilder. Tiempo O(K), espacio auxiliar O(1). Los 3600 pares de minutos y segundos se verificaron mediante redondeo desde segundos.
 
-Accepted exacto Java 1.8 #11327448 sigue en 0.078 s / 356 KB. El corte guardado 20 de noviembre de 2026 daba tiempo 1/54 y memoria 1/54; bajo 1024 KB la política común evalúa solo tiempo y cumple. El optimizado anterior #11304530 con 0.125 s / 376 KB queda como su propio par histórico. No cambian fuentes docentes ni métricas de tabla.
+Las medidas seleccionadas de la tabla dan a Java menos tiempo y memoria que la base legible, conservando las mismas tres fórmulas de facturación.
 
-- `1576_implementation_optimized.java`: 0.078 s / 356 KB; base didáctica conservada `1576_implementation.java`: 0.109 s / 2244 KB.
+versión optimizada de Rust. Conserva llamadas gratis de hasta seis segundos y redondeo por llamada facturada. Lee k mm:ss en flujo: el lector entero consume dos puntos, sin buscar ni dividir cadenas. Acumula solo minutos cobrados y conserva tres fórmulas, etiquetas y espacios de alineación. O(k) tiempo, O(1) espacio; mismas reglas de facturación.
 
-`1576_implementation_optimized.rs`. Conserva llamadas gratis de hasta seis segundos y redondeo por llamada facturada. Lee k mm:ss en flujo: el lector entero consume dos puntos, sin buscar ni dividir cadenas. Acumula solo minutos cobrados y conserva tres fórmulas, etiquetas y espacios de alineación. O(k) tiempo, O(1) espacio; mismas reglas de facturación.
-
-Frente a `1576_implementation.rs`: tiempo 0.015 s → 0.015 s; memoria 232 KB → 52 KB.
+Frente a versión básica de Rust: tiempo 0.015 s → 0.015 s; memoria 232 KB → 52 KB.
 
 ### Mejora medida
 
-Estos pares describen el compromiso observado de cada versión. La admisión actual usa la política común, sin vía independiente de mejorar 30%. Se conservan sencillos y distintos con sus propios pares Accepted exactos.
+Las parejas de las tablas describen costes observados de programas completos. Los detalles anteriores explican las diferencias reales de almacenamiento y algoritmo; se conservan las bases útiles.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+La admisión sigue los [criterios compartidos](../../RATING_CRITERIA.md), con parejas de medidas de cada fuente y entorno. Para un candidato estrictamente por debajo de 1024 KB se compara solo tiempo. Las bases se conservan por corrección y legibilidad; una base admisible cubre su familia sin duplicado. Distintos entornos y un solo tic no demuestran una aceleración algorítmica causal.
 
 La cobertura actual usa C++/Go/Python/Rust sencillos sin cambios que cumplen y Java optimizado distinto; Java sencillo queda docente. Rust tiene evidencia numérica elegible de su familia y se sustituye la antigua explicación sin rivales por mejora. Todos aplican el mismo umbral gratuito, redondeo por llamada y tres fórmulas; analizar y retener entrada explica diferencias de espacio.
 
@@ -133,5 +131,5 @@ La cobertura actual usa C++/Go/Python/Rust sencillos sin cambios que cumplen y J
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1576_implementation_optimized.java](1576_implementation_optimized.java) | Java 1.8 | implementation | O(K) time; O(1) auxiliary space | AC | 0.078 s | 356 KB | 11327448 |
+| [1576_implementation_optimized.java](1576_implementation_optimized.java) | Java 1.8 | implementation | O(K) time; O(1) auxiliary space | AC | 0.093 s | 376 KB | 11341099 |
 | [1576_implementation_optimized.rs](1576_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(k) time; O(1) space | AC | 0.015 s | 52 KB | 11325528 |
