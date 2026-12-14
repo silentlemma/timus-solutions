@@ -59,7 +59,7 @@ cociente de dos vecinos: `k1 = s/D1 − 1` y `ki = D(i−1)/Di − 1`. `O(n)`.
 
 Con enteros acotados, la aritmética tarda O(n).
 
-Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java (básicas): `O(n)`; Python/Rust (básicas): `O(I+n)`; C++/Rust (alternativa separada conservada): `O(1)`; Java (alternativa separada conservada): `O(n)`; Go (alternativa separada conservada): `O(n+B)`. I indica bytes de entrada; N/n es el número de elementos, D el número de dígitos o nombres distintos definido arriba, L la longitud de texto/línea correspondiente y B un búfer fijo o del token más largo. Los campos canónicos acotados pueden hacer constante la parte de entrada. El algoritmo matemático y las cotas temporales de las tablas no cambian.
+Espacio de las implementaciones conservadas, incluyendo entrada y salida: C++/Go/Java (básicas): `O(n)`; Python/Rust (básicas): `O(I+n)`; C++/Rust (alternativa separada conservada): `O(1)`; Java (alternativa separada conservada): `O(n)`; Go (alternativa separada conservada): `O(n+B)`. Aquí n es el número de dimensiones, s el total de elementos del arreglo, I los bytes de entrada y B el búfer fijo de Go. D1..Dn son los multiplicadores de índices dados, no cantidades de dígitos o nombres. El algoritmo matemático y las cotas temporales de las tablas no cambian.
 
 Detalles a tener en cuenta:
 
@@ -77,12 +77,11 @@ Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepte
 La solución optimizada en C++ lee los multiplicadores de uno en uno y
 guarda solo el anterior, imprimiendo cada cota en cuanto llega su
 divisor, en lugar de guardar `s` y todos los multiplicadores en un
-`std::vector`: {versión optimizada en C++}.
+`std::vector`.
 
 La solución optimizada en Java analiza los números cifra a cifra
 directamente desde `System.in` en lugar de crear un `Scanner`, y guarda
-solo el multiplicador anterior en lugar de un arreglo con todos:
-{versión optimizada en Java}.
+solo el multiplicador anterior en lugar de un arreglo con todos.
 
 versión optimizada en Rust. Conserva la reconstrucción por cocientes consecutivos: empieza con el tamaño total s y emite previous/current-1 por cada multiplicador. El último se procesa igual; la entrada válida proporciona cocientes enteros positivos. Hace O(n) divisiones de enteros acotados. Lee y emite cada cociente inmediatamente, conservando solo el anterior y actual. Sin vector de entrada, cadenas por respuesta ni salida unida: estado auxiliar O(1). La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
 

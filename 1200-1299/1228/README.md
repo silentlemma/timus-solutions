@@ -58,7 +58,7 @@ front, every bound is one less than the quotient of two neighbours:
 
 With bounded integer strides, arithmetic takes O(n) time.
 
-Storage facts for the retained implementations, including input and output: C++/Go/Java (basic): `O(n)`; Python/Rust (basic): `O(I+n)`; C++/Rust (separate retained alternative): `O(1)`; Java (separate retained alternative): `O(n)`; Go (separate retained alternative): `O(n+B)`. Here I denotes input bytes; N/n is the item count, D the digit or distinct-name count as defined above, L the relevant text/line length and B fixed I/O storage or a longest-token buffer. Bounded canonical fields can make these input terms constant. The mathematical algorithm and the time bounds in the solution tables are unchanged.
+Storage facts for the retained implementations, including input and output: C++/Go/Java (basic): `O(n)`; Python/Rust (basic): `O(I+n)`; C++/Rust (separate retained alternative): `O(1)`; Java (separate retained alternative): `O(n)`; Go (separate retained alternative): `O(n+B)`. Here n is the dimension count, s the total array element count, I the input byte count and B the fixed Go input buffer. D1 through Dn are the given index multipliers, not digit or name counts. The mathematical algorithm and the time bounds in the solution tables are unchanged.
 
 Pitfalls:
 
@@ -73,12 +73,11 @@ arrays, and compared with a separately written solution on every test.
 The optimized C++ solution reads the multipliers one at a time and keeps
 only the previous one, printing each bound as soon as its divisor
 arrives, instead of storing `s` and all the multipliers in a
-`std::vector`: {optimized C++ implementation}.
+`std::vector`.
 
 The optimized Java solution parses the numbers digit by digit straight
 from `System.in` instead of creating a `Scanner`, and keeps only the
-previous multiplier instead of an array of all of them:
-{optimized Java implementation}.
+previous multiplier instead of an array of all of them.
 
 optimized Rust implementation. Keep the same consecutive-ratio reconstruction: start with total size s and output previous/current-1 for each next multiplier. The final multiplier is processed in the same way; valid input supplies exact positive ratios. There are O(n) bounded-integer divisions. Read and emit each ratio immediately, retaining only previous and current. No input vector, per-answer strings or joined output are needed: O(1) auxiliary state. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
 
