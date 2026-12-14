@@ -128,7 +128,7 @@ comparisons. Keep the raw paired Accepted measurements unchanged.
 ## Language notes
 
 - Python crosses out multiples with slice assignment on a `bytearray`.
-- Basic C++ and basic Java widen before multiplying p². Odd-only variants test only primes up to the square-root bound, so their int products stay within range.
+- Basic C++ and basic Java widen before multiplying p². Odd-only sieves square successive odd candidates, including composites; only unmarked primes start a marking pass. Even the square in the final failed guard fits signed int for these fixed sieve limits.
 
 ## Solutions
 

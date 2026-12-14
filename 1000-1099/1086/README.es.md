@@ -130,7 +130,7 @@ son comparaciones distintas. Se conservan los pares Accepted originales.
 ## Notas por lenguaje
 
 - Python tacha los múltiplos asignando cortes en un `bytearray`.
-- C++ y Java básicos amplían el tipo antes de multiplicar p². Las variantes de impares solo prueban primos hasta la raíz del límite, por lo que sus productos int son seguros.
+- C++ y Java básicos amplían el tipo antes de multiplicar p². Las cribas de impares elevan al cuadrado candidatos impares sucesivos, incluidos compuestos; solo los primos no marcados inician el marcado de múltiplos. Incluso el cuadrado de la última condición fallida cabe en int con estos límites fijos.
 
 ## Soluciones
 
