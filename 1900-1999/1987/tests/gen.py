@@ -1,4 +1,7 @@
-"""Usage: gen.py SEED MODE; modes: chain, same_start, same_end, disjoint, forest, late, repeat, near_limit, small."""
+"""Usage: gen.py SEED MODE.
+
+Modes: chain, same_start, same_end, disjoint, forest, late, repeat, near_limit, small.
+"""
 
 import random
 import sys

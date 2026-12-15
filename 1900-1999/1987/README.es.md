@@ -20,8 +20,7 @@ segundo y 64 MB.
 
 ## Entrada
 
-Leer `n`, los `n` pares `aᵢ bᵢ`, después `m` y los `m` puntos. Los
-índices de salida corresponden al orden original de los intervalos.
+Todos los conteos, extremos y consultas son enteros. La primera línea contiene n, siguen n líneas aᵢ bᵢ, luego una línea m y m líneas cⱼ. Rigen las cotas y el orden garantizado anteriores; los índices de salida son los originales de entrada.
 
 ## Salida
 
@@ -134,51 +133,17 @@ Trampas:
 
 ## Soluciones optimizadas
 
-La solución optimizada en Go lee toda la entrada de golpe y analiza los
-dígitos a mano en lugar de llamar a `fmt.Fscan` para cada uno de hasta
-300 002 números; el barrido es el mismo: {1987_greedy_optimized.go}.
+La alternativa Python de poca memoria aparece deliberadamente en la tabla básica: su tiempo registrado supera al de Python legible. Cambia la representación del barrido reutilizando cada extremo izquierdo activado como enlace al padre, con extremos en arreglos con signo de cuatro bytes. Solo el sufijo no activado necesita los extremos originales. Los enlaces apuntan a índices anteriores o −1, sin ciclos; las consultas monótonas nunca regresan a nodos vencidos. Entrada recargable de 4 KB y lotes de hasta 1024 respuestas evitan retener toda la entrada o consultas. Es una representación algorítmica alternativa útil, sin afirmar mayor velocidad.
 
-La solución optimizada en Python responde cada consulta en cuanto la lee
-y guarda la pila dentro del arreglo de extremos izquierdos: una vez
-apilado un intervalo, su extremo izquierdo ya no hace falta, así que esa
-celda guarda el índice del intervalo que queda debajo en la pila. Los
-extremos son `array("i")` de casillas con signo de 4 bytes, donde caben
-coordenadas de hasta 10⁹, en lugar de listas de objetos enteros; la
-entrada se lee en trozos de 4 KB en lugar de toda de golpe y las
-respuestas se escriben en lotes de 1024: {1987_greedy_optimized.py}.
-
-La solución optimizada en Rust responde cada consulta en cuanto la lee y
-guarda la pila dentro del vector de extremos izquierdos: una vez apilado
-un intervalo, su extremo izquierdo ya no hace falta, así que esa celda
-guarda el índice del intervalo que queda debajo en la pila. Solo quedan
-los dos vectores de extremos de `i32`, donde caben coordenadas de hasta
-10⁹ e índices de hasta 10⁵. Los números se analizan a mano desde un
-búfer de 4 KB en lugar de leer toda la entrada en un `String`, y las
-respuestas pasan por un `BufWriter`: {1987_greedy_optimized.rs}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1987_greedy_optimized.go`: reducción de tiempo +81.87%; reducción de
-  memoria -55.43%; base: `1987_greedy.go`.
-
-- `1987_greedy_optimized.py`: reducción de tiempo -33.69%; reducción de
-  memoria +91.98%; base: `1987_greedy.py`.
-
-- `1987_greedy_optimized.rs`: reducción de tiempo +51.61%; reducción de
-  memoria +81.68%; base: `1987_greedy.rs`.
+Rust optimizado usa esos enlaces en dos vectores i32, un lector recargable estándar Rust y BufWriter. Su tiempo y memoria registrados mejoran Rust legible. Una diferencia de un tic no demuestra una aceleración general garantizada. El adaptador Go de entrada completa incumple memoria y no añade algoritmo al barrido Go legible apto; permanece privado con fuente completa, comentarios y recibo exacto. Se conservan todas las bases originales.
 
 ## Notas por lenguaje
 
-Los cinco programas realizan el mismo barrido. Coordenadas e índices
-caben en enteros de 32 bits con signo. C++ y Rust usan vectores, Java
-arreglos primitivos y Go slices. Go lee con `fmt.Fscan` y Java con
-`StreamTokenizer`. Python almacena los extremos, consume las consultas
-mediante un iterador de tokens y acumula las respuestas.
+Las cinco familias tienen cobertura apta con fuentes coincidentes según los [criterios compartidos](../../RATING_CRITERIA.md). Solo se ignora memoria estrictamente bajo 1024 KB. Coordenadas de 10⁹, índices de 10⁵ y −1 caben en celdas con signo de 32 bits. No hay pregeneración.
+
+El barrido realiza O(n+m) operaciones y tiempo completo O(I+n+m), siendo I los bytes físicos de entrada. C++/Go/Java legibles guardan segmentos, consultas, pila explícita y respuestas en O(n+m). Python legible consume consultas por iterador pero conserva tokens completos y respuestas, O(I+n+m); Rust legible retiene también textos de entrada/salida. Python/Rust con padres usan O(n) extremos más búferes acotados, sin pila separada ni lista de consultas.
+
+`tests/test_scan.py` explora independientemente todos los segmentos de cada consulta pequeña y elige longitud mínima. Valida las respuestas pequeñas guardadas contra el barrido independiente y compara familias laminares válidas generadas con Python legible, incluyendo consultas repetidas y extremos compartidos. Las pruebas completas también ejecutan todos los modos máximos bajo versiones reales de compilador.
 
 ## Soluciones
 
@@ -191,13 +156,11 @@ mediante un iterador de tokens y acumula las respuestas.
 | [1987_greedy.java](1987_greedy.java) | Java 1.8 | greedy | O(n+m) | AC | 0.140 s | 5492 KB | 11307231 |
 | [1987_greedy.py](1987_greedy.py) | Python 3.12 x64 | greedy | O(n+m) | AC | 0.187 s | 24900 KB | 11292364 |
 | [1987_greedy.rs](1987_greedy.rs) | Rust 1.75 x64 | greedy | O(n+m) | AC | 0.031 s | 5328 KB | 11292367 |
+| [1987_greedy_implementation.py](1987_greedy_implementation.py) | Python 3.12 x64 | greedy, implementation | O(n+m) | AC | 0.250 s | 1996 KB | 11307366 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1987_greedy_optimized.go](1987_greedy_optimized.go) \* | Go 1.14 x64 | greedy | O(n+m) | AC | 0.031 s | 10532 KB | 11307365 |
-| [1987_greedy_optimized.py](1987_greedy_optimized.py) | Python 3.12 x64 | greedy | O(n+m) | AC | 0.250 s | 1996 KB | 11307366 |
 | [1987_greedy_optimized.rs](1987_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(n+m) | AC | 0.015 s | 976 KB | 11307324 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

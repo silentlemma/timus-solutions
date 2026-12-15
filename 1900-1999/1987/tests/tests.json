@@ -157,7 +157,7 @@
     },
     {
       "name": "case_039",
-      "note": "own six-interval/eighteen-query example with blank lines, tabs and multiple spaces on one line"
+      "note": "own six-interval/eighteen-query example with required record lines preserved and tabs/multiple spaces only between the two endpoints"
     },
     {
       "name": "max_chain",

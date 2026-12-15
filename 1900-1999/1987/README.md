@@ -20,8 +20,7 @@ limit: 64 MB.
 
 ## Input
 
-Read `n`, then `n` pairs `aᵢ bᵢ`, then `m`, followed by the `m` query
-coordinates. Input numbering of intervals determines the output indices.
+All counts, endpoints and query coordinates are integers. Read n on the first line, then n lines aᵢ bᵢ, then m on a line and m lines cⱼ. The bounds and supplied ordering are as stated above; original input numbering determines output indices.
 
 ## Output
 
@@ -122,8 +121,8 @@ In the own example, points 3 and 4 select interval 2. Point 5 and both queries a
 Each interval is pushed at most once and popped at most once across both
 cleanup loops. The interval pointer only advances, so total time is
 `O(n+m)`, despite the nested loops. The stack needs `O(n)` auxiliary
-memory. These standalone programs buffer the input or answers, so their
-complete storage is `O(n+m)`. No sorting, recursion, heap or binary
+memory. Readable programs may retain input or answers; the complete per-language
+storage bounds, including the parent-link alternatives, are given below. No sorting, recursion, heap or binary
 search is required.
 
 Pitfalls:
@@ -138,52 +137,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized Go solution reads the whole input at once and parses the
-digits by hand instead of calling `fmt.Fscan` for each of up to 300 002
-numbers; the sweep is the same: {1987_greedy_optimized.go}.
+The memory-oriented Python alternative is intentionally in the basic table: its paired time is slower than readable Python. It changes the sweep representation, reusing each activated left endpoint as its parent index and storing endpoints in signed four-byte arrays. Only the unactivated suffix still needs original left endpoints. Parent links always point to earlier indices or −1, so they cannot cycle; monotone queries ensure expired nodes never return. A refillable 4 KB reader and batches of at most 1024 answers avoid storage proportional to the complete input or query count. This is a useful alternative algorithm representation rather than a claimed speed improvement.
 
-The optimized Python solution answers each query as soon as it reads it
-and keeps the stack inside the array of left endpoints: once an interval
-is pushed, its left endpoint is no longer needed, so that cell holds the
-index of the interval below it on the stack. The endpoints are
-`array("i")` of 4-byte signed cells, which hold coordinates up to 10⁹,
-instead of lists of integer objects; the input is read in 4 KB chunks
-instead of all at once, and the answers are written in batches of 1024:
-{1987_greedy_optimized.py}.
-
-The optimized Rust solution answers each query as soon as it reads it
-and keeps the stack inside the vector of left endpoints: once an
-interval is pushed, its left endpoint is no longer needed, so that cell
-holds the index of the interval below it on the stack. Only the two
-endpoint vectors of `i32` remain, which hold coordinates up to 10⁹ and
-indices up to 10⁵. The numbers are parsed by hand from a 4 KB buffer
-instead of reading the whole input into a `String`, and the answers go
-through a `BufWriter`: {1987_greedy_optimized.rs}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1987_greedy_optimized.go`: time reduction +81.87%; memory reduction
-  -55.43%; base: `1987_greedy.go`.
-
-- `1987_greedy_optimized.py`: time reduction -33.69%; memory reduction
-  +91.98%; base: `1987_greedy.py`.
-
-- `1987_greedy_optimized.rs`: time reduction +51.61%; memory reduction
-  +81.68%; base: `1987_greedy.rs`.
+Optimized Rust implements the same parent-link representation with two i32 vectors, a refillable standard Rust reader and a BufWriter. Its supplied Accepted pair records lower time and lower memory than readable Rust; a single timer tick does not establish a general speed guarantee. The whole-input Go I/O adapter fails the memory target and adds no different algorithm to the qualifying readable Go sweep; it is retained privately with its full source, comments and exact receipt. Every original readable solution remains public.
 
 ## Language notes
 
-All five versions implement the same sweep. Coordinates and indices fit
-signed 32-bit integers under the stated bounds. C++ and Rust use
-vectors, Java uses primitive arrays, and Go uses slices. Go reads with
-`fmt.Fscan` and Java with `StreamTokenizer`. Python stores endpoint
-arrays, consumes query tokens through an iterator, and buffers the
-answers.
+All five families have source-matched qualifying coverage under the shared [rating criteria](../../RATING_CRITERIA.md). Memory is ignored only strictly below 1024 KB. Coordinates up to 10⁹, indices up to 10⁵ and sentinel −1 fit signed 32-bit cells. There is no pregeneration.
+
+The sweep takes O(n+m) operations and complete running time O(I+n+m), where I is physical input size. Readable C++/Go/Java store intervals, queries, an explicit stack and answers, O(n+m) space. Readable Python streams query values from tokenized input but retains the full input tokens and answers, O(I+n+m) space; readable Rust also retains its input and output text. The parent-link Python/Rust implementations need O(n) endpoint storage plus bounded input/output buffers, without a separate stack or query list.
+
+`tests/test_scan.py` independently scans all intervals for each small query and selects minimum length. It validates each small stored answer against the scan, and compares valid generated laminar families with readable Python, including duplicate queries and shared endpoints. Full task suites also execute all maximum-size modes on the actual compiler versions.
 
 ## Solutions
 
@@ -196,13 +160,11 @@ answers.
 | [1987_greedy.java](1987_greedy.java) | Java 1.8 | greedy | O(n+m) | AC | 0.140 s | 5492 KB | 11307231 |
 | [1987_greedy.py](1987_greedy.py) | Python 3.12 x64 | greedy | O(n+m) | AC | 0.187 s | 24900 KB | 11292364 |
 | [1987_greedy.rs](1987_greedy.rs) | Rust 1.75 x64 | greedy | O(n+m) | AC | 0.031 s | 5328 KB | 11292367 |
+| [1987_greedy_implementation.py](1987_greedy_implementation.py) | Python 3.12 x64 | greedy, implementation | O(n+m) | AC | 0.250 s | 1996 KB | 11307366 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1987_greedy_optimized.go](1987_greedy_optimized.go) \* | Go 1.14 x64 | greedy | O(n+m) | AC | 0.031 s | 10532 KB | 11307365 |
-| [1987_greedy_optimized.py](1987_greedy_optimized.py) | Python 3.12 x64 | greedy | O(n+m) | AC | 0.250 s | 1996 KB | 11307366 |
 | [1987_greedy_optimized.rs](1987_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(n+m) | AC | 0.015 s | 976 KB | 11307324 |
 
-\* Accepted; the rating target is not yet met. This version may be optimized further.
