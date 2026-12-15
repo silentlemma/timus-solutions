@@ -1,4 +1,4 @@
-# 1868. Concurso de pronósticos
+# 1868. Evaluar predicciones de medallas para doce nombres ordenados
 
 [Timus 1868](https://acm.timus.ru/problem.aspx?space=1&num=1868) · dificultad 158 · implementation
 
@@ -8,14 +8,9 @@ Problema original de Denis Dublennykh, del Campeonato Abierto de la Universidad 
 
 ## Tarea
 
-En la final mundial los cuatro primeros equipos ganan oro, los cuatro
-siguientes plata y los cuatro siguientes bronce. Varios veteranos
-hicieron pronósticos del tipo "el equipo X gana una medalla de tipo Y",
-y Vadik paga cinco dólares a cada veterano con más aciertos. Dados los
-doce medallistas en el orden de sus puestos y todos los pronósticos,
-¿cuánto paga Vadik?
+Se dan doce nombres de equipos por puesto: los primeros cuatro obtienen oro, los siguientes plata y los últimos bronce. Cada persona presenta afirmaciones coherentes de nombre y medalla, incluso para equipos ajenos a la lista. Una afirmación puntúa solo si coinciden nombre completo, mayúsculas/minúsculas y medalla. Cada persona con la puntuación máxima recibe cinco dólares. Calcula el pago total, también si todas las puntuaciones son cero.
 
-Límite de tiempo: 1.0 segundo. Límite de memoria: 64 MB.
+Tiempo límite: 1.0 segundo. Memoria límite: 64 MB.
 
 ## Entrada
 
@@ -29,7 +24,7 @@ número y apuesta va en su propia línea.
 
 ## Salida
 
-Lo que paga Vadik, en dólares.
+Un entero: el pago total en dólares.
 
 ## Evaluación
 
@@ -84,27 +79,23 @@ k_i es el tamaño del pronóstico i, k=max(k_i), K=sum(k_i), I los bytes de entr
 
 C++/Go sencillos leen tokens en flujo pero guardan n puntuaciones: O(n) auxiliar más doce nombres cortos. Java sencillo junta TODO en StringBuilder y crea UN StringTokenizer para el texto completo, no uno por línea. Python sencillo divide toda la entrada, Rust retiene String completo; esos tres tienen máximo O(n+I) incluidos puntuaciones y entrada/tokens.
 
-C++/Java compactos usan O(1) de almacenamiento algorítmico vivo bajo doce nombres de 30 caracteres: apuesta actual, máximo, empates y búferes/mapa acotados. Python/Rust por líneas guardan doce nombres y línea actual/reutilizada, O(B+1) para longitud máxima B; una línea canónica de apuesta ocupa hasta 40 bytes con salto. Python de bytes sigue leyendo y separando TODO: espacio O(I+1), no memoria constante de entrada. Los compactos no guardan n puntuaciones.
-
-El ejemplo propio existente tiene puntuaciones 3,3,0; no empatan tres. Ganan los dos primeros y se pagan 10dólares; el tercero falla medallas y nombra un extraño. Nombres solo de puntuación son legales, importa el caso y las medallas siguen puestos, no orden alfabético. Puntuación 0..12, ganadores 1..100, pago 5..500 caben en enteros ordinarios.
+El ejemplo propio tiene puntuaciones 3, 3, 0: dos personas reciben cinco dólares cada una, total 10. La última predicción contiene medallas incorrectas y un equipo ajeno. Los nombres pueden ser solo puntuación; se distingue el caso y la medalla depende del puesto, no del alfabeto. Puntuaciones 0..12, ganadores 1..100 y pago 5..500 caben en enteros ordinarios.
 
 ## Soluciones optimizadas
 
-Java compacto usa búfer ASCII recargable de 1024 bytes y conversión directa en vez de TODO el StringBuilder y UN StringTokenizer del sencillo. Mantiene HashMap de doce, igualdad completa y máximo/empates en una pasada. Sigue creando String cortos por token: no se afirma análisis sin asignaciones. Un máximo nuevo reinicia ganadores a 1, igualdad incrementa. Ese invariante vale en los demás compactos; best=0 inicial cuenta correctamente empates de pronósticos vacíos.
+Las variantes compactas retienen mejor puntuación y ganadores online: un máximo nuevo reinicia a uno y un empate incrementa. Inicializarbest=0 también cuenta pronósticos vacíos empatados. Se conservan las bases con lista de puntuaciones.
 
-C++ compacto usa doce arreglos char de 31 bytes y búferes de 31/7, scanf con límites 30/6 y strcmp contra hasta doce nombres, en lugar de mapa ordenado. Rust compacto reutiliza String, posee doce nombres en Vec y busca con .any(); no es arreglo fijo de pila. Python de texto usa readline() y diccionario de doce. Evitan lista completa de tokens y n puntuaciones. Python de bytes utiliza claves bytes y puntuación en una pasada pero retiene toda la entrada separada; vacía stdout/stderr antes de os._exit(0), cambiando cierre, no coincidencias ni complejidad.
+Java usa un búfer ASCII recargable de1024 bytes en lugar de StringBuilder completo y un único StringTokenizer básico. Mantiene HashMap de doce nombres, compara cadenas completas y crea tokens String cortos. C++ guarda doce nombres de31 bytes, nombre actual31 y medalla7; scanf30/6 y strcmp recorren los doce nombres. El almacenamiento vivo queda acotado con estas longitudes fijas.
 
-Pares históricos: C++0.015 s/440 KB → 0.015 s/108 KB; Rust0.015 s/536 KB → 0.015 s/212 KB; Java0.093 s/1196 KB → 0.078 s/956 KB. CPython antiguo por líneas 0.093 s/400 KB frente a base 0.078 s/692 KB es menor pero más lento. El otro CPython de bytes 0.062 s/912 KB es más rápido en esa pareja pero mayor. No se deduce beneficio universal ni admisión separada 30%. Todos los sencillos y compactos distintos permanecen, bytes de fuentes y parejas Accepted intactos.
+Python byte lee y divide toda la entrada, usa claves byte y agrega ganadores online. RequiereO(I+1), no espacio constante; vacía stdout y stderr antes de os._exit(0). C++ tiene igual tiempo registrado y menor memoria que su base; Python byte es más rápido pero usa más memoria y ambos registros Python quedan bajo1024KB. El parser Java reduce entrada retenida; sus métricas reales aparecen en la tabla.
+
+Rust legible ya cumple el objetivo formal. Su adaptador por líneas tiene ahora mayor tiempo con fuente coincidente y pasa al archivo privado con comentario corregido completo y recibo propio. No añade un algoritmo de puntuación distinto. Se conservan todas las bases.
 
 ## Notas por lenguaje
 
-Se aplican [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior, solo tiempo bajo 1024 KB. Con 1–10 rivales elegibles del compilador exacto se usa referencia primera/segunda/tercera prescrita con 15% y al menos un tick mostrado en vez de puestos. Se excluyen tiempos ajenos menores de 0.015 s antes de seleccionar, y se declara el compilador histórico. No hay 30%, primer puesto separado ni mejora 30% sobre base como regla.
+Go, Python y Rust legibles ya cubren sus familias según los [criterios compartidos](../../RATING_CRITERIA.md), sin copias optimizadas idénticas. C++ compacto y el parser Java seleccionado aportan las rutas rápidas respectivas; Java básico sigue siendo pedagógico. Solo se ignora memoria estrictamente bajo1024KB; en otro caso se evalúan ambas métricas.
 
-C++ tiene 74 rivales actuales: ambos tiempo 1/75 con 440/108 KB pasan por tiempo. Go tiene uno exacto 9217640 de 0.062 s/1300 KB, límites 0.078 s/1495 KB; base intacta0.015 s/1220 KB pasa AMBAS y no necesita copia optimizada. Java tiene 56: sencillo6/57 tiempo pero23/57 memoria a 1196 KB falla; compacto2/57 a 956 KB pasa por tiempo.
-
-CPython tiene ocho exactos. Tercero 11125178 de 0.062 s/832 KB da max(0.07130,0.078)=0.078 s: base 0.078 s/692 KB y bytes 0.062 s/912 KB pasan; líneas 0.093 s/400 KB falla y conserva asterisco. Puesto familiar ordinario 7/22 no sustituye la regla exacta de muestra pequeña. Los tres Accepted usan CPython3.12, no PyPy.
-
-Rust no tiene rivales actuales, sí dos históricos Rust1.25 y 1.58 x64; ambos puestos temporales de recurso 1/3 con 536/212 KB pasan. Memoria pequeña no se compara, no se toma como cero. Fechas de descarga distintas y compiladores antiguos quedan explícitos. Porcentajes medidos anteriores describen parejas históricas y no reemplazan admisión vigente ni prueban que todos los compactos cumplan.
+Los registros Python usan CPython3.12, no PyPy. El parser byte guarda toda la entrada dividida,O(I+1). Rust básico retiene entrada completa y vector de puntuaciones,O(I+n). C++/Java compactos guardan nombres/mapa acotados, afirmación actual, contadores online y búferes fijos; Java aún asigna cadenas cortas. Su comentario distingue cada afirmación del pronóstico completo. Cada par de la tabla pertenece al Accepted real de su fuente exacto.
 
 ## Soluciones
 
@@ -123,9 +114,6 @@ Rust no tiene rivales actuales, sí dos históricos Rust1.25 y 1.58 x64; ambos p
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1868_implementation_optimized.cpp](1868_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+n+K) time; O(1) space | AC | 0.015 s | 108 KB | 11305924 |
-| [1868_implementation_optimized.py](1868_implementation_optimized.py) \* | Python 3.12 x64 | implementation | O(I+n+K) time; O(B+1) space | AC | 0.093 s | 400 KB | 11305927 |
-| [1868_implementation_optimized.rs](1868_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I+n+K) time; O(B+1) space | AC | 0.015 s | 212 KB | 11305928 |
-| [1868_implementation_optimized.java](1868_implementation_optimized.java) | Java 1.8 | implementation | O(I+n+K) time; O(1) space | AC | 0.078 s | 956 KB | 11326969 |
-| [1868_implementation_parsing_optimized.py](1868_implementation_parsing_optimized.py) | Python 3.12 x64 | implementation, parsing | O(I+n+K) time; O(n+I) space | AC | 0.062 s | 912 KB | 11329012 |
+| [1868_implementation_optimized.java](1868_implementation_optimized.java) | Java 1.8 | implementation | O(I+n+K) time; O(1) space | AC | 0.093 s | 944 KB | 11341153 |
+| [1868_implementation_parsing_optimized.py](1868_implementation_parsing_optimized.py) | Python 3.12 x64 | implementation, parsing | O(I+n+K) time; O(I+1) space | AC | 0.062 s | 912 KB | 11329012 |
 
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

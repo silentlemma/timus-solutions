@@ -1,4 +1,4 @@
-# 1868. Prediction Contest
+# 1868. Scoring medal predictions for twelve ranked names
 
 [Timus 1868](https://acm.timus.ru/problem.aspx?space=1&num=1868) · difficulty 158 · implementation
 
@@ -8,12 +8,7 @@ Original problem by Denis Dublennykh, from the Open Ural FU Championship, 2011.
 
 ## Task
 
-At the world finals the first four teams win gold medals, the next four
-silver and the next four bronze. Several veterans made forecasts of the
-form "team X wins a medal of kind Y", and Vadik pays five dollars to
-each veteran with the most right guesses. Given the twelve medallists
-in order of their places and all the forecasts, how much does Vadik
-pay?
+Twelve team names are listed in rank order: the first four receive gold, the next four silver, and the final four bronze. Each forecaster supplies consistent name/medal claims, possibly naming teams outside this ranking. A claim scores one exactly when both the complete case-sensitive name and medal match. Pay five dollars to every forecaster attaining the maximum score. Find the total payout, including the case where every score is zero.
 
 Time limit: 1.0 second. Memory limit: 64 MB.
 
@@ -28,7 +23,7 @@ and commas. Every name, number and guess is on a line of its own.
 
 ## Output
 
-The amount Vadik pays, in dollars.
+One integer: the total payout in dollars.
 
 ## Checking
 
@@ -83,27 +78,23 @@ Let k_i be forecast i's number of guesses, k=max(k_i), K=sum(k_i), and I the inp
 
 Simple C++/Go stream tokens but retain n scores: O(n) auxiliary space plus the twelve short names. Simple Java joins all input lines in a StringBuilder, converts the entire text and creates ONE StringTokenizer; it does not create one tokenizer per line. Simple Python splits the whole input; simple Rust keeps one complete String. These three retain O(n+I) peak storage including scores and input/tokens.
 
-For compact C++ and Java, the live algorithmic storage is O(1) under the fixed twelve-name/30-character limits: current guess, best score and winner count, plus fixed buffers/map. Line-reading compact Python/Rust retain twelve names and one current/reused line, O(B+1) storage for maximum line length B; canonical guess lines have at most 40 bytes including newline. The byte-parsing Python alternative still reads and splits ALL input, so its one-pass score aggregation uses O(I+1) total storage, not constant input memory. All compact variants retain no n-element score list.
-
-The existing own example has scores 3, 3, 0, not three equal scores. The first two forecasts win and Vadik pays 10 dollars; the third names wrong medal kinds and an outsider. Names may contain only punctuation, case matters, and medals come from position rather than alphabetical order. Scores are 0..12, winner count 1..100 and payout 5..500, safely within ordinary integers.
+The own example has scores 3, 3, 0. Two forecasters receive five dollars each, so the total is 10. The last forecast contains wrong medals and an outsider. Punctuation-only names are legal, matching is case-sensitive, and medal categories come from rank rather than alphabetical order. Scores are 0..12, winner count 1..100 and payout 5..500, safely within ordinary integers.
 
 ## Optimized solutions
 
-Compact Java uses a 1024-byte ASCII refill buffer and direct token conversion instead of the simple version's WHOLE-input StringBuilder and SINGLE StringTokenizer. It retains the twelve-entry HashMap, compares complete strings and updates best/winners online. It still creates individual short token Strings; this is not allocation-free parsing. A better score resets winners to 1, an equal score increments it. This invariant is also used by the other compact ports; the versions starting best=0 correctly count empty forecasts as zero-score ties.
+The retained compact programs maintain the best score and winner count online: a better score resets winners to one; an equal score increments it. Initial best=0 also correctly counts zero-score forecasts as ties. The readable score-list programs remain.
 
-Compact C++ keeps twelve 31-byte char arrays and 31/7-byte guess/medal buffers, with scanf widths 30/6 and strcmp. It scans up to twelve names per guess instead of an ordered string map. Compact Rust reads lines into a reused String, owns twelve team names in a Vec and uses .any() for a direct scan; it is not a fixed stack array. Compact text Python uses readline() and a twelve-entry dictionary. Both avoid whole-input token lists and an n-element score collection. The byte-parsing Python alternative uses byte keys and online scoring but retains the whole split input. Its standalone entry flushes stdout and stderr before os._exit(0); this changes shutdown, not matching or asymptotic work.
+Java uses a 1024-byte ASCII refill buffer in place of its readable whole-input StringBuilder and single StringTokenizer. It retains a twelve-entry HashMap, compares full strings and creates short token Strings. C++ stores twelve31-byte name arrays plus current-name31 and medal7 buffers; scanf widths30/6 and strcmp perform a direct twelve-name scan. Both have bounded live algorithmic storage at the fixed name limits.
 
-Historical pairs: C++ 0.015 s/440 KB → 0.015 s/108 KB; Rust 0.015 s/536 KB → 0.015 s/212 KB; Java 0.093 s/1196 KB → 0.078 s/956 KB. The older line-reading CPython is 0.093 s/400 KB versus base 0.078 s/692 KB: smaller but slower. The distinct byte-parsing CPython is 0.062 s/912 KB: faster in this recorded pair but larger. No universal runtime benefit or separate 30% admission rule is inferred. All simple and distinct compact files remain, every source byte and Accepted metric pair is unchanged.
+The retained byte-parsing Python reads and splits the complete input, uses byte dictionary keys and aggregates winners online. Storage is O(I+1), not constant. Its standalone entry flushes stdout and stderr before os._exit(0). C++ has tied recorded time and lower memory than its basic; byte Python is faster but uses more memory, with both Python records below1024KB. Java's refill parser reduces retained input; its actual paired metrics are in the table.
+
+Readable Rust already meets the formal target. Its line-reader adapter now has slower source-matched time and is privately archived with the full corrected comment and its own receipt. It adds no distinct scoring algorithm. All readable versions remain.
 
 ## Language notes
 
-Use the common [rating criteria](../../RATING_CRITERIA.md): top ten OR top 15%, time alone below 1024 KB. At 1–10 eligible rivals on the exact compiler, the prescribed first/second/third rival with 15% and at least one displayed time tick replaces rank checks. Foreign times below 0.015 s are excluded before cohort selection; historical compiler fallback is explicit. No top 30%, separate first-place or 30% base-improvement rule applies.
+Readable Go, Python and Rust already provide qualifying family coverage under the shared [rating criteria](../../RATING_CRITERIA.md), without identical optimized copies. Compact C++ and the selected Java parser supply their respective fast paths; Java's readable Accepted remains as teaching material. Memory is excluded only strictly below1024KB; at or above the boundary both metrics are required.
 
-Saved C++ current cohort has 74 rivals: both time 1/75 at 440/108 KB pass by time. Go has one exact rival 9217640 at 0.062 s/1300 KB, giving caps 0.078 s/1495 KB; the unchanged base 0.015 s/1220 KB passes BOTH, so no duplicate optimized file is needed. Java has 56 current rivals: simple time 6/57 but memory 23/57 at 1196 KB fails, compact time 2/57 at 956 KB passes by time.
-
-CPython has eight exact rivals. Third 11125178 at 0.062 s/832 KB gives max(0.07130, 0.078)=0.078 s. Base 0.078 s/692 KB and byte-parsing 0.062 s/912 KB pass time; line-reading 0.093 s/400 KB fails and keeps its asterisk. Its ordinary family rank 7/22 alone does not override the exact-compiler small-cohort rule. All three Accepted records use CPython 3.12, not PyPy.
-
-Rust has no current foreign result but two historical rivals, Rust 1.25 and 1.58 x64; both ordinary fallback time ranks 1/3 at 536/212 KB pass. Low memory is ignored for rating, not claimed as zero. Cohort fetch dates differ and old compiler comparisons are disclosed. The older measured percentage reductions describe historical same-run pairs; they do not replace current eligibility or imply that every compact version passes.
+Retained Python records use CPython3.12, not PyPy. The byte parser keeps the complete split input, O(I+1). Readable Rust keeps its full input and score vector, O(I+n). Compact C++/Java retain only bounded names/map, current guess, online scores and fixed buffers; Java still allocates short temporary strings. Its comment now correctly distinguishes each individual guess from the whole forecast. Every listed metric pair belongs to that row's actual exact-source Accepted.
 
 ## Solutions
 
@@ -122,9 +113,6 @@ Rust has no current foreign result but two historical rivals, Rust 1.25 and 1.58
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1868_implementation_optimized.cpp](1868_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+n+K) time; O(1) space | AC | 0.015 s | 108 KB | 11305924 |
-| [1868_implementation_optimized.py](1868_implementation_optimized.py) \* | Python 3.12 x64 | implementation | O(I+n+K) time; O(B+1) space | AC | 0.093 s | 400 KB | 11305927 |
-| [1868_implementation_optimized.rs](1868_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I+n+K) time; O(B+1) space | AC | 0.015 s | 212 KB | 11305928 |
-| [1868_implementation_optimized.java](1868_implementation_optimized.java) | Java 1.8 | implementation | O(I+n+K) time; O(1) space | AC | 0.078 s | 956 KB | 11326969 |
-| [1868_implementation_parsing_optimized.py](1868_implementation_parsing_optimized.py) | Python 3.12 x64 | implementation, parsing | O(I+n+K) time; O(n+I) space | AC | 0.062 s | 912 KB | 11329012 |
+| [1868_implementation_optimized.java](1868_implementation_optimized.java) | Java 1.8 | implementation | O(I+n+K) time; O(1) space | AC | 0.093 s | 944 KB | 11341153 |
+| [1868_implementation_parsing_optimized.py](1868_implementation_parsing_optimized.py) | Python 3.12 x64 | implementation, parsing | O(I+n+K) time; O(I+1) space | AC | 0.062 s | 912 KB | 11329012 |
 
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

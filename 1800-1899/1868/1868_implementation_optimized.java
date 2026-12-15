@@ -46,7 +46,7 @@ public class Main {
 
     public static void main(String[] args) throws java.io.IOException {
         Map<String, String> medal = new HashMap<>();
-        // each name and forecast occupies its own line; retain only medallists.
+        // each ranked name and each individual guess occupies its own line; retain only medallists.
         for (String kind : MEDALS)
             for (int i = 0; i < PER_MEDAL; i++)
                 medal.put(next(), kind);
