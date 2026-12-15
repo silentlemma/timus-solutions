@@ -8,15 +8,7 @@ Original problem by Leonid Volkov, from the USU Open Collegiate Programming Cont
 
 ## Task
 
-Planets are arranged in levels 0 to `N`, `0 < N < 30`, at most 30 per
-level, and level 0 holds a single planet, the traveller's home. Links
-lead only from a planet of one level to planets of the next, and each
-costs an integer from `−32768` to `32767`; a negative cost means the
-spirit guarding it pays the traveller. Find the cheapest route from home
-to any planet of level `N`; it may be negative. A route is known to
-exist.
-
-Time limit: 1 second. Memory limit: 64 MB.
+A directed graph has integer-numbered layers 0 through N, with 1≤N≤29 and between 1 and 30 vertices per layer. Layer 0 contains only the starting vertex. Each edge goes from layer i−1 to layer i and has an integer weight in −32768..32767. Find the minimum total weight of a path from the start to any vertex in layer N. At least one such path exists; negative totals are allowed. Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
@@ -28,6 +20,11 @@ then, for each of them in that order, a line of pairs "planet of level
 ## Output
 
 The least total cost.
+
+## Checking
+
+`tests/tests.json` uses `tokens`: the single integer result is compared ignoring whitespace and line breaks; additional or missing tokens fail. The own example includes an unreachable branch with tempting negative edges. Other fixtures cover signed cost bounds, zero ties, dead ends, unsorted links and the maximum number of levels.
+
 
 ## Examples
 
@@ -59,86 +56,26 @@ Output:
 
 ## Solution
 
-The map is layered and every link climbs one level, so there are no
-cycles and negative costs do no harm: the cheapest way to a planet is the
-cheapest way to one of the planets linking to it plus that link. Keep the
-cheapest cost for every planet of the current level, starting with 0 for
-home, and build the next level's costs from the incoming links listed in
-its block. The answer is the smallest cost on level `N`.
+Let d[v] be the minimum cost of a path from the start to vertex v in the current layer. Initially the only cost is zero. For each vertex of the next layer, take the minimum d[u]+w over its listed incoming edges with reachable u; an empty set stays unreachable. Every path to that vertex must end in exactly one such edge, and every reachable predecessor path can be extended along it. Induction over layers proves both reachability and optimality. No cycle can occur because every edge advances one layer, so negative weights are safe. The answer is the minimum reachable cost in the final layer.
 
-Let `P` be the total number of planets in levels 1 through N, `L` the number of links, and `W ≤ 30` the maximum level width. Initializing and visiting even a planet with no incoming links takes work: the algorithm is `O(N + P + L)` time on bounded integer tokens. Reading an input of `I` bytes also costs `O(I)` byte processing. Only two levels of costs are retained, `O(W)` auxiliary DP space; the graph is not stored. Simple Python retains split input tokens and simple Rust retains its input String, adding `O(I)` space. Simple Java also retains the current input line, so its reader adds `O(H + B)` for maximum line length H and library buffer B. Simple C++/Go use bounded buffers and current tokens. Optimized C++/Java/Rust add a 4096-byte input buffer; optimized Python adds chunks, split tokens and one unfinished token, `O(B + T)` for chunk size B and maximum token length T, bounded for legal numbers.
+Let P count vertices outside layer 0, L count links and W≤30 be maximum width. Complete time is O(I+N+P+L) for I physical input bytes: even a vertex with no incoming edge must be initialized and its terminating zero consumed. Only previous/current cost arrays are needed, O(W) DP space, without retaining the graph. Every route has N≤29 edges, so its absolute cost is at most 29·32768=950272. The compact sentinel 1000000 is larger than every finite cost. Integer versions explicitly skip unreachable predecessors before adding; Python uses mathematical infinity. A tempting negative edge from an unreachable vertex must not create a route.
 
-Pitfalls:
-
-- a planet may have no incoming link at all, or only links from
-  unreachable planets; such a planet must stay unreachable instead of
-  passing on a generous link from it;
-- the `*` lines are only separators and can be skipped when reading
-  numbers;
-- the total stays below `30 · 32768` in absolute value, so 32-bit integers
-  are enough.
-
-The answers were compared with a separately written solution on 300
-random maps, half of them with unreachable planets.
+The own example has a reachable final cost −5 and an unreachable branch carrying very negative edges; that branch remains unreachable. The literal `*` separator lines contain no graph edge and are skipped by the readers.
 
 ## Optimized solutions
 
-The optimized C++ solution parses the signed numbers by hand from a 4 KB
-buffer refilled with `fread`, skipping the `*` separators along with the
-other characters that are not part of a number, instead of reading every
-token into a `std::string` and converting it with `std::stoi`; it prints
-with `printf`, so `iostream` is not used at all. Its sentinel for an
-unreachable planet is 1 000 000, which exceeds any route cost, since a
-route has fewer than 30 links of at most 32 768 in absolute value:
-{1210_dp_optimized.cpp}.
+All retained optimizations use the same rolling minimum-cost DP. C++ and Java parse signed integers from refillable 4096-byte buffers, skipping nonnumeric separators including `*`. They avoid general token conversion and Java's final stream reduction. Rust also uses standard input through a refillable reader instead of retaining a full input String. Python carries an unfinished token between 4096-byte chunks and discards literal `*` tokens. Every reader preserves numbers crossing a buffer boundary.
 
-The optimized Java solution reads the input in 4 KB blocks and parses
-the signed numbers by hand, skipping the `*` separators, instead of
-splitting lines with `StringTokenizer` into strings, and finds the
-minimum with a plain loop instead of `Arrays.stream`. Its sentinel for
-an unreachable planet is 1 000 000, which exceeds any route cost, since
-a route has fewer than 30 links of at most 32 768 in absolute value:
-{1210_dp_optimized.java}.
-
-The optimized Python solution reads the input in 4 KB chunks and splits
-each chunk into tokens, carrying only an unfinished token over to the
-next chunk, instead of reading and splitting the whole input at once,
-so the input is never held in memory as a whole; the `*` tokens are
-dropped as they come: {1210_dp_optimized.py}.
-
-The optimized Rust solution parses the signed numbers by hand from a
-4 KB buffer that is refilled from the standard input, skipping the `*`
-separators, instead of reading the whole input into a `String`, so apart
-from the costs of two levels only this buffer is held. Its sentinel for
-an unreachable planet is 1 000 000, which exceeds any route cost, since
-a route has fewer than 30 links of at most 32 768 in absolute value:
-{1210_dp_optimized.rs}.
-
-### Measured gains
-
-These are historical differences between the paired Accepted measurements in the tables, not a separate admission rule or a guarantee across runs. The simple sources are retained. Negative reduction means increased cost. C++ uses the raw 0.031 s to 0.001 s pair for its percentage; the comparison-time floor from the ranking policy does not rewrite recorded measurements.
-
-- `1210_dp_optimized.cpp`: time reduction +96.77%; memory reduction
-  +65.62%; base: `1210_dp.cpp`.
-
-- `1210_dp_optimized.java`: time reduction +22.14%; memory reduction
-  +92.73%; base: `1210_dp.java`.
-
-- `1210_dp_optimized.py`: time reduction +25.60%; memory reduction
-  +83.15%; base: `1210_dp.py`.
-
-- `1210_dp_optimized.rs`: time reduction +0.00%; memory reduction
-  +74.86%; base: `1210_dp.rs`.
+The displayed paired C++/Java/Python time is lower than its readable base; Rust has equal time and lower memory. These are measurements of actual receipts rather than a universal speed guarantee. All readable versions, including the qualifying Go implementation, remain. No separate optimized Go copy is needed.
 
 ## Language notes
 
-The cached exact-source audit and shared [rating criteria](../../RATING_CRITERIA.md) qualify optimized C++/Java/Python, simple Go and both Rust implementations. Simple C++/Java/Python remain unstarred teaching sources. Go at 1220 KB needs time and memory under its exact-compiler reference comparison. The qualifying optimized versions and both Rust versions are below 1024 KB and use time only; Rust falls back to the same-language cohort because it has no exact-compiler rivals. No separate first-place or 30%-improvement admission applies.
+All five families have source-matched qualifying coverage under the shared [rating criteria](../../RATING_CRITERIA.md). Memory is excluded only strictly below 1024 KB. Raw table measurements remain unchanged even when ranking comparisons floor historical sub-tick times. No pregenerated sequence is used.
 
-Simple C++/Go/Java and both Python readers explicitly discard literal `*` tokens. Simple Rust filters those tokens before lazy integer parsing of its retained String. Optimized C++/Java/Rust instead scan signed numbers from bytes and skip nonnumeric separators, including `*`; optimized Rust does not filter a token stream.
+Readable Python retains split input tokens and readable Rust its input String, adding O(I) storage to O(W). Readable Java retains the current line and tokenizer, O(H+B+W) for maximum line length H and library buffer B. Readable C++/Go use bounded input buffers plus current tokens and cost arrays. Optimized C++/Java/Rust add a fixed 4096-byte buffer; chunked Python adds O(B+T) for chunk size B and longest unfinished token T. Legal numeric tokens have bounded length. Python integers and the chosen integer types safely cover all finite path costs.
 
-## Checking
+`tests/test_paths.py` independently enumerates complete paths on 300 small valid maps, including unreachable vertices, and checks readable Python. A general edge-relaxation oracle validates every stored reference answer, independently of the rolling layer implementation. Full compiler suites include negative/positive weight limits, dead branches, zero ties, unsorted incoming links, widest layers and all 29 transitions.
 
-`tests/tests.json` uses `tokens`: the single integer result is compared ignoring whitespace and line breaks; additional or missing tokens fail. The own example includes an unreachable branch with tempting negative edges. Other fixtures cover signed cost bounds, zero ties, dead ends, unsorted links and the maximum number of levels.
 
 ## Solutions
 
@@ -146,17 +83,17 @@ Simple C++/Go/Java and both Python readers explicitly discard literal `*` tokens
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1210_dp.cpp](1210_dp.cpp) | G++ 13.2 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.031 s | 384 KB | 11283629 |
-| [1210_dp.go](1210_dp.go) | Go 1.14 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.031 s | 1220 KB | 11283633 |
-| [1210_dp.java](1210_dp.java) | Java 1.8 | dp | O(N + P + L) time; see storage analysis | AC | 0.140 s | 5668 KB | 11283635 |
-| [1210_dp.py](1210_dp.py) | Python 3.12 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.125 s | 3276 KB | 11283634 |
-| [1210_dp.rs](1210_dp.rs) | Rust 1.75 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.046 s | 732 KB | 11283636 |
+| [1210_dp.cpp](1210_dp.cpp) | G++ 13.2 x64 | dp | O(I+N+P+L) time; see storage analysis | AC | 0.031 s | 384 KB | 11283629 |
+| [1210_dp.go](1210_dp.go) | Go 1.14 x64 | dp | O(I+N+P+L) time; see storage analysis | AC | 0.031 s | 1220 KB | 11283633 |
+| [1210_dp.java](1210_dp.java) | Java 1.8 | dp | O(I+N+P+L) time; see storage analysis | AC | 0.140 s | 5668 KB | 11283635 |
+| [1210_dp.py](1210_dp.py) | Python 3.12 x64 | dp | O(I+N+P+L) time; see storage analysis | AC | 0.125 s | 3276 KB | 11283634 |
+| [1210_dp.rs](1210_dp.rs) | Rust 1.75 x64 | dp | O(I+N+P+L) time; see storage analysis | AC | 0.046 s | 732 KB | 11283636 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1210_dp_optimized.cpp](1210_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.001 s | 132 KB | 11307238 |
-| [1210_dp_optimized.java](1210_dp_optimized.java) | Java 1.8 | dp | O(N + P + L) time; see storage analysis | AC | 0.109 s | 412 KB | 11307239 |
-| [1210_dp_optimized.py](1210_dp_optimized.py) | Python 3.12 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.093 s | 552 KB | 11307241 |
-| [1210_dp_optimized.rs](1210_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N + P + L) time; see storage analysis | AC | 0.046 s | 184 KB | 11307240 |
+| [1210_dp_optimized.cpp](1210_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(I+N+P+L) time; see storage analysis | AC | 0.001 s | 132 KB | 11307238 |
+| [1210_dp_optimized.java](1210_dp_optimized.java) | Java 1.8 | dp | O(I+N+P+L) time; see storage analysis | AC | 0.109 s | 412 KB | 11307239 |
+| [1210_dp_optimized.py](1210_dp_optimized.py) | Python 3.12 x64 | dp | O(I+N+P+L) time; see storage analysis | AC | 0.093 s | 552 KB | 11307241 |
+| [1210_dp_optimized.rs](1210_dp_optimized.rs) | Rust 1.75 x64 | dp | O(I+N+P+L) time; see storage analysis | AC | 0.046 s | 184 KB | 11307240 |
