@@ -1,6 +1,6 @@
 # 1931. Quién participa en más comparaciones
 
-[Timus 1931](https://acm.timus.ru/problem.aspx?space=1&num=1931) · difficulty 169 · simulation
+[Timus 1931](https://acm.timus.ru/problem.aspx?space=1&num=1931) · dificultad 169 · simulation
 
 Original problem from Open Ural FU Championship 2012 | by Olga Soboleva.
 
@@ -35,12 +35,12 @@ se acepta cualquier otro ganador empatado.
 ## Ejemplos
 
 ```
-6
-2 5 3 4 1 9
+7
+9 12 8 11 10 7 13
 ```
 
 ```
-1
+3
 ```
 
 ## Solución
@@ -73,54 +73,17 @@ solo por empate: para [3,2,1,4] sirven tanto 2 como 3.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ procesa cada puntuación en cuanto la lee
-en lugar de guardarlas todas en un `vector`: solo conserva el titular y
-los contadores. Los números se analizan a mano desde un búfer de 4 KB
-que se rellena con `fread` en lugar de `iostream`:
-{1931_simulation_optimized.cpp}.
+Las versiones C++/Go/Python procesan cada puntuación al leerla con el mismo invariante, sin retener todos los valores o tokens. C++ y Go usan búferes recargables de 4 KB; Python divide bloques conservando solo un token incompleto. Mantienen tiempo completo O(I+n), con I bytes de entrada, y espacio de trabajo acotado O(1), incluido el búfer. Los números que cruzan una recarga se conservan completos.
 
-La solución optimizada en Go procesa cada puntuación en cuanto la lee en
-lugar de guardarlas todas en un slice, y analiza los números a mano
-desde un búfer de 4 KB leído de la entrada estándar en lugar de llamar a
-`fmt.Fscan` para cada uno: {1931_simulation_optimized.go}.
-
-La solución optimizada en Python procesa cada puntuación en cuanto la
-lee y lee la entrada en trozos de 4 KB, pasando al trozo siguiente solo
-un número inacabado, en lugar de partir toda la entrada de golpe en una
-lista de tokens: {1931_simulation_optimized.py}.
-
-La solución optimizada en Rust procesa cada puntuación en cuanto la lee
-en lugar de juntarlas en un `Vec`, y analiza los números a mano desde un
-búfer de 4 KB en lugar de leer toda la entrada en un `String`:
-{1931_simulation_optimized.rs}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1931_simulation_optimized.cpp`: reducción de tiempo +0.00%; reducción
-  de memoria +90.15%; base: `1931_simulation.cpp`.
-
-- `1931_simulation_optimized.go`: reducción de tiempo +66.67%; reducción
-  de memoria +70.24%; base: `1931_simulation.go`.
-
-- `1931_simulation_optimized.py`: reducción de tiempo +12.80%; reducción
-  de memoria +94.61%; base: `1931_simulation.py`.
-
-- `1931_simulation_optimized.rs`: reducción de tiempo -106.67%;
-  reducción de memoria +90.45%; base: `1931_simulation.rs`.
+C++ iguala el tiempo básico registrado con menos memoria; Go y Python mejoran ambas métricas emparejadas. El adaptador Rust de flujo más lento no añade otro algoritmo y permanece privado con comentarios completos y recibo exacto, pues Rust legible ya cumple. Se conservan las cinco bases. Java básico apto no necesita copia optimizada.
 
 ## Notas por lenguaje
 
-Las puntuaciones caben en enteros con signo de 32 bits y las cuentas no
-pasan de n−1≤99999. Solo se comparan puntuaciones. Java lee con
-`StreamTokenizer`; C++, Go, Java y Rust guardan arreglos primitivos;
-Python recorre tokens mediante un generador. El algoritmo entregado no
-necesita contadores individuales, pero el comprobador independiente sí
-los usa.
+Las cinco familias tienen cobertura apta con fuentes coincidentes según los [criterios compartidos](../../RATING_CRITERIA.md); solo se ignora memoria estrictamente bajo 1024 KB. Cada fila usa tiempo y memoria del mismo Accepted real. No hay secuencia pregenerada.
+
+Puntuaciones caben en enteros con signo de 32 bits; cada persona participa como máximo n−1≤99999 veces y solo se comparan valores. C++/Go/Java legibles guardan O(n) valores; Python/Rust retienen O(I+n) entrada y la simulación solo O(1) contadores. El tiempo completo es O(I+n). StreamTokenizer Java representa exactamente los enteros permitidos. El comprobador usa contadores separados por persona, independientes del invariante del algoritmo.
+
+En el ejemplo propio, la persona 1 participa dos veces, la 3 cuatro (incluyendo victoria entrante y derrota saliente), y la 6 dos. La 3 es la única ganadora. `tests/test_counts.py` verifica todas las permutaciones de hasta siete rangos contra contadores literales, respuestas pequeñas guardadas y aceptación/rechazo de empates o salidas incorrectas. Las pruebas completas incluyen cantidad máxima y puntuaciones distintas grandes.
 
 ## Soluciones
 
@@ -138,7 +101,6 @@ los usa.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1931_simulation_optimized.cpp](1931_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 80 KB | 11307246 |
-| [1931_simulation_optimized.go](1931_simulation_optimized.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.031 s | 1032 KB | 11307247 |
+| [1931_simulation_optimized.cpp](1931_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 88 KB | 11341173 |
+| [1931_simulation_optimized.go](1931_simulation_optimized.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.015 s | 1000 KB | 11341175 |
 | [1931_simulation_optimized.py](1931_simulation_optimized.py) | Python 3.12 x64 | simulation | O(n) | AC | 0.109 s | 452 KB | 11307249 |
-| [1931_simulation_optimized.rs](1931_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.031 s | 204 KB | 11307248 |

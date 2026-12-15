@@ -47,7 +47,7 @@ func main() {
 	in := reader{}
 	n, championValue := in.next(), in.next()
 	champion, best, currentCount, bestCount := 0, 0, 0, 0
-	// only the incumbent and its comparison count survive each input value.
+	// retain the incumbent state and the best participant/count seen so far.
 	for index := 1; index < n; index++ {
 		value := in.next()
 		currentCount++

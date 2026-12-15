@@ -1,6 +1,6 @@
 # 1931. 谁参加的比较次数最多
 
-[Timus 1931](https://acm.timus.ru/problem.aspx?space=1&num=1931) · difficulty 169 · simulation
+[Timus 1931](https://acm.timus.ru/problem.aspx?space=1&num=1931) · 难度 169 · simulation
 
 Original problem from Open Ural FU Championship 2012 | by Olga Soboleva.
 
@@ -31,12 +31,12 @@ Original problem from Open Ural FU Championship 2012 | by Olga Soboleva.
 ## 样例
 
 ```
-6
-2 5 3 4 1 9
+7
+9 12 8 11 10 7 13
 ```
 
 ```
-1
+3
 ```
 
 ## 解法
@@ -63,39 +63,17 @@ Original problem from Open Ural FU Championship 2012 | by Olga Soboleva.
 
 ## 优化解法
 
-优化的 C++ 解法每读入一个分数就立即处理，而不是把它们全部存进 `vector`：只保留当
-前在位者和计数器。数字从用 `fread` 反复填充的 4 KB 缓冲区中手工解析，而不是用
-`iostream`：{1931_simulation_optimized.cpp}。
+流式C++/Go/Python读取每个分数时使用相同候选不变量，不保存所有分数或完整输入词元。C++和Go用4KB补充缓冲；Python分块切词，仅携带未完成词元。I为输入大小，完整时间O(I+n)，含缓冲的有界工作空间O(1)。跨缓冲边界的数字不会丢失。
 
-优化的 Go 解法每读入一个分数就立即处理，而不是把它们全部存进切片，并从标准输入读
-入的 4 KB 缓冲区中手工解析数字，而不是对每个数调用 `fmt.Fscan`：
-{1931_simulation_optimized.go}。
-
-优化的 Python 解法每读入一个分数就立即处理，并按 4 KB 分块读入，只把未读完的数带
-到下一块，而不是一次把整个输入切分成记号列表：{1931_simulation_optimized.py}。
-
-优化的 Rust 解法每读入一个分数就立即处理，而不是把它们收集到 `Vec` 中，并从 4 KB
-缓冲区中手工解析数字，而不是把整个输入读进 `String`：
-{1931_simulation_optimized.rs}。
-
-### 实测改进
-
-每个优化版本均已获 Accepted，且相对同语言的基础版本，时间或内存至少降低 30%。基础源代码均保留。负的降低比例表示开销增加。星号只表示尚未达到排名目标。
-
-- `1931_simulation_optimized.cpp`: 时间降低 +0.00%; 内存降低 +90.15%; 基础版本: `1931_simulation.cpp`.
-
-- `1931_simulation_optimized.go`: 时间降低 +66.67%; 内存降低 +70.24%; 基础版本: `1931_simulation.go`.
-
-- `1931_simulation_optimized.py`: 时间降低 +12.80%; 内存降低 +94.61%; 基础版本: `1931_simulation.py`.
-
-- `1931_simulation_optimized.rs`: 时间降低 -106.67%; 内存降低 +90.45%; 基础版本: `1931_simulation.rs`.
+C++保持基础记录时间并减少内存；Go与Python的配对两项测量均更低。较慢流式Rust适配版不提供另一算法，已连同完整注释及准确提交私有保存，易读Rust已达标。五个易读版本均保留。达标基础Java不需要优化副本。
 
 ## 各语言说明
 
-分数在有符号 32 位范围内，计数至多 n−1≤99999；对分数只比较。Java 用
-`StreamTokenizer` 读入，C++、Go、Java、Rust 保存基本类型值数组，Python 以生成器
-遍历解析的记号。提交算法不需要每人一个计数器数组，独立检查器才使用这种完整计数方
-式。
+五个语言族均有源码匹配且满足共享[排名标准](../../RATING_CRITERIA.md)的覆盖，仅严格低于1024KB才忽略内存。每行时间与内存来自同一真实Accepted。无预生成序列。
+
+分数适合有符号32位，每人参与不超过n−1≤99999次，只需比较分数。易读C++/Go/Java保存O(n)个值，Python/Rust保留O(I+n)输入存储，模拟本身仅用O(1)计数器。完整输入处理时间O(I+n)。Java StreamTokenizer精确表示所有合法整数。检查器采用每人独立计数，与提交代码的常量状态不变量独立。
+
+自编样例中1号比较两次，3号四次（含最初胜出与最终失败），6号两次，唯一胜者为3。`tests/test_counts.py`用逐人计数检查最多七个排名的全部排列、所有小型保存答案，以及并列和错误输出的检查器判定。完整测试含最大人数及较大互异分数。
 
 ## 解答
 
@@ -113,7 +91,6 @@ Original problem from Open Ural FU Championship 2012 | by Olga Soboleva.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1931_simulation_optimized.cpp](1931_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 80 KB | 11307246 |
-| [1931_simulation_optimized.go](1931_simulation_optimized.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.031 s | 1032 KB | 11307247 |
+| [1931_simulation_optimized.cpp](1931_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 88 KB | 11341173 |
+| [1931_simulation_optimized.go](1931_simulation_optimized.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.015 s | 1000 KB | 11341175 |
 | [1931_simulation_optimized.py](1931_simulation_optimized.py) | Python 3.12 x64 | simulation | O(n) | AC | 0.109 s | 452 KB | 11307249 |
-| [1931_simulation_optimized.rs](1931_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.031 s | 204 KB | 11307248 |

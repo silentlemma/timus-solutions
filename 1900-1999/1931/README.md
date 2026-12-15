@@ -35,12 +35,12 @@ is only one of them; any other tied winner is accepted.
 ## Examples
 
 ```
-6
-2 5 3 4 1 9
+7
+9 12 8 11 10 7 13
 ```
 
 ```
-1
+3
 ```
 
 ## Solution
@@ -75,53 +75,17 @@ For example, [3,2,1,4] allows either 2 or 3.
 
 ## Optimized solutions
 
-The optimized C++ solution handles each score as soon as it is read
-instead of storing all of them in a `vector`: only the incumbent and the
-counters are kept. The numbers are parsed by hand from a 4 KB buffer
-refilled with `fread` instead of `iostream`:
-{1931_simulation_optimized.cpp}.
+C++/Go/Python streaming versions apply the same incumbent invariant while reading each score, rather than retaining all scores or all input tokens. C++ and Go parse from refillable 4 KB buffers; Python splits chunks while carrying only an unfinished token across refills. Each still takes O(I+n) complete time, where I is input size, and O(1) bounded working storage including its input buffer. Endpoints of tokens can cross a refill without loss.
 
-The optimized Go solution handles each score as soon as it is read
-instead of storing all of them in a slice, and parses the numbers by
-hand from a 4 KB buffer read from the standard input instead of calling
-`fmt.Fscan` for each of them: {1931_simulation_optimized.go}.
-
-The optimized Python solution handles each score as soon as it is read
-and reads the input in 4 KB chunks, carrying only an unfinished number
-over to the next chunk, instead of splitting the whole input into a list
-of tokens at once: {1931_simulation_optimized.py}.
-
-The optimized Rust solution handles each score as soon as it is read
-instead of collecting them in a `Vec`, and parses the numbers by hand
-from a 4 KB buffer instead of reading the whole input into a `String`:
-{1931_simulation_optimized.rs}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1931_simulation_optimized.cpp`: time reduction +0.00%; memory
-  reduction +90.15%; base: `1931_simulation.cpp`.
-
-- `1931_simulation_optimized.go`: time reduction +66.67%; memory
-  reduction +70.24%; base: `1931_simulation.go`.
-
-- `1931_simulation_optimized.py`: time reduction +12.80%; memory
-  reduction +94.61%; base: `1931_simulation.py`.
-
-- `1931_simulation_optimized.rs`: time reduction -106.67%; memory
-  reduction +90.45%; base: `1931_simulation.rs`.
+C++ keeps the recorded basic time with less memory; Go and Python improve both paired measurements. The slower streaming Rust adapter adds no different simulation algorithm and is preserved privately with its full comments and exact receipt, since readable Rust already qualifies. All five readable sources remain. Java already provides qualifying basic coverage and needs no duplicate optimized file.
 
 ## Language notes
 
-Scores fit signed 32-bit integers; counters are at most n−1≤99999. Only
-comparisons are made between scores. Java reads with `StreamTokenizer`;
-C++, Go, Java and Rust store a primitive value array. Python iterates
-over parsed tokens through a generator. No per-person counter array is
-needed by the submitted algorithm; the independent checker uses one.
+All five families have source-matched qualifying coverage under the shared [rating criteria](../../RATING_CRITERIA.md), with memory ignored only strictly below 1024 KB. Every table row uses time and memory from one actual Accepted. No pregenerated sequence is used.
+
+Scores fit signed 32-bit integers, and each person participates at most n−1≤99999 times. No score arithmetic beyond comparisons is required. Readable C++/Go/Java retain O(n) values; Python/Rust retain O(I+n) input storage, while their simulation uses only O(1) counters. Complete input processing is O(I+n). Java StreamTokenizer represents all permitted integers exactly. The checker deliberately uses separate per-person counters, independent of the submitted constant-state invariant.
+
+In the own example, person 1 has two comparisons, person 3 has four (including the incoming win and outgoing loss), and person 6 has two. Person 3 is the unique winner. `tests/test_counts.py` checks every permutation of up to seven ranks against literal counters, validates every small stored answer and verifies tied/invalid checker outputs. Full task suites include maximum count and large distinct scores.
 
 ## Solutions
 
@@ -139,7 +103,6 @@ needed by the submitted algorithm; the independent checker uses one.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1931_simulation_optimized.cpp](1931_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 80 KB | 11307246 |
-| [1931_simulation_optimized.go](1931_simulation_optimized.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.031 s | 1032 KB | 11307247 |
+| [1931_simulation_optimized.cpp](1931_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 88 KB | 11341173 |
+| [1931_simulation_optimized.go](1931_simulation_optimized.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.015 s | 1000 KB | 11341175 |
 | [1931_simulation_optimized.py](1931_simulation_optimized.py) | Python 3.12 x64 | simulation | O(n) | AC | 0.109 s | 452 KB | 11307249 |
-| [1931_simulation_optimized.rs](1931_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.031 s | 204 KB | 11307248 |

@@ -33,7 +33,8 @@ int nextInt() {
 int main() {
     int n = nextInt(), championValue = nextInt();
     int champion = 0, best = 0, currentCount = 0, bestCount = 0;
-    // each score is used once; n <= 100000 and scores <= 1000000000 fit int.
+    // each score is read once; the incumbent score is retained for later comparisons.
+    // n <= 100000 and scores <= 1000000000 fit int.
     for (int index = 1; index < n; ++index) {
         int value = nextInt();
         ++currentCount;
