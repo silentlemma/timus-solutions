@@ -1,6 +1,6 @@
 # 1930. Una ruta con el mínimo de cambios de marcha
 
-[Timus 1930](https://acm.timus.ru/problem.aspx?space=1&num=1930) · difficulty 162 · shortest_paths
+[Timus 1930](https://acm.timus.ru/problem.aspx?space=1&num=1930) · dificultad 162 · shortest_paths
 
 Original problem from Ural Regional Team Programming Contest 2012 | by Grigoriy Nazarov (prepared by Bulat Zaynullin).
 
@@ -16,11 +16,7 @@ Límites: 1,5 segundos, 64 MB.
 
 ## Entrada
 
-Primero n,m: 2≤n≤10000, 1≤m≤100000. Siguen m líneas con extremos
-distintos a,b en 1..n; a→b es subida. No hay bucles ni más de una
-carretera por pareja sin orden. La última línea contiene origen y destino,
-distintos y conectados. Otras componentes pueden estar desconectadas.
-El valor numérico de las ciudades no determina el sentido.
+La primera línea contiene enteros n,m, con 2≤n≤10000 y 1≤m≤100000. Siguen m líneas de índices enteros distintos a,b en 1..n, indicando subida a→b. No hay bucles ni carreteras múltiples para un par no ordenado. La última línea da índices enteros distintos de inicio y destino, conectados por una ruta. Otras ciudades pueden estar desconectadas y el orden numérico no codifica dirección.
 
 ## Salida
 
@@ -33,10 +29,15 @@ Comparación exacta de un token entero.
 ## Ejemplos
 
 ```
-3 2
-1 2
-3 2
+6 7
 1 3
+3 5
+6 5
+1 2
+4 2
+4 6
+5 2
+1 6
 ```
 
 ```
@@ -44,11 +45,13 @@ Comparación exacta de un token entero.
 ```
 
 ```
-3 3
-1 2
-2 3
+5 5
+1 4
+4 3
 3 1
-1 3
+2 4
+4 5
+5 2
 ```
 
 ```
@@ -75,9 +78,7 @@ válida, quizá precedida de un cambio. Los dos estados iniciales gratis
 representan ambas primeras marchas. Así, la mínima distancia expandida
 es exactamente la respuesta, alcanzada por el primer destino fijado.
 
-O(n+m) tiempo y espacio. Hay 2n estados y 4m transiciones posibles;
-cada estado fijado recorre una sola vez la adyacencia de su ciudad.
-Las copias se omiten y cada mejora se carga a una transición.
+El grafo expandido tiene 2n estados y 4m arcos de recorrido. Cada estado asentado escanea la adyacencia de su ciudad una vez; se omiten duplicados y las mejoras se cargan a arcos. Trabajo y espacio del grafo son O(n+m). Con I bytes físicos de entrada, el tiempo completo es O(I+n+m); las lecturas completas retienen además O(I) almacenamiento.
 
 Menos carreteras no implica menos cambios. Separar las dos marchas
 de cada ciudad: llegadas igualmente baratas en marchas distintas no
@@ -88,69 +89,19 @@ Solo se garantiza conexión entre origen y destino, no de todo el grafo.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ analiza a mano hasta 200 004 números desde
-un búfer de 4 KB que se rellena con `fread` e imprime con `printf` en
-lugar de usar `iostream`; el grafo y el BFS 0–1 son los mismos:
-{1930_shortest_paths_optimized.cpp}.
+C++ y Go conservan el grafo y 0–1 BFS de dos marchas, sustituyendo entrada formateada por lectores recargables de cuatro KiB. Java usa lectura primitiva BufferedInputStream y anillo int en lugar de Integer de ArrayDeque. Con A=2m entradas hay2A arcos dirigidos de relajación; cada estado asentado los recorre una vez, con un máximo total2+2A inserciones. Capacidad2A+3 deja una casilla libre incluso bajo esa cota conservadora.
 
-La solución optimizada en Go analiza los números a mano desde un búfer
-de 4 KB leído de la entrada estándar en lugar de llamar a `fmt.Fscan`
-para cada uno de hasta 200 004 números; el grafo y el BFS 0–1 son los
-mismos: {1930_shortest_paths_optimized.go}.
+Python/Rust compactos guardan destinos2·city+gear en arreglos sin signo de dieciséis bits, máximo 19999. array("H") y Vec<u16> reducen representación y ambos rellenan bloques acotados de cuatro KiB sin guardar todo el texto. Python también admite tokens partidos entre bloques. Todos conservan marcas de asentado para omitir duplicados y terminan en el primer destino asentado.
 
-La solución optimizada en Java analiza los números a mano desde un
-`BufferedInputStream` en lugar de `StreamTokenizer` y guarda la deque
-como un búfer circular en un arreglo de `int` en lugar de un
-`ArrayDeque` de `Integer` envueltos. Con `A = 2m` entradas de adyacencia
-entran como mucho `2 + 2A` estados, así que una capacidad de `2A + 3`
-nunca se llena y deja una celda libre:
-{1930_shortest_paths_optimized.java}.
-
-La solución optimizada en Python lee la entrada en trozos de 4 KB en
-lugar de partirla toda de golpe y guarda cada lista de adyacencia en un
-`array("H")` de números sin signo de 16 bits en lugar de una lista de
-objetos enteros: un destino 2·ciudad+marcha no pasa de 19 999, ya que
-n ≤ 10000: {1930_shortest_paths_optimized.py}.
-
-La solución optimizada en Rust guarda las listas de adyacencia como
-`Vec<u16>` en lugar de `Vec<usize>`, 2 bytes en lugar de 8 por entrada:
-un destino 2·ciudad+marcha no pasa de 19 999, ya que n ≤ 10000. Los
-números se analizan a mano desde un búfer de 4 KB en lugar de leer toda
-la entrada en un `String`: {1930_shortest_paths_optimized.rs}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1930_shortest_paths_optimized.cpp`: reducción de tiempo +67.39%;
-  reducción de memoria +12.81%; base: `1930_shortest_paths.cpp`.
-
-- `1930_shortest_paths_optimized.go`: reducción de tiempo +66.67%;
-  reducción de memoria +20.11%; base: `1930_shortest_paths.go`.
-
-- `1930_shortest_paths_optimized.java`: reducción de tiempo +37.60%;
-  reducción de memoria -36.59%; base: `1930_shortest_paths.java`.
-
-- `1930_shortest_paths_optimized.py`: reducción de tiempo +0.00%;
-  reducción de memoria +87.93%; base: `1930_shortest_paths.py`.
-
-- `1930_shortest_paths_optimized.rs`: reducción de tiempo +0.00%;
-  reducción de memoria +69.02%; base: `1930_shortest_paths.rs`.
+C++/Go mejoran ambas métricas; Java mejora tiempo pero usa más memoria registrada; Python/Rust tienen igual tiempo mostrado y menor memoria. Cada fila optimizada aporta una ventaja sin requisito adicional porcentual. Se conservan bases y comentarios útiles; compiladores y pares exactos figuran solo en tablas.
 
 ## Notas por lenguaje
 
-La adyacencia codifica 2·vecina+marchaNecesaria, dos entradas por
-carretera. Distancias enteras con signo de 32 bits bastan. 2n sirve de
-infinito: un camino simple expandido tiene menos de 2n arcos, cada uno
-de coste ≤1. Java lee con `StreamTokenizer`, guarda un arreglo de `int`
-de destinos por ciudad y usa `ArrayDeque`. Go usa dos pilas: invierte la
-trasera diferida solo al vaciarse la delantera. Cada entrada diferida se
-transfiere una vez, con coste total lineal. C++ y Rust usan deques
-estándar; Python, deque y bytearray para estados fijados. Búferes y
-grafo ocupan O(n+m).
+Hay dos entradas compactas por carretera y cuatro arcos dirigidos al expandir las dos marchas de llegada. Un camino simple tiene menos de2n arcos de coste como máximo1, así que2n es infinito seguro y las distancias caben en enteros de 32 bits con signo. Java básico usa StreamTokenizer y ArrayDeque; Go usa dos pilas y transfiere cada entrada diferida una vez. C++/Rust usan deques estándar y Python deque con bytearray de marcas.
+
+Sea I el número de bytes físicos de entrada, incluidos separadores. El núcleo cuestaO(n+m), el procesamiento completoO(I+n+m). Python/Rust básicos conservan entrada completa y necesitan espacio máximoO(I+n+m); los demás retienen grafo/colaO(n+m) más búferes acotados. No hay secuencia pregenerada.
+
+Las cinco familias tienen fuentes aptas según los [criterios compartidos](../../RATING_CRITERIA.md), ignorando memoria solo estrictamente bajo 1024 KB. `tests/test_gears.py` verifica referencias guardadas con arcos explícitos de cambio de marcha de coste1, carreteras de misma marcha de coste0 y Dijkstra con montículo, en vez de transiciones combinadas y deque0–1. Las suites completas ejecutan también todos los casos de estrés generados.
 
 ## Soluciones
 
@@ -158,18 +109,18 @@ grafo ocupan O(n+m).
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1930_shortest_paths.cpp](1930_shortest_paths.cpp) | G++ 13.2 x64 | shortest_paths | O(n+m) | AC | 0.046 s | 1936 KB | 11291679 |
-| [1930_shortest_paths.go](1930_shortest_paths.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.093 s | 6744 KB | 11291681 |
-| [1930_shortest_paths.java](1930_shortest_paths.java) | Java 1.8 | shortest_paths | O(n+m) | AC | 0.125 s | 2536 KB | 11307200 |
-| [1930_shortest_paths.py](1930_shortest_paths.py) | Python 3.12 x64 | shortest_paths | O(n+m) | AC | 0.187 s | 19520 KB | 11291686 |
-| [1930_shortest_paths.rs](1930_shortest_paths.rs) | Rust 1.75 x64 | shortest_paths | O(n+m) | AC | 0.015 s | 4468 KB | 11291694 |
+| [1930_shortest_paths.cpp](1930_shortest_paths.cpp) | G++ 13.2 x64 | shortest_paths | O(I+n+m) time; O(n+m) space | AC | 0.046 s | 1936 KB | 11291679 |
+| [1930_shortest_paths.go](1930_shortest_paths.go) | Go 1.14 x64 | shortest_paths | O(I+n+m) time; O(n+m) space | AC | 0.093 s | 6744 KB | 11291681 |
+| [1930_shortest_paths.java](1930_shortest_paths.java) | Java 1.8 | shortest_paths | O(I+n+m) time; O(n+m) space | AC | 0.125 s | 2536 KB | 11307200 |
+| [1930_shortest_paths.py](1930_shortest_paths.py) | Python 3.12 x64 | shortest_paths | O(I+n+m) time; O(I+n+m) space | AC | 0.187 s | 19520 KB | 11291686 |
+| [1930_shortest_paths.rs](1930_shortest_paths.rs) | Rust 1.75 x64 | shortest_paths | O(I+n+m) time; O(I+n+m) space | AC | 0.015 s | 4468 KB | 11291694 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1930_shortest_paths_optimized.cpp](1930_shortest_paths_optimized.cpp) | G++ 13.2 x64 | shortest_paths | O(n+m) | AC | 0.015 s | 1688 KB | 11307202 |
-| [1930_shortest_paths_optimized.go](1930_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.031 s | 5388 KB | 11307203 |
-| [1930_shortest_paths_optimized.java](1930_shortest_paths_optimized.java) | Java 1.8 | shortest_paths | O(n+m) | AC | 0.078 s | 3464 KB | 11307206 |
-| [1930_shortest_paths_optimized.py](1930_shortest_paths_optimized.py) | Python 3.12 x64 | shortest_paths | O(n+m) | AC | 0.187 s | 2356 KB | 11307205 |
-| [1930_shortest_paths_optimized.rs](1930_shortest_paths_optimized.rs) | Rust 1.75 x64 | shortest_paths | O(n+m) | AC | 0.015 s | 1384 KB | 11307204 |
+| [1930_shortest_paths_optimized.cpp](1930_shortest_paths_optimized.cpp) | G++ 13.2 x64 | shortest_paths | O(I+n+m) time; O(n+m) space | AC | 0.015 s | 1688 KB | 11307202 |
+| [1930_shortest_paths_optimized.go](1930_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(I+n+m) time; O(n+m) space | AC | 0.031 s | 5388 KB | 11307203 |
+| [1930_shortest_paths_optimized.java](1930_shortest_paths_optimized.java) | Java 1.8 | shortest_paths | O(I+n+m) time; O(n+m) space | AC | 0.078 s | 3464 KB | 11307206 |
+| [1930_shortest_paths_optimized.py](1930_shortest_paths_optimized.py) | Python 3.12 x64 | shortest_paths | O(I+n+m) time; O(n+m) space | AC | 0.187 s | 2356 KB | 11307205 |
+| [1930_shortest_paths_optimized.rs](1930_shortest_paths_optimized.rs) | Rust 1.75 x64 | shortest_paths | O(I+n+m) time; O(n+m) space | AC | 0.015 s | 1384 KB | 11307204 |
