@@ -89,65 +89,11 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized C++ solution keeps `zero` and `other` in two static arrays
-of 201 base-`10^9` limbs, enough because the answer is below
-`K^N ≤ 10^N` with `N < 1800`, and makes a step of the recurrence in one
-pass over the limbs, in place: the limb of `zero` takes the limb of
-`other`, and the limb of `other` becomes the sum of
-`(zero + other) · (K - 1)` and the carry, modulo `10^9`; the sum itself
-stays below `18 · 10^9` and fits in 64 bits. No temporary vectors are
-allocated and grown on every step: {1012_dp_optimized.cpp}.
-
-The optimized Go solution replaces `math/big` with two fixed arrays of
-201 base-`10^9` limbs, enough because the answer is below `K^N ≤ 10^N`
-with `N < 1800`, and makes a step of the recurrence in one pass over the
-limbs, in place, with the sum and the product by `K - 1` fused: the
-intermediate value stays below `18 · 10^9` and fits in 64 bits. No new
-big integers are allocated on every step, and the limbs are printed with
-zero padding through a buffered writer: {1012_dp_optimized.go}.
-
-The optimized Java solution replaces `BigInteger` with two `long` arrays
-of 201 base-`10^9` limbs, enough because the answer is below
-`K^N ≤ 10^N` with `N < 1800`, and makes a step of the recurrence in one
-pass over the limbs, in place, with the sum and the product by `K - 1`
-fused: the intermediate value stays below `18 · 10^9` and fits in a
-`long`. It also reads the two numbers byte by byte instead of with
-`Scanner`, and pads the limbs with zeros by hand:
-{1012_dp_optimized.java}.
-
-The optimized Rust solution keeps `zero` and `other` in two fixed arrays
-of 201 base-`10^9` limbs, enough because the answer is below
-`K^N ≤ 10^N` with `N < 1800`, and makes a step of the recurrence in one
-pass over the limbs, in place: the intermediate value
-`(zero + other) · (K - 1)` plus the carry stays below `18 · 10^9` and
-fits in a `u64`. No new vectors are allocated for every sum and product,
-and the limbs go straight to a `BufWriter` instead of into one more
-string: {1012_dp_optimized.rs}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1012_dp_optimized.cpp`: time reduction +0.00%; memory reduction
-  +58.21%; base: `1012_dp.cpp`.
-
-- `1012_dp_optimized.go`: time reduction -106.67%; memory reduction
-  +48.83%; base: `1012_dp.go`.
-
-- `1012_dp_optimized.java`: time reduction +25.60%; memory reduction
-  +89.02%; base: `1012_dp.java`.
-
-- `1012_dp_optimized.rs`: time reduction +0.00%; memory reduction
-  +58.46%; base: `1012_dp.rs`.
+C++, Java and Rust fuse the sum and small multiplication in one pass over two arrays of 201 base-10⁹ limbs. Read both old limbs before overwriting either. With B = 10⁹ and incoming carry at most 17, the intermediate is at most 2(B−1)·9 + 17 = 18B−1, so a 64-bit value suffices and the next carry is also at most 17. All prefix counts are below Kᴺ ≤ 10ᴺ and N < 1800, so even 200 limbs suffice. The fixed arrays avoid per-step allocation. C++ and Rust save memory at equal time, while Java improves both metrics.
 
 ## Language notes
 
-- **Python**, **Go** (`math/big`) and **Java** (`BigInteger`) provide long
-  integers.
-- **C++** and **Rust** implement the two operations on base-`10^9` limbs.
+Go uses math/big, Python built-in integers and basic Java BigInteger. Basic C++ and Rust grow vectors of limbs. The O(N·L) bound includes arithmetic on L limbs and decimal conversion even with quadratic conversion, since L = O(N). Dynamic arithmetic needs O(L) live storage, fixed arrays reserve their full capacity. Add O(I) for versions retaining I input bytes.
 
 ## Solutions
 
@@ -166,6 +112,5 @@ asterisk concerns the rating target only.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1012_dp_optimized.cpp](1012_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·L), L = length of the answer | AC | 0.015 s | 112 KB | 11307305 |
-| [1012_dp_optimized.go](1012_dp_optimized.go) | Go 1.14 x64 | dp | O(N·L), L = length of the answer | AC | 0.031 s | 1052 KB | 11307309 |
 | [1012_dp_optimized.java](1012_dp_optimized.java) | Java 1.8 | dp | O(N·L), L = length of the answer | AC | 0.093 s | 424 KB | 11307307 |
 | [1012_dp_optimized.rs](1012_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N·L), L = length of the answer | AC | 0.015 s | 216 KB | 11307310 |
