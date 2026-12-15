@@ -1,4 +1,4 @@
-# 1806. Telégrafos móviles
+# 1806. Caminos mínimos entre números de diez cifras
 
 [Timus 1806](https://acm.timus.ru/problem.aspx?space=1&num=1806) · dificultad 178 · graphs
 
@@ -22,11 +22,11 @@ La primera línea contiene n (2 ≤ n ≤ 50000). La segunda tiene diez costes e
 
 ## Salida
 
-Si no hay ruta, imprimir solo -1. En otro caso imprimir el tiempo mínimo, el número de telégrafos de la ruta y sus índices desde 1 hasta n en orden del recorrido. Los índices empiezan en uno; sirve cualquier ruta óptima.
+Si no hay ruta, imprime solo −1. En otro caso imprime en tres líneas el tiempo mínimo, el número de vértices y sus índices de entrada separados por espacios en orden de 1 a n. Se acepta cualquier ruta óptima.
 
 ## Evaluación
 
-El checker local acepta cualquier ruta óptima válida. Comprueba tokens enteros, longitud positiva igual al número de vértices, índices dentro del rango, extremos 1 y n, cambio de una cifra o intercambio en cada arista y suma de costes. El mínimo y el caso -1 se comparan con la respuesta guardada o generada: el checker no calcula por sí mismo caminos mínimos. Enteros malformados, ruta vacía, tokens sobrantes y aristas inválidas se rechazan con código 1.
+El verificador exige la distribución en líneas indicada y enteros ASCII. Toma el mínimo o −1 de la referencia y comprueba la cantidad de vértices, índices, extremos y cada cambio o intercambio. El coste calculado debe coincidir con el mínimo.
 
 ## Ejemplos
 
@@ -95,7 +95,7 @@ disminución de clave, así que cada telégrafo ocupa como mucho una
 casilla del montículo en lugar de entradas repetidas, y el arreglo del
 montículo se reutiliza para imprimir la ruta. Los números se analizan a
 mano desde bloques de 4 KB en lugar de leerlos como cadenas con `scanf`
-y convertirlos: {1806_graphs_optimized.cpp}.
+y convertirlos.
 
 La solución optimizada en Go sustituye el mapa por una tabla plana de
 direccionamiento abierto de índices `int32` cuyo tamaño es una potencia
@@ -108,7 +108,7 @@ distancias son `int32`: una ruta más rápida tiene como mucho
 con disminución de clave en lugar de `container/heap` con sus llamadas
 por interfaz y entradas repetidas. Los números se analizan a mano desde
 el lector con búfer en lugar de con `fmt.Fscan`, y la ruta se escribe
-directamente en la salida: {1806_graphs_optimized.go}.
+directamente en la salida.
 
 La solución optimizada en Java sustituye el `HashMap` de claves `Long`
 empaquetadas por una tabla plana de direccionamiento abierto de índices
@@ -121,7 +121,7 @@ más rápida tiene como mucho `n − 1 ≤ 49 999` pasos de como mucho
 binario indexado con disminución de clave en lugar de una
 `PriorityQueue` de pares `long[]` con un comparador lambda, así que no
 se crea ningún objeto por entrada de la cola. Los números se analizan a
-mano desde bloques de bytes de 4 KB: {1806_graphs_optimized.java}.
+mano desde bloques de bytes de 4 KB.
 
 La solución optimizada en Python anota, para cada posición, qué dígitos
 aparecen en ella en algún número de telégrafo, y se salta los cambios e
@@ -130,7 +130,7 @@ puede tener ese número vecino. Un telégrafo sale del diccionario de
 números en cuanto se extrae de la cola, porque con costes positivos ya
 no puede mejorar, así que las búsquedas posteriores encuentran menos
 números, y la lista de tokens de la entrada se libera antes de la
-búsqueda. Su Accepted seleccionado usa PyPy: {1806_graphs_optimized.py}. El CPython básico y el PyPy compacto cambian a la vez el código y el intérprete; las mediciones no aíslan una aceleración causada por el intérprete.
+búsqueda. Su Accepted seleccionado usa PyPy. El CPython básico y el PyPy compacto cambian a la vez el código y el intérprete; las mediciones no aíslan una aceleración causada por el intérprete.
 
 La solución optimizada en Rust sustituye el `HashMap` por una tabla
 plana de direccionamiento abierto de índices `u32` cuyo tamaño es una
@@ -142,36 +142,11 @@ mitad de `i64` y `usize`: una ruta más rápida tiene como mucho
 `n − 1 ≤ 49 999` pasos de como mucho 10000 cada uno, menos de
 `5 · 10^8 < 2^31`. Los dígitos de un número van a un arreglo fijo en
 lugar de a un vector nuevo por cada telégrafo, y la ruta se escribe
-directamente en la salida en lugar de reunirse en cadenas:
-{1806_graphs_optimized.rs}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1806_graphs_optimized.cpp`: reducción de tiempo +65.06%; reducción de
-  memoria +70.82%; base: `1806_graphs.cpp`.
-
-- `1806_graphs_optimized.go`: reducción de tiempo +38.11%; reducción de
-  memoria +65.91%; base: `1806_graphs.go`.
-
-- `1806_graphs_optimized.java`: reducción de tiempo +46.02%; reducción
-  de memoria +69.51%; base: `1806_graphs.java`.
-
-- `1806_graphs_optimized.py`: reducción de tiempo +58.00%; reducción de
-  memoria +16.30%; base: `1806_graphs.py`.
-
-- `1806_graphs_optimized.rs`: reducción de tiempo +35.78%; reducción de
-  memoria +50.36%; base: `1806_graphs.rs`.
+directamente en la salida en lugar de reunirse en cadenas.
 
 ## Notas por lenguaje
 
-T_hash significa O(n log n) con hash amortizado O(1); la cota conservadora por colisiones O(n²+n log n) se explica arriba. Añadir O(I) de lectura. Diez cifras son fijas: el factor 135 no crece con n. El espacio incluye la entrada retenida.
-
-C++/Go/Java compactos combinan tablas planas, distancias de 32 bits y montículos indexados. Rust compacto estrecha tipos, pero conserva duplicados en el montículo. Python descarta dígitos ausentes de cada posición; con pesos positivos es seguro borrar números ya fijados. Se conservan fuentes básicos y comentarios sustanciales. Los porcentajes siguientes describen los pares históricos elegidos, no un criterio independiente ni una comparación controlada de intérpretes. Rigen los [criterios de clasificación](../../RATING_CRITERIA.md); Python básico permanece por claridad aunque solo la implementación optimizada alcance el umbral numérico.
+T_hash incluye lectura O(I) y búsqueda O(n log n) con acceso hash constante amortizado. Las colisiones pueden elevarlo a O(I+n²+n log n). Todas las versiones compactas mejoran ambas medidas. En Python también cambia el intérprete de CPython a PyPy, por lo que las medidas combinan ambos efectos.
 
 ## Soluciones
 
@@ -192,5 +167,5 @@ C++/Go/Java compactos combinan tablas planas, distancias de 32 bits y montículo
 | [1806_graphs_optimized.cpp](1806_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | T_hash; O(n) space | AC | 0.109 s | 1388 KB | 11307284 |
 | [1806_graphs_optimized.go](1806_graphs_optimized.go) | Go 1.14 x64 | graphs | T_hash; O(n) space | AC | 0.203 s | 2996 KB | 11307288 |
 | [1806_graphs_optimized.java](1806_graphs_optimized.java) | Java 1.8 | graphs | T_hash; O(n) space | AC | 0.312 s | 3884 KB | 11307286 |
-| [1806_graphs_optimized.py](1806_graphs_optimized.py) | PyPy 3.10 x64 | graphs | T_hash; O(n+I) space | AC | 0.984 s | 13780 KB | 11307367 |
+| [1806_graphs_optimized.py](1806_graphs_optimized.py) | PyPy 3.10 x64 | graphs | T_hash; O(n+I) space | AC | 1.015 s | 13764 KB | 11341370 |
 | [1806_graphs_optimized.rs](1806_graphs_optimized.rs) | Rust 1.75 x64 | graphs | T_hash; O(n+I) space | AC | 0.140 s | 3316 KB | 11307327 |

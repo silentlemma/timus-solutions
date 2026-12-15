@@ -3,7 +3,9 @@ expected least time, then a path from fighter 1 to fighter n whose
 neighbours differ in one digit or by a swap of two digits, with the
 stated time equal to the sum of the costs of its steps."""
 
+import re
 import sys
+from pathlib import Path
 
 DIGITS = 10
 
@@ -22,24 +24,30 @@ def step_cost(a, b, cost):
 
 
 def check(source, expected, output):
-    data = open(source).read().split()
+    data = Path(source).read_text().split()
     n = int(data[0])
     cost = list(map(int, data[1 : 1 + DIGITS]))
     numbers = data[1 + DIGITS : 1 + DIGITS + n]
-    want = open(expected).read().split()
-    got = open(output).read().split()
+    want = Path(expected).read_text().split()
+    try:
+        lines = Path(output).read_bytes().decode("ascii").replace("\r\n", "\n").rstrip().split("\n")
+    except UnicodeDecodeError as error:
+        raise Bad("expected ASCII output") from error
+    if want[0] == "-1":
+        if len(lines) != 1 or lines[0].split() != ["-1"]:
+            raise Bad("expected only -1")
+        return
+    if len(lines) != 3 or any(len(row.split()) != 1 for row in lines[:2]):
+        raise Bad("expected time, length and route on three lines")
+    got = [token for line in lines for token in line.split()]
+    if any(not re.fullmatch(r"[+-]?[0-9]+", word) for word in got):
+        raise Bad("expected decimal integers")
     try:
         values = [int(word) for word in got]
     except ValueError as error:
-        raise Bad("expected whole numbers") from error
-    if not values:
-        raise Bad("expected whole numbers")
-    if want[0] == "-1" or got[0] == "-1":
-        if got != want[:1] or len(got) != 1:
-            raise Bad("expected %s, got %s" % (want[0], got[0]))
-        return
-    if int(got[0]) != int(want[0]):
-        raise Bad("time %s, the least is %s" % (got[0], want[0]))
+        raise Bad("invalid integer") from error
+    if values[0] != int(want[0]):
+        raise Bad("incorrect minimum time")
     if len(values) < 2 or not 2 <= values[1] <= n or len(values) != 2 + values[1]:
         raise Bad("the path length does not match the path")
     path = values[2:]
@@ -58,9 +66,11 @@ def check(source, expected, output):
 def main():
     try:
         check(*sys.argv[1:4])
+        print("Route or unreachability agrees with the reference")
     except Bad as e:
         print(e)
         sys.exit(1)
 
 
-main()
+if __name__ == "__main__":
+    main()

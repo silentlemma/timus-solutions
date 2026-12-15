@@ -15,7 +15,7 @@ def main():
     for token in data[1 + DIGITS : 1 + DIGITS + n]:
         for p, c in enumerate(token):
             choices[p].add(c - ord("0"))
-    # release token storage before the search; PyPy accelerates the integer neighbour loops.
+    # Release token storage before the search. This implementation was measured on PyPy.
     del data
     # place[p]: the value of a unit in digit p, counted from the left
     place = [10 ** (DIGITS - 1 - p) for p in range(DIGITS)]

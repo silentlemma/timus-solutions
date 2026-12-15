@@ -42,9 +42,12 @@ def main():
         seen = {chain[0]}
         while len(chain) < LIMIT // 10:
             p = rng.randrange(DIGITS)
-            current[p] = rng.choice("0123456789")
-            s = "".join(current)
+            # A rejected revisit must leave the last emitted number unchanged.
+            candidate = current.copy()
+            candidate[p] = rng.choice("0123456789")
+            s = "".join(candidate)
             if s not in seen:
+                current = candidate
                 seen.add(s)
                 chain.append(s)
         numbers = chain
