@@ -75,6 +75,8 @@ public class Main {
         StringBuilder out = new StringBuilder();
         for (int k = 0; k < q; k++) {
             int x = xs[k];
+            // The sorted array never changes: equal keys follow the same search path
+            // and reuse one representative index even when duplicate entries remain.
             int id = Arrays.binarySearch(values, x);
             int v;
             int value = 0;

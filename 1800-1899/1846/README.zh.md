@@ -1,4 +1,4 @@
-# 1846. GCD 2010
+# 1846. 维护动态多重集合的最大公约数
 
 [Timus 1846](https://acm.timus.ru/problem.aspx?space=1&num=1846) · 难度 155 · segment_tree
 
@@ -63,27 +63,25 @@ q（1 ≤ q ≤ 10⁵），然后是 q 行 "+ x" 或 "- x"，其中 1 ≤ x ≤ 
 
 自编例两份 12 与 18 共存。删一份仍为 6，加 25 变 1，删 25 恢复 6，删最后 12 升为 18，再删 18 为空输出 1。
 
-各语言都保留易读的每次加入一叶版本。重复值每次只删一份，普通集合不够。当前小历史用直接多重集折叠检查，大文件用独立离线生存区间 oracle，不复用在线单点更新树。
+各语言都保留易读的每次加入一叶版本。重复值每次只删一份，普通集合不够。独立 `tests/test_oracle.py` 用直接多重集合折叠与离线活动区间 oracle 核对已存答案和固定种子的短操作历史，并用离线 oracle 比较每个生成用例与易读 Python 程序。此为功能交叉检查，另行完整测试验证表格所列运行时。
+
+第二种基础算法为每个不同数值保存一个叶节点及其重数。计数为正时叶值为 x，否则为零。重复副本不改变 gcd，故仅在重数于零与正数之间变化时更新树。根节点不变量不变，但不再需要插入叶索引的栈。这是有用的不同多重集合表示，不表示每种语言都更快。
+
+Go 和 Rust 先读取全部带符号操作，对绝对值排序去重，再二分查找压缩 ID。D 个不同值使用 2D 项迭代树；gcd 的结合律与交换律允许不补至二次幂。排序查找不依赖哈希假设。Rust 解析后释放原输入 String，操作为 i32，计数与树为 u32。Python 用字典按首次出现分配 ID，预留 q 个计数与 2q 树项，按 1024 个答案分块输出，输入按行切分。三者均保留为有用的基础替代方案。排序 Go 的记录时间与按插入分配叶子的基础 Go 相同，但内存更少。Python 和 Rust 以更高的记录时间换取更低内存。这些配对测量只描述各次运行，不保证普遍加速。
 
 ## 优化解法
 
-C++、Go、Rust 保存有符号 ±x 操作，对绝对值排序去重，每个不同值一叶及计数。计数正时叶为 x，否则零；额外相同副本只改计数。二分找 ID。GCD 结合且交换，因此 2D 迭代树无需把不同值数 D 补为二次幂。排序查找替代基础哈希叶栈。C++ 用可补充 4096 字节 fread 缓冲，Go 用 bufio，±x 适合 32 位。Rust 解析后释放输入 String，用 i32 操作/u32 树与计数、BufWriter 流式输出。
+优化 C++ 使用上述按不同值及重数维护的方法、排序压缩和可重填的 4096 字节 fread 缓冲。记录时间与内存均低于易读插入叶版本。
 
-Java 也先读全操作，用 65536 字节手动解析代替 StreamTokenizer。但仍每次加入一叶，top/below 原始数组作链栈，替换装箱 HashMap/ArrayDeque。排序值副本保留重复；同一未改数组的 binarySearch 对同值总选一致索引。它不是其余紧凑版的重数计数算法。
-
-两个现有 Python 都一次读全输入且用列表树。教学版 split 空白记号、每次加入一叶及值栈、保存全部数值答案后一次输出。紧凑版按操作行切分、字典分配值 ID、每值一叶及计数、按 1024 个字符串输出并刷新最后不足一批的部分；树与计数也用列表。这对文件不存在 array("I") 或流式基础版；旧 CPython 尝试不能描述当前差异。两份 Accepted 均为 PyPy 3.10。
-
-所选对：C++ 0.203 s/8612 KB→0.078 s/2104 KB；Go 0.078 s/14000 KB→0.093 s/3420 KB；Java 0.234 s/20164 KB→0.125 s/10048 KB；Python 0.250 s/37060 KB→0.265 s/22284 KB；Rust 0.046 s/12328 KB→0.078 s/3148 KB。Go、Python、Rust 显示时间更差但内存少。这是历史测量对，不是独立按改进百分比收录的准则，保留简单源代码。
+Java 保留每次插入一个叶节点的方法，用 top/below 原始整数数组链栈替代装箱的 HashMap/ArrayDeque。先用 65536 字节解析器读全操作，对数值副本排序，并在不变数组上 binarySearch。同值每次得到一致索引，无需去重。输出仍全部保存在 StringBuilder。配对时间与内存均低于易读 Java。仅这两份 C++、Java 列为优化版。
 
 ## 各语言说明
 
-值与 GCD≤10⁹，计数≤q≤100000，树容量 O(q)，±x 不到有符号最小值。小可补充缓冲不限制输入总长度；基础 Go 扫描器只读短符号/数字 token，Java StreamTokenizer 在此范围内精确表示整数。Java、基础 Rust 收集 O(q) 输出，紧凑 Rust/Go/C++ 流式。两个 Python 保留 O(I) split 输入；紧凑 Rust 虽在处理前释放 String，解析峰值仍 O(q+I)。
+数值与 gcd 均为正且不超过 10⁹；空树内部单位元为零。重数不超过 q≤100000，带符号 ±x 可放入 32 位且不触及最小负值。可重填读取器不限制总输入长。两份 Python 使用表格所列 PyPy，均保存 O(I) 输入，不存在流式基础版。压缩 Rust 解析后释放输入，但峰值仍含 O(I)。各版结构空间 O(q)，并计入实际保留的输入输出。
 
-紧凑 C++/Go/Rust 预处理 O(q log(q+1))，再二分及树更新，无哈希假设。紧凑 Java 记 S(q) 为 Arrays.sort(int[]) 成本，总计 O(S(q)+q log(q+1) log(X+1))。[Java 8 文档](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-int:A-) 说明 Dual-Pivot Quicksort 在许多数据集为 O(q log q)，不是通用最坏保证。紧凑 Python 仍有字典，界为期望。每个端口结构空间 O(q)，另计完整输入峰值。
+C++/Go/Rust 排序压缩 O(q log(q+1))；二分与树更新合计 O(q log(q+1) log(X+1)) 机器整数运算时间，无哈希假设。紧凑 Java 令 S(q) 为 Arrays.sort(int[]) 开销，总 O(S(q)+q log(q+1) log(X+1))；Java 8 双轴快排典型 O(q log q)，保守最坏上界 O(q²)。两份 Python 仍用字典，保留期望时间限定。
 
-统一[排名准则](../../RATING_CRITERIA.md)。C++ 当前对手 174，紧凑时间/内存 6/175、2/175 通过；Java 当前 61，紧凑 1/62、4/62 通过，教学内存 31/62 未达快速目标但保留。
-
-Go 精确对手二个，第二参考 9784752 的 0.390 s/15896 KB 给上限 0.4485 s、18280.40 KB。PyPy 六个，第三 11145845 的 0.312 s/39356 KB 给 0.35880 s、45259.40 KB。Rust 六个，第三 11163530 的 0.140 s/14764 KB 给 0.1610 s、16978.60 KB。各族两版均通过对应参考的两项；这些运行都超过 1024 KB，需比较内存。保留全部字节、表格指标和 Accepted ID。
+当前精确源码审计依统一[排名标准](../../RATING_CRITERIA.md)覆盖五族。易读 Go/Python/Rust 已达标，额外基础表示用于说明时间内存权衡。C++、Java 各有达标优化版，易读基础版保留。各配对内存均超过 1024 KB，因此比较两项指标。准确文件名、编译器及 Accepted 配对仅列于表格。
 
 ## 解答
 
@@ -93,16 +91,16 @@ Go 精确对手二个，第二参考 9784752 的 0.390 s/15896 KB 给上限 0.44
 |---|---|---|---|---|---|---|---|
 | [1846_segment_tree.cpp](1846_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q) space | AC | 0.203 s | 8612 KB | 11304079 |
 | [1846_segment_tree.go](1846_segment_tree.go) | Go 1.14 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q) space | AC | 0.078 s | 14000 KB | 11290662 |
+| [1846_sorting_segment_tree.go](1846_sorting_segment_tree.go) | Go 1.14 x64 | sorting, segment_tree | O(q log(q+1) log(X+1)); O(q) space | AC | 0.078 s | 3400 KB | 11341183 |
 | [1846_segment_tree.java](1846_segment_tree.java) | Java 1.8 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q) space | AC | 0.234 s | 20164 KB | 11305869 |
 | [1846_segment_tree.py](1846_segment_tree.py) | PyPy 3.10 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.250 s | 37060 KB | 11290667 |
+| [1846_hashing_segment_tree.py](1846_hashing_segment_tree.py) | PyPy 3.10 x64 | hashing, segment_tree | Expected O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.265 s | 22284 KB | 11307371 |
 | [1846_segment_tree.rs](1846_segment_tree.rs) | Rust 1.75 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.046 s | 12328 KB | 11290670 |
+| [1846_sorting_segment_tree.rs](1846_sorting_segment_tree.rs) | Rust 1.75 x64 | sorting, segment_tree | O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.078 s | 3148 KB | 11305885 |
 
 ### 优化版本
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1846_segment_tree_optimized.cpp](1846_segment_tree_optimized.cpp) | G++ 13.2 x64 | segment_tree | O(q log(q+1) log(X+1)); O(q) space | AC | 0.078 s | 2104 KB | 11305870 |
-| [1846_segment_tree_optimized.go](1846_segment_tree_optimized.go) | Go 1.14 x64 | segment_tree | O(q log(q+1) log(X+1)); O(q) space | AC | 0.093 s | 3420 KB | 11305877 |
-| [1846_segment_tree_optimized.java](1846_segment_tree_optimized.java) | Java 1.8 | segment_tree | O(S(q)+q log(q+1) log(X+1)); O(q) space | AC | 0.125 s | 10048 KB | 11307314 |
-| [1846_segment_tree_optimized.py](1846_segment_tree_optimized.py) | PyPy 3.10 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.265 s | 22284 KB | 11307371 |
-| [1846_segment_tree_optimized.rs](1846_segment_tree_optimized.rs) | Rust 1.75 x64 | segment_tree | O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.078 s | 3148 KB | 11305885 |
+| [1846_segment_tree_optimized.java](1846_segment_tree_optimized.java) | Java 1.8 | segment_tree | O(S(q)+q log(q+1) log(X+1)); O(q) space | AC | 0.171 s | 10052 KB | 11341214 |

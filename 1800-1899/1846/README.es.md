@@ -1,4 +1,4 @@
-# 1846. MCD 2010
+# 1846. Mantener el mcd de un multiconjunto cambiante
 
 [Timus 1846](https://acm.timus.ru/problem.aspx?space=1&num=1846) · dificultad 155 · segment_tree
 
@@ -67,27 +67,25 @@ Sea X≤10⁹ el valor máximo. Cada actualización visita O(log(q+1)) ancestros
 
 En el ejemplo propio coexisten dos 12 con 18. Quitar un 12 conserva 6, añadir 25 da 1, quitarlo restaura 6, quitar el último 12 eleva el MCD a 18 y quitar 18 deja vacío, respuesta 1.
 
-Se conservan versiones claras de una hoja por inserción en todos los lenguajes. Duplicados se eliminan de uno en uno; un conjunto no basta. Validación actual: plegado directo del multiconjunto en historias pequeñas y oracle offline de intervalos activos en archivos grandes, no otro árbol de actualizaciones puntuales online.
+Se conservan versiones claras de una hoja por inserción en todos los lenguajes. Duplicados se eliminan de uno en uno; un conjunto no basta. Las pruebas independientes de `tests/test_oracle.py` verifican respuestas guardadas e historias pequeñas con semilla fija mediante plegado directo del multiconjunto y un oráculo offline de intervalos activos. También comparan cada caso generado con el programa Python legible mediante ese oráculo; es una comprobación funcional, mientras baterías completas separadas verifican los runtimes indicados.
+
+Un segundo algoritmo básico usa una hoja por valor distinto y un contador de multiplicidad. La hoja vale x mientras el contador sea positivo y cero en otro caso. Las copias repetidas no cambian el mcd: solo las transiciones entre multiplicidad cero y positiva requieren actualizar el árbol. Se conserva el mismo invariante de la raíz, sin pilas de hojas de inserción. Es una representación distinta útil, no una afirmación de que todos los puertos sean más rápidos.
+
+Go y Rust leen todas las operaciones con signo, ordenan y deduplican sus valores absolutos y buscan los identificadores comprimidos por búsqueda binaria. Con D valores distintos el árbol iterativo tiene 2D celdas; asociatividad y conmutatividad del mcd evitan rellenar a potencia de dos. La búsqueda ordenada no supone hashing. Rust libera el String de entrada tras analizarlo y usa operaciones i32 y contadores/árbol u32. Python asigna ID por primera aparición con diccionario, reserva q contadores y 2q celdas y escribe bloques de 1024 respuestas; la entrada se divide en líneas. Los tres se conservan como alternativas básicas útiles. El Go ordenado empata en tiempo mostrado con el Go de hojas por inserción y usa menos memoria. Python y Rust intercambian mayor tiempo mostrado por menor memoria. Son mediciones emparejadas de ejecuciones individuales, no aceleraciones garantizadas.
 
 ## Soluciones optimizadas
 
-C++, Go y Rust leen operaciones firmadas ±x, ordenan y deduplican valores, asignan hoja y multiplicidad a cada distinto. La hoja vale x si la cuenta es positiva, cero si no; copias adicionales solo cambian la cuenta. Búsqueda binaria encuentra ID. El MCD es asociativo y conmutativo: árbol iterativo de 2D para D valores no requiere rellenar a potencia de dos. Búsquedas ordenadas reemplazan el hash de pilas. C++ usa búfer fread rellenable de 4096 bytes, Go bufio; ±x cabe en 32 bits. Rust libera String tras analizar, guarda operaciones i32/árbol y cuentas u32, y escribe con BufWriter.
+C++ optimizado usa el algoritmo por valores distintos y multiplicidades, compresión ordenada y un búfer fread rellenable de 4096 bytes. Sus tiempo y memoria registrados son menores que los de la versión legible por inserción.
 
-Java también lee todas las operaciones con parser de 65536 bytes en lugar de StreamTokenizer, pero mantiene una hoja por inserción y pilas enlazadas top/below primitivas en lugar de HashMap/ArrayDeque con enteros envueltos. La copia ordenada conserva duplicados; binarySearch sobre el mismo arreglo intacto elige índice consistente por valor. No usa las cuentas de multiplicidad de otros compactos.
-
-Ambos Python suministrados leen todo de una vez y usan un árbol lista. El didáctico divide en tokens blancos, mantiene hoja por inserción/pilas por valor, reúne respuestas numéricas y escribe una vez. El compacto divide en líneas, asigna ID con diccionario, usa hoja por valor activo más cuenta, y escribe cadenas en bloques de 1024 y un resto final. Árbol y cuentas también son listas. No hay array("I") ni base por streaming en esta pareja; intentos viejos CPython no describen los archivos actuales. Ambos Accepted son PyPy 3.10.
-
-Pares: C++ 0.203 s/8612 KB→0.078 s/2104 KB; Go 0.078 s/14000 KB→0.093 s/3420 KB; Java 0.234 s/20164 KB→0.125 s/10048 KB; Python 0.250 s/37060 KB→0.265 s/22284 KB; Rust 0.046 s/12328 KB→0.078 s/3148 KB. Go, Python y Rust cambian tiempo mostrado por memoria. Son parejas históricas, no un criterio de admisión independiente por porcentaje; se conservan sencillos.
+Java mantiene una hoja por inserción, pero sustituye HashMap/ArrayDeque con objetos por pilas enlazadas primitivas en top/below. Lee todas las operaciones con un analizador de 65536 bytes, ordena una copia de valores y aplica binarySearch sobre el arreglo inmutable. Un valor repetido recibe un índice consistente; no hace falta deduplicar. Conserva toda la salida en StringBuilder. Tiempo y memoria emparejados son menores que en Java legible. Solo estos C++ y Java se etiquetan optimizados.
 
 ## Notas por lenguaje
 
-Valores y MCD≤10⁹, cuentas≤q≤100000, capacidad O(q), ±x nunca alcanza el mínimo firmado. Búfer rellenable pequeño no limita entrada total. El escáner de palabras Go sencillo solo necesita tokens cortos de signo/dígitos; StreamTokenizer Java representa estos enteros exactamente. Java y Rust sencillo acumulan O(q) de salida, Rust/Go/C++ compactos escriben por flujo. Ambos Python retienen O(I) de entrada dividida; Rust compacto libera String antes del proceso pero el pico de análisis sigue O(q+I).
+Los valores y mcd son positivos y no superan 10⁹; el elemento neutro interno del árbol vacío es cero. Las multiplicidades no superan q≤100000; ±x cabe en 32 bits y nunca alcanza el mínimo negativo. Los lectores rellenables no limitan la entrada total. Ambos Python usan el PyPy indicado y retienen O(I) entrada; no hay una base de entrada en flujo. Rust comprimido libera la entrada tras analizarla, pero su pico incluye O(I). Todas las estructuras ocupan O(q), contabilizando entrada/salida retenidas cuando existen.
 
-Preprocesar C++/Go/Rust compactos cuesta O(q log(q+1)), luego búsquedas y actualizaciones, sin hipótesis hash. Para Java compacto S(q) es el coste de Arrays.sort(int[]): total O(S(q)+q log(q+1) log(X+1)). [Java 8 documenta](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-int:A-) Dual-Pivot Quicksort con O(q log q) en muchos datos, no garantía universal de peor caso. Python compacto aún usa diccionario y tiene cota esperada. Estructuras O(q) en todos, con pico completo de entrada aparte.
+La compresión ordenada de C++/Go/Rust cuesta O(q log(q+1)); búsquedas y actualizaciones totalizan O(q log(q+1) log(X+1)) operaciones enteras de máquina sin hipótesis hash. En Java compacto S(q) es el coste de Arrays.sort(int[]): O(S(q)+q log(q+1) log(X+1)); quicksort de doble pivote de Java 8 tiene rendimiento típico O(q log q) y cota conservadora peor O(q²). Ambos Python aún usan diccionarios y mantienen la calificación de tiempo esperado.
 
-Rigen [criterios comunes](../../RATING_CRITERIA.md). C++ tiene 174 rivales actuales: compacto tiempo/memoria 6/175 y 2/175 pasa. Java tiene 61: compacto 1/62 y 4/62 pasa, didáctico memoria 31/62 falla meta rápida pero se conserva.
-
-Go tiene dos exactos, segundo 9784752 de 0.390 s/15896 KB da 0.4485 s y 18280.40 KB. PyPy seis exactos, tercero 11145845 de 0.312 s/39356 KB da 0.35880 s y 45259.40 KB. Rust seis exactos, tercero 11163530 de 0.140 s/14764 KB da 0.1610 s y 16978.60 KB. Ambas versiones de cada uno pasan ambas métricas del referente. Todos exceden 1024 KB, por lo que cuenta memoria. Se conservan bytes, mediciones e ID Accepted.
+La auditoría actual de fuentes exactos cubre las cinco familias según los [criterios compartidos](../../RATING_CRITERIA.md). Go/Python/Rust legibles ya cumplen; sus alternativas básicas explican el intercambio de memoria y tiempo. C++ y Java tienen optimizaciones aptas y conservan sus bases legibles. Todas las memorias comparadas superan 1024 KB y se comprueban ambas métricas. Nombres, compiladores y mediciones Accepted emparejadas figuran solo en las tablas.
 
 ## Soluciones
 
@@ -97,16 +95,16 @@ Go tiene dos exactos, segundo 9784752 de 0.390 s/15896 KB da 0.4485 s y 18280.40
 |---|---|---|---|---|---|---|---|
 | [1846_segment_tree.cpp](1846_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q) space | AC | 0.203 s | 8612 KB | 11304079 |
 | [1846_segment_tree.go](1846_segment_tree.go) | Go 1.14 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q) space | AC | 0.078 s | 14000 KB | 11290662 |
+| [1846_sorting_segment_tree.go](1846_sorting_segment_tree.go) | Go 1.14 x64 | sorting, segment_tree | O(q log(q+1) log(X+1)); O(q) space | AC | 0.078 s | 3400 KB | 11341183 |
 | [1846_segment_tree.java](1846_segment_tree.java) | Java 1.8 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q) space | AC | 0.234 s | 20164 KB | 11305869 |
 | [1846_segment_tree.py](1846_segment_tree.py) | PyPy 3.10 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.250 s | 37060 KB | 11290667 |
+| [1846_hashing_segment_tree.py](1846_hashing_segment_tree.py) | PyPy 3.10 x64 | hashing, segment_tree | Expected O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.265 s | 22284 KB | 11307371 |
 | [1846_segment_tree.rs](1846_segment_tree.rs) | Rust 1.75 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.046 s | 12328 KB | 11290670 |
+| [1846_sorting_segment_tree.rs](1846_sorting_segment_tree.rs) | Rust 1.75 x64 | sorting, segment_tree | O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.078 s | 3148 KB | 11305885 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1846_segment_tree_optimized.cpp](1846_segment_tree_optimized.cpp) | G++ 13.2 x64 | segment_tree | O(q log(q+1) log(X+1)); O(q) space | AC | 0.078 s | 2104 KB | 11305870 |
-| [1846_segment_tree_optimized.go](1846_segment_tree_optimized.go) | Go 1.14 x64 | segment_tree | O(q log(q+1) log(X+1)); O(q) space | AC | 0.093 s | 3420 KB | 11305877 |
-| [1846_segment_tree_optimized.java](1846_segment_tree_optimized.java) | Java 1.8 | segment_tree | O(S(q)+q log(q+1) log(X+1)); O(q) space | AC | 0.125 s | 10048 KB | 11307314 |
-| [1846_segment_tree_optimized.py](1846_segment_tree_optimized.py) | PyPy 3.10 x64 | segment_tree | Expected O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.265 s | 22284 KB | 11307371 |
-| [1846_segment_tree_optimized.rs](1846_segment_tree_optimized.rs) | Rust 1.75 x64 | segment_tree | O(q log(q+1) log(X+1)); O(q+I) space | AC | 0.078 s | 3148 KB | 11305885 |
+| [1846_segment_tree_optimized.java](1846_segment_tree_optimized.java) | Java 1.8 | segment_tree | O(S(q)+q log(q+1) log(X+1)); O(q) space | AC | 0.171 s | 10052 KB | 11341214 |

@@ -7,8 +7,8 @@ import (
 	"strconv"
 )
 
-// digits are parsed by hand instead of fmt.Fscan; the buffered reader refills,
-// so no total input-size bound is needed.
+// Parse digits directly instead of Scanner.Text conversion with strconv.Atoi;
+// the reader refills, so no total input-size bound is needed.
 var input = bufio.NewReader(os.Stdin)
 
 func number() int {
