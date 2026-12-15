@@ -1,4 +1,4 @@
-# 1788. On the Benefits of Umbrellas
+# 1788. Choosing pairs to minimize weighted unmatched costs
 
 [Timus 1788](https://acm.timus.ru/problem.aspx?space=1&num=1788) · difficulty 162 · greedy
 
@@ -8,11 +8,7 @@ Original problem by Sofia Tekhazheva (prepared by Denis Dublennykh), from the Ur
 
 ## Task
 
-n girls without umbrellas and m boys with umbrellas leave a party in
-the rain. Each boy may walk one girl under his umbrella. A girl who
-gets wet is upset by gᵢ. A boy who walks nobody is upset by bⱼ·k, where
-k is the number of boys who do walk a girl. Paired girls and boys are
-not upset. Find the smallest total upset.
+Two groups contain n elements with positive coefficients g_i and m elements with positive coefficients b_j. Choose any one-to-one partial matching between the groups; let k be its number of pairs. Matched elements cost zero. Each unmatched first-group element costs g_i, and each unmatched second-group element costs k·b_j. Find the minimum total cost over all valid choices, including k=0.
 
 Time limit: 1.0 second. Memory limit: 64 MB.
 
@@ -22,7 +18,7 @@ The first line contains integers n, m (1≤n, m≤100). The second contains exac
 
 ## Output
 
-The smallest total upset.
+One integer: the minimum total cost.
 
 ## Checking
 
@@ -48,27 +44,25 @@ Output:
 
 ## Solution
 
-Fix k pairs, 0≤k≤min(n, m). If a smaller-g girl is sheltered while a larger-g girl is wet, swapping them cannot increase cost. The same exchange shelters a boy with larger b instead of one with smaller b, since every unpaired boy pays k·b. Thus shelter the k largest coefficients in each group. At k=0 the choice of boys is immaterial and their cost is zero. Any bijection between the selected groups gives the same cost; no particular matching must be printed.
+Fix k, with 0≤k≤min(n,m). If a selected first-group coefficient is smaller than an unselected one, exchange them: the unmatched cost cannot increase. The same exchange in the second group saves k times the coefficient difference. Thus select the k largest coefficients in each group; when k=0 the second-group selection is empty and its cost is zero. Any bijection between the selected groups is legal and has the same cost.
 
-Sort both groups ascending. For each k, add the n−k smallest g values and k times the sum of the m−k smallest b values, then minimize. The bases and optimized C++/Java rescan these prefixes: sorting plus O(min(n, m)·(n+m)) summation, bounded by O((n+m)²). Retained arrays use O(n+m); Python also creates temporary slices and retains integer/token input, and Rust base retains its whole input String, adding O(I) physical input. Rescanning does not allocate a quadratic number of simultaneously live elements.
+Sort both groups ascending. For every k evaluate the sum of the n−k smallest g values plus k times the sum of the m−k smallest b values, then take the minimum. The readable versions and compact C++/Java rescan those prefixes, for sorting plus O(min(n,m)·(n+m)) summation, bounded by O((n+m)²). Live arrays require O(n+m); Python also creates temporary slices and retains its token input, while readable Rust retains the input String. Rescanning does not create quadratically many live elements.
 
-Every candidate is at most 1000·(100−k)·(k+1)≤2550000, attained at n=m=100, all coefficients 1000 and k=49 or 50. The optimum is at most 99000: if n≤99 choose k=0; if n=100 choose k=m and leave at most 99 girls. It is attained with 100 girls of coefficient 1000 and one boy. Both bounds fit signed 32; larger C++/Rust integer types are also safe.
+Every candidate is at most 1000·(100−k)·(k+1)≤2550000, attained when both groups have100 coefficients equal to1000 and k is49 or50. The optimum is at most99000: for n≤99 choose k=0; for n=100 choose k=m and leave at most99 first-group elements unmatched. The maximum optimum occurs at n=100,m=1 with all first-group coefficients1000. Both bounds fit signed32bits; wider C++/Rust counters remain safe.
 
-Our unsorted example has costs 83, 41, 55, 51 for k=0, 1, 2, 3. One pair is best, not the maximum number of pairs. Independent checks enumerate actual partial matchings in small groups and use an unsorted subset-choice dynamic program for larger groups, rather than assuming the greedy exchange conclusion.
+The own unsorted example has costs83,41,55,51 for k=0,1,2,3, so exactly one pair is best. Independent tests enumerate actual partial matchings and use unsorted selection dynamic programming, rather than assuming the exchange conclusion.
 
 ## Optimized solutions
 
-All five teaching sources and their comments remain. C++ keeps sorting and repeated prefix sums but uses scanf/printf: Accepted #11307198 is 0.015 s /172 KB versus #11304222 at 0.015 s /404 KB (57.43% less memory). Java keeps those sums and uses a 4096-byte refill parser instead of Scanner: #11307199 is 0.093 s /396 KB versus #11304227 at 0.125 s /1852 KB (25.60% less time, 78.62% less memory). These percentages describe measurements, not admission conditions.
+C++ keeps sorting and repeated prefix summation, replacing iostream input/output with scanf/printf. Java keeps the same summation loops but replaces Scanner with a refillable four-KiB parser. Rust keeps both sorted groups and maintains their remaining sums: initially k=0, then subtract the next largest coefficient of each group before evaluating the next k. This makes each candidate O(1) after sorting, for O(n log n+m log m) total time and O(n+m) arrays. Its C-runtime getchar/putchar and fixed decimal scratch avoid a decoded input String and formatted output allocation.
 
-Rust retains the same sorted groups but maintains both unpaired sums. Initially k=0 and best=sum(g). For k=1..min(n, m), subtract girls[n−k] and boys[m−k], then evaluate left_girls+k·left_boys. This removes exactly the next largest coefficient and covers every valid k with O(1) work per candidate. Total O(n log n+m log m+n+m) time, O(n+m) arrays. C getchar/putchar and 20-byte decimal scratch avoid retaining a decoded input String or constructing formatted output. Exact Accepted #11325110 is 0.046 s /72 KB versus base #11304233 at 0.046 s /232 KB; equal displayed time is not proof of acceleration. Numeric ranking, not percentage memory saving, admits it.
+C++ and Rust have equal recorded time and lower memory than their readable bases; Java improves both paired metrics. Rust also improves the asymptotic summation bound. These observations do not guarantee a repeatable timer tick. All five readable sources and meaningful comments remain; exact receipt pairs appear only in tables.
 
 ## Language notes
 
-Use the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% for every family; time alone below 1024 KB. For 1–10 exact-compiler foreign submissions, use the prescribed sparse reference and the larger relative/one-tick time allowance. Foreign times below 0.015 s are EXCLUDED, not raised to 0.015. No separate first-place or 30% improvement admission remains.
+All five families have qualifying exact-source implementations under the shared [rating criteria](../../RATING_CRITERIA.md). A readable qualifying Go/Python needs no duplicate optimized file. The readable Java remains pedagogical even though its compact counterpart supplies fast coverage. Memory is omitted only strictly below1024KB; at or above the boundary both metrics are required. The documented same-language fallback applies when there is no current-compiler rival; historical rank values do not override the current tables.
 
-Cached C++ has 62 peers, both versions time 1/63 pass. Java has 44: optimized time 2/45 passes, teaching base time 31/45 and memory 34/45 fail. Python has 25 current-family peers(13 CPython, 12 PyPy): its single readable source time 9/26 passes top 10, so no duplicate optimized file is required. Go has ONE exact peer #9221298 at 0.031 s /1060 KB; effective limits 0.046 s /1219 KB admit 0.031 s /1100 KB in BOTH metrics, even with memory rank 2/2.
-
-Rust has no current-compiler foreign result, but fallback across the same language has three entries: Rust 1.25, 1.45, 1.58. Both current sources time 4/4 pass the rank rule, with memory ignored below 1024 KB. Sparse exact-compiler relative comparison does not apply to that historical fallback. Admission is numeric, not unknown or a manual exception; neither a memory-reduction threshold nor first place is needed. All ranks are cached observations, while Accepted IDs/time/memory stay paired.
+`tests/test_selection.py` independently enumerates actual partial matchings for small groups, then uses unsorted selection dynamic programming to verify all stored expected costs. The latter chooses which coefficients remain unmatched without invoking the sorted exchange formula. All generated cases also run through every compiler-version solution. Arrays are built from input; no pregenerated sequence is used.
 
 ## Solutions
 

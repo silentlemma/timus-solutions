@@ -1,4 +1,4 @@
-# 1788. Sobre la utilidad de los paraguas
+# 1788. Elegir parejas para minimizar costes ponderados de quienes quedan solos
 
 [Timus 1788](https://acm.timus.ru/problem.aspx?space=1&num=1788) · dificultad 162 · greedy
 
@@ -8,14 +8,9 @@ Problema original de Sofia Tekhazheva (preparado por Denis Dublennykh), del Conc
 
 ## Tarea
 
-n chicas sin paraguas y m chicos con paraguas salen de una fiesta bajo
-la lluvia. Cada chico puede acompañar a una chica bajo su paraguas. Una
-chica que se moja se disgusta en gᵢ. Un chico que no acompaña a nadie
-se disgusta en bⱼ·k, donde k es el número de chicos que sí acompañan a
-una chica. Las chicas y chicos en pareja no se disgustan. Hallar el
-menor disgusto total.
+El primer grupo tiene n elementos con coeficientes positivos g_i y el segundo m elementos con coeficientes positivos b_j. Elige cualquier emparejamiento parcial uno a uno entre grupos y llama k al número de parejas. Los elementos emparejados cuestan cero. Cada elemento sin pareja del primer grupo cuesta g_i y del segundo k·b_j. Minimiza el coste total, incluyendo k=0.
 
-Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
+Tiempo: 1.0 segundo. Memoria: 64 MB.
 
 ## Entrada
 
@@ -23,7 +18,7 @@ Primera línea: enteros n, m (1≤n, m≤100). Segunda: exactamente n enteros g�
 
 ## Salida
 
-El menor disgusto total.
+Un entero: el coste total mínimo.
 
 ## Evaluación
 
@@ -49,27 +44,25 @@ Salida:
 
 ## Solución
 
-Fijar k parejas, 0≤k≤min(n, m). Si se protege una chica de menor g mientras otra de mayor g se moja, intercambiarlas no aumenta coste. Igual conviene elegir un chico de mayor b, pues cada chico no emparejado paga k·b. Seleccionar los k mayores coeficientes de cada grupo. Con k=0 la selección de chicos no importa y su coste es cero. Cualquier biyección entre grupos elegidos cuesta igual; no se imprime el emparejamiento.
+Fija k, con0≤k≤min(n,m). Si un coeficiente seleccionado del primer grupo es menor que uno sin seleccionar, intercambiarlos no aumenta el coste restante. En el segundo grupo el intercambio ahorra k veces la diferencia. Selecciona por tanto los k mayores de cada grupo; con k=0 la segunda selección es vacía y cuesta cero. Cualquier biyección entre grupos seleccionados es válida y tiene igual coste.
 
-Ordenar ambos grupos. Para cada k sumar los n−k menores g y k veces la suma de los m−k menores b, minimizando. Las bases y C++/Java optimizados recorren de nuevo los prefijos: ordenación más O(min(n, m)·(n+m)) sumas, acotado por O((n+m)²). Arreglos retenidos O(n+m); Python añade segmentos temporales y enteros/tokens, Rust base retiene String completo, con O(I) entrada física adicional. No hay cantidad cuadrática de elementos vivos simultáneos.
+Ordena ambos grupos ascendentemente. Para cada k suma los n−k menores g más k veces los m−k menores b y minimiza. Las bases y C++/Java compactos repiten sumas: ordenación másO(min(n,m)·(n+m)), acotado porO((n+m)²). Los arreglos vivos ocupanO(n+m); Python añade segmentos temporales y tokens de entrada, Rust básico conserva la String. Repetir recorridos no crea una cantidad cuadrática de elementos vivos.
 
-Cada candidato es como máximo 1000·(100−k)·(k+1)≤2550000, alcanzado con n=m=100, coeficientes 1000 y k=49 o 50. El óptimo es como máximo 99000: con n≤99 elegir k=0; con n=100 elegir k=m y dejar como máximo 99 chicas. Se alcanza con 100 chicas de g=1000 y un chico. Ambos límites caben en 32 bits con signo; los tipos mayores C++/Rust también son seguros.
+Todo candidato es como máximo1000·(100−k)·(k+1)≤2550000, alcanzado con100 coeficientes1000 en cada grupo y k=49 o50. El óptimo no supera99000: para n≤99 elige k=0; para n=100 elige k=m y deja como máximo99 elementos del primer grupo. El máximo óptimo se alcanza con n=100,m=1 y todos los g=1000. Ambas cotas caben en signed32bits; contadores C++/Rust más anchos son seguros.
 
-El ejemplo propio sin ordenar tiene costes 83, 41, 55, 51 para k=0, 1, 2, 3: una pareja es óptima, no el máximo. Las comprobaciones independientes enumeran emparejamientos parciales reales en grupos pequeños y usan programación dinámica de selección sin ordenar en grupos mayores, sin asumir la conclusión voraz.
+El ejemplo propio desordenado cuesta83,41,55,51 para k=0,1,2,3: una sola pareja es mejor. Las comprobaciones independientes enumeran emparejamientos parciales reales y usan selección dinámica sin ordenar, sin presuponer la conclusión de intercambio.
 
 ## Soluciones optimizadas
 
-Se conservan las cinco bases y comentarios. C++ mantiene ordenación y sumas repetidas con scanf/printf: Accepted #11307198, 0.015 s /172 KB, frente a #11304222, 0.015 s /404 KB (57.43% menos memoria). Java conserva las sumas y usa analizador recargable de 4096 bytes en vez de Scanner: #11307199, 0.093 s /396 KB, frente a #11304227, 0.125 s /1852 KB (25.60% menos tiempo, 78.62% menos memoria). Son descripciones de medidas, no condiciones de admisión.
+C++ conserva ordenación y sumas repetidas de prefijos, cambiando iostream por scanf/printf. Java mantiene esos bucles y sustituye Scanner por un lector recargable de cuatroKiB. Rust mantiene ambos grupos ordenados y sus sumas restantes: empieza en k=0, resta el siguiente coeficiente mayor de cada grupo y evalúa el próximo k. Cada candidato cuestaO(1) tras ordenar, paraO(n log n+m log m) tiempo total yO(n+m) arreglos. getchar/putchar del entornoC y almacenamiento decimal fijo evitan una String de entrada decodificada y formato de salida.
 
-Rust conserva grupos ordenados y mantiene ambas sumas sin pareja. Inicia k=0 y best=sum(g); para k=1..min(n, m), resta girls[n−k] y boys[m−k], evaluando left_girls+k·left_boys. Elimina exactamente el siguiente coeficiente mayor y cubre todo k con O(1) por candidato. Total O(n log n+m log m+n+m) tiempo y O(n+m) arreglos. getchar/putchar de C y temporal decimal de 20 bytes evitan String completo de entrada/salida formateada. Accepted exacto #11325110, 0.046 s /72 KB, frente a #11304233, 0.046 s /232 KB; igual tiempo mostrado no prueba aceleración. Se admite por puesto numérico, no por porcentaje de memoria.
+C++ y Rust tienen igual tiempo registrado y menor memoria que sus bases; Java mejora ambas métricas. Rust mejora además la cota asintótica de las sumas. Las mediciones no garantizan repetir un tick. Se conservan las cinco bases legibles y comentarios útiles; los pares exactos figuran solo en tablas.
 
 ## Notas por lenguaje
 
-Aplicar los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% para toda familia, solo tiempo bajo 1024 KB; con 1–10 rivales exactos, referencia escasa y mayor tolerancia relativa/de un tick. Los tiempos ajenos bajo 0.015 s se EXCLUYEN, no se elevan a 0.015. No hay meta separada de primer puesto o mejora 30%.
+Las cinco familias tienen fuentes aptas según los [criterios compartidos](../../RATING_CRITERIA.md). Go/Python legibles aptos no necesitan copias optimizadas idénticas. Java básico sigue siendo pedagógico y su versión compacta aporta cobertura rápida. Solo se ignora memoria estrictamente por debajo de1024KB; en el límite y por encima se exigen ambas métricas. Sin rival del compilador actual se usa la alternativa documentada del mismo lenguaje; rangos históricos no sustituyen tablas actuales.
 
-Caché C++: 62 rivales, ambas tiempo 1/63 pasan. Java: 44, optimizada 2/45 pasa; base falla tiempo 31/45 y memoria 34/45. Python: 25 rivales actuales de familia(13 CPython, 12 PyPy), su única fuente legible 9/26 pasa los diez primeros, sin duplicado optimizado. Go tiene UN rival exacto #9221298, 0.031 s /1060 KB; límites efectivos 0.046 s /1219 KB admiten 0.031 s /1100 KB en AMBAS métricas, aunque memoria 2/2.
-
-Rust no tiene rival actual, pero ampliar al mismo lenguaje da tres: Rust 1.25, 1.45, 1.58. Ambas fuentes actuales tiempo 4/4 pasan por puesto, ignorando memoria bajo 1024 KB. La referencia relativa exacta escasa no corresponde a esa ampliación histórica. Admisión numérica, no desconocida ni excepción manual; no exige porcentaje de memoria o primer puesto. Los puestos son de caché, conservando cada par de ID/tiempo/memoria Accepted.
+`tests/test_selection.py` enumera independientemente emparejamientos parciales reales para grupos pequeños y verifica todas las respuestas esperadas almacenadas mediante programación dinámica sobre coeficientes sin ordenar. Esta elige miembros sin pareja sin invocar la fórmula de intercambio ordenado. Todos los casos generados también ejecutan cada versión de compilador. Los arreglos provienen de la entrada, sin secuencia pregenerada.
 
 ## Soluciones
 
