@@ -1,3 +1,4 @@
+import java.io.PrintWriter;
 import java.util.Scanner;
 
 public class Main {
@@ -23,14 +24,15 @@ public class Main {
             }
         }
         Scanner in = new Scanner(System.in);
-        StringBuilder out = new StringBuilder();
+        // Keep output buffered without retaining the unbounded query batch.
+        PrintWriter out = new PrintWriter(System.out);
         while (in.hasNextInt()) {
             int n = in.nextInt();
             if (n < 0) {
                 break;
             }
-            out.append(a[n]).append('\n');
+            out.println(a[n]);
         }
-        System.out.print(out);
+        out.flush();
     }
 }

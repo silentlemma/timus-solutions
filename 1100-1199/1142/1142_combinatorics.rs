@@ -1,4 +1,4 @@
-use std::io::{self, Read};
+use std::io::{self, BufRead, Write};
 
 // inputs are at most this
 const LARGEST: usize = 10;
@@ -19,15 +19,16 @@ fn main() {
     for n in 1..=LARGEST {
         a[n] = (1..=n).map(|k| binom[n][k] * a[n - k]).sum();
     }
-    let mut input = String::new();
-    io::stdin().read_to_string(&mut input).unwrap();
-    let mut out = String::new();
-    for token in input.split_ascii_whitespace() {
-        let n: i64 = token.parse().unwrap();
+    // Stream queries with one current input line and a bounded output buffer.
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut out = io::BufWriter::new(stdout.lock());
+    for line in stdin.lock().lines() {
+        let n: i64 = line.unwrap().trim().parse().unwrap();
         if n < 0 {
             break;
         }
-        out.push_str(&format!("{}\n", a[n as usize]));
+        writeln!(out, "{}", a[n as usize]).unwrap();
     }
-    print!("{}", out);
+    out.flush().unwrap();
 }

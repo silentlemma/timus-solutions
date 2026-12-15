@@ -1,5 +1,6 @@
 public class Main {
     static final int BUFFER_SIZE = 1024, BYTE_MASK = 255, LARGEST = 10;
+    static final int OUTPUT_CHARS = 4096, ANSWER_CHARS = 10;
     static final byte[] buffer = new byte[BUFFER_SIZE];
     static int position, available;
     static int read() throws java.io.IOException {
@@ -30,13 +31,20 @@ public class Main {
         for (int n = 1; n <= LARGEST; n++) {
             long choose = 1;
             for (int k = 1; k <= n; k++) {
+                // Before step k, choose = C(n,k-1); multiply before dividing to get C(n,k) exactly.
                 choose = choose * (n - k + 1) / k;
                 ways[n] += choose * ways[n - k];
             }
         }
-        StringBuilder output = new StringBuilder();
-        for (int n; (n = next()) >= 0;)
+        // Each answer has at most nine digits plus a newline; flush bounded chunks.
+        StringBuilder output = new StringBuilder(OUTPUT_CHARS + ANSWER_CHARS);
+        for (int n; (n = next()) >= 0;) {
             output.append(ways[n]).append('\n');
+            if (output.length() >= OUTPUT_CHARS) {
+                System.out.print(output);
+                output.setLength(0);
+            }
+        }
         System.out.print(output);
     }
 }

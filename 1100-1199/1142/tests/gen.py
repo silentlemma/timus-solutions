@@ -4,6 +4,7 @@ Modes:
   random: COUNT independent uniformly random queries from 2 to 10.
   runs: COUNT queries in constant runs of 32 to 256 values (the final run
     may be shorter), with different values in adjacent runs.
+  largest: COUNT copies of the largest allowed query; COUNT is only a test parameter.
 """
 
 import random
@@ -17,6 +18,8 @@ def main():
     rng = random.Random(seed)
     if mode == "random":
         queries = [rng.randint(2, 10) for _ in range(count)]
+    elif mode == "largest":
+        queries = [10] * count
     elif mode == "runs":
         queries = []
         previous = None

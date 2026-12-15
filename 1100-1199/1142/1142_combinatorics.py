@@ -14,13 +14,12 @@ def main():
             binom[n][k] = binom[n - 1][k - 1] + binom[n - 1][k]
     for n in range(1, LARGEST + 1):
         a[n] = sum(binom[n][k] * a[n - k] for k in range(1, n + 1))
-    out = []
-    for token in sys.stdin.read().split():
-        n = int(token)
+    # Queries occupy individual lines; neither input nor answers retain the batch.
+    for line in sys.stdin:
+        n = int(line)
         if n < 0:
             break
-        out.append(str(a[n]))
-    sys.stdout.write("\n".join(out) + ("\n" if out else ""))
+        sys.stdout.write(str(a[n]) + "\n")
 
 
 main()

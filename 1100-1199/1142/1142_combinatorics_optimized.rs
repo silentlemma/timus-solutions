@@ -73,6 +73,7 @@ pub extern "C" fn main() -> i32 {
     for count in 1..=LARGEST {
         let (mut choose, mut total) = (1u64, 0);
         for tied in 1..=count {
+            // Before step tied, choose = C(count,tied-1); this exact update gives C(count,tied).
             choose = choose * (count - tied + 1) as u64 / tied as u64;
             total += choose * ways[count - tied];
         }

@@ -35,16 +35,16 @@ Las pruebas del repositorio comparan exactamente los tokens de salida; los espac
 Entrada:
 
 ```
-2
-3
+4
+6
 -1
 ```
 
 Salida:
 
 ```
-3
-13
+75
+4683
 ```
 
 ## Solución
@@ -73,56 +73,17 @@ Los valores se compararon con la fórmula independiente
 
 ## Soluciones optimizadas
 
-`1142_combinatorics_optimized.go`. Recurrencia y matriz Pascal completa 11×11 se conservan. Precalcula particiones ordenadas para L=10 y procesa Q consultas hasta negativo o EOF. Esta revisión Go cambia coste de E/S, no algoritmo combinatorio ni tablas. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
+Todas las versiones calculan los órdenes débiles en ejecución y responden hasta −1. El enunciado no limita la cantidad de consultas, así que se procesan entrada y salida incrementalmente, con un búfer de respuestas acotado independientemente del lote. Python legible recorre líneas y escribe cada respuesta mediante stdout estándar con búfer. Rust legible usa líneas BufRead y BufWriter. Java legible usa PrintWriter con búfer estándar acotado. Java optimizado vacía un StringBuilder reutilizado al alcanzar 4096 caracteres; cada respuesta tiene como máximo diez, por lo que retiene hasta 4105 caracteres vivos. Se conservan la recurrencia legible con matriz de Pascal y sus comentarios.
 
-Frente a `1142_combinatorics.go`: tiempo 0.001 s → 0.015 s; memoria 1084 KB → 272 KB.
-
-`1142_combinatorics_optimized.py`. Mantiene la recurrencia de órdenes débiles, calculando C(n,k) como choose*(n-k+1)//k sin triángulo de Pascal. Guarda L+1 respuestas, L=10, con precomputación O(L²). Python aún retiene entrada dividida y salida acumulada: espacio total O(L+I+O), donde I,O son sus tamaños. Termina en la primera consulta negativa. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
-
-Frente a `1142_combinatorics.py`: tiempo 0.031 s → 0.125 s; memoria 436 KB → 220 KB.
-
-`1142_combinatorics_optimized.rs`. Mantiene recurrencia de órdenes débiles, genera binomiales incrementalmente y elimina matriz de Pascal 11×11. Guarda once u64, lee consultas hasta negativo o EOF y emite bytes del runtime C sin cadenas de entrada/salida retenidas. Para L=10 y Q consultas, O(L²+Q) tiempo y O(L) espacio auxiliar. Conserva versión didáctica con tabla.
-
-Frente a `1142_combinatorics.rs`: tiempo 0.001 s → 0.001 s; memoria 220 KB → 44 KB.
-
-`1142_combinatorics_optimized.java`. Conserva la recurrencia de particiones ordenadas. Lee enteros con un búfer de bytes de 1 KB y guarda solo ways[0..L], L=10; genera cada coeficiente binomial por multiplicaciones y divisiones sucesivas, sin matriz de Pascal. La base realmente usa Scanner, sustituido por el lector de bytes;
-ambos conservan StringBuilder y System.out.print. StreamTokenizer,
-BufferedReader y PrintWriter no existían en esta base. Acumula las respuestas en StringBuilder hasta una consulta negativa o EOF y luego las imprime juntas. Para Q consultas, tiempo O(L²+Q) y espacio O(L+Q), incluida la salida almacenada; ese espacio no es constante. Se conserva la versión simple.
-
-Accepted del fuente exacto #11326631: 0.046 s / 336 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 3/44, de memoria 2/44. Son puestos históricos, no otra meta por lenguaje. La admisión
-actual con 336 KB solo compara tiempo y cumple el puesto ordinario.
-
-### Mejora medida
-
-Las ganancias siguientes son medidas Accepted pareadas, no admisión
-aparte por mejorar un 30%. Se conservan todas las bases; reducción
-negativa significa mayor coste registrado. Los criterios comunes
-definen estrellas optimizadas; bajo 1 MiB solo se compara tiempo.
-
-- `1142_combinatorics_optimized.java`: reducción de tiempo +50.54%; reducción de memoria +79.05%; base: `1142_combinatorics.java`.
+Go compacto conserva esa recurrencia y la matriz 11×11, pero usa búferes fijos de 256 bytes de entrada y 64 de salida con syscall.Read/Write Go 1.14, manejando interrupciones y escrituras parciales. Java/Rust generan cada fila binomial incrementalmente, choose=choose·(n−k+1)/k, guardando solo L+1 resultados con L=10. Java sustituye Scanner por lector recargable de 1 KB; Rust usa getchar/putchar del entorno C, sin argumentos de puntero y con enlace Windows msvcrt. Tras aplicar el suelo temporal común, ambos registros Go empatan en tiempo y la versión compacta usa menos memoria. Los registros Java y Rust optimizados tienen menor tiempo de comparación y menor memoria que sus versiones básicas respectivas. Son observaciones emparejadas de una ejecución, no aceleraciones garantizadas; las mediciones exactas actuales quedan en las tablas.
 
 ## Notas por lenguaje
 
-Las notas del 18 de noviembre de 2026 son una instantánea histórica.
-Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
-nuestros tiempos menores solo se elevan para comparar. Se conservan
-pares Accepted originales y se usa la política común actual.
+Q es la cantidad de consultas, I los bytes físicos de entrada, B los de salida y H la máxima longitud del registro actual. La recurrencia cuesta O(L²), cada consulta permitida O(1), y el procesamiento completo O(L²+I+B). Las bases guardan O(L²) datos; Python/Rust por líneas añaden O(H), y una reserva conservadora O(H) del lector también cubre Scanner Java. El almacenamiento de respuestas está acotado independientemente de Q. C++ y Go común usan búferes acotados; Go compacto añade solo búferes fijos a su matriz O(L²), y Java/Rust compactos guardan O(L) conteos y búferes acotados. Con registros ordinarios de anchura acotada, la memoria no depende de Q.
 
-`1142_combinatorics_optimized.py`: puesto de tiempo 25/26 y de memoria 2/26 en esta muestra comparable. Instantánea histórica del 18 de noviembre de 2026.
+Los [criterios compartidos](../../RATING_CRITERIA.md) usan Accepted emparejados de fuentes coincidentes. Los tiempos brutos inferiores a un tic siguen en las tablas; el suelo solo se aplica al comparar. Se conservan bases legibles sin copias redundantes. Cambiar entorno o biblioteca no demuestra una aceleración causal universal. No hay tabla de respuestas precalculada: todos los conteos proceden de la recurrencia.
 
-`1142_combinatorics_optimized.rs`: la caché exacta actual tiene rivales
-elegibles y confirma puesto temporal ordinario con 44 KB. Menor
-memoria es medida pareada, no exención. Rust/Python simples también
-cumplen puesto temporal; PyPy optimizado falla tiempo y guarda
-asterisco. C++ cumple referencia temporal pequeña, Go simple ambas
-métricas ordinarias y Go optimizado solo tiempo. Java simple falla
-y queda cubierto por su optimizado.
-
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
-puestos top diez/top 15% o referencia pequeña del compilador exacto
-cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
-aparte de primer puesto no da admisión. Se conservan bases significativas
-sin asteriscos de objetivos de optimización.
+`tests/test_counts.py` verifica identidades independientes de Stirling/sobreyeciones y valores guardados. Las pruebas completas de compilador incluyen todo tamaño permitido, solo centinela, consultas repetidas y un flujo de 100000 consultas máximas. Esa cantidad es un parámetro de regresión, no un nuevo límite.
 
 ## Soluciones
 
@@ -130,19 +91,17 @@ sin asteriscos de objetivos de optimización.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1142_combinatorics.cpp](1142_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(1) per query | AC | 0.001 s | 128 KB | 11279451 |
-| [1142_combinatorics.go](1142_combinatorics.go) | Go 1.14 x64 | combinatorics | O(1) per query | AC | 0.001 s | 1084 KB | 11279453 |
-| [1142_combinatorics.java](1142_combinatorics.java) | Java 1.8 | combinatorics | O(1) per query | AC | 0.093 s | 1604 KB | 11279455 |
-| [1142_combinatorics.py](1142_combinatorics.py) | Python 3.12 x64 | combinatorics | O(1) per query | AC | 0.031 s | 436 KB | 11279454 |
-| [1142_combinatorics.rs](1142_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(1) per query | AC | 0.001 s | 220 KB | 11279457 |
+| [1142_combinatorics.cpp](1142_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(L²+I+B) time; O(L²) space | AC | 0.001 s | 128 KB | 11279451 |
+| [1142_combinatorics.go](1142_combinatorics.go) | Go 1.14 x64 | combinatorics | O(L²+I+B) time; O(L²) space | AC | 0.001 s | 1084 KB | 11279453 |
+| [1142_combinatorics.java](1142_combinatorics.java) | Java 1.8 | combinatorics | O(L²+I+B) time; O(L²+H) space | AC | 0.078 s | 1596 KB | 11341179 |
+| [1142_combinatorics.py](1142_combinatorics.py) | Python 3.12 x64 | combinatorics | O(L²+I+B) time; O(L²+H) space | AC | 0.046 s | 304 KB | 11341184 |
+| [1142_combinatorics.rs](1142_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(L²+I+B) time; O(L²+H) space | AC | 0.031 s | 212 KB | 11341186 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1142_combinatorics_optimized.java](1142_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(L²+Q) time; O(L+Q) space | AC | 0.046 s | 336 KB | 11326631 |
-| [1142_combinatorics_optimized.py](1142_combinatorics_optimized.py) \* | PyPy 3.10 x64 | combinatorics | O(L²+I+O) time; O(L+I+O) space | AC | 0.125 s | 220 KB | 11325472 |
-| [1142_combinatorics_optimized.rs](1142_combinatorics_optimized.rs) | Rust 1.75 x64 | combinatorics | O(L²+Q) time; O(L) space | AC | 0.001 s | 44 KB | 11325499 |
-| [1142_combinatorics_optimized.go](1142_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(L²+Q) time; O(L²) space | AC | 0.015 s | 272 KB | 11325652 |
+| [1142_combinatorics_optimized.java](1142_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(L²+I+B) time; O(L) space | AC | 0.062 s | 408 KB | 11341210 |
+| [1142_combinatorics_optimized.rs](1142_combinatorics_optimized.rs) | Rust 1.75 x64 | combinatorics | O(L²+I+B) time; O(L) space | AC | 0.001 s | 44 KB | 11341228 |
+| [1142_combinatorics_optimized.go](1142_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(L²+I+B) time; O(L²) space | AC | 0.015 s | 272 KB | 11325652 |
 
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
