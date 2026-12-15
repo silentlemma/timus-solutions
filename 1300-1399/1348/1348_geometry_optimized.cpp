@@ -1,24 +1,54 @@
-#include <cmath>
 #include <cstdio>
+#include <initializer_list>
 
-constexpr int INPUT_FIELDS = 7;
+constexpr int COORDINATES = 6;
+
+constexpr long long RADIUS_BOUND = 30000;
+constexpr long long SQUARED_SCALE = 40000;
+
+// Count the half-cent thresholds reached by sqrt(num / den).
+// Divide first so scaling the squared cross product cannot overflow.
+long long cents(long long num, long long den) {
+    long long scaled = num / den * SQUARED_SCALE + num % den * SQUARED_SCALE / den;
+    long long low = 0, high = RADIUS_BOUND * 100;
+    while (low + 1 < high) {
+        long long mid = (low + high) / 2;
+        long long edge = 2 * mid - 1;
+        if (edge * edge <= scaled)
+            low = mid;
+        else
+            high = mid;
+    }
+    return low;
+}
 
 int main() {
     long long ax, ay, bx, by, cx, cy;
-    double rope;
-    if (scanf("%lld%lld%lld%lld%lld%lld%lf", &ax, &ay, &bx, &by, &cx, &cy, &rope) != INPUT_FIELDS)
+    if (scanf("%lld%lld%lld%lld%lld%lld", &ax, &ay, &bx, &by, &cx, &cy) != COORDINATES)
         return 0;
-    const long long dx = bx - ax, dy = by - ay;
-    const long long square = dx * dx + dy * dy;
-    double t = square == 0 ? 0 : double((cx - ax) * dx + (cy - ay) * dy) / square;
-    if (t < 0)
-        t = 0;
-    if (t > 1)
-        t = 1;
-    const double nearest = std::hypot(ax + t * dx - cx, ay + t * dy - cy);
-    const double a = std::hypot(double(ax - cx), double(ay - cy));
-    const double b = std::hypot(double(bx - cx), double(by - cy));
-    const double farthest = a > b ? a : b;
-    printf("%.2f\n%.2f\n", nearest > rope ? nearest - rope : 0,
-           farthest > rope ? farthest - rope : 0);
+    // Read the unbounded radius without a token buffer. Beyond the diagonal both increases vanish.
+    long long rope = 0;
+    for (int c; rope < RADIUS_BOUND && (c = getchar()) != EOF;) {
+        if (c >= '0' && c <= '9')
+            rope = rope * 10 + c - '0';
+    }
+
+    long long dx = bx - ax, dy = by - ay, length = dx * dx + dy * dy;
+    long long u = cx - ax, v = cy - ay, dot = u * dx + v * dy;
+    long long a = u * u + v * v, b = (cx - bx) * (cx - bx) + (cy - by) * (cy - by);
+    // The nearest point is C projected onto AB, clamped to the segment.
+    long long nearest;
+    if (0 < dot && dot < length) {
+        long long cross = dx * v - dy * u;
+        nearest = cents(cross * cross, length);
+    } else {
+        nearest = cents(a < b ? a : b, 1);
+    }
+    long long farthest = cents(a > b ? a : b, 1);
+
+    for (long long valueInCents : {nearest, farthest}) {
+        long long extra = valueInCents > 100 * rope ? valueInCents - 100 * rope : 0;
+        printf("%lld.%02lld\n", extra / 100, extra % 100);
+    }
+    return 0;
 }
