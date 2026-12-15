@@ -79,15 +79,15 @@
     },
     {
       "name": "13",
-      "note": "Java halfLength*omega\u00b2<=g fast branch near its boundary"
+      "note": "Curvature threshold halfLength*omega^2<=g: no analytic peak in compact Go"
     },
     {
       "name": "14",
-      "note": "Java halfLength*omega\u00b2>g fallback immediately across branch boundary"
+      "note": "Curvature threshold halfLength*omega^2>g: analytic peak in compact Go"
     },
     {
       "name": "15",
-      "note": "first contact at an odd-quarter interior minimum despite positive quarter endpoint"
+      "note": "first contact inside an odd quarter with positive ending gap; the first nonpositive vertical represents the next same-face quarter"
     },
     {
       "name": "16",
