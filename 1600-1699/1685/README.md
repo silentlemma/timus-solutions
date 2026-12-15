@@ -1,4 +1,4 @@
-# 1685. Orthography
+# 1685. Decoding a Midpoint Traversal
 
 [Timus 1685](https://acm.timus.ru/problem.aspx?space=1&num=1685) · difficulty 184 · strings
 
@@ -25,7 +25,7 @@ Write the original text followed by a newline, including for an empty line. Pres
 
 ## Checking
 
-The manifest uses `judging: exact`, implemented as `output.rstrip() == expected.rstrip()`. Leading and internal spaces, case and punctuation are compared, but all final whitespace is ignored: missing decoded trailing spaces or the required final newline can escape this check. They remain requirements of the problem. Separate byte-for-byte local round-trip tests check both. The two displayed examples are our own; the former examples are retained as tests 10 and 11.
+The checker requires one ASCII line terminated by LF or CRLF. It encodes the submitted text and compares the bytes with the input, including spaces at both ends. Tests include an empty line, nested even ranges and the maximum length.
 
 ## Examples
 
@@ -48,13 +48,13 @@ Read  this!
 Input:
 
 ```
-   A,!B  
+   A, B! ?
 ```
 
 Output:
 
 ```
-  A, B!  
+  A, B!  ?
 ```
 
 ## Solution
@@ -74,44 +74,17 @@ Pitfalls:
   text: strip only the line break;
 - the text may hold several spaces in a row (test 05).
 
-Separate local checks encode known plaintext independently and compare the decoder output byte for byte, including spaces and the final newline.
+The checker tests accept both LF and CRLF. They reject a missing newline, extra lines and changes to the surrounding spaces.
 
 ## Optimized solutions
 
-The optimized C++ solution reads the line with `fgets` into a static
-buffer of 20003 bytes, enough for 20000 characters, a carriage return, a
-line feed and the terminating zero, and fills a static output array of
-20000 bytes printed with `fwrite`, instead of `std::string` and
-`iostream`. It replays the order with plain recursion over half-open
-ranges instead of a vector of pairs, since the depth is at most about
-15 for 20000 characters: [1685_strings_optimized.cpp](1685_strings_optimized.cpp).
+All three variants use recursive calls in place of pending range pairs. The lower middle of [lo, hi) is (lo + hi − 1) div 2 for a nonempty interval. Each child has at most half the length, so even at 20000 characters the stack has at most 16 calls including an empty leaf. The traversal takes O(n+1) time and O(1+log(n+1)) stack space.
 
-The optimized Java solution replays the order with plain recursion over
-half-open ranges, at most about 15 levels deep for 20000 characters,
-instead of an `ArrayDeque` that allocates two `int[]` ranges for every
-character: [1685_strings_optimized.java](1685_strings_optimized.java).
-
-For n≤20000 the balanced recursive implementations use at most 16 simultaneously active calls including an empty base call. C++ always reserves 20003+20000=40003 static payload bytes, even for a short line, plus O(log(n+1)+1) call frames and stdio storage. Java retains an input String and an n-character output array plus these recursive frames; println(char[]) avoids explicitly constructing a new output String. Rust always reserves two 20000-byte automatic arrays (40000 payload bytes) plus recursive frames. These fixed capacities follow the stated maximum and differ from actual-length dynamic storage. Every version preserves spaces and appends a newline.
-
-### Measured gains
-
-The following paired measurements document historical resource differences; they do not define current admission criteria. The simple sources remain. A negative reduction means increased cost. Current coverage is explained below.
-
-- `1685_strings_optimized.cpp`: time reduction +0.00%; memory reduction
-  +71.13%; base: `1685_strings.cpp`.
-
-- `1685_strings_optimized.java`: time reduction +14.68%; memory
-  reduction +60.05%; base: `1685_strings.java`.
-
-`1685_strings_optimized.rs`. Keep one encoded line and replay middle-left-right decoding with balanced recursion over output slices. Preserve leading/trailing spaces; discard only CR/LF. Two fixed arrays of 20000 bytes replace the String, dynamic output and explicit range stack. Each character is visited once: O(n) time. Explicit storage is 40000 bytes plus O(log(n+1)) recursive frames; the statement bound justifies both fixed capacities. The Rust variant reads and writes through the C runtime, without retaining a decoded input String or building a formatted output String. The simple Accepted source is preserved.
-
-Compared with `1685_strings.rs`: time 0.062 s → 0.046 s; memory 248 KB → 88 KB.
+C++ uses a static 20003-byte input buffer (including room for CRLF and a terminator) and writes the occupied part of a static 20000-byte array. Rust reads and writes bytes through the C runtime and decodes into subslices of the second of two 20000-byte local arrays. Java reads one line and fills a char array directly, avoiding per-range allocations.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md): no separate first-place or 30% improvement admission. All displayed runs except Go and teaching Java use less than 1024 KB and compare time alone. C++ teaching and optimized versions both qualify (time 1/68). Java is covered by its recursive alternative (time 4/125); teaching Java misses the joint ranking target but remains for correctness and clarity.
-
-Go has two exact-version rivals: the second, #10517455 (0.031 s / 1292 KB), sets limits 0.046 s / 1485.80 KB; our 0.031 s / 1228 KB passes both. CPython has eight exact-version rivals: third #11125646 (0.078 s / 832 KB) sets time limit 0.093 s; our 0.078 s / 536 KB passes time alone. Ordinary top-ten rank cannot replace either sparse comparison. Rust has no current-version rival, but three older-version rivals after same-language fallback; both Rust versions pass ordinary time rank 4/4, rather than an empty-cohort or improvement exception. Teaching C++/Go/Python/Rust can therefore cover without duplicate optimized files; distinct existing alternatives remain. All Accepted/compiler/time/memory pairs and markers are preserved.
+In the recorded runs C++ uses less memory at the same time. Java and Rust improve both measurements. The basic Go and Python implementations meet the criteria directly. The position mapping is bytewise for the ASCII alphabet of this problem.
 
 ## Solutions
 

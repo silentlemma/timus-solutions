@@ -1,4 +1,4 @@
-# 1685. Ortografía
+# 1685. Descifrar un recorrido por puntos medios
 
 [Timus 1685](https://acm.timus.ru/problem.aspx?space=1&num=1685) · dificultad 184 · strings
 
@@ -25,7 +25,7 @@ Escribir el texto original seguido de un salto de línea, también para una lín
 
 ## Evaluación
 
-El manifiesto usa `judging: exact`, implementado como `output.rstrip() == expected.rstrip()`. Compara espacios iniciales e internos, mayúsculas y puntuación, pero ignora todo blanco final: puede omitir espacios finales decodificados o el salto final obligatorio sin fallar. Siguen siendo requisitos del problema y se comprueban aparte con pruebas de ida y vuelta byte a byte. Los dos ejemplos son propios; los anteriores quedan como pruebas 10 y 11.
+El verificador exige una línea ASCII terminada en LF o CRLF. Codifica la respuesta y compara los bytes con la entrada, incluidos los espacios de ambos extremos. Las pruebas cubren la línea vacía, intervalos pares anidados y la longitud máxima.
 
 ## Ejemplos
 
@@ -48,13 +48,13 @@ Read  this!
 Entrada:
 
 ```
-   A,!B  
+   A, B! ?
 ```
 
 Salida:
 
 ```
-  A, B!  
+  A, B!  ?
 ```
 
 ## Solución
@@ -74,45 +74,17 @@ Trampas:
   texto: solo se quita el salto de línea;
 - el texto puede contener varios espacios seguidos (test 05).
 
-Pruebas locales aparte codifican independientemente un texto conocido y comparan el resultado byte a byte, incluidos espacios y salto final.
+Las pruebas del verificador admiten tanto LF como CRLF. Rechazan la ausencia del salto final, las líneas adicionales y los cambios en los espacios de los extremos.
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ lee la línea con `fgets` en un búfer
-estático de 20003 bytes, suficiente para 20000 caracteres, un retorno de
-carro, un salto de línea y el cero final, y llena un arreglo estático de
-salida de 20000 bytes que imprime con `fwrite`, en lugar de
-`std::string` e `iostream`. Reproduce el orden con recursión simple
-sobre intervalos semiabiertos en lugar de un vector de pares, ya que la
-profundidad es como mucho unos 15 niveles para 20000 caracteres:
-[1685_strings_optimized.cpp](1685_strings_optimized.cpp).
+Las tres variantes sustituyen la pila de pares por recursión. El centro izquierdo de un intervalo no vacío [lo, hi) es (lo + hi − 1) div 2. Cada hijo tiene como máximo la mitad de la longitud. Incluso con 20000 caracteres hay a lo sumo 16 llamadas simultáneas contando la hoja vacía. El recorrido cuesta O(n+1) tiempo y O(1+log(n+1)) espacio de pila.
 
-La solución optimizada en Java reproduce el orden con recursión simple
-sobre intervalos semiabiertos, de como mucho unos 15 niveles para
-20000 caracteres, en lugar de un `ArrayDeque` que reserva dos rangos
-`int[]` por cada carácter: [1685_strings_optimized.java](1685_strings_optimized.java).
-
-Para n≤20000 la recursión equilibrada tiene como máximo 16 llamadas activas, incluida una base vacía. C++ reserva siempre 20003+20000=40003 bytes estáticos de contenido, incluso para líneas cortas, más O(log(n+1)+1) marcos y stdio. Java mantiene String de entrada, arreglo de n caracteres y marcos; println(char[]) evita construir explícitamente otro String de salida. Rust reserva siempre dos arreglos automáticos de 20000 bytes (40000 bytes de contenido) más marcos. Estas capacidades fijas siguen el máximo del enunciado y difieren de memoria dinámica de longitud real. Todas las versiones conservan espacios y añaden salto final.
-
-### Mejora medida
-
-Las mediciones emparejadas describen diferencias históricas de recursos, sin definir admisión actual. Se conservan fuentes sencillas. Una reducción negativa indica mayor coste. La cobertura actual se explica abajo.
-
-- `1685_strings_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +71.13%; base: `1685_strings.cpp`.
-
-- `1685_strings_optimized.java`: reducción de tiempo +14.68%; reducción
-  de memoria +60.05%; base: `1685_strings.java`.
-
-`1685_strings_optimized.rs`. Conserva una línea codificada y reproduce centro-izquierda-derecha por recursión equilibrada sobre secciones de salida. Mantiene espacios iniciales y finales, eliminando solo CR/LF. Dos arreglos fijos de 20000 bytes reemplazan String, salida dinámica y pila explícita de intervalos. Cada carácter se visita una vez: tiempo O(n). Almacenamiento explícito de 40000 bytes y O(log(n+1)) marcos recursivos; el límite del enunciado justifica las capacidades. La versión Rust lee y escribe mediante el entorno de C, sin conservar un String de entrada decodificada ni construir un String de salida con formato. Se conserva la fuente sencilla con Accepted.
-
-Frente a `1685_strings.rs`: tiempo 0.062 s → 0.046 s; memoria 248 KB → 88 KB.
+C++ usa un búfer estático de entrada de 20003 bytes con sitio para CRLF y el terminador, y escribe la parte ocupada de un arreglo estático de 20000 bytes. Rust usa la biblioteca de C para leer y escribir bytes y decodifica en segmentos del segundo de dos arreglos locales de 20000 bytes cada uno. Java lee una línea y rellena directamente un arreglo de caracteres sin reservar objetos por intervalo.
 
 ## Notas por lenguaje
 
-Se aplican [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto aparte ni admisión por mejora 30%. Salvo Go y Java didáctico, todas las filas usan menos de 1024 KB y comparan solo tiempo. Ambas C++ cumplen (tiempo 1/68); Java cubre con la alternativa recursiva (4/125). Java didáctico falla la meta conjunta de puestos y queda por claridad/corrección.
-
-Go tiene dos rivales de versión exacta: segundo #10517455 (0.031 s /1292 KB), límites 0.046 s /1485.80 KB; nuestros 0.031 s /1228 KB cumplen ambos. CPython tiene ocho: tercero #11125646 (0.078 s /832 KB), límite temporal 0.093 s; nuestros 0.078 s /536 KB cumplen solo tiempo. El top diez ordinario no sustituye estas comparaciones pequeñas. Rust no tiene rival actual, pero tres de versiones antiguas del mismo lenguaje; ambas versiones cumplen puesto temporal ordinario 4/4, sin excepción por muestra vacía o mejora. Bases C++/Go/Python/Rust cubren sin copias idénticas; alternativas distintas conservadas. Pares Accepted/compilador/tiempo/memoria y marcas intactos.
+En las mediciones de las tablas C++ usa menos memoria con el mismo tiempo. Java y Rust mejoran ambas cifras. Las versiones básicas de Go y Python ya cumplen los criterios. El alfabeto ASCII del problema permite contar las posiciones en bytes.
 
 ## Soluciones
 

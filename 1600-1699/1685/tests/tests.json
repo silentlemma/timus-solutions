@@ -1,5 +1,5 @@
 {
-  "judging": "exact",
+  "judging": "checker",
   "reference": "1685_strings.cpp",
   "cases": [
     {
@@ -10,7 +10,7 @@
     {
       "name": "02",
       "example": true,
-      "note": "own line with two leading and two trailing spaces"
+      "note": "own line with two leading spaces, two internal spaces and final punctuation"
     },
     {
       "name": "03",
@@ -64,6 +64,11 @@
     {
       "name": "09",
       "note": "largest odd length: 19999 characters with mixed letters, spaces and punctuation"
+    },
+    {
+      "name": "gen6",
+      "generator": "6 5",
+      "note": "original short regression with two leading and two trailing spaces"
     }
   ]
 }
