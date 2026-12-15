@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1155_constructive.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "six duons in four chambers" },
+    { "name": "01", "example": true, "note": "one direct pair and one opposite pair" },
     { "name": "02", "example": true, "note": "the two sides of the cube differ: impossible" },
     { "name": "03", "note": "no duons at all: no operations" },
     { "name": "04", "note": "a hundred duons in each of two opposite corners" },
