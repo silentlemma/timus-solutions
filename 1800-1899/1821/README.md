@@ -1,4 +1,4 @@
-# 1821. Biathlon
+# 1821. Comparing Times with Staggered Starts
 
 [Timus 1821](https://acm.timus.ru/problem.aspx?space=1&num=1821) · difficulty 178 · sorting
 
@@ -75,46 +75,11 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1821_sorting_optimized.rs`. Keep finish-event sorting by (absolute finish,running time,name) and strict running-time records. Parse mm:ss.t directly into integer tenths, use unstable in-place sorting, and compact record holders into the same vector prefix before alphabetically sorting that prefix. This removes the second leaders vector and complete output buffer without changing tie order. With maximum name length L, O(n log n·L) time and O(nL) storage.
-
-Compared with `1821_sorting.rs`: time 0.031 s → 0.046 s; memory 228 KB → 88 KB.
-
-The optimized C++ solution reads each skier with one `scanf` that also
-splits the time at `:` and `.`, instead of `iostream` and substrings
-converted with `stoi`, and keeps the skiers in a static array of
-100 records with a 21-byte name, enough since `n ≤ 100` and a surname
-has at most 20 letters, instead of a vector of tuples with
-`std::string`. The board keeps pointers to the names, sorted with
-`strcmp`: {1821_sorting_optimized.cpp}.
-
-The optimized Java solution reads the lines with `BufferedReader` and
-`StringTokenizer`, which also splits the time at `:` and `.`, instead of
-`Scanner` and substrings, and sorts an array of records that implement
-`Comparable` instead of boxed `Integer` indices with a lambda
-comparator: {1821_sorting_optimized.java}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1821_sorting_optimized.cpp`: time reduction +0.00%; memory reduction
-  +73.21%; base: `1821_sorting.cpp`.
-
-- `1821_sorting_optimized.java`: time reduction +30.13%; memory
-  reduction +83.13%; base: `1821_sorting.java`.
+C++ reads names and time fields directly into a fixed array for 100 racers. Each name has 21 bytes including the terminator. Sorting pointers to the leading names saves memory at the same measured time. Java reads buffered lines and sorts comparable finish records directly. It improves both time and memory.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
-
-- [1821_sorting.go](1821_sorting.go).
-- [1821_sorting.rs](1821_sorting.rs).
+For maximum surname length L, both sorts together take O(n log(n+1) · L) time and O(nL) storage suffices. L ≤ 20. The latest possible finish is at most 59999 + 300 · 99 tenths, well within a signed 32-bit integer. Go, Python and Rust use the basic algorithm.
 
 ## Solutions
 
@@ -134,4 +99,3 @@ implementation for these languages.
 |---|---|---|---|---|---|---|---|
 | [1821_sorting_optimized.cpp](1821_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 120 KB | 11307289 |
 | [1821_sorting_optimized.java](1821_sorting_optimized.java) | Java 1.8 | sorting | O(n log n) | AC | 0.109 s | 664 KB | 11307294 |
-| [1821_sorting_optimized.rs](1821_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n log n·L) time; O(nL) space | AC | 0.046 s | 88 KB | 11325534 |

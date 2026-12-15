@@ -1,4 +1,4 @@
-# 1821. 冬季两项
+# 1821. 错时出发的成绩比较
 
 [Timus 1821](https://acm.timus.ru/problem.aspx?space=1&num=1821) · 难度 178 · sorting
 
@@ -65,35 +65,11 @@ Oak
 
 ## 优化解法
 
-`1821_sorting_optimized.rs`. 保留按(绝对完赛,用时,姓名)排序及严格用时纪录。mm:ss.t 直接解析整数十分秒，原地不稳定排序，将纪录者压到原向量前缀再按名字排序。移除第二领跑者向量及完整输出缓冲，不改平局顺序。最大姓名长 L 下 O(n log n·L) 时间、O(nL) 存储。
-
-与 `1821_sorting.rs` 相比：时间 0.031 s → 0.046 s；内存 228 KB → 88 KB。
-
-优化的 C++ 解法用一次 `scanf` 读入每名滑雪者，同时在 `:` 和 `.` 处拆开时间，而不
-是用 `iostream` 和 `stoi` 转换的子串，并把滑雪者存在 100 条记录的静态数组中，每
-条记录的名字占 21 字节（因为 `n ≤ 100`，姓氏最多 20 个字母，这已足够），而不是存
-放 `std::string` 的元组向量。领先榜保存指向名字的指针，用 `strcmp` 排序：
-{1821_sorting_optimized.cpp}。
-
-优化的 Java 解法用 `BufferedReader` 和 `StringTokenizer` 读取各行（后者顺便在
-`:` 和 `.` 处拆开时间），而不是用 `Scanner` 和子串，并对实现 `Comparable` 的记录
-数组排序，而不是用 lambda 比较器对装箱的 `Integer` 下标排序：
-{1821_sorting_optimized.java}。
-
-### 实测改进
-
-每个优化版本均已获 Accepted，且相对同语言的基础版本，时间或内存至少降低 30%。基础源代码均保留。负的降低比例表示开销增加。星号只表示尚未达到排名目标。
-
-- `1821_sorting_optimized.cpp`: 时间降低 +0.00%; 内存降低 +73.21%; 基础版本: `1821_sorting.cpp`.
-
-- `1821_sorting_optimized.java`: 时间降低 +30.13%; 内存降低 +83.13%; 基础版本: `1821_sorting.java`.
+C++ 直接将姓名和时间字段读入容量为 100 的固定数组。每个姓氏含末尾零字节占 21 字节。排序领先者姓氏的指针节省内存，耗时相同。Java 缓冲读取各行，直接排序实现了比较接口的完赛记录，耗时和内存都减少。
 
 ## 各语言说明
 
-在 2026-10-31 的排名快照中，下列基础实现已达到时间和内存目标。保留现有基础解法文件；这些语言无需额外实现即可满足排名目标。
-
-- [1821_sorting.go](1821_sorting.go).
-- [1821_sorting.rs](1821_sorting.rs).
+设最长姓氏长度为 L，两次排序总时间 O(n log(n+1) · L)，空间 O(nL) 足够。L ≤ 20。最晚完赛时刻不超过 59999 + 300 · 99 个十分之一秒，有符号 32 位整数足够。Go、Python 和 Rust 使用基础算法。
 
 ## 解答
 
@@ -113,4 +89,3 @@ Oak
 |---|---|---|---|---|---|---|---|
 | [1821_sorting_optimized.cpp](1821_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 120 KB | 11307289 |
 | [1821_sorting_optimized.java](1821_sorting_optimized.java) | Java 1.8 | sorting | O(n log n) | AC | 0.109 s | 664 KB | 11307294 |
-| [1821_sorting_optimized.rs](1821_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n log n·L) time; O(nL) space | AC | 0.046 s | 88 KB | 11325534 |

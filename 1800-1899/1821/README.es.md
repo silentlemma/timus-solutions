@@ -1,4 +1,4 @@
-# 1821. Biatlón
+# 1821. Comparación de tiempos con salidas escalonadas
 
 [Timus 1821](https://acm.timus.ru/problem.aspx?space=1&num=1821) · dificultad 178 · sorting
 
@@ -79,46 +79,11 @@ Trampas:
 
 ## Soluciones optimizadas
 
-`1821_sorting_optimized.rs`. Conserva orden por (final absoluto,tiempo,nombre) y récords estrictos. Lee mm:ss.t en décimas enteras, ordena in situ no estable y compacta récords al prefijo del mismo vector antes de ordenar nombres. Elimina segundo vector y salida completa sin cambiar desempates. O(n log n·L) tiempo, O(nL) espacio para nombres de longitud L.
-
-Frente a `1821_sorting.rs`: tiempo 0.031 s → 0.046 s; memoria 228 KB → 88 KB.
-
-La solución optimizada en C++ lee cada esquiador con un solo `scanf` que
-además parte el tiempo en `:` y `.`, en lugar de `iostream` y subcadenas
-convertidas con `stoi`, y guarda a los esquiadores en un arreglo
-estático de 100 registros con un nombre de 21 bytes, suficiente porque
-`n ≤ 100` y un apellido tiene como mucho 20 letras, en lugar de un
-vector de tuplas con `std::string`. El marcador guarda punteros a los
-nombres, ordenados con `strcmp`: {1821_sorting_optimized.cpp}.
-
-La solución optimizada en Java lee las líneas con `BufferedReader` y
-`StringTokenizer`, que además parte el tiempo en `:` y `.`, en lugar de
-`Scanner` y subcadenas, y ordena un arreglo de registros que implementan
-`Comparable` en lugar de índices `Integer` empaquetados con un
-comparador lambda: {1821_sorting_optimized.java}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1821_sorting_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +73.21%; base: `1821_sorting.cpp`.
-
-- `1821_sorting_optimized.java`: reducción de tiempo +30.13%; reducción
-  de memoria +83.13%; base: `1821_sorting.java`.
+C++ lee los apellidos y campos de tiempo en un vector fijo para 100 participantes. Cada apellido tiene 21 bytes incluido el terminador. Ordenar punteros a los apellidos de los líderes ahorra memoria con el mismo tiempo. Java lee líneas con búfer y ordena directamente registros de llegada comparables. Mejoran tiempo y memoria.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
-
-- [1821_sorting.go](1821_sorting.go).
-- [1821_sorting.rs](1821_sorting.rs).
+Si L es la longitud máxima del apellido, ambas ordenaciones tardan en conjunto O(n log(n+1) · L) y basta espacio O(nL). L ≤ 20. La última llegada no supera 59999 + 300 · 99 décimas, dentro de un entero de 32 bits con signo. Go, Python y Rust usan el algoritmo básico.
 
 ## Soluciones
 
@@ -138,4 +103,3 @@ implementación para alcanzar el objetivo.
 |---|---|---|---|---|---|---|---|
 | [1821_sorting_optimized.cpp](1821_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 120 KB | 11307289 |
 | [1821_sorting_optimized.java](1821_sorting_optimized.java) | Java 1.8 | sorting | O(n log n) | AC | 0.109 s | 664 KB | 11307294 |
-| [1821_sorting_optimized.rs](1821_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n log n·L) time; O(nL) space | AC | 0.046 s | 88 KB | 11325534 |

@@ -1,6 +1,6 @@
 """One race from a seed and a mode: mode 1 a random field, mode 2 the
-largest field, mode 3 the largest field with runs a few seconds apart,
-so the finishing order mixes a lot, mode 4 the largest field where each
+largest field, mode 3 a full field within 60 seconds of a common run time,
+allowing local finish-order changes, mode 4 the largest field where each
 skier runs a little faster than the one before."""
 
 import random
