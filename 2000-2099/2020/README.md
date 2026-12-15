@@ -36,21 +36,21 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-RLF
-FF
+LFRL
+RRLF
 ```
 
 ```
-4
+6
 ```
 
 ```
-L
-L
+RFL
+FRL
 ```
 
 ```
-1
+3
 ```
 
 ## Solution
@@ -85,10 +85,7 @@ for a non-left car, or both cars move. The loop therefore terminates in
 including the input strings, space is `O(s+t)`. The answer lies between
 `max(s,t)` and `s+t`, hence never exceeds 2,000.
 
-In the first sample, second one clears south `R` and north `F`. South `L`
-waits during second two while the next north `F` crosses. South `L` and
-south `F` then take seconds three and four. In the second sample both left
-turns cross during the same second.
+In the first own example, the north queue's first two right turns cross while the south left turn waits. At second three both left turns cross, then both forward cars cross at second four. The remaining south right and left turns require seconds five and six. In the second own example both heads can cross in each of the three seconds, including the final pair of left turns.
 
 Pitfalls:
 
@@ -100,39 +97,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized C++ solution reads the two queues with `scanf` into global
-`char` arrays of 1001 bytes, since a queue has at most 1000 cars,
-instead of `std::string`s read through `iostream`; it walks them up to
-their terminating zeros and prints with `printf`:
-{2020_simulation_optimized.cpp}.
+The retained C++ optimization implements the same simultaneous-head simulation with two global char arrays of1001 bytes instead of iostream strings. Bounded scanf widths1000 reserve a terminating zero; the algorithm caches both old heads before advancing either index and counts every remaining nonzero character after one queue empties. Its paired displayed time equals the readable C++ result while recorded memory is lower.
 
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `2020_simulation_optimized.cpp`: time reduction +0.00%; memory
-  reduction +72.63%; base: `2020_simulation.cpp`.
-
-`2020_simulation_optimized.rs`. Read the two prescribed words into fixed byte arrays of at most 1000 entries. Keep two positions and apply the same encounter rule; when one queue ends, add the two remaining lengths. This removes heap String storage and formatted Rust output, while retaining O(S+T) time and the two bounded word buffers. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
-
-Compared with `2020_simulation.rs`: time 0.015 s → 0.046 s; memory 228 KB → 60 KB.
+Readable Rust already meets the formal target. Its slower C-runtime fixed-word adapter adds no distinct algorithm and is preserved privately with its full comments and exact receipt. All five readable versions remain, and the optimized table contains only the useful compact C++. No pregenerated sequence is used. Exact compiler/time/memory/submission pairs appear only in tables.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
+All five families have source-matched qualifying coverage under the shared [rating criteria](../../RATING_CRITERIA.md), without identical optimized copies. Memory is omitted only strictly below1024KB. Ordinary integer types safely represent the answer, which is at most2000.
 
-- [2020_simulation.py](2020_simulation.py).
-- [2020_simulation.rs](2020_simulation.rs).
+The simulation has O(s+t) time and O(1) state beyond the two input queues. Retained strings/input occupy O(s+t); compact C++ reserves its two maximum-size arrays even for shorter queues. The Python base adds Boolean flags to indices; other languages convert flags or conditionally increment. Every departure uses the old pair of heads.
 
-All five versions scan the two strings with indices. Python adds Boolean
-flags to the indices; the other versions use Boolean-to-integer conversion
-or conditional increments. Ordinary integer types easily hold the answer.
+`tests/test_priority.py` independently uses an explicit nine-entry priority table and literal queue removal to verify every stored expected answer, and exhaustively checks queue pairs of lengths1..3 against the readable Python function. All six retained judge programs also execute all stored and generated maximum-length cases under their compiler versions.
 
 ## Solutions
 
@@ -151,4 +126,3 @@ or conditional increments. Ordinary integer types easily hold the answer.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [2020_simulation_optimized.cpp](2020_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(s + t) | AC | 0.015 s | 104 KB | 11307208 |
-| [2020_simulation_optimized.rs](2020_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(S+T) | AC | 0.046 s | 60 KB | 11325119 |

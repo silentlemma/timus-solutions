@@ -36,21 +36,21 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-RLF
-FF
+LFRL
+RRLF
 ```
 
 ```
-4
+6
 ```
 
 ```
-L
-L
+RFL
+FRL
 ```
 
 ```
-1
+3
 ```
 
 ## Solución
@@ -84,10 +84,7 @@ sin giro izquierdo, o pasan ambos. Para longitudes iniciales `s`, `t`,
 el tiempo es `O(s+t)`, con estado auxiliar `O(1)` y espacio `O(s+t)`
 incluyendo las cadenas. La respuesta está entre `max(s,t)` y `s+t`, hasta 2 000.
 
-En el primer ejemplo, el primer segundo pasan sur `R` y norte `F`.
-En el segundo, sur `L` espera al siguiente norte `F`. Después sur `L` y
-sur `F` emplean los segundos tercero y cuarto. En el segundo ejemplo ambos
-giros izquierdos pasan durante un solo segundo.
+En el primer ejemplo propio pasan los dos giros derechos del norte mientras espera el giro izquierdo sur. En el tercer segundo pasan ambos izquierdos y en el cuarto ambos que siguen recto. Los giros derecho e izquierdo restantes del sur usan los segundos cinco y seis. En el segundo ejemplo propio ambas cabeceras pasan en cada uno de tres segundos, incluidos los dos giros izquierdos finales.
 
 Trampas:
 
@@ -99,39 +96,17 @@ Trampas:
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ lee las dos colas con `scanf` en arreglos
-globales de `char` de 1001 bytes, ya que una cola tiene como mucho 1000
-coches, en lugar de `std::string` leídos mediante `iostream`; las
-recorre hasta sus ceros finales e imprime con `printf`:
-{2020_simulation_optimized.cpp}.
+C++ compacto mantiene la simulación simultánea con dos arreglos char globales de1001 bytes en vez de cadenas iostream. Anchuras scanf1000 dejan el cero final; guarda ambas cabeceras antiguas antes de avanzar índices y cuenta todo carácter no cero restante cuando termina una cola. El tiempo mostrado coincide con C++ básico y la memoria registrada es menor.
 
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `2020_simulation_optimized.cpp`: reducción de tiempo +0.00%; reducción
-  de memoria +72.63%; base: `2020_simulation.cpp`.
-
-`2020_simulation_optimized.rs`. Lee las dos palabras del enunciado en arreglos fijos de bytes de hasta 1000 entradas. Usa dos posiciones y la misma regla de encuentro; al terminar una cola suma las longitudes restantes. Elimina String en el montón y la salida formateada de Rust, manteniendo O(S+T) tiempo y los dos búferes acotados. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a `2020_simulation.rs`: tiempo 0.015 s → 0.046 s; memoria 228 KB → 60 KB.
+Rust legible ya cumple la meta formal. El adaptador más lento de palabras fijas y entornoC no aporta otro algoritmo y se conserva privado con comentarios completos y recibo exacto. Permanecen las cinco bases; la tabla optimizada solo contiene C++ compacto útil. No hay secuencia pregenerada; compiladores y pares exactos figuran solo en tablas.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
+Las cinco familias tienen cobertura con fuentes aptas según los [criterios compartidos](../../RATING_CRITERIA.md), sin copias optimizadas idénticas. Solo se ignora memoria estrictamente bajo1024KB. La respuesta no excede2000 y cabe en enteros comunes.
 
-- [2020_simulation.py](2020_simulation.py).
-- [2020_simulation.rs](2020_simulation.rs).
+La simulación cuestaO(s+t) tiempo yO(1) estado aparte de las colas. Cadenas/entrada retenidas usanO(s+t); C++ compacto reserva dos arreglos máximos incluso para colas menores. Python básico suma indicadores booleanos y los otros convierten o incrementan condicionalmente índices. Cada salida se decide con las dos cabeceras antiguas.
 
-Las cinco versiones recorren las cadenas con dos índices. Python suma
-valores booleanos; las demás los convierten o incrementan condicionalmente.
-Los enteros ordinarios bastan para el resultado.
+`tests/test_priority.py` usa una tabla explícita de nueve reglas y eliminación literal de colas para verificar todas las respuestas guardadas, y enumera pares de colas de longitudes1..3 frente a la función Python legible. Los seis programas conservados ejecutan además todos los casos guardados y generados máximos en sus compiladores respectivos.
 
 ## Soluciones
 
@@ -150,4 +125,3 @@ Los enteros ordinarios bastan para el resultado.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [2020_simulation_optimized.cpp](2020_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(s + t) | AC | 0.015 s | 104 KB | 11307208 |
-| [2020_simulation_optimized.rs](2020_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(S+T) | AC | 0.046 s | 60 KB | 11325119 |
