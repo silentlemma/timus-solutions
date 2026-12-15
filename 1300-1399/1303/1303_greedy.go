@@ -39,7 +39,7 @@ func main() {
 	var chosen []segment
 	covered, i := 0, 0
 	for covered < m {
-		// among the segments that start inside the covered part, take the
+		// among segments starting at or before the frontier, take the
 		// one that reaches furthest; it is never worse than any other
 		best := -1
 		for ; i < len(segments) && segments[i].left <= covered; i++ {

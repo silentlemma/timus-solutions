@@ -1,4 +1,4 @@
-# 1303. 最小覆盖
+# 1303. 用最少的区间覆盖线段
 
 [Timus 1303](https://acm.timus.ru/problem.aspx?space=1&num=1303) · 难度 174 · greedy
 
@@ -16,11 +16,11 @@
 
 ## 输入
 
-M，然后是各线段，每行一对，以 `0 0` 结束。
+首行为整数 M。之后每行用一个空格分隔 L 和 R。N 条线段之后用 0 0 结束。
 
 ## 输出
 
-数量，然后每行一条线段；或 `No solution`。
+首行输出最少条数，再按左端点递增顺序每行输出一对原始端点，用一个空格分隔，不输出结束标记。无解时仅输出 No solution。
 
 ## 评测方式
 
@@ -76,85 +76,15 @@ No solution
 这个 R 都不超过 c，那么 c 右边紧挨着的点永远无法覆盖：`No solution`。否则选它，并令 c = R。
 当 c ≥ M 时停止。
 
-取伸得最远的线段是安全的：最优覆盖在此处使用的任何线段都不会更远，所以把它换成我们的线段，覆盖依然
-成立，数量也不变。
-
-线段按左端点排序后，一个指针只需扫描一遍：被跳过的线段以后也帮不上忙（其 R 不超过当前的 c）。所选
-线段自然按左端点递增排列。排序时间 `O(N log N)`，之后线性扫描。令 K 为
-所选线段数，I、Z 为输入输出字节数，B 为有界缓冲。所有简单版本保留 N 条
-输入及 K 条所选线段或引用。C++、Go 辅助空间 `O(N+K+B)`，含排序栈。
-Java 另保留输出构建器与排序引用工作区：`O(N+K+Z+B)`。Python 保留输入
-记号、线段及格式化答案：`O(I+N+K+Z+B)`。Rust 保留完整输入和稳定排序
-暂存、流式输出：`O(I+N+K+B)`。每次选择都推进整数边界，故
-`K ≤ min(N,M)`，坐标位数有界时 Z 为 `O(K)`。通常简单空间为 `O(N)`；
-优化的桶和保存答案仍为 `O(M)`。
-
-注意事项：
-
-- 覆盖意味着 [0, M] 内没有缺口：只在一点相接的线段（如 [0, 2] 和 [2, 5]）没问题（测试 04），而
-  [0, 4] 和 [5, 10] 之间有缺口（测试 06）；
-- 止于 0 的线段没有帮助（测试 02 和 09）；
-- `0 0` 这对数只是结束标记，因为真正的线段都满足 L < R。
-
-独立的右端点有向无环 DP 用区间最小值查询核对每个固定/生成输入的最优
-数量，并与400个固定种子小输入的完整子集枚举比较；两个实际 Python main
-也在这些输入上验证。逐份检查其自身最小覆盖，不比较不同正确答案的文本。
+用能到达最远处的可用线段换掉最优链的下一条，覆盖前缀不会变短。可以跳过变得多余的线段。已经扫描的线段无法继续推进新边界。排序方案用时 O(N log N)，包括已选线段在内占 O(N) 空间。
 
 ## 优化解法
 
-优化的 C++ 解法既不保存也不排序线段。由于端点是整数且 M ≤ 5000，它为从 0 到
-M − 1 的每个左端点设一个桶，只保留从该处向右延伸最远的线段；左端点小于 0 的线段
-共用桶 0，左端点不小于 M 或右端点不大于 0 的线段直接丢弃，因为它们永远没有用。右
-端点相同时桶里保留左端点较小的线段，所以输出的覆盖相同。然后贪心把 M 个桶扫一
-遍：时间 `O(N + M)`，内存 `O(M)`。数从 4 KB 的块中手工解析，而不是用 `scanf`：
-{1303_greedy_optimized.cpp}。
-
-优化的 Go 解法既不保存也不排序线段。由于端点是整数且 M ≤ 5000，它为从 0 到 M − 1
-的每个左端点设一个桶，只保留从该处向右延伸最远的线段；左端点小于 0 的线段共用桶
-0，左端点不小于 M 或右端点不大于 0 的线段直接丢弃，因为它们永远没有用。右端点相
-同时桶里保留左端点较小的线段，所以输出的覆盖相同。然后贪心把 M 个桶扫一遍：时间
-`O(N + M)`，内存 `O(M)`。数从带缓冲的读取器中逐字节解析，而不是作为
-`bufio.Scanner` 的单词读取：{1303_greedy_optimized.go}。
-
-优化的 Java 解法既不保存也不排序线段。由于端点是整数且 M ≤ 5000，它为从 0 到
-M − 1 的每个左端点设一个桶，只保留从该处向右延伸最远的线段；左端点小于 0 的线段
-共用桶 0，左端点不小于 M 或右端点不大于 0 的线段直接丢弃，因为它们永远没有用。右
-端点相同时桶里保留左端点较小的线段，所以输出的覆盖相同。然后贪心把 M 个桶扫一
-遍：时间 `O(N + M)`，内存 `O(M)`，而不是用比较器排序多达 99 999 个 `long[]` 对的
-数组。数从 4 KB 的块中手工解析，而不是用 `StreamTokenizer`：
-{1303_greedy_optimized.java}。
-
-优化的 Python 解法既不保存也不排序线段。由于端点是整数且 M ≤ 5000，它为从 0 到
-M − 1 的每个左端点设一个桶，只保留从该处向右延伸最远的线段；左端点小于 0 的线段
-共用桶 0，左端点不小于 M 或右端点不大于 0 的线段直接丢弃，因为它们永远没有用。右
-端点相同时桶里保留左端点较小的线段，所以输出的覆盖相同。然后贪心把 M 个桶扫一
-遍：时间 `O(N + M)`，内存 `O(M)`。输入按行读取（依赖每行一对数），而不是一次读入
-再整体切分：{1303_greedy_optimized.py}。
-
-优化的 Rust 解法既不保存也不排序线段。由于端点是整数且 M ≤ 5000，它为从 0 到
-M − 1 的每个左端点设一个桶，只保留从该处向右延伸最远的线段；左端点小于 0 的线段
-共用桶 0，左端点不小于 M 或右端点不大于 0 的线段直接丢弃，因为它们永远没有用。右
-端点相同时桶里保留左端点较小的线段，所以输出的覆盖相同。然后贪心把 M 个桶扫一
-遍：时间 `O(N + M)`，内存 `O(M)`。输入按行读取（依赖每行一对数），而不是整个读进
-一个字符串：{1303_greedy_optimized.rs}。
-
-### 实测改进
-
-每个优化版本均已获 Accepted，且相对同语言的基础版本，时间或内存至少降低 30%。基础源代码均保留。负的降低比例表示开销增加。星号只表示尚未达到排名目标。
-
-- `1303_greedy_optimized.cpp`: 时间降低 +88.00%; 内存降低 +87.46%; 基础版本: `1303_greedy.cpp`.
-
-- `1303_greedy_optimized.go`: 时间降低 +67.39%; 内存降低 +85.08%; 基础版本: `1303_greedy.go`.
-
-- `1303_greedy_optimized.java`: 时间降低 +57.34%; 内存降低 +89.70%; 基础版本: `1303_greedy.java`.
-
-- `1303_greedy_optimized.py`: 时间降低 +31.60%; 内存降低 +94.85%; 基础版本: `1303_greedy.py`.
-
-- `1303_greedy_optimized.rs`: 时间降低 -106.67%; 内存降低 +93.76%; 基础版本: `1303_greedy.rs`.
+端点为整数，丢弃 R ≤ 0 或 L ≥ M 的线段，其余按 max(0,L) 分桶。同一桶内的线段同时可用，只需保留最大的 R 和对应的原始 L。每个新桶到达当前覆盖边界时只扫描一次。每次至少推进一个单位，故最多选择 min(N,M) 条。时间 O(N + M)，含结果的空间 O(M)。C++、Go、Java 缓冲读取字节，Python 和另一种 Rust 实现逐行读取。四个优化版本的两项实测指标均有改善。
 
 ## 各语言说明
 
-- 所有语言都以同样方式处理相等情况（取排序后的第一条），因此输出相同的覆盖。
+排序版本保存 N 条线段。Python 和 Rust 还保存全部输入，Python 和 Java 在内存中构造输出。Rust 分桶方案节省内存，实测比排序慢一个计时单位。两种实现均列入基础表，以展示时间与空间的取舍。
 
 ## 解答
 
@@ -162,18 +92,18 @@ M − 1 的每个左端点设一个桶，只保留从该处向右延伸最远的
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1303_greedy.cpp](1303_greedy.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.125 s | 1372 KB | 11284796 |
-| [1303_greedy.go](1303_greedy.go) | Go 1.14 x64 | greedy | O(N log N) | AC | 0.046 s | 8068 KB | 11284802 |
-| [1303_greedy.java](1303_greedy.java) | Java 1.8 | greedy | O(N log N) | AC | 0.218 s | 8312 KB | 11284806 |
-| [1303_greedy.py](1303_greedy.py) | Python 3.12 x64 | greedy | O(N log N) | AC | 0.250 s | 24780 KB | 11284804 |
-| [1303_greedy.rs](1303_greedy.rs) | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.015 s | 3716 KB | 11284810 |
+| [1303_greedy.cpp](1303_greedy.cpp) | G++ 13.2 x64 | greedy | O(N log N) | AC | 0.125 s | 1336 KB | 11341331 |
+| [1303_greedy.go](1303_greedy.go) | Go 1.14 x64 | greedy | O(N log N) | AC | 0.062 s | 8836 KB | 11341333 |
+| [1303_greedy.java](1303_greedy.java) | Java 1.8 | greedy | O(N log N) | AC | 0.171 s | 8264 KB | 11341337 |
+| [1303_greedy.py](1303_greedy.py) | Python 3.12 x64 | greedy | O(N log N) | AC | 0.265 s | 24904 KB | 11341338 |
+| [1303_greedy.rs](1303_greedy.rs) | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.031 s | 3692 KB | 11341341 |
+| [1303_greedy_implementation.rs](1303_greedy_implementation.rs) | Rust 1.75 x64 | greedy, implementation | O(N + M) | AC | 0.046 s | 248 KB | 11341346 |
 
 ### 优化版本
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1303_greedy_optimized.cpp](1303_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N + M) | AC | 0.015 s | 172 KB | 11307319 |
-| [1303_greedy_optimized.go](1303_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N + M) | AC | 0.015 s | 1204 KB | 11307326 |
-| [1303_greedy_optimized.java](1303_greedy_optimized.java) | Java 1.8 | greedy | O(N + M) | AC | 0.093 s | 856 KB | 11307323 |
-| [1303_greedy_optimized.py](1303_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + M) | AC | 0.171 s | 1276 KB | 11328271 |
-| [1303_greedy_optimized.rs](1303_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + M) | AC | 0.031 s | 232 KB | 11307329 |
+| [1303_greedy_optimized.cpp](1303_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N + M) | AC | 0.015 s | 176 KB | 11341350 |
+| [1303_greedy_optimized.go](1303_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N + M) | AC | 0.015 s | 1332 KB | 11341352 |
+| [1303_greedy_optimized.java](1303_greedy_optimized.java) | Java 1.8 | greedy | O(N + M) | AC | 0.125 s | 904 KB | 11341355 |
+| [1303_greedy_optimized.py](1303_greedy_optimized.py) | Python 3.12 x64 | greedy | O(N + M) | AC | 0.171 s | 1364 KB | 11341356 |

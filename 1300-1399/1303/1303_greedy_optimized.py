@@ -19,7 +19,7 @@ def main():
     chosen = []
     covered = at = 0
     while covered < m:
-        # among the segments that start inside the covered part, take the
+        # among segments in newly eligible buckets, take the
         # one that reaches furthest; it is never worse than any other
         best = -1
         while at < m and at <= covered:

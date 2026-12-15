@@ -18,7 +18,7 @@ fn main() {
     let mut chosen = Vec::new();
     let (mut covered, mut i) = (0, 0);
     while covered < m {
-        // among the segments that start inside the covered part, take the
+        // among segments starting at or before the frontier, take the
         // one that reaches furthest; it is never worse than any other
         let mut best: Option<(i32, i32)> = None;
         while i < segments.len() && segments[i].0 <= covered {

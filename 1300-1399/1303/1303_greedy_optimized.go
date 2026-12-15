@@ -49,7 +49,7 @@ func main() {
 	chosen := make([]int, 0, m)
 	covered, at := 0, 0
 	for covered < m {
-		// among the segments that start inside the covered part, take the
+		// among segments in newly eligible buckets, take the
 		// one that reaches furthest; it is never worse than any other
 		best := -1
 		for ; at < m && at <= covered; at++ {

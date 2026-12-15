@@ -51,7 +51,7 @@ public class Main {
         int[] chosen = new int[m];
         int count = 0, covered = 0, at = 0;
         while (covered < m) {
-            // among the segments that start inside the covered part, take the
+            // among segments in newly eligible buckets, take the
             // one that reaches furthest; it is never worse than any other
             int best = -1;
             for (; at < m && at <= covered; ++at)

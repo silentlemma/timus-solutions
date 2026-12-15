@@ -28,7 +28,7 @@ fn main() {
     let mut chosen = Vec::new();
     let (mut covered, mut at) = (0, 0);
     while covered < m as i32 {
-        // among the segments that start inside the covered part, take the
+        // among segments in newly eligible buckets, take the
         // one that reaches furthest; it is never worse than any other
         let mut best = None;
         while at < m && at as i32 <= covered {

@@ -14,7 +14,7 @@ def main():
     chosen = []
     covered, i = 0, 0
     while covered < m:
-        # among the segments that start inside the covered part, take the
+        # among segments starting at or before the frontier, take the
         # one that reaches furthest; it is never worse than any other
         best = None
         while i < len(segments) and segments[i][0] <= covered:
