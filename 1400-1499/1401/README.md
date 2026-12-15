@@ -1,4 +1,4 @@
-# 1401. Gamers
+# 1401. Tiling a power-of-two board around one missing cell
 
 [Timus 1401](https://acm.timus.ru/problem.aspx?space=1&num=1401) · difficulty 159 · constructive
 
@@ -50,77 +50,25 @@ Output:
 
 ## Solution
 
-A tiling always exists, by halving. Split the board into four quarters;
-the removed cell lies in one of them. Put one piece on the three cells
-around the middle of the board that belong to the other three quarters.
-Now every quarter is a 2ⁿ⁻¹ × 2ⁿ⁻¹ board with exactly one cell taken,
-which is the same task, and a 1 × 1 board needs nothing. The solutions
-keep the squares still to do on a stack instead of recursing, each with
-its taken cell, and give the pieces numbers in the order they are put
-down. `O(4ⁿ)`.
+Split the board into four equal quadrants. Exactly one contains the original or inherited hole. Place one L-tromino at the centre, covering one central cell in each of the other three quadrants. Each quadrant now has exactly one unavailable cell. Repeating this construction reaches single cells in the stack versions, or two-by-two squares in recursive versions. This proves that every permitted board is tileable and the removed cell alone remains zero.
 
-Pitfalls:
-
-- the answer is never -1;
-- a 512 × 512 board prints 262 144 numbers, so the output is
-  buffered (generated tests).
-
-The tests are judged by a checker that asks for 0 at the removed cell
-only and for every number from 1 to (4ⁿ − 1) / 3 on three cells forming
-an L inside a 2 × 2 square.
+Each placed piece receives a fresh label. At most (4^9−1)/3=87381 labels are needed, so sixteen bits alone are insufficient. The explicit depth-first stack contains O(n) pending quadrants, not a breadth-first layer. Board work and storage are O(4^n); at n≤9 each printed integer has at most five digits, so text formatting has the same bound on this fixed domain. Unbounded label-width analysis would additionally count decimal digits.
 
 ## Optimized solutions
 
-`1401_constructive_optimized.py`. Keep the recursive tromino tiling and array("I") rows, whose 4-byte cells hold labels up to 87381 for n<=9. A dedicated side==2 case writes the three cells directly while preserving the real or inherited hole. Larger squares recurse in reverse quadrant order, retaining the teaching stack version's piece labels. Board work/storage is O(4^n), recursion depth O(n), and output retains at most one decimal row. Flush before os._exit(0) inside main. This run is faster than the previous optimized run but uses more memory; report each run as its own time/memory pair.
+C++ keeps each board label as a low sixteen-bit part and a high eight-bit part. Its statically allocated maximum board occupies 768 KiB even for small n; recursive calls have depth O(n). A fixed sixteen-KiB output buffer emits decimal chunks instead of retaining the entire formatted board. Java also recurses, uses StreamTokenizer instead of Scanner, and reuses a StringBuilder for one row through BufferedWriter. Reverse quadrant order preserves the readable stack traversal's labels, although the checker accepts any valid numbering.
 
-Exact-source Python 3.12 x64 Accepted #11327426: 0.218 s / 2004 KB. Saved 2026-11-20 compiler-cohort comparison: time 19/157, memory 2/157. At 1024 KB or above strict admission requires both time and memory: top ten or top 15%, with ties sharing a rank and percentile cutoff rounded up. Both current ranks pass the top-15% cutoff 24, so the unstarred row is correct; there is no separate first-place target. The previously documented optimized run #11307190 (Python 3.12 x64) was 0.312 s / 1744 KB; that is a separate historical pair, not this source's current measurement. Teaching sources remain unchanged.
+Go retains the explicit stack but replaces native int cells with int32 and reuses a byte slice with strconv.AppendInt. Rust uses a flat u32 board and recursion with a direct two-by-two base case. It formats decimal digits into a fixed sixteen-KiB byte buffer and writes chunks through locked stdout, avoiding generic per-cell formatting and a full output String. Python uses four-byte array("I") cells on the judge platform and a direct two-by-two recursion base case, formats one row at a time, flushes stdout and then exits through os._exit(0). It computes every label at runtime; no pregenerated answer data are used.
 
-- `1401_constructive_optimized.py`: 0.218 s / 2004 KB; retained teaching base `1401_constructive.py`: 0.375 s / 10628 KB.
-
-The C++ revision retains recursive tiling and reverse quadrant order, so tile labels remain unchanged. It splits each label into a low 16-bit cell and a high 8-bit cell instead of storing a 32-bit int. The maximum label is 87381, so 24 bits suffice; the 512 × 512 board uses 768 KiB. A fixed 16 KB numeric output buffer replaces construction of the full decimal output string and the base’s single fputs call with bounded chunk output. Time and board storage remain O(4^n), with O(n) recursion depth.
-
-Exact-source Accepted (G++ 13.2 x64, #11326640: 0.031 s / 888 KB); teaching base `1401_constructive.cpp`: 0.031 s / 3760 KB. The previous optimized measurement was 0.093 s / 1128 KB. In the saved 20 November 2026 comparison, time place is 53/427, memory place 2/427; below 1 MiB the policy evaluates the time rank only.
-
-The optimized Go solution stores the board in `int32` cells instead of
-64-bit `int`, since the piece numbers are at most (4⁹ − 1) / 3 = 87 381,
-which halves the board, and formats each number with `strconv.AppendInt`
-into one reused byte slice instead of creating a string for every cell:
-{1401_constructive_optimized.go}.
-
-The optimized Java solution recurses instead of pushing a `Square`
-object for every square onto a stack: a call places the piece of one
-square and descends into its quarters, at most n ≤ 9 calls deep, and the
-quarters are visited in reverse order, so the pieces get the same
-numbers as with the stack. It reads the input with `StreamTokenizer`
-instead of `Scanner` and writes the board row by row through a
-`BufferedWriter`, reusing one `StringBuilder` for a row, instead of
-building the whole output first: {1401_constructive_optimized.java}.
-
-The optimized Rust solution builds the board in the same way but writes
-the numbers straight into a `BufWriter` instead of first formatting the
-whole board into a `String` of up to about 1.5 MB:
-{1401_constructive_optimized.rs}.
-
-### Measured gains
-
-The paired measurements below describe historical observed changes, not an improvement-based admission rule. Retained base sources remain useful. Negative reduction denotes increased cost; current qualification follows the shared criteria in Language notes.
-
-- `1401_constructive_optimized.cpp`: time reduction +0.00%; memory reduction +76.38%; base: `1401_constructive.cpp`.
-
-- `1401_constructive_optimized.go`: time reduction +0.00%; memory
-  reduction +54.86%; base: `1401_constructive.go`.
-
-- `1401_constructive_optimized.java`: time reduction +38.42%; memory
-  reduction +57.07%; base: `1401_constructive.java`.
-
-- `1401_constructive_optimized.rs`: time reduction -48.39%; memory
-  reduction +72.59%; base: `1401_constructive.rs`.
+The recorded C++ and Go pairs have equal displayed time and lower memory than their readable bases; Java and Python improve both recorded metrics. Rust has equal displayed time and lower recorded memory than its readable base. Readable versions are retained; all exact compiler, time, memory and submission pairs appear only in the tables.
 
 ## Language notes
 
-The simple versions store 4ⁿ board cells plus a live O(n) explicit DFS stack. With n≤9 and labels≤87381, the label width is bounded: full decimal output retained by C++/Java/Python/Rust is also O(4ⁿ) characters. Simple Go streams through a bounded bufio.Writer. Total board/output auxiliary space is O(4ⁿ), with retained input bytes additionally applicable to read-all parsers. The simple C++ appends to one string and calls fputs once; its optimized 16 KiB buffer emits chunks. Optimized Java and Python retain a decimal row, Rust writes through BufWriter, and optimized C++/Java/Python recurse at most O(n) levels.
+The shared [rating criteria](../../RATING_CRITERIA.md) assess actual source-matched receipts; memory is omitted only strictly below 1024 KB. Qualification does not require the readable version to meet the optimized target. The readable Rust implementation exceeds its memory target, so a qualifying compact implementation is necessary.
 
-Shared [criteria](../../RATING_CRITERIA.md) exclude memory only strictly below 1024 KB; exactly 1024 KB requires both. Exclude rivals below 0.015 s and floor only our time. Python optimized #11327426, 0.218 s / 2004 KB, passes both ranks 19/157 and 2/157 under the percentile cutoff24; the older #11307190 pair remains historical. C++ fast at888KB passes time53/427 under cutoff65. Go has seven exact rivals with third-reference limits0.12535s/6509KB, passed by both versions. Java fast passes both ranks6/583 and1/583. Rust fast0.046s/1172KB passes one exact rival's limits0.062s/1527.20KB; its simple base fails memory. Meaningful simple versions and all paired measurements remain.
+Readable C++, Java, Python and Rust retain full decimal output; readable Go streams it. All implementations retain the board. Recursive Java/Python retain at most one formatted row, optimized Rust emits bounded chunks, and optimized C++ uses bounded output chunks. At fixed n≤9 total auxiliary storage is O(4^n), with O(n) traversal state. The C++ maximum board allocation is fixed at 512 by 512 rather than proportional to the actual small board. No solution assumes a unique tiling.
+
+`tests/test_checker.py` exercises independently searched small exact-cover tilings, valid relabelling and malformed outputs. Complete language suites also cover every supplied generated large-board case.
 
 ## Solutions
 
@@ -141,5 +89,5 @@ Shared [criteria](../../RATING_CRITERIA.md) exclude memory only strictly below 1
 | [1401_constructive_optimized.cpp](1401_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(4^n) | AC | 0.031 s | 888 KB | 11326640 |
 | [1401_constructive_optimized.go](1401_constructive_optimized.go) | Go 1.14 x64 | constructive | O(4^n) | AC | 0.031 s | 2136 KB | 11305934 |
 | [1401_constructive_optimized.java](1401_constructive_optimized.java) | Java 1.8 | constructive | O(4^n) | AC | 0.125 s | 5600 KB | 11305935 |
-| [1401_constructive_optimized.py](1401_constructive_optimized.py) | Python 3.12 x64 | constructive | O(4^n) board work/storage; O(n) recursion | AC | 0.218 s | 2004 KB | 11327426 |
-| [1401_constructive_optimized.rs](1401_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(4^n) | AC | 0.046 s | 1172 KB | 11307191 |
+| [1401_constructive_optimized.py](1401_constructive_optimized.py) | Python 3.12 x64 | constructive | O(4^n) board work/storage; O(n) recursion | AC | 0.218 s | 2016 KB | 11341192 |
+| [1401_constructive_optimized.rs](1401_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(4^n) | AC | 0.031 s | 1092 KB | 11341148 |

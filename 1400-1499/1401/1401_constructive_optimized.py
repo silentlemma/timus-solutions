@@ -43,6 +43,7 @@ def main():
     # retain at most one output row, not the complete decimal board.
     for row in board:
         sys.stdout.write(" ".join(map(str, row)) + "\n")
+    # Flush every row before skipping normal interpreter teardown.
     sys.stdout.flush()
     os._exit(0)
 
