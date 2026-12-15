@@ -39,5 +39,6 @@ func main() {
 	}
 	x := float64(sx) + float64(dx)*half
 	y := float64(sy) + float64(dy)*half
-	fmt.Printf("%.10f %.10f\n", x, y)
+	// Keep extra decimal places when whole and diagonal displacements nearly cancel.
+	fmt.Printf("%.14f %.14f\n", x, y)
 }

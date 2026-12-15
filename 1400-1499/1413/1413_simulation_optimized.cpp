@@ -7,6 +7,7 @@ int main() {
     const int dx[10] = {0, -1, 0, 1, -1, 0, 1, -1, 0, 1};
     const int dy[10] = {0, -1, -1, -1, 0, 0, 0, 1, 1, 1};
     long long times[10] = {};
+    // Stream fixed blocks instead of keeping a million commands.
     constexpr int BUFFER_SIZE = 8192;
     char buffer[BUFFER_SIZE];
     bool ended = false;
@@ -31,5 +32,6 @@ int main() {
         }
     }
     const double half = std::sqrt(0.5);
-    printf("%.10f %.10f\n", straightX + diagonalX * half, straightY + diagonalY * half);
+    // Keep extra decimal places when whole and diagonal displacements nearly cancel.
+    printf("%.14f %.14f\n", straightX + diagonalX * half, straightY + diagonalY * half);
 }

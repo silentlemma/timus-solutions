@@ -34,5 +34,6 @@ int main() {
             sy += DY[k] * times[k];
         }
     double x = sx + dx * HALF, y = sy + dy * HALF;
-    printf("%.10f %.10f\n", x, y);
+    // Keep extra decimal places when whole and diagonal displacements nearly cancel.
+    printf("%.14f %.14f\n", x, y);
 }

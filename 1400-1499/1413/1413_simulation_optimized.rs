@@ -40,5 +40,6 @@ fn main() {
     }
     let x = sx as f64 + dx as f64 * HALF;
     let y = sy as f64 + dy as f64 * HALF;
-    println!("{:.10} {:.10}", x, y);
+    // Keep extra decimal places when whole and diagonal displacements nearly cancel.
+    println!("{:.14} {:.14}", x, y);
 }

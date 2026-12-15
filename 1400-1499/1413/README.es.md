@@ -1,4 +1,4 @@
-# 1413. Saltador marciano
+# 1413. Desplazamiento con un teclado de ocho direcciones
 
 [Timus 1413](https://acm.timus.ru/problem.aspx?space=1&num=1413) · dificultad 180 · simulation
 
@@ -8,28 +8,21 @@ Problema original de Stanislav Vasiliev, del Campeonato de la Universidad Estata
 
 ## Tarea
 
-Un vehículo se maneja con un teclado numérico: cada tecla de 1 a 9
-salvo el 5 da un salto de exactamente un metro en la dirección de esa
-tecla vista desde el 5 central (8 es norte, 6 este, 9 noreste, etc.),
-el 5 toma una muestra del suelo y el 0 hace que el vehículo se
-autodestruya. Dadas hasta 10⁶ pulsaciones, hay que imprimir dónde
-termina el vehículo: en el primer 0 o, si no hay ninguno, tras la
-última tecla. La respuesta es el desplazamiento al este y al norte, con
-un error absoluto o relativo de como mucho 10⁻¹⁰.
+Desde el origen, sigue las direcciones del teclado numérico, con 8 hacia el norte y 6 hacia el este. Cada paso mide un metro, también en diagonal. La tecla 5 no desplaza. Calcula el desplazamiento hasta el primer 0 o el fin de la entrada.
 
-Límite de tiempo: 0.5 segundos. Límite de memoria: 64 MB.
+Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Las cifras de las teclas pulsadas.
+Una secuencia de hasta 10⁶ dígitos del 0 al 9.
 
 ## Salida
 
-X e Y, el desplazamiento al este y al norte.
+Imprime los desplazamientos X Y al este y al norte en metros con error absoluto o relativo de hasta 10⁻¹⁰.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan tokens numéricos con |resultado-referencia| <= 0.0000000002·max(1,|referencia|), rechazan valores no finitos y comparan exactamente los tokens no numéricos.
+El verificador cuenta las teclas opuestas hasta el primer 0 y calcula ambas coordenadas con 50 dígitos decimales. Exige dos números decimales finitos y comprueba cada error con el límite 10⁻¹⁰ · max(1, |valor esperado|).
 
 ## Ejemplos
 
@@ -38,80 +31,30 @@ Las pruebas del repositorio comparan tokens numéricos con |resultado-referencia
 Entrada:
 
 ```
-1236987412369870234567890123456789
+69520444
 ```
 
 Salida:
 
 ```
-1.0000000000 0.0000000000
+1.70710678118655 -0.29289321881345
 ```
 
 ## Solución
 
-Se cuenta cuántas veces se pulsó cada tecla antes del primer 0. Un
-salto recto mueve un eje un metro entero y uno diagonal mueve ambos
-ejes 1/√2, así que el punto final en cada eje es (suma recta) + (suma
-diagonal) / √2, calculado a partir de sumas enteras. Contar evita el
-redondeo en cada salto, pero la multiplicación y la suma finales en
-coma flotante y la salida con diez decimales todavía redondean; el
-error absoluto puede superar ligeramente 10⁻¹⁰. `O(n)`.
+Cuenta los comandos anteriores al primer 0. En cada eje, s es el número con signo de pasos rectos y d el de diagonales. Cada diagonal aporta 1/√2 en magnitud, de modo que z = s + d/√2. Los contadores enteros evitan redondear cada paso. En el ejemplo se procesan 6, 9, 5 y 2 y se ignoran los comandos tras el cero.
 
-Detalles a tener en cuenta:
-
-- las teclas después del primer 0 se ignoran (pruebas 01, 05, gen2);
-- un salto diagonal mide un metro, no √2 (prueba 04);
-- las coordenadas diagonales son irracionales, por lo que contar no
-  hace exactas las coordenadas finales (prueba 04);
-- leer un millón de caracteres con una llamada de entrada lenta por cada
-  uno puede llevarse buena parte de los 0.5 segundos, así que las
-  soluciones leen tokens enteros, líneas o toda la entrada de una vez.
+En binary64 el error del coeficiente es inferior a 5·10⁻¹⁷. Con la multiplicación queda por debajo de 1,3·10⁻¹⁶·|d| para d ≠ 0. Si |z| ≤ 2, la cancelación y |s|+|d| ≤ 10⁶ implican |d| ≤ (10⁶+2)/(1+1/√2) < 585789. Incluso tras sumar e imprimir 14 decimales, el error absoluto es menor que 7,7·10⁻¹¹. Si |z| > 2, la tolerancia relativa cubre el error del producto de hasta 1,3·10⁻¹⁰ y el redondeo. Diez decimales pueden fallar en gen5.
 
 ## Soluciones optimizadas
 
-`1413_simulation_optimized.java`. Java conserva contadores enteros de direcciones del teclado y se detiene en el primer cero, leyendo bloques de 4096 bytes. Cada coordenada es straight+diagonal/sqrt(2). Representa el coeficiente por C/10^18, C=707106781186547524=floor(10^18/sqrt(2)), y emite dieciocho decimales con enteros. Dividir C en 707106781*10^9+186547524 mantiene los productos en long; floorDiv/floorMod conservan signo y préstamo cerca de cero. Hasta 10^6 movimientos, el error es menor que 1e-12 frente al límite 1e-10, sin conversión double. Es una constante matemática definida, no respuestas guardadas. Tiempo O(I) en bytes leídos y almacenamiento auxiliar fijo. Conserva la base corta de coma flotante.
-
-Accepted exacto Java 1.8 #11327528: 0.093 s / 376 KB. Comparación guardada del grupo de compiladores del 2026-11-20: tiempo 3/49, memoria 1/49. Bajo 1024 KB la admisión estricta solo usa tiempo: diez primeros o 15% superior, con empates compartidos y corte porcentual redondeado hacia arriba. Tiempo 3/49 cumple el criterio común de sólo tiempo; la fila sin asterisco es correcta, sin meta separada de primer puesto en ambas métricas. El registro optimizado documentado antes #11307336 era 0.109 s / 936 KB; es un par histórico distinto, no la medición actual de este fuente. Las bases didácticas permanecen intactas.
-
-- `1413_simulation_optimized.java`: 0.093 s / 376 KB; base didáctica conservada `1413_simulation.java`: 0.093 s / 5804 KB.
-
-La solución optimizada en Go cuenta las teclas en un búfer reutilizable
-de 4 KB en lugar de leer de una vez a memoria las hasta 10⁶ pulsaciones:
-{1413_simulation_optimized.go}.
-
-La solución optimizada en Python lee la entrada en trozos de 8 KB y
-cuenta los dígitos de cada trozo con `bytes.count`, en lugar de leer de
-una vez a memoria las hasta 10⁶ pulsaciones; tras el primer 0 el resto
-de la entrada se lee pero no se cuenta: {1413_simulation_optimized.py}.
-
-La solución optimizada en Rust cuenta las teclas en un búfer
-reutilizable de 4 KB en lugar de leer de una vez las hasta 10⁶
-pulsaciones en un vector: {1413_simulation_optimized.rs}.
-
-### Mejora medida
-
-Las reducciones siguientes son observaciones históricas emparejadas, no una regla de admisión por mejora del 30%. Se conservan los pares originales y las bases. Una reducción negativa significa mayor coste; la admisión actual sigue los criterios comunes.
-
-- `1413_simulation_optimized.go`: reducción de tiempo +0.00%; reducción
-  de memoria +68.46%; base: `1413_simulation.go`.
-
-- `1413_simulation_optimized.py`: reducción de tiempo +16.13%; reducción
-  de memoria +82.94%; base: `1413_simulation.py`.
-
-- `1413_simulation_optimized.rs`: reducción de tiempo +0.00%; reducción
-  de memoria +88.58%; base: `1413_simulation.rs`.
-
-`1413_simulation_optimized.cpp`. Cuenta las teclas de dirección en bloques reutilizables de 8 KB y deja de contar en el primer cero. Conserva los nueve contadores y combina una vez las contribuciones enteras axiales y diagonales, con factor sqrt(1/2) para las diagonales. Tiempo O(n), espacio auxiliar O(1), sin guardar toda la entrada en una cadena.
-
-Frente a `1413_simulation.cpp`: tiempo 0.015 s → 0.015 s; memoria 1832 KB → 92 KB.
+Las versiones compactas cuentan en bloques fijos. Python cuenta cada dígito en la parte útil del bloque. Java usa floor(10¹⁸/√2) = 707106781186547524 y divide el coeficiente en dos partes de base 10⁹ para que los productos quepan en long. La división hacia abajo maneja los préstamos en coordenadas negativas. El error tras un millón de pasos es menor que 10⁻¹². Imprime 18 decimales.
 
 ## Notas por lenguaje
 
-Todas las fuentes usan O(1) contadores de dirección, pero difiere la entrada retenida por las bases: C++/Go/Rust conservan palabra o flujo completo, Python entrada completa y prefijo anterior al cero, con pico O(I). Java conserva una línea, O(línea más larga), potencialmente O(I). Las optimizadas usan bloques acotados reutilizables, Go/Rust/Java de 4 KiB y C++/Python de 8 KiB, con espacio auxiliar O(1); el recorrido es O(I) en bytes leídos. Algunas siguen leyendo tras cero sin contar teclas posteriores.
+Para n bytes el peor tiempo es O(n). Las versiones básicas pueden guardar un campo, una línea o toda la entrada y usan O(n) de espacio. Las versiones por bloques usan O(1).
 
-Las bases flotantes combinan contadores enteros axiales/diagonales una vez y redondean; contar no elimina el error final de cálculo/salida. Java optimizada usa el coeficiente fijo documentado y dieciocho decimales; los demás lenguajes optimizados mantienen coordenadas flotantes. Precisión numérica y admisión de clasificación son afirmaciones distintas.
-
-Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB, excluyen rivales menores de 0.015 s y sólo aplican suelo a nuestro tiempo. Cumplen C++ optimizado tiempo 1/62 y Java 3/49; las bases C++/Java incumplen memoria 24/62 y 21/49. Go tiene un rival exacto: optimizado de 1008 KB cumple tiempo 0.031 s, base de 3196 KB incumple memoria 1113.20 KB. Python tiene diez rivales exactos: ambos cumplen tiempo de tercera referencia 0.19665 s; base de 3072 KB también cumple memoria 3252.20 KB y optimizada de 524 KB ignora memoria. Rust sin rivales actuales usa comparación alternativa con dos resultados antiguos elegibles y ambas versiones cumplen. Los pares históricos no son excepciones por mejora.
+Las mediciones mejoran tanto en tiempo como en memoria en Java y Python. Con la resolución efectiva del cronómetro, las variantes en C++, Go y Rust ahorran memoria con el mismo tiempo. En esta comparación los tiempos inferiores a 0,015 s se cuentan como 0,015 s.
 
 ## Soluciones
 
@@ -119,18 +62,18 @@ Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estricta
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1413_simulation.cpp](1413_simulation.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 1832 KB | 11307301 |
-| [1413_simulation.go](1413_simulation.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.015 s | 3196 KB | 11286093 |
-| [1413_simulation.java](1413_simulation.java) | Java 1.8 | simulation | O(n) | AC | 0.093 s | 5804 KB | 11307330 |
-| [1413_simulation.py](1413_simulation.py) | Python 3.12 x64 | simulation | O(n) | AC | 0.093 s | 3072 KB | 11286094 |
-| [1413_simulation.rs](1413_simulation.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.015 s | 2136 KB | 11286097 |
+| [1413_simulation.cpp](1413_simulation.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 1836 KB | 11341377 |
+| [1413_simulation.go](1413_simulation.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.015 s | 3184 KB | 11341379 |
+| [1413_simulation.java](1413_simulation.java) | Java 1.8 | simulation | O(n) | AC | 0.109 s | 5756 KB | 11341380 |
+| [1413_simulation.py](1413_simulation.py) | Python 3.12 x64 | simulation | O(n) | AC | 0.078 s | 3032 KB | 11341383 |
+| [1413_simulation.rs](1413_simulation.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.015 s | 2132 KB | 11341384 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1413_simulation_optimized.go](1413_simulation_optimized.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.015 s | 1008 KB | 11307331 |
+| [1413_simulation_optimized.go](1413_simulation_optimized.go) | Go 1.14 x64 | simulation | O(n) | AC | 0.015 s | 1016 KB | 11341422 |
 | [1413_simulation_optimized.java](1413_simulation_optimized.java) | Java 1.8 | simulation | O(I) time; O(1) auxiliary space | AC | 0.093 s | 376 KB | 11327528 |
-| [1413_simulation_optimized.py](1413_simulation_optimized.py) | Python 3.12 x64 | simulation | O(n) | AC | 0.078 s | 524 KB | 11307334 |
-| [1413_simulation_optimized.rs](1413_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.015 s | 244 KB | 11307332 |
-| [1413_simulation_optimized.cpp](1413_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.015 s | 92 KB | 11326635 |
+| [1413_simulation_optimized.py](1413_simulation_optimized.py) | Python 3.12 x64 | simulation | O(n) | AC | 0.062 s | 540 KB | 11341391 |
+| [1413_simulation_optimized.rs](1413_simulation_optimized.rs) | Rust 1.75 x64 | simulation | O(n) | AC | 0.015 s | 240 KB | 11341430 |
+| [1413_simulation_optimized.cpp](1413_simulation_optimized.cpp) | G++ 13.2 x64 | simulation | O(n) | AC | 0.001 s | 96 KB | 11341385 |

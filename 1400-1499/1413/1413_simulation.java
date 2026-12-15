@@ -33,6 +33,7 @@ public class Main {
                 sy += DY[k] * times[k];
             }
         double x = sx + dx * HALF, y = sy + dy * HALF;
-        System.out.println(String.format(java.util.Locale.US, "%.10f %.10f", x, y));
+        // Keep extra decimal places when whole and diagonal displacements nearly cancel.
+        System.out.println(String.format(java.util.Locale.US, "%.14f %.14f", x, y));
     }
 }

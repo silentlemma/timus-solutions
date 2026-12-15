@@ -20,7 +20,8 @@ def main():
         part[1] += DY[key] * times
     x = straight[0] + diagonal[0] * HALF
     y = straight[1] + diagonal[1] * HALF
-    print("%.10f %.10f" % (x, y))
+    # Keep extra decimal places when whole and diagonal displacements nearly cancel.
+    print("%.14f %.14f" % (x, y))
 
 
 main()
