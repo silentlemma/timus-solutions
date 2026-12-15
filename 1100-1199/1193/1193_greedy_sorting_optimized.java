@@ -1,5 +1,6 @@
 public class Main {
     static final int MAX_LONG_DIGITS = 20;
+    // Parse the small input directly and buffer the single decimal result.
     static long nextLong() throws java.io.IOException {
         int c = System.in.read();
         while (c >= 0 && c <= ' ')
@@ -32,7 +33,7 @@ public class Main {
             write('-');
         long remaining = value > 0 ? -value : value;
         int first = used;
-        // Each real answer here has at most20digits; reserve before reversing.
+        // Reserve room for a long before reversing the decimal digits.
         if (used + MAX_LONG_DIGITS >= output.length) {
             finish();
             first = 0;
@@ -50,10 +51,12 @@ public class Main {
     static final int MAX_READY = 600, TALK_SHIFT = 10, DEADLINE_MASK = 1023;
     public static void main(String[] args) throws java.io.IOException {
         int n = nextInt();
+        // Each ready time occurs once. Scanning 601 slots replaces comparison sorting.
         int[] at = new int[MAX_READY + 1];
         int first = MAX_READY, last = 0;
         for (int i = 0; i < n; i++) {
             int ready = nextInt(), talk = nextInt(), deadline = nextInt();
+            // A deadline fits in ten bits. Positive talk time keeps zero slots empty.
             at[ready] = (talk << TALK_SHIFT) | deadline;
             first = Math.min(first, ready);
             last = Math.max(last, ready);

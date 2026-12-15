@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1193_greedy.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the last student to answer waits and is 15 minutes late" },
-    { "name": "02", "example": true, "note": "everyone is in time" },
+    { "name": "01", "example": true, "note": "the last job in service order is seven minutes late" },
+    { "name": "02", "example": true, "note": "an idle gap before a job finishing at its deadline" },
     { "name": "03", "note": "ready at once, answering one minute, deadline at 0" },
     { "name": "04", "note": "the latest student with the longest answer" },
     { "name": "05", "note": "a queue that grows, the middle student is the latest" },
