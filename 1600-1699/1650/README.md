@@ -1,4 +1,4 @@
-# 1650. Billionaires
+# 1650. Counting Days with a Unique Leading City
 
 [Timus 1650](https://acm.timus.ru/problem.aspx?space=1&num=1650) · difficulty 174 · segment_tree
 
@@ -8,11 +8,7 @@ Original problem by Pavel Atnashev, from the NEERC 2008 Eastern Subregional Quar
 
 ## Task
 
-n billionaires with known fortunes start in given cities. Over m days
-they travel: a trip on day d leaves in the evening and arrives the next
-morning, so it counts from day d + 1. For each city, count the days on
-which its billionaires together were strictly the richest of all
-cities, and list the cities with at least one such day, sorted by name.
+Each person has a fixed positive weight and belongs to one city. The weight of a city is the sum of its residents' weights. For each of m days, award a point only to a city strictly ahead of all others. Moves dated d take effect on the morning of d + 1. List all cities that score, in name order.
 
 Time limit: 3 seconds. Memory limit: 64 MB.
 
@@ -28,6 +24,10 @@ letters, case-sensitive.
 
 "city days" for every city that led on at least one day, in plain
 character order (ABC…Zabc…z).
+
+## Checking
+
+Tests compare tokens in order. Case and the spelling of counts matter, while whitespace between tokens is flexible. A tie for first gives no points, so an empty answer is possible. An independent test sums fortunes from scratch each day for the fixed cases and checks small generated instances against the Python tree. It credits the day before applying all evening trips together. In the example the first and last days are ties, Alpha wins day 2 and Beta wins days 3 and 4.
 
 ## Examples
 
@@ -61,11 +61,7 @@ leaves reach it, and one of those leaves, so the root tells at once
 whether one city is strictly ahead and which. A trip is two point
 updates: the fortune leaves one city and joins another.
 
-Between two travel days the leader does not change, so the days are
-counted in blocks: before applying the trips of day d, the current
-leader (if it is unique) gets the days from the last counted day to d;
-after the last trip it gets the days up to m. Totals reach 10¹⁵, so
-they are 64-bit. `O((n+k)log(C+1))` for C cities.
+Let p be the preceding distinct travel day, initially 0. Before the first move on day d, credit days p+1 through d inclusive to the unique leader, if any. Set p = d. Further moves on that day earn no additional credit. At the end, credit days p+1 through m in the same way. Totals can reach 10¹⁵ and fit in signed 64 bits.
 
 Pitfalls:
 
@@ -79,37 +75,17 @@ Let C be the number of distinct cities actually appearing, C0 the initial number
 
 The streaming trees instead reserve S leaves, where S is the smallest power of two at least C0+k. Thus S≤65536, but it may be large even if repeated moves keep actual C small. Bottom-up initialization costs O(S); each move needs at most two O(log(S+1)) updates, even with early stopping. Including final sorting, expected time is O(I+n+S+k·log(S+1)+C·log(C+1)), storage O(n+C+S) records plus names/output. Using log C alone for these reserved trees hides both their build cost and their true height. Map bounds are expected, not deterministic worst-case hash bounds.
 
-## Checking
-
-The repository uses `judging: tokens`: city/day pairs must match exactly in case, numeric spelling and sorted order. Whitespace layout is ignored, so line breaks are not enforced locally. Omit cities with zero leading days; when no city ever leads, the expected output has zero tokens. Extra/missing pairs, wrong case, leading-zero counts and reordered cities fail. Same-day moves take effect together the next morning: intermediate update states receive no days. A move to the current city leaves its total unchanged. An independent oracle simulates each day and sums fortunes directly, without a tree, heap or event-block formula. The original published sample is retained as test 09. Generator sets are sorted before seeded shuffle/selection; identical arguments were reproduced across different PYTHONHASHSEED processes.
-
 ## Optimized solutions
 
-The C++/Go/Java/Python streaming segment trees store a maximum and a unique-city ID, or -1 for a tie, instead of the teaching multiplicity array. Bottom-up construction and an unchanged (maximum,winner) pair permit early stopping without affecting ancestors. Moves are streamed, but tree allocation is S as defined above, not actual C. The Go tree uses Scanner words; Java reads tokens from BufferedReader lines; streaming Python expects one record per line. C++ uses fixed 21-byte name keys with full strcmp equality and ordering, so hash collisions cannot merge names. Its #11326653 pair is 0.187 s / 8912 KB versus teaching #11304018 at 0.125 s / 20700 KB: less memory but slower displayed time. The earlier optimized 0.187 s / 10156 KB is historical.
+C++, Go and Java stream trips through a tree of S leaves. Each node stores its maximum and the unique winning city, or −1 on a tie. Equal child maxima imply a tie. Otherwise the higher child supplies its winner, including any tie inside it. If both fields stay unchanged, all ancestors keep their values.
 
-`1650_segment_tree_parsing_optimized.go` changes only where and days arrays to int32. Person.city, map city IDs, day/today, counters, size and tree indices remain Go int; wealth and best remain int64. The 65536-leaf maximum ID and 50000-day count fit int32. Specialized output handles the string and int cases actually passed. #11328883 is 0.093 s / 15588 KB, versus predecessor #11307269 at 0.093 s / 18224 KB: equal displayed time and about 14.46% less memory, without a required 30% gain.
-
-`1650_greedy.py` uses a lazy maximum heap and a frequency map of current city totals. Packing (-wealth,city) into one integer is valid because city<60000 fits 16 low bits, even for negative keys. Stale maxima are discarded; valid duplicates after return trips do not create a tie because frequency counts cities. Rebuild when heap length exceeds 3C+1024, bounding retained entries and amortizing cleanup. Expected/amortized time is O(I+(n+k)log(C+1)+C log(C+1)); storage O(n+C+1024) records plus names/output. It reads records by line and writes the complete byte answer with a partial-write loop before _exit(0). Selected Accepted #11327774 is 0.39 s / 14828 KB; current source comparison is verified after line-ending normalization, not a newly claimed byte-exact receipt. Teaching Python is 1.062 s / 27776 KB; the retained streaming-tree #11307267 is 1.046 s / 16232 KB, a separate pair.
-
-### Measured gains
-
-The following reductions describe only their named historical base/version pairs, not an admission rule. Negative reduction means a measured increase. The newer Go refinement versus its immediate predecessor reduces memory by about 14.46% at equal displayed time; it is admitted by current ranking criteria, not a required 30% gain. Do not combine measurements from separate runs.
-- `1650_segment_tree_optimized.cpp`: time reduction -49.60%; memory reduction +56.95%; base: `1650_segment_tree.cpp`.
-
-- `1650_segment_tree_optimized.go`: time reduction +45.61%; memory
-  reduction +1.04%; base: `1650_segment_tree.go`.
-
-- `1650_segment_tree_optimized.java`: time reduction -15.27%; memory
-  reduction +46.58%; base: `1650_segment_tree.java`.
-
-- `1650_segment_tree_optimized.py`: time reduction +1.51%; memory
-  reduction +41.56%; base: `1650_segment_tree.py`.
+Python uses a lazy heap. The key is −wealth · 2¹⁶ + city, so the smallest key has the largest total. Discard stale roots until the total matches. Empty cities cannot win because total wealth is positive. Only cities with credited days are sorted. Every positive current total has an entry, and the frequency map counts cities even if a return trip recreates an old key. Rebuild above 3C + 1024 entries. Since the previous build at least 2C extra pushes were needed, enough to pay for a linear rebuild. Each stale entry is removed at most once. Expected amortized time including sorting is O(I + (n+k) log(C+1) + C log(C+1)), with O(n+C+1024) records plus names and output.
 
 ## Language notes
 
-Offline teaching C++/Go keep move arrays and maps, Java additionally retains its input StringBuilder/StringTokenizer and boxed maps, Rust keeps raw String plus borrowed names/move records, and Python retains all split bytes and reference-list slices. Streaming versions replace separate home/wealth maps with person records, but names, maps, S-sized arrays and final output remain. Heap Python keeps packed arbitrary-precision integer keys, not a fixed-width 64-bit key. The wealth bound fits 64 bits; the packed key can require about 66 magnitude bits. At most 20 ASCII letters per name makes byte/strcmp/Java/String ordering agree.
+Rust keeps the offline tree and borrows names from the input. The streaming C++ and Java parsers read ASCII blocks. C++ compares full names on hash collisions. Go scans words and uses 32-bit winner and day arrays. Python reads lines, uses arbitrary precision for keys that can need 66 magnitude bits and finishes all direct writes before exiting. City IDs fit in 16 bits. ASCII order is the same in all five languages.
 
-All families follow the shared [rating criteria](../../RATING_CRITERIA.md), including the strict under-1024-KB time exception and sparse exact-compiler/tick rules. Every current version here exceeds 1024 KB, so both metrics matter. C++ optimized passes the top-15% rule; Java optimized and heap Python pass top ten; Rust base and the newer Go pass their sparse-reference checks. Preserve all teaching sources for clarity/correctness without a speed requirement. The stars on old Go #11307269 and streaming Python #11307267 remain: Go memory 18224 KB exceeds its sparse limit 18220.60 KB, while Python time rank 45/49 misses both targets. They do not refer to first place. New Go #11328883 at 15588 KB and heap Python #11327774 qualify and have no stars. No 30% relative-gain admission rule applies. All eleven source files and paired Accepted/compiler/time/memory values are preserved.
+All four alternatives reduce both displayed time and memory compared with their offline counterparts. Rust already meets the target with the basic tree.
 
 ## Solutions
 
@@ -127,11 +103,7 @@ All families follow the shared [rating criteria](../../RATING_CRITERIA.md), incl
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1650_segment_tree_optimized.cpp](1650_segment_tree_optimized.cpp) | G++ 13.2 x64 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.187 s | 8912 KB | 11326653 |
-| [1650_segment_tree_optimized.go](1650_segment_tree_optimized.go) \* | Go 1.14 x64 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.093 s | 18224 KB | 11307269 |
-| [1650_segment_tree_optimized.java](1650_segment_tree_optimized.java) | Java 1.8 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.234 s | 14596 KB | 11307271 |
-| [1650_segment_tree_optimized.py](1650_segment_tree_optimized.py) \* | Python 3.12 x64 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 1.046 s | 16232 KB | 11307267 |
-| [1650_greedy.py](1650_greedy.py) | Python 3.12 x64 | greedy | Expected/amortized O(I+(n+k)log(C+1)+C log(C+1)); O(n+C+1024) records plus names/output | AC | 0.39 s | 14828 KB | 11327774 |
+| [1650_segment_tree_optimized.cpp](1650_segment_tree_optimized.cpp) | G++ 13.2 x64 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.031 s | 8976 KB | 11341416 |
+| [1650_segment_tree_optimized.java](1650_segment_tree_optimized.java) | Java 1.8 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.187 s | 14476 KB | 11341419 |
+| [1650_greedy_optimized.py](1650_greedy_optimized.py) | Python 3.12 x64 | greedy | Expected/amortized O(I+(n+k)log(C+1)+C log(C+1)); O(n+C+1024) records plus names/output | AC | 0.312 s | 12324 KB | 11341371 |
 | [1650_segment_tree_parsing_optimized.go](1650_segment_tree_parsing_optimized.go) | Go 1.14 x64 | segment_tree, parsing | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.093 s | 15588 KB | 11328883 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

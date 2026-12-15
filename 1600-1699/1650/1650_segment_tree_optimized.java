@@ -1,15 +1,15 @@
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.StringTokenizer;
 
 public class Main {
-    static final BufferedReader INPUT = new BufferedReader(new InputStreamReader(System.in));
-    static StringTokenizer words = new StringTokenizer("");
+    // Parse ASCII blocks directly so travel records do not allocate lines or numeric strings.
+    static final int INPUT_CAPACITY = 32768;
+    static final byte[] INPUT = new byte[INPUT_CAPACITY];
+    static final char[] NAME = new char[20];
+    static int pos, count;
     static final Map<String, Integer> IDS = new HashMap<>();
     static final ArrayList<String> NAMES = new ArrayList<>();
     static final ArrayList<Long> TOTALS = new ArrayList<>();
@@ -24,10 +24,33 @@ public class Main {
             wealth = w;
         }
     }
+    static int read() throws IOException {
+        if (pos >= count) {
+            count = System.in.read(INPUT);
+            pos = 0;
+            if (count < 0)
+                return -1;
+        }
+        return INPUT[pos++];
+    }
+    static int first() throws IOException {
+        int c;
+        do {
+            c = read();
+        } while (c >= 0 && c <= 32);
+        return c;
+    }
     static String next() throws IOException {
-        while (!words.hasMoreTokens())
-            words = new StringTokenizer(INPUT.readLine());
-        return words.nextToken();
+        int length = 0;
+        for (int c = first(); c > 32; c = read())
+            NAME[length++] = (char)c;
+        return new String(NAME, 0, length);
+    }
+    static long number() throws IOException {
+        long value = 0;
+        for (int c = first(); c > 32; c = read())
+            value = value * 10 + c - '0';
+        return value;
     }
     static int cityId(String city) {
         Integer found = IDS.get(city);
@@ -60,16 +83,16 @@ public class Main {
         }
     }
     public static void main(String[] args) throws IOException {
-        int n = Integer.parseInt(next());
+        int n = (int)number();
         Map<String, Person> people = new HashMap<>();
         for (int i = 0; i < n; ++i) {
             String who = next();
             int city = cityId(next());
-            long wealth = Long.parseLong(next());
+            long wealth = number();
             people.put(who, new Person(city, wealth));
             TOTALS.set(city, TOTALS.get(city) + wealth);
         }
-        int m = Integer.parseInt(next()), k = Integer.parseInt(next());
+        int m = (int)number(), k = (int)number();
         // each move introduces at most one city; no move records need to be stored.
         while (size < NAMES.size() + k)
             size *= 2;
@@ -85,7 +108,7 @@ public class Main {
             pull(i);
         int today = 1;
         for (int i = 0; i < k; ++i) {
-            int day = Integer.parseInt(next());
+            int day = (int)number();
             Person person = people.get(next());
             int to = cityId(next());
             // a strict leader only; the moves of a day count from the next morning

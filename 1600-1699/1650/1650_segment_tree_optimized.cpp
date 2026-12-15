@@ -69,21 +69,53 @@ void add(int city, long long amount) {
     }
 }
 
+// Read whole blocks so each short name needs no formatted input call.
+int nextByte() {
+    constexpr std::size_t INPUT_CAPACITY = 32768;
+    static unsigned char buffer[INPUT_CAPACITY];
+    static std::size_t pos, count;
+    if (pos == count) {
+        count = std::fread(buffer, 1, sizeof buffer, stdin);
+        pos = 0;
+        if (count == 0)
+            return EOF;
+    }
+    return buffer[pos++];
+}
+int firstByte() {
+    int c;
+    do {
+        c = nextByte();
+    } while (c != EOF && c <= ' ');
+    return c;
+}
+void readName(char *to) {
+    for (int c = firstByte(); c > ' '; c = nextByte())
+        *to++ = static_cast<char>(c);
+    *to = 0;
+}
+long long number() {
+    long long value = 0;
+    for (int c = firstByte(); c > ' '; c = nextByte())
+        value = value * 10 + c - '0';
+    return value;
+}
 int main() {
-    int n;
-    std::scanf("%d", &n);
+    int n = static_cast<int>(number());
     std::unordered_map<Name, Person, NameHash> people;
+    people.reserve(n);
     // names have at most twenty letters, plus one terminating zero.
     char who[NAME_SIZE], city[NAME_SIZE];
     for (int i = 0; i < n; ++i) {
-        long long wealth;
-        std::scanf("%20s%20s%lld", who, city, &wealth);
+        readName(who);
+        readName(city);
+        long long wealth = number();
         int id = cityId(city);
         people.emplace(who, Person{id, wealth});
         totals[id] += wealth;
     }
-    int m, k;
-    std::scanf("%d%d", &m, &k);
+    int m = static_cast<int>(number());
+    int k = static_cast<int>(number());
     // each move introduces at most one city; no move records need to be stored.
     while (size < static_cast<int>(names.size()) + k)
         size *= 2;
@@ -98,8 +130,9 @@ int main() {
         pull(i);
     int today = 1;
     for (int i = 0; i < k; ++i) {
-        int day;
-        std::scanf("%d%20s%20s", &day, who, city);
+        int day = static_cast<int>(number());
+        readName(who);
+        readName(city);
         // a strict leader only; the moves of a day count from the next morning
         if (where[1] >= 0)
             days[where[1]] += day + 1 - today;

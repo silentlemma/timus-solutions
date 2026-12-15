@@ -1,4 +1,4 @@
-# 1650. Multimillonarios
+# 1650. Días de liderazgo en solitario de cada ciudad
 
 [Timus 1650](https://acm.timus.ru/problem.aspx?space=1&num=1650) · dificultad 174 · segment_tree
 
@@ -8,12 +8,7 @@ Problema original de Pavel Atnashev, del cuarto de final de la subregión orient
 
 ## Tarea
 
-n multimillonarios con fortunas conocidas empiezan en ciudades dadas.
-Durante m días viajan: un viaje del día d sale por la tarde y llega a la
-mañana siguiente, así que cuenta desde el día d + 1. Para cada ciudad hay
-que contar los días en que sus multimillonarios juntos fueron
-estrictamente los más ricos de todas las ciudades, y listar las ciudades
-con al menos un día así, ordenadas por nombre.
+Cada persona tiene un peso positivo fijo y reside en una ciudad. El peso de cada ciudad es la suma de los pesos de sus residentes. En cada uno de los m días, solo la ciudad que supera estrictamente a todas las demás obtiene un punto. Los traslados del día d cuentan desde la mañana del día d + 1. Enumera por nombre las ciudades que puntúan.
 
 Límite de tiempo: 3 segundos. Límite de memoria: 64 MB.
 
@@ -29,6 +24,10 @@ latinas, distinguiendo mayúsculas.
 
 «ciudad días» para cada ciudad que lideró al menos un día, en el orden
 llano de los caracteres (ABC…Zabc…z).
+
+## Evaluación
+
+Las pruebas comparan los elementos en orden, incluidas las mayúsculas y la escritura de los números. Los separadores pueden variar. Un empate en cabeza no da puntos, por lo que la salida puede estar vacía. Una prueba independiente vuelve a sumar las fortunas cada día en los casos fijos y contrasta casos pequeños generados con el árbol de Python. Puntúa antes de aplicar todos los traslados de la tarde. En el ejemplo hay empate el primer día y el último, Alpha gana el día 2 y Beta los días 3 y 4.
 
 ## Ejemplos
 
@@ -63,11 +62,7 @@ raíz dice al instante si una ciudad va estrictamente delante y cuál. Un
 viaje son dos actualizaciones puntuales: la fortuna sale de una ciudad y
 entra en otra.
 
-Entre dos días de viaje el líder no cambia, así que los días se cuentan
-por bloques: antes de aplicar los viajes del día d, el líder actual (si
-es único) recibe los días desde el último contado hasta d; tras el último
-viaje recibe los días hasta m. Los totales llegan a 10¹⁵, así que son de
-64 bits. `O((n+k)log(C+1))` para C ciudades.
+Sea p el día anterior con viajes, inicialmente 0. Antes del primer viaje del día d, se acreditan al líder único, si existe, los días de p+1 a d, ambos inclusive. Se fija p = d. Los demás viajes del mismo día no suman más puntos. Al final se cuentan igual los días de p+1 a m. Los totales pueden alcanzar 10¹⁵ y caben en 64 bits con signo.
 
 Detalles a tener en cuenta:
 
@@ -81,37 +76,17 @@ Sean C las ciudades distintas reales, C0 las iniciales e I los bytes de entrada.
 
 Los árboles en flujo reservan S hojas, la menor potencia de dos≥C0+k. S≤65536, pero puede ser grande aunque viajes repetidos mantengan C pequeño. Construir desde abajo cuesta O(S); cada viaje exige hasta dos cambios O(log(S+1)), incluso con parada temprana. Con orden final: tiempo esperado O(I+n+S+k·log(S+1)+C·log(C+1)), espacio O(n+C+S) registros más nombres/salida. Solo log C ocultaba construcción y altura real. Los mapas tienen cotas esperadas, no garantía del peor caso de hashing.
 
-## Evaluación
-
-El repositorio usa `judging: tokens`: pares ciudad/días exactos en mayúsculas, escritura numérica y orden. Ignora blancos, sin imponer saltos de línea. Omite ciudades con cero días; si nunca hay líder único, se esperan cero tokens. Rechaza pares extra/ausentes, caja incorrecta, ceros iniciales y ciudades desordenadas. Los viajes del mismo día rigen juntos la mañana siguiente; estados intermedios no reciben días. Ir a la ciudad actual no cambia totales. Un oráculo independiente simula cada día y suma fortunas directamente, sin árbol, heap ni fórmula por intervalos. La muestra publicada se conserva en 09. Los conjuntos del generador se ordenan antes de barajar/elegir; se comprobaron iguales argumentos en procesos con distinto PYTHONHASHSEED.
-
 ## Soluciones optimizadas
 
-Los árboles de flujo C++/Go/Java/Python guardan máximo e índice único, o -1 en empate, sin arreglo didáctico de multiplicidades. Se construyen desde abajo y paran al conservar (máximo,ganador), sin afectar ancestros. No retienen viajes, pero reservan S, no C real. Go usa Scanner; Java tokens de líneas BufferedReader; Python de flujo una ficha por línea. C++ usa claves de 21 bytes con strcmp completo para igualdad/orden; colisiones hash no fusionan nombres. #11326653: 0,187 s / 8912 KB frente al didáctico #11304018: 0,125 s / 20700 KB, menos memoria pero más tiempo mostrado. Los previos 0,187 s / 10156 KB son históricos.
+C++, Go y Java procesan cada viaje al leerlo con un árbol de S hojas. Cada nodo guarda el máximo y el índice del líder único, o −1 en caso de empate. Si los máximos de los hijos coinciden, hay empate. En otro caso se hereda el resultado del hijo mayor, incluido un posible empate interno. Si ambos campos se conservan, los antepasados tampoco cambian.
 
-`1650_segment_tree_parsing_optimized.go` convierte solo where y days a int32. Person.city, IDs del mapa, day/today, contadores, size e índices del árbol siguen Go int; fortunas y best, int64. Hasta 65536 hojas y 50000 días caben en int32. La salida especializada procesa los string e int realmente pasados. #11328883: 0,093 s / 15588 KB, predecesor #11307269: 0,093 s / 18224 KB: mismo tiempo mostrado y aproximadamente 14,46% menos memoria, sin exigir mejora del 30%.
-
-`1650_greedy.py` usa heap máximo perezoso y frecuencias de totales actuales por ciudad. Empaquetar (-wealth,city) es válido pues city<60000 cabe en los 16 bits bajos, incluso con claves negativas. Descarta máximos viejos; duplicados válidos al volver no crean empate, porque frecuencia cuenta ciudades. Reconstruye al exceder 3C+1024, limitando entradas y amortizando limpieza. Tiempo esperado/amortizado O(I+(n+k)log(C+1)+C log(C+1)); espacio O(n+C+1024) registros más nombres/salida. Lee por líneas y escribe respuesta completa con bucle para escrituras parciales antes de _exit(0). Accepted elegido #11327774: 0,39 s / 14828 KB; comparación actual verificada tras normalizar finales de línea, no un nuevo recibo de bytes exactos. Python didáctico: 1,062 s / 27776 KB; árbol de flujo conservado #11307267: 1,046 s / 16232 KB, otro par.
-
-### Mejora medida
-
-Las reducciones siguientes describen solo los pares históricos nombrados, no una regla de admisión. Valor negativo indica aumento medido. El nuevo ajuste Go reduce memoria aproximadamente 14,46% frente al predecesor inmediato con tiempo mostrado igual; se admite por criterios actuales, no por exigir 30%. No se combinan mediciones de ejecuciones distintas.
-- `1650_segment_tree_optimized.cpp`: reducción de tiempo -49.60%; reducción de memoria +56.95%; base: `1650_segment_tree.cpp`.
-
-- `1650_segment_tree_optimized.go`: reducción de tiempo +45.61%;
-  reducción de memoria +1.04%; base: `1650_segment_tree.go`.
-
-- `1650_segment_tree_optimized.java`: reducción de tiempo -15.27%;
-  reducción de memoria +46.58%; base: `1650_segment_tree.java`.
-
-- `1650_segment_tree_optimized.py`: reducción de tiempo +1.51%;
-  reducción de memoria +41.56%; base: `1650_segment_tree.py`.
+Python usa un montículo con borrado diferido. La clave −fortuna · 2¹⁶ + ciudad sitúa primero el total más alto. Se descartan raíces caducadas hasta que el total coincida. Una ciudad vacía no puede ganar con riqueza total positiva. Solo se ordenan ciudades con días de liderazgo. Cada ciudad con riqueza positiva tiene una entrada vigente y el mapa de frecuencias cuenta ciudades incluso si un viaje de vuelta repite una clave. Por encima de 3C + 1024 entradas se reconstruye el montículo. Al menos 2C inserciones adicionales desde la construcción anterior pagan el coste lineal. Cada entrada caducada se elimina a lo sumo una vez. Con la ordenación, el tiempo esperado amortizado es O(I + (n+k) log(C+1) + C log(C+1)) y se usan O(n+C+1024) registros más nombres y salida.
 
 ## Notas por lenguaje
 
-Los didácticos C++/Go retienen viajes y mapas; Java además StringBuilder/StringTokenizer y mapas con objetos; Rust, String bruto y nombres/registros prestados; Python, tokens completos y cortes de referencias. El flujo reúne home/wealth en personas, pero conserva nombres, mapas, arreglos de S y salida. El heap Python usa enteros de precisión arbitraria, no claves fijas de 64 bits: las fortunas caben en 64, pero la clave puede necesitar unos 66 bits de magnitud. Hasta 20 letras ASCII garantizan igual orden por bytes/strcmp/Java String.
+Rust conserva el árbol fuera de línea y toma los nombres prestados de la entrada. C++ y Java leen bloques ASCII en las versiones en línea. C++ compara nombres completos si hay colisiones. Go lee palabras y guarda líderes y días en vectores de 32 bits. Python lee líneas, usa enteros de precisión arbitraria para claves cuya magnitud puede necesitar 66 bits y completa todas las escrituras directas antes de salir. Los índices caben en 16 bits. Los cinco lenguajes coinciden en el orden ASCII.
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md), incluida excepción temporal estrictamente bajo 1024 KB y referencia/tick de muestra exacta pequeña. Todas estas versiones exceden 1024 KB: ambas métricas cuentan. C++ optimizado pasa 15% superior, Java y heap Python diez primeros; base Rust y Go nuevo las referencias pequeñas. Bases didácticas conservadas por claridad/corrección sin exigir velocidad. Permanecen estrellas en Go anterior #11307269 y Python de flujo #11307267: memoria Go 18224 KB supera límite 18220,60 KB; puesto temporal Python 45/49 falla ambas reglas. No exigen primer puesto. Go nuevo #11328883 con 15588 KB y heap Python #11327774 pasan sin estrella. No hay admisión por mejora relativa del 30%. Las once fuentes y todos los pares Accepted/compilador/tiempo/memoria se conservan.
+Las cuatro alternativas reducen tanto el tiempo como la memoria frente a las versiones originales. El árbol básico de Rust ya cumple el objetivo.
 
 ## Soluciones
 
@@ -129,11 +104,7 @@ Rigen los [criterios compartidos](../../RATING_CRITERIA.md), incluida excepción
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1650_segment_tree_optimized.cpp](1650_segment_tree_optimized.cpp) | G++ 13.2 x64 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.187 s | 8912 KB | 11326653 |
-| [1650_segment_tree_optimized.go](1650_segment_tree_optimized.go) \* | Go 1.14 x64 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.093 s | 18224 KB | 11307269 |
-| [1650_segment_tree_optimized.java](1650_segment_tree_optimized.java) | Java 1.8 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.234 s | 14596 KB | 11307271 |
-| [1650_segment_tree_optimized.py](1650_segment_tree_optimized.py) \* | Python 3.12 x64 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 1.046 s | 16232 KB | 11307267 |
-| [1650_greedy.py](1650_greedy.py) | Python 3.12 x64 | greedy | Expected/amortized O(I+(n+k)log(C+1)+C log(C+1)); O(n+C+1024) records plus names/output | AC | 0.39 s | 14828 KB | 11327774 |
+| [1650_segment_tree_optimized.cpp](1650_segment_tree_optimized.cpp) | G++ 13.2 x64 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.031 s | 8976 KB | 11341416 |
+| [1650_segment_tree_optimized.java](1650_segment_tree_optimized.java) | Java 1.8 | segment_tree | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.187 s | 14476 KB | 11341419 |
+| [1650_greedy_optimized.py](1650_greedy_optimized.py) | Python 3.12 x64 | greedy | Expected/amortized O(I+(n+k)log(C+1)+C log(C+1)); O(n+C+1024) records plus names/output | AC | 0.312 s | 12324 KB | 11341371 |
 | [1650_segment_tree_parsing_optimized.go](1650_segment_tree_parsing_optimized.go) | Go 1.14 x64 | segment_tree, parsing | Expected O(I+n+S+k log(S+1)+C log(C+1)); O(n+C+S) records plus names/output | AC | 0.093 s | 15588 KB | 11328883 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.

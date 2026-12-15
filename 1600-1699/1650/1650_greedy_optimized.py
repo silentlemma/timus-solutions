@@ -34,15 +34,18 @@ def main():
     heapify(heap)
     push, pop = heappush, heappop
 
-    def add(city, delta):
-        old = totals[city]
-        frequency[old] -= 1
-        if frequency[old] == 0:
-            del frequency[old]
-        value = old + delta
+    def change(city, old, value):
+        # Only positive totals can lead. Avoid counting or pushing empty cities.
+        if old:
+            remaining = frequency[old] - 1
+            if remaining:
+                frequency[old] = remaining
+            else:
+                del frequency[old]
         totals[city] = value
-        frequency[value] = frequency.get(value, 0) + 1
-        push(heap, packed_key(value, city))
+        if value:
+            frequency[value] = frequency.get(value, 0) + 1
+            push(heap, (-value << CITY_BITS) + city)
 
     def credit(length):
         if length == 0:
@@ -61,30 +64,31 @@ def main():
     for _ in range(trips):
         day, who, name = source.readline().split()
         day = int(day)
-        credit(day + 1 - today)
-        today = day + 1
-        if name not in ids:
-            city = ids[name] = len(totals)
+        if day >= today:
+            credit(day + 1 - today)
+            today = day + 1
+        target = ids.get(name)
+        if target is None:
+            target = ids[name] = len(totals)
             totals.append(0)
             days.append(0)
-            frequency[0] = frequency.get(0, 0) + 1
-            push(heap, city)
         person = people[who]
         origin, wealth = person
-        target = ids[name]
         if target != origin:
-            add(origin, -wealth)
-            add(target, wealth)
+            old = totals[origin]
+            change(origin, old, old - wealth)
+            old = totals[target]
+            change(target, old, old + wealth)
             person[0] = target
+        # Rebuild only after enough stale keys accumulate to pay for a linear scan.
         if len(heap) > REBUILD_FACTOR * len(totals) + REBUILD_MARGIN:
-            heap = [packed_key(value, city) for city, value in enumerate(totals)]
+            heap = [packed_key(value, city) for city, value in enumerate(totals) if value]
             heapify(heap)
     credit(last_day + 1 - today)
-    answer = b"".join(
-        name + b" " + str(days[ids[name]]).encode() + b"\n"
-        for name in sorted(ids)
-        if days[ids[name]]
-    )
+    # Only cities with credited days need to take part in the final sort.
+    leaders = sorted(name for name, city in ids.items() if days[city])
+    answer = b"".join(name + b" " + str(days[ids[name]]).encode() + b"\n" for name in leaders)
+    # Complete every raw write before bypassing buffered interpreter shutdown.
     view = memoryview(answer)
     offset = 0
     while offset < len(view):
