@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1964_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "official example where two large subsets force six hundred million common elements" },
-    { "name": "02", "example": true, "note": "official example where two halves can have an empty intersection" },
+    { "name": "01", "example": true, "note": "three lower bounds force six common elements" },
+    { "name": "02", "example": true, "note": "three complements can exactly cover the universe" },
     { "name": "case_003", "note": "smallest universe and fewest subsets force the sole element to be common" },
     { "name": "case_004", "note": "two singleton subsets can be disjoint in the smallest nontrivial universe" },
     { "name": "case_005", "note": "a singleton and a full subset force exactly one common element" },
