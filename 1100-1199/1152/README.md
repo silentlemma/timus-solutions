@@ -1,4 +1,4 @@
-# 1152. The least damage from monsters on balconies around a hall
+# 1152. Clearing a weighted circle with triple removals
 
 [Timus 1152](https://acm.timus.ru/problem.aspx?space=1&num=1152) · difficulty 155 · bitmask
 
@@ -8,28 +8,21 @@ Original problem by Evgeny Bryzgalov, from the Ural Team Programming Championshi
 
 ## Task
 
-`N` balconies, `3 ≤ N ≤ 20`, stand in a circle, each with 1 to 100
-monsters. One shot destroys three neighbouring balconies (balcony `N`
-neighbours balcony 1). After every shot, every monster still alive deals
-one unit of damage. Shots go on until no monsters remain. Find the least
-total damage.
+A circle has N active positions, where N is an integer with 3 ≤ N ≤ 20. Each position has an integer weight from 1 to 100. In one move, choose a position and clear it and its two neighbours, wrapping around the circle; positions already cleared stay empty. After each move, pay the sum of weights still active. Continue until the circle is empty and find the minimum total cost.
 
 Time limit: 2 seconds. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then the numbers of monsters on the balconies.
+The first line contains the integer N. The second contains the N integer weights in circular order.
 
 ## Output
 
-The least total damage.
+The minimum total cost.
 
 ## Checking
 
-Repository tests compare one integer damage total exactly using
-`judging: tokens` in `tests/tests.json`; whitespace is insignificant.
-Only the minimum total is printed, not a shot sequence, so there is
-no arbitrary-strategy checker.
+Tests compare one integer minimum cost using `judging: tokens` in `tests/tests.json`; whitespace is insignificant and extra or missing tokens fail. No move sequence is printed, so no arbitrary-strategy checker is needed.
 
 ## Examples
 
@@ -38,118 +31,41 @@ no arbitrary-strategy checker.
 Input:
 
 ```
-7
-3 4 2 2 1 4 1
+6
+1 2 3 4 5 6
 ```
 
 Output:
 
 ```
-9
+6
 ```
 
 ## Solution
 
-The state is the set of balconies still occupied, a mask of `N` bits.
-From a state, a shot at balcony `i` clears `i − 1`, `i` and `i + 1` and
-leaves the set `rest`; it costs the number of monsters in `rest`, and then
-the best play from `rest` follows. So with `damage(∅) = 0`
+A state is a bitmask of the active positions. Define alive(mask) as the sum of their original weights and damage(mask) as the minimum cost of clearing them. A move centred at i clears i and its two cyclic neighbours, leaving rest. Its immediate cost is alive(rest), followed by an optimal continuation. Thus damage(0)=0 and damage(mask)=min(alive(rest)+damage(rest)) over moves that clear at least one active position. Every legal first move has that form; choosing a minimizing continuation proves the recurrence by induction on the active count.
 
-`damage(mask) = min over shots that hit something of alive(rest) + damage(rest)`.
+A move that changes nothing cannot improve the answer and is skipped. Memoized recursion evaluates only states reachable from the full circle; cleared positions are unions of cyclic triples. The independent traversal in `tests/test_dp.py` confirms 15126 reachable states at N=20. Each state tries N centres, and computing each surviving-weight sum directly costs O(N), giving O(S·N²) recursive work for S reachable states. Per-implementation initialization and storage costs are described below.
 
-Only states reachable from the full circle matter: their cleared parts are
-unions of runs of three neighbours, and for `N = 20` there are just 15126
-of them. Memoized recursion visits only those, with `N` shots each.
-There are at most `N − 2` recursive transitions (`N − 1` active calls):
-the first shot clears three balconies, and each later useful shot clears
-at least one. Shots that hit no occupied balcony are skipped; they never
-help. For `S` reachable states, computing `alive(rest)` in `O(N)` gives
-`O(S·N²)` time for the recursion.
+The first move clears three positions, and each later useful move clears at least one. There are at most N−2 transitions and N−1 simultaneously active calls. Overlaps can clear just one new position, so ⌈N/3⌉ is not a recursion-depth bound. Indices wrap around the circle; the final move charges zero. Move order matters because larger surviving weights should be removed early.
 
-Pitfalls:
+`tests/test_dp.py` independently checks stored small-case answers by bottom-up DP over all subsets and verifies the reachable-state count by direct traversal. Full-size cases remain in the compiler-version suites.
 
-- the circle wraps around, so the shot at balcony 1 also clears balcony
-  `N`;
-- the damage after the last shot is zero, since nothing is left;
-- the order of shots matters, because large groups should fall early;
-- overlapping shots may clear only one new balcony. In test 07, shots
-  centered at 1, 2 and 3 form a branch of three transitions, even though
-  the optimal answer is 2; `⌈N / 3⌉` does not bound the recursion depth.
-
-The answers were compared with a bottom-up table over all `2^N` subsets
-on 120 random inputs with up to 13 balconies and on every test with 20.
+In the own example, centres 5 and 2 clear weights 4,5,6 and then 1,2,3, costing 6+0. No first move can remove weight exceeding 15, so its remaining-weight charge is at least 6; the displayed answer is optimal.
 
 ## Optimized solutions
 
-The four optimized O(S·N) bounds assume expected amortized O(1)
-hash lookup/insertion, including resizing. They are not unconditional
-worst-case guarantees: each of S states tries N shots and computes
-its living sum once. C++ unordered_map, Go map and Python dict use
-hash lookup; Java uses a deterministic mixed hash with linear probing
-and doubles at half occupancy. Geometric growth controls array sizes
-and amortized allocation, but does not prove constant probe lengths
-for all keys. A conservative collision-heavy bound is O(S²N). Each
-optimized memo and its traversal use O(S+N) words including recursion.
-C++/Java now allocate only sparse tables growing with S; no 2^N
-initialization term belongs in their optimized rows. The hash-based
-simple Python bound likewise assumes ordinary constant-time lookup;
-dense native simple arrays keep their explicit initialization cost.
+Let F(mask)=alive(mask)+damage(mask), with F(0)=0. Substituting the basic recurrence gives F(mask)=alive(mask)+min F(rest). Each state's active-weight sum is computed once, rather than at every transition. Return F(full)−alive(full). This changes the cached quantity, not the permitted moves.
 
-The optimized C++ solution caches for each state the damage still to
-come plus the monsters alive in it, so the living sum is computed once
-per state instead of once per transition, `O(S·N)` time in all; the
-answer is the value of the full circle minus all monsters. The cache is
-an `unordered_map` that holds only the reachable states instead of an
-array of all `2^N` masks: [1152_bitmask_optimized.cpp](1152_bitmask_optimized.cpp).
+C++ uses unordered_map and Go uses map for only the reachable states, instead of dense arrays or slices for all 2^N masks. Java stores keys and values in two primitive int arrays with open addressing, a deterministic mixed hash and linear probing. It doubles at half occupancy, avoids boxed keys and reads with StreamTokenizer instead of Scanner. Python uses a plain dictionary instead of lru_cache; all four memoize F.
 
-The optimized Go solution caches for each state the damage still to come
-plus the monsters alive in it, so the living sum is computed once per
-state instead of once per transition, `O(S·N)` time in all; the answer
-is the value of the full circle minus all monsters. The cache is a `map`
-that holds only the reachable states instead of a slice of all `2^N`
-masks: [1152_bitmask_optimized.go](1152_bitmask_optimized.go).
+Each of S states tries N centres and computes its active-weight sum once. Expected amortized O(1) hash access, including resizing, gives O(S·N) time and O(S+N) words including recursion. These are conditional expected bounds, not unconditional worst-case guarantees: geometric growth controls allocation but does not guarantee constant probe lengths. A conservative collision-heavy bound is O(S²N). Sparse optimized C++/Java have no 2^N initialization term. Basic Python likewise assumes ordinary hash lookup; dense native basics retain their explicit initialization cost.
 
-The optimized Java solution caches for each state the damage still to
-come plus the monsters alive in it, so the living sum is computed once
-per state instead of once per transition, `O(S·N)` time in all; the
-answer is the value of the full circle minus all monsters. Instead of an
-array of all `2^N` masks the cache is a hash table with open addressing
-in two `int` arrays that doubles as it fills, so it holds only the
-reachable states and boxes no keys; the input is read with
-`StreamTokenizer` instead of `Scanner`: [1152_bitmask_optimized.java](1152_bitmask_optimized.java).
-
-The optimized Python solution keeps the reachable states in a plain
-dictionary instead of `lru_cache` and caches for each state the damage
-still to come plus the monsters alive in it, so the living sum is
-computed once per state instead of once per transition, `O(S·N)` time in
-all; the answer is the value of the full circle minus all monsters:
-[1152_bitmask_optimized.py](1152_bitmask_optimized.py).
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1152_bitmask_optimized.cpp`: time reduction +0.00%; memory reduction
-  +87.18%; base: `1152_bitmask.cpp`.
-
-- `1152_bitmask_optimized.go`: time reduction +51.61%; memory reduction
-  +75.09%; base: `1152_bitmask.go`.
-
-- `1152_bitmask_optimized.java`: time reduction +25.60%; memory
-  reduction +81.78%; base: `1152_bitmask.java`.
-
-- `1152_bitmask_optimized.py`: time reduction +67.52%; memory reduction
-  +6.28%; base: `1152_bitmask.py`.
+The paired table receipts record equal C++ time with lower memory, and lower recorded time and memory for Go, Java and Python relative to their basics. They describe these exact programs; timer granularity limits claims of a general computation-time speedup. Readable basics remain.
 
 ## Language notes
 
-- All languages memoize the same recursion; Python keeps the memo in a
-  cache keyed by the mask, the others in an array of `2^N` entries.
-- Python uses `O(S + N)` space. The other languages initialize all
-  `2^N` entries, giving `O(2^N + S·N²)` total time and `O(2^N + N)` space.
+The basic C++, Go, Java and Rust programs allocate dense 2^N memo arrays; basic Python uses lru_cache keyed by the mask. Basic Python also uses sparse hash-based storage through lru_cache; its optimized version uses an explicit dictionary. The four optimized versions use: unordered_map, map, a growing primitive Java linear-probing table and Python dict. Rust needs no duplicate because its readable program already qualifies. Dense basics use O(2^N+N) space, and basic Python uses O(S+N) memo/recursion space. Full-input readers also retain the input backing storage. The documented expected bounds for hash tables are conditional on ordinary lookup behaviour, as explained above.
 
 ## Solutions
 

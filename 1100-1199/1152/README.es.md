@@ -1,4 +1,4 @@
-# 1152. El menor daño de los monstruos en los balcones de una sala
+# 1152. Vaciar un círculo ponderado con eliminaciones triples
 
 [Timus 1152](https://acm.timus.ru/problem.aspx?space=1&num=1152) · dificultad 155 · bitmask
 
@@ -8,27 +8,21 @@ Problema original de Evgeny Bryzgalov, del campeonato de programación por equip
 
 ## Tarea
 
-`N` balcones, `3 ≤ N ≤ 20`, forman un círculo, cada uno con 1 a 100
-monstruos. Un disparo destruye tres balcones vecinos (el balcón `N` es
-vecino del 1). Tras cada disparo, cada monstruo que sigue vivo causa una
-unidad de daño. Los disparos siguen hasta que no queda ningún monstruo.
-Halla el menor daño total.
+Un círculo tiene N posiciones activas, con N entero y 3 ≤ N ≤ 20. Cada posición tiene un peso entero de 1 a 100. En cada movimiento se elige una posición y se vacían ella y sus dos vecinas, cerrando el círculo; las posiciones ya vacías permanecen así. Después de cada movimiento se paga la suma de pesos todavía activos. Calcula el coste total mínimo para vaciar todo el círculo.
 
 Límite de tiempo: 2 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego el número de monstruos de cada balcón.
+La primera línea contiene el entero N; la segunda, los N pesos enteros en orden circular.
 
 ## Salida
 
-El menor daño total.
+El coste total mínimo.
 
 ## Evaluación
 
-Se compara exactamente un entero de daño total con `judging: tokens`
-en `tests/tests.json`; espacios irrelevantes. Se imprime el mínimo,
-no una secuencia de tiros: no hay checker de estrategia arbitraria.
+Se compara un único entero de coste mínimo con `judging: tokens` en `tests/tests.json`. Los espacios son irrelevantes y los tokens adicionales o ausentes fallan. No se imprime una secuencia de movimientos, así que no hace falta comprobar estrategias arbitrarias.
 
 ## Ejemplos
 
@@ -37,124 +31,41 @@ no una secuencia de tiros: no hay checker de estrategia arbitraria.
 Entrada:
 
 ```
-7
-3 4 2 2 1 4 1
+6
+1 2 3 4 5 6
 ```
 
 Salida:
 
 ```
-9
+6
 ```
 
 ## Solución
 
-El estado es el conjunto de balcones aún ocupados, una máscara de `N`
-bits. Desde un estado, un disparo al balcón `i` limpia `i − 1`, `i` e
-`i + 1` y deja el conjunto `rest`; cuesta el número de monstruos de `rest`,
-y después sigue el mejor juego desde `rest`. Así, con `damage(∅) = 0`,
+El estado es una máscara de posiciones activas. alive(mask) es la suma de sus pesos originales y damage(mask) el coste mínimo para vaciarlas. Una operación centrada en i borra i y sus dos vecinos cíclicos, dejando rest. Se paga alive(rest) y continúa un plan óptimo. Por tanto damage(0)=0 y damage(mask)=min(alive(rest)+damage(rest)) sobre operaciones que borran alguna posición activa. Todo primer movimiento tiene esa forma; elegir una continuación óptima e inducir sobre la cantidad activa demuestra la recurrencia.
 
-`damage(mask) = mínimo, sobre los disparos que aciertan algo, de alive(rest) + damage(rest)`.
+Una operación sin cambios no mejora el resultado y se omite. La recursión memorizada solo evalúa estados alcanzables desde el círculo completo: las posiciones borradas son una unión de triples cíclicos. El recorrido independiente en `tests/test_dp.py` confirma 15126 estados con N=20. Cada estado prueba N centros y sumar los pesos supervivientes cuesta O(N), dando O(S·N²) de trabajo recursivo para S estados. Los costes de inicialización y memoria concretos se describen abajo.
 
-Solo importan los estados alcanzables desde el círculo completo: sus
-partes limpiadas son uniones de tramos de tres vecinos, y para `N = 20`
-hay solo 15126. La recursión con memoria visita solo esos, con `N`
-disparos cada uno. Hay como mucho `N − 2` transiciones recursivas
-(`N − 1` llamadas activas): el primer disparo limpia tres balcones y cada
-disparo útil posterior limpia al menos uno. Los disparos que no tocan
-ningún balcón ocupado se saltan; nunca ayudan. Para `S` estados
-alcanzables, calcular `alive(rest)` en `O(N)` da `O(S·N²)` de tiempo
-para la recursión.
+El primer movimiento borra tres posiciones y cada movimiento útil posterior al menos una. Hay como máximo N−2 transiciones y N−1 llamadas activas simultáneas. Los solapamientos pueden borrar solo una posición nueva, de modo que ⌈N/3⌉ no acota la profundidad. Los índices son cíclicos y la última operación cuesta cero. El orden importa: conviene eliminar pronto los pesos supervivientes grandes.
 
-Detalles a tener en cuenta:
+`tests/test_dp.py` comprueba independientemente respuestas pequeñas guardadas mediante DP ascendente de todos los subconjuntos y cuenta estados por recorrido directo. Los casos máximos siguen en las pruebas completas de compilador.
 
-- el círculo se cierra, así que el disparo al balcón 1 también limpia el
-  balcón `N`;
-- el daño tras el último disparo es cero, porque no queda nadie;
-- el orden de los disparos importa, porque conviene eliminar pronto los
-  grupos grandes;
-- los disparos solapados pueden limpiar solo un balcón nuevo. En la
-  prueba 07, disparar con centros en 1, 2 y 3 forma una rama de tres
-  transiciones, aunque la respuesta óptima sea 2; `⌈N / 3⌉` no limita la
-  profundidad de la recursión.
-
-Las respuestas se compararon con una tabla de abajo arriba sobre los
-`2^N` subconjuntos en 120 entradas aleatorias de hasta 13 balcones y en
-todas las pruebas con 20.
+En el ejemplo propio, los centros 5 y 2 borran pesos 4,5,6 y después 1,2,3, con coste 6+0. El primer movimiento no elimina peso mayor que 15, así que su coste es al menos 6; la respuesta es óptima.
 
 ## Soluciones optimizadas
 
-Las cuatro cotas optimizadas O(S·N) suponen búsqueda/inserción hash
-O(1) esperada amortizada, incluidas ampliaciones, no garantía de peor
-caso. Cada uno de S estados prueba N tiros y suma vivos una vez.
-C++ unordered_map, Go map y Python dict usan hash; Java mezcla de
-forma determinista, sondea linealmente y duplica a media ocupación.
-El crecimiento geométrico limita tamaños y asignación amortizada,
-pero no demuestra sondeos constantes para todas las claves. Una cota
-conservadora con colisiones es O(S²N). Memo y recorrido optimizados
-ocupan O(S+N) palabras con recursión. C++/Java ahora usan tablas
-esparsas que crecen con S, sin inicializar 2^N celdas. Python simple
-también presupone búsqueda hash constante; las bases nativas densas
-conservan el coste explícito de inicialización.
+Sea F(mask)=alive(mask)+damage(mask), F(0)=0. Sustituir la recurrencia básica da F(mask)=alive(mask)+min F(rest). La suma de pesos activos se calcula una vez por estado en lugar de una por transición. Se devuelve F(full)−alive(full). Cambia lo almacenado, no las operaciones permitidas.
 
-La solución optimizada en C++ guarda para cada estado el daño que falta
-más los monstruos vivos en él, así que la suma de vivos se calcula una
-vez por estado en lugar de una vez por transición, `O(S·N)` en total; la
-respuesta es el valor del círculo completo menos todos los monstruos. La
-caché es un `unordered_map` con solo los estados alcanzables en lugar de
-un arreglo de las `2^N` máscaras: [1152_bitmask_optimized.cpp](1152_bitmask_optimized.cpp).
+C++ usa unordered_map y Go map solo para estados alcanzables, en vez de arreglos o slices densos de las 2^N máscaras. Java guarda claves y valores en dos arreglos int primitivos con direccionamiento abierto, mezcla determinista y sondeo lineal. Duplica a media ocupación, no empaqueta claves en objetos y lee con StreamTokenizer en vez de Scanner. Python usa un diccionario simple en lugar de lru_cache; las cuatro versiones memorizan F.
 
-La solución optimizada en Go guarda para cada estado el daño que falta
-más los monstruos vivos en él, así que la suma de vivos se calcula una
-vez por estado en lugar de una vez por transición, `O(S·N)` en total; la
-respuesta es el valor del círculo completo menos todos los monstruos. La
-caché es un `map` con solo los estados alcanzables en lugar de un slice
-de las `2^N` máscaras: [1152_bitmask_optimized.go](1152_bitmask_optimized.go).
+Cada uno de S estados prueba N centros y suma pesos activos una vez. Con acceso hash esperado amortizado O(1), incluidas ampliaciones, hay O(S·N) tiempo y O(S+N) palabras con recursión. Son cotas esperadas condicionales: crecer geométricamente controla asignaciones, pero no garantiza sondeos constantes para toda clave. Una cota conservadora con colisiones es O(S²N). C++/Java optimizados dispersos no inicializan 2^N celdas. Python básico también supone acceso hash ordinario; las bases nativas densas conservan el coste explícito de inicialización.
 
-La solución optimizada en Java guarda para cada estado el daño que falta
-más los monstruos vivos en él, así que la suma de vivos se calcula una
-vez por estado en lugar de una vez por transición, `O(S·N)` en total; la
-respuesta es el valor del círculo completo menos todos los monstruos. En
-lugar de un arreglo de las `2^N` máscaras, la caché es una tabla hash de
-direccionamiento abierto sobre dos arreglos de `int` que se duplica al
-llenarse, de modo que solo guarda los estados alcanzables y no envuelve
-las claves en objetos; la entrada se lee con `StreamTokenizer` en lugar
-de `Scanner`: [1152_bitmask_optimized.java](1152_bitmask_optimized.java).
-
-La solución optimizada en Python mantiene los estados alcanzables en un
-diccionario simple en lugar de `lru_cache` y guarda para cada estado el
-daño que falta más los monstruos vivos en él, así que la suma de vivos
-se calcula una vez por estado en lugar de una vez por transición,
-`O(S·N)` en total; la respuesta es el valor del círculo completo menos
-todos los monstruos: [1152_bitmask_optimized.py](1152_bitmask_optimized.py).
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1152_bitmask_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +87.18%; base: `1152_bitmask.cpp`.
-
-- `1152_bitmask_optimized.go`: reducción de tiempo +51.61%; reducción de
-  memoria +75.09%; base: `1152_bitmask.go`.
-
-- `1152_bitmask_optimized.java`: reducción de tiempo +25.60%; reducción
-  de memoria +81.78%; base: `1152_bitmask.java`.
-
-- `1152_bitmask_optimized.py`: reducción de tiempo +67.52%; reducción de
-  memoria +6.28%; base: `1152_bitmask.py`.
+Los recibos emparejados registran igual tiempo C++ con menos memoria, y menor tiempo y memoria Go/Java/Python frente a sus bases. Corresponden a programas exactos; la granularidad del reloj limita afirmaciones generales de aceleración de cálculo. Se conservan las bases legibles.
 
 ## Notas por lenguaje
 
-- Todos los lenguajes memorizan la misma recursión; Python guarda los
-  valores en una caché por máscara y los demás en un array de `2^N`
-  elementos.
-- Python usa `O(S + N)` de espacio. Los demás lenguajes inicializan los
-  `2^N` elementos, por lo que el tiempo total es `O(2^N + S·N²)` y el
-  espacio es `O(2^N + N)`.
+C++, Go, Java y Rust básicos reservan arreglos densos de 2^N máscaras; Python básico usa lru_cache con la máscara como clave. Python básico también usa almacenamiento hash disperso mediante lru_cache; su versión optimizada usa un diccionario explícito. Las cuatro versiones optimizadas usan: unordered_map, map, tabla Java creciente de enteros primitivos con sondeo lineal y dict. Rust legible ya cumple y no requiere copia. Las bases densas usan O(2^N+N) espacio, Python básico O(S+N) para caché y recursión. Los lectores completos retienen además la entrada. Las cotas esperadas de hash suponen comportamiento ordinario de búsqueda, no una garantía incondicional del peor caso.
 
 ## Soluciones
 
