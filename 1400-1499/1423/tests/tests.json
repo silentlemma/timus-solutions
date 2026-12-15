@@ -3,7 +3,7 @@
   "input_encoding": "latin-1",
   "reference": "1423_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example: abracadabra after 9 shifts" },
+    { "name": "01", "example": true, "note": "the example: move the last three bytes to the front" },
     { "name": "02", "note": "the same letters in another order: -1" },
     { "name": "03", "note": "a single character" },
     { "name": "04", "note": "a periodic string: 0 and 2 are both right" },
