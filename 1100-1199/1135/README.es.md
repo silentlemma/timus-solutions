@@ -18,12 +18,11 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego exactamente `N` caracteres `<` y `>` repartidos en líneas de
-hasta 255 caracteres.
+La primera línea contiene el entero N. El resto contiene exclusivamente `<`, `>` y saltos de línea, con exactamente N símbolos de dirección en total y como máximo 255 caracteres por línea.
 
 ## Salida
 
-El número de giros de parejas.
+Imprime el total de giros de parejas, o NO si no puede estabilizarse. La demostración siguiente prueba que NO nunca aparece con entrada válida.
 
 ## Evaluación
 
@@ -37,26 +36,18 @@ Entrada:
 
 ```
 6
->><<><
+>>><<<
 ```
 
 Salida:
 
 ```
-7
+9
 ```
 
 ## Solución
 
-Una pareja que gira, `><`, se convierte en `<>`: en cuanto a las
-direcciones, es un intercambio de dos vecinos. Cada intercambio elimina
-exactamente un par de reclutas (no necesariamente vecinos) con un `>`
-antes de un `<`, y no crea ninguno. La fila es estable justo cuando no
-queda ningún `><`, es decir, cuando todos los `<` están antes de todos los
-`>`, y entonces no hay ningún par así. Por tanto el proceso siempre
-termina, `NO` nunca se imprime, y el número de giros es el número de
-pares con `>` antes de `<`. Una pasada los cuenta: se lleva el número de
-`>` vistos hasta el momento y se suma en cada `<`. `O(N)`.
+Una pareja que gira cambia `><` por `<>`. Los reclutas permanecen en sus posiciones, pero los símbolos intercambian lugares adyacentes. El potencial cuenta pares de posiciones con `>` antes de `<`. Cada posición externa conserva su contribución agregada con ambos símbolos porque su multiconjunto no cambia. Desaparece la inversión interna: el potencial disminuye exactamente uno en total, aunque puedan aparecer o desaparecer pares de personas concretas. Las parejas que giran simultáneamente son disjuntas; sus intercambios conmutan y la reducción total es su cantidad. El potencial no negativo acaba en cero: una fila estable tiene todos los `<` antes de los `>`, y toda fila inestable contiene algún `><`. La terminación está garantizada, `NO` no se necesita y el total de giros de parejas es el potencial inicial. Una pasada suma, en cada `<`, la cantidad de `>` anteriores, en O(N) tiempo.
 
 Sea I el número de bytes leídos, con cabecera y separadores. El núcleo
 cuenta N direcciones, pero leerlas cuesta O(I): trabajo completo O(I+N),
@@ -69,71 +60,28 @@ y copias split/join en Python base. Solo cuentan los primeros N símbolos.
 Detalles a tener en cuenta:
 
 - se cuentan giros de parejas, no segundos transcurridos: la prueba `01`
-  tiene siete giros de parejas en cuatro segundos;
+  tiene nueve giros de parejas en cinco segundos;
 - la fila está repartida en varias líneas, quizá con alguna vacía, así
   que se leen caracteres hasta reunir `N`;
 - la respuesta llega a `15000² = 2,25·10⁸`, que aún cabe en 32 bits, pero
   los contadores de 64 bits no cuestan nada;
 - el orden de los giros dentro de un segundo no afecta a la cuenta.
 
-Las respuestas se compararon con una simulación segundo a segundo en 200
-filas aleatorias de hasta 300 reclutas.
-
 ## Soluciones optimizadas
 
-`1135_math_optimized.py`. Conserva inversiones: cada < suma los > previos, consume exactamente N símbolos significativos e ignora separadores. Contadores locales, sin control JIT opcional exclusivo de PyPy; mantiene entrada binaria y salida directa tras vaciar. Esta ejecución CPython no usa API privada del intérprete; conserva base legible.
+Todas las versiones conservan el invariante de inversiones. Java usa un búfer reutilizable de cuatroKiB en lugar de BufferedReader y líneas decodificadas. Go usa256 bytes de entrada y64 de salida con syscall.Read/Write, reintentaEINTR y escrituras parciales y reconoce la lectura cero comoEOF. Rust emplea entrada/salida de caracteres del entornoC sin conservar entrada decodificada ni formatoRust. Estas tres variantes compactas tienen memoria de trabajo constante.
 
-Accepted exacto CPython 3.12 #11326692: 0.062 s / 628 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 2/80, memoria 12/80. Por debajo de 1024 KB, admisión estricta solo por tiempo.
+Python aún lee toda la entrada binaria, separa encabezado y resto y cuenta exactamenteN bytes significativos con contadores locales. Vacía la respuesta antes de os._exit(0). Reduce el cierre, pero no vuelve constante el espacio de entrada. Ninguna versión incorpora una secuencia pregenerada.
 
-- `1135_math_optimized.py`: 0.062 s / 628 KB; base didáctica conservada `1135_math.py` (Python 3.12 x64): 0.078 s / 420 KB; cambio de tiempo -20.5%; cambio de memoria +49.5%.
-
-Comparación histórica conservada del texto anterior: Python base
-0.078 s / 420 KB frente a una revisión previa 0.125 s / 288 KB.
-No es el fuente exacto actual #11326692 (0.062 s / 628 KB), y esa
-pareja no debe atribuirse al archivo optimizado actual.
-
-`1135_math_optimized.go`. Al leer < suma todos los > anteriores, consumiendo exactamente N símbolos relevantes y saltando separadores. Solo contador y total, sin cadena completa. O(N+I) tiempo para I bytes y espacio auxiliar constante. Buffers acotados de entrada de 256 bytes y salida de 64 usan syscall.Read/Write de Go 1.14, reintentan EINTR/escrituras parciales y tratan EOF de cero bytes. Elimina inicialización fmt/bufio/os.File. Pruebas Linux y compilación cruzada Windows validan funcionamiento y construcción; las métricas pareadas siguientes vienen de nuestro Accepted exacto en juez Windows. Se conserva fuente didáctica legible.
-
-Frente a `1135_math.go`: tiempo 0.031 s → 0.031 s; memoria 1100 KB → 332 KB.
-
-La implementación rápida de Java conserva el conteo de inversiones, pero lee directamente con un búfer reutilizable de 4 KB en lugar de lectores de caracteres. Omite los saltos de línea y cuenta exactamente `N` direcciones. Mantiene tiempo `O(I+N)` y espacio auxiliar constante. La versión con lectores de caracteres sigue siendo la básica.
-
-{1135_math_optimized.java}.
-
-Ejecuciones Accepted correspondientes al código: versión básica 0.125 s / 532 KB; esta versión 0.078 s / 364 KB (envío 11307457). Cumple el objetivo de clasificación en la instantánea del 2026-10-31.
-
-### Mejora medida
-
-Las cifras comparan revisiones Accepted distintas con sus bases;
-no afirman mejora universal del 30% ni otra regla de admisión. Python
-actual reduce tiempo registrado 20,5% y aumenta memoria 49,5%. Java,
-Go y Rust conservan sus ganancias pareadas. Rigen los
-[criterios compartidos](../../RATING_CRITERIA.md); bajo 1 MiB solo
-tiempo. Las mediciones no aíslan un cambio ni garantizan el mismo
-tick en cada ejecución.
-
-- `1135_math_optimized.java`: reducción de tiempo +37.60%; reducción de
-  memoria +31.58%; base: `1135_math.java`.
-
-`1135_math_optimized.rs`. Lee exactamente N símbolos de dirección omitiendo espacios. Cuenta los símbolos hacia la derecha ya vistos; cada nuevo símbolo hacia la izquierda aporta ese número de parejas enfrentadas. Cuenta cada inversión una vez sin guardar la fila: O(I+N) tiempo y O(1) espacio de trabajo con el límite de longitud de línea. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a `1135_math.rs`: tiempo 0.031 s → 0.015 s; memoria 248 KB → 56 KB.
+Java y Rust mejoran ambas métricas registradas; Go tiene igual tiempo mostrado y menor memoria. Python es más rápido pero usa más memoria; sus dos registros están bajo1024KB, por lo que la política solo evalúa tiempo. Las bases se conservan; compiladores y pares exactos de tiempo/memoria/envío figuran solo en las tablas.
 
 ## Notas por lenguaje
 
-Las notas del 2026-10-31 son históricas. La caché exacta confirma las
-bases C++/Go/Rust siguientes: C++/Rust solo tiempo bajo 1 MiB y Go
-ambas métricas ordinarias con 1100 KB. Java, Go, Rust y CPython actual
-optimizados cumplen solo tiempo. Java/Python simples fallan tiempo
-pero se guardan didácticos sin asteriscos. Las bases aptas se reutilizan
-sin copias optimizadas idénticas.
+C++ y las bases Go/Rust aptas ya cubren sus familias sin copias optimizadas idénticas. Java, Go, Rust y CPython compactos tienen fuentes aptas según los [criterios compartidos](../../RATING_CRITERIA.md). Java/Python legibles siguen como bases pedagógicas aunque no alcancen el objetivo rápido. Se excluye memoria solo estrictamente bajo1024KB; en otro caso se evalúan ambas métricas.
 
-- [1135_math.cpp](1135_math.cpp).
-- [1135_math.go](1135_math.go).
-- [1135_math.rs](1135_math.rs).
+Los programas completos necesitanO(I+N) tiempo paraI bytes de entrada. C++/Go y Java/Rust compactos transmiten con memoria acotada; Java básico retiene una línea física acotada. Python/Rust básicos y Python compacto guardan toda la entrada; Python básico también crea copias split/join. La respuesta no excede floor(N²/4)=225000000, cabe en signed32bits y pueden usarse contadores mayores.
 
-- Todos los lenguajes saltan los saltos de línea y llevan la misma cuenta
-  acumulada.
+`tests/test_turns.py` compara reproduciblemente inversiones con giros vecinos simultáneos para todas las filas de longitud1..8 y doscientas filas aleatorias con semilla de hasta300 reclutas; también verifica referencias guardadas. Las suites de compilador ejecutan aparte todos los casos generados máximos y de división en líneas.
 
 ## Soluciones
 

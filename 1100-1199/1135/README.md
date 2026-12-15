@@ -17,12 +17,11 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then exactly `N` characters `<` and `>` spread over lines of up to
-255 characters.
+The first line contains the integer N. The remaining input contains only `<`, `>` and line breaks, with exactly N direction symbols in total and at most 255 characters per line.
 
 ## Output
 
-The number of pair turns.
+Print the total number of pair turns, or NO if stabilization is impossible. The proof below shows that NO never occurs on permitted input.
 
 ## Checking
 
@@ -36,25 +35,18 @@ Input:
 
 ```
 6
->><<><
+>>><<<
 ```
 
 Output:
 
 ```
-7
+9
 ```
 
 ## Solution
 
-A turning pair `><` becomes `<>`: as far as the directions go, it is a
-swap of two neighbours. Each such swap removes exactly one pair of
-recruits (not necessarily neighbours) where a `>` stands before a `<`,
-and creates none. The row is stable exactly when no `><` is left, that is
-when every `<` stands before every `>`, which has no such pairs at all.
-So the process always stops, `NO` is never printed, and the number of
-turns equals the number of pairs with `>` before `<`. One pass counts
-them: keep the number of `>` seen so far and add it at every `<`. `O(N)`.
+A turning pair `><` becomes `<>`. The recruits stay in their positions, but the direction symbols undergo an adjacent swap. Consider the potential equal to the number of position pairs with `>` before `<`. Every outside position has the same aggregate contribution with the two swapped symbols, because their multiset is unchanged. The pair's internal inversion disappears, so the potential decreases by exactly one in total; individual pairs of physical recruits may disappear or appear. Simultaneous turning pairs are disjoint, hence their swaps commute and the decrease equals the number of turning pairs. The nonnegative potential eventually reaches zero: a stable row has all `<` before all `>`, and any unstable row has a `><` somewhere. Thus termination is guaranteed, `NO` is never needed and the total pair turns equal the initial potential. Count it in one pass by adding the number of earlier `>` at each `<`, in O(N) time.
 
 Let I be the input bytes read, including the header and separators.
 The counting kernel processes N directions, but reading them costs
@@ -67,71 +59,29 @@ the Python base. They still count only the first N direction symbols.
 
 Pitfalls:
 
-- count pair turns, not elapsed seconds: test `01` has seven pair turns
-  over four seconds;
+- count pair turns, not elapsed seconds: test `01` has nine pair turns
+  over five seconds;
 - the row is split over several lines, possibly with empty ones, so read
   characters until `N` of them are found;
 - the answer reaches `15000² = 2.25·10⁸`, still within 32 bits, but 64-bit
   counters cost nothing;
 - the order of turns inside a second does not matter for the count.
 
-The answers were compared with a second-by-second simulation on 200
-random rows of up to 300 recruits.
-
 ## Optimized solutions
 
-`1135_math_optimized.py`. Keep inversion counting: each < adds the number of earlier > symbols, consuming exactly N significant symbols and ignoring separators. Hot-loop counters are local; remove optional PyPy-only JIT control and retain binary input plus flushed direct exit. This exact CPython run uses no private interpreter API and keeps the readable teaching source.
+All versions retain the inversion invariant. Java uses a reusable four-KiB byte buffer instead of BufferedReader/decoded lines. Go uses bounded256-byte input and64-byte output storage with syscall.Read/Write, retries EINTR and partial writes, and recognizes zero-byte EOF. Rust uses C-runtime character input/output instead of retaining decoded input and Rust-formatted text. These three compact implementations use constant live working memory.
 
-Exact-source CPython 3.12 Accepted #11326692: 0.062 s / 628 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 2/80, memory rank 12/80. Below 1024 KB, strict admission uses time only.
+Python still reads the complete binary input, splits its header from the remainder and counts exactly N significant direction bytes with local counters. It flushes its answer before os._exit(0). This removes teardown overhead but does not make input storage constant. No implementation embeds a pregenerated sequence.
 
-- `1135_math_optimized.py`: 0.062 s / 628 KB; retained teaching base `1135_math.py` (Python 3.12 x64): 0.078 s / 420 KB; time change -20.5%; memory change +49.5%.
-
-Historical comparison retained from the earlier write-up: Python
-base 0.078 s / 420 KB versus an earlier revision 0.125 s / 288 KB.
-That pair is not the current exact-source #11326692 (0.062 s / 628 KB)
-and must not be attached to the current optimized file.
-
-`1135_math_optimized.go`. Count every earlier > when reading <, consuming exactly N relevant symbols and skipping separators. Keep only the count and total, without storing the input string. For I input bytes, O(N+I) time and constant auxiliary space. Use bounded 256-byte input and 64-byte output buffers with Go 1.14 syscall.Read/Write, retrying EINTR and partial writes and handling zero-byte EOF. This removes fmt/bufio/os.File initialization overhead. Linux tests and Windows cross-builds establish functional/build checks; the paired memory figures below come from our own exact Windows judge Accepted. Preserve the readable teaching source.
-
-Compared with `1135_math.go`: time 0.031 s → 0.031 s; memory 1100 KB → 332 KB.
-
-The fast Java implementation keeps the same inversion count, but reads directly from a reusable 4 KB byte buffer instead of character readers. It skips line breaks while counting exactly `N` directions. Time remains `O(I+N)` and auxiliary storage is constant. The character-reader implementation remains the base version.
-
-{1135_math_optimized.java}.
-
-Source-matched Accepted runs: base 0.125 s / 532 KB; this version 0.078 s / 364 KB (submission 11307457). The rating target is met in the 2026-10-31 snapshot.
-
-### Measured gains
-
-The figures compare distinct Accepted revisions with preserved bases;
-a 30% gain is not a universal claim or an admission rule. Current Python
-improves recorded time by 20.5% and increases memory by 49.5%. Java,
-Go and Rust retain their own paired gains. Shared
-[rating criteria](../../RATING_CRITERIA.md) govern admission; below
-1 MiB only time is compared. Measurements do not isolate a single
-implementation change or guarantee the same timer tick every run.
-
-- `1135_math_optimized.java`: time reduction +37.60%; memory reduction
-  +31.58%; base: `1135_math.java`.
-
-`1135_math_optimized.rs`. Stream exactly N direction symbols, skipping whitespace. Count the right-facing symbols already seen; each new left-facing symbol contributes that many facing pairs. This counts every inversion once without retaining the row: O(I+N) time and O(1) working space under the line-length bound. Rust uses the C runtime for input/output, avoiding full decoded input/output String values and Rust formatting. The simple accepted source remains unchanged.
-
-Compared with `1135_math.rs`: time 0.031 s → 0.015 s; memory 248 KB → 56 KB.
+Java and Rust improve both recorded metrics; Go has equal displayed time with lower recorded memory. Python is faster in its paired receipt but consumes more memory; both Python records are below1024KB, so the shared policy assesses only time. Readable versions are retained. The complete compiler, time, memory and submission pairs appear only in the two tables.
 
 ## Language notes
 
-The 2026-10-31 notes are historical. The current exact-source cache
-confirms the following C++/Go/Rust bases: C++/Rust by time only below
-1 MiB, Go by both ordinary metrics at 1100 KB. Optimized Java, Go,
-Rust and current CPython all pass time-only comparisons. Simple
-Java/Python miss time but remain unstarred teaching versions.
-Qualifying bases are reused without identical optimized copies.
+C++ and the qualifying readable Go/Rust rows already cover their families without identical optimized copies. Compact Java, Go, Rust and CPython also have qualifying exact-source receipts under the shared [rating criteria](../../RATING_CRITERIA.md). Readable Java/Python remain teaching versions even if they miss the fast target. Below1024KB memory is excluded; otherwise both metrics apply.
 
-- [1135_math.cpp](1135_math.cpp).
-- [1135_math.go](1135_math.go).
-- [1135_math.rs](1135_math.rs).
+All complete programs take O(I+N) time for I input bytes. C++/Go and compact Java/Rust stream through bounded storage; readable Java retains only a bounded physical line. Readable Python/Rust and compact Python retain full input; Python base also forms split/join copies. The answer is at most floor(N²/4)=225000000, safely within signed32bits; the implementations may use wider counters.
 
-- All languages skip the line breaks and keep the same running count.
+`tests/test_turns.py` reproducibly compares inversion counts with literal simultaneous neighbour turns for all rows of length1..8 and two hundred seeded rows of at most300 recruits. It also checks stored reference counts. Compiler-version suites separately run every generated maximum-length and line-splitting case.
 
 ## Solutions
 
