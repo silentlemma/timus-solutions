@@ -1,4 +1,4 @@
-# 2000. Grand Theft Array V
+# 2000. Puntuaciones óptimas al recoger pesos en una línea
 
 [Timus 2000](https://acm.timus.ru/problem.aspx?space=1&num=2000) · dificultad 160 · games
 
@@ -15,7 +15,7 @@ derecha sin salir. Pueden compartir celda. Termina cuando todos los
 valores son cero. Cada cual maximiza su puntuación final y, ante empate,
 minimiza la contraria. Hallar ambas puntuaciones óptimas.
 
-`10≤n≤100000`, valores 0–10000, posiciones `p,q` desde 1. Tiempo 0,5
+`10≤n≤100000`, valores enteros de 0 a 10000, posiciones `p,q` desde 1. Tiempo 0,5
 segundos, memoria 64 MB.
 
 ## Entrada
@@ -67,7 +67,9 @@ hacerlo y regresar inmediatamente hacia el extremo exterior. El rival
 debe pasar por esa frontera para entrar en la región exterior. Compartir
 posiciones está permitido, pero ahora recoge más tarde y tiene la misma
 velocidad: puede seguir, sin adelantar el recorrido exterior. Así se
-garantiza toda la región.
+garantiza todo el peso positivo de la región, independientemente del
+rival. El juego puede terminar antes de visitar las celdas restantes de
+valor cero; eso no cambia ninguna puntuación.
 
 Ambos pueden garantizar sus sumas y estas suman el total, por lo que
 ninguno fuerza más contra la defensa del otro. Las puntuaciones son
@@ -107,49 +109,19 @@ Conservar las identidades si el primero empieza a la derecha.
 
 ## Soluciones optimizadas
 
-`2000_games_optimized.java`. Java conserva las regiones óptimas. Con inicios distintos, cada celda pertenece al inicio más cercano y los empates al primer jugador; suma el prefijo o sufijo correspondiente al punto medio. Con inicios iguales, el primero toma esa celda y el lado exterior de mayor suma. Guarda valores en char[N], dos bytes por celda, pues no superan 10000. La suma total es como máximo 10^9 y cabe exactamente en int. Entrada entera directa y salida de bytes con búfer evitan análisis genérico long y conversiones de texto. Tiempo O(N), espacio auxiliar O(N); conserva el arreglo porque las posiciones iniciales llegan después. Mantiene las bases didácticas.
+Todas las versiones usan las regiones óptimas y la regla de inicio compartido demostradas arriba. C++ lee con un búfer recargable de cuatroKiB, guarda valores en un arreglo estático uint16_t y suma como máximo mil millones en int con signo. Reserva la longitud máxima incluso para entradas menores. Go almacena uint16, amplía a int64 antes de sumar y sustituye fmt.Fscan por un lector de dígitos bufio. Java usa char, sumas int y entrada/salida primitiva con búfer. Los límites justifican cada representación estrecha.
 
-Accepted exacto Java 1.8 #11327442: 0.109 s / 748 KB. La comparación del compilador guardada el 20 de noviembre de 2026 da puesto temporal 4/88 y de memoria 3/88. Nuestra memoria es menor de 1024 KB, por lo que solo se exige tiempo y cumple la regla compartida de los diez primeros o el 15% superior; la fila correctamente no tiene asterisco. El registro optimizado anterior #11325024 (0.125 s / 948 KB) es un par histórico distinto, no la medición actual de este fuente. Se conservan las bases didácticas.
+Python y Rust construyen únicamente prefijos al leer y evalúan las fórmulas con un número constante de accesos. Los inicios llegan después de los valores; retenerO(n) datos es intencional. Rust usa prefijos u32, getchar/putchar mediante su entradaC y salida ampliada a i64; todo prefijo cabe. Python lee bloques acotados, conserva prefijos enteros exactos sin lista completa de tokens ni arreglo separado de valores, y vacía la salida antes de os._exit(0). El espacio esO(n), no streamingO(1); no hay secuencia pregenerada.
 
-- `2000_games_optimized.java`: 0.109 s / 748 KB; base didáctica conservada `2000_games.java`: 0.14 s / 1300 KB.
-
-`2000_prefix_sums.rs`. Construye prefijos u32 al leer y evalúa mismas fórmulas de inicios iguales/distintos en O(1). Total≤10⁹ acota prefijos, sin vector de valores ni sumas repetidas. O(n) tiempo/espacio total. Prefijos tienen nombre propio; conserva versión directa.
-
-Frente a `2000_games.rs`: tiempo 0.046 s → 0.046 s; memoria 2916 KB → 456 KB.
-
-`2000_prefix_sums.py`. Mantiene resultado óptimo por punto medio o inicio coincidente, pero lee bloques4096 y construye solo prefijos. Inicios llegan tras los valores: luego basta consulta o resta de prefijos, conservando empate central para primero. Coincidentes toman celda y lado exterior mayor. No guarda valores aparte ni todos los tokens. O(n) tiempo, O(n) enteros Python y bloques acotados; no espacio constante. Enteros exactos. prefix_sums describe representación; conserva games simple y Java optimizado. Los Accepted son 0.125 s / 6152 KB para este fuente y 0.125 s / 11780 KB para el sencillo. Hay una reducción de memoria, sin una regla separada de admisión por mejora. Ambos cumplen la comparación actual del CPython 3.12 exacto: ocho rivales seleccionan el tercer resultado #11166972 (0.125 s / 12304 KB), con límites 0.14375 s y 14149.60 KB; se exigen tiempo y memoria.
-
-Frente a `2000_games.py`: tiempo 0.125 s → 0.125 s; memoria 11780 KB → 6 152 KB.
-
-La solución optimizada en C++ guarda los valores en un arreglo global de
-100 000 `uint16_t` en lugar de un `vector` de enteros de 64 bits, ya que
-un valor no pasa de 10000, y los suma en `int`, ya que el total no pasa
-de 100000 · 10000 = 10⁹. Los números se analizan a mano desde un búfer
-de 4 KB que se rellena con `fread` y las puntuaciones se imprimen con
-`printf` en lugar de `iostream`: {2000_games_optimized.cpp}.
-
-La solución optimizada en Go guarda los valores en un slice de `uint16`
-en lugar de `int64`, ya que un valor no pasa de 10000, y amplía cada uno
-a `int64` al sumar; los números se analizan a mano desde un lector
-`bufio` en lugar de `fmt.Fscan`: {2000_games_optimized.go}.
-
-### Mejora medida
-
-Los siguientes porcentajes describen mediciones Accepted emparejadas, no una regla independiente de admisión. Tiempo y memoria proceden del envío propio de cada fuente, y se conservan las bases. La admisión rápida actual sigue los criterios de clasificación compartidos. Una reducción negativa indicaría un coste mayor.
-
-- `2000_games_optimized.cpp`: reducción de tiempo +51.61%; reducción de
-  memoria +77.45%; base: `2000_games.cpp`.
-
-- `2000_games_optimized.go`: reducción de tiempo +50.00%; reducción de
-  memoria +50.40%; base: `2000_games.go`.
+C++, Go, Java y Python con prefijos registran menores tiempo y memoria que sus bases. Rust con prefijos tiene igual tiempo mostrado y menor memoria. Cada fila optimizada ofrece una ventaja medida; la granularidad del reloj no prueba una mejora asintótica. Las bases de suma directa permanecen y los pares exactos figuran solo en las tablas.
 
 ## Notas por lenguaje
 
-Los valores hasta 10000 caben en C++ uint16_t, Go uint16 y Java char: los arreglos optimizados usan dos bytes por valor. Los acumuladores tienen los anchos indicados arriba. Rust guarda prefijos u32 sin otro vector de valores y usa getchar/putchar nativos. Python de prefijos lee bloques de 4096 bytes, conserva O(n) enteros de prefijo exactos, vacía la salida y llama a os._exit(0); el sencillo lee y divide toda la entrada. Cambian la representación y costes constantes, no el resultado óptimo ni la cota temporal lineal.
+Las cinco familias tienen fuentes coincidentes aptas según los [criterios compartidos](../../RATING_CRITERIA.md). Solo se ignora memoria estrictamente por debajo de1024KB; en otro caso hacen falta ambas métricas. Ningún rango histórico ni recibo antiguo sustituye las tablas actuales.
 
-Las comparaciones anteriores citaron la instantánea del 18 de noviembre de 2026. Los puestos guardados del Python de prefijos son tiempo 2/19 y memoria 1/19; son descriptivos, mientras la admisión actual usa la comparación con la referencia del compilador exacto indicada arriba.
+Suma directa y prefijos requierenO(n) tiempo y datos retenidos. Las lecturas completas conservan además texto/tokens; los lectores compactos acotan sus búferes. Arriba se describen tipos de suma y límites seguros. Un arreglo todo cero produce dos ceros; el empate central favorece al primer jugador en ambas orientaciones; un inicio compartido cuenta su valor una sola vez.
 
-Las cinco familias siguen los [criterios compartidos](../../RATING_CRITERIA.md). Solo se compara tiempo bajo 1024 KB, y ambas métricas en otro caso. Con 1–10 rivales del compilador exacto se usa la referencia prescrita y el límite que contempla ticks en vez del puesto. Se excluyen rivales más rápidos que 0.015 s antes de elegir el grupo; nuestros tiempos menores se normalizan a 0.015 s. No hay meta separada de primer puesto ni regla de mejora del 30%. Las versiones sencillas significativas se conservan aunque no cubran el conjunto rápido.
+`tests/test_minimax.py` simula independientemente acciones alternadas de recoger antes de mover con horizonte4n. Comprueba todos los pares de inicio de tres arreglos de longitud mínima, incluidos corredores cero y lados empatados, frente a la función legible. Las suites de compilador reales ejecutan además todos los casos guardados y generados de tamaño máximo.
 
 ## Soluciones
 
@@ -170,5 +142,5 @@ Las cinco familias siguen los [criterios compartidos](../../RATING_CRITERIA.md).
 | [2000_games_optimized.cpp](2000_games_optimized.cpp) | G++ 13.2 x64 | games | O(n) | AC | 0.015 s | 276 KB | 11307194 |
 | [2000_games_optimized.go](2000_games_optimized.go) | Go 1.14 x64 | games | O(n) | AC | 0.031 s | 1232 KB | 11307195 |
 | [2000_games_optimized.java](2000_games_optimized.java) | Java 1.8 | games | O(N) time; O(N) auxiliary space | AC | 0.109 s | 748 KB | 11327442 |
-| [2000_prefix_sums.py](2000_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(n) | AC | 0.125 s | 6152 KB | 11325460 |
-| [2000_prefix_sums.rs](2000_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(n) time; O(n) space | AC | 0.046 s | 456 KB | 11325507 |
+| [2000_prefix_sums_optimized.py](2000_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(n) | AC | 0.109 s | 6364 KB | 11341215 |
+| [2000_prefix_sums_optimized.rs](2000_prefix_sums_optimized.rs) | Rust 1.75 x64 | prefix_sums | O(n) time; O(n) space | AC | 0.046 s | 456 KB | 11325507 |

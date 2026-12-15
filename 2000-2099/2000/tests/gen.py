@@ -1,4 +1,7 @@
-"""Usage: gen.py SEED MODE; even_edge,odd_boundary,reversed,adjacent,same_center,same_edge,zeros,spike_mid,random_distinct,random_same,near_edge,alternating."""
+"""Usage: gen.py SEED MODE. Modes: even_edge, odd_boundary, reversed, adjacent,
+same_center, same_edge, zeros, spike_mid, random_distinct, random_same,
+near_edge, alternating.
+"""
 
 import random
 import sys

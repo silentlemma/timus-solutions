@@ -13,6 +13,7 @@ def words():
             break
         data = pending + block
         parts = data.split()
+        # Keep a possibly unfinished last token for the next chunk; emit it at EOF.
         pending = parts.pop() if data[-1] > SPACE else b""
         yield from parts
     if pending:

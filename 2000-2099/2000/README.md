@@ -1,4 +1,4 @@
-# 2000. Grand Theft Array V
+# 2000. Optimal collection scores on a weighted line
 
 [Timus 2000](https://acm.timus.ru/problem.aspx?space=1&num=2000) · difficulty 160 · games
 
@@ -15,7 +15,7 @@ without leaving the array. Sharing a cell is allowed. Play ends when all
 values are zero. Each player maximizes their own final score, breaking a
 tie by minimizing the opponent's score. Find both optimal scores.
 
-Bounds: `10≤n≤100000`, values from 0 to 10000, and one-based start
+Bounds: `10≤n≤100000`, integer values from 0 to 10000, and one-based start
 positions `p,q` in 1..n. Time 0.5 seconds; memory 64 MB.
 
 ## Input
@@ -71,9 +71,10 @@ Collect that boundary before the opponent could collect it, then
 immediately reverse and walk toward the outer endpoint. To enter this
 outer region the opponent must pass through that boundary. The opponent
 may share cells and can follow, but now has later collection priority
-and the same speed, so cannot overtake the outward walk. Every cell of
-the territory is therefore collected by its owner, regardless of the
-opponent's moves.
+and the same speed, so cannot overtake the outward walk. The strategy
+therefore guarantees all positive weight in the territory, regardless
+of the opponent's moves. Play may end before remaining zero-valued cells
+are visited; this does not change either score.
 
 Both players have such a strategy. Each guarantees the stated territory
 sum, and the two sums add to the total. Consequently neither player can
@@ -119,49 +120,19 @@ the original player labels when the first start is to the right.
 
 ## Optimized solutions
 
-`2000_games_optimized.java`. Java keeps the same optimal ownership regions. With different starts, each cell belongs to the nearer starting point and equal-distance cells go to the first player; sum the corresponding prefix or suffix around the midpoint. With equal starts, the first player takes that cell and the larger outside side. Store values in char[N], two bytes per cell, because every value is at most 10000. The total is at most 10^9, so int sums are exact. Primitive integer input and buffered raw output avoid generic long parsing and text conversion. Time O(N), auxiliary storage O(N); starts follow the values, so the array is intentionally retained. Teaching versions remain.
+All retained versions use the same proven optimal territories and equal-start rule above. C++ reads through a refillable four-KiB buffer, stores bounded values in a static uint16_t array, and accumulates the at-most-one-billion total in signed int. Its fixed array reserves the maximum length even for a shorter input. Go stores uint16 values and widens them to int64 before summation; a bufio digit parser replaces fmt.Fscan. Java uses char cells, signed-int sums and primitive buffered input/output instead of generic parsing. Bounds on values and total justify each narrowing.
 
-Exact-source Java 1.8 Accepted #11327442: 0.109 s / 748 KB. The saved compiler-cohort comparison of 20 November 2026 gives time rank 4/88 and memory rank 3/88. Since our memory is below 1024 KB, only time is required and it passes the shared top-ten or top-15% rule; the row correctly has no asterisk. Previously documented optimized run #11325024 at 0.125 s / 948 KB is a separate historical pair, not this source’s current measurement. Teaching sources remain unchanged.
+Python and Rust build only prefix sums while reading, then evaluate the midpoint/equal-start formulas with a constant number of prefix lookups. The starts follow all values, so O(n) retained information is intentional. Rust stores u32 prefixes, uses getchar/putchar through its C entry point and widens output arithmetic to i64; all prefixes fit. Python reads bounded chunks and retains exact integer prefixes, with no full token list or separate values list. It flushes output before os._exit(0). This is O(n) storage, not constant-space streaming; no sequence is pregenerated.
 
-- `2000_games_optimized.java`: 0.109 s / 748 KB; retained teaching base `2000_games.java`: 0.14 s / 1300 KB.
-
-`2000_prefix_sums.rs`. Build u32 prefix sums while reading the values, then evaluate the same two-start/equal-start score formulas in O(1). The total≤10⁹ bounds every prefix; no value vector or repeated slice sums are needed. Overall O(n) time and O(n) space. This prefix-sum algorithm has its own filename and the original direct-sum version is retained.
-
-Compared with `2000_games.rs`: time 0.046 s → 0.046 s; memory 2916 KB → 456 KB.
-
-`2000_prefix_sums.py`. Keep the same optimal midpoint/equal-start game result, but read integers in 4096-byte chunks and build only prefix sums. The two starting positions appear after all values; once known, a prefix lookup or two-prefix subtraction gives each score, including the midpoint tie favoring the first player. Equal starts take that cell plus the larger outside side. There is no values array or full input-token list. Time remains O(n), storage O(n) Python prefix integers plus bounded input chunks; this is not constant-space streaming. Values and totals use exact integers. The distinct prefix_sums filename describes the changed representation; the simple games source and existing Java optimization remain. The Accepted pairs are 0.125 s / 6152 KB for this source and 0.125 s / 11780 KB for the simple version. This is a memory tradeoff, not a separate improvement-based admission rule. Both sources meet the current exact CPython 3.12 comparison: eight rivals select third result #11166972 (0.125 s / 12304 KB), yielding limits 0.14375 s and 14149.60 KB; both time and memory are required.
-
-Compared with `2000_games.py`: time 0.125 s → 0.125 s; memory 11780 KB → 6 152 KB.
-
-The optimized C++ solution keeps the values in a global array of 100 000
-`uint16_t` instead of a `vector` of 64-bit integers, since a value is at
-most 10000, and sums them in `int`, since the total is at most
-100000 · 10000 = 10⁹. The numbers are parsed by hand from a 4 KB buffer
-refilled with `fread` and the scores are printed with `printf` instead
-of `iostream`: {2000_games_optimized.cpp}.
-
-The optimized Go solution keeps the values in a slice of `uint16`
-instead of `int64`, since a value is at most 10000, and widens each one
-to `int64` when adding; the numbers are parsed by hand from a `bufio`
-reader instead of `fmt.Fscan`: {2000_games_optimized.go}.
-
-### Measured gains
-
-The following percentages describe the paired Accepted measurements, not an independent admission rule. Time and memory are taken from each source’s own run; the base sources are retained. Current fast-set admission uses the shared rating criteria. A negative reduction would mean increased cost.
-
-- `2000_games_optimized.cpp`: time reduction +51.61%; memory reduction
-  +77.45%; base: `2000_games.cpp`.
-
-- `2000_games_optimized.go`: time reduction +50.00%; memory reduction
-  +50.40%; base: `2000_games.go`.
+C++, Go, Java and prefix Python have lower recorded time and memory than their readable counterparts. Prefix Rust has equal displayed time but lower recorded memory. Each optimized row therefore has a concrete measured benefit; these coarse measurements do not prove an asymptotic speedup. Readable direct-sum versions remain, and exact paired receipts are confined to the tables.
 
 ## Language notes
 
-Values up to 10000 fit C++ uint16_t, Go uint16 and Java char; those optimized arrays use two bytes per value. Their score accumulators have the widths specified above. Rust stores u32 prefix sums and no separate value vector, with native getchar/putchar input/output. Python’s prefix source reads 4096-byte chunks, retains O(n) exact prefix integers, flushes output and calls os._exit(0); its simple source reads and splits the whole input. This changes representation and constant costs, not the optimal game result or the linear time bound.
+All five families have source-matched qualifying implementations under the shared [rating criteria](../../RATING_CRITERIA.md). Memory is excluded only strictly below1024KB; at or above the boundary both metrics are required. No historical rank or old receipt overrides the current tables.
 
-Earlier comparisons cited the 18 November 2026 snapshot. The saved Python prefix-source ranks are time 2/19 and memory 1/19; these are descriptive ranks, while current admission uses its exact-compiler reference comparison above.
+Both direct summation and prefix construction take O(n) time and O(n) retained data. Read-all implementations additionally retain the input text/tokens; compact parsers bound their input buffers. Fixed-width score types and their safe bounds are described above. All-zero arrays finish with two zeros, midpoint ties belong to the first player in either orientation, and shared starts must include the starting value exactly once.
 
-All five families use the shared [rating criteria](../../RATING_CRITERIA.md). Compare time only below 1024 KB, otherwise both metrics. With 1–10 exact-compiler rivals use the prescribed reference and tick-aware allowance instead of rank. Rivals faster than 0.015 s are excluded before cohort selection; own faster times are normalized to 0.015 s. There is no separate first-place target or 30% improvement rule. Meaningful simple versions remain even when they do not cover the fast set.
+`tests/test_minimax.py` independently simulates alternating collect-before-move actions with a finite horizon of4n. It checks every start pair for three minimum-length arrays, including zero corridors and tied side totals, against the readable scoring function. Full compiler-version suites separately exercise all stored and generated maximum-size fixtures.
 
 ## Solutions
 
@@ -182,5 +153,5 @@ All five families use the shared [rating criteria](../../RATING_CRITERIA.md). Co
 | [2000_games_optimized.cpp](2000_games_optimized.cpp) | G++ 13.2 x64 | games | O(n) | AC | 0.015 s | 276 KB | 11307194 |
 | [2000_games_optimized.go](2000_games_optimized.go) | Go 1.14 x64 | games | O(n) | AC | 0.031 s | 1232 KB | 11307195 |
 | [2000_games_optimized.java](2000_games_optimized.java) | Java 1.8 | games | O(N) time; O(N) auxiliary space | AC | 0.109 s | 748 KB | 11327442 |
-| [2000_prefix_sums.py](2000_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(n) | AC | 0.125 s | 6152 KB | 11325460 |
-| [2000_prefix_sums.rs](2000_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(n) time; O(n) space | AC | 0.046 s | 456 KB | 11325507 |
+| [2000_prefix_sums_optimized.py](2000_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(n) | AC | 0.109 s | 6364 KB | 11341215 |
+| [2000_prefix_sums_optimized.rs](2000_prefix_sums_optimized.rs) | Rust 1.75 x64 | prefix_sums | O(n) time; O(n) space | AC | 0.046 s | 456 KB | 11325507 |
