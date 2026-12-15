@@ -3,6 +3,7 @@ symmetric matrix of 0, d and a with d only on existing flights and a
 only on missing ones, the plan's sum matches the printed one, and the
 flights after the plan form a spanning tree."""
 
+import re
 import sys
 
 
@@ -15,12 +16,25 @@ def check(source, expected, output):
     n, d, a = int(words[0]), int(words[1]), int(words[2])
     flights = words[3 : 3 + n]
     best = int(open(expected).read().split()[0])
-    got = open(output).read().split()
+    try:
+        got = open(output, encoding="utf-8").read().split()
+    except UnicodeError as error:
+        raise Bad("output is not valid UTF-8") from error
     if len(got) != n + 1:
         raise Bad("expected the sum and %d rows" % n)
-    if int(got[0]) != best:
-        raise Bad("the sum is %s, the least is %d" % (got[0], best))
+    if not re.fullmatch(r"[+-]?[0-9]+", got[0]):
+        raise Bad("the sum must be an integer")
+    try:
+        cost = int(got[0])
+    except ValueError as error:
+        raise Bad("the sum is too long") from error
+    if cost != best:
+        raise Bad("the sum differs from the minimum %d" % best)
     plan = got[1:]
+    # Validate all row lengths before any transposed-cell access.
+    for i, row in enumerate(plan):
+        if len(row) != n or row[i] != "0":
+            raise Bad("row %d is malformed" % (i + 1))
     parent = list(range(n))
 
     def find(x):
@@ -30,8 +44,6 @@ def check(source, expected, output):
 
     spent = edges = 0
     for i in range(n):
-        if len(plan[i]) != n or plan[i][i] != "0":
-            raise Bad("row %d is malformed" % (i + 1))
         for j in range(n):
             c = plan[i][j]
             if c not in "0ad" or c != plan[j][i]:
@@ -57,6 +69,7 @@ def main():
     except Bad as e:
         print(e)
         sys.exit(1)
+    print("valid minimum-cost spanning-tree repair")
 
 
 main()

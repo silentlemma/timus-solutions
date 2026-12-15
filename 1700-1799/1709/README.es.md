@@ -1,4 +1,4 @@
-# 1709. Pingüino-Avia
+# 1709. Red de árbol con coste mínimo de cambios
 
 [Timus 1709](https://acm.timus.ru/problem.aspx?space=1&num=1709) · dificultad 153 · dsu
 
@@ -19,7 +19,7 @@ a en uno nuevo y 0 en el resto.
 
 ## Entrada
 
-Primera línea: n (2 ≤ n ≤ 100); segunda: precio d de cancelar y a de añadir (1 ≤ d, a ≤ 10⁶). Siguen n filas de n dígitos sin espacios. Matriz simétrica con diagonal cero:1 indica vuelo no dirigido existente;0, ausente.
+Primera línea: n (2 ≤ n ≤ 100); segunda: los enteros d y a: precios de cancelar y añadir (1 ≤ d, a ≤ 10⁶). Siguen n filas de n dígitos sin espacios. Matriz simétrica con diagonal cero:1 indica vuelo no dirigido existente;0, ausente.
 
 ## Salida
 
@@ -27,7 +27,7 @@ Imprimir coste mínimo y después n filas de n caracteres. Matriz simétrica: `d
 
 ## Evaluación
 
-El manifiesto usa `judging: checker`: exactamente n+1 tokens, coste entero y n filas compactas. Comprueba longitud, alfabeto, diagonal cero, simetría, legalidad de cambios, pago único por par y grafo final conexo con n−1 aristas. Compara el coste con el primer entero de referencia; no recalcula independientemente el óptimo ni compara la matriz de referencia. Pruebas locales separadas enumeran todos los árboles etiquetados pequeños y recorren grafos mayores, aceptando planes óptimos distintos. Ejemplo propio; anterior conservado 09.
+El manifiesto usa `judging: checker`: exactamente n+1 tokens, coste entero y n filas compactas. Comprueba longitud, alfabeto, diagonal cero, simetría, legalidad de cambios, pago único por par y grafo final conexo con n−1 aristas. Compara el coste con el primer entero de referencia; no recalcula independientemente el óptimo ni compara la matriz de referencia. Las pruebas independientes de `tests/test_oracle.py` enumeran todos los árboles etiquetados para casos guardados con n≤6 y recalculan cada coste de referencia guardado mediante recorrido de componentes. Las regresiones de `tests/test_checker.py` aceptan otro plan óptimo y rechazan respuestas mal formadas. El ejemplo es propio.
 
 ## Ejemplos
 
@@ -89,18 +89,15 @@ La solución optimizada en C++ lee la matriz fila a fila con `scanf` en
 un búfer de 101 bytes y procesa en el acto los vuelos de esa fila, así
 que la matriz nunca se guarda; el plan es un arreglo global de 100 filas
 de 101 caracteres, ya que n ≤ 100, y se imprime con `puts`. Usa `stdio`
-en lugar de `iostream` y `std::string`: {1709_dsu_optimized.cpp}.
+en lugar de `iostream` y `std::string`.
 
 ### Mejora medida
 
-Son mediciones Accepted emparejadas de fuentes conservadas, no condición general de admisión del 30%. Rige [RATING_CRITERIA.md](../../RATING_CRITERIA.md); se conserva la versión sencilla distinta por claridad aunque la rápida use menos memoria. Igual tiempo mostrado no prueba igual coste computacional. IDs y pares intactos.
-
-- `1709_dsu_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +71.30%; base: `1709_dsu.cpp`.
+La implementación compacta en C++ tiene el mismo tiempo Accepted mostrado que la versión legible y menor memoria medida. Un tiempo mostrado igual no demuestra un coste de instrucciones igual. Se conservan ambas implementaciones.
 
 ## Notas por lenguaje
 
-Las cinco familias cumplen con tablas guardadas y fuentes verificadas; una base apta no necesita copia. Ambas C++ y Java bajo 1024 KB solo tiempo, puestos 1/148 y 1/71. Go 1188 KB compara ambas métricas: 2 rivales exactos, segundo #9461419 (0.671 s /9108 KB), límites 0.77165 s /10474.20 KB; nuestro par 0.031 s /1188 KB cumple. CPython 6 rivales exactos, tercero #11016838 (0.093 s /1280 KB), límite temporal 0.109 s; nuestros 636 KB solo tiempo, 0.078 s cumple. Rust 1 rival exacto #11235639 (0.031 s /356 KB), límite 0.046 s; 0.015 s /288 KB cumple solo tiempo. La comparación pequeña reemplaza puestos. Se conservan ambas C++; un archivo basta en cada otro lenguaje.
+La auditoría actual con fuentes verificadas confirma las cinco familias según los [criterios compartidos](../../RATING_CRITERIA.md). Los programas legibles de Go, Java, Python y Rust ya cumplen el objetivo y no requieren copias. C++ conserva las implementaciones legible y compacta; las mediciones Accepted exactas aparecen solo en las tablas.
 
 ## Soluciones
 

@@ -1,4 +1,4 @@
-# 1709. Penguin-Avia
+# 1709. A tree network at minimum change cost
 
 [Timus 1709](https://acm.timus.ru/problem.aspx?space=1&num=1709) · difficulty 153 · dsu
 
@@ -19,7 +19,7 @@ cancelled flight, a for a new one and 0 elsewhere.
 
 ## Input
 
-The first line contains n (2 ≤ n ≤ 100); the second contains cancellation price d and addition price a (1 ≤ d, a ≤ 10⁶). The next n lines each contain n digits with no spaces. The matrix is symmetric with zero diagonal: entry 1 means an existing undirected flight, entry 0 means no flight.
+The first line contains n (2 ≤ n ≤ 100); the second contains two integers d and a: the cancellation and addition prices (1 ≤ d, a ≤ 10⁶). The next n lines each contain n digits with no spaces. The matrix is symmetric with zero diagonal: entry 1 means an existing undirected flight, entry 0 means no flight.
 
 ## Output
 
@@ -27,7 +27,7 @@ Print the minimum total cost on the first line, followed by n rows of n characte
 
 ## Checking
 
-The manifest uses `judging: checker`. The checker reads exactly n+1 whitespace-separated tokens: an integer cost and n compact rows. It checks row lengths, alphabet, zero diagonal, symmetry, legal additions/cancellations, the price counted once per unordered pair, and a connected final graph with exactly n−1 edges. It compares the reported cost with the first integer in the reference output; it does not recompute the optimum independently and does not compare the reference matrix. Separate local checks enumerate all labeled spanning trees for small graphs and use graph traversal to validate larger cases and alternative optimal plans. The example is our own; the former one remains test 09.
+The manifest uses `judging: checker`. The checker reads exactly n+1 whitespace-separated tokens: an integer cost and n compact rows. It checks row lengths, alphabet, zero diagonal, symmetry, legal additions/cancellations, the price counted once per unordered pair, and a connected final graph with exactly n−1 edges. It compares the reported cost with the first integer in the reference output; it does not recompute the optimum independently and does not compare the reference matrix. Independent tests in `tests/test_oracle.py` enumerate all labelled spanning trees for stored fixtures with n≤6 and recompute every stored reference cost by component traversal. Regressions in `tests/test_checker.py` accept a different optimal plan and reject malformed candidates. The example is our own.
 
 ## Examples
 
@@ -88,19 +88,15 @@ The optimized C++ solution reads the matrix one row at a time with
 `scanf` into a buffer of 101 bytes and handles the flights of that row
 at once, so the matrix itself is never stored; the plan is a global
 array of 100 rows of 101 characters, since n ≤ 100, printed with `puts`.
-It uses `stdio` instead of `iostream` and `std::string`:
-{1709_dsu_optimized.cpp}.
+It uses `stdio` instead of `iostream` and `std::string`.
 
 ### Measured gains
 
-These are paired Accepted measurements for the retained sources, not a general 30% admission condition. Current inclusion follows [RATING_CRITERIA.md](../../RATING_CRITERIA.md); a distinct simple version remains for clarity even when the fast version has a smaller footprint. Equal displayed time does not prove equal instruction cost. All submission IDs and measured pairs below remain unchanged.
-
-- `1709_dsu_optimized.cpp`: time reduction +0.00%; memory reduction
-  +71.30%; base: `1709_dsu.cpp`.
+The compact C++ implementation has the same displayed Accepted time as the readable C++ implementation and a smaller measured memory footprint. Equal displayed times do not establish equal instruction costs. Both implementations are retained.
 
 ## Language notes
 
-All five language families pass the current policy using the saved rating tables and verified source bindings; an already qualifying teaching file needs no duplicate. C++ (both versions) and Java are below 1024 KB and pass time alone at shared ranks 1/148 and 1/71. Go 1188 KB compares both metrics: 2 exact-version rivals select #9461419 (0.671 s /9108 KB), allowing 0.77165 s and 10474.20 KB; our paired 0.031 s /1188 KB passes. CPython has 6 exact-version rivals, so third #11016838 (0.093 s /1280 KB) gives time limit 0.109 s; our 636 KB uses time alone and 0.078 s passes. Rust has 1 exact rival #11235639 (0.031 s /356 KB), time limit 0.046 s; our 0.015 s /288 KB passes time alone. The small-cohort comparison replaces ranking rules for those versions. Both simple and optimized C++ remain; the other languages need one file each.
+The current source-matched audit confirms all five language families under the shared [rating criteria](../../RATING_CRITERIA.md). The readable Go, Java, Python and Rust programs already meet the target and need no duplicate. C++ retains both the readable program and the compact implementation; their exact Accepted measurements are listed only in the tables.
 
 ## Solutions
 
