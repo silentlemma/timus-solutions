@@ -1,126 +1,145 @@
 package main
 
-import (
-	"io"
-	"io/ioutil"
-	"strconv"
-)
+import "syscall"
 
-import (
-	"bufio"
+const maxSegments = 99
+const coordinateOffset = 999
+const endpointBits = 11
+const endpointMask = (1 << endpointBits) - 1
+const inputCapacity = 256
+const outputCapacity = 1024
+const decimalBase = 10
+const digitCapacity = 4
 
-	"os"
-	"sort"
-)
+var segments [maxSegments]uint32
+var input [inputCapacity]byte
+var inputAt, inputSize int
+var output [outputCapacity]byte
+var outputSize int
 
-const numericBitSize = 64
-const initialOutputCapacity = 64
+func readByte() int {
+	for inputAt == inputSize {
+		count, err := syscall.Read(syscall.Stdin, input[:])
+		if count > 0 {
+			inputAt, inputSize = 0, count
+		} else if err == syscall.EINTR {
+			continue
+		} else {
+			return -1
+		}
+	}
+	value := input[inputAt]
+	inputAt++
+	return int(value)
+}
+
+func number() int {
+	c := readByte()
+	for c >= 0 && c <= ' ' {
+		c = readByte()
+	}
+	negative := c == '-'
+	if negative || c == '+' {
+		c = readByte()
+	}
+	value := 0
+	for c >= '0' && c <= '9' {
+		value = value*decimalBase + c - '0'
+		c = readByte()
+	}
+	if negative {
+		return -value
+	}
+	return value
+}
+
+func sift(root, size int) {
+	for {
+		child := 2*root + 1
+		if child >= size {
+			return
+		}
+		if child+1 < size && segments[child] < segments[child+1] {
+			child++
+		}
+		if segments[root] >= segments[child] {
+			return
+		}
+		segments[root], segments[child] = segments[child], segments[root]
+		root = child
+	}
+}
+
+func writeNumber(value int) {
+	if value < 0 {
+		output[outputSize] = '-'
+		outputSize++
+		value = -value
+	}
+	var digits [digitCapacity]byte
+	first := len(digits)
+	for {
+		first--
+		digits[first] = '0' + byte(value%decimalBase)
+		value /= decimalBase
+		if value == 0 {
+			break
+		}
+	}
+	for _, digit := range digits[first:] {
+		output[outputSize] = digit
+		outputSize++
+	}
+}
 
 func main() {
-	in := bufio.NewReader(os.Stdin)
-	var n int
-	fastScan(in, &n)
-	segs := make([][2]int, n)
-	for i := range segs {
-		fastScan(in, &segs[i][0], &segs[i][1])
+	n := number()
+	for i := 0; i < n; i++ {
+		left, right := number(), number()
+		// Shifted endpoints are in 0..1998, so eleven bits preserve each value.
+		// Integer order compares right endpoints first, then left endpoints.
+		segments[i] = uint32(right+coordinateOffset)<<endpointBits | uint32(left+coordinateOffset)
 	}
-	// the segment that ends first leaves the most room for the rest; touching
-	// ends share no inner point
-	sort.Slice(segs, func(i, j int) bool { return segs[i][1] < segs[j][1] })
-	var chosen [][2]int
-	for _, s := range segs {
-		if len(chosen) == 0 || s[0] >= chosen[len(chosen)-1][1] {
-			chosen = append(chosen, s)
-		}
+	// In-place heapsort keeps the O(n log n) bound without reflection or slices.
+	for root := n / 2; root > 0; {
+		root--
+		sift(root, n)
 	}
-	out := bufio.NewWriter(os.Stdout)
-	defer out.Flush()
-	fastPrint(out, true, true, len(chosen))
-	for _, s := range chosen {
-		fastPrint(out, true, true, s[0], s[1])
+	for end := n - 1; end > 0; end-- {
+		segments[0], segments[end] = segments[end], segments[0]
+		sift(0, end)
 	}
-}
-
-var fastInputData []byte
-var fastInputPosition int
-var fastInputLoaded bool
-
-// Read the single input stream once and convert tokens without fmt reflection.
-func fastScan(reader io.Reader, targets ...interface{}) (int, error) {
-	if !fastInputLoaded {
-		var err error
-		fastInputData, err = ioutil.ReadAll(reader)
-		if err != nil {
-			return 0, err
-		}
-		fastInputLoaded = true
-	}
-	for index, target := range targets {
-		for fastInputPosition < len(fastInputData) && fastInputData[fastInputPosition] <= ' ' {
-			fastInputPosition++
-		}
-		start := fastInputPosition
-		for fastInputPosition < len(fastInputData) && fastInputData[fastInputPosition] > ' ' {
-			fastInputPosition++
-		}
-		if start == fastInputPosition {
-			return index, io.EOF
-		}
-		word := string(fastInputData[start:fastInputPosition])
-		var err error
-		switch value := target.(type) {
-		case *string:
-			*value = word
-		case *int:
-			*value, err = strconv.Atoi(word)
-		case *int64:
-			*value, err = strconv.ParseInt(word, 10, numericBitSize)
-		case *uint64:
-			*value, err = strconv.ParseUint(word, 10, numericBitSize)
-		case *float64:
-			*value, err = strconv.ParseFloat(word, numericBitSize)
-		default:
-			panic("unsupported input type")
-		}
-		if err != nil {
-			return index, err
+	chosen, last := 0, 0
+	for i := 0; i < n; i++ {
+		interval := segments[i]
+		left := int(interval&endpointMask) - coordinateOffset
+		// Earliest finishing leaves most room; touching endpoints are allowed.
+		if chosen == 0 || left >= last {
+			segments[chosen] = interval
+			chosen++
+			last = int(interval>>endpointBits) - coordinateOffset
 		}
 	}
-	return len(targets), nil
-}
-
-var fastOutputBuffer = make([]byte, 0, initialOutputCapacity)
-
-// Reuse one output buffer; io.Writer cannot retain it after Write returns.
-func fastPrint(writer io.Writer, spaced, newline bool, values ...interface{}) (int, error) {
-	buffer := fastOutputBuffer[:0]
-	previousString := false
-	for index, value := range values {
-		_, isString := value.(string)
-		if index > 0 && (spaced || (!previousString && !isString)) {
-			buffer = append(buffer, ' ')
-		}
-		switch value := value.(type) {
-		case string:
-			buffer = append(buffer, value...)
-		case int:
-			buffer = strconv.AppendInt(buffer, int64(value), 10)
-		case int64:
-			buffer = strconv.AppendInt(buffer, value, 10)
-		case uint64:
-			buffer = strconv.AppendUint(buffer, value, 10)
-		case float64:
-			buffer = strconv.AppendFloat(buffer, value, 'g', -1, numericBitSize)
-		case bool:
-			buffer = strconv.AppendBool(buffer, value)
-		default:
-			panic("unsupported output type")
-		}
-		previousString = isString
+	// At most 99 ten-byte interval lines and a three-byte count fit in 1024.
+	writeNumber(chosen)
+	output[outputSize] = '\n'
+	outputSize++
+	for i := 0; i < chosen; i++ {
+		writeNumber(int(segments[i]&endpointMask) - coordinateOffset)
+		output[outputSize] = ' '
+		outputSize++
+		writeNumber(int(segments[i]>>endpointBits) - coordinateOffset)
+		output[outputSize] = '\n'
+		outputSize++
 	}
-	if newline {
-		buffer = append(buffer, '\n')
+	for start := 0; start < outputSize; {
+		count, err := syscall.Write(syscall.Stdout, output[start:outputSize])
+		if err == syscall.EINTR && count <= 0 {
+			continue
+		}
+		if err != nil || count <= 0 {
+			syscall.Exit(1)
+		}
+		start += count
 	}
-	fastOutputBuffer = buffer
-	return writer.Write(buffer)
 }

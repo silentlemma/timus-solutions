@@ -4,6 +4,7 @@ point. The optimum is a longest chain found by a quadratic DP over the
 segments sorted by their left ends."""
 
 import sys
+import re
 from collections import Counter
 
 
@@ -24,8 +25,13 @@ def main():
             if order[j][1] <= order[i][0]:
                 best[i] = max(best[i], best[j] + 1)
     try:
-        got = [int(x) for x in open(output).read().split()]
-    except ValueError:
+        lines = open(output).read().splitlines()
+        if not lines or re.fullmatch(r"[+]?[0-9]+", lines[0]) is None:
+            fail("expected the count on its own first line")
+        if any(re.fullmatch(r"[+-]?[0-9]+ [+-]?[0-9]+", line) is None for line in lines[1:]):
+            fail("expected one interval per line, with one separating space")
+        got = [int(lines[0])] + [int(x) for line in lines[1:] for x in line.split(" ")]
+    except (ValueError, UnicodeError):
         fail("expected integers")
     if not got or len(got) != 1 + 2 * got[0]:
         fail("the count does not match the segments that follow")
@@ -39,6 +45,7 @@ def main():
             fail("segments not sorted by their left ends")
         if c < b:
             fail("segments %d %d and %d %d overlap" % (a, b, c, d))
+    print("valid maximum-cardinality interval schedule")
 
 
 main()
