@@ -83,47 +83,22 @@ Search upward from the victims in the parent graph, and independently downward i
 Pitfalls:
 
 - a victim can also be an ancestor or descendant of another victim, so
-  its initial stack entry may be processed again (test 02);
+  its initial stack entry may be processed again (test 07);
 - relatives that are neither ancestors nor descendants, like cousins or
-  siblings, stay suspects (test 05);
+  siblings, stay suspects (test 05, 08);
 - the list of victims may be empty, and then everyone is a suspect;
 - one long line of 1000 generations needs an explicit stack rather than
   deep recursion.
 
 ## Optimized solutions
 
-`1242_graphs_optimized.rs` keeps independent ancestor/descendant searches and forward-star lists with u16 vertex IDs. It streams input through C I/O and prints numbers directly, avoiding whole input/token/output collections. However it still stores all V victim records and pushes each initial record; marking them seen before traversal does not deduplicate repeated records. Time is O(I+N+M+T), space O(N+M+V) plus bounded I/O. For distinct victims the familiar O(I+N+M) / O(N+M) bounds follow. Source and teaching version are retained.
+Java uses a boolean victim set and marks each person before pushing, so a stack of size N suffices. Edge arrays grow geometrically on repeated links. With streamed input this takes O(I+N+M) time and O(N+M+Q) space. Rust streams both input and output and stores endpoints in 16 bits. It pushes all V victim records even after marking them, so its bounds are O(I+N+M+T) time and O(N+M+V) space.
 
-Compared with `1242_graphs.rs`: time 0.031 s → 0.015 s; memory 312 KB → 96 KB.
-
-The optimized Java solution reads the words byte by byte from 4 KB
-blocks instead of collecting the whole input in a `StringBuilder`, and
-stores the parent links and the child links as two linked lists of edges
-in `int` arrays, sized for `2N` edges since everyone has at most two
-parents and doubled if repeated lines fill them, instead of lists of
-boxed `Integer`. The victims are marked as seen before they go on the
-stack, so each person is pushed at most once and the stack holds `N`
-entries: {1242_graphs_optimized.java}.
-
-The fast Python version stores adjacency and visited sets as integer bitsets and computes independent upward/downward closures. With B=ceil(N/W) machine words per bitset, input accumulation and traversal take O(I+(N+M+V)·B) time: adding repeated victim records still performs bit operations, even though the final victim bitset deduplicates them. Graph masks use O(N·B) words; the line-based reader retains one current line H, and answer strings use O(Q) characters. Include these buffers rather than calling the entire program scalar-space. The adjacency-list implementation remains the simple version.
-
-{1242_graphs_bitmask.py}.
-
-Source-matched Accepted pairs remain: base Python 0.078 s / 912 KB; bitmask 0.062 s / 628 KB (#11307446). The older 2026-10-31 target statement is historical; the current source-bound cache qualifies both by time only.
-
-### Measured gains
-
-The percentages below are observations from paired Accepted runs, not a 30%-improvement admission rule. All eight versions qualify under the shared [rating criteria](../../RATING_CRITERIA.md). C++, both Python and both Rust require time only below 1024 KB; Rust uses the same-language compiler fallback. Go 1120 KB compares both metrics with its sole exact-compiler rival. Base Java 1100 KB passes both ordinary rankings, while fast Java 732 KB requires only time. Meaningful bases and distinct faster versions remain; raw measurements are preserved.
-
-- `1242_graphs_optimized.java`: time reduction +0.00%; memory reduction
-  +33.45%; base: `1242_graphs.java`.
-
-- `1242_graphs_bitmask.py`: time reduction +20.51%; memory reduction
-  +31.14%; base: `1242_graphs.py`.
+Python represents neighbor sets, the frontier and visited vertices by bit masks. Remove the lowest pending bit and add only unseen neighbors. Every vertex is processed at most once per direction. For B = ceil(N/W) words of W bits per mask, building and scanning the graph costs O(I+(N+M+V)·B) time. Graph storage is O(N·B) words plus the longest input line and O(Q) output characters.
 
 ## Language notes
 
-C++ and Go parse words incrementally; simple Python/Rust retain whole input plus token/endpoint/victim collections, and simple Java first buffers the whole input before tokenization. Optimized Java streams 4096-byte blocks, deduplicates victims in a boolean array before traversal, and uses forward-star edge arrays: O(I+N+M) time and O(N+M+Q) storage including its output StringBuilder. Optimized Rust keeps a victim vector; Python bitmasks deduplicate the victim set while reading each record. Existing Go/Rust bases already qualify and need no duplicate fast files.
+C++ and Go use the basic adjacency lists. Java reduces memory at equal time. Python and Rust improve both measurements.
 
 ## Solutions
 
@@ -142,5 +117,5 @@ C++ and Go parse words incrementally; simple Python/Rust retain whole input plus
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1242_graphs_optimized.java](1242_graphs_optimized.java) | Java 1.8 | graphs | O(I + N + M) | AC | 0.093 s | 732 KB | 11307268 |
-| [1242_graphs_bitmask.py](1242_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O(I + (N + M + V) · B) | AC | 0.062 s | 628 KB | 11307446 |
+| [1242_graphs_bitmask_optimized.py](1242_graphs_bitmask_optimized.py) | Python 3.12 x64 | graphs, bitmask | O(I + (N + M + V) · B) | AC | 0.062 s | 628 KB | 11307446 |
 | [1242_graphs_optimized.rs](1242_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(I + N + M + T) | AC | 0.015 s | 96 KB | 11325526 |

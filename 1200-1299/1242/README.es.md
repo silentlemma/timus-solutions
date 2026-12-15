@@ -83,9 +83,9 @@ Se buscan por separado padres hacia arriba e hijos hacia abajo desde las víctim
 Detalles a tener en cuenta:
 
 - una víctima también puede ser antepasado o descendiente de otra víctima,
-  por lo que su entrada inicial en la pila puede procesarse de nuevo (prueba 02);
+  por lo que su entrada inicial en la pila puede procesarse de nuevo (prueba 07);
 - los parientes que no son antepasados ni descendientes, como primos o
-  hermanos, siguen siendo sospechosos (prueba 05);
+  hermanos, siguen siendo sospechosos (prueba 05, 08);
 - la lista de víctimas puede estar vacía, y entonces todos son
   sospechosos;
 - una sola línea de 1000 generaciones necesita una pila explícita en vez
@@ -93,39 +93,13 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1242_graphs_optimized.rs` mantiene búsquedas independientes y listas forward-star con IDs u16. Lee en flujo mediante C I/O e imprime números directamente, sin guardar toda la entrada/tokens/salida. Pero conserva los V registros de víctimas y apila cada registro inicial; marcar seen antes no deduplica repeticiones. Tiempo O(I+N+M+T), espacio O(N+M+V) más E/S acotada. Con víctimas distintas se recupera O(I+N+M) / O(N+M). Se conservan fuente y versión docente.
+Java usa un vector booleano de víctimas y marca antes de apilar, así que bastan N posiciones. Los vectores de aristas duplican su capacidad si se llenan con enlaces repetidos. Con entrada por bloques tarda O(I+N+M) y ocupa O(N+M+Q). Rust procesa entrada y salida en flujo y guarda los vértices en 16 bits. Apila los V registros incluso tras marcar las víctimas, por lo que tarda O(I+N+M+T) y ocupa O(N+M+V).
 
-Frente a `1242_graphs.rs`: tiempo 0.031 s → 0.015 s; memoria 312 KB → 96 KB.
-
-La solución optimizada en Java lee las palabras byte a byte en bloques
-de 4 KB en lugar de juntar toda la entrada en un `StringBuilder`, y
-guarda los enlaces a los padres y a los hijos como dos listas enlazadas
-de aristas en arreglos `int`, con sitio para `2N` aristas porque cada
-uno tiene como mucho dos padres, que se duplica si las líneas repetidas
-lo llenan, en lugar de listas de `Integer` empaquetados. Las víctimas se
-marcan como vistas antes de entrar en la pila, así que cada persona se
-apila como mucho una vez y la pila tiene `N` elementos:
-{1242_graphs_optimized.java}.
-
-Python rápido usa bitsets enteros para adyacencia y visitados, con cierres independientes arriba/abajo. Con B=ceil(N/W) palabras por máscara, acumulación de entrada y recorridos cuestan O(I+(N+M+V)·B): incluso registros repetidos realizan operaciones de bits, aunque la máscara final deduplica. Máscaras de grafo ocupan O(N·B) palabras; lector por líneas retiene la línea H y cadenas de respuesta O(Q) caracteres. Estos búferes cuentan en el espacio total; no es un programa de espacio escalar. Se mantiene el recorrido por listas como versión sencilla.
-
-{1242_graphs_bitmask.py}.
-
-Se conservan pares Accepted ligados al fuente: Python base 0.078 s / 912 KB y bitset 0.062 s / 628 KB (#11307446). La afirmación de objetivo en 2026-10-31 es histórica; la caché actual admite ambos solo por tiempo.
-
-### Mejora medida
-
-Los porcentajes siguientes son observaciones de pares Accepted, no una regla de mejora del 30%. Las ocho versiones pasan los [criterios compartidos](../../RATING_CRITERIA.md). C++, ambos Python y ambos Rust solo exigen tiempo por debajo de 1024 KB; Rust amplía a todos los compiladores del lenguaje. Go 1120 KB compara ambas métricas con su único rival exacto. Java base 1100 KB pasa ambas clasificaciones ordinarias; rápido 732 KB solo exige tiempo. Se conservan bases significativas, variantes distintas y pares de medidas originales.
-
-- `1242_graphs_optimized.java`: reducción de tiempo +0.00%; reducción de
-  memoria +33.45%; base: `1242_graphs.java`.
-
-- `1242_graphs_bitmask.py`: reducción de tiempo +20.51%; reducción de
-  memoria +31.14%; base: `1242_graphs.py`.
+Python usa máscaras de bits para los vecinos, los pendientes y los visitados. Extrae el bit pendiente más bajo y añade solo vecinos nuevos. Cada vértice se procesa a lo sumo una vez por sentido. Con B = ceil(N/W) palabras de W bits por máscara, construir y recorrer el grafo tarda O(I+(N+M+V)·B). El grafo ocupa O(N·B) palabras más la línea de entrada más larga y O(Q) caracteres de salida.
 
 ## Notas por lenguaje
 
-C++/Go analizan palabras en flujo; Python/Rust sencillos retienen toda la entrada y tokens/extremos/víctimas, Java sencillo guarda toda la entrada antes de tokenizar. Java optimizado lee bloques de 4096 bytes, deduplica víctimas en array booleano y usa listas forward-star: O(I+N+M) tiempo y O(N+M+Q) espacio con StringBuilder de salida. Rust optimizado conserva vector de víctimas; las máscaras Python acumulan cada registro y deduplican el conjunto. Bases Go/Rust ya admitidas, sin copias rápidas idénticas.
+C++ y Go usan las listas de adyacencia básicas. Java ahorra memoria con el mismo tiempo. Python y Rust mejoran ambas medidas.
 
 ## Soluciones
 
@@ -144,5 +118,5 @@ C++/Go analizan palabras en flujo; Python/Rust sencillos retienen toda la entrad
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1242_graphs_optimized.java](1242_graphs_optimized.java) | Java 1.8 | graphs | O(I + N + M) | AC | 0.093 s | 732 KB | 11307268 |
-| [1242_graphs_bitmask.py](1242_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O(I + (N + M + V) · B) | AC | 0.062 s | 628 KB | 11307446 |
+| [1242_graphs_bitmask_optimized.py](1242_graphs_bitmask_optimized.py) | Python 3.12 x64 | graphs, bitmask | O(I + (N + M + V) · B) | AC | 0.062 s | 628 KB | 11307446 |
 | [1242_graphs_optimized.rs](1242_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(I + N + M + T) | AC | 0.015 s | 96 KB | 11325526 |
