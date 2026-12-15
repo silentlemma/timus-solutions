@@ -1,4 +1,4 @@
-# 1471. Distancia en el árbol
+# 1471. Distancias ponderadas con dos métodos de ancestro común
 
 [Timus 1471](https://acm.timus.ru/problem.aspx?space=1&num=1471) · dificultad 163 · trees
 
@@ -17,7 +17,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-n, luego las aristas como u v w, luego m y los pares de vértices.
+La primera línea contiene el entero n. Siguen n−1 líneas con enteros u,v,w: extremos y peso. La siguiente contiene el entero m y siguen m líneas de pares de índices enteros. Las aristas forman el árbol indicado y todos los índices pertenecen a0..n−1.
 
 ## Salida
 
@@ -25,30 +25,30 @@ Una distancia por línea.
 
 ## Evaluación
 
-Se compara toda la salida exactamente tras quitar sólo espacio en blanco final. Una distancia decimal por consulta en orden de entrada; no se ignoran espacios internos/iniciales, tokens extra ni otra distribución de líneas.
+El comparador exact normaliza CRLF/LF al leer texto y elimina espacios finales del conjunto de salida. Conserva espacios iniciales/internos y distribución de líneas; imprime una distancia entera por consulta en orden de entrada.
 
 ## Ejemplos
 
-### Ejemplo 1
-
-Entrada:
+```
+5
+0 1 4
+1 2 0
+1 3 7
+3 4 2
+5
+0 4
+2 4
+3 2
+1 1
+4 0
+```
 
 ```
-3
-1 0 1
-2 0 1
-3
-0 1
-0 2
-1 2
-```
-
-Salida:
-
-```
-1
-1
-2
+13
+9
+7
+0
+13
 ```
 
 ## Solución
@@ -76,119 +76,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La solución optimizada en C++ halla el ancestro con caminos pesados en
-lugar del recorrido de Euler. Un recorrido en anchura desde el vértice 0
-da padres, profundidades y distancias sin recursión ni pila; después los
-tamaños de los subárboles se suman en orden inverso, el hijo pesado de
-cada vértice es el hijo con el subárbol más grande y las aristas pesadas
-forman cadenas, y cada vértice recuerda la cima de su cadena. Para una
-pregunta, el vértice cuya cima de cadena es más profunda salta al padre
-de esa cima hasta que ambos quedan en una misma cadena, y el menos
-profundo de los dos es el ancestro. Cada salto cruza una arista ligera,
-lo que al menos duplica el tamaño del subárbol, así que una pregunta
-cuesta `O(log n)` saltos, y cada arreglo tiene `n` elementos en lugar de
-la tabla dispersa de `O(n log n)`. Los números se analizan a mano desde
-un búfer de 4 KB que se rellena con `fread`: {1471_trees_bfs.cpp}.
+Las variantes compactas sustituyen mínimos del recorrido Euler por caminos pesados. Un orden de anchura obtiene padres, profundidades y distancias raíz sin recursión, pero guardaO(n) orden/cola. En orden inverso suma tamaños de subárboles y elige el hijo máximo como pesado. Cada vértice conserva cabeza de cadena. La consulta salta desde la cabeza más profunda a su padre hasta igualar cabezas; el vértice menos profundo es el ancestro. Cada arista ligera hacia arriba al menos duplica el subárbol:O(log n) saltos. PreprocesamientoO(n), consultas totalesO(m log n), grafo/cadenasO(n).
 
-La solución optimizada en Go conserva el recorrido de Euler y la tabla
-dispersa, pero analiza los dígitos a mano desde un lector `bufio` de
-1 MB en lugar de `fmt.Fscan`, y guarda las listas de adyacencia de las
-dos direcciones de cada arista en arreglos planos indexados por el
-inicio de cada vértice en lugar de un slice de structs de aristas por
-vértice: {1471_trees_optimized.go}.
+C++, Go y Java usan lectores enteros acotados de cuatroKiB; Java sustituye StreamTokenizer. Rust también lee con búfer acotado sin String completa y guarda distancias i32. Python lee bloques de cuatroKiB, libera adyacencia tras preparar y escribe lotes de hasta1024 respuestas; sus cadenas aún ocupanO(n). La distancia raíz máxima es49999000 y la suma de dos de ellas cabe en signed32bits. Todo proviene de entrada, sin secuencia pregenerada.
 
-La solución optimizada en Go con la etiqueta `bfs` halla el ancestro con
-caminos pesados en lugar del recorrido de Euler. Un recorrido en anchura
-desde el vértice 0 da padres, profundidades y distancias sin recursión
-ni pila; después los tamaños de los subárboles se suman en orden
-inverso, el hijo pesado de cada vértice es el hijo con el subárbol más
-grande y las aristas pesadas forman cadenas, y cada vértice recuerda la
-cima de su cadena. Para una pregunta, el vértice cuya cima de cadena es
-más profunda salta al padre de esa cima hasta que ambos quedan en una
-misma cadena, y el menos profundo de los dos es el ancestro. Cada salto
-cruza una arista ligera, lo que al menos duplica el tamaño del subárbol,
-así que una pregunta cuesta `O(log n)` saltos, y cada arreglo tiene `n`
-elementos en lugar de la tabla dispersa de `O(n log n)`. Los números se
-analizan a mano desde un búfer de 4 KB leído de la entrada estándar:
-{1471_trees_bfs.go}.
-
-La solución optimizada en Java con la etiqueta `bfs` halla el ancestro
-con caminos pesados en lugar del recorrido de Euler. Un recorrido en
-anchura desde el vértice 0 da padres, profundidades y distancias sin
-recursión ni pila; después los tamaños de los subárboles se suman en
-orden inverso, el hijo pesado de cada vértice es el hijo con el subárbol
-más grande y las aristas pesadas forman cadenas, y cada vértice recuerda
-la cima de su cadena. Para una pregunta, el vértice cuya cima de cadena
-es más profunda salta al padre de esa cima hasta que ambos quedan en una
-misma cadena, y el menos profundo de los dos es el ancestro. Cada salto
-cruza una arista ligera, lo que al menos duplica el tamaño del subárbol,
-así que una pregunta cuesta `O(log n)` saltos, y cada arreglo tiene `n`
-elementos en lugar de la tabla dispersa de `O(n log n)`. Los números se
-analizan a mano desde bloques de 4 KB de la entrada en lugar de
-`StreamTokenizer`: {1471_trees_bfs.java}.
-
-La solución optimizada en Python con la etiqueta `bfs` halla el ancestro
-con caminos pesados en lugar del recorrido de Euler. Un recorrido en
-anchura desde el vértice 0 da padres, profundidades y distancias sin
-recursión ni pila; después los tamaños de los subárboles se suman en
-orden inverso, el hijo pesado de cada vértice es el hijo con el subárbol
-más grande y las aristas pesadas forman cadenas, y cada vértice recuerda
-la cima de su cadena. Para una pregunta, el vértice cuya cima de cadena
-es más profunda salta al padre de esa cima hasta que ambos quedan en una
-misma cadena, y el menos profundo de los dos es el ancestro. Cada salto
-cruza una arista ligera, lo que al menos duplica el tamaño del subárbol,
-así que una pregunta cuesta `O(log n)` saltos, y cada lista tiene `n`
-elementos en lugar de la tabla dispersa de `O(n log n)`. La entrada se
-lee en trozos de 4 KB en lugar de línea a línea, las listas de
-adyacencia se liberan antes de las preguntas y las respuestas se
-escriben en lotes de 1024: {1471_trees_bfs.py}.
-
-La solución optimizada en Rust halla el ancestro con caminos pesados en
-lugar del recorrido de Euler. Un recorrido en anchura desde el vértice 0
-da padres, profundidades y distancias sin recursión ni pila; después los
-tamaños de los subárboles se suman en orden inverso, el hijo pesado de
-cada vértice es el hijo con el subárbol más grande y las aristas pesadas
-forman cadenas, y cada vértice recuerda la cima de su cadena. Para una
-pregunta, el vértice cuya cima de cadena es más profunda salta al padre
-de esa cima hasta que ambos quedan en una misma cadena, y el menos
-profundo de los dos es el ancestro. Cada salto cruza una arista ligera,
-lo que al menos duplica el tamaño del subárbol, así que una pregunta
-cuesta `O(log n)` saltos, y cada vector tiene `n` elementos en lugar de
-la tabla dispersa de `O(n log n)`. Los números se analizan a mano desde
-un búfer de 4 KB en lugar de leer toda la entrada en un `String`, y las
-distancias son `i32`, ya que no pasan de 49 999 · 1000 < 5 · 10⁷:
-{1471_trees_bfs.rs}.
-
-### Mejora medida
-
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1471_trees_bfs.cpp`: reducción de tiempo +71.56%; reducción de
-  memoria +54.89%; base: `1471_trees.cpp`.
-
-- `1471_trees_bfs.go`: reducción de tiempo +68.80%; reducción de memoria
-  +61.41%; base: `1471_trees.go`.
-
-- `1471_trees_optimized.go`: reducción de tiempo +62.80%; reducción de
-  memoria +13.02%; base: `1471_trees.go`.
-
-- `1471_trees_bfs.java`: reducción de tiempo +8.56%; reducción de
-  memoria +32.17%; base: `1471_trees.java`.
-
-- `1471_trees_bfs.py`: reducción de tiempo +61.69%; reducción de memoria
-  +42.82%; base: `1471_trees.py`.
-
-- `1471_trees_bfs.rs`: reducción de tiempo +0.00%; reducción de memoria
-  +61.97%; base: `1471_trees.rs`.
+Cada familia conserva una sola variante optimizada de caminos pesados. El adaptador Go adicional Euler/adyacencia compacta pasa al archivo privado: quedan cinco bases Euler y Go pesado mejora ambas métricas frente al adaptador. C++, Go, Java y Python mejoran ambas métricas frente a sus bases; Rust tiene igual tiempo mostrado y menor memoria. Los pares exactos figuran solo en tablas.
 
 ## Notas por lenguaje
 
-Euler con tabla dispersa usa espacio auxiliar de grafo/RMQ O(n log n). Versiones de cadenas pesadas usan arreglos O(n), construyen en O(n) y consultan en O(log n); Go adicional con tabla dispersa conserva O(n log n). Añadir I bytes donde se lee toda la entrada y O caracteres donde se acumula salida: Rust sencillo retiene ambos y Python sencillo acumula respuestas. Lectores/escritores acotados de cadenas evitan búferes completos; Python escribe lotes de hasta 1024 respuestas. La cota del grafo no es toda la memoria de cada fuente.
+Euler con tabla dispersa usaO(n log n) almacenamiento de grafo/RMQ yO(1) por consulta; caminos pesados intercambian consultasO(log n) por preparación/espacioO(n). Añade bytes físicos para lectura completa y texto para respuestas acumuladas: Rust básico retiene ambos, Python básico acumula respuestas y Python compacto acota lotes. La cola de anchura ocupa explícitamenteO(n), aunque no haya recursión ni pila de profundidad.
 
-Las secciones distinguen Euler RMQ/cadenas y E/S por flujo/acumulada, afectando espacio y costes de construir/consultar. Se conservan medidas Accepted emparejadas por fuente. Porcentajes históricos anteriores son observaciones, no criterios aparte; rigen los [criterios comunes](../../RATING_CRITERIA.md), ignorando memoria sólo estrictamente bajo1024KB.
+Las cinco familias tienen fuentes aptas según los [criterios compartidos](../../RATING_CRITERIA.md). Las bases siguen siendo útiles sin alcanzar la meta rápida. Solo se ignora memoria estrictamente bajo1024KB. `tests/test_distances.py` sigue independientemente caminos únicos mediante anchura para cada consulta guardada, incluido el ejemplo propio; las suites completas ejecutan también todos los árboles generados máximos.
 
 ## Soluciones
 
@@ -206,9 +104,8 @@ Las secciones distinguen Euler RMQ/cadenas y E/S por flujo/acumulada, afectando 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1471_trees_bfs.cpp](1471_trees_bfs.cpp) | G++ 13.2 x64 | trees, bfs | O(n + m log n) | AC | 0.062 s | 4408 KB | 11307214 |
-| [1471_trees_bfs.go](1471_trees_bfs.go) | Go 1.14 x64 | trees, bfs | O(n + m log n) | AC | 0.078 s | 9388 KB | 11307215 |
-| [1471_trees_optimized.go](1471_trees_optimized.go) | Go 1.14 x64 | trees | O(n log n + m) | AC | 0.093 s | 21160 KB | 11307220 |
-| [1471_trees_bfs.java](1471_trees_bfs.java) | Java 1.8 | trees, bfs | O(n + m log n) | AC | 0.171 s | 12544 KB | 11307216 |
-| [1471_trees_bfs.py](1471_trees_bfs.py) | Python 3.12 x64 | trees, bfs | O(n + m log n) | AC | 0.359 s | 25332 KB | 11307218 |
-| [1471_trees_bfs.rs](1471_trees_bfs.rs) | Rust 1.75 x64 | trees, bfs | O(n + m log n) | AC | 0.046 s | 8436 KB | 11307219 |
+| [1471_trees_bfs_optimized.cpp](1471_trees_bfs_optimized.cpp) | G++ 13.2 x64 | trees, bfs | O(n + m log n) | AC | 0.062 s | 4408 KB | 11307214 |
+| [1471_trees_bfs_optimized.go](1471_trees_bfs_optimized.go) | Go 1.14 x64 | trees, bfs | O(n + m log n) | AC | 0.078 s | 9388 KB | 11307215 |
+| [1471_trees_bfs_optimized.java](1471_trees_bfs_optimized.java) | Java 1.8 | trees, bfs | O(n + m log n) | AC | 0.171 s | 12544 KB | 11307216 |
+| [1471_trees_bfs_optimized.py](1471_trees_bfs_optimized.py) | Python 3.12 x64 | trees, bfs | O(n + m log n) | AC | 0.359 s | 25332 KB | 11307218 |
+| [1471_trees_bfs_optimized.rs](1471_trees_bfs_optimized.rs) | Rust 1.75 x64 | trees, bfs | O(n + m log n) | AC | 0.046 s | 8436 KB | 11307219 |

@@ -1,4 +1,4 @@
-# 1471. Distance in the Tree
+# 1471. Many weighted tree distances using two ancestor methods
 
 [Timus 1471](https://acm.timus.ru/problem.aspx?space=1&num=1471) · difficulty 163 · trees
 
@@ -9,7 +9,7 @@ Original problem by Dmitry Zhukov, from the contest of the Ural State University
 ## Task
 
 A tree has n vertices (1 ≤ n ≤ 50000), numbered from 0 to n − 1, and
-n − 1 weighted edges (weights from 0 to 1000). For each of m questions
+n − 1 weighted edges (integer weights from 0 to 1000). For each of m questions
 (1 ≤ m ≤ 75000) print the length of the path between two given
 vertices.
 
@@ -17,7 +17,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-n, then the edges as u v w, then m and the pairs of vertices.
+The first line contains integer n. Each of the next n−1 lines contains integer endpoints u,v and integer weight w. The next line contains integer m, followed by m lines of two integer vertex indices. The edges form the stated tree and all indices are in 0..n−1.
 
 ## Output
 
@@ -25,30 +25,30 @@ One distance per line.
 
 ## Checking
 
-Tests compare the entire output exactly after removing trailing whitespace only. Print one decimal distance per query in input order; internal/leading whitespace, extra tokens and changed line layout are not ignored.
+The exact comparator normalizes CRLF/LF through text reading and removes trailing whitespace from the complete output. It preserves leading/internal whitespace and line layout; print one integer distance per query in input order.
 
 ## Examples
 
-### Example 1
-
-Input:
+```
+5
+0 1 4
+1 2 0
+1 3 7
+3 4 2
+5
+0 4
+2 4
+3 2
+1 1
+4 0
+```
 
 ```
-3
-1 0 1
-2 0 1
-3
-0 1
-0 2
-1 2
-```
-
-Output:
-
-```
-1
-1
-2
+13
+9
+7
+0
+13
 ```
 
 ## Solution
@@ -73,113 +73,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-The optimized C++ solution finds the ancestor with heavy paths instead
-of the Euler tour. A breadth-first walk from vertex 0 gives parents,
-depths and distances with no recursion and no stack; subtree sizes are
-then summed in reverse order, each vertex's heavy child is the child
-with the largest subtree, and the heavy edges form chains, each vertex
-remembering the top of its chain. For a question, the vertex whose chain
-top is deeper jumps to the parent of that top until both are on one
-chain, and the shallower of the two is the ancestor. Each jump crosses a
-light edge, which at least doubles the subtree size, so a question takes
-`O(log n)` jumps, and every array has `n` entries instead of the
-`O(n log n)` sparse table. The numbers are parsed by hand from a 4 KB
-buffer refilled with `fread`: {1471_trees_bfs.cpp}.
+The compact versions use heavy paths instead of Euler-range minima. A breadth-first order supplies parents, depths and root distances without recursion; it still stores an O(n) order/queue. Sum subtree sizes in reverse order and select a maximum-size child as heavy. Each vertex records its chain head. For a query, jump from the deeper chain head to its parent until the heads coincide, then choose the shallower vertex as the ancestor. Crossing a light edge at least doubles subtree size in the upward direction, so there are O(log n) jumps. Preprocessing is O(n), total query work O(m log n), and graph/chain storage O(n).
 
-The optimized Go solution keeps the Euler tour and the sparse table but
-parses the digits by hand from a 1 MB `bufio` reader instead of
-`fmt.Fscan`, and packs the adjacency lists of both directions of every
-edge into flat arrays indexed by per-vertex offsets instead of a slice
-of edge structs per vertex: {1471_trees_optimized.go}.
+C++, Go and Java use bounded four-KiB integer readers; Java replaces StreamTokenizer. Rust likewise streams from a bounded reader rather than retaining a complete input String and stores distances in i32. Python reads four-KiB chunks, releases adjacency after preprocessing and writes batches of at most1024 answers. Its retained chain arrays still require O(n) space. Root distances are at most49999000; even the unreduced sum of two such values fits signed32bits. All programs compute data from input, with no pregenerated sequence.
 
-The optimized Go solution with the `bfs` tag finds the ancestor with
-heavy paths instead of the Euler tour. A breadth-first walk from vertex
-0 gives parents, depths and distances with no recursion and no stack;
-subtree sizes are then summed in reverse order, each vertex's heavy
-child is the child with the largest subtree, and the heavy edges form
-chains, each vertex remembering the top of its chain. For a question,
-the vertex whose chain top is deeper jumps to the parent of that top
-until both are on one chain, and the shallower of the two is the
-ancestor. Each jump crosses a light edge, which at least doubles the
-subtree size, so a question takes `O(log n)` jumps, and every array has
-`n` entries instead of the `O(n log n)` sparse table. The numbers are
-parsed by hand from a 4 KB buffer read from the standard input:
-{1471_trees_bfs.go}.
-
-The optimized Java solution with the `bfs` tag finds the ancestor with
-heavy paths instead of the Euler tour. A breadth-first walk from vertex
-0 gives parents, depths and distances with no recursion and no stack;
-subtree sizes are then summed in reverse order, each vertex's heavy
-child is the child with the largest subtree, and the heavy edges form
-chains, each vertex remembering the top of its chain. For a question,
-the vertex whose chain top is deeper jumps to the parent of that top
-until both are on one chain, and the shallower of the two is the
-ancestor. Each jump crosses a light edge, which at least doubles the
-subtree size, so a question takes `O(log n)` jumps, and every array has
-`n` entries instead of the `O(n log n)` sparse table. The numbers are
-parsed by hand from 4 KB blocks of the input instead of
-`StreamTokenizer`: {1471_trees_bfs.java}.
-
-The optimized Python solution with the `bfs` tag finds the ancestor with
-heavy paths instead of the Euler tour. A breadth-first walk from vertex
-0 gives parents, depths and distances with no recursion and no stack;
-subtree sizes are then summed in reverse order, each vertex's heavy
-child is the child with the largest subtree, and the heavy edges form
-chains, each vertex remembering the top of its chain. For a question,
-the vertex whose chain top is deeper jumps to the parent of that top
-until both are on one chain, and the shallower of the two is the
-ancestor. Each jump crosses a light edge, which at least doubles the
-subtree size, so a question takes `O(log n)` jumps, and every list has
-`n` entries instead of the `O(n log n)` sparse table. The input is read
-in 4 KB chunks instead of line by line, the adjacency lists are freed
-before the questions, and the answers are written in batches of 1024:
-{1471_trees_bfs.py}.
-
-The optimized Rust solution finds the ancestor with heavy paths instead
-of the Euler tour. A breadth-first walk from vertex 0 gives parents,
-depths and distances with no recursion and no stack; subtree sizes are
-then summed in reverse order, each vertex's heavy child is the child
-with the largest subtree, and the heavy edges form chains, each vertex
-remembering the top of its chain. For a question, the vertex whose chain
-top is deeper jumps to the parent of that top until both are on one
-chain, and the shallower of the two is the ancestor. Each jump crosses a
-light edge, which at least doubles the subtree size, so a question takes
-`O(log n)` jumps, and every vector has `n` entries instead of the
-`O(n log n)` sparse table. The numbers are parsed by hand from a 4 KB
-buffer instead of reading the whole input into a `String`, and the
-distances are `i32`, since they are at most 49 999 · 1000 < 5 · 10⁷:
-{1471_trees_bfs.rs}.
-
-### Measured gains
-
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1471_trees_bfs.cpp`: time reduction +71.56%; memory reduction
-  +54.89%; base: `1471_trees.cpp`.
-
-- `1471_trees_bfs.go`: time reduction +68.80%; memory reduction +61.41%;
-  base: `1471_trees.go`.
-
-- `1471_trees_optimized.go`: time reduction +62.80%; memory reduction
-  +13.02%; base: `1471_trees.go`.
-
-- `1471_trees_bfs.java`: time reduction +8.56%; memory reduction
-  +32.17%; base: `1471_trees.java`.
-
-- `1471_trees_bfs.py`: time reduction +61.69%; memory reduction +42.82%;
-  base: `1471_trees.py`.
-
-- `1471_trees_bfs.rs`: time reduction +0.00%; memory reduction +61.97%;
-  base: `1471_trees.rs`.
+Each family has one retained optimized heavy-path implementation. The extra Go Euler/packed-adjacency adapter is privately archived: readable Euler implementations remain in all five languages, while heavy-path Go is better in both recorded metrics. C++, Go, Java and Python improve both paired metrics relative to their own readable bases. Rust has equal displayed time and lower memory. Exact paired receipts are only in the tables.
 
 ## Language notes
 
-Euler-tour sparse-table implementations require O(n log n) auxiliary graph/RMQ storage. Heavy-path versions use O(n) graph and chain arrays, build in O(n), and answer in O(log n); the extra Go sparse-table variant retains O(n log n). Add I input bytes for whole-input readers and O output characters where answers accumulate: notably simple Rust retains both, while simple Python accumulates answers. Streaming heavy-path readers and bounded writers avoid those full buffers; Python heavy-path output batches at most 1024 answers. Thus the graph bound alone is not every source’s full storage bound.
+Euler sparse tables use O(n log n) graph/RMQ storage and O(1) query work; heavy paths trade O(log n) queries for O(n) preprocessing/storage. Add physical input bytes for read-all readers and output characters for accumulated answers: readable Rust retains both, readable Python collects answers, and compact Python bounds output batches. A breadth-first queue is explicit O(n) storage, even though no recursive or depth-first stack is used.
 
-The implementation sections distinguish Euler RMQ from heavy paths and streaming from retained I/O; those choices affect storage and preprocessing/query tradeoffs. All paired Accepted measurements remain per-source. Historical percentage gains above are observations, not separate admission criteria; current qualification uses the shared [criteria](../../RATING_CRITERIA.md), with memory ignored only strictly below 1024 KB.
+All five families have source-matched qualifying implementations under the shared [rating criteria](../../RATING_CRITERIA.md). Readable alternatives remain useful without meeting the fast target. Memory is excluded only strictly below1024KB. `tests/test_distances.py` independently follows unique paths by breadth-first search for every stored query, including the own example; complete compiler suites also run all generated maximum-size trees.
 
 ## Solutions
 
@@ -197,9 +101,8 @@ The implementation sections distinguish Euler RMQ from heavy paths and streaming
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1471_trees_bfs.cpp](1471_trees_bfs.cpp) | G++ 13.2 x64 | trees, bfs | O(n + m log n) | AC | 0.062 s | 4408 KB | 11307214 |
-| [1471_trees_bfs.go](1471_trees_bfs.go) | Go 1.14 x64 | trees, bfs | O(n + m log n) | AC | 0.078 s | 9388 KB | 11307215 |
-| [1471_trees_optimized.go](1471_trees_optimized.go) | Go 1.14 x64 | trees | O(n log n + m) | AC | 0.093 s | 21160 KB | 11307220 |
-| [1471_trees_bfs.java](1471_trees_bfs.java) | Java 1.8 | trees, bfs | O(n + m log n) | AC | 0.171 s | 12544 KB | 11307216 |
-| [1471_trees_bfs.py](1471_trees_bfs.py) | Python 3.12 x64 | trees, bfs | O(n + m log n) | AC | 0.359 s | 25332 KB | 11307218 |
-| [1471_trees_bfs.rs](1471_trees_bfs.rs) | Rust 1.75 x64 | trees, bfs | O(n + m log n) | AC | 0.046 s | 8436 KB | 11307219 |
+| [1471_trees_bfs_optimized.cpp](1471_trees_bfs_optimized.cpp) | G++ 13.2 x64 | trees, bfs | O(n + m log n) | AC | 0.062 s | 4408 KB | 11307214 |
+| [1471_trees_bfs_optimized.go](1471_trees_bfs_optimized.go) | Go 1.14 x64 | trees, bfs | O(n + m log n) | AC | 0.078 s | 9388 KB | 11307215 |
+| [1471_trees_bfs_optimized.java](1471_trees_bfs_optimized.java) | Java 1.8 | trees, bfs | O(n + m log n) | AC | 0.171 s | 12544 KB | 11307216 |
+| [1471_trees_bfs_optimized.py](1471_trees_bfs_optimized.py) | Python 3.12 x64 | trees, bfs | O(n + m log n) | AC | 0.359 s | 25332 KB | 11307218 |
+| [1471_trees_bfs_optimized.rs](1471_trees_bfs_optimized.rs) | Rust 1.75 x64 | trees, bfs | O(n + m log n) | AC | 0.046 s | 8436 KB | 11307219 |
