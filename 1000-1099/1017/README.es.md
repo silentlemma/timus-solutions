@@ -16,13 +16,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N`.
+Un entero N.
 
 ## Salida
 
 El número de escaleras.
 
 ## Evaluación
+
+Las pruebas independientes de `tests/test_counts.py` comprueban resultados guardados mediante particiones en partes impares, enumeran escaleras pequeñas de partes distintas y verifican el límite entero de 32 bits con signo.
 
 La salida se compara token a token; los espacios en blanco extra no importan.
 
@@ -85,6 +87,8 @@ Otra vía: `f(n, k)`, las particiones de `n` en partes distintas no menores
 que `k`, cumple `f(n, k) = f(n, k + 1) + f(n - k, k + 1)`, lo que con
 memoización da los mismos números.
 
+Para la recurrencia alternativa usa f(0,k)=1 y f(n,k)=0 cuando n>0 y k>n, comprobando esos casos antes de ramificar. La respuesta es f(N,1)−1.
+
 Detalles a tener en cuenta:
 
 - recorrer `s` hacia arriba cuenta particiones con partes repetidas;
@@ -95,37 +99,19 @@ Detalles a tener en cuenta:
 
 La solución optimizada en C++ guarda la tabla en un arreglo fijo de 501
 valores `long long` en la pila en lugar de un `vector`, ya que
-`N ≤ 500`, y así no reserva memoria dinámica: {1017_dp_optimized.cpp}.
+`N ≤ 500`, y así no reserva memoria dinámica.
 
 La solución optimizada en Java lee el único número con `StreamTokenizer`
 sobre un `BufferedReader` en lugar de `Scanner`, cuya maquinaria de
-expresiones regulares tarda en cargarse y ocupa memoria:
-{1017_dp_optimized.java}.
+expresiones regulares tarda en cargarse y ocupa memoria.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1017_dp_optimized.cpp`: reducción de tiempo +0.00%; reducción de
-  memoria +46.94%; base: `1017_dp.cpp`.
-
-- `1017_dp_optimized.java`: reducción de tiempo +14.68%; reducción de
-  memoria +71.65%; base: `1017_dp.java`.
+C++ con arreglo fijo tiene el mismo tiempo Accepted mostrado y menor memoria medida que la versión vector. Sustituir Scanner por el lector de tokens en Java da menores tiempo y memoria registrados. Ambos pares mantienen el mismo algoritmo O(N²), por lo que las mediciones no demuestran una aceleración asintótica. Se conservan las bases legibles.
 
 ## Notas por lenguaje
 
-En la clasificación del 2026-10-31, las siguientes implementaciones
-básicas ya alcanzan los objetivos de tiempo y memoria. Se conservan sus
-archivos en el conjunto básico; estos lenguajes no necesitan otra
-implementación para alcanzar el objetivo.
-
-- [1017_dp.rs](1017_dp.rs).
-
-La misma DP en todos los lenguajes con enteros de 64 bits; los enteros de
-Python no tienen límite.
+Los cinco lenguajes calculan la misma recurrencia en ejecución, sin secuencia de respuestas pregenerada. C++, Go, Python y Rust básicos cumplen los [criterios actuales](../../RATING_CRITERIA.md) con fuentes exactos y cubren sus familias sin copias. Java tiene además su lector de tokens apto. C++ de arreglo fijo conserva su propio Accepted y menor memoria emparejada con igual tiempo mostrado. Los contadores de 64 bits bastan en este dominio; Python usa enteros de precisión arbitraria. Compiladores y pares exactos figuran solo en las tablas.
 
 ## Soluciones
 

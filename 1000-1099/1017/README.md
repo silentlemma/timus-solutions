@@ -16,13 +16,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`N`.
+An integer N.
 
 ## Output
 
 The number of staircases.
 
 ## Checking
+
+Independent `tests/test_counts.py` checks the stored expected counts using partitions into odd parts, enumerates small distinct-part staircases, and verifies the signed-32-bit boundary.
 
 The output is compared token by token; extra whitespace does not matter.
 
@@ -83,6 +85,8 @@ Alternatively, `f(n, k)` — partitions of `n` into distinct parts not smaller
 than `k` — satisfies `f(n, k) = f(n, k + 1) + f(n - k, k + 1)`, which gives
 the same numbers with memoization.
 
+For the alternative recurrence use f(0,k)=1 and f(n,k)=0 when n>0 and k>n, testing these cases before branching. The desired answer is f(N,1)−1.
+
 Pitfalls:
 
 - going over `s` upwards counts partitions with repeated parts;
@@ -93,37 +97,19 @@ Pitfalls:
 
 The optimized C++ solution keeps the table in a fixed array of 501
 `long long` values on the stack instead of a `vector`, since `N ≤ 500`,
-and so needs no heap allocation: {1017_dp_optimized.cpp}.
+and so needs no heap allocation.
 
 The optimized Java solution reads the single number with
 `StreamTokenizer` over a `BufferedReader` instead of `Scanner`, whose
-regular-expression machinery costs time and memory to load:
-{1017_dp_optimized.java}.
+regular-expression machinery costs time and memory to load.
 
 ### Measured gains
 
-Each optimized version has Accepted and reduces time or memory by at
-least 30% against the base version in the same language. The base
-sources are retained. Negative reduction means increased cost. The
-asterisk concerns the rating target only.
-
-- `1017_dp_optimized.cpp`: time reduction +0.00%; memory reduction
-  +46.94%; base: `1017_dp.cpp`.
-
-- `1017_dp_optimized.java`: time reduction +14.68%; memory reduction
-  +71.65%; base: `1017_dp.java`.
+The C++ fixed-array program has the same displayed Accepted time and lower measured memory than the vector version. The Java byte/token-reader change has lower recorded time and memory than Scanner. Both use the same O(N²) counting algorithm, so these paired measurements do not establish an asymptotic speedup. Readable basics remain.
 
 ## Language notes
 
-In the rating snapshot of 2026-10-31, the following base implementations
-already meet the time and memory targets. Their existing files are kept
-as the base solutions; the rating target needs no additional
-implementation for these languages.
-
-- [1017_dp.rs](1017_dp.rs).
-
-The same DP in every language with 64-bit integers; Python's integers are
-unbounded.
+All five languages compute the same recurrence at runtime; no pre-generated answer sequence is embedded. The current source-matched [rating criteria](../../RATING_CRITERIA.md) are met by the basic C++, Go, Python and Rust programs; their existing files supply qualifying coverage without copies. Java also has its qualifying token-reader implementation. The fixed-array C++ alternative has its own Accepted and lower paired memory at tied displayed time. Native 64-bit counts suffice within the stated bound; Python uses arbitrary-precision integers. Exact compilers and paired receipts appear only in the tables.
 
 ## Solutions
 
