@@ -99,10 +99,18 @@ la longitud de línea se cuenta aparte del arreglo de contadores.
 
 Detalles a tener en cuenta:
 
-- los valores repetidos ocupan varias posiciones: con 7 dos veces, las
-  posiciones 2 y 3 contienen 7;
+- los valores repetidos ocupan varias posiciones: si un valor aparece dos veces y hay exactamente c elementos menores,
+  ocupa los puestos c+1 y c+2;
 - la línea separadora `###` hay que saltarla, no leerla como número;
 - lee la entrada rápido: son `10^5` líneas.
+
+La cota de ordenación describe la ordenación por comparaciones en general. Java 8 llama Arrays.sort para un arreglo int: O(N log N + K) es típico, pero la implementación de quicksort de doble pivote no garantiza O(N log N) en el peor caso; O(N² + K) es una cota conservadora para ese programa didáctico.
+
+La solución básica por conteo en Rust cuenta los valores en un arreglo fijo de
+5001 `u32` mientras lee la entrada línea a línea en un mismo `String`
+reutilizado, y luego responde cada consulta con una búsqueda binaria
+sobre las sumas prefijas en lugar de ordenar; no guarda ni la entrada
+entera ni la base.
 
 ## Soluciones optimizadas
 
@@ -111,64 +119,35 @@ sencilla por conteo, pero guarda los contadores en un arreglo global de
 5001 `int`, analiza los números a mano desde un búfer de 4 KB que se
 rellena con `fread` (la línea `###` se salta junto con los demás
 caracteres que no son dígitos) e imprime con `printf` en lugar de
-`iostream`: {1026_prefix_sums_optimized.cpp}.
+`iostream`.
 
 La solución optimizada en Go cuenta en lugar de ordenar: guarda solo
 cuántas veces aparece cada valor de 1 a 5000, calcula sumas prefijas y
 responde cada consulta con una búsqueda binaria mediante
 `sort.SearchInts`, así que la base no se guarda ni se ordena. Además
 analiza los dígitos a mano desde el lector de `bufio` en lugar de
-`fmt.Fscan`: {1026_prefix_sums.go}.
+`fmt.Fscan`.
 
 La solución optimizada en Java también cuenta en lugar de ordenar: las
 frecuencias de los valores hasta 5000, sus sumas prefijas y una búsqueda
 binaria por consulta. Lee la entrada en bloques de 4 KB y analiza los
 dígitos a mano, saltándose la línea `###`, en lugar de crear un `String`
-por cada línea: {1026_prefix_sums.java}.
+por cada línea.
 
 La solución optimizada en Python también cuenta en lugar de ordenar. Lee
 la base línea a línea, ya que cada valor está en su propia línea, anota
 cada valor en una lista de 5001 frecuencias, calcula sumas prefijas y
 responde cada consulta con `bisect_left`; no guarda ni la lista de todos
-los tokens ni la lista ordenada de `N` números: {1026_prefix_sums.py}.
+los tokens ni la lista ordenada de `N` números.
 
-La solución optimizada en Rust cuenta los valores en un arreglo fijo de
-5001 `u32` mientras lee la entrada línea a línea en un mismo `String`
-reutilizado, y luego responde cada consulta con una búsqueda binaria
-sobre las sumas prefijas en lugar de ordenar; no guarda ni la entrada
-entera ni la base: {1026_prefix_sums.rs}.
 
 ### Mejora medida
 
-Cada versión optimizada tiene Accepted y reduce el tiempo o la memoria
-al menos un 30% frente a la versión básica del mismo lenguaje. Se
-conservan los fuentes básicos. Una reducción negativa indica mayor
-coste. El asterisco solo se refiere al objetivo de clasificación.
-
-- `1026_prefix_sums_optimized.cpp`: tiempo registrado 0.015 s → 0.001 s;
-  reducción de memoria +76.36%; base: `1026_prefix_sums.cpp`.
-
-La comparación de clasificación eleva ambos tiempos C++ a 0.015 s. Esa
-normalización no iguala las mediciones registradas; el tick grueso limita
-la evidencia de una aceleración estable.
-
-- `1026_prefix_sums.go`: reducción de tiempo +67.39%; reducción de
-  memoria +53.87%; base: `1026_sorting.go`.
-
-- `1026_prefix_sums.java`: reducción de tiempo +0.00%; reducción de
-  memoria +92.25%; base: `1026_sorting.java`.
-
-- `1026_prefix_sums.py`: reducción de tiempo +14.68%; reducción de
-  memoria +95.17%; base: `1026_sorting.py`.
-
-- `1026_prefix_sums.rs`: reducción de tiempo -48.39%; reducción de
-  memoria +89.10%; base: `1026_sorting.rs`.
+C++ con conteo y búfer tiene menor memoria medida que el conteo legible. La tabla conserva el tiempo histórico de C++ inferior a un tick; la comparación de clasificación aplica el mínimo de 0.015 s a ambos, por lo que la diferencia registrada no demuestra una aceleración estable. El conteo de Go y Python tiene menores tiempo y memoria registrados que la ordenación. El conteo de Java muestra el mismo tiempo con menos memoria. El conteo de Rust es más lento en sus mediciones emparejadas, pero mucho más ligero: la ordenación no alcanza el objetivo de memoria aplicable y el conteo en flujo sí. Ambos algoritmos de Rust, realmente distintos, permanecen en la tabla básica.
 
 ## Notas por lenguaje
 
-- **C++**: la ordenación y también el conteo con búsqueda binaria.
-- **Go**, **Python**, **Java**, **Rust**: ordenación; Python lee todos los
-  tokens de una vez.
+Los cinco lenguajes ofrecen ordenación y conteo con sumas prefijas. La tabla básica de C++ contiene ambos algoritmos. Go, Java y Python conservan la ordenación legible junto al conteo que cumple los criterios. Ambos Rust son alternativas básicas; el conteo en flujo cubre el objetivo de Rust sin presentarse como más rápido. Python con ordenación lee y divide toda la entrada, mientras el conteo lee un valor por línea. Los pares Accepted exactos aparecen solo en las tablas.
 
 ## Soluciones
 
@@ -179,16 +158,16 @@ la evidencia de una aceleración estable.
 | [1026_prefix_sums.cpp](1026_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.015 s | 440 KB | 11278309 |
 | [1026_sorting.cpp](1026_sorting.cpp) | G++ 13.2 x64 | sorting | O(N log N + K) | AC | 0.015 s | 816 KB | 11278308 |
 | [1026_sorting.go](1026_sorting.go) | Go 1.14 x64 | sorting | O(N log N + K) | AC | 0.046 s | 2324 KB | 11278311 |
-| [1026_sorting.java](1026_sorting.java) | Java 1.8 | sorting | O(N log N + K) | AC | 0.109 s | 5112 KB | 11278313 |
+| [1026_sorting.java](1026_sorting.java) | Java 1.8 | sorting | typical O(N log N + K); conservative worst O(N² + K) | AC | 0.109 s | 5112 KB | 11278313 |
 | [1026_sorting.py](1026_sorting.py) | Python 3.12 x64 | sorting | O(N log N + K) | AC | 0.109 s | 11668 KB | 11278312 |
 | [1026_sorting.rs](1026_sorting.rs) | Rust 1.75 x64 | sorting | O(N log N + K) | AC | 0.031 s | 2128 KB | 11278314 |
+| [1026_prefix_sums.rs](1026_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.046 s | 232 KB | 11305916 |
 
 ### Optimizadas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1026_prefix_sums_optimized.cpp](1026_prefix_sums_optimized.cpp) | G++ 13.2 x64 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.001 s | 104 KB | 11305903 |
-| [1026_prefix_sums.go](1026_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.015 s | 1072 KB | 11305908 |
-| [1026_prefix_sums.java](1026_prefix_sums.java) | Java 1.8 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.109 s | 396 KB | 11305911 |
-| [1026_prefix_sums.py](1026_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.093 s | 564 KB | 11305912 |
-| [1026_prefix_sums.rs](1026_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.046 s | 232 KB | 11305916 |
+| [1026_prefix_sums_optimized.go](1026_prefix_sums_optimized.go) | Go 1.14 x64 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.015 s | 1072 KB | 11305908 |
+| [1026_prefix_sums_optimized.java](1026_prefix_sums_optimized.java) | Java 1.8 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.109 s | 396 KB | 11305911 |
+| [1026_prefix_sums_optimized.py](1026_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(N + V + K log V), V = 5000 | AC | 0.093 s | 564 KB | 11305912 |
