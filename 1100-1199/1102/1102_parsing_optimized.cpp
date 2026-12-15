@@ -57,7 +57,7 @@ int main() {
         terminal[node] = true;
     }
     // the six words have 24 letters in total, so all trie nodes fit in 32 bits.
-    // bit zero permits a new word; other bits are unfinished matching prefixes.
+    // Bit zero permits a new word. Other bits include both partial and complete matches.
     std::vector<std::uint32_t> masks{1};
     std::unordered_map<std::uint32_t, int> ids{{1, 0}};
     std::vector<std::array<int, ALPHABET>> table;

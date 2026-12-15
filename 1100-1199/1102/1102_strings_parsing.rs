@@ -22,7 +22,7 @@ fn main() {
         terminal[node] = true;
     }
     // the six words have 24 letters in total, so all trie nodes fit in 32 bits.
-    // bit zero permits a new word; other bits are unfinished matching prefixes.
+    // Bit zero permits a new word. Other bits include both partial and complete matches.
     let mut masks = vec![1u32];
     let mut ids = HashMap::from([(1u32, 0usize)]);
     let mut table = Vec::new();

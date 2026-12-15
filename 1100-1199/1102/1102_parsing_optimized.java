@@ -62,7 +62,7 @@ public class Main {
             terminal.set(node, true);
         }
         // the six words have 24 letters in total, so all trie nodes fit in 32 bits.
-        // bit zero permits a new word; other bits are unfinished matching prefixes.
+        // Bit zero permits a new word. Other bits include both partial and complete matches.
         ArrayList<Integer> masks = new ArrayList<>();
         Map<Integer, Integer> ids = new HashMap<>();
         ArrayList<int[]> table = new ArrayList<>();

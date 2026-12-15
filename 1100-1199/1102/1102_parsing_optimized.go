@@ -52,7 +52,7 @@ func main() {
 		terminal[node] = true
 	}
 	// the six words have 24 letters in total, so all trie nodes fit in 32 bits.
-	// bit zero permits a new word; other bits are unfinished matching prefixes.
+	// Bit zero permits a new word. Other bits include both partial and complete matches.
 	masks, ids := []uint32{1}, map[uint32]int{1: 0}
 	var table [][alphabet]int
 	for s := 0; s < len(masks); s++ {
