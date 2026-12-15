@@ -65,6 +65,11 @@
       "name": "gen6",
       "generator": "1640 5",
       "note": "a hundred random demons at nearly equal radii in a thin annulus"
+    },
+    {
+      "name": "resample",
+      "generator": "14564 2",
+      "note": "resample the origin to keep exactly one hundred distinct nonzero points"
     }
   ]
 }

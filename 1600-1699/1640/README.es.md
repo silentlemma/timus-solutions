@@ -1,4 +1,4 @@
-# 1640. Anillo de frío
+# 1640. Un círculo que cubre todos los puntos y toca al menos uno
 
 [Timus 1640](https://acm.timus.ru/problem.aspx?space=1&num=1640) · dificultad 178 · geometry
 
@@ -23,7 +23,7 @@ válida.
 
 ## Evaluación
 
-El repositorio usa `judging: checker`, sin comparar exactamente el círculo del ejemplo. Exige tres números finitos x,y,r y 0≤r≤10000+10⁻⁶. El centro debe distar al menos 10⁻⁶ de cada punto; todas las distancias son ≤r+10⁻⁶ y alguna difiere de r en ≤10⁻⁶. Son tolerancias locales; el contrato solicita además precisión de 10⁻⁹. Pueden variar blancos y escrituras numéricas equivalentes; rechaza tokens extra/ausentes, números no finitos y círculos inválidos.
+El verificador acepta cualquier centro distinto de todos los puntos dados. Lee tres números decimales ASCII finitos y comprueba el límite del radio, la cobertura y el contacto con la circunferencia con tolerancia absoluta local de 10⁻⁹. Rechaza radios negativos.
 
 ## Ejemplos
 
@@ -68,15 +68,11 @@ Elige el origen, garantizado fuera del conjunto, y como radio la máxima distanc
 
 ## Soluciones optimizadas
 
-Java [1640_geometry_optimized.java](1640_geometry_optimized.java) lee enteros con signo mediante un búfer recargable de 4096 bytes, en vez de Scanner. Aún llama a Math.hypot por punto y a String.format con Locale.US y diez decimales; no usa un formateador propio. #11307283 registra 0,093 s / 916 KB frente a #11288469 con 0,140 s / 2032 KB: reducciones históricas de 33,57% tiempo y 54,92% memoria. Son observaciones, no otra regla de admisión.
-
-Rust [1640_geometry_optimized.rs](1640_geometry_optimized.rs) lee pares enteros con C getchar, mantiene max(x²+y²) exactamente en i64 y calcula una raíz al final. La suma no supera 2000000 y su conversión a f64 es exacta. C printf emite diez decimales sin String de entrada decodificado ni String Rust formateado. Estado numérico O(1), tiempo O(n); siguen existiendo búferes de C. #11325103 registra 0,031 s / 96 KB frente al didáctico #11304017 con 0,062 s / 268 KB. Se conservan todas las fuentes sencillas.
+Java lee enteros con signo mediante un búfer de 4096 bytes y conserva Math.hypot y el formato independiente de la configuración local. Rust lee enteros mediante funciones de C y calcula una sola raíz del máximo de x²+y². El cuadrado no supera 2 000 000 y se representa exactamente incluso en binary64. Ambas versiones mejoran tiempo y memoria.
 
 ## Notas por lenguaje
 
-C++/Go/Java didácticos procesan puntos en flujo y conservan el mayor radio, O(1) de estado numérico más búferes de biblioteca. Python guarda todos los tokens, O(I); Rust didáctico guarda String completo y Vec<f64>, O(I+n). El otro Java tiene un búfer fijo de 4096 bytes y sigue usando formato general con configuración regional fija. Rust alternativo evita la entrada/vector y n llamadas hypot; cuadrados i64 y diez decimales son seguros en los límites.
-
-La muestra del 18 de noviembre de 2026 es histórica: entonces faltaban rivales Rust comparables y no probaba un puesto numérico. Esa ausencia y la mejora sobre la base no son motivos actuales de admisión. La caché actual admite C++, Go, Python y Rust didácticos y ambas alternativas optimizadas, cubriendo Java. Java sencillo se conserva por claridad sin exigirle velocidad optimizada. Rigen los [criterios comunes](../../RATING_CRITERIA.md): solo tiempo estrictamente bajo 1024 KB, reglas de muestras pequeñas/ticks y ninguna regla separada de primer puesto o mejora del 30%. Las siete fuentes exactas, comentarios útiles y mediciones Accepted emparejadas siguen intactos.
+C++, Go y Java básicos usan estado numérico constante más los búferes. Python conserva la entrada y sus campos en O(I) y Rust básico guarda texto y números en O(I+n). Las versiones compactas usan estado constante y búferes de biblioteca. Diez decimales mantienen el error de redondeo por debajo de la tolerancia.
 
 ## Soluciones
 

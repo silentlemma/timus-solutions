@@ -1,4 +1,4 @@
-# 1640. Circle of Winter
+# 1640. A Covering Disk with a Point on Its Boundary
 
 [Timus 1640](https://acm.timus.ru/problem.aspx?space=1&num=1640) · difficulty 178 · geometry
 
@@ -23,7 +23,7 @@ accepted.
 
 ## Checking
 
-The repository uses `judging: checker`, not exact comparison with the example circle. It requires exactly three finite numbers x,y,r with 0≤r≤10000+10⁻⁶. The centre must be at least 10⁻⁶ from each input point; all distances must be ≤r+10⁻⁶ and at least one must differ from r by ≤10⁻⁶. These are the local checker tolerances; the output contract separately requests 10⁻⁹ accuracy. Whitespace and equivalent numeric spellings may differ, but extra/missing tokens, nonfinite numbers and invalid circles fail.
+The checker accepts any centre distinct from each given point. It parses three finite ASCII decimal numbers and checks the radius limit, coverage and boundary contact with local absolute tolerance 10⁻⁹. It rejects negative radii.
 
 ## Examples
 
@@ -68,15 +68,11 @@ Choose the origin, which is guaranteed not to be an input point. Set the radius 
 
 ## Optimized solutions
 
-Java [1640_geometry_optimized.java](1640_geometry_optimized.java) reads signed integers through a refillable 4096-byte buffer instead of Scanner. It still calls Math.hypot per point and uses String.format with Locale.US and ten fractional places; the output was not replaced with a custom formatter. Its paired #11307283 is 0.093 s / 916 KB versus #11288469 at 0.140 s / 2032 KB: historical reductions of 33.57% time and 54.92% memory. Those measurements are observations, not a separate admission rule.
-
-Rust [1640_geometry_optimized.rs](1640_geometry_optimized.rs) reads integer pairs through C getchar, tracks max(x²+y²) exactly in i64, and computes one square root at the end. Since the square sum is at most 2000000, it and its conversion to f64 are exact. C printf emits ten fractional digits without a decoded input String or a formatted Rust String. Numerical state is O(1), time O(n); C library buffers remain. #11325103 is 0.031 s / 96 KB, while teaching #11304017 is 0.062 s / 268 KB. All simple sources remain available.
+Java uses a 4096-byte buffer for signed integers and keeps Math.hypot and locale-independent formatting. Rust streams integers via C input and maximizes x²+y² before a single square root. The squared distance is at most 2 000 000, exactly representable even after conversion to binary64. Both alternatives improve time and memory.
 
 ## Language notes
 
-Teaching C++/Go/Java stream points and keep only the largest radius, O(1) numerical storage plus library buffers. Python retains all split input tokens, O(I); teaching Rust retains both the whole String and a Vec<f64>, O(I+n). Java’s alternative has a fixed 4096-byte buffer and still uses locale-fixed general formatting. Rust’s alternative avoids the full-input/vector allocations and n hypot calls; its signed i64 squares and ten-place output are safe at the bounds.
-
-The 18 November 2026 snapshot was historical: it lacked a comparable Rust result, so it did not establish a numerical rank then. That absence and measured base improvement are not current admission grounds. The current cached audit finds qualifying teaching C++, Go, Python and Rust; both optimized alternatives qualify, including Java coverage. Simple Java remains for clarity without the optimized speed requirement. Apply the common [rating criteria](../../RATING_CRITERIA.md), with time only strictly below 1024 KB, documented small-cohort/tick handling and no separate first-place or 30% improvement rule. All seven exact source files, substantive comments and paired Accepted table measurements are unchanged.
+Basic C++, Go and Java use constant numerical state plus I/O buffers. Python retains O(I) input and tokens, basic Rust uses O(I+n) for the text and values. The compact versions keep constant state plus library buffers. Printing ten fractional digits keeps the rounding error below the requested tolerance.
 
 ## Solutions
 

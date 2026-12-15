@@ -34,7 +34,9 @@ def main():
         span = FIELD if mode == 2 else 10
         demons = set()
         while len(demons) < n:
-            demons.add((rng.randint(-span, span), rng.randint(-span, span)))
+            point = (rng.randint(-span, span), rng.randint(-span, span))
+            if point != (0, 0):
+                demons.add(point)
     demons.discard((0, 0))
     if not demons:
         demons.add((1, 0))
