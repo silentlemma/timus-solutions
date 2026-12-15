@@ -15,7 +15,7 @@ func main() {
 		total += bought[i]
 	}
 	// everybody, Den too, drinks total / (n + 1); in units of 1 / (n + 1)
-	// litre, friend i paid for bought[i] (n + 1) - total litres of others
+	// litre, friend i supplies max(0, bought[i] * (n + 1) - total) units to others.
 	all := 0
 	for i, b := range bought {
 		over := b*(n+1) - total

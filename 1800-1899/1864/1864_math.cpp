@@ -15,7 +15,7 @@ int main() {
         total += b;
     }
     // everybody, Den too, drinks total / (n + 1); in units of 1 / (n + 1)
-    // litre, friend i paid for bought[i] (n + 1) - total litres of others
+    // litre, friend i supplies max(0, bought[i] * (n + 1) - total) units to others.
     std::vector<int> over(n);
     int all = 0;
     for (int i = 0; i < n; i++) {

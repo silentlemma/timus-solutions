@@ -9,7 +9,7 @@ def main():
     data = list(map(int, sys.stdin.read().split()))
     n, bought = data[0], data[1:]
     # everybody, Den too, drinks total / (n + 1); in units of 1 / (n + 1)
-    # litre, friend i paid for bought[i] (n + 1) - total litres of others
+    # litre, friend i supplies max(0, bought[i] * (n + 1) - total) units to others.
     total = sum(bought)
     over = []
     for b in bought:
