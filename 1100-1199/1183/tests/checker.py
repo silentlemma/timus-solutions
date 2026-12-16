@@ -24,7 +24,7 @@ def main():
     inp, ans, output = sys.argv[1:4]
     given = open(inp).read().strip()
     best = open(ans).read().strip()
-    got = open(output).read().strip()
+    got = open(output, encoding="ascii", errors="replace").read().strip()
     if any(c not in "()[]" for c in got):
         fail("not brackets")
     if not regular(got):
