@@ -1,9 +1,11 @@
+import sys
+
 # answers above this are reported as 0
 LIMIT = 10000
 
 
 def main():
-    m, n, k = map(int, input().split())
+    m, n, k = map(int, sys.stdin.read().split())
     # x tiles make one rectangle per divisor pair a * b = x with a <= b,
     # that is half the number of divisors, rounded up
     divisors = [0] * (LIMIT + 1)
