@@ -1,4 +1,4 @@
-# 1635. Mnemonics and Palindromes
+# 1635. Minimum palindrome partition
 
 [Timus 1635](https://acm.timus.ru/problem.aspx?space=1&num=1635) · difficulty 202 · dp
 
@@ -21,6 +21,10 @@ One non-empty string of lowercase Latin letters, at most 4000 long.
 ## Output
 
 Print the minimum number of palindromes on the first line. On the second line, print the nonempty pieces of any optimal partition in their original order, separated by spaces.
+
+## Checking
+
+The checker reads whitespace-separated tokens. The count must equal the reference minimum. It then requires exactly that many palindromes whose concatenation equals the input. Any optimal partition works. Follow the specified two-line layout even though the checker ignores line breaks.
 
 ## Examples
 
@@ -96,8 +100,9 @@ optimal final palindrome: its remaining prefix is a first letter followed
 by its palindromic interior, at most two pieces instead of one. Therefore
 `d[i+1]` is one of `d[i]−1,d[i],d[i]+1`. A bitset `level[v]` stores earlier
 prefix positions with minimum `v`; test levels `d[i]−2,d[i]−1` against the
-current starts, in that order. Otherwise appending the singleton is optimal.
-The lowest set intersection bit supplies a valid predecessor.
+current starts, in that order. If both intersections are empty, use the
+singleton with predecessor `i`. Otherwise the lowest set bit of the
+first nonempty intersection gives the chosen predecessor.
 
 With `w` bits per arbitrary-precision limb, Python needs
 `O(n²/w+n)` limb operations. Its level masks can occupy `O(n²)` bits in
@@ -107,41 +112,11 @@ DP's linear-storage implementation, and `w` is not assumed to be 64.
 
 ## Optimized solutions
 
-The new C++ file keeps the same centre-expansion DP, hence the
-`_optimized` suffix. First check whether the whole string is a palindrome:
-one piece is then a proven optimum, so return in `O(n)` time. Otherwise
-retain the `O(n²)` worst-case DP. With `n≤4000`, counts, the `n+1` sentinel,
-prefix indices and reconstructed endpoints fit unsigned 16-bit cells.
-Static arrays hold the input, counts, predecessors and endpoints.
-Reconstruction prints slices directly with `fwrite`, without creating
-substring objects or a vector of strings; stdio replaces iostreams.
-The complete program's Accepted memory is 140 KB versus the unchanged
-base's 676 KB, a 79.3% reduction. Time is 0.015 s for both; no measured
-speedup is claimed. Both C++ versions remain available.
-
-## Checking
-
-The repository uses `judging: checker`. Its checker splits whitespace, reads a nonnegative decimal count, requires that it equal the reference optimum, then checks exactly that many nonempty palindromic tokens whose concatenation is the input. It accepts a different optimal partition and does not enforce the two-line layout; programs should still follow the output format above. The checker uses the trusted reference count, rather than recomputing the optimum itself. Extra pieces, a wrong count, a nonpalindrome or a different concatenation fail.
-
-Historical validation of the unchanged optimized C++ source (the suite then had 15 inputs):
-
-An answer checker must validate the count, that all pieces are
-palindromes and concatenate to the original string, and that the count
-is minimal; different optimal partitions are allowed. The actual new C++
-program passed 693 independent extra inputs: all 510 nonempty binary
-strings through length eight, 180 random strings, and three length-4000
-cases with proved optima 1, 2 and 4000. Small optima came from an independent
-suffix-by-suffix reversal DP, not centre expansion. Large cases were one
-repeated letter, alternating `ab`, and repeated `abcd` (no palindrome of
-length two or three, hence none longer). It also passed all 15 repository
-inputs in Docker and obtained an exact-source Accepted. These 693 are
-actual C++ runs, not executions of a new Python candidate.
+The compact C++ version checks the entire string first. A palindrome needs just one piece, so that case takes O(n) time. Otherwise the worst case stays quadratic. Counts, indices and even the sentinel n+1 fit in 16 bits. Fixed arrays sized for 4000 characters replace dynamic storage, and fwrite prints slices directly. The recorded time is unchanged and measured memory is lower.
 
 ## Language notes
 
-All six Accepted sources and their paired measurements remain unchanged. The C++, Go, Java and Rust teaching implementations use centre expansion and O(n) DP/reconstruction storage; C++/Java substring copies and Go/Rust slices or joined output add at most linear storage. Rust reads the entire input, adding O(I) bytes for raw input length I. Python uses line input, arbitrary-precision bitsets and reconstructed substring copies: the level masks can occupy O(n²) bits, plus O(n) objects/indices and O(I) input. Its O(n²/w+n) time counts big-integer limb operations, not constant-time unbounded integers. The optimized C++ uses arrays sized for the fixed limit 4000; its storage is O(MAX_LENGTH), and the palindrome shortcut improves that case to O(n) without changing the quadratic worst case.
-
-The current cached audit finds a qualifying teaching version for all five families; the distinct optimized C++ also qualifies. Apply the shared [rating criteria](../../RATING_CRITERIA.md): the same policy for every family, time only strictly below 1024 KB, the documented small-cohort/tick override otherwise, and no invented rank when there are no rivals. No separate first-place requirement applies. The 79.3% memory reduction above compares two actual C++ Accepted runs; it is a historical observation, not an additional admission rule.
+The native versions reconstruct at most n pieces with a total of n characters. Python spends extra space on the level masks to test many starts in parallel.
 
 ## Solutions
 
@@ -159,4 +134,4 @@ The current cached audit finds a qualifying teaching version for all five famili
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1635_dp_optimized.cpp](1635_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(n²) | AC | 0.015 s | 140 KB | 11308417 |
+| [1635_dp_optimized.cpp](1635_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(n²) | AC | 0.015 s | 144 KB | 11341596 |

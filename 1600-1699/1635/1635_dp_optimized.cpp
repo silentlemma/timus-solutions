@@ -22,7 +22,7 @@ int main() {
     for (int i = 1; i <= n; i++)
         best[i] = n + 1;
     // Earlier centers finalize every prefix used by the current palindrome.
-    // Counts and prefix indices are at most4001, so16-bit cells suffice.
+    // Counts and prefix indices are at most 4001, so 16-bit cells suffice.
     for (int twice = 0; twice < 2 * n - 1; twice++) {
         int l = twice / 2, r = l + twice % 2;
         while (l >= 0 && r < n && text[l] == text[r]) {
