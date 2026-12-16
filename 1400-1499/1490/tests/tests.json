@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "1490_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example" },
-    { "name": "02", "example": true, "note": "the second example" },
+    { "name": "01", "example": true, "note": "an even radius with no off-axis corner on the circle" },
+    { "name": "02", "example": true, "note": "the corner (5,12) lies on the boundary and only touches the disk" },
     { "name": "03", "note": "the smallest radius: the four tiles around the centre" },
     { "name": "04", "note": "radius 5: corners such as (3, 4) lie on the circle" },
     { "name": "05", "note": "radius 65: many corners on the circle" },
