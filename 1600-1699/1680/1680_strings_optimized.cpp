@@ -7,20 +7,19 @@ const int MAX_QUOTA = 12, MAX_NAME_LENGTH = 36, LINE_BUFFER = 64;
 int main() {
     char line[LINE_BUFFER], seen[MAX_QUOTA][MAX_NAME_LENGTH + 1];
     int year, n, quota, count = 0;
-    fgets(line, LINE_BUFFER, stdin);
-    sscanf(line, "%d %d %d", &year, &n, &quota);
+    if (scanf("%d %d %d", &year, &n, &quota) != 3)
+        return 0;
+    int tail;
+    do {
+        tail = getchar();
+    } while (tail != '\n' && tail != EOF);
     for (int i = 0; i < n; i++) {
         fgets(line, LINE_BUFFER, stdin);
         char *team = line;
-        while (std::isspace(static_cast<unsigned char>(*team)))
-            team++;
-        char *end = team + std::strlen(team);
-        while (end > team && std::isspace(static_cast<unsigned char>(end[-1])))
-            *--end = 0;
-        char *hash = std::strrchr(team, '#');
-        char *universityEnd = hash ? hash : end;
-        while (universityEnd > team && std::isspace(static_cast<unsigned char>(universityEnd[-1])))
-            universityEnd--;
+        team[std::strcspn(team, "\r\n")] = 0;
+        // Only the space immediately before '#' belongs to the separator.
+        char *separator = std::strstr(team, " #");
+        char *universityEnd = separator ? separator : team + std::strlen(team);
         char university[MAX_NAME_LENGTH + 1];
         int length = universityEnd - team;
         for (int j = 0; j < length; j++)

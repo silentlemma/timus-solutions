@@ -1,4 +1,4 @@
-# 1680. The First Nonqualifying
+# 1680. The first team below the cutoff after filtering by university
 
 [Timus 1680](https://acm.timus.ru/problem.aspx?space=1&num=1680) · difficulty 224 · strings
 
@@ -26,13 +26,17 @@ never differ only in letter case. The answer exists.
 
 The year is an integer from 1996 to 2008 inclusive; it does not affect the selection rule. Each of the n team records occupies its own line. The answer-exists guarantee implies at least q+1 distinct universities.
 
+The first line gives the three integers in that order.
+
+Only the single space immediately before # is part of the separator. Keep any other spaces, including at the edges of a university name. Thus the names in `A #1` and `A  #1` differ by one space.
+
 ## Output
 
 The name of that team, as written in the standings.
 
 ## Checking
 
-The repository uses `judging: exact`, implemented as `output.rstrip() == expected.rstrip()`. It removes all whitespace at the end of the complete output, so a final newline, trailing spaces/tabs and extra final blank lines are insignificant. All remaining characters must match: leading whitespace, internal spaces (including doubled spaces), internal line breaks, letter case, punctuation and the team number are significant. It does not split output into words or normalize the university spelling. The example uses our own standings; the former published sample remains as test 09.
+The local checker normalizes line endings and ignores trailing whitespace. Leading spaces and extra tokens matter.
 
 ## Examples
 
@@ -85,59 +89,27 @@ The answers match an independent accepted implementation.
 
 ## Optimized solutions
 
-`1680_strings_optimized.rs`. Read one team line at a time and keep only the first q distinct normalized university names. With q≤12, a short vector membership scan replaces HashSet allocation and hashing; preserve ASCII case folding, trailing-space removal before #, and the original answer line. For maximum line length L, O(nqL) worst-case time and O(qL+L) storage. The simpler hash-set version remains available.
-
-Compared with `1680_strings.rs`: time 0.015 s → 0.015 s; memory 432 KB → 72 KB.
-
-Implementation details: C++ `1680_strings_optimized.cpp` always allocates seen[12][37], a 64-byte team-line buffer and a 37-byte current-key buffer, plus scalar/stdio state. A 36-character university plus " #8", CRLF and terminator fits in 64 bytes. It scans at most q saved strings. Rust `1680_strings_optimized.rs` uses C getchar/putchar through explicit FFI and a C main entry, not Rust BufRead; it stores a short vector of byte-vector keys, reads one team at a time, folds ASCII case and removes whitespace before #. Its SAFETY comments remain. Python `1680_strings_optimized.py` uses input() and a set of lowercased text keys, preserving Unicode-capable text operations without retaining all lines. The specified names use Latin letters and punctuation; no fixed Unicode-to-byte substitution was introduced.
-
-The paired measurements below remain unchanged. CPython and PyPy use different interpreters, so the 0.078 s versus 0.125 s observations do not establish a controlled algorithm speed comparison.
-
-- `1680_strings_optimized.cpp`: 0.001 s / 100 KB; base `1680_strings.cpp`: 0.001 s / 400 KB; relative change: time -0.0%, memory -75.0%.
-- `1680_strings_optimized.py`: 0.125 s / 244 KB; base `1680_strings.py`: 0.078 s / 364 KB; relative change: time +60.3%, memory -33.0%.
+Only q earlier universities matter. C++ saves their names in a fixed array and Rust keeps a short vector. Both scan one team line at a time and compare the normalized university against every saved key. A linear search costs O(nqL) time for names of length at most L. With q ≤ 12 this is O(nL). Space is O(qL + L).
 
 ## Language notes
 
-Current coverage uses the shared [rating criteria](../../RATING_CRITERIA.md), not separate first-place or 30% improvement admission. Strictly below 1024 KB compare time only; otherwise compare both metrics. Rival times below 0.015 s are excluded before cohort selection, while our raw 0.001 s C++ Accepted values remain in the table and are floored to 0.015 s for comparison. The old snapshot below is historical and does not identify current covering files.
-
-Current covering sources: the teaching C++, Go, Java, CPython and Rust files; the distinct C++/Rust alternatives also qualify. No duplicate files are required when a teaching source meets the goal. CPython #11308839 at 0.078 s / 364 KB has seven exact-version rivals and selects third #11125661 at 0.078 s / 712 KB, time limit 0.093 s: it passes. The preserved PyPy alternative #11309387 at 0.125 s / 244 KB has ten exact-version rivals, third #10895047 at 0.093 s / 3164 KB, time limit 0.109 s: it fails and keeps its asterisk. It does not provide Python coverage.
-
-Go #11288810 uses 1088 KB and therefore compares both metrics. Its one exact Go 1.14 rival #10224321 at 0.031 s / 1040 KB gives limits 0.046 s / 1196.00 KB; it passes, without an empty-sample argument. Rust has no eligible current-version rival, but one older Rust 1.9 rival after same-language fallback; ordinary ranks apply and both versions qualify. C++ has time place 1/48 and Java 1/46; their memory is below 1024 KB, so memory place need not pass. All eight source files, substantive comments and paired Accepted/compiler/time/memory fields are unchanged.
-
-### Historical snapshot: 1–2 November 2026
-
-The following bullets preserve the original report and its then-named covering sources. That report required first place outside C++, compared both metrics throughout and described empty samples as formal coverage. Those old rules and labels are obsolete; use the current mapping above.
-
-- C++: preferred teaching base `1680_strings.cpp`; covering source `1680_strings_optimized.cpp`; time/memory places 1/1, other-author entries 47/47.
-
-- Go: preferred teaching base `1680_strings.go`; covering source `1680_strings.go`; time/memory places 1/1, other-author entries 0/0.
-
-- Java: preferred teaching base `1680_strings.java`; covering source `1680_strings.java`; time/memory places 1/1, other-author entries 3/3.
-
-- Python/PyPy: preferred teaching base `1680_strings.py`; covering source `1680_strings_optimized.py`; time/memory places 11/1, other-author entries 12/12.
-
-- Rust: preferred teaching base `1680_strings.rs`; covering source `1680_strings.rs`; time/memory places 1/1, other-author entries 0/0.
+Both alternatives used less memory. C++ ran faster and Rust matched its basic counterpart on time. Keep the original team line for output and use the case-folded key only for comparison.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1680_strings.cpp](1680_strings.cpp) | G++ 13.2 x64 | strings | O(n · L) | AC | 0.001 s | 400 KB | 11308838 |
-| [1680_strings.go](1680_strings.go) | Go 1.14 x64 | strings | O(n · L) | AC | 0.015 s | 1088 KB | 11288810 |
-| [1680_strings.java](1680_strings.java) | Java 1.8 | strings | O(n · L) | AC | 0.078 s | 472 KB | 11288813 |
-| [1680_strings.py](1680_strings.py) | Python 3.12 x64 | strings | O(n · L) | AC | 0.078 s | 364 KB | 11308839 |
-| [1680_strings.rs](1680_strings.rs) | Rust 1.75 x64 | strings | O(n · L) | AC | 0.015 s | 432 KB | 11288816 |
+| [1680_strings.cpp](1680_strings.cpp) | G++ 13.2 x64 | strings | O(n · L) | AC | 0.031 s | 404 KB | 11341811 |
+| [1680_strings.go](1680_strings.go) | Go 1.14 x64 | strings | O(n · L) | AC | 0.015 s | 1092 KB | 11341812 |
+| [1680_strings.java](1680_strings.java) | Java 1.8 | strings | O(n · L) | AC | 0.093 s | 456 KB | 11341815 |
+| [1680_strings.py](1680_strings.py) | Python 3.12 x64 | strings | O(n · L) | AC | 0.078 s | 404 KB | 11341817 |
+| [1680_strings.rs](1680_strings.rs) | Rust 1.75 x64 | strings | O(n · L) | AC | 0.031 s | 428 KB | 11341823 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1680_strings_optimized.cpp](1680_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(input size) | AC | 0.001 s | 100 KB | 11308250 |
-| [1680_strings_optimized.py](1680_strings_optimized.py) \* | PyPy 3.10 x64 | strings | O(input size) | AC | 0.125 s | 244 KB | 11309387 |
-| [1680_strings_optimized.rs](1680_strings_optimized.rs) | Rust 1.75 x64 | strings | O(nqL) time; O(qL+L) space | AC | 0.015 s | 72 KB | 11325550 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1680_strings_optimized.cpp](1680_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(input size) | AC | 0.015 s | 120 KB | 11341826 |
+| [1680_strings_optimized.rs](1680_strings_optimized.rs) | Rust 1.75 x64 | strings | O(nqL) time; O(qL+L) space | AC | 0.031 s | 72 KB | 11341829 |

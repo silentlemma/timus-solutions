@@ -15,11 +15,11 @@ public class Main {
         int q = Integer.parseInt(head.nextToken());
         Set<String> taken = new HashSet<>();
         for (int i = 0; i < n; i++) {
-            String team = in.readLine().trim();
+            String team = in.readLine();
             // the university is everything before " #k"; names differing only
             // in letter case are the same university
-            int hash = team.lastIndexOf('#');
-            String university = hash >= 0 ? team.substring(0, hash).trim() : team;
+            int separator = team.lastIndexOf(" #");
+            String university = separator >= 0 ? team.substring(0, separator) : team;
             university = university.toLowerCase(Locale.ROOT);
             if (taken.contains(university)) {
                 continue;

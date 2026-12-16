@@ -1,7 +1,7 @@
 """One test from a seed and a mode: mode 1 a few universities with many
 teams each, mode 2 many universities with one team each, mode 3 names
-written in mixed letter case, mode 4 the largest protocol with names
-that are prefixes of one another."""
+written in mixed letter case, mode 4 uses q + 10 universities and may extend
+earlier names to create shared prefixes."""
 
 import random
 import string

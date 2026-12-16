@@ -11,7 +11,7 @@ fn read_byte() -> i32 {
     unsafe { getchar() }
 }
 
-fn read_number() -> Option<i64> {
+fn read_number(end_of_header: bool) -> Option<i64> {
     let mut byte = read_byte();
     while byte >= 0 && byte <= b' ' as i32 {
         byte = read_byte();
@@ -34,11 +34,16 @@ fn read_number() -> Option<i64> {
         };
         byte = read_byte();
     }
+    if end_of_header {
+        while byte >= 0 && byte != b'\n' as i32 {
+            byte = read_byte();
+        }
+    }
     Some(value)
 }
 
 fn number() -> i64 {
-    read_number().unwrap()
+    read_number(false).unwrap()
 }
 
 fn write_byte(byte: u8) {
@@ -70,23 +75,16 @@ fn line() -> Vec<u8> {
 
 #[no_mangle]
 pub extern "C" fn main() -> i32 {
-    let (_year, count, quota) = (number(), number(), number() as usize);
+    let (_year, count, quota) = (number(), number(), read_number(true).unwrap() as usize);
     let mut taken: Vec<Vec<u8>> = Vec::with_capacity(quota);
     for _ in 0..count {
-        let team = loop {
-            let next = line();
-            if !next.is_empty() {
-                break next;
-            }
-        };
+        let team = line();
+        // Keep name spaces, removing exactly the separator and team number.
         let end = team
-            .iter()
-            .rposition(|&byte| byte == b'#')
+            .windows(2)
+            .position(|pair| pair == b" #")
             .unwrap_or(team.len());
         let mut university = team[..end].to_vec();
-        while university.last().is_some_and(u8::is_ascii_whitespace) {
-            university.pop();
-        }
         university.make_ascii_lowercase();
         if taken.contains(&university) {
             continue;

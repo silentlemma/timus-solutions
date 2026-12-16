@@ -11,7 +11,7 @@ func main() {
 	in := bufio.NewReader(os.Stdin)
 	readLine := func() string {
 		line, _ := in.ReadString('\n')
-		return strings.TrimSpace(line)
+		return strings.TrimRight(line, "\r\n")
 	}
 	var year, n, q int
 	fmt.Sscan(readLine(), &year, &n, &q)
@@ -21,8 +21,8 @@ func main() {
 		// the university is everything before " #k"; names differing only
 		// in letter case are the same university
 		university := team
-		if hash := strings.LastIndex(team, "#"); hash >= 0 {
-			university = strings.TrimSpace(team[:hash])
+		if separator := strings.LastIndex(team, " #"); separator >= 0 {
+			university = team[:separator]
 		}
 		university = strings.ToLower(university)
 		if taken[university] {

@@ -59,6 +59,14 @@
     {
       "name": "08",
       "note": "at q = 12 the first excluded team is number 8, ahead of its teams 1 through 7"
+    },
+    {
+      "name": "09",
+      "note": "a name ending in a space differs from the name without it before the team separator"
+    },
+    {
+      "name": "10",
+      "note": "leading spaces distinguish university keys and must survive in the selected team line"
     }
   ]
 }

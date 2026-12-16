@@ -1,4 +1,4 @@
-# 1680. 第一个未出线名次
+# 1680. 每所大学只取一队后的首支落选队伍
 
 [Timus 1680](https://acm.timus.ru/problem.aspx?space=1&num=1680) · 难度 224 · strings
 
@@ -21,13 +21,17 @@
 
 年份为1996至2008的整数，不影响选择规则。n支队伍各占一行。答案存在保证至少q+1所不同大学。
 
+第一行按上述顺序给出这三个整数。
+
+仅 # 紧前的一个空格属于分隔符。保留其他空格，包括校名首尾的空格。因此 `A #1` 与 `A  #1` 中的校名相差一个空格。
+
 ## 输出
 
 该队伍在排名表中的写法。
 
 ## 评测方式
 
-仓库使用`judging: exact`，实现为`output.rstrip() == expected.rstrip()`。删除完整输出末尾的所有空白，因此最终换行、末尾空格/制表符及多余末尾空行不影响结果。其余字符必须一致：开头空白、内部空格（含双空格）、内部换行、大小写、标点及队伍编号均有意义。不按词分割输出，也不规范化大学拼写。此为自编排名；原发布样例保留为09。
+本地检查器统一换行符并忽略输出末尾的空白。开头的空格和多余的词元会影响结果。
 
 ## 样例
 
@@ -74,59 +78,27 @@ C++ set最坏比较工作O(nL log(q+1))；哈希版期望O(nL)，需通常的哈
 
 ## 优化解法
 
-`1680_strings_optimized.rs`. 每次读一队，仅保存最先 q 个不同规范化大学名。q≤12，以短向量查找替代 HashSet 分配/哈希；保留 ASCII 大小写归一、#前尾空格删除及原答案行。最大行长 L 下最坏 O(nqL) 时间、O(qL+L) 存储。保留简单哈希集合版。
-
-与 `1680_strings.rs` 相比：时间 0.015 s → 0.015 s；内存 432 KB → 72 KB。
-
-实现细节：C++ `1680_strings_optimized.cpp`固定分配seen[12][37]、64字节队伍行缓冲和37字节当前键，再加标量/stdio。36字符大学名、" #8"、CRLF及终止符可装入64字节；至多扫q个字符串。Rust `1680_strings_optimized.rs`显式FFI调用C getchar/putchar，以C main入口，不是Rust BufRead；短向量存字节向量键，每次一队，ASCII小写并去#前空白；保留SAFETY注释。Python `1680_strings_optimized.py`用input()和lower文本键set，保留Unicode文本操作而不保存全部行；题定拉丁字母及标点，未改用固定字节替代Unicode。
-
-下列成对测量不变。CPython与PyPy解释器不同，0.078秒和0.125秒不是受控的算法速度对照。
-
-- `1680_strings_optimized.cpp`: 0.001 s / 100 KB; 基础版 `1680_strings.cpp`: 0.001 s / 400 KB; 相对基础版的变化: 时间 -0.0%, 内存 -75.0%.
-- `1680_strings_optimized.py`: 0.125 s / 244 KB; 基础版 `1680_strings.py`: 0.078 s / 364 KB; 相对基础版的变化: 时间 +60.3%, 内存 -33.0%.
+只需记住之前的 q 所大学。C++ 使用固定数组，Rust 使用短向量。两者逐行读取队名，将规范化的校名与已存的键逐一比较。名称长度上限为 L 时，线性查找共需 O(nqL) 时间。由于 q ≤ 12，可写为 O(nL)。空间为 O(qL + L)。
 
 ## 语言说明
 
-当前覆盖按统一[排名规则](../../RATING_CRITERIA.md)，无单独第一名或提升30%准入。严格低于1024KB只比时间，否则两项。选样前排除快于0.015秒对手；我方C++原Accepted 0.001秒保留表中，比较时下限0.015。下方旧快照是历史，不定义当前覆盖文件。
-
-当前由C++/Go/Java/CPython/Rust教学文件覆盖；不同的C++/Rust替代也达标，教学版通过无需相同副本。CPython #11308839为0.078秒/364KB，七精确对手选第三#11125661的0.078秒/712KB，限0.093秒，基础版通过。保留PyPy #11309387为0.125秒/244KB，十精确对手选第三#10895047的0.093秒/3164KB，限0.109秒；未达标，保留星号，不作Python覆盖。
-
-Go #11288810用1088KB须两项；唯一精确Go 1.14 #10224321为0.031秒/1040KB，阈值0.046秒/1196.00KB，基础版通过，非空样本准入。Rust无合格当前版对手，同语言版本回退有一个Rust 1.9，普通名次使两版均通过。C++时间1/48、Java 1/46，内存低于1024KB无需内存名次。八源码、实质注释及Accepted/编译器/时间/内存对均不变。
-
-### 历史快照：2026年11月1–2日
-
-下列项目保留旧报告及当时称覆盖的源码。当时非C++要求第一名、全部比较两项，并称空样本为形式覆盖；那些规则及标签已过时，请用上面的当前映射。
-
-- C++: 优先教学基础版 `1680_strings.cpp`; 覆盖实现 `1680_strings_optimized.cpp`; 时间/内存名次 1/1, 其他作者记录 47/47.
-
-- Go: 优先教学基础版 `1680_strings.go`; 覆盖实现 `1680_strings.go`; 时间/内存名次 1/1, 其他作者记录 0/0.
-
-- Java: 优先教学基础版 `1680_strings.java`; 覆盖实现 `1680_strings.java`; 时间/内存名次 1/1, 其他作者记录 3/3.
-
-- Python/PyPy: 优先教学基础版 `1680_strings.py`; 覆盖实现 `1680_strings_optimized.py`; 时间/内存名次 11/1, 其他作者记录 12/12.
-
-- Rust: 优先教学基础版 `1680_strings.rs`; 覆盖实现 `1680_strings.rs`; 时间/内存名次 1/1, 其他作者记录 0/0.
+两个优化版本都节省了内存。C++ 比基础版更快，Rust 与基础版用时相同。保留原始队名用于输出，小写键只用于比较。
 
 ## 解答
-
-简单表包含优先教学源码和保留的 Accepted 替代实现。各语言族的优先基础版见语言说明。
 
 ### 简单版本
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1680_strings.cpp](1680_strings.cpp) | G++ 13.2 x64 | strings | O(n · L) | AC | 0.001 s | 400 KB | 11308838 |
-| [1680_strings.go](1680_strings.go) | Go 1.14 x64 | strings | O(n · L) | AC | 0.015 s | 1088 KB | 11288810 |
-| [1680_strings.java](1680_strings.java) | Java 1.8 | strings | O(n · L) | AC | 0.078 s | 472 KB | 11288813 |
-| [1680_strings.py](1680_strings.py) | Python 3.12 x64 | strings | O(n · L) | AC | 0.078 s | 364 KB | 11308839 |
-| [1680_strings.rs](1680_strings.rs) | Rust 1.75 x64 | strings | O(n · L) | AC | 0.015 s | 432 KB | 11288816 |
+| [1680_strings.cpp](1680_strings.cpp) | G++ 13.2 x64 | strings | O(n · L) | AC | 0.031 s | 404 KB | 11341811 |
+| [1680_strings.go](1680_strings.go) | Go 1.14 x64 | strings | O(n · L) | AC | 0.015 s | 1092 KB | 11341812 |
+| [1680_strings.java](1680_strings.java) | Java 1.8 | strings | O(n · L) | AC | 0.093 s | 456 KB | 11341815 |
+| [1680_strings.py](1680_strings.py) | Python 3.12 x64 | strings | O(n · L) | AC | 0.078 s | 404 KB | 11341817 |
+| [1680_strings.rs](1680_strings.rs) | Rust 1.75 x64 | strings | O(n · L) | AC | 0.031 s | 428 KB | 11341823 |
 
 ### 优化版本
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1680_strings_optimized.cpp](1680_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(input size) | AC | 0.001 s | 100 KB | 11308250 |
-| [1680_strings_optimized.py](1680_strings_optimized.py) \* | PyPy 3.10 x64 | strings | O(input size) | AC | 0.125 s | 244 KB | 11309387 |
-| [1680_strings_optimized.rs](1680_strings_optimized.rs) | Rust 1.75 x64 | strings | O(nqL) time; O(qL+L) space | AC | 0.015 s | 72 KB | 11325550 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+| [1680_strings_optimized.cpp](1680_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(input size) | AC | 0.015 s | 120 KB | 11341826 |
+| [1680_strings_optimized.rs](1680_strings_optimized.rs) | Rust 1.75 x64 | strings | O(nqL) time; O(qL+L) space | AC | 0.031 s | 72 KB | 11341829 |
