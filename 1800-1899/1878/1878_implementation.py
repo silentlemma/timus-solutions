@@ -2,7 +2,7 @@ import sys
 
 SIDE = 4
 TURNS = 4
-# quadrants (top left, top right, bottom left, bottom right) in the order a
+# quadrants (top left, top right, bottom right, bottom left) in the order a
 # quarter turn moves a square through them
 RING = {(0, 0): 0, (0, 1): 1, (1, 1): 2, (1, 0): 3}
 

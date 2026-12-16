@@ -74,7 +74,7 @@ pub extern "C" fn main() -> i32 {
     const SIDE: usize = 4;
     const TURNS: usize = 4;
     const HALF: usize = SIDE / 2;
-    // A quadrant contains only four cells, so its white count fits in one byte.
+    // A quadrant contains only four cells, so its count of cells marked 1 fits in one byte.
     let mut counts = [0u8; TURNS];
     for row in 0..SIDE {
         for column in 0..SIDE {

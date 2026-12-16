@@ -53,11 +53,11 @@
     },
     {
       "name": "08",
-      "note": "same physical state with4095leading spaces: first colour crosses256-byte Go/Java and4096-byte Java buffers"
+      "note": "4095 leading spaces place the first digit at the end of a 256-byte block in buffered Go and Java"
     },
     {
       "name": "09",
-      "note": "same valid physical board with0001..0004integer spellings, preserving colour values"
+      "note": "same valid physical board with integer spellings 001 through 004, preserving colour values"
     }
   ]
 }
