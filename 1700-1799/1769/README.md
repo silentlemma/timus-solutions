@@ -1,4 +1,4 @@
-# 1769. Old Ural Legend
+# 1769. The smallest positive integer missing from a digit string
 
 [Timus 1769](https://acm.timus.ru/problem.aspx?space=1&num=1769) · difficulty 206 · strings
 
@@ -53,23 +53,13 @@ Our own example starts with zero then concatenates1..15: these all occur, 16 doe
 
 ## Optimized solutions
 
-Try lengths in increasing order. At length l use first=10^(l−1), count=9·first and modulus=10^l. C++/Go/Rust/Python maintain value=(10·value+digit) mod modulus; it is the suffix code including possible leading zeros. Mark only after l digits and only if value≥first. Probe codes in ascending order; the first gap is globally minimal because all shorter lengths were exhausted. A fresh marker container is allocated per length; the code does not literally reuse the same allocation or retain sets for all lengths.
-
-C++/Go/Java/Rust store ceil(count/64) 64-bit words. Python uses bytearray(count), ONE BYTE per candidate, with seen.find(0): it is not a packed bitmap. Only Python’s base is being compared against a substring-string set; other bases already mark numeric arrays. Full time O(Dn+10^D) includes initialization and candidate scans. Packed markers need O(10^D) bits, Python O(10^D) bytes; add input storage. Fixed word/byte factors should not obscure the actual representation.
-
-Java reads numeric digits into a100000-byte array through4096-byte blocks. Instead of modulo, after value=10·value+text[i], subtract text[i−l]·10^l when i≥l. This removes the outgoing digit exactly; the transient value is below10^7 and fits signed32. The other rolling numeric updates also fit native integers. Java’s prior optimized revision used556KB; current exact Accepted #11326952 is0.109s/588KB, so current memory is not a reduction against that revision.
+Try lengths k from 1 to 6. Keep the last k digits as an integer, marking only complete windows with value at least 10^(k−1). Smaller codes have a leading zero. The first unmarked code in ascending order is minimal since all shorter lengths were exhausted. For each k allocate flags for 9·10^(k−1) codes. The geometric sum of flag counts gives O(Dn+10^D) time and O(n+10^D) space including the input.
 
 ## Language notes
 
-Input space: C++ compact always reserves100001 chars on its stack; Java compact reserves100000 numeric bytes plus4096 input bytes. Go/Rust compact retain I physical input bytes and trim by views; Python compact reads/strips one whole line, adding O(I). Bases retain their input; Python additionally retains starts and string-set payload as described above. Marker bit count is rounded up to64, so no final-word access exceeds its allocation; valid codes are at most999999, below the native domain size1000001. Java bit63 masks may be signed, but bitwise membership still works.
-
-The paired measurements in the tables are unchanged: C++ compact0.031s/376KB vs base0.015s/612KB; Go0.046s/1444KB vs0.031s/2740KB; Java0.109s/588KB vs0.156s/2124KB; Python0.250s/1452KB vs0.312s/23740KB; Rust0.031s/468KB vs0.031s/1472KB. These are measured observations, not universal time gains. All simple sources remain; qualifying bases need no identical fast copy.
-
-Apply shared [criteria](../../RATING_CRITERIA.md): top10 OR top15% for all families, time alone below1024KB;1–10 exact-compiler rivals replace ranks with the sparse reference and larger relative/one-tick time allowance. Exclude foreign times below0.015s; absent peers do not imply first place. Current cache: C++72rivals gives base time1/73 pass, compact22/73 fails time despite376KB and retains its star. Go has one exact rival #10215115(0.171s/36488KB), limits0.19665s/41961.20KB, both sources pass both. Java41rivals: base time13/42 fails (memory2/42), compact588KB time5/42 passes. CPython has11exact rivals, so ordinary family ranking among20Python/PyPy: base time16/21 and memory20/21 fail, compact time10/21 and memory1/21 pass. Rust has no current rival, fallback to five Rust1.9/1.25/1.45/1.58 results: base time4/6 memory3/6 pass, compact468KB timealone4/6 passes. No peerless qualitative review is needed. Earlier1–2November snapshots are historical; the current rules do not require first place or30%improvement.
+Rust and Python take the remainder modulo 10^k. Java subtracts the outgoing digit times 10^k after appending the new digit. Java and Rust pack 64 flags per word, while Python searches a byte array for the first zero. Java and Python reduced time and memory. Rust used less memory at equal time.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
@@ -85,10 +75,6 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1769_strings_optimized.cpp](1769_strings_optimized.cpp) \* | G++ 13.2 x64 | strings | O(Dn+10^D) | AC | 0.031 s | 376 KB | 11308082 |
-| [1769_strings_optimized.go](1769_strings_optimized.go) | Go 1.14 x64 | strings | O(Dn+10^D) | AC | 0.046 s | 1444 KB | 11308083 |
 | [1769_strings_optimized.java](1769_strings_optimized.java) | Java 1.8 | strings | O(Dn+10^D) | AC | 0.109 s | 588 KB | 11326952 |
 | [1769_strings_optimized.py](1769_strings_optimized.py) | Python 3.12 x64 | strings | O(Dn+10^D) | AC | 0.250 s | 1452 KB | 11308079 |
 | [1769_strings_optimized.rs](1769_strings_optimized.rs) | Rust 1.75 x64 | strings | O(Dn+10^D) | AC | 0.031 s | 468 KB | 11308085 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.

@@ -1,4 +1,4 @@
-# 1769. Vieja leyenda de los Urales
+# 1769. El menor entero positivo ausente de una cadena de dígitos
 
 [Timus 1769](https://acm.timus.ru/problem.aspx?space=1&num=1769) · dificultad 206 · strings
 
@@ -53,23 +53,13 @@ Nuestro ejemplo comienza por cero y concatena1..15: todos aparecen,16 no. Cero n
 
 ## Soluciones optimizadas
 
-Probar longitudes crecientes. Para l, first=10^(l−1), count=9·first, modulus=10^l. C++/Go/Rust/Python mantienen value=(10·value+dígito) mod modulus, código del sufijo incluso con ceros iniciales. Marcar solo tras l cifras y con value≥first; probar códigos crecientes da el mínimo global al haberse agotado longitudes menores. Cada longitud asigna un nuevo contenedor: no reutiliza literalmente la misma asignación ni retiene conjuntos de todas las longitudes.
-
-C++/Go/Java/Rust guardan ceil(count/64) palabras de64bits. Python usa bytearray(count), UN BYTE por candidato y seen.find(0), no bitmap empaquetado. Solo la base Python usa conjunto de cadenas; las otras bases ya marcan números. Tiempo completo O(Dn+10^D), incluida inicialización/búsqueda. Marcadores empaquetados O(10^D) bits, Python O(10^D) bytes, más entrada; los factores de palabra/byte no deben ocultar la representación.
-
-Java lee dígitos numéricos en100000bytes mediante bloques de4096. Tras value=10·value+text[i], resta text[i−l]·10^l si i≥l, en lugar de módulo: elimina exactamente la cifra saliente. Intermedio menor de10^7 cabe en signed32; las otras actualizaciones numéricas también son seguras. Una revisión optimizada anterior Java usaba556KB; el Accepted exacto actual #11326952 es0.109s/588KB y no reduce memoria frente a aquella revisión.
+Se prueban longitudes k de 1 a 6. Las últimas k cifras forman un entero. Solo se marcan ventanas completas de valor al menos 10^(k−1), pues los códigos menores tienen un cero inicial. El primer código libre en orden ascendente es mínimo porque ya se agotaron las longitudes menores. Cada longitud usa marcas para 9·10^(k−1) códigos. Al sumar la progresión geométrica se obtiene tiempo O(Dn+10^D) y espacio O(n+10^D) incluida la entrada.
 
 ## Notas por lenguaje
 
-Entrada: C++ compacto reserva siempre100001char en pila; Java100000bytes numéricos más4096deentrada. Go/Rust compactos retienen I bytes físicos y recortan por vistas; Python lee/recorta línea entera: añadir O(I). Las bases retienen entrada; Python añade comienzos y cadenas del conjunto descritos arriba. Bits se redondean hacia arriba a64: último acceso en límites. Código válido≤999999, dominio1000001 suficiente; máscara Java bit63 puede ser negativa sin alterar prueba bit a bit.
-
-Los pares medidos de tablas no cambian: C++ compacto0.031s/376KB frente a base0.015s/612KB; Go0.046s/1444KB frente0.031s/2740KB; Java0.109s/588KB frente0.156s/2124KB; Python0.250s/1452KB frente0.312s/23740KB; Rust0.031s/468KB frente0.031s/1472KB. Observaciones, no aceleración universal. Se conservan fuentes simples; bases aptas no necesitan copia rápida idéntica.
-
-[Criterios comunes](../../RATING_CRITERIA.md): top10 O top15% para todos, solo tiempo bajo1024KB;1–10rivales exactos sustituyen puestos por referencia escasa con mayor límite temporal relativo/de un tick. Excluir tiempos ajenos menores0.015s; sin rivales no significa primer puesto. Caché: C++72rivales,base tiempo1/73 pasa,compacto22/73 falla pese376KB y conserva estrella. Go un exacto#10215115(0.171s/36488KB),límites0.19665s/41961.20KB:ambos pasan ambas métricas. Java41:base tiempo13/42 falla(memoria2/42),compacto588KB tiempo5/42 pasa. CPython11exactos:ranking normal entre20Python/PyPy,base tiempo16/21 memoria20/21 falla,compacto tiempo10/21 memoria1/21 pasa. Rust0actuales amplía a cincoRust1.9/1.25/1.45/1.58:base tiempo4/6 memoria3/6 pasa,compacto468KB solo tiempo4/6 pasa. No revisión cualitativa sin pares necesaria. Instantáneas1–2noviembre históricas; no se exige primer puesto ni mejora30%.
+Rust y Python reducen el valor módulo 10^k. Java añade la cifra nueva y resta la saliente multiplicada por 10^k. Java y Rust empaquetan 64 marcas por palabra. Python busca el primer cero en un arreglo de bytes. Java y Python redujeron tiempo y memoria. Rust ahorró memoria a igual tiempo.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 
@@ -85,10 +75,6 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1769_strings_optimized.cpp](1769_strings_optimized.cpp) \* | G++ 13.2 x64 | strings | O(Dn+10^D) | AC | 0.031 s | 376 KB | 11308082 |
-| [1769_strings_optimized.go](1769_strings_optimized.go) | Go 1.14 x64 | strings | O(Dn+10^D) | AC | 0.046 s | 1444 KB | 11308083 |
 | [1769_strings_optimized.java](1769_strings_optimized.java) | Java 1.8 | strings | O(Dn+10^D) | AC | 0.109 s | 588 KB | 11326952 |
 | [1769_strings_optimized.py](1769_strings_optimized.py) | Python 3.12 x64 | strings | O(Dn+10^D) | AC | 0.250 s | 1452 KB | 11308079 |
 | [1769_strings_optimized.rs](1769_strings_optimized.rs) | Rust 1.75 x64 | strings | O(Dn+10^D) | AC | 0.031 s | 468 KB | 11308085 |
-
-\* Accepted; todavía no se alcanza el objetivo de clasificación. Esta versión admite mejoras.
