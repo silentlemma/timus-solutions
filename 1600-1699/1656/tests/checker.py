@@ -20,9 +20,12 @@ def main():
     source, _, output = sys.argv[1:4]
     data = list(map(int, open(source).read().split()))
     n, heights = data[0], data[1:]
-    got = open(output).read().split()
+    got = open(output, "rb").read().split()
     if len(got) != n * n or not all(w.isdigit() for w in got):
         fail("expected %d numbers" % (n * n))
+    got = [w.lstrip(b"0") or b"0" for w in got]
+    if any(len(w) > 3 for w in got):
+        fail("height outside the allowed range")
     table = [[int(w) for w in got[r * n : (r + 1) * n]] for r in range(n)]
     if sorted(sum(table, [])) != sorted(heights):
         fail("the table does not hold exactly the given soldiers")
