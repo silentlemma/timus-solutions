@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "1491_prefix_sums.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example" },
-    { "name": "02", "example": true, "note": "a full-range royal gift combines with stronger overlapping gifts" },
+    { "name": "01", "example": true, "note": "two single-position operations and an overlapping prefix" },
+    { "name": "02", "example": true, "note": "all positions receive the initial amount and four further intervals cover position 2" },
     { "name": "03", "note": "two knights with the largest gifts" },
     { "name": "gen1", "generator": "1 1", "note": "random ranges at the maximum knight count" },
     { "name": "gen2", "generator": "2 2", "note": "maximal one-sided gifts excluding each giver, with totals near 10^9" },

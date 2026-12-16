@@ -1,5 +1,5 @@
 public class Main {
-    static final int BUFFER_SIZE = 4096;
+    static final int BUFFER_SIZE = 16384;
     static final byte[] input = new byte[BUFFER_SIZE];
     static int position, available;
 
@@ -28,27 +28,30 @@ public class Main {
     static final byte[] output = new byte[BUFFER_SIZE];
     static int used;
 
-    static void write(int c) throws java.io.IOException {
-        if (used == BUFFER_SIZE) {
+    static final int MAX_FIELD = 11;
+
+    static void writeInt(int value, int separator) throws java.io.IOException {
+        // Reserve room once for all digits and the separator.
+        if (used + MAX_FIELD > BUFFER_SIZE) {
             System.out.write(output, 0, used);
             used = 0;
         }
-        output[used++] = (byte)c;
-    }
-
-    static void writeInt(int value, byte[] digits) throws java.io.IOException {
-        int count = 0;
+        int start = used;
         do {
-            digits[count++] = (byte)('0' + value % 10);
+            output[used++] = (byte)('0' + value % 10);
             value /= 10;
         } while (value != 0);
-        while (count != 0)
-            write(digits[--count]);
+        for (int l = start, r = used - 1; l < r; ++l, --r) {
+            byte tmp = output[l];
+            output[l] = output[r];
+            output[r] = tmp;
+        }
+        output[used++] = (byte)separator;
     }
 
     public static void main(String[] args) throws Exception {
         int n = nextInt();
-        // At most(n+1)*10000<=1000010000 coins: signed32-bit cells suffice.
+        // Absolute deltas and totals are at most (n + 1) * 10000 and fit in signed 32 bits.
         int[] diff = new int[n + 2];
         for (int i = 0; i <= n; i++) {
             int a = nextInt(), b = nextInt(), amount = nextInt();
@@ -56,11 +59,9 @@ public class Main {
             diff[b + 1] -= amount;
         }
         int total = 0;
-        byte[] digits = new byte[10];
         for (int i = 1; i <= n; i++) {
             total += diff[i];
-            writeInt(total, digits);
-            write(i < n ? ' ' : '\n');
+            writeInt(total, i < n ? ' ' : '\n');
         }
         System.out.write(output, 0, used);
     }

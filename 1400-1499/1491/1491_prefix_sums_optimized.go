@@ -36,7 +36,7 @@ func main() {
 		diff[a] += c
 		diff[b+1] -= c
 	}
-	// At most(n+1)*10000<=1000010000 coins, so int32 cells cannot overflow.
+	// Absolute deltas and totals are at most (n + 1) * 10000 and fit in signed 32 bits.
 	var total int32
 	for i := 1; i <= n; i++ {
 		total += diff[i]

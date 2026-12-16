@@ -26,20 +26,7 @@ The `N` totals in position order, separated by spaces.
 
 ## Checking
 
-The repository compares the complete output after removing trailing whitespace only. Leading whitespace, changed internal spacing and extra tokens are significant; this is exact-text comparison rather than token comparison.
-
-Historical validation evidence (not rerun by this documentation edit):
-
-The actual packed Python candidate passed 812 inputs: 800 small
-legal instances checked by directly adding each gift to every recipient,
-plus 12 boundary/maximal instances with independently known totals.
-Those cover `N = 2, 1023, 1024, 1025, 2048, 100000`, totals of one billion
-and large negative difference cells. Gifts exclude their respective
-givers as required. The maximum legal total is `N × 10000`, since a
-position does not receive its own gift; the looser bound above also
-safely covers every intermediate cell. Each of the five actual candidates
-also passed 14 repository inputs in Docker and received its own Accepted.
-The 812 oracle checks were Python runs, not 812 executions of every language.
+The local checker normalizes line endings and ignores trailing whitespace. Leading spaces and extra tokens matter.
 
 ## Examples
 
@@ -48,18 +35,17 @@ The 812 oracle checks were Python runs, not 812 executions of every language.
 Input:
 
 ```
-4
-2 3 2
-2 4 1
-3 4 1
+3
+2 3 4
+2 2 7
+1 1 5
 1 2 1
-1 1 1
 ```
 
 Output:
 
 ```
-2 4 4 2
+6 12 4
 ```
 
 ### Example 2
@@ -67,21 +53,19 @@ Output:
 Input:
 
 ```
-7
-1 7 1
-2 3 4
+5
+1 5 2
+2 4 7
 3 5 3
-1 2 1
-5 7 4
-2 4 10
-3 4 2
-1 6 3
+1 2 8
+1 3 1
+2 4 4
 ```
 
 Output:
 
 ```
-5 19 23 19 11 8 5
+11 22 17 16 5
 ```
 
 ## Solution
@@ -97,58 +81,15 @@ The extra cell at `N + 1` permits an interval ending at `N`; it is not
 printed. The first operation must not be forgotten. The self-exclusion
 restriction does not change these additions.
 
-Time and auxiliary storage are `O(N)`, with bounded-length input and
-output numbers. The readable native bases use 64-bit difference cells;
-Python uses ordinary integer lists. All five original Accepted sources
-remain unchanged.
-
 ## Optimized solutions
 
-Let `S` be the sum of all operation amounts, at most
-`(N + 1) × 10000 ≤ 1000010000 < 2^31`. Each operation changes a particular
-difference cell by at most its amount, so even intermediate cells lie
-in `[-S,S]`. Every running total is a sum of active positive amounts,
-hence lies in `[0,S]`. Signed 32-bit cells and accumulators are therefore
-safe, including large negative endpoint differences.
+A single operation contributes at most c in absolute value to each difference cell. Even during updates the magnitude cannot exceed the sum of all amounts, at most (N+1)·10000 ≤ 1000010000. Every running total sums a subset of the amounts. Both fit in signed 32 bits.
 
-Use 32-bit arrays instead of native 64-bit cells or Python object lists;
-the counter array occupies `4 × (N + 2)` bytes on the tested runtime ABI.
-C++ and Java use fixed 4 KiB input/output buffers and ten-byte temporary
-digit arrays, sufficient for the bound. Go shrinks its input buffer
-from 1 MiB to 4 KiB and keeps buffered output. Rust streams locked input
-and buffered output instead of retaining the input and all answer strings.
-Python uses `array("i")`, streams the stated input lines, and writes
-groups of at most 1024 answer strings. At a full group it emits a space
-if more totals remain, otherwise a newline; a partial final group also
-ends in a newline. No separator is lost across group boundaries.
-
-Time remains `O(N)` and storage `O(N)`; these are implementation and
-memory improvements of the same difference-array algorithm, so the
-suffix is `_optimized`. Every published file has its own exact-source
-Accepted and reduces memory by at least 30%. A smaller footprint does
-not imply a faster recorded time; both metrics are listed below.
-
-Measured changes against the original same-language base:
-
-- C++: 0.187 s / 980 KB → 0.046 s / 516 KB; memory reduction 47.3%.
-- Go: 0.031 s / 4540 KB → 0.031 s / 2972 KB; memory reduction 34.5%.
-- Java: 0.109 s / 8872 KB → 0.125 s / 852 KB; memory reduction 90.4%.
-- Python: 0.328 s / 35944 KB → 0.250 s / 1236 KB; memory reduction 96.6%.
-- Rust: 0.046 s / 9428 KB → 0.062 s / 584 KB; memory reduction 93.8%.
+The smaller cells save space. C++ and Java parse bytes and buffer output manually in blocks of 4 and 16 KiB respectively. Java reserves eleven bytes before emitting a field, enough for ten digits and a separator. Go reduces its input buffer to 4 KiB. Python uses a packed array of signed integers, reads line by line and writes groups of 1024 totals. A complete group ends in a space if another total follows.
 
 ## Language notes
 
-Current admission and rating markers follow the shared [rating criteria](../../RATING_CRITERIA.md) for every language family: top ten or top 15% in the applicable cohort, comparing only time when our memory is below 1024 KB. For one to ten same-compiler peers the specified robust-reference, relative and timer-tick rules replace rank; an empty eligible cohort proves no numerical rank. Current-compiler selection, same-language fallback and separate qualitative review follow that policy, not the old filters below. Every current measurement requires its own exact-source Accepted. The following old snapshot numbers are historical observations, not current qualification claims.
-
-Historical comparison profile, now superseded: the November 2026 snapshot used top 15% or top ten in both time and memory for C++, and first place in both for the other families. Ties shared a place. Its empty-sample labels were bookkeeping only and prove no competitive performance. Read the saved ranks below under that historical profile.
-
-Snapshot of 2 November 2026 (time place / memory place; filtered other-author entries):
-
-- C++: 5 / 3; 113 / 113; target met.
-- Go: 1 / 1; 0 / 0; empty sample; formal coverage is not competitive proof.
-- Java: 1 / 1; 4 / 4; target met.
-- Python: 10 / 1; 20 / 20; rating target still open.
-- Rust: 1 / 1; 0 / 0; empty sample; formal coverage is not competitive proof.
+All versions take O(N) time and O(N) space. Rust meets the target with the basic version. The four alternatives use less measured memory. C++, Go and Python also have lower recorded times, while Java ties its basic version.
 
 ## Solutions
 
@@ -166,8 +107,7 @@ Snapshot of 2 November 2026 (time place / memory place; filtered other-author en
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1491_prefix_sums_optimized.cpp](1491_prefix_sums_optimized.cpp) | G++ 13.2 x64 | prefix_sums | O(N) | AC | 0.046 s | 516 KB | 11308370 |
-| [1491_prefix_sums_optimized.go](1491_prefix_sums_optimized.go) | Go 1.14 x64 | prefix_sums | O(N) | AC | 0.031 s | 2972 KB | 11308372 |
-| [1491_prefix_sums_optimized.java](1491_prefix_sums_optimized.java) | Java 1.8 | prefix_sums | O(N) | AC | 0.125 s | 852 KB | 11308375 |
-| [1491_prefix_sums_optimized.py](1491_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(N) | AC | 0.250 s | 1236 KB | 11308367 |
-| [1491_prefix_sums_optimized.rs](1491_prefix_sums_optimized.rs) | Rust 1.75 x64 | prefix_sums | O(N) | AC | 0.062 s | 584 KB | 11308383 |
+| [1491_prefix_sums_optimized.cpp](1491_prefix_sums_optimized.cpp) | G++ 13.2 x64 | prefix_sums | O(N) | AC | 0.031 s | 516 KB | 11341565 |
+| [1491_prefix_sums_optimized.go](1491_prefix_sums_optimized.go) | Go 1.14 x64 | prefix_sums | O(N) | AC | 0.015 s | 2964 KB | 11341587 |
+| [1491_prefix_sums_optimized.java](1491_prefix_sums_optimized.java) | Java 1.8 | prefix_sums | O(N) | AC | 0.109 s | 824 KB | 11341564 |
+| [1491_prefix_sums_optimized.py](1491_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(N) | AC | 0.25 s | 1124 KB | 11341567 |

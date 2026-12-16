@@ -51,7 +51,7 @@ void write_int(int value) {
 
 int main() {
     int n = next_int();
-    // At most(n+1)*10000<=1000010000 coins: cells and totals fit int32.
+    // Absolute deltas and totals are at most (n + 1) * 10000 and fit in signed 32 bits.
     std::vector<int> diff(n + 2);
     for (int i = 0; i <= n; i++) {
         int a = next_int(), b = next_int(), amount = next_int();

@@ -7,7 +7,7 @@ OUTPUT_CHUNK = 1024
 def main():
     tokens = (int(token) for line in sys.stdin.buffer for token in line.split())
     n = next(tokens)
-    # At most(n+1)*10000<=1000010000 coins occur, so signed32bits suffice.
+    # Absolute deltas and totals are at most (n + 1) * 10000 and fit in signed 32 bits.
     diff = array("i", [0]) * (n + 2)
     for _ in range(n + 1):
         a, b, amount = next(tokens), next(tokens), next(tokens)
