@@ -1,4 +1,4 @@
-# 1727. Los números mágicos de Znaika
+# 1727. Enteros distintos con suma de cifras dada
 
 [Timus 1727](https://acm.timus.ru/problem.aspx?space=1&num=1727) · dificultad 202 · greedy
 
@@ -15,16 +15,15 @@ cifras sumen n en total, o imprimir −1 si no lo hay.
 
 ## Entrada
 
-n (0 < n < 10⁵).
+Una línea contiene un entero n con 0 < n < 10⁵.
 
 ## Salida
 
-El tamaño del conjunto y luego sus números, o −1. Se acepta cualquier
-conjunto válido.
+Imprime la cantidad en la primera línea y los enteros distintos separados por espacios en la segunda. Sirve cualquier conjunto válido. Si es imposible, imprime −1.
 
 ## Evaluación
 
-Manifiesto usa comprobador constructivo: cantidad positiva y exactamente esos enteros, cada uno1..99999, distintos, con suma decimal de cifras exactamente n. Ignora salida esperada y verifica factibilidad directamente: cualquier orden/tamaño válido sirve. Tokens por blancos, escrituras enteras de Python int permitidas, valores extra/ausentes fallan, sin tolerancia flotante. La prueba garantiza conjunto para todo n legal, por eso−1 siempre se rechaza. Ejemplo propio89 y6 suma8+9+6=23;9,8,6 también válido.
+El comprobador lee una cantidad positiva y exactamente ese número de enteros distintos entre 1 y 99999. Verifica la suma de las cifras sin tener en cuenta el orden ni los saltos de línea. Rechaza −1 porque siempre hay solución. Para 23 sirven tanto {89,6} como {9,8,6}. Se admite un signo más inicial y ceros iniciales en los tokens decimales. No se admiten guiones bajos entre cifras.
 
 ## Ejemplos
 
@@ -61,35 +60,15 @@ cualquier resto de 0 a 45. Antes de `d`, mantener
 `remainder≤d(d+1)/2`; elegir `d` si cabe conserva la cota para `d−1`.
 El resto final es cero, por lo que nunca hace falta −1.
 
-Se mantienen los cinco algoritmos sencillos. Solo C++ recibe el formato
-exacto del repositorio, con Accepted y medidas propios; las otras cuatro
-fuentes conservan sus bytes y se respalda el C++ original.
-
 ## Soluciones optimizadas
 
-La nueva construcción evita la tabla completa y el recorrido largo.
-Mientras el resto supere 45, elegir números consecutivos desde 99999 y
-calcular sus sumas de cifras cuando hagan falta. Cada número de cinco
-cifras aporta como máximo 45, así que cabe. La cota del bloque de 270000
-prueba que esta fase termina antes de 90000, lejos de las cifras pequeñas.
-Completar el resto con cifras distintas de 9 a 1. Las fases usan rangos
-disjuntos y el invariante del resto demuestra la suma exacta. Se admite
-cualquier conjunto válido; no se exige minimizar su tamaño.
+Mientras el resto supere 45, toma números consecutivos desde 99999 hacia abajo calculando la suma de cifras al usarlos. Todos caben. La cota del bloque garantiza que el bucle termina antes de llegar a una cifra. Salta directamente a 9,8,…,1 y aplica el mismo invariante del resto. Los dos rangos son disjuntos.
 
-Con `D` cifras por número grande y `q` valores de salida, el tiempo es
-`O(qD+D)` y el espacio de salida `O(q)`; aquí `D=5`, por tanto `O(q)` tiempo.
-No hay tabla previa `O(L)`. Es otra construcción, llamada `constructive`,
-sin duplicar el barrido como `_optimized`. Son ahorros históricos medidos, no regla de admisión30%. Python pasa0.093 s/1636KB a0.109 s/932KB: al usar932<1024 cumple por comparación solo temporal, no por ahorro relativo de memoria. Java0.125→0.109 s y Rust0.046→0.031 s difieren un tick, insuficiente por sí solo para demostrar aceleración fiable. C++/Go empatan tiempo mostrado; pares/base didáctica conservados.
-
-Ahorro medido de memoria: C++ 66.4%, Go 43.9%, Java 61.9%, Python 43.0%, Rust 76.6%.
+Con D=5 posiciones decimales, la construcción tarda O(qD+D) incluido el formato de salida y guarda O(q) números. Evita la tabla de O(L) y el recorrido de candidatos descartados.
 
 ## Notas por lenguaje
 
-Usar [criterios comunes](../../RATING_CRITERIA.md): top10 o15% todas familias, comparación de referencia con1–10 rivales exactos, solo tiempo bajo1024KB. Excluir tiempos ajenos inferiores0.015 s antes de cohorte. Ahorrar memoria no da admisión por sí mismo, muestra vacía no cubre sin revisión explícita vinculada a fuente. Discusiones2noviembre2026 son perfil histórico; medidas de tabla pertenecen a bytes Accepted intactos.
-
-Caché con regla actual: C++596/200KB solo tiempo1/76. Go dos exactos, segundo#9273578(0.046 s/4624KB), límites0.062 s/5317.60KB; ambas0.031 s versiones2268/1272KB cumplen ambas. Java constructivo836KB solo tiempo4/37 cumple top10; base2196KB tiempo11/37/memoria16/37 no cumple pero queda por claridad, constructivo cubre Java. CPython cuatro exactos pese a15 actuales familiares; tercero#10762179(0.171 s/848KB), límites0.19665 s/975.20KB. Base0.093 s/1636KB falla memoria; constructivo0.109 s/932KB solo tiempo cumple, sin regla separada de ahorro.
-
-Rust sin rival actual recurre a tres históricos1.25/1.45/1.58; puestos ordinarios tras fallback: base4/4tiempo2/4memoria cumple top10, constructivo256KB solo tiempo2/4 cumple. No se deduce puesto de muestra vacía. Cinco familias tienen evidencia de fuente apta; sin nuevos archivos/envíos/marcas.
+Las cinco construcciones reducen la memoria medida. Java, Python y Rust también registran tiempos menores, mientras que C++ y Go empatan con sus versiones básicas. Python suma las cifras de cadenas decimales. Una diferencia de un solo intervalo del reloj no demuestra una aceleración estable.
 
 ## Soluciones
 
@@ -107,8 +86,8 @@ Rust sin rival actual recurre a tres históricos1.25/1.45/1.58; puestos ordinari
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1727_constructive.cpp](1727_constructive.cpp) | G++ 13.2 x64 | constructive | O(qD + D) | AC | 0.015 s | 200 KB | 11308058 |
-| [1727_constructive.go](1727_constructive.go) | Go 1.14 x64 | constructive | O(qD + D) | AC | 0.031 s | 1272 KB | 11308060 |
-| [1727_constructive.java](1727_constructive.java) | Java 1.8 | constructive | O(qD + D) | AC | 0.109 s | 836 KB | 11308061 |
-| [1727_constructive.py](1727_constructive.py) | Python 3.12 x64 | constructive | O(qD + D) | AC | 0.109 s | 932 KB | 11308057 |
-| [1727_constructive.rs](1727_constructive.rs) | Rust 1.75 x64 | constructive | O(qD + D) | AC | 0.031 s | 256 KB | 11308062 |
+| [1727_constructive_optimized.cpp](1727_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(qD + D) | AC | 0.015 s | 200 KB | 11308058 |
+| [1727_constructive_optimized.go](1727_constructive_optimized.go) | Go 1.14 x64 | constructive | O(qD + D) | AC | 0.031 s | 1272 KB | 11308060 |
+| [1727_constructive_optimized.java](1727_constructive_optimized.java) | Java 1.8 | constructive | O(qD + D) | AC | 0.109 s | 836 KB | 11308061 |
+| [1727_constructive_optimized.py](1727_constructive_optimized.py) | Python 3.12 x64 | constructive | O(qD + D) | AC | 0.078 s | 932 KB | 11341585 |
+| [1727_constructive_optimized.rs](1727_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(qD + D) | AC | 0.031 s | 256 KB | 11308062 |

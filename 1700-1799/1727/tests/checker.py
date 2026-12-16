@@ -10,12 +10,23 @@ class Bad(Exception):
     pass
 
 
+def decimal(token):
+    # int alone would accept Python syntax such as 1_1 for 11.
+    digits = token.removeprefix(b"+")
+    if not digits.isdigit():
+        raise Bad("expected decimal integers")
+    significant = digits.lstrip(b"0")
+    # Both the count and every distinct positive choice are below LIMIT.
+    if len(significant) > 5:
+        raise Bad("integer outside the allowed range")
+    return int(significant or b"0")
+
+
 def check(source, output):
-    n = int(open(source).read().split()[0])
-    try:
-        got = [int(w) for w in open(output).read().split()]
-    except ValueError:
-        raise Bad("expected integers")
+    with open(source) as stream:
+        n = int(stream.read().split()[0])
+    with open(output, "rb") as stream:
+        got = [decimal(token) for token in stream.read().split()]
     if not got or got[0] < 1:
         raise Bad("a set exists, but none was printed")
     count, numbers = got[0], got[1:]
@@ -38,4 +49,5 @@ def main():
         sys.exit(1)
 
 
-main()
+if __name__ == "__main__":
+    main()
