@@ -2,7 +2,7 @@ package main
 
 import "fmt"
 
-// percent is the base: a raise must be a whole number of percent of it
+// A raise is an integer percentage of the previous salary. One percent is 1/100.
 const percent = 100
 
 func gcd(a, b int) int {

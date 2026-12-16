@@ -1,6 +1,6 @@
 use std::io::{self, Read};
 
-// a raise must be a whole number of percent of this base
+// A raise is an integer percentage of the previous salary. One percent is 1/100.
 const PERCENT: usize = 100;
 
 fn gcd(a: usize, b: usize) -> usize {

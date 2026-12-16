@@ -1,6 +1,6 @@
 from math import gcd
 
-# a raise must be a whole number of percent of this base
+# A raise is an integer percentage of the previous salary. One percent is 1/100.
 PERCENT = 100
 
 

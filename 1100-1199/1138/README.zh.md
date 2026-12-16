@@ -1,4 +1,4 @@
-# 1138. 每次加薪都是整数百分比的最长工作序列
+# 1138. 加薪百分比为整数的最长工资序列
 
 [Timus 1138](https://acm.timus.ru/problem.aspx?space=1&num=1138) · 难度 204 · dp
 
@@ -16,15 +16,15 @@
 
 ## 输入
 
-`n` 和 `s`。
+一行给出两个用空格分隔的整数 n 和 s。
 
 ## 输出
 
-最多的工作数。
+输出最大工作数。若 s > n，输出零。
 
 ## 评测方式
 
-比较一个整数词元。保留的原生新增程序各有 380 次额外执行：320 个小规模精确路径枚举和 60 个边界回归。修订的教学 Python 保存了 7730 次与字面工资 DAG 预言机比较、7260 次后继集合比较、12 个仓库测试及 169 个额外 PyPy 目标测试，含最大 n。不同检查的计数不可混作原生语言总数。
+检查器比较一个整数词元，忽略两端的空白。
 
 ## 样例
 
@@ -33,7 +33,7 @@
 输入：
 
 ```
-10 2
+18 3
 ```
 
 输出：
@@ -60,46 +60,13 @@
 
 ## 优化解法
 
-设 `P=100`、`g=gcd(a,P)`。因为 `a/g` 与 `P/g` 互质，`a | P(b−a)` 等价于
-`(a/g) | (b−a)`，所以合法后继恰为 `a+a/g,a+2a/g,…`。只生成合法工资，
-不再遍历所有工资或百分比；拓扑 DP 的正确性不变。每个 `a` 至多 `Pn/a` 次更新，
-加上 gcd，总时间 `O(P n log n+n log P)`，空间 `O(n)`。额外 Java 版预计算
-100 个余数的 `gcd(r,100)`，并用 StreamTokenizer 代替 Scanner。
+令 P=100，g=gcd(a,P)。条件 a | P(b−a) 等价于 a | Pb。约去 g 后，因为 a/g 与 P/g 互质，条件变为 (a/g) | (b−a)。依次枚举不超过 n 的 b=a+a/g, a+2a/g, …。它们恰好是从 a 出发的合法后继，因此原动态规划仍然成立。
 
-五份旧 gcd 程序全部保留。它们与直接教学枚举不同，保留原 `dp` 名称；额外
-Java `_optimized` 仍是 gcd 算法。以下与各语言真正首选基础版比较。Python 比较
-包含 PyPy/CPython 的变化；内存节省不代表时间和内存排名都达标。
-
-- `1138_dp.cpp`: 0.015 s / 224 KB; 基础 `1138_bruteforce_dp.cpp`: 0.125 s / 208 KB; 相对变化: 时间 -88.0%, 内存 +7.7%.
-- `1138_dp.go`: 0.031 s / 1144 KB; 基础 `1138_bruteforce_dp.go`: 0.546 s / 1140 KB; 相对变化: 时间 -94.3%, 内存 +0.4%.
-- `1138_dp.java`: 0.125 s / 1680 KB; 基础 `1138_bruteforce_dp.java`: 0.296 s / 460 KB; 相对变化: 时间 -57.8%, 内存 +265.2%.
-- `1138_dp.py`: 0.093 s / 508 KB; 基础 `1138_bruteforce_dp.py`: 0.140 s / 1988 KB; 相对变化: 时间 -33.6%, 内存 -74.4%.
-- `1138_dp.rs`: 0.015 s / 256 KB; 基础 `1138_bruteforce_dp.rs`: 0.234 s / 236 KB; 相对变化: 时间 -93.6%, 内存 +8.5%.
-- `1138_dp_optimized.java`: 0.093 s / 448 KB; 基础 `1138_bruteforce_dp.java`: 0.296 s / 460 KB; 相对变化: 时间 -68.6%, 内存 -2.6%.
+工资 a 至多有 Pn/a 次转移。对调和级数求和并计入欧几里得算法，在 P 固定时耗时 O(P n log n + n log P)。由于 gcd(a,P)=gcd(a mod P,P)，Java 按余数预先计算并复用 P 个最大公约数。空间为 O(n+P)。
 
 ## 各语言说明
 
-下列为 2026 年 11 月 1–2 日历史快照，包含当时为空的 Go/Rust
-样本，不是当前准入规则。当前精确源码审计确认覆盖版 C++/Rust
-通过普通时间名次，Go 通过小样本两项，Python gcd 通过仅时间
-小样本参考，优化 Java 通过普通时间名次。除 Go 外都低于 1 MiB。
-旧 Java gcd 仍未合格并保留星号；教学行不加星号。历史空样本
-或内存减少不能提供数值准入。
-
-当前准入使用统一[排名标准](../../RATING_CRITERIA.md)：普通前十/前
-15%，或适用时精确编译器小样本参考；低于 1 MiB 只比时间。改善
-30% 或单独语言第一名不构成准入条件。保留有意义的教学版本，
-不添加优化目标星号。
-
-- C++: 首选教学基础 `1138_bruteforce_dp.cpp`; 覆盖源码 `1138_dp.cpp`; 时间/内存名次 1/2, 其他作者记录 64/64.
-
-- Go: 首选教学基础 `1138_bruteforce_dp.go`; 覆盖源码 `1138_dp.go`; 时间/内存名次 1/1, 其他作者记录 0/0.
-
-- Java: 首选教学基础 `1138_bruteforce_dp.java`; 覆盖源码 `1138_dp_optimized.java`; 时间/内存名次 1/1, 其他作者记录 2/2.
-
-- Python/PyPy: 首选教学基础 `1138_bruteforce_dp.py`; 覆盖源码 `1138_dp.py`; 时间/内存名次 2/3, 其他作者记录 10/10.
-
-- Rust: 首选教学基础 `1138_bruteforce_dp.rs`; 覆盖源码 `1138_dp.rs`; 时间/内存名次 1/1, 其他作者记录 0/0.
+五个优化版的实测时间都更短。C++、Go、Java 和 Python 的实测内存也更低，Rust 略高。Python 还从 PyPy 换成了 CPython，因此无法单独衡量算法带来的影响。
 
 ## 解答
 
@@ -107,7 +74,7 @@ Java `_optimized` 仍是 gcd 算法。以下与各语言真正首选基础版比
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1138_bruteforce_dp.cpp](1138_bruteforce_dp.cpp) | G++ 13.2 x64 | bruteforce, dp | O(n^2) time; O(n) space | AC | 0.125 s | 208 KB | 11308262 |
+| [1138_bruteforce_dp.cpp](1138_bruteforce_dp.cpp) | G++ 13.2 x64 | bruteforce, dp | O(n^2) time; O(n) space | AC | 0.125 s | 212 KB | 11341584 |
 | [1138_bruteforce_dp.go](1138_bruteforce_dp.go) | Go 1.14 x64 | bruteforce, dp | O(n^2) time; O(n) space | AC | 0.546 s | 1140 KB | 11308263 |
 | [1138_bruteforce_dp.java](1138_bruteforce_dp.java) | Java 1.8 | bruteforce, dp | O(n^2) time; O(n) space | AC | 0.296 s | 460 KB | 11308265 |
 | [1138_bruteforce_dp.py](1138_bruteforce_dp.py) | PyPy 3.10 x64 | bruteforce, dp | O(P n log n) time; O(n) space, P=100 | AC | 0.140 s | 1988 KB | 11309354 |
@@ -117,11 +84,8 @@ Java `_optimized` 仍是 gcd 算法。以下与各语言真正首选基础版比
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1138_dp.cpp](1138_dp.cpp) | G++ 13.2 x64 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.015 s | 224 KB | 11279425 |
-| [1138_dp.go](1138_dp.go) | Go 1.14 x64 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.031 s | 1144 KB | 11279426 |
-| [1138_dp.java](1138_dp.java) \* | Java 1.8 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.125 s | 1680 KB | 11279429 |
-| [1138_dp.py](1138_dp.py) | Python 3.12 x64 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.093 s | 508 KB | 11279428 |
-| [1138_dp.rs](1138_dp.rs) | Rust 1.75 x64 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.015 s | 256 KB | 11279431 |
+| [1138_dp_optimized.cpp](1138_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.015 s | 208 KB | 11341599 |
+| [1138_dp_optimized.go](1138_dp_optimized.go) | Go 1.14 x64 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.031 s | 1120 KB | 11341601 |
 | [1138_dp_optimized.java](1138_dp_optimized.java) | Java 1.8 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.093 s | 448 KB | 11308275 |
-
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。
+| [1138_dp_optimized.py](1138_dp_optimized.py) | Python 3.12 x64 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.093 s | 468 KB | 11341602 |
+| [1138_dp_optimized.rs](1138_dp_optimized.rs) | Rust 1.75 x64 | dp | O(P n log n + n log P) time; O(n+P) space, P=100 | AC | 0.046 s | 252 KB | 11341604 |

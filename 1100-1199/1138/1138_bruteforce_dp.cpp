@@ -15,7 +15,7 @@ int main() {
     jobs[start] = 1;
     int answer = 1;
     // Salaries form a DAG. Divisibility tests the exact percentage.
-    // the subtracted old salary contributes an integer100percent.
+    // Subtracting the old salary changes the percentage by exactly 100.
     for (int salary = start; salary <= n; salary++) {
         if (!jobs[salary])
             continue;

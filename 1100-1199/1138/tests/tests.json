@@ -1,8 +1,8 @@
 {
   "judging": "tokens",
-  "reference": "1138_dp.cpp",
+  "reference": "1138_dp_optimized.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example: 2, 4, 5, 8, 10" },
+    { "name": "01", "example": true, "note": "a small chain starting at a salary coprime to 100" },
     { "name": "02", "note": "n = s: one job" },
     { "name": "03", "note": "the first salary already above n" },
     { "name": "04", "note": "the widest range, from 1" },
