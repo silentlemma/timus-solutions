@@ -1,6 +1,7 @@
 use std::io::{self, BufRead, Write};
 
 const MAX_WORD_LENGTH: usize = 50;
+// Digits from the problem statement's keypad, indexed by letters a through z.
 const KEYPAD: &[u8] = b"22233344115566070778889990";
 
 fn main() {

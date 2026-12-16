@@ -10,6 +10,7 @@ import java.util.StringTokenizer;
 
 public class Main {
     private static final int MAX_WORD_LENGTH = 50;
+    // Digits from the problem statement's keypad, indexed by letters a through z.
     private static final String KEYPAD = "22233344115566070778889990";
     private static final String END_OF_INPUT = "-1";
 

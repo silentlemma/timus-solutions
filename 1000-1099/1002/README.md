@@ -25,7 +25,7 @@ Each lowercase Latin letter represents one digit according to the table below. G
 
 ## Input
 
-Each case has a line with the digit string, a line with the dictionary size, then one word per line. A line `-1` terminates input.
+The first line of each case contains the phone number as a string of digits. The second line gives the number of dictionary words. Each word follows on its own line. A line containing only `-1` ends the input.
 
 ## Output
 
@@ -33,9 +33,9 @@ For each case, print one minimum-word sequence separated by single spaces, or ex
 
 ## Checking
 
-Any shortest sequence is accepted: the checker verifies that the words are in
-the dictionary, that they spell the number, and that no shorter sequence
-exists.
+The checker compares each output line with the reference for that case. If the reference has no solution, the same message is required. Otherwise the words must be in the dictionary, encode exactly the phone number and match the reference word count. This permits ties and relies on an optimal reference. Extra nonempty lines fail.
+
+After trimming each line, the checker requires exactly one ASCII space between adjacent words. The digit table in the solutions follows the statement's keypad in alphabetical order from a to z.
 
 ## Examples
 
@@ -106,70 +106,11 @@ lengths. These five Accepted hashing versions are retained unchanged.
 
 ## Optimized solutions
 
-Build a trie of all substrings of the PHONE of length at most `W`,
-before reading the dictionary. It has at most `1 + P W` nodes. Traverse
-each dictionary word's digit spelling through that trie; if an edge is
-missing, discard the word. Retain one representative at each reached
-terminal node. An unusable word never allocates a trie node or a retained
-dictionary entry. This matters when a large dictionary has little overlap
-with a short phone.
-
-During DP, walk the phone's digits from each reachable position, following
-trie edges rather than allocating/hashing substrings. Every usable word
-is present because its spelling is a phone substring; every retained
-terminal corresponds to an actual dictionary word. Thus the DP edges and
-minimum answer are unchanged. The selected word's length gives the
-predecessor position during reconstruction.
-
-With a fixed ten-digit alphabet, total time is `O(T + P W)` and working
-storage is `O(P W + R)`, where `R` is retained representative-word storage,
-plus input/output buffers. C++ provisions a bounded static pool and
-clears the nodes used by the previous case; reset work is charged across
-cases. Go and Rust stream words; Java reuses a token buffer but accumulates
-output lines. Python uses a flat integer transition array. The trie has
-different algorithm tags, `dp, strings`, rather than an `_optimized` suffix.
-
-The five trie versions qualify under the shared
-[rating criteria](../../RATING_CRITERIA.md), as verified by the cached audit.
-The reductions below compare actual measurements with each unchanged
-hashing version; they are not a separate admission rule. Timing differences
-near one timer tick are not reliable evidence of a speedup.
-
-Measured memory reductions: C++ 83.1%, Go 57.0%, Java 89.9%, Python 82.5%, Rust 76.7%. Every source has its own Accepted ID in the table.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1002_dp_hashing_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
-
-Accepted #11328482 (Rust 1.75 x64): **0.015 s / 2516 KB**. Archived comparison: `1002_dp_hashing.rs` (Rust 1.75 x64) — 0.031 s / 2540 KB (#11277427).
+C++, Go, Java and Python build a trie of all phone substrings of length at most W before reading the dictionary. It has at most 1 + P·W nodes. Follow each word's digits and retain one representative at the final node only if the path exists. Every usable word must occur as a phone substring. Walking the trie from each reachable prefix therefore finds exactly the same transitions as hashing. The fixed digit alphabet gives O(T + P·W) time per case and O(P·W + R) working storage for R retained word bytes, apart from I/O. Rust also demonstrates this algorithm as a second basic solution.
 
 ## Language notes
 
-The Python candidate was checked on 1802 cases against independent BFS
-over positions that tries every whole dictionary word. The checker also
-validates membership, spelling and minimum word count, allowing ties.
-Cases cover spelling collisions, reuse, impossible strings, leading
-zeroes, 50-character words, large irrelevant dictionaries and alternating
-large/tiny cases. The concatenated fuzz stream intentionally exceeds the
-normal total-file bound; it is an additional reset/semantics test, not a
-claimed legal 300 KB input. Each of the five actual programs also passed
-14 repository test inputs in Docker.
-
-The following filtered rating snapshot is historical, from 2 November 2026.
-Current qualification follows the shared criteria, including the different
-comparison for small exact-compiler cohorts. These historical places do not
-define a separate current target. An empty sample provides no numerical
-ranking evidence.
-
-| Language | Time place | Memory place | Other-author entries (time / memory) |
-|---|---|---|---|
-| C++ | 1 | 3 | 198 / 198 |
-| Go | 1 | 1 | 4 / 4 |
-| Java | 2 | 1 | 8 / 8 |
-| Python | 1 | 1 | 49 / 49 |
-| Rust | 4 | 1 | 3 / 3 |
+The trie used less memory than hashing in all five languages. C++, Go, Java and Python matched the times of their respective basic versions. C++ reuses a bounded pool and clears used nodes between cases. Java accumulates output lines. The streaming Rust trie traded time for memory, so it remains a second basic algorithm alongside the faster hash-based solution.
 
 ## Solutions
 
@@ -177,19 +118,18 @@ ranking evidence.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1002_dp_hashing.cpp](1002_dp_hashing.cpp) | G++ 13.2 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 2764 KB | 11277423 |
-| [1002_dp_hashing.go](1002_dp_hashing.go) | Go 1.14 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.031 s | 3016 KB | 11277424 |
-| [1002_dp_hashing.java](1002_dp_hashing.java) | Java 1.8 | dp, hashing | O(T + P W^2) expected | AC | 0.109 s | 7032 KB | 11277426 |
-| [1002_dp_hashing.py](1002_dp_hashing.py) | Python 3.12 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.093 s | 5424 KB | 11277425 |
-| [1002_dp_hashing.rs](1002_dp_hashing.rs) | Rust 1.75 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.031 s | 2540 KB | 11277427 |
+| [1002_dp_hashing.cpp](1002_dp_hashing.cpp) | G++ 13.2 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 2756 KB | 11341906 |
+| [1002_dp_hashing.go](1002_dp_hashing.go) | Go 1.14 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 3008 KB | 11341911 |
+| [1002_dp_hashing.java](1002_dp_hashing.java) | Java 1.8 | dp, hashing | O(T + P W^2) expected | AC | 0.109 s | 6992 KB | 11341913 |
+| [1002_dp_hashing.py](1002_dp_hashing.py) | Python 3.12 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.078 s | 5780 KB | 11341914 |
+| [1002_dp_hashing.rs](1002_dp_hashing.rs) | Rust 1.75 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 2528 KB | 11341915 |
+| [1002_dp_strings.rs](1002_dp_strings.rs) | Rust 1.75 x64 | dp, strings | O(T + P W) | AC | 0.046 s | 596 KB | 11341916 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1002_dp_strings.cpp](1002_dp_strings.cpp) | G++ 13.2 x64 | dp, strings | O(T + P W) | AC | 0.015 s | 468 KB | 11308088 |
-| [1002_dp_strings.go](1002_dp_strings.go) | Go 1.14 x64 | dp, strings | O(T + P W) | AC | 0.031 s | 1296 KB | 11308089 |
-| [1002_dp_strings.java](1002_dp_strings.java) | Java 1.8 | dp, strings | O(T + P W) | AC | 0.093 s | 712 KB | 11308092 |
-| [1002_dp_strings.py](1002_dp_strings.py) | Python 3.12 x64 | dp, strings | O(T + P W) | AC | 0.078 s | 948 KB | 11308086 |
-| [1002_dp_strings.rs](1002_dp_strings.rs) | Rust 1.75 x64 | dp, strings | O(T + P W) | AC | 0.031 s | 592 KB | 11308095 |
-| [1002_dp_hashing_optimized.rs](1002_dp_hashing_optimized.rs) | Rust 1.75 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 2516 KB | 11328482 |
+| [1002_dp_strings_optimized.cpp](1002_dp_strings_optimized.cpp) | G++ 13.2 x64 | dp, strings | O(T + P W) | AC | 0.015 s | 476 KB | 11341917 |
+| [1002_dp_strings_optimized.go](1002_dp_strings_optimized.go) | Go 1.14 x64 | dp, strings | O(T + P W) | AC | 0.015 s | 1300 KB | 11341918 |
+| [1002_dp_strings_optimized.java](1002_dp_strings_optimized.java) | Java 1.8 | dp, strings | O(T + P W) | AC | 0.109 s | 748 KB | 11341919 |
+| [1002_dp_strings_optimized.py](1002_dp_strings_optimized.py) | Python 3.12 x64 | dp, strings | O(T + P W) | AC | 0.078 s | 836 KB | 11341923 |

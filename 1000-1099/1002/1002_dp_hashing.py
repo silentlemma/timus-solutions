@@ -1,6 +1,7 @@
 import sys
 
 MAX_WORD_LENGTH = 50
+# Digits from the problem statement's keypad, indexed by letters a through z.
 KEYPAD = str.maketrans("abcdefghijklmnopqrstuvwxyz", "22233344115566070778889990")
 END_OF_INPUT = "-1"
 

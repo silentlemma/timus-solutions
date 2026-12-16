@@ -9,8 +9,9 @@ import (
 
 const (
 	maxWordLength = 50
-	keypad        = "22233344115566070778889990"
-	endOfInput    = "-1"
+	// Digits from the problem statement's keypad, indexed by letters a through z.
+	keypad     = "22233344115566070778889990"
+	endOfInput = "-1"
 )
 
 func main() {

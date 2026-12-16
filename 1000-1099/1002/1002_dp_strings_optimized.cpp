@@ -5,6 +5,7 @@
 #include <vector>
 
 const int MAX_PHONE = 100, MAX_WORD_LENGTH = 50, MAX_NODES = MAX_PHONE * MAX_WORD_LENGTH + 1;
+// Digits from the problem statement's keypad, indexed by letters a through z.
 const char *const KEYPAD = "22233344115566070778889990";
 int edges[MAX_NODES][10];
 std::string words[MAX_NODES];

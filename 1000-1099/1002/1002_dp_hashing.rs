@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::io::{self, Read, Write};
 
 const MAX_WORD_LENGTH: usize = 50;
+// Digits from the problem statement's keypad, indexed by letters a through z.
 const KEYPAD: &[u8] = b"22233344115566070778889990";
 const END_OF_INPUT: &str = "-1";
 

@@ -2,6 +2,7 @@ import sys
 from array import array
 
 MAX_WORD_LENGTH = 50
+# Digits from the problem statement's keypad, indexed by letters a through z.
 KEYPAD = b"22233344115566070778889990"
 ALPHABET = 10
 

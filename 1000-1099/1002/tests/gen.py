@@ -9,6 +9,7 @@ import random
 import sys
 
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
+# Digits from the problem statement's keypad, indexed by letters a through z.
 KEYPAD = str.maketrans(LETTERS, "22233344115566070778889990")
 MAX_PHONE = 100
 

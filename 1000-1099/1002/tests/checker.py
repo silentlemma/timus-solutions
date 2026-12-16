@@ -3,6 +3,7 @@
 
 import sys
 
+# Digits from the problem statement's keypad, indexed by letters a through z.
 KEYPAD = str.maketrans("abcdefghijklmnopqrstuvwxyz", "22233344115566070778889990")
 NO_SOLUTION = "No solution."
 END_OF_INPUT = "-1"
@@ -31,6 +32,9 @@ def main():
                 sys.exit(1)
             continue
         used = line.split()
+        if line != " ".join(used):
+            print("test %d: separate words with single spaces" % (i + 1))
+            sys.exit(1)
         if line == NO_SOLUTION or any(w not in words for w in used):
             print("test %d: %r is not a sequence of dictionary words" % (i + 1, line))
             sys.exit(1)

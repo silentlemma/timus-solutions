@@ -25,7 +25,7 @@
 
 ## 输入
 
-每例依次为数字串、字典词数、每行一个单词；单独一行 `-1` 结束输入。
+每组数据的第一行是由数字组成的电话号码，第二行是词典中的单词数。随后每个单词占一行。输入以仅含 `-1` 的一行结束。
 
 ## 输出
 
@@ -33,8 +33,9 @@
 
 ## 评测方式
 
-接受任意一个最短序列：检查器会验证这些单词都在词典中、它们能拼出号码，并且不存在更短的
-序列。
+检查器逐例对照参考输出。若参考答案无解，则须给出同样的提示。否则每个词必须在字典中，拼出的号码必须完全相同，词数要与参考答案一致。因此允许不同的最优解，最优性依赖参考答案。多余的非空行会被拒绝。
+
+检查器先去掉每行首尾的空白，再要求相邻单词之间恰有一个 ASCII 空格。解法中的数字表按 a 到 z 的顺序记录题目给出的键盘映射。
 
 ## 样例
 
@@ -98,52 +99,11 @@ ac
 
 ## 优化解法
 
-读字典之前，先对号码本身所有长度不超过 `W` 的子串建立 trie，
-节点数至多 `1 + P W`。把字典词的编码沿此 trie 行走，缺少边就丢弃该词，
-到达终点时仅保存一个代表词。无用单词不创建节点，也不保留字典记录；
-大字典与短号码重合很少时尤其节省内存。
-
-DP 从每个可达位置沿号码数字走 trie，无须分配和哈希子串。
-所有可用词均在其中，因为其编码必须是号码子串；每个保留终点也确实对应字典词，
-所以 DP 的边集合与最少词数不变。逆向恢复时，所选词长度给出前驱位置。
-
-固定十数字字母表下，时间为 `O(T + P W)`，工作空间为 `O(P W + R)`，
-其中 `R` 是保留代表词的字符量，另计输入输出缓冲。C++ 使用有界静态池并清理上一例的节点，
-清理成本按所有测试合计。Go、Rust 流式读词；Java 重用词缓冲但累积输出行；
-Python 用平坦整数转移数组。这是不同算法，标签为 `dp, strings`，不使用 `_optimized` 后缀。
-
-缓存审计确认五种 trie 版本均满足统一的[排名标准](../../RATING_CRITERIA.md)。
-下面的内存减少是与各语言未改动的哈希版本进行的实测比较，并非另一套准入规则。
-接近单个计时刻度的差异不作为可靠加速证据。
-
-实测内存减少：C++ 83.1%、Go 57.0%、Java 89.9%、Python 82.5%、Rust 76.7%。每份源码均有各自的 Accepted，提交 ID 见表。
-
-### 新的已通过版本
-
-以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
-
-`1002_dp_hashing_optimized.rs`. 保留原有算法及整数类型，直接转换十进制词元，避免通用字符串解析。负数按负值累积，因此最小有符号整数也不会在取绝对值时溢出。输入存储和算法复杂度不变。
-
-Accepted #11328482 (Rust 1.75 x64): **0.015 s / 2516 KB**. 历史对照: `1002_dp_hashing.rs` (Rust 1.75 x64) — 0.031 s / 2540 KB (#11277427).
+C++、Go、Java 和 Python 在读取字典前，为号码中长度不超过 W 的全部子串建字典树，最多有 1 + P·W 个结点。按每个词对应的数字走树，仅在路径存在时于终点保留一个代表词。能使用的词必定编码为号码的子串，因此从每个可达前缀沿树转移，与哈希法的转移完全一致。数字字母表固定，每例耗时 O(T + P·W)，除输入输出外工作空间为 O(P·W + R)，R 是保留的词的总字节数。Rust 也将这种算法作为第二份基础解法。
 
 ## 各语言说明
 
-Python 候选在 1802 例上与独立的位置 BFS 比较，该 BFS 枚举每个完整字典词。
-另验证词属于字典、编码正确且词数最少，允许并列答案。覆盖编码碰撞、复用、无解、
-前导零、50 字母单词、大量无关词以及大小测试交替。拼接的模糊测试流有意超过普通总文件限制，
-仅作为状态清理与语义附加测试，不宣称是合法的 300 KB 输入。
-五种实际程序还各自在 Docker 中通过仓库的 14 组输入。
-
-下表是 2026 年 11 月 2 日的历史筛选快照。当前准入使用统一标准，包括同一
-编译器小样本的单独比较规则；这些历史名次不另设当前目标。空样本不能提供数值排名证据。
-
-| 语言 | 时间名次 | 内存名次 | 其他作者记录（时间 / 内存） |
-|---|---|---|---|
-| C++ | 1 | 3 | 198 / 198 |
-| Go | 1 | 1 | 4 / 4 |
-| Java | 2 | 1 | 8 / 8 |
-| Python | 1 | 1 | 49 / 49 |
-| Rust | 4 | 1 | 3 / 3 |
+五种语言的字典树实现都比哈希实现节省内存。C++、Go、Java 和 Python 的用时与各自的基础版相同。C++ 复用有界结点池，在各组数据之间清空用过的结点。Java 累积输出行。Rust 流式字典树用时较长但占用内存较少，因此与较快的哈希解法一同列为基础算法。
 
 ## 解答
 
@@ -151,19 +111,18 @@ Python 候选在 1802 例上与独立的位置 BFS 比较，该 BFS 枚举每个
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1002_dp_hashing.cpp](1002_dp_hashing.cpp) | G++ 13.2 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 2764 KB | 11277423 |
-| [1002_dp_hashing.go](1002_dp_hashing.go) | Go 1.14 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.031 s | 3016 KB | 11277424 |
-| [1002_dp_hashing.java](1002_dp_hashing.java) | Java 1.8 | dp, hashing | O(T + P W^2) expected | AC | 0.109 s | 7032 KB | 11277426 |
-| [1002_dp_hashing.py](1002_dp_hashing.py) | Python 3.12 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.093 s | 5424 KB | 11277425 |
-| [1002_dp_hashing.rs](1002_dp_hashing.rs) | Rust 1.75 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.031 s | 2540 KB | 11277427 |
+| [1002_dp_hashing.cpp](1002_dp_hashing.cpp) | G++ 13.2 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 2756 KB | 11341906 |
+| [1002_dp_hashing.go](1002_dp_hashing.go) | Go 1.14 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 3008 KB | 11341911 |
+| [1002_dp_hashing.java](1002_dp_hashing.java) | Java 1.8 | dp, hashing | O(T + P W^2) expected | AC | 0.109 s | 6992 KB | 11341913 |
+| [1002_dp_hashing.py](1002_dp_hashing.py) | Python 3.12 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.078 s | 5780 KB | 11341914 |
+| [1002_dp_hashing.rs](1002_dp_hashing.rs) | Rust 1.75 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 2528 KB | 11341915 |
+| [1002_dp_strings.rs](1002_dp_strings.rs) | Rust 1.75 x64 | dp, strings | O(T + P W) | AC | 0.046 s | 596 KB | 11341916 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1002_dp_strings.cpp](1002_dp_strings.cpp) | G++ 13.2 x64 | dp, strings | O(T + P W) | AC | 0.015 s | 468 KB | 11308088 |
-| [1002_dp_strings.go](1002_dp_strings.go) | Go 1.14 x64 | dp, strings | O(T + P W) | AC | 0.031 s | 1296 KB | 11308089 |
-| [1002_dp_strings.java](1002_dp_strings.java) | Java 1.8 | dp, strings | O(T + P W) | AC | 0.093 s | 712 KB | 11308092 |
-| [1002_dp_strings.py](1002_dp_strings.py) | Python 3.12 x64 | dp, strings | O(T + P W) | AC | 0.078 s | 948 KB | 11308086 |
-| [1002_dp_strings.rs](1002_dp_strings.rs) | Rust 1.75 x64 | dp, strings | O(T + P W) | AC | 0.031 s | 592 KB | 11308095 |
-| [1002_dp_hashing_optimized.rs](1002_dp_hashing_optimized.rs) | Rust 1.75 x64 | dp, hashing | O(T + P W^2) expected | AC | 0.015 s | 2516 KB | 11328482 |
+| [1002_dp_strings_optimized.cpp](1002_dp_strings_optimized.cpp) | G++ 13.2 x64 | dp, strings | O(T + P W) | AC | 0.015 s | 476 KB | 11341917 |
+| [1002_dp_strings_optimized.go](1002_dp_strings_optimized.go) | Go 1.14 x64 | dp, strings | O(T + P W) | AC | 0.015 s | 1300 KB | 11341918 |
+| [1002_dp_strings_optimized.java](1002_dp_strings_optimized.java) | Java 1.8 | dp, strings | O(T + P W) | AC | 0.109 s | 748 KB | 11341919 |
+| [1002_dp_strings_optimized.py](1002_dp_strings_optimized.py) | Python 3.12 x64 | dp, strings | O(T + P W) | AC | 0.078 s | 836 KB | 11341923 |

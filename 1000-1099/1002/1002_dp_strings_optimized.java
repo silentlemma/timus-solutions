@@ -3,6 +3,7 @@ import java.util.Arrays;
 
 public class Main {
     static final int MAX_PHONE = 100, MAX_WORD_LENGTH = 50, BUFFER_SIZE = 4096;
+    // Digits from the problem statement's keypad, indexed by letters a through z.
     static final String KEYPAD = "22233344115566070778889990";
     static final byte[] input = new byte[BUFFER_SIZE], token = new byte[MAX_PHONE + 1];
     static int position, available;
