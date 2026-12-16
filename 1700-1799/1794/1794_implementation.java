@@ -22,7 +22,7 @@ public class Main {
         int[] votes = new int[n + 1];
         for (int i = 1; i <= n; i++) {
             int want = readInt();
-            // student i speaks want-th when student i - want + 1 starts
+            // Student i gets turn want if the start is 1 + ((i - want) mod n), in 1..n.
             votes[((i - want) % n + n) % n + 1]++;
         }
         int best = 1;

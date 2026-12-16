@@ -11,7 +11,7 @@ int main() {
         int want;
         if (scanf("%d", &want) != 1)
             return 0;
-        // student i speaks want-th when student i - want + 1 starts
+        // Student i gets turn want if the start is 1 + ((i - want) mod n), in 1..n.
         int start = ((i - want) % n + n) % n + 1;
         votes[start]++;
     }

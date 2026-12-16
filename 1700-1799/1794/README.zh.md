@@ -1,4 +1,4 @@
-# 1794. 世界建筑杰作
+# 1794. 选择环形发言的起点
 
 [Timus 1794](https://acm.timus.ru/problem.aspx?space=1&num=1794) · 难度 197 · implementation
 
@@ -14,7 +14,7 @@ n 个学生围成一圈坐着，按顺时针编号为 1 到 n，并按顺时针�
 
 ## 输入
 
-n（2 ≤ n ≤ 10⁵），然后是 a₁、…、aₙ（1 ≤ aᵢ ≤ n）。
+第一行给出 n（2 ≤ n ≤ 10⁵）。第二行按顺时针顺序给出 n 个整数 a₁, …, aₙ（1 ≤ aᵢ ≤ n）。
 
 ## 输出
 
@@ -22,7 +22,7 @@ n（2 ≤ n ≤ 10⁵），然后是 a₁、…、aₙ（1 ≤ aᵢ ≤ n）。
 
 ## 评测方式
 
-实际构造检查器要求恰好一个纯数字非负整数词元，范围1..n，重算全部起点得分并接受得分最大的选择。任意并列最优均可，包括较大编号；允许前导零与空白，拒绝符号、分数、多余或缺少词元。忽略期望输出文件。输入恰好 n 个愿望，不要求唯一最小编号。
+检查器读取一个范围为 1..n 的十进制编号并重新计票。任意最高票者均可，即使与样例输出不同。第二个样例展示了平局。
 
 ## 样例
 
@@ -60,50 +60,28 @@ n（2 ≤ n ≤ 10⁵），然后是 a₁、…、aₙ（1 ≤ aᵢ ≤ n）。
 
 从学生 k 开始时，i 在第 ((i−k) mod n)+1 个发言。令其等于 aᵢ，得到唯一选票 k=((i−aᵢ) mod n)+1。满意愿望与对应选票一一对应，故统计并选最大即最优。必须读 n 愿望：时间 O(n)，计数 O(n)，不排序起点或遍历所有旋转。
 
-基础版用 n+1 计数，编号1..n。C++/Go/Java 两次规范可能为负的余数；Rust 对有符号差用 rem_euclid；Python模已非负。C++ vector<int>及Java int[]是有符号，Go []int为本机整数，Python为int对象列表，基础Rust从vec![0;…]推断有符号计数。Python/Rust另保留全文 O(L)，Python还有词元和偏好词元切片，其他基础版增量读取。Go Scanner用ScanWords，限制针对最多六位数字词元，不是整条长行。
-
-计数≤n≤100000，有符号或无符号32位足够，16位不够。归一化前索引最多2n−1，普通整数安全。输出最多六位及换行。首个自编例起点4得三票、1得两票；第二例2及5各三票，输出5合法，虽然所有源码选择较小并列值2。
-
-独立检查对小班每起点显式走发言顺序；大测试用双圈前驱查找再排序分组，并在小输入与直接枚举交叉核对。最大测试全部100000票给起点100000，覆盖计数宽度、负索引修正和最终编号。
-
 ## 优化解法
 
-三份紧凑实现不同。C++用 n 个有符号int、4096字节fread缓冲，零基start=i−(want−1)。1−n≤start≤n−1，仅负时加n即可，不用模。#11308385为0.015 s /520 KB，基础#11308931为0.078 s /568 KB（显示时间−80.8%、内存−8.5%）。
-
-Python同样条件加n，但用array('I')紧凑无符号C整数（评测平台四字节），不是列表或C++ vector<int>。生成器读8192字节块，跨块保留数字，EOF输出最后数字，不保留偏好列表，再选首个最大。#11309462为0.187 s /912 KB，基础#11308935为0.125 s /8004 KB：更慢但内存更低（时间+49.6%、内存−88.6%）。它作为带星Accepted替代版保留，基础Python提供速度覆盖。
-
-Rust用 n 个显式u32及C getchar/putchar，却确实用模：(index+n+1−want)%n，无符号分子1..2n−1不会下溢。只严格改进时更新，保持最小并列编号；不保留全文String/偏好表。#11325113为0.062 s /452 KB，基础#11308936为0.031 s /2124 KB：更慢但更省内存。都为O(n)时间/计数，固定I/O各异；基础文件及实质注释保留。
+C++ 按块读取字节并从零开始给计数器编号。差值 i−aᵢ 严格介于 −n 与 n 之间，负数只须加一次 n，省去两次取余。实测时间和内存均下降。
 
 ## 语言说明
 
-统一[标准](../../RATING_CRITERIA.md)：所有语言族前十或前15%，低于1024 KB仅时间，1–10精确对手采用规定稀疏参考及相对/一刻度较大限。排除低于0.015 s外部时间，空样本本身不证明名次或速度覆盖，无额外第一名/30%改进条件。
-
-缓存C++96对手，优化1/97通过，基础42/97不通过，忽略内存。Java40，唯一教学源码2/41通过（792 KB），无需优化副本。Go有两个精确对手，第二#9273559为0.078 s /3224 KB，限0.093 s /3707.60 KB，唯一基础0.031 s /2400 KB两项通过，属于数值稀疏证据，不是空1/1样本。
-
-CPython恰有十个精确对手，不是全部18语言族（10CPython、8PyPy）。第三#11168575为0.14 s /12656 KB，限 max(相对0.1610,刻度0.156)=0.1610 s及14554.40 KB。基础0.125 s /8004 KB两项通过并覆盖Python速度；紧凑替代0.187 s /912 KB时间失败且保留星，虽低于1024 KB不比内存，仍非覆盖版。
-
-Rust无当前对手，同语言回退有三份Rust1.25、1.45、1.58。基础时间1/4、内存3/4两项按排名通过；紧凑时间4/4在452 KB下仅时间通过。旧版本回退不套精确编译器稀疏参考。缓存数值取代旧空样本断言，不改真实Accepted配对。
+Python 的余数非负，Rust 使用 rem_euclid。Python 和 Rust 保存输入，Go 逐词读取，Java 逐字节读取。在整数宽度有界的条件下，所有版本均需 O(n) 空间并保留第一个最大值。
 
 ## 解答
-
-简单表包含优先教学源码和保留的 Accepted 替代实现。各语言族的优先基础版见语言说明。
 
 ### 简单版本
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1794_implementation.cpp](1794_implementation.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.078 s | 568 KB | 11308931 |
-| [1794_implementation.go](1794_implementation.go) | Go 1.14 x64 | implementation | O(n) | AC | 0.031 s | 2400 KB | 11289873 |
-| [1794_implementation.java](1794_implementation.java) | Java 1.8 | implementation | O(n) | AC | 0.093 s | 792 KB | 11308933 |
-| [1794_implementation.py](1794_implementation.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.125 s | 8004 KB | 11308935 |
-| [1794_implementation.rs](1794_implementation.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.031 s | 2124 KB | 11308936 |
+| [1794_implementation.cpp](1794_implementation.cpp) | G++ 13.2 x64 | implementation | O(n) | AC | 0.078 s | 572 KB | 11341612 |
+| [1794_implementation.go](1794_implementation.go) | Go 1.14 x64 | implementation | O(n) | AC | 0.031 s | 2436 KB | 11341610 |
+| [1794_implementation.java](1794_implementation.java) | Java 1.8 | implementation | O(n) | AC | 0.093 s | 796 KB | 11341609 |
+| [1794_implementation.py](1794_implementation.py) | Python 3.12 x64 | implementation | O(n) | AC | 0.125 s | 8248 KB | 11341608 |
+| [1794_implementation.rs](1794_implementation.rs) | Rust 1.75 x64 | implementation | O(n) | AC | 0.046 s | 2128 KB | 11341611 |
 
 ### 优化版本
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [1794_implementation_optimized.cpp](1794_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N) | AC | 0.015 s | 520 KB | 11308385 |
-| [1794_implementation_optimized.py](1794_implementation_optimized.py) \* | Python 3.12 x64 | implementation | O(N) | AC | 0.187 s | 912 KB | 11309462 |
-| [1794_implementation_optimized.rs](1794_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.062 s | 452 KB | 11325113 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。

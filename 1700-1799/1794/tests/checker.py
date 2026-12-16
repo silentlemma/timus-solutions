@@ -11,10 +11,13 @@ class Bad(Exception):
 def check(source, expected, output):
     data = list(map(int, open(source).read().split()))
     n, wants = data[0], data[1:]
-    got = open(output).read().split()
+    got = open(output, encoding="ascii", errors="replace").read().split()
     if len(got) != 1 or not got[0].isdigit():
         raise Bad("expected one student number")
-    start = int(got[0])
+    digits = got[0].lstrip("0")
+    if not digits or len(digits) > len(str(n)):
+        raise Bad("expected a student number in 1..%d" % n)
+    start = int(digits)
     if not 1 <= start <= n:
         raise Bad("student %d is outside 1..%d" % (start, n))
     votes = [0] * (n + 1)

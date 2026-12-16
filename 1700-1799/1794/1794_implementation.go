@@ -20,7 +20,7 @@ func main() {
 	votes := make([]int, n+1)
 	for i := 1; i <= n; i++ {
 		want := next()
-		// student i speaks want-th when student i - want + 1 starts
+		// Student i gets turn want if the start is 1 + ((i - want) mod n), in 1..n.
 		votes[((i-want)%n+n)%n+1]++
 	}
 	best := 1

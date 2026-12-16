@@ -10,7 +10,7 @@ fn main() {
     // votes[k]: how many students get their wish if student k starts
     let mut votes = vec![0; n as usize + 1];
     for (i, want) in (1..=n).zip(it) {
-        // student i speaks want-th when student i - want + 1 starts
+        // Student i gets turn want if the start is 1 + ((i - want) mod n), in 1..n.
         votes[((i - want).rem_euclid(n) + 1) as usize] += 1;
     }
     let mut best = 1;

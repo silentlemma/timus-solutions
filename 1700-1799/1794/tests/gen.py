@@ -1,8 +1,8 @@
 """One test from a seed and a mode: mode 1 any wishes of a small class,
-mode 2 any wishes of up to 100000 students, mode 3 a class where most
-students agree on one start and the rest ask at random, mode 4 exactly
+mode 2 any wishes of up to 100000 students, mode 3 favors one random start
+with a random probability and otherwise draws uniform wishes, mode 4 exactly
 100000 students randomly split between two starts with a two-vote margin,
-mode 5 all100000 students agree on the last start."""
+mode 5 all 100000 students agree on the last start."""
 
 import random
 import sys
