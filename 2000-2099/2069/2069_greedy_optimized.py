@@ -1,21 +1,16 @@
 import sys
+from itertools import islice
 
 
 def main():
     stream = sys.stdin.buffer
-    header = stream.readline()
-    while not header.strip():
-        header = stream.readline()
-    n, m = map(int, header.split())
-    values = (int(line) for line in stream if line.strip())
+    n, m = map(int, stream.readline().split())
 
     def summary(count):
-        first = last = largest = next(values)
-        for _ in range(count - 1):
-            last = next(values)
-            if last > largest:
-                largest = last
-        return first, last, largest
+        first = int(stream.readline())
+        middle = max(map(int, islice(stream, count - 2)), default=0)
+        last = int(stream.readline())
+        return first, last, max(first, middle, last)
 
     first_v, last_v, max_v = summary(n)
     first_h, last_h, max_h = summary(m)

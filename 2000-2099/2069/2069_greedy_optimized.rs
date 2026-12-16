@@ -1,68 +1,56 @@
 use std::io::{self, Read};
 
-const BUFFER_SIZE: usize = 4096;
-
-struct Input<R: Read> {
-    stream: R,
-    data: [u8; BUFFER_SIZE],
-    position: usize,
-    end: usize,
-}
-
-impl<R: Read> Input<R> {
-    fn byte(&mut self) -> Option<u8> {
-        if self.position == self.end {
-            self.end = self.stream.read(&mut self.data).unwrap();
-            self.position = 0;
-            if self.end == 0 {
-                return None;
-            }
-        }
-        let value = self.data[self.position];
-        self.position += 1;
-        Some(value)
-    }
-
-    fn next(&mut self) -> u32 {
-        let mut c = self.byte();
-        while c.is_some() && c.unwrap() <= b' ' {
-            c = self.byte();
-        }
-        let mut value = 0;
-        while let Some(digit) = c {
-            if !digit.is_ascii_digit() {
-                break;
-            }
-            value = value * 10 + u32::from(digit - b'0');
-            c = self.byte();
-        }
-        value
-    }
-}
+const INPUT_BUFFER_SIZE: usize = 32768;
 
 fn main() {
-    let stdin = io::stdin();
-    let mut input = Input {
-        stream: stdin.lock(),
-        data: [0; BUFFER_SIZE],
-        position: 0,
-        end: 0,
-    };
-    let n = input.next();
-    let m = input.next();
-    let first_v = input.next();
-    let (mut last_v, mut max_v) = (first_v, first_v);
-    for _ in 1..n {
-        last_v = input.next();
-        max_v = max_v.max(last_v);
+    let mut input = io::stdin().lock();
+    let mut buffer = [0u8; INPUT_BUFFER_SIZE];
+    let (mut value, mut digits) = (0u32, false);
+    let (mut i, mut n, mut m) = (0usize, 0usize, 0usize);
+    let (mut first_v, mut last_v, mut max_v) = (0, 0, 0);
+    let (mut first_h, mut last_h, mut max_h) = (0, 0, 0);
+
+    // Keep an unfinished number across reads. End the last token at EOF.
+    loop {
+        let size = input.read(&mut buffer).unwrap();
+        let bytes = if size == 0 {
+            &b"\n"[..]
+        } else {
+            &buffer[..size]
+        };
+        for &c in bytes {
+            if c.is_ascii_digit() {
+                value = value * 10 + u32::from(c - b'0');
+                digits = true;
+            } else if digits {
+                if i == 0 {
+                    n = value as usize;
+                } else if i == 1 {
+                    m = value as usize;
+                } else if i < n + 2 {
+                    if i == 2 {
+                        first_v = value;
+                    }
+                    last_v = value;
+                    max_v = max_v.max(value);
+                } else {
+                    if i == n + 2 {
+                        first_h = value;
+                    }
+                    last_h = value;
+                    max_h = max_h.max(value);
+                }
+                i += 1;
+                value = 0;
+                digits = false;
+            }
+        }
+        if i == n + m + 2 || size == 0 {
+            break;
+        }
     }
-    let first_h = input.next();
-    let (mut last_h, mut max_h) = (first_h, first_h);
-    for _ in 1..m {
-        last_h = input.next();
-        max_h = max_h.max(last_h);
-    }
-    // Both directions and both endpoints suffice because all streets cross.
+    // At a given threshold, every qualifying vertical meets every qualifying horizontal.
+    // With both orientations present, a qualifying street at each endpoint suffices.
     println!(
         "{}",
         max_v

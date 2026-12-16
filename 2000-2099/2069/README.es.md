@@ -17,9 +17,7 @@ distancia no nula. Hallar la mayor genialidad posible. Los límites son
 
 ## Entrada
 
-n y m, 2 ≤ n, m ≤ 10⁵, después las n popularidades de las calles
-verticales de izquierda a derecha y las m de las horizontales de arriba
-abajo, una por línea, cada una de 1 a 10⁹.
+La primera línea contiene los enteros n y m (2 ≤ n, m ≤ 10⁵). Las siguientes n líneas dan la popularidad de las calles verticales de izquierda a derecha y las m siguientes la de las horizontales de arriba abajo. Cada valor es un entero de 1 a 10⁹ en su propia línea.
 
 ## Salida
 
@@ -27,7 +25,7 @@ La mayor genialidad.
 
 ## Evaluación
 
-El comparador local exact aplica rstrip() a las salidas completas real y esperada y luego compara exactamente. Los espacios y saltos iniciales o internos siguen siendo significativos; no analiza enteros ni normaliza ceros iniciales.
+La comprobación local normaliza los saltos de línea y descarta el espacio en blanco final. Los espacios iniciales y los tokens adicionales cuentan.
 
 ## Ejemplos
 
@@ -90,8 +88,7 @@ cuatro casos.
   vertical, bajar por ella e ir a la derecha por hₘ da al menos ese valor.
 - Empieza en v₁ y termina en vₙ: de forma simétrica min(v₁, max h, vₙ).
 
-Toda ruta cae en uno de los casos y cada cota se alcanza, así que la
-respuesta es el mayor de los cuatro valores, en O(n + m).
+Cada ruta está acotada por uno de los cuatro valores. A su vez, cada construcción consigue al menos su valor. Si la mejor calle intermedia está en el borde, se omite el tramo de longitud cero. Puede cambiar la categoría del primer o último tramo, sin reducir la garantía. Por tanto, el máximo de los cuatro valores es óptimo y se obtiene en O(n+m).
 
 Sean I la longitud del texto de entrada y T la línea más larga. Todas las implementaciones tardan O(I+n+m); los decimales acotados dan el habitual O(n+m). Las bases C++, Go y Java guardan ambos arreglos de calles: espacio auxiliar O(n+m). Las bases Python y Rust conservan además texto o tokens de toda la entrada: espacio O(I+n+m).
 
@@ -99,37 +96,15 @@ En el ejemplo propio 1 las cotas con un giro son min(4,2)=2 y min(3,8)=3. Bajar 
 
 ## Soluciones optimizadas
 
-Se calculan en flujo máximos y valores extremos de las calles de ambas direcciones, sin guardarlas todas. Un umbral es viable si y solo si alguna calle de cada dirección lo alcanza y cada extremo tiene una calle incidente adecuada. Su rejilla cruzada es conexa, de modo que las condiciones son necesarias y suficientes. El mínimo de los máximos direccionales y de los extremos produce la respuesta con memoria constante.
-
-Las versiones optimizadas C++, Go, Java y Rust usan buffers fijos y espacio auxiliar O(1). Python optimizado lee una calle por línea según el enunciado, guardando como máximo una línea y buffers fijos: O(T). No guarda listas completas de calles ni tokens; las líneas decimales canónicas acotadas hacen constante T. Los envíos Python y Rust optimizados registrados usan menos memoria pero MÁS tiempo que las bases; el nombre no prueba aceleración y estas parejas medidas no aíslan una causa.
-
-- `2069_greedy_optimized.cpp`: 0.015 s / 84 KB; base `2069_greedy.cpp`: 0.156 s / 964 KB; cambio respecto a la base: tiempo -90.4%, memoria -91.3%.
-- `2069_greedy_optimized.go`: 0.031 s / 1020 KB; base `2069_greedy.go`: 0.062 s / 5704 KB; cambio respecto a la base: tiempo -50.0%, memoria -82.1%.
-- `2069_greedy_optimized.java`: 0.109 s / 404 KB; base `2069_greedy.java`: 0.140 s / 1260 KB; cambio respecto a la base: tiempo -22.1%, memoria -67.9%.
-- `2069_greedy_optimized.py`: 0.171 s / 412 KB; base `2069_greedy.py`: 0.125 s / 21628 KB; cambio respecto a la base: tiempo +36.8%, memoria -98.1%.
-- `2069_greedy_optimized.rs`: 0.031 s / 196 KB; base `2069_greedy.rs`: 0.015 s / 6308 KB; cambio respecto a la base: tiempo +106.7%, memoria -96.9%.
+Para lograr al menos x hace falta una calle de cada orientación con valor al menos x y una calle así en cada esquina del recorrido. Esto basta. Si las calles elegidas en las esquinas son perpendiculares, se cruzan. Si son paralelas, se unen mediante cualquier calle apta de la otra orientación. Se omiten los tramos de longitud cero. La respuesta es el mínimo de los dos máximos por orientación y los dos máximos de las esquinas. Solo se conservan el primer valor, el último y el máximo de cada orientación.
 
 ## Notas por lenguaje
 
-Se aplican los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior en todas las métricas requeridas y familias. Bajo 1024 KB solo tiempo; en otro caso ambas. Con 1–10 rivales del compilador exacto se sustituyen puestos por referencia min(3,count), margen 15% y al menos un tick mostrado para tiempo; se toma el mayor límite, no su suma. Se excluyen resultados AJENOS inferiores a 0.015 s antes de contar/elegir compiladores y comparar memoria; solo NUESTRO tiempo se limita inferiormente a 0.015 s. Compiladores actuales primero; sin rivales se registra recurso al mismo lenguaje histórico. Ni primer puesto separado ni mejora 30% son ya admisión.
+Las versiones en flujo de C++, Go, Java y Rust usan búferes fijos y O(1) de espacio auxiliar. Python lee una calle por línea y usa O(T) de espacio. Calcula el máximo de las líneas interiores con islice y map. Si no hay ninguna, se toma cero porque las popularidades son positivas. Todas las versiones en flujo reducen la memoria registrada.
 
-Los puestos del 1–2 de noviembre de 2026 listados abajo son históricos. Cada barra separa puesto de TIEMPO y MEMORIA o los dos recuentos de rivales, no puesto y denominador. La cobertura actual usa cohortes completas en caché y Accepted de fuentes exactas:
-
-- C++: base didáctica preferida `2069_greedy.cpp`; versión que cubre `2069_greedy_optimized.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 51/51.
-
-- Go: base didáctica preferida `2069_greedy.go`; versión que cubre `2069_greedy_optimized.go`; puestos tiempo/memoria 1/1, registros de otros autores 1/1.
-
-- Java: base didáctica preferida `2069_greedy.java`; versión que cubre `2069_greedy.java`; puestos tiempo/memoria 1/1, registros de otros autores 2/2.
-
-- Python/PyPy: base didáctica preferida `2069_greedy.py`; versión que cubre `2069_greedy_optimized.py`; puestos tiempo/memoria 2/1, registros de otros autores 4/4.
-
-- Rust: base didáctica preferida `2069_greedy.rs`; versión que cubre `2069_greedy_optimized.rs`; puestos tiempo/memoria 1/1, registros de otros autores 1/1.
-
-C++ optimizado 84 KB cumple tiempo 1/52; base 964 KB falla tiempo 30/52. Java base 1260 KB cumple AMBAS métricas 8/69 y 5/69; optimizada 404 KB cumple solo tiempo 1/69. DOS rivales exactos Go 1.14 eligen SEGUNDO #10790360 (0.031 s /11636 KB): optimizado 0.031 s /1020 KB cumple SOLO TIEMPO, límite 0.046 s; base 0.062 s /5704 KB falla tiempo y los puestos ordinarios pequeños no sustituyen la referencia. TRES rivales exactos CPython 3.12 eligen TERCERO #10554317 (0.343 s /9376 KB): límite temporal 0.39445 s; base 21628 KB supera memoria 10782.40 KB, optimizado 412 KB cumple SOLO TIEMPO. UN rival exacto Rust 1.75 #11236354 (0.046 s /1796 KB) da límites 0.062 s /2065.40 KB: base 6308 KB falla memoria pese a 0.015 s, optimizado 0.031 s /196 KB cumple SOLO TIEMPO. La base Java adecuada ya cubre su familia sin duplicarla; se conservan todas las fuentes didácticas.
+Rust conserva los números incompletos entre bloques de 32 KiB y trata el fin de archivo como separador del último valor. Su tiempo registrado iguala al básico. Las otras cuatro implementaciones en flujo registraron tiempos menores. Son mediciones individuales.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 
@@ -148,5 +123,5 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 | [2069_greedy_optimized.cpp](2069_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(I+n+m) time; O(1) space | AC | 0.015 s | 84 KB | 11308572 |
 | [2069_greedy_optimized.go](2069_greedy_optimized.go) | Go 1.14 x64 | greedy | O(I+n+m) time; O(1) space | AC | 0.031 s | 1020 KB | 11308575 |
 | [2069_greedy_optimized.java](2069_greedy_optimized.java) | Java 1.8 | greedy | O(I+n+m) time; O(1) space | AC | 0.109 s | 404 KB | 11308581 |
-| [2069_greedy_optimized.py](2069_greedy_optimized.py) | Python 3.12 x64 | greedy | O(I+n+m) time; O(T) space | AC | 0.171 s | 412 KB | 11308586 |
-| [2069_greedy_optimized.rs](2069_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(I+n+m) time; O(1) space | AC | 0.031 s | 196 KB | 11308590 |
+| [2069_greedy_optimized.py](2069_greedy_optimized.py) | Python 3.12 x64 | greedy | O(I+n+m) time; O(T) space | AC | 0.093 s | 452 KB | 11341724 |
+| [2069_greedy_optimized.rs](2069_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(I+n+m) time; O(1) space | AC | 0.015 s | 232 KB | 11341856 |
