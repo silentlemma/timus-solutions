@@ -3,9 +3,9 @@
   "cases": [
     { "name": "01", "example": true, "note": "binary numbers of five digits" },
     { "name": "02", "example": true, "note": "a small modulus" },
-    { "name": "03", "note": "all three values at the maximum" },
+    { "name": "03", "note": "all three values at the maximum make the square of the reduced K - 1 exceed 64 bits" },
     { "name": "04", "note": "binary, the longest numbers: a Fibonacci number modulo M" },
-    { "name": "05", "note": "a huge base: K - 1 exceeds 2^59, products need 128 bits" },
+    { "name": "05", "note": "a huge base reduces to (K - 1) mod M = 10 before multiplication" },
     { "name": "06", "note": "modulus 2" },
     { "name": "07", "note": "arbitrary large values" },
     { "name": "08", "note": "long decimal numbers with the largest allowed modulus" },

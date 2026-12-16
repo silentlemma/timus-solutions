@@ -16,15 +16,15 @@ Límite de tiempo: 0.5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N`, `K` y `M`, cada uno en su propia línea.
+Los enteros decimales N, K y M, cada uno en una línea.
 
 ## Salida
 
-La cantidad módulo `M`.
+Imprime el recuento módulo M en decimal.
 
 ## Evaluación
 
-Se comparan enteros exactos. Las fuentes nuevas tienen pruebas completas de destino y Accepted propio; las bases publicadas conservan su propio Accepted, sin sustituir medidas del archivo antiguo.
+Se compara un solo token entero. Se prueban la longitud mínima, un módulo compuesto con factores comunes con K−1 y los valores máximos permitidos.
 
 ## Ejemplos
 
@@ -78,60 +78,15 @@ Java/Python usan enteros arbitrarios; el coste depende de `log M`, por lo
 que un número constante de residuos no implica bits constantes. El texto
 de entrada y la representación del exponente se contabilizan aparte.
 
-Solo se simplifica la entrada Rust: obtener tres `u64` de un iterador, sin
-crear e indexar un vector. El cálculo matricial y la salida son idénticos.
-Tiene un Accepted propio y medidas nuevas; no se llama optimización del
-30%. Las otras cuatro bases conservan sus bytes, y se respalda el Rust anterior.
+## Soluciones optimizadas
+
+Sean F(0)=1 y F(1)=c. El número termina en una cifra no nula o en una cifra no nula seguida de cero. Así, F(n)=c(F(n−1)+F(n−2)) para n≥2. Java calcula xᴺ módulo x²−cx−c por exponenciación binaria. Sustituir x² por cx+c deja ax+b, que por la recurrencia da aF(1)+bF(0) módulo M. El término cruzado se obtiene multiplicando las sumas de coeficientes y restando los dos productos diagonales. Son O(log N) pasos modulares con cuatro multiplicaciones por composición. Ambas medidas disminuyeron.
+
+Rust conserva la matriz y analiza directamente los dígitos decimales. Usó algo más de memoria y un salto de reloj menos. Una medición así no demuestra una mejora estable.
 
 ## Notas por lenguaje
 
-Las notas conservan instantáneas históricas del 1–2 de noviembre de 2026.
-La admisión vigente de todas las familias sigue los
-[criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior,
-sustituidos por la comparación del compilador exacto con 1–10 rivales;
-solo tiempo bajo 1024 KB. No existe una meta independiente de primer puesto.
-Una muestra vacía no demuestra clasificación numérica y necesita una revisión
-de algoritmo registrada, no cobertura automática.
-
-Los filtros históricos de esas instantáneas incluían ID mínimo 10770000
-fuera de C++ y las primeras 1000 filas para memoria C++. No son reglas de
-admisión vigentes ni filtros de calendario exactos. La auditoría actual usa
-el grupo de compiladores registrado y el respaldo del mismo lenguaje,
-excluye nuestros envíos y tiempos rivales inferiores a 0.015 s, y aplica
-el mínimo temporal solo a nuestro tiempo. Conserva las mediciones
-históricas pareadas.
-
-- C++: base didáctica preferida `1013_matrix.cpp`; fuente que cubre `1013_matrix.cpp`; puestos tiempo/memoria 1/2, registros de otros autores 89/89.
-
-- Go: base didáctica preferida `1013_matrix.go`; fuente que cubre `1013_matrix.go`; sin puesto numérico en la muestra histórica vacía, registros de otros autores 0/0.
-
-- Java: base didáctica preferida `1013_matrix.java`; fuente que cubre `1013_dp_math.java`; puestos tiempo/memoria 3/1, registros de otros autores 5/5.
-
-- Python/PyPy: base didáctica preferida `1013_matrix.py`; fuente que cubre `1013_dp_math.py`; puestos tiempo/memoria 26/1, registros de otros autores 43/43.
-
-- Rust: base didáctica preferida `1013_matrix.rs`; fuente que cubre `1013_dp_math.rs`; puestos tiempo/memoria 2/1, registros de otros autores 1/1.
-
-## Soluciones optimizadas
-
-`1013_dp_math_optimized.java`. Mantiene la potencia polinómica exacta con BigInteger módulo X²−cX−c, c=(K−1) mod M. Analiza tres enteros acotados desde un búfer de 1024 bytes, sin reader, tokenizer ni cadenas decimales. No cambian las composiciones ni el residuo; no introduce inversas ni productos de ancho fijo. Es la misma recurrencia con O(log N) pasos modulares; conserva las versiones polinómica legible y matricial didáctica.
-
-Accepted de fuente exacto Java 1.8 #11326963: 0.109 s / 688 KB. Comparación guardada de Java actual, 2026-11-20: tiempo 12/159, memoria 7/159. Al usar menos de 1024 KB, la admisión estricta usa solo tiempo.
-
-- `1013_dp_math_optimized.java`: 0.109 s / 688 KB; base didáctica conservada `1013_matrix.java`: 0.125 s / 1868 KB; cambio de tiempo -12.8%; cambio de memoria -63.2%.
-
-Se conservan las cinco matrices educativas, incluida la simplificación Rust ya aceptada. Sea c=(K-1)mod M y representar aX+b módulo X²-cX-c. Al cuadrar, a'=c*a²+2ab,b'=c*a²+b²; al multiplicar por X, a'=ca+b,b'=ca. Python y Rust recorren N desde el bit mayor, empezando con el polinomio constante 1. Ambas fuentes Java procesan primero el bit menor: mantienen un resultado inicialmente 1 y una potencia inicialmente X, multiplican el resultado por ella si el bit está activo, elevan la potencia al cuadrado y desplazan N a la derecha. Las dos direcciones calculan X^N. La respuesta a*c+b mod M coincide con la recurrencia de dos estados y primer dígito no nulo. No hay división modular: M compuesto y factores comunes son seguros. Rust amplía productos a 128 bits; toda suma previa < 3M²<2^122. Python usa enteros grandes y máscara entera, sin cadena binaria. O(log N) pasos modulares y cantidad constante de residuos de O(log M) bits. Rust usa E/S ABI C acotada sin heap/arranque. La base es la matriz Rust actual de 200 KB, no los 220 KB históricos.
-
-- `1013_dp_math.java`: 0.125 s / 752 KB; base `1013_matrix.java`: 0.125 s / 1868 KB; cambio respecto a la base: tiempo -0.0%, memoria -59.7%.
-- `1013_dp_math.py`: 0.109 s / 272 KB; base `1013_matrix.py`: 0.078 s / 400 KB; cambio respecto a la base: tiempo +39.7%, memoria -32.0%.
-- `1013_dp_math.rs`: 0.031 s / 44 KB; base `1013_matrix.rs`: 0.031 s / 200 KB; cambio respecto a la base: tiempo -0.0%, memoria -78.0%.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1013_matrix_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
-
-Accepted #11328484 (Rust 1.75 x64): **0.015 s / 224 KB**. Comparación archivada: `1013_matrix.rs` (Rust 1.75 x64) — 0.031 s / 200 KB (#11308297).
+En C++, Go y Python basta la versión matricial básica. Ambos métodos funcionan incluso cuando c es cero porque no requieren inversos.
 
 ## Soluciones
 
@@ -150,9 +105,4 @@ Accepted #11328484 (Rust 1.75 x64): **0.015 s / 224 KB**. Comparación archivada
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1013_dp_math_optimized.java](1013_dp_math_optimized.java) | Java 1.8 | dp, math | O(log N) modular steps; O(1) residues | AC | 0.109 s | 688 KB | 11326963 |
-| [1013_dp_math.java](1013_dp_math.java) \* | Java 1.8 | dp, math | O(log N) modular steps; O(1) residues | AC | 0.125 s | 752 KB | 11308293 |
-| [1013_dp_math.py](1013_dp_math.py) \* | PyPy 3.10 x64 | dp, math | O(log N) modular steps; O(1) residues | AC | 0.109 s | 272 KB | 11309745 |
-| [1013_dp_math.rs](1013_dp_math.rs) | Rust 1.75 x64 | dp, math | O(log N) modular steps; O(1) residues | AC | 0.031 s | 44 KB | 11309707 |
 | [1013_matrix_optimized.rs](1013_matrix_optimized.rs) | Rust 1.75 x64 | matrix | O(log N) | AC | 0.015 s | 224 KB | 11328484 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
