@@ -2,8 +2,8 @@
   "judging": "float:0.01",
   "reference": "1333_geometry.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "one bomb filling the inscribed circle" },
-    { "name": "02", "example": true, "note": "two overlapping bombs reaching outside the square" },
+    { "name": "01", "example": true, "note": "a quarter-radius disc entirely inside the square" },
+    { "name": "02", "example": true, "note": "one semicircle and a full disc with an overlapping lens" },
     { "name": "03", "note": "no bombs at all" },
     { "name": "04", "note": "one bomb over the whole square" },
     { "name": "05", "note": "a quarter of a bomb from a corner" },
