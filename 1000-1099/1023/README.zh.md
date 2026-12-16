@@ -6,8 +6,6 @@
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
-**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
-
 ## 任务
 
 两名玩家轮流从一堆 `K` 颗纽扣中取走 1 到 `L` 颗；取到最后一颗的人获胜。先手已选定 `K`
@@ -18,7 +16,7 @@
 
 ## 输入
 
-`K`。
+唯一一行包含整数 K（3 ≤ K ≤ 10⁸）。
 
 ## 输出
 
@@ -26,11 +24,7 @@
 
 ## 评测方式
 
-精确比较答案词元，空白排版无关。
-
-- `1023_games_number_theory_optimized.java` (Java 1.8): 14个仓库测试.
-
-- `1023_games_number_theory_optimized.py` (PyPy 3.10 x64): 14个仓库测试; 1003个额外精确源码比较.
+检查器按顺序比较答案词元，忽略空白分隔符的差异。
 
 ## 样例
 
@@ -78,36 +72,11 @@
 
 ## 优化解法
 
-保留最小合法因子的证明：答案为 `d - 1`，`d >= 3` 是 `K` 的最小因子。
-先检查 3、4、5；剩下的小候选与 30 互素，用间隔 `(4,2,4,2,4,6,2,6)`
-枚举。到 `sqrt(K)` 仍无因子时，偶数用 `K/2`，否则用 `K`。Python 每个
-循环回边最多检查四个候选，保持顺序和所有停止条件。这只描述循环结构；
-没有独立基准证明 JIT 开销改善。基础 Python 提交使用 CPython，此替代版
-使用 PyPy，因此记录总时间包含不同运行时。Java 保留紧凑奇因子扫描。
-最坏时间 `O(sqrt(K))`、常数数值状态；此前 1003 次独立因子检查是历史
-功能证据。Python 注释改为客观说明展开，可执行 AST 不变。新注释修订等待
-精确源码的新 Accepted；表中保留上一修订 #11309754 的指标。
-
-- `1023_games_number_theory_optimized.java`: 0.109 s / 392 KB; 基础 `1023_games_number_theory.java`: 0.109 s / 1576 KB; 相对变化: 时间 -0.0%, 内存 -75.1%.
-- `1023_games_number_theory_optimized.py`: 0.140 s / 280 KB; 基础 `1023_games_number_theory.py`: 0.078 s / 400 KB; 相对变化: 时间 +79.5%, 内存 -30.0%.
-
-`1023_games_number_theory_optimized.rs`. 保留最小可用因子的搜索以及偶数的后备处理。用 d<=K/d 作边界，无需计算 d 的平方。只需保存当前因子和输入值，时间 O(√K)，额外空间 O(1)。 Rust 通过 C 运行库输入输出，避免完整的解码输入输出 String 和 Rust 格式化。简单且已通过评测的源代码保持不变。
-
-与 `1023_games_number_theory.rs` 相比：时间 0.015 s → 0.015 s；内存 220 KB → 56 KB。
+Java 先检查 3 和 4，再从 5 开始只检查奇数。大于 4 的偶因子要么是 4 的倍数，要么有更小的奇质因子，故可跳过。Rust 逐个试除并比较 d 与 K/d，无需平方。两者时间均为 O(√K)，空间为 O(1)。
 
 ## 各语言说明
 
-此前比较使用 2026 年 11 月 18 日快照。当前选择比较组时，在计数之前
-排除自己的提交以及低于 0.015 s 的对手；只有自己的时间设 0.015 s 下限。
-同值并列，不设提交 ID 或日期门槛，历史配对指标保持不变。
-
-`1023_games_number_theory_optimized.rs`：当前缓存审计通过同语言回退，
-与三条合格旧编译器提交比较，确认其时间数值达标；56 KB 内存不比较。
-不从内存减少或空历史样本推断准入。
-
-所有语言族统一采用[排名标准](../../RATING_CRITERIA.md)：前十或前 15%，
-同一编译器有 1–10 个对手时改用专门比较，内存低于 1024 KB 时只看时间。
-星号表示已知未达标的优化版本；不另设第一名或相对基础版本改善 30% 的门槛。
+Java 读取一个词元，测试的平方不超过 10001²，在 int 范围内。Rust 逐字节读写。Java 的两项指标均改善。Rust 用时相同而内存更少。
 
 ## 解答
 
@@ -125,8 +94,5 @@
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1023_games_number_theory_optimized.java](1023_games_number_theory_optimized.java) | Java 1.8 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.109 s | 392 KB | 11308324 |
-| [1023_games_number_theory_optimized.py](1023_games_number_theory_optimized.py) \* | PyPy 3.10 x64 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.109 s | 276 KB | 11331156 |
+| [1023_games_number_theory_optimized.java](1023_games_number_theory_optimized.java) | Java 1.8 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.093 s | 344 KB | 11341751 |
 | [1023_games_number_theory_optimized.rs](1023_games_number_theory_optimized.rs) | Rust 1.75 x64 | games, number_theory | O(√K) | AC | 0.015 s | 56 KB | 11325081 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。

@@ -6,8 +6,6 @@ Problema original de la Segunda Competición por Equipos de Programación para E
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
-
 ## Tarea
 
 Dos jugadores retiran por turnos de 1 a `L` botones de un montón de `K`
@@ -20,7 +18,7 @@ Límite de tiempo: 2 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`K`.
+La única línea contiene el entero K (3 ≤ K ≤ 10⁸).
 
 ## Salida
 
@@ -28,11 +26,7 @@ El menor `L` ganador, o 0.
 
 ## Evaluación
 
-Se comparan los tokens exactos; los espacios no afectan.
-
-- `1023_games_number_theory_optimized.java` (Java 1.8): 14 pruebas del repositorio.
-
-- `1023_games_number_theory_optimized.py` (PyPy 3.10 x64): 14 pruebas del repositorio; 1003 comparaciones adicionales de fuente exacta.
+Se comparan los elementos de la respuesta en orden, sin distinguir diferencias en los espacios en blanco.
 
 ## Ejemplos
 
@@ -86,45 +80,11 @@ las cinco bases Accepted originales.
 
 ## Soluciones optimizadas
 
-Se conserva la prueba del menor divisor legal: respuesta `d - 1`, con
-`d >= 3` el menor divisor de `K`. Se prueban 3, 4 y 5; los demás candidatos
-pequeños son coprimos con 30 y se enumeran con `(4,2,4,2,4,6,2,6)`. Sin
-divisor hasta `sqrt(K)`, se usa `K/2` si es par, o `K`. Python prueba hasta
-cuatro candidatos por retorno de bucle, preservando orden y condiciones de
-parada. Esto describe la estructura; no hay un ensayo aislado que establezca
-una mejora de sobrecoste JIT. La base usa CPython y esta alternativa PyPy,
-por lo que los tiempos totales incluyen runtimes distintos. Java mantiene
-el recorrido compacto de impares. Peor tiempo `O(sqrt(K))` y estado numérico
-constante. Las 1003 comprobaciones previas son evidencia funcional histórica.
-El comentario Python ahora describe el desenrollado sin alterar el AST
-ejecutable. Esta revisión espera Accepted de su fuente exacta; la tabla
-conserva las mediciones anteriores #11309754.
-
-- `1023_games_number_theory_optimized.java`: 0.109 s / 392 KB; base `1023_games_number_theory.java`: 0.109 s / 1576 KB; cambio respecto a la base: tiempo -0.0%, memoria -75.1%.
-- `1023_games_number_theory_optimized.py`: 0.140 s / 280 KB; base `1023_games_number_theory.py`: 0.078 s / 400 KB; cambio respecto a la base: tiempo +79.5%, memoria -30.0%.
-
-`1023_games_number_theory_optimized.rs`. Se conserva la búsqueda del menor divisor admisible, incluido el caso alternativo par. El límite d<=K/d evita calcular el cuadrado de d. Solo se guardan el divisor actual y la entrada: O(√K) tiempo y O(1) espacio auxiliar. Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a `1023_games_number_theory.rs`: tiempo 0.015 s → 0.015 s; memoria 220 KB → 56 KB.
+Java prueba 3 y 4 y luego solo los impares desde 5. Todo divisor par mayor que 4 es múltiplo de 4 o tiene un factor primo impar menor, de modo que se puede omitir. Rust prueba candidatos consecutivos y compara d con K/d sin elevar al cuadrado. Ambos usan O(√K) tiempo y O(1) espacio.
 
 ## Notas por lenguaje
 
-La comparación anterior usó una instantánea del 18 de noviembre de 2026.
-La selección actual excluye nuestros envíos y los tiempos rivales menores
-que 0.015 s antes de contar; solo nuestro tiempo se eleva a 0.015 s. Los
-empates comparten puesto, sin corte de ID ni fecha. Se mantienen las
-mediciones históricas pareadas.
-
-`1023_games_number_theory_optimized.rs`: la auditoría actual en caché
-confirma el criterio numérico temporal mediante el respaldo de tres envíos
-elegibles de compiladores anteriores de Rust. No compara sus 56 KB de
-memoria. No infiere admisión de un ahorro de memoria ni de una muestra vacía.
-
-Todas las familias usan los [criterios compartidos](../../RATING_CRITERIA.md):
-diez primeros o 15% superior, sustituidos por la comparación exacta con
-1–10 rivales, y solo tiempo bajo 1024 KB. Un asterisco marca una optimizada
-cuyo incumplimiento es conocido; no hay meta propia de primer puesto ni
-admisión por mejorar un 30% frente a la base.
+Java lee un token y el mayor cuadrado probado no supera 10001², dentro del rango de int. Rust lee y escribe por bytes. Java mejoró ambas medidas. Rust usó menos memoria a igual tiempo.
 
 ## Soluciones
 
@@ -142,8 +102,5 @@ admisión por mejorar un 30% frente a la base.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1023_games_number_theory_optimized.java](1023_games_number_theory_optimized.java) | Java 1.8 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.109 s | 392 KB | 11308324 |
-| [1023_games_number_theory_optimized.py](1023_games_number_theory_optimized.py) \* | PyPy 3.10 x64 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.109 s | 276 KB | 11331156 |
+| [1023_games_number_theory_optimized.java](1023_games_number_theory_optimized.java) | Java 1.8 | games, number_theory | O(sqrt(K)) time; O(1) space | AC | 0.093 s | 344 KB | 11341751 |
 | [1023_games_number_theory_optimized.rs](1023_games_number_theory_optimized.rs) | Rust 1.75 x64 | games, number_theory | O(√K) | AC | 0.015 s | 56 KB | 11325081 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.

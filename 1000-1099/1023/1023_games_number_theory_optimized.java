@@ -15,7 +15,7 @@ public class Main {
             System.out.println(SMALLEST_EVEN_DIVISOR - 1);
             return;
         }
-        // Any composite divisor not divisible by4 has an odd prime factor.
+        // Any composite divisor not divisible by 4 has an odd prime factor.
         for (int divisor = FIRST_ODD_CANDIDATE; divisor * divisor <= buttons; divisor += 2)
             if (buttons % divisor == 0) {
                 System.out.println(divisor - 1);
