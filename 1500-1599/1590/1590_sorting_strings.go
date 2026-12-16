@@ -15,7 +15,7 @@ func main() {
 	sort.Strings(suffixes)
 	answer := int64(len(text)) * int64(len(text)+1) / 2
 	// Only the previous suffix is needed in lexicographic order: its shared
-	// prefixes include every prefix already seen before the current suffix.
+	// prefixes include every previously seen prefix of the current suffix.
 	for i := 1; i < len(suffixes); i++ {
 		previous, current := suffixes[i-1], suffixes[i]
 		common := 0

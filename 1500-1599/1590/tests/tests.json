@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1590_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "two suffixes sharing the prefix ab and a pair of adjacent equal letters" },
     { "name": "02", "note": "one letter" },
     { "name": "03", "note": "two different letters" },
     { "name": "04", "note": "one letter repeated: one substring per length" },

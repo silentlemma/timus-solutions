@@ -7,7 +7,7 @@ fn main() {
     let mut suffixes: Vec<&[u8]> = (0..text.len()).map(|i| &text[i..]).collect();
     suffixes.sort_unstable();
     let mut answer = text.len() * (text.len() + 1) / 2;
-    // A suffix shares every previously seen prefix with its immediate
+    // Each suffix shares its own previously seen prefixes with its immediate
     // predecessor in lexicographic order, so only adjacent LCPs matter.
     for pair in suffixes.windows(2) {
         let common = pair[0]
