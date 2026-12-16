@@ -5,7 +5,7 @@
     {
       "name": "01",
       "example": true,
-      "note": "own example: unequal3and4sticks"
+      "note": "own example: unequal lengths 3 and 4"
     },
     {
       "name": "02",
@@ -62,7 +62,7 @@
     },
     {
       "name": "09",
-      "note": "1023leading spaces split the first10000token across32-byte Java and256-byte Go input buffers"
+      "note": "1023 leading spaces split the first token (10000) across 32-byte Java and 256-byte Go input buffers"
     }
   ]
 }
