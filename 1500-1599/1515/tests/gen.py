@@ -1,7 +1,7 @@
 """One test from a seed and a mode, with N distinct notes in increasing
-order. Mode 1 takes 100 random notes, mode 2 grows the notes slowly
-from 1, so the sums cover a long range before a gap, mode 3 takes few
-small notes."""
+order. Mode 1 takes 100 random notes. Mode 2 draws each larger value up to
+the previous total plus two, capped at TOP. An early gap is possible even
+on the first draw. Mode 3 takes a few small notes."""
 
 import random
 import sys
