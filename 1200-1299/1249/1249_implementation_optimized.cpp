@@ -31,7 +31,7 @@ int next_int() {
 int main() {
     int n = next_int(), m = next_int();
     // A vertically full column beside a vertically single column makes
-    // exactly three dark cells. Check64columns together, plus word boundaries.
+    // exactly three dark cells. Check 64 columns together, plus word boundaries.
     int words = (m + WORD_BITS - 1) / WORD_BITS;
     std::vector<uint64_t> previous(words);
     for (int row = 0; row < n; row++) {

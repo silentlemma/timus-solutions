@@ -12,7 +12,7 @@ Se da una imagen binaria `N × M` de como máximo 3000 filas y 3000 columnas. De
 
 ## Entrada
 
-`N M`, seguidos de `N` filas con `M` ceros o unos separados por espacios.
+La primera línea contiene los enteros N y M. Cada una de las N líneas siguientes contiene M ceros o unos separados por espacios.
 
 ## Salida
 
@@ -67,49 +67,19 @@ produce una ventana con tres celdas oscuras. Basta prohibir esas ventanas.
 
 Se guardan filas adyacentes y se comprueba cada ventana 2×2 al llegar su última celda. Nativos sencillos examinan celdas, Python representa filas por enteros bitset. Lectura O(NM), estado de fila O(M) entradas o bits Python más línea actual. Una imagen máxima 3000×3000 de un byte/píxel ocupa 9000000 bytes y supera 4 MiB; imágenes pequeñas caben, e incluso la máxima empaquetada en bits puede caber. No toda imagen completa es imposible de guardar: el flujo evita el peor almacenamiento no comprimido. Contacto solo en esquina no conecta componentes.
 
-Solo se revisó el comentario inexacto de memoria de estos cinco fuentes; se conservan código ejecutable y explicaciones útiles. Las tablas retienen pares Accepted históricos.
+Otra prueba usa los tramos oscuros maximales de filas vecinas. Si se solapan deben tener los mismos extremos. En otro caso una columna del borde común junto a otra con una sola celda oscura forma una ventana prohibida. Toda cadena conexa de tramos solapados apila así intervalos idénticos y llena su rectángulo.
 
-`1249_implementation.cpp` (#11283966); `1249_implementation.go` (#11283967); `1249_implementation.java` (#11283977); `1249_implementation.rs` (#11283979); `1249_implementation_parsing_optimized.go` (#11329324).
-
-Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
+La versión básica de Python alinea las cuatro celdas desplazando una copia de cada fila un bit a la derecha. El XOR de las cuatro máscaras selecciona cantidades impares, una o tres. Otra máscara exige dos celdas oscuras en una fila o al menos una en cada fila. Su intersección deja exactamente tres. La prueba por columnas de la sección siguiente usa menos operaciones de bits para la misma condición.
 
 ## Soluciones optimizadas
 
-`1249_implementation_optimized.rs`. Conserva prueba de suma tres en 2×2. Una fila de bytes con celdas izquierda/superior-izquierda guardadas sustituye dos; actualiza columna tras comprobar. Mismos No anticipado y Yes final. O(NM) tiempo, O(M) espacio.
-
-Frente a `1249_implementation.rs`: tiempo 0.031 s → 0.625 s; memoria 224 KB → 68 KB.
-
-Para dos filas, `B = previous AND current` marca columnas verticales
-llenas y `S = previous XOR current` las de una sola celda oscura. Una
-ventana prohibida es una columna llena junto a una sencilla; la expresión
-`(B AND (S >> 1)) OR (S AND (B >> 1))` comprueba ambos órdenes.
-
-Python factoriza así su expresión anterior y elimina los blancos de la
-fila con una transformación. C++ empaqueta columnas en palabras de 64 bits,
-lee con un búfer acotado, comprueba cada palabra en paralelo y verifica
-explícitamente las parejas que cruzan su límite. Retiene la fila anterior
-empaquetada y la palabra actual. La comprobación lógica por fila cuesta
-`O(ceil(M/64))`; leer sigue costando `O(N M)` y las filas ocupan `O(M/64)`
-palabras. Python usa `O(M)` bits más la línea actual de entrada.
-
-Pares conservados: C++ 0.531 s/208 KB→0.078 s/128 KB (85.3% menos tiempo, 38.5% menos memoria); Python 0.218 s/1532 KB→0.125 s/3684 KB (42.7% menos tiempo, más memoria). Python rápido no se admite solo por tiempo: 3684 KB≥1024 obliga memoria. Su referencia exacta permite 2060.8 KB; falla memoria aunque pase tiempo y conserva estrella. Python sencillo 1532 KB intacto pasa ambas y cubre el lenguaje, sin excepción separada por acelerar.
-
-`1249_implementation_parsing_optimized.go` analiza dimensiones enteras y decodifica bloques directamente en la fila byte actual; luego comprueba ventanas con la anterior. Búfer 8192 bytes con refill/EOF, sin llamada auxiliar por píxel. fastPrint solo admite cadenas y escribe texto fijo Yes/No más salto con búfer reutilizable. No convierte salida numérica; rutinas numéricas son de entrada. Geometría intacta.
-
-El par Accepted Go siguiente pertenece al fuente histórico anterior al comentario revisado. Se conservan pares y versiones sencillas/distintas.
-
-Accepted #11329324 (Go 1.14 x64): **0.031 s / 820 KB**.
+B marca las columnas con dos celdas oscuras (AND) y S las que tienen una sola (XOR). Una ventana prohibida contiene una columna de cada tipo. La máscara (B & (S >> 1)) | (S & (B >> 1)) comprueba ambos órdenes. Python quita los espacios y usa un entero por fila. C++ procesa 64 columnas a la vez y conserva dos indicadores entre palabras. Go lee bloques en filas de bytes y examina celdas vecinas.
 
 ## Notas por lenguaje
 
-Python se comparó en 75.254 imágenes pequeñas con un recorrido
-independiente de componentes y sus cajas delimitadoras, incluidas todas
-las imágenes binarias con cada dimensión hasta cuatro. Ambos programas
-reales superaron 14 entradas del repositorio en Docker, incluidas imágenes
-3000 × 3000. Se comprobaron además las cuatro orientaciones de esquina
-ausente y contactos diagonales en límites de palabras en C++ y Python.
+La lectura aún cuesta O(NM). C++ utiliza O(⌈M/64⌉) palabras, Python O(M) bits y la línea actual, y Go O(M) bytes más un búfer fijo. Con tiempos iguales, la variante de Go con lectura por bloques usó menos memoria.
 
-Las posiciones filtradas antiguas del 2 noviembre quedan sustituidas por caché exacta y [criterios compartidos](../../RATING_CRITERIA.md): C++ rápido y Java sencillo pasan solo tiempo; el Go parser histórico pasa tiempo frente al segundo de dos rivales exactos, Go base falla tiempo. Ambos Rust pasan ampliando al mismo lenguaje, no por muestra vacía. C++ base queda docente. Admitir métricas del hash histórico no crea Accepted para bytes revisados.
+Tanto C++ como Python usaron menos tiempo y memoria que sus versiones básicas.
 
 ## Soluciones
 
@@ -127,9 +97,6 @@ Las posiciones filtradas antiguas del 2 noviembre quedan sustituidas por caché 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1249_implementation_optimized.cpp](1249_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N M) | AC | 0.078 s | 128 KB | 11308213 |
-| [1249_implementation_optimized.py](1249_implementation_optimized.py) \* | Python 3.12 x64 | implementation | O(N M) | AC | 0.125 s | 3684 KB | 11308214 |
-| [1249_implementation_optimized.rs](1249_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(NM) time; O(M) space | AC | 0.625 s | 68 KB | 11325546 |
-| [1249_implementation_parsing_optimized.go](1249_implementation_parsing_optimized.go) | Go 1.14 x64 | implementation, parsing | O(nm) time; O(m) row state + bounded input buffer | AC | 0.062 s | 816 KB | 11331016 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [1249_implementation_optimized.cpp](1249_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N M) | AC | 0.078 s | 132 KB | 11341743 |
+| [1249_implementation_optimized.py](1249_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N M) | AC | 0.203 s | 1496 KB | 11341737 |
+| [1249_implementation_parsing_optimized.go](1249_implementation_parsing_optimized.go) | Go 1.14 x64 | implementation, parsing | O(N M) time; O(M) row state + bounded input buffer | AC | 0.062 s | 816 KB | 11331016 |

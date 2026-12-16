@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1249_implementation.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "own connected five-cell region with one missing interior cell" },
+    { "name": "01", "example": true, "note": "own connected five-cell region with the middle cell missing from the bottom row" },
     { "name": "02", "example": true, "note": "own two rectangles of different heights with a separating blank column" },
     { "name": "gen1", "generator": "1 3000 3000 1", "note": "the largest image, rectangles with gaps between them" },
     { "name": "gen2", "generator": "2 3000 3000 2", "note": "the largest image, a single dark cell joins two rectangles" },
@@ -16,6 +16,7 @@
     { "name": "04", "note": "a hollow frame is connected but does not fill its bounding box" },
     { "name": "05", "note": "maximum width with the only bad window at the final pair of columns" },
     { "name": "06", "note": "a single dark cell in a two-by-two window is a valid rectangle" },
-    { "name": "07", "note": "two diagonal cells stay separate rectangular components" }
+    { "name": "07", "note": "two diagonal cells stay separate rectangular components" },
+    { "name": "08", "note": "only the window spanning columns 64 and 65 contains three dark cells" }
   ]
 }

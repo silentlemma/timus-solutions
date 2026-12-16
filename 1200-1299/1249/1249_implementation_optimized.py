@@ -6,7 +6,7 @@ def main():
     n, _ = map(int, read().split())
     previous = 0
     for _ in range(n):
-        current = int(read().translate(None, b" \t\r\n"), 2)
+        current = int(read().replace(b" ", b""), 2)
         both, single = previous & current, previous ^ current
         # Three dark cells mean a vertically full column next to a column
         # with exactly one dark cell. Bit shifts check both orders at once.
