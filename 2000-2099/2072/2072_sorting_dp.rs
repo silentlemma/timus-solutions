@@ -7,10 +7,10 @@ fn main() {
         .split_ascii_whitespace()
         .map(|t| t.parse::<i64>().unwrap());
     let n = it.next().unwrap() as usize;
-    // dryness and position, so a sort orders by both
+    // moisture and position, so a sort orders by both
     let mut flowers: Vec<(i64, i64)> = it.take(n).zip(0..).collect();
     flowers.sort_unstable();
-    // a group of equal dryness is a segment of positions, watered by walking it once.
+    // A group may have gaps. Sweep the interval between its extreme positions.
     // The walk ends at its left or right end, and those two states carry over
     let (mut at_left, mut at_right) = (0i64, 0i64);
     // the previous group, starting from the leftmost flower

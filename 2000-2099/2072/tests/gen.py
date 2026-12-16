@@ -1,9 +1,9 @@
-"""Flower dryness from a seed.
+"""Flower moisture from a seed.
 
-Mode 1: up to 8 flowers with dryness 1 to 3. Mode 2: 10^5 flowers with
-dryness 1 to 10. Mode 3: 10^5 flowers with any dryness. Mode 4: 10^5 flowers,
-two values alternating, so every group spans the whole bed.
-Mode 5: 10^5 distinct dryness values, with their watering order alternating
+Mode 1: up to 8 flowers with moisture 1 to 3. Mode 2: 10^5 flowers with
+moisture 1 to 10. Mode 3: 10^5 flowers with any moisture. Mode 4: 10^5 flowers,
+two alternating values, each group spanning all but one position.
+Mode 5: 10^5 distinct moisture values, with their watering order alternating
 between shuffled left and right halves to force a total beyond 32 bits.
 """
 

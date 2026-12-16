@@ -12,7 +12,7 @@ public class Main {
             new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
         in.nextToken();
         int n = (int)in.nval;
-        // dryness and position packed into one long, so a sort orders by both
+        // moisture and position packed into one long, so a sort orders by both
         long[] flowers = new long[n];
         for (int i = 0; i < n; i++) {
             in.nextToken();
@@ -20,7 +20,7 @@ public class Main {
         }
         Arrays.sort(flowers);
         long mask = (1L << SHIFT) - 1;
-        // a group of equal dryness is a segment of positions, watered by walking it once.
+        // A group may have gaps. Sweep the interval between its extreme positions.
         // The walk ends at its left or right end, and those two states carry over
         long atLeft = 0;
         long atRight = 0;

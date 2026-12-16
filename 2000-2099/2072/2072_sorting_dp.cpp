@@ -9,13 +9,13 @@ using namespace std;
 int main() {
     int n;
     scanf("%d", &n);
-    vector<pair<int, int>> flowers(n); // dryness and position
+    vector<pair<int, int>> flowers(n); // moisture and position
     for (int i = 0; i < n; i++) {
         scanf("%d", &flowers[i].first);
         flowers[i].second = i;
     }
     sort(flowers.begin(), flowers.end());
-    // a group of equal dryness is a segment of positions, watered by walking it once.
+    // A group may have gaps. Sweep the interval between its extreme positions.
     // The walk ends at its left or right end, and those two states carry over
     long long atLeft = 0, atRight = 0;
     int left = 0, right = 0; // the previous group, starting from the leftmost flower

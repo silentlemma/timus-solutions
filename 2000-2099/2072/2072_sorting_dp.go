@@ -27,26 +27,26 @@ func main() {
 	sc.Split(bufio.ScanWords)
 	sc.Scan()
 	n, _ := strconv.Atoi(sc.Text())
-	dryness := make([]int, n)
+	moisture := make([]int, n)
 	order := make([]int, n)
-	for i := range dryness {
+	for i := range moisture {
 		sc.Scan()
-		dryness[i], _ = strconv.Atoi(sc.Text())
+		moisture[i], _ = strconv.Atoi(sc.Text())
 		order[i] = i
 	}
 	sort.Slice(order, func(a, b int) bool {
-		if dryness[order[a]] != dryness[order[b]] {
-			return dryness[order[a]] < dryness[order[b]]
+		if moisture[order[a]] != moisture[order[b]] {
+			return moisture[order[a]] < moisture[order[b]]
 		}
 		return order[a] < order[b]
 	})
-	// a group of equal dryness is a segment of positions, watered by walking it once.
+	// A group may have gaps. Sweep the interval between its extreme positions.
 	// The walk ends at its left or right end, and those two states carry over
 	var atLeft, atRight int64
 	var left, right int64 // the previous group, starting from the leftmost flower
 	for i := 0; i < n; {
 		j := i
-		for j < n && dryness[order[j]] == dryness[order[i]] {
+		for j < n && moisture[order[j]] == moisture[order[i]] {
 			j++
 		}
 		l, r := int64(order[i]), int64(order[j-1])

@@ -4,16 +4,16 @@ import sys
 def main():
     data = sys.stdin.buffer.read().split()
     n = int(data[0])
-    dryness = list(map(int, data[1 : n + 1]))
-    order = sorted(range(n), key=lambda i: (dryness[i], i))
-    # a group of equal dryness is a segment of positions, watered by walking it once.
+    moisture = list(map(int, data[1 : n + 1]))
+    order = sorted(range(n), key=lambda i: (moisture[i], i))
+    # A group may have gaps. Sweep the interval between its extreme positions.
     # The walk ends at its left or right end, and those two states carry over
     at_left = at_right = 0
     left = right = 0  # the previous group, starting from the leftmost flower
     i = 0
     while i < n:
         j = i
-        while j < n and dryness[order[j]] == dryness[order[i]]:
+        while j < n and moisture[order[j]] == moisture[order[i]]:
             j += 1
         lo, hi = order[i], order[j - 1]
         width = hi - lo

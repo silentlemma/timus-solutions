@@ -12,7 +12,7 @@ n 朵花排成一行，相邻两朵相距一步，每朵花有各自的湿润度
 
 ## 输入
 
-n（1 ≤ n ≤ 10⁵），然后从左到右给出 n 个湿润度，每个在 1 到 10⁹ 之间。
+第一行是整数 n（1 ≤ n ≤ 10⁵）。第二行是 n 个以空格分隔、从 1 到 10⁹ 的整数，按从左到右的顺序表示湿度。
 
 ## 输出
 
@@ -45,54 +45,37 @@ n（1 ≤ n ≤ 10⁵），然后从左到右给出 n 个湿润度，每个在 1
 
 因此每组只保存两个值：在 l 结束和在 r 结束的最短时间。从位置 p 出发，在 l 结束花费 |p − r| + (r − l)（先走到 r），在 r 结束花费 |p − l| + (r − l)。两者都对上一组的两个可能端点取最小；第一组之前园丁在位置 1。答案是最后两个值中较小者加 n。排序占主要时间：O(n log n)。
 
-全部七种实现保存 O(n) 花、下标或打包键；四个 DP 标量为 O(1)，不代表整个程序常数空间。令 I 为输入文本长度、T 为最长行。基础 Python、Rust 保留输入，辅助空间 O(n+I)。优化 Python 建键列表时保留当前行及其分词，峰值 O(n+T)，虽然删除生成器会在排序前释放它们。其他实现包括排序辅助空间均 O(n)。含解析的时间 O(I+n log n)，Java 的说明见下。
+全部七种实现保存 O(n) 花、下标或打包键；四个 DP 标量为 O(1)，不代表整个程序常数空间。令 I 为输入文本长度、T 为最长行。基础 Python、Rust 保留输入，辅助空间 O(n+I)。优化 Python 建键列表时保留第二行切分出的词元，峰值空间 O(n+T)。排序前这些词元已被释放。其他实现包括排序辅助空间均 O(n)。含解析的时间 O(I+n log n)，Java 的说明见下。
 
 自编例湿度组为{2,4}、{7}、{3,6}、{1}、{5}。从位置1按2,4,7,6,3,1,5浇水走1+2+3+1+3+2+4=16步，加7次浇水得23分钟，双端点 DP 验证最优。
 
 ## 优化解法
 
-按湿度和位置排序后，仍使用相同的双端点 DP。根据题目界限把两个排序字段打包成整数，数值顺序与字典序完全一致，可无冲突还原位置。基本类型键代替元组和对象比较器，DP 转移及同湿度分组处理不变。
+C++ 和 Python 的优化版将湿度和从零开始的位置打包为一个整数。n≤100000 时位置可放在低 17 位，湿度占 30 位，共需 47 位。排序后同一湿度组按位置排列，可直接得到两端。状态转移不变。两种实现均降低了实测时间和内存。
 
-- `2072_sorting_dp_optimized.cpp`: 0.031 s / 924 KB; 基础版 `2072_sorting_dp.cpp`: 0.093 s / 956 KB; 相对基础版的变化: 时间 -66.7%, 内存 -3.3%.
-- `2072_sorting_dp_optimized.py`: 0.328 s / 12940 KB; 基础版 `2072_sorting_dp.py`: 0.343 s / 21636 KB; 相对基础版的变化: 时间 -4.4%, 内存 -40.2%.
+C++ 还用 fread 每次读取 4096 字节并自行解析十进制整数，替代格式化输入。
+
+Python 从第二行读取数值。把每组首键的低 17 位全部置一，就得到该组键的上界。只有一朵花时终点唯一。若前一组也只有一朵花，只需算一次距离，否则从之前的两个端点中取代价较小者。
 
 ## 语言说明
 
-Java 已用 long 的低20位存位置，优化 C++、Python 用17位。位置0..n-1小于2^17，湿度不超过10^9，键分别至多47位或 Java50位，均安全放入64位。键的数值次序恰好等于(湿度,位置)。Python 用整数替代元组键，但逐行生成器不等于常数空间。Java8 Arrays.sort(long[]) 的 O(n log n) 仅指常见排序表现，不断言所有输入的最坏保证；[Java8 API](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-long:A-)说明使用双枢轴快速排序及其在许多数据集上的表现。总分钟数用64位：n次浇水加至多n段各n-1步，安全上界 n^2<=10^10。Python 整数任意精度。
-
-当前收录及标记遵循统一[评级规则](../../RATING_CRITERIA.md)：所有语言所需指标均前十或前15%。低于1024 KB 仅查时间，否则查两项。精确编译器对手1–10个时，用 min(3,count) 参考替代名次，允许15%，时间至少容许一个显示刻度；上限取较大而非相加。外部提交低于0.015秒先排除，再计数／选择编译器和比较内存；仅我方时间按0.015秒下限比较。优先当前编译器，无对手时明确记录同语言历史回退。不再要求其他语言第一，也不按30%改善收录。
-
-以下2026年11月1–2日名次为历史记录。斜杠分隔时间／内存名次或对手数，不是名次分母。当前覆盖使用完整缓存组：
-
-- C++: 优先教学基础版 `2072_sorting_dp.cpp`; 覆盖实现 `2072_sorting_dp_optimized.cpp`; 时间/内存名次 4/2, 其他作者记录 114/114.
-
-- Go: 优先教学基础版 `2072_sorting_dp.go`; 覆盖实现 `2072_sorting_dp.go`; 时间/内存名次 1/1, 其他作者记录 1/1.
-
-- Java: 优先教学基础版 `2072_sorting_dp.java`; 覆盖实现 `2072_sorting_dp.java`; 时间/内存名次 1/1, 其他作者记录 6/6.
-
-- Python/PyPy: 优先教学基础版 `2072_sorting_dp.py`; 覆盖实现 `2072_sorting_dp_optimized.py`; 时间/内存名次 3/1, 其他作者记录 11/11.
-
-- Rust: 优先教学基础版 `2072_sorting_dp.rs`; 覆盖实现 `2072_sorting_dp.rs`; 时间/内存名次 1/1, 其他作者记录 1/1.
-
-优化 C++924 KB时间4/115通过，教学基础956 KB时间48/115失败。两个精确 Go1.14 选第二个 #10790375（0.171秒／21520 KB），上限0.19665秒／24748.00 KB；基础0.078秒／4292 KB两项均须查且通过。基础 Java0.140秒／2072 KB两项1/58通过。九个精确 CPython3.12 选第三个 #11124269（0.343秒／29908 KB），上限0.39445秒／34394.20 KB；基础0.343秒／21636 KB及优化0.328秒／12940 KB均须查两项且通过。一个精确 Rust1.75 #11239345（0.125秒／19588 KB）给出上限0.14375秒／22526.20 KB，基础0.015秒／3420 KB两项通过。普通小组名次不能替代精确编译器参考比较。合格基础直接覆盖，不复制。保留所有 Accepted 配对指标；Python一个显示刻度差无法隔离加速原因。
+Java 用低 20 位表示位置，对 long 数组排序。Java 8 中排序的典型时间为 O(n log n)。n 次浇水加至多 n 次长度不超过 n−1 的移动给出上界 n² 分钟，最大为 10¹⁰，因此用 64 位保存总数。Python 整数可自动扩展。
 
 ## 解答
-
-简单表包含优先教学源码和保留的 Accepted 替代实现。各语言族的优先基础版见语言说明。
 
 ### 简单版本
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2072_sorting_dp.cpp](2072_sorting_dp.cpp) | G++ 13.2 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.093 s | 956 KB | 11309226 |
-| [2072_sorting_dp.go](2072_sorting_dp.go) | Go 1.14 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.078 s | 4292 KB | 11294463 |
-| [2072_sorting_dp.java](2072_sorting_dp.java) | Java 1.8 | sorting, dp | O(I+n log n) typical; O(n) space | AC | 0.140 s | 2072 KB | 11309227 |
-| [2072_sorting_dp.py](2072_sorting_dp.py) | Python 3.12 x64 | sorting, dp | O(I+n log n) time; O(n+I) space | AC | 0.343 s | 21636 KB | 11309228 |
-| [2072_sorting_dp.rs](2072_sorting_dp.rs) | Rust 1.75 x64 | sorting, dp | O(I+n log n) time; O(n+I) space | AC | 0.015 s | 3420 KB | 11309229 |
+| [2072_sorting_dp.cpp](2072_sorting_dp.cpp) | G++ 13.2 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.078 s | 960 KB | 11341886 |
+| [2072_sorting_dp.go](2072_sorting_dp.go) | Go 1.14 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.046 s | 4224 KB | 11341890 |
+| [2072_sorting_dp.java](2072_sorting_dp.java) | Java 1.8 | sorting, dp | O(I+n log n) typical; O(n) space | AC | 0.14 s | 2132 KB | 11341893 |
+| [2072_sorting_dp.py](2072_sorting_dp.py) | Python 3.12 x64 | sorting, dp | O(I+n log n) time; O(n+I) space | AC | 0.281 s | 21644 KB | 11341897 |
+| [2072_sorting_dp.rs](2072_sorting_dp.rs) | Rust 1.75 x64 | sorting, dp | O(I+n log n) time; O(n+I) space | AC | 0.031 s | 3428 KB | 11341896 |
 
 ### 优化版本
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2072_sorting_dp_optimized.cpp](2072_sorting_dp_optimized.cpp) | G++ 13.2 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.031 s | 924 KB | 11308423 |
-| [2072_sorting_dp_optimized.py](2072_sorting_dp_optimized.py) | Python 3.12 x64 | sorting, dp | O(I+n log n) time; O(n+T) space | AC | 0.328 s | 12940 KB | 11308422 |
+| [2072_sorting_dp_optimized.cpp](2072_sorting_dp_optimized.cpp) | G++ 13.2 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.015 s | 928 KB | 11341899 |
+| [2072_sorting_dp_optimized.py](2072_sorting_dp_optimized.py) | Python 3.12 x64 | sorting, dp | O(I+n log n) time; O(n+T) space | AC | 0.218 s | 10928 KB | 11341853 |

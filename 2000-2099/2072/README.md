@@ -16,8 +16,7 @@ Find the shortest total time. The limits are 2 seconds and 64 MB.
 
 ## Input
 
-n, 1 ≤ n ≤ 10⁵, then the n moisture values from left to right, each from
-1 to 10⁹.
+The first line contains the integer n (1 ≤ n ≤ 10⁵). The second contains n space-separated integers from 1 to 10⁹, the moisture levels from left to right.
 
 ## Output
 
@@ -61,54 +60,37 @@ minimised over the two possible ends of the previous group, with the
 start at position 1 before the first group. The answer is the smaller
 final value plus n. Sorting dominates: O(n log n).
 
-All seven implementations store O(n) flowers, order indices or packed keys; the four scalar DP values use O(1) space, which does NOT make the whole program constant-space. Let I be input-text length and T the longest line. Simple Python and Rust retain the input, so their auxiliary bound is O(n+I). Optimized Python keeps a current line and its split tokens while building the key list: peak O(n+T), even though deleting the generator releases them before sorting. Other implementations use O(n) auxiliary storage including sorting work. Time includes input parsing: O(I+n log n), with the qualification for Java below.
+All seven implementations store O(n) flowers, order indices or packed keys; the four scalar DP values use O(1) space, which does NOT make the whole program constant-space. Let I be input-text length and T the longest line. Simple Python and Rust retain the input, so their auxiliary bound is O(n+I). Optimized Python keeps the split tokens of the second line while building the key list, so its peak space is O(n+T). The tokens are released before sorting. Other implementations use O(n) auxiliary storage including sorting work. Time includes input parsing: O(I+n log n), with the qualification for Java below.
 
 In the own example, moisture groups are {2,4}, {7}, {3,6}, {1}, {5}. Watering positions 2,4,7,6,3,1,5 takes 1+2+3+1+3+2+4=16 steps from position 1. Add 7 waterings to get 23 minutes; the two-endpoint DP verifies minimality.
 
 ## Optimized solutions
 
-Keep the same two-endpoint DP after ordering by moisture and position. Pack both sort fields into one integer key using their stated bounds; numeric order is therefore exactly lexicographic order. Unpacking recovers the original position without collisions. Primitive keys replace tuples and object comparators, while the DP state transitions and the treatment of equal-moisture groups remain unchanged.
+The C++ and Python alternatives pack moisture and zero-based position into one integer. Since n≤100000, the position fits in 17 low bits. Moisture fits in 30 bits, so 47 bits suffice. Sorting the keys orders equal-moisture groups by position and exposes their endpoints. The recurrence stays unchanged. Both implementations recorded less time and memory.
 
-- `2072_sorting_dp_optimized.cpp`: 0.031 s / 924 KB; base `2072_sorting_dp.cpp`: 0.093 s / 956 KB; relative change: time -66.7%, memory -3.3%.
-- `2072_sorting_dp_optimized.py`: 0.328 s / 12940 KB; base `2072_sorting_dp.py`: 0.343 s / 21636 KB; relative change: time -4.4%, memory -40.2%.
+C++ also replaces formatted input with a decimal parser that reads blocks of 4096 bytes using fread.
+
+Python reads the values from the second line. Setting the low 17 bits of the first key in a group gives an inclusive upper limit for that group. A singleton has only one destination. If the preceding group was also a singleton, one distance suffices. Otherwise take the cheaper arrival from the two previous endpoints.
 
 ## Language notes
 
-Java already packs moisture and position into a long using 20 low position bits; optimized C++ and Python use 17. Positions 0..n-1 fit 17 bits; moisture is at most 10^9, so the 17-bit keys fit 47 bits and Java 20-bit keys fit 50, safely inside 64 bits. Each packed key sorts exactly by (moisture, position). Python replaces the base tuple-key sort with these integers; its input generator is line-based, not constant-space. For Java 8 Arrays.sort(long[]), O(n log n) denotes usual sorting performance, not an asserted universal worst-case guarantee; the [Java 8 API documentation](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-long:A-) describes a dual-pivot quicksort and its performance on many data sets. Accumulated minutes need 64-bit arithmetic: n waterings plus at most n legs of n-1 steps gives the safe bound n^2<=10^10. Python integers are arbitrary precision.
-
-Current admission and markers use the shared [rating criteria](../../RATING_CRITERIA.md): top ten OR top 15% for every required metric and every family. Below 1024 KB compare time alone; otherwise compare both. With 1–10 exact-compiler rivals, ranks are replaced by reference min(3,count), allowing 15% regression and at least one displayed tick for time; take the larger time cap, not their sum. Exclude FOREIGN submissions below 0.015 s before counting/selecting compiler cohorts and comparing memory; floor only OUR time at 0.015 s. Prefer current compilers and record same-language historical fallback if there are no rivals. Separate first-place and 30%-improvement admission routes are obsolete.
-
-The 1–2 November 2026 rank bullets below are HISTORICAL. A slash separates time and memory ranks or rival counts, not a rank denominator. Current coverage uses the complete cached groups:
-
-- C++: preferred teaching base `2072_sorting_dp.cpp`; covering source `2072_sorting_dp_optimized.cpp`; time/memory places 4/2, other-author entries 114/114.
-
-- Go: preferred teaching base `2072_sorting_dp.go`; covering source `2072_sorting_dp.go`; time/memory places 1/1, other-author entries 1/1.
-
-- Java: preferred teaching base `2072_sorting_dp.java`; covering source `2072_sorting_dp.java`; time/memory places 1/1, other-author entries 6/6.
-
-- Python/PyPy: preferred teaching base `2072_sorting_dp.py`; covering source `2072_sorting_dp_optimized.py`; time/memory places 3/1, other-author entries 11/11.
-
-- Rust: preferred teaching base `2072_sorting_dp.rs`; covering source `2072_sorting_dp.rs`; time/memory places 1/1, other-author entries 1/1.
-
-C++ optimized 924 KB passes time 4/115; its 956 KB teaching base fails time 48/115. TWO exact Go 1.14 rivals select SECOND #10790375 (0.171 s /21520 KB), limits 0.19665 s /24748.00 KB; base 0.078 s /4292 KB requires and passes BOTH metrics. Java base 0.140 s /2072 KB passes BOTH ranks 1/58. NINE exact CPython 3.12 rivals select THIRD #11124269 (0.343 s /29908 KB), limits 0.39445 s /34394.20 KB: base 0.343 s /21636 KB and optimized 0.328 s /12940 KB both require and pass BOTH metrics. ONE exact Rust 1.75 rival #11239345 (0.125 s /19588 KB) gives limits 0.14375 s /22526.20 KB; base 0.015 s /3420 KB passes BOTH. Do not substitute tiny-cohort ranks for required exact-compiler comparisons. Suitable bases cover their families without copying. Keep all Accepted pairs; the small Python time difference is one displayed tick and does not isolate a speedup cause.
+Java uses 20 low bits for position and sorts a long array. For Java 8 the O(n log n) sorting time is typical. Use 64-bit totals because n waterings and up to n moves of length n−1 give an upper bound of n² minutes, up to 10¹⁰. Python integers grow as needed.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2072_sorting_dp.cpp](2072_sorting_dp.cpp) | G++ 13.2 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.093 s | 956 KB | 11309226 |
-| [2072_sorting_dp.go](2072_sorting_dp.go) | Go 1.14 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.078 s | 4292 KB | 11294463 |
-| [2072_sorting_dp.java](2072_sorting_dp.java) | Java 1.8 | sorting, dp | O(I+n log n) typical; O(n) space | AC | 0.140 s | 2072 KB | 11309227 |
-| [2072_sorting_dp.py](2072_sorting_dp.py) | Python 3.12 x64 | sorting, dp | O(I+n log n) time; O(n+I) space | AC | 0.343 s | 21636 KB | 11309228 |
-| [2072_sorting_dp.rs](2072_sorting_dp.rs) | Rust 1.75 x64 | sorting, dp | O(I+n log n) time; O(n+I) space | AC | 0.015 s | 3420 KB | 11309229 |
+| [2072_sorting_dp.cpp](2072_sorting_dp.cpp) | G++ 13.2 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.078 s | 960 KB | 11341886 |
+| [2072_sorting_dp.go](2072_sorting_dp.go) | Go 1.14 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.046 s | 4224 KB | 11341890 |
+| [2072_sorting_dp.java](2072_sorting_dp.java) | Java 1.8 | sorting, dp | O(I+n log n) typical; O(n) space | AC | 0.14 s | 2132 KB | 11341893 |
+| [2072_sorting_dp.py](2072_sorting_dp.py) | Python 3.12 x64 | sorting, dp | O(I+n log n) time; O(n+I) space | AC | 0.281 s | 21644 KB | 11341897 |
+| [2072_sorting_dp.rs](2072_sorting_dp.rs) | Rust 1.75 x64 | sorting, dp | O(I+n log n) time; O(n+I) space | AC | 0.031 s | 3428 KB | 11341896 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2072_sorting_dp_optimized.cpp](2072_sorting_dp_optimized.cpp) | G++ 13.2 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.031 s | 924 KB | 11308423 |
-| [2072_sorting_dp_optimized.py](2072_sorting_dp_optimized.py) | Python 3.12 x64 | sorting, dp | O(I+n log n) time; O(n+T) space | AC | 0.328 s | 12940 KB | 11308422 |
+| [2072_sorting_dp_optimized.cpp](2072_sorting_dp_optimized.cpp) | G++ 13.2 x64 | sorting, dp | O(I+n log n) time; O(n) space | AC | 0.015 s | 928 KB | 11341899 |
+| [2072_sorting_dp_optimized.py](2072_sorting_dp_optimized.py) | Python 3.12 x64 | sorting, dp | O(I+n log n) time; O(n+T) space | AC | 0.218 s | 10928 KB | 11341853 |

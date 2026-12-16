@@ -34,7 +34,7 @@ int next_int() {
 int main() {
     int n = next_int();
     std::vector<uint64_t> flowers(n);
-    // Moisture needs30bits, position17: the combined key fits uint64.
+    // Moisture uses 30 bits and position uses 17. The combined key fits in 64 bits.
     for (int i = 0; i < n; i++)
         flowers[i] = (uint64_t(next_int()) << POSITION_BITS) | i;
     std::sort(flowers.begin(), flowers.end());
