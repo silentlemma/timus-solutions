@@ -5,7 +5,7 @@
     {
       "name": "01",
       "example": true,
-      "note": "own example: minimum200/3seconds, maximum300seconds"
+      "note": "own example: minimum 200/3 seconds, maximum 300 seconds"
     },
     {
       "name": "02",
@@ -49,7 +49,7 @@
     },
     {
       "name": "07",
-      "note": "one metre below the free-climb threshold makes the maximum just shorter than t"
+      "note": "one metre below the free-climb threshold makes the supremum just shorter than t"
     },
     {
       "name": "08",
@@ -57,11 +57,11 @@
     },
     {
       "name": "09",
-      "note": "the largest blocking threshold gives a repeating fractional maximum"
+      "note": "the largest blocking threshold gives a supremum with a repeating decimal expansion"
     },
     {
       "name": "10",
-      "note": "1023 leading spaces split the first height token across the1024-byte Java input buffer"
+      "note": "1023 leading spaces split the first height token across the 1024-byte Java input buffer"
     },
     {
       "name": "11",

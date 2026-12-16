@@ -44,6 +44,7 @@ public class Main {
     static final int FRACTION_DIGITS = 12;
 
     static void rational(long numerator, long denominator, int delimiter) {
+        // Exact long division leaves less than 1e-12 after twelve decimal places.
         unsigned(numerator / denominator);
         output[used++] = '.';
         long remainder = numerator % denominator;
