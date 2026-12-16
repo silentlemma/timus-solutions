@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1080_bfs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a path of three countries" },
+    { "name": "01", "example": true, "note": "the path visits vertices in order 1, 3, 2, 4" },
     { "name": "02", "note": "a single country" },
     { "name": "03", "note": "a triangle cannot be coloured" },
     { "name": "04", "note": "a cycle of four" },
