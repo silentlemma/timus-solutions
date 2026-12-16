@@ -19,7 +19,8 @@ func main() {
 	for step := 0; step < j-i; step++ {
 		previous, coefficient = coefficient, new(big.Int).Add(previous, coefficient)
 	}
-	// F(j) = F(j-i-1)*F(i) + F(j-i)*F(i+1); division is exact.
+	// H is the ordinary Fibonacci sequence with H(0) = 0 and H(1) = 1.
+	// F(j) = H(j-i-1)*F(i) + H(j-i)*F(i+1); division is exact.
 	current := big.NewInt(first)
 	factor := new(big.Int).Sub(coefficient, previous)
 	following := new(big.Int).Sub(big.NewInt(later), new(big.Int).Mul(factor, current))

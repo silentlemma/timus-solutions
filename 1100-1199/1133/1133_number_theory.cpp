@@ -4,7 +4,7 @@
 typedef unsigned long long u64;
 
 // a prime above the 4e9 + 1 possible answers and below 2^32, so products fit
-// in 64 bits; no Fibonacci number with index up to 2000 is divisible by it
+// in 64 bits; no Fibonacci number with index from 1 to 2000 is divisible by it
 const u64 P = 4294967291ULL;
 // the input is i, F(i), j, F(j) and n
 const int FIELDS = 5;

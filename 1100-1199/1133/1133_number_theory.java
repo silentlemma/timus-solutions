@@ -2,7 +2,7 @@ import java.util.Scanner;
 
 public class Main {
     // a prime above the 4e9 + 1 possible answers and below 2^32, so products
-    // fit in 64 unsigned bits; no Fibonacci number with index up to 2000 is
+    // fit in 64 unsigned bits; no Fibonacci number with index from 1 to 2000 is
     // divisible by it
     static final long P = 4294967291L;
 

@@ -25,13 +25,7 @@ Five integers: `i`, `F(i)`, `j`, `F(j)`, `n`.
 
 ## Checking
 
-The answer is compared as one integer token. The actual new Python
-source matched an independent forward/backward integer recurrence on
-2500 generated valid queries and 100 all-zero queries, including reversed,
-negative and outside indices and the full 2000-index span. Both actual
-new programs separately passed all 13 repository inputs in Docker and
-have exact-source Accepted receipts. The 2600 differential checks are
-Python executions, not 2600 Java executions.
+The checker compares the answer tokens in order, ignoring whitespace differences.
 
 ## Examples
 
@@ -40,13 +34,13 @@ Python executions, not 2600 Java executions.
 Input:
 
 ```
-3 5 -1 4 5
+4 13 0 2 -2
 ```
 
 Output:
 
 ```
-12
+1
 ```
 
 ## Solution
@@ -71,8 +65,7 @@ The retained fixed-width `number_theory` files compute the same expression
 modulo the prime `P=4294967291`. It exceeds the `4·10⁹+1` possible answers;
 the representative above `P/2` denotes a negative result. Every relevant
 Fibonacci denominator, with index 1 through 2000, is nonzero modulo `P`
-(checked by exact recurrence), so Fermat inversion is valid. Products fit
-unsigned 64 bits. This gives `O(W)` fixed-width time and constant numeric
+(checked by exact recurrence), so Fermat inversion is valid. Products of reduced residues fit unsigned 64 bits. This gives `O(W)` fixed-width time and constant numeric
 storage, and avoids external big-integer libraries in C++ and Rust.
 
 Read all five values as whitespace-separated tokens. Indices can be
@@ -84,56 +77,13 @@ including long zero ranges and queries outside the given interval.
 
 ## Optimized solutions
 
-`1133_number_theory_optimized.rs`. Keep the identical modular Fibonacci reconstruction: step coefficients from i to j, invert modulo P=4294967291, then step forward or backward to n and decode the signed answer. Only the five-integer input path and direct output change; recurrence, modular inverse and overflow-safe u64 products are unchanged. Time O(|j-i|+|n-i|+log P), O(1) auxiliary storage. The measured memory gain is not a different asymptotic algorithm.
-
-Compared with `1133_number_theory.rs`: time 0.015 s → 0.031 s; memory 220 KB → 52 KB.
-
-The unchanged Go modular source is a different, optimized algorithm relative
-to the preferred direct big-integer Go base: 1064 KB instead of 1544 KB,
-31.1% less memory. Its 0.015 s versus 0.031 s is only one timer tick;
-we do not claim a reliable speedup. The earlier modular Java/Python
-sources remain accepted mathematical alternatives, without an optimized label.
-
-The new Java and Python `math_optimized` sources keep the direct exact
-arithmetic algorithm and add a proven early exit. If both given terms
-are zero, the reconstruction identity has `H(D) > 0`, so the adjacent
-unknown term must also be zero. Addition forward and subtraction backward
-then force the entire sequence to zero. We may return before constructing
-large Fibonacci coefficients. For other inputs, the algorithm is unchanged:
-`O(W²)` conservative bit time and `O(W)` live bits; the zero case has
-constant arithmetic work. This is an implementation shortcut, not a
-table of answers or a change to the recurrence.
-
-Compare against the preferred `math` bases, not the former modular files.
-Java Accepted uses 536 KB versus 828 KB, 35.3% less; 0.093 s versus
-0.109 s is one tick, not reliable speedup evidence. Python is explicitly
-PyPy 3.10: 256 KB versus the CPython base's 436 KB, 41.3% less, but
-0.140 s versus 0.078 s, 79.5% more recorded time. The comparison is within
-the agreed Python language family and includes the interpreter change;
-it does not isolate the shortcut's effect. These are measured memory reductions, not admission criteria. Both
-use less than 1 MiB, so only time is compared: optimized Java passes
-the current ordinary rank target, while the PyPy shortcut fails it
-and retains its star. The direct CPython base passes and already
-covers the Python family. Keep the clearer direct versions for learning.
+Go uses the modular reconstruction with fixed-width words. Java retains exact BigInteger arithmetic and stops early if both known terms are zero. Since H(D) is positive, the unknown adjacent term must then be zero as well. Addition forward and subtraction backward force every term to be zero. For other queries the coefficient recurrence and division are unchanged.
 
 ## Language notes
 
-The 18 November 2026 notes describe a historical snapshot. Current
-comparisons discard rival times below 0.015 s before cohort selection,
-while our own smaller times are floored only for comparison. Paired
-Accepted measurements remain raw. Use the shared current policy.
+The modular Go version matched the running time of the big-integer version and used less memory. The Java shortcut also recorded lower time and memory than both Java alternatives. In modular Java the product may exceed signed long, but fits 64 unsigned bits. Multiplication preserves those bits and remainderUnsigned reduces them correctly.
 
-`1133_number_theory_optimized.rs`: the current exact-source audit has
-eligible rivals and confirms ordinary time-rank admission at 52 KB.
-Its lower memory is a paired measurement, not an improvement-based
-exemption. The retained 220 KB Rust base also passes by time only.
-Both Go algorithms pass both applicable small-cohort metrics.
-
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+Modular Python multiplies the unreduced difference by the inverse before reducing. This intermediate can exceed 64 bits. Python integers handle it exactly and its size is bounded independently of W.
 
 ## Solutions
 
@@ -141,21 +91,17 @@ meaningful teaching versions without optimization-target stars.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1133_number_theory.cpp](1133_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(W) | AC | 0.015 s | 128 KB | 11279389 |
-| [1133_math.go](1133_math.go) | Go 1.14 x64 | math | O(W²) bit time | AC | 0.031 s | 1544 KB | 11308040 |
-| [1133_math.java](1133_math.java) | Java 1.8 | math | O(W²) bit time | AC | 0.109 s | 828 KB | 11308043 |
-| [1133_math.py](1133_math.py) | Python 3.12 x64 | math | O(W²) bit time | AC | 0.078 s | 436 KB | 11308038 |
-| [1133_number_theory.rs](1133_number_theory.rs) | Rust 1.75 x64 | number_theory | O(W) | AC | 0.015 s | 220 KB | 11279395 |
-| [1133_number_theory.java](1133_number_theory.java) | Java 1.8 | number_theory | O(W) | AC | 0.156 s | 1688 KB | 11279393 |
-| [1133_number_theory.py](1133_number_theory.py) | Python 3.12 x64 | number_theory | O(W) | AC | 0.078 s | 480 KB | 11297961 |
+| [1133_number_theory.cpp](1133_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(W) | AC | 0.001 s | 112 KB | 11341837 |
+| [1133_math.go](1133_math.go) | Go 1.14 x64 | math | O(W²) bit time | AC | 0.031 s | 1472 KB | 11341832 |
+| [1133_math.java](1133_math.java) | Java 1.8 | math | O(W²) bit time | AC | 0.109 s | 788 KB | 11341834 |
+| [1133_math.py](1133_math.py) | Python 3.12 x64 | math | O(W²) bit time | AC | 0.078 s | 432 KB | 11341835 |
+| [1133_number_theory.rs](1133_number_theory.rs) | Rust 1.75 x64 | number_theory | O(W) | AC | 0.015 s | 216 KB | 11341842 |
+| [1133_number_theory.java](1133_number_theory.java) | Java 1.8 | number_theory | O(W) | AC | 0.125 s | 1700 KB | 11341839 |
+| [1133_number_theory.py](1133_number_theory.py) | Python 3.12 x64 | number_theory | O(W) | AC | 0.078 s | 460 KB | 11341840 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1133_number_theory.go](1133_number_theory.go) | Go 1.14 x64 | number_theory | O(W) | AC | 0.015 s | 1064 KB | 11279391 |
-| [1133_math_optimized.java](1133_math_optimized.java) | Java 1.8 | math | O(W²) bit time | AC | 0.093 s | 536 KB | 11308413 |
-| [1133_math_optimized.py](1133_math_optimized.py) \* | PyPy 3.10 x64 | math | O(W²) bit time | AC | 0.140 s | 256 KB | 11308412 |
-| [1133_number_theory_optimized.rs](1133_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(abs(j-i)+abs(n-i)+log P) time; O(1) space | AC | 0.031 s | 52 KB | 11325541 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1133_number_theory_optimized.go](1133_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(W) | AC | 0.031 s | 1072 KB | 11341845 |
+| [1133_math_optimized.java](1133_math_optimized.java) | Java 1.8 | math | O(W²) bit time | AC | 0.093 s | 524 KB | 11341843 |

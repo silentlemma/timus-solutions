@@ -1,8 +1,8 @@
 """One query on a Fibonacci-like sequence whose terms between the smallest
 and largest index stay within 2e9: a seed and a mode. Mode 0 starts from
-two small random terms, mode 1 from 0 and 1, which gives the longest
-window of nonzero terms, mode 2 takes the zero sequence with far indices,
-mode 3 puts n outside the two given indices."""
+two small random terms, mode 1 from 0 and 1, including the zero
+at index zero before shifting, mode 2 takes the zero sequence with far indices,
+mode 3 puts n outside the open interval between the two given indices."""
 
 import random
 import sys

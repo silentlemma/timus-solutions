@@ -29,7 +29,8 @@ public class Main {
             previous = coefficient;
             coefficient = sum;
         }
-        // F(j) = F(j-i-1)*F(i) + F(j-i)*F(i+1); division is exact.
+        // H is the ordinary Fibonacci sequence with H(0) = 0 and H(1) = 1.
+        // F(j) = H(j-i-1)*F(i) + H(j-i)*F(i+1); division is exact.
         BigInteger following =
             later.subtract(coefficient.subtract(previous).multiply(current)).divide(previous);
         while (i < n) {

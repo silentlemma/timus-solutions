@@ -1,7 +1,7 @@
 use std::io::{self, Read};
 
 // a prime above the 4e9 + 1 possible answers and below 2^32, so products fit
-// in 64 bits; no Fibonacci number with index up to 2000 is divisible by it
+// in 64 bits; no Fibonacci number with index from 1 to 2000 is divisible by it
 const P: u64 = 4294967291;
 
 fn reduce(v: i64) -> u64 {

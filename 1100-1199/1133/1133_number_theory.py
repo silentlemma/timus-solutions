@@ -1,7 +1,7 @@
 import sys
 
 # a prime above the 4e9 + 1 possible answers; no Fibonacci number with index
-# up to 2000 is divisible by it
+# from 1 to 2000 is divisible by it
 P = 4294967291
 
 

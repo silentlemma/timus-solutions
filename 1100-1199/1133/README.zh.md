@@ -25,7 +25,7 @@
 
 ## 评测方式
 
-答案按一个整数 token 比较。实际新 Python 源码与独立正向、反向整数递推对照了 2500 个合法随机查询及 100 个零序列查询，包括反序、负下标、区间外查询和完整 2000 下标跨度。两个实际新程序分别通过 Docker 中仓库的全部 13 个输入，且有精确源码对应的 Accepted。2600 次差分检查是 Python 执行，不是 2600 次 Java 执行。
+检查器按顺序比较答案词元，忽略空白分隔符的差异。
 
 ## 样例
 
@@ -34,13 +34,13 @@
 输入：
 
 ```
-3 5 -1 4 5
+4 13 0 2 -2
 ```
 
 输出：
 
 ```
-12
+1
 ```
 
 ## 解法
@@ -55,33 +55,13 @@
 
 ## 优化解法
 
-`1133_number_theory_optimized.rs`. 保留完全相同的模 Fibonacci 重建：从 i 到 j 推系数，在 P=4294967291 下求逆，再前向/后向推至 n 并还原带符号答案。仅改变五整数输入与直接输出，递推、模逆及安全 u64 乘积不变。时间 O(|j-i|+|n-i|+log P)，辅助空间 O(1)。内存改善不代表不同渐近算法。
-
-与 `1133_number_theory.rs` 相比：时间 0.015 s → 0.031 s；内存 220 KB → 52 KB。
-
-未修改的 Go 模运算实现相对首选直接大整数 Go 基础版，是另一种优化算法：1064 KB 对 1544 KB，节省 31.1% 内存。0.015 s 对 0.031 s 只差一个计时刻度，不宣称可靠加速。旧 Java/Python 模运算实现保留为已接受的数学替代方案，不称为优化版。
-
-新的 Java/Python `math_optimized` 保留直接精确运算，只增加有证明的提前返回。若两个已知项均为零，由重建公式及 `H(D)>0`，相邻未知项也必须为零。向前相加、向后相减，推出整个双向无限序列为零。因此不必生成很大的斐波那契系数，就能直接返回零。其他输入的算法不变：保守位时间 `O(W²)`，同时存活的大整数占 `O(W)` 位；零序列的算术工作为常量。这是同一递推的特殊情况，不是预存答案表。
-
-基准是首选 `math` 简单版，而不是旧模运算文件。Java Accepted 为 536 KB 对 828 KB，节省 35.3%；0.093 s 对 0.109 s 只差一个刻度，不能作为可靠加速证据。Python 明确使用 PyPy 3.10：256 KB 对 CPython 基础版的 436 KB，节省 41.3%，但 0.140 s 对 0.078 s，记录时间增加 79.5%。按约定在同一 Python 语言族中比较，包含解释器变化，不能独立归因于提前返回。这些是测得的内存减少，不是准入依据。两版均低于 1 MiB，仅比
-时间：优化 Java 通过当前普通名次目标，PyPy 提前退出版本未过
-目标并保留星号。直接 CPython 基础版合格，已覆盖 Python 家族。教学用直接基础版全部保留。
+Go 使用定宽整数按模重建。Java 保留 BigInteger 精确运算，在两个已知项均为零时直接返回零。由于 H(D) 为正，相邻未知项也只能为零。向前相加和向后相减都只得到零。其他查询的系数递推和除法不变。
 
 ## 各语言说明
 
-2026 年 11 月 18 日记录描述历史快照。当前比较在选组前排除低于
-0.015 s 的对手，而本方更低时间只在比较时抬到下限。Accepted
-配对测量仍为原始数据，采用当前统一规则。
+Go 模运算版与大整数版用时相同，内存占用更低。提前返回的 Java 版本两项指标也优于另外两份 Java 实现。Java 模运算的乘积可能超出有符号 long，但可用 64 个无符号位表示。乘法保留这些位，remainderUnsigned 正确求余。
 
-`1133_number_theory_optimized.rs` 的当前精确源码审计已有合格
-对手，确认 52 KB 时仅按普通时间名次准入。内存减少是配对测量，
-不是改善豁免。保留的 220 KB Rust 基础版也仅按时间合格。
-两个 Go 算法都通过适用小样本两项。
-
-当前准入使用统一[排名标准](../../RATING_CRITERIA.md)：普通前十/前
-15%，或适用时精确编译器小样本参考；低于 1 MiB 只比时间。改善
-30% 或单独语言第一名不构成准入条件。保留有意义的教学版本，
-不添加优化目标星号。
+Python 模运算版先把未取模的差乘以逆元，再取模。这个中间结果可能超过 64 位。Python 整数可精确表示它，且其位数上界与 W 无关。
 
 ## 解答
 
@@ -89,21 +69,17 @@
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1133_number_theory.cpp](1133_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(W) | AC | 0.015 s | 128 KB | 11279389 |
-| [1133_math.go](1133_math.go) | Go 1.14 x64 | math | O(W²) bit time | AC | 0.031 s | 1544 KB | 11308040 |
-| [1133_math.java](1133_math.java) | Java 1.8 | math | O(W²) bit time | AC | 0.109 s | 828 KB | 11308043 |
-| [1133_math.py](1133_math.py) | Python 3.12 x64 | math | O(W²) bit time | AC | 0.078 s | 436 KB | 11308038 |
-| [1133_number_theory.rs](1133_number_theory.rs) | Rust 1.75 x64 | number_theory | O(W) | AC | 0.015 s | 220 KB | 11279395 |
-| [1133_number_theory.java](1133_number_theory.java) | Java 1.8 | number_theory | O(W) | AC | 0.156 s | 1688 KB | 11279393 |
-| [1133_number_theory.py](1133_number_theory.py) | Python 3.12 x64 | number_theory | O(W) | AC | 0.078 s | 480 KB | 11297961 |
+| [1133_number_theory.cpp](1133_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(W) | AC | 0.001 s | 112 KB | 11341837 |
+| [1133_math.go](1133_math.go) | Go 1.14 x64 | math | O(W²) bit time | AC | 0.031 s | 1472 KB | 11341832 |
+| [1133_math.java](1133_math.java) | Java 1.8 | math | O(W²) bit time | AC | 0.109 s | 788 KB | 11341834 |
+| [1133_math.py](1133_math.py) | Python 3.12 x64 | math | O(W²) bit time | AC | 0.078 s | 432 KB | 11341835 |
+| [1133_number_theory.rs](1133_number_theory.rs) | Rust 1.75 x64 | number_theory | O(W) | AC | 0.015 s | 216 KB | 11341842 |
+| [1133_number_theory.java](1133_number_theory.java) | Java 1.8 | number_theory | O(W) | AC | 0.125 s | 1700 KB | 11341839 |
+| [1133_number_theory.py](1133_number_theory.py) | Python 3.12 x64 | number_theory | O(W) | AC | 0.078 s | 460 KB | 11341840 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1133_number_theory.go](1133_number_theory.go) | Go 1.14 x64 | number_theory | O(W) | AC | 0.015 s | 1064 KB | 11279391 |
-| [1133_math_optimized.java](1133_math_optimized.java) | Java 1.8 | math | O(W²) bit time | AC | 0.093 s | 536 KB | 11308413 |
-| [1133_math_optimized.py](1133_math_optimized.py) \* | PyPy 3.10 x64 | math | O(W²) bit time | AC | 0.140 s | 256 KB | 11308412 |
-| [1133_number_theory_optimized.rs](1133_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(abs(j-i)+abs(n-i)+log P) time; O(1) space | AC | 0.031 s | 52 KB | 11325541 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+| [1133_number_theory_optimized.go](1133_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(W) | AC | 0.031 s | 1072 KB | 11341845 |
+| [1133_math_optimized.java](1133_math_optimized.java) | Java 1.8 | math | O(W²) bit time | AC | 0.093 s | 524 KB | 11341843 |
