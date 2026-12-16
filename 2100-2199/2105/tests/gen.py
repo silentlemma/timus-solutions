@@ -1,5 +1,5 @@
-"""A ride from a seed: mode 1 small values, mode 2 the largest values with
-10^5 touching feeding intervals, mode 3 a total distance that ends exactly on
+"""A ride from a seed: mode 1 small values, mode 2 maximum time and
+10^5 stops that may touch, mode 3 a total distance that ends exactly on
 a multiple of the length, mode 4 maximum-count positive stops spread randomly
 throughout the ride with unequal speeds and a short path."""
 
