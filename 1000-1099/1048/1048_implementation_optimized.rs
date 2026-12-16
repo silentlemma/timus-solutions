@@ -1,30 +1,39 @@
-use std::io::{self, Read, Write};
+use std::io::{self, BufRead, Write};
 
-const BASE: usize = 10;
+const BASE: u8 = 10;
 
 fn main() {
     let stdin = io::stdin();
-    let mut bytes = stdin.lock().bytes().map(Result::unwrap);
-    let first = bytes.by_ref().find(|&c| c > b' ').unwrap();
-    let mut n = (first - b'0') as usize;
-    for c in bytes.by_ref() {
-        if c <= b' ' {
-            break;
-        }
-        n = n * BASE + (c - b'0') as usize;
-    }
+    let mut input = stdin.lock();
+    let mut header = String::new();
+    input.read_line(&mut header).unwrap();
+    let n: usize = header.trim().parse().unwrap();
     // Discard input immediately; the column-sum buffer becomes the output.
     let mut out = vec![b'\n'; n + 1];
-    let mut digits = bytes.filter(|c| c.is_ascii_digit()).map(|c| c - b'0');
-    for slot in out.iter_mut().take(n) {
-        let a = digits.next().unwrap();
-        *slot = a + digits.next().unwrap();
+    let mut column = 0;
+    let mut first = None;
+    while column < n {
+        let block = input.fill_buf().unwrap();
+        assert!(!block.is_empty());
+        // Keep the first digit if a buffer boundary splits a pair.
+        for &c in block {
+            if c.is_ascii_digit() {
+                if let Some(a) = first.take() {
+                    out[column] = a + (c - b'0');
+                    column += 1;
+                } else {
+                    first = Some(c - b'0');
+                }
+            }
+        }
+        let length = block.len();
+        input.consume(length);
     }
     let mut carry = 0;
-    for slot in out.iter_mut().take(n).rev() {
+    for slot in out[..n].iter_mut().rev() {
         let value = *slot + carry;
-        carry = value / BASE as u8;
-        *slot = b'0' + value % BASE as u8;
+        carry = value / BASE;
+        *slot = b'0' + value % BASE;
     }
     io::stdout().write_all(&out).unwrap();
 }

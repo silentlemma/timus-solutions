@@ -1,4 +1,4 @@
-# 1048. Sumar dos números de un millón de cifras
+# 1048. Suma de dos números de hasta un millón de cifras
 
 [Timus 1048](https://acm.timus.ru/problem.aspx?space=1&num=1048) · dificultad 201 · implementation
 
@@ -25,17 +25,7 @@ Las `N` cifras de la suma en una línea.
 
 ## Evaluación
 
-La salida se compara por tokens y contiene exactamente `N` cifras.
-El candidato Python real pasó 610 sumas: 600 operandos positivos aleatorios
-de hasta 300 cifras frente a suma entera de precisión arbitraria, y diez
-casos analíticos de acarreo/ceros iniciales en longitudes 2, 3, 31, 1000
-y 1000000. Un acarreo recorre todo el número; el otro extremo conserva
-muchos ceros iniciales. Las entradas respetan la ausencia de desbordamiento;
-los esperados de un millón de cifras no convierten los operandos a enteros.
-Los candidatos reales Python y Rust pasaron además 14 entradas del
-repositorio cada uno en Docker y obtuvieron sus propios Accepted exactos.
-Las 610 comprobaciones del oráculo fueron ejecuciones Python, no 610
-ejecuciones de cada lenguaje compilado.
+Se compara un solo token con los N dígitos, incluidos los ceros iniciales. Los casos de un millón de cifras cubren cadenas largas de acarreo, operandos con pocos dígitos no nulos y cadenas separadas por columnas que detienen el acarreo.
 
 ## Ejemplos
 
@@ -85,47 +75,13 @@ de su suma y el resto se transmite por acarreo. La garantía de que
 la suma cabe en `N` cifras hace que el acarreo final sea cero.
 Conservamos las `N` cifras, incluidos ceros iniciales, sin añadir otra cifra.
 
-Las bases nativas guardan sumas de columnas en bytes y reutilizan el
-arreglo para salida. El último byte del búfer `N + 1` es el salto de
-línea, no otra cifra inicial. La base Python legible lee toda la entrada,
-quita espacios y separa dos cadenas de operandos antes del mismo recorrido
-inverso. Rust base retiene toda la entrada además del arreglo de sumas/salida.
-Todas usan tiempo y espacio `O(N)`; se conservan las cinco bases Accepted.
-
 ## Soluciones optimizadas
 
-Los nuevos Python y Rust descartan la entrada al leerla y conservan
-solo sumas de columnas `0..18` en un búfer de `N + 1` bytes. El recorrido
-inverso las sustituye por cifras ASCII; el último byte sigue siendo un
-salto de línea. No hacen falta operandos separados ni entrada completa:
-de cada pareja solo importa su suma. El búfer ocupa `N + 1` bytes,
-sin entorno de ejecución ni búferes de E/S. Tiempo y espacio siguen
-en `O(N)`: optimización de almacenamiento y E/S de la misma suma escolar,
-de ahí `_optimized`.
-
-Python lee las líneas de parejas indicadas; Rust filtra dígitos ASCII
-del flujo bloqueado después de `N`. Ambos escriben el búfer terminado
-directamente, sin convertir cada millón de cifras en un gran entero.
-
-Accepted pareados: Python 0.593 s / 1392 KB frente a la base
-0.406 s / 10360 KB: 86.6% menos memoria y 46.1% más tiempo registrado.
-Rust: 0.046 s / 1144 KB frente a 0.015 s / 10248 KB: 88.8% menos memoria
-y más tiempo. Son compromisos medidos; la admisión exige tiempo y memoria.
-Se conservan los fuentes simples.
+Rust lee por bloques y guarda el primer dígito si un par cruza un límite de bloque. Conserva las sumas por columna y las sustituye por dígitos del resultado. Frente a guardar toda la entrada, consume menos memoria con el mismo tiempo registrado.
 
 ## Notas por lenguaje
 
-Instantánea histórica del 2 de noviembre de 2026: C++ tiempo/memoria
-1/5 entre 234 entradas; Java 1/1 entre seis; Rust optimizado 1/1 entre una;
-Python optimizado 7/1 entre ocho. Go tenía muestra vacía, sin puesto
-numérico ni cumplimiento automático. Esos puestos y las antiguas metas
-de primer puesto por lenguaje no determinan los asteriscos actuales.
-
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md).
-La caché confirma C++/Java por puestos y Go/Python/Rust por referencias
-pequeñas del compilador exacto. Todas estas mediciones son de al menos
-1024 KB: se comparan ambas métricas. Python y Rust optimizados cumplen
-sin asterisco; ahorrar memoria por sí solo no es la regla.
+C++, Go y Java leen con búfer y reutilizan el vector de sumas para la salida. Rust básico también conserva la entrada. Python elimina los espacios en blanco del flujo de bytes y separa los dos operandos antes de sumar. Cada versión requiere O(N) tiempo y espacio.
 
 ## Soluciones
 
@@ -143,5 +99,4 @@ sin asterisco; ahorrar memoria por sí solo no es la regla.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1048_implementation_optimized.py](1048_implementation_optimized.py) | Python 3.12 x64 | implementation | O(N) | AC | 0.593 s | 1392 KB | 11308404 |
-| [1048_implementation_optimized.rs](1048_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.046 s | 1144 KB | 11308405 |
+| [1048_implementation_optimized.rs](1048_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(N) | AC | 0.015 s | 1156 KB | 11341563 |
