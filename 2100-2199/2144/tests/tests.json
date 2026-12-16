@@ -22,7 +22,7 @@
     },
     {
       "name": "05",
-      "note": "equal first sizes: the box ending lower goes first"
+      "note": "identical constant intervals can follow a box ending at their common value"
     },
     {
       "name": "06",

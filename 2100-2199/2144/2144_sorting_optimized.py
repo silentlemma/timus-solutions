@@ -17,7 +17,7 @@ def main():
                 print("NO")
                 return
             previous = value
-        # Each endpoint fits14bits. Both endpoints decide equal-first ties.
+        # Each endpoint fits in 14 bits. Sort by the first, breaking ties by the last.
         boxes.append((first << VALUE_BITS) | previous)
     del tokens
     boxes.sort()
