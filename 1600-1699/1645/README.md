@@ -1,4 +1,4 @@
-# 1645. Ski Race
+# 1645. Rank bounds from finish order
 
 [Timus 1645](https://acm.timus.ru/problem.aspx?space=1&num=1645) · difficulty 200 · fenwick
 
@@ -22,6 +22,10 @@ The first line contains integer n, 1≤n≤2000. Skiers are numbered 1..n in sta
 ## Output
 
 Print n lines in starting-number order. Line i contains the smallest and largest possible rank of skier i, separated by a space. Each bound is considered separately; all skiers need not attain their bounds in one physical race.
+
+## Checking
+
+The local checker compares the 2n tokens in order. It ignores whitespace layout but requires identical integer spelling. Print one pair per line as requested.
 
 ## Examples
 
@@ -77,33 +81,13 @@ and ranks. Time `O(n log n)`, storage `O(n)`. With `n≤2000`, counts and
 indices fit ordinary machine integers. Finish order equal to start order
 permits every rank; reverse order fixes each rank.
 
-## Checking
-
-The repository uses `judging: tokens`: exactly `2n` integer tokens, the best/worst pair for each skier in starting order. Whitespace layout is ignored, so the local runner does not enforce the n lines requested above. Integer spelling must match: extra/missing tokens, swapped bounds/rows, leading zeros or decimal-point notation fail. Historical verification of the earlier formatter refresh follows; its 13-input suite size is not the size of the expanded current suite.
-
-Compare the two integer tokens for each skier in start order.
-The rank formulas were checked using 10078 exact physical race-time
-constructions: best and worst for every target in all permutations
-through six skiers, with positive distinct durations and the required
-finish order. This validates attainability as well as necessary pairwise
-comparisons. Separately, both actual newly formatted C++/Rust programs
-passed 996 extra inputs against direct pair counts: all 873 permutations
-through six skiers, 120 random races and three maximum-size races. Each
-also passed 13 repository inputs in Docker and has its own exact-source
-Accepted. The physical witnesses are mathematical checks, not 10078
-executions of each native program.
-
 ## Optimized solutions
 
-`1645_fenwick_optimized.rs`. Keep the finishing-position Fenwick tree and the same lower/upper place formulas. Read the permutation directly into u32 positions, store u32 counts, and emit each pair immediately. Remove the retained parsed input vector and full output string. O(N log N) time and O(N) space; counts never exceed N.
-
-Compared with `1645_fenwick.rs`: time 0.046 s → 0.046 s; memory 268 KB → 76 KB.
+Rust stores ranks and counts in 32-bit cells since none exceeds 2000. It uses a C entry point and streams numbers with getchar and putchar, avoiding the input string, token vector and accumulated output. This adds manual conversion and unsafe calls. Measured memory falls at the same recorded time.
 
 ## Language notes
 
-All five languages retain the same Fenwick invariant. C++/Go keep position/tree arrays and stream output with stdio or bufio; Java has two int arrays and a StringBuilder for the output. Python retains split input tokens, boxed position/tree lists and output lines; teaching Rust retains the full input String, parsed usize vector, two arrays and output String. Storage is O(n) words plus input O(I) and any retained output B. The Rust alternative reads through C getchar directly into two u32 vectors, `8(n+1)` bytes of element payload, then emits each pair with C putchar and a 20-byte digit array. Its counts/positions≤2000 fit u32; no parsed input vector or full output String remains, though C buffers still exist. Total work can be stated as O(I+n·log(n+1)+B), covering the n=1 case.
-
-The earlier C++/Rust formatter refresh had its own Accepted results; formatting alone is not called an algorithmic optimization. The saved 2 November 2026 policy snapshot and then-discussed simpler pair-scan candidates are historical, not evidence of current first places or active pending submissions. The current cached audit confirms qualifying bases for all five families, plus the distinct optimized Rust. No identical fast copies are needed. Use the shared [rating criteria](../../RATING_CRITERIA.md): the same policy for every family, time only strictly below 1024 KB and the documented small-cohort/reference/tick rules. Neither first place in every metric nor an empty competitor sample supplies a separate admission rule. All six source files, meaningful comments and paired Accepted/compiler/time/memory measurements remain unchanged.
+All five languages use the same Fenwick tree invariant and O(n) storage.
 
 ## Solutions
 

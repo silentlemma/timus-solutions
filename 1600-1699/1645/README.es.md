@@ -1,4 +1,4 @@
-# 1645. Carrera de esquí
+# 1645. Límites de clasificación según el orden de llegada
 
 [Timus 1645](https://acm.timus.ru/problem.aspx?space=1&num=1645) · dificultad 200 · fenwick
 
@@ -22,6 +22,10 @@ La primera línea contiene el entero n, 1≤n≤2000. Los esquiadores se numeran
 ## Salida
 
 Imprime n líneas por número de salida. La i contiene el menor y mayor puesto posibles del esquiador i, separados por espacio. Cada cota se considera aparte; no se exige que todos alcancen sus extremos en una misma carrera.
+
+## Evaluación
+
+El comprobador local compara los 2n tokens en orden. Ignora la disposición de los espacios, pero exige que los enteros se escriban igual. El enunciado pide un par por línea.
 
 ## Ejemplos
 
@@ -74,33 +78,13 @@ inducción prueban cuentas y respuestas. Tiempo `O(n log n)`, espacio `O(n)`;
 con `n≤2000` los contadores e índices caben en enteros de máquina. Llegar
 en orden de salida permite todos los puestos; el orden inverso los fija.
 
-## Evaluación
-
-El repositorio usa `judging: tokens`: exactamente `2n` tokens enteros, cada par mejor/peor por orden de salida. Ignora blancos, sin imponer las n líneas indicadas. Debe coincidir la escritura entera; rechaza tokens extra/ausentes, cotas/filas intercambiadas, ceros iniciales y punto decimal. Sigue la validación histórica del anterior formateo: sus 13 entradas no son el tamaño de la batería actual ampliada.
-
-Se comparan dos tokens enteros por esquiador en orden de salida.
-Las fórmulas se validaron con 10078 construcciones exactas de tiempos:
-ambas cotas de cada objetivo en todas las permutaciones hasta seis personas,
-con duraciones positivas distintas y el orden de llegada correcto. Se
-comprueba alcanzabilidad, no solo condiciones necesarias por parejas.
-Por separado, los programas C++/Rust reales reformateados pasaron cada uno
-996 entradas extra contra cuentas directas: las 873 permutaciones hasta
-seis personas, 120 carreras aleatorias y tres máximas. Cada uno pasó además
-13 entradas del repositorio en Docker y tiene Accepted de sus bytes exactos.
-Las construcciones son comprobaciones matemáticas, no 10078 ejecuciones
-de cada programa nativo.
-
 ## Soluciones optimizadas
 
-`1645_fenwick_optimized.rs`. Conserva Fenwick de posiciones finales y fórmulas de límites de puesto. Lee permutación directamente a posiciones u32, cuenta en u32 y emite cada par. Elimina vector de tokens y salida completa. O(N log N) tiempo, O(N) espacio, contadores≤N.
-
-Frente a `1645_fenwick.rs`: tiempo 0.046 s → 0.046 s; memoria 268 KB → 76 KB.
+Rust almacena posiciones y contadores en 32 bits porque ninguno supera 2000. Con un punto de entrada en C y el uso de getchar y putchar evita guardar la cadena de entrada, el vector de números y la salida completa. Requiere conversión manual y llamadas unsafe. La memoria medida disminuye con el mismo tiempo registrado.
 
 ## Notas por lenguaje
 
-Las cinco familias usan el mismo invariante Fenwick. C++/Go guardan posición/árbol y emiten en flujo mediante stdio/bufio; Java tiene dos arreglos int y StringBuilder de salida. Python guarda tokens, listas de objetos y líneas de respuesta; Rust didáctico retiene String de entrada, vector usize, dos arreglos y String de salida. Espacio O(n) palabras más O(I) entrada y salida B retenida. Rust alternativo lee con C getchar directamente a dos vectores u32, `8(n+1)` bytes de elementos; emite pares con C putchar y veinte bytes de dígitos. Contadores/posiciones≤2000 caben en u32, sin vector analizado ni String de salida entero, aunque persisten búferes C. Trabajo total O(I+n·log(n+1)+B), incluido n=1.
-
-La revisión anterior de formato C++/Rust tiene sus propios Accepted; formatear no se llama optimización algorítmica. La muestra del 2 de noviembre de 2026 y los candidatos sencillos por parejas discutidos entonces son históricos, sin probar primeros puestos actuales ni envíos pendientes activos. La caché actual admite las bases de las cinco familias y el Rust optimizado distinto. No hace falta duplicar fuentes rápidas. Rigen los [criterios comunes](../../RATING_CRITERIA.md): solo tiempo estrictamente bajo 1024 KB y reglas de muestra pequeña/referencia/tick. Ni primer puesto en todas las métricas ni muestra vacía dan otra admisión. Las seis fuentes, comentarios útiles y pares Accepted/compilador/tiempo/memoria siguen intactos.
+Los cinco lenguajes usan el mismo invariante del árbol de Fenwick y O(n) espacio.
 
 ## Soluciones
 
