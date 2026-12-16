@@ -1,4 +1,4 @@
-# 1114. 把至多 A 个和 B 个两种颜色的相同小球放进 N 个盒子
+# 1114. 将球分入盒子
 
 [Timus 1114](https://acm.timus.ru/problem.aspx?space=1&num=1114) · 难度 194 · combinatorics, math
 
@@ -22,7 +22,7 @@
 
 ## 评测方式
 
-比较一个精确整数词元。新Python在CPython 3.12和PyPy 3.10各执行全部5120个合法三元组及12个仓库输入；每种环境另以12个独立进程运行仓库输入。预期答案用逐盒分配DP独立核对，并对每种颜色所有允许已用数量求和，覆盖零球及超过有符号64位的最大答案。保留的Java源码另有绑定哈希的组合数与无符号乘积验证，遍历全部5120个三元组。
+按词元比较一个整数。测试包括没有球、只有一个盒子、两种颜色数量不等以及超过 64 位有符号整数上限的最大乘积。
 
 ## 样例
 
@@ -31,13 +31,13 @@
 输入：
 
 ```
-2 1 1
+3 2 1
 ```
 
 输出：
 
 ```
-9
+40
 ```
 
 ## 解法
@@ -59,21 +59,11 @@
 
 ## 优化解法
 
-Java 用乘法递推计算两个组合数，每次除法均整除，除法前乘积适合 signed long。最终乘积可能超过有符号 64 位，因此用 Long.toUnsignedString 输出低 64 位。
-
-优化 Go 同样精确计算 C(N+A,A) 与 C(N+B,B)，利用对称性分别只做 min(N,A)、min(N,B) 步。完整系数适合 32 位，中间乘积适合 uint64，最终答案小于 2^64。它去掉 Pascal 表及 fmt，以 ioutil.ReadAll、strings.Fields 读取 token，以 strconv 解析和转换无符号整数，以 os 输出。Accepted #11331235 为 0.031 秒 / 920 KB，保留的简单 Go #11331011 为 0.031 秒 / 1108 KB。内存低于 1024 KB，只比较时间，因此优化版本达标。
-
-独立 Python 替代版保留精确乘法递推，只从 sys 导入标准流。当前 PyPy Accepted #11331155 为 0.156 秒 / 252 KB，未达时间目标，保留标记。未变的 CPython math.comb 基础版 #11279224 为 0.078 秒 / 372 KB，覆盖 Python。仅节省内存不构成准入。
-
-设 I 为输入字节数。优化 Go/Python 完整读入，整数大小在题目内有界，时间 O(I+A+B)、空间 O(I)。Go 至多做 min(N,A)+min(N,B) 个系数步骤，另用固定十进制输出缓冲；Java 为 O(A+B) 步和有界存储。所有实质简单版本保留。
+设一种颜色的球有 m 个。Java 取 k=m、r=N，Go 利用对称性取 k=min(N,m)、r=N+m−k。从 1 开始，第 i 步乘以 r+i 再除以 i，得到 C(r+i,i)，因此每步都能整除。经过 k 步即得 C(N+m,m)。除法前的乘积至多为 15·C(35,15)，可用 64 位有符号整数表示。两种实现均需 O(A+B+1) 次算术运算和 O(1) 个工作字。
 
 ## 各语言说明
 
-采用统一[标准](../../RATING_CRITERIA.md)：前十/前 15%，或精确编译器小样本参照并容许一个显示时钟 tick。低于 1024 KB 只看时间。Go #11331235 达到 0.031 秒界限，简单 Pascal 实现保留教学用途。
-
-五个注释修订均有表中对应精确源码的新 Accepted，不把历史测量转移到其他源码。C++ 原始 0.001 秒保留为实际记录；比较策略将自己的时间下限设为 0.015 秒。
-
-优化 Go 系数代码已与独立逐盒分配 DP 比较全部 5120 个合法三元组。Go 1.14.15 构建的实际 Windows 程序通过 12 个保存测试及三个空白/EOF 变体。先前 Python 独立检查仍适用于保留源码。五个语言族均由简单或独立优化文件的 Accepted 覆盖。
+Go 读取全部 I 个字节再分割字段，输入空间为 O(I)。Java 直接从字节流解析三个 ASCII 整数并输出无符号十进制字符串，省去了 Scanner，但要手动解析。两个紧凑版本都不需要杨辉三角。Go 的实测时间相同，内存减少。其他三种语言的基础版已达标。 Java 的实测时间和内存都低于基础版。
 
 ## 解答
 
@@ -91,8 +81,5 @@ Java 用乘法递推计算两个组合数，每次除法均整除，除法前乘
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1114_combinatorics_optimized.go](1114_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+A+B) time; O(I) space | AC | 0.031 s | 920 KB | 11331235 |
-| [1114_combinatorics_math.java](1114_combinatorics_math.java) | Java 1.8 | combinatorics, math | O(A+B) exact coefficient steps; bounded storage | AC | 0.093 s | 372 KB | 11308284 |
-| [1114_combinatorics_optimized.py](1114_combinatorics_optimized.py) \* | PyPy 3.10 x64 | combinatorics | O(A+B) exact coefficient steps; bounded storage | AC | 0.156 s | 252 KB | 11331155 |
-
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。
+| [1114_combinatorics_optimized.go](1114_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+A+B) time; O(I) space | AC | 0.031 s | 912 KB | 11341569 |
+| [1114_combinatorics_math_optimized.java](1114_combinatorics_math_optimized.java) | Java 1.8 | combinatorics, math | O(A+B) exact coefficient steps; bounded storage | AC | 0.093 s | 368 KB | 11341590 |

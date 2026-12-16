@@ -1,4 +1,4 @@
-# 1114. Placing up to A and B identical balls of two colours into N boxes
+# 1114. Distributing Balls Among Boxes
 
 [Timus 1114](https://acm.timus.ru/problem.aspx?space=1&num=1114) · difficulty 194 · combinatorics, math
 
@@ -25,7 +25,7 @@ The number of placements.
 
 ## Checking
 
-Compare one exact integer token. New Python was executed on all 5120 legal triples plus 12 repository inputs under both CPython 3.12 and PyPy 3.10; additionally each runtime launched 12 fresh processes for the repository inputs. The expected answers were crosschecked by independent box-by-box distribution DP, summing all allowed used counts for each colour. This includes zero balls and the maximum answer above signed 64 bits. The retained exact Java source separately has its saved source-bound coefficient and unsigned-product proof over all 5120 triples.
+Compare one integer token. The cases include no balls, one box, uneven counts and the largest product, which exceeds the signed 64-bit range.
 
 ## Examples
 
@@ -34,13 +34,13 @@ Compare one exact integer token. New Python was executed on all 5120 legal tripl
 Input:
 
 ```
-2 1 1
+3 2 1
 ```
 
 Output:
 
 ```
-9
+40
 ```
 
 ## Solution
@@ -67,21 +67,11 @@ Python integers are unbounded.
 
 ## Optimized solutions
 
-Java computes the two binomial coefficients multiplicatively. Each division is exact and pre-division products fit signed long; the final product may exceed signed 64 bits, so Java prints its low 64 bits with Long.toUnsignedString.
-
-The optimized Go file computes C(N+A,A) and C(N+B,B) with the same exact recurrence, using symmetry to take min(N,A) and min(N,B) steps. Every completed coefficient fits 32 bits, intermediate products fit uint64, and the final answer is below 2^64. It removes the Pascal table and fmt: ioutil.ReadAll and strings.Fields read the tokens, strconv parses/prints unsigned integers, and os writes the answer. Accepted #11331235 is 0.031 s / 920 KB, versus the preserved simple Go #11331011 at 0.031 s / 1108 KB. Since memory is below 1024 KB, only the time criterion applies and this optimized source qualifies.
-
-The distinct Python alternative retains the exact multiplicative coefficient loop and imports only standard streams from sys. Its current PyPy Accepted #11331155 is 0.156 s / 252 KB; it misses the time target and keeps its marker. The unchanged math.comb base on CPython, #11279224 at 0.078 s / 372 KB, covers Python. A memory reduction alone is not admission.
-
-Let I be input bytes. The optimized Go and Python implementations read all input: O(I+A+B) time and O(I) space under the bounded integer sizes here. Go uses at most min(N,A)+min(N,B) coefficient steps and a fixed decimal output buffer. Java uses O(A+B) coefficient steps with bounded storage. All meaningful simple versions remain.
+For each colour let m be its supply. Java sets k=m and r=N. Go uses symmetry and sets k=min(N,m), r=N+m−k. Start with 1. At step i multiply by r+i and divide by i to obtain C(r+i,i), so the division is exact. After k steps this is C(N+m,m). Before division the product is at most 15·C(35,15), within signed 64 bits. Both implementations need O(A+B+1) arithmetic operations and O(1) working words.
 
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply: top ten/top 15%, or the exact-compiler sparse reference including one displayed timer tick. Below 1024 KB only time is compared. Go #11331235 qualifies at the 0.031 s time bound; the simple Pascal implementation remains for teaching.
-
-The five comment revisions now have fresh exact-source Accepted in the tables. No historical metric is transferred to a different source. Raw C++ 0.001 s remains the actual receipt; the comparison policy floors our time at 0.015 s.
-
-The optimized Go coefficient code was checked against independent box-distribution DP on all 5120 legal triples. Its actual Windows executable, built with Go 1.14.15, passed all 12 stored tests and three whitespace/EOF variants. The earlier independent Python checks remain valid for its retained source. All five language families have a qualifying Accepted through either a simple or distinct optimized file.
+Go reads all I bytes and splits them into fields, using O(I) input space. Java parses three ASCII integers directly from the stream and emits an unsigned decimal string. This avoids Scanner at the cost of manual parsing. Both compact implementations avoid the Pascal table. Go uses less measured memory at the same time. The other three languages meet the target with their basic versions. Java records both lower time and lower memory than its basic version.
 
 ## Solutions
 
@@ -99,8 +89,5 @@ The optimized Go coefficient code was checked against independent box-distributi
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1114_combinatorics_optimized.go](1114_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+A+B) time; O(I) space | AC | 0.031 s | 920 KB | 11331235 |
-| [1114_combinatorics_math.java](1114_combinatorics_math.java) | Java 1.8 | combinatorics, math | O(A+B) exact coefficient steps; bounded storage | AC | 0.093 s | 372 KB | 11308284 |
-| [1114_combinatorics_optimized.py](1114_combinatorics_optimized.py) \* | PyPy 3.10 x64 | combinatorics | O(A+B) exact coefficient steps; bounded storage | AC | 0.156 s | 252 KB | 11331155 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1114_combinatorics_optimized.go](1114_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+A+B) time; O(I) space | AC | 0.031 s | 912 KB | 11341569 |
+| [1114_combinatorics_math_optimized.java](1114_combinatorics_math_optimized.java) | Java 1.8 | combinatorics, math | O(A+B) exact coefficient steps; bounded storage | AC | 0.093 s | 368 KB | 11341590 |

@@ -46,7 +46,7 @@ func main() {
 		return
 	}
 	// Completed coefficients fit 32 bits; pre-division products need 64 bits.
-	// The final product exceeds signed 64 bits, but fits uint64 exactly.
+	// The largest final product exceeds signed 64 bits but fits uint64 exactly.
 	answer := coefficient(boxes, red) * coefficient(boxes, blue)
 	const outputSize = 32
 	var output [outputSize]byte

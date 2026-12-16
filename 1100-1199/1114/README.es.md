@@ -1,4 +1,4 @@
-# 1114. Colocar hasta A y B bolas idénticas de dos colores en N cajas
+# 1114. Distribución de bolas en cajas
 
 [Timus 1114](https://acm.timus.ru/problem.aspx?space=1&num=1114) · dificultad 194 · combinatorics, math
 
@@ -25,7 +25,7 @@ El número de colocaciones.
 
 ## Evaluación
 
-Comparar un token entero exacto. El nuevo Python ejecutó las 5120 ternas legales y 12 entradas del repositorio tanto en CPython 3.12 como en PyPy 3.10; cada entorno lanzó además 12 procesos nuevos para las entradas del repositorio. Las respuestas se contrastaron con DP independiente que distribuye caja por caja y suma todas las cantidades usadas permitidas por color. Incluye cero bolas y el máximo superior a 64 bits con signo. Java conserva por separado su prueba de coeficientes y producto sin signo vinculada al código exacto para las 5120 ternas.
+Se compara un único token entero. Se prueban la ausencia de bolas, una sola caja, cantidades desiguales y el producto máximo, que excede el rango de 64 bits con signo.
 
 ## Ejemplos
 
@@ -34,13 +34,13 @@ Comparar un token entero exacto. El nuevo Python ejecutó las 5120 ternas legale
 Entrada:
 
 ```
-2 1 1
+3 2 1
 ```
 
 Salida:
 
 ```
-9
+40
 ```
 
 ## Solución
@@ -66,21 +66,11 @@ limitados a una palabra de máquina.
 
 ## Soluciones optimizadas
 
-Java calcula ambos coeficientes binomiales mediante recurrencia multiplicativa. Cada división es exacta y los productos previos caben en signed long; el producto final puede exceder 64 bits con signo, por lo que se imprime con Long.toUnsignedString.
-
-Go optimizado calcula C(N+A,A) y C(N+B,B) con la misma recurrencia exacta, usando simetría para hacer min(N,A) y min(N,B) pasos. Los coeficientes completos caben en 32 bits, los productos intermedios en uint64 y el resultado final es menor que 2^64. Se eliminan la tabla Pascal y fmt: ioutil.ReadAll y strings.Fields leen tokens, strconv analiza y convierte enteros sin signo, y os escribe la respuesta. Accepted #11331235 mide 0.031 s / 920 KB frente al Go sencillo conservado #11331011, 0.031 s / 1108 KB. Bajo 1024 KB sólo se compara tiempo y esta fuente optimizada cumple.
-
-La alternativa Python conserva el bucle multiplicativo exacto e importa sólo los flujos estándar de sys. Su Accepted PyPy actual #11331155 mide 0.156 s / 252 KB, incumple el tiempo objetivo y mantiene la marca. La base CPython math.comb intacta #11279224 mide 0.078 s / 372 KB y cubre Python. Ahorrar memoria por sí solo no permite la admisión.
-
-Sea I el tamaño de entrada en bytes. Go/Python optimizados leen todo: O(I+A+B) tiempo y O(I) espacio con los tamaños enteros acotados aquí. Go hace como máximo min(N,A)+min(N,B) pasos y usa un búfer decimal fijo; Java requiere O(A+B) pasos y almacenamiento acotado. Se conservan todas las versiones sencillas sustanciales.
+Sea m la cantidad disponible de un color. Java toma k=m y r=N. Go usa la simetría con k=min(N,m) y r=N+m−k. Se empieza en 1. En el paso i se multiplica por r+i y se divide por i para obtener C(r+i,i), de modo que la división es exacta. Tras k pasos se obtiene C(N+m,m). Antes de dividir, el producto no supera 15·C(35,15) y cabe en 64 bits con signo. Ambas versiones requieren O(A+B+1) operaciones aritméticas y O(1) palabras de trabajo.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): top diez/top 15%, o referencia de muestra pequeña del compilador exacto con un tick mostrado de margen. Bajo 1024 KB sólo se compara tiempo. Go #11331235 cumple el límite de 0.031 s; Pascal sencillo se mantiene para enseñanza.
-
-Las cinco revisiones de comentarios ya tienen Accepted nuevos de las fuentes exactas en las tablas. No se transfieren medidas históricas a otro código. El 0.001 s bruto de C++ se conserva como medida real; la política eleva nuestro tiempo a 0.015 s al comparar.
-
-El código de coeficientes Go optimizado se comparó con DP independiente de distribución por cajas en los 5120 triples legales. El ejecutable Windows real, compilado con Go 1.14.15, pasó los 12 tests guardados y tres variantes de espacios/EOF. Las pruebas independientes Python anteriores siguen válidas para la fuente conservada. Los cinco lenguajes tienen un Accepted válido mediante una versión sencilla o una optimizada distinta.
+Go lee los I bytes y los separa en campos, con O(I) espacio para la entrada. Java procesa directamente tres enteros ASCII del flujo e imprime una cadena decimal sin signo. Evita Scanner a cambio de implementar el análisis manualmente. Ambas versiones compactas prescinden del triángulo de Pascal. Go reduce la memoria medida con el mismo tiempo. En los otros tres lenguajes basta la versión básica. Java registra menos tiempo y menos memoria que su versión básica.
 
 ## Soluciones
 
@@ -98,8 +88,5 @@ El código de coeficientes Go optimizado se comparó con DP independiente de dis
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1114_combinatorics_optimized.go](1114_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+A+B) time; O(I) space | AC | 0.031 s | 920 KB | 11331235 |
-| [1114_combinatorics_math.java](1114_combinatorics_math.java) | Java 1.8 | combinatorics, math | O(A+B) exact coefficient steps; bounded storage | AC | 0.093 s | 372 KB | 11308284 |
-| [1114_combinatorics_optimized.py](1114_combinatorics_optimized.py) \* | PyPy 3.10 x64 | combinatorics | O(A+B) exact coefficient steps; bounded storage | AC | 0.156 s | 252 KB | 11331155 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [1114_combinatorics_optimized.go](1114_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(I+A+B) time; O(I) space | AC | 0.031 s | 912 KB | 11341569 |
+| [1114_combinatorics_math_optimized.java](1114_combinatorics_math_optimized.java) | Java 1.8 | combinatorics, math | O(A+B) exact coefficient steps; bounded storage | AC | 0.093 s | 368 KB | 11341590 |
