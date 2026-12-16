@@ -1,12 +1,10 @@
-# 1162. 一系列带手续费的货币兑换能否让钱变多
+# 1162. 有利可图的货币兑换
 
 [Timus 1162](https://acm.timus.ru/problem.aspx?space=1&num=1162) · 难度 185 · shortest_paths
 
 原题作者 Nick Durov，出自 2001 年 ACM ICPC 东北欧区域赛北部分区赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
-
-**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
 ## 任务
 
@@ -34,9 +32,7 @@ R_BA,C_BA 为反向。费用用源货币支付，同一对可有多个兑换点�
 
 ## 评测方式
 
-精确比较 YES/NO 词元，忽略空白。参考为 1162_shortest_paths.cpp。
-历史检查及此前 Accepted 测量保留；待新 Accepted 的修订在下方
-明确标出。
+按单个答案词比较。测试覆盖零余额、平行兑换点、极小利润以及远处的获利环。生成的汇率不超过 1.09，即使经过 100 个不同的兑换点，资金倍率也至多为 1.09¹⁰⁰ < 10⁴。
 
 ## 样例
 
@@ -45,9 +41,9 @@ R_BA,C_BA 为反向。费用用源货币支付，同一对可有多个兑换点�
 输入：
 
 ```
-3 2 1 10.0
-1 2 1.0 1.0 1.0 1.0
-2 3 1.1 1.0 1.1 1.0
+3 2 1 7.00
+1 2 1.00 0.50 1.00 0.50
+2 3 1.25 1.00 1.00 1.00
 ```
 
 输出：
@@ -61,9 +57,9 @@ NO
 输入：
 
 ```
-3 2 1 20.0
-1 2 1.0 1.0 1.0 1.0
-2 3 1.1 1.0 1.1 1.0
+3 2 1 20.00
+1 2 1.00 0.50 1.00 0.50
+2 3 1.25 1.00 1.00 1.00
 ```
 
 输出：
@@ -92,97 +88,15 @@ YES
 `A>1`，重复后金额无界。每个点有正汇率反向边，资金足够时可支付回到 S 的
 手续费并超过 V。零本金不会增长。
 
-至多 N 轮后金额有 `O(P+N)` 十进制位。松弛与复制为
-`O(N(N+M)(P+N))` 位运算；计入十进制解析的保守上界为
-`O(P²+N(N+M)(P+N))`。活动状态占 `O(N(P+N))` 位，另有 `O(M)` 固定大小边。
-C++/Rust 基础版用百进制位，Go 用 `big.Int`、Java 用 `BigInteger`、Python
-用大整数。基础源码只为既有常数 100 的两种角色命名并格式化，各有自身精确
-SHA 的新 Accepted；全部五份原始字节均备份，算法不变。
+## 优化解法
+
+C++、Java 和 Rust 每个块存九位十进制数字并复用空间。C++ 和 Java 只在 S 的连通分量内迭代。若其中有 K 种货币，同样的环论证表明 K 轮足够。Go 将汇率和手续费直接读成百分之一单位的整数，复用独立的临时大整数。实测 C++、Java 和 Go 的时间与内存均下降，Rust 时间相同而内存更少。比较时低于 0.015 秒的记录按 0.015 秒计。
 
 ## 各语言说明
 
-采用统一[排名标准](../../RATING_CRITERIA.md)，无语言特定
-第一名、提交 ID 截止、前 1000 行限制或改善 30% 独立准入。
-选择前排除快于 0.015 s 的对手，仅对本方时间设比较下界。
-低于 1024 KB 仅计时间，否则两项；按普通名次或精确版本
-小样本规则。源码绑定缓存确认优化 C++、两个优化 Go、优化
-Java 及两个 Rust。Python 由合格 CPython 教学版覆盖；优化
-PyPy 未达时间目标，保留星号。简单版本保留。
+基础版 C++ 和 Rust 使用百进制，Go 使用 `big.Int`，Java 使用 `BigInteger`，Python 使用内置整数。CPython 基础版已达到排名要求。
 
-2026 年 11 月 1–2 日历史筛选快照：Go 时间/内存名次 3/5、
-对手记录 5/5；Java 名次 43/46、记录 117/117；Python/PyPy
-名次 75/1、记录 77/77。这些旧样本不是当前准入判定。旧 Rust
-空样本不能确立排名；后来的源码审计已有合格 Rust 对手并
-确认两个时间结果。
-
-## 优化解法
-
-`1162_shortest_paths_optimized.java`. 保留起始货币无向分量上的精确同步 Bellman-Ford/Jacobi。边只读上一轮金额；独立拥有的 10^9 进制缓冲及分母缩放保留初始资金任意小数精度。从右往左直接构造九位一组的整数，至多补两个虚拟尾零；十次幂单位直接放入目标位。1024 字节读取器精确读取有限汇率和手续费的百分之一单位，直接输出 YES/NO，避免优化源码中的 BigInteger、字符串解析和格式化初始化。先判断能否付费再减，零本金拒绝，不连通部分无关。P 为初始小数位数、C 为保留顶点，保守界 O(P^2+C*(C+M)*(P+C)) 位工作、O(C*(P+C)+N+M) 存储。初始资金不截为两位小数。构造和算术与 BigInteger 独立比较，包含数千小数位；保留清楚的 BigInteger 教学版。
-
-精确源码 Java 1.8 Accepted #11327477：0.093 s / 524 KB。
-2026-11-20 保存比较为时间 4/353、内存 3/353。低于 1024 KB
-只按时间准入，因此无星号；无独立第一名目标。此前 #11308454
-的 0.125 s / 1224 KB 为独立历史指标对，不是该源码当前测量。
-保留教学版本。
-
-- `1162_shortest_paths_optimized.java`: 0.093 s / 524 KB; 保留教学基础版 `1162_shortest_paths.java`: 0.125 s / 4932 KB.
-
-`1162_shortest_paths_optimized.cpp`. 保留精确的同步 Bellman–Ford、源点连通分量压缩和可复用的 10^9 进制位数组。有限范围的汇率和手续费直接解析为整数百分之一单位，无需临时 token 字符串或异常式转换。初始资金仍沿用字符串到大整数位的路径，保留任意小数精度；比较保持精确。松弛、分母缩放和盈利环判定不变。D 为最大大整数位数、I 为输入字节数时，时间 O(N(N+M)D+I)，空间 O(ND+M+I)；D 随精度和轮数增长。
-
-精确源代码 Accepted #11326984：0.001 s / 248 KB。2026-11-20 保存的 G++ 13.2 比较：时间排名 1/437，内存排名 118/437。
-
-`1162_shortest_paths_optimized.rs`. 保留精确同步 Bellman–Ford 松弛，每轮共同分母乘 100。以基 10⁹ 的 u32 数位和 u64 进位替代基 100，复用两层金额及减乘临时缓冲。汇率费用仍为精确百分位，保留初始小数精度，不用浮点比较。最大数位数 D、输入 I 字节下保守 O(N(N+M)D+I) 时间、O(ND+M+I) 存储；D 随精度及轮数增长。
-
-与 `1162_shortest_paths.rs` 相比：时间 0.046 s → 0.046 s；内存 300 KB → 128 KB。
-
-**C++, Go, Java.** 三份优化版仍为精确 Jacobi 算法，命名 `_optimized`。先只保留 S 所在的
-无向连通分量：兑换点有双向边，其他分量永远无助。保留 C 个顶点后 C 轮足够。
-这只是结构裁剪，并不假定手续费一定付得起。
-
-Go 复用各自拥有的 `big.Int` 缓冲和临时值，用 `Set` 复制，避免结构体浅拷贝。
-C++/Java 改用 `10^9` 进制非负数、九位输入块，复用容量和临时对象，减少短位
-或不可变中间数分配。零手续费省去成本减法。仍只读旧轮状态，不变为原地松弛。
-
-当 `B=10^9`，单个位小于 B，汇率/手续费乘数至多 10000；含进位的乘积小于
-`B·10000=10^13`，适合 C++ `uint64_t`、Java `long`。只在金额足够时做减法；
-借位为 0 或 1，所用类型能容纳。原地乘法先读旧位后写新位，其他缓冲拥有独立
-存储。覆盖零、进制幂及长借位链。渐近复杂度不变，减少位数、分配和顶点数。
-
-两个优化 Go 设 D=O(P+N) 为固定进制的最大数位段数，I 为
-输入字节。big.Int 乘有界汇率/费用或 100，比较、减法、复制
-每次均 O(D)，不是常数算术。分量压缩 Go 至多 C<=N 轮，
-parsing Go 仍 N 轮。统一保守时间 O(I+P²+N(N+M)D)，含十进制
-转换；活跃空间 O(ND+M)，含独立 DP/临时段、初始 token 及边。
-分量压缩可将 DP 项减至 C(C+M)D。两个 Go 都不调用 Python GC。
-
-**Python/PyPy.** Python保留精确同步Bellman–Ford和100^N预留尺度，使至多N次兑换除100不丢位。初始十进制数按至多1000位分块转换，不受一次转换长度上限影响。边元组保留预计算精确佣金。每八行兑换输入收集已失效解析对象，只改变内存寿命，不改变金额或可达性；以内存峰值换收集耗时。保留全部五种清晰精确版本。
-
-优化 Python 设 D=O(P+N) 为固定进制整数位段数，G 为显式
-collect() 总工作。N 轮共 O(N(N+M)) 更新/复制，每次 O(D)，
-包括乘除有界 100 或汇率。分块十进制转换与预留尺度保守为
-O(P²+N²+I)，总时间 O(I+P²+N(N+M)D+G)。O(M) 预计算费用
-各可保存 D 位段，另有 O(N) DP 整数：空间 O((N+M)D+I)，
-保守包含输入行/token 字节。O(N+M) 数字记录不等于定宽空间。
-GC 在读取边时至多 floor(M/8) 次，其代价计 G，不宣称免费或
-已单独测得。
-
-- `1162_shortest_paths_optimized.cpp`: 0.001 s / 248 KB; 基础: `1162_shortest_paths.cpp`, 0.046 s / 676 KB; 时间变化 -67.4%; 内存变化 -63.3%; 时间下限 0.015 s.
-- `1162_shortest_paths_optimized.go`: 0.031 s / 1304 KB; 基础 `1162_shortest_paths.go`: 0.031 s / 5436 KB; 相对变化: 时间 -0.0%, 内存 -76.0%.
-
-- `1162_shortest_paths_optimized.py`: 0.156 s / 416 KB; 基础 `1162_shortest_paths.py`: 0.078 s / 708 KB; 相对变化: 时间 +100.0%, 内存 -41.2%.
-
-### 新的已通过版本
-
-以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
-
-`1162_parsing_optimized.go`. 两位小数汇率和手续费直接解析为精确 int64 百分单位，避免每条边的临时大整数。保留任意精度初始金额、公共分母 Bellman–Ford 和独立复用的 big.Int，无浮点近似。 词元转换及数值输出按实际类型专门化，移除未使用的通用分支，保留算法和注释。 在当前输入块内转换完整数字段，仅在词元或块边界提交局部游标。负值累积支持有符号最小值，去掉逐位符号分支或读取调用，保留 EOF 和可选符号。
-
-Accepted #11329137 (Go 1.14 x64): **0.015 s / 1168 KB**. 历史对照: `1162_shortest_paths.go` (Go 1.14 x64) — 0.031 s / 5436 KB (#11308459).
-
-当前 parsing Go 修订只改正两个误导性输入输出注释。
-Accepted #11329137（0.015 s / 1168 KB）与表格属于此前字节；
-本次注释修改需要新的精确源码 Accepted。算法、输入输出及
-所有有意义简单版本保留。
+设输入有 I 字节，小数位数 P 至少取 2。每笔金额有 O(P+N) 位。每轮复制 N 个状态，扫描 2M 个方向，乘数有界。计入十进制转换，所有版本至多需要 O(I + P² + N(N+M)(P+N)) 次数位运算和 O(I + M + N(P+N)) 空间。
 
 ## 解答
 
@@ -190,21 +104,17 @@ Accepted #11329137（0.015 s / 1168 KB）与表格属于此前字节；
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1162_shortest_paths.cpp](1162_shortest_paths.cpp) | G++ 13.2 x64 | shortest_paths | O(P^2 + N(N+M)(P+N)) | AC | 0.046 s | 676 KB | 11308458 |
-| [1162_shortest_paths.go](1162_shortest_paths.go) | Go 1.14 x64 | shortest_paths | O(P^2 + N(N+M)(P+N)) | AC | 0.031 s | 5436 KB | 11308459 |
-| [1162_shortest_paths.java](1162_shortest_paths.java) | Java 1.8 | shortest_paths | O(P^2 + N(N+M)(P+N)) | AC | 0.125 s | 4932 KB | 11308466 |
-| [1162_shortest_paths.py](1162_shortest_paths.py) | Python 3.12 x64 | shortest_paths | O(P^2 + N(N+M)(P+N)) | AC | 0.078 s | 708 KB | 11308471 |
-| [1162_shortest_paths.rs](1162_shortest_paths.rs) | Rust 1.75 x64 | shortest_paths | O(P^2 + N(N+M)(P+N)) | AC | 0.046 s | 300 KB | 11308481 |
+| [1162_shortest_paths.cpp](1162_shortest_paths.cpp) | G++ 13.2 x64 | shortest_paths | O(I + P² + N(N+M)(P+N)) | AC | 0.046 s | 676 KB | 11308458 |
+| [1162_shortest_paths.go](1162_shortest_paths.go) | Go 1.14 x64 | shortest_paths | O(I + P² + N(N+M)(P+N)) | AC | 0.031 s | 5436 KB | 11308459 |
+| [1162_shortest_paths.java](1162_shortest_paths.java) | Java 1.8 | shortest_paths | O(I + P² + N(N+M)(P+N)) | AC | 0.125 s | 4932 KB | 11308466 |
+| [1162_shortest_paths.py](1162_shortest_paths.py) | Python 3.12 x64 | shortest_paths | O(I + P² + N(N+M)(P+N)) | AC | 0.078 s | 708 KB | 11308471 |
+| [1162_shortest_paths.rs](1162_shortest_paths.rs) | Rust 1.75 x64 | shortest_paths | O(I + P² + N(N+M)(P+N)) | AC | 0.046 s | 300 KB | 11308481 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1162_shortest_paths_optimized.cpp](1162_shortest_paths_optimized.cpp) | G++ 13.2 x64 | shortest_paths | O(N(N+M)D+I) time; O(ND+M+I) space | AC | 0.001 s | 248 KB | 11326984 |
-| [1162_shortest_paths_optimized.go](1162_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(I+P²+N(N+M)D) time; O(ND+M) space | AC | 0.031 s | 1304 KB | 11308453 |
-| [1162_shortest_paths_optimized.java](1162_shortest_paths_optimized.java) | Java 1.8 | shortest_paths | O(P^2+C*(C+M)*(P+C)) digit time; O(C*(P+C)+N+M) storage | AC | 0.093 s | 524 KB | 11327477 |
-| [1162_shortest_paths_optimized.py](1162_shortest_paths_optimized.py) \* | PyPy 3.10 x64 | shortest_paths | O(I+P²+N(N+M)D+G) time; O((N+M)D+I) space | AC | 0.156 s | 416 KB | 11309920 |
-| [1162_shortest_paths_optimized.rs](1162_shortest_paths_optimized.rs) | Rust 1.75 x64 | shortest_paths | O(N(N+M)D+I) time; O(ND+M+I) space | AC | 0.046 s | 128 KB | 11325629 |
-| [1162_parsing_optimized.go](1162_parsing_optimized.go) | Go 1.14 x64 | parsing | O(P^2 + N(N+M)(P+N)) | AC | 0.015 s | 1180 KB | 11331010 |
-
-\* Accepted；尚未达到 [RATING_CRITERIA.md](../../RATING_CRITERIA.md) 中的排名目标，可继续优化。
+| [1162_shortest_paths_optimized.cpp](1162_shortest_paths_optimized.cpp) | G++ 13.2 x64 | shortest_paths | O(I + P² + N(N+M)(P+N)) | AC | 0.001 s | 248 KB | 11326984 |
+| [1162_shortest_paths_optimized.java](1162_shortest_paths_optimized.java) | Java 1.8 | shortest_paths | O(I + P² + N(N+M)(P+N)) | AC | 0.093 s | 524 KB | 11327477 |
+| [1162_shortest_paths_optimized.rs](1162_shortest_paths_optimized.rs) | Rust 1.75 x64 | shortest_paths | O(I + P² + N(N+M)(P+N)) | AC | 0.046 s | 128 KB | 11325629 |
+| [1162_parsing_optimized.go](1162_parsing_optimized.go) | Go 1.14 x64 | parsing | O(I + P² + N(N+M)(P+N)) | AC | 0.015 s | 1180 KB | 11331010 |

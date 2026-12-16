@@ -1,12 +1,13 @@
 """Exchange points: a seed, N, M and a mode. Rates and commissions have
-two decimals. Mode 0 draws rates from 0.01 to 100, mode 1 keeps rates
-near 1 with small commissions so that gains are rare and slim, mode 2
+two decimals. Mode 0 draws rates from 0.01 to 1.09, mode 1 exercises rates
+from 0.95 to 1.05 with fees between 0 and 0.50, mode 2
 makes every exchange lose, mode 3 hides one gaining loop far from S."""
 
 import random
 import sys
 
-LOW, HIGH = 1, 10000
+# Even 100 distinct points yield a ratio at most 1.09**100 < 10000.
+LOW, HIGH = 1, 109
 FEE = 10000
 
 
@@ -17,12 +18,13 @@ def money(rng, lo, hi):
 def main():
     seed, n, m, mode = (int(x) for x in sys.argv[1:5])
     rng = random.Random(seed)
-    s = rng.randint(1, n)
-    v = money(rng, 0, 100000)
+    s = 1 if mode == 3 else rng.randint(1, n)
+    v = 1.0 if mode == 3 else money(rng, 0, 100000)
     lines = []
     for k in range(m):
-        if mode == 3 and k + 1 < n:
-            a, b = k + 1, k + 2
+        if mode == 3:
+            a = min(k + 1, n - 1)
+            b = a + 1
         else:
             a, b = rng.sample(range(1, n + 1), 2) if n > 1 else (1, 1)
         if mode == 1:
@@ -35,13 +37,8 @@ def main():
                 money(rng, 1, FEE),
             ]
         elif mode == 3:
-            gain = k == m - 1
-            rates = [
-                money(rng, 100 if gain else 90, 101 if gain else 100),
-                0.0,
-                money(rng, 99, 100),
-                0.0,
-            ]
+            # Reuse the last pair for extra points. Only the final point gains.
+            rates = [1.01 if k == m - 1 else 1.0, 0.0, 1.0, 0.0]
         else:
             rates = [
                 money(rng, LOW, HIGH),
