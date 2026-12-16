@@ -66,6 +66,15 @@ Detalles a tener en cuenta:
 
 La tabla conserva las primeras 38 entradas de la secuencia científica identificada [OEIS A000043](https://oeis.org/A000043), los exponentes de primos de Mersenne. Es una secuencia publicada con nombre, no una pregeneración arbitraria; esta implementación no afirma buscar esos primos al ejecutarse.
 
+Los exponentes se leen de izquierda a derecha y de arriba abajo. Para la consulta N, se devuelve el valor de índice N−1 si se empieza a contar desde cero.
+
+```text
+2 3 5 7 13 17 19 31 61 89
+107 127 521 607 1279 2203 2281 3217 4253 4423
+9689 9941 11213 19937 21701 23209 44497 86243 110503 132049
+216091 756839 859433 1257787 1398269 2976221 3021377 6972593
+```
+
 ## Soluciones optimizadas
 
 La pareja actual de Java registra menor tiempo y memoria que su versión básica. Go empata en tiempo de comparación y usa menos memoria; Rust también empata con su base tras aplicar el mínimo compartido de 0,015 segundos y registra menos memoria. Cada comparación usa la pareja Accepted del código exacto indicada en las tablas. Son observaciones del programa completo, no pruebas de una aceleración estable en cualquier hardware.
@@ -109,5 +118,3 @@ El contador no se convierte en un límite entero: Go básico lee su token como c
 | [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.015 s | 56 KB | 11340841 |
 | [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 796 KB | 11340847 |
 | [1352_number_theory_parsing_optimized.java](1352_number_theory_parsing_optimized.java) | Java 1.8 | number_theory, parsing | O(T) time; O(1) auxiliary space | AC | 0.046 s | 476 KB | 11340291 |
-
-**Mediciones actuales.** Las tablas registran las ejecuciones Accepted seleccionadas del código exacto conservado. Las comparaciones anteriores describen ejecuciones históricas; la admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md).

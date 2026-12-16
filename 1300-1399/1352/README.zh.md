@@ -60,6 +60,15 @@ T 行，每行一个指数。
 
 保留的表是已命名科学序列 [OEIS A000043](https://oeis.org/A000043) 的前 38 项，即梅森素数指数。它来自已识别的公开序列，并非自定义预生成答案；本实现不声称在运行时搜索这些素数。
 
+下列指数按从左到右、从上到下的顺序排列。对于查询 N，取从零开始计数的下标 N−1 处的值。
+
+```text
+2 3 5 7 13 17 19 31 61 89
+107 127 521 607 1279 2203 2281 3217 4253 4423
+9689 9941 11213 19937 21701 23209 44497 86243 110503 132049
+216091 756839 859433 1257787 1398269 2976221 3021377 6972593
+```
+
 ## 优化解法
 
 当前 Java 成对记录的时间和内存都低于基础版本。Go 的比较时间相同，实测内存更低；Rust 在应用统一的 0.015 秒下限后也与基础版本时间相同，实测内存更低。每次比较都使用表格中对应精确源文件的 Accepted 时间与内存对。这些是完整程序的观测结果，不证明在所有硬件上都有稳定加速。
@@ -103,5 +112,3 @@ Rust 使用同语言旧编译器回退，包含三个合格对手。每份 Rust 
 | [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.015 s | 56 KB | 11340841 |
 | [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 796 KB | 11340847 |
 | [1352_number_theory_parsing_optimized.java](1352_number_theory_parsing_optimized.java) | Java 1.8 | number_theory, parsing | O(T) time; O(1) auxiliary space | AC | 0.046 s | 476 KB | 11340291 |
-
-**当前测量。** 解法表记录所保留精确源码的选定 Accepted 结果。此前的性能比较描述历史提交；当前准入遵循统一的[排名标准](../../RATING_CRITERIA.md)。

@@ -65,6 +65,15 @@ Pitfalls:
 
 The retained table is the first 38 entries of the named scientific sequence [OEIS A000043](https://oeis.org/A000043), the exponents of Mersenne primes. It is an identified published sequence rather than a custom pregenerated answer payload; no task-local search for those primes is claimed by this implementation.
 
+Read the exponents in order, from left to right and top to bottom. For query N, return the value at zero-based index N−1.
+
+```text
+2 3 5 7 13 17 19 31 61 89
+107 127 521 607 1279 2203 2281 3217 4253 4423
+9689 9941 11213 19937 21701 23209 44497 86243 110503 132049
+216091 756839 859433 1257787 1398269 2976221 3021377 6972593
+```
+
 ## Optimized solutions
 
 The current Java pair records lower time and memory than its basic counterpart. Go records equal comparison time with lower memory; Rust also ties its basic comparison time after applying the shared 0.015-second floor and uses less recorded memory. Each comparison uses the exact source-specific Accepted pair listed in the tables. These are whole-program observations, not proof of a stable hardware-independent speedup.
@@ -106,5 +115,3 @@ The fixed 38-entry table uses O(1) space. Every version processes queries and an
 | [1352_number_theory_optimized.rs](1352_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T) time; O(1) auxiliary space | AC | 0.015 s | 56 KB | 11340841 |
 | [1352_parsing_optimized.go](1352_parsing_optimized.go) | Go 1.14 x64 | parsing | O(T) | AC | 0.015 s | 796 KB | 11340847 |
 | [1352_number_theory_parsing_optimized.java](1352_number_theory_parsing_optimized.java) | Java 1.8 | number_theory, parsing | O(T) time; O(1) auxiliary space | AC | 0.046 s | 476 KB | 11340291 |
-
-**Current measurements.** The solution tables record the exact preserved sources and their selected source-matched Accepted runs. Earlier performance comparisons describe historical runs; current admission follows the shared [rating criteria](../../RATING_CRITERIA.md).
