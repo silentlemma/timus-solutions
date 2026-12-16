@@ -17,7 +17,7 @@ fn search(mask: u32, selected: u32, clash: &[u32], answer: &mut u32) {
         remaining &= remaining - 1;
     }
     // An edgeless remainder can be taken whole. Try the most-conflicting
-    // team first to tighten the upper bound for the exclusion branch.
+    // team first to raise the best known score and prune more exclusions.
     if degree <= 1 {
         *answer = (*answer).max(selected + mask.count_ones());
         return;

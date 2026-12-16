@@ -15,7 +15,7 @@ several teams. Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-`K`, then the three names of each team, up to 20 lowercase letters each.
+The first line contains the integer K (1 ≤ K ≤ 18). Each of the next K lines lists three distinct names for one team. Each name consists of 1 to 20 lowercase Latin letters.
 
 ## Output
 
@@ -23,7 +23,7 @@ The largest number of teams that can take part.
 
 ## Checking
 
-Exact answer tokens. Each new source has its own full target-runtime checks, independent mathematical comparisons and source-bound Accepted; retained simple versions keep their own metrics.
+The checker compares the answer tokens in order, ignoring whitespace differences.
 
 ## Examples
 
@@ -65,52 +65,15 @@ and the table or memo uses up to `O(2^K)` space. Keep all five original
 Accepted bases unchanged. Shared names in different columns still
 conflict; an identical team listed twice cannot be selected twice.
 
+The second Python approach splits the teams in half. Tabulate the left optimum for every subset. Enumerate independent right subsets, clearing incompatible left bits at each inclusion. At each leaf the table gives the best compatible completion. This takes O(K² + 2^(K/2)) time and O(K + 2^(K/2)) space. On PyPy it used less memory but took longer than memoization on CPython.
+
 ## Optimized solutions
 
-`1208_backtracking_bitmask_optimized.java`. Keep the bounded include/exclude independent-set search, conflict masks, degree heuristic and incumbent pruning. Preprocessing now maps each exact participant name to an integer and its owner-team mask; OR the three owner masks to obtain each team conflict mask, rather than compare all pairs of names. HashMap resolves collisions by exact String equality, not by a probabilistic hash match. Expected preprocessing O(I+K), search O(K·2^K), storage O(I+K) with I name bytes. The older pair-comparison search and whole-mask teaching DP remain; this faster implementation of the same search adds _optimized.
-
-Exact-source Java 1.8 Accepted #11326964: 0.093 s / 456 KB. Saved current-Java comparison, 2026-11-20: time rank 1/40, memory rank 1/40. With memory below 1024 KB, strict admission uses time only.
-
-- `1208_backtracking_bitmask_optimized.java`: 0.093 s / 456 KB; retained teaching base `1208_bitmask.java`: 0.109 s / 2688 KB; time change -14.7%; memory change -83.0%.
-
-**C++, Go, Java, Rust.** The new algorithm searches an include/exclude tree without storing
-answers for all masks. Its state is the remaining mask and the number
-already selected; the mask contains only teams compatible with that
-selection. An incumbent stores the best feasible count found so far.
-`selected + popcount(mask)` is an upper bound even if remaining teams
-conflict, so a node no better than the incumbent can be pruned safely.
-
-Otherwise select a remaining team with the most conflicts within the
-mask, counting itself. If this maximum is at most one, no two remaining
-teams conflict: taking them all attains the upper bound immediately.
-In other cases, first include the chosen team and remove its conflict
-mask, then exclude just that team. These branches partition all feasible
-extensions. Inclusion first may improve the incumbent before exclusion;
-the choice of highest degree is a heuristic, not a correctness assumption.
-Each branch removes a team, so depth is at most `K ≤ 18`.
-
-Worst-case time is `O(K 2^K + K²)`, because choosing the next team scans
-up to `K` bits per search node. Working search space is `O(K)` for
-conflict masks and recursion, besides input names; there is no exponential
-DP table. The masks fit 32 bits. This changes the search algorithm,
-so the filenames use `backtracking_bitmask`, not duplicate `_optimized`
-copies. All four have lower recorded memory than their DP bases; that historical comparison does not itself establish current admission. Java records
-a higher time, 0.125 s versus 0.109 s, while using 83.3% less memory.
-The raw times are measurements; a single tick is not reliable CPU evidence.
-
-**Python/PyPy.** Preserve the readable whole-mask memoized independent-set algorithm. The new meet-in-the-middle variant splits at most 18 teams into halves of at most 9. Build the optimum for every left-half subset: omit its lowest team, or take it and remove its conflicts. Recursively omit/take each right-half team, removing both its right conflicts and its conflicting left teams. At a right leaf, the left-table lookup completes the optimum. Every compatible selection has exactly one right branch and an optimal compatible left subset, proving correctness. Conflicts are computed by exact name equality, never a probabilistic name hash. O(K²+2^ceil(K/2)) time and O(2^floor(K/2)+K) storage.
-
-- `1208_backtracking_bitmask.cpp`: 0.015 s / 176 KB; base `1208_bitmask.cpp`: 0.015 s / 976 KB; relative change: time -0.0%, memory -82.0%.
-- `1208_backtracking_bitmask.go`: 0.031 s / 1104 KB; base `1208_bitmask.go`: 0.062 s / 3204 KB; relative change: time -50.0%, memory -65.5%.
-- `1208_backtracking_bitmask.java`: 0.125 s / 448 KB; base `1208_bitmask.java`: 0.109 s / 2688 KB; relative change: time +14.7%, memory -83.3%.
-- `1208_backtracking_bitmask.rs`: 0.015 s / 224 KB; base `1208_bitmask.rs`: 0.046 s / 684 KB; relative change: time -67.4%, memory -67.3%.
-- `1208_bitmask_dp.py`: 0.125 s / 296 KB; base `1208_bitmask.py`: 0.078 s / 456 KB; relative change: time +60.3%, memory -35.1%.
+The search keeps only compatible teams. Include a team and remove its conflicts, or exclude just that team. Both branches shrink the mask. Skip a node if taking all remaining teams would not beat the best answer. If no two remaining teams conflict, take them all. Trying a team with the largest conflict count first can improve pruning. Counting neighbours costs O(K) per node, so the worst-case time is O(K² + K·2^K) with O(K) space for masks and recursion under the name length limit.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md) and cached exact-source evidence. Both C++ versions, optimized Go, new optimized Java #11326964 at 0.093 s / 456 KB, and both Python versions meet the numerical criteria. Simple Go/Java miss them and remain unstarred teaching sources. The older Java backtracking source #11308200 at 0.125 s / 448 KB fails time and keeps its marker, despite the large memory reduction. Below 1024 KB compare time only; optimized Go at 1104 KB requires both metrics. Go and the PyPy alternative use their applicable exact-compiler reference comparisons. There is no separate first-place, 30%-gain, legacy-ID cutoff or empty-sample admission.
-
-Rust has no rivals in any compiler version, so no numerical rank is established. Its fast coverage is the separately saved source-bound backtracking review: model-assisted analysis with manual batch-exception adjudication, not independent individual proof or admission from memory savings alone. Candidate/reference bytes and the Task/Input/Output/Checking binding are unchanged by these notes and examples. Preserve all meaningful versions and their paired Accepted measurements.
+C++, Go and Rust compare names in pairs of teams. Java combines the masks of teams owning each exact name. The search used less memory in all four languages. C++ tied on time and the other three ran faster. Rust has no comparable peer, so its assessment uses algorithm review.
 
 ## Solutions
 
@@ -123,16 +86,13 @@ Rust has no rivals in any compiler version, so no numerical rank is established.
 | [1208_bitmask.java](1208_bitmask.java) | Java 1.8 | bitmask | O(2^K + K^2) | AC | 0.109 s | 2688 KB | 11283617 |
 | [1208_bitmask.py](1208_bitmask.py) | Python 3.12 x64 | bitmask | O(2^K + K^2) | AC | 0.078 s | 456 KB | 11283616 |
 | [1208_bitmask.rs](1208_bitmask.rs) | Rust 1.75 x64 | bitmask | O(2^K + K^2) | AC | 0.046 s | 684 KB | 11283620 |
+| [1208_bitmask_dp.py](1208_bitmask_dp.py) | PyPy 3.10 x64 | bitmask, dp | O(K^2 + 2^(K/2)) time, O(2^(K/2)+K) memory | AC | 0.125 s | 296 KB | 11309782 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1208_backtracking_bitmask.cpp](1208_backtracking_bitmask.cpp) | G++ 13.2 x64 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.015 s | 176 KB | 11308198 |
-| [1208_backtracking_bitmask.go](1208_backtracking_bitmask.go) | Go 1.14 x64 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.031 s | 1104 KB | 11308199 |
+| [1208_backtracking_bitmask_optimized.cpp](1208_backtracking_bitmask_optimized.cpp) | G++ 13.2 x64 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.015 s | 176 KB | 11308198 |
+| [1208_backtracking_bitmask_optimized.go](1208_backtracking_bitmask_optimized.go) | Go 1.14 x64 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.031 s | 1104 KB | 11308199 |
 | [1208_backtracking_bitmask_optimized.java](1208_backtracking_bitmask_optimized.java) | Java 1.8 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.093 s | 456 KB | 11326964 |
-| [1208_backtracking_bitmask.java](1208_backtracking_bitmask.java) \* | Java 1.8 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.125 s | 448 KB | 11308200 |
-| [1208_backtracking_bitmask.rs](1208_backtracking_bitmask.rs) | Rust 1.75 x64 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.015 s | 224 KB | 11308202 |
-| [1208_bitmask_dp.py](1208_bitmask_dp.py) | PyPy 3.10 x64 | bitmask, dp | O(K^2 + 2^(K/2)) time, O(2^(K/2)+K) memory | AC | 0.125 s | 296 KB | 11309782 |
-
-\* The older Java backtracking alternative at 0.125 s misses the current time target; the newer optimized Java at 0.093 s passes.
+| [1208_backtracking_bitmask_optimized.rs](1208_backtracking_bitmask_optimized.rs) | Rust 1.75 x64 | backtracking, bitmask | O(K 2^K + K^2) | AC | 0.015 s | 236 KB | 11341770 |
