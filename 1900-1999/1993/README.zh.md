@@ -24,40 +24,32 @@
 
 ## 评测方式
 
-仓库 exact 模式对解码后的文本执行 output.rstrip() == expected.rstrip()，仅去掉整个输出最末尾的全部空白。其余每个字符必须相同，包括内部空格、逗号、大小写和换行；这不是按记号比较。
-
-历史验证记录（保留原记录，本次文档修改未重新运行）：
-
-- `1993_parsing_optimized.cpp` (G++ 13.2 x64): 102个仓库测试; 112个额外精确源码比较.
-
-- `1993_parsing_optimized.go` (Go 1.14 x64): 102个仓库测试; 102个额外精确源码比较.
-
-- `1993_parsing_strings.py` (PyPy 3.10 x64): 102个仓库测试.
+本地检查器统一换行符并忽略输出末尾的空白。开头的空格和多余的词元会影响结果。
 
 ## 样例
 
 输入：
 
 ```
-(We) [are] {blind}, if (we) [could not see] {creation of this clone army}
+(We) [will visit] {the island}, if (you) [can find] {a boat with blue sails}
 ```
 
 输出：
 
 ```
-Blind we are, if creation of this clone army we could not see
+The island we will visit, if a boat with blue sails you can find
 ```
 
 输入：
 
 ```
-{Truly wonderful} (the mind of a child) [is]
+{Two lanterns} (the keeper of the lighthouse) [lit]
 ```
 
 输出：
 
 ```
-Truly wonderful the mind of a child is
+Two lanterns the keeper of the lighthouse lit
 ```
 
 ## 解法
@@ -74,27 +66,11 @@ Truly wonderful the mind of a child is
 
 ## 优化解法
 
-`1993_parsing_optimized.rs`. 保留三角色子句解析及可选前缀、逗号空格和仅首输出字节大写。单个输入向量转 ASCII 小写，以角色/前缀切片范围替代分配短语及拼接子句，直接输出。O(L) 时间、O(L) 输入存储，不改语法。
-
-与 `1993_parsing.rs` 相比：时间 0.046 s → 0.015 s；内存 224 KB → 80 KB。
-
-`1993_parsing_optimized.java`. 保留宾语、主语、谓语重排，但用原句的起止下标表示短语，代替整行转小写、分割分句和复制子串。直接输出切片，仅写字符时执行 ASCII 大小写转换。只有首个输出字母大写，可选连词保留在第二重排分句前且为小写。精确保留逗号和空格格式。时间 O(L)，输入 String 仍占 O(L)，角色下标和输出缓冲有界，不保留完整答案 StringBuilder。
-
-与 `1993_parsing.java` 相比：时间 0.109 s → 0.078 s；内存 472 KB → 528 KB。
-
-保留按角色解析的证明。紧凑C++/Go在一个有界ASCII输入缓冲中保存短语区间，避免复制短语及流/字符串对象。扫描时跳过整组，记录宾语、主语、动词位置；组外单词是第二分句的可选连词。依次输出连词及三种角色，保留逗号分隔，全部转小写，仅结果首字母大写。组不嵌套且角色唯一，因此每个短语恰输出一次，内部词序不变。Python用切片及现有文本流。L<=100，时间和存储均O(L)。
-
-- `1993_parsing_optimized.cpp`: 0.015 s / 76 KB; 基础 `1993_parsing.cpp`: 0.015 s / 388 KB; 相对变化: 时间 -0.0%, 内存 -80.4%.
-- `1993_parsing_optimized.go`: 0.015 s / 332 KB; 基础 `1993_parsing.go`: 0.031 s / 1184 KB; 相对变化: 时间 -51.6%, 内存 -72.0%.
-- `1993_parsing_strings.py`: 0.156 s / 300 KB; 基础 `1993_parsing.py`: 0.062 s / 504 KB; 相对变化: 时间 +151.6%, 内存 -40.5%.
+优化版在输入行中定位三种成分，按要求的顺序输出相应片段。只将输出的第一个单词首字母大写。C++ 和 Go 使用按 100 字符上限分配的固定缓冲区。Java 使用字节缓冲，Rust 使用 C 的字符输入输出。对长度 L 的行，解析和输出耗时 O(L)，含输入行在内的空间至多为 O(L)。
 
 ## 各语言说明
 
-2026 年 11 月 18 日的快照属于上文的历史比较。当前收录依据[统一规则](../../RATING_CRITERIA.md)与保存的审计，不按提交编号或日期截断。在选择比较组前排除其他作者低于 0.015 秒的结果，恰好 0.015 秒保留；仅我们自己的时间设该下限。比较同一语言族的当前编译器版本，仅当当前版本没有其他作者结果时才回退到旧版本。历史时间与内存配对保持不变。
-
-`1993_parsing_optimized.java`：保存的审计给出时间排名 2/65、内存排名 5/65。自身内存为 528 KB，只要求时间，因此第 2 名通过通常的统一前十名/前 15% 规则，内存排名仅供描述。保留的 PyPy 版本时间排名 21/21，仍未达到数值目标，因此保留星号；已达标的简单 CPython 已覆盖 Python 语言族。
-
-所有语言族采用相同规则。通常要求所有必需指标均满足共享排名前十，或均进入前 15%。我们的内存低于 1024 KB 时只比较时间；达到 1024 KB 时比较时间和内存。完全相同编译器若有 1–10 份其他作者提交，就以参考比较替代排名：按时间、再按内存排序，选择位置 min(3, 对手提交数)，允许落后 15%，时间至少允许一个显示计时刻度。比我们自己的基础版改进 30% 或单独的第一名要求都不是收录条件。没有比较对象时结果未知，需要绑定源文件的定性证据，不能虚构排名。现有星号和 Accepted 配对指标保持不变。
+Python 将小写文本分成子句，把每个短语复制到对应位置。最多两个子句，每个有三种成分，复制仍只耗时 O(L)。C++ 在相同时间下减少了内存。Go 和 Rust 两项数据均下降。Java 更快但内存略高。
 
 ## 解答
 
@@ -114,8 +90,5 @@ Truly wonderful the mind of a child is
 |---|---|---|---|---|---|---|---|
 | [1993_parsing_optimized.cpp](1993_parsing_optimized.cpp) | G++ 13.2 x64 | parsing | O(L) time and space | AC | 0.015 s | 76 KB | 11308436 |
 | [1993_parsing_optimized.go](1993_parsing_optimized.go) | Go 1.14 x64 | parsing | O(L) time and space | AC | 0.015 s | 332 KB | 11328330 |
-| [1993_parsing_strings.py](1993_parsing_strings.py) \* | PyPy 3.10 x64 | parsing, strings | O(L) time and space | AC | 0.156 s | 300 KB | 11309689 |
 | [1993_parsing_optimized.java](1993_parsing_optimized.java) | Java 1.8 | parsing | O(L) | AC | 0.078 s | 528 KB | 11325023 |
 | [1993_parsing_optimized.rs](1993_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(L) time; O(L) space | AC | 0.015 s | 80 KB | 11325535 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。

@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1993_parsing.cpp",
   "cases": [
-    { "name": "01", "note": "moving objects to the front while preserving if and the long clone army phrase", "example": true },
+    { "name": "01", "note": "moving objects to the front while preserving if and the full description of the boat", "example": true },
     { "name": "02", "note": "preserving the leading two-word object and the five-word subject", "example": true },
     { "name": "03", "note": "handling a single clause in object-subject-verb order" },
     { "name": "04", "note": "handling a clause in object-subject-verb order followed by one in object-subject-verb order without a conjunction" },

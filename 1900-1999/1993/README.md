@@ -40,40 +40,32 @@ no space before the comma and one after it. Do not add punctuation.
 
 ## Checking
 
-The repository exact mode compares decoded output text after removing all whitespace only at the very end of the complete output, using output.rstrip() == expected.rstrip(). Every remaining character must match, including internal spaces, commas, capitalization and newlines. This is not token comparison.
-
-Historical validation records (preserved, not rerun for this documentation edit):
-
-- `1993_parsing_optimized.cpp` (G++ 13.2 x64): 102 repository cases; 112 additional source-bound comparisons.
-
-- `1993_parsing_optimized.go` (Go 1.14 x64): 102 repository cases; 102 additional source-bound comparisons.
-
-- `1993_parsing_strings.py` (PyPy 3.10 x64): 102 repository cases.
+The local checker normalizes line endings and ignores trailing whitespace. Leading spaces and extra tokens matter.
 
 ## Examples
 
 Input:
 
 ```
-(We) [are] {blind}, if (we) [could not see] {creation of this clone army}
+(We) [will visit] {the island}, if (you) [can find] {a boat with blue sails}
 ```
 
 Output:
 
 ```
-Blind we are, if creation of this clone army we could not see
+The island we will visit, if a boat with blue sails you can find
 ```
 
 Input:
 
 ```
-{Truly wonderful} (the mind of a child) [is]
+{Two lanterns} (the keeper of the lighthouse) [lit]
 ```
 
 Output:
 
 ```
-Truly wonderful the mind of a child is
+Two lanterns the keeper of the lighthouse lit
 ```
 
 ## Solution
@@ -110,27 +102,11 @@ first, so its internal word order is unchanged.
 
 ## Optimized solutions
 
-`1993_parsing_optimized.rs`. Keep the three-role clause parser and optional prefix, including comma spacing and capitalizing only the first emitted byte. Lowercase one input byte vector; record role/prefix spans instead of allocating phrase strings and joining clause results. Emit spans directly. O(L) time and O(L) retained input storage; no change to the grammar.
-
-Compared with `1993_parsing.rs`: time 0.046 s → 0.015 s; memory 224 KB → 80 KB.
-
-`1993_parsing_optimized.java`. Keep object-subject-verb reordering, but record each phrase as start/end offsets into the original sentence instead of lowercasing the whole line, splitting clauses and copying substrings. Emit those slices directly, applying ASCII case conversion only as characters are written. Only the first output letter is capitalized; an optional conjunction stays before the second reordered clause and remains lowercase. Exact comma/space formatting is preserved. Time O(L); the input String still uses O(L) storage, while role offsets and output buffering are bounded. No whole-answer StringBuilder is retained.
-
-Compared with `1993_parsing.java`: time 0.109 s → 0.078 s; memory 472 KB → 528 KB.
-
-Retain the same role-based parsing proof. Compact C++/Go keep spans in one bounded ASCII input buffer instead of copying phrases or building stream/string objects. Scan over each complete bracketed group, recording object, subject and verb positions; an unbracketed word is the optional second-clause conjunction. Emit conjunction and the three roles in order, insert the original comma separator, lowercase all letters and capitalize only the first output letter. Groups are nonnested and roles unique, so every phrase is emitted exactly once with its internal word order unchanged. Python uses slices and existing text streams. With input length L<=100, both time and storage are O(L).
-
-- `1993_parsing_optimized.cpp`: 0.015 s / 76 KB; base `1993_parsing.cpp`: 0.015 s / 388 KB; relative change: time -0.0%, memory -80.4%.
-- `1993_parsing_optimized.go`: 0.015 s / 332 KB; base `1993_parsing.go`: 0.031 s / 1184 KB; relative change: time -51.6%, memory -72.0%.
-- `1993_parsing_strings.py`: 0.156 s / 300 KB; base `1993_parsing.py`: 0.062 s / 504 KB; relative change: time +151.6%, memory -40.5%.
+The optimized parsers locate the same three roles in the input line and emit their ranges in the required order. Only the first emitted word receives a capital. C++ and Go use fixed buffers sized for the 100-character limit. Java uses buffered byte I/O and Rust uses the C character streams. For line length L the scan and output take O(L) time and at most O(L) space with the line included.
 
 ## Language notes
 
-The 18 November 2026 snapshot belongs to the historical comparisons above. Current admission uses the [shared rating criteria](../../RATING_CRITERIA.md) and the saved audit, without a submission-ID or date cutoff. Exclude other authors' times below 0.015 s before selecting cohorts; keep exactly 0.015 s and floor only our own time. Compare current compiler versions of the same language family, falling back to older versions only when the current cohort has no rivals. Historical time/memory pairs remain unchanged.
-
-`1993_parsing_optimized.java`: the saved audit records time rank 2/65 and memory rank 5/65. With our memory at 528 KB, only time is required, so rank 2 passes the shared ordinary top-ten/top-15% rules; memory rank is descriptive. The retained PyPy variant still misses the numerical time target at 21/21 and keeps its asterisk, while the admitted simple CPython source already covers the Python family.
-
-All language families use the same policy. Ordinary admission requires either shared ranks at most ten or ranks within the top 15% for every required metric. Our memory below 1024 KB makes time the only required metric; at 1024 KB or more, both time and memory count. When there are 1–10 rivals on the exact compiler, replace rank admission with reference position min(3, rival count), sorted by time then memory: allow 15% regression, with at least one displayed timer tick for time. A 30% improvement over our own base and a separate first-place target are not admission rules. A missing comparator is unknown and needs source-bound qualitative evidence rather than an invented rank. Existing asterisks and Accepted measurement pairs are preserved.
+Python splits lowercase text into clauses and copies each phrase into its slot. There are at most two clauses and three roles per clause, so copying still costs O(L). C++ used less memory at equal time. Go and Rust improved both measurements. Java ran faster but used more memory.
 
 ## Solutions
 
@@ -150,8 +126,5 @@ All language families use the same policy. Ordinary admission requires either sh
 |---|---|---|---|---|---|---|---|
 | [1993_parsing_optimized.cpp](1993_parsing_optimized.cpp) | G++ 13.2 x64 | parsing | O(L) time and space | AC | 0.015 s | 76 KB | 11308436 |
 | [1993_parsing_optimized.go](1993_parsing_optimized.go) | Go 1.14 x64 | parsing | O(L) time and space | AC | 0.015 s | 332 KB | 11328330 |
-| [1993_parsing_strings.py](1993_parsing_strings.py) \* | PyPy 3.10 x64 | parsing, strings | O(L) time and space | AC | 0.156 s | 300 KB | 11309689 |
 | [1993_parsing_optimized.java](1993_parsing_optimized.java) | Java 1.8 | parsing | O(L) | AC | 0.078 s | 528 KB | 11325023 |
 | [1993_parsing_optimized.rs](1993_parsing_optimized.rs) | Rust 1.75 x64 | parsing | O(L) time; O(L) space | AC | 0.015 s | 80 KB | 11325535 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
