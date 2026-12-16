@@ -1,6 +1,6 @@
 """Random readings: a seed, n, m and a mode. Mode 0 takes random numbers
 from 0 to n, mode 1 reads one side of m random cards (always possible),
-mode 2 does the same and then changes one number by one, mode 3 reads
+mode 2 does the same and tries a unit change clamped to [0, n], mode 3 reads
 the larger number of every chosen card except card 1, which shows 0, mode 4
 reads the smaller number of every chosen card and replaces the largest by a
 copy of a strictly smaller one, so with m = n >= 2 the numbers up to that
