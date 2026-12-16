@@ -1,5 +1,5 @@
 """A fillword that has a solution: a seed, the grid height and width, the
-number of words, the longest word and the number of distinct letters.
+word count limit, the maximum target word length and the alphabet size.
 Words are laid as random self-avoiding paths over free cells, the remaining
 cells get random letters, and the words are listed in random order."""
 

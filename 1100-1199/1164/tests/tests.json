@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1164_strings.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "two words over a grid of three letters" },
+    { "name": "01", "example": true, "note": "two disjoint horizontal words leave repeated letters to sort" },
     { "name": "02", "note": "one word covers the whole grid, nothing is left" },
     { "name": "03", "note": "no words, every letter is left and sorted" },
     { "name": "04", "note": "one letter everywhere, four words of one letter" },
