@@ -14,9 +14,14 @@ class Bad(Exception):
 
 def check(source, expected, output):
     n = int(open(source).read().split()[0])
-    got = open(output).read().split()
+    with open(output, "rb") as stream:
+        got = stream.read().split()
     if not got or not all(w.isdigit() for w in got):
         raise Bad("expected whole numbers")
+    # Removing leading zeroes first keeps arbitrarily padded small labels valid.
+    got = [word.lstrip(b"0") or b"0" for word in got]
+    if any(len(word) > len(str(MOST_TOUCHES)) for word in got):
+        raise Bad("count or pedestal too large")
     m = int(got[0])
     if m > MOST_TOUCHES:
         raise Bad("%d touches, more than %d" % (m, MOST_TOUCHES))

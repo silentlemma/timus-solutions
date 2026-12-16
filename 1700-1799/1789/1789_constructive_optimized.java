@@ -1,5 +1,6 @@
 public class Main {
     static final int BUFFER_SIZE = 256, MAX_INTEGER_BYTES = 12, DECIMAL = 10;
+    // The only input integer is consumed before output reuses this array.
     static final byte[] buffer = new byte[BUFFER_SIZE];
     static int position, available, used;
 
@@ -70,6 +71,7 @@ public class Main {
             write(' ');
             number(1);
         } else {
+            // Repeat the turning point to catch the other starting parity.
             boolean first = true;
             for (int cell = 2; cell < size; cell++) {
                 if (!first)
