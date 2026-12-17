@@ -4,6 +4,9 @@ MAX_BONUS_MULTIPLIER = 3
 
 
 def score(totals):
+    # l/h hold the least/greatest score for pending bonuses on the next two rolls.
+    # States 0..3 mean (0, 0), (1, 0), (1, 1), (2, 1). A spare leads to state 1.
+    # A strike leads to state 3 if a second-roll bonus survives, otherwise to 2.
     l0, l1, l2, l3 = 0, INF, INF, INF
     h0, h1, h2, h3 = 0, -INF, -INF, -INF
     for total in totals[:-1]:
@@ -21,6 +24,7 @@ def score(totals):
             high2, high3 = max(h0, h1 + PINS) + PINS, max(h2, h3 + PINS) + 2 * PINS
             l0, l1, l2, l3 = INF, low1, low2, low3
             h0, h1, h2, h3 = -INF, high1, high2, high3
+    # The last frame awards no new bonuses. Above 20 its first two rolls must be strikes.
     last = totals[-1]
     if last < PINS:
         low = min(l0, l1, l2 + last, l3 + last)

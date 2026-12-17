@@ -60,8 +60,10 @@ int main() {
                 for (int r1 = 0; r1 < PINS; r1++)
                     put(nextLow, nextHigh, r1, PINS - r1, a + x, b + x);
             }
-        copy(&nextLow[0][0], &nextLow[0][0] + ROLL * ROLL, &low[0][0]);
-        copy(&nextHigh[0][0], &nextHigh[0][0] + ROLL * ROLL, &high[0][0]);
+        for (int x = 0; x < ROLL; x++) {
+            copy_n(nextLow[x], ROLL, low[x]);
+            copy_n(nextHigh[x], ROLL, high[x]);
+        }
     }
     int lo = INT_MAX, hi = INT_MIN;
     for (int x = 0; x < ROLL; x++)

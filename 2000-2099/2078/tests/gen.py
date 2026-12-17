@@ -6,7 +6,7 @@ import sys
 FRAMES = 10
 PINS = 10
 LAST = 30
-OFTEN = 0.6  # the share of tens in mode 2
+OFTEN = 0.6  # probability of forcing ten in mode 2 before the uniform fallback
 
 
 def main():

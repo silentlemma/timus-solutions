@@ -128,6 +128,9 @@ pub extern "C" fn main() -> c_int {
         let total = input.number() as i16;
         let mut next_low = [INF; STATES];
         let mut next_high = [-1; STATES];
+        // States 0..3 encode (0,0), (1,0), (1,1), (2,1). The pair counts extra
+        // copies of the next two rolls. After a strike the second count shifts
+        // to the first roll and the new bonus adds one to both, giving state 2+b.
         for state in 0..STATES {
             if high[state] < 0 {
                 continue;
