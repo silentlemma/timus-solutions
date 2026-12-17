@@ -56,21 +56,13 @@ XYZ
 
 ## 优化解法
 
-`1517_suffix_structures_optimized.py`. 保留后缀自动机，为至多 2N+1 个状态各分配一行 26 个有符号 32 位转移下标；长度与后缀链接也用紧凑整数数组。克隆先复制转移行再重定向链接。无需边链表扫描和 Python 字典，但每状态预留全部 26 格。扫描第二串时沿后缀链接回退，输出任一最长公共子串。长度 N、M 下时间 O(26N+M)，状态 O(26N) 加两条输入串；保留字典教学版。
-
-精确源码 PyPy 3.10 Accepted #11326700 为 0.234 s / 25000 KB。保存的当前语言族比较为时间 1/32、内存 9/32，两项满足[现行统一标准](../../RATING_CRITERIA.md)的前十路径，因此该行正确地没有星号。没有单独 Python 第一名目标。这是该精确源码/运行时的缓存比较及成对指标，不是新获取的排名。
-
-此前记录的优化提交 #11308173（Python 3.12 x64）为 1.312 s / 9736 KB。当前 PyPy 3.10 记录时间更低、内存更高。这是不同评测运行的成对测量，比较包含解释器选择及运行波动。
-
-- `1517_suffix_structures_optimized.py`: 0.234 s / 25000 KB; 保留教学基础版 `1517_suffix_structures.py` (Python 3.12 x64): 0.5 s / 56240 KB.
-
-优化 C++、Go、Java、Rust 保留稀疏转移数组：每状态一个表头，每边保存字符、目标及下一边下标。查找最多扫 26 条边；克隆在重定向前复制自己的边表。N<=100000 下索引和长度为 32 位。固定字母表下这四版工作、空间 O(N)，内存常数更小。表保留此前 Accepted 及 2026 年 11 月 2 日比较；Go 为 0.078 s，对比基础 0.046 s，体现时间/空间权衡。
-
-相对表中基础版的实测内存下降：C++ 82.9%, Go 70.6%, Java 81.1%, Python 55.5%, Rust 81.0%.
+C++、Java 和 Rust 使用稀疏出边表。查找至多检查 26 条边。重定向前克隆状态复制出边表，修改克隆不会改变原表。状态和边的下标都能用 32 位表示。时间和空间仍为线性，每个状态无需预留 26 项。Go 保留稠密行。
 
 ## 各语言说明
 
-当前 Python 程序在 CPython 3.12、PyPy 3.10 各通过 58 个本地输入后获得自身 Accepted。上文说明密集转移表示，表记录接受的 PyPy 运行。
+保留后缀自动机，为至多 2N+1 个状态各分配一行 26 个有符号 32 位转移下标；长度与后缀链接也用紧凑整数数组。克隆先复制转移行再重定向链接。无需边链表扫描和 Python 字典，但每状态预留全部 26 格。扫描第二串时沿后缀链接回退，输出任一最长公共子串。长度 N、M 下时间 O(26N+M)，状态 O(26N) 加两条输入串；保留字典教学版。
+
+在 PyPy 上运行的紧凑数组版本比在 CPython 上运行的字典版本用时更短、内存更少。转移表布局和解释器同时改变，因此无法从这些测量中分离出各自的影响。
 
 ## 解答
 
@@ -89,7 +81,6 @@ XYZ
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [1517_suffix_structures_optimized.cpp](1517_suffix_structures_optimized.cpp) | G++ 13.2 x64 | suffix_structures | O(N) | AC | 0.062 s | 4968 KB | 11308174 |
-| [1517_suffix_structures_optimized.go](1517_suffix_structures_optimized.go) | Go 1.14 x64 | suffix_structures | O(N) | AC | 0.078 s | 7356 KB | 11308176 |
 | [1517_suffix_structures_optimized.java](1517_suffix_structures_optimized.java) | Java 1.8 | suffix_structures | O(N) | AC | 0.156 s | 6652 KB | 11308178 |
 | [1517_suffix_structures_optimized.py](1517_suffix_structures_optimized.py) | PyPy 3.10 x64 | suffix_structures | O(26N+M) time; O(26N+M) space | AC | 0.234 s | 25000 KB | 11326700 |
 | [1517_suffix_structures_optimized.rs](1517_suffix_structures_optimized.rs) | Rust 1.75 x64 | suffix_structures | O(N) | AC | 0.062 s | 5408 KB | 11308179 |
