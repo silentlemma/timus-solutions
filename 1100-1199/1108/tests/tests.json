@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1108_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "two heirs" },
+    { "name": "01", "example": true, "note": "six terms, including the first five as a prefix" },
     { "name": "02", "note": "one heir: a half" },
     { "name": "03", "note": "three heirs" },
     { "name": "04", "note": "four heirs" },

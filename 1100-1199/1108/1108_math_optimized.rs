@@ -74,6 +74,9 @@ const CHUNK: usize = 4;
 fn next_term(value: &[u32], result: &mut Vec<u32>, scratch: &mut Vec<u64>) {
     scratch.clear();
     scratch.resize(2 * value.len() + 1, 0);
+    // Double off-diagonal products to count both orders. Before the last
+    // square a < 2^65536, hence at most 4933 base-10000 limbs. Even with
+    // carries, each sum is below 4933 * BASE^2, so u64 can defer normalization.
     for (i, &left) in value.iter().enumerate() {
         scratch[2 * i] += u64::from(left) * u64::from(left);
         for (j, &right) in value.iter().enumerate().skip(i + 1) {
@@ -95,6 +98,8 @@ fn next_term(value: &[u32], result: &mut Vec<u32>, scratch: &mut Vec<u64>) {
         *digit = (current + borrow * BASE as i64) as u32;
     }
     assert_eq!(borrow, 0);
+    // The difference a*a - a is even. In an even base the low digit is
+    // therefore even too, so adding one cannot propagate a carry.
     result[0] += 1;
     while result.len() > 1 && result.last() == Some(&0) {
         result.pop();

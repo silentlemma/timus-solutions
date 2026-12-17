@@ -47,6 +47,8 @@ public class Main {
             int end = 2 * length;
             for (int i = 0; i < end; i++)
                 square[i] = 0;
+            // Each off-diagonal pair occurs twice. At most DIGITS products per
+            // coefficient give a bound of 11000 * 9999^2, so carries can wait.
             for (int i = 0; i < length; i++) {
                 square[2 * i] += (long)value[i] * value[i];
                 for (int j = i + 1; j < length; j++)

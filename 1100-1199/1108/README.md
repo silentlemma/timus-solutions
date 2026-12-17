@@ -26,10 +26,6 @@ Time limit: 2 seconds. Memory limit: 64 MB.
 
 Compare the exact answer tokens; whitespace formatting is immaterial.
 
-- `1108_math_optimized.java` (Java 1.8): 11 repository cases; 18 additional source-bound comparisons.
-
-- `1108_math_optimized.py` (Python 3.12 x64): 11 repository cases; 18 additional source-bound comparisons.
-
 ## Examples
 
 ### Example 1
@@ -37,7 +33,7 @@ Compare the exact answer tokens; whitespace formatting is immaterial.
 Input:
 
 ```
-2
+6
 ```
 
 Output:
@@ -45,6 +41,10 @@ Output:
 ```
 2
 3
+7
+43
+1807
+3263443
 ```
 
 ## Solution
@@ -69,41 +69,24 @@ Pitfalls:
 - the denominators must be printed in full, without scientific notation
   or rounding.
 
-The answers were checked against a search over all non-decreasing
-denominators with exact fractions for `N ≤ 4`, and for every `N` by
-verifying with exact fractions that the remainder is `1 / (a_1 ⋯ a_N)`,
-the value the greedy argument gives.
-
 ## Optimized solutions
 
-`1108_math_optimized.rs`. Keep Sylvester’s recurrence a_next=a²-a+1, using base-10^4 u32 limbs. Squaring computes diagonal products once and doubles only off-diagonal products; normalize a reusable u64 scratch array, subtract a, then add one. Reuse the next/scratch vectors and stream padded four-digit limbs. Most importantly, do not compute the unused next term after the last printed term; the basic source did. With D limbs in the largest required term, total schoolbook limb work is O(D²) and storage O(D), including scratch. N<=18 keeps convolution coefficients within u64. Preserve the basic base-10^9 implementation.
+Keep all five readable Sylvester-recurrence sources. Fast variants compute the same a[1]=2,a[k+1]=a[k]^2-a[k]+1 and avoid forming an unused term after the final output. Java uses base-10000 integer digits, symmetric schoolbook squaring into long accumulators, then subtracts the old value and adds one with exact carries. For N <= 18, a[18]<2^131072<10^40960, so 11000 chunks suffice; even the largest convolution coefficient fits long. Stream four-digit chunks instead of constructing a large decimal string.
 
-Compared with `1108_math.rs`: time 0.015 s → 0.015 s; memory 356 KB → 188 KB.
+Python uses Decimal with precision 40960. Since aₖ₊₁ ≤ aₖ², even the last required product has fewer than 40960 decimal digits. The integer-valued operations and output are exact without any binary-to-decimal integer conversion.
 
-Keep all five readable Sylvester-recurrence sources. Fast variants compute the same a[1]=2,a[k+1]=a[k]^2-a[k]+1 and avoid forming an unused term after the final output. Java uses base-10000 integer digits, symmetric schoolbook squaring into long accumulators, then subtracts the old value and adds one with exact carries. For N <= 18, a[18]<2^131072<10^40960, so 11000 chunks suffice; even the largest convolution coefficient fits long. Stream four-digit chunks instead of constructing a large decimal string. Python retains native big-integer arithmetic but recursively splits decimal output into at most 1000-digit conversions, below the normal conversion cap. A rational upper bound on log10(2), followed by an exact power-of-ten comparison, gives the output width without converting the full value. Each decimal is emitted exactly once. Conservative arithmetic/output bounds are O(D²) time and O(D) working digits. All 18 prefixes were independently verified. The time and memory changes below describe paired measurements; neither a tick difference nor a 30% gain is a separate admission rule.
+The conservative bounds are O(D²) time and O(D) working digits.
 
-- `1108_math_optimized.java`: 0.125 s / 516 KB; base `1108_math.java`: 0.187 s / 6508 KB; relative change: time -33.2%, memory -92.1%.
-- `1108_math_optimized.py`: 0.015 s / 788 KB; base `1108_math.py`: 0.031 s / 1144 KB; relative change: time -51.6%, memory -31.1%.
+Keep Sylvester’s recurrence a_next=a²-a+1, using base-10^4 u32 limbs. Squaring computes diagonal products once and doubles only off-diagonal products; normalize a reusable u64 scratch array, subtract a, then add one. Reuse the next/scratch vectors and stream padded four-digit limbs. Most importantly, do not compute the unused next term after the last printed term; the basic source did. With D limbs in the largest required term, total schoolbook limb work is O(D²) and storage O(D), including scratch. N<=18 keeps convolution coefficients within u64. Preserve the basic base-10^9 implementation.
 
 ## Language notes
 
-The 18 November 2026 notes describe a historical snapshot. Current
-comparisons discard rival times below 0.015 s before cohort selection,
-while our own smaller times are floored only for comparison. Paired
-Accepted measurements remain raw. Use the shared current policy.
+In the recorded runs the optimized versions compared with their basic counterparts as follows.
 
-The current cached, exact-source audit has eligible rivals and confirms
-optimized Java/Python/Rust by ordinary time rank. All three use less
-than 1024 KB, so their memory ranks are not required. Simple Go passes
-both metrics against its exact-compiler small-cohort reference; simple
-C++/Python/Rust also qualify on their own applicable metrics. Keep
-the distinct implementations and all original Accepted pairs.
+- Java, Python — lower time and memory.
+- Rust — lower memory at the same time.
 
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+The compact Python time is below the comparison floor. The table keeps the judge reading. Applying the floor still places it ahead of basic Python.
 
 ## Solutions
 
@@ -121,6 +104,6 @@ meaningful teaching versions without optimization-target stars.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1108_math_optimized.java](1108_math_optimized.java) | Java 1.8 | math | O(D²) arithmetic/output bound; O(D) working digits | AC | 0.125 s | 516 KB | 11309742 |
-| [1108_math_optimized.py](1108_math_optimized.py) | Python 3.12 x64 | math | O(D²) arithmetic/output bound; O(D) working digits | AC | 0.015 s | 788 KB | 11309753 |
-| [1108_math_optimized.rs](1108_math_optimized.rs) | Rust 1.75 x64 | math | O(D²) limb work; O(D) space | AC | 0.015 s | 188 KB | 11325539 |
+| [1108_math_optimized.java](1108_math_optimized.java) | Java 1.8 | math | O(D²) arithmetic/output bound; O(D) working digits | AC | 0.109 s | 464 KB | 11342474 |
+| [1108_math_optimized.py](1108_math_optimized.py) | Python 3.12 x64 | math | O(D²) arithmetic/output bound; O(D) working digits | AC | 0.001 s | 896 KB | 11342572 |
+| [1108_math_optimized.rs](1108_math_optimized.rs) | Rust 1.75 x64 | math | O(D²) limb work; O(D) space | AC | 0.015 s | 108 KB | 11342576 |
