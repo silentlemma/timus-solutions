@@ -16,7 +16,7 @@ Memory limit: 256 MB.
 
 ## Input
 
-The first line contains n. The second line contains the n heights in
+The first line contains n. The second line contains the n integer heights in
 their current order.
 
 ## Output
@@ -28,7 +28,7 @@ print `No hope`.
 
 ## Checking
 
-The custom checker splits output into case-sensitive whitespace-separated tokens. For `Nothing to do here` and `No hope`, the token sequence must match the required verdict. For `Yes`, it requires exactly three tokens:Yes and two decimal distinct 1-based indices in 1..n. It applies that swap and checks the complete result against either monotone order. Indices may be reversed and a different valid swap is accepted; the displayed example is only one answer. Input/expected verdicts are independently checked, rather than trusting an arbitrary reference swap.
+The checker uses the first expected token to choose the verdict. For Nothing to do here and No hope it requires the exact token sequence. For Yes it requires exactly three tokens, Yes and two distinct 1-based positions within the sequence. It performs the swap and checks both monotone orders. Either index order and any valid pair are accepted.
 
 ## Examples
 
@@ -99,23 +99,9 @@ Therefore any possible swap must be the one tested. Full validation
 proves sufficiency; failure in both directions proves impossibility.
 Equal-run expansion is essential, for example for `1,2,2,1`.
 
-There are only a constant number of full scans: `O(n)` time and `O(1)`
-search state beyond the stored sequence. The sequence uses `O(n)` cells;
-Go and Rust also retain the full input, and Python's line splitting can
-temporarily retain a whole long line of tokens. Total input storage must
-be counted, not called constant. C++ uses buffered byte parsing and one
-32-bit vector; Java uses one int array; Python uses `array('i')` instead
-of boxed integer lists. No sorted or reversed target is built.
-
-Current paired Accepted observations remain unchanged: C++0.109→0.015 s and 2532→520 KB; Go 0.140→0.046 s and 5696→4052 KB; Java 0.140→0.125 s and 3644→848 KB; Rust 0.062→0.046 s and 3504→2140 KB; Python 0.140→0.203 s and 15740→8564 KB. These observations describe time/memory tradeoffs, not admission by a 30% reduction or by whichever metric improved. In particular, the linear Python source is slower in these runs; its smaller memory alone does NOT meet the current shared criterion.
-
-Shared [rating criteria](../../RATING_CRITERIA.md):ordinary top 10 OR top 15%, tied ranks/upward-rounded percentages; EXACT-compiler 1–10 foreign rivals REPLACE ranks with reference 1/2/3,15% slack and at least one timer tick. Our memory<1024 KB waives memory, otherwise BOTH metrics. Exclude our author and foreign times below 0.015 s BEFORE cohort selection; floor only our faster times. No separate first-place,30%-improvement or ID/date requirement. C++linear 520 KBuses time only,1/74; Java linear 848 KBtime only,1/25. Go has ONE exact 1.14 rival#10538001 at 0.093 s/7724 KB:limits 0.109 s/8882.60 KB. Linear 0.046 s/4052 KBpasses BOTH; sorting 0.140 s/5696 KBfails time. This is an actual comparison, not no-rival formal coverage.
-
 ## Language notes
 
-These are distinct algorithms:the `sorting` teaching versions and `two_pointers` linear versions remain side by side. The endpoint necessity/sufficiency proof above applies in both directions, including equal runs; successful sorting is checked over the WHOLE array, and a failed trial restores the input. All heights 0..10⁹and their direction-negated values fit signed 32 bits; Java StreamTokenizer inputs are at most 10⁹and exactly representable as double BEFORE casting to long. C++/Java linear parsers use 4096-byte buffers. Go/Rust linear versions retain all input, O(I+n) live storage; Python linear uses array('i') but may temporarily retain one full split line, O(W+n), W=maximum line bytes. The simple Python/Rust versions also retain full input, O(I+n); C++/Go/Java sorting keep O(n) arrays and bounded input buffering. All linear versions take O(I+n) time. Extra scan state is O(1), while total stored input/array space is explicitly counted. For own examples, repeated descending 9,9,4,1,1 already needs no swap;0,3,1,3,4,9 is fixed by 2↔3, producing 0,1,3,3,4,9.
-
-Rust has no current 1.75 rivals, but FIVE old 1.25/1.45/1.58 rivals. Explicit all-version fallback uses ordinary ranks, not exact small-cohort caps:linear 3/6 time and 2/6 memory pass BOTH; sorting 5/6 and 5/6 also passes. Python current family has 31 rivals including 13 exactCPython 3.12:linear time 25/32 FAILS while memory 1/32 passes, so its below-target star stays. Qualifying sorting Python time 3/32 and memory 5/32 passes BOTH and supplies fast-set coverage without a duplicate file. Simple C++sorting 43/74 time 42/74 memory remains teaching. Java sorting 1/25 time 2/25 memory passes BOTH. No qualitative/manual approval is needed. All ten current files have their own verified Accepted evidence; no source bytes or metric pairs are changed here.
+Python keeps the sorting solution. The four linear implementations store O(n) heights and use O(1) search space beyond them. Go and Rust also retain I input bytes. C++ and Java use buffered reads.
 
 ## Solutions
 
@@ -133,10 +119,7 @@ Rust has no current 1.75 rivals, but FIVE old 1.25/1.45/1.58 rivals. Explicit al
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2115_two_pointers.cpp](2115_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(I+n) | AC | 0.015 s | 520 KB | 11308152 |
-| [2115_two_pointers.go](2115_two_pointers.go) | Go 1.14 x64 | two_pointers | O(I+n) | AC | 0.046 s | 4052 KB | 11307992 |
-| [2115_two_pointers.java](2115_two_pointers.java) | Java 1.8 | two_pointers | O(I+n) | AC | 0.125 s | 848 KB | 11307994 |
-| [2115_two_pointers.py](2115_two_pointers.py) \* | Python 3.12 x64 | two_pointers | O(I+n) | AC | 0.203 s | 8564 KB | 11308151 |
-| [2115_two_pointers.rs](2115_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(I+n) | AC | 0.046 s | 2140 KB | 11307999 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [2115_two_pointers_optimized.cpp](2115_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(I+n) | AC | 0.015 s | 520 KB | 11308152 |
+| [2115_two_pointers_optimized.go](2115_two_pointers_optimized.go) | Go 1.14 x64 | two_pointers | O(I+n) | AC | 0.046 s | 4052 KB | 11307992 |
+| [2115_two_pointers_optimized.java](2115_two_pointers_optimized.java) | Java 1.8 | two_pointers | O(I+n) | AC | 0.125 s | 848 KB | 11307994 |
+| [2115_two_pointers_optimized.rs](2115_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(I+n) | AC | 0.046 s | 2140 KB | 11307999 |

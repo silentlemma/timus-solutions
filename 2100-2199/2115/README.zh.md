@@ -14,7 +14,7 @@
 
 ## 输入
 
-首行 n，第二行按原顺序给出 n 个高度。
+首行 n，第二行按原顺序给出 n 个整数表示身高。
 
 ## 输出
 
@@ -24,7 +24,7 @@
 
 ## 评测方式
 
-自定义checker按空白切分大小写敏感词元。`Nothing to do here`／`No hope`必须与所需判定词元一致；`Yes`恰好3词元：Yes和两个不同的十进制1..n编号。执行交换并检查完整序列任一方向单调。编号可反序，任意正确交换均可，样例只是一种。输入及应有判定另行验证，不盲信参考交换。
+检查器用参考答案的首个词元选择判定分支。Nothing to do here 和 No hope 要求词元完全相同。Yes 分支要求恰好三个词元，即 Yes 和两个不同的 1 到 n 的下标。交换后检查两种单调顺序。任意可行的下标对都能通过，顺序不限。
 
 ## 样例
 
@@ -83,20 +83,9 @@ L、H 之间。首个逆序在从 i 开始的 H 连续段右端；该段不能�
 任何可行交换都必须是所试端点；完整检查证明充分，两方向都失败才无解。不能忽略
 相等段，如 `1,2,2,1`。
 
-只有常数次全扫描，时间 `O(n)`，数组外搜索状态 `O(1)`，序列用 `O(n)` 单元。
-Go、Rust 还保留全部输入，Python split 可暂留整行词；必须计入这些空间，不能
-称整个程序常数空间。C++ 用字节缓冲加一个 32 位向量，Java 一个 int 数组，
-Python `array('i')` 代替装箱整数列表。不构建排序或反转目标。
-
-当前成对Accepted不变：C++0.109→0.015s／2532→520KB；Go0.140→0.046s／5696→4052KB；Java0.140→0.125s／3644→848KB；Rust0.062→0.046s／3504→2140KB；Python0.140→0.203s／15740→8564KB。这是速度／内存取舍实测，不按改善30%或任一改善项准入。线性Python实测更慢，单独内存下降不够当前统一标准。
-
-[统一标准](../../RATING_CRITERIA.md)：普通top10或top15%，同值同名次、百分比向上。精确编译器1–10外部对手改用第1／2／3参考、15%且至少一刻度替代排名。我方内存<1024KB免比内存，否则两项；选群体前排除自己及外部<0.015s，仅抬我方更小值。无另行第一名、改善30%或ID／日期条件。线性C++520KB仅时间1/74，Java848KB仅时间1/25。Go有1位精确1.14对手#10538001，0.093s/7724KB，门限0.109s/8882.60KB。线性0.046s/4052KB两项通过；排序0.140s/5696KB时间失败。确有可比较对手。
-
 ## 各语言说明
 
-`sorting`与线性`two_pointers`是不同算法，均保留。上面端点必要充分证明覆盖双方向及等值段；验证整个数组，失败交换恢复。0..10⁹及负向值适合有符号32位；Java StreamTokenizer输入≤10⁹在double中精确，先转long。线性C++／Java缓冲4096字节；Go／Rust全输入O(I+n)；Python用array('i')但可临时保留整行split，O(W+n)，W最长行字节。基础Python／Rust也全输入O(I+n)，排序C++／Go／Java保留O(n)数组及有界读入。线性全时间O(I+n)，额外扫描状态O(1)不代表总空间常数。自编例9,9,4,1,1已非递增；0,3,1,3,4,9交换2↔3得0,1,3,3,4,9。
-
-Rust当前1.75无对手，但旧1.25／1.45／1.58共5位。明确所有版本回退用普通名次，非精确稀疏门限：线性时间3/6、内存2/6两项过；排序5/6、5/6也过。当前Python族31对手，其中13个精确CPython3.12：线性时间25/32失败、内存1/32通过，星号保留。排序Python时间3/32、内存5/32两项过，复用它覆盖快速集合而不复制。C++排序43/74时间、42/74内存仍作教学；Java排序1/25、2/25两项过。无需定性批准。十个文件均有已核实Accepted，字节及成对指标不变。
+Python 保留排序解法。四个线性版本保存 O(n) 个高度，搜索另需 O(1) 空间。Go 和 Rust 还保留 I 字节输入，C++ 和 Java 使用缓冲读取。
 
 ## 解答
 
@@ -114,10 +103,7 @@ Rust当前1.75无对手，但旧1.25／1.45／1.58共5位。明确所有版本�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2115_two_pointers.cpp](2115_two_pointers.cpp) | G++ 13.2 x64 | two_pointers | O(I+n) | AC | 0.015 s | 520 KB | 11308152 |
-| [2115_two_pointers.go](2115_two_pointers.go) | Go 1.14 x64 | two_pointers | O(I+n) | AC | 0.046 s | 4052 KB | 11307992 |
-| [2115_two_pointers.java](2115_two_pointers.java) | Java 1.8 | two_pointers | O(I+n) | AC | 0.125 s | 848 KB | 11307994 |
-| [2115_two_pointers.py](2115_two_pointers.py) \* | Python 3.12 x64 | two_pointers | O(I+n) | AC | 0.203 s | 8564 KB | 11308151 |
-| [2115_two_pointers.rs](2115_two_pointers.rs) | Rust 1.75 x64 | two_pointers | O(I+n) | AC | 0.046 s | 2140 KB | 11307999 |
-
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。
+| [2115_two_pointers_optimized.cpp](2115_two_pointers_optimized.cpp) | G++ 13.2 x64 | two_pointers | O(I+n) | AC | 0.015 s | 520 KB | 11308152 |
+| [2115_two_pointers_optimized.go](2115_two_pointers_optimized.go) | Go 1.14 x64 | two_pointers | O(I+n) | AC | 0.046 s | 4052 KB | 11307992 |
+| [2115_two_pointers_optimized.java](2115_two_pointers_optimized.java) | Java 1.8 | two_pointers | O(I+n) | AC | 0.125 s | 848 KB | 11307994 |
+| [2115_two_pointers_optimized.rs](2115_two_pointers_optimized.rs) | Rust 1.75 x64 | two_pointers | O(I+n) | AC | 0.046 s | 2140 KB | 11307999 |
