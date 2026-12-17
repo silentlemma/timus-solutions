@@ -17,11 +17,11 @@ belong to different cards. Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-W, then N, then the N card weights.
+The first line contains the remaining weight W in milligrams. The second contains the number of cards N in the full deck. Each of the next N lines gives the weight of one card in milligrams, in order from card 1 to card N.
 
 ## Output
 
-The missing cards, -1 or 0.
+For a unique solution, print the missing card indices in increasing order on one line, separated by spaces. Print -1 if several sets are possible or 0 if none is possible.
 
 ## Checking
 
@@ -107,8 +107,7 @@ Pitfalls:
   either one may be missing, so the answer is -1 (test 04);
 - several cards can be missing, up to all but one (test 08).
 
-The answers were compared with checking every subset on 1500 random small
-decks.
+For a small independent check, enumerate subsets of card indices and group them by weight. A weight with exactly one subset must produce its complement. Two subsets remain distinct even if they differ only by swapping equal-weight cards.
 
 The simple native C++/Go/Java/Rust versions retain all N+1 prefix count rows, each with W+1 one-byte entries: O(N·W+N) storage including card and reconstruction arrays, not one rolling row. Java also builds the output string; Rust retains input bytes, parsed numbers and formatted output. With I input bytes and Q output characters their corresponding costs are O(I+N·W+N+Q). Simple Python retains two sequences of prefix bitsets, reachability and multiplicity: O(N·B_W+I+N+Q), with B_W defined below. Optimized native versions reduce the DP state to two S+1 byte arrays plus O(N) card/chosen state, O(S+N) excluding I/O; optimized Rust still retains input O(I), Java/Rust output adds O(Q). Fast Python retains one reachability bitset per prefix and one current multiplicity mask, O(N·B+I+N+Q).
 
@@ -143,11 +142,14 @@ Python version uses the corresponding `B_W` prefix bitsets. The `C` term
 accounts for a shifted temporary before masking. The simple sources are
 all retained unchanged.
 
-Measured memory reductions remain paired observations: C++ 98.1%, Go 90.3%, Java 95.6%, Python 80.2%, Rust 97.7%. They are not a separate admission rule. The source-bound cache qualifies all five optimized versions under the shared [rating criteria](../../RATING_CRITERIA.md): C++ 184 KB and Java 560 KB use ordinary time ranking only; Python 564 KB uses time only against its sparse exact-compiler reference; Rust 220 KB also uses time only against its exact-compiler reference. Go 1128 KB alone still requires both time and memory against its sole exact-compiler peer. Simple Go/Rust already qualify with both metrics; simple C++/Java/Python miss required targets but remain unstarred teaching versions. Preserve all raw time/memory pairs; a single tick is not claimed as a portable speed gain.
-
 ## Language notes
 
-The simple C++/Go/Java/Rust files retain the full prefix count table; simple Python retains reachability and multiplicity bitsets per prefix. The optimized native files retain one count row and first-reach predecessors; optimized Python retains reachability prefixes and one multiplicity bitset. Python passed 40,770 input cases, using independent indexed-subset enumeration for small/random decks and exact large cases. Each of the five actual programs also passed 72 selected oracle inputs through Docker.
+The native basic versions keep the complete count table. Their optimized counterparts store a single row and one predecessor per sum. Python instead stores reachability bitsets for all prefixes and compresses the ambiguity information into a single bitset in the optimized version.
+
+In the recorded runs the optimized versions compared with their basic counterparts as follows.
+
+- C++, Python, Rust — lower time and memory.
+- Go, Java — lower memory at the same time.
 
 ## Solutions
 

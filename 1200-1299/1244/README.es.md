@@ -17,11 +17,11 @@ igual peso siguen siendo distintas. Tiempo: 0,5 segundos. Memoria: 64 MB.
 
 ## Entrada
 
-W, luego N y luego los N pesos de las cartas.
+La primera línea contiene el peso W de las cartas restantes en miligramos. La segunda contiene el número N de cartas de la baraja completa. Cada una de las N líneas siguientes indica el peso en miligramos de una carta, en orden desde la carta 1 hasta la N.
 
 ## Salida
 
-Las cartas que faltan, -1 o 0.
+Si la solución es única, escribe en una línea los índices de las cartas que faltan en orden creciente, separados por espacios. Si hay varias soluciones, escribe -1. Si no hay ninguna, escribe 0.
 
 ## Evaluación
 
@@ -107,8 +107,7 @@ Detalles a tener en cuenta:
   puede faltar cualquiera, así que la respuesta es -1 (prueba 04);
 - pueden faltar varias cartas, hasta todas menos una (prueba 08).
 
-Las respuestas se compararon con la prueba de todos los subconjuntos en
-1500 barajas pequeñas aleatorias.
+Para comprobar mazos pequeños se enumeran subconjuntos de índices y se agrupan por peso. Si un peso corresponde a un único subconjunto, la respuesta es su complemento. Dos subconjuntos siguen siendo distintos aunque solo se intercambien cartas de igual peso.
 
 C++/Go/Java/Rust sencillos retienen las N+1 filas de prefijos con W+1 entradas de un byte: O(N·W+N), incluidas cartas y reconstrucción, no una sola fila. Java construye además la salida; Rust retiene entrada, números analizados y salida formateada. Para I bytes y Q caracteres, los costes correspondientes son O(I+N·W+N+Q). Python sencillo guarda dos secuencias de bitsets de prefijos, alcanzabilidad y multiplicidad: O(N·B_W+I+N+Q), con B_W definido abajo. Nativos rápidos usan dos arrays de S+1 bytes y O(N) cartas/marcas: O(S+N) sin E/S; Rust aún retiene O(I) entrada y Java/Rust añaden O(Q) salida. Python rápido guarda todos los prefijos alcanzables y solo la multiplicidad actual: O(N·B+I+N+Q).
 
@@ -143,11 +142,14 @@ sencilla usa los prefijos correspondientes a `B_W`. El término `C` cubre
 el temporal desplazado antes de aplicar la máscara. Se conservan sin
 cambios las cinco fuentes sencillas.
 
-Se conservan reducciones medidas en pares: C++ 98.1%, Go 90.3%, Java 95.6%, Python 80.2%, Rust 97.7%; no son una regla separada de admisión. La caché exacta admite los cinco optimizados según los [criterios compartidos](../../RATING_CRITERIA.md): C++ 184 KB y Java 560 KB solo por clasificación ordinaria de tiempo; Python 564 KB solo por tiempo frente a su referencia exacta escasa; Rust 220 KB también solo tiempo frente a su referencia exacta. Solo Go 1128 KB exige aún tiempo y memoria ante su único rival exacto. Go/Rust sencillos ya cumplen ambas; C++/Java/Python sencillos fallan objetivos exigidos y quedan docentes sin estrella. Se conservan pares brutos; un tick de diferencia no promete aceleración portable.
-
 ## Notas por lenguaje
 
-Las fuentes sencillas C++/Go/Java/Rust conservan la tabla completa de prefijos; Python conserva bitsets de alcanzabilidad y multiplicidad por prefijo. Las nativas optimizadas guardan una fila y predecesores de primera llegada; Python guarda prefijos de alcanzabilidad y un bitset de multiplicidad. Python superó 40.770 entradas: enumeración independiente de subconjuntos indexados para barajas pequeñas o aleatorias y respuestas exactas para casos grandes. Cada uno de los cinco programas reales también superó 72 entradas de referencia seleccionadas en Docker.
+Las versiones básicas nativas guardan la tabla completa de recuentos. Las optimizadas conservan una fila y un predecesor por suma. Python mantiene los conjuntos de bits de alcanzabilidad para todos los prefijos y en la versión optimizada resume la ambigüedad en un solo conjunto de bits.
+
+Comparación de las versiones optimizadas con sus respectivas versiones básicas según las mediciones de las tablas.
+
+- C++, Python, Rust — menos tiempo y memoria.
+- Go, Java — menos memoria con el mismo tiempo.
 
 ## Soluciones
 
