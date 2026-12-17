@@ -83,8 +83,9 @@ fn main() {
         t.ask_next[i] = t.ask_head[v];
         t.ask_head[v] = i;
     }
-    // at least one diameter end is farthest from any vertex; the walk from
-    // vertex 1 finds one end, and the walk from there finds the other
+    // For each vertex, some diameter endpoint is farthest from it.
+    // The endpoint may depend on the vertex, so we use both. The walk from
+    // vertex 1 finds one end, and the walk from there finds the other.
     let a = t.walk(1);
     let b = t.walk(a);
     t.walk(b);

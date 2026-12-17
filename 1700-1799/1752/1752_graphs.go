@@ -90,8 +90,9 @@ func main() {
 	}
 	depth = make([]int, n+1)
 	path = make([]int, n+1)
-	// at least one diameter end is farthest from any vertex; the walk from
-	// vertex 1 finds one end, and the walk from there finds the other
+	// For each vertex, some diameter endpoint is farthest from it.
+	// The endpoint may depend on the vertex, so we use both. The walk from
+	// vertex 1 finds one end, and the walk from there finds the other.
 	a := walk(1)
 	b := walk(a)
 	walk(b)

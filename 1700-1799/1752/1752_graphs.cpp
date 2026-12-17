@@ -58,8 +58,9 @@ int main() {
         askHead[askVertex[i]] = i;
     }
     path.resize(n + 1);
-    // at least one diameter end is farthest from any vertex; the walk from
-    // vertex 1 finds one end, and the walk from there finds the other
+    // For each vertex, some diameter endpoint is farthest from it.
+    // The endpoint may depend on the vertex, so we use both. The walk from
+    // vertex 1 finds one end, and the walk from there finds the other.
     int a = walk(1);
     int b = walk(a);
     walk(b);

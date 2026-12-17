@@ -16,13 +16,11 @@ Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
 
 ## Entrada
 
-n (1 ≤ n ≤ 20000) y q (1 ≤ q ≤ 50000), luego las n − 1 aristas y luego
-q consultas v (1 ≤ v ≤ n) y d (0 ≤ d ≤ n).
+La primera línea contiene n (1 ≤ n ≤ 20000) y q (1 ≤ q ≤ 50000). Cada una de las n − 1 líneas siguientes da los dos extremos de una arista, numerados del 1 al n. Siguen q líneas con una consulta v d por línea (1 ≤ v ≤ n, 0 ≤ d ≤ n).
 
 ## Salida
 
-Para cada consulta, un vértice a distancia d de v, o 0 si no lo hay. Se
-acepta cualquier vértice válido.
+Escribe q líneas en el orden de las consultas. En cada una indica cualquier vértice a distancia d de v o 0 si no existe.
 
 ## Evaluación
 
@@ -67,11 +65,14 @@ Salida:
 
 ## Solución
 
-Para cualquier diámetro fijo del árbol, su camino más largo, al menos
-uno de sus extremos es un vértice más lejano de cada vértice v. Así que
+Fijemos un diámetro del árbol, un camino de longitud máxima con extremos a y b.
+Para cada vértice v, al menos uno de esos extremos está a la máxima distancia
+de v. El extremo elegido puede depender de v. Así que
 si existe un vértice a distancia d, uno de los dos extremos, a o b, está
 a distancia al menos d, y el camino de v hacia él pasa por un vértice
 a distancia exactamente d.
+
+Sea y la proyección de un vértice u sobre el diámetro a–b. La distancia de u a y no supera la distancia de y a ninguno de los extremos, pues existiría un camino más largo. Si v se proyecta en x e y pertenece a x–b, pasar por x e y da dist(v,u) ≤ dist(v,b). Al otro lado se usa a. La cota sigue siendo válida cuando x = y incluso si las ramas comparten aristas.
 
 Los extremos se hallan del modo habitual: el vértice más profundo visto
 desde el vértice 1 es a, y el más profundo visto desde a es b. Al
@@ -82,10 +83,6 @@ d ≤ h se responde con el vértice a profundidad h − d de ese camino.
 Tres recorridos, desde 1, desde a y desde b, responden todas las consultas
 que tienen respuesta; el resto recibe 0. El tiempo y el espacio son
 `O(n + q)`.
-
-Los enteros se separan por caracteres en blanco, incluidos los tabuladores.
-Las cinco versiones apilan los vecinos en orden inverso al de entrada y
-conservan la primera respuesta encontrada, por lo que eligen los mismos vértices.
 
 En nuestro ejemplo, la tercera consulta admite 6 o 7: ambos a cuatro aristas de 4. (2,0) responde 2; no existe vértice a tres aristas de 2 ni a siete de 5, por lo que esas respuestas son cero.
 
@@ -100,48 +97,33 @@ Trampas:
 - las consultas son muchas, así que se agrupan por vértice en lugar de
   hacer un recorrido para cada una.
 
-BFS independientes desde cada vértice comprueban todas las consultas vértice/distancia en árboles pequeños y espacios mixtos. Se validan estructura, límites y factibilidad de referencias en pruebas fijas/generadas actuales; los diez fuentes pasan la batería completa. Distintos testigos válidos no tienen que coincidir.
-
 ## Soluciones optimizadas
 
-No cambia el algoritmo lineal del árbol con extremos del diámetro y caminos DFS. Las cotas de índices de vértices, aristas, consultas y distancias permiten almacenamiento sin signo de 16 bits, con operaciones intermedias suficientemente anchas. Se eliminan campos de consultas ya innecesarios y se reutilizan arreglos. El mismo invariante de camino elige los mismos ancestros y distancias: solo cambia la representación.
+C++, Go y Rust guardan enlaces de adyacencia, consultas y caminos en celdas sin signo de 16 bits. Los vértices y distancias no superan 20000, los índices de aristas dirigidas 39998 y los de consultas 50000. Cero termina una lista y 65535 es distinto de toda profundidad válida. Los arreglos ocupan O(n+q). C++ y Go recargan búferes acotados. Rust también guarda los I bytes del texto de entrada, añadiendo O(I).
 
-El espacio sigue O(n+q): adyacencia, listas de consultas, respuesta, profundidad, camino y pila DFS explícita. Vértices≤20000, aristas dirigidas≤39998, consultas≤50000 y distancias≤20000 caben en 16 bits sin signo. Cero marca enlace ausente; 65535 marca profundidad no visitada y no coincide con ninguna legal. Java usa char y Python array('H'), con índices/cuentas intermedias suficientemente anchos. C++/Go/Java compactos rellenan búferes fijos de 4096 bytes; Java también vacía un búfer fijo de salida. Python compacto analiza líneas de forma diferida, con máximo de entrada según la mayor línea física, y concatena O(q) cadenas de salida: no son dos búferes fijos. Rust conserva I bytes de lectura completa, añadiendo O(I). Se excluyen gastos de runtime/asignador. Las bases se conservan; los pares compactos Java/Python ahorran memoria pero son más lentos: compacto no garantiza aceleración.
-
-- `1752_graphs_optimized.cpp`: 0.031 s / 372 KB; base `1752_graphs.cpp`: 0.109 s / 1492 KB; cambio respecto a la base: tiempo -71.6%, memoria -75.1%.
-- `1752_graphs_optimized.go`: 0.046 s / 1756 KB; base `1752_graphs.go`: 0.062 s / 6500 KB; cambio respecto a la base: tiempo -25.8%, memoria -73.0%.
-- `1752_graphs_optimized.java`: 0.125 s / 1100 KB; base `1752_graphs.java`: 0.109 s / 3748 KB; cambio respecto a la base: tiempo +14.7%, memoria -70.7%.
-- `1752_graphs_optimized.py`: 0.296 s / 4832 KB; base `1752_graphs.py`: 0.265 s / 21232 KB; cambio respecto a la base: tiempo +11.7%, memoria -77.2%.
-- `1752_graphs_optimized.rs`: 0.031 s / 2124 KB; base `1752_graphs.rs`: 0.078 s / 4136 KB; cambio respecto a la base: tiempo -60.3%, memoria -48.6%.
+Python conserva listas de adyacencia para iterar con rapidez y almacena enlaces de consultas, distancias y respuestas en arreglos sin signo de 16 bits. Una búsqueda en anchura desde 1 halla un extremo del diámetro sin procesar consultas. Dos recorridos iterativos en profundidad usan el camino indexado por profundidad. El primero vuelve a enlazar en cada vértice solo las consultas pendientes para el segundo. Cada consulta se visita a lo sumo dos veces. El árbol y las consultas requieren tiempo y espacio O(n+q) más O(I) para separar la entrada.
 
 ## Notas por lenguaje
 
-Se aplican los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% en métricas exigidas para toda familia, solo tiempo bajo 1024 KB y referencia escasa con 1–10 rivales exactos. Se excluyen tiempos ajenos inferiores a 0.015 s y se toma el mayor límite relativo o de un tick.
-
-Caché: C++ tiene 75 rivales; base falla tiempo 45/76, compacto de 372 KB pasa solo tiempo 2/76. Java tiene 32: ambas versiones pasan tiempo/memoria 1/33. CPython tiene cuatro rivales exactos, no las ocho entradas actuales Python/PyPy; tercero #10715555 (0.906 s/15960 KB) da límites 1.04190 s/18354 KB. Base 0.265 s/21232 KB falla memoria pese al tiempo 1/9; compacto 0.296 s/4832 KB pasa ambos.
-
-Go y Rust no tienen resultados ajenos ni ampliando a toda su familia: carecen de puesto numérico. Compactos #11308205 y #11308207 tienen aprobaciones cualitativas privadas explícitas frente a C++ Accepted exacto #11308204, revisadas individualmente para el contrato actual. Validan algoritmo/espacio, no un primer puesto medido. Se conservan bases y compactos distintos; IDs Accepted y parejas tiempo/memoria iguales.
+Las versiones optimizadas de C++, Python y Rust redujeron tanto el tiempo como la memoria. Go usó menos memoria con el mismo tiempo registrado. A falta de envíos comparables para Go y Rust, la evaluación usa el algoritmo de C++ y las pruebas locales. La versión básica de Java cumple los criterios. El verificador admite distintos vértices válidos.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1752_graphs.cpp](1752_graphs.cpp) | G++ 13.2 x64 | graphs | O(n + q) | AC | 0.109 s | 1492 KB | 11308923 |
-| [1752_graphs.go](1752_graphs.go) | Go 1.14 x64 | graphs | O(n + q) | AC | 0.062 s | 6500 KB | 11298038 |
-| [1752_graphs.java](1752_graphs.java) | Java 1.8 | graphs | O(n + q) | AC | 0.109 s | 3748 KB | 11308924 |
-| [1752_graphs.py](1752_graphs.py) | Python 3.12 x64 | graphs | O(n + q) | AC | 0.265 s | 21232 KB | 11298042 |
-| [1752_graphs.rs](1752_graphs.rs) | Rust 1.75 x64 | graphs | O(n + q) | AC | 0.078 s | 4136 KB | 11308925 |
+| [1752_graphs.cpp](1752_graphs.cpp) | G++ 13.2 x64 | graphs | O(n + q) | AC | 0.109 s | 1500 KB | 11342708 |
+| [1752_graphs.go](1752_graphs.go) | Go 1.14 x64 | graphs | O(n + q) | AC | 0.046 s | 6852 KB | 11342709 |
+| [1752_graphs.java](1752_graphs.java) | Java 1.8 | graphs | O(n + q) | AC | 0.125 s | 3736 KB | 11342710 |
+| [1752_graphs.py](1752_graphs.py) | Python 3.12 x64 | graphs | O(n + q) | AC | 0.328 s | 21336 KB | 11342712 |
+| [1752_graphs.rs](1752_graphs.rs) | Rust 1.75 x64 | graphs | O(n + q) | AC | 0.046 s | 4164 KB | 11342713 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1752_graphs_optimized.cpp](1752_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(N+Q) | AC | 0.031 s | 372 KB | 11308204 |
+| [1752_graphs_optimized.cpp](1752_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(N+Q) | AC | 0.031 s | 376 KB | 11342597 |
 | [1752_graphs_optimized.go](1752_graphs_optimized.go) | Go 1.14 x64 | graphs | O(N+Q) | AC | 0.046 s | 1756 KB | 11308205 |
-| [1752_graphs_optimized.java](1752_graphs_optimized.java) | Java 1.8 | graphs | O(N+Q) | AC | 0.125 s | 1100 KB | 11309392 |
-| [1752_graphs_optimized.py](1752_graphs_optimized.py) | Python 3.12 x64 | graphs | O(N+Q) | AC | 0.296 s | 4832 KB | 11308203 |
+| [1752_graphs_optimized.py](1752_graphs_optimized.py) | Python 3.12 x64 | graphs | O(N+Q) | AC | 0.203 s | 12128 KB | 11342442 |
 | [1752_graphs_optimized.rs](1752_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N+Q) | AC | 0.031 s | 2124 KB | 11308207 |

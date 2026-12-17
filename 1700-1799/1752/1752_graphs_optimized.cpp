@@ -85,7 +85,8 @@ int main() {
     }
     path.resize(n + 1);
     stack.resize(n + 1);
-    // At least one diameter end is farthest from every vertex.
+    // For each vertex, some diameter endpoint is farthest from it.
+    // The choice can depend on the vertex, so walk from both endpoints.
     int a = walk(1), b = walk(a);
     walk(b);
     for (int i = 1; i <= q; i++)

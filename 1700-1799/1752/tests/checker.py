@@ -53,15 +53,23 @@ def check(source, expected, output):
         return da + db - 2 * depth[a]
 
     want = open(expected).read().split()
-    got = open(output).read().split()
+    try:
+        with open(output, encoding="utf-8") as stream:
+            got = stream.read().split()
+    except UnicodeDecodeError as error:
+        raise Bad("invalid output encoding") from error
     if len(got) != q:
         raise Bad("expected %d answers, got %d" % (q, len(got)))
     for i in range(q):
         v, d = int(words[pos]), int(words[pos + 1])
         pos += 2
-        if not got[i].isdigit() or int(got[i]) > n:
+        # Check the length before converting to avoid Python's decimal digit limit.
+        token = got[i].lstrip("0") or "0"
+        if not token.isascii() or not token.isdigit() or len(token) > len(str(n)):
             raise Bad("answer %d is not a vertex or 0" % (i + 1))
-        u = int(got[i])
+        u = int(token)
+        if u > n:
+            raise Bad("answer %d is not a vertex or 0" % (i + 1))
         if want[i] == "0":
             if u != 0:
                 raise Bad("query %d has no answer, expected 0" % (i + 1))
