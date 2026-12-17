@@ -15,7 +15,7 @@ limits are 2 seconds and 64 MB.
 
 ## Input
 
-L and R, 2 ≤ L ≤ R ≤ 10¹².
+The only input line contains the integers L and R, 2 ≤ L ≤ R ≤ 10¹².
 
 ## Output
 
@@ -23,7 +23,7 @@ The number of satisfying integers in [L; R].
 
 ## Checking
 
-The local exact comparator removes trailing whitespace from the complete actual and expected outputs with rstrip(), then compares them exactly. Leading and internal whitespace remain significant; it does not parse integers or normalize leading zeros.
+The local checker normalizes line endings and ignores trailing whitespace. Leading spaces and extra tokens matter.
 
 ## Examples
 
@@ -94,43 +94,17 @@ In own example 1, only 9=3^2 and 16=2^4 are excluded from 8..18, leaving 9. Exam
 
 ## Optimized solutions
 
-`2070_number_theory_optimized.java`. Keep the prime-power complement proof. An odd-only byte sieve up to M=floor(sqrt(R)) counts prime squares; only bases up to floor(sqrt(M)) need higher even powers whose exponent plus one is prime. Correct integer square roots and division guards preserve boundary and overflow behavior. Byte flags trade more sieve storage than bit packing for simpler marking and scans; bytewise integer input and direct decimal output remove generic parsing. O(M log log M+sqrt(M) log R) conservative time, O(M) bytes. The quotient-value prime-count DP remains a separate alternative; every simple source is preserved.
+Separate prime squares from higher qualifying even powers. Count primes up to the required square root with a quotient-value prime-count DP, whose states are the distinct integer quotients. Only the higher powers need an explicit sieve, and their prime bases are at most the fourth root of R. Count each qualifying exponent as in the simple number-theoretic proof and subtract prefix counts for the requested interval. Integer root corrections avoid floating-point boundary errors.
 
-Exact-source Java 1.8 #11327837 remains 0.109 s /892 KB. Its saved time rank 2/53 passes the shared criteria with memory ignored below 1024 KB; the row has NO asterisk. The separate quotient-DP Java receipt #11308164 is 0.125 s /492 KB: time 15/53 misses both top ten and ceil(15% of 53)=8, so THAT row keeps its existing asterisk. The preserved simple Java receipt #11309223 is 0.140 s /2584 KB, time 16/53 and memory 17/53, and does not cover the current target. Keep each receipt pair and all teaching sources unchanged; one displayed tick does not isolate a speedup.
+Here M=floor(sqrt(R)), F=1000 is the FIXED higher-power sieve limit, and P is the number of prime bases at most F. For n ≥ 2, prime_count(n) uses two arrays of floor(sqrt(n))+1 counts, each of length at most floor(sqrt(M))+1; the two calls run sequentially. The DP uses O(sqrt(M)+F) slots, or O(sqrt(M)+F+I) including retained Rust text/Python input lines. A conservative complete bound is O(M^(3/4)+F log log F+P log R+I) time. Split primes at M^(1/4): at most O(M^(1/4)) iterations touch O(sqrt(M)) states each, and the remaining large-state work is bounded by sum M/p^2=O(M^(3/4)); descending small-state updates preserve the previous-prime layer. Squares are counted by two prime-count calls; higher even powers start at four and are advanced by p^2. Counts and exponents fit small integers, while powers and the interval answer need 64-bit integers.
 
-- `2070_number_theory_optimized.java`: 0.109 s / 892 KB; retained teaching base `2070_number_theory.java` (Java 1.8): 0.14 s / 2584 KB.
-
-Separate prime squares from higher qualifying even powers. Count primes up to the required square root with a quotient-value prime-count DP, whose states are the distinct integer quotients. Only the higher powers need an explicit sieve, and their prime bases lie below the fourth root. Count each qualifying exponent as in the simple number-theoretic proof and subtract prefix counts for the requested interval. Integer root corrections avoid floating-point boundary errors.
-
-Here M=floor(sqrt(R)), F=1000 is the FIXED higher-power sieve limit, and P is the number of prime bases at most F. Each prime_count call stores two arrays of floor(sqrt(M))+1 counts; the two calls run sequentially. The DP uses O(sqrt(M)+F) slots, or O(sqrt(M)+F+I) including retained Rust text/Python input lines. A conservative complete bound is O(M^(3/4)+F log log F+P log R+I) time. Split primes at M^(1/4): at most O(M^(1/4)) iterations touch O(sqrt(M)) states each, and the remaining large-state work is bounded by sum M/p^2=O(M^(3/4)); descending small-state updates preserve the previous-prime layer. No DP array has M entries. Squares are counted by two prime-count calls; higher even powers start at four and are advanced by p^2. Counts and exponents fit small integers, while powers and the interval answer need 64-bit integers.
-
-- `2070_number_theory_dp.cpp`: 0.015 s / 172 KB; base `2070_number_theory.cpp`: 0.015 s / 284 KB; relative change: time -0.0%, memory -39.4%.
-- `2070_number_theory_dp.go`: 0.031 s / 1116 KB; base `2070_number_theory.go`: 0.031 s / 2136 KB; relative change: time -0.0%, memory -47.8%.
-- `2070_number_theory_dp.java`: 0.125 s / 492 KB; base `2070_number_theory.java`: 0.140 s / 2584 KB; relative change: time -10.7%, memory -81.0%.
-- `2070_number_theory_dp.py`: 0.093 s / 940 KB; base `2070_number_theory.py`: 0.109 s / 2772 KB; relative change: time -14.7%, memory -66.1%.
-- `2070_number_theory_dp.rs`: 0.046 s / 228 KB; base `2070_number_theory.rs`: 0.046 s / 1200 KB; relative change: time -0.0%, memory -81.0%.
+Initially g(v) = v − 1 counts the numbers from 2 to v. Before processing p it counts primes below p and survivors with no smaller prime divisor. Thus g(p) > g(p−1) detects a prime. For v ≥ p² in descending order subtract g(⌊v/p⌋) − g(p−1) from g(v). These are the surviving cofactors at least p, so exactly the composites with least prime factor p disappear. Descending order reads the old counts. After p reaches ⌊√n⌋, every composite has disappeared and g(n) = π(n). For n < 2 the answer is zero.
 
 ## Language notes
 
-Current admission and markers use the shared [rating criteria](../../RATING_CRITERIA.md): top ten OR top 15% for every required metric and every family. Below 1024 KB compare time alone; otherwise compare both. With 1–10 exact-compiler rivals, ranks are replaced by reference min(3,count), allowing 15% regression and at least one displayed tick for time; take the larger time cap, not their sum. Exclude FOREIGN submissions below 0.015 s before counting/selecting compiler cohorts and comparing memory; floor only OUR time at 0.015 s. Prefer current compilers and record same-language historical fallback if there are no rivals. Separate first-place and 30%-improvement admission routes are obsolete.
-
-The rank bullets from 1–2 November 2026 below are HISTORICAL; their slashes separate time/memory ranks or rival counts, not a rank denominator. Their old Java and empty-Rust coverage claims do not establish current admission.
-
-- C++: preferred teaching base `2070_number_theory.cpp`; covering source `2070_number_theory.cpp`; time/memory places 1/1, other-author entries 76/76.
-
-- Go: preferred teaching base `2070_number_theory.go`; covering source `2070_number_theory.go`; time/memory places 1/1, other-author entries 1/1.
-
-- Java: preferred teaching base `2070_number_theory.java`; covering source `2070_number_theory.java`; time/memory places 1/1, other-author entries 3/3.
-
-- Python/PyPy: preferred teaching base `2070_number_theory.py`; covering source `2070_number_theory.py`; time/memory places 1/1, other-author entries 13/13.
-
-- Rust: preferred teaching base `2070_number_theory.rs`; covering source `2070_number_theory.rs`; time/memory places 1/1, other-author entries 0/0.
-
-Current coverage: C++ base 284 KB and DP 172 KB pass time 1/77. ONE EXACT Go 1.14 rival #10947887 (0.062 s /10876 KB) gives limits 0.078 s /12507.40 KB; BOTH base 0.031 s /2136 KB and DP 0.031 s /1116 KB require and pass BOTH metrics. Java is covered by 892 KB #11327837, while DP 492 KB remains a measured miss as above. Python base 2772 KB passes BOTH time 1/20 and memory 2/20; DP 940 KB passes TIME ONLY 1/20. Rust has ZERO exact 1.75 rivals and ONE historical 1.58 rival: explicitly use the same-language fallback, with ordinary ranks 1/2. Base 0.046 s /1200 KB passes BOTH; DP 0.046 s /228 KB passes TIME ONLY. Do not apply the exact-compiler sparse override to a different version or call the old empty cohort a measured first place. Already suitable bases need no duplicate.
+Java alone uses a byte sieve on odd numbers up to M. It counts prime squares directly, then enumerates higher even powers for bases up to floor(√M). Corrected roots and division before multiplication keep interval boundaries exact. This takes O(M log log M + √M log R) time and O(M) bytes.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
@@ -146,11 +120,8 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2070_number_theory_dp.cpp](2070_number_theory_dp.cpp) | G++ 13.2 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.015 s | 172 KB | 11308159 |
-| [2070_number_theory_dp.go](2070_number_theory_dp.go) | Go 1.14 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.031 s | 1116 KB | 11308162 |
-| [2070_number_theory_dp.java](2070_number_theory_dp.java) \* | Java 1.8 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.125 s | 492 KB | 11308164 |
-| [2070_number_theory_dp.py](2070_number_theory_dp.py) | Python 3.12 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F+I) space | AC | 0.093 s | 940 KB | 11308156 |
-| [2070_number_theory_dp.rs](2070_number_theory_dp.rs) | Rust 1.75 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F+I) space | AC | 0.046 s | 228 KB | 11308166 |
+| [2070_number_theory_dp_optimized.cpp](2070_number_theory_dp_optimized.cpp) | G++ 13.2 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.015 s | 172 KB | 11308159 |
+| [2070_number_theory_dp_optimized.go](2070_number_theory_dp_optimized.go) | Go 1.14 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.031 s | 1116 KB | 11308162 |
+| [2070_number_theory_dp_optimized.py](2070_number_theory_dp_optimized.py) | Python 3.12 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F+I) space | AC | 0.093 s | 940 KB | 11308156 |
+| [2070_number_theory_dp_optimized.rs](2070_number_theory_dp_optimized.rs) | Rust 1.75 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F+I) space | AC | 0.046 s | 228 KB | 11308166 |
 | [2070_number_theory_optimized.java](2070_number_theory_optimized.java) | Java 1.8 | number_theory | O(M log log M+sqrt(M) log R) time; O(M) bytes | AC | 0.109 s | 892 KB | 11327837 |
-
-\* Accepted; this Java quotient-DP version misses the shared rating target: time 15/53 exceeds top ten and the top-15% cutoff 8. Its 492 KB memory is ignored below 1024 KB. The distinct 892 KB Java sieve version passes; this retained alternative may be optimized further.

@@ -12,7 +12,7 @@
 
 ## 输入
 
-L 和 R（2 ≤ L ≤ R ≤ 10¹²）。
+唯一一行包含两个整数 L 和 R（2 ≤ L ≤ R ≤ 10¹²）。
 
 ## 输出
 
@@ -20,7 +20,7 @@ L 和 R（2 ≤ L ≤ R ≤ 10¹²）。
 
 ## 评测方式
 
-本地 exact 比较先对完整实际输出和预期输出调用 rstrip() 去除末尾空白，再精确比较。开头及内部空白仍有意义；不解析整数，也不忽略前导零。
+本地检查器统一换行符并忽略输出末尾的空白。开头的空格和多余的词元会影响结果。
 
 ## 样例
 
@@ -80,43 +80,17 @@ L 和 R（2 ≤ L ≤ R ≤ 10¹²）。
 
 ## 优化解法
 
-`2070_number_theory_optimized.java`. 保留素数幂补集证明。奇数 byte 筛至 M=floor(sqrt(R)) 计素数平方；更高偶次幂只需基数至 floor(sqrt(M))，且指数加一为素数。整数根修正和除法界检查保留边界及溢出安全。byte 标记较位压缩占空间，但标记扫描更简单；逐字节整数输入与直接十进制输出去除通用解析。保守 O(M log log M+sqrt(M) log R) 时间、O(M) 字节。商值素数计数 DP 和全部教学源码另行保留。
-
-精确 Java1.8 #11327837 为0.109秒／892 KB，保存的时间2/53符合统一规则，低于1024 KB不查内存；该行没有星号。单独商值 DP Java #11308164 为0.125秒／492 KB，时间15/53不满足前十或 ceil(15%×53)=8，保留的是这一行原有星号。基础 Java #11309223 为0.140秒／2584 KB，时间16/53、内存17/53，不覆盖当前目标。保留各次配对指标和教学源码；一个显示刻度不能隔离加速原因。
-
-- `2070_number_theory_optimized.java`: 0.109 s / 892 KB; 保留教学版 `2070_number_theory.java` (Java 1.8): 0.14 s / 2584 KB.
-
 将素数平方与其他合格偶次幂分开。用以不同整数商为状态的素数计数 DP，计算所需平方根以内的素数个数。只有更高次幂需要显式筛，其素数底数不超过四次根。按基础数论证明统计合格指数，用前缀计数相减得到区间答案。整数修正根值，避免浮点边界错误。
 
-M=floor(sqrt(R))，F=1000 为高次幂固定筛上限，P 为不超过 F 的素数数目。每个 prime_count 保存两个 floor(sqrt(M))+1 大小数组，两次调用顺序执行。DP 空间 O(sqrt(M)+F) 个单元；Rust 文本／Python 输入行计入后为 O(sqrt(M)+F+I)。完整保守时间 O(M^(3/4)+F log log F+P log R+I)。按 M^(1/4) 分割素数，前 O(M^(1/4)) 项各处理 O(sqrt(M)) 状态，剩余大状态工作由 sum M/p^2=O(M^(3/4)) 控制；小状态倒序更新保留前一层。没有长度 M 的 DP 数组。平方用两次素数计数之差，高偶次幂从四次方开始乘 p^2。计数和指数很小，幂及区间答案用64位整数。
+M=floor(sqrt(R))，F=1000 为高次幂固定筛上限，P 为不超过 F 的素数数目。当 n ≥ 2 时，prime_count(n) 使用两个长度为 floor(sqrt(n))+1 的数组，每个长度至多为 floor(sqrt(M))+1，两次调用顺序执行。DP 空间 O(sqrt(M)+F) 个单元；Rust 文本／Python 输入行计入后为 O(sqrt(M)+F+I)。完整保守时间 O(M^(3/4)+F log log F+P log R+I)。按 M^(1/4) 分割素数，前 O(M^(1/4)) 项各处理 O(sqrt(M)) 状态，剩余大状态工作由 sum M/p^2=O(M^(3/4)) 控制；小状态倒序更新保留前一层。平方用两次素数计数之差，高偶次幂从四次方开始乘 p^2。计数和指数很小，幂及区间答案用64位整数。
 
-- `2070_number_theory_dp.cpp`: 0.015 s / 172 KB; 基础版 `2070_number_theory.cpp`: 0.015 s / 284 KB; 相对基础版的变化: 时间 -0.0%, 内存 -39.4%.
-- `2070_number_theory_dp.go`: 0.031 s / 1116 KB; 基础版 `2070_number_theory.go`: 0.031 s / 2136 KB; 相对基础版的变化: 时间 -0.0%, 内存 -47.8%.
-- `2070_number_theory_dp.java`: 0.125 s / 492 KB; 基础版 `2070_number_theory.java`: 0.140 s / 2584 KB; 相对基础版的变化: 时间 -10.7%, 内存 -81.0%.
-- `2070_number_theory_dp.py`: 0.093 s / 940 KB; 基础版 `2070_number_theory.py`: 0.109 s / 2772 KB; 相对基础版的变化: 时间 -14.7%, 内存 -66.1%.
-- `2070_number_theory_dp.rs`: 0.046 s / 228 KB; 基础版 `2070_number_theory.rs`: 0.046 s / 1200 KB; 相对基础版的变化: 时间 -0.0%, 内存 -81.0%.
+初始 g(v) = v − 1，统计 2 到 v。处理 p 前保留小于 p 的素数以及没有更小素因子的数，因此 g(p) > g(p−1) 表明 p 为素数。对 v ≥ p² 降序处理，从 g(v) 减去 g(⌊v/p⌋) − g(p−1)，即不小于 p 的剩余余因子个数，恰好删去最小素因子为 p 的合数。降序保证读到更新前的值。处理完 ⌊√n⌋ 后合数全部删去，g(n) = π(n)。n < 2 时返回零。
 
 ## 语言说明
 
-当前收录及标记遵循统一[评级规则](../../RATING_CRITERIA.md)：所有语言所需指标均前十或前15%。低于1024 KB 仅查时间，否则查两项。精确编译器对手1–10个时，用 min(3,count) 参考替代名次，允许15%，时间至少容许一个显示刻度；上限取较大而非相加。外部提交低于0.015秒先排除，再计数／选择编译器和比较内存；仅我方时间按0.015秒下限比较。优先当前编译器，无对手时明确记录同语言历史回退。不再要求其他语言第一，也不按30%改善收录。
-
-以下2026年11月1–2日名次明确为历史记录；斜杠分隔时间／内存名次或对手数，不是名次分母。旧 Java 覆盖及空 Rust 组不能证明当前通过。
-
-- C++: 优先教学基础版 `2070_number_theory.cpp`; 覆盖实现 `2070_number_theory.cpp`; 时间/内存名次 1/1, 其他作者记录 76/76.
-
-- Go: 优先教学基础版 `2070_number_theory.go`; 覆盖实现 `2070_number_theory.go`; 时间/内存名次 1/1, 其他作者记录 1/1.
-
-- Java: 优先教学基础版 `2070_number_theory.java`; 覆盖实现 `2070_number_theory.java`; 时间/内存名次 1/1, 其他作者记录 3/3.
-
-- Python/PyPy: 优先教学基础版 `2070_number_theory.py`; 覆盖实现 `2070_number_theory.py`; 时间/内存名次 1/1, 其他作者记录 13/13.
-
-- Rust: 优先教学基础版 `2070_number_theory.rs`; 覆盖实现 `2070_number_theory.rs`; 时间/内存名次 1/1, 其他作者记录 0/0.
-
-当前覆盖：基础 C++284 KB、DP172 KB时间1/77通过。一个精确 Go1.14 #10947887（0.062秒／10876 KB）给出上限0.078秒／12507.40 KB；基础0.031秒／2136 KB和DP0.031秒／1116 KB两项均须检查且通过。Java由892 KB #11327837覆盖，DP492 KB仍是上述已知时间失败。基础 Python2772 KB两项1/20、2/20通过，DP940 KB仅时间1/20通过。Rust没有精确1.75对手，只有一个历史1.58对手，明确回退同语言历史版本，按普通名次1/2比较。基础0.046秒／1200 KB两项通过，DP0.046秒／228 KB仅查时间通过。不能对另一版本应用精确编译器小样本覆盖，历史空组不证明第一。合格基础不复制。
+Java 优化版对不超过 M 的奇数使用字节筛。直接统计素数平方，再对不超过 floor(√M) 的底数枚举更高偶次幂。修正整数根并在乘法前用除法检查边界。时间 O(M log log M + √M log R)，空间 O(M) 字节。
 
 ## 解答
-
-简单表包含优先教学源码和保留的 Accepted 替代实现。各语言族的优先基础版见语言说明。
 
 ### 简单版本
 
@@ -132,11 +106,8 @@ M=floor(sqrt(R))，F=1000 为高次幂固定筛上限，P 为不超过 F 的素�
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2070_number_theory_dp.cpp](2070_number_theory_dp.cpp) | G++ 13.2 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.015 s | 172 KB | 11308159 |
-| [2070_number_theory_dp.go](2070_number_theory_dp.go) | Go 1.14 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.031 s | 1116 KB | 11308162 |
-| [2070_number_theory_dp.java](2070_number_theory_dp.java) \* | Java 1.8 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.125 s | 492 KB | 11308164 |
-| [2070_number_theory_dp.py](2070_number_theory_dp.py) | Python 3.12 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F+I) space | AC | 0.093 s | 940 KB | 11308156 |
-| [2070_number_theory_dp.rs](2070_number_theory_dp.rs) | Rust 1.75 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F+I) space | AC | 0.046 s | 228 KB | 11308166 |
+| [2070_number_theory_dp_optimized.cpp](2070_number_theory_dp_optimized.cpp) | G++ 13.2 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.015 s | 172 KB | 11308159 |
+| [2070_number_theory_dp_optimized.go](2070_number_theory_dp_optimized.go) | Go 1.14 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F) space | AC | 0.031 s | 1116 KB | 11308162 |
+| [2070_number_theory_dp_optimized.py](2070_number_theory_dp_optimized.py) | Python 3.12 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F+I) space | AC | 0.093 s | 940 KB | 11308156 |
+| [2070_number_theory_dp_optimized.rs](2070_number_theory_dp_optimized.rs) | Rust 1.75 x64 | number_theory, dp | O(M^(3/4)+F log log F+P log R+I) time; O(sqrt(M)+F+I) space | AC | 0.046 s | 228 KB | 11308166 |
 | [2070_number_theory_optimized.java](2070_number_theory_optimized.java) | Java 1.8 | number_theory | O(M log log M+sqrt(M) log R) time; O(M) bytes | AC | 0.109 s | 892 KB | 11327837 |
-
-\* Accepted；该 Java 商值 DP 未达统一目标：时间15/53超过前十和前15%上限8。492 KB低于1024 KB不查内存。独立892 KB Java筛版本通过；保留此替代实现，仍可优化。
