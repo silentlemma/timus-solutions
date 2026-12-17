@@ -5,7 +5,7 @@
     {
       "name": "01",
       "example": true,
-      "note": "own example: smallest-prime tie and six increasing bounds with distinct divisor records"
+      "note": "own example: six increasing bounds with distinct divisor records"
     },
     {
       "name": "02",

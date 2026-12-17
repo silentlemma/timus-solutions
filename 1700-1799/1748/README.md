@@ -16,11 +16,11 @@ Time limit: 1.0 second. Memory limit: 64 MB.
 
 ## Input
 
-t (1 ≤ t ≤ 100), then t numbers n (1 ≤ n ≤ 10¹⁸).
+The first line contains the number of queries t (1 ≤ t ≤ 100). Each of the next t lines contains one integer n (1 ≤ n ≤ 10¹⁸).
 
 ## Output
 
-For each n, the number and its number of divisors.
+For each query in input order, print two space-separated integers on a separate line — the smallest number of maximum complexity in [1, n] and its divisor count.
 
 ## Checking
 
@@ -80,7 +80,7 @@ Pitfalls:
   division before multiplying;
 - on ties the smaller number wins: 2 and 3 both have two divisors.
 
-A direct divisor-count sieve independently checks every bound through 50000. All current stored/generated inputs and expected tokens are checked, and every retained source passes the full fixture suite; larger reference answers use exact bounded exponent enumeration. This is local correctness evidence, separate from Accepted timing.
+For a small independent check, start all divisor counts at zero. For each d increment the count of every multiple of d, then scan in increasing order and update the answer only on a strict count increase.
 
 ## Optimized solutions
 
@@ -88,23 +88,14 @@ Enumerate nonincreasing prime exponents only up to the largest requested bound. 
 
 Here C counts generated exponent candidates, R is the largest frontier size and T the number of queries; frontier insertion may shift R entries.
 
-- `1748_number_theory_optimized.cpp`: 0.015 s / 168 KB; base `1748_number_theory.cpp`: 0.015 s / 1904 KB; relative change: time -0.0%, memory -91.2%.
-- `1748_number_theory_optimized.go`: 0.031 s / 1136 KB; base `1748_number_theory.go`: 0.031 s / 5404 KB; relative change: time -0.0%, memory -79.0%.
-- `1748_number_theory_optimized.java`: 0.109 s / 488 KB; base `1748_number_theory.java`: 0.187 s / 8084 KB; relative change: time -41.7%, memory -94.0%.
-- `1748_number_theory_optimized.py`: 0.093 s / 536 KB; base `1748_number_theory.py`: 0.187 s / 6476 KB; relative change: time -50.3%, memory -91.7%.
-- `1748_number_theory_optimized.rs`: 0.031 s / 224 KB; base `1748_number_theory.rs`: 0.031 s / 1368 KB; relative change: time -0.0%, memory -83.6%.
-
 ## Language notes
 
-Use the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% for every family, time alone below 1024 KB, and reference comparison instead of ranks for 1–10 exact-compiler rivals. Exclude foreign times below 0.015 s; take the greater relative or one-tick time allowance. No other-family first-place rule or empty-cohort admission applies.
+In the recorded runs the optimized versions compared with their basic counterparts as follows.
 
-Current cached comparisons: C++ has 71 rivals; its base passes time 1/72 but fails memory 67/72, while the compact 168 KB source passes time alone at 1/72. Java has 19 rivals: base 12/20 time and 19/20 memory fail, compact 488 KB passes time alone at 4/20. CPython has six exact rivals, not all 11 current Python/PyPy entries. Third #11125478 (0.125 s/6360 KB) gives time limit 0.14375 s and, when needed, memory limit 7314 KB: base 0.187 s/6476 KB fails time, compact 0.093 s/536 KB passes time alone.
-
-Go has no current-compiler rivals, but one Go 1.3 rival after same-language fallback: both retained versions pass time and memory at 2/2. Rust similarly falls back to one Rust 1.45 result: its base passes both at 1/2 and compact 224 KB passes time alone at 1/2. These numerical comparisons cover the languages without peerless qualitative reviews. The simple files remain the teaching bases; all five distinct compact files are retained, and every table ID/time/memory pair is unchanged.
+- C++, Go, Rust — lower memory at the same time.
+- Java, Python — lower time and memory.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
