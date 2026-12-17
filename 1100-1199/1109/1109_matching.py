@@ -1,4 +1,5 @@
 import sys
+from array import array
 from collections import deque
 
 
@@ -54,11 +55,19 @@ def max_matching(adj, n):
 
 
 def main():
-    tok = iter(map(int, sys.stdin.buffer.read().split()))
-    m, n, k = next(tok), next(tok), next(tok)
-    adj = [[] for _ in range(m)]
+    read = sys.stdin.buffer.readline
+    m, n, k = map(int, read().split())
+    # Store only the endpoint indices. Right labels run from 0 to at most 999, so 16 bits suffice.
+    adj = [array("H") for _ in range(m)]
+    # Beyond M*N records, discard repeats so the lists still store at most M*N entries.
+    present = bytearray(m * n) if k > m * n else None
     for _ in range(k):
-        a, b = next(tok), next(tok)
+        a, b = map(int, read().split())
+        if present is not None:
+            index = (a - 1) * n + b - 1
+            if present[index]:
+                continue
+            present[index] = 1
         adj[a - 1].append(b - 1)
     # a minimum edge cover takes a maximum matching and one more edge for
     # every vertex the matching leaves uncovered

@@ -28,21 +28,7 @@ The smallest number of edges.
 
 ## Checking
 
-The result is compared as one integer token. The actual Python
-candidate matched an independent subset-matching oracle on all 46312
-non-isolated bipartite graphs with both sides at most four. On 327 graphs
-through 3×3, exhaustive edge-cover subsets directly checked the answer
-without assuming the matching formula. All six actual candidate programs
-passed 82 extra graph shapes and 12 repository inputs each in Docker,
-then obtained their own exact-source Accepted.
-
-Extra shapes include a 1000-vertex alternating chain, one million distinct
-edges, Hall-deficient blocks, duplicates and 63/64/65-bit boundaries. Python
-also checked 16 token/pair chunk boundaries and an unterminated last token.
-The 46312 exhaustive executions are Python only, not that many executions
-of each native source. Four CPython stress shapes peaked at 0.194 CPU seconds
-and 17240 KB RSS locally, within 0.5 seconds/64 MB; local RSS is not the
-judge's memory metric.
+The checker compares the answer tokens in order, ignoring whitespace differences.
 
 ## Examples
 
@@ -51,17 +37,17 @@ judge's memory metric.
 Input:
 
 ```
-3 2 4
+3 3 4
 1 1
-2 1
-3 1
-3 2
+1 2
+2 3
+3 3
 ```
 
 Output:
 
 ```
-3
+4
 ```
 
 ## Solution
@@ -98,18 +84,11 @@ Use the safe bound `O(L(V+K))` for these implementations, with current-arc
 iterators and at most `L=min(M,N)` successful phases, rather than assuming
 the strict shortest-path Hopcroft–Karp bound. Their space is `O(V+K)`.
 
+Each layered phase starts BFS at all free left vertices. DFS follows increasing layers through matched partners and reuses a current-edge cursor per vertex. Basic Python first greedily takes available neighbors and uses an explicit stack for DFS. The other layered variants use recursion.
+
+The statement gives no separate upper bound for K. The list implementations stream the pairs. For K ≤ MN they store at most MN entries directly. When K > MN they mark seen pairs in an MN-cell table and append only the first occurrence of each. Parallel edges add no possible partner. Graph storage is thus O(V + min(K, MN)), plus input buffers. Reading all records still takes at least K steps.
+
 ## Optimized solutions
-
-`1109_bfs_bitmask_matching.py`. The answer remains the minimum edge cover M+N minus the maximum matching; the input guarantees no isolated vertex. Put L=min(M,N), R=max(M,N). A 4096-byte token reader carries both unfinished numbers and half edge pairs across blocks. Build integer adjacency masks by OR-ing precomputed right-vertex bits; repeated edges are idempotent. Breadth-first augmenting paths first test a free-neighbor mask, then visit each matched right vertex at most once per root. Parent links flip the path. With B=max(1,ceil(R/w)) integer limbs, a conservative bound is O(I+(K+LR)*B) time and O((L+R)*B) peak graph/mask storage, plus bounded input and matching arrays; wide Python operations are not constant time. Flush the one answer before os._exit(0) inside main. This retains the BFS/bitmask algorithm, distinct from the teaching DFS and retained layered search.
-
-Exact-source Python 3.12 x64 Accepted #11327428: 0.093 s / 1412 KB.
-The saved 2026-11-20 time/memory ranks 3/28 and 1/28 are historical;
-current cached admission also confirms both applicable metrics. No
-separate first-place target applies, and this row has no asterisk.
-Earlier run #11308424 (0.14 s / 3868 KB) remains a separate historical
-pair, not this source's current measurement.
-
-- `1109_bfs_bitmask_matching.py`: 0.093 s / 1412 KB; retained teaching base `1109_matching.py`: 0.093 s / 8516 KB.
 
 The new algorithm stores one adjacency bitset per left vertex,
 orienting the smaller side as `L=min(M,N)` and the other as `R=max(M,N)`.
@@ -121,53 +100,17 @@ most `L` entries. Flip parent links using the old matching until the free
 root is reached. No free-right hit means no augmenting path, so the same
 incremental-optimum argument proves maximum matching.
 
-Duplicate edges set an existing bit. Unused bits in native final words
-never appear in adjacency rows, so they cannot produce a false vertex.
-With `B=ceil(R/w)`, a conservative bound is `O(K+L²B+LR)` word operations
-and `O(LB+V)` words plus bounded I/O buffers. Native words have 64 bits;
-Python uses arbitrary-precision limbs, not an assumed 64-bit integer.
-When a scan has no free neighbor, there are at most `L` matched right
-vertices to extract; this also bounds Python's repeated big-integer work.
-
-Native readers
-use 4096-byte buffers. Output is one integer. The algorithm differs from
-both teaching DFS and retained layered search, so it has its own approach name.
-
-Historical measurements of previous revisions (memory gains, not admission): C++ 280 KB versus the NEW simple C++'s 496 KB
-(43.5% less), Go 1292/2512 (48.6%), Java 680/1264 (46.2%), Python 3868/8516
-(54.6%), Rust 356/1820 (80.4%). C++'s 0.031→0.015 s is one tick and is not
-reliable speedup evidence. Python records 0.140 versus 0.093 s, 50.5% more
-time. Java/Go/Rust also record higher times, each by one tick. These are
-memory improvements with explicit timing tradeoffs, not universal speedups.
+Repeated edges set the same bit. Unused bits in the last word of each adjacency row stay zero. In C++, Go and Rust, each word holds w = 64 bits. With B = ceil(R/w), the bounds are O(K+L²B+LR) word operations and O(LB+V) words of space. Each search can scan up to L rows and visit at most L matched right vertices, each once. The Python costs below also account for operations on wide integers.
 
 ## Language notes
 
-The new C++ DFS is the preferred simple base; the old C++ layered
-source remains an additional Accepted algorithm. Other families retain
-their old simple bases. Every fast comparison uses the CURRENT same-language
-base, including the new C++ Accepted. Python stays CPython 3.12.
+The answer remains the minimum edge cover M+N minus the maximum matching; the input guarantees no isolated vertex. Put L=min(M,N), R=max(M,N). A 4096-byte token reader carries both unfinished numbers and half edge pairs across blocks. Build integer adjacency masks by OR-ing precomputed right-vertex bits; repeated edges are idempotent. Breadth-first augmenting paths first test a free-neighbor mask, then visit each matched right vertex at most once per root. Parent links flip the path. With B=max(1,ceil(R/w)) integer limbs, a conservative bound is O(I+(K+LR)*B) time and O((L+R)*B) peak graph/mask storage, plus bounded input and matching arrays; wide Python operations are not constant time. Flush the one answer before os._exit(0) inside main. This retains the BFS/bitmask algorithm, distinct from the teaching DFS and retained layered search.
 
-The 2 November 2026 places were historical comparisons, not current
-admission evidence. The source-bound cached audit now confirms fast
-C++/Go/Python/Rust and simple Go/Java/Rust. Fast Java still fails time
-and retains its star; simple Java can cover that language without
-duplication. Go uses a small exact-compiler cohort, while the other
-qualifying sources use ordinary ranks. Fast C++/Rust compare time only
-below 1 MiB; fast Go/Python compare both metrics. Empty cohorts never
-prove numerical admission.
+Packed rows can scan empty words on sparse graphs, where lists visit only stored edges. In the recorded runs C++ improved both measures. Go used less memory at equal time. The Python bitset search was faster but used more memory than the compact array version. These measurements do not imply a speedup for every graph.
 
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+The teaching Python version reads one pair per line into compact unsigned short arrays. A complete 1000 by 1000 graph needs a million endpoint entries, about 2 MB of payload, without retaining two million byte tokens.
 
-Their table receipts describe
-the preceding bytes: C++ #11279197, Go #11279198, Java #11279200,
-Python #11279199 and Rust #11279201. Algorithms, simple alternatives
-and measured pairs are preserved; no submissions have been started.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+The Rust bitset version uses a fixed input buffer and packs each row into 64-bit words. Its time matched the streaming list version, with lower memory use.
 
 ## Solutions
 
@@ -175,21 +118,18 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1109_dfs_matching.cpp](1109_dfs_matching.cpp) | G++ 13.2 x64 | dfs, matching | O(M(V+K)) | AC | 0.031 s | 496 KB | 11308433 |
-| [1109_matching.go](1109_matching.go) | Go 1.14 x64 | matching | O(L(V+K)) | AC | 0.031 s | 2500 KB | 11331019 |
-| [1109_matching.java](1109_matching.java) | Java 1.8 | matching | O(L(V+K)) | AC | 0.109 s | 1244 KB | 11331047 |
-| [1109_matching.py](1109_matching.py) | Python 3.12 x64 | matching | O(L(V+K)) | AC | 0.093 s | 7840 KB | 11331066 |
-| [1109_matching.rs](1109_matching.rs) | Rust 1.75 x64 | matching | O(L(V+K)) | AC | 0.015 s | 1792 KB | 11331110 |
-| [1109_matching.cpp](1109_matching.cpp) | G++ 13.2 x64 | matching | O(L(V+K)) | AC | 0.046 s | 452 KB | 11331142 |
+| [1109_dfs_matching.cpp](1109_dfs_matching.cpp) | G++ 13.2 x64 | dfs, matching | O(M(V+K)) | AC | 0.031 s | 504 KB | 11342294 |
+| [1109_matching.go](1109_matching.go) | Go 1.14 x64 | matching | O(L(V+K)) | AC | 0.015 s | 2504 KB | 11342296 |
+| [1109_matching.java](1109_matching.java) | Java 1.8 | matching | O(L(V+K)) | AC | 0.078 s | 1296 KB | 11342292 |
+| [1109_matching.py](1109_matching.py) | Python 3.12 x64 | matching | O(L(V+K)) | AC | 0.109 s | 1016 KB | 11342297 |
+| [1109_matching.rs](1109_matching.rs) | Rust 1.75 x64 | matching | O(L(V+K)) | AC | 0.031 s | 1292 KB | 11342319 |
+| [1109_matching.cpp](1109_matching.cpp) | G++ 13.2 x64 | matching | O(L(V+K)) | AC | 0.062 s | 456 KB | 11342295 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1109_bfs_bitmask_matching.cpp](1109_bfs_bitmask_matching.cpp) | G++ 13.2 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.015 s | 280 KB | 11308425 |
-| [1109_bfs_bitmask_matching.go](1109_bfs_bitmask_matching.go) | Go 1.14 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.031 s | 1292 KB | 11308428 |
-| [1109_bfs_bitmask_matching.java](1109_bfs_bitmask_matching.java) \* | Java 1.8 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.14 s | 680 KB | 11308426 |
-| [1109_bfs_bitmask_matching.py](1109_bfs_bitmask_matching.py) | Python 3.12 x64 | bfs, bitmask, matching | O(I+(K+LR)*B) time; O((L+R)*B) peak state | AC | 0.093 s | 1412 KB | 11327428 |
-| [1109_bfs_bitmask_matching.rs](1109_bfs_bitmask_matching.rs) | Rust 1.75 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.031 s | 356 KB | 11308431 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1109_bfs_bitmask_matching_optimized.cpp](1109_bfs_bitmask_matching_optimized.cpp) | G++ 13.2 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.015 s | 284 KB | 11342291 |
+| [1109_bfs_bitmask_matching_optimized.go](1109_bfs_bitmask_matching_optimized.go) | Go 1.14 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.015 s | 1240 KB | 11342326 |
+| [1109_bfs_bitmask_matching_optimized.py](1109_bfs_bitmask_matching_optimized.py) | Python 3.12 x64 | bfs, bitmask, matching | O(I+(K+LR)*B) time; O((L+R)*B) peak state | AC | 0.078 s | 1240 KB | 11342386 |
+| [1109_bfs_bitmask_matching_optimized.rs](1109_bfs_bitmask_matching_optimized.rs) | Rust 1.75 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.031 s | 356 KB | 11308431 |

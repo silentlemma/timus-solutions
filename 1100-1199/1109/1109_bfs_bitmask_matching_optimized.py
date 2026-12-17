@@ -89,6 +89,7 @@ def main():
                 target = old
             size += 1
     print(m + n - size)
+    # Flush before immediate exit, which skips interpreter cleanup and its normal flush.
     sys.stdout.flush()
     os._exit(0)
 

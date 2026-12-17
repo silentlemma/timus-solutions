@@ -1,5 +1,5 @@
 use std::collections::VecDeque;
-use std::io::{self, Read};
+use std::io::{self, BufRead};
 
 // BFS layers guide augmenting-path DFS with current-arc iterators.
 // A free right endpoint is accepted at any depth, not only the shortest one.
@@ -61,13 +61,17 @@ impl Matching {
 }
 
 fn main() {
-    let mut input = String::new();
-    io::stdin().read_to_string(&mut input).unwrap();
-    let mut tok = input
+    let mut input = io::stdin().lock();
+    let mut line = String::new();
+    input.read_line(&mut line).unwrap();
+    let mut header = line
         .split_ascii_whitespace()
         .map(|t| t.parse::<usize>().unwrap());
-    let mut next = || tok.next().unwrap();
-    let (m, n, k) = (next(), next(), next());
+    let (m, n, k) = (
+        header.next().unwrap(),
+        header.next().unwrap(),
+        header.next().unwrap(),
+    );
     let mut g = Matching {
         adj: vec![Vec::new(); m],
         match_l: vec![None; m],
@@ -75,8 +79,26 @@ fn main() {
         dist: vec![None; m],
         it: vec![0; m],
     };
+    // Beyond M*N records, discard repeats so the lists still store at most M*N entries.
+    let mut present = if k > m * n {
+        vec![false; m * n]
+    } else {
+        Vec::new()
+    };
     for _ in 0..k {
-        let (a, b) = (next(), next());
+        line.clear();
+        input.read_line(&mut line).unwrap();
+        let mut pair = line
+            .split_ascii_whitespace()
+            .map(|t| t.parse::<usize>().unwrap());
+        let (a, b) = (pair.next().unwrap(), pair.next().unwrap());
+        if !present.is_empty() {
+            let index = (a - 1) * n + b - 1;
+            if present[index] {
+                continue;
+            }
+            present[index] = true;
+        }
         g.adj[a - 1].push(b - 1);
     }
     let mut size = 0;

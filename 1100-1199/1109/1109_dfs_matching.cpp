@@ -22,13 +22,22 @@ bool augment(int v) {
 }
 
 int main() {
-    int m, n, edges;
-    if (scanf("%d%d%d", &m, &n, &edges) != INPUT_FIELDS)
+    int m, n;
+    long long edges;
+    if (scanf("%d%d%lld", &m, &n, &edges) != INPUT_FIELDS)
         return 0;
     adjacent.resize(m);
-    for (int i = 0; i < edges; i++) {
+    // Beyond M*N records, discard repeats so the lists still store at most M*N entries.
+    std::vector<bool> present(edges > m * n ? m * n : 0);
+    for (long long i = 0; i < edges; i++) {
         int a, b;
         scanf("%d%d", &a, &b);
+        if (!present.empty()) {
+            int index = (a - 1) * n + b - 1;
+            if (present[index])
+                continue;
+            present[index] = true;
+        }
         adjacent[a - 1].push_back(b - 1);
     }
     match.assign(n, -1);

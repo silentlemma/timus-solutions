@@ -77,8 +77,20 @@ func main() {
 		dist:   make([]int, m),
 		it:     make([]int, m),
 	}
+	// Beyond M*N records, discard repeats so the lists still store at most M*N entries.
+	var present []bool
+	if k > m*n {
+		present = make([]bool, m*n)
+	}
 	for i := 0; i < k; i++ {
 		a, b := readInt(), readInt()
+		if present != nil {
+			index := (a-1)*n + b - 1
+			if present[index] {
+				continue
+			}
+			present[index] = true
+		}
 		g.adj[a-1] = append(g.adj[a-1], b-1)
 	}
 	for v := range g.matchL {

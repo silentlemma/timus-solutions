@@ -1,8 +1,9 @@
 """Random negotiation pairs covering everyone: a seed, M, N, K and a mode.
-Mode 0 draws random pairs, mode 1 builds staircases, where member i of A
-talks to members i and i + 1 of B and a greedy matching goes wrong, mode 2
-draws pairs only inside a few dense blocks, mode 3 sends most members of
-A to a few hubs of B so that the matching stays small."""
+The complete mode prints every edge of the maximum simple graph.
+After initial coverage, extra pairs are random (0), near a scaled diagonal (1),
+inside blocks (2) or directed to a few right-side hubs (3). The initial pairs
+can cross blocks and use other vertices, so the matching size is not fixed.
+"""
 
 import random
 import sys
@@ -12,6 +13,12 @@ HUBS = 10
 
 
 def main():
+    if sys.argv[1:] == ["complete"]:
+        side = 1000
+        print(side, side, side * side)
+        for a in range(1, side + 1):
+            sys.stdout.write("".join(f"{a} {b}\n" for b in range(1, side + 1)))
+        return
     seed, m, n, k, mode = (int(x) for x in sys.argv[1:6])
     rng = random.Random(seed)
     if not (1 <= m <= 1000 and 1 <= n <= 1000 and mode in range(4)):

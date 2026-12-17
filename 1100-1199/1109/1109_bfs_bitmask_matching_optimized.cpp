@@ -17,13 +17,13 @@ int read() {
     return input[position++];
 }
 
-int next_int() {
+long long next_int() {
     int c = read();
     while (c <= ' ')
         c = read();
-    int value = 0;
+    long long value = 0;
     while (c >= '0' && c <= '9') {
-        value = value * 10 + c - '0';
+        value = value * 10 + (c - '0');
         c = read();
     }
     return value;
@@ -32,11 +32,12 @@ int next_int() {
 const int WORD_BITS = 64;
 
 int main() {
-    int m = next_int(), n = next_int(), edges = next_int();
+    int m = next_int(), n = next_int();
+    long long edges = next_int();
     int left = std::min(m, n), right = std::max(m, n);
     int words = (right + WORD_BITS - 1) / WORD_BITS;
     std::vector<uint64_t> adjacent(left * words), free(words, ~uint64_t(0));
-    for (int i = 0; i < edges; i++) {
+    for (long long i = 0; i < edges; i++) {
         int a = next_int() - 1, b = next_int() - 1;
         if (m > n)
             std::swap(a, b);

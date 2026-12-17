@@ -20,14 +20,14 @@ public class Main {
         return buf[pos++];
     }
 
-    static int readInt() throws IOException {
+    static long readLong() throws IOException {
         int c = read();
         while (c < '0' || c > '9') {
             c = read();
         }
-        int v = 0;
+        long v = 0;
         while (c >= '0' && c <= '9') {
-            v = v * 10 + c - '0';
+            v = v * 10 + (c - '0');
             c = read();
         }
         return v;
@@ -77,18 +77,30 @@ public class Main {
     }
 
     public static void main(String[] args) throws IOException {
-        int m = readInt(), n = readInt(), k = readInt();
-        int[] from = new int[k], to = new int[k], degree = new int[m];
-        for (int i = 0; i < k; i++) {
-            from[i] = readInt() - 1;
-            to[i] = readInt() - 1;
-            degree[from[i]]++;
+        int m = (int)readLong(), n = (int)readLong();
+        long k = readLong();
+        // Beyond M*N records, discard repeats so the lists still store at most M*N entries.
+        int capacity = (int)Math.min(k, m * n);
+        boolean[] present = k > capacity ? new boolean[capacity] : null;
+        int[] from = new int[capacity], to = new int[capacity], degree = new int[m];
+        int count = 0;
+        for (long i = 0; i < k; i++) {
+            int a = (int)readLong() - 1, b = (int)readLong() - 1;
+            if (present != null) {
+                int index = a * n + b;
+                if (present[index])
+                    continue;
+                present[index] = true;
+            }
+            from[count] = a;
+            to[count++] = b;
+            degree[a]++;
         }
         adj = new int[m][];
         for (int v = 0; v < m; v++) {
             adj[v] = new int[degree[v]];
         }
-        for (int i = 0; i < k; i++) {
+        for (int i = 0; i < count; i++) {
             adj[from[i]][--degree[from[i]]] = to[i];
         }
         matchL = new int[m];

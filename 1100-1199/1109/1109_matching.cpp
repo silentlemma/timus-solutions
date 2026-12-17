@@ -62,13 +62,22 @@ struct Matching {
 };
 
 int main() {
-    int m, n, k;
-    if (scanf("%d %d", &m, &n) != 2 || scanf("%d", &k) != 1)
+    int m, n;
+    long long k;
+    if (scanf("%d %d", &m, &n) != 2 || scanf("%lld", &k) != 1)
         return 0;
     Matching g(m, n);
-    for (int i = 0; i < k; i++) {
+    // Beyond M*N records, discard repeats so the lists still store at most M*N entries.
+    std::vector<bool> present(k > m * n ? m * n : 0);
+    for (long long i = 0; i < k; i++) {
         int a, b;
         scanf("%d %d", &a, &b);
+        if (!present.empty()) {
+            int index = (a - 1) * n + b - 1;
+            if (present[index])
+                continue;
+            present[index] = true;
+        }
         g.adj[a - 1].push_back(b - 1);
     }
     // a minimum edge cover takes a maximum matching and one more edge for

@@ -24,16 +24,7 @@
 
 ## 评测方式
 
-按一个整数 token 比较。实际 Python 与独立子集匹配枚举对照了两侧至多
-四个顶点、无孤立点的全部 46312 个图。327 个至多 3×3 的图还直接枚举边覆盖
-子集，不假定匹配公式。六个实际候选分别通过 Docker 中 82 个额外图形及 12 个
-仓库输入，且各自取得精确源码 Accepted。
-
-额外图形包括每侧最多 1000 点的交替链、百万条不同边、Hall 缺陷块、重复边及
-63/64/65 位边界。Python 还检查 16 个数字或端点对的分块边界及末 token 无
-空白结束。46312 次只执行 Python，不是每个原生程序执行这么多次。
-四个 CPython 压力输入本地最高 0.194 CPU 秒、17240 KB RSS，符合 0.5 秒及
-64 MB 限制；本地 RSS 不等于评测内存。
+检查器按顺序比较答案词元，忽略空白分隔符的差异。
 
 ## 样例
 
@@ -42,17 +33,17 @@
 输入：
 
 ```
-3 2 4
+3 3 4
 1 1
-2 1
-3 1
-3 2
+1 2
+2 3
+3 3
 ```
 
 输出：
 
 ```
-3
+4
 ```
 
 ## 解法
@@ -77,17 +68,11 @@
 加至多 `L=min(M,N)` 个成功阶段，不套用严格最短路 Hopcroft–Karp 的更强界。
 空间为 `O(V+K)`。
 
+每阶段从所有未匹配左顶点开始广搜。深搜经匹配伙伴进入更深一层，并为每个顶点保留当前边游标。Python 基础版先贪心匹配可用邻居，再用显式栈深搜。其余分层版本使用递归。
+
+题目没有单独规定 K 的上界。邻接表版本依次读取每对顶点。当 K ≤ MN 时可以直接存储全部记录。当 K > MN 时，用 MN 个单元标记已出现的顶点对，每对只存第一次。重边不会增加可选的匹配对象。除输入缓冲外，图占用 O(V + min(K, MN)) 空间，仍需读完 K 条记录。
+
 ## 优化解法
-
-`1109_bfs_bitmask_matching.py`. 答案仍为最小边覆盖 M+N 减最大匹配，题目保证无孤立点。令 L=min(M,N)、R=max(M,N)。4096 字节分块保留未完数字和半对端点。预先构造右点位值，用 OR 建整数邻接掩码，重复边不改变结果。增广 BFS 先检查空闲邻点，再让每个已匹配右点对每个根至多访问一次，沿父指针翻转路径。令 B=max(1,ceil(R/w)) 为整数机器字数，保守界为 O(I+(K+LR)*B) 时间、O((L+R)*B) 图及掩码峰值存储，另加有限输入缓冲和匹配数组；Python 宽整数操作不是常数时间。main 内先刷新单个答案再 os._exit(0)。保留 BFS 位掩码算法，与教学 DFS 及旧分层搜索不同。
-
-精确 Python 3.12 x64 Accepted #11327428 为 0.093 s / 1412 KB。
-2026-11-20 保存的时间/内存名次 3/28、1/28 是历史值；当前缓存
-也确认两项适用指标合格。没有单独的第一名目标，该行没有星号。
-旧运行 #11308424（0.14 s / 3868 KB）仍是独立历史测量对，
-不是此源代码的当前测量。
-
-- `1109_bfs_bitmask_matching.py`: 0.093 s / 1412 KB; 保留教学基础版 `1109_matching.py`: 0.093 s / 8516 KB.
 
 新算法给每个左顶点存邻居位集，把较小侧设为 `L=min(M,N)`，另一侧
 `R=max(M,N)`。对新左根做交替路 BFS；先与自由右顶点位集相交，非空即完成。
@@ -95,39 +80,17 @@
 伙伴入队。队列至多 `L` 项；沿前驱及旧匹配翻转至自由根。若找不到自由端点，
 就无增广路。与教学算法相同的逐顶点归纳证明最大性。
 
-重复边只设置已有位；末字中的多余位不会出现在邻接位集中，不产生虚假顶点。
-令 `B=ceil(R/w)`，保守时间 `O(K+L²B+LR)` 字操作，空间 `O(LB+V)` 字加
-有界输入缓冲。原生字为 64 位，Python 用大整数分块；无自由邻居时至多提取
-`L` 个已匹配右顶点，也限制 Python 反复大整数操作的工作量。
-
-原生输入缓冲为 4096 字节。
-只输出一个整数。算法不同于 DFS 及旧分层搜索，故采用不同方法名。
-
-旧版本历史测量（内存收益，不是准入标准）：C++ 280 KB 对新的简单 C++ 496 KB，节省 43.5%；
-Go 1292/2512，48.6%；Java 680/1264，46.2%；Python 3868/8516，54.6%；
-Rust 356/1820，80.4%。C++ 0.031→0.015 s 仅一刻度，不宣称可靠加速。
-Python 0.140 对 0.093 s，记录时间多 50.5%；Java/Go/Rust 也各高一个刻度。
-这是带明确时间取舍的内存优化。
+重复边设置同一位。每行末字中多出的位始终为零。C++、Go 和 Rust 使用 w = 64 位的字。令 B = ceil(R/w)，时间为 O(K+L²B+LR) 次字操作，空间为 O(LB+V) 个字。每次搜索至多扫描 L 行，并访问至多 L 个已匹配右顶点，各至多一次。下文的 Python 复杂度还计入大整数运算的开销。
 
 ## 各语言说明
 
-首选简单版是新 C++ DFS，旧 C++ 分层算法仍保留。2026 年 11 月
-2 日名次属于历史比较，不是当前准入证据。精确源码缓存确认
-快速 C++/Go/Python/Rust 和简单 Go/Java/Rust。快速 Java 仍未通过
-时间目标，保留星号；简单 Java 可直接覆盖该语言，无须复制。
-Go 使用精确编译器小样本参考，其他合格版本使用普通名次。
-快速 C++/Rust 低于 1 MiB，仅比时间；快速 Go/Python 比两项。
-空样本不能证明数值准入。
+答案仍为最小边覆盖 M+N 减最大匹配，题目保证无孤立点。令 L=min(M,N)、R=max(M,N)。4096 字节分块保留未完数字和半对端点。预先构造右点位值，用 OR 建整数邻接掩码，重复边不改变结果。增广 BFS 先检查空闲邻点，再让每个已匹配右点对每个根至多访问一次，沿父指针翻转路径。令 B=max(1,ceil(R/w)) 为整数机器字数，保守界为 O(I+(K+LR)*B) 时间、O((L+R)*B) 图及掩码峰值存储，另加有限输入缓冲和匹配数组；Python 宽整数操作不是常数时间。main 内先刷新单个答案再 os._exit(0)。保留 BFS 位掩码算法，与教学 DFS 及旧分层搜索不同。
 
-当前准入使用统一[排名标准](../../RATING_CRITERIA.md)：普通前十/前
-15%，或适用时精确编译器小样本参考；低于 1 MiB 只比时间。改善
-30% 或单独语言第一名不构成准入条件。保留有意义的教学版本，
-不添加优化目标星号。
+稀疏图的位行可能扫描空字，邻接表只访问已存边。实测 C++ 两项指标都有改善，Go 用时相同而内存更少。Python 位集搜索比紧凑数组版本更快，但占用更多内存。不能据此推断所有图都会加速。
 
-表中收据属于修改前字节：C++ #11279197、Go #11279198、
-Java #11279200、Python #11279199、Rust #11279201。
+Python 基础版逐行读取边，用 unsigned short 数组保存端点。1000 × 1000 完全二分图含一百万项，数据约 2 MB，无需保留两百万个字节串。
 
-上述源码修订均已取得各自的 Accepted。解答表列出与最终源码对应的提交编号及同次运行的时间和内存；较早的观察对应此前的修订。所有有教学价值的简单实现均保留。
+Rust 位集版使用固定的输入缓冲区，将每行压缩成若干个 64 位字。它与逐行读取的邻接表版本用时相同，但内存更少。
 
 ## 解答
 
@@ -135,21 +98,18 @@ Java #11279200、Python #11279199、Rust #11279201。
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1109_dfs_matching.cpp](1109_dfs_matching.cpp) | G++ 13.2 x64 | dfs, matching | O(M(V+K)) | AC | 0.031 s | 496 KB | 11308433 |
-| [1109_matching.go](1109_matching.go) | Go 1.14 x64 | matching | O(L(V+K)) | AC | 0.031 s | 2500 KB | 11331019 |
-| [1109_matching.java](1109_matching.java) | Java 1.8 | matching | O(L(V+K)) | AC | 0.109 s | 1244 KB | 11331047 |
-| [1109_matching.py](1109_matching.py) | Python 3.12 x64 | matching | O(L(V+K)) | AC | 0.093 s | 7840 KB | 11331066 |
-| [1109_matching.rs](1109_matching.rs) | Rust 1.75 x64 | matching | O(L(V+K)) | AC | 0.015 s | 1792 KB | 11331110 |
-| [1109_matching.cpp](1109_matching.cpp) | G++ 13.2 x64 | matching | O(L(V+K)) | AC | 0.046 s | 452 KB | 11331142 |
+| [1109_dfs_matching.cpp](1109_dfs_matching.cpp) | G++ 13.2 x64 | dfs, matching | O(M(V+K)) | AC | 0.031 s | 504 KB | 11342294 |
+| [1109_matching.go](1109_matching.go) | Go 1.14 x64 | matching | O(L(V+K)) | AC | 0.015 s | 2504 KB | 11342296 |
+| [1109_matching.java](1109_matching.java) | Java 1.8 | matching | O(L(V+K)) | AC | 0.078 s | 1296 KB | 11342292 |
+| [1109_matching.py](1109_matching.py) | Python 3.12 x64 | matching | O(L(V+K)) | AC | 0.109 s | 1016 KB | 11342297 |
+| [1109_matching.rs](1109_matching.rs) | Rust 1.75 x64 | matching | O(L(V+K)) | AC | 0.031 s | 1292 KB | 11342319 |
+| [1109_matching.cpp](1109_matching.cpp) | G++ 13.2 x64 | matching | O(L(V+K)) | AC | 0.062 s | 456 KB | 11342295 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1109_bfs_bitmask_matching.cpp](1109_bfs_bitmask_matching.cpp) | G++ 13.2 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.015 s | 280 KB | 11308425 |
-| [1109_bfs_bitmask_matching.go](1109_bfs_bitmask_matching.go) | Go 1.14 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.031 s | 1292 KB | 11308428 |
-| [1109_bfs_bitmask_matching.java](1109_bfs_bitmask_matching.java) \* | Java 1.8 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.14 s | 680 KB | 11308426 |
-| [1109_bfs_bitmask_matching.py](1109_bfs_bitmask_matching.py) | Python 3.12 x64 | bfs, bitmask, matching | O(I+(K+LR)*B) time; O((L+R)*B) peak state | AC | 0.093 s | 1412 KB | 11327428 |
-| [1109_bfs_bitmask_matching.rs](1109_bfs_bitmask_matching.rs) | Rust 1.75 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.031 s | 356 KB | 11308431 |
-
-\* 已接受；尚未达到排名目标，此版本仍可继续优化。
+| [1109_bfs_bitmask_matching_optimized.cpp](1109_bfs_bitmask_matching_optimized.cpp) | G++ 13.2 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.015 s | 284 KB | 11342291 |
+| [1109_bfs_bitmask_matching_optimized.go](1109_bfs_bitmask_matching_optimized.go) | Go 1.14 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.015 s | 1240 KB | 11342326 |
+| [1109_bfs_bitmask_matching_optimized.py](1109_bfs_bitmask_matching_optimized.py) | Python 3.12 x64 | bfs, bitmask, matching | O(I+(K+LR)*B) time; O((L+R)*B) peak state | AC | 0.078 s | 1240 KB | 11342386 |
+| [1109_bfs_bitmask_matching_optimized.rs](1109_bfs_bitmask_matching_optimized.rs) | Rust 1.75 x64 | bfs, bitmask, matching | O(K+L²B+LR) | AC | 0.031 s | 356 KB | 11308431 |
