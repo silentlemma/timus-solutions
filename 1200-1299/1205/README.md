@@ -18,22 +18,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-The two real speeds satisfy 0.5 ≤ walking speed ≤ subway speed ≤ 10000. Then comes integer N, 2 ≤ N ≤ 200, and N coordinate pairs for stations numbered 1..N. Each undirected connection is listed once as two station numbers; there are at most 400 connections, ended by 0 0. The final two coordinate pairs are A and B.
+Line 1 gives the two real speeds, 0.5 ≤ walking speed ≤ subway speed ≤ 10000. Line 2 gives the integer N (2 ≤ N ≤ 200). Each of the next N lines gives one pair of real coordinates for stations 1 through N in order. Up to 400 distinct undirected connections follow as pairs of station numbers, terminated by 0 0. The last two lines contain the real coordinate pairs of A and B, respectively.
 
 ## Output
 
-The least time, accurate to `10⁻⁶`, then the number of stations on the
-route followed by the stations in the order they are visited.
+Print the minimum time to accuracy 10⁻⁶ on the first line. On the second line print the station count followed by their numbers in visit order.
 
 ## Checking
 
 The repository checker reads tokens, validates the route count and station IDs, recomputes its travel time, and compares both the printed time and reference optimum with tolerance 10⁻⁶·max(1, reference time). Linked station pairs use subway speed, other segments walking speed. A different optimal route is allowed; the checker obtains the optimum from the reference output, not from literal route equality.
-
-- `1205_graphs_optimized.java` (Java 1.8): 13 repository cases; 77 additional source-bound comparisons.
-
-- `1205_graphs_optimized.py` (PyPy 3.10 x64): 13 repository cases.
-
-- `1205_graphs_optimized.rs` (Rust 1.75 x64): 13 repository cases; 77 additional source-bound comparisons.
 
 ## Examples
 
@@ -80,22 +73,23 @@ Pitfalls:
   route, for example to change to another line nearby;
 - the list of links can be empty, with `0 0` right after the stations.
 
-The routes were compared with a separately written solution on 200
-random cities and on every test, using the checker in both directions.
+Stop when B is selected as the closest unfinished vertex. Nonnegative costs make its time final at that point. This also avoids evaluating unnecessary sums between distant stations after reaching B.
 
 ## Optimized solutions
 
 Every base stores Boolean subway membership, not a real-valued travel-time matrix, and computes hypot during relaxation. C++ already packs its vector<bool> rows; Go/Java/Rust use Boolean arrays and Python uses lists of Boolean references. Dense Dijkstra takes O(N²) time and adjacency storage; Python/Rust also retain O(I) input for I bytes. Compact alternatives keep the same implicit geometric graph and predecessor route, packing membership into words or integers. Stations with no train edge may be omitted by the triangle inequality. Nonnegative costs justify Dijkstra; equal speeds, no links or coincident endpoints allow direct walking.
 
-Let K count active vertices including A/B. Java allocates and zeroes (N+2)·ceil((N+2)/64) words before its early exits. With W = ceil((N+2)/64), its time is O(N+M+NW+K²), space O(NW+N) words, not merely O(N+M+K²) when few stations are active. Rust reserves C = 202 points and C·ceil(C/64) packed words: O(N+M+C·ceil(C/64)+K²) word work and fixed maximum-capacity state. Python arbitrary-length row shifts/OR operations are not unit cost for growing N: if Wp is the number of limbs per row, time is bounded by O(N+(M+K²)Wp), space O(NWp+N) limbs/words. At N ≤ 200 there are only a few limbs. Numeric-token parsing adds work in input bytes; these bounds describe the stored graph and traversals.
-
-- `1205_graphs_optimized.java`: 0.093 s / 712 KB; base `1205_graphs.java`: 0.125 s / 1416 KB; relative change: time -25.6%, memory -49.7%.
-- `1205_graphs_optimized.py`: 0.265 s / 636 KB; base `1205_graphs.py`: 0.062 s / 1012 KB; relative change: time +327.4%, memory -37.2%.
-- `1205_graphs_optimized.rs`: 0.015 s / 208 KB; base `1205_graphs.rs`: 0.046 s / 344 KB; relative change: time -67.4%, memory -39.5%.
+For N stations, M links, K active vertices and W = ceil((N+2)/64), Java needs O(N+M+NW+K²) time and O(NW+N) words. For C = 202, Rust takes O(N+M+C·ceil(C/64)+K²) time and O(C·ceil(C/64)+C) words. Add the cost of reading the input.
 
 ## Language notes
 
-Apply the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source cached audit. All five bases qualify; optimized Java/Rust also qualify. Python fast coverage is the simple CPython #11283591 at 0.062 s / 1012 KB, not the optimized PyPy #11309737 at 0.265 s / 636 KB. The latter remains a distinct historical memory-saving alternative with a missed time target and a marker. Below 1024 KB only time counts; Go and Java base require both metrics. Go and Rust use their applicable small exact-compiler reference comparisons. No independent first-place, 30%-gain, submission-ID cutoff or empty-sample admission applies. All source files and paired Accepted measurements are preserved.
+Java allocates the packed graph before early exits. Rust reserves 202 vertex slots, including the endpoints, even for small networks. Both return the station sequence by following predecessors backwards.
+
+Accepted precision limitation. All seven programs use binary64 coordinates. The statement gives no coordinate bound. At x = 2^53, x and x + 1 round to the same value. A unit subway trip at speed 2 between these points can therefore take a computed time of zero instead of 0.5. We retain double and accept this limitation for very large coordinates. The requested accuracy is not guaranteed over the entire mathematical domain. The local checker subtracts rational coordinates before computing each length. Its tests include the last representable unit step from 2^53 − 1 to 2^53.
+
+Divide the coordinates by eight, keeping speeds unchanged. This divides every travel time by eight, so in exact arithmetic the shortest paths are unchanged. If F is the largest finite binary64 value, even a diagonal between opposite extreme coordinates at speed 0.5 takes at most F√2/2 in these units. Dijkstra therefore has room to accumulate a representable optimum. Before multiplying the answer by eight, cap rounding overshoot at F/8. The checker independently scales exact rational time components before computing the norm and uses the same scale for the route comparison and tolerance.
+
+Java and Rust both matched their respective base times with lower memory usage. The smaller active graph helps most when few stations participate in links.
 
 ## Solutions
 
@@ -103,18 +97,15 @@ Apply the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source ca
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1205_graphs.cpp](1205_graphs.cpp) | G++ 13.2 x64 | graphs | O(N²) | AC | 0.015 s | 256 KB | 11283587 |
-| [1205_graphs.go](1205_graphs.go) | Go 1.14 x64 | graphs | O(N²) | AC | 0.031 s | 1208 KB | 11283588 |
-| [1205_graphs.java](1205_graphs.java) | Java 1.8 | graphs | O(N²) | AC | 0.125 s | 1416 KB | 11283593 |
-| [1205_graphs.py](1205_graphs.py) | Python 3.12 x64 | graphs | O(N²) | AC | 0.062 s | 1012 KB | 11283591 |
-| [1205_graphs.rs](1205_graphs.rs) | Rust 1.75 x64 | graphs | O(N²) | AC | 0.046 s | 344 KB | 11283594 |
+| [1205_graphs.cpp](1205_graphs.cpp) | G++ 13.2 x64 | graphs | O(N²) | AC | 0.015 s | 240 KB | 11342340 |
+| [1205_graphs.go](1205_graphs.go) | Go 1.14 x64 | graphs | O(N²) | AC | 0.031 s | 1188 KB | 11342343 |
+| [1205_graphs.java](1205_graphs.java) | Java 1.8 | graphs | O(N²) | AC | 0.093 s | 1444 KB | 11342349 |
+| [1205_graphs.py](1205_graphs.py) | Python 3.12 x64 | graphs | O(N²) | AC | 0.078 s | 1108 KB | 11342341 |
+| [1205_graphs.rs](1205_graphs.rs) | Rust 1.75 x64 | graphs | O(N²) | AC | 0.015 s | 332 KB | 11342346 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1205_graphs_optimized.java](1205_graphs_optimized.java) | Java 1.8 | graphs | O(N+M+NW+K²); W=ceil((N+2)/64) | AC | 0.093 s | 712 KB | 11309389 |
-| [1205_graphs_optimized.py](1205_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(N+(M+K²)Wp); Wp=bigint limbs per row | AC | 0.265 s | 636 KB | 11309737 |
-| [1205_graphs_optimized.rs](1205_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N+M+C·ceil(C/64)+K²); C=202 | AC | 0.015 s | 208 KB | 11309390 |
-
-\* The PyPy alternative at 0.265 s misses the current time target; the simple CPython source at 0.062 s supplies fast Python coverage.
+| [1205_graphs_optimized.java](1205_graphs_optimized.java) | Java 1.8 | graphs | O(N+M+NW+K²); W=ceil((N+2)/64) | AC | 0.093 s | 744 KB | 11342356 |
+| [1205_graphs_optimized.rs](1205_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N+M+C·ceil(C/64)+K²); C=202 | AC | 0.015 s | 228 KB | 11342333 |

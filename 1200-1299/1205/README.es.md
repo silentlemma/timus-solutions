@@ -18,22 +18,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Las velocidades reales cumplen 0.5 ≤ velocidad andando ≤ velocidad de metro ≤ 10000. Sigue el entero N, 2 ≤ N ≤ 200, y N pares de coordenadas para estaciones 1..N. Cada conexión no dirigida se enumera una vez como dos números; hay hasta 400, terminadas por 0 0. Los dos pares finales son A y B.
+La primera línea contiene dos velocidades reales, 0,5 ≤ velocidad a pie ≤ velocidad del metro ≤ 10000. La segunda contiene el entero N (2 ≤ N ≤ 200). Cada una de las N líneas siguientes da un par de coordenadas reales de las estaciones 1 a N en orden. Siguen hasta 400 conexiones bidireccionales distintas como pares de números de estación, terminadas por 0 0. Las dos últimas líneas dan los pares de coordenadas reales de A y B respectivamente.
 
 ## Salida
 
-El menor tiempo, con precisión `10⁻⁶`, y luego el número de estaciones
-de la ruta seguido de las estaciones en el orden en que se visitan.
+En la primera línea imprime el tiempo mínimo con precisión de 10⁻⁶. En la segunda imprime el número de estaciones seguido de sus identificadores en orden de visita.
 
 ## Evaluación
 
 El comprobador lee tokens, valida cantidad e índices de estaciones, recalcula el tiempo de ruta y compara el tiempo impreso y el óptimo de referencia con tolerancia 10⁻⁶·max(1, tiempo de referencia). Usa metro entre estaciones enlazadas y marcha en otros segmentos. Admite otra ruta óptima; el óptimo procede de la salida de referencia, no de igualdad literal de rutas.
-
-- `1205_graphs_optimized.java` (Java 1.8): 13 pruebas del repositorio; 77 comparaciones adicionales de fuente exacta.
-
-- `1205_graphs_optimized.py` (PyPy 3.10 x64): 13 pruebas del repositorio.
-
-- `1205_graphs_optimized.rs` (Rust 1.75 x64): 13 pruebas del repositorio; 77 comparaciones adicionales de fuente exacta.
 
 ## Ejemplos
 
@@ -82,22 +75,23 @@ Detalles a tener en cuenta:
 - la lista de tramos puede estar vacía, con `0 0` justo después de las
   estaciones.
 
-Las rutas se compararon con una solución escrita aparte en 200 ciudades
-aleatorias y en todas las pruebas, con el verificador en ambos sentidos.
+Nos detenemos al elegir B como el vértice pendiente más cercano. Los pesos no negativos hacen que su tiempo ya sea definitivo. Así evitamos calcular sumas innecesarias entre estaciones lejanas después de llegar a B.
 
 ## Soluciones optimizadas
 
 Todas las bases guardan pertenencia booleana a enlaces de metro, no una matriz real de tiempos, y calculan hypot al relajar. C++ ya empaqueta filas vector<bool>; Go/Java/Rust usan arreglos booleanos y Python listas de referencias booleanas. Dijkstra denso tarda O(N²) y ocupa O(N²) de adyacencia; Python/Rust guardan además O(I) de entrada para I bytes. Las alternativas compactas conservan el grafo geométrico implícito y predecesores, empaquetando enlaces en palabras o enteros. Por desigualdad triangular se omiten estaciones sin aristas de metro. Los costes no negativos justifican Dijkstra; con velocidades iguales, sin enlaces o extremos iguales se puede caminar directo.
 
-Sea K el número de vértices activos incluidos A/B. Java asigna e inicializa (N+2)·ceil((N+2)/64) palabras antes de retornos tempranos. Con W = ceil((N+2)/64), tiempo O(N+M+NW+K²), espacio O(NW+N), no solo O(N+M+K²) con pocas estaciones activas. Rust reserva C = 202 puntos y C·ceil(C/64) palabras: trabajo O(N+M+C·ceil(C/64)+K²) y estado de capacidad máxima. Los desplazamientos/OR de enteros largos Python no son constantes para N creciente; con Wp palabras por fila, tiempo acotado O(N+(M+K²)Wp) y espacio O(NWp+N). N ≤ 200 implica pocas palabras. Analizar tokens numéricos añade trabajo según bytes de entrada; estas cotas describen grafo y recorridos.
-
-- `1205_graphs_optimized.java`: 0.093 s / 712 KB; base `1205_graphs.java`: 0.125 s / 1416 KB; cambio respecto a la base: tiempo -25.6%, memoria -49.7%.
-- `1205_graphs_optimized.py`: 0.265 s / 636 KB; base `1205_graphs.py`: 0.062 s / 1012 KB; cambio respecto a la base: tiempo +327.4%, memoria -37.2%.
-- `1205_graphs_optimized.rs`: 0.015 s / 208 KB; base `1205_graphs.rs`: 0.046 s / 344 KB; cambio respecto a la base: tiempo -67.4%, memoria -39.5%.
+Con N estaciones, M enlaces, K vértices activos y W = ceil((N+2)/64), Java requiere O(N+M+NW+K²) tiempo y O(NW+N) palabras. Para C = 202, Rust necesita O(N+M+C·ceil(C/64)+K²) tiempo y O(C·ceil(C/64)+C) palabras. Se añade el coste de lectura.
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché de fuentes exactas. Cumplen las cinco bases y Java/Rust optimizados. La cobertura rápida Python procede de CPython sencillo #11283591, 0.062 s / 1012 KB, no de PyPy optimizado #11309737, 0.265 s / 636 KB. Este se conserva como alternativa histórica distinta de ahorro de memoria, fallando tiempo y con marca. Bajo 1024 KB solo cuenta tiempo; Go y Java base necesitan ambas métricas. Go/Rust usan referencias exactas de muestras pequeñas aplicables. No hay primer puesto, mejora del 30%, corte por ID o admisión por muestra vacía separados. Todos los archivos y pares Accepted permanecen.
+Java reserva el grafo compacto antes de las salidas anticipadas. Rust reserva 202 posiciones, incluidos los extremos, incluso para redes pequeñas. Ambos reconstruyen la ruta siguiendo los predecesores desde el destino.
+
+Limitación de precisión aceptada. Los siete programas almacenan las coordenadas en binary64. El enunciado no acota las coordenadas. Para x = 2^53, x y x + 1 se redondean al mismo valor. Un trayecto en metro de longitud uno a velocidad 2 entre esos puntos puede dar un tiempo de cero en lugar de 0,5. Conservamos double y aceptamos esta limitación para coordenadas muy grandes. No se garantiza la precisión solicitada en todo el dominio matemático. El verificador local resta las coordenadas racionales antes de calcular cada longitud. Las pruebas incluyen el paso unitario aún representable de 2^53 − 1 a 2^53.
+
+Dividimos las coordenadas entre ocho sin cambiar las velocidades. Todos los tiempos se dividen entre ocho y los caminos mínimos se conservan en aritmética exacta. Si F es el máximo valor finito de binary64, incluso la diagonal entre extremos opuestos a velocidad 0,5 tarda a lo sumo F√2/2 en estas unidades. Así Dijkstra tiene margen para acumular un óptimo representable. Antes de multiplicar el resultado por ocho lo limitamos a F/8 por si el redondeo lo elevó. El verificador aplica la escala a las componentes racionales exactas del tiempo antes de calcular la norma y usa la misma escala para comparar el tiempo de la ruta y la tolerancia.
+
+Java y Rust igualaron los tiempos de sus respectivas versiones básicas y usaron menos memoria. Reducir el grafo activo ayuda especialmente cuando pocas estaciones tienen enlaces.
 
 ## Soluciones
 
@@ -105,18 +99,15 @@ Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la caché de fuent
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1205_graphs.cpp](1205_graphs.cpp) | G++ 13.2 x64 | graphs | O(N²) | AC | 0.015 s | 256 KB | 11283587 |
-| [1205_graphs.go](1205_graphs.go) | Go 1.14 x64 | graphs | O(N²) | AC | 0.031 s | 1208 KB | 11283588 |
-| [1205_graphs.java](1205_graphs.java) | Java 1.8 | graphs | O(N²) | AC | 0.125 s | 1416 KB | 11283593 |
-| [1205_graphs.py](1205_graphs.py) | Python 3.12 x64 | graphs | O(N²) | AC | 0.062 s | 1012 KB | 11283591 |
-| [1205_graphs.rs](1205_graphs.rs) | Rust 1.75 x64 | graphs | O(N²) | AC | 0.046 s | 344 KB | 11283594 |
+| [1205_graphs.cpp](1205_graphs.cpp) | G++ 13.2 x64 | graphs | O(N²) | AC | 0.015 s | 240 KB | 11342340 |
+| [1205_graphs.go](1205_graphs.go) | Go 1.14 x64 | graphs | O(N²) | AC | 0.031 s | 1188 KB | 11342343 |
+| [1205_graphs.java](1205_graphs.java) | Java 1.8 | graphs | O(N²) | AC | 0.093 s | 1444 KB | 11342349 |
+| [1205_graphs.py](1205_graphs.py) | Python 3.12 x64 | graphs | O(N²) | AC | 0.078 s | 1108 KB | 11342341 |
+| [1205_graphs.rs](1205_graphs.rs) | Rust 1.75 x64 | graphs | O(N²) | AC | 0.015 s | 332 KB | 11342346 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1205_graphs_optimized.java](1205_graphs_optimized.java) | Java 1.8 | graphs | O(N+M+NW+K²); W=ceil((N+2)/64) | AC | 0.093 s | 712 KB | 11309389 |
-| [1205_graphs_optimized.py](1205_graphs_optimized.py) \* | PyPy 3.10 x64 | graphs | O(N+(M+K²)Wp); Wp=bigint limbs per row | AC | 0.265 s | 636 KB | 11309737 |
-| [1205_graphs_optimized.rs](1205_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N+M+C·ceil(C/64)+K²); C=202 | AC | 0.015 s | 208 KB | 11309390 |
-
-\* PyPy alternativo con 0.265 s falla el umbral temporal actual; CPython sencillo con 0.062 s aporta cobertura rápida Python.
+| [1205_graphs_optimized.java](1205_graphs_optimized.java) | Java 1.8 | graphs | O(N+M+NW+K²); W=ceil((N+2)/64) | AC | 0.093 s | 744 KB | 11342356 |
+| [1205_graphs_optimized.rs](1205_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N+M+C·ceil(C/64)+K²); C=202 | AC | 0.015 s | 228 KB | 11342333 |

@@ -35,7 +35,12 @@ func main() {
 	dist := make([]float64, total)
 	prev := make([]int, total)
 	done := make([]bool, total)
+	// Divide coordinates by eight to keep path sums finite for representable optima.
+	// At output cap rounding overshoot at the largest finite time before rescaling.
 	for i := range dist {
+		x[i] *= 0.125
+		y[i] *= 0.125
+		prev[i] = start
 		dist[i] = math.Inf(1)
 	}
 	dist[start] = 0
@@ -45,6 +50,9 @@ func main() {
 			if !done[v] && (u < 0 || dist[v] < dist[u]) {
 				u = v
 			}
+		}
+		if u == goal {
+			break
 		}
 		done[u] = true
 		for v := 0; v < total; v++ {
@@ -65,7 +73,7 @@ func main() {
 	for v := prev[goal]; v != start; v = prev[v] {
 		path = append(path, v+1)
 	}
-	fmt.Printf("%.10f\n%d", dist[goal], len(path))
+	fmt.Printf("%.10f\n%d", 8*math.Min(dist[goal], math.MaxFloat64/8), len(path))
 	for i := len(path) - 1; i >= 0; i-- {
 		fmt.Printf(" %d", path[i])
 	}

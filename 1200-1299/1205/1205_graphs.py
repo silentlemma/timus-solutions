@@ -14,16 +14,21 @@ def main():
         linked[a - 1][b - 1] = linked[b - 1][a - 1] = True
     for _ in range(2):
         pts.append((float(next(it)), float(next(it))))
+    # Divide coordinates by eight to keep path sums finite for representable optima.
+    # At output cap rounding overshoot at the largest finite time before rescaling.
+    pts = [(x * 0.125, y * 0.125) for x, y in pts]
     # nodes: the stations, then A and B; the subway is never slower than
     # walking, so a linked pair always goes by train
     total = n + 2
     start, goal = n, n + 1
     dist = [inf] * total
-    prev = [-1] * total
+    prev = [start] * total
     done = [False] * total
     dist[start] = 0.0
     for _ in range(total):
         u = min((v for v in range(total) if not done[v]), key=dist.__getitem__)
+        if u == goal:
+            break
         done[u] = True
         ux, uy = pts[u]
         for v in range(total):
@@ -37,7 +42,7 @@ def main():
         path.append(v + 1)
         v = prev[v]
     path.reverse()
-    print("%.10f" % dist[goal])
+    print("%.10f" % (8 * min(dist[goal], sys.float_info.max / 8)))
     print(" ".join(map(str, [len(path)] + path)))
 
 

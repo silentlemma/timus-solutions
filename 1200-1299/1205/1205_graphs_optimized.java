@@ -65,8 +65,15 @@ public class Main {
             x[v] = nextDouble();
             y[v] = nextDouble();
         }
+        // Divide coordinates by eight to keep path sums finite for representable optima.
+        // At output cap rounding overshoot at the largest finite time before rescaling.
+        for (int i = 0; i < total; i++) {
+            x[i] *= 0.125;
+            y[i] *= 0.125;
+        }
         if (edges == 0 || walk == metro || (x[start] == x[goal] && y[start] == y[goal])) {
-            System.out.println(Math.hypot(x[start] - x[goal], y[start] - y[goal]) / walk);
+            double direct = Math.hypot(x[start] - x[goal], y[start] - y[goal]) / walk;
+            System.out.println(8 * Math.min(direct, Double.MAX_VALUE / 8));
             System.out.println(0);
             return;
         }
@@ -76,7 +83,9 @@ public class Main {
         boolean[] done = new boolean[total];
         int count = 0;
         for (int v = 0; v < total; v++) {
+            previous[v] = start;
             distance[v] = Double.POSITIVE_INFINITY;
+            // By the triangle inequality, a walking-only stop can be bypassed.
             if (active[v])
                 vertices[count++] = v;
         }
@@ -109,7 +118,8 @@ public class Main {
         int length = 0;
         for (int v = previous[goal]; v != start; v = previous[v])
             path[length++] = v + 1;
-        StringBuilder out = new StringBuilder(Double.toString(distance[goal]));
+        StringBuilder out =
+            new StringBuilder(Double.toString(8 * Math.min(distance[goal], Double.MAX_VALUE / 8)));
         out.append('\n').append(length);
         for (int i = length - 1; i >= 0; i--)
             out.append(' ').append(path[i]);

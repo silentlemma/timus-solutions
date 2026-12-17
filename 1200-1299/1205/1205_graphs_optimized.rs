@@ -43,10 +43,20 @@ unsafe fn solve() {
     for point in points.iter_mut().take(total).skip(n) {
         scanf(b"%lf %lf\0".as_ptr().cast(), &mut point.0, &mut point.1);
     }
+    // Divide coordinates by eight to keep path sums finite for representable optima.
+    // At output cap rounding overshoot at the largest finite time before rescaling.
+    for point in points.iter_mut().take(total) {
+        point.0 *= 0.125;
+        point.1 *= 0.125;
+    }
+
     if edges == 0 || walk == metro || points[start] == points[goal] {
         let answer =
             (points[start].0 - points[goal].0).hypot(points[start].1 - points[goal].1) / walk;
-        printf(b"%.17g\n0\n\0".as_ptr().cast(), answer);
+        printf(
+            b"%.17g\n0\n\0".as_ptr().cast(),
+            8.0 * answer.min(f64::MAX / 8.0),
+        );
         return;
     }
     active[start] = true;
@@ -54,13 +64,14 @@ unsafe fn solve() {
     let mut vertices = [0usize; MAX_POINTS];
     let mut count = 0;
     for v in 0..total {
+        // By the triangle inequality, a walking-only stop can be bypassed.
         if active[v] {
             vertices[count] = v;
             count += 1;
         }
     }
     let mut distance = [f64::INFINITY; MAX_POINTS];
-    let mut previous = [0u16; MAX_POINTS];
+    let mut previous = [start as u16; MAX_POINTS];
     let mut done = [false; MAX_POINTS];
     distance[start] = 0.0;
     loop {
@@ -97,7 +108,7 @@ unsafe fn solve() {
     }
     printf(
         b"%.17g\n%d\0".as_ptr().cast(),
-        distance[goal],
+        8.0 * distance[goal].min(f64::MAX / 8.0),
         length as c_int,
     );
     for &v in path[..length].iter().rev() {

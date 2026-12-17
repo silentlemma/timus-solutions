@@ -37,11 +37,18 @@ public class Main {
         y[start] = Double.parseDouble(next());
         x[goal] = Double.parseDouble(next());
         y[goal] = Double.parseDouble(next());
+        // Divide coordinates by eight to keep path sums finite for representable optima.
+        // At output cap rounding overshoot at the largest finite time before rescaling.
+        for (int i = 0; i < total; i++) {
+            x[i] *= 0.125;
+            y[i] *= 0.125;
+        }
         // nodes: the stations, then A and B; the subway is never slower than
         // walking, so a linked pair always goes by train
         double[] dist = new double[total];
         int[] prev = new int[total];
         boolean[] done = new boolean[total];
+        Arrays.fill(prev, start);
         Arrays.fill(dist, Double.POSITIVE_INFINITY);
         dist[start] = 0;
         for (int step = 0; step < total; step++) {
@@ -50,6 +57,9 @@ public class Main {
                 if (!done[v] && (u < 0 || dist[v] < dist[u])) {
                     u = v;
                 }
+            }
+            if (u == goal) {
+                break;
             }
             done[u] = true;
             for (int v = 0; v < total; v++) {
@@ -67,7 +77,8 @@ public class Main {
         for (int v = prev[goal]; v != start; v = prev[v]) {
             path[len++] = v + 1;
         }
-        StringBuilder out = new StringBuilder(String.format(Locale.US, "%.10f", dist[goal]));
+        StringBuilder out = new StringBuilder(
+            String.format(Locale.US, "%.10f", 8 * Math.min(dist[goal], Double.MAX_VALUE / 8)));
         out.append('\n').append(len);
         for (int i = len - 1; i >= 0; i--) {
             out.append(' ').append(path[i]);

@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <cstdio>
 #include <vector>
@@ -17,10 +19,16 @@ int main() {
         linked[a - 1][b - 1] = linked[b - 1][a - 1] = true;
     }
     scanf("%lf %lf %lf %lf", &x[start], &y[start], &x[goal], &y[goal]);
+    // Divide coordinates by eight to keep path sums finite for representable optima.
+    // At output cap rounding overshoot at the largest finite time before rescaling.
+    for (int i = 0; i < total; ++i) {
+        x[i] *= 0.125;
+        y[i] *= 0.125;
+    }
     // nodes: the stations, then A and B; the subway is never slower than
     // walking, so a linked pair always goes by train
     std::vector<double> dist(total, INFINITY);
-    std::vector<int> prev(total, -1);
+    std::vector<int> prev(total, start);
     std::vector<bool> done(total, false);
     dist[start] = 0;
     for (int step = 0; step < total; step++) {
@@ -29,6 +37,9 @@ int main() {
             if (!done[v] && (u < 0 || dist[v] < dist[u])) {
                 u = v;
             }
+        }
+        if (u == goal) {
+            break;
         }
         done[u] = true;
         for (int v = 0; v < total; v++) {
@@ -45,7 +56,7 @@ int main() {
     for (int v = prev[goal]; v != start; v = prev[v]) {
         path.push_back(v + 1);
     }
-    printf("%.10f\n%d", dist[goal], (int)path.size());
+    printf("%.10f\n%d", 8 * std::min(dist[goal], DBL_MAX / 8), (int)path.size());
     for (int i = (int)path.size() - 1; i >= 0; i--) {
         printf(" %d", path[i]);
     }

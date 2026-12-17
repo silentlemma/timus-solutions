@@ -1,12 +1,15 @@
 """Checker: the printed time must match the time of the printed route,
 walking from A to the first station, riding between linked stations,
 walking between unlinked ones and walking from the last station to B;
-and it must equal the reference's time. Both within 1e-6."""
+and it must equal the reference's time. Both comparisons allow 1e-6 times max(1, reference time)."""
 
 import sys
+from fractions import Fraction
 from math import hypot, isfinite
 
 TOL = 1e-6
+# Even the full diagonal at speed 0.5 fits when time is measured in units of eight.
+SCALE = 8
 
 
 def fail(reason):
@@ -16,8 +19,9 @@ def fail(reason):
 
 def read_input(path):
     data = open(path).read().split()
-    walk, metro, n = float(data[0]), float(data[1]), int(data[2])
-    pts = [(float(data[3 + 2 * i]), float(data[4 + 2 * i])) for i in range(n)]
+    walk, metro, n = Fraction(data[0]), Fraction(data[1]), int(data[2])
+    # Subtract exact decimal coordinates before rounding the small displacements for hypot.
+    pts = [(Fraction(data[3 + 2 * i]), Fraction(data[4 + 2 * i])) for i in range(n)]
     pos = 3 + 2 * n
     linked = set()
     while True:
@@ -26,8 +30,8 @@ def read_input(path):
         if a == 0 and b == 0:
             break
         linked |= {(a, b), (b, a)}
-    a = (float(data[pos]), float(data[pos + 1]))
-    b = (float(data[pos + 2]), float(data[pos + 3]))
+    a = (Fraction(data[pos]), Fraction(data[pos + 1]))
+    b = (Fraction(data[pos + 2]), Fraction(data[pos + 3]))
     return walk, metro, pts, linked, a, b
 
 
@@ -57,10 +61,13 @@ def main():
     for i in range(len(places) - 1):
         (x1, y1), (x2, y2) = places[i], places[i + 1]
         speed = metro if (stops[i], stops[i + 1]) in linked else walk
-        total += hypot(x2 - x1, y2 - y1) / speed
+        try:
+            total += hypot((x2 - x1) / (speed * SCALE), (y2 - y1) / (speed * SCALE))
+        except OverflowError:
+            fail("the route time exceeds the finite range")
     slack = TOL * max(1.0, best)
-    if abs(total - time) > slack:
-        fail("the route takes %.9f, but %.9f is printed" % (total, time))
+    if not isfinite(total) or abs(total - time / SCALE) > slack / SCALE:
+        fail("the printed time does not match the route")
     if abs(time - best) > slack:
         fail("time %.9f, expected %.9f" % (time, best))
 

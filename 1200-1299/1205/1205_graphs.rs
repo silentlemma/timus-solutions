@@ -25,10 +25,17 @@ fn main() {
     }
     pts[start] = (next().parse().unwrap(), next().parse().unwrap());
     pts[goal] = (next().parse().unwrap(), next().parse().unwrap());
+    // Divide coordinates by eight to keep path sums finite for representable optima.
+    // At output cap rounding overshoot at the largest finite time before rescaling.
+    for point in &mut pts {
+        point.0 *= 0.125;
+        point.1 *= 0.125;
+    }
+
     // nodes: the stations, then A and B; the subway is never slower than
     // walking, so a linked pair always goes by train
     let mut dist = vec![f64::INFINITY; total];
-    let mut prev = vec![usize::MAX; total];
+    let mut prev = vec![start; total];
     let mut done = vec![false; total];
     dist[start] = 0.0;
     for _ in 0..total {
@@ -36,6 +43,9 @@ fn main() {
             .filter(|&v| !done[v])
             .min_by(|&p, &q| dist[p].partial_cmp(&dist[q]).unwrap())
             .unwrap();
+        if u == goal {
+            break;
+        }
         done[u] = true;
         for v in 0..total {
             if !done[v] {
@@ -59,5 +69,5 @@ fn main() {
     for s in &path {
         line += &format!(" {}", s);
     }
-    println!("{:.10}\n{}", dist[goal], line);
+    println!("{:.10}\n{}", 8.0 * dist[goal].min(f64::MAX / 8.0), line);
 }
