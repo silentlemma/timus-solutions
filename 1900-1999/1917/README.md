@@ -6,8 +6,6 @@ Original problem by Denis Dublennykh, from NEERC 2012, Eastern subregional conte
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
-**Current source verification.** The current solution tables below now use source-verified Accepted receipts for the revised files. Earlier review notes mentioning pending submissions or historical table pairs describe the checkpoint before resubmission; those pending-Accepted statements are superseded by this verification. Time and memory in each current row come from its single listed submission. Separate simple versions are retained for clarity and are not optimization targets.
-
 ## Task
 
 Each coin has a positive resistance threshold. A spell of strength s
@@ -30,7 +28,7 @@ If nothing can be removed, print `0 0`.
 
 ## Checking
 
-Compare exactly two textual integer tokens in count/spells order; whitespace is flexible. Leading-zero, plus-sign and decimal output spellings are not normalized.
+The checker compares the answer tokens in order, ignoring whitespace differences.
 
 ## Examples
 
@@ -84,29 +82,15 @@ The objectives are ordered: maximize coins before minimizing spells.
 
 ## Optimized solutions
 
-`1917_greedy_optimized.rs` keeps the grouped greedy, using one u32 vector sorted in place instead of the base u64 vector and clone. It also has a C entry (`#![no_main]`), reads via C `getchar`, and manually writes decimal numbers via `putchar`, avoiding the base full-input String and Rust formatted output. C-runtime return flushes its C stream. Products are evaluated in u64. Total space is O(n), time O(L+n log n) including L input bytes; the 0.031 s times are tied, with memory 240→64 KB.
-
-Compared with `1917_greedy.rs`: time 0.031 s → 0.031 s; memory 240 KB → 64 KB.
-
 The grouped greedy is unchanged: equal values form an inseparable group, and the first unsafe group cannot be bypassed. Java sorts the primitive input in place with iterative heapsort, avoiding sorting helper classes, copied arrays and scratch storage. Bounded byte input and ASCII output replace token and formatting objects. Products used to test a group are evaluated in a wide integer type; auxiliary sorting storage is constant.
-
-- `1917_greedy_optimized.java`: 0.109 s / 380 KB; base `1917_greedy.java`: 0.125 s / 648 KB; relative change: time -12.8%, memory -41.4%.
 
 ## Language notes
 
-All ports use the same grouping and batching. C++/Java bases clone the input before sorting, while Go sorts its input slice. Basic Rust retains a String, a u64 vector and its clone; Python retains complete split tokens, an integer list and sorted copy. Their conservative total space is O(L+n). C++ uses O(n); revised Go uses O(n+B), B longest numeric token. Java base uses O(n+B), B longest input line; its Integer.parseInt is decimal. Java's [Arrays.sort(int[]) library note](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-int:A-) describes dual-pivot quicksort rather than an unconditional worst-case O(n log n) promise: its row labels typical time and a conservative quadratic upper bound. The iterative heapsort alternative guarantees O(n log n) time with O(1) sorting scratch, one O(n) array, 4096-byte input and 24-byte output. Two answers at most 1000 need at most 10 output bytes. Compact Rust uses C I/O and one u32 vector; its fixed digit buffer has 20 positions. Count×threshold and active-batch products are at most 10⁹; all wide conversions occur before multiplication. Check an impossible group before opening a new batch, and flush a pending batch even when the next group is impossible.
+Optimized Rust sorts a single u32 vector in place. It reads through getchar and writes through putchar. Products use u64, giving O(L+n log n) time and O(n) space.
 
-Go now reads text tokens and strconv.Atoi explicitly in decimal; integer fmt.Fscan would infer octal from leading zeros. The grouped greedy remains the simple version. Table #11291447 and metrics are historical Accepted, not measurements of the revision; final bytes require fresh Accepted. Other six judged sources and all compiler/ID/time/memory pairs remain unchanged. Preferred teaching files remain the simple versions; Java's distinct alternative supplies its fast coverage. Basic Java is retained despite its lower time rank.
-
-The [shared criteria](../../RATING_CRITERIA.md) use top ten or top 15% for all families, except 1–10 exact-compiler rivals use a selected reference and judge-tick allowance. Exclude foreign sub-0.015 s results first. Own memory strictly below 1024 KB means time only. No separate first-place rule, 30% waiver or automatic empty-sample rank applies. Complete saved C++ has 42 current rivals after 14 exclusions: time 1/43 passes. Java has 43: alternative time 7/44 passes top ten and top 15% cutoff 7; base time 26/44 fails but is retained. Rust has no current rival and explicitly falls back to two Rust 1.25/1.45 entries: both time 2/3 pass ordinary top ten. These are all time-only due to own memory below 1024 KB.
-
-Go has ONE exact 1.14 rival #10228609 at 0.031 s/1132 KB; limits 0.046 s/1301.80 KB. Historical 0.031 s/1112 KB passes both; revised bytes await Accepted. Python has SEVEN exact CPython 3.12 rivals among eleven current family entries; selected THIRD #10565033 at 0.093 s/832 KB gives 0.109 s time limit. Own 0.078 s/572 KB passes time only. Descriptive sparse-cohort ranks do not replace these reference tests, and old-compiler Rust fallback is separate from exact 1.75 comparison. All positions are saved snapshots, not live claims.
-
-Independent tests use quadratic dynamic programming over every legal consecutive batch and select maximum removable count before minimum spells. A separate BFS on labeled unsorted coins tries every meaningful spell strength on small cases, without assuming the source barrier or greedy rule.
+L is the total input length in bytes. B is peak live input and tokenization storage, including the current token in Go or the current line in basic Java. Basic Rust and Python retain the whole input, using O(L+n) space. Java 8 primitive sorting typically takes O(n log n) time but has a conservative O(n²) worst-case bound. Heapsort guarantees O(n log n). The Java run saves both time and memory, while Rust saves memory at equal time.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 

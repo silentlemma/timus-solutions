@@ -1,12 +1,10 @@
 # 1917. Eliminación segura de grupos por umbral
 
-[Timus 1917](https://acm.timus.ru/problem.aspx?space=1&num=1917) · difficulty 242 · greedy
+[Timus 1917](https://acm.timus.ru/problem.aspx?space=1&num=1917) · dificultad 242 · greedy
 
 Problema original de Denis Dublennykh, de la subregión oriental del NEERC 2012.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
-
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -29,7 +27,7 @@ eliminar ninguna moneda, escribir `0 0`.
 
 ## Evaluación
 
-Exactamente dos tokens enteros textuales, monedas/hechizos; blancos flexibles. No se normalizan ceros iniciales, signos más ni decimales en la salida.
+Se comparan los elementos de la respuesta en orden, sin distinguir diferencias en los espacios en blanco.
 
 ## Ejemplos
 
@@ -81,29 +79,15 @@ posterior no invalida el lote pendiente. Primero maximizar monedas, luego minimi
 
 ## Soluciones optimizadas
 
-`1917_greedy_optimized.rs` mantiene el voraz por grupos con un vector u32 in situ, en lugar del u64 básico y su copia. Además usa entrada C (`#![no_main]`), C `getchar` y números decimales manuales vía `putchar`, evitando String completo y formato Rust. Volver al entorno C vacía su flujo. Productos en u64. Espacio total O(n), tiempo O(L+n log n) con L bytes. Tiempo empatado 0.031 s, memoria 240→64 KB.
-
-Frente a `1917_greedy.rs`: tiempo 0.031 s → 0.031 s; memoria 240 KB → 64 KB.
-
 No cambia el voraz por grupos: los valores iguales son inseparables y no se puede saltar el primer grupo inseguro. Java ordena el arreglo primitivo in situ con heapsort iterativo, evitando clases auxiliares, copias y memoria temporal. La entrada de bytes y salida ASCII acotadas sustituyen objetos de tokens y formato. Los productos de comprobación usan enteros anchos y la memoria auxiliar de ordenación es constante.
-
-- `1917_greedy_optimized.java`: 0.109 s / 380 KB; base `1917_greedy.java`: 0.125 s / 648 KB; cambio respecto a la base: tiempo -12.8%, memoria -41.4%.
 
 ## Notas por lenguaje
 
-Todas agrupan y empaquetan igual. Bases C++/Java clonan entrada antes de ordenar; Go ordena el slice original. Rust básico retiene String, vector u64 y copia; Python conserva tokens, enteros y copia ordenada: total O(L+n). C++ O(n), Go revisado O(n+B), B token numérico más largo. Java base O(n+B), B línea más larga; Integer.parseInt es decimal. La [nota de Arrays.sort(int[])](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-int:A-) describe dual-pivot quicksort sin promesa incondicional O(n log n) peor caso: fila marca tiempo típico y cota cuadrática conservadora. Heapsort iterativo garantiza O(n log n), espacio de ordenación O(1), un array O(n), entrada 4096 bytes y salida 24 bytes. Dos respuestas≤1000 caben en 10 bytes. Rust compacto usa C y un vector u32; dígitos temporales 20. Productos≤10⁹ se amplían antes de multiplicar. Comprobar grupo imposible antes de nuevo lote y cerrar pendiente válido aunque siguiente sea imposible.
+Rust optimizado ordena un vector u32 en el mismo espacio. Lee con getchar y escribe con putchar. Los productos usan u64. Tiempo O(L+n log n) y espacio O(n).
 
-Go ahora usa texto y strconv.Atoi decimal explícito; fmt.Fscan entero infería octal con cero inicial. Se conserva algoritmo sencillo. Tabla #11291447 y métricas son Accepted histórico, revisión requiere Accepted nuevo. Otros seis fuentes y pares compilador/ID/tiempo/memoria intactos. Base preferida sigue sencilla; Java rápida cubierta por alternativa distinta, base lenta conservada.
-
-[Política común](../../RATING_CRITERIA.md): top diez/top 15% todas;1–10 rivales exactos usan referencia y paso del juez. Excluir tiempos ajenos bajo 0.015 s; memoria propia estrictamente bajo 1024 KB solo tiempo. Sin primer puesto aparte, exención 30% ni rango automático vacío. C++ 42 actuales tras 14 exclusiones, tiempo 1/43 pasa. Java 43, rápida 7/44 pasa top diez y top 15% corte 7; base 26/44 falla pero queda didáctica. Rust sin actual recurre explícitamente a dos antiguos 1.25/1.45, ambas tiempo 2/3 pasan top diez ordinario. Todas estas fuentes bajo 1024 KB, solo tiempo.
-
-Go ÚNICO exacto 1.14 #10228609,0.031 s/1132 KB, límites 0.046 s/1301.80 KB; histórico 0.031 s/1112 KB pasa ambas y revisión espera Accepted. Python SIETE exactosCPython 3.12 entre once actuales; TERCERO #10565033,0.093 s/832 KB, límite 0.109 s; propia 0.078 s/572 KB pasa solo tiempo. Rango descriptivo pequeño no sustituye referencia; Rust antiguo no es exacto 1.75. Son grupos guardados, no posiciones en vivo.
-
-Pruebas independientes usan DP cuadrática de cada lote legal y priorizan máximo eliminado antes de mínimos hechizos. BFS separado de monedas originales etiquetadas prueba toda fuerza relevante en pequeño, sin asumir barrera ni voraz fuente.
+L es la longitud total de la entrada en bytes. B es la memoria máxima simultánea de lectura y separación, incluido el token actual en Go o la línea actual en Java básico. Rust y Python básicos conservan la entrada completa y usan O(L+n) espacio. La ordenación de primitivos en Java 8 suele costar O(n log n), con cota conservadora O(n²) en el peor caso. La ordenación por montículo garantiza O(n log n). Java mejora tiempo y memoria, mientras Rust ahorra memoria a igual tiempo.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 
