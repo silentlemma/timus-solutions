@@ -8,7 +8,7 @@
     { "name": "big1", "generator": "1 1000 1", "note": "one thousand random products" },
     { "name": "big2", "generator": "2 1000 2", "note": "a tiny prime times a huge one" },
     { "name": "big3", "generator": "3 1000 3", "note": "both primes close to the square root, the slowest to factor" },
-    { "name": "04", "note": "every odd product of distinct primes up to 500 except the example, covering small inverse patterns" },
+    { "name": "04", "note": "every odd product of distinct primes up to 500 except 15 = 3 times 5, covering small inverse patterns" },
     { "name": "05", "note": "larger factors congruent to plus or minus one modulo the smaller factor require opposite root orderings" },
     { "name": "06", "note": "twin prime factors at four scales give closely spaced nontrivial roots" },
     { "name": "07", "note": "the eight largest odd valid moduli below the strict one billion bound" },

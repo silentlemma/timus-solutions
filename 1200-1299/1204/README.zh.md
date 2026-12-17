@@ -57,9 +57,9 @@
 为了分解 `n`，用筛法预先求出不超过 `√10⁹ < 31623` 的素数逐个试除；较小的因子必在
 其中。每个测试最多约 3400 次除法。
 
-令 R = 31623、P = π(R)、N 为最大模数。固定机器字模型下，试除版时间 O(R log log R + k(π(√N) + log N))，包含一次筛法、试除及扩展欧几里得。筛和素数空间 O(R + P)。基础 Java 保留 O(k log N) 输出字符；基础 Python/Rust 还保留输入和已解析查询，对 I 字节输入另加 O(I + k log N)。优化 Java 预留最大批次的固定输出数组；流式 C++/Go/优化 Rust 不保留全部答案。以上计入预处理并区分输入输出与分解状态。
+令 R = 31623、P = π(R)、N 为最大模数。固定机器字模型下，试除版时间 O(R log log R + k(π(√N) + log N))，包含一次筛法、试除及扩展欧几里得。筛和素数空间 O(R + P)。基础 Java 保留 O(k log N) 输出字符；基础 Rust 保留输入文本和整数向量，基础 Python 保留分词后的字符串及引用切片，逐个转换整数，对 I 字节输入另加 O(I + k log N)。优化 Java 预留最大批次的固定输出数组；流式 C++/Go/优化 Rust 不保留全部答案。以上计入预处理并区分输入输出与分解状态。
 
-`1204_number_theory_trees.py` 先检查 S = 25 个不超过 100 的素数，其余分成 t 个 B = 64 的块。令 L 为总乘积位长，h = 1 + ceil(log₂ t)，b ≤ 30 为模数位长。构建包括筛法、叶乘积和内部乘法；若 u、v 位乘法成本为 M(u,v)，乘积工作是这些操作的 M 之和。每查询至多 S 次小试除、h 次大操作数至多 L 位的 GCD、B 次叶试除及 b 位模逆。O(log P) 只计 GCD 次数，并非位时间。采用普通乘除和初等欧几里得的保守模型时，乘积成本 O(L²h)，每查询 O(h(Lb + b³) + (S+B)b²)。这是该算术模型的界，不声称 CPython 内核或紧界。各层保存乘积共 O(Lh) 位，另有 O(P) 素数引用、O(kb) 答案字符及算术工作区；筛峰值仍 O(R)。
+Python 乘积树版本 先检查 S = 25 个不超过 100 的素数，其余分成 t 个 B = 64 的块。令 L 为总乘积位长，h = 1 + ceil(log₂ t)，b ≤ 30 为模数位长。构建包括筛法、叶乘积和内部乘法；若 u、v 位乘法成本为 M(u,v)，乘积工作是这些操作的 M 之和。每查询至多 S 次小试除、h 次大操作数至多 L 位的 GCD、B 次叶试除及 b 位模逆。O(log P) 只计 GCD 次数，并非位时间。采用普通乘除和初等欧几里得的保守模型时，乘积成本 O(L²h)，每查询 O(h(Lb + b³) + (S+B)b²)。这是该算术模型的界，不声称 CPython 内核或紧界。各层保存乘积共 O(Lh) 位，另有 O(P) 素数引用、O(kb) 答案字符及算术工作区；筛峰值仍 O(R)。
 
 注意事项：
 
@@ -67,28 +67,17 @@
 - 只需用试除法找出较小的因子；较大的因子可达 `5·10⁸`，直接取 `n / p` 即可；
 - `p` 可以小到 2。
 
-答案已在三类共 3000 个生成的乘积上与另一份独立解答比对。
-
 ## 优化解法
 
-`1204_number_theory_optimized.rs`. 保留 n=pq 试分解及扩展欧几里得/CRT 构造四个幂等根。筛只标奇合数，素数存 u16 而非 i64。逐个处理查询和输出，不留全量输入/输出缓冲。R=31623、Q 查询下时间 O(R log log R+Q(pi(R)+log N))、空间 O(R+pi(R))；输入保证不同素因子使逆元存在。0,1,min(x,y),max(x,y) 顺序不变。
-
-与 `1204_number_theory.rs` 相比：时间 0.015 s → 0.015 s；内存 268 KB → 92 KB。
-
-CRT 重构不变。Java 用基本类型素数数组、整数试除及有界 ASCII 输出，代替装箱对象和逐答案字符串。Python 使用素数乘积树：一次 GCD 检查整个块，再把非平凡因子向更小的块分流；叶子用普通试除完成。所有除数均精确验证，不依赖概率分解。必须计入乘积树构造和大整数 GCD、乘法的代价，不能把大数运算视为常数时间。
-
-- `1204_number_theory_optimized.java`: 0.109 s / 484 KB; 基础版 `1204_number_theory.java`: 0.171 s / 1088 KB; 相对基础版的变化: 时间 -36.3%, 内存 -55.5%.
-- `1204_number_theory_trees.py`: 0.093 s / 1084 KB; 基础版 `1204_number_theory.py`: 0.312 s / 1016 KB; 相对基础版的变化: 时间 -70.2%, 内存 +6.7%.
+CRT 重构不变。Java 用基本类型素数数组、整数试除及有界 ASCII 输出，代替装箱素数和共享的 StringBuilder。Python 使用素数乘积树：一次 GCD 检查整个块，再把非平凡因子向更小的块分流；叶子用普通试除完成。所有除数均精确验证，不依赖概率分解。必须计入乘积树构造和大整数 GCD、乘法的代价，不能把大数运算视为常数时间。
 
 ## 语言说明
 
-采用统一[排名标准](../../RATING_CRITERIA.md)及精确源码缓存。C++、Go、两份 Java、两份 Python 通过。低于 1024 KB 只计时间；Go、基础 Java、Python 树至少 1024 KB，需两项。Go、Python 使用适用的精确编译器参照比较并允许一个时间刻度，无独立第一名或 30% 改进规则。Rust 所有版本无对手，两份均无数值排名。保存的优化 Rust 模型辅助复核和人工批次异常裁定是独立定性评价，并非逐文件独立证明或仅因省内存准入。候选/参照字节不变；输入契约修订后最终审计需复查条件绑定。教学版与 Accepted 指标对保留。
+Rust 优化版 标记奇合数，用 u16 存储素数并逐个处理查询。缺少可比的 Rust 提交，因此直接审核算法。两个素数互异保证逆元存在。
+
+在相同版本的 CPython 上，乘积树比试除法更快，但占用更多内存。它保存中间乘积以缩小查找因子的范围。实测内存超过 1024 KB，因此该版本需要同时考核时间和内存。
 
 ## 解答
-
-已按当前文档中的约束和检查规则，逐项对照 `1204_number_theory.cpp` 重新验证 `1204_number_theory_optimized.rs` 的既有定性批准。两份 Accepted 源码的哈希均未变，候选与参考均通过仓库当前测试。更新后的题意绑定保存在私有复核记录中。这是该源码的定性证据，不赋予数值名次，也不批准所有不同实现。
-
-简单表包含优先教学源码和保留的 Accepted 替代实现。各语言族的优先基础版见语言说明。
 
 ### 简单版本
 
@@ -105,7 +94,5 @@ CRT 重构不变。Java 用基本类型素数数组、整数试除及有界 ASCI
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [1204_number_theory_optimized.java](1204_number_theory_optimized.java) | Java 1.8 | number_theory | O(R log log R + k(π(√N) + log N)) | AC | 0.109 s | 484 KB | 11309381 |
-| [1204_number_theory_trees.py](1204_number_theory_trees.py) | Python 3.12 x64 | number_theory, trees | O(R log log R + build + k·query); see bit bounds | AC | 0.093 s | 1084 KB | 11309380 |
-| [1204_number_theory_optimized.rs](1204_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(R log log R + k(π(√N) + log N)) | AC | 0.015 s | 92 KB | 11325500 |
-
-\* Rust 数值排名未知时保留历史标记，不证明未过门槛。保存的定性评价独立，修订后的条件绑定需复查。
+| [1204_number_theory_trees_optimized.py](1204_number_theory_trees_optimized.py) | Python 3.12 x64 | number_theory, trees | O(R log log R + build + k·query); see bit bounds | AC | 0.093 s | 1084 KB | 11309380 |
+| [1204_number_theory_optimized.rs](1204_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(R log log R + k(π(√N) + log N)) | AC | 0.015 s | 92 KB | 11325500 |

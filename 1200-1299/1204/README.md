@@ -61,9 +61,9 @@ To split `n`, try the primes up to `√10⁹ < 31623`, found once with a
 sieve; the smaller factor is among them. About 3400 divisions per test
 at most.
 
-Let R = 31623, P = π(R), and N be the largest modulus. In the fixed-word arithmetic model, trial versions take O(R log log R + k(π(√N) + log N)): sieve once, trial division, then extended Euclid. Sieve and primes use O(R + P) storage. The Java base retains O(k log N) output characters; simple Python/Rust also retain the input and parsed queries, adding O(I + k log N) storage for I input bytes. Java optimized reserves a fixed maximum-batch output array. Streaming C++/Go/optimized Rust do not retain all answers. These bounds include preprocessing and distinguish live input/output from the factorization state.
+Let R = 31623, P = π(R), and N be the largest modulus. In the fixed-word arithmetic model, trial versions take O(R log log R + k(π(√N) + log N)): sieve once, trial division, then extended Euclid. Sieve and primes use O(R + P) storage. The Java base retains O(k log N) output characters; basic Rust keeps input text and parsed integers, while basic Python keeps split tokens and a slice of references and converts one integer at a time, adding O(I + k log N) storage for I input bytes. Java optimized reserves a fixed maximum-batch output array. Streaming C++/Go/optimized Rust do not retain all answers. These bounds include preprocessing and distinguish live input/output from the factorization state.
 
-For `1204_number_theory_trees.py`, S = 25 primes up to 100 are tested first; the remaining primes form t blocks of B = 64. Let L be the bit length of their total product, h = 1 + ceil(log₂ t), and b ≤ 30 the modulus bit length. Construction includes the sieve, all leaf products and all internal multiplications. With M(u,v) the cost of multiplying u- and v-bit integers, the product work is the sum of M over those multiplications. Each query performs at most S small trials, h GCDs whose larger operand can have L bits, B leaf trials, and a b-bit modular inverse. Thus O(log P) counts GCD calls, not bit time. Under schoolbook multiplication/division and elementary Euclid, conservative bit bounds are O(L²h) for products and O(h(Lb + b³) + (S+B)b²) per query. These describe that arithmetic model, not a claimed CPython kernel or tight bound. Retained products occupy O(Lh) bits across levels, plus O(P) prime references and O(kb) answer characters; include arithmetic-routine workspace. Sieve peak space remains O(R).
+For the Python product tree, S = 25 primes up to 100 are tested first; the remaining primes form t blocks of B = 64. Let L be the bit length of their total product, h = 1 + ceil(log₂ t), and b ≤ 30 the modulus bit length. Construction includes the sieve, all leaf products and all internal multiplications. With M(u,v) the cost of multiplying u- and v-bit integers, the product work is the sum of M over those multiplications. Each query performs at most S small trials, h GCDs whose larger operand can have L bits, B leaf trials, and a b-bit modular inverse. Thus O(log P) counts GCD calls, not bit time. Under schoolbook multiplication/division and elementary Euclid, conservative bit bounds are O(L²h) for products and O(h(Lb + b³) + (S+B)b²) per query. These describe that arithmetic model, not a claimed CPython kernel or tight bound. Retained products occupy O(Lh) bits across levels, plus O(P) prime references and O(kb) answer characters; include arithmetic-routine workspace. Sieve peak space remains O(R).
 
 Pitfalls:
 
@@ -73,29 +73,17 @@ Pitfalls:
   one, up to `5·10⁸`, is just `n / p`;
 - `p` can be as small as 2.
 
-The answers were compared with a separately written solution on 3000
-generated products of all three kinds.
-
 ## Optimized solutions
 
-`1204_number_theory_optimized.rs`. Keep trial factorization of n=pq and the extended-Euclidean CRT construction of the four idempotent roots. The sieve marks only odd composites and stores primes as u16 instead of i64. Stream each query and its roots without full input/output buffers. For R=31623 and Q queries, time O(R log log R+Q(pi(R)+log N)) and storage O(R+pi(R)); the distinct-prime input promise ensures the inverse exists. Root order 0,1,min(x,y),max(x,y) is unchanged.
-
-Compared with `1204_number_theory.rs`: time 0.015 s → 0.015 s; memory 268 KB → 92 KB.
-
-CRT reconstruction is unchanged. Java uses a primitive prime array, integer trial divisions and bounded ASCII output instead of boxed primes and per-answer strings. Python uses a prime-product tree: a GCD tests an entire block, and nontrivial factors are routed down to smaller blocks. At a leaf, ordinary trial division finishes the split. Every returned divisor is verified exactly; there is no probabilistic factorization assumption. Product-tree construction and big-integer GCD/multiplication costs must be counted, rather than treating each large-number operation as constant time.
-
-- `1204_number_theory_optimized.java`: 0.109 s / 484 KB; base `1204_number_theory.java`: 0.171 s / 1088 KB; relative change: time -36.3%, memory -55.5%.
-- `1204_number_theory_trees.py`: 0.093 s / 1084 KB; base `1204_number_theory.py`: 0.312 s / 1016 KB; relative change: time -70.2%, memory +6.7%.
+CRT reconstruction is unchanged. Java uses a primitive prime array, integer trial divisions and bounded ASCII output instead of boxed primes and a shared StringBuilder. Python uses a prime-product tree: a GCD tests an entire block, and nontrivial factors are routed down to smaller blocks. At a leaf, ordinary trial division finishes the split. Every returned divisor is verified exactly; there is no probabilistic factorization assumption. Product-tree construction and big-integer GCD/multiplication costs must be counted, rather than treating each large-number operation as constant time.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md) and saved exact-source audit. C++, Go, both Java and both Python sources qualify. Below 1024 KB compare time only; Go, Java base and Python tree use at least 1024 KB and require both metrics. Go and Python use applicable exact-compiler reference comparisons, including one displayed time tick; no separate first-place or 30%-gain rule applies. Rust has no rivals in any compiler version, so neither Rust source has a numerical rank. The saved optimized-Rust model-assisted review with manual batch-exception adjudication is separate, not independent individual proof or admission solely for memory savings. Candidate/reference bytes remain unchanged; the revised input contract needs statement-binding review in the final audit. All teaching versions and paired Accepted measurements remain.
+Optimized Rust marks odd composites, stores primes in u16 and streams each query. With no eligible Rust comparison, the algorithm was checked directly. The distinct primes guarantee that the modular inverse exists.
+
+On the same CPython version, the product tree ran faster than trial division but used more memory. It retains intermediate products to narrow the search for a factor. The recorded memory crossed the 1024 KB threshold, so both measures count for this version.
 
 ## Solutions
-
-The earlier qualitative approval of `1204_number_theory_optimized.rs` has been individually revalidated against `1204_number_theory.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
@@ -112,7 +100,5 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1204_number_theory_optimized.java](1204_number_theory_optimized.java) | Java 1.8 | number_theory | O(R log log R + k(π(√N) + log N)) | AC | 0.109 s | 484 KB | 11309381 |
-| [1204_number_theory_trees.py](1204_number_theory_trees.py) | Python 3.12 x64 | number_theory, trees | O(R log log R + build + k·query); see bit bounds | AC | 0.093 s | 1084 KB | 11309380 |
-| [1204_number_theory_optimized.rs](1204_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(R log log R + k(π(√N) + log N)) | AC | 0.015 s | 92 KB | 11325500 |
-
-\* Historical Rust marker retained while numerical ranking is unknown; it does not establish a failed threshold.
+| [1204_number_theory_trees_optimized.py](1204_number_theory_trees_optimized.py) | Python 3.12 x64 | number_theory, trees | O(R log log R + build + k·query); see bit bounds | AC | 0.093 s | 1084 KB | 11309380 |
+| [1204_number_theory_optimized.rs](1204_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(R log log R + k(π(√N) + log N)) | AC | 0.015 s | 92 KB | 11325500 |
