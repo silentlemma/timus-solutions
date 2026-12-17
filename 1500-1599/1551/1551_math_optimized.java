@@ -61,6 +61,8 @@ public class Main {
             if (count > largest)
                 largest = count;
         }
+        // The smallest k with 2^k >= largest is the bit length of largest - 1,
+        // including zero bits when all prefectures are distinct.
         int unsafe = Integer.SIZE - Integer.numberOfLeadingZeros(largest - 1);
         System.out.println(n - unsafe);
     }

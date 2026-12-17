@@ -47,6 +47,7 @@ fn word() -> [u8; PREFECTURE_LIMIT] {
     while byte >= 0 && byte <= b' ' as i32 {
         byte = read_byte();
     }
+    // Zero padding distinguishes prefixes because all name bytes are letters.
     let mut result = [0u8; PREFECTURE_LIMIT];
     let mut size = 0;
     while byte > b' ' as i32 {
@@ -110,6 +111,8 @@ pub extern "C" fn main() -> i32 {
         };
         largest = largest.max(run);
     }
+    // The smallest k with 2^k >= largest is the bit length of largest - 1,
+    // including zero bits when all prefectures are distinct.
     let unsafe_rounds = u16::BITS - (largest - 1).leading_zeros();
     write_number(i64::from(rounds - unsafe_rounds));
     write_byte(b'\n');

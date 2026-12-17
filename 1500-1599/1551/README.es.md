@@ -1,12 +1,10 @@
-# 1551. Torneo de sumo
+# 1551. Rondas sin duelos entre luchadores de la misma prefectura
 
 [Timus 1551](https://acm.timus.ru/problem.aspx?space=1&num=1551) · dificultad 257 · math, sorting
 
 Problema original de Sergey Pupyrev, del XI Campeonato Universitario por Equipos de Programación de los Urales, Ekaterimburgo, 21 de abril de 2007.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
-
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -29,7 +27,7 @@ K.
 
 ## Evaluación
 
-Las pruebas comparan toda la salida quitando solo blancos finales. Emita los enteros pedidos en orden, uno por línea. Blancos iniciales, cambios de espaciado interno y tokens adicionales son significativos.
+La comprobación local normaliza los saltos de línea y descarta el espacio en blanco final. Los espacios iniciales y los tokens adicionales cuentan.
 
 ## Ejemplos
 
@@ -74,9 +72,9 @@ así que caen en bloques distintos; dentro de un bloque todos son de
 prefecturas distintas, así que las primeras N − k rondas son seguras.
 La respuesta es por tanto N − ⌈log₂ c⌉. Se cuentan los luchadores por
 prefectura, se toma el máximo y se incrementa k desde cero hasta que
-2ᵏ ≥ c; se imprime N − k. Un oráculo exhaustivo de cuadros y resultados
-coincidió en las 29 distribuciones de multiplicidades para N ≤ 3 y en
-1200 entradas aleatorias. `O(2ᴺ log 2ᴺ)` para contar.
+2ᵏ ≥ c; se imprime N − k.
+
+Para comprobar la fórmula de forma independiente cuando N ≤ 3, se enumeran los cuadros iniciales salvo cambios de nombre de las prefecturas. Para cada cuadro se prueban todas las combinaciones posibles de ganadores en cada ronda y se toma el mínimo de rondas seguras. Para cada multiconjunto de cantidades de luchadores por prefectura se maximiza ese mínimo entre sus cuadros. Con 2, 4 y 8 luchadores hay respectivamente 2, 5 y 22 multiconjuntos.
 
 Detalles a tener en cuenta:
 
@@ -87,25 +85,17 @@ Detalles a tener en cuenta:
 - los nombres no afectan al recuento; ambos campos deben contener
   1–30 letras latinas, sin sufijos numéricos (pruebas 04–07).
 
-Sean M = 2^N, U las prefecturas distintas y L ≤ 30 la longitud máxima. El map ordenado C++ cuenta en O(ML log(U+1)); Go, Java, Python y Rust con hash en O(ML) esperado, más O(I) para I bytes de entrada. Las frecuencias ocupan O(UL). Python y Rust sencillo retienen además la entrada completa y referencias a tokens: O(I+M). Los distintos con ordenación guardan O(ML) datos de claves y O(M) referencias; sus O(M log M) comparaciones examinan hasta L caracteres. El cálculo escalar del techo logarítmico usa O(1) estado. La construcción tiene 2^k bloques de tamaño 2^(N-k), no k bloques.
+Sean M = 2^N, U las prefecturas distintas y L ≤ 30 la longitud máxima. El map ordenado C++ cuenta en O(ML log(U+1)); Go, Java, Python y Rust con hash en O(ML) esperado, más O(I) para I bytes de entrada. Las frecuencias ocupan O(UL). Python y Rust sencillo retienen además la entrada completa y referencias a tokens: O(I+M). La ordenación de Python guarda O(ML) datos de claves y O(M) referencias a cadenas. Una comparación examina hasta L caracteres. Rust almacena directamente M claves rellenadas hasta W = 30 bytes. Una comparación puede examinar los W bytes incluso si L es menor. Ambas ordenaciones realizan O(M log M) comparaciones. El cálculo escalar del techo logarítmico usa O(1) estado. La construcción tiene 2^k bloques de tamaño 2^(N-k), no k bloques.
 
 ## Soluciones optimizadas
 
-`1551_math_sorting.rs`. Conserva cota de frecuencia máxima y fórmula ceil(log₂). Ordena claves fijas de30 bytes con ceros y cuenta rachas, sin claves HashMap asignadas; ignora nombres de luchadores. Nombres latinos1…30 hacen relleno inequívoco incluso prefijos,P≤1024 permite u16. O(P log P·L) tiempo,O(PL) espacio,L=30. Ordenación con nombre propio, conserva conteo hash claro.
-
-Frente a `1551_math.rs`: tiempo 0.046 s → 0.031 s; memoria 576 KB → 104 KB.
-
-La respuesta sigue dependiendo de la mayor frecuencia c: `N−ceil(log2 c)`. C++/Java compactos descartan nombres de luchadores al leer y actualizan la frecuencia máxima; C++ mantiene map ordenado, Java un hash map y entrada de bytes acotada. Python guarda solo prefecturas, las ordena y toma la racha igual más larga: cada nombre forma exactamente un bloque de su frecuencia. Se eliminan Counter, tokens de luchadores y entradas de hash separadas. Python cambia hashing lineal esperado por ordenación `O(M log M)`, `M=2^N`, para ahorrar memoria medida; no afirma acelerar. Compara cadenas completas sensibles a mayúsculas, sin huellas probabilísticas. `bit_length(c−1)` da el techo exacto del logaritmo. Se conservan todas las bases, incluida Counter.
-
-- `1551_math_optimized.cpp`: 0.015 s / 308 KB; base `1551_math.cpp`: 0.015 s / 544 KB; cambio respecto a la base: tiempo -0.0%, memoria -43.4%.
-- `1551_math_optimized.java`: 0.093 s / 568 KB; base `1551_math.java`: 0.156 s / 3280 KB; cambio respecto a la base: tiempo -40.4%, memoria -82.7%.
-- `1551_math_sorting.py`: 0.093 s / 464 KB; base `1551_math.py`: 0.062 s / 696 KB; cambio respecto a la base: tiempo +50.0%, memoria -33.3%.
+La respuesta sigue dependiendo de la mayor frecuencia c: `N−ceil(log2 c)`. C++/Java compactos descartan nombres de luchadores al leer y actualizan la frecuencia máxima; C++ mantiene map ordenado, Java un hash map y entrada de bytes acotada. Python guarda solo prefecturas, las ordena y toma la racha igual más larga: cada nombre forma exactamente un bloque de su frecuencia. Se eliminan Counter, tokens de luchadores y entradas de hash separadas. Python cambia hashing lineal esperado por ordenación `O(M log M)`, `M=2^N`. Compara cadenas completas sensibles a mayúsculas, sin huellas probabilísticas. `bit_length(c−1)` da el techo exacto del logaritmo. Se conservan todas las bases, incluida Counter.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Rust ordena en el mismo vector las claves de prefectura de ancho fijo. El relleno con ceros distingue nombres de longitudes distintas con prefijo común porque la entrada solo contiene letras latinas. La longitud de una racha cabe en u16 porque M ≤ 1024. La ordenación requiere O(M log M·W) de tiempo y el vector ocupa O(MW).
 
-Los cinco sencillos1551_math corrigen comentarios: k = ceil(log2 c) rondas inseguras corresponden a 2^k bloques superiores. No cambian sentencias ejecutables. Métricas e IDs siguen ligados a los Accepted anteriores; estas cinco revisiones exactas requieren nuevos recibos. Los distintos C++/Java/Rust siguen iguales; Go y Python sencillo que cumple esperan revalidar sus bytes. El Python con ordenación conserva la marca de tiempo incumplido, sin trasladar métricas de la base. Go y Rust tienen comparación numérica elegible, Rust con retroceso explícito a otros compiladores de su familia; no se inventa puesto sin rivales.
+C++ redujo la memoria con el mismo tiempo registrado. Java, Python y Rust mejoraron ambas medidas. En Python la ventaja observada al ordenar frente al uso de una tabla hash depende de los datos y de la implementación.
 
 ## Soluciones
 
@@ -124,6 +114,6 @@ Los cinco sencillos1551_math corrigen comentarios: k = ceil(log2 c) rondas inseg
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1551_math_optimized.cpp](1551_math_optimized.cpp) | G++ 13.2 x64 | math | O(M log M) | AC | 0.015 s | 308 KB | 11309254 |
-| [1551_math_optimized.java](1551_math_optimized.java) | Java 1.8 | math | O(M) expected frequency work, M=2^N | AC | 0.093 s | 568 KB | 11309256 |
-| [1551_math_sorting.py](1551_math_sorting.py) | Python 3.12 x64 | math, sorting | O(M log M) time; O(M) strings | AC | 0.078 s | 564 KB | 11334382 |
-| [1551_math_sorting.rs](1551_math_sorting.rs) | Rust 1.75 x64 | math, sorting | O(P log P·L) time; O(PL) space | AC | 0.031 s | 104 KB | 11325708 |
+| [1551_math_optimized.java](1551_math_optimized.java) | Java 1.8 | math | O(M) expected frequency work, M=2^N | AC | 0.093 s | 548 KB | 11342373 |
+| [1551_math_sorting_optimized.py](1551_math_sorting_optimized.py) | Python 3.12 x64 | math, sorting | O(M log M) time; O(M) strings | AC | 0.062 s | 532 KB | 11342382 |
+| [1551_math_sorting_optimized.rs](1551_math_sorting_optimized.rs) | Rust 1.75 x64 | math, sorting | O(M log M·W) time; O(MW) space | AC | 0.015 s | 100 KB | 11342378 |

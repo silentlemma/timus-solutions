@@ -9,4 +9,6 @@ for prefecture in prefectures:
     if run > largest:
         largest = run
     previous = prefecture
+# The smallest k with 2^k >= largest is the bit length of largest - 1,
+# including zero bits when all prefectures are distinct.
 print(rounds - (largest - 1).bit_length())
