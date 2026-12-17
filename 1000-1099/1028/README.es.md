@@ -92,46 +92,13 @@ de coordenadas se trata como parámetro.
 
 ## Soluciones optimizadas
 
-Cada contador del árbol o histograma es como máximo `N ≤ 15000`, por
-lo que bastan celdas sin signo de 16 bits; las sumas usan aritmética más
-amplia. Los Fenwick compactos sustituyen enteros nativos completos o
-listas de objetos Python por arrays de 16 bits. En el máximo, los dos
-arrays de contadores ocupan `2 × (32002 + 15000) = 94004` bytes, sin
-entrada, salida ni entorno de ejecución.
-
-C++ usa un lector con búfer pequeño y salida estándar amortiguada.
-Python procesa los tokens en flujo y elimina el generador al terminar,
-pero aún construye la cadena final de salida. Rust retiene el texto
-de entrada, lo analiza de manera diferida sin vector de todos los números
-y escribe con búfer. Tiempo `O(C + N log C)` y contadores `O(C + N)` se mantienen:
-es una optimización de implementación y memoria.
-
-Memoria medida frente al Fenwick original del mismo lenguaje: C++ 348 →
-224 KB (35,6% menos), Python 3644 → 1576 KB (56,8%), Rust 1076 → 580 KB
-(46,1%). Las tres tienen su propio Accepted. Las reducciones son mediciones
-pareadas. La admisión sigue los [criterios compartidos](../../RATING_CRITERIA.md):
-C++ optimizado de 224 KB y Rust de 580 KB comparan solo tiempo; Python
-de 1576 KB compara tiempo y memoria.
-Python tarda más: 0,156 s frente a 0,109 s; Rust sigue en 0,031 s. C++
-registra 0,015 s frente a 0,031 s, pero un solo tick no demuestra una
-aceleración fiable. Su base de comparación es el Fenwick original,
-no el árbol de segmentos de mayor memoria.
+C++ y Rust usan enteros sin signo de 16 bits para el árbol de Fenwick y el histograma. Cada contador está acotado por N ≤ 15000. La suma de prefijo usa un acumulador más ancho. Con el tamaño máximo los dos arreglos ocupan 2 × (32002 + 15000) = 94004 bytes, sin contar la E/S ni el coste del asignador. El tiempo es O(C + N log C) y hay O(C + N) contadores.
 
 ## Notas por lenguaje
 
-Python se comprobó en 811 conjuntos pequeños con recuentos directos de dominancia
-bidimensional: todos los subconjuntos no vacíos de la cuadrícula 3 × 3,
-coordenadas límite aleatorias. Otros dos extremos de 15000 puntos usan
-histogramas esperados derivados por fórmula, cubriendo un contador de 15000 y contadores Fenwick máximos.
-Los tres programas reales también superaron 14 entradas del repositorio en Docker.
+La versión compacta de C++ lee con un búfer pequeño. Ambas versiones de Rust conservan el texto de entrada. La básica reúne los números en un vector y construye la cadena completa de salida. La compacta analiza los números bajo demanda y usa un búfer de salida. Python conserva los tokens, referencias a las abscisas y la cadena final. Hay que sumar estos búferes al espacio de los contadores.
 
-La instantánea histórica filtrada del 2 de noviembre de 2026 registró
-puestos tiempo/memoria C++ 1/2 entre 235 envíos, Rust 1/1 entre dos,
-Python 5/3 entre 19 y Java 1/1 entre cinco. Go tenía muestra vacía,
-sin puesto numérico ni cobertura automática. Esos puestos históricos no
-determinan marcadores actuales. La auditoría actual en caché confirma
-Python optimizado en ambas métricas requeridas, por lo que no lleva
-asterisco; Go cumple la comparación pequeña del compilador exacto.
+En las ejecuciones registradas, los árboles de Fenwick compactos de C++ y Rust redujeron tanto el tiempo como la memoria frente a sus versiones básicas.
 
 ## Soluciones
 
@@ -150,6 +117,5 @@ asterisco; Go cumple la comparación pequeña del compilador exacto.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1028_fenwick_optimized.cpp](1028_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.015 s | 224 KB | 11308209 |
-| [1028_fenwick_optimized.py](1028_fenwick_optimized.py) | Python 3.12 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.156 s | 1576 KB | 11308208 |
-| [1028_fenwick_optimized.rs](1028_fenwick_optimized.rs) | Rust 1.75 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.031 s | 580 KB | 11308211 |
+| [1028_fenwick_optimized.cpp](1028_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.015 s | 228 KB | 11342436 |
+| [1028_fenwick_optimized.rs](1028_fenwick_optimized.rs) | Rust 1.75 x64 | fenwick | O(C + N log C), C = 32001 | AC | 0.015 s | 584 KB | 11342440 |

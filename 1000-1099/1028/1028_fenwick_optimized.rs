@@ -9,8 +9,8 @@ fn main() {
         .split_ascii_whitespace()
         .map(|word| word.parse::<usize>().unwrap());
     let n = numbers.next().unwrap();
-    // Each counter is bounded by the15000 stars. Parse tokens lazily and
-    // keep16-bit counters, without a whole coordinate vector or output string.
+    // Each counter is bounded by the input size of at most 15000 stars. Parse tokens lazily and
+    // keep 16-bit counters, without a whole coordinate vector or output string.
     let mut tree = vec![0u16; MAX_COORD + 2];
     let mut count = vec![0u16; n];
     for _ in 0..n {

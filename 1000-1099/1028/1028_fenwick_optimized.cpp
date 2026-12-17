@@ -30,7 +30,7 @@ int next_int() {
 
 int main() {
     int n = next_int();
-    // No counter exceeds the15000 stars. Packed counters and a small input
+    // No counter exceeds the input size of at most 15000 stars. Packed counters and a small input
     // buffer avoid full integer arrays, retained tokens and a large output string.
     std::vector<uint16_t> tree(MAX_COORD + 2), count(n);
     for (int i = 0; i < n; i++) {
