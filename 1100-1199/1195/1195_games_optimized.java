@@ -31,6 +31,8 @@ public class Main {
     static int play(int own, int other) {
         int free = ALL ^ (own | other), best = free == 0 ? DRAW : LOSS;
         while (free != 0) {
+            // AND with the modular negative isolates the lowest free square.
+            // XOR clears just that bit so each move is tried at most once.
             int bit = free & -free;
             free ^= bit;
             int result = won(own | bit) ? WIN : -play(other, own | bit);

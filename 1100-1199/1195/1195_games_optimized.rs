@@ -33,6 +33,8 @@ fn play(own: u16, other: u16) -> i8 {
     }
     let mut best = -1;
     while available != 0 {
+        // AND with the modular negative isolates the lowest free square.
+        // XOR clears just that bit so each move is tried at most once.
         let bit = available & available.wrapping_neg();
         available ^= bit;
         let next = own | bit;
