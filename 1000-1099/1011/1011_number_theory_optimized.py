@@ -32,5 +32,6 @@ def main():
 
 main()
 
+# Flush explicitly because immediate exit skips interpreter cleanup.
 stdout.flush()
 os._exit(0)

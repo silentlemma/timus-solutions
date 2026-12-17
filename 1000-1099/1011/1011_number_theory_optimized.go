@@ -90,6 +90,7 @@ func main() {
 	p, q := percentage(), percentage()
 	a, b, c, d := int64(0), int64(1), int64(1), int64(0)
 	for {
+		// Each quotient skips the longest run of mediants outside the open interval, including equality.
 		numerator, denominator := a+c, b+d
 		if whole*numerator <= p*denominator {
 			steps := (p*b - whole*a) / (whole*c - p*d)
