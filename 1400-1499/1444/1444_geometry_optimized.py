@@ -20,6 +20,9 @@ def main():
         x, y = map(int, read().split())
         dx, dy = x - ox, y - oy
         distance = abs(dx) + abs(dy)
+        # The half-turn formulas increase with angle. Distinct fractions
+        # with denominators up to 4000 differ by at least 1/4000^2, so
+        # scaling by 4000^2 before flooring preserves the ray order.
         if dy > 0 or (dy == 0 and dx > 0):
             rank = (distance - dx) * SCALE // distance
         else:

@@ -1,4 +1,4 @@
-# 1444. Alimentar al elefpótamo
+# 1444. Una cadena poligonal simple por el máximo número de puntos
 
 [Timus 1444](https://acm.timus.ru/problem.aspx?space=1&num=1444) · dificultad 262 · geometry
 
@@ -8,28 +8,21 @@ Problema original de Ekaterina Vasilyeva (idea y texto) y Alexander Mironenko, A
 
 ## Tarea
 
-N calabazas (3 ≤ N ≤ 30000) están en puntos enteros distintos con
-coordenadas de −1000 a 1000, no todas en una recta. Un elefpótamo empieza
-en la calabaza 1 y se la come; tras cada calabaza se le puede mandar en
-línea recta hacia cualquier calabaza restante. El animal se detiene para
-siempre en cuanto pisa sus propias huellas, así que el recorrido nunca
-debe tocarse a sí mismo. Hay que hallar el mayor número K de calabazas
-que puede comer y el orden del recorrido, empezando por la 1.
+Se dan N puntos distintos de coordenadas enteras entre −1000 y 1000 inclusive (3 ≤ N ≤ 30000), no todos colineales. Elige una secuencia de K índices diferentes que empiece por 1. Une puntos consecutivos con segmentos. Los segmentos no adyacentes deben ser disjuntos y los adyacentes solo pueden coincidir en su extremo común. Maximiza K.
 
 Límite de tiempo: 0.5 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego las coordenadas de las calabazas 1 a N.
+La primera línea contiene N. Cada una de las N líneas siguientes da las coordenadas enteras x y de un punto, en orden de índice.
 
 ## Salida
 
-K y luego los números de las calabazas en el orden en que se comen, uno
-por línea. Se acepta cualquier recorrido válido.
+Escribe el máximo K en la primera línea y luego los K índices en orden de recorrido, uno por línea. Se acepta cualquier cadena óptima.
 
 ## Evaluación
 
-Se acepta cualquier recorrido máximo desde el primer punto, con índices distintos y sin cruces ni contactos propios.
+El recorrido debe empezar en el punto 1 y visitar los N puntos exactamente una vez. Se acepta cualquier orden así obtenido sin contactos ni cruces del camino consigo mismo.
 
 ## Ejemplos
 
@@ -38,98 +31,46 @@ Se acepta cualquier recorrido máximo desde el primer punto, con índices distin
 Entrada:
 
 ```
-4
+5
 0 0
-10 10
-0 10
-10 0
+3 5
+4 0
+0 3
+5 2
 ```
 
 Salida:
 
 ```
-4
+5
 1
 3
+5
 2
 4
 ```
 
 ## Solución
 
-Siempre se pueden comer las N calabazas. Las demás se ordenan por el
-ángulo de la dirección desde la calabaza 1 y, en un mismo rayo, por la
-distancia, las cercanas primero; las comparaciones usan productos
-vectoriales enteros, así que son exactas. Recorrerlas en ese orden barre
-alrededor de la calabaza 1 como un abanico: cada paso avanza más lejos
-por el mismo rayo o pasa a la dirección siguiente, de modo que el
-recorrido está en cada momento dentro de un sector estrecho y nunca
-vuelve atrás.
+Se pueden visitar los N puntos. Agrupa los puntos del 2 al N por su dirección desde el punto 1. Ordena los rayos por ángulo con semiplanos y productos vectoriales enteros. En cada rayo avanza del punto más cercano al más lejano. Así se evitan retrocesos y no hay otros vértices en el interior del primer segmento.
 
-El único peligro es el comienzo del círculo. Si dos direcciones vecinas
-distan media vuelta o más, el paso entre ellas podría pasar por la
-calabaza 1 o cortar pasos anteriores, así que el círculo se corta justo
-después de ese hueco; solo puede haber uno, porque no todas las
-calabazas están en una recta. Sin un hueco así, se corta entre dos grupos
-consecutivos de rayos distintos, empezando por la calabaza más cercana
-del siguiente grupo. No se debe dividir un grupo entre ambos lados del
-corte: volver a sus calabazas más cercanas tocaría el segmento inicial.
-El corte predeterminado de las soluciones, al comienzo de la ordenación
-angular, ya cumple esta regla.
-`O(N log N)`.
+Si dos rayos consecutivos dejan un hueco de al menos media vuelta, empieza justo después de ese hueco. Dos huecos así implicarían colinealidad. En otro caso empieza en cualquier límite entre grupos. El interior de cada segmento que enlaza rayos distintos queda en un sector abierto diferente de menos de media vuelta. Los sectores son disjuntos y ningún enlace toca otros rayos ni pasa por el punto 1. La cadena es simple y alcanza K = N en tiempo O(N log N).
 
 Las bases usan espacio auxiliar O(N) para registros de puntos/direcciones, índices ordenados, posible salida acumulada y espacio de ordenación. Lectores de toda la entrada retienen además I bytes; no se construye matriz de intersecciones por pares.
 
-Detalles a tener en cuenta:
-
-- varias calabazas en un mismo rayo se comen de la más cercana a la más
-  lejana (pruebas 03, 06, gen2);
-- mantener unido cada grupo de un rayo al elegir el corte, incluso si
-  todos los huecos angulares son menores de media vuelta (prueba 06);
-- un hueco de exactamente media vuelta, con calabazas a ambos lados de
-  la calabaza 1 sobre una recta (pruebas 03, 09);
-- la calabaza 1 en una esquina deja un hueco de más de media vuelta
-  (pruebas 04, gen3, gen4).
-
-Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
+No dividas los grupos de un mismo rayo aunque todos los huecos sean pequeños (prueba 06). Los casos 03, 06 y gen2 cubren puntos en un mismo rayo, 03 y 09 un hueco de media vuelta y 04, gen3 y gen4 un origen en una esquina.
 
 ## Soluciones optimizadas
 
-`1444_geometry_optimized.py`. Conserva rangos angulares exactos empaquetados, distancia Manhattan/ID para empates, ordenación y hueco de media vuelta. Mueve la construcción a main para usar variables locales en el bucle. No cambian límites, separación de rangos enteros ni orden; sin aproximar ángulos por flotantes. O(N log N) tiempo/O(N) espacio. Más rápido, pero 4100 KB frente a 3976 KB optimizados anteriores; conserva bases.
-
-Accepted exacto CPython 3.12 #11326683: 0.14 s / 4100 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 2/74, memoria 1/74. Desde 1024 KB se exigen ambos criterios estrictos; pasan ambos.
-
-- `1444_geometry_optimized.py`: 0.14 s / 4100 KB; base didáctica conservada `1444_geometry.py` (Python 3.12 x64): 0.453 s / 11600 KB; cambio de tiempo -69.1%; cambio de memoria -64.7%.
-
 Se ordenan claves enteras exactas de dirección, evitando productos cruzados repetidos. Un parámetro racional basado en la longitud Manhattan es monótono alrededor del origen. La cota de coordenadas garantiza una separación mínima entre fracciones distintas, por lo que escalar y truncar no fusiona direcciones. La clave incluye rango angular, distancia Manhattan |dx|+|dy| e índice; los puntos del mismo rayo siguen de cerca a lejos. El hueco angular determina el mismo corte cíclico de la prueba simple, sin ángulos de coma flotante.
 
-- `1444_geometry_optimized.cpp`: 0.015 s / 320 KB; base `1444_geometry.cpp`: 0.062 s / 444 KB; cambio respecto a la base: tiempo -75.8%, memoria -27.9%.
-- `1444_geometry_optimized.go`: 0.031 s / 1188 KB; base `1444_geometry.go`: 0.078 s / 2336 KB; cambio respecto a la base: tiempo -60.3%, memoria -49.1%.
-- `1444_geometry_optimized.java`: 0.093 s / 736 KB; base `1444_geometry.java`: 0.187 s / 6232 KB; cambio respecto a la base: tiempo -50.3%, memoria -88.2%.
-
-- `1444_geometry_optimized.rs`: 0.046 s / 1244 KB; base `1444_geometry.rs`: 0.031 s / 2104 KB; cambio respecto a la base: tiempo +48.4%, memoria -40.9%.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1444_implementation_parsing_optimized.rs`. Se conservan el orden angular exacto y los índices uint32. El recorrido se escribe con un búfer acotado persistente, sin cadena decimal por vértice ni salida completa almacenada. La salida directa se especializa a los tipos usados, evitando despacho genérico y cadenas temporales. El texto fijo usa escrituras nativas y los números se convierten exactamente con el signo requerido. Se conservan decisiones matemáticas y versiones simples.
-
-Accepted #11329201 (Rust 1.75 x64): **0.015 s / 668 KB**. Comparación archivada: `1444_geometry.rs` (Rust 1.75 x64) — 0.031 s / 2104 KB (#11286291).
+Sea d = |x|+|y| para el desplazamiento desde el primer punto. En la mitad superior desde el semieje x positivo se usa 1−x/d. En la inferior desde el semieje negativo se usa 3+x/d. El parámetro crece de 0 a 4 en una vuelta y los rayos opuestos difieren en 2 módulo 4. Los denominadores son como máximo 4000, así que los valores distintos difieren al menos en 1/4000². Multiplicar por 4000² y redondear hacia abajo conserva el orden estricto y separa los rangos opuestos exactamente en 2·4000². Bastan 12 bits para la distancia, 15 para el índice y 53 para la clave completa. Las claves ocupan O(N). Ordenar cuesta O(N log N), con una salvedad en Java 8. La ordenación de arreglos primitivos de tipo long tarda O(N log N) en promedio y puede tardar O(N²) en el peor caso.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md), ignorando memoria sólo estrictamente bajo 1024 KB. No hay regla aparte de primer puesto ni mejora del 30%. C++/Java/Python usan top diez o 15% normalmente; con 1–10 rivales del compilador exacto se aplica referencia elegida y tolerancia de fluctuación/tick.
-
-Se conservan las bases didácticas `1444_geometry.*`. Cubren C++/Go/Java/Python los `1444_geometry_optimized.*`: tiempo C++ 1/353 con 320 KB, Java 1/260 con 736 KB, tiempo/memoria Python 2/74 y 1/74 con 4100 KB. Go optimizado 0.031 s / 1188 KB cumple límites de cinco rivales 0.12535 s / 3459.20 KB.
-
-Cubre Rust `1444_implementation_parsing_optimized.rs`, Accepted #11329201: 0.015 s / 668 KB, cumpliendo tiempo 0.078 s del único rival sin comparar memoria. Se conserva marcado el antiguo `1444_geometry_optimized.rs`: 1244 KB supera el límite exigido 929.20 KB. Rust sencillo de 2104 KB también lo incumple. El rango histórico 1/2 no establece admisión bajo la sustitución por cohorte pequeña. Las medidas históricas emparejadas anteriores siguen siendo observaciones, no criterios alternativos actuales.
-
-En `1444_implementation_parsing_optimized.rs` sólo se nombran constantes exigidas por el lint; valores, algoritmo y comentarios no cambian. Accepted #11329201 y sus medidas corresponden a los bytes exactos previos.
+C++ y Rust usan búferes de entrada y salida de tamaño fijo. Python construye las claves dentro de una función para usar variables locales en el bucle. En las mediciones de las tablas las versiones compactas usaron menos memoria sin aumentar el tiempo.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 
@@ -145,11 +86,8 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1444_geometry_optimized.cpp](1444_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(N log N) | AC | 0.015 s | 320 KB | 11309261 |
-| [1444_geometry_optimized.go](1444_geometry_optimized.go) | Go 1.14 x64 | geometry | O(N log N) | AC | 0.031 s | 1188 KB | 11309263 |
-| [1444_geometry_optimized.java](1444_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) | AC | 0.093 s | 736 KB | 11309262 |
-| [1444_geometry_optimized.py](1444_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.14 s | 4100 KB | 11326683 |
-| [1444_geometry_optimized.rs](1444_geometry_optimized.rs) \* | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.046 s | 1244 KB | 11309264 |
-| [1444_implementation_parsing_optimized.rs](1444_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(N log N) | AC | 0.046 s | 656 KB | 11331111 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+| [1444_geometry_optimized.cpp](1444_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(N log N) | AC | 0.015 s | 324 KB | 11342482 |
+| [1444_geometry_optimized.go](1444_geometry_optimized.go) | Go 1.14 x64 | geometry | O(N log N) | AC | 0.031 s | 1188 KB | 11342484 |
+| [1444_geometry_optimized.java](1444_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) avg, O(N²) worst | AC | 0.14 s | 740 KB | 11342489 |
+| [1444_geometry_optimized.py](1444_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.125 s | 4068 KB | 11342492 |
+| [1444_geometry_optimized.rs](1444_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.015 s | 312 KB | 11342598 |

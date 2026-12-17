@@ -45,6 +45,9 @@ int main() {
     int n = nextInt(), ox = nextInt(), oy = nextInt(), m = n - 1;
     for (int identity = 2; identity <= n; identity++) {
         int dx = nextInt() - ox, dy = nextInt() - oy, distance = std::abs(dx) + std::abs(dy);
+        // The half-turn formulas increase with angle. Distinct fractions
+        // with denominators up to 4000 differ by at least 1/4000^2, so
+        // scaling by 4000^2 before flooring preserves the ray order.
         uint64_t rank = dy > 0 || (dy == 0 && dx > 0)
                             ? uint64_t(distance - dx) * SCALE / distance
                             : HALF_TURN + uint64_t(distance + dx) * SCALE / distance;

@@ -1,4 +1,4 @@
-"""Checker: the same count as the reference, a permutation of the pumpkins
+"""Checker: the same count as the reference, a permutation of the points
 that starts with 1, and a walk that never touches its own tracks: the
 polyline must be simple. A sweep line finds any touching pair of segments;
 its list updates take O(N^2) time in the worst case. A direct O(N^2) test
@@ -128,17 +128,31 @@ def main():
     n = data[0]
     pts = list(zip(data[1 : 1 + 2 * n : 2], data[2 : 2 + 2 * n : 2]))
     want = int(open(expected).read().split()[0])
-    got = open(output).read().split()
+    try:
+        with open(output, encoding="utf-8") as stream:
+            got = stream.read().split()
+    except UnicodeDecodeError:
+        fail("invalid output encoding")
     if not got:
         fail("empty output")
-    k = int(got[0])
+    # Only ASCII decimal tokens are valid. Strip leading zeros before
+    # limiting the length so conversion never hits Python's digit limit.
+    width = len(str(n))
+
+    def decimal(token, message):
+        digits = token.lstrip("0") or "0"
+        if not digits.isascii() or not digits.isdigit() or len(digits) > width:
+            fail(message)
+        return int(digits)
+
+    k = decimal(got[0], "expected an integer count")
     if k != want:
-        fail("%d pumpkins, expected %d" % (k, want))
-    walk = [int(x) for x in got[1:]]
+        fail("%d points, expected %d" % (k, want))
+    walk = [decimal(x, "expected integer point indices") for x in got[1:]]
     if len(walk) != k:
         fail("expected %d numbers" % k)
     if walk[0] != 1 or len(set(walk)) != k or not all(1 <= v <= n for v in walk):
-        fail("the walk must start at 1 and visit different pumpkins")
+        fail("the walk must start at 1 and visit different points")
     path = [pts[v - 1] for v in walk]
     if not simple(path):
         fail("the walk touches its own tracks")

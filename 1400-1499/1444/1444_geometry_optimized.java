@@ -58,6 +58,9 @@ public class Main {
         long[] keys = new long[n - 1];
         for (int identity = 2; identity <= n; identity++) {
             int dx = nextInt() - ox, dy = nextInt() - oy, distance = Math.abs(dx) + Math.abs(dy);
+            // The half-turn formulas increase with angle. Distinct fractions
+            // with denominators up to 4000 differ by at least 1/4000^2, so
+            // scaling by 4000^2 before flooring preserves the ray order.
             long rank = dy > 0 || (dy == 0 && dx > 0)
                             ? (distance - (long)dx) * SCALE / distance
                             : HALF_TURN + (distance + (long)dx) * SCALE / distance;

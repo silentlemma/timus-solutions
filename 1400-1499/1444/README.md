@@ -1,4 +1,4 @@
-# 1444. Elephpotamus
+# 1444. A simple polygonal chain through the most points
 
 [Timus 1444](https://acm.timus.ru/problem.aspx?space=1&num=1444) · difficulty 262 · geometry
 
@@ -8,28 +8,21 @@ Original problem by Ekaterina Vasilyeva (idea and text) and Alexander Mironenko,
 
 ## Task
 
-N pumpkins (3 ≤ N ≤ 30000) lie at distinct integer points with
-coordinates from −1000 to 1000, not all on one line. An elephpotamus
-starts at pumpkin 1 and eats it; after each pumpkin it can be sent in a
-straight line to any remaining pumpkin. The animal stops for good as soon
-as it steps on its own tracks, so the walk must never touch itself. Find
-the largest number of pumpkins K it can eat and the order of the walk,
-starting with 1.
+Given N distinct integer points (3 ≤ N ≤ 30000) with both coordinates between −1000 and 1000 inclusive, choose an ordered sequence of K distinct indices beginning with 1. The points are not all collinear. Join successive points by straight segments. Nonadjacent segments must be disjoint, and adjacent ones may meet only at their common endpoint. Maximize K.
 
 Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-N, then the coordinates of the pumpkins 1 to N.
+The first line contains N. Each of the next N lines gives the integer coordinates x y of one point, in index order.
 
 ## Output
 
-K, then the numbers of the pumpkins in the order they are eaten, one per
-line. Any valid walk is accepted.
+Print the maximum K on the first line, then the K indices in traversal order, one per line. Any optimal chain is accepted.
 
 ## Checking
 
-Accept any maximal visit order starting at the first point, with distinct point indices and no self-contact or self-intersection of the path.
+The walk must visit all N points exactly once, starting at point 1. Any such order is accepted if the path never touches or intersects itself.
 
 ## Examples
 
@@ -38,95 +31,46 @@ Accept any maximal visit order starting at the first point, with distinct point 
 Input:
 
 ```
-4
+5
 0 0
-10 10
-0 10
-10 0
+3 5
+4 0
+0 3
+5 2
 ```
 
 Output:
 
 ```
-4
+5
 1
 3
+5
 2
 4
 ```
 
 ## Solution
 
-All N pumpkins can always be eaten. Sort the others by the angle of the
-direction from pumpkin 1, and on one ray by the distance, nearer first;
-the comparisons use integer cross products, so they are exact. Walking
-in this order sweeps around pumpkin 1 like a fan: every step either goes
-further out along the same ray or moves into the next direction, so the
-walk stays inside one narrow wedge at a time and never comes back.
+All N points can be visited. Group points 2 through N by direction from point 1 and order the rays by angle, using half-planes and integer cross products. On a single ray visit points from nearest to farthest. This avoids backtracking and leaves the first segment free of other vertices.
 
-The only danger is the start of the circle. If two neighbouring
-directions are half a turn or more apart, the step between them could
-pass through pumpkin 1 or cut across earlier steps, so the circle is cut
-right after that gap; there can be at most one such gap, since not all
-pumpkins lie on one line. Without such a gap, cut at any boundary between
-distinct ray groups, starting with the nearest pumpkin of the next
-group. Never split a ray group across the cut: returning to its nearer
-pumpkins would touch the initial segment. The solutions' default cut at
-the start of the angular sort already satisfies this rule.
-`O(N log N)`.
+If a gap between consecutive rays spans at least half a turn, start immediately after it. Two such gaps would force collinearity. Otherwise start at any boundary between ray groups. Every connecting segment between different rays now lies, except for its endpoints, inside a distinct open wedge of angle below half a turn. These wedges are disjoint, and no connector can meet another ray or pass through point 1. The resulting chain is simple and attains K = N in O(N log N) time.
 
 The simple versions use O(N) auxiliary storage for point/direction records, sorted indices and any accumulated output, including sorting workspace. Whole-input readers additionally retain I input bytes; no pairwise intersection matrix is constructed.
 
-Pitfalls:
-
-- several pumpkins on one ray must be eaten from the nearest outwards
-  (tests 03, 06, gen2);
-- keep each ray group together when choosing the cut, even if every
-  angular gap is below half a turn (test 06);
-- a gap of exactly half a turn, with pumpkins on both sides of pumpkin
-  1 along one line (tests 03, 09);
-- pumpkin 1 in a corner leaves a gap of more than half a turn (tests
-  04, gen3, gen4).
+Keep every ray group intact even with small gaps (test 06). Check collinear groups in 03, 06 and gen2, a half-turn gap in 03 and 09, and a corner pivot in 04, gen3 and gen4.
 
 ## Optimized solutions
 
-`1444_geometry_optimized.py`. Keep the same exact packed angular ranks, Manhattan-distance and ID tie fields, sorting and half-turn gap selection. Move construction into main so hot-loop state uses local variables rather than module dictionary lookups. Coordinate bounds, integer rank separation and output order are unchanged; no floating angle approximation is added. O(N log N) time and O(N) storage. The new run is faster but uses 4100 KB versus the previous optimized 3976 KB; all teaching sources remain.
-
-Exact-source CPython 3.12 Accepted #11326683: 0.14 s / 4100 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 2/74, memory rank 1/74. At least 1024 KB: both strict metrics are required and pass.
-
-- `1444_geometry_optimized.py`: 0.14 s / 4100 KB; retained teaching base `1444_geometry.py` (Python 3.12 x64): 0.453 s / 11600 KB; time change -69.1%; memory change -64.7%.
-
 Replace repeated cross-product comparisons during sorting with exact packed integer direction keys. A rational parameter based on Manhattan length is monotone around the origin. The coordinate bound gives a minimum separation between distinct fractions, so scaling and taking the floor cannot merge distinct directions. Pack the direction rank, Manhattan distance |dx|+|dy| and original index; same-ray points still appear nearest first. The angular gap identifies the same cyclic cut as the simple proof. No floating-point angle is used.
 
-- `1444_geometry_optimized.cpp`: 0.015 s / 320 KB; base `1444_geometry.cpp`: 0.062 s / 444 KB; relative change: time -75.8%, memory -27.9%.
-- `1444_geometry_optimized.go`: 0.031 s / 1188 KB; base `1444_geometry.go`: 0.078 s / 2336 KB; relative change: time -60.3%, memory -49.1%.
-- `1444_geometry_optimized.java`: 0.093 s / 736 KB; base `1444_geometry.java`: 0.187 s / 6232 KB; relative change: time -50.3%, memory -88.2%.
-
-- `1444_geometry_optimized.rs`: 0.046 s / 1244 KB; base `1444_geometry.rs`: 0.031 s / 2104 KB; relative change: time +48.4%, memory -40.9%.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1444_implementation_parsing_optimized.rs`. Keep the exact angular ordering and uint32 indices. Write the walk through a persistent bounded buffer instead of allocating a decimal string per vertex and retaining the full output. Specialize direct output to the answer types actually used, avoiding generic formatting dispatch and temporary answer strings. Fixed text uses native writes; numeric writers handle the required signed or unsigned magnitudes exactly. Mathematical decisions and archived simple versions are preserved.
-
-Accepted #11329201 (Rust 1.75 x64): **0.015 s / 668 KB**. Archived comparison: `1444_geometry.rs` (Rust 1.75 x64) — 0.031 s / 2104 KB (#11286291).
+Write d = |x|+|y| for a displacement from the first point. Traversing the upper half from the positive x-axis, use 1−x/d. On the lower half starting at the negative x-axis use 3+x/d. The parameter increases from 0 to 4 around the circle and opposite rays differ by 2 modulo 4. Each denominator is at most 4000, so distinct values differ by at least 1/4000². Multiplying by 4000² and rounding down preserves strict order and shifts opposite ranks by exactly 2·4000². The distance fits in 12 bits and the index in 15. The full key fits in 53 bits. The keys occupy O(N) space. Sorting takes O(N log N) time, with one qualification for Java 8. Its primitive long-array sort takes O(N log N) on average but can take O(N²) in the worst case.
 
 ## Language notes
 
-The shared [criteria](../../RATING_CRITERIA.md) apply, with memory ignored only strictly below 1024 KB, no separate first-place or 30%-improvement rule. C++/Java/Python use ordinary top-ten or top-15% comparisons; exact-compiler samples of 1–10 rivals instead use the selected reference and jitter/tick limits.
-
-Retain `1444_geometry.*` as the teaching bases. The covering C++/Go/Java/Python sources are `1444_geometry_optimized.*`; C++ time is 1/353 at 320 KB, Java time 1/260 at 736 KB, and Python time/memory 2/74 and 1/74 at 4100 KB. Go optimized 0.031 s / 1188 KB meets its five-rival limits 0.12535 s / 3459.20 KB.
-
-Rust coverage comes from `1444_implementation_parsing_optimized.rs`, Accepted #11329201: 0.015 s / 668 KB, which passes the single-rival time limit 0.078 s with memory ignored. Older `1444_geometry_optimized.rs` is retained and marked: its 1244 KB exceeds the required memory limit 929.20 KB. Simple Rust at 2104 KB also fails that limit. The old rank 1/2 alone does not establish admission under the small-cohort override. Historical paired measurements above remain observations, not current alternative criteria.
-
-Only lint-required constants in `1444_implementation_parsing_optimized.rs` were given names; their values, algorithm and comments are unchanged. Accepted #11329201 describes the preceding exact bytes and paired metrics.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+C++ and Rust use fixed input and output buffers for the packed keys. Python constructs its keys in a function so loop variables are local. In the recorded comparisons the compact versions used less memory and no more time than the basic versions.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
@@ -142,11 +86,8 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1444_geometry_optimized.cpp](1444_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(N log N) | AC | 0.015 s | 320 KB | 11309261 |
-| [1444_geometry_optimized.go](1444_geometry_optimized.go) | Go 1.14 x64 | geometry | O(N log N) | AC | 0.031 s | 1188 KB | 11309263 |
-| [1444_geometry_optimized.java](1444_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) | AC | 0.093 s | 736 KB | 11309262 |
-| [1444_geometry_optimized.py](1444_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.14 s | 4100 KB | 11326683 |
-| [1444_geometry_optimized.rs](1444_geometry_optimized.rs) \* | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.046 s | 1244 KB | 11309264 |
-| [1444_implementation_parsing_optimized.rs](1444_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(N log N) | AC | 0.046 s | 656 KB | 11331111 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+| [1444_geometry_optimized.cpp](1444_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(N log N) | AC | 0.015 s | 324 KB | 11342482 |
+| [1444_geometry_optimized.go](1444_geometry_optimized.go) | Go 1.14 x64 | geometry | O(N log N) | AC | 0.031 s | 1188 KB | 11342484 |
+| [1444_geometry_optimized.java](1444_geometry_optimized.java) | Java 1.8 | geometry | O(N log N) avg, O(N²) worst | AC | 0.14 s | 740 KB | 11342489 |
+| [1444_geometry_optimized.py](1444_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N log N) | AC | 0.125 s | 4068 KB | 11342492 |
+| [1444_geometry_optimized.rs](1444_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(N log N) | AC | 0.015 s | 312 KB | 11342598 |

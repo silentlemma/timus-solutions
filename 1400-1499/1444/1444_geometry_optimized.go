@@ -52,6 +52,9 @@ func main() {
 	for identity := 2; identity <= n; identity++ {
 		dx, dy := nextInt()-ox, nextInt()-oy
 		distance := abs(dx) + abs(dy)
+		// The half-turn formulas increase with angle. Distinct fractions
+		// with denominators up to 4000 differ by at least 1/4000^2, so
+		// scaling by 4000^2 before flooring preserves the ray order.
 		var rank uint64
 		if dy > 0 || (dy == 0 && dx > 0) {
 			rank = uint64(distance-dx) * scale / uint64(distance)
