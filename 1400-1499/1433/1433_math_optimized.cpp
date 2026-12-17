@@ -12,6 +12,7 @@ bool equivalent(const char *a, const char *b) {
     std::sort(second, second + FACES);
     if (std::strcmp(first, second))
         return false;
+    // Swapping two same-colour faces flips parity without changing the match.
     for (int i = 1; i < FACES; i++)
         if (first[i] == first[i - 1])
             return true;

@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1433_bruteforce.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example: a turn moves the faces round" },
+    { "name": "01", "example": true, "note": "swapping the two green labels makes the visible transposition even" },
     { "name": "02", "note": "the same order" },
     { "name": "03", "note": "four colours, two swapped: mirror images" },
     { "name": "04", "note": "four colours turned by three faces" },

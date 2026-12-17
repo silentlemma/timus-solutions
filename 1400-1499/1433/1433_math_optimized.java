@@ -16,6 +16,7 @@ public class Main {
         for (int value : count)
             if (value != 0)
                 return false;
+        // Swapping two same-colour faces flips parity without changing the match.
         if (duplicate)
             return true;
         int[] permutation = new int[FACES];

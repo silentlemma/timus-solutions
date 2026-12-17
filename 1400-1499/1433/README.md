@@ -35,8 +35,8 @@ Repository tests compare the whole output exactly after removing trailing whites
 Input:
 
 ```
-RGRB
-GRRB
+YGGB
+GYGB
 ```
 
 Output:
@@ -65,27 +65,13 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1433_combinatorics.rs`. Replace enumeration of all face permutations with a direct tetrahedral-rotation test. Sort four colours to compare multisets. A repeated colour permits exchanging indistinguishable faces to fix parity; otherwise compute the unique colour permutation and require even parity. Fixed four-element arrays give constant time and storage. Preserve the simple permutation search as a separate algorithm.
-
-Compared with `1433_bruteforce.rs`: time 0.031 s → 0.046 s; memory 224 KB → 60 KB.
-
-The teaching versions still enumerate the twelve proper tetrahedron rotations. The new mathematical variants first compare colour multisets. If a colour repeats, swapping two indistinguishable faces changes permutation parity without changing the colouring, so an even representative always exists. Otherwise four distinct colours define a unique permutation; it is a proper rotation exactly when its inversion parity is even. This avoids constructing all rotated colourings. Both branches use a constant number of faces and exact comparisons. The Python version also reads and writes the existing text streams.
-
-- `1433_math.cpp`: 0.015 s / 104 KB; base `1433_bruteforce.cpp`: 0.015 s / 360 KB; relative change: time -0.0%, memory -71.1%.
-- `1433_math.java`: 0.093 s / 348 KB; base `1433_bruteforce.java`: 0.125 s / 1568 KB; relative change: time -25.6%, memory -77.8%.
-- `1433_math.py`: 0.109 s / 284 KB; base `1433_bruteforce.py`: 0.078 s / 440 KB; relative change: time +39.7%, memory -35.5%.
+Compare colour multiplicities first. C++ and the direct Python version sort copies. Java counts frequency differences in 26 slots and tracks repeated colours with a bit mask. Different multisets are impossible to match. For identical multisets, one repeated colour allows an odd matching to become even by exchanging equal faces. Otherwise each target face identifies a unique source position. Count inversions of these four indices and accept exactly when the count is even. This takes O(1) time and space.
 
 ## Language notes
 
-The shared [criteria](../../RATING_CRITERIA.md) apply without a submission-ID/date cutoff or first-1000-row memory limit. Exclude rivals below 0.015 s and floor only our time. Memory is ignored only strictly below 1024 KB. Ordinary samples use top ten or top 15% with ties and upward-rounded cutoff; small exact-compiler samples use reference/jitter rules. Empty samples establish unknown numeric ranking, not automatic admission.
-
-Saved current comparisons: C++ base/math both pass time 1/49. Go’s one exact rival gives 0.046 s / 1196 KB, passed by 0.031 s / 1084 KB. Java math at 348 KB passes time 2/20; teaching Java fails time 13/20 and memory 12/20. Python base CPython passes its nine-rival time limit 0.078 s; mathematical PyPy passes its separate nine-rival limit 0.12535 s. Both ignore memory below 1024 KB. The raw paired measurements above remain historical observations. Earlier validation notes reported twelve PyPy fixtures and 1600 independent colour-pair checks; that earlier study is not a new all-language run or a rating rule.
-
-Rust has no eligible peer ranking, so its optimized star means numeric qualification is unknown, not failed. The old model-assisted batch review covers simple `1433_bruteforce.rs`, not `1433_combinatorics.rs`.
+C++ and Java use the parity test in their optimized versions. C++ used less memory at equal time and Java improved both measurements. The basic table also illustrates both approaches in Python. The direct PyPy parity test used less memory but took longer than the CPython enumeration. Rust is assessed qualitatively because comparable Rust submissions are absent.
 
 ## Solutions
-
-The earlier qualitative approval of `1433_bruteforce.rs` has been individually revalidated against `1433_math.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -96,14 +82,11 @@ The earlier qualitative approval of `1433_bruteforce.rs` has been individually r
 | [1433_bruteforce.java](1433_bruteforce.java) | Java 1.8 | bruteforce | O(1) | AC | 0.125 s | 1568 KB | 11286219 |
 | [1433_bruteforce.py](1433_bruteforce.py) | Python 3.12 x64 | bruteforce | O(1) | AC | 0.078 s | 440 KB | 11286218 |
 | [1433_bruteforce.rs](1433_bruteforce.rs) | Rust 1.75 x64 | bruteforce | O(1) | AC | 0.031 s | 224 KB | 11286220 |
+| [1433_math.py](1433_math.py) | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 284 KB | 11309683 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1433_math.cpp](1433_math.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 104 KB | 11309265 |
-| [1433_math.java](1433_math.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 348 KB | 11309266 |
-| [1433_math.py](1433_math.py) | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 284 KB | 11309683 |
-| [1433_combinatorics.rs](1433_combinatorics.rs) \* | Rust 1.75 x64 | combinatorics | O(1), four faces | AC | 0.046 s | 60 KB | 11325505 |
-
-\* Accepted; optimized Rust has no eligible peer ranking.
+| [1433_math_optimized.cpp](1433_math_optimized.cpp) | G++ 13.2 x64 | math | O(1) | AC | 0.015 s | 112 KB | 11342494 |
+| [1433_math_optimized.java](1433_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 336 KB | 11342534 |
