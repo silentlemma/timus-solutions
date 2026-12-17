@@ -17,7 +17,7 @@
     },
     {
       "name": "04",
-      "note": "the last husband calls and lets Mark forward"
+      "note": "the last customer calls and lets the marker pass"
     },
     {
       "name": "05",
@@ -58,7 +58,7 @@
     {
       "name": "gen5",
       "generator": "5 3",
-      "note": "single-unit purchases change the stock while husbands call about larger requests"
+      "note": "one product with mostly single-unit requests and possible repeat calls"
     },
     {
       "name": "09",

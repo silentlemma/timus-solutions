@@ -1,7 +1,7 @@
 """One test from a seed and a mode: mode 1 a few products and customers
 with small amounts, mode 2 up to 1000 of each, mode 3 one large stock
-and customers who want one unit, with a few who want everything and
-call home again after each of them."""
+with mostly single-unit requests and occasional requests for the full
+initial stock. Intervening sales can trigger repeat calls."""
 
 import random
 import string
@@ -41,8 +41,8 @@ def main():
         known = mode == 3 or rng.random() < 0.9
         product = rng.choice(products) if known else name(rng, short)
         if mode == 3:
-            # a rare buyer of everything among buyers of a single unit,
-            # each of whom changes the stock and makes the big one call again
+            # A single-unit sale triggers another call only if it reduces
+            # the quoted stock of a waiting customer to a positive amount.
             wanted = LIMIT if rng.random() < RARE else 1
         else:
             wanted = rng.randint(1, top)
