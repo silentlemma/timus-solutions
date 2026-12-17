@@ -26,18 +26,7 @@ digits. If no positive whole-centimetre length can give K pieces, print `0.00`.
 
 ## Checking
 
-Compare the single decimal token, retaining exactly two fractional
-digits. Every new program passed 13 repository inputs and 39 independent
-extra inputs in its actual target compiler/interpreter. All 156 extra
-outputs and exit codes were re-read against an exact rational oracle:
-merge the decreasing sequences `c/1,c/2,...` for all cables, take the Kth
-largest value and floor it to centimetres. This enumerates critical piece
-lengths without a feasibility binary search. The Python candidate also
-ran on 2889 host stocks; small cases independently tried every integer
-length. Coverage includes 1.13 m, 0.00 output, N/K=10000, total length
-10¹¹, maximum cable length, explicit plus signs, and narrowing only after
-the 64-bit minimum. The 2889 count is Python, not native executions.
-All four published sources have their own exact-byte Accepted.
+Compare the single output token including its two fractional digits.
 
 ## Examples
 
@@ -116,46 +105,9 @@ retaining a full token list or boxed-integer list. Auxiliary I/O buffers
 are bounded; cable storage remains linear. All five readable bases remain
 byte for byte unchanged.
 
-Exact-source Accepted memory: C++ 168 versus 280 KB (40.0% less),
-Java 448 versus 6284 KB (92.9% less), Python 516 versus 1580 KB
-(67.3% less), Rust 220 versus 420 KB (47.6% less). C++ times
-0.031→0.015 s differ by one tick, which alone is not proof of
-algorithmic acceleration. Java is 0.125→0.093 s; Python stays
-0.078 s and Rust stays 0.015 s. These are measured tradeoffs,
-not an independent memory-gain admission requirement; qualification
-uses the shared ranking policy.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1184_binary_search_parsing_implementation_optimized.go`. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments. Use an 8192-byte refillable input buffer instead of retaining the entire input. Tokens and partial/EOF reads retain their original meaning.
-
-Accepted #11328934 (Go 1.14 x64): **0.031 s / 1332 KB**. Archived comparison: `1184_binary_search.go` (Go 1.14 x64) — 0.031 s / 1688 KB (#11283358).
-
-The current Go I/O revision corrects the formatter comment and
-names the unchanged 128-byte inline token capacity for structural lint:
-it supports the integer %d verb with optional width and zero
-padding; dot and newline are literal output, not floating formats. Accepted #11328934 (0.031 s / 1332 KB), the table and its cache
-comparison describe preceding bytes.
-
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md), not
-the former first-place/30%-gain profile. The source-bound cache
-confirms C++/Java/Python optimized versions by time only below
-1024 KB. Python has no failure marker; its qualifying CPython
-base also covers the family, with both metrics at 1580 KB. Go
-has two exact-version rivals, not an empty sample: its Accepted
-I/O variant passes both limits 0.078 s / 1499.60 KB; the 1688 KB
-base misses memory and remains an unstarred teaching version.
-Rust base/optimized pass the exact-version one-rival comparison
-using time only. C++/Java bases also remain for teaching despite
-missing their metrics. Other compilers are used only when no
-current-compiler rivals exist. No fresh standings were fetched;
-all raw paired metrics and simple sources are preserved.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+Both Go versions read incrementally. The optimized one replaces fmt scanning and printing with an 8192-byte refillable buffer, specialized token conversion and integer formatting. In the table Go, Python and Rust save memory at equal time. C++ and Java improve both metrics.
 
 ## Solutions
 

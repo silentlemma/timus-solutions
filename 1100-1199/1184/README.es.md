@@ -26,16 +26,7 @@ piezas, imprime `0.00`.
 
 ## Evaluación
 
-Se compara el único token decimal, con exactamente dos cifras
-fraccionarias. Cada programa nuevo pasó 13 entradas del repositorio y 39
-extra independientes en su compilador/intérprete real. Se releyeron las
-156 salidas extra y códigos contra un oráculo racional exacto: fusionar
-las secuencias decrecientes `c/1,c/2,...`, tomar el valor K-ésimo mayor y
-redondearlo hacia abajo a centímetros, sin binaria de factibilidad. Python
-también ejecutó 2889 stocks anfitriones; los pequeños probaron cada longitud
-entera. Se cubren 1,13 m, cero, N/K=10000, suma 10¹¹, longitud máxima,
-signos más y conversión solo después del mínimo de 64 bits. Las 2889 son
-ejecuciones Python, no nativas. Las cuatro fuentes tienen Accepted exacto.
+Se compara el único token de salida, incluidas las dos cifras decimales.
 
 ## Ejemplos
 
@@ -75,8 +66,6 @@ dos dígitos, incluido cero inicial. Tiempo `O(N log C)` y espacio `O(N)`,
 `C=max(c)≤10⁷`, contando tokens retenidos. Puede salir cero aunque cada
 cable original mida al menos un metro.
 
-Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
-
 ## Soluciones optimizadas
 
 Solo C++, Java, Python y Rust optimizados usan las cotas más
@@ -110,41 +99,9 @@ completo ni reemplazos por token. CPython lee cada línea prescrita en
 `array('I')`, sin retener todos los tokens ni una lista de enteros objeto.
 Búferes acotados y almacenamiento lineal; las cinco bases quedan idénticas.
 
-Memoria Accepted exacta: C++ 168 frente a 280 KB (40,0% menos),
-Java 448 frente a 6284 KB (92,9%), Python 516 frente a 1580 KB
-(67,3%), Rust 220 frente a 420 KB (47,6%). C++ 0,031→0,015 s
-difiere un tic, sin demostrar por sí solo aceleración algorítmica.
-Java 0,125→0,093 s; Python sigue 0,078 s y Rust 0,015 s. Son
-compromisos medidos, no otra admisión por ganancia de memoria;
-se aplica la política compartida.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1184_binary_search_parsing_implementation_optimized.go`. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios. Un búfer recargable de 8192 bytes sustituye el almacenamiento de toda la entrada, manteniendo tokens, lecturas parciales y fin de archivo.
-
-Accepted #11328934 (Go 1.14 x64): **0.031 s / 1332 KB**. Comparación archivada: `1184_binary_search.go` (Go 1.14 x64) — 0.031 s / 1688 KB (#11283358).
-
-La revisión Go corrige el comentario y nombra la capacidad intacta
-de 128 bytes del token para el linter. El formateador admite
-%d entero con anchura y ceros opcionales; punto y salto son
-literales, no formatos flotantes.
-
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md), no
-el antiguo primer puesto/ganancia 30%. La caché ligada a fuentes
-confirma C++/Java/Python optimizados por tiempo bajo 1024 KB.
-Python no tiene marca de fallo; su base CPython también cubre
-el lenguaje con ambas métricas a 1580 KB. Go tiene dos rivales
-exactos, no muestra vacía: su Accepted de E/S cumple límites
-0,078 s / 1499,60 KB; base 1688 KB falla memoria y sigue didáctica
-sin estrella. Rust básico/optimizado cumple frente al único rival
-exacto contando solo tiempo. Bases C++/Java se conservan aunque
-fallen métricas. Solo sin rivales actuales se usan otras versiones
-del mismo lenguaje. No se descargaron puestos nuevos; métricas
-crudas emparejadas y fuentes simples conservadas.
+Ambas versiones de Go leen de forma incremental. La optimizada sustituye la lectura y escritura de fmt por un búfer recargable de 8192 bytes, conversión específica de tokens y formato entero. Según las tablas Go, Python y Rust ahorran memoria a igual tiempo. C++ y Java mejoran ambas métricas.
 
 ## Soluciones
 

@@ -14,6 +14,7 @@
     { "name": "06", "note": "the minimum cable yields exactly one hundred one-centimetre pieces" },
     { "name": "07", "note": "exact cuts at 1.13 metres require preserving decimal cents when parsing" },
     { "name": "08", "generator": "equal 10000 10000 10000000", "note": "every cable is 100 km, attaining the maximum answer and total stock length" },
-    { "name": "09", "generator": "1184 17 997 803", "note": "a small seeded stock needs many cuts per cable and leaves unrelated remainders" }
+    { "name": "09", "generator": "1184 17 997 803", "note": "a small seeded stock needs many cuts per cable and leaves unrelated remainders" },
+    { "name": "10", "note": "S / K is 2^32 + 100 cm. Take the minimum with the longest cable before narrowing." }
   ]
 }
