@@ -1,5 +1,5 @@
 {
-  "judging": "tokens",
+  "judging": "checker",
   "reference": "1125_bitmask.cpp",
   "cases": [
     { "name": "01", "example": true, "note": "own 4 by 5 field: near-limit odd/even visits, axes, origin and the (3,4) distance-five cell" },
@@ -11,7 +11,7 @@
     { "name": "07", "note": "a corner visit flips the row, the column and the cell at distance 5 by (3, 4)" },
     { "name": "big1", "generator": "1 50 50 2000000000 50", "note": "the largest field, half the cells visited" },
     { "name": "big2", "generator": "2 50 50 1 5", "note": "the largest field, a few single visits" },
-    { "name": "big3", "generator": "3 50 37 3 100", "note": "every cell visited up to three times" },
+    { "name": "big3", "generator": "3 50 37 3 100", "note": "50 by 37 field with every count sampled uniformly from 0 through 3" },
     { "name": "big4", "generator": "4 1 50 9 30", "note": "a single row" }
   ]
 }

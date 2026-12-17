@@ -1,5 +1,5 @@
-"""Random games: a seed, M, N, the largest visit count and the share of
-cells visited at all, in per cent."""
+"""Random games: a seed, M, N, the largest visit count and the percentage chance
+of drawing a count uniformly from zero through that maximum. Otherwise use zero."""
 
 import random
 import sys
