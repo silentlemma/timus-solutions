@@ -200,6 +200,7 @@ public class Main {
                     dx = -dx;
                     dy = -dy;
                 }
+                // Keep dx in the high word. Mask dy so its sign cannot extend into those 32 bits.
                 directions[used++] = ((long)dx << WORD_BITS) | (dy & UNSIGNED_INT_MASK);
             }
             java.util.Arrays.sort(directions, 0, used);

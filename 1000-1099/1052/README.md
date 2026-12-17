@@ -86,8 +86,9 @@ slopes, division or gcd normalization is needed.
 Vertical and horizontal lines, points on opposite sides of the chosen
 anchor, and nearly equal slopes all use the same equality. Distinct input
 points guarantee that the chosen pair is not a zero vector; the answer
-is always at least two. The direct programs passed all judge tests; local
-tests also compare them with an independent canonical-line oracle.
+is always at least two. The direct programs passed the judge tests. For generated cases,
+the local runner gets the expected counts from the C++ implementation
+that groups reduced directions in an ordered map.
 
 ## Optimized solutions
 
@@ -102,52 +103,17 @@ where `C=4000` bounds coordinate differences. C++ uses an ordered map,
 so its bound is `O(N²(log N+log C))`, including map operations. Hash-table
 worst-case lookup costs are not claimed constant.
 
-Python direction counting has CPython Accepted 0.078 s / 508 KB versus
-cubic PyPy 0.250 s / 2840 KB: 68.8% less time and 82.1% less memory.
-This includes algorithm and interpreter effects, not an isolated change.
-The earlier native direction maps remain distinct Accepted alternatives.
-C++ records 0.001 s / 208 KB versus cubic 0.015 s / 108 KB; Go records
-0.015 s / 3264 KB versus 0.031 s / 1076 KB. They have lower recorded time
-and higher memory; admission is checked separately below.
-
-Admission follows the shared [rating criteria](../../RATING_CRITERIA.md).
-A timing tick alone does not prove a stable speedup. The small-cohort rule
-nevertheless allows the larger of 15% and one displayed tick as a time
-comparison margin, with the applicable memory condition still required.
-The cached audit confirms the C++ and Rust map alternatives; old Go/Java
-maps do not qualify, while simple Go and optimized Java cover their families.
-
-The new Rust `geometry_sorting` source reduces directions in the same exact way,
-then sorts a fixed array and counts equal runs. This replaces the former
-hash table with deterministic `O(N²(log N+log C))` time and `O(N)` space.
-The earliest point of an optimal line sees every other point on it; once
-at most `best` later points including the anchor remain, no improvement is possible.
-Two arrays of 200 coordinate/direction pairs and bounded raw I/O use no heap.
-The C entry avoids unused Rust startup and formatting facilities.
-Its own Accepted is 0.015 s / 52 KB, versus the preferred cubic Rust's
-0.031 s / 212 KB: memory is reduced by 75.5%. The one-tick difference is not proof of a stable isolated speedup.
-Current Rust admission uses its exact-compiler small-cohort time reference;
-below 1 MiB memory is not compared. All 466 distinct subsets
-of at least two points from a signed 3×3 grid matched an independent
-pair-cross-product oracle, in addition to the repository tests.
-
-`1052_geometry_sorting.java`. Java replaces cubic collinearity checks with sorted directions. For each anchor, reduce (dx,dy) by their gcd and fix its sign, then pack the pair without collisions into a long. Equal keys are exactly points on the same line through the anchor. Count coincident points separately and add them to every direction run. Looking only at later indices is sufficient: the earliest point on an optimal line sees every other point of that line. A reusable primitive long array replaces boxed map entries. Time is O(N²(log N+log C)), where C is a coordinate-difference bound of at least two; auxiliary space is O(N). All cubic teaching versions and earlier direction-map variants remain.
-
-Compared with `1052_geometry_bruteforce.java`: time 0.125 s → 0.093 s; memory 452 KB → 520 KB.
+After sorting, add the anchor to the longest run. Rust guarantees the ordered-map time bound. For Java 8 primitive sorting this bound is typical. Quadratic sorting per anchor gives a conservative O(N³ + N² log C) worst case.
 
 ## Language notes
 
-The cubic Python source is accepted under PyPy 3.10; the direction-map
-source is accepted under CPython 3.12. Other simple versions use the normal
-judge compilers and standard input facilities. Direction counting uses
-`std::map` in C++, hash maps in Go/Rust, `Counter` in Python, and a Java
-`HashMap` with the collision-free key `dx·8192+dy` (`|dy|≤4000`).
+The cubic Python example runs on PyPy. The optimized Python uses a dictionary on CPython. Java packs each normalized pair into a long. Rust sorts the directions in a fixed array for at most 200 points.
+
+Sorting reuses a compact array instead of building a hash table per anchor. Rust uses less memory than either base. Java runs faster than both bases, using more memory than the cubic scan but less than hashing. The Python run improves both measures, though the interpreter also changes, so the timings cannot isolate the algorithm alone.
 
 ## Solutions
 
 ### Simple
-
-The first five rows are the preferred simple versions. The final four retain the earlier native direction-map alternatives for comparison.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
@@ -165,6 +131,6 @@ The first five rows are the preferred simple versions. The final four retain the
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1052_geometry.py](1052_geometry.py) | Python 3.12 x64 | geometry | O(N² log C) expected | AC | 0.078 s | 508 KB | 11278698 |
-| [1052_geometry_sorting.rs](1052_geometry_sorting.rs) | Rust 1.75 x64 | geometry, sorting | O(N²(log N+log C)) | AC | 0.015 s | 52 KB | 11309709 |
-| [1052_geometry_sorting.java](1052_geometry_sorting.java) | Java 1.8 | geometry, sorting | O(N²(log N+log C)) | AC | 0.093 s | 520 KB | 11325006 |
+| [1052_geometry_optimized.py](1052_geometry_optimized.py) | Python 3.12 x64 | geometry | O(N² log C) expected | AC | 0.078 s | 508 KB | 11278698 |
+| [1052_geometry_sorting_optimized.rs](1052_geometry_sorting_optimized.rs) | Rust 1.75 x64 | geometry, sorting | O(N²(log N+log C)) | AC | 0.015 s | 52 KB | 11309709 |
+| [1052_geometry_sorting_optimized.java](1052_geometry_sorting_optimized.java) | Java 1.8 | geometry, sorting | typical O(N²(log N+log C)), conservative O(N³+N² log C) | AC | 0.109 s | 496 KB | 11341979 |
