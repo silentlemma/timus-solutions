@@ -1,6 +1,6 @@
 """A ticket matrix from a seed and a mode: mode 1 a few stations, 2 the
 most stations with random counts, 3 the most stations with every count
-1000, 4 the most stations with all tickets for the westbound train,
+1000, 4 the most stations with only return-trip tickets,
 5 the most stations, nearly all counts 0."""
 
 import random

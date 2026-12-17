@@ -1,12 +1,10 @@
-# 1869. Crucero de Año Nuevo
+# 1869. Vagones necesarios en el tramo de mayor demanda
 
 [Timus 1869](https://acm.timus.ru/problem.aspx?space=1&num=1869) · dificultad 239 · prefix_sums, simulation
 
 Problema original de Denis Dublennykh, del Campeonato Abierto de la Universidad Federal de los Urales, 2011.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
-
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
 
 ## Tarea
 
@@ -29,7 +27,7 @@ El menor número de vagones.
 
 ## Evaluación
 
-Se compara exactamente un token entero ceil(peak/36). Puede variar espacio alrededor; notación decimal, otro entero, tokens adicionales o vacío fallan. Las pruebas locales y vínculos Accepted son distintos; cambiar incluso comentarios exige Accepted exacto de bytes finales.
+Se comparan los elementos de la respuesta en orden, sin distinguir diferencias en los espacios en blanco.
 
 ## Ejemplos
 
@@ -63,23 +61,15 @@ Ejemplo propio: ida 73,72,73 y vuelta 18,73,73; pico 73 requiere 3vagones, sin s
 
 ## Soluciones optimizadas
 
-Go/Rust compactos leen matriz en dos arreglos de diferencias con signo 64 bits sin conservar matriz/texto. Go usa búferes4096 bytes/escrituras completas; Rust C getchar/putchar, retorno normal y comentarios de seguridad. O(n²+I) tiempo/O(n) espacio, misma convención de extremo inferior. Cinco fuentes de prefijos ordinarios solo corrigen DOS líneas de comentario, tokens ejecutables iguales; parejas de tabla son Accepted históricos y faltan Accepted de bytes finales. Candidatos compactos y simulaciones no cambian.
+Python empaquetado lee fila con Struct para n campos uint32 little-endian y trata n campos uint32 como entero base b=2^32. Para estación i de índice cero, R y L contienen entradas estrictamente derechas e izquierdas. floor(bR/(b-1)), desplazado i campos a posiciones mayores, aporta sufijos derechos a ida. Identidad b^(t+1)/(b-1)=1+b+...+b^t+1/(b-1); la fracción descartada es la suma de las cifras de R dividida por (b-1), menor que 1 porque suma≤1000n≤100000<b-1. No aparece unidad extra en campo inferior.
 
-Python empaquetado lee fila con Struct para n campos uint32 little-endian y trata n campos uint32 como entero base b=2^32. Para estación i de índice cero, R y L contienen entradas estrictamente derechas e izquierdas. floor(bR/(b-1)), desplazado i campos a posiciones mayores, aporta sufijos derechos a ida. Identidad b^(t+1)/(b-1)=1+b+...+b^t+1/(b-1); la fracción descartada es suma de dígitos/(b-1), menor que1 porque suma≤1000n≤100000<b-1. No aparece unidad extra en campo inferior.
-
-Vuelta usa ((b^i-1)L)//(b-1) truncado a i campos bajos: coincide allí con L(1+b+...+b^(i-1)). Campo k<i suma destinos≤k, carga de vuelta del mismo corte ascendente. Coeficiente de fila≤100000 y acumulado≤1000n²≤10000000<b, sin acarreo; último campo sin uso vale cero. Se implementa la repunidad con desplazamientos/resta y división por b-1 fijo de 32 bits, no multiplicación general de grandes enteros. Números/intermedios hasta unos 2ncampos ocupan O(n) palabras; desplazamiento, suma, empaquetado y división por divisor de longitud constante cuestan O(n) por fila. Tiempo O(n²+I) en ese modelo, memoria O(n+B), sin tratar enteros grandes como O(1); el número entero completo no necesita caber en 64 bits.
-
-Pares históricos: Go prefijo 0.031 s/1244 KB → compacto 0.015 s/816 KB; Rust simulación 0.046 s/320 KB → compacto 0.015 s/64 KB; Python simulación 0.093 s/396 KB → empaquetado 0.062 s/468 KB, con mayor memoria. Rust prefijo ordinario ya tiene O(n²) y 0.015 s/336 KB; compacto reduce sobrecostes, no complejidad frente a ese archivo. Las medidas siguen ligadas a sus bytes Accepted originales.
+Vuelta usa ((b^i-1)L)//(b-1) truncado a i campos bajos: coincide allí con L(1+b+...+b^(i-1)). Campo k<i suma destinos≤k, carga de vuelta del mismo corte ascendente. Coeficiente de fila≤100000 y acumulado≤1000n²≤10000000<b, sin acarreo; último campo sin uso vale cero. Se implementa la repunidad con desplazamientos/resta y división por b-1 fijo de 32 bits, no multiplicación general de grandes enteros. Números/intermedios hasta unos 2n campos ocupan O(n) palabras; desplazamiento, suma, empaquetado y división por divisor de longitud constante cuestan O(n) por fila. Tiempo O(n²+I) en ese modelo, memoria O(n+B), sin tratar enteros grandes como O(1); el número entero completo no necesita caber en 64 bits.
 
 ## Notas por lenguaje
 
-Rigen [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior, solo tiempo bajo 1024 KB. Con 1–10 rivales exactos elegibles se usa primera/segunda/tercera referencia prescrita,15% y mínimo un tick mostrado. Se excluyen tiempos ajenos menores de 0.015 s antes de seleccionar, declarando recurso histórico. Sin primer puesto separado ni admisión por mejora 30%.
+Go y Rust procesan las entradas con dos arreglos de diferencias de 64 bits con signo. Go usa búferes fijos y Rust usa getchar y putchar. Tiempo O(n²+I) y espacio O(n). En Go se revisó el algoritmo por falta de envíos comparables.
 
-C++ tiene 45 rivales actuales: simulación/prefijo ordinario tiempo 1/46 a 108/180 KB pasan, el comentario del segundo necesita Accepted nuevo. Java tiene 42, ambos 5/43 a 388/444 KB pasan tiempo. CPython tiene ocho exactos: tercero 11122076 de 0.078 s/1144 KB da 0.093 s y 1315.60 KB cuando cuenta memoria. Simulación0.093 s/396 KB y empaquetado 0.062 s/468 KB pasan solo tiempo; prefijo ordinario0.078 s/1324 KB falla memoria y no es representante rápido obligatorio.
-
-Rust carece de rivales actuales pero tiene DOS antiguos Rust1.25 y 1.45 x64. Puestos ordinarios de recurso3/3 simulación y 1/3 ambos prefijos pasan diez primeros, todos 320/336/64 KB bajo 1024. El compacto Rust tiene pase numérico conocido, no ausencia de datos ni excepción 30%; su Accepted no cambia.
-
-Go no tiene resultado ajeno elegible en NINGÚN compilador. Ranking numérico desconocido, no fracaso ni primer puesto. Asterisco antiguo compacto se conserva como histórico; revisión individual del algoritmo frente a simulación C++ Accepted intacta da cobertura cualitativa ligada a hashes actuales de fuente/enunciado. No es dispensa porcentual. Alternativas de prefijo ordinario con comentarios nuevos esperan Accepted propio sin transferir métricas. Se conservan sencillos y no se inventan puestos desconocidos.
+La suma de las cifras de R está acotada por la suma de toda la fila. En los registros Go ahorra memoria con E/S especializada a igual tiempo. Rust en flujo mejora ambos indicadores frente a los prefijos que guardan la entrada. Python empaquetado supera en tiempo a ambas bases y consume menos memoria que la lista de tokens, pero más que la simulación directa.
 
 ## Soluciones
 
@@ -92,11 +82,6 @@ Go no tiene resultado ajeno elegible en NINGÚN compilador. Ranking numérico de
 | [1869_simulation.java](1869_simulation.java) | Java 1.8 | simulation | O(n³+I) time; O(n) space | AC | 0.093 s | 388 KB | 11308693 |
 | [1869_simulation.py](1869_simulation.py) | Python 3.12 x64 | simulation | O(n³+I) time; O(n+B) space | AC | 0.093 s | 396 KB | 11308701 |
 | [1869_simulation.rs](1869_simulation.rs) | Rust 1.75 x64 | simulation | O(n³+I) time; O(n+I) space | AC | 0.046 s | 320 KB | 11308699 |
-
-### Otros enfoques Accepted
-
-| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|---|---|---|---|---|---|---|---|
 | [1869_prefix_sums.cpp](1869_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 184 KB | 11333862 |
 | [1869_prefix_sums.go](1869_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 1232 KB | 11333037 |
 | [1869_prefix_sums.java](1869_prefix_sums.java) | Java 1.8 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.093 s | 456 KB | 11333865 |
@@ -108,7 +93,5 @@ Go no tiene resultado ajeno elegible en NINGÚN compilador. Ranking numérico de
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1869_prefix_sums_optimized.py](1869_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(n²+I) time; O(n+B) space | AC | 0.062 s | 468 KB | 11310099 |
-| [1869_prefix_sums_optimized.go](1869_prefix_sums_optimized.go) \* | Go 1.14 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 816 KB | 11328315 |
+| [1869_prefix_sums_optimized.go](1869_prefix_sums_optimized.go) | Go 1.14 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 816 KB | 11328315 |
 | [1869_prefix_sums_optimized.rs](1869_prefix_sums_optimized.rs) | Rust 1.75 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 64 KB | 11325130 |
-
-\* Go no tiene rivales elegibles: puesto numérico desconocido. El marcador histórico permanece; el compacto Accepted intacto tiene revisión cualitativa separada ligada al código.

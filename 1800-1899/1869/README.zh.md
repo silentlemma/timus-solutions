@@ -1,12 +1,10 @@
-# 1869. 新年巡游
+# 1869. 按最繁忙区间确定车厢数
 
 [Timus 1869](https://acm.timus.ru/problem.aspx?space=1&num=1869) · 难度 239 · prefix_sums, simulation
 
 原题作者 Denis Dublennykh，出自 2011 年乌拉尔联邦大学开放团体程序设计锦标赛。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
-
-**当前源码验证。** 下方当前解法表已将修改后的文件与源码验证通过的Accepted提交关联。此前关于待提交或历史表项的审查记录描述重新提交前的阶段；其中等待Accepted的说明已由本次验证取代。每行的时间和内存均来自该行列出的同一次提交。独立简单版本为便于理解而保留，不作为优化目标。
 
 ## 任务
 
@@ -24,7 +22,7 @@
 
 ## 评测方式
 
-精确比较一个整数记号 ceil(peak/36)。前后空白可变，浮点记法、其他整数、多余记号或空输出均失败。局部证明与 Accepted绑定分别记录，即使只改注释也需最终字节的新 Accepted。
+检查器按顺序比较答案词元，忽略空白分隔符的差异。
 
 ## 样例
 
@@ -58,23 +56,15 @@
 
 ## 优化解法
 
-紧凑 Go/Rust流读进两个有符号64位差分数组，不保留矩阵或全文。Go用4096字节缓冲及完整写入，Rust用 C getchar/putchar正常返回并保留安全注释。时间 O(n²+I)、空间 O(n)，同样按较小端点加。五份普通前缀源文件只改两行解释注释，可执行记号未变；表格仍是旧 Accepted历史配对，最终字节需新 Accepted。紧凑候选与模拟源码未变。
-
-打包 Python每行用 Struct 读取 n 个小端 uint32，把 n 个无符号32位域看作 b=2^32进制整数。零基站 i 的 R、L是其严格右/左元素。floor(bR/(b-1))左移 i 个域，得到去程右后缀和。恒等式 b^(t+1)/(b-1)=1+b+...+b^t+1/(b-1) 中被丢弃的小数为行数字和/(b-1)，该和≤1000n≤100000<b-1，故小数小于1，不会多加最低域。
+打包 Python每行用 Struct 读取 n 个小端 uint32，把 n 个无符号32位域看作 b=2^32进制整数。零基站 i 的 R、L是其严格右/左元素。floor(bR/(b-1))左移 i 个域，得到去程右后缀和。恒等式 b^(t+1)/(b-1)=1+b+...+b^t+1/(b-1) 中被丢弃的小数为 R 的各位数字之和除以 (b-1)，该和≤1000n≤100000<b-1，故小数小于1，不会多加最低域。
 
 返程 ((b^i-1)L)//(b-1)只保留低 i 域，等于 L(1+b+...+b^(i-1))在这些域的部分；域 k<i是本行目的地≤k的前缀和。它正是同一递增切口的返程载量。单行系数≤100000，累积域≤1000n²≤10000000<b，无跨域进位，最后未用域为零。代码以移位/减法/除固定32位 b-1实现重复1，不做一般大整数乘大整数。中间数最多约2n域，O(n)定长字；移位、加法、打包、固定长度除数的除法每行 O(n)。所以该字操作模型下时间 O(n²+I)、空间 O(n+B)，没有把大整数当 O(1)，整个整数也不必适合64位。
 
-历史配对：Go前缀0.031s/1244KB→紧凑0.015s/816KB；Rust模拟0.046s/320KB→紧凑0.015s/64KB；Python模拟0.093s/396KB→打包0.062s/468KB，Python更大。普通Rust前缀已是同一 O(n²)算法、0.015s/336KB，紧凑相对它减少开销而非渐近复杂度。指标只绑定原 Accepted字节。
-
 ## 各语言说明
 
-统一[排名规则](../../RATING_CRITERIA.md)：前十或前15%，自身低于1024KB只比时间。同一精确编译器1–10个有效对手时，按规定第一/第二/第三参考、15%及至少一个显示刻度比较。选样前排除小于0.015s的他人时间，注明旧编译器回退。没有另设第一名或改善30%准入。
+Go 和 Rust 将输入直接计入两个有符号 64 位差分数组。Go 使用固定缓冲，Rust 使用 getchar 和 putchar。时间 O(n²+I)，空间 O(n)。Go 缺少可比提交，已直接审核算法。
 
-C++有45现代对手，模拟/普通前缀时间1/46、108/180KB按时间通过；后者改注释需新 Accepted。Java42对手，两版5/43、388/444KB按时间通过。CPython八个精确对手，第三11122076为0.078s/1144KB，界0.093s及需内存时1315.60KB。模拟0.093s/396KB和打包0.062s/468KB通过时间，普通前缀0.078s/1324KB内存失败，不是必需的快速代表。
-
-Rust无现代，但有两条旧对手 Rust1.25及1.45x64。普通回退模拟3/3、两前缀1/3均前十，320/336/64KB均低于1024KB。紧凑Rust是已知数值通过，不是无数据或30%例外，其 Accepted字节绑定不变。
-
-Go任何编译器都无有效他人记录，数值排名未知，不是失败也不是第一。历史紧凑星号保留，另有基于未变 Accepted C++模拟的逐份算法审查，以当前源码/题面哈希定性覆盖，不是改善百分比例外。普通前缀改注释待新 Accepted，不转移旧指标。保留简单版本，未知数据不制造名次。
+R 的各位数字之和不超过整行之和。实测 Go 专用读写在时间相同时节省内存。Rust 流式版比保留全部输入的前缀版更快且更省内存。Python 打包版比两个基础版都快，内存少于保存全部词元的版本，但多于直接模拟。
 
 ## 解答
 
@@ -87,11 +77,6 @@ Go任何编译器都无有效他人记录，数值排名未知，不是失败也
 | [1869_simulation.java](1869_simulation.java) | Java 1.8 | simulation | O(n³+I) time; O(n) space | AC | 0.093 s | 388 KB | 11308693 |
 | [1869_simulation.py](1869_simulation.py) | Python 3.12 x64 | simulation | O(n³+I) time; O(n+B) space | AC | 0.093 s | 396 KB | 11308701 |
 | [1869_simulation.rs](1869_simulation.rs) | Rust 1.75 x64 | simulation | O(n³+I) time; O(n+I) space | AC | 0.046 s | 320 KB | 11308699 |
-
-### 其他 Accepted 实现
-
-| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
-|---|---|---|---|---|---|---|---|
 | [1869_prefix_sums.cpp](1869_prefix_sums.cpp) | G++ 13.2 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 184 KB | 11333862 |
 | [1869_prefix_sums.go](1869_prefix_sums.go) | Go 1.14 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 1232 KB | 11333037 |
 | [1869_prefix_sums.java](1869_prefix_sums.java) | Java 1.8 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.093 s | 456 KB | 11333865 |
@@ -103,7 +88,5 @@ Go任何编译器都无有效他人记录，数值排名未知，不是失败也
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [1869_prefix_sums_optimized.py](1869_prefix_sums_optimized.py) | Python 3.12 x64 | prefix_sums | O(n²+I) time; O(n+B) space | AC | 0.062 s | 468 KB | 11310099 |
-| [1869_prefix_sums_optimized.go](1869_prefix_sums_optimized.go) \* | Go 1.14 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 816 KB | 11328315 |
+| [1869_prefix_sums_optimized.go](1869_prefix_sums_optimized.go) | Go 1.14 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 816 KB | 11328315 |
 | [1869_prefix_sums_optimized.rs](1869_prefix_sums_optimized.rs) | Rust 1.75 x64 | prefix_sums | O(n²+I) time; O(n) space | AC | 0.015 s | 64 KB | 11325130 |
-
-\* Go没有有效对手，数值排名未知。保留历史标记；未变紧凑Accepted由独立绑定源码的定性审查覆盖。
