@@ -1,6 +1,6 @@
 # 1247. Ningún tramo pesa más que su longitud más N
 
-[Timus 1247](https://acm.timus.ru/problem.aspx?space=1&num=1247) · dificultad 240 · bitmask, dp, prefix_sums
+[Timus 1247](https://acm.timus.ru/problem.aspx?space=1&num=1247) · dificultad 240 · dp, parsing, prefix_sums
 
 Problema original de Alexander Mironenko, del Concurso Individual de la Universidad Estatal de los Urales, 1 de marzo de 2003.
 
@@ -20,7 +20,7 @@ Imprime `YES` en mayúsculas si todos los segmentos cumplen, o `NO` en otro caso
 
 ## Evaluación
 
-Tokens exactos. Cada fuente nueva tiene pruebas completas del entorno destino, comparaciones matemáticas independientes y Accepted propio ligado al hash; las bases conservan sus propias medidas.
+Se comparan los elementos de la respuesta en orden, sin distinguir diferencias en los espacios en blanco.
 
 ## Ejemplos
 
@@ -86,32 +86,11 @@ Las alternativas Kadane difieren en espacio total: C++/Go/Java leen tokens acota
 
 ## Soluciones optimizadas
 
-Bajo la garantía sum(A_i)=S+N, la condición de todos los segmentos equivale a que cada prefijo ajustado p_i=sum(A_1..A_i)-i esté en[0,N]. La suma sola no lo implica: S=4,N=2,A=[0,3,1,2] cumple el total pero p_1=-1 y un sufijo viola. Se conservan DP antiguas y cinco bases de prefijos. C++ rápido usa el mismo criterio, búfer 4096 y texto fijo directo. Python rápido combina accumulate, resta de posiciones y división hacia abajo por N+1; p//(N+1)==0 exactamente para 0<=p<=N, rechazando negativos. any para al primer cociente no nulo. O(S) tiempo, escalares más línea/E/S. Comparación con base 0.109 s/328 KB, no antigua DP 1312 KB.
-
-- `1247_prefix_sums_optimized.cpp`: 0.015 s / 64 KB; base `1247_prefix_sums.cpp`: 0.031 s / 104 KB; cambio respecto a la base: tiempo -51.6%, memoria -38.5%.
-- `1247_prefix_sums_optimized.py`: 0.078 s / 416 KB; base `1247_prefix_sums.py`: 0.109 s / 328 KB; cambio respecto a la base: tiempo -28.4%, memoria +26.8%.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1247_parsing_optimized.rs` mantiene la decisión por prefijos y búfer nativo 4096. Solo imprime texto fijo b"YES\n"/b"NO\n" con native_write_all, sin escritores numéricos signed/unsigned. Las rutinas numéricas analizan entrada: dígitos dentro de un bloque comprobado, cursor local hasta límite de token/bloque, acumulación negativa para mínimo signed, EOF y signos opcionales. Se conservan fuentes sencillos.
-
-Accepted #11329217 (Rust 1.75 x64): **0.015 s / 52 KB**. Comparación archivada: `1247_prefix_sums.rs` (Rust 1.75 x64) — 0.031 s / 468 KB (#11308248).
+El criterio de prefijos usa la suma garantizada, pero esa suma no basta. Con S = 4, N = 2 y [0,3,1,2] el primer prefijo vale −1 y el sufijo viola el límite. C++ y Rust usan búferes fijos. Python acumula, resta el índice y divide por N+1 redondeando hacia abajo. El cociente es cero exactamente en [0,N], así que any se detiene en la primera infracción. Tiempo O(S).
 
 ## Notas por lenguaje
 
-Caché exacta y [criterios compartidos](../../RATING_CRITERIA.md): C++ lo cubre optimizado 0.015 s; docentes 0.031 s fallan tiempo. Ambos Go pasan ambas métricas frente al único rival exacto; ambos Java pasan solo tiempo. Python prefijo 0.109 s supera margen 0.093 s; DP 0.093 s/1312 KB pasa ambas e iterador 0.078 s/416 KB solo tiempo. Rust prefijo 0.031 s y parser 0.015 s pasan solo tiempo; DP antigua 0.062 s supera 0.031 s. Bases docentes quedan sin estrella. Sin primer puesto separado no-C++, corte ID o excepción 30%; muestra vacía significaría desconocido. Los cinco puntos siguientes conservan el filtro histórico del 2/4 noviembre 2026, no admisión o cobertura actual:
-
-- C++: base didáctica preferida `1247_prefix_sums.cpp`; fuente que cubre `1247_prefix_sums_optimized.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 75/75.
-
-- Go: base didáctica preferida `1247_prefix_sums.go`; fuente que cubre `1247_prefix_sums.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
-
-- Java: base didáctica preferida `1247_prefix_sums.java`; fuente que cubre `1247_prefix_sums.java`; puestos tiempo/memoria 1/1, registros de otros autores 3/3.
-
-- Python/PyPy: base didáctica preferida `1247_prefix_sums.py`; fuente que cubre `1247_prefix_sums_optimized.py`; puestos tiempo/memoria 1/1, registros de otros autores 17/17.
-
-- Rust: base didáctica preferida `1247_prefix_sums.rs`; fuente que cubre `1247_prefix_sums.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+Rust optimizado analiza números incluso entre bloques de 4096 bytes y emite YES o NO. En las mediciones los lectores especializados de C++ y Rust reducen tiempo y memoria frente a las bases. Los iteradores de Python son más rápidos que ambas bases y usan menos memoria que la programación dinámica con toda la entrada, pero más que el recorrido sencillo por prefijos.
 
 ## Soluciones
 
@@ -124,11 +103,6 @@ Caché exacta y [criterios compartidos](../../RATING_CRITERIA.md): C++ lo cubre 
 | [1247_prefix_sums.java](1247_prefix_sums.java) | Java 1.8 | prefix_sums | O(S) | AC | 0.109 s | 444 KB | 11308247 |
 | [1247_prefix_sums.py](1247_prefix_sums.py) | Python 3.12 x64 | prefix_sums | O(S) | AC | 0.109 s | 328 KB | 11308241 |
 | [1247_prefix_sums.rs](1247_prefix_sums.rs) | Rust 1.75 x64 | prefix_sums | O(S) | AC | 0.031 s | 468 KB | 11308248 |
-
-### Otros enfoques Accepted
-
-| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
-|---|---|---|---|---|---|---|---|
 | [1247_dp.cpp](1247_dp.cpp) | G++ 13.2 x64 | dp | O(S) | AC | 0.031 s | 124 KB | 11283945 |
 | [1247_dp.go](1247_dp.go) | Go 1.14 x64 | dp | O(S) | AC | 0.031 s | 1348 KB | 11283948 |
 | [1247_dp.java](1247_dp.java) | Java 1.8 | dp | O(S) | AC | 0.109 s | 528 KB | 11283951 |

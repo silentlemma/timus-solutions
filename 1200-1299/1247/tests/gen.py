@@ -1,6 +1,7 @@
 """A sequence: a seed, S, a mode and a target N. Mode 1 draws values 0, 1
-and 2 and mode 2 is mostly ones with a few large values and zeros; both
-then set N so that the sum is S + N, and nearly always get NO. Mode 3
+and 2. Mode 2 initially samples mostly ones with occasional large values
+and zeros. Both modes adjust entries until the excess N lies in [1, LIMIT].
+Reducing a large excess may turn many of the ones into zeros. Mode 3
 walks the prefix sums of A_i - 1 inside [0, N] and ends at N, so every
 segment sum is at most N and the answer is YES. Mode 4 distributes N + 1
 extra units randomly among S - 1 positive values, then appends zero:
