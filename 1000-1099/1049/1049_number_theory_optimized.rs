@@ -66,6 +66,7 @@ fn write_number(value: i64) {
 pub extern "C" fn main() -> i32 {
     const MAXIMUM: usize = 10000;
     const COUNT: usize = 10;
+    // Each input is at most 10000, so the combined exponent is at most 10 * 13 = 130.
     let mut exponents = [0u8; MAXIMUM + 1];
     for _ in 0..COUNT {
         let mut value = number() as usize;

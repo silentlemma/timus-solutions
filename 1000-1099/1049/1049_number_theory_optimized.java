@@ -33,7 +33,9 @@ public class Main {
                     maximum = values[i];
             }
             answer = answer * (exponent + 1) % DECIMAL;
-            // This prime's exponent is final across all ten values: zero stays zero.
+            // The candidate's exponent is final across all ten values.
+            // Composite candidates add no factors.
+            // Once the last digit is zero, multiplying by later contributions keeps it zero.
         }
         for (int i = 0; i < COUNT && answer != 0; i++) {
             int prime = values[i];
