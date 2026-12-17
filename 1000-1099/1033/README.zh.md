@@ -24,7 +24,7 @@
 
 ## 评测方式
 
-比较一个整数词元。新Rust有569次原生执行，对照独立逐格BFS：全部128个自由入口3x3迷宫、随机图、31/32/33边长、入口同/异分量、空白/块边界及11个仓库输入。
+检查器按顺序比较答案词元，忽略空白分隔符的差异。
 
 ## 样例
 
@@ -81,42 +81,19 @@ C++、Go、Java、Rust 基础版用格子队列，Python 用栈；顺序不影�
 
 保留的 C++/Java/Python 行掩码把水平单元操作合为有界字操作；旧 Python 保存全部输入词元，仍有平方级存储。原始逐格 BFS/DFS 全部保留作教学版。
 
+Rust 用不分配堆空间的行掩码遍历。从两个入口开始，在改变的行内沿空格做水平闭包，再把新增位传到相邻行。已入队行位集去重；固定环形队列配显式计数，允许 N 行同时在队中。每次调度及水平扩张均可计入一个新格，总共 `O(N²)` 字操作。N≤33，每行可装进 64 位。以位计数统计四向墙面，包含外边界，乘九前减去四个入口面；两个可达分量的并集只计一次。仅存掩码、行号及128字节输入。POSIX read/write 直接处理有界缓冲，不用 stdio 堆缓冲或格式器；输出数字转入固定字节数组。读取、移位、索引均遵守边长上界。
+
+C++、Java 和 Python 为各行保存开放、已发现和待处理掩码，用活动位调度行。取出待处理位，水平左右移位，垂直直接复制。仅保留尚未发现的开放位，立即标记并加入目标行待处理集。每次至少处理一个新格，因此事件至多 N² 次。Rust 先在行内完成水平扩展，再垂直传播。
+
+## 各语言说明
+
 C++ 行掩码版本预留三个 `MAX_SIDE = 33` 项的 64 位数组及
 `MAX_SIDE + 1` 字符行缓冲，占 `O(MAX_SIDE)`。Java 保存三个 `N` 项
 掩码数组及固定 4096 字节输入块，占 `O(N)` 个字加固定缓冲。由于
 `N ≤ 33`，每行只需一个 64 位字。时间仍为 `O(N²)`；Python 保留的
 完整输入使其总空间仍为 `O(N²)`。
 
-Rust 用不分配堆空间的行掩码遍历。从两个入口开始，在改变的行内沿空格做水平闭包，再把新增位传到相邻行。已入队行位集去重；固定环形队列配显式计数，允许 N 行同时在队中。每次调度及水平扩张均可计入一个新格，总共 `O(N²)` 字操作。N≤33，每行可装进 64 位。以位计数统计四向墙面，包含外边界，乘九前减去四个入口面；两个可达分量的并集只计一次。仅存掩码、行号及128字节输入。POSIX read/write 直接处理有界缓冲，不用 stdio 堆缓冲或格式器；输出数字转入固定字节数组。读取、移位、索引均遵守边长上界。
-
-- `1033_graphs_bitmask.cpp`: 0.001 s / 112 KB; 基础 `1033_bfs.cpp`: 0.001 s / 416 KB; 相对变化: 时间 -0.0%, 内存 -73.1%.
-- `1033_graphs_bitmask.java`: 0.078 s / 376 KB; 基础 `1033_bfs.java`: 0.125 s / 1644 KB; 相对变化: 时间 -37.6%, 内存 -77.1%.
-- `1033_graphs_bitmask.py`: 0.046 s / 576 KB; 基础 `1033_dfs.py`: 0.078 s / 452 KB; 相对变化: 时间 -41.0%, 内存 +27.4%.
-- `1033_graphs_bitmask.rs`: 0.015 s / 140 KB; 基础 `1033_bfs.rs`: 0.015 s / 228 KB; 相对变化: 时间 -0.0%, 内存 -38.6%.
-
-## 各语言说明
-
-2026 年 11 月 1–2 日的历史快照使用旧配置：C++ 两项前 15% 或前十，
-其他语言两项第一。下面名次描述该历史配置，不决定当前准入；空样本
-不提供数值名次，也不意味着自动合格。
-
-该历史配置：使用保存的当前编译器筛选，排除本作者及耗时低于0.015秒的旧记录；非C++还要求提交ID≥10770000。C++内存只比较前1000条符合条件的记录。本方低于0.015秒的耗时按0.015秒计算。ID界限是固定比较规则，不是精确的日历筛选。
-
-当前准入使用统一[排名标准](../../RATING_CRITERIA.md)：选择比较组前排除
-过快的对手记录，本方时间下限仅用于比较。缓存审计确认 C++、优化
-Java/Python 内存低于 1 MiB，按时间名次通过。Go 有三名精确编译器
-对手，通过小样本参考的时间和内存比较；Rust 有两名，只比较时间通过。
-旧提交 ID 过滤和每种语言必须第一的目标仅属于历史。
-
-- C++: 首选教学基础 `1033_bfs.cpp`; 覆盖源码 `1033_graphs_bitmask.cpp`; 时间/内存名次 1/3, 其他作者记录 119/119.
-
-- Go: 首选教学基础 `1033_bfs.go`; 覆盖源码 `1033_bfs.go`; 时间/内存名次 无（空样本）,  其他作者记录 0/0.
-
-- Java: 首选教学基础 `1033_bfs.java`; 覆盖源码 `1033_graphs_bitmask.java`; 时间/内存名次 1/1, 其他作者记录 7/7.
-
-- Python/PyPy: 首选教学基础 `1033_dfs.py`; 覆盖源码 `1033_graphs_bitmask.py`; 时间/内存名次 2/2, 其他作者记录 29/29.
-
-- Rust: 首选教学基础 `1033_bfs.rs`; 覆盖源码 `1033_graphs_bitmask.rs`; 时间/内存名次 1/1, 其他作者记录 2/2.
+掩码使 C++、Java 和 Rust 的内存减少，Java 用时也更短。表中 Python 更快，但内存更多。
 
 ## 解答
 
@@ -134,7 +111,7 @@ Java/Python 内存低于 1 MiB，按时间名次通过。Go 有三名精确编�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1033_graphs_bitmask.cpp](1033_graphs_bitmask.cpp) | G++ 13.2 x64 | graphs, bitmask | O(N^2) time; O(MAX_SIDE) storage, MAX_SIDE=33 | AC | 0.001 s | 112 KB | 11308624 |
-| [1033_graphs_bitmask.java](1033_graphs_bitmask.java) | Java 1.8 | graphs, bitmask | O(N^2) time; O(N) masks + fixed input buffer | AC | 0.078 s | 376 KB | 11308630 |
-| [1033_graphs_bitmask.py](1033_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O(N^2) time and total space | AC | 0.046 s | 576 KB | 11308634 |
-| [1033_graphs_bitmask.rs](1033_graphs_bitmask.rs) | Rust 1.75 x64 | graphs, bitmask | O(N^2) time; O(N) masks/buffer | AC | 0.015 s | 140 KB | 11309560 |
+| [1033_graphs_bitmask_optimized.cpp](1033_graphs_bitmask_optimized.cpp) | G++ 13.2 x64 | graphs, bitmask | O(N^2) time; O(MAX_SIDE) storage, MAX_SIDE=33 | AC | 0.015 s | 116 KB | 11341974 |
+| [1033_graphs_bitmask_optimized.java](1033_graphs_bitmask_optimized.java) | Java 1.8 | graphs, bitmask | O(N^2) time; O(N) masks + fixed input buffer | AC | 0.078 s | 376 KB | 11308630 |
+| [1033_graphs_bitmask_optimized.py](1033_graphs_bitmask_optimized.py) | Python 3.12 x64 | graphs, bitmask | O(N^2) time and total space | AC | 0.046 s | 576 KB | 11308634 |
+| [1033_graphs_bitmask_optimized.rs](1033_graphs_bitmask_optimized.rs) | Rust 1.75 x64 | graphs, bitmask | O(N^2) time; O(N) masks/buffer | AC | 0.015 s | 140 KB | 11309560 |

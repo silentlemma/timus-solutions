@@ -20,7 +20,7 @@ int main() {
     seen[n - 1] = front[n - 1] = uint64_t(1) << (n - 1);
     uint64_t active = 1 | (uint64_t(1) << (n - 1));
     // One row event consumes only newly reached cells; masks batch neighbours.
-    // Mark on enqueue, so every cell enters a frontier exactly once.
+    // Mark on enqueue, so each reachable empty cell enters a frontier exactly once.
     while (active) {
         int r = __builtin_ctzll(active);
         active &= active - 1;
