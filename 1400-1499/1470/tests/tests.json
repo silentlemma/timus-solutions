@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1470_fenwick.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the example" },
+    { "name": "01", "example": true, "note": "empty box, point, two off-origin cells, partial removal and total" },
     { "name": "02", "note": "a single sector, zero changes and removing everything" },
     { "name": "03", "note": "faces, edges and corners of a 3 × 3 × 3 cube" },
     { "name": "04", "note": "the far corners of the largest cube" },

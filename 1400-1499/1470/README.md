@@ -36,14 +36,16 @@ Compare the complete output exactly after removing trailing whitespace only. Lea
 Input:
 
 ```
-2
-2 1 1 1 1 1 1
-1 0 0 0 1
-1 0 1 0 3
+4
+2 1 1 1 3 3 3
+1 0 0 0 5
+1 2 1 3 7
+1 3 1 2 4
+2 2 1 3 2 1 3
+2 1 1 2 3 1 3
+1 2 1 3 -3
+2 0 0 0 3 3 3
 2 0 0 0 0 0 0
-2 0 0 0 0 1 0
-1 0 1 0 -2
-2 0 0 0 1 1 1
 3
 ```
 
@@ -51,16 +53,17 @@ Output:
 
 ```
 0
-1
-4
-2
+7
+11
+13
+5
 ```
 
 ## Solution
 
 A Fenwick tree works in any number of dimensions: cell (i, j, w) holds
 the sum over the block of sectors whose indices end at i, j and w and
-are as long as their lowest set bits. A change walks i upwards and,
+have lengths equal to the values of their lowest set bits (12 gives 4). A change walks i upwards and,
 inside it, j and w upwards; a prefix sum over [1, x] × [1, y] × [1, z]
 walks all three downwards. Each walk has at most 8 steps per axis, so an
 update or prefix sum costs at most 8³ cell visits. The sum over a box comes from
@@ -72,37 +75,25 @@ Pitfalls:
 
 - the coordinates start at 0, while a Fenwick tree starts at 1, so
   every index moves up by one (tests 03, 04);
-- the counts in all sectors together reach 2·10⁹, and the partial sums
-  of the eight-corner formula go past the 32-bit range, so sums are
-  64-bit (gen4);
+- A conservative bound on each node is 100002 × 20000 < 2³¹. A question and the terminating record leave at most 100000 updates before a reported answer, so that answer is at most 2·10⁹. Intermediate sums of the eight-corner formula can exceed signed 32 bits (gen4). Use wider arithmetic.
 - questions may come before any change and a change may be 0 (tests
   01, 02).
 
 ## Optimized solutions
 
-The C++ revision keeps the flat signed 32-bit Fenwick cells and wide inclusion–exclusion totals. Fixed 16 KB numeric input/output buffers replace scanf and per-answer printf. Update/query ranges, signs and the existing overflow bounds are unchanged.
-
-Exact-source Accepted (G++ 13.2 x64, #11326644: 0.062 s / 8124 KB); teaching base `1470_fenwick.cpp`: 0.375 s / 16552 KB. The previous optimized measurement was 0.359 s / 8144 KB. In the saved 20 November 2026 comparison, time place is 1/90, memory place 1/90; below 1 MiB the policy evaluates the time rank only.
+C++ keeps the flat layout but narrows the tree cells from long long to signed 32-bit integers. Inclusion–exclusion totals remain wide. Fixed 16 KB numeric input/output buffers replace scanf and per-answer printf. Update/query ranges, signs and the existing overflow bounds are unchanged.
 
 Keep the three-dimensional Fenwick tree but store node sums in 32-bit cells. Nonnegative sector values imply each node is at most the total legal mass, which is below the signed 32-bit maximum. Prefix totals and intermediate inclusion–exclusion expressions still use sufficiently wide arithmetic. This reduces tree storage without changing update ranges or query signs. Python additionally reads one operation at a time instead of retaining all input tokens and answers.
-
-- `1470_fenwick_optimized.cpp`: time reduction +83.47%; memory reduction +50.92%; base: `1470_fenwick.cpp`.
-- `1470_fenwick_optimized.go`: 0.140 s / 10320 KB; base `1470_fenwick.go`: 0.156 s / 20044 KB; relative change: time -10.3%, memory -48.5%.
-- `1470_fenwick_optimized.java`: 0.187 s / 12064 KB; base `1470_fenwick.java`: 0.281 s / 20908 KB; relative change: time -33.5%, memory -42.3%.
-- `1470_fenwick_optimized.py`: 0.734 s / 16836 KB; base `1470_fenwick.py`: 0.890 s / 61120 KB; relative change: time -17.5%, memory -72.5%.
-- `1470_fenwick_optimized.rs`: 0.046 s / 11476 KB; base `1470_fenwick.rs`: 0.125 s / 19804 KB; relative change: time -63.2%, memory -42.1%.
 
 ## Language notes
 
 Tree storage is O(N³), but it is not the complete auxiliary-space bound for every source. Simple Python retains split input and Q answers plus final output; simple and optimized Rust retain I input bytes and O output characters; Java accumulates output. Thus add O(I+Q+O) where those buffers are retained. Streaming variants need only bounded buffers beyond the tree; optimized Python processes one record at a time and writes answers incrementally. Initialization costs O(N³), followed by O(log³N) per operation.
 
-The shared [criteria](../../RATING_CRITERIA.md) apply; no separate first-place or 30%-improvement rule, and empty samples do not imply numeric admission. Only strictly below 1024 KB can memory be ignored; every listed optimized version here exceeds that threshold and must satisfy both metrics.
+In the recorded runs the optimized versions compared with their basic counterparts as follows.
 
-Saved optimized comparisons: C++ time/memory 1/90 and 1/90; Go 1/3 and 1/3 in its recorded cohort; Java 1/50 and 1/50. PyPy has four exact-version rivals and passes selected-reference limits 1.65255 s / 36298.60 KB with 0.734 s / 16836 KB. Rust has two exact-version rivals and passes 0.32315 s / 20815.00 KB with 0.046 s / 11476 KB. Small exact cohorts use reference/jitter/tick rules, not an alternative ordinary top-ten test. Teaching versions and paired historical measurements remain.
+- C++, Go, Java, PyPy, Rust — lower time and memory.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
