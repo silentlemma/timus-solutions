@@ -39,7 +39,7 @@ public class Main {
         int n = last.length();
         int[] z = zFunction(word + "#" + last);
         // from a cut at position p the next piece can end anywhere in
-        // p + 1 .. p + z[p]; so the reachable cuts are always 0 .. reach
+        // p + 1 .. p + z[m + 1 + p]. Reachable cuts therefore form 0 .. reach.
         int[] parent = new int[n + 1];
         int reach = 0;
         for (int p = 0; p <= reach && p < n; p++) {

@@ -1,6 +1,6 @@
 """One test from a seed and a mode: mode 1 short words over two letters,
 mode 2 the longest words with the last one cut from prefixes (No),
-mode 3 the same with one letter changed (mostly Yes), mode 4 periodic
+mode 3 the same with one letter changed, mode 4 periodic
 words, mode 5 random long words over the whole alphabet."""
 
 import random
@@ -33,7 +33,7 @@ def main():
         last = from_prefixes(rng, word, LONGEST, rng.choice((3, 50, 5000)))
         if mode == 3:
             i = rng.randrange(LONGEST)
-            last = last[:i] + rng.choice("abc") + last[i + 1 :]
+            last = last[:i] + rng.choice("abc".replace(last[i], "")) + last[i + 1 :]
     elif mode == 4:
         period = "".join(rng.choice("ab") for _ in range(rng.randint(1, 5)))
         word = (period * LONGEST)[: rng.randint(LONGEST // 2, LONGEST)]

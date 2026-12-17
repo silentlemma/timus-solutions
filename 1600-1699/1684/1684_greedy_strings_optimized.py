@@ -25,6 +25,8 @@ def main():
             k += 1
         matched[end] = k
     end = len(text)
+    # Take the longest matching suffix. It can absorb whole earlier pieces
+    # and shorten one more, whose remaining prefix is still allowed.
     while end:
         length = matched[end]
         if not length:

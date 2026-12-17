@@ -48,6 +48,8 @@ func main() {
 	}
 	out := bufio.NewWriterSize(os.Stdout, bufferSize)
 	defer out.Flush()
+	// Take the longest matching suffix. It can absorb whole earlier pieces
+	// and shorten one more, whose remaining prefix is still allowed.
 	for end := n; end > 0; {
 		length := matched[end]
 		if length == 0 {

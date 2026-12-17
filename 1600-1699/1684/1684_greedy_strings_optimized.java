@@ -36,6 +36,8 @@ public class Main {
                 k++;
             matched[end] = k;
         }
+        // Take the longest matching suffix. It can absorb whole earlier pieces
+        // and shorten one more, whose remaining prefix is still allowed.
         for (int end = n; end > 0;) {
             int length = matched[end];
             if (length == 0) {

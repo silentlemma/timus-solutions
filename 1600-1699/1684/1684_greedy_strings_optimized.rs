@@ -33,6 +33,8 @@ fn main() {
         matched[end] = k as u32;
     }
     let mut end = n;
+    // Take the longest matching suffix. It can absorb whole earlier pieces
+    // and shorten one more, whose remaining prefix is still allowed.
     while end > 0 {
         let length = matched[end];
         if length == 0 {

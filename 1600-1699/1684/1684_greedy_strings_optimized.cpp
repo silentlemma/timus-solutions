@@ -30,6 +30,8 @@ int main() {
             k++;
         matched[end] = k;
     }
+    // Take the longest matching suffix. It can absorb whole earlier pieces
+    // and shorten one more, whose remaining prefix is still allowed.
     for (int end = n; end;) {
         std::uint32_t length = matched[end];
         if (!length) {

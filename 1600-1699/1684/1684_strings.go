@@ -37,7 +37,7 @@ func main() {
 	m, n := len(word), len(last)
 	z := zFunction(word + "#" + last)
 	// from a cut at position p the next piece can end anywhere in
-	// p + 1 .. p + z[p]; so the reachable cuts are always 0 .. reach
+	// p + 1 .. p + z[m + 1 + p]. Reachable cuts therefore form 0 .. reach.
 	parent := make([]int, n+1)
 	reach := 0
 	for p := 0; p <= reach && p < n; p++ {

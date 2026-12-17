@@ -1,4 +1,4 @@
-"""Checker: Yes exactly when expected; otherwise No and a line of pieces,
+"""Checker: Yes exactly when expected; otherwise No and whitespace-separated pieces,
 each a nonempty prefix of the first word, that together spell the
 second word."""
 
@@ -12,7 +12,11 @@ class Bad(Exception):
 def check(source, expected, output):
     word, last = open(source).read().split()[:2]
     want = open(expected).read().split()
-    got = open(output).read().split()
+    try:
+        with open(output, encoding="utf-8") as stream:
+            got = stream.read().split()
+    except UnicodeDecodeError as error:
+        raise Bad("invalid output encoding") from error
     if not got or got[0] != want[0]:
         raise Bad("expected %s, got %s" % (want[0], got[0] if got else "nothing"))
     if got[0] == "Yes":

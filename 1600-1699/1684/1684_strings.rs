@@ -31,7 +31,7 @@ fn main() {
     let (m, n) = (word.len(), last.len());
     let z = z_function(format!("{}#{}", word, last).as_bytes());
     // from a cut at position p the next piece can end anywhere in
-    // p + 1 .. p + z[p]; so the reachable cuts are always 0 .. reach
+    // p + 1 .. p + z[m + 1 + p]. Reachable cuts therefore form 0 .. reach.
     let mut parent = vec![0; n + 1];
     let mut reach = 0;
     let mut p = 0;

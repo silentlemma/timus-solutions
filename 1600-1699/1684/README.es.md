@@ -1,4 +1,4 @@
-# 1684. La última palabra de Jack
+# 1684. Descomponer una palabra en prefijos de otra
 
 [Timus 1684](https://acm.timus.ru/problem.aspx?space=1&num=1684) · dificultad 266 · strings
 
@@ -26,7 +26,7 @@ existe una partición; si no, Yes. Se acepta cualquier partición válida.
 
 ## Evaluación
 
-El repositorio usa `judging: checker`. El runner proporciona salida guardada para casos estáticos y la del C++ de referencia configurado para generados. El comprobador no ejecuta un Accepted independiente ni decide factibilidad: exige que el primer token coincida exactamente, incluidas mayúsculas, con el primero de referencia. Para Yes acepta solo ese token, confiando en la referencia. Para No comprueba prefijos no vacíos y concatenación exacta al texto, sin exigir piezas de referencia ni mínimo de piezas. Ignora blancos, incluso las dos líneas del formato. Rechaza piezas ausentes, letras cambiadas, caso del veredicto y extras tras Yes. Dos ejemplos propios sustituyen los anteriores conservados 08/09.
+El repositorio usa `judging: checker`. El runner proporciona salida guardada para casos estáticos y la del C++ de referencia configurado para generados. El comprobador no ejecuta un Accepted independiente ni decide factibilidad: exige que el primer token coincida exactamente, incluidas mayúsculas, con el primero de referencia. Para Yes acepta solo ese token, confiando en la referencia. Para No comprueba prefijos no vacíos y concatenación exacta al texto, sin exigir piezas de referencia ni mínimo de piezas. Ignora blancos, incluso las dos líneas del formato. Rechaza piezas ausentes, letras cambiadas, caso del veredicto y extras tras Yes.
 
 ## Ejemplos
 
@@ -86,7 +86,7 @@ Trampas:
   partición;
 - la respuesta puede tener 75000 piezas: reunirla o usar segmentos con búfer; no todas las versiones guardan toda la salida.
 
-El checker confía en el veredicto esperado y valida piezas para No; la factibilidad independiente pertenece a pruebas locales aparte, no a checker.py.
+Aquí z[p] se indexa respecto al texto. En el arreglo Z de la cadena combinada ocupa la posición m + 1 + p, tras las m letras del patrón y el separador.
 
 ## Soluciones optimizadas
 
@@ -96,52 +96,31 @@ Salida/memoria: el matcher de prefijos registra el sufijo más largo que es pref
 
 Go/Rust guardan entrada completa, prefix[m]/matched[n+1] de 32 bits y búfer de salida 4096. Python usa array("I") de cuatro bytes y entradas bytes, más salida O(n). C++ reserva MAX_LENGTH=75000 incluso para casos pequeños: dos cadenas 75001 bytes,75000 prefijos y 75001 matches,750006 bytes de elementos antes de stdio/escalares. Java reserva dos buffers 75000 bytes, arrays int de longitud real y entrada/salida 4096. Son reservas fijas distintas de arrays dinámicos O(m+n). Todas las alternativas tardan O(m+n); salida reunida o por bloques.
 
-- `1684_greedy_strings.cpp`: 0.015 s / 836 KB; base `1684_strings.cpp`: 0.015 s / 6084 KB; cambio respecto a la base: tiempo -0.0%, memoria -86.3%.
-- `1684_greedy_strings.go`: 0.015 s / 2068 KB; base `1684_strings.go`: 0.031 s / 7368 KB; cambio respecto a la base: tiempo -51.6%, memoria -71.9%.
-- `1684_greedy_strings.java`: 0.109 s / 1248 KB; base `1684_strings.java`: 0.140 s / 8584 KB; cambio respecto a la base: tiempo -22.1%, memoria -85.5%.
-- `1684_greedy_strings.py`: 0.156 s / 1692 KB; base `1684_strings.py`: 0.250 s / 7360 KB; cambio respecto a la base: tiempo -37.6%, memoria -77.0%.
-- `1684_greedy_strings.rs`: 0.015 s / 1288 KB; base `1684_strings.rs`: 0.031 s / 4176 KB; cambio respecto a la base: tiempo -51.6%, memoria -69.2%.
-
 ## Notas por lenguaje
 
-La cobertura usa [criterios comunes](../../RATING_CRITERIA.md), sin primer puesto aparte ni admisión por mejora 30%. Solo C++ optimizado está bajo 1024 KB y compara tiempo; demás filas ambas. C++ cubre con voraz (tiempo 1/68), la base falla memoria. Java voraz 1/31 en ambas, Python voraz tiempo 8/41/memoria 1/41. Las bases Java/Python fallan tiempo y quedan por claridad/corrección.
+Comparación de las versiones optimizadas con sus respectivas versiones básicas según las mediciones de las tablas.
 
-Go no tiene rival actual elegible, pero dos Go 1.3 al ampliar versiones del mismo lenguaje; Rust tiene cuatro antiguos. Se usan puestos ordinarios, no referencia exacta pequeña ni pase vacío. Ambas fuentes didácticas/voraces de esas dos familias cumplen: bases pueden cubrir sin copias idénticas, alternativas distintas de menor memoria quedan. No se necesitan aprobaciones manuales. Las etiquetas históricas de abajo solo preservan informe anterior. Diez fuentes, comentarios útiles, pares Accepted/compilador/tiempo/memoria y marcas intactos.
-
-### Muestra histórica: 1–2 de noviembre de 2026
-
-Se conservan mediciones y fuentes entonces de cobertura. El informe pedía primero fuera de C++, ambas métricas siempre y cobertura formal vacía. Reglas/etiquetas obsoletas no sustituyen el mapa actual.
-
-- C++: base didáctica preferida `1684_strings.cpp`; versión que cubre `1684_greedy_strings.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 67/67.
-
-- Go: base didáctica preferida `1684_strings.go`; versión que cubre `1684_strings.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
-
-- Java: base didáctica preferida `1684_strings.java`; versión que cubre `1684_greedy_strings.java`; puestos tiempo/memoria 1/1, registros de otros autores 6/6.
-
-- Python/PyPy: base didáctica preferida `1684_strings.py`; versión que cubre `1684_greedy_strings.py`; puestos tiempo/memoria 6/1, registros de otros autores 30/30.
-
-- Rust: base didáctica preferida `1684_strings.rs`; versión que cubre `1684_strings.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
+- C++, Java, Python — menos tiempo y memoria.
+- Go, Rust — menos memoria con el mismo tiempo.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1684_strings.cpp](1684_strings.cpp) | G++ 13.2 x64 | strings | O(m + n) | AC | 0.015 s | 6084 KB | 11308841 |
-| [1684_strings.go](1684_strings.go) | Go 1.14 x64 | strings | O(m + n) | AC | 0.031 s | 7368 KB | 11288854 |
-| [1684_strings.java](1684_strings.java) | Java 1.8 | strings | O(m + n) | AC | 0.140 s | 8584 KB | 11288857 |
-| [1684_strings.py](1684_strings.py) | Python 3.12 x64 | strings | O(m + n) | AC | 0.250 s | 7360 KB | 11309202 |
-| [1684_strings.rs](1684_strings.rs) | Rust 1.75 x64 | strings | O(m + n) | AC | 0.031 s | 4176 KB | 11309203 |
+| [1684_strings.cpp](1684_strings.cpp) | G++ 13.2 x64 | strings | O(m + n) | AC | 0.031 s | 6088 KB | 11342512 |
+| [1684_strings.go](1684_strings.go) | Go 1.14 x64 | strings | O(m + n) | AC | 0.031 s | 7016 KB | 11342513 |
+| [1684_strings.java](1684_strings.java) | Java 1.8 | strings | O(m + n) | AC | 0.14 s | 8564 KB | 11342515 |
+| [1684_strings.py](1684_strings.py) | Python 3.12 x64 | strings | O(m + n) | AC | 0.25 s | 7060 KB | 11342517 |
+| [1684_strings.rs](1684_strings.rs) | Rust 1.75 x64 | strings | O(m + n) | AC | 0.015 s | 4176 KB | 11342519 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1684_greedy_strings.cpp](1684_greedy_strings.cpp) | G++ 13.2 x64 | greedy, strings | O(pattern length + text length) | AC | 0.015 s | 836 KB | 11309270 |
-| [1684_greedy_strings.go](1684_greedy_strings.go) | Go 1.14 x64 | greedy, strings | O(pattern length + text length) | AC | 0.015 s | 2068 KB | 11309272 |
-| [1684_greedy_strings.java](1684_greedy_strings.java) | Java 1.8 | greedy, strings | O(pattern length + text length) | AC | 0.109 s | 1248 KB | 11309271 |
-| [1684_greedy_strings.py](1684_greedy_strings.py) | Python 3.12 x64 | greedy, strings | O(pattern length + text length) | AC | 0.156 s | 1692 KB | 11309268 |
-| [1684_greedy_strings.rs](1684_greedy_strings.rs) | Rust 1.75 x64 | greedy, strings | O(pattern length + text length) | AC | 0.015 s | 1288 KB | 11309273 |
+| [1684_greedy_strings_optimized.cpp](1684_greedy_strings_optimized.cpp) | G++ 13.2 x64 | greedy, strings | O(pattern length + text length) | AC | 0.015 s | 840 KB | 11342600 |
+| [1684_greedy_strings_optimized.go](1684_greedy_strings_optimized.go) | Go 1.14 x64 | greedy, strings | O(pattern length + text length) | AC | 0.031 s | 2080 KB | 11342601 |
+| [1684_greedy_strings_optimized.java](1684_greedy_strings_optimized.java) | Java 1.8 | greedy, strings | O(pattern length + text length) | AC | 0.109 s | 1260 KB | 11342663 |
+| [1684_greedy_strings_optimized.py](1684_greedy_strings_optimized.py) | Python 3.12 x64 | greedy, strings | O(pattern length + text length) | AC | 0.14 s | 1432 KB | 11342605 |
+| [1684_greedy_strings_optimized.rs](1684_greedy_strings_optimized.rs) | Rust 1.75 x64 | greedy, strings | O(pattern length + text length) | AC | 0.015 s | 1300 KB | 11342650 |
