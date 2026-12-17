@@ -30,8 +30,8 @@ fn main() {
     // everything is in kopecks: x horns earn a * x - 100 * x^2
     let (mut best, mut best_x, mut best_y) = (-1, 0, 0);
     let y_peak = b.max(0) / PEAK;
-    // The reduced concave objective changes slope only at the free horn peak
-    // or at the optimum on x + y = k. Check neighboring integers at both.
+    // If the independently rounded peaks do not fit, every optimum uses
+    // all k slots. Check both the free and the diagonal peak for x.
     let free = a.div_euclid(PEAK);
     let boundary = (a - b + PEAK * k).div_euclid(2 * PEAK);
     let mut candidates = [0, k, free, free + 1, boundary, boundary + 1];

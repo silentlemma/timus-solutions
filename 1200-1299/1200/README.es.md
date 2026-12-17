@@ -25,6 +25,10 @@ La primera línea contiene los precios A y B con dos decimales y −10000 ≤ A,
 
 El mayor beneficio con dos decimales y luego `x` e `y`.
 
+## Evaluación
+
+El modo del repositorio es `lines`: importan el orden de líneas y la escritura exacta de sus tokens; se normalizan los espacios dentro de cada línea. La primera línea contiene el beneficio con dos decimales; la segunda, x e y. Se comparan tokens de texto esperados, no beneficios numéricos con tolerancia.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -55,10 +59,10 @@ Prueba los dos enteros vecinos del vértice, recortados al intervalo; si
 es negativo, conviene cero. Todo `x` y su mejor `y` están incluidos, lo
 que prueba el óptimo global. Recorre `x` y candidatos `y` crecientes y
 actualiza solo por ganancia mayor: los empates conservan menos cuernos,
-luego menos pezuñas. Las cinco bases Accepted lo respetan. Tiempo `O(K)`,
+luego menos pezuñas. Las cinco soluciones aceptadas que recorren las cantidades de cuernos respetan este orden. Tiempo `O(K)`,
 estado de trabajo constante más entrada/salida acotada.
 
-Los beneficios se comparan en kopeks exactos. Las bases redondean el precio
+Los beneficios se comparan en kopeks exactos. La proyección y las búsquedas de tamaño constante leen los dígitos decimales directamente. Las cinco versiones lineales redondean el precio
 de dos decimales multiplicado por 100; para `|A|,|B|≤10000`, el error binario
 es mucho menor que medio kopek y la conversión inicial es segura. Después
 solo hay enteros. Para `K≤10000`, expresiones intermedias de valor absoluto
@@ -67,38 +71,15 @@ con signo de 64 bits, no puntuaciones de 32 bits.
 
 ## Soluciones optimizadas
 
-El beneficio es una cuadrática cóncava separable sobre un triángulo entero. Un óptimo interior redondea ambos vértices independientes; si viola la capacidad, existe un óptimo en un borde. Sustituir la igualdad de capacidad produce una cuadrática de una variable, cuyos enteros vecinos al vértice y extremos bastan. Java comprueba ese conjunto constante; Python efectúa directamente la proyección equivalente con desempate. Los beneficios son kopeks enteros exactos; se prefieren menos cuernos y después menos pezuñas. Es un algoritmo geométrico constante distinto del recorrido lineal.
+Java comprueba candidatos enteros próximos a los máximos independientes y sobre los ejes. En la diagonal limita el cociente entero y su sucesor a [0,K], sin tener que evaluar siempre los dos extremos. Rust incluye ambos extremos para x y busca el mejor valor factible de y para cada candidato x. Los beneficios se calculan en kopeks exactos y los empates se resuelven minimizando primero los cuernos y después las pezuñas.
 
-- `1200_math_geometry.java`: 0.109 s / 868 KB; base `1200_math.java`: 0.140 s / 2096 KB; cambio respecto a la base: tiempo -22.1%, memoria -58.6%.
-- `1200_math_geometry.py`: 0.125 s / 284 KB; base `1200_math.py`: 0.093 s / 488 KB; cambio respecto a la base: tiempo +34.4%, memoria -41.8%.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1200_math_optimized.rs`. Los precios se leen como céntimos enteros. El óptimo cóncavo reducido está junto al pico libre de cuernos o al pico en la frontera de capacidad. Se revisan los enteros vecinos y extremos en orden para conservar los desempates, sustituyendo el recorrido de K valores por candidatos constantes.
-
-Accepted #11328690 (Rust 1.75 x64): **0.031 s / 240 KB**. Comparación archivada: `1200_math.rs` (Rust 1.75 x64) — 0.046 s / 260 KB (#11283542).
-
-## Evaluación
-
-El modo del repositorio es `lines`: importan el orden de líneas y la escritura exacta de sus tokens; se normalizan los espacios dentro de cada línea. La primera línea contiene el beneficio con dos decimales; la segunda, x e y. Se comparan tokens de texto esperados, no beneficios numéricos con tolerancia.
-
-La verificación semántica histórica usó kopeks exactos y comprobó el desempate lexicográfico. El candidato Java real pasó 13 entradas del repositorio
-en Docker y tiene Accepted exacto. La implementación Python del método
-de candidatos constantes se contrastó con enumerar todos los puntos
-enteros de 8400 triángulos pequeños válidos, más 400 casos de capacidad
-cero fuera del rango declarado `K≥1`: 8800 ejecuciones Python en total, no Java.
-Casos importantes: precios negativos, cero producción, capacidad sin usar,
-diagonal activa y vértices semienteros con ganancias iguales.
+Se redondea cada máximo independiente no negativo al entero más cercano, hacia abajo en caso de empate. Si la suma supera K, todo plan con capacidad libre puede aumentar una coordenada inferior a su máximo redondeado y mejorar estrictamente el beneficio. En x+y=K el máximo en x está en (a−b+200K)/400. Se limita a [0,K] y se elige el menor entero en caso de empate. PyPy aplica esta proyección directamente. Java y Rust evalúan un número acotado de candidatos, incluidos los vecinos del máximo de la frontera. Tiempo y espacio O(1) con estos límites.
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y la auditoría guardada de fuentes exactas. Cumplen C++, Go, ambas Python y ambas Rust; Java se cubre con los candidatos constantes de `1200_math_geometry.java`. El barrido Java de 0.140 s / 2096 KB falla el umbral numérico y sigue didáctico sin estrella. Las bases aptas cubren su lenguaje sin copias idénticas. Bajo 1024 KB solo cuenta tiempo; Go con 1096 KB necesita ambas métricas y cumple la referencia frente a su único rival exacto. Python y Rust usan sus comparaciones de referencia exactas aplicables; muestras vacías históricas no establecen puestos. No hay admisión separada por primer puesto o mejora del 30%. Se conservan todos los Accepted y sus medidas emparejadas.
+Java mejoró ambas medidas. Rust consumió menos memoria con el mismo tiempo. La tabla básica incluye el recorrido en CPython y la proyección en PyPy. La proyección ocupó menos memoria y tardó más en estas ejecuciones. Los distintos intérpretes también influyen en la comparación.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 
@@ -109,11 +90,11 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 | [1200_math.java](1200_math.java) | Java 1.8 | math | O(K) | AC | 0.140 s | 2096 KB | 11283540 |
 | [1200_math.py](1200_math.py) | Python 3.12 x64 | math | O(K) | AC | 0.093 s | 488 KB | 11283539 |
 | [1200_math.rs](1200_math.rs) | Rust 1.75 x64 | math | O(K) | AC | 0.046 s | 260 KB | 11283542 |
+| [1200_math_geometry.py](1200_math_geometry.py) | PyPy 3.10 x64 | math, geometry | O(1) | AC | 0.125 s | 284 KB | 11309374 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1200_math_geometry.java](1200_math_geometry.java) | Java 1.8 | math, geometry | O(1) | AC | 0.109 s | 868 KB | 11308035 |
-| [1200_math_geometry.py](1200_math_geometry.py) | PyPy 3.10 x64 | math, geometry | O(1) | AC | 0.125 s | 284 KB | 11309374 |
-| [1200_math_optimized.rs](1200_math_optimized.rs) | Rust 1.75 x64 | math | O(1) time and space | AC | 0.031 s | 240 KB | 11328690 |
+| [1200_math_geometry_optimized.java](1200_math_geometry_optimized.java) | Java 1.8 | math, geometry | O(1) | AC | 0.109 s | 868 KB | 11308035 |
+| [1200_math_optimized.rs](1200_math_optimized.rs) | Rust 1.75 x64 | math | O(1) time and space | AC | 0.046 s | 232 KB | 11342480 |

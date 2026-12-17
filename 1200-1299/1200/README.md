@@ -25,6 +25,10 @@ The first line contains the two prices A and B, each given to two decimal places
 
 The best profit to two decimals, then `x` and `y`.
 
+## Checking
+
+Repository judging is `lines`: line order and exact token spelling within each line matter, while spaces within a line are normalized. The first line is the profit with two fractional digits; the second contains x and y. This checker compares expected text tokens, not numerical profits with a tolerance.
+
 ## Examples
 
 ### Example 1
@@ -59,8 +63,8 @@ profit: equal profit keeps fewer horns, then fewer hooves. All five
 Accepted scans preserve this tie rule. Time `O(K)`, constant-size working
 state apart from bounded input/output.
 
-Exact cent scores avoid floating-point comparisons of profits. Existing
-bases round each parsed two-decimal price times 100 to an integer. At
+Exact cent scores avoid floating-point comparisons of profits. The projection and constant-size searches read decimal digits directly. The five
+linear scans round each parsed two-decimal price times 100 to an integer. At
 `|A|,|B|≤10000`, binary floating error is far below half a kopeck, so
 that initial cent conversion is safe. Later calculations are integral.
 For `K≤10000`, absolute intermediate expressions are at most `2·10¹⁰`,
@@ -69,39 +73,15 @@ arithmetic in native languages, not 32-bit scores.
 
 ## Optimized solutions
 
-The profit is a separable concave quadratic on an integer triangle. An interior optimum rounds both independent peaks; if those choices violate capacity, an optimum lies on an edge. Substituting the capacity equality gives a one-variable concave quadratic, so its neighboring integers and endpoints suffice. The Java version explicitly checks this constant candidate set; Python performs the equivalent tie-aware projection directly. Scores are exact integer kopecks, with ties resolved by fewer horns and then fewer hooves. This replaces the linear scan with a different constant-size geometric algorithm.
+Java tests integer candidates near the independent peaks and on the axes. On the diagonal it clamps the quotient and its successor to [0,K], so it need not visit both endpoints explicitly. Rust includes both endpoints for x and tests the best feasible y for each candidate x. Profits are exact in kopecks, with ties broken by fewer horns and then fewer hooves.
 
-- `1200_math_geometry.java`: 0.109 s / 868 KB; base `1200_math.java`: 0.140 s / 2096 KB; relative change: time -22.1%, memory -58.6%.
-- `1200_math_geometry.py`: 0.125 s / 284 KB; base `1200_math.py`: 0.093 s / 488 KB; relative change: time +34.4%, memory -41.8%.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1200_math_optimized.rs`. Parse prices as integer cents. The reduced concave profit changes its optimum only near the unconstrained horn peak or the full-capacity boundary peak. Check both neighboring integers plus the endpoints, in sorted order to preserve the tie rule. This replaces the K-step scan by a constant number of candidates.
-
-Accepted #11328690 (Rust 1.75 x64): **0.031 s / 240 KB**. Archived comparison: `1200_math.rs` (Rust 1.75 x64) — 0.046 s / 260 KB (#11283542).
-
-## Checking
-
-Repository judging is `lines`: line order and exact token spelling within each line matter, while spaces within a line are normalized. The first line is the profit with two fractional digits; the second contains x and y. This checker compares expected text tokens, not numerical profits with a tolerance.
-
-Historical semantic verification used exact kopecks and checked the lexicographic tie rule. The actual Java candidate passed
-13 repository inputs in Docker and obtained an exact-source Accepted.
-The constant-candidate method's Python implementation was independently
-checked against every integer point on 8400 valid small triangles, plus
-400 zero-capacity extension cases outside the stated `K≥1` input range.
-These 8800 total checks were Python executions, not 8800 Java runs. Useful cases
-include both prices negative, zero production, unused capacity, a tight
-diagonal, and half-integer peaks giving equal profits.
+Round each nonnegative independent peak to the closest integer, breaking ties downwards. If their sum exceeds K, any feasible plan with unused capacity can increase a coordinate below its rounded peak and strictly improve profit. On x+y=K the peak in x is (a−b+200K)/400. Clamp to [0,K] and use the smaller integer on a tie. The PyPy alternative applies this projection directly. Java and Rust evaluate a bounded set of candidates, including the boundary neighbours. Time and space are O(1) under the input bounds.
 
 ## Language notes
 
-Apply the shared [rating criteria](../../RATING_CRITERIA.md) with the saved exact-source audit. C++, Go, both Python versions and both Rust versions qualify; Java uses the constant-candidate `1200_math_geometry.java` source. The Java scan at 0.140 s / 2096 KB misses the numerical target and remains an unstarred teaching source. Existing qualifying bases cover their families without duplicate files. Below 1024 KB compare time only; Go at 1096 KB requires both metrics and passes its one-rival exact-compiler reference comparison. The Python and Rust runs use their applicable exact-compiler reference comparisons; historical empty samples do not establish ranks. There is no separate first-place or 30%-gain admission rule. All Accepted IDs and paired measurements remain unchanged.
+Java improved both measurements. Rust used less memory at the same time. The basic table includes the CPython scan and the PyPy projection. The projection used less memory and more time on these runs. Their different interpreters also affect this comparison.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
@@ -112,11 +92,11 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 | [1200_math.java](1200_math.java) | Java 1.8 | math | O(K) | AC | 0.140 s | 2096 KB | 11283540 |
 | [1200_math.py](1200_math.py) | Python 3.12 x64 | math | O(K) | AC | 0.093 s | 488 KB | 11283539 |
 | [1200_math.rs](1200_math.rs) | Rust 1.75 x64 | math | O(K) | AC | 0.046 s | 260 KB | 11283542 |
+| [1200_math_geometry.py](1200_math_geometry.py) | PyPy 3.10 x64 | math, geometry | O(1) | AC | 0.125 s | 284 KB | 11309374 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1200_math_geometry.java](1200_math_geometry.java) | Java 1.8 | math, geometry | O(1) | AC | 0.109 s | 868 KB | 11308035 |
-| [1200_math_geometry.py](1200_math_geometry.py) | PyPy 3.10 x64 | math, geometry | O(1) | AC | 0.125 s | 284 KB | 11309374 |
-| [1200_math_optimized.rs](1200_math_optimized.rs) | Rust 1.75 x64 | math | O(1) time and space | AC | 0.031 s | 240 KB | 11328690 |
+| [1200_math_geometry_optimized.java](1200_math_geometry_optimized.java) | Java 1.8 | math, geometry | O(1) | AC | 0.109 s | 868 KB | 11308035 |
+| [1200_math_optimized.rs](1200_math_optimized.rs) | Rust 1.75 x64 | math | O(1) time and space | AC | 0.046 s | 232 KB | 11342480 |
