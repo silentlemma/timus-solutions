@@ -1,8 +1,8 @@
 """One test from a seed and a mode: a 4 x 4 grid and up to 100 words.
 Mode 1 takes random letters from a small alphabet and words read off
 random paths, some changed; mode 2 fills the grid with one letter but
-one, and asks long words that end in the odd letter; mode 3 asks words
-of every length along a snake; mode 4 is a random grid with random
+one, and asks long words that end in the odd letter; mode 3 samples
+substrings of a snake through the grid; mode 4 is a random grid with random
 words."""
 
 import random

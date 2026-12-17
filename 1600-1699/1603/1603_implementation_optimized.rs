@@ -23,6 +23,7 @@ impl Search {
         if index + 1 == self.word.len() {
             return true;
         }
+        // The endpoint is always visited, so omitting its bit loses no state information.
         let compressed = (used & ((1u32 << cell) - 1)) | ((used >> (cell + 1)) << cell);
         let key = (cell << STATE_BITS) | compressed as usize;
         let slot = key / BYTE_BITS;
@@ -51,6 +52,8 @@ impl Search {
         {
             self.word.reverse();
         }
+        // Orthogonal moves alternate colors.
+        // Each letter must fit both parity counts for a start color.
         let mut needed = [[0u8; LETTERS]; COLORS];
         for (i, &letter) in self.word.iter().enumerate() {
             needed[i % COLORS][(letter - b'a') as usize] += 1;
@@ -67,6 +70,7 @@ impl Search {
         if starts == 0 {
             return false;
         }
+        // Allowing reuse gives a superset of possible suffix starts, so pruning outside it is safe.
         self.allowed[length - 1] = self.positions[(self.word[length - 1] - b'a') as usize];
         for i in (0..length - 1).rev() {
             self.allowed[i] = 0;

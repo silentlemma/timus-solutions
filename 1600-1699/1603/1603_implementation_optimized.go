@@ -26,6 +26,7 @@ func walk(cell int, used uint32, index int) bool {
 	if index+1 == len(word) {
 		return true
 	}
+	// The endpoint is always visited, so omitting its bit loses no state information.
 	compressed := (used & ((uint32(1) << uint(cell)) - 1)) | ((used >> uint(cell+1)) << uint(cell))
 	key := (uint32(cell) << stateBits) | compressed
 	flag := byte(1 << (key % byteBits))
@@ -53,6 +54,7 @@ func found(original string) bool {
 			word[left], word[right] = word[right], word[left]
 		}
 	}
+	// Orthogonal moves alternate colors. Each letter must fit both parity counts for a start color.
 	var needed [colorCount][letters]int
 	for i, ch := range word {
 		needed[i%colorCount][ch-'a']++
@@ -72,6 +74,7 @@ func found(original string) bool {
 	if starts == 0 {
 		return false
 	}
+	// Allowing reuse gives a superset of possible suffix starts, so pruning outside it is safe.
 	allowed[length-1] = positions[word[length-1]-'a']
 	for i := length - 2; i >= 0; i-- {
 		allowed[i] = 0

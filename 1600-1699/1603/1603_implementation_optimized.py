@@ -33,6 +33,7 @@ def found(word):
     ):
         word = word[::-1]
     length = len(word)
+    # Orthogonal moves alternate colors. Each letter must fit both parity counts for a start color.
     needed = [[0] * LETTERS for _ in colors]
     for index, letter in enumerate(word):
         needed[index & 1][letter - FIRST_LETTER] += 1

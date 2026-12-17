@@ -54,7 +54,7 @@ abcdhgfeijklponm: YES
 abcg: YES
 ```
 
-`abcg`在c处向下转弯；`af`要求对角步，`abca`重用a；16字母词沿蛇形遍历全部格。重复项也再次输出。原公开样例保留为测试08。
+`abcg`在c处向下转弯；`af`要求对角步，`abca`重用a；16字母词沿蛇形遍历全部格。重复项也再次输出。
 
 ## 解法
 
@@ -62,8 +62,6 @@ abcg: YES
 重复的字母会让搜索多次进入同一局面：同样的已用格子集合、同样的最后一格、同样的剩余单词。所以失败的
 (掩码, 格子) 对会被记住，不再重复搜索；这样的对至多 16·2¹⁶ 个，实际能到达的少得多。另有一个快速检查，
 先排除需要某个字母多于表中数量的单词。
-
-结果已在生成的表格上与独立实现对照，包括单一重复字母配长单词的表格。
 
 注意事项：
 
@@ -83,21 +81,14 @@ abcg: YES
 
 重复查询查找并非免费。C++/Java/Rust线性扫描先前字符串，最坏O(n²L)，最多存n串/结果（C++预留100项）。Go/Python用结果哈希表，通常期望O(nL)哈希/比较，保守碰撞界O(n²L)。每个不同词只搜索一次，稠密表分配/清零及DFS为O((D+1)S)。整批优化时间O(I+(D+1)S+n²L)，含重复查询和输出；辅助空间O(S+nL+I)，具体打包大小如上，S复用而不乘D。测试09重复成功/失败词；测试10含100个长度16且共享14字母前缀的不同词。
 
-- `1603_implementation_optimized.cpp`: 0.015 s / 176 KB; 基础版 `1603_implementation.cpp`: 0.031 s / 452 KB; 相对基础版的变化: 时间 -51.6%, 内存 -61.1%.
-- `1603_implementation_optimized.go`: 0.031 s / 988 KB; 基础版 `1603_implementation.go`: 0.031 s / 5708 KB; 相对基础版的变化: 时间 -0.0%, 内存 -82.7%.
-- `1603_implementation_optimized.java`: 0.093 s / 620 KB; 基础版 `1603_implementation.java`: 0.109 s / 5228 KB; 相对基础版的变化: 时间 -14.7%, 内存 -88.1%.
-- `1603_implementation_optimized.py`: 0.093 s / 1128 KB; 基础版 `1603_implementation.py`: 0.359 s / 21264 KB; 相对基础版的变化: 时间 -74.1%, 内存 -94.7%.
-- `1603_implementation_optimized.rs`: 0.031 s / 292 KB; 基础版 `1603_implementation.rs`: 0.062 s / 420 KB; 相对基础版的变化: 时间 -50.0%, 内存 -30.5%.
-
 ## 语言说明
 
-五份优化精确Accepted源码均满足当前统一[排名标准](../../RATING_CRITERIA.md)，教学C++也满足。其余教学版为正确性/说明保留，不要求快速排名。Go由`1603_implementation_optimized.go`（#11309252，0.031秒/988 KB）覆盖，而非教学版（#11288126，0.031秒/5708 KB）；时间相同，但只有优化版少于1024 KB、仅按时间评估。优化Python的1128 KB仍检查两项适用指标。无某语言必须第一的单独要求，空样本不证明数值准入。
+在表中所列的运行中，优化版与对应基础版的比较如下。
 
-历史快照为2026年11月1–2日：旧时间/内存名次C++1/1（其他作者条目59/59）、Go1/1（0/0）、Java1/2（2/2）、Python1/1（3/3）、Rust1/1（1/1）。这些是旧配置的存档观察，不是当前名次/准入规则；旧Go空队列不能证明现覆盖源码。表内所有原源码/编译器/Accepted指标配对均未改。
+- C++、Go、Python、Rust：用时和内存都减少。
+- Java：用时相同，内存减少。
 
 ## 解答
-
-简单表包含优先教学源码和保留的 Accepted 替代实现。各语言族的优先基础版见语言说明。
 
 ### 简单版本
 
@@ -113,8 +104,8 @@ abcg: YES
 
 | 解法 | 语言 | 方法 | 复杂度 | 结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1603_implementation_optimized.cpp](1603_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.015 s | 176 KB | 11309250 |
-| [1603_implementation_optimized.go](1603_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.031 s | 988 KB | 11309252 |
-| [1603_implementation_optimized.java](1603_implementation_optimized.java) | Java 1.8 | implementation | O(I + (D+1)S + n²L) | AC | 0.093 s | 620 KB | 11309251 |
-| [1603_implementation_optimized.py](1603_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.093 s | 1128 KB | 11309249 |
-| [1603_implementation_optimized.rs](1603_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.031 s | 292 KB | 11309253 |
+| [1603_implementation_optimized.cpp](1603_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.015 s | 180 KB | 11342449 |
+| [1603_implementation_optimized.go](1603_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.015 s | 992 KB | 11342451 |
+| [1603_implementation_optimized.java](1603_implementation_optimized.java) | Java 1.8 | implementation | O(I + (D+1)S + n²L) | AC | 0.109 s | 628 KB | 11342507 |
+| [1603_implementation_optimized.py](1603_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.078 s | 1124 KB | 11342454 |
+| [1603_implementation_optimized.rs](1603_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.015 s | 292 KB | 11342509 |

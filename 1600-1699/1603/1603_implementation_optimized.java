@@ -15,6 +15,7 @@ public class Main {
     static boolean walk(int cell, int used, int index) {
         if (index + 1 == word.length)
             return true;
+        // The endpoint is always visited, so omitting its bit loses no state information.
         int compressed = (used & ((1 << cell) - 1)) | ((used >>> (cell + 1)) << cell);
         int key = (cell << STATE_BITS) | compressed, slot = key / Byte.SIZE,
             flag = 1 << (key % Byte.SIZE);
@@ -41,6 +42,8 @@ public class Main {
                 word[left] = word[right];
                 word[right] = swap;
             }
+        // Orthogonal moves alternate colors.
+        // Each letter must fit both parity counts for a start color.
         int[][] needed = new int[COLORS][LETTERS];
         for (int i = 0; i < length; i++)
             needed[i % COLORS][word[i] - 'a']++;
@@ -56,6 +59,7 @@ public class Main {
         }
         if (starts == 0)
             return false;
+        // Allowing reuse gives a superset of possible suffix starts, so pruning outside it is safe.
         allowed[length - 1] = positions[word[length - 1] - 'a'];
         for (int i = length - 2; i >= 0; i--) {
             allowed[i] = 0;

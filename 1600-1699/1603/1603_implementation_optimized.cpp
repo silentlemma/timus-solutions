@@ -43,6 +43,7 @@ bool found(const char *original) {
         __builtin_popcount(positions[word[length - 1] - 'a']))
         for (int left = 0, right = length - 1; left < right; left++, right--)
             std::swap(word[left], word[right]);
+    // Orthogonal moves alternate colors. Each letter must fit both parity counts for a start color.
     int needed[COLORS][LETTERS] = {};
     for (int i = 0; i < length; i++)
         needed[i % COLORS][word[i] - 'a']++;
@@ -58,6 +59,7 @@ bool found(const char *original) {
     }
     if (!starts)
         return false;
+    // Allowing reuse gives a superset of possible suffix starts, so pruning outside it is safe.
     allowed[length - 1] = positions[word[length - 1] - 'a'];
     for (int i = length - 2; i >= 0; i--) {
         allowed[i] = 0;

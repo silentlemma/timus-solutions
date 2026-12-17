@@ -56,7 +56,7 @@ abcdhgfeijklponm: YES
 abcg: YES
 ```
 
-The path `abcg` turns downward at c; `af` is diagonal, `abca` would reuse a, and the 16-letter word follows a snake through every cell. The duplicate is reported again. The former published example remains as test 08.
+The path `abcg` turns downward at c; `af` is diagonal, `abca` would reuse a, and the 16-letter word follows a snake through every cell. The duplicate is reported again.
 
 ## Solution
 
@@ -68,9 +68,6 @@ same cell, with the same rest of the word ahead. So a failed pair
 (mask, cell) is remembered and never searched again; at most 16·2¹⁶
 such pairs exist, and in practice far fewer are reachable. A quick check
 first rejects a word that needs more of some letter than the grid has.
-
-The results were compared with an independent implementation on
-generated grids, including grids of one repeated letter with long words.
 
 Pitfalls:
 
@@ -97,21 +94,14 @@ The optimized searches may reverse a word to start at the rarer endpoint letter:
 
 Duplicate lookup is not free. C++, Java and Rust linearly scan earlier query strings, costing O(n²L) in the worst case and retaining at most n strings/results (C++ reserves 100 slots). Go/Python use result hash maps, normally O(nL) expected hashing/equality work, with a conservative O(n²L) collision bound. Each distinct word is searched once; dense-table allocation/reset and DFS cost O((D+1)S). Thus O(I+(D+1)S+n²L) bounds the complete optimized batch, including duplicate lookup and output. Extra storage is O(S+nL+I), with the concrete packed-table sizes above; S is reused, not multiplied by D. Test 09 repeats both successful and failed words, while test 10 has 100 distinct length-16 words with a common 14-letter prefix.
 
-- `1603_implementation_optimized.cpp`: 0.015 s / 176 KB; base `1603_implementation.cpp`: 0.031 s / 452 KB; relative change: time -51.6%, memory -61.1%.
-- `1603_implementation_optimized.go`: 0.031 s / 988 KB; base `1603_implementation.go`: 0.031 s / 5708 KB; relative change: time -0.0%, memory -82.7%.
-- `1603_implementation_optimized.java`: 0.093 s / 620 KB; base `1603_implementation.java`: 0.109 s / 5228 KB; relative change: time -14.7%, memory -88.1%.
-- `1603_implementation_optimized.py`: 0.093 s / 1128 KB; base `1603_implementation.py`: 0.359 s / 21264 KB; relative change: time -74.1%, memory -94.7%.
-- `1603_implementation_optimized.rs`: 0.031 s / 292 KB; base `1603_implementation.rs`: 0.062 s / 420 KB; relative change: time -50.0%, memory -30.5%.
-
 ## Language notes
 
-All five optimized exact Accepted sources meet the current shared [rating criteria](../../RATING_CRITERIA.md); C++ teaching also qualifies. The other teaching sources remain for correctness and explanation, without a requirement to reach fast rankings. In particular Go is covered by `1603_implementation_optimized.go` (#11309252, 0.031 s / 988 KB), not its teaching source (#11288126, 0.031 s / 5708 KB): their measured time is equal, but only the optimized candidate is below 1024 KB and therefore assessed by time alone. The Python optimized row at 1128 KB still requires both applicable metrics. No family has a separate first-place requirement and an empty sample does not prove numerical admission.
+In the recorded runs the optimized versions compared with their basic counterparts as follows.
 
-Historical snapshot, 1–2 November 2026: the former time/memory place pairs were C++ 1/1 (59/59 other-author entries), Go 1/1 (0/0), Java 1/2 (2/2), Python 1/1 (3/3), Rust 1/1 (1/1). These are archived observations under the former profile, not current ranks or admission rules; the empty historical Go cohort is not evidence for its current covering source. All original source/compiler/Accepted measurement pairs in the tables remain unchanged.
+- C++, Go, Python, Rust — lower time and memory.
+- Java — lower memory at the same time.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
@@ -127,8 +117,8 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1603_implementation_optimized.cpp](1603_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.015 s | 176 KB | 11309250 |
-| [1603_implementation_optimized.go](1603_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.031 s | 988 KB | 11309252 |
-| [1603_implementation_optimized.java](1603_implementation_optimized.java) | Java 1.8 | implementation | O(I + (D+1)S + n²L) | AC | 0.093 s | 620 KB | 11309251 |
-| [1603_implementation_optimized.py](1603_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.093 s | 1128 KB | 11309249 |
-| [1603_implementation_optimized.rs](1603_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.031 s | 292 KB | 11309253 |
+| [1603_implementation_optimized.cpp](1603_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.015 s | 180 KB | 11342449 |
+| [1603_implementation_optimized.go](1603_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.015 s | 992 KB | 11342451 |
+| [1603_implementation_optimized.java](1603_implementation_optimized.java) | Java 1.8 | implementation | O(I + (D+1)S + n²L) | AC | 0.109 s | 628 KB | 11342507 |
+| [1603_implementation_optimized.py](1603_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.078 s | 1124 KB | 11342454 |
+| [1603_implementation_optimized.rs](1603_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I + (D+1)S + n²L) | AC | 0.015 s | 292 KB | 11342509 |
