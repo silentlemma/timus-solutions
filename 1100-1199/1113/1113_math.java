@@ -8,7 +8,7 @@ public class Main {
         Scanner in = new Scanner(System.in);
         long n = in.nextLong(), m = in.nextLong();
         // from the target backwards: the last m km take one load; before it, a
-        // stretch of m / (2k - 1) km is crossed 2k - 1 times to bring k loads
+        // stretch of m / (2k - 1) km is crossed 2k - 1 times to deliver k - 1 of k loads
         double stretch = 0;
         long k = 1;
         while (stretch + (double)m / (2 * k - 1) < n) {

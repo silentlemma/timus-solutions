@@ -17,7 +17,7 @@ func main() {
 	var n, m int64
 	fmt.Scan(&n, &m)
 	// from the target backwards: the last m km take one load; before it, a
-	// stretch of m / (2k - 1) km is crossed 2k - 1 times to bring k loads
+	// stretch of m / (2k - 1) km is crossed 2k - 1 times to deliver k - 1 of k loads
 	stretch := 0.0
 	k := int64(1)
 	for stretch+float64(m)/float64(2*k-1) < float64(n) {

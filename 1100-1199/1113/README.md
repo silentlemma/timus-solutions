@@ -37,27 +37,22 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-1000 500
+372 200
 ```
 
 Output:
 
 ```
-3837
+1160
 ```
 
 ## Solution
 
-This is the one-way jeep problem. Work backwards from the target. The
-last `M` km take one full load. To bring two loads to the start of that
-stretch, a stretch of `M/3` km before it is crossed three times (there,
-back, there), costing exactly one extra load; in general a stretch of
-`M/(2k − 1)` km carries `k` loads at the price of one more. So add
-stretches `M, M/3, M/5, …` until they reach the start; if `k` loads are
-needed and the stretches before the last one cover `s` km, the fuel is
-`(k − 1)·M + (N − s)·(2k − 1)`. With `5M ≥ N`, the exact maximum is
-`k = 3092`: for `H_j = Σ_{i=1}^j 1/(2i − 1)`, we have
-`H_3091 < 5 ≤ H_3092`.
+Work backwards from the destination. The final M kilometres consume one full load. Before that, two outbound trips and one return trip across M/3 consume M litres from the initial 2M, leaving M at the next depot. In general k outbound and k−1 return trips consume one load over M/(2k−1), delivering k−1 of the original k loads. As long as more than (k−1)M litres must cross a cut, capacity requires at least k outward crossings and k−1 returns. The shuttle attains this bound by caching fuel after each outward trip and reserving enough to return except on the last trip.
+
+Let S₀ = 0 and Sⱼ = M · Σ(i=1..j) 1/(2i−1). Choose the least k with Sₖ ≥ N. The initial partial stage costs (2k−1)(N−Sₖ₋₁) litres. Including the remaining stages gives Fₖ = (k−1)M + (2k−1)(N−Sₖ₋₁). Since S₃₀₉₁/M < 5 ≤ S₃₀₉₂/M, k ≤ 3092.
+
+Basic Python finds k using exact fractions. Basic C++, Go, Java and Rust locate the crossing with binary64. Until the first crossing the sum is below N, and adding one term keeps it below 64000. Even charging 2⁻³⁷ absolute error per division or addition gives less than 10⁻⁷ over 6184 operations. By exact summation S₃₀₉₂/M exceeds 5 by more than 0.00004. Successive thresholds are at least 1/6183 apart, so a disputed Sⱼ can only switch stages j and j+1. Their fuel values are jM plus (2j−1)(N−Sⱼ) or (2j+1)(N−Sⱼ). Both corrections have the same sign and magnitude below one, hence the same ceiling. For the selected stage, exact comparisons against the rational sum correct its estimated fractional floor before subtraction.
 
 Let B be the maximum big-integer length in machine words. Native
 teaching C++/Go/Java/Rust explicitly update their rational numerator
@@ -73,74 +68,38 @@ these reasons rather than a universal one-word-operand assertion.
 
 Pitfalls:
 
-- the rounding up must be exact: the fuel is often an integer, and the
-  floating-point sum of `M/(2i − 1)` lands just above it, adding one
-  litre too many (for example `N = 59, M = 35` gives exactly 143, but a
-  plain `double` computation prints 144);
+- For N = 59 and M = 35, S₄ = 176/3. Sequential double addition rounds this distance slightly down. Subtraction makes the fuel slightly larger than 143, so a naive ceiling can give 144.
 - the stretches shrink only like the odd harmonic series, so `N = 5M`
   needs 3092 of them, not at most 3000 ([test 08](tests/08.in): `5 1`);
   the exact fraction grows to thousands of digits, so counting only
   iterations understates the arithmetic cost.
 
-The answers were checked against a separate formulation with exact
-fractions: the distance reachable with `F` litres,
-`M · Σ_{i≤q} 1/(2i − 1) + (F − qM)/(2q + 1)` with `q = ⌊F/M⌋`, and a
-binary search for the least integer `F` reaching `N`; the 12 hand-made
-trips and 150 random ones, many with capacities divisible by
-`3 · 5 · 7 · 9`, agreed.
+An independent check can binary-search the smallest integer fuel amount F reaching N. For q = ⌊F/M⌋ complete loads, the reachable distance is M · Σ(i=1..q) 1/(2i−1) + (F−qM)/(2q+1). Compare exact fractions to include equality.
 
 ## Optimized solutions
 
-The backward odd-harmonic fuel construction is unchanged. Fixed-point lower and upper bounds usually determine the exact integer result without building a large rational after every term. The interval width is bounded explicitly; only an ambiguous interval invokes exact rational arithmetic. Check the adjacent possible stages and retain the maximum required fuel. This uses neither an epsilon nor a precomputed answer table, so rounding cannot turn an insufficient amount into a valid answer.
+Round each distance term down at scale D = 20000000. Through stage 3092 the loss is below 3092/D < 1/6185, at most the length of one further stage even for M = 1. The first crossing of N in the rounded sums therefore occurs at k or k+1. Since Fⱼ₊₁ − Fⱼ = 2(N−Sⱼ), the maximum is at k. Take the larger ceiling for the selected stage and its predecessor. In each Fⱼ subtract the integer parts exactly. For j = 1 the empty sum is exact. For j ≥ 2 the scaled sum of j−1 fractional remainders is less than j−1 units above the sum of their floors. If the interval leaves the floor ambiguous, compute it using exact fractions. Subtracting that floor from the integral part gives the exact ceiling.
 
 Here k is the number of fuel stages. Exact-arithmetic steps are not constant-cost bit operations: the rare rational fallback depends on numerator and denominator lengths.
 
-- `1113_math_optimized.cpp`: 0.015 s / 168 KB; base `1113_math.cpp`: 0.031 s / 616 KB; relative change: time -51.6%, memory -72.7%.
-- `1113_math_optimized.go`: 0.015 s / 1044 KB; base `1113_math.go`: 0.046 s / 3364 KB; relative change: time -67.4%, memory -69.0%.
-- `1113_math_optimized.java`: 0.078 s / 368 KB; base `1113_math.java`: 0.125 s / 6344 KB; relative change: time -37.6%, memory -94.2%.
-- `1113_math_optimized.py`: 0.062 s / 480 KB; base `1113_math.py`: 0.125 s / 908 KB; relative change: time -50.4%, memory -47.1%.
-- `1113_math_optimized.rs`: 0.015 s / 224 KB; base `1113_math.rs`: 0.062 s / 536 KB; relative change: time -75.8%, memory -58.2%.
-
 ## Language notes
 
-The 1-2 November 2026 places below are historical, not current
-admission. The source-bound cache confirms all five optimized sources;
-Go at 1044 KB passes both metrics against its small exact-compiler
-reference. The 3364-KB Go base does not qualify. Optimized C++/Java/
-Python/Rust compare time only below 1 MiB; Rust simple also qualifies.
-Empty historical cohorts are not numerical evidence.
+In the recorded runs the optimized versions compared with their basic counterparts as follows.
 
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
-
-- C++: preferred teaching base `1113_math.cpp`; covering source `1113_math_optimized.cpp`; time/memory places 1/4, other-author entries 25/25.
-
-- Go: teaching base `1113_math.go`; current qualifying source
-  `1113_math_optimized.go`, by both small-cohort metrics. The old
-  empty-sample 1/1 places were not evidence for base admission.
-
-- Java: preferred teaching base `1113_math.java`; covering source `1113_math_optimized.java`; time/memory places 1/1, other-author entries 2/2.
-
-- Python/PyPy: preferred teaching base `1113_math.py`; covering source `1113_math_optimized.py`; time/memory places 1/7, other-author entries 22/22.
-
-- Rust: preferred teaching base `1113_math.rs`; covering source `1113_math.rs`; time/memory places 1/1, other-author entries 0/0.
+- C++, Rust — lower memory at the same time.
+- Go, Java, Python — lower time and memory.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1113_math.cpp](1113_math.cpp) | G++ 13.2 x64 | math | O(kB), k ≤ 3092 | AC | 0.031 s | 616 KB | 11279217 |
-| [1113_math.go](1113_math.go) | Go 1.14 x64 | math | O(kB), k ≤ 3092 | AC | 0.046 s | 3364 KB | 11279218 |
-| [1113_math.java](1113_math.java) | Java 1.8 | math | O(kB), k ≤ 3092 | AC | 0.125 s | 6344 KB | 11279220 |
-| [1113_math.py](1113_math.py) | Python 3.12 x64 | math | O(kB), k ≤ 3092 | AC | 0.125 s | 908 KB | 11279219 |
-| [1113_math.rs](1113_math.rs) | Rust 1.75 x64 | math | O(kB), k ≤ 3092 | AC | 0.062 s | 536 KB | 11279221 |
+| [1113_math.cpp](1113_math.cpp) | G++ 13.2 x64 | math | O(kB), k ≤ 3092 | AC | 0.015 s | 604 KB | 11342456 |
+| [1113_math.go](1113_math.go) | Go 1.14 x64 | math | O(kB), k ≤ 3092 | AC | 0.031 s | 3324 KB | 11342460 |
+| [1113_math.java](1113_math.java) | Java 1.8 | math | O(kB), k ≤ 3092 | AC | 0.171 s | 6308 KB | 11342465 |
+| [1113_math.py](1113_math.py) | Python 3.12 x64 | math | O(kB), k ≤ 3092 | AC | 0.156 s | 956 KB | 11342468 |
+| [1113_math.rs](1113_math.rs) | Rust 1.75 x64 | math | O(kB), k ≤ 3092 | AC | 0.015 s | 508 KB | 11342471 |
 
 ### Optimized
 

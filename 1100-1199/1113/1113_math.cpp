@@ -60,7 +60,7 @@ int main() {
     if (scanf("%lld %lld", &n, &m) != 2)
         return 0;
     // from the target backwards: the last m km take one load; before it, a
-    // stretch of m / (2k - 1) km is crossed 2k - 1 times to bring k loads
+    // stretch of m / (2k - 1) km is crossed 2k - 1 times to deliver k - 1 of k loads
     double stretch = 0;
     long long k = 1;
     while (stretch + (double)m / (2 * k - 1) < n) {

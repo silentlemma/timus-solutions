@@ -74,7 +74,7 @@ fn main() {
         .collect();
     let (n, m) = (v[0], v[1]);
     // from the target backwards: the last m km take one load; before it, a
-    // stretch of m / (2k - 1) km is crossed 2k - 1 times to bring k loads
+    // stretch of m / (2k - 1) km is crossed 2k - 1 times to deliver k - 1 of k loads
     let (target, load) = (n as f64, m as f64);
     let mut stretch = 0.0;
     let mut k: i64 = 1;
