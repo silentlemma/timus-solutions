@@ -1,5 +1,7 @@
 #![no_main]
 
+// For n >= 3, the one-digit divisors of 10^n stay 1, 2, 4, 5 and 8.
+// Each extra digit scales every contribution by ten, appending one output zero.
 const SIGNIFICANT_DIGITS: i64 = 3;
 const LARGEST_DIGIT: i64 = 9;
 
