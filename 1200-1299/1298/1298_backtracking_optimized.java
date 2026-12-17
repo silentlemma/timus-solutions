@@ -52,6 +52,8 @@ public class Main {
             if (--remainingDegree[w] == 0)
                 isolated |= 1L << w;
         }
+        // Degrees count unvisited neighbors. An isolated square cannot join a path
+        // through two or more remaining vertices, but it can finish a tour alone.
         if (isolated != 0 && (remaining & (remaining - 1)) != 0) {
             restore(v, remaining, previousIsolated);
             return false;

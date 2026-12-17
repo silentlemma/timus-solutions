@@ -70,6 +70,7 @@ func tour(c, r int) bool {
 
 func main() {
 	n = integer()
+	// Exhaustive search rules out sizes 2 through 4. A single square is already a tour.
 	if n >= 2 && n <= largestImpossibleBoard {
 		writeBytes([]byte("IMPOSSIBLE\n"))
 		return
