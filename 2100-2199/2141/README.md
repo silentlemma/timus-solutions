@@ -98,23 +98,16 @@ Optimized Python reads blocks of B=65536 bytes and keeps a pending fragment; eac
 
 ## Optimized solutions
 
-Keep the two-state DP for alternating signed segments, including the empty answer. Each new negative state uses the previous positive state, so capture the old value before overwriting either state. Compare directly instead of making repeated helper calls. Bounded signed-token input replaces the complete token list, integer list and slice; a token split across buffers is carried forward correctly. Native sums use 64-bit arithmetic.
-
-- `2141_dp_optimized.cpp`: 0.031 s / 84 KB; base `2141_dp.cpp`: 0.078 s / 140 KB; relative change: time -60.3%, memory -40.0%.
-- `2141_dp_optimized.go`: 0.031 s / 924 KB; base `2141_dp.go`: 0.078 s / 1916 KB; relative change: time -60.3%, memory -51.8%.
-- `2141_dp_optimized.py`: 0.156 s / 1392 KB; base `2141_dp.py`: 0.156 s / 12300 KB; relative change: time -0.0%, memory -88.7%.
+Each version keeps the same two states and uses the old positive state when computing the new negative one. C++ retains std::max and replaces scanf with buffered fread. Go replaces fmt.Fscan with a byte reader and uses direct comparisons. Python also compares directly, reading blocks and carrying unfinished tokens across boundaries instead of storing a list of all values.
 
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply ordinary top 10 OR top 15% to every family; ties share ranks and percentages round up. For EXACT-compiler cohorts of 1–10 foreign submissions, reference 1/2/3 plus 15% slack and at least one displayed tick REPLACES ranks. OUR memory below 1024 KB waives memory; otherwise BOTH metrics must pass. Exclude our author and foreign times below 0.015 s BEFORE cohort selection; floor only our faster times. The dated November snapshot is historical, not a separate first-place or improvement rule. No peerless cohort is admitted merely for having no rivals.
+In the recorded runs the optimized versions compared with their basic counterparts as follows.
 
-Current saved C++ time ranks are basic 58/106 and optimized 6/106; both use less than 1024 KB, so only optimized time qualifies. Python has 30 current-family rivals:basic time 9/31 and memory 13/31 does not meet both, while optimized time 9/31 and memory 1/31 passes top 10 in BOTH; its 1392 KB still requires memory. These simple versions remain for teaching. Paired observations above are retained; a one-tick difference alone is not proof of algorithmic acceleration.
-
-Go has THREE exact 1.14 rivals:THIRD#10538058 at 0.093 s/6092 KB gives limits 0.109 s/7005.80 KB. Basic 0.078 s/1916 KB passes BOTH; optimized 0.031 s/924 KB uses time only. Java basic 488 KB uses time only and ranks 1/20. Rust has ONE exact 1.75 rival#11240637 at 0.031 s/3756 KB; limits 0.046 s/4319.40 KB admit our 0.031 s/2136 KB in BOTH. Thus Go,Java andRust basics already cover their fast sets; no duplicate files are needed. All eight Accepted sources and paired measurements remain unchanged; no rating marker changes.
+- C++, Go — lower time and memory.
+- Python — lower memory at the same time.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
