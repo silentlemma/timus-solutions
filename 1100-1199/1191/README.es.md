@@ -1,4 +1,4 @@
-# 1191. ¿Puede un policía atrapar a un ladrón que cambia de tranvía?
+# 1191. ¿Pueden coincidir dos llegadas ante una puerta periódica?
 
 [Timus 1191](https://acm.timus.ru/problem.aspx?space=1&num=1191) · dificultad 249 · dp, math
 
@@ -8,28 +8,21 @@ Problema original de Leonid Volkov, del Quinto Campeonato por Equipos de Program
 
 ## Tarea
 
-Un ladrón lleva `L` minutos de ventaja a un policía y corren a la misma
-velocidad. En cada una de `N` paradas el ladrón espera un tranvía de una
-línea que pasa cada `Ki` minutos, con una fase desconocida, y lo toma
-hasta la parada siguiente; el policía llega a la misma parada y toma el
-siguiente tranvía de la misma línea, y detiene al ladrón si lo encuentra
-todavía esperando. Todos los tranvías van a la misma velocidad. Hay que
-decidir si el policía puede llegar a atrapar al ladrón antes de que
-terminen los `N` viajes.
+Dos señales entran en una serie de N puertas con L minutos de diferencia. La puerta i deja pasar las señales en espera cada Ki minutos y su fase se elige independientemente. Cada señal sale en la primera apertura a partir de su llegada. Ambas tardan lo mismo en alcanzar la puerta siguiente. ¿Puede llegar la segunda a alguna puerta mientras la primera sigue esperando allí?
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`L` y `N`, y luego `K1 … KN`, todos enteros positivos menores que 100.
+La primera línea contiene L y N separados por un espacio. La segunda contiene N intervalos K₁, …, Kₙ separados por espacios. Todos son enteros positivos menores que 100.
 
 ## Salida
 
-`YES` si es posible atraparlo, si no `NO`.
+Escribe YES si las señales pueden coincidir y NO en caso contrario.
 
 ## Evaluación
 
-Tokens exactos. Cada fuente nueva tiene pruebas completas del entorno destino, comparaciones matemáticas independientes y Accepted propio ligado al hash; las bases conservan sus propias medidas.
+Se compara una sola palabra en mayúsculas.
 
 ## Ejemplos
 
@@ -65,62 +58,23 @@ YES
 
 ## Solución
 
-Sea `g` el retraso de llegada del policía y `K` el intervalo.
-El ladrón espera `w`, `0≤w<K`. Si `g<K`, elige `g<w<K`: el policía llega
-mientras aún espera. Si `g≥K`, no puede atraparlo en esa parada.
+Sean g la diferencia de llegada y K el período. Si g < K, basta elegir una espera w con g < w < K. Si g ≥ K, toda espera 0 ≤ w < K termina antes de la segunda llegada. La diferencia siguiente es K·ceil((g−w)/K), pues el viaje dura lo mismo. Sea g = qK+r, con 0 ≤ r < K. La diferencia es al menos qK y se consigue qK con w = (r+K)/2 sin empates.
 
-Sin captura, el policía sale un número entero de tranvías después:
-`K·ceil((g−w)/K)`. Escribe `g=qK+r`, `0≤r<K`. Como `w<K`, la diferencia
-es al menos `qK`. Elegir `w=r+(K−r)/2`, estrictamente entre `r` y `K`,
-alcanza esa cota sin empates entre llegada y salida. Los iguales tiempos
-de viaje conservan la diferencia al llegar a la siguiente parada.
+Desde L se aplica f(g) = K·floor(g/K) en cada puerta. Cero indica un encuentro posible y se conserva. Cada función es no decreciente y el mínimo es alcanzable. Por inducción el recorrido mantiene la menor diferencia alcanzable hasta que sea posible coincidir. Si g = K se conserva K y el período uno mantiene toda diferencia entera. En el segundo ejemplo los mínimos son 9 → 8 → 6 → 0.
 
-El mejor siguiente estado es `g−g%K`, con cero como captura posible.
-La función no decrece con `g`: un retraso alcanzable menor nunca perjudica
-en paradas futuras. Inducción por rutas prueba que seguir estos mínimos
-detecta captura exactamente cuando algún horario admisible la permite.
-Devuelve YES al llegar a cero; tras `N` tranvías sin cero, NO. `g=K`
-permanece `K`, sin captura; intervalo uno no reduce un retraso entero positivo.
+El recorrido directo tarda O(N). C++, Go y Java leen los intervalos sobre la marcha. Las versiones básicas de Rust y Python guardan O(N) datos de entrada. En el recorrido directo la diferencia nunca aumenta y todos los divisores son positivos.
 
-Tiempo `O(N)`. C++/Go/Java mantienen estado aritmético constante; Python/Rust
-anteriores guardan `O(N)` tokens. Los números están en 1..99, los divisores
-son positivos y el mínimo no crece: el resto entero es seguro y exacto.
+PyPy empieza con el umbral 1 para que el resultado final de la recurrencia de diferencias mínimas sea positivo. Como f(g) ≥ t equivale a g ≥ K·ceil(t/K), se sustituye t por esta cota para cada período en orden inverso. El umbral nunca decrece. Si supera L, algún horario permite coincidir aunque otros puedan mantener separadas las señales. En caso contrario ningún horario lo permite. Extraer los períodos del final de la lista requiere tiempo total O(N) y espacio O(N).
 
 ## Soluciones optimizadas
 
-`1191_math_optimized.java`. Mantiene gap-=gap%interval hacia delante y YES inmediato al llegar a cero. El Java actual sustituye Scanner y decodificación por un analizador entero acotado de 1024 bytes. Aritmética, orden y retorno temprano no cambian. Tiempo O(N), espacio auxiliar O(1) y búfer fijo; no es el algoritmo inverso de Python.
+Mantiene gap-=gap%interval hacia delante y YES inmediato al llegar a cero. El Java actual sustituye Scanner y decodificación por un analizador entero acotado de 1024 bytes. Aritmética, orden y retorno temprano no cambian. Tiempo O(N), espacio auxiliar O(1) y búfer fijo; no es el algoritmo inverso de Python.
 
-Accepted de fuente exacto Java 1.8 #11326955: 0.078 s / 340 KB. Comparación guardada de Java actual, 2026-11-20: tiempo 2/25, memoria 1/25. Al usar menos de 1024 KB, la admisión estricta usa solo tiempo.
-
-- `1191_math_optimized.java`: 0.078 s / 340 KB; base didáctica conservada `1191_math.java`: 0.125 s / 1636 KB; cambio de tiempo -37.6%; cambio de memoria -79.2%.
-
-**Python/PyPy.** Se conserva la simulación directa como base educativa. El algoritmo nuevo recorre al revés: el menor desfase final positivo es 1. Como la transformación directa es k*floor(gap/k), para conservar needed se necesita antes al menos ceil(needed/k)*k. Actualizar ese umbral en orden inverso. Nunca disminuye: needed>L demuestra que no sobrevive ningún desfase positivo y la captura es posible. De lo contrario L sobrevive y no hay captura. Se consume la lista de enteros desde el final, sin una copia invertida. O(N)tiempo y almacenamiento de entrada; la ventaja medida es de memoria, no de tiempo.
-
-`1191_math_optimized.rs`. Conserva solo la separación actual y la redondea hacia abajo a un múltiplo de cada intervalo siguiente. Cuando llega a cero, las operaciones posteriores no pueden alterarla y se imprime de inmediato. Tiempo máximo O(N), espacio auxiliar O(1). Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
-
-Frente a `1191_math.rs`: tiempo 0.015 s → 0.015 s; memoria 212 KB → 52 KB.
+Conserva solo la separación actual y la redondea hacia abajo a un múltiplo de cada intervalo siguiente. Cuando llega a cero, las operaciones posteriores no pueden alterarla y se imprime de inmediato. Tiempo máximo O(N), espacio auxiliar O(1). Rust usa el entorno de C para entrada y salida, evitando cadenas String completas decodificadas y el formato de Rust. La fuente sencilla aceptada se conserva sin cambios.
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md) con
-caché ligada a fuentes. Bases C++/Go, Java optimizado y ambos
-algoritmos Python cumplen. Bajo 1024 KB solo tiempo; Go 1060 KB
-necesita ambas y cumple frente al único rival exacto. Base Java
-0.125 s / 1636 KB falla, conservada didáctica sin estrella. Con 1–10
-rivales exactos se compara referencia en vez de puestos: mayor
-margen entre 15% y un tic temporal. Si no, top-10/top-15%, no
-primer puesto o 30% de ganancia separado. Se excluyen rivales
-bajo 0.015 s; nuestros menores se acotan solo para comparar,
-conservando valores crudos en tabla.
-
-Rust carece de rivales en todas las versiones; ninguna fuente
-tiene puesto numérico establecido. Su revisión optimizada guardada
-asistida por modelo y adjudicación manual de excepciones del lote
-es aparte del puesto, no excepción por mejora ni prueba individual
-independiente. Vínculos candidato/referencia y Task/Input/Output/
-Checking no cambian con estas notas/ejemplos. Se conserva marca
-histórica sin afirmar fracaso conocido. Bases y pares Accepted
-se conservan.
+El recorrido directo en CPython fue más rápido y el inverso en PyPy usó menos memoria. Ilustran dos recurrencias en intérpretes distintos. Java mejoró ambas medidas. Rust redujo la memoria con el mismo tiempo. Su evaluación es cualitativa por falta de envíos comparables en Rust.
 
 ## Soluciones
 
@@ -133,13 +87,11 @@ se conservan.
 | [1191_math.java](1191_math.java) | Java 1.8 | math | O(N) | AC | 0.125 s | 1636 KB | 11283449 |
 | [1191_math.py](1191_math.py) | Python 3.12 x64 | math | O(N) | AC | 0.062 s | 352 KB | 11283447 |
 | [1191_math.rs](1191_math.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 212 KB | 11283451 |
+| [1191_dp.py](1191_dp.py) | PyPy 3.10 x64 | dp | O(N) time, O(N) input integers | AC | 0.109 s | 236 KB | 11309781 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1191_math_optimized.java](1191_math_optimized.java) | Java 1.8 | math | O(N) | AC | 0.078 s | 340 KB | 11326955 |
-| [1191_dp.py](1191_dp.py) | PyPy 3.10 x64 | dp | O(N) time, O(N) input integers | AC | 0.109 s | 236 KB | 11309781 |
-| [1191_math_optimized.rs](1191_math_optimized.rs) \* | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 52 KB | 11325089 |
-
-\* Marca Rust histórica conservada con puesto desconocido; no demuestra fracaso. La revisión cualitativa ligada a fuentes sigue intacta.
+| [1191_math_optimized.rs](1191_math_optimized.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 52 KB | 11325089 |
