@@ -4,7 +4,7 @@
   "cases": [
     {
       "name": "01",
-      "note": "official sample",
+      "note": "two points share the top and bottom rows while two more cover axis cells",
       "example": true
     },
     {

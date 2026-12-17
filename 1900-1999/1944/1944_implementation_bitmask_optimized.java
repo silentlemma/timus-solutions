@@ -55,6 +55,7 @@ public class Main {
             for (int word = 0; word < WORDS; word++) {
                 long bits = points[(y + MAX_COORD) * WORDS + word];
                 while (bits != 0) {
+                    // The lowest set bit locates the next occupied column. Clear it after drawing.
                     int x = word * WORD_BITS + Long.numberOfTrailingZeros(bits) - MAX_COORD;
                     output[begin + x - left] = '*';
                     bits &= bits - 1;

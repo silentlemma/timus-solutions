@@ -18,7 +18,7 @@ int main() {
         right = std::max(right, x);
         lower = std::min(lower, y);
         upper = std::max(upper, y);
-        // Each shifted coordinate is in[0,SPAN), so division restores y.
+        // Each shifted coordinate is in [0, SPAN), so division restores y + MAX_COORD.
         points[i] = (y + MAX_COORD) * SPAN + x + MAX_COORD;
     }
     std::sort(points, points + n);
