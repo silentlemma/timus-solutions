@@ -20,7 +20,7 @@
 
 ## 评测方式
 
-本地 exact 比较先对完整实际输出和预期输出调用 rstrip() 去除末尾空白，再精确比较。开头及内部空白仍有意义；不解析整数，也不忽略前导零。
+本地检查器统一换行符并忽略输出末尾的空白。开头的空格和多余的词元会影响结果。
 
 ## 样例
 
@@ -70,34 +70,13 @@ I、W为输入／输出字节数，L为最长文本行。全部时间 O(I+W)。�
 
 差异须按语言说明。优化 C++ 用有界 fgets 字段和固定 ASCII 行／边框数组替换流式 iostream 字符串，基础本就不保存全输入。Java 用字节解析和缓冲逐行输出替代累积 StringBuilder。Python 用二进制 readline/write和13字节标记替换完整输入／输出列表。Rust 用 BufRead、有界名称日期副本、13字节标记及 BufWriter 格式化替代完整输入输出 String，并没有 C++／Java 的固定 ASCII 行缓冲。合法结果中仅 Accepted 首字母 A。数字独立于64字节文本缓冲解析。名称最多30字节、日期8、提交23，CRLF加 C 终止零也可放入64。每输出行55个 ASCII字符加 LF，W=56*(3+2*n)<=11368，保留日期、内部空格及填充。
 
-- `2073_implementation_optimized.cpp`: 0.015 s / 112 KB; 基础版 `2073_implementation.cpp`: 0.001 s / 356 KB; 相对基础版的变化: 时间 +1400.0%, 内存 -68.5%.
-- `2073_implementation_optimized.java`: 0.093 s / 440 KB; 基础版 `2073_implementation.java`: 0.093 s / 2224 KB; 相对基础版的变化: 时间 -0.0%, 内存 -80.2%.
-- `2073_implementation_optimized.py`: 0.078 s / 464 KB; 基础版 `2073_implementation.py`: 0.062 s / 1196 KB; 相对基础版的变化: 时间 +25.8%, 内存 -61.2%.
-- `2073_implementation_optimized.rs`: 0.015 s / 224 KB; 基础版 `2073_implementation.rs`: 0.015 s / 732 KB; 相对基础版的变化: 时间 -0.0%, 内存 -69.4%.
-
-C++显示原始时间0.001→0.015秒的算术变化是+1400.0%；按 max(time,0.015) 比较后两者均0.015秒，比较时间变化0.0%。低于刻度的显示不能证明算法加速或减速。保留两次真实配对指标及内存变化。
-
 ## 语言说明
 
-当前收录及标记遵循统一[评级规则](../../RATING_CRITERIA.md)：所有语言所需指标均前十或前15%。低于1024 KB 仅查时间，否则查两项。精确编译器对手1–10个时，用 min(3,count) 参考替代名次，允许15%，时间至少容许一个显示刻度；上限取较大而非相加。外部提交低于0.015秒先排除，再计数／选择编译器和比较内存；仅我方时间按0.015秒下限比较。优先当前编译器，无对手时明确记录同语言历史回退。不再要求其他语言第一，也不按30%改善收录。
+Go 基础版逐行输出。只有 Accepted 以 A 开头，因此 Python 优化版只检查判定的首字节。
 
-以下2026年11月1–2日名次为历史记录；斜杠分隔时间／内存或对手数，不是名次分母。历史空组及旧 Java 覆盖不能证明当前通过。
-
-- C++: 优先教学基础版 `2073_implementation.cpp`; 覆盖实现 `2073_implementation_optimized.cpp`; 时间/内存名次 1/1, 其他作者记录 32/32.
-
-- Go: 优先教学基础版 `2073_implementation.go`; 覆盖实现 `2073_implementation.go`; 时间/内存名次 1/1, 其他作者记录 0/0.
-
-- Java: 优先教学基础版 `2073_implementation.java`; 覆盖实现 `2073_implementation.java`; 时间/内存名次 1/1, 其他作者记录 2/2.
-
-- Python/PyPy: 优先教学基础版 `2073_implementation.py`; 覆盖实现 `2073_implementation_optimized.py`; 时间/内存名次 1/2, 其他作者记录 9/9.
-
-- Rust: 优先教学基础版 `2073_implementation.rs`; 覆盖实现 `2073_implementation.rs`; 时间/内存名次 1/1, 其他作者记录 0/0.
-
-当前基础 C++356 KB、优化112 KB均仅时间1/33通过。我方0.001秒按0.015秒比较，148条外部低于0.015秒记录在选择组前排除。一个精确 Go1.14 #10220556（0.015秒／2424 KB）给上限0.031秒／2787.60 KB，基础0.015秒／1832 KB两项通过。基础 Java2224 KB时间8/76、内存16/76失败；优化440 KB仅时间8/76通过。六个精确 CPython3.12 选第三个 #11232041（0.093秒／456 KB），上限0.109秒／524.40 KB。基础0.062秒／1196 KB内存失败，即使参考低于1 MiB，例外由我方内存决定；优化0.078秒／464 KB仅时间通过，上限0.109秒。Rust先排除两条外部低于0.015秒结果后，无有效精确1.75对手，只有一个历史1.58，明确回退同语言普通名次1/2；基础732 KB、优化224 KB均仅查时间通过。不能对另一版本使用精确编译器小组覆盖。合格基础无需复制，保留全部教学及不同替代文件。
+四个优化版本实测内存都比各自的基础版少。Java、Python 和 Rust 的记录时间分别相同。C++ 显示的两个时间不同，但按仓库的比较下限都计为 0.015 秒。
 
 ## 解答
-
-简单表包含优先教学源码和保留的 Accepted 替代实现。各语言族的优先基础版见语言说明。
 
 ### 简单版本
 
@@ -115,5 +94,5 @@ C++显示原始时间0.001→0.015秒的算术变化是+1400.0%；按 max(time,0
 |---|---|---|---|---|---|---|---|
 | [2073_implementation_optimized.cpp](2073_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+W) time; O(L) space | AC | 0.015 s | 112 KB | 11308727 |
 | [2073_implementation_optimized.java](2073_implementation_optimized.java) | Java 1.8 | implementation | O(I+W) time; O(L) space | AC | 0.093 s | 440 KB | 11308732 |
-| [2073_implementation_optimized.py](2073_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I+W) time; O(L) space | AC | 0.078 s | 464 KB | 11308735 |
+| [2073_implementation_optimized.py](2073_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I+W) time; O(L) space | AC | 0.062 s | 496 KB | 11341953 |
 | [2073_implementation_optimized.rs](2073_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I+W) time; O(L) space | AC | 0.015 s | 224 KB | 11308736 |

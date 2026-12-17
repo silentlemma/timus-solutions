@@ -29,7 +29,7 @@ Concursos en ORDEN DE ENTRADA y fechas exactamente como se recibieron. Anchuras 
 
 ## Evaluación
 
-El comparador local exact aplica rstrip() a las salidas completas real y esperada y luego compara exactamente. Los espacios y saltos iniciales o internos siguen siendo significativos; no analiza enteros ni normaliza ceros iniciales.
+La comprobación local normaliza los saltos de línea y descarta el espacio en blanco final. Los espacios iniciales y los tokens adicionales cuentan.
 
 ## Ejemplos
 
@@ -83,34 +83,13 @@ I,W son bytes de entrada/salida y L la línea de texto más larga. Todo tarda O(
 
 Las diferencias dependen del lenguaje. C++ optimizado cambia cadenas iostream ya en flujo por campos fgets acotados y filas/bordes ASCII fijos; la base no retenía toda la entrada. Java cambia StringBuilder acumulado por análisis de bytes y emisión de filas con buffers. Python cambia listas completas de entrada/salida por readline/write binarios y 13 bytes de marcas. Rust usa líneas BufRead, nombres/fechas propios acotados,13 bytes de marcas y escritura formateada BufWriter en lugar de String completos; NO usa la fila ASCII fija C++/Java. Solo Accepted empieza por A entre veredictos válidos. Números se analizan aparte de buffers textuales de 64 bytes. Nombre máximo 30 bytes, fecha 8 y envío 23; incluso CRLF y cero final C caben en 64. Cada línea de salida tiene 55 caracteres ASCII más LF: W=56*(3+2*n)<=11368. Preservar fechas, espacios internos y rellenos.
 
-- `2073_implementation_optimized.cpp`: 0.015 s / 112 KB; base `2073_implementation.cpp`: 0.001 s / 356 KB; cambio respecto a la base: tiempo +1400.0%, memoria -68.5%.
-- `2073_implementation_optimized.java`: 0.093 s / 440 KB; base `2073_implementation.java`: 0.093 s / 2224 KB; cambio respecto a la base: tiempo -0.0%, memoria -80.2%.
-- `2073_implementation_optimized.py`: 0.078 s / 464 KB; base `2073_implementation.py`: 0.062 s / 1196 KB; cambio respecto a la base: tiempo +25.8%, memoria -61.2%.
-- `2073_implementation_optimized.rs`: 0.015 s / 224 KB; base `2073_implementation.rs`: 0.015 s / 732 KB; cambio respecto a la base: tiempo -0.0%, memoria -69.4%.
-
-Cambio aritmético de tiempo C++ mostrado 0.001→0.015 s: +1400.0%; tras max(time,0.015), ambos son 0.015 s y el cambio de comparación es 0.0%. Valores inferiores al tick no prueban aceleración ni lentitud algorítmica. Conservar las dos parejas reales y el cambio medido de memoria.
-
 ## Notas por lenguaje
 
-Se aplican los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior en todas las métricas requeridas y familias. Bajo 1024 KB solo tiempo; en otro caso ambas. Con 1–10 rivales del compilador exacto se sustituyen puestos por referencia min(3,count), margen 15% y al menos un tick mostrado para tiempo; se toma el mayor límite, no su suma. Se excluyen resultados AJENOS inferiores a 0.015 s antes de contar/elegir compiladores y comparar memoria; solo NUESTRO tiempo se limita inferiormente a 0.015 s. Compiladores actuales primero; sin rivales se registra recurso al mismo lenguaje histórico. Ni primer puesto separado ni mejora 30% son ya admisión.
+La versión básica de Go emite cada fila al leerla. Solo Accepted empieza por A, por lo que la versión optimizada de Python distingue los veredictos por su primer byte.
 
-Los puestos del 1–2 de noviembre de 2026 siguientes son HISTÓRICOS; las barras separan tiempo/memoria o recuentos, no puesto y denominador. Cohortes vacías antiguas y cobertura Java anterior no prueban admisión actual.
-
-- C++: base didáctica preferida `2073_implementation.cpp`; versión que cubre `2073_implementation_optimized.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 32/32.
-
-- Go: base didáctica preferida `2073_implementation.go`; versión que cubre `2073_implementation.go`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
-
-- Java: base didáctica preferida `2073_implementation.java`; versión que cubre `2073_implementation.java`; puestos tiempo/memoria 1/1, registros de otros autores 2/2.
-
-- Python/PyPy: base didáctica preferida `2073_implementation.py`; versión que cubre `2073_implementation_optimized.py`; puestos tiempo/memoria 1/2, registros de otros autores 9/9.
-
-- Rust: base didáctica preferida `2073_implementation.rs`; versión que cubre `2073_implementation.rs`; puestos tiempo/memoria 1/1, registros de otros autores 0/0.
-
-C++ base 356 KB y optimizado 112 KB cumplen SOLO TIEMPO 1/33; NUESTRO 0.001 s se limita a 0.015 s para comparar, mientras 148 resultados AJENOS inferiores a 0.015 s se excluyen antes de seleccionar cohorte. UN rival exacto Go 1.14 #10220556 (0.015 s /2424 KB) da límites 0.031 s /2787.60 KB, base 0.015 s /1832 KB cumple AMBAS. Java base 2224 KB tiempo 8/76 y memoria 16/76 falla; optimizado 440 KB SOLO TIEMPO 8/76 cumple. SEIS rivales exactos CPython 3.12 eligen TERCERO #11232041 (0.093 s /456 KB), límites 0.109 s /524.40 KB. Base 0.062 s /1196 KB falla MEMORIA aunque referencia menor a 1 MiB: depende de NUESTRA memoria. Optimizado 0.078 s /464 KB SOLO TIEMPO cumple, límite 0.109 s. Rust tiene CERO rivales exactos 1.75 válidos tras excluir dos resultados ajenos inferiores a 0.015 s y UN histórico 1.58: recurso explícito al mismo lenguaje, puestos ordinarios 1/2. Base 732 KB y optimizado 224 KB cumplen SOLO TIEMPO. No aplicar la sustitución escasa exacta a otra versión. Bases suficientes cubren sin duplicarse; se conservan todas las didácticas y alternativas distintas.
+Las cuatro versiones optimizadas usaron menos memoria que sus respectivas versiones básicas. Los tiempos registrados coinciden en Java, Python y Rust. Los dos tiempos mostrados para C++ difieren, pero ambos se comparan con el mínimo de 0,015 segundos del archivo.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 
@@ -128,5 +107,5 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 |---|---|---|---|---|---|---|---|
 | [2073_implementation_optimized.cpp](2073_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(I+W) time; O(L) space | AC | 0.015 s | 112 KB | 11308727 |
 | [2073_implementation_optimized.java](2073_implementation_optimized.java) | Java 1.8 | implementation | O(I+W) time; O(L) space | AC | 0.093 s | 440 KB | 11308732 |
-| [2073_implementation_optimized.py](2073_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I+W) time; O(L) space | AC | 0.078 s | 464 KB | 11308735 |
+| [2073_implementation_optimized.py](2073_implementation_optimized.py) | Python 3.12 x64 | implementation | O(I+W) time; O(L) space | AC | 0.062 s | 496 KB | 11341953 |
 | [2073_implementation_optimized.rs](2073_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(I+W) time; O(L) space | AC | 0.015 s | 224 KB | 11308736 |
