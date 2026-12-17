@@ -76,15 +76,8 @@ Detalles a tener en cuenta:
 
 - cualquiera de los dos colores vale como meta, así que hay que probar
   ambos objetivos;
-- el patrón se centra en la casilla elegida y se recorta en los bordes,
-  así que cerca del borde el mismo patrón voltea menos fichas;
-- algunos patrones nunca alcanzan ciertas casillas (por ejemplo, una sola
-  esquina del patrón nunca llega a la última fila y columna), lo que hace
-  imposibles muchos tableros.
-
-Las respuestas se comprobaron con una búsqueda en anchura sobre los
-`2^16` estados del tablero, de jugada en jugada, en todas las pruebas y 40
-partidas aleatorias.
+- el patrón se centra en la casilla elegida. Solo se pierden las marcas que caen fuera del tablero. Si solo se marca el centro, incluso en una esquina se voltea una ficha (prueba 05).
+- si solo se marca la esquina superior izquierda del patrón, nunca se alcanza la última fila ni la última columna. Si entre ellas aparecen ambos colores, el tablero no puede quedar uniforme.
 
 ## Soluciones optimizadas
 
@@ -99,15 +92,6 @@ Se recorren dos listas de `2^8` subconjuntos en lugar de `2^16`. Con tablas
 hash, tiempo esperado y espacio `O(2^8)`; el tiempo en el peor caso de la
 tabla puede ser cuadrático en su número de entradas.
 
-Las cinco implementaciones distintas ahorran al menos un 30% de memoria
-frente a sus bases Accepted inalteradas: C++ 57,0%, Go 31,1%, Java 73,9%,
-Python 76,1% y Rust 43,5%. El tiempo se mantiene o mejora; un tick no se
-considera una aceleración fiable. C++, Java y Python cumplen la meta en
-la instantánea del 1 de noviembre de 2026. Las muestras filtradas de Go
-y Rust no contienen otros autores y no demuestran una ventaja competitiva.
-La enumeración base y la búsqueda por mitades también se contrastaron
-con algoritmos independientes sobre el espacio de estados.
-
 ## Notas por lenguaje
 
 Las cinco bases enumeran los 2^16 subconjuntos; Python usa bit_length
@@ -115,6 +99,13 @@ y bin(...).count("1"). Las cinco rápidas guardan un mapa de efectos
 izquierdos y lo consultan al recorrer la mitad derecha, sin dos tablas
 completas. Java además sustituye Scanner de la base por un lector
 propio de 4096 bytes: también cambia E/S, además del algoritmo.
+
+Las pequeñas diferencias de tiempo pueden variar en un intervalo del reloj del juez.
+
+Comparación de las versiones optimizadas con sus respectivas versiones básicas según las mediciones de las tablas.
+
+- C++, Java — menos memoria con el mismo tiempo.
+- Go, Python, Rust — menos tiempo y memoria.
 
 ## Soluciones
 
@@ -132,8 +123,8 @@ propio de 4096 bytes: también cambia E/S, además del algoritmo.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1122_bitmask_meet_in_middle.cpp](1122_bitmask_meet_in_middle.cpp) | G++ 13.2 x64 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.015 s | 184 KB | 11308016 |
-| [1122_bitmask_meet_in_middle.go](1122_bitmask_meet_in_middle.go) | Go 1.14 x64 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.031 s | 1108 KB | 11308019 |
-| [1122_bitmask_meet_in_middle.java](1122_bitmask_meet_in_middle.java) | Java 1.8 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.093 s | 484 KB | 11308020 |
-| [1122_bitmask_meet_in_middle.py](1122_bitmask_meet_in_middle.py) | Python 3.12 x64 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.078 s | 764 KB | 11308012 |
-| [1122_bitmask_meet_in_middle.rs](1122_bitmask_meet_in_middle.rs) | Rust 1.75 x64 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.015 s | 416 KB | 11308021 |
+| [1122_bitmask_meet_in_middle_optimized.cpp](1122_bitmask_meet_in_middle_optimized.cpp) | G++ 13.2 x64 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.015 s | 184 KB | 11342582 |
+| [1122_bitmask_meet_in_middle_optimized.go](1122_bitmask_meet_in_middle_optimized.go) | Go 1.14 x64 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.015 s | 1220 KB | 11342584 |
+| [1122_bitmask_meet_in_middle_optimized.java](1122_bitmask_meet_in_middle_optimized.java) | Java 1.8 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.109 s | 500 KB | 11342586 |
+| [1122_bitmask_meet_in_middle_optimized.py](1122_bitmask_meet_in_middle_optimized.py) | Python 3.12 x64 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.093 s | 664 KB | 11342588 |
+| [1122_bitmask_meet_in_middle_optimized.rs](1122_bitmask_meet_in_middle_optimized.rs) | Rust 1.75 x64 | bitmask, meet_in_middle | O(2^8) expected | AC | 0.015 s | 424 KB | 11342608 |

@@ -48,6 +48,9 @@ func main() {
 	// Duplicate left effects retain only the cheapest number of moves.
 	left := make(map[int]int, 1<<half)
 	effect := 0
+	// In both halves, incrementing step flips a suffix of bits. XOR with its
+	// right shift cancels all but the highest changed bit, the lowest set bit
+	// of the new step. Toggle that move and count set bits in the Gray code.
 	for step := 0; step < 1<<half; step++ {
 		if step > 0 {
 			effect ^= moves[bits.TrailingZeros(uint(step))]

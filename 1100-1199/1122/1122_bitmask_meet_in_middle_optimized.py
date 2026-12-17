@@ -26,6 +26,9 @@ def main():
     # Duplicate left effects need only their cheapest number of moves.
     left = {}
     effect = 0
+    # In both halves, incrementing step flips a suffix of bits. XOR with its
+    # right shift cancels all but the highest changed bit, the lowest set bit
+    # of the new step. Toggle that move and count set bits in the Gray code.
     for step in range(1 << HALF):
         if step:
             effect ^= moves[(step & -step).bit_length() - 1]

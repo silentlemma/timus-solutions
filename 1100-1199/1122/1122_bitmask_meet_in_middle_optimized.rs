@@ -42,6 +42,9 @@ fn main() {
     // Duplicate left effects retain only the cheapest number of moves.
     let mut left = HashMap::<usize, u32>::new();
     let mut effect = 0;
+    // In both halves, incrementing step flips a suffix of bits. XOR with its
+    // right shift cancels all but the highest changed bit, the lowest set bit
+    // of the new step. Toggle that move and count set bits in the Gray code.
     for step in 0..(1usize << HALF) {
         if step > 0 {
             effect ^= moves[step.trailing_zeros() as usize];

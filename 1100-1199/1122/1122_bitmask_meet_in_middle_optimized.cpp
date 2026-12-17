@@ -37,6 +37,9 @@ int main() {
     std::unordered_map<int, int> left;
     left.reserve(1 << HALF);
     int effect = 0;
+    // In both halves, incrementing step flips a suffix of bits. XOR with its
+    // right shift cancels all but the highest changed bit, the lowest set bit
+    // of the new step. Toggle that move and count set bits in the Gray code.
     for (int step = 0; step < (1 << HALF); step++) {
         if (step)
             effect ^= moves[__builtin_ctz(step)];

@@ -66,6 +66,9 @@ public class Main {
         // Duplicate left effects retain only the cheapest number of moves.
         HashMap<Integer, Integer> left = new HashMap<>();
         int effect = 0;
+        // In both halves, incrementing step flips a suffix of bits. XOR with its
+        // right shift cancels all but the highest changed bit, the lowest set bit
+        // of the new step. Toggle that move and count set bits in the Gray code.
         for (int step = 0; step < (1 << HALF); step++) {
             if (step > 0)
                 effect ^= moves[Integer.numberOfTrailingZeros(step)];
