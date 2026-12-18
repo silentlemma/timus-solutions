@@ -1,34 +1,58 @@
-# Running the tests
+# Local development and testing
 
-Use Python 3.8 or later and Docker with Linux containers. Run the following
-commands at the root of the checkout.
+## Prerequisites
+
+Use Git, GNU Make and Python 3.8 or later. The host scripts need only the
+Python standard library. Install [Docker](https://docs.docker.com/get-started/get-docker/)
+and start a local Linux container engine to run solutions or check their code.
+
+- **Linux** — On Debian or Ubuntu, `sudo apt install git make python3`
+  installs the host tools. Install Docker Engine and verify that your user
+  can run `docker info`.
+- **macOS** — Install the command line tools with `xcode-select --install`.
+  Check `make --version` and `python3 --version`. Install Python 3 if needed
+  and start Docker Desktop. The quality image targets `linux/amd64`, so ARM
+  hosts need support for running that architecture.
+- **Windows** — Install Git, Python 3 and GNU Make on `PATH`, then start
+  Docker Desktop in Linux container mode. In PowerShell, check
+  `python --version`, `make --version` and `docker info`. Alternatively use
+  the Linux instructions inside WSL with Docker integration enabled.
+
+Use `python` on Windows and `python3` elsewhere, or select an interpreter
+with `make doctor PYTHON=/path/to/python`. Run Make from the checkout root.
+
+## First run
 
 ```sh
-make test 1000 1001
-python tools/testing/run_tests.py 1005 --only .py
-python tools/testing/run_tests.py 1005 --pypy
-python tools/testing/run_tests.py 1005 --keep
-make clean 1005
-make clean
+git clone https://github.com/silentlemma/timus-solutions.git
+cd timus-solutions
+make help
+make doctor
+make setup
+make check
 ```
 
-The runner reads sources and fixtures from `solutions/<range>/<problem>/`.
-It builds and tests each selected program with the
-[judge toolchains](../CONTRIBUTING.md#running-the-tests). See the
-[fixture format](../CONTRIBUTING.md#tests) for generated cases and checkers.
+`make doctor` checks that the Docker engine is reachable and lists missing
+images without downloading anything. `make setup` pulls missing test images
+and builds the quality image if absent. Add `PYPY=1` to include PyPy.
+The initial download and build can take several gigabytes of disk space.
+You can also skip setup and let individual commands prepare images on demand.
+The quality image installs its dependencies inside Docker. There is no host
+`pip install` step.
 
-Each invocation uses a separate directory per problem in `.run/tests/`.
-Successful runs remove their files automatically. Failures and runs with
-`--keep` print the saved directory. It contains the inputs, expected output,
-and diagnostics for each program. Copy anything needed elsewhere before
-cleaning up.
+`make check` runs lint and tests on problem 1000. Expect four write-ups with
+zero errors and an `OK` line for each solution. For a smaller first run use
+`make test 1000 ONLY=.py`. No account or API keys are needed. The containers
+run code with networking disabled. Use a trusted checkout and keep sensitive
+files outside it, since the test runner mounts the checkout read-only.
 
-`make clean` removes only saved runs owned by this runner. Pass problem
-numbers to select specific tasks. It leaves active runs, interrupted runs
-still marked active, arbitrary files in `.run/`, and quality reports alone.
-Inspect interrupted directories manually after checking that no test is
-using them.
+## Commands
 
-Run the offline regression tests with
-`python -B -m unittest discover -s tools/testing` and
-`python -B -m unittest discover -s tools/readme_lint`.
+| Command | What it does |
+| --- | --- |
+| `make test` | Run all solutions for problem 1000 |
+| `make test 1000 1001` | Run every solution for both problems |
+| `make test 1005 ONLY=.py PYPY=1` | Select Python filenames and run them under PyPy |
+| `make test 1005 KEEP=1` | Keep inputs, outputs and diagnostics even on success |
+| `make test-all` | Run the entire archive, which can take hours |
+| `make test-tools` |

@@ -13,6 +13,24 @@ For every problem there is:
 - **tests** of our own, with a runner that builds every solution with the
   compiler version the judge uses.
 
+## Quick start
+
+Install Git, GNU Make, Python 3.8+ and Docker with Linux containers.
+[Setup instructions](docs/TESTING.md) cover Windows, macOS and Linux.
+All five language toolchains run in Docker.
+
+```sh
+git clone https://github.com/silentlemma/timus-solutions.git
+cd timus-solutions
+make doctor
+make setup
+make test
+```
+
+`make test` runs problem [1000](solutions/1000-1099/1000/) by default.
+The first setup can download several gigabytes. To start without Docker,
+run `make lint-readme 1000` or `make test-tools`. Run `make` for help.
+
 ## Problems
 
 <!-- index:start -->
@@ -49,32 +67,29 @@ the meaning of asterisks in solution tables.
 [Implementation roles and tables](docs/IMPLEMENTATION_POLICY.md) defines the basic and
 optimized sets, useful alternative algorithms and evidence for a separate fast file.
 
-## Formatting and linting
+## Working on a problem
 
-```bash
-make format
-make lint
-make lint-comments
-make lint PROBLEMS="1000 1001"
-```
+Run these commands from the repository root. Add a solution such as
+`1005_mine.cpp` to `solutions/1000-1099/1005/` to test it alongside the
+published solutions.
 
-These commands run pinned Docker tools for all five languages, preserve
-comments, and check that comment prose uses English. See [Formatting and linting](CONTRIBUTING.md#formatting-and-linting)
-for dependencies, language filters and reports.
+| Command | Scope |
+| --- | --- |
+| `make test 1005` | Run the fixtures against every solution for 1005 |
+| `make test 1005 ONLY=mine` | Test files whose names contain `mine` |
+| `make lint 1005` | Check the four write-ups, formatting, comments and code |
+| `make format 1005` | Format code in place, keeping comments |
+| `make check 1005` | Run lint and tests for 1005 |
+| `make test-tools` | Run the tooling tests without Docker |
 
-## Running the tests
+**Choose a problem number before formatting.** Bare `make format` rewrites
+code across the checkout. Bare `make lint` checks the whole archive and
+can report existing issues in older write-ups. Use `make test-all` only
+when you intend to run every problem.
 
-Requirements: [Docker](https://www.docker.com) and Python 3.8+.
-
-```bash
-make test 1005                          # every solution of problem 1005
-python tools/testing/run_tests.py 1005 --only .py     # solutions whose file name contains ".py"
-python tools/testing/run_tests.py 1005 --pypy         # Python solutions under PyPy
-```
-
-To check your own solution, put it into the problem folder under a name like
-`1005_mine.cpp` and run the tests of that problem. See
-[Testing](docs/TESTING.md) for retaining diagnostics and cleaning up saved runs.
+See [Testing and setup](docs/TESTING.md) for language filters, diagnostics
+and cleanup, and [Formatting and linting](CONTRIBUTING.md#formatting-and-linting)
+for the tool versions and checks.
 
 ## How this repository is made
 
