@@ -1,7 +1,7 @@
-.PHONY: lint format lint-comments lint-readme lint-code
+.PHONY: lint format lint-comments lint-readme lint-code test clean
 
 PYTHON ?= python
-QUALITY_TARGETS := lint format lint-comments lint-readme lint-code
+QUALITY_TARGETS := lint format lint-comments lint-readme lint-code test clean
 POSITIONAL_PROBLEMS := $(filter-out $(QUALITY_TARGETS),$(MAKECMDGOALS))
 PROBLEMS ?= $(POSITIONAL_PROBLEMS)
 LANGUAGES ?= cpp go java python rust
@@ -24,16 +24,22 @@ endif
 endif
 
 lint: lint-readme
-	$(PYTHON) code_quality.py lint $(PROBLEMS) --languages $(LANGUAGES) --jobs $(JOBS) --root "$(QUALITY_ROOT)"
+	$(PYTHON) tools/code_quality/code_quality.py lint $(PROBLEMS) --languages $(LANGUAGES) --jobs $(JOBS) --root "$(QUALITY_ROOT)"
 
 lint-code:
-	$(PYTHON) code_quality.py lint $(PROBLEMS) --languages $(LANGUAGES) --jobs $(JOBS) --root "$(QUALITY_ROOT)"
+	$(PYTHON) tools/code_quality/code_quality.py lint $(PROBLEMS) --languages $(LANGUAGES) --jobs $(JOBS) --root "$(QUALITY_ROOT)"
 
 lint-readme:
-	$(PYTHON) readme_lint.py $(PROBLEMS) --root "$(QUALITY_ROOT)"
+	$(PYTHON) tools/readme_lint/readme_lint.py $(PROBLEMS) --root "$(QUALITY_ROOT)"
 
 format:
-	$(PYTHON) code_quality.py format $(PROBLEMS) --languages $(LANGUAGES) --jobs $(JOBS) --root "$(QUALITY_ROOT)"
+	$(PYTHON) tools/code_quality/code_quality.py format $(PROBLEMS) --languages $(LANGUAGES) --jobs $(JOBS) --root "$(QUALITY_ROOT)"
 
 lint-comments:
-	$(PYTHON) code_quality.py comments $(PROBLEMS) --languages $(LANGUAGES) --root "$(QUALITY_ROOT)"
+	$(PYTHON) tools/code_quality/code_quality.py comments $(PROBLEMS) --languages $(LANGUAGES) --root "$(QUALITY_ROOT)"
+
+test:
+	$(PYTHON) -B tools/testing/run_tests.py $(PROBLEMS)
+
+clean:
+	$(PYTHON) -B tools/testing/run_tests.py --clean $(PROBLEMS)

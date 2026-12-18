@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import readme_lint as lint  # noqa: E402 - standalone discovery needs the repository import path
 
 HEADINGS = {
@@ -57,7 +57,7 @@ class ReadmeTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.folder = self.root / "1000-1099/1000"
+        self.folder = self.root / "solutions/1000-1099/1000"
         (self.folder / "tests").mkdir(parents=True)
         (self.folder / "1000_math.cpp").write_text("int main() {}\n", encoding="utf-8")
         (self.folder / "tests/01.in").write_bytes(b"1 2\n")
@@ -377,7 +377,7 @@ class ReadmeTests(unittest.TestCase):
         self.assertEqual(found[1][2].count("11334960"), 1)
 
     def test_explicit_scope_and_invalid_selection(self):
-        (self.root / "1100-1199/1100").mkdir(parents=True)
+        (self.root / "solutions/1100-1199/1100").mkdir(parents=True)
         self.assertEqual(lint.select_folders(self.root, ["1000", "1000"]), [self.folder])
         for number in ["../1000", "100", "9999"]:
             with self.assertRaises(ValueError):

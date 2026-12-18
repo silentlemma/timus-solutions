@@ -66,7 +66,7 @@ Normal archive validation should use `make lint`.
 An optional machine-readable report can be saved outside tracked files:
 
 ```bash
-python readme_lint.py 1209 --report .run/readme-lint/report.json
+python tools/readme_lint/readme_lint.py 1209 --report .run/readme-lint/report.json
 python -B -m unittest discover -s tools/readme_lint -v
 ```
 

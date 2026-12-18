@@ -1,0 +1,114 @@
+# 1131. Copying a program to N computers with K cables, one copy per cable per hour
+
+[Timus 1131](https://acm.timus.ru/problem.aspx?space=1&num=1131) · difficulty 77 · math
+
+Original problem by Stanislav Vasiliev and Alexander Mironenko, from the Sixth Ural State University Collegiate Programming Contest, October 21, 2001.
+
+**English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
+
+## Task
+
+A program is on one of `N` computers. In one hour a computer that has it
+can copy it to one other computer over a cable, and there are `K` cables.
+Find the least number of hours until all `N` computers have the program,
+for `1 ≤ N, K ≤ 10⁹`.
+
+Time limit: 0.25 seconds. Memory limit: 64 MB.
+
+## Input
+
+`N` and `K` on one line.
+
+## Output
+
+The least number of hours.
+
+## Checking
+
+Repository tests compare the output tokens exactly; whitespace between tokens is insignificant.
+
+## Examples
+
+### Example 1
+
+Input:
+
+```
+13 4
+```
+
+Output:
+
+```
+5
+```
+
+## Solution
+
+In an hour, `min(have, K, N − have)` new computers get the program, where
+`have` is the number of computers that already have it; copying as much
+as possible every hour is clearly best. While `have < min(N, K)`, double
+`have` and count one hour. If this reaches or exceeds `N`, all remaining
+computers can receive the program in that hour, so stop; the counter may
+overshoot `N` without changing the answer. This takes at most 30 hours.
+Otherwise, once `have ≥ K`, each hour adds up to `K` computers, so the
+remaining `N − have` computers need `⌈(N − have) / K⌉` more hours.
+`O(log min(N, K))`.
+
+The doubling algorithm keeps only N, K, have and hours: O(1) numeric
+words, with no recursion or per-computer arrays. These
+are arithmetic-kernel bounds; reading I input bytes also takes O(I)
+time. Rust retains the full input String and a vector of the two
+parsed integers; Python retains its input line or raw input and split
+tokens. Their input-storage peak is O(I), not a per-computer state
+array. Other readers process bounded tokens/buffers; the answer is
+one bounded integer under N,K<=10^9.
+
+Pitfalls:
+
+- `N = 1` needs no hours;
+- with `K = 1` and `N = 10⁹` the answer is almost `10⁹`, so the hours after
+  the doubling must be computed by division, not one by one;
+- the last hour can copy to fewer than `K` computers (test 11), so use
+  ceiling division;
+- the doubling counter can exceed `N` (test 05), but reaches at most
+  `2³⁰`; 64-bit integers are safe, though signed 32-bit integers suffice.
+
+The manifest contains twelve stored cases, each checked against its saved expected answer. Although it declares a basic C++ reference, no case currently selects a generator. For independent validation, an hour-by-hour simulation on small N and K can check both phases directly; binary search on elapsed hours is another method. These are separate validation methods, not extra operations performed by the bundled runner.
+
+## Optimized solutions
+
+The Java alternative parses the two numbers byte by byte from System.in instead of using Scanner. It keeps the doubling phase and ceiling division for the remaining computers.
+
+The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+
+Recorded comparisons: Java: lower time and memory. These are paired judge observations, not a portable speed guarantee.
+
+## Language notes
+
+The 18 November 2026 notes describe a historical snapshot. Current
+comparisons discard rival times below 0.015 s before cohort selection,
+while our own smaller times are floored only for comparison. Paired
+Accepted measurements remain raw. Use the shared current policy.
+
+Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md): ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort reference when applicable, with time only below 1 MiB. Keep meaningful teaching versions without optimization-target stars.
+
+The readable basic implementations already provide source-verified qualifying coverage for Python, Rust; a separate fast file is not required for those families. The current solution tables retain each remaining implementation's own Accepted and paired measurements.
+
+## Solutions
+
+### Simple
+
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1131_math.cpp](1131_math.cpp) | G++ 13.2 x64 | math | O(log min(N, K)) | AC | 0.001 s | 112 KB | 11335760 |
+| [1131_math.go](1131_math.go) | Go 1.14 x64 | math | O(log min(N, K)) | AC | 0.031 s | 1060 KB | 11335738 |
+| [1131_math.java](1131_math.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.14 s | 1564 KB | 11335741 |
+| [1131_math.py](1131_math.py) | Python 3.12 x64 | math | O(log min(N, K)) | AC | 0.078 s | 460 KB | 11335747 |
+| [1131_math.rs](1131_math.rs) | Rust 1.75 x64 | math | O(log min(N, K)) | AC | 0.015 s | 212 KB | 11335750 |
+
+### Optimized
+
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1131_math_optimized.java](1131_math_optimized.java) | Java 1.8 | math | O(log min(N, K)) | AC | 0.093 s | 356 KB | 11335753 |

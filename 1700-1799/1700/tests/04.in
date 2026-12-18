@@ -1,8 +1,0 @@
-3
-ab: a b
-bc: b c
-ca: c a
-3
-ab bc ca
-ab bc
-ca ab

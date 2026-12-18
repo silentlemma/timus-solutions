@@ -7,15 +7,15 @@ out and which rules they follow. Every problem in the repository follows it.
 
 ```
 README.md                         overview and the list of problem ranges
-1000-1099/README.md               the problems of the range: titles, tags, languages
-1000-1099/1005/README.md          write-up in English
-1000-1099/1005/README.ru.md       the same in Russian, Chinese and Spanish
-1000-1099/1005/README.zh.md
-1000-1099/1005/README.es.md
-1000-1099/1005/1005_<approach>.<ext>   solutions
-1000-1099/1005/1005_<approach>_table.py  generator of a table in the solutions, if any
-1000-1099/1005/tests/             own tests (see "Tests")
-run_tests.py                      test runner (see "Running the tests")
+solutions/1000-1099/README.md               the problems of the range: titles, tags, languages
+solutions/1000-1099/1005/README.md          write-up in English
+solutions/1000-1099/1005/README.ru.md       the same in Russian, Chinese and Spanish
+solutions/1000-1099/1005/README.zh.md
+solutions/1000-1099/1005/README.es.md
+solutions/1000-1099/1005/1005_<approach>.<ext>   solutions
+solutions/1000-1099/1005/1005_<approach>_table.py  generator of a table in the solutions, if any
+solutions/1000-1099/1005/tests/             own tests (see "Tests")
+tools/testing/run_tests.py                      test runner (see "Running the tests")
 ```
 
 Problems are grouped by hundreds, so that no folder holds more entries than
@@ -81,7 +81,7 @@ Any other code in a write-up carries a language tag (` ```cpp `, ` ```text `,
 A write-up is **self-sufficient**: a reader who has only the write-up (and not
 the original statement) can solve the problem.
 
-The range page (`1000-1099/README.md`) and the list in the main README are
+The range page (`solutions/1000-1099/README.md`) and the list in the main README are
 generated from the write-ups; they are not edited by hand.
 
 ## Solutions
@@ -125,7 +125,7 @@ standard library and ordinary integer types, and take the most direct
 algorithm that fits the limits.
 
 **Optimized** solutions stand next to meaningful simple versions when their
-distinct, accepted code meets the shared [rating criteria](RATING_CRITERIA.md).
+distinct, accepted code meets the shared [rating criteria](docs/RATING_CRITERIA.md).
 The write-up explains the measured gain and any tradeoff, and each non-obvious
 optimization carries a comment. Preserve the simple version even when a more
 complicated implementation performs better.
@@ -146,7 +146,7 @@ The five language families are C++, Go, Java, Python/PyPy and Rust.
 Only the languages offered by the problem's submission form are required;
 unavailable languages are excluded and receive no unjudgeable ports.
 
-Use [Rating criteria](RATING_CRITERIA.md) as the source of truth for all five
+Use [Rating criteria](docs/RATING_CRITERIA.md) as the source of truth for all five
 languages: top 10 or top 15%, with a comparison against the first, second
 or third eligible rival instead when the exact compiler version has 1-10
 rival submissions. Rival times below 0.015 s are excluded before counting. Memory
@@ -368,12 +368,14 @@ documented submission and measurement pair can be updated.
 
 ## Running the tests
 
+See [Testing](docs/TESTING.md) for isolated runs, retained failures and `make clean`.
+
 Requirements: [Docker](https://www.docker.com) and Python 3.8+.
 
 ```bash
-python run_tests.py 1000                 # all solutions of problem 1000
-python run_tests.py 1000 --only .py      # solutions whose file name contains ".py"
-python run_tests.py 1000 --pypy          # Python solutions under PyPy instead of CPython
+python tools/testing/run_tests.py 1000                 # all solutions of problem 1000
+python tools/testing/run_tests.py 1000 --only .py      # solutions whose file name contains ".py"
+python tools/testing/run_tests.py 1000 --pypy          # Python solutions under PyPy instead of CPython
 ```
 
 Every solution is built and run in the official Docker image of the language
@@ -405,7 +407,7 @@ A paragraph about the solutions: languages and approaches.
 
 ## Licenses
 
-- Code (solutions, tests, `run_tests.py`) is licensed under the MIT License
+- Code (solutions, tests, `tools/testing/run_tests.py`) is licensed under the MIT License
   ([LICENSE](LICENSE)).
 - Write-ups (`README*.md` of the problems) are licensed under CC BY 4.0
   ([LICENSE-TEXTS.md](LICENSE-TEXTS.md)).
