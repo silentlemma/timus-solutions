@@ -23,6 +23,10 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 The largest area with two decimals.
 
+## Checking
+
+For a reference value y, the local tests allow an absolute error of at most `0.011 × max(1, |y|)`.
+
 ## Examples
 
 ### Example 1
@@ -83,10 +87,10 @@ equal blocks with the formula for a regular polygon.
 
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [1159_geometry.cpp](1159_geometry.cpp) | G++ 13.2 x64 | geometry | O(N·log N + N·STEPS) | AC | 0.015 s | 224 KB |
-| [1159_geometry.go](1159_geometry.go) | Go 1.14 x64 | geometry | O(N·log N + N·STEPS) | AC | 0.031 s | 1112 KB |
-| [1159_geometry.java](1159_geometry.java) | Java 1.8 | geometry | O(N·log N + N·STEPS) | AC | 0.171 s | 4220 KB |
-| [1159_geometry.py](1159_geometry.py) | Python 3.12 x64 | geometry | O(N·log N + N·STEPS) | AC | 0.078 s | 596 KB |
-| [1159_geometry.rs](1159_geometry.rs) | Rust 1.75 x64 | geometry | O(N·log N + N·STEPS) | AC | 0.015 s | 264 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1159_geometry.cpp](1159_geometry.cpp) | G++ 13.2 x64 | geometry | O(N·log N + N·STEPS) | AC | 0.015 s | 224 KB | 11281577 |
+| [1159_geometry.go](1159_geometry.go) | Go 1.14 x64 | geometry | O(N·log N + N·STEPS) | AC | 0.031 s | 1112 KB | 11281596 |
+| [1159_geometry.java](1159_geometry.java) | Java 1.8 | geometry | O(N·log N + N·STEPS) | AC | 0.171 s | 4220 KB | 11281644 |
+| [1159_geometry.py](1159_geometry.py) | Python 3.12 x64 | geometry | O(N·log N + N·STEPS) | AC | 0.078 s | 584 KB | 11343328 |
+| [1159_geometry.rs](1159_geometry.rs) | Rust 1.75 x64 | geometry | O(N·log N + N·STEPS) | AC | 0.015 s | 264 KB | 11281703 |

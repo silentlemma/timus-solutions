@@ -7,7 +7,7 @@ STEPS = 200
 
 def main():
     tok = list(map(int, sys.stdin.read().split()))
-    n, sides = tok[0], sorted(tok[1 : 1 + tok[0]])
+    _side_count, sides = tok[0], sorted(tok[1 : 1 + tok[0]])
     longest, rest = sides[-1], sides[:-1]
     if longest >= sum(rest):
         print("0.00")
