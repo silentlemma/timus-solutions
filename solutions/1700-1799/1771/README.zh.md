@@ -24,6 +24,10 @@ n 和 m（3 ≤ n, m ≤ 100），然后是 m 条线路，每条为以 −1 结�
 
 这 55 人中从 1 号站到 2 号站一直与他同行的最少和最多人数。
 
+## 评测方式
+
+本地测试依次比较两个整数。先输出最小值，再输出最大值。
+
 ## 样例
 
 ### 样例 1
@@ -67,12 +71,16 @@ n 和 m（3 ≤ n, m ≤ 100），然后是 m 条线路，每条为以 −1 结�
 
 在 450 个按规则可能出现的随机记录上，答案与一个独立的已通过实现一致。
 
+## 各语言说明
+
+Python 为每条路线建立一个字典，将站点映射到它的位置。Go 和 Rust 则为每条路线建立一个位置数组，用站点编号作为下标。
+
 ## 解答
 
-| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 |
-|----|----|----|-----|------|----|----|
-| [1771_implementation.cpp](1771_implementation.cpp) | G++ 13.2 x64 | implementation | O(mn + L^2 k) | AC | 0.015 s | 284 KB |
-| [1771_implementation.go](1771_implementation.go) | Go 1.14 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 1604 KB |
-| [1771_implementation.java](1771_implementation.java) | Java 1.8 | implementation | O(mn + L^2 k) | AC | 0.125 s | 3292 KB |
-| [1771_implementation.py](1771_implementation.py) | Python 3.12 x64 | implementation | O(mn + L^2 k) | AC | 0.078 s | 1748 KB |
-| [1771_implementation.rs](1771_implementation.rs) | Rust 1.75 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 384 KB |
+| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
+|----|----|----|-----|------|----|----|------------|
+| [1771_implementation.cpp](1771_implementation.cpp) | G++ 13.2 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 268 KB | 11343350 |
+| [1771_implementation.go](1771_implementation.go) | Go 1.14 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 1604 KB | 11289667 |
+| [1771_implementation.java](1771_implementation.java) | Java 1.8 | implementation | O(mn + L^2 k) | AC | 0.093 s | 3328 KB | 11343357 |
+| [1771_implementation.py](1771_implementation.py) | Python 3.12 x64 | implementation | O(mn + L^2 k) | AC | 0.093 s | 1656 KB | 11343361 |
+| [1771_implementation.rs](1771_implementation.rs) | Rust 1.75 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 384 KB | 11289671 |

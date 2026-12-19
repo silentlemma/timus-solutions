@@ -39,9 +39,10 @@ def possible(routes, records):
 
     stops = routes[chosen]
     one = here[1]
-    after = stops[one + 1:]
-    return (any(picked(1, d) for d in after)
-            and any(picked(s, d) for s in stops[:one] for d in after))
+    after = stops[one + 1 :]
+    return any(picked(1, d) for d in after) and any(
+        picked(s, d) for s in stops[:one] for d in after
+    )
 
 
 def attempt(rng, mode):
@@ -54,11 +55,11 @@ def attempt(rng, mode):
     # one route must pass stop 1, not first, and then stop 2
     rest = list(range(3, n + 1))
     rng.shuffle(rest)
-    head = rest[:rng.randint(1, len(rest))]
-    mid = rest[len(head):len(head) + rng.randint(0, len(rest) - len(head))]
-    tail = rest[len(head) + len(mid):]
+    head = rest[: rng.randint(1, len(rest))]
+    mid = rest[len(head) : len(head) + rng.randint(0, len(rest) - len(head))]
+    tail = rest[len(head) + len(mid) :]
     chosen = rng.randrange(m)
-    routes[chosen] = head + [1] + mid + [2] + tail[:rng.randint(0, len(tail))]
+    routes[chosen] = head + [1] + mid + [2] + tail[: rng.randint(0, len(tail))]
     through = [r for r in range(m) if 1 in routes[r]]
     k = rng.randint(1, MOST_BUSES if mode == 3 else FEW_BUSES)
     last = routes[chosen].index(1) + rng.randint(0, SPREAD[mode])

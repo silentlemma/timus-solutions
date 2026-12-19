@@ -35,6 +35,10 @@ sigue hasta la parada 2, y la parada 1 no es la primera de su línea.
 El menor y el mayor número de las 55 personas que viajan con él de la
 parada 1 a la parada 2.
 
+## Evaluación
+
+Las pruebas locales comparan dos enteros en orden. Imprime primero el mínimo y después el máximo.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -95,12 +99,16 @@ Trampas:
 Las respuestas coinciden con una implementación aceptada independiente
 en 450 cuadernos aleatorios, todos posibles según las reglas.
 
+## Notas por lenguaje
+
+Python usa un diccionario por ruta para asociar cada parada con su posición. Go y Rust usan el número de parada como índice en un arreglo de posiciones por ruta.
+
 ## Soluciones
 
-| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria |
-|----------|----------|---------|-------------|-----------|--------|---------|
-| [1771_implementation.cpp](1771_implementation.cpp) | G++ 13.2 x64 | implementation | O(mn + L^2 k) | AC | 0.015 s | 284 KB |
-| [1771_implementation.go](1771_implementation.go) | Go 1.14 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 1604 KB |
-| [1771_implementation.java](1771_implementation.java) | Java 1.8 | implementation | O(mn + L^2 k) | AC | 0.125 s | 3292 KB |
-| [1771_implementation.py](1771_implementation.py) | Python 3.12 x64 | implementation | O(mn + L^2 k) | AC | 0.078 s | 1748 KB |
-| [1771_implementation.rs](1771_implementation.rs) | Rust 1.75 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 384 KB |
+| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
+|----------|----------|---------|-------------|-----------|--------|---------|------------|
+| [1771_implementation.cpp](1771_implementation.cpp) | G++ 13.2 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 268 KB | 11343350 |
+| [1771_implementation.go](1771_implementation.go) | Go 1.14 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 1604 KB | 11289667 |
+| [1771_implementation.java](1771_implementation.java) | Java 1.8 | implementation | O(mn + L^2 k) | AC | 0.093 s | 3328 KB | 11343357 |
+| [1771_implementation.py](1771_implementation.py) | Python 3.12 x64 | implementation | O(mn + L^2 k) | AC | 0.093 s | 1656 KB | 11343361 |
+| [1771_implementation.rs](1771_implementation.rs) | Rust 1.75 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 384 KB | 11289671 |

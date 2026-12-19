@@ -8,7 +8,7 @@ ALREADY_IN = 42
 
 def main():
     words = sys.stdin.read().split()
-    n, m = int(words[0]), int(words[1])
+    _stop_count, m = int(words[0]), int(words[1])
     pos = 2
     place = []
     order = []
@@ -52,7 +52,7 @@ def main():
 
     stops = order[chosen]
     one, two = place[chosen][1], place[chosen][2]
-    early = stops[one + 1:two]
+    early = stops[one + 1 : two]
     late = stops[two:]
     leave_new = any(picked(1, d) for d in early)
     stay_new = any(picked(1, d) for d in late)

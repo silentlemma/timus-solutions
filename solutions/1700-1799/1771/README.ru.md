@@ -35,6 +35,10 @@ n и m (3 ≤ n, m ≤ 100), затем m маршрутов, каждый — �
 Наименьшее и наибольшее число из 55, едущих с ним от остановки 1 до
 остановки 2.
 
+## Проверка
+
+Локальные тесты сравнивают два целых числа по порядку. Сначала выведите минимум, затем максимум.
+
 ## Примеры
 
 ### Пример 1
@@ -95,12 +99,16 @@ n и m (3 ≤ n, m ≤ 100), затем m маршрутов, каждый — �
 Ответы совпадают с независимой принятой реализацией на 450 случайных
 блокнотах, каждый из которых возможен по правилам.
 
+## Особенности языков
+
+В Python для каждого маршрута есть словарь, который сопоставляет остановке её позицию. В Go и Rust номер остановки служит индексом в массиве позиций для данного маршрута.
+
 ## Решения
 
-| Решение | Язык | Подход | Асимптотика | Вердикт | Время | Память |
-|---------|------|--------|-------------|---------|-------|--------|
-| [1771_implementation.cpp](1771_implementation.cpp) | G++ 13.2 x64 | implementation | O(mn + L^2 k) | AC | 0.015 s | 284 KB |
-| [1771_implementation.go](1771_implementation.go) | Go 1.14 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 1604 KB |
-| [1771_implementation.java](1771_implementation.java) | Java 1.8 | implementation | O(mn + L^2 k) | AC | 0.125 s | 3292 KB |
-| [1771_implementation.py](1771_implementation.py) | Python 3.12 x64 | implementation | O(mn + L^2 k) | AC | 0.078 s | 1748 KB |
-| [1771_implementation.rs](1771_implementation.rs) | Rust 1.75 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 384 KB |
+| Решение | Язык | Подход | Асимптотика | Вердикт | Время | Память | Посылка |
+|---------|------|--------|-------------|---------|-------|--------|------------|
+| [1771_implementation.cpp](1771_implementation.cpp) | G++ 13.2 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 268 KB | 11343350 |
+| [1771_implementation.go](1771_implementation.go) | Go 1.14 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 1604 KB | 11289667 |
+| [1771_implementation.java](1771_implementation.java) | Java 1.8 | implementation | O(mn + L^2 k) | AC | 0.093 s | 3328 KB | 11343357 |
+| [1771_implementation.py](1771_implementation.py) | Python 3.12 x64 | implementation | O(mn + L^2 k) | AC | 0.093 s | 1656 KB | 11343361 |
+| [1771_implementation.rs](1771_implementation.rs) | Rust 1.75 x64 | implementation | O(mn + L^2 k) | AC | 0.031 s | 384 KB | 11289671 |

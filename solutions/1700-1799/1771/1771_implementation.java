@@ -16,17 +16,20 @@ public class Main {
     // minute reaching dst sooner, or as soon with a smaller route
     static boolean picked(int src, int dst) {
         int[] here = place[chosen];
-        if (here[src] < 0 || here[dst] < 0 || here[src] >= here[dst]) return false;
+        if (here[src] < 0 || here[dst] < 0 || here[src] >= here[dst])
+            return false;
         int[] mine = {chosenStart + here[src], chosenStart + here[dst], chosen};
         for (int[] b : buses) {
             int start = b[0], route = b[1];
             int[] there = place[route];
             boolean serves = there[src] >= 0 && there[dst] >= 0 && there[src] < there[dst];
-            if (start < 0 || !serves) continue;
+            if (start < 0 || !serves)
+                continue;
             int[] other = {start + there[src], start + there[dst], route};
             for (int i = 0; i < other.length; i++) {
                 if (other[i] != mine[i]) {
-                    if (other[i] < mine[i]) return false;
+                    if (other[i] < mine[i])
+                        return false;
                     break;
                 }
             }
@@ -49,7 +52,8 @@ public class Main {
             List<Integer> stops = new ArrayList<>();
             while (true) {
                 int s = Integer.parseInt(st.nextToken());
-                if (s == -1) break;
+                if (s == -1)
+                    break;
                 place[r][s] = stops.size();
                 stops.add(s);
             }

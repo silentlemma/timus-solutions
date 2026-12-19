@@ -14,18 +14,22 @@ int chosenStart, chosen;
 // minute reaching dst sooner, or as soon with a smaller route
 bool picked(int src, int dst) {
     const std::vector<int> &here = place[chosen];
-    if (here[src] < 0 || here[dst] < 0 || here[src] >= here[dst]) return false;
+    if (here[src] < 0 || here[dst] < 0 || here[src] >= here[dst])
+        return false;
     auto mine = std::make_tuple(chosenStart + here[src], chosenStart + here[dst], chosen);
     for (auto [start, route] : buses) {
         const std::vector<int> &there = place[route];
-        if (start < 0 || there[src] < 0 || there[dst] < 0 || there[src] >= there[dst]) continue;
-        if (std::make_tuple(start + there[src], start + there[dst], route) < mine) return false;
+        if (start < 0 || there[src] < 0 || there[dst] < 0 || there[src] >= there[dst])
+            continue;
+        if (std::make_tuple(start + there[src], start + there[dst], route) < mine)
+            return false;
     }
     return true;
 }
 
 int main() {
-    if (scanf("%d %d", &n, &m) != 2) return 0;
+    if (scanf("%d %d", &n, &m) != 2)
+        return 0;
     order.resize(m);
     place.assign(m, std::vector<int>(n + 1, -1));
     for (int r = 0; r < m; r++) {
@@ -52,9 +56,11 @@ int main() {
     bool leaveNew = false, stayNew = false, leaveOld = false, stayOld = false;
     for (int d = one + 1; d < len; d++) {
         bool early = d < two;
-        if (picked(1, stops[d])) (early ? leaveNew : stayNew) = true;
+        if (picked(1, stops[d]))
+            (early ? leaveNew : stayNew) = true;
         for (int s = 0; s < one; s++) {
-            if (picked(stops[s], stops[d])) (early ? leaveOld : stayOld) = true;
+            if (picked(stops[s], stops[d]))
+                (early ? leaveOld : stayOld) = true;
         }
     }
     // each group can all ride to a stop of one kind, so the counts are all or
