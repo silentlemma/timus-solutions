@@ -124,10 +124,10 @@ Only small integer indices are used; no arithmetic overflow is possible.
 
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [2037_constructive.cpp](2037_constructive.cpp) | G++ 13.2 x64 | constructive | O(n^2) | AC | 0.046 s | 744 KB |
-| [2037_constructive.go](2037_constructive.go) | Go 1.14 x64 | constructive | O(n^2) | AC | 0.031 s | 6220 KB |
-| [2037_constructive.java](2037_constructive.java) | Java 1.8 | constructive | O(n^2) | AC | 0.156 s | 5076 KB |
-| [2037_constructive.py](2037_constructive.py) | Python 3.12 x64 | constructive | O(n^2) | AC | 0.140 s | 592 KB |
-| [2037_constructive.rs](2037_constructive.rs) | Rust 1.75 x64 | constructive | O(n^2) | AC | 0.046 s | 1020 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [2037_constructive.cpp](2037_constructive.cpp) | G++ 13.2 x64 | constructive | O(n^2) | AC | 0.046 s | 744 KB | 11293199 |
+| [2037_constructive.go](2037_constructive.go) | Go 1.14 x64 | constructive | O(n^2) | AC | 0.031 s | 6220 KB | 11293201 |
+| [2037_constructive.java](2037_constructive.java) | Java 1.8 | constructive | O(n^2) | AC | 0.171 s | 5072 KB | 11343306 |
+| [2037_constructive.py](2037_constructive.py) | Python 3.12 x64 | constructive | O(n^2) | AC | 0.140 s | 592 KB | 11293206 |
+| [2037_constructive.rs](2037_constructive.rs) | Rust 1.75 x64 | constructive | O(n^2) | AC | 0.046 s | 1020 KB | 11293216 |

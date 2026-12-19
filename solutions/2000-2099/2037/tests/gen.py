@@ -4,6 +4,7 @@ Modes phase_0..phase_5 use 1993..1998 with matching residue modulo six;
 near_max uses 1999 and maximum uses 2000. The integer seed is accepted."""
 
 from itertools import product
+import sys
 
 
 def palindromes(word):
@@ -42,9 +43,6 @@ def certificate():
         "baab",
     }
     return histograms, windows
-
-
-import sys
 
 
 def main():
