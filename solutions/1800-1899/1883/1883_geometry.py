@@ -1,11 +1,11 @@
 import sys
 
-EDGE = 10 ** 9
+EDGE = 10**9
 
 
 def main():
     v = list(map(int, sys.stdin.read().split()))
-    n, k = v[0], v[1]
+    _candle_count, k = v[0], v[1]
     rest = iter(v[2:])
     candles = sorted(zip(rest, rest))
     # take the first k candles from the left, ties broken from below: all

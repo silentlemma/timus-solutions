@@ -10,7 +10,7 @@ import sys
 
 MOST = 1000
 FEW = 8
-INNER = 10 ** 9 - 1
+INNER = 10**9 - 1
 
 
 def main():

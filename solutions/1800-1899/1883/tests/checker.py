@@ -4,7 +4,7 @@ holds exactly k candles inside or on its border."""
 
 import sys
 
-EDGE = 10 ** 9
+EDGE = 10**9
 MOST = 10000
 
 
@@ -22,7 +22,7 @@ def half(dx, dy):
 
 def check(source, expected, output):
     v = list(map(int, open(source).read().split()))
-    n, k = v[0], v[1]
+    _candle_count, k = v[0], v[1]
     candles = list(zip(v[2::2], v[3::2]))
     words = open(output).read().split()
     if not words or not all(t.lstrip("-").isdigit() for t in words):

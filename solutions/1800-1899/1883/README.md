@@ -24,6 +24,10 @@ below 10⁹ in absolute value.
 The number m of vertices (3 ≤ m ≤ 10 000) and the vertices. Any valid
 polygon is accepted.
 
+## Checking
+
+The local checker accepts any strictly convex polygon listed counterclockwise within the cake. It counts candles on the boundary as well as those inside and requires exactly k in total.
+
 ## Examples
 
 ### Example 1
@@ -80,12 +84,16 @@ The pieces pass a checker for strict convexity, orientation, the
 coordinate range and the candle count on 40 small boards and on 125
 random large cakes, many with crowded columns.
 
+## Language notes
+
+C++, Go, Java and Rust store coordinates as signed 64-bit integers. Python uses integer pairs and sorts them lexicographically.
+
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [1883_geometry.cpp](1883_geometry.cpp) | G++ 13.2 x64 | geometry | O(n log n) | AC | 0.015 s | 208 KB |
-| [1883_geometry.go](1883_geometry.go) | Go 1.14 x64 | geometry | O(n log n) | AC | 0.031 s | 1148 KB |
-| [1883_geometry.java](1883_geometry.java) | Java 1.8 | geometry | O(n log n) | AC | 0.171 s | 2816 KB |
-| [1883_geometry.py](1883_geometry.py) | Python 3.12 x64 | geometry | O(n log n) | AC | 0.078 s | 700 KB |
-| [1883_geometry.rs](1883_geometry.rs) | Rust 1.75 x64 | geometry | O(n log n) | AC | 0.046 s | 296 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1883_geometry.cpp](1883_geometry.cpp) | G++ 13.2 x64 | geometry | O(n log n) | AC | 0.015 s | 192 KB | 11343383 |
+| [1883_geometry.go](1883_geometry.go) | Go 1.14 x64 | geometry | O(n log n) | AC | 0.031 s | 1148 KB | 11291053 |
+| [1883_geometry.java](1883_geometry.java) | Java 1.8 | geometry | O(n log n) | AC | 0.156 s | 2780 KB | 11343371 |
+| [1883_geometry.py](1883_geometry.py) | Python 3.12 x64 | geometry | O(n log n) | AC | 0.093 s | 620 KB | 11343373 |
+| [1883_geometry.rs](1883_geometry.rs) | Rust 1.75 x64 | geometry | O(n log n) | AC | 0.046 s | 276 KB | 11343375 |

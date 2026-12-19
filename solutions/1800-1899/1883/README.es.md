@@ -25,6 +25,10 @@ menores que 10⁹ en valor absoluto.
 El número m de vértices (3 ≤ m ≤ 10 000) y los vértices. Se acepta
 cualquier polígono válido.
 
+## Evaluación
+
+El verificador local acepta cualquier polígono estrictamente convexo dentro del pastel cuyos vértices se enumeren en sentido antihorario. Las velas interiores y las del borde deben sumar exactamente k.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -82,12 +86,16 @@ Los trozos pasan un comprobador de convexidad estricta, orientación,
 rango de coordenadas y número de velas en 40 tableros pequeños
 y en 125 tartas grandes aleatorias, muchas con columnas llenas.
 
+## Notas por lenguaje
+
+C++, Go, Java y Rust almacenan las coordenadas en enteros de 64 bits con signo. Python ordena los pares de enteros lexicográficamente.
+
 ## Soluciones
 
-| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria |
-|----------|----------|---------|-------------|-----------|--------|---------|
-| [1883_geometry.cpp](1883_geometry.cpp) | G++ 13.2 x64 | geometry | O(n log n) | AC | 0.015 s | 208 KB |
-| [1883_geometry.go](1883_geometry.go) | Go 1.14 x64 | geometry | O(n log n) | AC | 0.031 s | 1148 KB |
-| [1883_geometry.java](1883_geometry.java) | Java 1.8 | geometry | O(n log n) | AC | 0.171 s | 2816 KB |
-| [1883_geometry.py](1883_geometry.py) | Python 3.12 x64 | geometry | O(n log n) | AC | 0.078 s | 700 KB |
-| [1883_geometry.rs](1883_geometry.rs) | Rust 1.75 x64 | geometry | O(n log n) | AC | 0.046 s | 296 KB |
+| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
+|----------|----------|---------|-------------|-----------|--------|---------|------------|
+| [1883_geometry.cpp](1883_geometry.cpp) | G++ 13.2 x64 | geometry | O(n log n) | AC | 0.015 s | 192 KB | 11343383 |
+| [1883_geometry.go](1883_geometry.go) | Go 1.14 x64 | geometry | O(n log n) | AC | 0.031 s | 1148 KB | 11291053 |
+| [1883_geometry.java](1883_geometry.java) | Java 1.8 | geometry | O(n log n) | AC | 0.156 s | 2780 KB | 11343371 |
+| [1883_geometry.py](1883_geometry.py) | Python 3.12 x64 | geometry | O(n log n) | AC | 0.093 s | 620 KB | 11343373 |
+| [1883_geometry.rs](1883_geometry.rs) | Rust 1.75 x64 | geometry | O(n log n) | AC | 0.046 s | 276 KB | 11343375 |

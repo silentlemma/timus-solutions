@@ -5,7 +5,10 @@ const EDGE: i64 = 1_000_000_000;
 fn main() {
     let mut input = String::new();
     io::stdin().read_to_string(&mut input).unwrap();
-    let v: Vec<i64> = input.split_ascii_whitespace().map(|t| t.parse().unwrap()).collect();
+    let v: Vec<i64> = input
+        .split_ascii_whitespace()
+        .map(|t| t.parse().unwrap())
+        .collect();
     let k = v[1] as usize;
     let mut candles: Vec<(i64, i64)> = v[2..].chunks(2).map(|c| (c[0], c[1])).collect();
     candles.sort();
