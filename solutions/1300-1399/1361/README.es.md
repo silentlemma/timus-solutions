@@ -30,6 +30,10 @@ lado del cruce.
 
 El minuto del encuentro, o −1.
 
+## Evaluación
+
+Las pruebas locales comparan los elementos separados por espacios en blanco. Imprime un solo entero con el minuto del primer encuentro o `-1` si los conductores nunca se encuentran.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -104,10 +108,10 @@ aleatorias de hasta 9 cruces, 985 de ellas sin encuentro.
 
 ## Soluciones
 
-| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria |
-|----------|----------|---------|-------------|-----------|--------|---------|
-| [1361_graphs.cpp](1361_graphs.cpp) | G++ 13.2 x64 | graphs | O(M + N log N) | AC | 0.187 s | 4608 KB |
-| [1361_graphs.go](1361_graphs.go) | Go 1.14 x64 | graphs | O(M + N log N) | AC | 0.062 s | 12740 KB |
-| [1361_graphs.java](1361_graphs.java) | Java 1.8 | graphs | O(M + N log N) | AC | 0.109 s | 7420 KB |
-| [1361_graphs.py](1361_graphs.py) | Python 3.12 x64 | graphs | O(M + N log N) | AC | 0.343 s | 49584 KB |
-| [1361_graphs.rs](1361_graphs.rs) | Rust 1.75 x64 | graphs | O(M + N log N) | AC | 0.046 s | 7588 KB |
+| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
+|----------|----------|---------|-------------|-----------|--------|---------|------------|
+| [1361_graphs.cpp](1361_graphs.cpp) | G++ 13.2 x64 | graphs | O(M + N log N) | AC | 0.187 s | 4608 KB | 11285445 |
+| [1361_graphs.go](1361_graphs.go) | Go 1.14 x64 | graphs | O(M + N log N) | AC | 0.062 s | 12740 KB | 11285452 |
+| [1361_graphs.java](1361_graphs.java) | Java 1.8 | graphs | O(M + N log N) | AC | 0.109 s | 7420 KB | 11285469 |
+| [1361_graphs.py](1361_graphs.py) | Python 3.12 x64 | graphs | O(M + N log N) | AC | 0.343 s | 49584 KB | 11285459 |
+| [1361_graphs.rs](1361_graphs.rs) | Rust 1.75 x64 | graphs | O(M + N log N) | AC | 0.046 s | 7588 KB | 11285474 |

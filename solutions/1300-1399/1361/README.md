@@ -27,6 +27,10 @@ leftmost road to the rightmost. The last line holds A and B.
 
 The minute of the meeting, or −1.
 
+## Checking
+
+The local tests compare tokens. Print one integer, the first meeting time in minutes or `-1` if the drivers never meet.
+
 ## Examples
 
 ### Example 1
@@ -94,10 +98,10 @@ crossroads, 985 of them without a meeting.
 
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [1361_graphs.cpp](1361_graphs.cpp) | G++ 13.2 x64 | graphs | O(M + N log N) | AC | 0.187 s | 4608 KB |
-| [1361_graphs.go](1361_graphs.go) | Go 1.14 x64 | graphs | O(M + N log N) | AC | 0.062 s | 12740 KB |
-| [1361_graphs.java](1361_graphs.java) | Java 1.8 | graphs | O(M + N log N) | AC | 0.109 s | 7420 KB |
-| [1361_graphs.py](1361_graphs.py) | Python 3.12 x64 | graphs | O(M + N log N) | AC | 0.343 s | 49584 KB |
-| [1361_graphs.rs](1361_graphs.rs) | Rust 1.75 x64 | graphs | O(M + N log N) | AC | 0.046 s | 7588 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1361_graphs.cpp](1361_graphs.cpp) | G++ 13.2 x64 | graphs | O(M + N log N) | AC | 0.187 s | 4608 KB | 11285445 |
+| [1361_graphs.go](1361_graphs.go) | Go 1.14 x64 | graphs | O(M + N log N) | AC | 0.062 s | 12740 KB | 11285452 |
+| [1361_graphs.java](1361_graphs.java) | Java 1.8 | graphs | O(M + N log N) | AC | 0.109 s | 7420 KB | 11285469 |
+| [1361_graphs.py](1361_graphs.py) | Python 3.12 x64 | graphs | O(M + N log N) | AC | 0.343 s | 49584 KB | 11285459 |
+| [1361_graphs.rs](1361_graphs.rs) | Rust 1.75 x64 | graphs | O(M + N log N) | AC | 0.046 s | 7588 KB | 11285474 |

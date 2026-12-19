@@ -43,7 +43,10 @@ def extra_mode(rng, mode):
         right = left[:]
         rng.shuffle(left)
         rng.shuffle(right)
-        lists = [[l, r] if l != r else [l] for l, r in zip(left, right)]
+        lists = [
+            [left_room, right_room] if left_room != right_room else [left_room]
+            for left_room, right_room in zip(left, right)
+        ]
         a, b = rng.sample(range(1, n + 1), 2)
     else:
         raise ValueError("unknown mode")
