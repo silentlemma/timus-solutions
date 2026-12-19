@@ -1,7 +1,10 @@
 """Exact rational feasibility and high-precision physical trajectory checks."""
 
-from decimal import Decimal, localcontext
+from decimal import Decimal, DecimalException, localcontext
 from fractions import Fraction
+from pathlib import Path
+import re
+import sys
 
 EPS = Decimal("0.000001")
 
@@ -112,11 +115,6 @@ def valid_window(data, answer, precision=80):
             "minimum_ceiling_clearance": str(h + diameter - maximum),
         }
 
-
-from decimal import DecimalException
-from pathlib import Path
-import re
-import sys
 
 INPUT_FIELDS = 8
 MAX_VALUE = 1000

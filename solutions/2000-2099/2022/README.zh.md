@@ -115,10 +115,10 @@ C++、Go、Java、Rust 用有符号 64 位系数和判别式，Python 用任意�
 
 ## 解答
 
-| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 |
-|----|----|----|-----|------|----|----|
-| [2022_geometry.cpp](2022_geometry.cpp) | G++ 13.2 x64 | geometry | O(1) | AC | 0.031 s | 452 KB |
-| [2022_geometry.go](2022_geometry.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.031 s | 1108 KB |
-| [2022_geometry.java](2022_geometry.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 648 KB |
-| [2022_geometry.py](2022_geometry.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.093 s | 816 KB |
-| [2022_geometry.rs](2022_geometry.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.046 s | 256 KB |
+| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
+|----|----|----|-----|------|----|----|------------|
+| [2022_geometry.cpp](2022_geometry.cpp) | G++ 13.2 x64 | geometry | O(1) | AC | 0.031 s | 452 KB | 11292773 |
+| [2022_geometry.go](2022_geometry.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.031 s | 1108 KB | 11292776 |
+| [2022_geometry.java](2022_geometry.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 668 KB | 11343302 |
+| [2022_geometry.py](2022_geometry.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.093 s | 816 KB | 11292781 |
+| [2022_geometry.rs](2022_geometry.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.046 s | 256 KB | 11292795 |
