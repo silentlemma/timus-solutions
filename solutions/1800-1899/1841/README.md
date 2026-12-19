@@ -31,6 +31,10 @@ cableways.
 
 The least time to reach the top.
 
+## Checking
+
+The local tests compare tokens. Print a single integer giving the minimum time to reach the summit.
+
 ## Examples
 
 ### Example 1
@@ -120,12 +124,16 @@ The answers agree with an independent accepted implementation and with
 a shortest-path search on four hundred random mountains, and on the
 large tests.
 
+## Language notes
+
+The PyPy version indexes the tree directly by coordinate and stores accumulated walking times in signed 64-bit arrays. The other four versions compress coordinates before building the tree.
+
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [1841_segment_tree.cpp](1841_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.453 s | 22568 KB |
-| [1841_segment_tree.go](1841_segment_tree.go) | Go 1.14 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.250 s | 27812 KB |
-| [1841_segment_tree.java](1841_segment_tree.java) | Java 1.8 | segment_tree | O((n + m) log(n + m)) | AC | 0.421 s | 40208 KB |
-| [1841_segment_tree.py](1841_segment_tree.py) | PyPy 3.10 x64 | segment_tree | O(U + (n + m) log U + m log(m + 1)) | AC | 0.468 s | 32236 KB |
-| [1841_segment_tree.rs](1841_segment_tree.rs) | Rust 1.75 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.125 s | 25724 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1841_segment_tree.cpp](1841_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.421 s | 22600 KB | 11343389 |
+| [1841_segment_tree.go](1841_segment_tree.go) | Go 1.14 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.250 s | 27812 KB | 11290585 |
+| [1841_segment_tree.java](1841_segment_tree.java) | Java 1.8 | segment_tree | O((n + m) log(n + m)) | AC | 0.453 s | 40252 KB | 11343387 |
+| [1841_segment_tree.py](1841_segment_tree.py) | PyPy 3.10 x64 | segment_tree | O(U + (n + m) log U + m log(m + 1)) | AC | 0.437 s | 32388 KB | 11343372 |
+| [1841_segment_tree.rs](1841_segment_tree.rs) | Rust 1.75 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.109 s | 25764 KB | 11343319 |

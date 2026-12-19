@@ -31,6 +31,10 @@ hay como mucho 10⁵ teleféricos.
 
 El menor tiempo para llegar a la cima.
 
+## Evaluación
+
+Las pruebas locales comparan los elementos separados por espacios en blanco. Imprime un solo entero con el tiempo mínimo para llegar a la cima.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -120,12 +124,16 @@ Las respuestas coinciden con una implementación aceptada independiente
 y con una búsqueda de camino más corto en cuatrocientas montañas
 aleatorias, y en las pruebas grandes.
 
+## Notas por lenguaje
+
+La versión para PyPy usa las coordenadas directamente como índices del árbol y almacena los tiempos acumulados a pie en arreglos de enteros de 64 bits con signo. Las otras cuatro versiones comprimen las coordenadas antes de construir el árbol.
+
 ## Soluciones
 
-| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria |
-|----------|----------|---------|-------------|-----------|--------|---------|
-| [1841_segment_tree.cpp](1841_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.453 s | 22568 KB |
-| [1841_segment_tree.go](1841_segment_tree.go) | Go 1.14 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.250 s | 27812 KB |
-| [1841_segment_tree.java](1841_segment_tree.java) | Java 1.8 | segment_tree | O((n + m) log(n + m)) | AC | 0.421 s | 40208 KB |
-| [1841_segment_tree.py](1841_segment_tree.py) | PyPy 3.10 x64 | segment_tree | O(U + (n + m) log U + m log(m + 1)) | AC | 0.468 s | 32236 KB |
-| [1841_segment_tree.rs](1841_segment_tree.rs) | Rust 1.75 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.125 s | 25724 KB |
+| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
+|----------|----------|---------|-------------|-----------|--------|---------|------------|
+| [1841_segment_tree.cpp](1841_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.421 s | 22600 KB | 11343389 |
+| [1841_segment_tree.go](1841_segment_tree.go) | Go 1.14 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.250 s | 27812 KB | 11290585 |
+| [1841_segment_tree.java](1841_segment_tree.java) | Java 1.8 | segment_tree | O((n + m) log(n + m)) | AC | 0.453 s | 40252 KB | 11343387 |
+| [1841_segment_tree.py](1841_segment_tree.py) | PyPy 3.10 x64 | segment_tree | O(U + (n + m) log U + m log(m + 1)) | AC | 0.437 s | 32388 KB | 11343372 |
+| [1841_segment_tree.rs](1841_segment_tree.rs) | Rust 1.75 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.109 s | 25764 KB | 11343319 |

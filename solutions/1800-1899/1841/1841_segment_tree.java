@@ -7,7 +7,7 @@ import java.util.List;
 
 public class Main {
     static final class Event {
-        final long at; // walking cost from the foot to the point
+        final long at;  // walking cost from the foot to the point
         final int kind; // 0 a landing, 1 a start: landings first at one point
         final long start;
         final long time;
@@ -60,9 +60,7 @@ public class Main {
     static long[] speed;
     static long[] walk;
 
-    static long cost(int seg, long x) {
-        return walk[seg] + speed[seg] * Math.abs(x - xs[seg]);
-    }
+    static long cost(int seg, long x) { return walk[seg] + speed[seg] * Math.abs(x - xs[seg]); }
 
     static void cover(int lo, int hi, int seg) {
         for (lo += size, hi += size; lo < hi; lo /= 2, hi /= 2) {
@@ -99,7 +97,7 @@ public class Main {
     }
 
     public static void main(String[] args) throws IOException {
-        int n = (int) readLong();
+        int n = (int)readLong();
         xs = new long[n + 1];
         for (int i = 0; i <= n; i++) {
             xs[i] = readLong();
@@ -108,7 +106,7 @@ public class Main {
         List<long[]> cables = new ArrayList<>(); // owner, x, time
         for (int i = 0; i < n; i++) {
             speed[i] = readLong();
-            int m = (int) readLong();
+            int m = (int)readLong();
             for (int j = 0; j < m; j++) {
                 long x = readLong();
                 long t = readLong();
@@ -146,7 +144,7 @@ public class Main {
             byOwner.add(new ArrayList<>());
         }
         for (int k = 0; k < cables.size(); k++) {
-            byOwner.get((int) cables.get(k)[0]).add(k);
+            byOwner.get((int)cables.get(k)[0]).add(k);
         }
         Event[] events = new Event[2 * cables.size()];
         int e = 0;
@@ -164,8 +162,9 @@ public class Main {
             long hi = a < b ? b : a - 1;
             cover(lowerBound(keys, count, lo), lowerBound(keys, count, hi + 1), seg);
         }
-        Arrays.sort(events, (p, q) -> p.at != q.at ? Long.compare(p.at, q.at)
-                : Integer.compare(p.kind, q.kind));
+        Arrays.sort(
+            events,
+            (p, q) -> p.at != q.at ? Long.compare(p.at, q.at) : Integer.compare(p.kind, q.kind));
         // going up, the best time at a point is its walking cost plus the
         // least (time - walking cost) over the landings so far
         HashMap<Long, Long> best = new HashMap<>();

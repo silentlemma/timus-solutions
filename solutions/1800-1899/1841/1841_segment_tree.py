@@ -8,7 +8,7 @@ MINUS = ord("-")
 
 def main():
     raw = sys.stdin.buffer.read()
-    data = array('i')
+    data = array("i")
     value = 0
     sign = 1
     in_number = False
@@ -27,14 +27,14 @@ def main():
         data.append(value * sign)
     del raw
     n = data[0]
-    xs = data[1:n + 2]
+    xs = data[1 : n + 2]
     pos = n + 2
-    speed = array('i', [0]) * n
-    walk = array('q', [0]) * (n + 1)
-    ends = array('i', [0]) * n
-    starts = array('i')
-    start_cost = array('q')
-    arrival = array('q')
+    speed = array("i", [0]) * n
+    walk = array("q", [0]) * (n + 1)
+    ends = array("i", [0]) * n
+    starts = array("i")
+    start_cost = array("q")
+    arrival = array("q")
     count = 0
     for seg in range(n):
         rate, m = data[pos], data[pos + 1]
@@ -62,8 +62,8 @@ def main():
 
     offset = min(xs)
     size = 1 << (max(xs) - offset).bit_length()
-    paint = array('i', [n]) * (2 * size)
-    land_cost = array('q', [0]) * count
+    paint = array("i", [n]) * (2 * size)
+    land_cost = array("q", [0]) * count
     # Reverse painting finds the first later segment crossing each cable.
     # Each segment includes its last vertex and excludes its first one.
     for seg in range(n - 1, -1, -1):

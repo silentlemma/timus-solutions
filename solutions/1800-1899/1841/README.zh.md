@@ -20,6 +20,10 @@ n（1 ≤ n ≤ 10⁵），然后是从山脚到山顶的 n + 1 个顶点的 x �
 
 到达山顶的最少时间。
 
+## 评测方式
+
+本地测试按空白字符分隔后比较输出。只需输出一个整数，表示到达山顶的最短时间。
+
 ## 样例
 
 ### 样例 1
@@ -82,12 +86,16 @@ n（1 ≤ n ≤ 10⁵），然后是从山脚到山顶的 n + 1 个顶点的 x �
 
 在四百座随机山以及大测试上，答案与一个独立的已通过实现和最短路搜索一致。
 
+## 各语言说明
+
+PyPy 版本直接用坐标作为树的索引，并用有符号 64 位整数数组保存累计步行时间。其余四个版本在建树前先离散化坐标。
+
 ## 解答
 
-| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 |
-|----|----|----|-----|------|----|----|
-| [1841_segment_tree.cpp](1841_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.453 s | 22568 KB |
-| [1841_segment_tree.go](1841_segment_tree.go) | Go 1.14 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.250 s | 27812 KB |
-| [1841_segment_tree.java](1841_segment_tree.java) | Java 1.8 | segment_tree | O((n + m) log(n + m)) | AC | 0.421 s | 40208 KB |
-| [1841_segment_tree.py](1841_segment_tree.py) | PyPy 3.10 x64 | segment_tree | O(U + (n + m) log U + m log(m + 1)) | AC | 0.468 s | 32236 KB |
-| [1841_segment_tree.rs](1841_segment_tree.rs) | Rust 1.75 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.125 s | 25724 KB |
+| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
+|----|----|----|-----|------|----|----|------------|
+| [1841_segment_tree.cpp](1841_segment_tree.cpp) | G++ 13.2 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.421 s | 22600 KB | 11343389 |
+| [1841_segment_tree.go](1841_segment_tree.go) | Go 1.14 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.250 s | 27812 KB | 11290585 |
+| [1841_segment_tree.java](1841_segment_tree.java) | Java 1.8 | segment_tree | O((n + m) log(n + m)) | AC | 0.453 s | 40252 KB | 11343387 |
+| [1841_segment_tree.py](1841_segment_tree.py) | PyPy 3.10 x64 | segment_tree | O(U + (n + m) log U + m log(m + 1)) | AC | 0.437 s | 32388 KB | 11343372 |
+| [1841_segment_tree.rs](1841_segment_tree.rs) | Rust 1.75 x64 | segment_tree | O((n + m) log(n + m)) | AC | 0.109 s | 25764 KB | 11343319 |

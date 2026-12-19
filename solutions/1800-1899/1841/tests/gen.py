@@ -13,7 +13,7 @@ mode 7 needs at least 3). Every cableway has a later meeting with the path."""
 import random
 import sys
 
-LIMIT = 10 ** 6
+LIMIT = 10**6
 MOST = 100000
 SMALL = 6
 
@@ -108,7 +108,10 @@ def main():
                 picks.add(x)
         budget -= len(picks)
         picks = sorted(picks, key=lambda x: abs(x - a))
-        cost = lambda: rng.randint(1, 10) if mode == 4 else rng.randint(1, top)
+
+        def cost():
+            return rng.randint(1, 10) if mode == 4 else rng.randint(1, top)
+
         pairs = [v for x in picks for v in (x, cost())]
         lines.append(" ".join(map(str, [rng.randint(1, top), len(picks)] + pairs)))
     print(n)

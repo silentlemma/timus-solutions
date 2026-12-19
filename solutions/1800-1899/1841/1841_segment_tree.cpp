@@ -10,16 +10,18 @@ struct Cable {
 };
 
 struct Event {
-    long long at;  // walking cost from the foot to the point
-    int kind;      // 0 a landing, 1 a start: landings first at one point
+    long long at; // walking cost from the foot to the point
+    int kind;     // 0 a landing, 1 a start: landings first at one point
     long long start, time;
 };
 
 int main() {
     int n;
-    if (scanf("%d", &n) != 1) return 0;
+    if (scanf("%d", &n) != 1)
+        return 0;
     std::vector<long long> xs(n + 1), speed(n);
-    for (auto &x : xs) scanf("%lld", &x);
+    for (auto &x : xs)
+        scanf("%lld", &x);
     std::vector<Cable> cables;
     for (int i = 0; i < n; i++) {
         int m;
@@ -33,7 +35,8 @@ int main() {
         }
     }
     std::vector<long long> walk(n + 1, 0);
-    for (int i = 0; i < n; i++) walk[i + 1] = walk[i] + speed[i] * std::llabs(xs[i + 1] - xs[i]);
+    for (int i = 0; i < n; i++)
+        walk[i + 1] = walk[i] + speed[i] * std::llabs(xs[i + 1] - xs[i]);
     auto cost = [&](int seg, long long x) {
         return walk[seg] + speed[seg] * std::llabs(x - xs[seg]);
     };
@@ -41,26 +44,32 @@ int main() {
     // range without its first vertex; a cable lands on the first later
     // segment owning its x, found by painting the segments from the top down
     std::vector<long long> keys;
-    for (auto &c : cables) keys.push_back(c.x);
+    for (auto &c : cables)
+        keys.push_back(c.x);
     std::sort(keys.begin(), keys.end());
     keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
     int size = 1;
-    while (size < (int)keys.size()) size *= 2;
+    while (size < (int)keys.size())
+        size *= 2;
     std::vector<int> paint(2 * size, n);
     auto cover = [&](int lo, int hi, int seg) {
         for (lo += size, hi += size; lo < hi; lo /= 2, hi /= 2) {
-            if (lo & 1) paint[lo++] = seg;
-            if (hi & 1) paint[--hi] = seg;
+            if (lo & 1)
+                paint[lo++] = seg;
+            if (hi & 1)
+                paint[--hi] = seg;
         }
     };
     auto look = [&](int i) {
         // paints only go down, so the lowest segment is the latest one
         int best = n;
-        for (i += size; i > 0; i /= 2) best = std::min(best, paint[i]);
+        for (i += size; i > 0; i /= 2)
+            best = std::min(best, paint[i]);
         return best;
     };
     std::vector<std::vector<int>> byOwner(n);
-    for (int k = 0; k < (int)cables.size(); k++) byOwner[cables[k].owner].push_back(k);
+    for (int k = 0; k < (int)cables.size(); k++)
+        byOwner[cables[k].owner].push_back(k);
     std::vector<Event> events;
     for (int seg = n - 1; seg >= 0; seg--) {
         for (int k : byOwner[seg]) {
