@@ -30,6 +30,10 @@ empieza a beber, `T fire` deja de beber (solo llega mientras bebe).
 Líneas `from-to name` en tiempo creciente; dos líneas vecinas del mismo
 licor no deben tocarse, así que los trozos que se tocan se unen.
 
+## Evaluación
+
+Las pruebas locales normalizan los saltos de línea y descartan los espacios en blanco al final de toda la salida. Después comparan el texto completo. Importan los espacios dentro de cada línea, las mayúsculas y el orden de los intervalos.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -94,10 +98,10 @@ CPython queda cerca del límite.
 
 ## Soluciones
 
-| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria |
-|----------|----------|---------|-------------|-----------|--------|---------|
-| [2075_fenwick.cpp](2075_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(n log n) | AC | 0.531 s | 17600 KB |
-| [2075_fenwick.go](2075_fenwick.go) | Go 1.14 x64 | fenwick | O(n log n) | AC | 0.343 s | 31640 KB |
-| [2075_fenwick.java](2075_fenwick.java) | Java 1.8 | fenwick | O(n log n) | AC | 0.609 s | 46824 KB |
-| [2075_fenwick.py](2075_fenwick.py) | PyPy 3.10 x64 | fenwick | O(n log n) | AC | 0.843 s | 79896 KB |
-| [2075_fenwick.rs](2075_fenwick.rs) | Rust 1.75 x64 | fenwick | O(n log n) | AC | 0.187 s | 27692 KB |
+| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
+|----------|----------|---------|-------------|-----------|--------|---------|------------|
+| [2075_fenwick.cpp](2075_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(n log n) | AC | 0.406 s | 17580 KB | 11343320 |
+| [2075_fenwick.go](2075_fenwick.go) | Go 1.14 x64 | fenwick | O(n log n) | AC | 0.343 s | 31640 KB | 11294503 |
+| [2075_fenwick.java](2075_fenwick.java) | Java 1.8 | fenwick | O(n log n) | AC | 0.546 s | 46868 KB | 11343322 |
+| [2075_fenwick.py](2075_fenwick.py) | PyPy 3.10 x64 | fenwick | O(n log n) | AC | 0.843 s | 79904 KB | 11343374 |
+| [2075_fenwick.rs](2075_fenwick.rs) | Rust 1.75 x64 | fenwick | O(n log n) | AC | 0.171 s | 28808 KB | 11343323 |

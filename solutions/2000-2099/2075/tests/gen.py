@@ -15,10 +15,10 @@ import string
 import sys
 
 SMALL_N = 12
-MAX_N = 10 ** 5
-MAX_T = 10 ** 9
+MAX_N = 10**5
+MAX_T = 10**9
 MAX_NAME = 10
-BIG_H = 10 ** 9
+BIG_H = 10**9
 SMALL_H = 4
 FEW_NAMES = ["a", "b", "c", "ab", "z"]
 THREE_NAMES = ["gin", "kahlua", "rum"]
@@ -42,8 +42,7 @@ def structured(mode, rng):
         events.append("%d Oleg 0" % (MAX_N - 1))
     elif mode == 7:
         events = ["0 a %d" % BIG_H, "1 Oleg %d" % (BIG_H - 1)]
-        events.extend("%d %s 1" % (i, rng.choice(["a", "m", "z"]))
-                      for i in range(2, MAX_N))
+        events.extend("%d %s 1" % (i, rng.choice(["a", "m", "z"])) for i in range(2, MAX_N))
     else:
         events = []
         t = total = straw = 0
@@ -85,14 +84,16 @@ def main():
         p_oleg, p_fire = 0.3, 0.3
     elif mode == 2:
         n, top_h, step = MAX_N, BIG_H, MAX_T // MAX_N
-        names = ["".join(rng.choice(string.ascii_lowercase)
-                         for _ in range(rng.randint(1, MAX_NAME))) for _ in range(MANY_NAMES)]
+        names = [
+            "".join(rng.choice(string.ascii_lowercase) for _ in range(rng.randint(1, MAX_NAME)))
+            for _ in range(MANY_NAMES)
+        ]
         names = [s for s in names if s != "fire"]
         p_oleg, p_fire = 0.1, 0.05
     else:
         n, names, top_h, step = MAX_N, THREE_NAMES, SMALL_H, SMALL_H
         p_oleg, p_fire = 0.3, 0.2
-    t, total, straw, drinking = 0, 0, 0, False
+    t, clock, total, straw, drinking = 0, 0, 0, 0, False
     events = []
     for _ in range(n):
         t += rng.randint(1, step)

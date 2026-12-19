@@ -18,6 +18,10 @@ n ≤ 10⁵ 个事件，时间 T ≤ 10⁹ 互不相同且递增：`T name h` �
 
 按时间递增输出 `from-to name`；同一种利口酒的相邻两行不能首尾相接，所以相接的片段要合并。
 
+## 评测方式
+
+本地测试先统一换行符并去掉整个输出末尾的空白字符，再比较完整文本。行内空格、字母大小写和区间顺序都必须一致。
+
 ## 样例
 
 ### 样例 1
@@ -59,10 +63,10 @@ n ≤ 10⁵ 个事件，时间 T ≤ 10⁹ 互不相同且递增：`T name h` �
 
 ## 解答
 
-| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 |
-|----|----|----|-----|------|----|----|
-| [2075_fenwick.cpp](2075_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(n log n) | AC | 0.531 s | 17600 KB |
-| [2075_fenwick.go](2075_fenwick.go) | Go 1.14 x64 | fenwick | O(n log n) | AC | 0.343 s | 31640 KB |
-| [2075_fenwick.java](2075_fenwick.java) | Java 1.8 | fenwick | O(n log n) | AC | 0.609 s | 46824 KB |
-| [2075_fenwick.py](2075_fenwick.py) | PyPy 3.10 x64 | fenwick | O(n log n) | AC | 0.843 s | 79896 KB |
-| [2075_fenwick.rs](2075_fenwick.rs) | Rust 1.75 x64 | fenwick | O(n log n) | AC | 0.187 s | 27692 KB |
+| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
+|----|----|----|-----|------|----|----|------------|
+| [2075_fenwick.cpp](2075_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(n log n) | AC | 0.406 s | 17580 KB | 11343320 |
+| [2075_fenwick.go](2075_fenwick.go) | Go 1.14 x64 | fenwick | O(n log n) | AC | 0.343 s | 31640 KB | 11294503 |
+| [2075_fenwick.java](2075_fenwick.java) | Java 1.8 | fenwick | O(n log n) | AC | 0.546 s | 46868 KB | 11343322 |
+| [2075_fenwick.py](2075_fenwick.py) | PyPy 3.10 x64 | fenwick | O(n log n) | AC | 0.843 s | 79904 KB | 11343374 |
+| [2075_fenwick.rs](2075_fenwick.rs) | Rust 1.75 x64 | fenwick | O(n log n) | AC | 0.171 s | 28808 KB | 11343323 |

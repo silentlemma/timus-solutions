@@ -30,6 +30,10 @@ drinking, `T fire` stops drinking (it comes only while drinking).
 Lines `from-to name` in increasing time; two neighbouring lines of the
 same liqueur must not touch, so touching pieces are merged.
 
+## Checking
+
+The local tests compare the complete output after normalizing line endings and trimming trailing whitespace at the end of the output. Spaces inside lines, letter case and the order of intervals matter.
+
 ## Examples
 
 ### Example 1
@@ -93,10 +97,10 @@ to the limit.
 
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [2075_fenwick.cpp](2075_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(n log n) | AC | 0.531 s | 17600 KB |
-| [2075_fenwick.go](2075_fenwick.go) | Go 1.14 x64 | fenwick | O(n log n) | AC | 0.343 s | 31640 KB |
-| [2075_fenwick.java](2075_fenwick.java) | Java 1.8 | fenwick | O(n log n) | AC | 0.609 s | 46824 KB |
-| [2075_fenwick.py](2075_fenwick.py) | PyPy 3.10 x64 | fenwick | O(n log n) | AC | 0.843 s | 79896 KB |
-| [2075_fenwick.rs](2075_fenwick.rs) | Rust 1.75 x64 | fenwick | O(n log n) | AC | 0.187 s | 27692 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [2075_fenwick.cpp](2075_fenwick.cpp) | G++ 13.2 x64 | fenwick | O(n log n) | AC | 0.406 s | 17580 KB | 11343320 |
+| [2075_fenwick.go](2075_fenwick.go) | Go 1.14 x64 | fenwick | O(n log n) | AC | 0.343 s | 31640 KB | 11294503 |
+| [2075_fenwick.java](2075_fenwick.java) | Java 1.8 | fenwick | O(n log n) | AC | 0.546 s | 46868 KB | 11343322 |
+| [2075_fenwick.py](2075_fenwick.py) | PyPy 3.10 x64 | fenwick | O(n log n) | AC | 0.843 s | 79904 KB | 11343374 |
+| [2075_fenwick.rs](2075_fenwick.rs) | Rust 1.75 x64 | fenwick | O(n log n) | AC | 0.171 s | 28808 KB | 11343323 |

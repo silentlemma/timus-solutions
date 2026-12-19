@@ -6,7 +6,7 @@ ENDLESS = 1 << 62
 def main():
     data = sys.stdin.buffer.read().split(b"\n")
     n = int(data[0])
-    events = [line.split() for line in data[1:n + 1]]
+    events = [line.split() for line in data[1 : n + 1]]
     names = sorted({e[1] for e in events if e[1] not in (b"Oleg", b"fire")})
     index = {name: i for i, name in enumerate(names)}
     m = len(names)

@@ -60,10 +60,14 @@ fn main() {
     io::stdin().read_to_string(&mut input).unwrap();
     let mut lines = input.lines();
     let n: usize = lines.next().unwrap().trim().parse().unwrap();
-    let events: Vec<Vec<&str>> =
-        (0..n).map(|_| lines.next().unwrap().split_whitespace().collect()).collect();
-    let mut names: Vec<&str> =
-        events.iter().map(|e| e[1]).filter(|&w| w != "Oleg" && w != "fire").collect();
+    let events: Vec<Vec<&str>> = (0..n)
+        .map(|_| lines.next().unwrap().split_whitespace().collect())
+        .collect();
+    let mut names: Vec<&str> = events
+        .iter()
+        .map(|e| e[1])
+        .filter(|&w| w != "Oleg" && w != "fire")
+        .collect();
     names.sort_unstable();
     names.dedup();
     let index: HashMap<&str, usize> = names.iter().enumerate().map(|(i, &s)| (s, i)).collect();
