@@ -1,10 +1,10 @@
 import sys
 
-MOD = 10 ** 9 + 7
+MOD = 10**9 + 7
 
 
 def main():
-    m, n, k, l = (int(w) for w in sys.stdin.read().split())
+    m, n, k, empty_columns = (int(w) for w in sys.stdin.read().split())
     top = max(m, n)
     fact = [1] * (top + 1)
     for i in range(1, top + 1):
@@ -20,14 +20,14 @@ def main():
     # the other a x b cells must leave no row and no column empty. With j of
     # the b columns forced empty, each of the a rows is any nonzero pattern
     # on the rest; inclusion-exclusion over j, along the shorter side
-    a, b = m - k, n - l
+    a, b = m - k, n - empty_columns
     if a > b:
         a, b = b, a
     rest = 0
     for j in range(a + 1):
         term = choose(a, j) * pow(pow(2, a - j, MOD) - 1, b, MOD)
         rest += -term if j % 2 else term
-    print(choose(m, k) * choose(n, l) % MOD * (rest % MOD) % MOD)
+    print(choose(m, k) * choose(n, empty_columns) % MOD * (rest % MOD) % MOD)
 
 
 main()

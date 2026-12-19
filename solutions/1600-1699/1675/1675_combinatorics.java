@@ -18,9 +18,7 @@ public class Main {
     static long[] fact;
     static long[] inv;
 
-    static long choose(int a, int b) {
-        return fact[a] * inv[b] % MOD * inv[a - b] % MOD;
-    }
+    static long choose(int a, int b) { return fact[a] * inv[b] % MOD * inv[a - b] % MOD; }
 
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);

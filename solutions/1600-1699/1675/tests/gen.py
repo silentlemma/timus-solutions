@@ -16,13 +16,13 @@ def main():
         m, n = rng.randint(1, 3), rng.randint(1, MOST)
     else:
         m, n = rng.randint(MOST // 2, MOST), rng.randint(MOST // 2, MOST)
-    k, l = rng.randint(0, m), rng.randint(0, n)
+    k, empty_columns = rng.randint(0, m), rng.randint(0, n)
     if mode == 3:
         if rng.random() < 0.5:
             k = m
         else:
-            l = n
-    print(m, n, k, l)
+            empty_columns = n
+    print(m, n, k, empty_columns)
 
 
 main()

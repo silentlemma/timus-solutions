@@ -19,6 +19,10 @@ M, N, K, L (1 ≤ M, N ≤ 100000; 0 ≤ K ≤ M; 0 ≤ L ≤ N).
 
 The count modulo 10⁹ + 7.
 
+## Checking
+
+The local tests compare tokens. Print a single integer, the count modulo 10⁹ + 7.
+
 ## Examples
 
 ### Example 1
@@ -77,12 +81,16 @@ Pitfalls:
 The answers match a count over every matrix up to 4 × 4 for every K and
 L, and an independent accepted implementation.
 
+## Language notes
+
+C++, Go, Java and Rust use 64-bit integers for products of residues. Python computes these products with arbitrary-precision integers.
+
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [1675_combinatorics.cpp](1675_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.015 s | 1760 KB |
-| [1675_combinatorics.go](1675_combinatorics.go) | Go 1.14 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.031 s | 2696 KB |
-| [1675_combinatorics.java](1675_combinatorics.java) | Java 1.8 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.218 s | 3132 KB |
-| [1675_combinatorics.py](1675_combinatorics.py) | Python 3.12 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.500 s | 8372 KB |
-| [1675_combinatorics.rs](1675_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.031 s | 1792 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1675_combinatorics.cpp](1675_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.015 s | 1760 KB | 11288754 |
+| [1675_combinatorics.go](1675_combinatorics.go) | Go 1.14 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.031 s | 2696 KB | 11288756 |
+| [1675_combinatorics.java](1675_combinatorics.java) | Java 1.8 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.203 s | 3160 KB | 11343344 |
+| [1675_combinatorics.py](1675_combinatorics.py) | Python 3.12 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.437 s | 8380 KB | 11343391 |
+| [1675_combinatorics.rs](1675_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.031 s | 1808 KB | 11343346 |

@@ -18,6 +18,10 @@ M、N、K、L（1 ≤ M, N ≤ 100000；0 ≤ K ≤ M；0 ≤ L ≤ N）。
 
 个数对 10⁹ + 7 取模。
 
+## 评测方式
+
+本地测试按空白字符分隔后比较输出。输出一个整数，表示方案数对 10⁹ + 7 取模的结果。
+
 ## 样例
 
 ### 样例 1
@@ -69,12 +73,16 @@ f(a, b) = Σⱼ (−1)ʲ C(b, j) (2^(b − j) − 1)^a。
 
 在所有不超过 4 × 4 的矩阵及所有 K、L 上，答案与穷举计数一致，也与一个独立的已通过实现一致。
 
+## 各语言说明
+
+C++、Go、Java 和 Rust 使用 64 位整数计算余数的乘积。Python 使用任意精度整数。
+
 ## 解答
 
-| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 |
-|----|----|----|-----|------|----|----|
-| [1675_combinatorics.cpp](1675_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.015 s | 1760 KB |
-| [1675_combinatorics.go](1675_combinatorics.go) | Go 1.14 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.031 s | 2696 KB |
-| [1675_combinatorics.java](1675_combinatorics.java) | Java 1.8 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.218 s | 3132 KB |
-| [1675_combinatorics.py](1675_combinatorics.py) | Python 3.12 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.500 s | 8372 KB |
-| [1675_combinatorics.rs](1675_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.031 s | 1792 KB |
+| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
+|----|----|----|-----|------|----|----|------------|
+| [1675_combinatorics.cpp](1675_combinatorics.cpp) | G++ 13.2 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.015 s | 1760 KB | 11288754 |
+| [1675_combinatorics.go](1675_combinatorics.go) | Go 1.14 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.031 s | 2696 KB | 11288756 |
+| [1675_combinatorics.java](1675_combinatorics.java) | Java 1.8 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.203 s | 3160 KB | 11343344 |
+| [1675_combinatorics.py](1675_combinatorics.py) | Python 3.12 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.437 s | 8380 KB | 11343391 |
+| [1675_combinatorics.rs](1675_combinatorics.rs) | Rust 1.75 x64 | combinatorics | O(max(M, N) + min(a, b) log max(a, b)) | AC | 0.031 s | 1808 KB | 11343346 |

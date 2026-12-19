@@ -18,7 +18,10 @@ fn power(mut base: u64, mut exp: u64) -> u64 {
 fn main() {
     let mut text = String::new();
     io::stdin().read_to_string(&mut text).unwrap();
-    let v: Vec<usize> = text.split_ascii_whitespace().map(|w| w.parse().unwrap()).collect();
+    let v: Vec<usize> = text
+        .split_ascii_whitespace()
+        .map(|w| w.parse().unwrap())
+        .collect();
     let (m, n, k, l) = match v[..] {
         [m, n, k, l] => (m, n, k, l),
         _ => panic!("expected four numbers"),
