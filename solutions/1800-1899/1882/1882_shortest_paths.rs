@@ -95,7 +95,13 @@ fn main() {
         now += 1;
     }
     let best: Vec<String> = (0..n)
-        .map(|x| dist[offset[x]..offset[x + 1]].iter().min().unwrap().to_string())
+        .map(|x| {
+            dist[offset[x]..offset[x + 1]]
+                .iter()
+                .min()
+                .unwrap()
+                .to_string()
+        })
         .collect();
     let out = best.join(" ") + "\n";
     io::stdout().write_all(out.as_bytes()).unwrap();

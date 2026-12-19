@@ -28,6 +28,10 @@ total length at most 10⁵.
 
 The least time for each name.
 
+## Checking
+
+The local tests compare integer tokens in input order. Give one minimum time for each name.
+
 ## Examples
 
 ### Example 1
@@ -83,12 +87,16 @@ The times match a search over (typed letters, current name) states on
 1500 small random books, and an independent accepted implementation on
 large ones.
 
+## Language notes
+
+Python reads names as byte strings and uses the byte value to look up the cost of a letter. Rust also works with byte slices because all names use lowercase Latin letters.
+
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [1882_shortest_paths.cpp](1882_shortest_paths.cpp) | G++ 13.2 x64 | shortest_paths | O(n + L) | AC | 0.031 s | 7060 KB |
-| [1882_shortest_paths.go](1882_shortest_paths.go) | Go 1.14 x64 | shortest_paths | O(n + L) | AC | 0.046 s | 20636 KB |
-| [1882_shortest_paths.java](1882_shortest_paths.java) | Java 1.8 | shortest_paths | O(n + L) | AC | 0.203 s | 19012 KB |
-| [1882_shortest_paths.py](1882_shortest_paths.py) | Python 3.12 x64 | shortest_paths | O(n + L) | AC | 0.500 s | 35004 KB |
-| [1882_shortest_paths.rs](1882_shortest_paths.rs) | Rust 1.75 x64 | shortest_paths | O(n + L) | AC | 0.031 s | 16020 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1882_shortest_paths.cpp](1882_shortest_paths.cpp) | G++ 13.2 x64 | shortest_paths | O(n + L) | AC | 0.015 s | 7024 KB | 11343366 |
+| [1882_shortest_paths.go](1882_shortest_paths.go) | Go 1.14 x64 | shortest_paths | O(n + L) | AC | 0.078 s | 20672 KB | 11343367 |
+| [1882_shortest_paths.java](1882_shortest_paths.java) | Java 1.8 | shortest_paths | O(n + L) | AC | 0.203 s | 19012 KB | 11291047 |
+| [1882_shortest_paths.py](1882_shortest_paths.py) | Python 3.12 x64 | shortest_paths | O(n + L) | AC | 0.500 s | 35184 KB | 11343393 |
+| [1882_shortest_paths.rs](1882_shortest_paths.rs) | Rust 1.75 x64 | shortest_paths | O(n + L) | AC | 0.031 s | 16060 KB | 11343369 |

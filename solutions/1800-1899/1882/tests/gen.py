@@ -15,7 +15,7 @@ import string
 import sys
 from itertools import product
 
-TOTAL = 10 ** 5
+TOTAL = 10**5
 FEW = 8
 SHORT = 4
 LONG = 200
@@ -26,8 +26,10 @@ DEEP = 12
 def names(rng, mode):
     if mode == 1:
         alpha = rng.choice(["ab", "adgj", string.ascii_lowercase])
-        return {"".join(rng.choice(alpha) for _ in range(rng.randint(1, SHORT)))
-                for _ in range(rng.randint(1, FEW))}
+        return {
+            "".join(rng.choice(alpha) for _ in range(rng.randint(1, SHORT)))
+            for _ in range(rng.randint(1, FEW))
+        }
     out, total = set(), 0
     if mode == 6:
         return {"".join(bits) for k in range(1, DEEP + 1) for bits in product(SLOW, repeat=k)}
@@ -43,7 +45,7 @@ def names(rng, mode):
         if mode == 2:
             w = "".join(rng.choice(string.ascii_lowercase) for _ in range(rng.randint(1, SHORT)))
         elif mode == 4:
-            w = rng.choice(stems)[:rng.randint(1, LONG)] + rng.choice(string.ascii_lowercase)
+            w = rng.choice(stems)[: rng.randint(1, LONG)] + rng.choice(string.ascii_lowercase)
         else:
             w = "".join(rng.choice("aeiouz") for _ in range(rng.randint(1, LONG)))
         if w in out:
@@ -85,8 +87,7 @@ def boundary_names(rng, mode, budget):
     total = sum(map(len, out))
     while True:
         stem = rng.choices(stems, weights=range(1, len(stems) + 1))[0]
-        word = stem + "".join(rng.choice(string.ascii_lowercase)
-                              for _ in range(rng.randint(1, 10)))
+        word = stem + "".join(rng.choice(string.ascii_lowercase) for _ in range(rng.randint(1, 10)))
         if word in out:
             continue
         if total + len(word) > budget:

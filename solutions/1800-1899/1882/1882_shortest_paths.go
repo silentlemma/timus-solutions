@@ -78,7 +78,8 @@ func main() {
 	dist[0] = 0
 	buckets[0] = append(buckets[0], 0)
 	pending := 1
-	moves, buf := []move{}, make([]move, 0, slowest)
+	var moves []move
+	buf := make([]move, 0, slowest)
 	for now := 0; pending > 0; now++ {
 		b := now % (slowest + 1)
 		for len(buckets[b]) > 0 {

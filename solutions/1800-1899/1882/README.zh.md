@@ -18,6 +18,10 @@ n（1 ≤ n ≤ 10⁵），然后是按字母序排列的小写名字，总长�
 
 每个名字的最短时间。
 
+## 评测方式
+
+本地测试按输入顺序逐个比较整数。每个名字对应一个最短时间。
+
 ## 样例
 
 ### 样例 1
@@ -54,12 +58,16 @@ d
 
 在 1500 个小规模随机电话簿上，时间与对（已输入字母，当前名字）状态的搜索一致；在大数据上与一个独立的已通过实现一致。
 
+## 各语言说明
+
+Python 将名字读作字节串，并按字节值查找字母的按键次数。名字只含小写拉丁字母，因此 Rust 也直接使用字节切片。
+
 ## 解答
 
-| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 |
-|----|----|----|-----|------|----|----|
-| [1882_shortest_paths.cpp](1882_shortest_paths.cpp) | G++ 13.2 x64 | shortest_paths | O(n + L) | AC | 0.031 s | 7060 KB |
-| [1882_shortest_paths.go](1882_shortest_paths.go) | Go 1.14 x64 | shortest_paths | O(n + L) | AC | 0.046 s | 20636 KB |
-| [1882_shortest_paths.java](1882_shortest_paths.java) | Java 1.8 | shortest_paths | O(n + L) | AC | 0.203 s | 19012 KB |
-| [1882_shortest_paths.py](1882_shortest_paths.py) | Python 3.12 x64 | shortest_paths | O(n + L) | AC | 0.500 s | 35004 KB |
-| [1882_shortest_paths.rs](1882_shortest_paths.rs) | Rust 1.75 x64 | shortest_paths | O(n + L) | AC | 0.031 s | 16020 KB |
+| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
+|----|----|----|-----|------|----|----|------------|
+| [1882_shortest_paths.cpp](1882_shortest_paths.cpp) | G++ 13.2 x64 | shortest_paths | O(n + L) | AC | 0.015 s | 7024 KB | 11343366 |
+| [1882_shortest_paths.go](1882_shortest_paths.go) | Go 1.14 x64 | shortest_paths | O(n + L) | AC | 0.078 s | 20672 KB | 11343367 |
+| [1882_shortest_paths.java](1882_shortest_paths.java) | Java 1.8 | shortest_paths | O(n + L) | AC | 0.203 s | 19012 KB | 11291047 |
+| [1882_shortest_paths.py](1882_shortest_paths.py) | Python 3.12 x64 | shortest_paths | O(n + L) | AC | 0.500 s | 35184 KB | 11343393 |
+| [1882_shortest_paths.rs](1882_shortest_paths.rs) | Rust 1.75 x64 | shortest_paths | O(n + L) | AC | 0.031 s | 16060 KB | 11343369 |

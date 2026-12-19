@@ -7,34 +7,38 @@
 
 using namespace std;
 
-const char* KEYS[] = {"abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+const char *KEYS[] = {"abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
 const int SLOWEST = 4;
 
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     int presses['z' + 1] = {0};
-    for (const char* key : KEYS)
-        for (int k = 0; key[k]; k++) presses[(unsigned char)key[k]] = k + 1;
+    for (const char *key : KEYS)
+        for (int k = 0; key[k]; k++)
+            presses[(unsigned char)key[k]] = k + 1;
     int n;
     cin >> n;
     vector<string> words(n);
-    for (string& w : words) cin >> w;
+    for (string &w : words)
+        cin >> w;
     // state offset[x] + d: name x is current and its first d letters are
     // typed; node_of[state] is the trie node of the typed letters
     vector<int> offset(n + 1, 0);
-    for (int x = 0; x < n; x++) offset[x + 1] = offset[x] + words[x].size() + 1;
+    for (int x = 0; x < n; x++)
+        offset[x + 1] = offset[x] + words[x].size() + 1;
     int states = offset[n];
     vector<int> node_of(states), owner(states);
-    vector<int> low = {0}, high = {n - 1};  // the names below a node form a range
-    vector<vector<pair<int, int>>> children(1);  // (state, letter cost)
+    vector<int> low = {0}, high = {n - 1};      // the names below a node form a range
+    vector<vector<pair<int, int>>> children(1); // (state, letter cost)
     vector<int> path = {0};
     for (int x = 0; x < n; x++) {
-        const string& w = words[x];
+        const string &w = words[x];
         size_t same = 0;
         if (x > 0) {
-            const string& p = words[x - 1];
-            while (same < w.size() && same < p.size() && w[same] == p[same]) same++;
+            const string &p = words[x - 1];
+            while (same < w.size() && same < p.size() && w[same] == p[same])
+                same++;
         }
         path.resize(same + 1);
         for (size_t d = same + 1; d <= w.size(); d++) {
@@ -61,12 +65,13 @@ int main() {
     long long pending = 1;
     vector<pair<int, int>> moves;
     for (int now = 0; pending; now++) {
-        vector<int>& bucket = buckets[now % (SLOWEST + 1)];
+        vector<int> &bucket = buckets[now % (SLOWEST + 1)];
         while (!bucket.empty()) {
             int s = bucket.back();
             bucket.pop_back();
             pending--;
-            if (dist[s] != now) continue;
+            if (dist[s] != now)
+                continue;
             moves.clear();
             if (s >= states) {
                 moves = children[s - states];
@@ -77,7 +82,8 @@ int main() {
                 moves.push_back({offset[nxt] + d, 1});
                 moves.push_back({offset[prv] + d, 1});
                 moves.push_back({states + v, 0});
-                if (d) moves.push_back({s - 1, 1});
+                if (d)
+                    moves.push_back({s - 1, 1});
             }
             for (auto [t, cost] : moves) {
                 if (now + cost < dist[t]) {

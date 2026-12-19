@@ -8,7 +8,7 @@ SLOWEST = max(len(key) for key in KEYS)
 def main():
     data = sys.stdin.buffer.read().split()
     n = int(data[0])
-    words = data[1:n + 1]
+    words = data[1 : n + 1]
     # state offset[x] + d: name x is current and its first d letters are
     # typed; trie node of the typed letters is node_of[state]
     offset = [0] * (n + 1)
@@ -25,7 +25,7 @@ def main():
         same = 0
         while same < len(w) and same < len(previous) and w[same] == previous[same]:
             same += 1
-        del path[same + 1:]
+        del path[same + 1 :]
         for d in range(same + 1, len(w) + 1):
             v = len(low)
             low.append(x)
@@ -71,7 +71,7 @@ def main():
                     buckets[(now + cost) % (SLOWEST + 1)].append(t)
                     pending += 1
         now += 1
-    best = [min(dist[offset[x]:offset[x + 1]]) for x in range(n)]
+    best = [min(dist[offset[x] : offset[x + 1]]) for x in range(n)]
     print(*best)
 
 
