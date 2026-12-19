@@ -22,6 +22,10 @@ n，然后是 T。
 
 平均公共前缀长度。
 
+## 评测方式
+
+对于参考值 y，本地测试允许的绝对误差上限为 `0.0011 × max(1, |y|)`。
+
 ## 样例
 
 ### 样例 1
@@ -65,14 +69,14 @@ u 的 p 个旋转互不相同。用前缀倍增加计数排序给它们排序：
 
 ## 各语言说明
 
-- Python 通过 `(T + T).find(T, 1)` 求 p，再用诱导排序（SA-IS）在线性时间内构建后缀数组，而不是倍增法，数据放在扁平的 `array` 缓冲区和 `bytearray` 中，并在 PyPy 下运行：在评测上用时 0.42 秒、内存 14 MB（限制 16 MB）。使用倍增排序和整数列表的早期版本在评测的第 30 个测试上超出内存限制。复杂度为 `O(n)`。
+- Python 通过 `(T + T).find(T, 1)` 求 p，再用诱导排序（SA-IS）在线性时间内构建后缀数组，而不是倍增法，数据放在扁平的 `array` 缓冲区和 `bytearray` 中，并在 PyPy 下运行。使用倍增排序和整数列表的早期版本在评测的第 30 个测试上超出内存限制。复杂度为 `O(n)`。
 
 ## 解答
 
-| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 |
-|----|----|----|-----|------|----|----|
-| [1393_strings.cpp](1393_strings.cpp) | G++ 13.2 x64 | strings | O(n log n) | AC | 0.109 s | 4928 KB |
-| [1393_strings.go](1393_strings.go) | Go 1.14 x64 | strings | O(n log n) | AC | 0.218 s | 9364 KB |
-| [1393_strings.java](1393_strings.java) | Java 1.8 | strings | O(n log n) | AC | 0.218 s | 7948 KB |
-| [1393_strings.py](1393_strings.py) | PyPy 3.10 x64 | strings | O(n) | AC | 0.421 s | 14104 KB |
-| [1393_strings.rs](1393_strings.rs) | Rust 1.75 x64 | strings | O(n log n) | AC | 0.109 s | 5504 KB |
+| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
+|----|----|----|-----|------|----|----|------------|
+| [1393_strings.cpp](1393_strings.cpp) | G++ 13.2 x64 | strings | O(n log n) | AC | 0.109 s | 4928 KB | 11285961 |
+| [1393_strings.go](1393_strings.go) | Go 1.14 x64 | strings | O(n log n) | AC | 0.203 s | 9216 KB | 11343342 |
+| [1393_strings.java](1393_strings.java) | Java 1.8 | strings | O(n log n) | AC | 0.218 s | 7948 KB | 11285964 |
+| [1393_strings.py](1393_strings.py) | PyPy 3.10 x64 | strings | O(n) | AC | 0.406 s | 13940 KB | 11343376 |
+| [1393_strings.rs](1393_strings.rs) | Rust 1.75 x64 | strings | O(n log n) | AC | 0.109 s | 5504 KB | 11285966 |

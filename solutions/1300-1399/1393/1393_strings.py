@@ -12,9 +12,7 @@ def suffix_array(text, alphabet):
     types = bytearray(n)
     types[-1] = 1
     for i in range(n - 2, -1, -1):
-        types[i] = text[i] < text[i + 1] or (
-            text[i] == text[i + 1] and types[i + 1]
-        )
+        types[i] = text[i] < text[i + 1] or (text[i] == text[i + 1] and types[i + 1])
     counts = array("i", [0]) * alphabet
     for c in text:
         counts[c] += 1

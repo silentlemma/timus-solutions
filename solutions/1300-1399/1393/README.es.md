@@ -24,6 +24,10 @@ n y luego T.
 
 El prefijo común medio.
 
+## Evaluación
+
+Para un valor de referencia y, las pruebas locales admiten un error absoluto de hasta `0.0011 × max(1, |y|)`.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -79,17 +83,16 @@ comparándolos letra a letra.
 - Python halla p con `(T + T).find(T, 1)` y construye el arreglo de
   sufijos por ordenación inducida (SA-IS)
   en tiempo lineal en lugar de duplicación, en búferes planos `array` y
-  un `bytearray`, y se ejecuta con PyPy: en el juez tarda 0,42 s y usa
-  14 MB de los 16 MB. La versión anterior, con ordenaciones por
+  un `bytearray`, y se ejecuta con PyPy. La versión anterior, con ordenaciones por
   duplicación y listas de enteros, excedía el límite de memoria en la
   prueba 30 del juez. `O(n)`.
 
 ## Soluciones
 
-| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria |
-|----------|----------|---------|-------------|-----------|--------|---------|
-| [1393_strings.cpp](1393_strings.cpp) | G++ 13.2 x64 | strings | O(n log n) | AC | 0.109 s | 4928 KB |
-| [1393_strings.go](1393_strings.go) | Go 1.14 x64 | strings | O(n log n) | AC | 0.218 s | 9364 KB |
-| [1393_strings.java](1393_strings.java) | Java 1.8 | strings | O(n log n) | AC | 0.218 s | 7948 KB |
-| [1393_strings.py](1393_strings.py) | PyPy 3.10 x64 | strings | O(n) | AC | 0.421 s | 14104 KB |
-| [1393_strings.rs](1393_strings.rs) | Rust 1.75 x64 | strings | O(n log n) | AC | 0.109 s | 5504 KB |
+| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
+|----------|----------|---------|-------------|-----------|--------|---------|------------|
+| [1393_strings.cpp](1393_strings.cpp) | G++ 13.2 x64 | strings | O(n log n) | AC | 0.109 s | 4928 KB | 11285961 |
+| [1393_strings.go](1393_strings.go) | Go 1.14 x64 | strings | O(n log n) | AC | 0.203 s | 9216 KB | 11343342 |
+| [1393_strings.java](1393_strings.java) | Java 1.8 | strings | O(n log n) | AC | 0.218 s | 7948 KB | 11285964 |
+| [1393_strings.py](1393_strings.py) | PyPy 3.10 x64 | strings | O(n) | AC | 0.406 s | 13940 KB | 11343376 |
+| [1393_strings.rs](1393_strings.rs) | Rust 1.75 x64 | strings | O(n log n) | AC | 0.109 s | 5504 KB | 11285966 |

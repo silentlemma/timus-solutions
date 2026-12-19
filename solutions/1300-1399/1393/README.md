@@ -24,6 +24,10 @@ n, then T.
 
 The average common prefix.
 
+## Checking
+
+For a reference value y, the local tests allow an absolute error of at most `0.0011 × max(1, |y|)`.
+
 ## Examples
 
 ### Example 1
@@ -78,16 +82,15 @@ letter.
 - Python finds p with `(T + T).find(T, 1)`, then builds the suffix array
   by induced sorting (SA-IS) in linear
   time instead of doubling, in flat `array` buffers and a `bytearray`,
-  and runs under PyPy: on the judge it takes 0.42 s and 14 MB of the
-  16 MB. The earlier version with doubling sorts and lists of integers
+  and runs under PyPy. The earlier version with doubling sorts and lists of integers
   exceeded the memory limit on the judge's test 30. `O(n)`.
 
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [1393_strings.cpp](1393_strings.cpp) | G++ 13.2 x64 | strings | O(n log n) | AC | 0.109 s | 4928 KB |
-| [1393_strings.go](1393_strings.go) | Go 1.14 x64 | strings | O(n log n) | AC | 0.218 s | 9364 KB |
-| [1393_strings.java](1393_strings.java) | Java 1.8 | strings | O(n log n) | AC | 0.218 s | 7948 KB |
-| [1393_strings.py](1393_strings.py) | PyPy 3.10 x64 | strings | O(n) | AC | 0.421 s | 14104 KB |
-| [1393_strings.rs](1393_strings.rs) | Rust 1.75 x64 | strings | O(n log n) | AC | 0.109 s | 5504 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1393_strings.cpp](1393_strings.cpp) | G++ 13.2 x64 | strings | O(n log n) | AC | 0.109 s | 4928 KB | 11285961 |
+| [1393_strings.go](1393_strings.go) | Go 1.14 x64 | strings | O(n log n) | AC | 0.203 s | 9216 KB | 11343342 |
+| [1393_strings.java](1393_strings.java) | Java 1.8 | strings | O(n log n) | AC | 0.218 s | 7948 KB | 11285964 |
+| [1393_strings.py](1393_strings.py) | PyPy 3.10 x64 | strings | O(n) | AC | 0.406 s | 13940 KB | 11343376 |
+| [1393_strings.rs](1393_strings.rs) | Rust 1.75 x64 | strings | O(n log n) | AC | 0.109 s | 5504 KB | 11285966 |

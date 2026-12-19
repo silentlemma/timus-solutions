@@ -30,7 +30,6 @@ func main() {
 	if n%p != 0 {
 		p = n
 	}
-	pi = nil
 	// sort the rotations of u by doubling, all of them distinct
 	order, cls := make([]int32, p), make([]int32, p)
 	tmp, tmpCls := make([]int32, p), make([]int32, p)
