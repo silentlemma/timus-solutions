@@ -24,6 +24,10 @@ n, the n words one per line, m, then the m lines of the text.
 
 The line and the position, or `Passed`.
 
+## Checking
+
+The local tests compare whitespace-separated tokens. Print the line number followed by the starting position, or exactly `Passed` if there is no match.
+
 ## Examples
 
 ### Example 1
@@ -110,10 +114,10 @@ The answers were compared with searching every word in every line on
 
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [1269_strings.cpp](1269_strings.cpp) | G++ 13.2 x64 | strings | O((W + T) · σ) | AC | 0.046 s | 6004 KB |
-| [1269_strings.go](1269_strings.go) | Go 1.14 x64 | strings | O((W + T) · σ) | AC | 0.078 s | 6352 KB |
-| [1269_strings.java](1269_strings.java) | Java 1.8 | strings | O((W + T) · σ) | AC | 0.203 s | 3560 KB |
-| [1269_strings.py](1269_strings.py) | Python 3.12 x64 | strings | O(W log n + (W + T) · σ) | AC | 0.562 s | 7048 KB |
-| [1269_strings.rs](1269_strings.rs) | Rust 1.75 x64 | strings | O((W + T) · σ) | AC | 0.109 s | 6072 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1269_strings.cpp](1269_strings.cpp) | G++ 13.2 x64 | strings | O((W + T) · σ) | AC | 0.046 s | 6004 KB | 11297971 |
+| [1269_strings.go](1269_strings.go) | Go 1.14 x64 | strings | O((W + T) · σ) | AC | 0.062 s | 6572 KB | 11343330 |
+| [1269_strings.java](1269_strings.java) | Java 1.8 | strings | O((W + T) · σ) | AC | 0.203 s | 3568 KB | 11343334 |
+| [1269_strings.py](1269_strings.py) | Python 3.12 x64 | strings | O(W log n + (W + T) · σ) | AC | 0.578 s | 7056 KB | 11343339 |
+| [1269_strings.rs](1269_strings.rs) | Rust 1.75 x64 | strings | O((W + T) · σ) | AC | 0.109 s | 6072 KB | 11297976 |

@@ -98,7 +98,7 @@ def main():
         if v < dense_nodes:
             offset = v * width
             start = f * width
-            table[offset:offset + width] = table[start:start + width]
+            table[offset : offset + width] = table[start : start + width]
             for u in range(first[v], first[v + 1]):
                 table[offset + label[u]] = u
     widest = max(longest)  # no match is longer than the longest word

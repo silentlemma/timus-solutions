@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 public class Main {
     static final int BUFFER = 1 << 16;
-    static final int BYTE = 0xFF; // a byte read as 0 .. 255
+    static final int BYTE = 0xFF;    // a byte read as 0 .. 255
     static final int WORDS = 102400; // all words together take at most 100 KB
     static DataInputStream in = new DataInputStream(System.in);
     static byte[] buf = new byte[BUFFER];

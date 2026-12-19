@@ -51,7 +51,6 @@ func main() {
 			ends[v] = int32(len(w))
 		}
 	}
-	words = nil
 	// renumber in breadth-first order: the children of v then take the
 	// numbers first[v] .. first[v] + count[v] - 1, and label[u] is the
 	// byte leading to u
