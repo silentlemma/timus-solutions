@@ -18,6 +18,10 @@ h 和 n（1 ≤ h ≤ 100000，1 ≤ n ≤ 50000），然后是每条墙纸的 l
 
 从左到右的墙纸编号，颠倒的墙纸前加负号；若无法做到则输出 0。任何符合要求的顺序都可以。
 
+## 评测方式
+
+本地检查器接受任意带符号的排列，只要每个条带恰好使用一次，线段首尾相接且斜率不变。无解时只输出 `0`。
+
 ## 样例
 
 ### 样例 1
@@ -73,12 +77,16 @@ start 本身只有两个候选：端点最极端的墙纸（d > 0 时最低，d 
 
 在约 500 个最多 5 条墙纸的随机情形上，答案与枚举所有顺序和颠倒方式的结果一致；在 100 个最多 50000 条墙纸的情形上与一个独立的已通过实现一致，且双向检查。
 
+## 各语言说明
+
+如果选定的起始高度不可行，Python 函数返回 `None`。Rust 使用 `Option<usize>` 区分有效位置（包括下标零）和无法放置的情况。
+
 ## 解答
 
-| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 |
-|----|----|----|-----|------|----|----|
-| [1773_constructive.cpp](1773_constructive.cpp) | G++ 13.2 x64 | constructive | O(n) | AC | 0.093 s | 1060 KB |
-| [1773_constructive.go](1773_constructive.go) | Go 1.14 x64 | constructive | O(n) | AC | 0.078 s | 6100 KB |
-| [1773_constructive.java](1773_constructive.java) | Java 1.8 | constructive | O(n) | AC | 0.140 s | 6076 KB |
-| [1773_constructive.py](1773_constructive.py) | Python 3.12 x64 | constructive | O(n) | AC | 0.296 s | 34732 KB |
-| [1773_constructive.rs](1773_constructive.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.031 s | 4816 KB |
+| 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交编号 |
+|----|----|----|-----|------|----|----|------------|
+| [1773_constructive.cpp](1773_constructive.cpp) | G++ 13.2 x64 | constructive | O(n) | AC | 0.062 s | 1044 KB | 11343381 |
+| [1773_constructive.go](1773_constructive.go) | Go 1.14 x64 | constructive | O(n) | AC | 0.078 s | 6100 KB | 11289687 |
+| [1773_constructive.java](1773_constructive.java) | Java 1.8 | constructive | O(n) | AC | 0.125 s | 6164 KB | 11343363 |
+| [1773_constructive.py](1773_constructive.py) | Python 3.12 x64 | constructive | O(n) | AC | 0.343 s | 33968 KB | 11343364 |
+| [1773_constructive.rs](1773_constructive.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.031 s | 4660 KB | 11343365 |

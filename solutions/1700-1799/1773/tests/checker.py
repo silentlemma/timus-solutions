@@ -27,8 +27,8 @@ def check(source, expected, output):
         raise Bad("expected every strip exactly once")
     ends = []
     for v in order:
-        l, r = strips[abs(v) - 1]
-        ends.append((l, r) if v > 0 else (h - r, h - l))
+        left, right = strips[abs(v) - 1]
+        ends.append((left, right) if v > 0 else (h - right, h - left))
     for (a, b), (c, d) in zip(ends, ends[1:]):
         if b != c:
             raise Bad("a line ends at %d and the next starts at %d" % (b, c))

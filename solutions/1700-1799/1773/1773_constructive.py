@@ -38,12 +38,12 @@ def arrange(n, h, lefts, d, start):
 def main():
     data = sys.stdin.buffer.read().split()
     h, n = int(data[0]), int(data[1])
-    ends = [int(v) for v in data[2:2 + 2 * n]]
+    ends = [int(v) for v in data[2 : 2 + 2 * n]]
     lefts, rights = ends[0::2], ends[1::2]
     # turning a strip over keeps its slope, so all slopes must be equal; the
     # left end x of a strip turns into h - d - x
     d = rights[0] - lefts[0]
-    if any(r - l != d for l, r in zip(lefts, rights)):
+    if any(right - left != d for left, right in zip(lefts, rights)):
         print(0)
         return
     ends = lefts + [h - d - x for x in lefts]

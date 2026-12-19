@@ -23,6 +23,10 @@ h and n (1 ≤ h ≤ 100000, 1 ≤ n ≤ 50000), then l and r for each strip
 The strip numbers from left to right, with a minus before a strip that
 is turned over, or 0 if no order works. Any fitting order is accepted.
 
+## Checking
+
+The local checker accepts any signed permutation that uses every strip once and joins the segments without gaps or changes of slope. For an impossible case it expects a single `0`.
+
 ## Examples
 
 ### Example 1
@@ -93,12 +97,16 @@ The answers agree with a search over all orders and turnings on about
 500 random cases of up to 5 strips, and with an independent accepted
 implementation, checked both ways, on 100 cases of up to 50000 strips.
 
+## Language notes
+
+Python returns `None` if a chosen starting height fails. Rust uses `Option<usize>` to distinguish a valid position, including index zero, from an impossible placement.
+
 ## Solutions
 
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory |
-|----------|----------|----------|------------|---------|------|--------|
-| [1773_constructive.cpp](1773_constructive.cpp) | G++ 13.2 x64 | constructive | O(n) | AC | 0.093 s | 1060 KB |
-| [1773_constructive.go](1773_constructive.go) | Go 1.14 x64 | constructive | O(n) | AC | 0.078 s | 6100 KB |
-| [1773_constructive.java](1773_constructive.java) | Java 1.8 | constructive | O(n) | AC | 0.140 s | 6076 KB |
-| [1773_constructive.py](1773_constructive.py) | Python 3.12 x64 | constructive | O(n) | AC | 0.296 s | 34732 KB |
-| [1773_constructive.rs](1773_constructive.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.031 s | 4816 KB |
+| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
+|----------|----------|----------|------------|---------|------|--------|------------|
+| [1773_constructive.cpp](1773_constructive.cpp) | G++ 13.2 x64 | constructive | O(n) | AC | 0.062 s | 1044 KB | 11343381 |
+| [1773_constructive.go](1773_constructive.go) | Go 1.14 x64 | constructive | O(n) | AC | 0.078 s | 6100 KB | 11289687 |
+| [1773_constructive.java](1773_constructive.java) | Java 1.8 | constructive | O(n) | AC | 0.125 s | 6164 KB | 11343363 |
+| [1773_constructive.py](1773_constructive.py) | Python 3.12 x64 | constructive | O(n) | AC | 0.343 s | 33968 KB | 11343364 |
+| [1773_constructive.rs](1773_constructive.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.031 s | 4660 KB | 11343365 |

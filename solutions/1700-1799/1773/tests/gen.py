@@ -22,10 +22,10 @@ def cut(rng, h, n, d):
     y0 = rng.randint(low, high)
     strips = []
     for i in range(n):
-        l, r = y0 + i * d, y0 + (i + 1) * d
+        left, right = y0 + i * d, y0 + (i + 1) * d
         if rng.random() < HALF:
-            l, r = h - r, h - l
-        strips.append((l, r))
+            left, right = h - right, h - left
+        strips.append((left, right))
     rng.shuffle(strips)
     return strips
 
@@ -49,20 +49,20 @@ def main():
         low, high = max(0, -d), min(h, h - d)
         strips = []
         for _ in range(n):
-            l = rng.randint(low, high)
-            strips.append((l, l + d))
+            left = rng.randint(low, high)
+            strips.append((left, left + d))
     else:
         h, n = TALL, MOST
         d = 0 if mode == 3 else rng.choice((1, -1)) * rng.randint(1, h // n)
         strips = cut(rng, h, n, d)
         if mode == 4:
             i = rng.randrange(n)
-            l, r = strips[i]
-            shift = 1 if max(l, r) < h else -1
-            strips[i] = (l + shift, r + shift)
+            left, right = strips[i]
+            shift = 1 if max(left, right) < h else -1
+            strips[i] = (left + shift, right + shift)
     print(h, len(strips))
-    for l, r in strips:
-        print(l, r)
+    for left, right in strips:
+        print(left, right)
 
 
 main()

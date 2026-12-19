@@ -10,7 +10,8 @@ public class Main {
     // the place of a left end on the line from start, or -1 if it has none
     static int spot(int value, int start) {
         int diff = value - start;
-        if (diff % d != 0) return -1;
+        if (diff % d != 0)
+            return -1;
         int step = diff / d;
         return step >= 0 && step < n ? step : -1;
     }
@@ -30,22 +31,27 @@ public class Main {
         List<Integer> flexible = new ArrayList<>();
         for (int k = 0; k < n; k++) {
             int[] c = choices(k, start);
-            if (c[0] < 0 && c[1] < 0) return null;
+            if (c[0] < 0 && c[1] < 0)
+                return null;
             if (c[0] >= 0 && c[1] >= 0) {
                 flexible.add(k);
                 continue;
             }
             int step = c[0] >= 0 ? c[0] : c[1];
-            if (place[step] != 0) return null;
+            if (place[step] != 0)
+                return null;
             place[step] = c[0] >= 0 ? k + 1 : -(k + 1);
         }
         // a strip that fits two places pairs place i with place K - i, so only
         // strips of the same pair compete once the strips with one choice are in
         for (int k : flexible) {
             int[] c = choices(k, start);
-            if (place[c[0]] == 0) place[c[0]] = k + 1;
-            else if (place[c[1]] == 0) place[c[1]] = -(k + 1);
-            else return null;
+            if (place[c[0]] == 0)
+                place[c[0]] = k + 1;
+            else if (place[c[1]] == 0)
+                place[c[1]] = -(k + 1);
+            else
+                return null;
         }
         return place;
     }
@@ -83,9 +89,11 @@ public class Main {
         }
         for (int start : starts) {
             int[] place = arrange(start);
-            if (place == null) continue;
+            if (place == null)
+                continue;
             StringBuilder out = new StringBuilder();
-            for (int i = 0; i < n; i++) out.append(i > 0 ? " " : "").append(place[i]);
+            for (int i = 0; i < n; i++)
+                out.append(i > 0 ? " " : "").append(place[i]);
             System.out.println(out);
             return;
         }
@@ -102,14 +110,16 @@ public class Main {
             if (pointer == length) {
                 length = stream.read(buffer, 0, SIZE);
                 pointer = 0;
-                if (length <= 0) return -1;
+                if (length <= 0)
+                    return -1;
             }
             return buffer[pointer++];
         }
 
         int nextInt() throws IOException {
             int c = read();
-            while (c != -1 && (c < '0' || c > '9')) c = read();
+            while (c != -1 && (c < '0' || c > '9'))
+                c = read();
             int x = 0;
             while (c >= '0' && c <= '9') {
                 x = x * 10 + (c - '0');

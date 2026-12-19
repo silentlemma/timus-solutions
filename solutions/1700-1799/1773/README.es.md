@@ -25,6 +25,10 @@ Los números de las tiras de izquierda a derecha, con un menos delante
 de la tira girada, o 0 si ningún orden sirve. Se acepta cualquier orden
 válido.
 
+## Evaluación
+
+El verificador local acepta cualquier permutación con signos que use cada tira una sola vez y una los segmentos sin huecos ni cambios de pendiente. Si no hay solución, espera un único `0`.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -97,12 +101,16 @@ giros en unos 500 casos aleatorios de hasta 5 tiras, y con una
 implementación aceptada independiente, comprobadas en ambos sentidos,
 en 100 casos de hasta 50000 tiras.
 
+## Notas por lenguaje
+
+Python devuelve `None` si la altura inicial elegida no funciona. Rust usa `Option<usize>` para distinguir una posición válida, incluido el índice cero, de una colocación imposible.
+
 ## Soluciones
 
-| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria |
-|----------|----------|---------|-------------|-----------|--------|---------|
-| [1773_constructive.cpp](1773_constructive.cpp) | G++ 13.2 x64 | constructive | O(n) | AC | 0.093 s | 1060 KB |
-| [1773_constructive.go](1773_constructive.go) | Go 1.14 x64 | constructive | O(n) | AC | 0.078 s | 6100 KB |
-| [1773_constructive.java](1773_constructive.java) | Java 1.8 | constructive | O(n) | AC | 0.140 s | 6076 KB |
-| [1773_constructive.py](1773_constructive.py) | Python 3.12 x64 | constructive | O(n) | AC | 0.296 s | 34732 KB |
-| [1773_constructive.rs](1773_constructive.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.031 s | 4816 KB |
+| Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
+|----------|----------|---------|-------------|-----------|--------|---------|------------|
+| [1773_constructive.cpp](1773_constructive.cpp) | G++ 13.2 x64 | constructive | O(n) | AC | 0.062 s | 1044 KB | 11343381 |
+| [1773_constructive.go](1773_constructive.go) | Go 1.14 x64 | constructive | O(n) | AC | 0.078 s | 6100 KB | 11289687 |
+| [1773_constructive.java](1773_constructive.java) | Java 1.8 | constructive | O(n) | AC | 0.125 s | 6164 KB | 11343363 |
+| [1773_constructive.py](1773_constructive.py) | Python 3.12 x64 | constructive | O(n) | AC | 0.343 s | 33968 KB | 11343364 |
+| [1773_constructive.rs](1773_constructive.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.031 s | 4660 KB | 11343365 |
