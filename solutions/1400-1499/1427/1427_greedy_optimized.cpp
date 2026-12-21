@@ -47,6 +47,8 @@ int main() {
     bool plain = true;
     for (int ch = input.byte(); ch != EOF && ch != '\n' && ch != '\r'; ch = input.byte()) {
         const bool letter = simple(ch);
+        // The current prefix is valid. Close it before exceeding the long limit
+        // or extending past the short limit with a mixed message.
         if (length == long_limit || (length >= short_limit && (!plain || !letter))) {
             ++messages;
             length = 0;

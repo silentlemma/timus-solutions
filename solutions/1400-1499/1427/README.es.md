@@ -1,4 +1,4 @@
-# 1427. SMS
+# 1427. Mínimo de mensajes con dos límites de longitud
 
 [Timus 1427](https://acm.timus.ru/problem.aspx?space=1&num=1427) · dificultad 364 · greedy
 
@@ -35,69 +35,41 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-10 15
-On the 11-th of February, 2006 the contest "Timus Top Coders: First Challenge" is held!
+3 6
+Hello 12!
 ```
 
 Salida:
 
 ```
-8
+2
 ```
 
 ## Solución
 
-Sea run(i) el número de letras y espacios seguidos desde la posición i.
-Un mensaje que empieza en i puede terminar en cualquier punto hasta
-i + max(N, min(M, run(i))). Este final más lejano nunca retrocede al
-crecer i (tanto i + N como el final del tramo de letras solo crecen), y
-con un alcance monótono así el voraz que siempre envía el mensaje más
-largo posible es óptimo: cualquier otro plan nunca va más adelantado en
-ningún paso. Los tramos se cuentan desde el final del texto. `O(L)`.
+Sea L la longitud del texto y run(i) la cantidad de letras y espacios consecutivos desde la posición i, numerada desde cero. El máximo extremo derecho exclusivo de un mensaje es min(L, i + max(N, min(M, run(i)))). El índice puede sobrepasar L en el último paso porque el mensaje parcial ya se ha contado y el bucle termina. Al aumentar i, ni i + N, ni i + M, ni i + run(i) disminuyen. Los mínimos y máximos conservan esta propiedad. Por inducción, tras el mismo número de mensajes, elegir siempre el más largo posible permite avanzar al menos tanto como cualquier otro plan. Calcular las rachas desde el final y recorrer el texto lleva O(L) tiempo.
 
 Detalles a tener en cuenta:
 
 - el texto puede empezar con espacios, así que la segunda línea debe
   leerse entera y no tras saltar blancos (prueba 04);
 - las cifras no cuentan como letras (pruebas 03, 06);
-- la forma larga solo ayuda cuando el tramo de letras es más largo que
-  N (prueba 05).
+- el formato largo solo puede ayudar si M > N y hay más de N caracteres consecutivos que sean letras o espacios (pruebas 01 y 07). En la prueba 05 los límites coinciden.
 
 ## Soluciones optimizadas
 
-`1427_greedy_optimized.cpp`. Conserva la regla voraz de mensajes máximos y la clasificación de letras ASCII y espacios. Un búfer fread de4 KiB sustituye una llamada con bloqueo por byte. Descarta solo el resto del encabezado y CR/LF final; preserva espacios iniciales/finales y puntuación. Longitud y bandera de texto sencillo siguen determinando el siguiente mensaje. Tiempo O(L), espacio auxiliar fijo, sin guardar el texto completo.
+C++ amplía cada mensaje al leer y empieza otro si el siguiente carácter supera el límite aplicable. Python marca letras y espacios con un byte por carácter. Si N = M basta dividir la longitud redondeando hacia arriba. En otro caso busca la primera racha de al menos N+1 marcas. Antes de ella los pasos voraces miden N. Redondear la distancia hacia arriba a un múltiplo de N deja la posición dentro de la racha porque el exceso es como máximo N−1. Se toman mensajes completos de M caracteres y, si queda un resto, uno más que avanza al menos N si hay texto suficiente. Sin tal racha se termina en bloques de N. Las rachas son disjuntas y cada coincidencia cubre el tamaño del patrón, así que las búsquedas lineales en bytes dan O(L) trabajo total.
 
-Accepted del fuente exacto #11326989: 0.015 s / 88 KB. Muestra G++ 13.2 guardada el 2026-11-20: tiempo 1/67, memoria 1/67. Se conservan los fuentes didácticos.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-`1427_greedy_optimized.py`. Mantiene elección voraz del alcance máximo e isalpha Unicode. En vez de array de rachas de longitud L, examina solo letras/espacios consumidos por mensaje hasta el máximo. Todo carácter examinado se consume antes de la siguiente iteración: O(L) total. Retiene línea UTF-8: O(L) espacio de entrada y O(1) estado adicional. Quita solo CR/LF, conservando espacios y puntuación.
-
-Frente a `1427_greedy.py`: tiempo 0.093 s → 0.14 s; memoria 4392 KB → 1 852 KB.
-
-C++ y Go amplían el mensaje actual mientras leen el texto. Guardan su longitud y si todos sus caracteres son letras o espacios. Si el carácter siguiente excedería el límite aplicable, cierran el mensaje y usan ese carácter para empezar otro. Es la misma regla voraz y usa tiempo O(L) y espacio adicional O(1).
-
-El conjunto rápido actual reutiliza Java sencilla y usa C++, Go, Python y Rust optimizados. Go/Rust sencillos se conservan para enseñanza, pero incumplen los límites de memoria requeridos y no se presentan como fuentes rápidas válidas. No se duplican fuentes idénticos; se aplican criterios comunes, no primeros puestos separados por lenguaje.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1427_greedy_implementation_optimized.go`. El búfer de lectura baja a 8192 bytes y las longitudes de sufijo usan uint32. ReadString sigue leyendo líneas completas y espacios iniciales; no cambia el salto voraz. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
-
-Accepted #11329094 (Go 1.14 x64): **0.015 s / 1668 KB**. Comparación archivada: `1427_greedy.go` (Go 1.14 x64) — 0.031 s / 3196 KB (#11286186).
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1427_greedy_implementation_parsing_optimized.rs` conserva el voraz con longitudes de rachas sufijas u32. Los dos valores del encabezado se convierten a usize sin signo, no a enteros con signo. Lectura nativa usa un búfer acotado con relleno, pero native_read_all y String UTF-8 conservan toda la entrada y el arreglo sufijo también ocupa O(L). El manejo por líneas preserva texto y espacios significativos. Descriptores binarios Windows, entrada C y escrituras nativas completas mantienen la semántica del flujo.
-
-Accepted #11329172 (Rust 1.75 x64): **0.015 s / 708 KB**. Comparación archivada: `1427_greedy.rs` (Rust 1.75 x64) — 0.031 s / 1252 KB (#11286189).
+- **C++** — menos tiempo, menos memoria.
+- **Python** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Rust** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Todas las bases retienen texto completo y un arreglo de rachas L+1, espacio auxiliar O(L). Go sencillo añade un búfer fijo de 1 MiB; Java/C++ usan int, Go/Rust sencillos enteros de máquina y Python referencias a enteros. C++ optimizado y Go de flujo conservan sólo búferes/estado acotados O(1). Python optimizada conserva texto O(L), sin arreglo sufijo. Go/Rust posteriores aún guardan texto y rachas u32 O(L); lectura nativa acotada no implica espacio total constante. En el dominio ASCII permitido, isalpha de Python coincide con clasificar letras/espacios.
-
-Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB. Se excluyen rivales menores de 0.015 s y sólo nuestros tiempos usan suelo. C++ optimizado cumple tiempo 1/67; base 42/67 no. Java sencilla cumple ambas 1/28 y 10/28. El único rival Go da 0.031 s / 2277 KB: base 3196 KB incumple, flujo 912 KB cumple sólo tiempo y versión posterior 1668 KB ambas. PyPy optimizada cumple tercera referencia entre seis rivales exactos, 0.1610 s / 2359.80 KB; CPython sencilla incumple su límite de memoria 878.60 KB. Rust optimizado de 708 KB cumple sólo tiempo 0.031 s; base de 1252 KB incumple memoria 892.40 KB. No hay excepción de primer puesto ni mejora del 30%; los pares históricos son observaciones.
+El C++ básico guarda el texto y un vector de longitudes de rachas. La versión optimizada procesa el flujo con búferes fijos. Go y Rust conservan el texto y reducen las longitudes de 64 a 32 bits en x64. Go optimizado usa un lector de 8 KiB en vez de 1 MiB y sustituye la E/S con formato por conversiones directas. Rust optimizado analiza los bytes y usa funciones nativas de lectura y escritura. Python optimizado sustituye el arreglo de longitudes por una máscara de bytes y vacía la salida antes de terminar de inmediato. Todas las versiones cuentan los espacios iniciales y finales.
 
 ## Soluciones
 
@@ -115,8 +87,7 @@ Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estricta
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1427_greedy_optimized.cpp](1427_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(L) | AC | 0.015 s | 88 KB | 11326989 |
-| [1427_greedy_optimized.go](1427_greedy_optimized.go) | Go 1.14 x64 | greedy | O(L) | AC | 0.031 s | 912 KB | 11310457 |
-| [1427_greedy_optimized.py](1427_greedy_optimized.py) | PyPy 3.10 x64 | greedy | O(L) time; O(L) input space | AC | 0.14 s | 1852 KB | 11325485 |
+| [1427_greedy_optimized.cpp](1427_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(L) | AC | 0.015 s | 88 KB | 11344257 |
+| [1427_greedy_optimized.py](1427_greedy_optimized.py) | Python 3.12 x64 | greedy | O(L) time; O(L) input space | AC | 0.078 s | 972 KB | 11344161 |
 | [1427_greedy_implementation_optimized.go](1427_greedy_implementation_optimized.go) | Go 1.14 x64 | greedy, implementation | O(L) | AC | 0.015 s | 1668 KB | 11329094 |
 | [1427_greedy_implementation_parsing_optimized.rs](1427_greedy_implementation_parsing_optimized.rs) | Rust 1.75 x64 | greedy, implementation, parsing | O(L) | AC | 0.015 s | 708 KB | 11329172 |

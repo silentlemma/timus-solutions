@@ -1,7 +1,7 @@
-"""Texts of 100 000 characters: a seed and a mode. Mode 1 is random
-letters and spaces with rare punctuation, N 7 and M 160, mode 2 random
-characters of every allowed kind, mode 3 one long run of letters with
-N 1 and M 10 000, mode 4 punctuation every few letters."""
+"""Generate 100 000 characters from a seed and a mode.
+Mode 1 mixes letters and spaces with rare digits or punctuation for N = 7 and M = 160.
+Mode 2 draws from all allowed characters. Mode 3 uses a single run of letters and
+spaces for N = 1 and M = 10 000. Mode 4 inserts digits or punctuation at irregular intervals."""
 
 import random
 import string
