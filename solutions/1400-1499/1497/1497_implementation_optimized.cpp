@@ -36,15 +36,19 @@ int main() {
         }
         unsigned carry = 0;
         for (int x = 0; x < size; x += LANES) {
+            // The padded row makes a full load safe. Only real cells participate.
             const int take = size - x < LANES ? size - x : LANES;
             const unsigned mask = (1U << take) - 1;
             const __m128i chars = _mm_loadu_si128(reinterpret_cast<const __m128i *>(row + x));
             const unsigned bits =
                 static_cast<unsigned>(_mm_movemask_epi8(_mm_cmpeq_epi8(chars, one))) & mask;
+            // Align each bit with its left neighbour, including the last bit of
+            // the preceding block. Column zero has no neighbour to compare.
             const unsigned before = (bits << 1) | carry;
             const unsigned horizontal = x == 0 ? mask & ~1U : mask;
             left &= (bits & ~before & horizontal) == 0;
             right &= (~bits & before & horizontal) == 0;
+            // The saved mask covers the same columns one row above.
             if (y > 0) {
                 up &= (bits & ~previous[x / LANES]) == 0;
                 down &= (~bits & previous[x / LANES] & mask) == 0;

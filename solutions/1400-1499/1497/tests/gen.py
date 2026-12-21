@@ -67,10 +67,12 @@ def main():
         for j in range(n):
             grid[n - 1][j] = "1"
         for j in range(1, n - 1, 4):
-            top = rng.randint(n // 2, n - 2)
+            # Leave at least one white cell between the hook and the bottom bar.
+            hooked = mode == 4 and j == 1
+            top = rng.randint(n // 2, n - 3 if hooked else n - 2)
             for i in range(top, n - 1):
                 grid[i][j] = "1"
-            if mode == 4 and j == 1:
+            if hooked:
                 grid[top][j + 1] = "1"  # a hook: the comb cannot slide down
     print(n if mode != 5 else len(grid))
     print("\n".join("".join(row) for row in grid))

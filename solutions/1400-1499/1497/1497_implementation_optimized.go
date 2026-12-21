@@ -21,6 +21,8 @@ func main() {
 	left, right, up, down := true, true, true, true
 	for y := 0; y < size && input.Scan(); y++ {
 		row := input.Bytes()
+		// Any white-before-black pair in a scan direction contains an adjacent
+		// white-to-black transition, so only horizontal and vertical neighbors matter.
 		for x, color := range row {
 			if x > 0 && row[x-1] != color {
 				left, right = left && color == '0', right && color == '1'

@@ -6,21 +6,15 @@ Problema original de Alexander Toropov, del Decimotercer Campeonato por Equipos 
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
-**Verificación actual del código fuente.** Las tablas actuales vinculan los archivos revisados con envíos Accepted cuyo código está verificado. Las notas anteriores sobre envíos pendientes o filas históricas describen el estado previo al reenvío; sus afirmaciones de espera de Accepted quedan sustituidas por esta verificación. El tiempo y la memoria de cada fila actual proceden de su único envío indicado. Las versiones sencillas separadas se conservan por claridad y no son objetivos de optimización.
-
 ## Tarea
 
-Una hoja cuadriculada de N × N (3 ≤ N ≤ 1000) se corta en una pieza
-negra (casillas 1) y una blanca (casillas 0), ambas conexas por los
-lados. Las piezas están juntas sobre una mesa. ¿Se puede alejar una de
-la otra sin levantar ninguna de la mesa? Hay que escribir «Yes» o
-«No».
+Una cuadrícula de N × N (3 ≤ N ≤ 1000) consta de dos piezas rígidas no vacías, negra (1) y blanca (0). Las casillas de cada color están conectadas por lados. Al principio las piezas forman el cuadrado en un plano infinito. ¿Pueden moverse continuamente en ese plano hasta quedar arbitrariamente lejos sin solaparse ni levantarse? Escribir «Yes» o «No».
 
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y luego N filas de N caracteres 0 y 1.
+La primera línea contiene N. Cada una de las N siguientes contiene N cifras sin separadores, 0 para blanco y 1 para negro.
 
 ## Salida
 
@@ -28,7 +22,7 @@ N y luego N filas de N caracteres 0 y 1.
 
 ## Comprobación
 
-El repositorio compara toda la salida tras quitar solo el espacio en blanco final. Los espacios iniciales, cambios del espaciado interno y tokens extra son significativos: es comparación exacta de texto, no de tokens.
+El modo exact normaliza los saltos de línea y quita los espacios en blanco finales. Siguen contando los espacios iniciales e internos, las mayúsculas y cualquier texto adicional.
 
 ## Ejemplos
 
@@ -37,12 +31,11 @@ El repositorio compara toda la salida tras quitar solo el espacio en blanco fina
 Entrada:
 
 ```
-5
-10001
-10001
-10001
-11111
-11111
+4
+1001
+1001
+1111
+1111
 ```
 
 Salida:
@@ -56,12 +49,13 @@ Yes
 Entrada:
 
 ```
-5
-11011
-11011
-10001
-11111
-11111
+6
+110011
+110011
+100001
+100001
+111111
+111111
 ```
 
 Salida:
@@ -82,37 +76,34 @@ que forman la diagonal también están libres. Así que basta comprobar
 las cuatro direcciones, con una pasada por la hoja para cada una.
 `O(N²)`.
 
-Las versiones sencillas con matriz guardada usan O(N²) tiempo en hasta cuatro recorridos direccionales y O(N²) memoria matricial. C++ guarda celdas; Go y Java todas las filas; Rust conserva el texto completo y O(N) vistas prestadas, sin copiar otra matriz. Python sencillo guarda las filas, crea una lista inversa de referencias y una transpuesta de N cadenas y recorre esas vistas; la transposición también cuesta O(N²) tiempo y memoria. Las tuplas temporales de columnas de `zip` tienen O(N) referencias. Los lectores completos retienen además I bytes; el estado de cada recorrido es O(1). Esto difiere de O(N) estado por filas de los archivos optimizados en flujo.
+¿Por qué no ayuda girar? Los lados comunes forman un camino o un ciclo. Al quitar las aristas entre colores del grafo de celdas quedan dos componentes conexas. Restaurar cualquier arista las une, por lo que el corte es minimal. En el dual plano forma un solo ciclo simple (alrededor de cada cara el color cambia un número par de veces y cualquier ciclo simple del dual ya separa celdas). Si pasa por la cara exterior, en el papel queda un camino.
+
+Fijemos la pieza blanca. Si la negra puede empezar a moverse de forma continua, tomemos posiciones distintas de la inicial que converjan a ella. Dividimos las dos coordenadas del desplazamiento y el ángulo por la norma de esa terna y extraemos una subsucesión convergente. El movimiento infinitesimal no nulo resultante no puede apuntar hacia el blanco en el interior de ningún lado común, pues habría solapamiento para desplazamientos pequeños. Una traslación deja libre algún eje. En otro caso la velocidad en p es un múltiplo constante no nulo de p − c girado 90° para cierto centro c. Recorramos la frontera con el negro a la izquierda. La condición normal implica que el producto escalar de p − c y la tangente tiene siempre el mismo signo o es cero. Invertimos el recorrido si hace falta para que sea no negativo. Cada paso a la derecha debe empezar en la vertical del centro o a su derecha, y cada paso a la izquierda en esa vertical o a su izquierda. Después de un paso a la derecha el siguiente paso horizontal no puede ir a la izquierda, incluso tras varios pasos verticales, y viceversa. Lo mismo vale en vertical. Por tanto no pueden quedar bloqueadas las cuatro direcciones.
+
+Las versiones sencillas con matriz guardada usan O(N²) tiempo en hasta cuatro recorridos direccionales y O(N²) memoria matricial. C++ guarda celdas; Go y Java todas las filas; Rust conserva el texto completo y O(N) vistas prestadas, sin copiar otra matriz. Python sencillo guarda las filas, crea una lista inversa de referencias y una transpuesta de N cadenas y recorre esas vistas; la transposición también cuesta O(N²) tiempo y memoria. Las tuplas temporales de columnas de `zip` tienen O(N) referencias. Los lectores completos retienen además I bytes; el recorrido usa O(1) salvo los O(N) iteradores y elementos de tupla en Python. Esto difiere de O(N) estado por filas de los archivos optimizados en flujo.
 
 Detalles a tener en cuenta:
 
 - una pieza rodeada por la otra nunca puede salir (prueba 03, gen2);
-- un solo gancho, aunque mida una casilla, traba las piezas (pruebas
-  05, 07, gen4);
+- un saliente de una casilla sobre una blanca impide bajar. En las pruebas 05, 07 y gen4 están bloqueadas las cuatro direcciones. En la prueba 08 las casillas negras de cada fila forman un sufijo y la pieza aún puede salir hacia la derecha.
 - un corte en escalera se separa a lo largo de un eje, aunque sus
   aristas miren en dos sentidos (prueba 04, gen1).
 
 ## Soluciones optimizadas
 
-`1497_implementation_optimized.cpp`. Conserva los cuatro indicadores de dirección monótona. SSE2 compara dieciséis celdas y convierte cada bloque en una máscara; los desplazamientos detectan cambios horizontales, un acarreo une bloques y las máscaras de la fila anterior detectan cambios verticales. Se enmascara el último bloque parcial y se rellena el arreglo para que las cargas vectoriales queden dentro de él. El objetivo x64 incluye SSE2 y no requiere AVX. Un búfer de entrada de 16 KiB sustituye la lectura carácter a carácter. Tiempo O(N²), espacio auxiliar O(N), con rechazo anticipado.
+Cada cambio de color entre celdas adyacentes impide una dirección. Se mantienen cuatro indicadores en una pasada. Go compara búferes de filas. C++ usa SSE2 para obtener máscaras de 16 bits y conserva el último bit entre bloques para las pruebas horizontales. Las máscaras de la fila anterior permiten las verticales. El relleno protege la última lectura y una máscara descarta sus bits. Tiempo O(N²) y espacio de filas O(N).
 
-Accepted del fuente exacto #11326995: 0.015 s / 92 KB. Muestra G++ 13.2 guardada el 2026-11-20: tiempo 1/46, memoria 1/46. Se conservan los fuentes didácticos.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Son específicamente `1497_implementation_optimized.cpp` y `1497_implementation_optimized.go` los que prueban cuatro sentidos en una pasada por filas y O(N) estado de filas. Las transiciones horizontales descartan un sentido horizontal y las verticales uno vertical; cuatro indicadores conservan los posibles. C++ usa las máscaras SIMD descritas arriba y Go sus búferes por filas. C++/Go sencillos guardan la matriz y recorren direcciones; Java y Rust sencillos también la guardan y Python sencillo materializa vistas transpuestas/inversas. El nombre del lenguaje no identifica por sí solo una pasada ni su memoria.
+- **C++** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Python** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-La auditoría actual exacta admite Go, Java y Rust sencillos, reutilizados sin duplicados. Python sencillo no cumple el umbral rápido actual; `1497_bitmask_optimized.py` cubre Python conservando el archivo legible de matriz guardada. C++ se cubre con su optimizado. Admisión y marcas siguen los [criterios comunes](../../RATING_CRITERIA.md), con solo tiempo por debajo de 1024 KB y referencia para grupos pequeños; no hay otra meta lingüística de primer puesto.
+Python busca 01 y 10 en cada fila y cruza las máscaras con las del color opuesto acumuladas en filas anteriores. Necesita O(N) espacio de fila y bits y O(N²) tiempo. Java y Rust conservan la cuadrícula.
 
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1497_bitmask_optimized.py`. Se recorre cada fila binaria una vez. Las búsquedas en bytes comprueban inversiones horizontales y las máscaras de columnas las verticales respecto a filas anteriores. Se verifican las mismas cuatro direcciones en O(n²) tiempo y O(n) espacio sin guardar la matriz. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
-
-Accepted #11328775 (Python 3.12 x64): **0.093 s / 832 KB**. Comparación archivada: `1497_implementation.py` (Python 3.12 x64) — 0.109 s / 4276 KB (#11287235).
-
-Pendiente de validar código exacto: `1497_bitmask_optimized.py` da nombre a constantes numéricas existentes exigidas por el linter estructural. Valores, condiciones y algoritmo no cambian. Accepted #11328775 y la tabla pertenecen a los bytes anteriores. Las afirmaciones de cobertura de ese archivo describen la revisión Accepted anterior; esta necesita un Accepted nuevo para confirmar métricas y cobertura.
+La versión optimizada de Python vacía explícitamente el búfer de salida antes de llamar a `os._exit(0)`. Así se reduce el trabajo al terminar, pero se omiten la limpieza normal y los manejadores de salida. El tiempo refleja todos los cambios juntos.
 
 ## Soluciones
 
@@ -130,6 +121,6 @@ Pendiente de validar código exacto: `1497_bitmask_optimized.py` da nombre a con
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1497_implementation_optimized.cpp](1497_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N²) | AC | 0.015 s | 92 KB | 11326995 |
-| [1497_implementation_optimized.go](1497_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N²) | AC | 0.031 s | 904 KB | 11310460 |
+| [1497_implementation_optimized.cpp](1497_implementation_optimized.cpp) | G++ 13.2 x64 | implementation | O(N²) | AC | 0.015 s | 92 KB | 11344003 |
+| [1497_implementation_optimized.go](1497_implementation_optimized.go) | Go 1.14 x64 | implementation | O(N²) | AC | 0.031 s | 908 KB | 11344062 |
 | [1497_bitmask_optimized.py](1497_bitmask_optimized.py) | Python 3.12 x64 | bitmask | O(n²) time; O(n) row/bit state | AC | 0.078 s | 792 KB | 11333496 |
