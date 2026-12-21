@@ -82,19 +82,14 @@ Sean A≤30 la longitud máxima del nombre e I los bytes de entrada. Los cierres
 
 C++ y Go buscan primero un jedi que alcance a todos. Mantienen un candidato y lo sustituyen solo si el siguiente jedi lo vence. El ganador de esa comparación alcanza a todos los ya vistos. Después ejecutan una búsqueda en anchura desde el candidato por las aristas invertidas. Cada jedi encontrado alcanza al candidato y por tanto a todos los demás. Se calculan las aristas según se necesitan, con tiempo O(N²) y espacio O(N). Go usa vectores fijos, parámetros de 32 bits y entradas de cola de un byte, con una sola escritura almacenada en búfer para los nombres.
 
-La caché de fuentes exactos y los [criterios compartidos](../../RATING_CRITERIA.md) confirman Go/Python sencillos, C++/Java/Rust optimizados y BFS Go. C++/Java/Rust sencillos fallan sus comparaciones y quedan didácticos sin estrella. Java rápido es #11324794 con 0.109 s / 656 KB; Rust rápido, #11328524 con 0.015 s / 292 KB, no la base #11283682 de 0.046 s / 288 KB. Menos memoria no mejora admisión si ambos están bajo 1024 KB y solo cuenta tiempo. Go sencillo exige ambas y grupo del mismo lenguaje; Rust usa referencia de compilador exacto. Se conservan versiones significativas sin copias idénticas.
+Java lee con un búfer de bytes de tamaño fijo. Rust interpreta directamente los dígitos decimales. Ambos conservan el algoritmo básico.
 
-`1218_graphs_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Frente a `1218_graphs.java`: tiempo 0.171 s → 0.109 s; memoria 2196 KB → 656 KB.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1218_graphs_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
-
-Accepted #11328524 (Rust 1.75 x64): **0.015 s / 292 KB**. Comparación archivada: `1218_graphs.rs` (Rust 1.75 x64) — 0.046 s / 288 KB (#11283682).
+- **C++** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
+- **Rust** — menos tiempo, más memoria.
 
 ## Notas por lenguaje
 
@@ -116,7 +111,7 @@ Python empaqueta cada fila del cierre en un entero y combina mediante OR con el 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1218_bfs.cpp](1218_bfs.cpp) | G++ 13.2 x64 | bfs | O(N²) | AC | 0.015 s | 112 KB | 11310617 |
-| [1218_bfs.go](1218_bfs.go) | Go 1.14 x64 | bfs | O(N²) | AC | 0.015 s | 804 KB | 11310879 |
+| [1218_bfs_optimized.cpp](1218_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(N²) | AC | 0.015 s | 112 KB | 11310617 |
+| [1218_bfs_optimized.go](1218_bfs_optimized.go) | Go 1.14 x64 | bfs | O(N²) | AC | 0.015 s | 804 KB | 11310879 |
 | [1218_graphs_optimized.java](1218_graphs_optimized.java) | Java 1.8 | graphs | O(N³) | AC | 0.109 s | 656 KB | 11324794 |
 | [1218_graphs_optimized.rs](1218_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N³) | AC | 0.015 s | 292 KB | 11328524 |

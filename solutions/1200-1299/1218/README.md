@@ -82,19 +82,14 @@ Let A≤30 be the maximum name length and I the input bytes. The ordinary C++/Go
 
 C++ and Go first find one Jedi who reaches everybody. Keep a candidate and replace them only when the next Jedi beats them. The winner of this comparison can reach all Jedi seen so far. Then run breadth-first search from the candidate along reversed edges. Every Jedi found can reach the candidate and therefore everybody else. Compute each edge when needed, for O(N²) time and O(N) space. Go uses fixed arrays, 32-bit parameters and byte-sized queue entries, with one buffered write for the names.
 
-The cached exact-source audit and shared [rating criteria](../../RATING_CRITERIA.md) qualify simple Go/Python, optimized C++/Java/Rust, and Go BFS. Simple C++/Java/Rust miss their applicable numerical comparisons and remain unstarred teaching versions. Java fast coverage is #11324794 at 0.109 s / 656 KB; Rust fast coverage is #11328524 at 0.015 s / 292 KB, not its base #11283682 at 0.046 s / 288 KB. Less memory does not imply better admission when both are below 1024 KB and only time counts. Simple Go requires both metrics and uses the same-language fallback; Rust uses its exact-compiler reference. Meaningful sources are retained without identical copies.
+Java reads through a fixed byte buffer. Rust parses decimal digits directly. Both keep the mathematical method of the basic versions.
 
-`1218_graphs_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-Compared with `1218_graphs.java`: time 0.171 s → 0.109 s; memory 2196 KB → 656 KB.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1218_graphs_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
-
-Accepted #11328524 (Rust 1.75 x64): **0.015 s / 292 KB**. Archived comparison: `1218_graphs.rs` (Rust 1.75 x64) — 0.046 s / 288 KB (#11283682).
+- **C++** — less time, less memory.
+- **Go** — less time, less memory.
+- **Java** — less time, less memory.
+- **Rust** — less time, more memory.
 
 ## Language notes
 
@@ -116,7 +111,7 @@ Python packs each closure row into an integer and merges rows by bitwise OR with
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1218_bfs.cpp](1218_bfs.cpp) | G++ 13.2 x64 | bfs | O(N²) | AC | 0.015 s | 112 KB | 11310617 |
-| [1218_bfs.go](1218_bfs.go) | Go 1.14 x64 | bfs | O(N²) | AC | 0.015 s | 804 KB | 11310879 |
+| [1218_bfs_optimized.cpp](1218_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(N²) | AC | 0.015 s | 112 KB | 11310617 |
+| [1218_bfs_optimized.go](1218_bfs_optimized.go) | Go 1.14 x64 | bfs | O(N²) | AC | 0.015 s | 804 KB | 11310879 |
 | [1218_graphs_optimized.java](1218_graphs_optimized.java) | Java 1.8 | graphs | O(N³) | AC | 0.109 s | 656 KB | 11324794 |
 | [1218_graphs_optimized.rs](1218_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(N³) | AC | 0.015 s | 292 KB | 11328524 |

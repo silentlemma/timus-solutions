@@ -1,6 +1,6 @@
 """Jedi: a seed, N and a mode. Every parameter takes N different values.
 Mode 1 draws them at random, mode 2 ranks all three parameters alike so
-one Jedi beats everyone, mode 3 nearly alike so a few cycles appear.
+one Jedi beats everyone, mode 3 nearly alike so cycles may appear.
 Mode 4 draws random parameters with deterministic names; mode 5 builds a
 strongly connected tournament with an N-1-edge shortest win path (N >= 3),
 30-letter names and shuffled input order."""
