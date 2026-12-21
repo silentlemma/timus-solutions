@@ -11,7 +11,7 @@ func countDecreasing(flipped []uint32, k int) int64 {
 	if k == 1 {
 		return int64(n)
 	}
-	// ends[i]: decreasing runs of the current length that end at position i
+	// ends[i]: decreasing subsequences of this length ending at i
 	ends := make([]uint32, n)
 	tree := make([]uint32, n+1)
 	for i := range ends {
@@ -23,7 +23,7 @@ func countDecreasing(flipped []uint32, k int) int64 {
 		}
 		for i, v := range flipped {
 			previous := ends[i]
-			// the runs one shorter that end earlier at a larger value
+			// Extend shorter subsequences ending earlier at a larger value.
 			sum := uint32(0)
 			for j := int(v) - 1; j > 0; j &= j - 1 {
 				sum += tree[j]

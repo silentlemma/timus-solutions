@@ -8,13 +8,13 @@ def main():
     n, k = int(data[0]), int(data[1])
     # count values from the top, so that "larger" becomes a prefix
     flipped = [n + 1 - int(x) for x in data[2 : 2 + n]]
-    # ends[i]: decreasing runs of the current length that end at position i
+    # ends[i]: decreasing subsequences of this length ending at i
     ends = [1] * n
     for _ in range(k - 1):
         tree = [0] * (n + 1)
         nxt = [0] * n
         for i, v in enumerate(flipped):
-            # the runs one shorter that end earlier at a larger value
+            # Extend shorter subsequences ending earlier at a larger value.
             s, j = 0, v - 1
             while j:
                 s += tree[j]

@@ -16,13 +16,13 @@ public class Main {
             in.nextToken();
             flipped[i] = n + 1 - (int)in.nval;
         }
-        // ends[i]: decreasing runs of the current length that end at position i
+        // ends[i]: decreasing subsequences of this length ending at i
         long[] ends = new long[n];
         java.util.Arrays.fill(ends, 1);
         for (int len = 2; len <= k; len++) {
             long[] tree = new long[n + 1], next = new long[n];
             for (int i = 0; i < n; i++) {
-                // the runs one shorter that end earlier at a larger value
+                // Extend shorter subsequences ending earlier at a larger value.
                 long s = 0;
                 for (int j = flipped[i] - 1; j > 0; j &= j - 1)
                     s += tree[j];

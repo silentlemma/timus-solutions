@@ -18,7 +18,7 @@ func main() {
 		fmt.Fscan(in, &flipped[i])
 		flipped[i] = n + 1 - flipped[i]
 	}
-	// ends[i]: decreasing runs of the current length that end at position i
+	// ends[i]: decreasing subsequences of this length ending at i
 	ends := make([]int64, n)
 	for i := range ends {
 		ends[i] = 1
@@ -27,7 +27,7 @@ func main() {
 		tree := make([]int64, n+1)
 		next := make([]int64, n)
 		for i, v := range flipped {
-			// the runs one shorter that end earlier at a larger value
+			// Extend shorter subsequences ending earlier at a larger value.
 			s := int64(0)
 			for j := v - 1; j > 0; j &= j - 1 {
 				s += tree[j]

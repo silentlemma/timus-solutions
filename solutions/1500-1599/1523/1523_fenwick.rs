@@ -12,13 +12,13 @@ fn main() {
     let (n, k) = (v[0], v[1]);
     // count values from the top, so that "larger" becomes a prefix
     let flipped: Vec<usize> = v[2..2 + n].iter().map(|&a| n + 1 - a).collect();
-    // ends[i]: decreasing runs of the current length that end at position i
+    // ends[i]: decreasing subsequences of this length ending at i
     let mut ends = vec![1u64; n];
     for _ in 1..k {
         let mut tree = vec![0u64; n + 1];
         let mut next = vec![0u64; n];
         for (i, &f) in flipped.iter().enumerate() {
-            // the runs one shorter that end earlier at a larger value
+            // Extend shorter subsequences ending earlier at a larger value.
             let (mut s, mut j) = (0u64, f - 1);
             while j > 0 {
                 s += tree[j];
