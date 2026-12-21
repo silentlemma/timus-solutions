@@ -6,7 +6,7 @@ const SMALLEST: i64 = 3;
 
 fn power(mut b: i64, mut e: i64, n: i64) -> i64 {
     let mut r = 1;
-    b %= n;
+    b = b.rem_euclid(n);
     while e > 0 {
         if e % 2 == 1 {
             r = r * b % n;

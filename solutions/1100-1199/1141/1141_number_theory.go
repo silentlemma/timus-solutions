@@ -11,7 +11,7 @@ const smallest = 3
 
 func power(b, e, n int64) int64 {
 	r := int64(1)
-	for b %= n; e > 0; e, b = e/2, b*b%n {
+	for b = (b%n + n) % n; e > 0; e, b = e/2, b*b%n {
 		if e%2 == 1 {
 			r = r * b % n
 		}

@@ -5,12 +5,18 @@ const FIRST_ODD_PRIME: usize = 3;
 const MAX_FACTOR: usize = 178;
 
 fn number(input: &mut impl Iterator<Item = u8>) -> i32 {
-    let first = input.find(|byte| byte.is_ascii_digit()).unwrap();
-    let mut value = i32::from(first - b'0');
+    let first = input
+        .find(|byte| byte.is_ascii_digit() || *byte == b'-')
+        .unwrap();
+    let (mut value, sign) = if first == b'-' {
+        (0, -1)
+    } else {
+        (i32::from(first - b'0'), 1)
+    };
     for byte in input.take_while(u8::is_ascii_digit) {
         value = value * 10 + i32::from(byte - b'0');
     }
-    value
+    sign * value
 }
 
 fn inverse(e: i32, phi: i32) -> i32 {
@@ -25,7 +31,7 @@ fn inverse(e: i32, phi: i32) -> i32 {
 
 fn power(mut base: i32, mut exponent: i32, modulus: i32) -> i32 {
     let mut value = 1;
-    base %= modulus;
+    base = base.rem_euclid(modulus);
     while exponent != 0 {
         if exponent & 1 != 0 {
             value = value * base % modulus;

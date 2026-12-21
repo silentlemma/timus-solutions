@@ -9,7 +9,7 @@ public class Main {
 
     static long power(long b, long e, long n) {
         long r = 1;
-        for (b %= n; e > 0; e /= 2, b = b * b % n) {
+        for (b = (b % n + n) % n; e > 0; e /= 2, b = b * b % n) {
             if (e % 2 == 1) {
                 r = r * b % n;
             }

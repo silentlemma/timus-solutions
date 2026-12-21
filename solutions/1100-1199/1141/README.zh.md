@@ -1,6 +1,6 @@
 # 1141. 通过分解模数解密小规模 RSA 消息
 
-[Timus 1141](https://acm.timus.ru/problem.aspx?space=1&num=1141) · 难度 363 · number_theory
+[Timus 1141](https://acm.timus.ru/problem.aspx?space=1&num=1141) · 难度 364 · number_theory
 
 原题作者：Mikhail Medvedev。
 
@@ -69,7 +69,7 @@ Python 还有 split 记号。故输入输出峰值 O(I+K)，不等于常数
 
 注意事项：
 
-- `c` 可能大于 `n`，快速幂会先对它取模；
+- `c` 可能大于 `n` 或为负数，快速幂会先把它化为 `[0, n)` 中的规范剩余；
 - 消息可能与 `n` 有公因子；由于 `n` 不含平方因子，解密仍然成立；
 - 扩展欧几里得算法得到的逆元可能为负，要调整到 `[0, φ)`；
 - 所有乘积都小于 `32000²`，在 64 位整数范围内。
@@ -81,11 +81,11 @@ Python 还有 split 记号。故输入输出峰值 O(I+K)，不等于常数
 
 Go 和 Rust 一次筛出不超过 178 的奇质数，仅用这些质数分解每个 n ≤ 32000 的模数。随后用扩展欧几里得算法求逆指数，再用二进制快速幂解密。Go 使用固定字节缓冲区并直接输出十进制数字；Rust 逐步处理输入输出。质数表使用固定大小的数组。
 
-精确源码缓存确认复用 C++/Java/Python 及两个 Rust 都通过
+精确源码缓存确认当前 C++/Java/Python 及两个 Rust 都通过
 低于 1 MiB 的普通时间名次；这些行不比较内存。Go 在过滤
 低于 0.015 s 的对手后无可比结果，数值目标未知，不等于失败
-或自动通过。已存简单 Go 的定性审查与名次证据分开。使用统一
-[排名标准](../../RATING_CRITERIA.md)，教学行不加星号，
+或自动通过。已存两个 Go 实现的定性审查与名次证据分开。使用统一
+[排名标准](../../../docs/RATING_CRITERIA.md)，教学行不加星号，
 合格基础版直接复用，不创建相同副本。
 
 ## 各语言说明
@@ -97,21 +97,21 @@ Go 和 Rust 一次筛出不超过 178 的奇质数，仅用这些质数分解每
 
 ## 解答
 
-已按当前文档中的约束和检查规则，逐项对照 `1141_number_theory.cpp` 重新验证 `1141_number_theory.go` 的既有定性批准。两份 Accepted 源码的哈希均未变，候选与参考均通过仓库当前测试。更新后的题意绑定保存在私有复核记录中。这是该源码的定性证据，不赋予数值名次，也不批准所有不同实现。
+加入有符号 ciphertext 规范化后，已逐项对照当前 Accepted C++ 参考实现重新验证两个 Go 实现。当前 Accepted 哈希与全部 14 个仓库测试均绑定在私有复核记录中。这些是算法定性评估，不代表数值名次。
 
 ### 简单版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1141_number_theory.cpp](1141_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 216 KB | 11279444 |
-| [1141_number_theory.go](1141_number_theory.go) | Go 1.14 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 1156 KB | 11279445 |
-| [1141_number_theory.java](1141_number_theory.java) | Java 1.8 | number_theory | O(K (√n + log n)) | AC | 0.046 s | 596 KB | 11279448 |
+| [1141_number_theory.cpp](1141_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(K (√n + log n)) | AC | 0.015 s | 208 KB | 11344368 |
+| [1141_number_theory.go](1141_number_theory.go) | Go 1.14 x64 | number_theory | O(K (√n + log n)) | AC | 0.031 s | 1168 KB | 11344369 |
+| [1141_number_theory.java](1141_number_theory.java) | Java 1.8 | number_theory | O(K (√n + log n)) | AC | 0.078 s | 592 KB | 11344370 |
 | [1141_number_theory.py](1141_number_theory.py) | Python 3.12 x64 | number_theory | O(K (√n + log n)) | AC | 0.046 s | 992 KB | 11279446 |
-| [1141_number_theory.rs](1141_number_theory.rs) | Rust 1.75 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 352 KB | 11279449 |
+| [1141_number_theory.rs](1141_number_theory.rs) | Rust 1.75 x64 | number_theory | O(K (√n + log n)) | AC | 0.015 s | 344 KB | 11344371 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1141_number_theory_optimized.go](1141_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(K (√n + log n)) | AC | 0.015 s | 772 KB | 11311153 |
-| [1141_number_theory_optimized.rs](1141_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 200 KB | 11311025 |
+| [1141_number_theory_optimized.go](1141_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 796 KB | 11344372 |
+| [1141_number_theory_optimized.rs](1141_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 208 KB | 11344373 |

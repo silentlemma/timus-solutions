@@ -2,7 +2,8 @@
 with n = p q at most 32000, an exponent e below (p - 1)(q - 1) and coprime
 to it, and c = m^e mod n for a random m. Mode 0 is random, mode 1 uses the
 largest n and e, mode 2 the smallest primes, mode 3 adds multiples of n to
-c while it stays at most 32000, and lets m share a factor with n; m is never 0."""
+c while it stays at most 32000, sometimes negates c, and lets m share a
+factor with n; m is never 0."""
 
 import math
 import random
@@ -38,6 +39,8 @@ def main():
         c = pow(m, e, n)
         if mode == 3:
             c += n * rng.randint(0, (LIMIT - c) // n)
+            if rng.random() < 1 / 2:
+                c = -c
         lines.append("%d %d %d" % (e, n, c))
     sys.stdout.write("\n".join(lines) + "\n")
 

@@ -37,12 +37,17 @@ func nextInt() int {
 	for c != 0 && c <= ' ' {
 		c = nextByte()
 	}
+	sign := 1
+	if c == '-' {
+		sign = -1
+		c = nextByte()
+	}
 	value := 0
 	for c >= '0' && c <= '9' {
 		value = value*10 + int(c-'0')
 		c = nextByte()
 	}
-	return value
+	return sign * value
 }
 
 func writeNumber(value int) {
@@ -77,7 +82,7 @@ func inverse(e, phi int) int {
 
 func power(base, exponent, mod int) int {
 	value := 1
-	for base %= mod; exponent != 0; exponent >>= 1 {
+	for base = (base%mod + mod) % mod; exponent != 0; exponent >>= 1 {
 		if exponent&1 != 0 {
 			value = value * base % mod
 		}

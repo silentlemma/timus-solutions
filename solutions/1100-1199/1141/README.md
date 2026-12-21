@@ -1,6 +1,6 @@
 # 1141. Decrypting small RSA messages by factoring the modulus
 
-[Timus 1141](https://acm.timus.ru/problem.aspx?space=1&num=1141) · difficulty 363 · number_theory
+[Timus 1141](https://acm.timus.ru/problem.aspx?space=1&num=1141) · difficulty 364 · number_theory
 
 Original problem by Mikhail Medvedev.
 
@@ -75,7 +75,7 @@ independent of K. Reading/writing bytes adds its own time cost.
 
 Pitfalls:
 
-- `c` can be larger than `n`; the exponentiation reduces it first;
+- `c` can be larger than `n` or negative; exponentiation first reduces it to the canonical residue in `[0, n)`;
 - the message may share a factor with `n`; decryption still works because
   `n` has no square factors;
 - the inverse from the extended Euclidean algorithm may come out
@@ -89,13 +89,13 @@ The answers were compared on every test with trying every `m` from `0` to
 
 Go and Rust sieve the odd primes up to 178 once and use only those primes to factor each modulus n ≤ 32000. They then compute the inverse exponent with extended Euclid and decrypt by binary exponentiation. Go uses fixed byte buffers and writes decimal digits directly; Rust processes input and output incrementally. The prime table uses fixed-size arrays.
 
-The exact-source cache confirms reused C++/Java/Python and both Rust
+The exact-source cache confirms the current C++/Java/Python and both Rust
 sources by ordinary time ranks below 1 MiB. Memory is not an admission
 metric for those rows. Go has no eligible rival entries after the
 sub-0.015 s filter: its numerical target is unknown, not failed or
-automatically passed. A saved qualitative review of simple Go is
-separate from ranking evidence. Shared
-[rating criteria](../../RATING_CRITERIA.md) apply; retain all teaching
+automatically passed. Saved qualitative reviews of both Go implementations
+are separate from ranking evidence. Shared
+[rating criteria](../../../docs/RATING_CRITERIA.md) apply; retain all teaching
 rows unstarred and reuse qualifying bases without identical copies.
 
 ## Language notes
@@ -107,21 +107,21 @@ These notes describe the simple implementations.
 
 ## Solutions
 
-The earlier qualitative approval of `1141_number_theory.go` has been individually revalidated against `1141_number_theory.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
+Both Go implementations have been individually revalidated against the current Accepted C++ reference after signed-ciphertext normalization. The exact current Accepted hashes and all 14 repository cases are bound in the private review ledger. These are qualitative algorithm assessments, not numerical ranks.
 
 ### Simple
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1141_number_theory.cpp](1141_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 216 KB | 11279444 |
-| [1141_number_theory.go](1141_number_theory.go) | Go 1.14 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 1156 KB | 11279445 |
-| [1141_number_theory.java](1141_number_theory.java) | Java 1.8 | number_theory | O(K (√n + log n)) | AC | 0.046 s | 596 KB | 11279448 |
+| [1141_number_theory.cpp](1141_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(K (√n + log n)) | AC | 0.015 s | 208 KB | 11344368 |
+| [1141_number_theory.go](1141_number_theory.go) | Go 1.14 x64 | number_theory | O(K (√n + log n)) | AC | 0.031 s | 1168 KB | 11344369 |
+| [1141_number_theory.java](1141_number_theory.java) | Java 1.8 | number_theory | O(K (√n + log n)) | AC | 0.078 s | 592 KB | 11344370 |
 | [1141_number_theory.py](1141_number_theory.py) | Python 3.12 x64 | number_theory | O(K (√n + log n)) | AC | 0.046 s | 992 KB | 11279446 |
-| [1141_number_theory.rs](1141_number_theory.rs) | Rust 1.75 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 352 KB | 11279449 |
+| [1141_number_theory.rs](1141_number_theory.rs) | Rust 1.75 x64 | number_theory | O(K (√n + log n)) | AC | 0.015 s | 344 KB | 11344371 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1141_number_theory_optimized.go](1141_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(K (√n + log n)) | AC | 0.015 s | 772 KB | 11311153 |
-| [1141_number_theory_optimized.rs](1141_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 200 KB | 11311025 |
+| [1141_number_theory_optimized.go](1141_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 796 KB | 11344372 |
+| [1141_number_theory_optimized.rs](1141_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(K (√n + log n)) | AC | 0.001 s | 208 KB | 11344373 |

@@ -8,7 +8,7 @@ const int FIELDS = 3;
 
 long long power(long long b, long long e, long long n) {
     long long r = 1;
-    for (b %= n; e > 0; e /= 2, b = b * b % n)
+    for (b = (b % n + n) % n; e > 0; e /= 2, b = b * b % n)
         if (e % 2)
             r = r * b % n;
     return r;
