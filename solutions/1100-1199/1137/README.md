@@ -102,8 +102,14 @@ and Java by both ordinary time/memory ranks at 2104 KB. Go base and
 optimized, and Rust base, also pass both ordinary metrics. Simple
 Python fails its target but remains a teaching source; optimized
 Python/Rust pass by time only below 1 MiB. Shared
-[rating criteria](../../RATING_CRITERIA.md) apply, without duplicate
+[rating criteria](../../../docs/RATING_CRITERIA.md) apply, without duplicate
 optimized copies or target stars on teaching sources.
+
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **Go** — less time, less memory.
+- **Python** — less time, less memory.
+- **Rust** — same time, less memory.
 
 ## Language notes
 

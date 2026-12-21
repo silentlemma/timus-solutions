@@ -102,8 +102,14 @@ La caché exacta confirma C++ reutilizado solo por tiempo con 468 KB
 y Java por ambos puestos ordinarios con 2104 KB. Go base/optimizado
 y Rust base cumplen ambas métricas ordinarias. Python simple falla
 la meta y sigue didáctico; Python/Rust optimizados cumplen solo tiempo
-bajo 1 MiB. Rigen los [criterios compartidos](../../RATING_CRITERIA.md),
+bajo 1 MiB. Rigen los [criterios compartidos](../../../docs/RATING_CRITERIA.md),
 sin copias idénticas ni asteriscos de objetivos en fuentes didácticos.
+
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **Go** — menos tiempo, menos memoria.
+- **Python** — menos tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 

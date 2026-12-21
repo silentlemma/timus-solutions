@@ -1,8 +1,10 @@
 """Cyclic routes over connected stops with no segment used twice: a seed,
-the number of routes, the stops per route, the number of stop ids and a
-mode. Mode 0 draws random routes that join a stop already used, mode 1
-makes every route a self-crossing loop through few stops, mode 2 chains
-the routes in a long line through one shared stop each. Mode 3 makes n
+the number of routes n, the route length parameter m, the number of
+stop ids and a mode. Each attempted route has 2 to m segments in modes
+0-2 and exactly m in mode 3.
+Mode 0 draws random routes that join a stop already used, mode 1
+draws from a small pool so routes may cross themselves. Mode 2 chooses
+a connection on the previous route and allows other shared stops. Mode 3 makes n
 routes of exactly m segments over a common pool of m stops, with random
 labels and distinct modular steps. For mode 3, m must be even and at
 least 4, idcount >= m, and n cannot exceed the number of integers from
