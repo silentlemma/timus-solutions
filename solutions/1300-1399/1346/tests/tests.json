@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1346_greedy.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "up, down, up" },
+    { "name": "01", "example": true, "note": "a flat peak followed by a descent and a second ascent" },
     { "name": "02", "note": "the jump between two pieces is free: 1 3 | 2 4" },
     { "name": "03", "note": "a constant function" },
     { "name": "04", "note": "two points, the extreme values" },

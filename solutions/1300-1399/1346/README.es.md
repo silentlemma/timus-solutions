@@ -37,8 +37,8 @@ No se piden límites ni partición concreta; el espacio no importa.
 Entrada:
 
 ```
-1 10
-1 2 3 4 2 1 -1 3 6 7
+2 10
+-2 0 4 4 1 -3 0 2 5
 ```
 
 Salida:
@@ -71,59 +71,22 @@ Detalles a tener en cuenta:
 Los conteos se compararon con una programación dinámica sobre todos los
 repartos en 500 funciones aleatorias de hasta 12 puntos.
 
-Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
-
 ## Soluciones optimizadas
 
-`1346_greedy_optimized.cpp`. Mantiene el recorrido voraz de monotonía. Al invertir una dirección no nula abre otro intervalo y borra su dirección: el paso de frontera no pertenece a ninguno. Valores iguales no fijan dirección. Solo conserva valor anterior, dirección y conteo: O(B-A+1) tiempo, O(1) espacio auxiliar. Sustituye entrada formateada por fread de 16384 bytes y un byte centinela, conservando signos/dígitos parciales entre recargas y detectando EOF sin bucle infinito en entrada vacía. Escribe el conteo como bytes decimales. Escáner compartido probado con ambos tamaños, AddressSanitizer/UndefinedBehaviorSanitizer y 100019 valores por tamaño. Conserva la implementación didáctica.
+Basta guardar el valor anterior, la dirección y el número de intervalos. Los valores iguales no cambian la dirección. Una inversión empieza un tramo sin dirección porque el salto entre tramos no pertenece a ninguno. Tiempo O(B−A+1) y estado constante.
 
-C++ #11327408 `0.015 s / 92 KB` cumple con puesto temporal 1/71
-según los [criterios comunes](../../RATING_CRITERIA.md): bajo
-1024 KB sólo tiempo, sin meta separada de C++. #11310334
-`0.031 s / 84 KB` sigue como otro par histórico.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-- `1346_greedy_optimized.cpp`: 0.015 s / 92 KB; base didáctica conservada `1346_greedy.cpp`: 0.062 s / 588 KB.
-
-Comparación histórica de la revisión anterior: Las versiones en C++ y Go conservan el recorrido voraz y procesan cada valor al leerlo. Solo guardan el valor anterior, la dirección del intervalo actual y el número de intervalos. El búfer de entrada tiene tamaño fijo, así que el recorrido tarda O(B − A + 1) y requiere O(1) espacio adicional. El envío aceptado de C++ tardó 0,031 s y usó 84 KB, frente a 0,062 s y 588 KB de la versión base. Go usó 1588 KB en lugar de 2512 KB, con 0,031 s en ambas versiones.
-
-Java reutiliza la base: 900 KB, sólo tiempo, puesto 2/28. Python
-cumple con el archivo en flujo `0.109 s / 724 KB`, no con la base
-`0.140 s / 11140 KB`: seis rivales exactos CPython activan la tercera
-referencia temporal 0.12535 s. Rust cumple con el archivo nativo
-`0.015 s / 56 KB`; la base de 2632 KB supera el límite de 2047 KB.
-Un rival Rust exacto fija tiempo 0.031 s. No se duplican bases
-que cumplen y se conservan todas las versiones didácticas.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1346_greedy_optimized.py`. Se procesa la secuencia en flujo, guardando solo el valor anterior, la dirección y el número de intervalos. Los valores iguales no fijan dirección; un cambio inicia otro intervalo. El tiempo es lineal y el estado del algoritmo constante. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
-
-Accepted #11328773 (Python 3.12 x64): **0.109 s / 724 KB**. Comparación archivada: `1346_greedy.py` (Python 3.12 x64) — 0.14 s / 11140 KB (#11285126).
-
-`1346_implementation_parsing_optimized.rs` conserva el barrido
-voraz en flujo. NativeNumbers analiza i64 con signo atravesando
-rellenos de su búfer de 4096 bytes. NativeOutput imprime el contador
-sin signo con 20 bytes de dígitos y 256 de salida, completa las
-escrituras y vacía la nueva línea. Windows usa _read/_write del
-entorno C en modo binario; otras plataformas read/write. No usa
-impresión numérica con signo ni formato genérico. Tiempo O(B-A+1),
-estado fijo y almacenamiento de E/S acotado.
-
-Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
-
-Accepted #11329367 (Rust 1.75 x64): **0.015 s / 56 KB**.
+- **C++** — menos tiempo, menos memoria.
+- **Go** — mismo tiempo, menos memoria.
+- **Python** — menos tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Estas notas describen las implementaciones sencillas.
+C++ y Rust leen enteros mediante búferes fijos. Go lee por palabras. Python conserva el token incompleto entre bloques y vacía la salida antes de terminar. Estos lectores evitan almacenar toda la secuencia. Java mantiene la implementación básica.
 
-- Las cinco soluciones hacen la misma pasada.
-
-En `1346_greedy_optimized.py` sólo se nombran constantes exigidas por el lint; valores, algoritmo y comentarios no cambian. Accepted #11328773 y sus medidas corresponden a los bytes exactos previos.
-
-En `1346_implementation_parsing_optimized.rs` sólo se nombran constantes exigidas por el lint; valores, algoritmo y comentarios no cambian. Accepted #11329367 y sus medidas corresponden a los bytes exactos previos.
+La versión optimizada de Python vacía explícitamente los búferes antes de llamar a `os._exit(0)`, que omite la limpieza normal del intérprete y los manejadores de salida. El tiempo medido incluye todos los cambios juntos.
 
 ## Soluciones
 
@@ -141,7 +104,7 @@ En `1346_implementation_parsing_optimized.rs` sólo se nombran constantes exigid
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1346_greedy_optimized.cpp](1346_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(B-A+1) time; O(1) auxiliary storage | AC | 0.015 s | 92 KB | 11327408 |
+| [1346_greedy_optimized.cpp](1346_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(B-A+1) time; O(1) auxiliary storage | AC | 0.015 s | 92 KB | 11343993 |
 | [1346_greedy_optimized.go](1346_greedy_optimized.go) | Go 1.14 x64 | greedy | O(B - A + 1) | AC | 0.031 s | 1588 KB | 11310367 |
 | [1346_greedy_optimized.py](1346_greedy_optimized.py) | Python 3.12 x64 | greedy | O(B-A+1) time; O(1) state + bounded input buffer | AC | 0.093 s | 792 KB | 11331069 |
-| [1346_implementation_parsing_optimized.rs](1346_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(B-A+1) time; O(1) state + bounded input buffer | AC | 0.031 s | 60 KB | 11331112 |
+| [1346_implementation_parsing_optimized.rs](1346_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(B-A+1) time; O(1) state + bounded input buffer | AC | 0.015 s | 56 KB | 11343976 |

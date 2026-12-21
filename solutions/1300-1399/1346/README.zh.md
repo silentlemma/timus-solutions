@@ -33,8 +33,8 @@ A 和 B，然后是整数 F(A), …, F(B)，以空格或换行分隔。
 输入：
 
 ```
-1 10
-1 2 3 4 2 1 -1 3 6 7
+2 10
+-2 0 4 4 1 -3 0 2 5
 ```
 
 输出：
@@ -61,51 +61,20 @@ A 和 B，然后是整数 F(A), …, F(B)，以空格或换行分隔。
 
 ## 优化解法
 
-`1346_greedy_optimized.cpp`. 保留单调区间贪心。非零方向反转时开新区间并清空方向：跨界那一步不属于任一区间；相等值不设方向。只存前值、方向和计数，O(B-A+1) 时间、O(1) 辅助空间。格式化读取改为 16384 字节 fread 加一个哨兵字节，符号及半截数字跨重填保留，空输入 EOF 不会无限重试。计数直接写十进制字节。公共扫描器在两种缓冲大小上使用 AddressSanitizer/UndefinedBehaviorSanitizer 检查，每种 100019 个值。保留清楚的教学实现。
+只保存前一个值、方向和区间数。相等的值不改变方向。方向反转时新开区间并清空方向，因为跨界的那一步不属于任何区间。时间 O(B−A+1)，状态空间为常量。
 
-C++ #11327408 `0.015 s / 92 KB` 时间名次 1/71，按统一的
-[标准](../../RATING_CRITERIA.md)通过：低于 1024 KB 只比较时间，没有
-单独 C++ 目标。此前 #11310334 `0.031 s / 84 KB` 是另一历史测量对。
+与表中的基础版本相比，本次记录有以下差异。相差一个计时刻度不能证明稳定加速。
 
-- `1346_greedy_optimized.cpp`: 0.015 s / 92 KB; 保留教学基础版 `1346_greedy.cpp`: 0.062 s / 588 KB.
-
-旧版本历史比较：C++ 和 Go 版本沿用贪心扫描，读入一个值就立即处理。只保留前一个值、当前区间的单调方向和区间数。输入缓冲区大小固定，所以时间复杂度为 O(B − A + 1)，额外空间为 O(1)。通过评测的 C++ 版本用时 0.031 秒、占用 84 KB，基础版用时 0.062 秒、占用 588 KB。Go 版本占用 1588 KB，基础版占用 2512 KB，两者均用时 0.031 秒。
-
-Java 复用基础版，900 KB 时只比较时间，名次 2/28。Python 由流式文件
-`0.109 s / 724 KB` 通过，而非 `0.140 s / 11140 KB` 基础版：六个精确
-CPython 对手的第三参考给出时间上限 0.12535 s。Rust 由原生文件
-`0.015 s / 56 KB` 通过，2632 KB 基础版超过 2047 KB 内存上限；一个
-精确 Rust 对手给出时间上限 0.031 s。达标基础版不复制，教学版保留。
-
-### 新的已通过版本
-
-以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
-
-`1346_greedy_optimized.py`. 流式处理序列，只保留前值、当前单调方向及区间数。相等值不设定方向，方向反转时开始新区间。时间线性，算法状态为常数空间。 独立程序先刷新两个输出流，再调用 os._exit(0)，在完整答案写出后跳过解释器清理。这只改变进程结束方式，不改变数学算法；简单版本仍保留。
-
-Accepted #11328773 (Python 3.12 x64): **0.109 s / 724 KB**. 历史对照: `1346_greedy.py` (Python 3.12 x64) — 0.14 s / 11140 KB (#11285126).
-
-`1346_implementation_parsing_optimized.rs` 保留流式贪心。NativeNumbers
-通过 4096 字节补充缓冲解析有符号 i64；NativeOutput 用 20 字节数字暂存
-和 256 字节输出缓冲打印无符号区间数，完整写出换行并刷新。Windows
-使用 C 运行库 _read/_write 及二进制模式，其他平台用 read/write。没有
-有符号数输出或通用格式分派。时间 O(B-A+1)，固定状态及有界 I/O 空间。
-
-此精确源码有独立 Accepted，并满足统一的[排名标准](../../RATING_CRITERIA.md)。下述时间与内存来自同一次提交，重复测量可能因评测计时而不同。保留已有简单版本和不同的优化版本。
-
-Accepted #11329367 (Rust 1.75 x64): **0.015 s / 56 KB**.
+- **C++** — 耗时更短，内存更少。
+- **Go** — 时间相同，内存更少。
+- **Python** — 耗时更短，内存更少。
+- **Rust** — 时间相同，内存更少。
 
 ## 各语言说明
 
-以下说明针对基础实现。
+C++ 和 Rust 通过固定缓冲区读取整数。Go 按词扫描。Python 将未读完的标记带到下一块，并在快速退出前刷新输出。这些版本无需保留整个序列。Java 保留基础实现。
 
-- 五种解答做的是同一遍扫描。
-
-`1346_greedy_optimized.py` 仅将检查要求的常量命名，数值、算法及注释未变。
-
-`1346_implementation_parsing_optimized.rs` 仅将检查要求的常量命名，数值、算法及注释未变。
-
-上述源码修订均已取得各自的 Accepted。解答表列出与最终源码对应的提交编号及同次运行的时间和内存；较早的观察对应此前的修订。所有有教学价值的简单实现均保留。
+Python 优化版在调用 `os._exit(0)` 前显式刷新输出流，该调用会跳过解释器的常规清理和退出处理程序。测得的时间反映了所有改动的综合效果。
 
 ## 解答
 
@@ -123,7 +92,7 @@ Accepted #11329367 (Rust 1.75 x64): **0.015 s / 56 KB**.
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1346_greedy_optimized.cpp](1346_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(B-A+1) time; O(1) auxiliary storage | AC | 0.015 s | 92 KB | 11327408 |
+| [1346_greedy_optimized.cpp](1346_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(B-A+1) time; O(1) auxiliary storage | AC | 0.015 s | 92 KB | 11343993 |
 | [1346_greedy_optimized.go](1346_greedy_optimized.go) | Go 1.14 x64 | greedy | O(B - A + 1) | AC | 0.031 s | 1588 KB | 11310367 |
 | [1346_greedy_optimized.py](1346_greedy_optimized.py) | Python 3.12 x64 | greedy | O(B-A+1) time; O(1) state + bounded input buffer | AC | 0.093 s | 792 KB | 11331069 |
-| [1346_implementation_parsing_optimized.rs](1346_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(B-A+1) time; O(1) state + bounded input buffer | AC | 0.031 s | 60 KB | 11331112 |
+| [1346_implementation_parsing_optimized.rs](1346_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(B-A+1) time; O(1) state + bounded input buffer | AC | 0.015 s | 56 KB | 11343976 |

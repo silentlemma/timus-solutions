@@ -37,8 +37,8 @@ partition are not required; whitespace is ignored.
 Input:
 
 ```
-1 10
-1 2 3 4 2 1 -1 3 6 7
+2 10
+-2 0 4 4 1 -3 0 2 5
 ```
 
 Output:
@@ -73,57 +73,20 @@ random functions of up to 12 points.
 
 ## Optimized solutions
 
-`1346_greedy_optimized.cpp`. Keep the greedy monotonicity scan. On a nonzero direction reversal, start a new interval and reset its direction: the crossing step belongs to neither interval. Equal values do not set a direction. Only the previous value, direction and count are retained, giving O(B-A+1) time and O(1) auxiliary storage. Replace formatted input with a 16384-byte fread buffer plus one sentinel byte; carry signs and partial digits across refills, checking EOF without a retry loop on empty input. Write the single count as raw decimal bytes. The shared scanner was checked at both buffer sizes with AddressSanitizer/UndefinedBehaviorSanitizer and 100019 values per size. The clearer teaching implementation remains.
+Keep only the previous value, the current direction and the interval count. Equal values leave the direction unchanged. A reversal starts a new piece with no direction because the crossing step belongs to neither piece. This takes O(B−A+1) time with constant state.
 
-C++ #11327408 `0.015 s / 92 KB` passes time rank 1/71 under the
-shared [criteria](../../RATING_CRITERIA.md): below 1024 KB only time
-counts, with no separate C++ goal. The earlier #11310334
-`0.031 s / 84 KB` remains a distinct historical pair.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-- `1346_greedy_optimized.cpp`: 0.015 s / 92 KB; retained teaching base `1346_greedy.cpp`: 0.062 s / 588 KB.
-
-Historical previous-revision comparison: The C++ and Go versions keep the greedy scan and process each value as it arrives. They retain the previous value, the direction of the current interval and the interval count. The input buffer has fixed size, so the scan takes O(B − A + 1) time and O(1) additional space. The Accepted C++ run took 0.031 s and used 84 KB, compared with 0.062 s and 588 KB for the baseline. Go used 1588 KB instead of 2512 KB, with 0.031 s in both versions.
-
-Java reuses its base: 900 KB activates time-only ranking, place 2/28.
-Python qualifies through its streaming file `0.109 s / 724 KB`, not
-the base `0.140 s / 11140 KB`: six exact CPython rivals give the third
-reference limit 0.12535 s. Rust qualifies through the native file
-`0.015 s / 56 KB`, not the 2632 KB base, which exceeds its 2047 KB
-memory limit. One exact Rust rival gives a time limit of 0.031 s.
-Qualifying bases need no identical optimized copies; teaching versions remain.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1346_greedy_optimized.py`. Stream the sequence, retaining only its previous value, current monotone direction and interval count. Equal values do not set a direction; a direction reversal starts the next interval. This gives linear time and constant algorithmic state. The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
-
-Accepted #11328773 (Python 3.12 x64): **0.109 s / 724 KB**. Archived comparison: `1346_greedy.py` (Python 3.12 x64) — 0.14 s / 11140 KB (#11285126).
-
-`1346_implementation_parsing_optimized.rs` retains the streaming
-greedy scan. NativeNumbers parses signed i64 values across refills
-in a 4096-byte buffer. NativeOutput writes the unsigned interval
-count with a 20-byte digit scratch and 256-byte output buffer, then
-flushes the newline with complete-write loops. Windows uses C-runtime
-_read/_write and binary mode; other platforms use read/write. No
-signed output routine or generic formatting dispatch is used.
-Time O(B-A+1), fixed algorithmic state and bounded I/O storage.
-
-This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
-
-Accepted #11329367 (Rust 1.75 x64): **0.015 s / 56 KB**.
+- **C++** — less time, less memory.
+- **Go** — same time, less memory.
+- **Python** — less time, less memory.
+- **Rust** — same time, less memory.
 
 ## Language notes
 
-These notes describe the simple implementations.
+C++ and Rust parse integers through fixed buffers. Go scans words. Python carries an unfinished token across input blocks and flushes before the fast exit. These readers avoid retaining the complete sequence. Java keeps the basic implementation.
 
-- All five solutions make the same single pass.
-
-Only lint-required constants in `1346_greedy_optimized.py` were given names; their values, algorithm and comments are unchanged. Accepted #11328773 describes the preceding exact bytes and paired metrics.
-
-Only lint-required constants in `1346_implementation_parsing_optimized.rs` were given names; their values, algorithm and comments are unchanged. Accepted #11329367 describes the preceding exact bytes and paired metrics.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+Optimized Python explicitly flushes the streams before calling `os._exit(0)`, which skips normal interpreter cleanup and exit handlers. The measured time includes all changes together.
 
 ## Solutions
 
@@ -141,7 +104,7 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1346_greedy_optimized.cpp](1346_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(B-A+1) time; O(1) auxiliary storage | AC | 0.015 s | 92 KB | 11327408 |
+| [1346_greedy_optimized.cpp](1346_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(B-A+1) time; O(1) auxiliary storage | AC | 0.015 s | 92 KB | 11343993 |
 | [1346_greedy_optimized.go](1346_greedy_optimized.go) | Go 1.14 x64 | greedy | O(B - A + 1) | AC | 0.031 s | 1588 KB | 11310367 |
 | [1346_greedy_optimized.py](1346_greedy_optimized.py) | Python 3.12 x64 | greedy | O(B-A+1) time; O(1) state + bounded input buffer | AC | 0.093 s | 792 KB | 11331069 |
-| [1346_implementation_parsing_optimized.rs](1346_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(B-A+1) time; O(1) state + bounded input buffer | AC | 0.031 s | 60 KB | 11331112 |
+| [1346_implementation_parsing_optimized.rs](1346_implementation_parsing_optimized.rs) | Rust 1.75 x64 | implementation, parsing | O(B-A+1) time; O(1) state + bounded input buffer | AC | 0.015 s | 56 KB | 11343976 |
