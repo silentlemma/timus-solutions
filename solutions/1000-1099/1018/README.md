@@ -28,11 +28,7 @@ The largest number of apples.
 
 ## Checking
 
-Compare the exact answer tokens; whitespace formatting is immaterial.
-
-- `1018_dp_graphs.java` (Java 1.8): 12 repository cases; 514 additional source-bound comparisons.
-
-- `1018_dp_graphs.py` (PyPy 3.10 x64): 12 repository cases.
+Compare the single integer answer as a token. Surrounding whitespace is ignored.
 
 ## Examples
 
@@ -110,60 +106,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1018_dp_graphs_optimized.java`. Keep the preorder subtree-skip DP, choosing the smaller kept/removed-edge dimension. Add exact shortcuts: zero retained edges or zero total weight give zero; all edges give total; one edge is a root edge; two edges are two root children or a root-child-grandchild chain; removing one edge must remove a nonroot leaf. Nonnegative weights justify these cases. Other inputs use the unchanged DP. Worst-case O(N(1+min(Q,N−1−Q))) time and storage; input/adjacency still O(N) even for a shortcut. Keep the prior DP variant as a readable alternative.
+Preorder places a whole subtree in one interval. Keeping an edge advances one position, while cutting it skips that interval. Track the smaller of Q kept and N−1−Q removed edges. The latter formulation minimizes lost weight. Time and space are O(N(1+min(Q,N−1−Q))). Java also handles zero total weight, keeping zero, one, two or all edges and removing one leaf directly.
 
-Exact-source Java 1.8 Accepted #11327749: 0.078 s / 432 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 1/74; 1/74. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. Both metrics rank first; no asterisk. The preserved previous variant has its own paired receipt #11309309 (Java 1.8): 0.125 s / 368 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-- `1018_dp_graphs_optimized.java`: 0.078 s / 432 KB; retained teaching base `1018_dp_trees.java` (Java 1.8): 0.14 s / 1912 KB.
-
-`1018_dp_trees_optimized.rs`. Keep tree knapsack for exactly Q connected root branches. Merge each child into the current vector in descending total order, so lower source states survive without allocating a second merge vector. Flat forward-star edges replace nested adjacency vectors; u8 vertices, i16 links and i32 apple totals are safe for N≤100 and at most 99·30000 apples. Conservative O(NQ²) time and O(NQ+N) live storage, including recursive DP vectors.
-
-Compared with `1018_dp_trees.rs`: time 0.015 s → 0.015 s; memory 260 KB → 76 KB.
-
-Keep the tree-knapsack teaching sources. Flatten the rooted tree in preorder; a nonroot vertex and its descendants form one interval [pos,end), whose incoming edges have exactly that interval's weights. In maximum-kept mode, keep the current edge and advance one position, or skip its entire subtree. In minimum-removed mode, keep it for zero removals, or remove the complete interval and its prefix-sum weight. A skipped ancestor jumps over all descendants, so every reached position already has its ancestors kept; no additional ancestor state is needed. Use K=min(Q,N-1-Q), maximize Q kept edges or minimize the complementary removed weight, then subtract that loss from the total. Each cell has two transitions: O(N(1+K)) time/space including graph/index preparation. Keeping all edges returns the input weight sum directly. Python uses native integer-list storage under the recorded PyPy runtime.
-
-- `1018_dp_graphs.java`: 0.125 s / 368 KB; base `1018_dp_trees.java`: 0.140 s / 1912 KB; relative change: time -10.7%, memory -80.8%.
-- `1018_dp_graphs.py`: 0.125 s / 408 KB; base `1018_dp_trees.py`: 0.078 s / 596 KB; relative change: time +60.3%, memory -31.5%.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1018_dp_trees_parsing_optimized.go`. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
-
-Accepted #11328891 (Go 1.14 x64): **0.015 s / 996 KB**. Archived comparison: `1018_dp_trees.go` (Go 1.14 x64) — 0.031 s / 1152 KB (#11278201).
+- **Java** — less time, less memory.
+- **Rust** — same time, less memory.
+- **Go** — less time, less memory.
 
 ## Language notes
 
-The comparison notes retain historical snapshots from 1–2 November 2026.
-Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md)
-for every family: top ten or top 15%, replaced by the exact-compiler
-comparison for 1–10 rivals; below 1024 KB only time is compared. There is no
-separate first-place target. An empty sample proves no numerical rank and
-needs a recorded algorithm review rather than automatic coverage.
-
-The historical bullets identify then-selected sources, not current
-qualification. In the current cached audit Java coverage comes from
-`1018_dp_graphs_optimized.java`; the older `1018_dp_graphs.java` does not
-meet the current time target. C++, Go, Python and Rust already have qualifying
-teaching bases. Keep those sources and all distinct accepted alternatives.
-
-Historical filters for those snapshots included a fixed submission-ID
-cutoff of 10770000 outside C++ and a first-1000-row C++ memory comparison.
-Those are not current admission rules or precise calendar filters. The
-current audit uses its recorded compiler cohort and same-language fallback,
-excludes our submissions and rival times below 0.015 s, and floors only our
-own time for comparison. All paired historical measurements remain intact.
-
-- C++: preferred teaching base `1018_dp_trees.cpp`; covering source `1018_dp_trees.cpp`; time/memory places 1/1, other-author entries 126/126.
-
-- Go: preferred teaching base `1018_dp_trees.go`; covering source `1018_dp_trees.go`; no numerical place in the empty historical sample, other-author entries 0/0.
-
-- Java: preferred teaching base `1018_dp_trees.java`; covering source `1018_dp_graphs.java`; time/memory places 4/1, other-author entries 4/4.
-
-- Python/PyPy: preferred teaching base `1018_dp_trees.py`; covering source `1018_dp_graphs.py`; time/memory places 11/1, other-author entries 13/13.
-
-- Rust: preferred teaching base `1018_dp_trees.rs`; covering source `1018_dp_trees.rs`; no numerical place in the empty historical sample, other-author entries 0/0.
+The Python table includes both tree knapsack on CPython and preorder skipping on PyPy with JIT disabled. The latter used less memory but took longer. Both versions of Go and Rust restrict the knapsack merge ranges. Optimized Go parses the input as a byte buffer and batches output. Optimized Rust uses a flat edge array and merges in place in descending order of the edge count, so a child cannot be used twice. Basic Java recursively merges child tables using tree knapsack. Optimized Java skips whole subtrees in preorder and handles keeping one or two edges and removing one edge directly.
 
 ## Solutions
 
@@ -171,20 +124,17 @@ own time for comparison. All paired historical measurements remain intact.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1018_dp_trees.cpp](1018_dp_trees.cpp) | G++ 13.2 x64 | dp, trees | O(N · Q^2) | AC | 0.015 s | 212 KB | 11278199 |
+| [1018_dp_trees.cpp](1018_dp_trees.cpp) | G++ 13.2 x64 | dp, trees | O(N · Q^2) | AC | 0.015 s | 200 KB | 11344051 |
 | [1018_dp_trees.go](1018_dp_trees.go) | Go 1.14 x64 | dp, trees | O(N · Q^2) | AC | 0.031 s | 1152 KB | 11278201 |
 | [1018_dp_trees.java](1018_dp_trees.java) | Java 1.8 | dp, trees | O(N · Q^2) | AC | 0.140 s | 1912 KB | 11278206 |
 | [1018_dp_trees.py](1018_dp_trees.py) | Python 3.12 x64 | dp, trees | O(N · Q^2) | AC | 0.078 s | 596 KB | 11278203 |
+| [1018_dp_graphs.py](1018_dp_graphs.py) | PyPy 3.10 x64 | dp, graphs | O(N(1+min(Q,N-1-Q))) time and space | AC | 0.125 s | 408 KB | 11309731 |
 | [1018_dp_trees.rs](1018_dp_trees.rs) | Rust 1.75 x64 | dp, trees | O(N · Q^2) | AC | 0.015 s | 260 KB | 11278211 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1018_dp_graphs.java](1018_dp_graphs.java) \* | Java 1.8 | dp, graphs | O(N(1+min(Q,N-1-Q))) time and space | AC | 0.125 s | 368 KB | 11309309 |
 | [1018_dp_graphs_optimized.java](1018_dp_graphs_optimized.java) | Java 1.8 | dp, graphs | O(N(1+min(Q,N-1-Q))) time and space | AC | 0.078 s | 432 KB | 11327749 |
-| [1018_dp_graphs.py](1018_dp_graphs.py) | PyPy 3.10 x64 | dp, graphs | O(N(1+min(Q,N-1-Q))) time and space | AC | 0.125 s | 408 KB | 11309731 |
 | [1018_dp_trees_optimized.rs](1018_dp_trees_optimized.rs) | Rust 1.75 x64 | dp, trees | O(NQ²) time; O(NQ+N) space | AC | 0.015 s | 76 KB | 11325538 |
 | [1018_dp_trees_parsing_optimized.go](1018_dp_trees_parsing_optimized.go) | Go 1.14 x64 | dp, trees, parsing | O(N · Q^2) | AC | 0.015 s | 996 KB | 11328891 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.

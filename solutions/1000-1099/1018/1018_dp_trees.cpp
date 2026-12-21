@@ -8,8 +8,9 @@ const int TOKENS_PER_BRANCH = 3;
 std::vector<std::vector<std::pair<int, int>>> adj;
 int q;
 
-// best[k]: the most apples on k branches kept in the subtree of v, all of
-// them connected to v (NONE if the subtree has fewer than k branches)
+// best[k] is the most apples on k branches in the subtree connected to v.
+// Store only feasible counts up to min(q, subtree edge count).
+// NONE initializes temporary merge cells before the first candidate.
 std::vector<long long> solve(int v, int parent) {
     std::vector<long long> best = {0};
     for (auto [child, apples] : adj[v]) {
