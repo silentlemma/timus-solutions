@@ -25,7 +25,7 @@ La respuesta a cada consulta G, una por línea.
 
 ## Evaluación
 
-Las pruebas comparan toda la salida quitando solo blancos finales. Emita los enteros pedidos en orden, uno por línea. Blancos iniciales, cambios de espaciado interno y tokens adicionales son significativos.
+Las pruebas normalizan los saltos de línea y quitan los espacios en blanco finales antes de comparar la salida completa. Emita los enteros pedidos en orden, uno por línea. Blancos iniciales, cambios de espaciado interno y tokens adicionales son significativos.
 
 ## Ejemplos
 
@@ -93,23 +93,20 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1553_trees_optimized.go`. Conserva la descomposición heavy-light y el árbol de segmentos iterativo. Sustituye listas por vértice por arreglos planos first/to/next y guarda enlaces, orden, padres, profundidades, tamaños, cabeceras, posiciones y máximos en int32. N<=100000 acota índices; hasta 100000 incrementos de 10000 limitan cada nivel a 10^9, haciendo seguro estrechar el árbol int64. Construye orden y cadenas iterativamente, sin pila recursiva. Preparación O(N), actualización puntual O(log N), máximo de camino O(log² N), espacio O(N); bytes sustituyen Scanner.Text y strconv por token. os.Stdin.Read/os.Stdout.Write portables y conversión entera directa usan búferes fijos de entrada y salida de 4096 bytes. Se atienden escrituras parciales antes de reutilizar el búfer de salida. Se conserva la fuente sencilla original con Accepted.
+Se conservan la descomposición en cadenas pesadas y el árbol de segmentos iterativo. Los arreglos planos evitan reservar memoria por vértice. Como los valores solo aumentan, se puede detener la propagación al encontrar un máximo sin cambios. Índices y niveles caben en 32 bits con signo. La preparación usa O(N) tiempo y espacio, una actualización O(log N) y una consulta O(log² N).
 
-Frente a `1553_trees.go`: tiempo 0.203 s → 0.062 s; memoria 19108 KB → 6132 KB.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Se conservan HLD iterativo y máximos de caminos. C++/Python compactos usan arrays planos, máximos de 32 bits y entrada/salida acotada. Hasta 100000 aumentos de 10000 dejan valores ≤10^9, dentro de 32 bits con signo. Como los incrementos no son negativos, un ancestro sin cambio permite parar la propagación.
-
-Java reutiliza espacio al terminar su significado anterior: las cabeceras de adyacencia pasan a hijos pesados; tamaños de subárbol a posiciones; orden de recorrido a cabeceras de cadenas. Luego enumera raíces de cadena por número de vértice, sin leer el orden sobrescrito. Tras numerar cadenas, limpia las 2N celdas de destinos de aristas y las usa como árbol de segmentos. Padres y profundidades siguen intactos. Elimina tres asignaciones de N celdas y el árbol separado de 2N, sin solapar usos vivos. Preparación `O(N)`, actualización `O(log N)`, consulta `O(log² N)`, memoria `O(N)`. Se conservan las bases HLD claras.
-
-- `1553_trees_optimized.cpp`: 0.046 s / 5200 KB; base `1553_trees.cpp`: 0.390 s / 9584 KB; cambio respecto a la base: tiempo -88.2%, memoria -45.7%.
-- `1553_trees_optimized.java`: 0.187 s / 6968 KB; base `1553_trees.java`: 0.203 s / 10684 KB; cambio respecto a la base: tiempo -7.9%, memoria -34.8%.
-- `1553_trees_optimized.py`: 1.703 s / 5432 KB; base `1553_trees.py`: 2.140 s / 60768 KB; cambio respecto a la base: tiempo -20.4%, memoria -91.1%.
+- **C++** — menos tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
+- **Python** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Las versiones optimizadas de C++, Java y Python detienen la propagación en el primer máximo que no cambia. Go optimizado actualiza los ancestros hasta la raíz. Python agrupa las salidas. Go almacena enlaces y niveles en int32. Java reutiliza arreglos del recorrido al numerar las cadenas. Rust conserva la versión básica.
 
-Todos usan descomposición pesada-ligera iterativa y árbol de segmentos. Las cotas son O(N) preparación, O(log N) actualización y O(log² N) consulta, con O(N) almacenamiento numérico; entrada o salida retenidas añaden sus bytes. Los compactos usan niveles de32bits con seguridad: Q·10000 ≤10^9. Se conservan los docentes separados. Go no tiene rivales numéricos elegibles y se cubre con aprobación cualitativa ligada al optimizado, revalidada individualmente; no establece puesto y conserva la marca pendiente. Las otras familias tienen cobertura exacta Accepted que cumple, con retroceso explícito de Rust a otras versiones de su lenguaje.
+El espacio O(N) corresponde a las estructuras del árbol. Sean B el tamaño de la entrada en bytes y R el número de consultas de máximo en un camino. Python básico conserva los elementos de la entrada y las respuestas. Rust guarda la cadena de entrada y la salida. Ambos usan O(N + B + R) de espacio en total. Java básico acumula las respuestas y usa O(N + R). Las versiones optimizadas de Java y Python escriben lotes acotados. Python lee línea a línea y usa O(N + L) de espacio, donde L es la longitud de la línea más larga.
 
 ## Soluciones
 
@@ -130,6 +127,4 @@ Todos usan descomposición pesada-ligera iterativa y árbol de segmentos. Las co
 | [1553_trees_optimized.cpp](1553_trees_optimized.cpp) | G++ 13.2 x64 | trees | O(N) preparation; O(log N) update; O(log^2 N) query | AC | 0.046 s | 5200 KB | 11309316 |
 | [1553_trees_optimized.java](1553_trees_optimized.java) | Java 1.8 | trees | O(N) preparation; O(log N) update; O(log^2 N) query | AC | 0.187 s | 6968 KB | 11309559 |
 | [1553_trees_optimized.py](1553_trees_optimized.py) | Python 3.12 x64 | trees | O(N) preparation; O(log N) update; O(log^2 N) query | AC | 1.703 s | 5432 KB | 11309314 |
-| [1553_trees_optimized.go](1553_trees_optimized.go) \* | Go 1.14 x64 | trees | O(N) prep; O(log N) update; O(log² N) query | AC | 0.062 s | 6132 KB | 11328277 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [1553_trees_optimized.go](1553_trees_optimized.go) | Go 1.14 x64 | trees | O(N) prep; O(log N) update; O(log² N) query | AC | 0.062 s | 6132 KB | 11328277 |

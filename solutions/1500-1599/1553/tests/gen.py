@@ -1,7 +1,7 @@
 """One test from a seed and a mode: a tree of caves and queries. Mode 1
 takes N = Q = 100000 on a random tree, mode 2 a path, mode 3 a star, mode
-4 a small tree, mode 5 a random tree whose root sits in the middle of a
-long path, mode 6 increments of 10000 piling up on few caves."""
+4 a small tree, mode 5 a path on half the shuffled labels with
+random attachments for the rest, mode 6 increments of 10000 piling up on few caves."""
 
 import random
 import sys
