@@ -1,8 +1,14 @@
-"""Road maps: a seed, M, N, a mode and an offset. Mode 1 is a random
-forest (N is ignored), mode 2 adds a road from a city to its grandparent, closing a cycle, mode 3
-adds a loop at a city, mode 4 adds a second road between two cities. The
-length S is the longest route in the forest plus the offset. Mode 5 prints
-N independent random roads; offset is S (clamped to 1..2000000)."""
+"""Road maps from a seed, M, N, mode and offset.
+
+Modes 1 to 4 start with a random forest and ignore N. Mode 1 keeps it.
+Mode 2 adds a cycle only if a city has a grandparent to connect to.
+Mode 3 adds a loop. Mode 4 duplicates an existing road in reverse if
+available. An empty final map is rejected. S is the original forest
+diameter plus the offset, clamped to 1..2000000.
+
+Mode 5 prints N independent random roads and uses the offset itself
+as S, clamped to the same range.
+"""
 
 import random
 import sys
