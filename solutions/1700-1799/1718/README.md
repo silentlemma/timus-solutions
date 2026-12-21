@@ -28,7 +28,7 @@ Print two integers in order: the minimum and maximum possible numbers of distinc
 
 ## Checking
 
-The manifest uses `judging: tokens`: exactly two decimal integer tokens, minimum first and maximum second. Separating whitespace and final newlines are ignored; extra/missing tokens, swapped unequal counts, added signs or leading zeroes do not match. Independent checks simulate old test outcomes, delete old test 6, append ten new outcomes and recompute the first failing test before enumerating possible author-letter sets. This does not assume the source’s forced/optional classification. Our example includes an author in both categories but counts one letter; the previous example remains test 10.
+The manifest uses `judging: tokens`: exactly two decimal integer tokens, minimum first and maximum second. Separating whitespace and final newlines are ignored; extra/missing tokens, swapped unequal counts, added signs or leading zeroes do not match. The independent check simulates old outcomes, removes test 6, appends ten new outcomes and recomputes the first failure. It computes all possible recipient counts for every fixture and also enumerates the recipient sets when there are at most 12 distinct authors. This avoids assuming the algorithm’s forced and optional categories. In the example an author in both categories receives just one letter.
 
 ## Examples
 
@@ -89,13 +89,15 @@ For sorting versions let m≤n be records whose verdict might change. Runtime is
 
 C++, Go and Rust filter out unchanged verdicts, sort the remaining records by author and count each group once. A group is mandatory if any record in it is mandatory. C++ keeps offsets into a name buffer, Rust borrows name slices from the input and Go stores each name in a fixed 30-byte field.
 
-Paired measurements of the unchanged sources: C++ #11289295 (0.015 s /596 KB) to #11310341 (0.015 s /204 KB),392 KB lower memory with tied displayed time. Go #11289298 (0.031 s /1344 KB) to #11310848 (0.015 s /916 KB),428 KB lower. Rust #11289303 (0.046 s /532 KB) to #11310402 (0.031 s /360 KB),172 KB lower. Each time/memory pair is from its own Accepted. The one-tick Go/Rust differences do not by themselves prove an algorithmic speedup: sorting trades expected-linear hash insertion for O(m log m) comparisons while reducing allocation and per-author container overhead. Fixed-capacity Go also reserves its maximum arrays on tiny inputs. Java and Python already qualify using their existing simple files, so identical optimized copies are unnecessary.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — same time, less memory.
+- **Rust** — less time, less memory.
+- **Go** — same time, less memory.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md). C++ both sources below 1024 KB compare time alone, rank 1/40. Java 1140 KB compares both, time 1/30 and memory 7/30 pass top 10. CPython has 4 exact-version rival submissions; third #11148170 (0.078 s /1052 KB) yields time limit 0.093 s. Our 0.078 s /724 KB passes time alone: its simple-file asterisk is obsolete and removed, with no source or measurement change. Ordinary top 10/top 15% is not an alternative to the sparse override.
-
-Go has one exact rival #10237008 (0.031 s /1284 KB), time limit 0.046 s. The base 0.031 s /1344 KB passes both this and 1476.60 KB; sorting 0.015 s /916 KB compares time only and passes. Rust has no eligible rival after same-family compiler fallback, so its numerical ranking is unknown. The unchanged Rust sorting candidate has an individual qualitative approval against the unchanged exact Accepted C++ sorting reference, revalidated for the current contract in the private ledger. Its existing star is retained under the unknown-rating rule, not a claim of measured failure or first place.
+Sorting removes the need to maintain a set of authors for each outcome. The group count gives the maximum, and only groups with at least one forced change contribute to the minimum. The input scan still reads every record.
 
 ## Solutions
 
@@ -113,8 +115,6 @@ Go has one exact rival #10237008 (0.031 s /1284 KB), time limit 0.046 s. The bas
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1718_sorting.cpp](1718_sorting.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 204 KB | 11310341 |
-| [1718_sorting.rs](1718_sorting.rs) \* | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.031 s | 360 KB | 11310402 |
-| [1718_sorting.go](1718_sorting.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.015 s | 916 KB | 11310848 |
-
-\* Accepted; no eligible rival establishes the Rust sorting source’s numerical target. Its qualitative source review is recorded separately; the existing Rust marker is retained.
+| [1718_sorting_optimized.cpp](1718_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 204 KB | 11310341 |
+| [1718_sorting_optimized.rs](1718_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.031 s | 360 KB | 11310402 |
+| [1718_sorting_optimized.go](1718_sorting_optimized.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.031 s | 896 KB | 11344060 |

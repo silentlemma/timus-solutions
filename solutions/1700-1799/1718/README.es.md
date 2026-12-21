@@ -28,7 +28,7 @@ Imprimir mínimo y máximo de autores distintos que reciben carta. Un autor reci
 
 ## Evaluación
 
-Manifiesto `judging: tokens`: exactamente dos tokens enteros decimales, mínimo y máximo. Ignora blancos separadores y salto final; rechaza extra/ausentes, intercambio de valores distintos, signos o ceros iniciales. Pruebas independientes simulan resultados antiguos, quitan test 6, añaden diez nuevos y recalculan primer fallo antes de enumerar autores con carta, sin asumir clasificación de las fuentes. Ejemplo propio solapa categorías sin duplicar autor; anterior conservado 10.
+Manifiesto `judging: tokens`: exactamente dos tokens enteros decimales, mínimo y máximo. Ignora blancos separadores y salto final; rechaza extra/ausentes, intercambio de valores distintos, signos o ceros iniciales. La verificación independiente simula los resultados antiguos, elimina la prueba 6, añade diez resultados nuevos y vuelve a buscar el primer fallo. En cada caso calcula todas las cantidades posibles de destinatarios. Si hay como máximo 12 autores distintos, también enumera los conjuntos de destinatarios. No presupone las categorías de cartas obligatorias y opcionales. En el ejemplo, el autor de ambas categorías recibe una sola carta.
 
 ## Ejemplos
 
@@ -91,13 +91,15 @@ m≤n registros que podrían cambiar: ordenación O(I+mH log(m+1)); cada grupo c
 
 C++, Go y Rust descartan los veredictos que no cambian, ordenan los demás por autor y cuentan cada grupo una sola vez. La carta es obligatoria si algún registro del grupo la exige. C++ guarda posiciones en un búfer de nombres, Rust usa vistas de la entrada y Go guarda cada nombre en un campo fijo de 30 bytes.
 
-Pares de fuentes intactas: C++#11289295 (0.015 s /596 KB) a #11310341 (0.015 s /204 KB),392 KB menos con tiempo mostrado igual. Go#11289298 (0.031 s /1344 KB) a #11310848 (0.015 s /916 KB),428 KB menos. Rust#11289303 (0.046 s /532 KB) a #11310402 (0.031 s /360 KB),172 KB menos. Cada par de su Accepted. Un tick Go/Rust no prueba mejora algorítmica por sí solo: sort cambia hash esperado lineal por O(m log m) comparaciones, reduciendo asignaciones y contenedores. Go fijo reserva máximo incluso pequeño. Java/Python ya cumplen con bases; sin copias idénticas.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **C++** — mismo tiempo, menos memoria.
+- **Rust** — menos tiempo, menos memoria.
+- **Go** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-[Criterios comunes](../../RATING_CRITERIA.md): ambos C++ bajo 1024 KB solo tiempo 1/40. Java 1140 KB ambas, tiempo 1/30/memoria 7/30 cumplen top 10. CPython 4 rivales exactos, tercero #11148170 (0.078 s /1052 KB), límite 0.093 s: nuestro 0.078 s /724 KB solo tiempo cumple, se quita asterisco obsoleto de base sin cambiar fuente/medidas. Puestos ordinarios no evitan regla pequeña.
-
-Go un rival exacto #10237008 (0.031 s /1284 KB), límite 0.046 s; base 0.031 s /1344 KB cumple ambas y 1476.60 KB, sort 0.015 s /916 KB solo tiempo cumple. Rust sin rivales aptos tras fallback familiar queda numéricamente desconocido. Rust sort intacto tiene aprobación cualitativa individual contra C++ sort Accepted exacto intacto, revalidada para contrato actual en registro privado. Se conserva estrella Rust según regla desconocida, no fallo medido ni primer puesto.
+Ordenar evita mantener conjuntos de autores para cada resultado. El número de grupos da el máximo y solo los que contienen algún cambio forzoso cuentan para el mínimo. La lectura sigue recorriendo todos los registros.
 
 ## Soluciones
 
@@ -115,8 +117,6 @@ Go un rival exacto #10237008 (0.031 s /1284 KB), límite 0.046 s; base 0.031 s /
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1718_sorting.cpp](1718_sorting.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 204 KB | 11310341 |
-| [1718_sorting.rs](1718_sorting.rs) \* | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.031 s | 360 KB | 11310402 |
-| [1718_sorting.go](1718_sorting.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.015 s | 916 KB | 11310848 |
-
-\* Accepted; sin rivales aptos para el objetivo numérico de Rust sort. Revisión cualitativa aparte; marca Rust previa conservada.
+| [1718_sorting_optimized.cpp](1718_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(n log n) | AC | 0.015 s | 204 KB | 11310341 |
+| [1718_sorting_optimized.rs](1718_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(n log n) | AC | 0.031 s | 360 KB | 11310402 |
+| [1718_sorting_optimized.go](1718_sorting_optimized.go) | Go 1.14 x64 | sorting | O(n log n) | AC | 0.031 s | 896 KB | 11344060 |

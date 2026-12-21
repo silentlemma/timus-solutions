@@ -1,6 +1,6 @@
 """One test from a seed and a mode:
 1: a few solutions of a few authors.
-2: 1000 solutions of 300 authors with long names.
+2: 1000 records sampled with replacement from at most 300 mixed-length names.
 3: 1000 distinct authors with random verdicts across the whole old test range.
 """
 

@@ -18,6 +18,8 @@ const (
 )
 
 type record struct {
+	// Names fit in 30 bytes and never contain zero. Zero padding orders a
+	// proper prefix before its extensions and preserves equality.
 	name      [nameSize]byte
 	mandatory bool
 }
