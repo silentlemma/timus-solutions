@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1078_dp.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three nested segments and one apart" },
+    { "name": "01", "example": true, "note": "four nested segments and a disjoint segment" },
     { "name": "02", "note": "a single segment" },
     { "name": "03", "note": "five equal segments: none is inside another" },
     { "name": "04", "note": "common ends do not count as inside" },

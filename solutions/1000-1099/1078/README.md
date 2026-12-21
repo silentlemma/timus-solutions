@@ -22,7 +22,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Output
 
-The length of the sequence, then the numbers of its segments.
+The first line contains only the maximum length. The second lists the chosen one-based segment indices in increasing order of segment length.
 
 ## Checking
 
@@ -37,18 +37,19 @@ the next one.
 Input:
 
 ```
-4
--2 2
--1 1
--3 3
-4 5
+5
+1 7
+-4 9
+3 4
+0 8
+10 20
 ```
 
 Output:
 
 ```
-3
-2 1 3
+4
+3 1 4 2
 ```
 
 ## Solution
@@ -83,25 +84,17 @@ segments and checks the listed chain.
 
 ## Optimized solutions
 
-`1078_binary_search_sorting.java`. This alternative replaces quadratic containment DP with sorting and a strict decreasing-right-endpoint subsequence. Normalize endpoints, pack left, right and the original ID into a long, then sort primitive keys. Right endpoints increase within equal-left groups, preventing such a group from extending a strictly decreasing chain. Binary-search tails and retain parent IDs to reconstruct the innermost-to-outermost chain. N<=500 fits nine ID bits; coordinates are in [-10000,10000]. O(N log N) time, O(N) storage, with 4096-byte input/output. Its binary_search_sorting name distinguishes the algorithm from the retained readable and optimized DP versions.
-
-Exact-source Java 1.8 Accepted #11327521: 0.109 s / 428 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 6/44; 1/44. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. The current cached audit confirms time-only admission and the unstarred Java sorting/subsequence row; there is no separate first-place target. The preserved previous variant has its own paired receipt #11324973 (Java 1.8): 0.156 s / 2768 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
-
-- `1078_binary_search_sorting.java`: 0.109 s / 428 KB; retained teaching base `1078_dp.java` (Java 1.8): 0.14 s / 4608 KB.
-
 Go sorts by decreasing left endpoint and finds a strictly increasing subsequence of right endpoints. Equal left endpoints are ordered by decreasing right endpoint, so they cannot both be selected. Rust reverses both comparisons and finds a strictly decreasing subsequence instead. Each version binary-searches its array of best endpoints and records a predecessor to reconstruct the chain. Rust uses fixed arrays with 16-bit endpoints and indices, which fit the input bounds, plus byte buffers for input and output.
 
-The current cached audit confirms C++/Python/Rust bases by time rank
-only below 1 MiB. The teaching Java base and earlier optimized Java DP
-fail their required comparison, but the distinct Java sorting/subsequence
-source qualifies by time only. Optimized Go qualifies against its exact-
-compiler small-cohort time reference. Apply the shared
-[rating criteria](../../RATING_CRITERIA.md), reuse qualifying bases
-without duplicate files and keep all teaching rows unstarred.
+Java 8 sorts primitive long keys with dual-pivot quicksort. Sorting typically takes O(N log N) time but can take O(N²) in the worst case. The subsequent binary searches take O(N log N) in total.
 
-`1078_dp_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+Java sorts packed keys by increasing left and then increasing right endpoint. A strictly decreasing subsequence of right endpoints can use at most one segment per left endpoint. Nine bits suffice for each of the 500 IDs. Follow predecessors from the innermost segment out.
 
-Compared with `1078_dp.java`: time 0.140 s → 0.156 s; memory 4608 KB → 2 768 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **Go** — less time, less memory.
+- **Rust** — less time, less memory.
+- **Java** — less time, less memory.
 
 ## Language notes
 
@@ -127,9 +120,6 @@ These notes describe the simple implementations.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1078_binary_search_sorting.go](1078_binary_search_sorting.go) | Go 1.14 x64 | binary_search, sorting | O(N log N) | AC | 0.015 s | 964 KB | 11310522 |
-| [1078_dp_binary_search.rs](1078_dp_binary_search.rs) | Rust 1.75 x64 | dp, binary_search | O(N log N) | AC | 0.015 s | 196 KB | 11311144 |
-| [1078_dp_optimized.java](1078_dp_optimized.java) \* | Java 1.8 | dp | O(N^2) | AC | 0.156 s | 2768 KB | 11324973 |
-| [1078_binary_search_sorting.java](1078_binary_search_sorting.java) | Java 1.8 | binary_search, sorting | O(N log N) time; O(N) storage | AC | 0.109 s | 428 KB | 11327521 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1078_binary_search_sorting_optimized.go](1078_binary_search_sorting_optimized.go) | Go 1.14 x64 | binary_search, sorting | O(N log N) | AC | 0.015 s | 964 KB | 11310522 |
+| [1078_dp_binary_search_optimized.rs](1078_dp_binary_search_optimized.rs) | Rust 1.75 x64 | dp, binary_search | O(N log N) | AC | 0.015 s | 196 KB | 11311144 |
+| [1078_binary_search_sorting_optimized.java](1078_binary_search_sorting_optimized.java) | Java 1.8 | binary_search, sorting | O(N log N) typical, O(N²) worst; O(N) storage | AC | 0.109 s | 428 KB | 11327521 |

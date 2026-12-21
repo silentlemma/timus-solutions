@@ -26,13 +26,22 @@ def main():
 
     sys.setrecursionlimit(10000)
     want = max(longest(a) for a in range(n))
-    try:
-        got = list(map(int, open(output).read().split()))
-    except ValueError:
-        fail("non-integer token")
-    if not got or got[0] != want:
+    lines = open(output, encoding="utf-8").read().splitlines()
+    if len(lines) != 2 or len(lines[0].split()) != 1:
+        fail("expected a count line and a separate index line")
+
+    def number(token):
+        digits = token[1:] if token.startswith("+") else token
+        if not digits.isascii() or not digits.isdecimal():
+            fail("expected a positive decimal integer")
+        digits = digits.lstrip("0") or "0"
+        if len(digits) > len(str(n)):
+            fail("number out of range")
+        return int(digits)
+
+    if number(lines[0].strip()) != want:
         fail("expected a chain of %d segments" % want)
-    chain = got[1:]
+    chain = [number(token) for token in lines[1].split()]
     if len(chain) != want:
         fail("the chain lists %d segments" % len(chain))
     if not all(1 <= x <= n for x in chain):
@@ -43,3 +52,4 @@ def main():
 
 
 main()
+print("maximum strict nesting chain")

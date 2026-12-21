@@ -20,7 +20,7 @@
 
 ## 输出
 
-序列的长度，然后是其中线段的编号。
+第一行只输出最大序列长度。第二行按线段长度递增的顺序输出所选线段的编号，编号从 1 开始。
 
 ## 评测方式
 
@@ -33,18 +33,19 @@
 输入：
 
 ```
-4
--2 2
--1 1
--3 3
-4 5
+5
+1 7
+-4 9
+3 4
+0 8
+10 20
 ```
 
 输出：
 
 ```
-3
-2 1 3
+4
+3 1 4 2
 ```
 
 ## 题解
@@ -70,23 +71,17 @@
 
 ## 优化解法
 
-`1078_binary_search_sorting.java`. 此替代算法用排序和右端点严格递减子序列替代平方包含 DP。规范化端点，把左、右端点和原编号装入 long，排序原始类型键。同左端点内右端点递增，因此同组不能延长严格递减链。二分 tails 并保留父编号，从内到外重建。N<=500，编号九位足够；坐标 [-10000,10000]。O(N log N) 时间、O(N) 空间，4096 字节输入输出。binary_search_sorting 名字区分于保留的易读及优化 DP。
-
-精确源码：Java 1.8 Accepted #11327521: 0.109 s / 428 KB。2026-11-20 保存的编译器组排名，时间然后内存：6/44; 1/44。严格收录采用低于 1024 KB 只看时间：前十或前 15%，同值共享名次，百分比向上取整。当前缓存审计确认仅按时间准入，与无星号的 Java 排序子序列行一致；不另设第一名目标。保留的旧版本有自己的配对指标 #11324973 (Java 1.8): 0.156 s / 2768 KB，不混合测量或运行时。教学源码保持不变。
-
-- `1078_binary_search_sorting.java`: 0.109 s / 428 KB; 保留教学版 `1078_dp.java` (Java 1.8): 0.14 s / 4608 KB.
-
 Go 按左端点降序排序，并找右端点的严格递增子序列。左端点相同的线段按右端点降序排列，所以不会同时被选入。Rust 将两种比较都反向，改找严格递减子序列。两个版本都在最优末端数组中二分查找，并记录前驱以还原链。Rust 使用固定数组，以满足输入范围的 16 位整数保存端点和索引，并通过字节缓冲区进行输入输出。
 
-当前缓存审计确认 C++/Python/Rust 基础版低于 1 MiB，仅按时间名次
-合格。教学 Java 与旧优化 Java DP 未过所需比较，但独立 Java 排序
-子序列版仅按时间合格。优化 Go 按精确编译器小样本时间参考合格。
-使用统一[排名标准](../../RATING_CRITERIA.md)，复用合格基础版而不
-复制，全部教学行不加星号。
+Java 8 对 long 数组采用双轴快速排序。排序通常耗时 O(N log N)，最坏为 O(N²)。随后的二分查找总计 O(N log N)。
 
-`1078_dp_optimized.java`. Java 保留简单版本所述的算法和数据结构。固定字节缓冲区与 FastInput 替代 Scanner 及其正则表达式、区域设置处理。整数记号直接解析；需要字符串时仍进行 UTF-8 解码，十进制记号仍显式转换为数值。仅在需要前瞻时保存一个记号，输出算法不变。这样减少通用解析开销；表中列出算法工作量，输入扫描与字节数成正比，并使用有界输入缓冲区。
+Java 将打包的键按左端点、再按右端点升序排序。右端点严格递减的子序列对每个左端点至多选一条线段。每个编号用九位即可容纳 500 个编号。沿前驱从内向外输出。
 
-与 `1078_dp.java` 相比：时间 0.140 s → 0.156 s；内存 4608 KB → 2 768 KB。
+与表中的基础版本相比，本次记录有以下差异。相差一个计时刻度不能证明稳定加速。
+
+- **Go** — 耗时更短，内存更少。
+- **Rust** — 耗时更短，内存更少。
+- **Java** — 耗时更短，内存更少。
 
 ## 各语言说明
 
@@ -111,9 +106,6 @@ Go 按左端点降序排序，并找右端点的严格递增子序列。左端�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1078_binary_search_sorting.go](1078_binary_search_sorting.go) | Go 1.14 x64 | binary_search, sorting | O(N log N) | AC | 0.015 s | 964 KB | 11310522 |
-| [1078_dp_binary_search.rs](1078_dp_binary_search.rs) | Rust 1.75 x64 | dp, binary_search | O(N log N) | AC | 0.015 s | 196 KB | 11311144 |
-| [1078_dp_optimized.java](1078_dp_optimized.java) \* | Java 1.8 | dp | O(N^2) | AC | 0.156 s | 2768 KB | 11324973 |
-| [1078_binary_search_sorting.java](1078_binary_search_sorting.java) | Java 1.8 | binary_search, sorting | O(N log N) time; O(N) storage | AC | 0.109 s | 428 KB | 11327521 |
-
-\* Accepted；尚未达到排名目标，该版本仍有优化空间。
+| [1078_binary_search_sorting_optimized.go](1078_binary_search_sorting_optimized.go) | Go 1.14 x64 | binary_search, sorting | O(N log N) | AC | 0.015 s | 964 KB | 11310522 |
+| [1078_dp_binary_search_optimized.rs](1078_dp_binary_search_optimized.rs) | Rust 1.75 x64 | dp, binary_search | O(N log N) | AC | 0.015 s | 196 KB | 11311144 |
+| [1078_binary_search_sorting_optimized.java](1078_binary_search_sorting_optimized.java) | Java 1.8 | binary_search, sorting | O(N log N) typical, O(N²) worst; O(N) storage | AC | 0.109 s | 428 KB | 11327521 |
