@@ -25,9 +25,7 @@ The value of every `POP`, one per line, in order.
 
 ## Checking
 
-Compare the exact answer tokens; whitespace formatting is immaterial.
-
-- `1220_implementation_optimized.rs` (Rust 1.75 x64): 13 repository cases; 8 additional source-bound comparisons.
+Compare the popped values as a sequence of tokens. The order and count must match.
 
 ## Examples
 
@@ -89,13 +87,17 @@ including 100,000 operations of several kinds.
 
 ## Optimized solutions
 
-Only C++ and Rust are supported in the saved judge-language evidence; retain both simple sources. The current simple C++ and Rust already use a single shared block pool, chains of ten unpacked 32-bit values, 16-bit links and a free list. Simple Rust allocates contiguous vectors for the pool, top indices and sizes; it does not allocate a separate growing value vector for every stack. Compact Rust changes the pool representation: eight 30-bit values occupy 30 bytes, followed by a separate u16-link entry. Values are nonnegative and at most 10⁹ < 2³⁰. At most 1000 top blocks are partial, so the fixed 100000/8 + 1000 + 1 slots fit u16 indices. Each push/pop touches a bounded four/five-byte window and preserves neighboring packed values. It uses fixed global storage and bounded C-ABI I/O instead of the base heap vectors and ordinary Rust I/O. All use O(1) work per operation after initialization. With P=100000 the fixed operation capacity, S=1000 stacks and buffer size B, whole-run time is bounded by `O(P + S + N)` and allocated space by `O(P + S + B)`; storage does not shrink for a short input. Simple pools use 11001 ten-value slots, compact Rust uses 13501 eight-value slots. The meaningful readable block-pool versions remain.
+Each value fits in 30 bits. Compact Rust stores eight values in 30 bytes with a separate 16-bit link. A masked update touches at most five bytes and preserves adjacent fields. At most 1000 top blocks can be partial. The pool reserves 100000/8 + 1000 + 1 slots, including one spare. The empty link is the separate value 65535 and never indexes the pool.
 
-- `1220_implementation_optimized.rs`: 0.031 s / 436 KB; base `1220_implementation.rs`: 0.031 s / 672 KB; relative change: time -0.0%, memory -35.1%.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **Rust** — same time, less memory.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md) and cached exact-source receipts. C++ #11283689 at 0.015 s / 540 KB and both Rust versions (#11329299 at 0.031 s / 672 KB, #11309741 at 0.031 s / 436 KB) qualify. Every row is below 1024 KB, so compare time only; the compact version has lower recorded memory but the same time as current simple Rust. Rust uses its two-rival exact-compiler reference comparison; no special first-place, 30%-gain, fixed-ID or empty-sample admission applies. Preserve current paired receipts and both simple versions. Older 1–2 November ranks were historical snapshots, not new current rankings.
+C++ and basic Rust share ten-value blocks among stacks. Basic Rust uses contiguous vectors, compact Rust fixed storage and C I/O. For operation capacity P, stack count S and buffer size B, initialization and processing take O(P+S+N) time and O(P+S+B) space. Each stack operation costs O(1).
+
+The Timus statement lists C, C++ and Pascal as the allowed languages. The two Rust implementations below also received Accepted. For this problem the archive checks C++ and Rust coverage. The recorded verdicts do not establish which compilers are available for new submissions.
 
 ## Solutions
 
@@ -110,6 +112,4 @@ Use the shared [rating criteria](../../RATING_CRITERIA.md) and cached exact-sour
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1220_implementation_optimized.rs](1220_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(P + S + N) time; O(P + S + B) fixed-capacity space | AC | 0.031 s | 436 KB | 11309741 |
-
-**Current measurements.** The solution tables record the exact preserved sources and their latest Accepted runs. Earlier performance comparisons describe historical runs; current admission follows the shared [rating criteria](../../RATING_CRITERIA.md).
+| [1220_implementation_optimized.rs](1220_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(P + S + N) time; O(P + S + B) fixed-capacity space | AC | 0.031 s | 448 KB | 11343982 |

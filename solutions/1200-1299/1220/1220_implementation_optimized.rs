@@ -131,6 +131,8 @@ static mut STORAGE: Stacks = Stacks {
 };
 
 impl Stacks {
+    // The 30-bit field may straddle five bytes. Load just that window and mask
+    // only the selected bits so a write cannot change either neighbor.
     fn cell(&mut self, block: usize, position: usize, replacement: Option<u32>) -> u32 {
         let bit = position * VALUE_BITS;
         let start = bit / BYTE_BITS;
@@ -191,7 +193,7 @@ impl Stacks {
 pub extern "C" fn main() -> c_int {
     let mut input = Input::new();
     let mut output = Output::new();
-    // One entry/thread owns this zero-initialized static storage for the whole run.
+    // One thread owns STORAGE. Empty stack tops and the free-list head start at NONE.
     let stacks = unsafe { &mut STORAGE };
     let operations = input.number() as usize;
     for _ in 0..operations {

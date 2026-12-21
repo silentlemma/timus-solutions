@@ -25,9 +25,7 @@ El valor de cada `POP`, uno por línea, en orden.
 
 ## Evaluación
 
-Se comparan los tokens exactos; los espacios no afectan.
-
-- `1220_implementation_optimized.rs` (Rust 1.75 x64): 13 pruebas del repositorio; 8 comparaciones adicionales de fuente exacta.
+Se comparan los valores extraídos como una secuencia de tokens. Deben coincidir el orden y la cantidad.
 
 ## Ejemplos
 
@@ -90,13 +88,17 @@ pruebas, incluidas 100.000 operaciones de varios tipos.
 
 ## Soluciones optimizadas
 
-La evidencia guardada de lenguajes solo admite C++ y Rust; se conservan ambas bases. C++ y Rust sencillos ya usan un único pool compartido con bloques de diez valores de 32 bits sin empaquetar, enlaces de 16 bits y lista libre. Rust sencillo asigna vectores contiguos para pool, cimas y tamaños, no un vector de valores creciente por pila. Rust compacto cambia la representación: ocho valores de 30 bits ocupan 30 bytes, con enlace u16 separado. Son no negativos y como máximo 10⁹ < 2³⁰. Hasta 1000 bloques superiores son parciales, por lo que 100000/8 + 1000 + 1 posiciones fijas caben en índices u16. Cada operación toca ventana acotada de cuatro/cinco bytes conservando vecinos. Usa almacenamiento global e I/O C-ABI acotados en vez de vectores de heap y Rust I/O ordinario. Tras inicializar, cada operación O(1). Con capacidad fija P=100000, S=1000 pilas y búfer B, tiempo total acotado por `O(P + S + N)` y espacio asignado `O(P + S + B)`; no se reduce con entrada corta. Las bases usan 11001 bloques de diez valores; Rust compacto 13501 de ocho. Se conservan las versiones legibles significativas.
+Cada valor cabe en 30 bits. La versión compacta de Rust guarda ocho valores en 30 bytes y un enlace de 16 bits aparte. Cada escritura enmascarada toca hasta cinco bytes y conserva los campos vecinos. Como máximo hay 1000 bloques superiores parciales. El depósito tiene 100000/8 + 1000 + 1 posiciones, incluida una de reserva. El valor 65535 indica un enlace vacío y nunca se usa como índice.
 
-- `1220_implementation_optimized.rs`: 0.031 s / 436 KB; base `1220_implementation.rs`: 0.031 s / 672 KB; cambio respecto a la base: tiempo -0.0%, memoria -35.1%.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y comprobantes exactos guardados. Cumplen C++ #11283689 de 0.015 s / 540 KB y ambos Rust (#11329299 de 0.031 s / 672 KB, #11309741 de 0.031 s / 436 KB). Todas las filas están bajo 1024 KB, así que solo cuenta tiempo; la compacta tiene menor memoria pero el mismo tiempo que Rust sencillo actual. Rust usa referencia de dos rivales de compilador exacto. No hay admisión separada por primer puesto, mejora del 30%, ID fijo ni muestra vacía. Se conservan pares y ambas bases; los puestos del 1–2 de noviembre son históricos, no rankings actuales nuevos.
+C++ y Rust básico comparten entre las pilas bloques de diez valores. Rust básico usa vectores contiguos y la versión compacta usa almacenamiento fijo y E/S de C. Para capacidad P, S pilas y búfer de tamaño B, la inicialización y el procesamiento requieren O(P+S+N) tiempo y O(P+S+B) espacio. Cada operación cuesta O(1).
+
+El enunciado de Timus enumera C, C++ y Pascal como lenguajes permitidos. El juez también aceptó las dos implementaciones de Rust que figuran abajo. Para este problema el archivo comprueba la cobertura en C++ y Rust. Los veredictos registrados no determinan qué compiladores se pueden usar en nuevos envíos.
 
 ## Soluciones
 
@@ -111,6 +113,4 @@ Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y comprobantes exact
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1220_implementation_optimized.rs](1220_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(P + S + N) time; O(P + S + B) fixed-capacity space | AC | 0.031 s | 436 KB | 11309741 |
-
-**Mediciones actuales.** Las tablas registran las últimas ejecuciones Accepted del código exacto conservado. Las comparaciones anteriores describen ejecuciones históricas; la admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md).
+| [1220_implementation_optimized.rs](1220_implementation_optimized.rs) | Rust 1.75 x64 | implementation | O(P + S + N) time; O(P + S + B) fixed-capacity space | AC | 0.031 s | 448 KB | 11343982 |

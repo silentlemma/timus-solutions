@@ -1,7 +1,8 @@
 """Stack operations: a seed, N, the number of stacks used and a mode.
 Mode 1 mixes pushes and pops at random, mode 2 pushes everything first
-and then pops it all, mode 3 keeps a few values in every stack so that
-the most blocks are partly full, mode 4 grows one stack only.
+and then pops for the second half of the operation budget. Mode 3 pops
+on every third step from a random nonempty stack and pushes otherwise.
+Mode 4 uses one stack only.
 Mode 5 repeatedly empties random stacks, mode 6 fills the last stack
 before a single pop, and mode 7 randomly recycles top blocks above
 full older blocks, then drains every stack (N >= 40 * stacks)."""
