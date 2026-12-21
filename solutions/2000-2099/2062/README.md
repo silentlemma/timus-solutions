@@ -17,8 +17,7 @@ The limits are 3 seconds and 128 MB.
 
 ## Input
 
-First n, then the n charges a[i], then q and the q operations. 1 ≤ n, q
-≤ 300 000, 0 ≤ a[i], d ≤ 10⁶, 1 ≤ i ≤ n, 1 ≤ l ≤ r ≤ n.
+All fields are integers. Line one gives n, line two the n charges a[i] and line three q. Each of the next q lines gives one operation. 1 ≤ n, q ≤ 300 000, 0 ≤ a[i], d ≤ 10⁶, 1 ≤ i ≤ n, 1 ≤ l ≤ r ≤ n.
 
 ## Output
 
@@ -93,8 +92,7 @@ Maintain the difference sequence of `v` in a Fenwick tree. Adding `d` to
 the inclusive interval needs a point addition at `l` and a point
 subtraction at `r+1` when that index exists. The prefix sum through `k`
 is exactly `v[k]`: the two boundary deltas telescope, contributing `d`
-precisely inside the interval. The Fenwick point-update and prefix-query
-paths partition the required ranges and take `O(log n)` operations each.
+precisely inside the interval. A prefix query partitions the prefix into disjoint blocks. A point update visits all nested blocks containing the index. Both take `O(log n)` operations each.
 A measurement sums these prefix queries over the divisors of its index,
 then adds its own unchanged initial charge. Thus every reported value
 equals the physical charge invariant.
@@ -130,40 +128,18 @@ Repeated measurements and zero-power updates remain valid.
 
 ## Optimized solutions
 
-C++ and Go fill the divisor slices backwards, turning each end offset into a start offset without a second cursor array. Initial charges use 32 bits and the Fenwick tree and totals retain 64 bits. PyPy instead stores the smallest prime factors and enumerates divisors when measuring a particle. A cached measurement is reused until a nonzero update changes the version of the tree.
+C++ and PyPy sieve the smallest prime factor of each composite. For each distinct prime p in the query index, multiply the previously formed divisors by p, p² and so on through its full exponent. Unique factorization produces each divisor exactly once, including 1. Sieve time is O(n log log n), storage O(n), and a query costs O(τ(i) log n). C++ keeps the last divisor list and answer. A nonzero update invalidates the answer. PyPy instead tags answers by update epoch.
 
-The accepted G++ 13.2 x64 run takes 0.453 s versus 0.437 s for the base and uses 8 152 KB versus 10720 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-The unchanged Java base [2062_fenwick.java](2062_fenwick.java) covers its fast set: its saved time and memory ranks are 1/22 and 2/22. Rust uses the distinct [2062_fenwick_parsing_optimized.rs](2062_fenwick_parsing_optimized.rs), not the simple Rust file. With one rival on exactly Rust 1.75, the mandatory relative limits are 1.04190 s / 22981.60 KB: optimized #11328996 (0.39 s / 10716 KB) passes both, while simple #11294065 (0.406 s / 27256 KB) exceeds memory. Similarly, with one exact PyPy 3.10 rival the limits are 1.49040 s / 49615.60 KB: optimized #11310432 passes, but the simple Python file exceeds time. The optimized C++ file has time/memory ranks 4/51 and 8/51; its simple counterpart has memory rank 11/51 and fails the applicable top-ten/top-15% rule. These are saved comparisons, not new measurements. All nine versions use at least 1024 KB, so both metrics apply. Retain the simple files for explanation; a suitable base is reused without an identical copy.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`2062_fenwick_parsing_optimized.rs`. Use 32-bit positions and cursors in the bounded divisor table instead of machine-sized indices. Its counting and lookup algorithm is unchanged. Read tokens through a bounded native byte buffer; short tokens stay inline and only long tokens allocate spill storage. Decimal conversion retains the signed bounds without keeping the full command input. This alternative retains ordinary Rust startup and cleanup with the same compact algorithmic state.
-
-Accepted #11328996 (Rust 1.75 x64): **0.39 s / 10716 KB**. Archived comparison: `2062_fenwick.rs` (Rust 1.75 x64) — 0.406 s / 27256 KB (#11294065).
+- **C++** — less time, less memory.
+- **Go** — less time, less memory.
+- **Python** — less time, less memory.
+- **Rust** — less time, less memory.
 
 ## Language notes
 
-These notes describe the simple implementations.
-
-All charges and Fenwick cells are signed 64-bit values. A safe loose
-bound on a charge is `1000000+q·n·1000000≤90000000001000000<2⁶³`: at
-most `n` sources contribute per update. Difference cells can be negative
-even though actual radiation powers are nonnegative. Index arithmetic
-and `d²` fit 32 bits under these bounds.
-
-Preprocessing takes `O(n log n)` time and space. With `u` updates and
-measurement indices `i₁,…,iₘ`, total time is `O(n log n+u log
-n+sum(τ(iⱼ) log n))`, where `τ(i)` counts its divisors. One update costs
-`O(log n)` and one measurement `O(τ(i) log n)`; measurements are not
-constant-time. All five ports use the same pair slices. C++, Go, Java
-and Rust use primitive arrays/vectors and buffered input/output. Python
-uses packed 16-bit divisor values, 32-bit offsets and 64-bit
-initial/Fenwick arrays, reads one line at a time and flushes output in
-batches of 1024 lines. The Python solution runs on PyPy, as CPython is
-too slow for the largest tests.
+Basic Go and Rust keep I input bytes in addition to the divisor table, adding O(I) space. They copy their machine-word offsets to fill the slices forwards. Both optimized programs read through bounded buffers and use 32-bit offsets. Go fills slices backwards with the offsets themselves as cursors. Rust still copies its offsets. Java uses its basic implementation. The Fenwick tree and answers require 64 bits. Even q updates affecting all n sources contribute at most 9·10¹⁶ in total to a particle.
 
 ## Solutions
 
@@ -181,9 +157,7 @@ too slow for the largest tests.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2062_fenwick_optimized.cpp](2062_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(n log n + q tau_max log n) | AC | 0.453 s | 8152 KB | 11310424 |
-| [2062_fenwick_optimized.go](2062_fenwick_optimized.go) \* | Go 1.14 x64 | fenwick | O(n log n + q tau_max log n) | AC | 0.812 s | 10192 KB | 11310366 |
-| [2062_fenwick_optimized.py](2062_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(n log log n + q tau_max log n) | AC | 1.234 s | 16884 KB | 11310432 |
+| [2062_fenwick_optimized.cpp](2062_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(n log log n + q tau_max log n) | AC | 0.250 s | 3856 KB | 11344018 |
+| [2062_fenwick_optimized.go](2062_fenwick_optimized.go) | Go 1.14 x64 | fenwick | O(n log n + q tau_max log n) | AC | 0.812 s | 10192 KB | 11310366 |
+| [2062_fenwick_optimized.py](2062_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(n log log n + q tau_max log n) | AC | 1.296 s | 16940 KB | 11344019 |
 | [2062_fenwick_parsing_optimized.rs](2062_fenwick_parsing_optimized.rs) | Rust 1.75 x64 | fenwick, parsing | O(n log n + q tau_max log n) | AC | 0.39 s | 10716 KB | 11328996 |
-
-\* Accepted. The retained Go marker concerns an unknown numerical ranking: complete cached tables contain no eligible foreign submission, even after fallback to all Go compiler versions. Optimized Go #11310366 has an existing source-bound qualitative approval against C++ #11294050, from model-assisted review with an additional manual spot check and 3590 recorded randomized checks. This assigns no numerical place and is not evidence of a measured ranking failure. Unknown ranking alone neither adds nor removes a marker.

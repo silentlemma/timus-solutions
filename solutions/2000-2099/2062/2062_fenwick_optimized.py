@@ -41,6 +41,8 @@ def main():
     factors = smallest_factors(size)
     tree = array("q", [0]) * (size + 1)
     measured = array("q", [0]) * (size + 1)
+    # Only charges stamped in this epoch are current. A nonzero update
+    # invalidates all entries by advancing the epoch without clearing them.
     measurement_epoch = array("I", [0]) * (size + 1)
     epoch = 1
     output = []
