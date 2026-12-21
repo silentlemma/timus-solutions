@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1153_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "28 is the sum up to 7" },
+    { "name": "01", "example": true, "note": "twelve consecutive summands" },
     { "name": "02", "note": "N = 1" },
     { "name": "03", "note": "N = 2" },
     { "name": "04", "note": "N = 3" },
