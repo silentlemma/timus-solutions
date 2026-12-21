@@ -17,7 +17,7 @@
     { "name": "013", "note": "consecutive values near the upper bound share two only at the endpoints" },
     { "name": "014", "note": "duplicated large perfect squares require counting prime factors once per copy" },
     { "name": "015", "note": "high powers of two paired with one still terminate in two steps" },
-    { "name": "016", "note": "adding a third even value makes large powers of two persist" },
+    { "name": "016", "note": "adding a third even value keeps the prime factor 2 present forever" },
     { "name": "017", "note": "a large prime surrounded by ones vanishes immediately" },
     { "name": "018", "note": "several shared prime groups persist despite a global gcd of one" },
     { "name": "019", "note": "overlapping pairs share two, three, and five without any triple" },

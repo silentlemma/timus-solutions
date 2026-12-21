@@ -69,7 +69,10 @@ infinity
 
 C++ 和 Rust 读入一个数就立即分解。小质数的计数只需一个字节，出现三次即可判定无限。不超过 10⁷ 的数最多有一个大于 3162 的质因子。只保存这些大质因子，排序后统计相等段的长度。排序最多增加 O(n log n) 时间，筛表上限 B = 3162 时空间为 O(B + n)。
 
-保留的 Go、Java、Python 基础文件覆盖快速集合，无需副本，但比较方式各异。Go #11292450（0.078 秒、2048 KB）只有一个精确 Go 1.14 对手 #10786689（0.343 秒、3160 KB），上限为 0.39445 秒、3634.00 KB。Java #11328333（0.140 秒、1416 KB）两项通常排名均通过：时间 2/22、内存 1/22。Python #11292451（0.578 秒、2024 KB）有两个精确 CPython 3.12 对手，因此选择第二个结果 #11167023（0.531 秒、2440 KB），上限为 0.61065 秒、2806.00 KB。这三份自身内存均至少 1024 KB，须比较两项。已删除 Java／Python 的过时星号。比较遵循统一[排名标准](../../RATING_CRITERIA.md)，Rust 的独立数值状态见其脚注。
+与表中的基础版本相比，本次记录有以下差异。相差一个计时刻度不能证明稳定加速。
+
+- **C++** — 时间相同，内存更少。
+- **Rust** — 时间相同，内存更少。
 
 ## 各语言说明
 
@@ -94,6 +97,4 @@ C++ 和 Rust 读入一个数就立即分解。小质数的计数只需一个字�
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [2003_number_theory_optimized.cpp](2003_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 224 KB | 11310488 |
-| [2003_number_theory_optimized.rs](2003_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 248 KB | 11310496 |
-
-\* 已接受；这份 Rust 的数值排名未知，并非已测出的失败。审计另有算法定性批准，但它不代表数值名次。在缺少可比数值证据时保留原有标记。
+| [2003_number_theory_optimized.rs](2003_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 252 KB | 11344262 |

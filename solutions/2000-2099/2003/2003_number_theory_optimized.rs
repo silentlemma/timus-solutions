@@ -57,6 +57,8 @@ fn main() {
                 }
             }
         }
+        // Since 3163 squared exceeds the input bound, each number leaves at most
+        // one prime above 3162. Sort these residuals instead of indexing the full range.
         if value > LIMIT {
             large.push(value as u32);
         } else if value > 1 && count_small(&mut occurrences, value, &mut best) {

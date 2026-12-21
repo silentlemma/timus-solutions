@@ -105,7 +105,10 @@ shares a factor. Repeated input values remain separate positions. Handle
 
 C++ and Rust read and factor each number immediately. Counts for small primes use one byte each, since a count of three already proves infinity. A number up to 10⁷ has at most one prime factor greater than 3162. Keep only those larger factors, sort them and count equal runs. The sort adds at most O(n log n) time and storage is O(B + n) for the sieve bound B = 3162.
 
-The retained Go, Java and Python bases cover their fast sets without duplicate files, using different applicable comparisons. Go #11292450 (0.078 s, 2048 KB) has one exact Go 1.14 rival #10786689 (0.343 s, 3160 KB): limits 0.39445 s and 3634.00 KB. Java #11328333 (0.140 s, 1416 KB) passes both ordinary ranks, time 2/22 and memory 1/22. Python #11292451 (0.578 s, 2024 KB) has two exact CPython 3.12 rivals, so the second result #11167023 (0.531 s, 2440 KB) is the reference: limits 0.61065 s and 2806.00 KB. Both metrics are required for all three because their memory is at least 1024 KB. The obsolete Java/Python markers are removed. The shared [rating criteria](../../RATING_CRITERIA.md) govern these comparisons; Rust’s separate numerical status is explained in its footnote.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — same time, less memory.
+- **Rust** — same time, less memory.
 
 ## Language notes
 
@@ -135,6 +138,4 @@ maximum-input measurement.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [2003_number_theory_optimized.cpp](2003_number_theory_optimized.cpp) | G++ 13.2 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 224 KB | 11310488 |
-| [2003_number_theory_optimized.rs](2003_number_theory_optimized.rs) \* | Rust 1.75 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 248 KB | 11310496 |
-
-\* Accepted; this Rust version’s numerical ranking is unknown, not a measured failure. A separate qualitative algorithm approval is recorded in the audit; it does not establish a numerical rank. The existing marker is retained while comparable numerical evidence is unavailable.
+| [2003_number_theory_optimized.rs](2003_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(B log log(B+2) + n pi(B) + n log(A+1) + n log n) | AC | 0.031 s | 252 KB | 11344262 |
