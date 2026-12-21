@@ -63,11 +63,11 @@
     },
     {
       "name": "09",
-      "note": "retain triangle with tail: one even component with an internal edge"
+      "note": "a triangle with a three-edge tail, in mixed order"
     },
     {
       "name": "10",
-      "note": "retain triangle and separate edge: even global count, two odd components"
+      "note": "a triangle and a separate edge stay odd despite a third, even component"
     }
   ]
 }

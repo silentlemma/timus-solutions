@@ -4,6 +4,8 @@ VERTICES = 1000
 
 
 def decomposable(values):
+    # At a root, -parent stores twice the component size plus the edge-count parity.
+    # An internal edge flips one parity. A merge XORs the two parities and flips the result.
     parent = [-2] * (VERTICES + 1)
 
     def find(vertex):
@@ -36,5 +38,6 @@ def decomposable(values):
 
 
 values = map(int, open(0, "rb", buffering=0).read().split())
+# Write the two-byte answer directly, since fast exit skips stream cleanup.
 write(1, b"1\n" if decomposable(values) else b"0\n")
 _exit(0)
