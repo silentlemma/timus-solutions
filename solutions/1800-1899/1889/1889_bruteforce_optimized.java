@@ -84,6 +84,7 @@ public class Main {
             }
         }
         int[] seen = new int[ids.size() + 1];
+        // Each divisor gets a fresh stamp, so old marks need no clearing.
         int generation = 0;
         StringBuilder answer = new StringBuilder();
         for (int languages = 1; languages <= count; languages++) {

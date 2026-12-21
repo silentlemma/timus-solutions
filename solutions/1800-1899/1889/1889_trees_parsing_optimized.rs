@@ -49,6 +49,7 @@ fn solve_entry() {
             }
         })
         .collect();
+    // Each positive divisor k is tried once, so it tags only its own marks.
     let mut seen = vec![0; next_id];
     let mut out = NativeOutput::new();
     let mut first = true;

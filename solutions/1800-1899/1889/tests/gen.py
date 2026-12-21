@@ -30,9 +30,19 @@ def main():
         phrases = [rng.choice(langs + ["unknown"]) for _ in range(n)]
     elif mode == 2:
         n = MOST
-        k = rng.choice([d for d in range(1, n + 1) if n % d == 0])
-        langs = [name(rng) for _ in range(k)]
-        phrases = [langs[i // (n // k)] if rng.random() < 0.3 else "unknown" for i in range(n)]
+        k = rng.choice([d for d in range(2, n + 1) if n % d == 0])
+        langs = []
+        used = set()
+        while len(langs) < k:
+            language = name(rng)
+            if language not in used:
+                used.add(language)
+                langs.append(language)
+        # Expose two distinct blocks and keep exactly 70 percent unknown.
+        phrases = ["unknown"] * n
+        known = [0, n - 1, *rng.sample(range(1, n - 1), 3 * n // 10 - 2)]
+        for i in known:
+            phrases[i] = langs[i // (n // k)]
     elif mode == 3:
         n = rng.choice(RICH)
         phrases = ["unknown"] * n
