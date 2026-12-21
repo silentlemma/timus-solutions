@@ -15,12 +15,17 @@ class Bad(Exception):
 def check(source, expected, output):
     n = int(open(source).read().split()[0])
     want = open(expected).read().split()
-    got = open(output).read().split()
+    with open(output) as answer:
+        header = answer.readline().split()
+        rows = [line.split() for line in answer]
+    if len(header) != 1 or any(len(row) != 2 for row in rows):
+        raise Bad("expected a count and one pair per line")
+    got = header + [token for row in rows for token in row]
     if want == ["-1"]:
         if got != ["-1"]:
             raise Bad("no friendships fit, expected -1")
         return
-    if not got or not all(w.isdigit() for w in got):
+    if not all(w.isascii() and w.isdecimal() for w in got):
         raise Bad("expected whole numbers")
     k = int(got[0])
     if len(got) != 1 + 2 * k:
@@ -46,9 +51,10 @@ def check(source, expected, output):
 def main():
     try:
         check(*sys.argv[1:4])
-    except Bad as e:
+    except (Bad, ValueError) as e:
         print(e)
         sys.exit(1)
 
 
 main()
+print("valid friendship answer")

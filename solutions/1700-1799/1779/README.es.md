@@ -1,4 +1,4 @@
-# 1779. El gran equipo
+# 1779. Un grafo sin tres grados iguales
 
 [Timus 1779](https://acm.timus.ru/problem.aspx?space=1&num=1779) · dificultad 344 · constructive
 
@@ -20,11 +20,11 @@ n (3 ≤ n ≤ 200).
 
 ## Salida
 
-Imprimir k amistades en primera línea y exactamente k líneas de extremos, estudiantes1..n. Grafo no dirigido, sin bucles ni pares no ordenados repetidos; cada grado, incluido cero, aparece como mucho dos veces. Se admite cualquier grafo válido. Para imposibilidad se prescribe solo -1; nuestra construcción demuestra existencia para todo n legal.
+Imprime el número k de amistades en la primera línea. En cada una de las k líneas siguientes escribe los números de los dos estudiantes de una pareja. Los estudiantes se numeran del 1 al n. Grafo no dirigido, sin bucles ni pares no ordenados repetidos; cada grado, incluido cero, aparece como mucho dos veces. Se admite cualquier grafo válido. Para imposibilidad se prescribe solo -1; nuestra construcción demuestra existencia para todo n legal.
 
 ## Evaluación
 
-El checker constructivo usa tokens, no texto exacto ni saltos del ejemplo. Normalmente exige enteros no negativos de solo dígitos: k y2k extremos exactos. Verifica rangos, extremos distintos, unicidad no ordenada y multiplicidades de grado en TODOS los n vértices, incluidos aislados. Permite orden/orientación de pares, espacio y ceros iniciales; rechaza signos, fracciones, tokens extra/ausentes y grafos inválidos. Ignora grafo esperado. Solo si el esperado contiene exactamente -1 confía en esa bandera y exige -1; no prueba imposibilidad por sí mismo. Todo n legal tiene testigo aquí, así que los casos válidos actuales rechazan -1. Sin tolerancia numérica.
+El verificador exige la cantidad k en una línea y exactamente k líneas de dos extremos. Admite dígitos decimales sin signo, ceros iniciales y espacios adicionales dentro de cada línea. Comprueba los límites, rechaza bucles y pares no ordenados repetidos y cuenta las frecuencias de los grados de los n vértices, incluidos los aislados. El orden y la orientación de las aristas pueden variar. Solo una referencia que contiene únicamente −1 exige una sola línea con -1. En ese caso se confía en la referencia sin demostrar la imposibilidad. Hay construcción para todo n válido.
 
 ## Ejemplos
 
@@ -56,27 +56,23 @@ Salida:
 
 ## Solución
 
-Unir i<j si i+j>n. Vértice i tiene i candidatos n−i+1..n, excluyéndose solo si2i>n: grado dᵢ=i−[2i>n]. Grados1..n−1 aparecen una vez salvo floor(n/2),dos veces. Ningún grado triple; todo n es factible sin rama -1. Sumar grados da k=floor(n/2)·ceil(n/2)=floor(n²/4)≤10000: n=2h produce h² y n=2h+1,h(h+1).
+Conecta i < j si i + j > n. Los i candidatos a vecinos de i van de n−i+1 a n. Se excluye el propio i si y solo si 2i > n, así que el grado es dᵢ = i − [2i > n]. Cada grado de 1 a n−1 aparece una vez salvo ⌊n/2⌋, que aparece dos veces. Existe un grafo para todo n válido. La mitad de la suma de grados da k = ⌊n/2⌋·⌈n/2⌉ = ⌊n²/4⌋, como máximo 10000 aristas. Si n = 2h hay h² aristas y si n = 2h+1 hay h(h+1).
 
-Bases examinan≤n(n−1)/2≤19900pares: O(n²)tiempo y O(n²)pares/salida retenidos. C++/Go guardan arrays de pares, Java StringBuilder, Python pares/líneas/unión, Rust Vec y salida formateada. Añadir O(I) físico para lectores de línea/String completo. Compactos transmiten, explicado abajo. Incluye salida real: extremos≤tres cifras, cuenta construida≤cinco.
+Las versiones básicas examinan como máximo n(n−1)/2 ≤ 19900 pares y usan O(n²) tiempo y espacio. C++ y Go guardan arreglos de pares, Java usa StringBuilder, Python conserva los pares, las líneas y el texto concatenado, y Rust guarda un vector de pares y la salida formateada. Cada extremo ocupa hasta tres cifras y la cantidad de aristas hasta cinco. Al conservar la línea de entrada se añade O(I) espacio para sus I bytes.
 
-Ejemplo propio n=8 lista complemento i+j≤8:12amistades,grados6,5,4,3,3,2,1,0, válido con estudiante aislado. Nuestros fuentes imprimen otro grafo válido de16aristas; checker acepta ambos. Se verifican multiconjuntos de grados,cuentas y aceptación semántica en todo n3..200,aparte de tiempos Accepted históricos.
+El ejemplo para n = 8 usa el grafo complementario con i + j ≤ 8. Sus 12 aristas dan grados 6, 5, 4, 3, 3, 2, 1, 0. Se admite un estudiante aislado. Los programas producen 16 aristas. El verificador acepta ambos grafos.
 
 ## Soluciones optimizadas
 
-Go/Rust imprimen k=floor(n/2)·ceil(n/2), luego j=max(i+1,n−i+1)..n para cada i. Omiten pares rechazados y emiten mismo grafo base. Tiempo O(n²), estado auxiliar de grafo/salida constante, sin lista ni respuesta entera; búferes de biblioteca fijos reutilizados. Rust aún lee línea entera: añadir O(I) físico.
+Rust calcula el número de aristas como ⌊n/2⌋·⌈n/2⌉ y para cada i imprime los j desde max(i+1, n−i+1) hasta n. Así enumera exactamente los pares con i < j e i + j > n sin guardarlos.
 
-Go usa24bytes temporales: cabecera≤10000más salto ocupa6bytes,par≤3+1+3+1=8bytes. Reutiliza prefijo i,añade j después y bufio.Writer consume/copia antes de reutilizar scratch. Sin slice oculto creciente de toda salida. Rust escribe pares con writeln! a BufWriter y vacía normalmente. Aritmética native≤n²≤40000.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Accepted emparejados intactos: Go compacto0.031s/912KB frente base0.015s/2140KB;Rust compacto0.015s/216KB frente base0.015s/644KB. Go reduce memoria medida,aumenta tiempo;Rust empata tiempo. Bases aptas cubren requisitos rápidos sin duplicados idénticos;se conservan todas simples.
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-[Criterios comunes](../../RATING_CRITERIA.md): top10 O top15%,solo tiempo bajo1024KB;1–10rivales exactos usan referencia escasa en vez de puesto,mayor límite temporal relativo/de un tick. Excluir tiempos ajenos menores0.015s;sin meta primer puesto ni regla30%mejora.
-
-Caché C++24,base268KB pasa solo tiempo1/25. Java20,base2568KB pasa AMBAS tiempo4/21 memoria9/21,quitar estrella. CPython TRES exactos(no los ochoPython/PyPy),tercero#10601023(0.125s/17172KB),límites0.14375s/19747.80KB:base1952KB pasa AMBAS,quitar estrella. Rust0actuales amplía a unRust1.45:base644KB/compacto216KB pasan solo tiempo1/2,sin revisión cualitativa necesaria.
-
-Go sin rivales ni ampliando al lenguaje. Revisión individual de base y Go distinto en flujo contra C++ Accepted exacto: mismo grafo válido,≤19900comprobaciones/10000aristas emitidas,formato entero acotado,O(n²)base frente estado constante de grafo/salida compacto. Admisión cualitativa,no puesto inventado ni métricas mezcladas. Revisión antigua de modelo base conservada bajo nueva individual;Go en flujo recibe nueva revisión individual y se quita estrella por evidencia. IDs/pares de tablas intactos.
+La versión optimizada escribe las aristas con un búfer y solo necesita espacio constante para enumerarlas. La línea de entrada ocupa O(I) bytes.
 
 ## Soluciones
 
@@ -94,5 +90,4 @@ Go sin rivales ni ampliando al lenguaje. Revisión individual de base y Go disti
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1779_constructive_optimized.go](1779_constructive_optimized.go) | Go 1.14 x64 | constructive | O(n²) | AC | 0.031 s | 912 KB | 11311102 |
 | [1779_constructive_optimized.rs](1779_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(n²) | AC | 0.015 s | 216 KB | 11310555 |
