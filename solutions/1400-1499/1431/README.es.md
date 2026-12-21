@@ -1,4 +1,4 @@
-# 1431. Diplomas
+# 1431. Mínimo de filas simétricas de diplomas
 
 [Timus 1431](https://acm.timus.ru/problem.aspx?space=1&num=1431) · dificultad 362 · greedy
 
@@ -34,14 +34,14 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-6
-8 15 13 8 14 8
+7
+3 4 4 5 9 10 14
 ```
 
 Salida:
 
 ```
-5
+4
 ```
 
 ## Solución
@@ -66,26 +66,16 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1431_greedy_optimized.py`. Conserva el emparejamiento voraz de sobrantes c con c+1 por frecuencias. Lee enteros en bloques de 4096 bytes y guarda solo 31 frecuencias, sin línea ni lista completa de tokens. Con V=30, O(n+V) tiempo y O(V+B) espacio para tokens acotados y bloque B. Mantiene el emparejamiento y la fórmula n-pairs. La fila Accepted indica el runtime real y sus medidas emparejadas. Vacía salida antes de os._exit(0), que omite cierre del intérprete; la mejora medida de memoria depende del runtime y no implica aceleración asintótica.
+Go guarda las frecuencias en bytes porque hay hasta 18 tipos. Solo los tipos restantes de la cantidad anterior pueden emparejarse con los actuales. Basta trasladar su número sin construir un grafo de emparejamiento.
 
-Frente a `1431_greedy.py`: tiempo 0.078 s → 0.156 s; memoria 420 KB → 256 KB.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Go y Rust guardan las frecuencias de cantidades de uno a 30 en vectores de bytes. En cada cantidad emparejan tantos tipos como sea posible con los pendientes de la cantidad anterior. Cada pareja elimina una fila necesaria. Solo trasladan el resto sin pareja, sin lista ordenada ni grafo de emparejamiento. Ambas usan búferes fijos de bytes para la entrada y la salida decimal. Go accede directamente a los descriptores de entrada y salida estándar y Rust usa la biblioteca de ejecución de C.
-
-El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 56 KB frente a 220 KB.
-
-El conjunto rápido reutiliza las bases C++ y Python y usa Go/Rust/Java optimizados separados. Java sencilla queda para enseñanza e incumple tiempo 11/13; FastInput de 440 KB cumple tiempo 8/13. Python sencilla de 420 KB cumple tiempo 2/36 ignorando memoria. Se quitan las estrellas sencillas; PyPy optimizada distinta incumple tiempo 32/36 y conserva estrella. No se duplican fuentes idénticos.
-
-`1431_greedy_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
-
-Frente a `1431_greedy.java`: tiempo 0.156 s → 0.109 s; memoria 1644 KB → 440 KB.
+- **Go** — mismo tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-El arreglo de frecuencias tiene V+2 entradas con V=30 y el recorrido O(1) estado escalar, espacio algorítmico O(V). C++/Go/Java pueden procesar tokens; línea/lista de tokens Python y String completa Rust retienen además I bytes, pico O(V+I). Go/Rust optimizados usan frecuencias de bytes (N≤18) y búferes fijos. Python optimizada conserva las mismas frecuencias pero lee bloques acotados, espacio total O(V+B) con tokens enteros acotados. Todos usan O(N+V) trabajo; la lectura cambia espacio/constantes, no la regla de emparejamiento.
-
-Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB. Rivales menores de 0.015 s se excluyen y sólo nuestros tiempos usan suelo. Cohortes normales exigen los diez primeros o el 15%, empates y corte redondeado arriba; no hay excepción de primer puesto ni mejora del 30%. C++ cumple tiempo 1/34 en la caché. Java optimizada y Python sencilla cumplen como arriba, sin afirmar que sus alternativas conservadas más lentas cumplan. Go/Rust no tienen rivales actuales y usan resultados antiguos elegibles del mismo lenguaje; ambas versiones de cada familia cumplen. Los pares históricos siguen en sus versiones Accepted.
-
+Go optimizado usa búferes fijos para la entrada y la salida decimal. Sus 31 contadores de un byte tienen índices del 0 al 30 y solo queda libre el 0. Las otras versiones reservan 32 posiciones y dejan libres la 0 y la 31. Java optimizado lee los enteros con un búfer de bytes.
 ## Soluciones
 
 ### Sencillas
@@ -103,8 +93,4 @@ Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estricta
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1431_greedy_optimized.go](1431_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N + 30) | AC | 0.015 s | 348 KB | 11311231 |
-| [1431_greedy_optimized.rs](1431_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N + 30) | AC | 0.031 s | 56 KB | 11311246 |
 | [1431_greedy_optimized.java](1431_greedy_optimized.java) | Java 1.8 | greedy | O(N + 30) | AC | 0.109 s | 440 KB | 11324802 |
-| [1431_greedy_optimized.py](1431_greedy_optimized.py) \* | PyPy 3.10 x64 | greedy | O(n+V) time; O(V+B) space | AC | 0.156 s | 256 KB | 11325486 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
