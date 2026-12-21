@@ -2,8 +2,8 @@
   "judging": "exact",
   "reference": "1495_bfs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "the first example: no such number ends in 0 or 5" },
-    { "name": "02", "example": true, "note": "the smallest multiple of eight using only ones and twos" },
+    { "name": "01", "example": true, "note": "multiples of 25 require an unavailable last digit" },
+    { "name": "02", "example": true, "note": "the smallest multiple of seven using ones and twos" },
     { "name": "03", "note": "the smallest divisor accepts a single one" },
     { "name": "04", "note": "a single two is the smallest even answer" },
     { "name": "05", "note": "the answer has exactly 30 digits" },

@@ -1,4 +1,4 @@
-# 1495. Un-dos, un-dos 2
+# 1495. El menor múltiplo formado solo por unos y doses
 
 [Timus 1495](https://acm.timus.ru/problem.aspx?space=1&num=1495) · dificultad 340 · bfs
 
@@ -16,7 +16,7 @@ Límite de tiempo: 2 segundos. Límite de memoria: 256 MB.
 
 ## Entrada
 
-N.
+La única línea contiene un entero N (1 ≤ N ≤ 10⁶).
 
 ## Salida
 
@@ -33,7 +33,7 @@ El repositorio compara toda la salida tras quitar solo el espacio en blanco fina
 Entrada:
 
 ```
-5
+25
 ```
 
 Salida:
@@ -47,21 +47,21 @@ Impossible
 Entrada:
 
 ```
-8
+7
 ```
 
 Salida:
 
 ```
-112
+21
 ```
 
 ## Solución
 
 Para lo que puede seguir a un prefijo solo importa su resto módulo N,
 así que se busca en anchura sobre los restos. Se parte de los números 1
-y 2, y desde un número con resto r se va a r·10 + 1 y luego a
-r·10 + 2. Los números más cortos se alcanzan antes, y dentro de una
+y 2, y desde un número con resto r se va a (10r + 1) mod N y luego a
+(10r + 2) mod N. Los números más cortos se alcanzan antes, y dentro de una
 misma longitud la cola sigue el orden numérico, así que el primer
 número que llega a un resto es el menor con ese resto; cualquier otro
 posterior, y todas sus prolongaciones, serían mayores. Cada uno de los
@@ -83,20 +83,17 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1495_bfs_optimized.py`. Conserva BFS de residuos, orden 1 luego 2 y códigos/cola de 32 bits. Expande ambas aristas: calcula (10*r+1)%N una vez; para el dígito 2 suma uno con vuelta, sin otro módulo. Capas limitan a 30 cifras y mantienen el menor largo y orden lexicográfico. Múltiplos de cinco siguen siendo imposibles exactamente. O(N) trabajo/espacio bajo la cota. PyPy usa 11808 KB frente a 11404 KB antes, con tiempo de 0.921 a 0.14 s: aumento pequeño de memoria explícito. Conserva BFS didáctico. El anterior 0.921 s / 11404 KB usaba CPython 3.12; el seleccionado usa PyPy 3.10. Cambian código e intérprete: comparación de ejecuciones emparejadas, no benchmark aislado de reescribir aristas.
-
-Accepted exacto PyPy 3.10 #11326708: 0.14 s / 11808 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 1/19, memoria 1/19. Desde 1024 KB se exigen ambos criterios estrictos; pasan ambos.
-
-- `1495_bfs_optimized.py`: 0.14 s / 11808 KB; base didáctica conservada `1495_bfs.py` (Python 3.12 x64): 0.906 s / 62744 KB; cambio de tiempo -84.5%; cambio de memoria -81.2%.
-
 Las versiones en C++, Go y Python usan la misma búsqueda en anchura. Cada resto ocupa una entrada de 32 bits. Cero indica que aún no se ha visitado. En las demás entradas, los bits superiores guardan el predecesor más uno y el bit inferior guarda el dígito menos uno. La cola también usa entradas de 32 bits y los límites de cada nivel dan la longitud.
+
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **C++** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Python 3.12 x64 → PyPy 3.10 x64** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-C++ y Go optimizados conservan el BFS de restos y orden de cifras, compactan predecesor/cifra en una celda de 32 bits y usan cola de 32 bits. Las capas sustituyen el arreglo de profundidades y la divisibilidad por cinco evita búsquedas imposibles. Las parejas muestran C++ 0.046 s / 14636 KB → 0.015 s / 7004 KB y Go 0.093 s / 32440 KB → 0.046 s / 8964 KB. El espacio sigue siendo O(N); son observaciones emparejadas, no una garantía de esa razón temporal. La comparación Python también cambia intérprete, como ya se indica.
-
-La auditoría exacta confirma Java sencillo por el criterio ordinario de diez primeros. Go y Rust tienen un único rival elegible del mismo compilador; sus bases cumplen la regla relativa y de tick respecto a la referencia robusta, no un puesto de muestra pequeña. Ambas usan al menos 1024 KB, así que se comparan tiempo y memoria. No necesitan archivos duplicados. Se quita el asterisco Java porque cumple el mismo [criterio actual](../../RATING_CRITERIA.md), sin otra meta lingüística de primer puesto.
-
+Las versiones básicas detectan la imposibilidad mediante BFS. Las tres optimizadas descartan los múltiplos de cinco antes de reservar la cola, ya que el último dígito no puede ser 0 ni 5. C++ y Go calculan ambos restos por separado. Python guarda la cola y los predecesores en arreglos compactos de enteros sin signo. Calcula el resto para el dígito 1 y lo incrementa para el 2, sustituyendo N por cero y evitando una segunda división.
 ## Soluciones
 
 ### Sencillas

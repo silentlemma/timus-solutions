@@ -1,4 +1,4 @@
-# 1495. One-two, One-two 2
+# 1495. Smallest multiple using only digits 1 and 2
 
 [Timus 1495](https://acm.timus.ru/problem.aspx?space=1&num=1495) · difficulty 340 · bfs
 
@@ -16,7 +16,7 @@ Time limit: 2 seconds. Memory limit: 256 MB.
 
 ## Input
 
-N.
+The only line contains one integer N (1 ≤ N ≤ 10⁶).
 
 ## Output
 
@@ -33,7 +33,7 @@ The repository compares the complete output after removing trailing whitespace o
 Input:
 
 ```
-5
+25
 ```
 
 Output:
@@ -47,20 +47,20 @@ Impossible
 Input:
 
 ```
-8
+7
 ```
 
 Output:
 
 ```
-112
+21
 ```
 
 ## Solution
 
 Only the remainder modulo N matters for what can follow a prefix, so
 search over remainders breadth-first. Start from the numbers 1 and 2,
-and from a number with remainder r go to r·10 + 1 and then r·10 + 2.
+and from a number with remainder r go to (10r + 1) mod N and then (10r + 2) mod N.
 Shorter numbers are reached first, and within one length the queue
 stays in numeric order, so the first number to reach a remainder is the
 smallest one with that remainder; any later number with it, and all
@@ -82,20 +82,17 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1495_bfs_optimized.py`. Keep remainder BFS with digit order 1 then 2, a packed 32-bit predecessor/digit code and a 32-bit queue. Expand the two edges explicitly: compute (10*r+1)%N once and obtain the digit-2 remainder by adding one with wrap, without another modulo. Layer boundaries enforce at most 30 digits; visited order still gives the shortest and then lexicographically smallest answer. Divisibility by five remains an exact impossibility shortcut. O(N) work/storage under the length cap. This PyPy run uses 11808 KB versus the earlier 11404 KB, while time falls from 0.921 to 0.14 s; the small memory increase is explicit. The teaching BFS remains. The quoted earlier 0.921 s / 11404 KB run used CPython 3.12; the selected run uses PyPy 3.10. Both code and interpreter differ, so this is a paired-run comparison, not an isolated benchmark of the edge rewrite.
-
-Exact-source PyPy 3.10 Accepted #11326708: 0.14 s / 11808 KB. Comparison saved 2026-11-20 on the current language-family compiler cohort: time rank 1/19, memory rank 1/19. At least 1024 KB: both strict metrics are required and pass.
-
-- `1495_bfs_optimized.py`: 0.14 s / 11808 KB; retained teaching base `1495_bfs.py` (Python 3.12 x64): 0.906 s / 62744 KB; time change -84.5%; memory change -81.2%.
-
 The C++, Go and Python variants use the same breadth-first search. Each remainder has one 32-bit entry. Zero marks it unseen, and otherwise the upper bits hold its predecessor plus one and the low bit holds the digit minus one. The queue also uses 32-bit entries and its layer boundaries give the length, so no per-remainder depth is needed.
+
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — less time, less memory.
+- **Go** — less time, less memory.
+- **Python 3.12 x64 → PyPy 3.10 x64** — less time, less memory.
 
 ## Language notes
 
-The optimized C++ and Go implementations keep the remainder BFS and digit order while packing predecessor/digit into one 32-bit cell and using 32-bit queue cells. Layer boundaries replace a separate depth array; the exact divisibility-by-five shortcut avoids futile searches. The paired rows show C++ 0.046 s / 14636 KB to 0.015 s / 7004 KB and Go 0.093 s / 32440 KB to 0.046 s / 8964 KB. Storage remains O(N); those are observed paired runs, not a guarantee of that speed ratio. The Python comparison above also changes interpreter, as explicitly stated.
-
-The exact-source audit confirms simple Java under ordinary top-ten ranking. Go and Rust each have one eligible same-compiler rival, so their simple sources qualify by the robust-reference relative/timer-tick rule, not by rank in a tiny sample. Their memory is at least 1024 KB, so both time and memory are compared. These retained bases need no duplicate file. The Java asterisk is removed because it meets the same [current criterion](../../RATING_CRITERIA.md); no separate language-first-place target applies.
-
+The basic versions let BFS detect impossibility. All three optimized versions reject multiples of five before allocating the queue because the last digit cannot be 0 or 5. C++ and Go compute both successor remainders separately. Python uses compact unsigned integer arrays for the queue and parent records. It computes the remainder for digit 1, then increments it and wraps N to zero for digit 2, saving a second division.
 ## Solutions
 
 ### Simple
