@@ -19,7 +19,7 @@ Time limit: 0.25 seconds. Memory limit: 64 MB.
 
 ## Input
 
-`M N`, then `M` lines of `N` colours: the pieces in each box.
+The first line contains M and N. Each of the next M lines gives the N colours in one box as integers from 1 to M.
 
 ## Output
 
@@ -52,16 +52,9 @@ Output:
 
 ## Solution
 
-Draw a directed edge from box `b` to box `c` for every piece of colour
-`c` lying in box `b ≠ c`. Each misplaced piece needs at least one carrying
-move, and each carrying move fixes at most one piece. Every box holds `N`
-pieces and must end with `N`, so every box has as many edges in as out,
-and every connected group of boxes has an Euler circuit: the hand can
-follow it, carrying one piece along each edge and ending each carry where
-the next one starts. Between two groups the hand needs one empty move.
-So with `E` misplaced pieces in `G` groups the answer is `E + G − 1`, and
-0 if nothing is misplaced. A disjoint-set union over the boxes finds the
-groups. `O(M·N·log M) amortized`.
+For each misplaced piece draw an edge from its box to the box of its colour. Let E count edges and G count weakly connected components with edges. Each box starts and ends with N pieces, so its indegree equals its outdegree. Each component therefore admits an Euler circuit. Follow these circuits, carrying one piece along every edge, with one empty move between consecutive circuits.
+
+For a lower bound, count the final carry of each of the E misplaced pieces. The hand starts for free in at most one active component. On its first entry into each other original component, it must either move empty or bring a piece whose destination is outside that component. Indeed, every piece destined there started there and none has left before this first visit. That entry cannot be a final delivery. Hence G−1 additional moves are necessary, though they need not be empty. Test 04 allows five carries along 1→3→4→3→2→1, temporarily leaving a piece of colour 2 in box 3. The answer is E+G−1 if E>0 and zero otherwise. Use disjoint sets to count the components.
 
 All five bases use path halving with arbitrary root links. Across
 F=O(MN+M) operations its logarithmic bound is amortized, not a per-find
@@ -71,6 +64,8 @@ deduplication adds O(M log M) for the C++ tree set or expected O(M)
 for hash containers. DSU parents, touched flags and roots use O(M)
 words; Python/Rust additionally retain I input bytes, and Python
 keeps split tokens. No M-by-N piece matrix is retained.
+
+For basic Go, Java, Python and Rust the overall O(MN log M) time is expected amortized. The DSU bound above holds independently of hashing. Deduplicating at most M roots takes expected O(M) time but can cost O(M²) with linear probes. Basic Python also inserts up to two box indices per misplaced piece into a set. That adds expected O(MN) time or conservatively O(M²N) with linear probes. For the other three hash-based versions the conservative total is O(MN log M + M²).
 
 Pitfalls:
 
@@ -85,46 +80,16 @@ separately.
 
 ## Optimized solutions
 
-`1124_dsu_optimized.java`. Preserve misplaced counts and arbitrary-link
-path halving. Replace boxed HashSet roots with counted[] flags and
-StreamTokenizer with a 1024-byte input reader. The same amortized
-O(MN log M) DSU analysis applies; O(M²N) was a valid but looser
-per-find upper bound. Storage is O(M) plus bounded token/input buffers.
-Do not infer inverse-Ackermann time without a linking heuristic.
+In Go a single signed 16-bit array tracks active components. Zero marks an untouched box, a negative entry stores the negated root size and a positive entry points to a parent. Activating a box increases the group count and merging two roots decreases it. Union by size and path halving give O(MN α(M)) amortized time with O(M) DSU storage.
 
-Optimized Go also replaces fmt.Fscan with bufio.Scanner/ScanWords and
-strconv.Atoi; it formats the answer into a small byte array. Optimized
-Rust parses from stdin.lock().bytes() instead of a retained input
-String and prints one integer. These accompany their packed, active
-union-by-size arrays; measurements do not isolate any single change.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-Compared with `1124_dsu.java`: time 0.125 s → 0.093 s; memory 480 KB → 472 KB.
-
-Go and Rust combine component membership, size and activation in one 16-bit array. Zero means untouched, a negative value marks a root and its component size, and a positive value points to a parent. Union by size with path halving maintains the number of active components as misplaced balls are read.
-
-The accepted Rust 1.75 x64 run takes 0.046 s versus 0.015 s for the base and uses 196 KB versus 652 KB.
-
-The source-bound cache confirms simple C++/Python/Rust and all three
-optimized sources. Simple Java fails time; optimized Java covers it
-by time only below 1 MiB. Simple Go passes both small-cohort metrics;
-optimized Go passes its time-only comparison at 972 KB. Python simple
-uses both ordinary metrics at 1860 KB. Keep teaching rows unstarred;
-no duplicate optimized copies or blanket two-metric base claim is needed.
+- **Go** — less time, less memory.
+- **Java** — less time, less memory.
 
 ## Language notes
 
-The 18 November 2026 notes describe a historical snapshot. Current
-comparisons discard rival times below 0.015 s before cohort selection,
-while our own smaller times are floored only for comparison. Paired
-Accepted measurements remain raw. Use the shared current policy.
-
-`1124_dsu_optimized.java`: time place 2/24, memory place 1/24 in this comparable sample.
-
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+Go scans words and parses integers directly. Java uses a byte reader and flags for counted roots to avoid boxed keys. It retains arbitrary linking and path halving, so its amortized bound is O(MN log M). Both use bounded input buffers.
 
 ## Solutions
 
@@ -133,15 +98,14 @@ meaningful teaching versions without optimization-target stars.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1124_dsu.cpp](1124_dsu.cpp) | G++ 13.2 x64 | dsu | O(M·N·log M) amortized | AC | 0.015 s | 208 KB | 11279302 |
-| [1124_dsu.go](1124_dsu.go) | Go 1.14 x64 | dsu | O(M·N·log M) amortized | AC | 0.046 s | 1520 KB | 11279303 |
-| [1124_dsu.java](1124_dsu.java) | Java 1.8 | dsu | O(M·N·log M) amortized | AC | 0.125 s | 480 KB | 11279306 |
-| [1124_dsu.py](1124_dsu.py) | Python 3.12 x64 | dsu | O(M·N·log M) amortized | AC | 0.078 s | 1860 KB | 11279305 |
-| [1124_dsu.rs](1124_dsu.rs) | Rust 1.75 x64 | dsu | O(M·N·log M) amortized | AC | 0.015 s | 652 KB | 11279308 |
+| [1124_dsu.go](1124_dsu.go) | Go 1.14 x64 | dsu | O(M·N·log M) expected amortized | AC | 0.046 s | 1520 KB | 11279303 |
+| [1124_dsu.java](1124_dsu.java) | Java 1.8 | dsu | O(M·N·log M) expected amortized | AC | 0.125 s | 480 KB | 11279306 |
+| [1124_dsu.py](1124_dsu.py) | Python 3.12 x64 | dsu | O(M·N·log M) expected amortized | AC | 0.078 s | 1860 KB | 11279305 |
+| [1124_dsu.rs](1124_dsu.rs) | Rust 1.75 x64 | dsu | O(M·N·log M) expected amortized | AC | 0.015 s | 652 KB | 11279308 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1124_dsu_optimized.go](1124_dsu_optimized.go) | Go 1.14 x64 | dsu | O(M·N·α(M)) | AC | 0.031 s | 972 KB | 11311105 |
-| [1124_dsu_optimized.rs](1124_dsu_optimized.rs) | Rust 1.75 x64 | dsu | O(M·N·α(M)) | AC | 0.046 s | 196 KB | 11310569 |
 | [1124_dsu_optimized.java](1124_dsu_optimized.java) | Java 1.8 | dsu | O(M·N·log M) amortized | AC | 0.093 s | 472 KB | 11325122 |
