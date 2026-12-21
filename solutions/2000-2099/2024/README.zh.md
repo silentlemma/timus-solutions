@@ -73,7 +73,7 @@ zzxyxzy
 第一个样例频数为 q=2、x=2、y=1、z=1，限一种颜色时选择完整 q 组或 x 组，大小为 2，共两种最优子集。第二个 z=3、x=2、y=2，所有 z 对象必选，再选 x 或 y 组，大小为 5，共两种。
 
 设字母表大小为 `σ`，时间为 `O(n + σ log σ)`，频数空间为 `O(σ)`。
-本题 `σ = 26`，所以时间为 `O(n)`。程序缓存输入字符串，总额外空间为 `O(n + σ)`，
+本题 `σ = 26`，所以时间为 `O(n)`。基础程序缓存输入字符串，总额外空间为 `O(n + σ)`，
 固定字母表下为 `O(n)`。也可以在完整组上做限制组数的背包，统计后用 `O(σk)` 工作，适合独立验证。
 
 注意事项：
@@ -88,22 +88,16 @@ zzxyxzy
 
 C++ 和 Rust 边读单词边统计频次，无需保存单词。排序 26 个计数器，找到频次等于分界值的区间。仍用乘法递推计算在并列颜色中选择的方案数。中间乘积不超过 26·C(26, 13)，可用 32 位整数保存。
 
-Java 复用达标简单 [2024_sorting_combinatorics.java](2024_sorting_combinatorics.java) #11328363（0.093 秒／1224 KB），保存时间排名 1/61、内存 4/61，两项满足通常统一规则。Go 使用 [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go) #11329328（0.015 秒／1468 KB）。精确 Go 1.14 唯一对手 #10788003（0.015 秒／1540 KB）给出强制上限 0.031 秒、1771.00 KB，两项满足。简单 Go #11292833（0.046 秒／1772 KB）两项超限，保留教学版。Python 使用 [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py) #11328620（0.078 秒／876 KB）。精确 CPython 3.12 有六个对手，选第三个 #11152194（0.078 秒／1068 KB），时间上限 0.093 秒。自身内存小于 1024 KB 豁免，简单 Python #11292836（0.109 秒／776 KB）时间超限。语言族排名不能替代强制小样本比较。所有有意义的简单版保留，达标源码不复制。
+Go 在只选一种颜色时统计最大频次的并列数，选全部 26 种时取总长度。当限制介于两者之间时，Go 用插入排序将 26 个频数按降序排列，最坏时间为 O(σ²)，在本题中是常数。自定义读取器使用 256 字节的缓冲区。Go 用 O(n) 空间保存单词，逐位解析限制，并在 48 字节的输出缓冲区中写入两个十进制整数。
 
-### 新的已通过版本
+Python 对每个字母调用内置计数方法，立即退出前刷新输出。
 
-以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
+与表中的基础版本相比，本次记录有以下差异。相差一个计时刻度不能证明稳定加速。
 
-`2024_sorting_combinatorics_optimized.py`. 用内置字符串计数统计所需字母，原来的计数公式不变。 独立程序先刷新两个输出流，再调用 os._exit(0)，在完整答案写出后跳过解释器清理。这只改变进程结束方式，不改变数学算法；简单版本仍保留。
-
-Accepted #11328620 (Python 3.12 x64): **0.078 s / 876 KB**. 历史对照: `2024_sorting_combinatorics.py` (Python 3.12 x64) — 0.109 s / 776 KB (#11292836).
-
-
-`2024_combinatorics_parsing_optimized.go`. 选择一个字母时扫描最大值及并列数，选择整个字母表时直接取总长度；其余限制保留一般频数排序和精确边界二项式计数。 词元转换及数值输出按实际类型专门化，移除未使用的通用分支，保留算法和注释。
-
-此精确源码有独立 Accepted，并满足统一的[排名标准](../../RATING_CRITERIA.md)。下述时间与内存来自同一次提交，重复测量可能因评测计时而不同。保留已有简单版本和不同的优化版本。
-
-Accepted #11329328 (Go 1.14 x64): **0.015 s / 1468 KB**.
+- **C++** — 时间相同，内存更少。
+- **Rust** — 时间相同，内存更少。
+- **Python** — 耗时更短，内存更多。
+- **Go** — 耗时更短，内存更少。
 
 ## 各语言说明
 
@@ -131,8 +125,6 @@ CPython 使用相同的线性扫描。
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [2024_sorting_combinatorics_optimized.cpp](2024_sorting_combinatorics_optimized.cpp) | G++ 13.2 x64 | sorting, combinatorics | O(n) | AC | 0.015 s | 120 KB | 11310461 |
-| [2024_sorting_combinatorics_optimized.rs](2024_sorting_combinatorics_optimized.rs) \* | Rust 1.75 x64 | sorting, combinatorics | O(n) | AC | 0.046 s | 212 KB | 11310463 |
+| [2024_sorting_combinatorics_optimized.rs](2024_sorting_combinatorics_optimized.rs) | Rust 1.75 x64 | sorting, combinatorics | O(n) | AC | 0.046 s | 212 KB | 11310463 |
 | [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py) | Python 3.12 x64 | sorting, combinatorics | O(n) | AC | 0.078 s | 876 KB | 11328620 |
 | [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go) | Go 1.14 x64 | combinatorics, parsing | O(n) | AC | 0.015 s | 1468 KB | 11329328 |
-
-\* 已接受。Rust 保存的完整语言排名表即使回退到所有编译器版本也无合格对手，数值排名未知，并非实测失败。现有定性批准适用于优化 #11310463 相对 C++ #11310461，候选／参考源码与英文条件绑定未变。它是记录中的模型辅助批量审查，人工处理有标记或无效回答，不新声称独立逐份人工证明。保留原未知排名标记；定性批准不虚构数值名次。

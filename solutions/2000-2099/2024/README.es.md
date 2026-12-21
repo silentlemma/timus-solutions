@@ -93,7 +93,7 @@ El primer ejemplo tiene frecuencias q=2, x=2, y=1, z=1. Con un color se toma el 
 
 Para un alfabeto de tamaño `σ`, el tiempo es `O(n + σ log σ)` y las
 frecuencias ocupan `O(σ)`. Aquí `σ = 26`, así que el tiempo es `O(n)`.
-Los programas guardan la cadena: su memoria adicional total es `O(n +
+Las versiones básicas guardan la cadena: su memoria adicional total es `O(n +
 σ)`, es decir, `O(n)` con este alfabeto fijo. Una alternativa es una
 mochila sobre grupos completos con límite de colores, con `O(σk)`
 trabajo después del recuento, útil como comprobación independiente.
@@ -112,22 +112,16 @@ Trampas:
 
 C++ y Rust cuentan las frecuencias mientras leen la palabra, sin guardarla. Ordenan los 26 contadores y buscan el tramo igual al umbral. La misma recurrencia multiplicativa del binomial cuenta las selecciones entre los colores empatados. El producto intermedio no supera 26·C(26, 13) y cabe en 32 bits.
 
-Java reutiliza el sencillo apto [2024_sorting_combinatorics.java](2024_sorting_combinatorics.java), #11328363 (0.093 s / 1224 KB), con puestos guardados tiempo 1/61 y memoria 4/61: ambas métricas cumplen la regla ordinaria compartida. Go usa [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go), #11329328 (0.015 s / 1468 KB). Su único rival del Go 1.14 exacto #10788003 (0.015 s / 1540 KB) da límites obligatorios 0.031 s y 1771.00 KB, ambos cumplidos. Go sencillo #11292833 (0.046 s / 1772 KB) excede ambos y permanece didáctico. Python usa [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py), #11328620 (0.078 s / 876 KB). Seis rivales del CPython 3.12 exacto seleccionan el tercero #11152194 (0.078 s / 1068 KB), límite temporal 0.093 s. Nuestra memoria bajo 1024 KB se exime; Python sencillo #11292836 (0.109 s / 776 KB) excede el tiempo. Los puestos de familia no sustituyen estas comparaciones obligatorias de muestra pequeña. Se conservan todas las bases significativas, sin duplicar fuentes aptos.
+Para un solo color Go cuenta los empates en el máximo y para los 26 toma la longitud completa. Para límites intermedios Go ordena las 26 frecuencias de mayor a menor por inserción. El coste máximo es O(σ²), constante en este caso. Un lector propio usa un búfer de 256 bytes. Go conserva la palabra en O(n) espacio, interpreta el límite dígito a dígito y escribe ambos enteros en decimal en un búfer de 48 bytes.
 
-### Nuevas versiones aceptadas
+Python cuenta cada letra con el método integrado de cadenas y vacía la salida antes de terminar de inmediato.
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-`2024_sorting_combinatorics_optimized.py`. Se cuenta la letra mediante la operación integrada de cadenas, conservando la fórmula original. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
-
-Accepted #11328620 (Python 3.12 x64): **0.078 s / 876 KB**. Comparación archivada: `2024_sorting_combinatorics.py` (Python 3.12 x64) — 0.109 s / 776 KB (#11292836).
-
-
-`2024_combinatorics_parsing_optimized.go`. Una sola letra se resuelve con máximo y empates y todo el alfabeto con la longitud total. Los demás límites conservan el orden de frecuencias y la cuenta binomial exacta. Se especializan la conversión de tokens y la salida numérica para los tipos usados, eliminando ramas generales innecesarias y conservando algoritmo y comentarios.
-
-Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
-
-Accepted #11329328 (Go 1.14 x64): **0.015 s / 1468 KB**.
+- **C++** — mismo tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
+- **Python** — menos tiempo, más memoria.
+- **Go** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
@@ -158,8 +152,6 @@ lineal.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [2024_sorting_combinatorics_optimized.cpp](2024_sorting_combinatorics_optimized.cpp) | G++ 13.2 x64 | sorting, combinatorics | O(n) | AC | 0.015 s | 120 KB | 11310461 |
-| [2024_sorting_combinatorics_optimized.rs](2024_sorting_combinatorics_optimized.rs) \* | Rust 1.75 x64 | sorting, combinatorics | O(n) | AC | 0.046 s | 212 KB | 11310463 |
+| [2024_sorting_combinatorics_optimized.rs](2024_sorting_combinatorics_optimized.rs) | Rust 1.75 x64 | sorting, combinatorics | O(n) | AC | 0.046 s | 212 KB | 11310463 |
 | [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py) | Python 3.12 x64 | sorting, combinatorics | O(n) | AC | 0.078 s | 876 KB | 11328620 |
 | [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go) | Go 1.14 x64 | combinatorics, parsing | O(n) | AC | 0.015 s | 1468 KB | 11329328 |
-
-\* Accepted. La tabla guardada completa de Rust no tiene rivales elegibles ni tras recurrir a todas las versiones: clasificación numérica desconocida, no fallo medido. Se aplica la aprobación cualitativa existente al optimizado #11310463 frente a C++ #11310461, con fuentes y condición inglesa vinculadas sin cambios. Es la revisión por lotes asistida por modelo con adjudicación manual de observaciones o respuestas inválidas, no una nueva prueba individual independiente. Se conserva el marcador desconocido existente; la aprobación no inventa un puesto numérico.

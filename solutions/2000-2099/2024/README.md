@@ -94,7 +94,7 @@ integer multiplication, not factorials: the final maximum is `C(26,13) =
 The first example has frequencies q=2, x=2, y=1, z=1. With one color, either the whole q group or the whole x group gives size 2, so there are two optimal subsets. The second has z=3, x=2, y=2: all z objects are mandatory and either x or y supplies the second group, giving size 5 in two ways.
 
 For alphabet size `σ`, time is `O(n + σ log σ)` and frequency storage is
-`O(σ)`. Here `σ = 26`, so time is `O(n)`. The submitted programs buffer
+`O(σ)`. Here `σ = 26`, so time is `O(n)`. The basic programs buffer
 the input string, making total additional storage `O(n + σ)`, or `O(n)`
 for this fixed alphabet. A cardinality-constrained knapsack over whole
 groups is another approach, using `O(σk)` work after counting; it is
@@ -112,24 +112,18 @@ Pitfalls:
 
 ## Optimized solutions
 
-C++ and Rust count frequencies while reading the word, so the word itself need not be stored. Sort the 26 counters and find the range equal to the cutoff. The same multiplicative binomial recurrence counts how many colors can be chosen from this tied range. Its largest intermediate product is at most 26·C(26, 13), which fits in 32 bits.
+C++ and Rust count frequencies while reading the word, so the word itself need not be stored. Sort the 26 counters and find the range equal to the cutoff. The same multiplicative binomial recurrence counts the ways to choose the required number of colors from this tied range. Its largest intermediate product is at most 26·C(26, 13), which fits in 32 bits.
 
-Java reuses its qualifying simple [2024_sorting_combinatorics.java](2024_sorting_combinatorics.java), #11328363 (0.093 s / 1224 KB), with saved ranks 1/61 in time and 4/61 in memory; both metrics meet the ordinary shared rule. Go uses [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go), #11329328 (0.015 s / 1468 KB). Its one exact Go 1.14 rival #10788003 (0.015 s / 1540 KB) gives mandatory caps 0.031 s and 1771.00 KB: both pass. Simple Go #11292833 (0.046 s / 1772 KB) exceeds both caps and remains a teaching version. Python uses [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py), #11328620 (0.078 s / 876 KB). Six exact CPython 3.12 rivals select the third, #11152194 (0.078 s / 1068 KB), giving time cap 0.093 s. Our memory below 1024 KB is waived; simple Python #11292836 (0.109 s / 776 KB) misses the time cap. Displayed family ranks are not an alternative to these small-cohort comparisons. All meaningful simple versions remain; qualifying files need no duplicate.
+Go handles a single colour by counting ties at the maximum, and all 26 colours by taking the full length. For intermediate limits Go sorts the 26 counts in descending order by insertion sort. This costs O(σ²) in the worst case, constant here. A 256-byte refill buffer feeds a custom token reader. Go keeps the word in O(n) space, parses the limit directly and writes both integers as decimal digits in a 48-byte output buffer.
 
-### Accepted source update
+Python calls the built-in string counter for each letter and flushes its output before immediate exit.
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-`2024_sorting_combinatorics_optimized.py`. Use the built-in string count for the relevant letter, keeping the original counting formula. The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
-
-Accepted #11328620 (Python 3.12 x64): **0.078 s / 876 KB**. Archived comparison: `2024_sorting_combinatorics.py` (Python 3.12 x64) — 0.109 s / 776 KB (#11292836).
-
-
-`2024_combinatorics_parsing_optimized.go`. Handle selection of one letter by a maximum/tie scan and selection of the whole alphabet by the total length. Retain the general frequency ordering and exact binomial boundary count for every other limit. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
-
-This exact source has its own Accepted and meets the shared [rating criteria](../../RATING_CRITERIA.md). Time and memory below come from the same run; repeated runs can differ because of judge timing. Existing simple and distinct optimized implementations are preserved.
-
-Accepted #11329328 (Go 1.14 x64): **0.015 s / 1468 KB**.
+- **C++** — same time, less memory.
+- **Rust** — same time, less memory.
+- **Python** — less time, more memory.
+- **Go** — less time, less memory.
 
 ## Language notes
 
@@ -160,8 +154,6 @@ linear scan.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [2024_sorting_combinatorics_optimized.cpp](2024_sorting_combinatorics_optimized.cpp) | G++ 13.2 x64 | sorting, combinatorics | O(n) | AC | 0.015 s | 120 KB | 11310461 |
-| [2024_sorting_combinatorics_optimized.rs](2024_sorting_combinatorics_optimized.rs) \* | Rust 1.75 x64 | sorting, combinatorics | O(n) | AC | 0.046 s | 212 KB | 11310463 |
+| [2024_sorting_combinatorics_optimized.rs](2024_sorting_combinatorics_optimized.rs) | Rust 1.75 x64 | sorting, combinatorics | O(n) | AC | 0.046 s | 212 KB | 11310463 |
 | [2024_sorting_combinatorics_optimized.py](2024_sorting_combinatorics_optimized.py) | Python 3.12 x64 | sorting, combinatorics | O(n) | AC | 0.078 s | 876 KB | 11328620 |
 | [2024_combinatorics_parsing_optimized.go](2024_combinatorics_parsing_optimized.go) | Go 1.14 x64 | combinatorics, parsing | O(n) | AC | 0.015 s | 1468 KB | 11329328 |
-
-\* Accepted. Rust has a complete saved language table with no eligible rivals even after compiler fallback, so its numerical ranking is unknown, not a measured failure. The existing qualitative approval applies to optimized #11310463 against C++ #11310461, with unchanged source and English-statement bindings. It is a recorded model-assisted batch review with manual adjudication of flagged or invalid outputs, not a new independent individual proof. Keep the existing unknown-rating marker; the approval does not invent a numerical rank.
