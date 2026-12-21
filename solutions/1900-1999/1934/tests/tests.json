@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1934_shortest_paths.cpp",
   "cases": [
-    { "name": "01", "note": "lower failure probability breaks a tie between two-edge routes", "example": true },
+    { "name": "01", "note": "two equal-length paths with different survival and a dead end", "example": true },
     { "name": "02", "note": "shortest route takes priority over zero risk" },
     { "name": "03", "note": "sum of percentages gives wrong route" },
     { "name": "04", "note": "later same-layer predecessor improves target" },
@@ -17,7 +17,7 @@
     { "name": "13", "note": "maximum city count with one route" },
     { "name": "14", "note": "a direct risky edge takes priority over all indirect routes" },
     { "name": "15", "note": "a shared neighbor fixes the shortest route between reversed endpoints" },
-    { "name": "16", "note": "competing three-edge routes require multiplying unequal survival probabilities" },
+    { "name": "16", "note": "the shortest route 33 to 4 to 2 to 22 combines three unequal risk percentages" },
     { "name": "17", "note": "a risky two-edge route beats safer detours" },
     { "name": "18", "note": "a safer final edge does not guarantee the safest shortest route" },
     { "name": "19", "note": "route reconstruction with both endpoints inside a cyclic graph" },

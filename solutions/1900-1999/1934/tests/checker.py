@@ -2,6 +2,7 @@
 
 from array import array
 from fractions import Fraction
+from math import prod
 from pathlib import Path
 import re
 import sys
@@ -26,10 +27,37 @@ def shortest_layers(adjacency, start):
     return distance, order
 
 
+def better_than(adjacency, start, target, distance, order, threshold):
+    # Only needed if the fixed-point interval straddles the acceptance boundary.
+    # Survival cannot increase along a path. Prune prefixes at or below threshold.
+    live = {start: Fraction(1)}
+    for city in order:
+        if distance[city] >= distance[target]:
+            break
+        prefix = live.pop(city, None)
+        if prefix is None:
+            continue
+        for edge in adjacency[city]:
+            neighbor, probability = divmod(edge, PERCENT_SCALE)
+            if distance[neighbor] != distance[city] + 1:
+                continue
+            candidate = prefix
+            if probability:
+                candidate = prefix * (PERCENT_SCALE - probability) / PERCENT_SCALE
+            if candidate > threshold and candidate > live.get(neighbor, 0):
+                live[neighbor] = candidate
+    return target in live
+
+
 def check(adjacency, start, target, output):
+    lines = output.splitlines()
+    if len(lines) != 2 or len(lines[0].split()) != 2:
+        return False, "expected length and risk, then a separate path line"
     tokens = output.split()
-    if len(tokens) < 2:
-        return False, "missing path length or probability"
+    if not tokens[0].isascii() or not tokens[0].isdecimal():
+        return False, "invalid length"
+    if any(not re.fullmatch(r"[+]?[0-9]+", token) for token in tokens[2:]):
+        return False, "expected decimal island numbers"
     if REAL_PATTERN.fullmatch(tokens[1]) is None:
         return False, "probability is not a finite decimal number"
     try:
@@ -50,17 +78,22 @@ def check(adjacency, start, target, output):
     distance, order = shortest_layers(adjacency, start)
     if distance[target] < 0 or length != distance[target] + 1:
         return False, "path does not minimize visited vertices"
-    route_survival = PROBABILITY_SCALE
+    factors = [0] * PERCENT_SCALE
     for index, (city, following) in enumerate(zip(path, path[1:])):
         if distance[city] != index or distance[following] != index + 1:
             return False, "path leaves shortest layers"
         for edge in adjacency[city]:
             neighbor, probability = divmod(edge, PERCENT_SCALE)
             if neighbor == following:
-                route_survival = route_survival * (PERCENT_SCALE - probability) // PERCENT_SCALE
+                factors[probability] += 1
                 break
         else:
             return False, "path uses a missing edge"
+    # Group equal percentages to compute the reported route's rational risk exactly.
+    numerator = prod((PERCENT_SCALE - p) ** factors[p] for p in range(1, PERCENT_SCALE))
+    route = Fraction(numerator, PERCENT_SCALE ** sum(factors[1:]))
+    if abs(reported - (1 - route)) > MAX_ERROR:
+        return False, "reported probability does not describe the path"
     best = [-1] * count
     best[start] = PROBABILITY_SCALE
     for city in order:
@@ -73,14 +106,14 @@ def check(adjacency, start, target, output):
                 candidate = best[city] * (PERCENT_SCALE - probability) // PERCENT_SCALE
                 if candidate > best[neighbor]:
                     best[neighbor] = candidate
-    # Each downward rounding loses less than one scale unit per path edge.
-    rounding_slack = 2 * count
-    tolerance_units = PROBABILITY_SCALE * MAX_ERROR
-    if best[target] - route_survival > tolerance_units + rounding_slack:
+    # At most one scale unit is lost per edge, even after taking a maximum.
+    # The interval only selects the exact fallback. It never relaxes the tolerance.
+    threshold = (route + MAX_ERROR) * PROBABILITY_SCALE
+    if best[target] > threshold or (
+        best[target] + distance[target] > threshold
+        and better_than(adjacency, start, target, distance, order, route + MAX_ERROR)
+    ):
         return False, "shortest path risk is worse than the permitted optimum error"
-    path_risk = Fraction(PROBABILITY_SCALE - route_survival, PROBABILITY_SCALE)
-    if abs(reported - path_risk) > MAX_ERROR + Fraction(rounding_slack, PROBABILITY_SCALE):
-        return False, "reported probability does not describe the path"
     return True, "valid shortest path with near-optimal risk and accurate probability"
 
 

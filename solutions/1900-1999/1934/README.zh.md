@@ -1,6 +1,6 @@
-# 1934. 黑色印记
+# 1934. 最短路线中最安全的一条
 
-[Timus 1934](https://acm.timus.ru/problem.aspx?space=1&num=1934) · difficulty 360 · shortest_paths, probability
+[Timus 1934](https://acm.timus.ru/problem.aspx?space=1&num=1934) · 难度 360 · shortest_paths, probability
 
 Original problem from Open Ural FU Championship 2012 | by Denis Dublennykh (prepared by Egor Shchelkonogov).
 
@@ -18,6 +18,7 @@ Original problem from Open Ural FU Championship 2012 | by Denis Dublennykh (prep
 先给出n,m，2≤n≤100000，1≤m≤100000；再给出不同的s,t，编号
 在1..n。随后m行各有a,b,p，1≤a,b≤n、a≠b、0≤p≤99。
 每个无序顶点对至多一条边。所要求的输出描述一条存在的s到t路线。
+保证存在从 s 到 t 的路线。
 
 ## 输出
 
@@ -35,17 +36,18 @@ Original problem from Open Ural FU Championship 2012 | by Denis Dublennykh (prep
 ## 样例
 
 ```
-4 4
-1 3
-1 2 50
-2 3 50
-1 4 10
-4 3 10
+5 5
+1 5
+1 2 20
+2 5 25
+1 3 10
+3 5 10
+3 4 0
 ```
 
 ```
 3 0.19
-1 4 3
+1 3 5
 ```
 
 ## 解法
@@ -79,9 +81,11 @@ s,t在边记录之前。顶点数优先于概率：更长的零风险路线不�
 
 ## 优化解法
 
-Go 和 Rust 版本沿用广度优先搜索，并将所有有向边存入一个数组。第一个 32 位字保存终点和 7 位风险百分比，第二个 32 位字指向同一顶点的下一条出边。重建路径时复用搜索队列。时间和空间复杂度仍为 O(n + m)。Go 版本从 0.187 秒、15636 KB 降至 0.046 秒、5368 KB。Rust 版本的内存从 14136 KB 降至 4676 KB，耗时从 0.046 秒升至 0.062 秒。
+Go 将有向边存入扁平数组。一个 32 位字保存终点并用七位表示风险百分比，另一个字指向同一起点的下一条边。BFS 后复用队列重建路径。时间和空间均为 O(n + m)。
 
-已通过评测的基础实现 [1934_shortest_paths.cpp](1934_shortest_paths.cpp), [1934_shortest_paths.java](1934_shortest_paths.java), [1934_shortest_paths.py](1934_shortest_paths.py) 直接复用于快速版本，无需复制源文件。按照[排名规则](../../RATING_CRITERIA.md)，保存的比较快照中，C++ 的共享时间排名为 5/44、内存排名为 1/44，Java 两项均为 1/30，均满足通常的前十名规则。Python 则适用完全相同解释器版本的小样本规则：六份其他作者的 Python 3.12 x64 提交中，第三个参考是 #11105188（0.531 秒、31096 KB）。对应上限为 0.61065 秒和 35760.40 KB；我们的同一次提交为 0.406 秒、33792 KB，两项均通过。Python 不适用低内存豁免。
+与表中的基础版本相比，本次记录有以下差异。相差一个计时刻度不能证明稳定加速。
+
+- **Go** — 耗时更短，内存更少。
 
 ## 各语言说明
 
@@ -109,7 +113,4 @@ Go 和 Rust 版本沿用广度优先搜索，并将所有有向边存入一个�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1934_shortest_paths_optimized.go](1934_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.046 s | 5368 KB | 11310370 |
-| [1934_shortest_paths_optimized.rs](1934_shortest_paths_optimized.rs) \* | Rust 1.75 x64 | shortest_paths | O(n+m) | AC | 0.062 s | 4676 KB | 11310369 |
-
-\* 已接受；没有其他作者的 Rust 提交，旧编译器版本也没有，因此 Rust 的数值目标未知。现有的定性认可绑定到简单 Rust 源文件，并据此通过该语言位置；它不提供数值排名，也不认可优化文件。优化 Rust 的星号表示缺少数值比较，而不是已测得不达标。
+| [1934_shortest_paths_optimized.go](1934_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.046 s | 5396 KB | 11344227 |

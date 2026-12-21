@@ -1,4 +1,4 @@
-# 1934. Black Spot
+# 1934. The safest among the shortest routes
 
 [Timus 1934](https://acm.timus.ru/problem.aspx?space=1&num=1934) · difficulty 360 · shortest_paths, probability
 
@@ -21,11 +21,12 @@ First n,m, with 2≤n≤100000 and 1≤m≤100000. Next come distinct endpoints
 s,t in 1..n. The following m records contain a,b,p, where 1≤a,b≤n,
 a≠b and 0≤p≤99. There is at most one edge per unordered pair.
 The requested output describes an existing s–t route.
+At least one route from s to t is guaranteed.
 
 ## Output
 
-First print k and the route's failure probability as a fraction in 0..1,
-with absolute error at most 10⁻⁶. Then print the k vertex identifiers
+On the first line print k and the route's failure probability as a fraction in 0..1,
+with absolute error at most 10⁻⁶. On the second line print the k vertex identifiers
 in route order. The path must minimize k; its true risk may exceed the
 best risk for that length by at most 10⁻⁶. Any qualifying path is valid.
 
@@ -39,17 +40,18 @@ Any such route is accepted.
 ## Examples
 
 ```
-4 4
-1 3
-1 2 50
-2 3 50
-1 4 10
-4 3 10
+5 5
+1 5
+1 2 20
+2 5 25
+1 3 10
+3 5 10
+3 4 0
 ```
 
 ```
 3 0.19
-1 4 3
+1 3 5
 ```
 
 ## Solution
@@ -89,9 +91,11 @@ so it can differ from the optimum by more than 10⁻⁶.
 
 ## Optimized solutions
 
-The Go and Rust versions keep the same breadth-first search and store all directed edges in a single array. Each 32-bit word packs a destination and a seven-bit risk percentage. A second 32-bit word points to the next edge from the same vertex. The search queue is reused to reconstruct the route. Time and space remain O(n + m). Go went from 0.187 s and 15636 KB to 0.046 s and 5368 KB. Rust used 4676 KB instead of 14136 KB, with runtime rising from 0.046 s to 0.062 s.
+Go stores directed edges in one flat array. A 32-bit word holds a destination and seven bits for the risk percentage. Another word links to the next edge from this vertex. After BFS the queue is reused to reconstruct the route, keeping time and space O(n + m).
 
-The accepted base implementations [1934_shortest_paths.cpp](1934_shortest_paths.cpp), [1934_shortest_paths.java](1934_shortest_paths.java), [1934_shortest_paths.py](1934_shortest_paths.py) also cover the fast set without duplicate source files. Under the [rating criteria](../../RATING_CRITERIA.md), the saved comparison snapshot puts C++ at shared ranks 5/44 for time and 1/44 for memory, and Java at 1/30 for both: both meet the ordinary top-ten rule. Python instead uses the exact-compiler small-cohort rule: among six rival Python 3.12 x64 submissions, the third reference is #11105188 (0.531 s, 31096 KB). Its limits are 0.61065 s and 35760.40 KB, so our paired result of 0.406 s and 33792 KB passes both. Python does not use the memory exemption.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **Go** — less time, less memory.
 
 ## Language notes
 
@@ -120,7 +124,4 @@ parents and costs. All versions reconstruct iteratively and buffer output.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1934_shortest_paths_optimized.go](1934_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.046 s | 5368 KB | 11310370 |
-| [1934_shortest_paths_optimized.rs](1934_shortest_paths_optimized.rs) \* | Rust 1.75 x64 | shortest_paths | O(n+m) | AC | 0.062 s | 4676 KB | 11310369 |
-
-\* Accepted; the numeric Rust target is unknown because there are no rival Rust submissions, including older compilers. The existing source-bound qualitative approval covers the simple Rust file, which closes the language position; it neither supplies a numeric rank nor approves the optimized file. The optimized Rust star records the missing numeric comparison, not a measured failure.
+| [1934_shortest_paths_optimized.go](1934_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.046 s | 5396 KB | 11344227 |

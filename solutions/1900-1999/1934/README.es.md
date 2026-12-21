@@ -1,6 +1,6 @@
-# 1934. La marca negra
+# 1934. La ruta más segura entre las más cortas
 
-[Timus 1934](https://acm.timus.ru/problem.aspx?space=1&num=1934) · difficulty 360 · shortest_paths, probability
+[Timus 1934](https://acm.timus.ru/problem.aspx?space=1&num=1934) · dificultad 360 · shortest_paths, probability
 
 Original problem from Open Ural FU Championship 2012 | by Denis Dublennykh (prepared by Egor Shchelkonogov).
 
@@ -21,11 +21,12 @@ Primero n,m: 2≤n≤100000 y 1≤m≤100000. Después, s,t distintos en 1..n.
 Siguen m ternas a,b,p con 1≤a,b≤n, a≠b y 0≤p≤99. Hay como máximo
 una arista por pareja no ordenada. La salida solicitada describe
 una ruta existente de s a t.
+Se garantiza al menos una ruta de s a t.
 
 ## Salida
 
-Primero k y la probabilidad de fallo de la ruta, como fracción entre
-0 y 1 con error absoluto de hasta 10⁻⁶. Después, los k identificadores
+En la primera línea, k y la probabilidad de fallo de la ruta, como fracción entre
+0 y 1 con error absoluto de hasta 10⁻⁶. En la segunda línea, los k identificadores
 en el orden de la ruta. k debe ser mínimo; el riesgo real puede
 superar el mínimo para esa longitud en hasta 10⁻⁶. Cualquier ruta
 que cumpla ambas condiciones es válida.
@@ -40,17 +41,18 @@ como máximo 10⁻⁶. Se acepta cualquier ruta así.
 ## Ejemplos
 
 ```
-4 4
-1 3
-1 2 50
-2 3 50
-1 4 10
-4 3 10
+5 5
+1 5
+1 2 20
+2 5 25
+1 3 10
+3 5 10
+3 4 0
 ```
 
 ```
 3 0.19
-1 4 3
+1 3 5
 ```
 
 ## Solución
@@ -91,9 +93,11 @@ la ruta elegida y puede diferir del óptimo en más de 10⁻⁶.
 
 ## Soluciones optimizadas
 
-Las versiones en Go y Rust conservan la búsqueda en anchura y guardan todas las aristas dirigidas en un solo arreglo. La primera palabra de 32 bits codifica el destino y el porcentaje de riesgo en siete bits. La segunda indica la siguiente arista del mismo vértice. Se reutiliza la cola de búsqueda para reconstruir la ruta. El tiempo y el espacio siguen siendo O(n + m). Go pasó de 0,187 s y 15636 KB a 0,046 s y 5368 KB. Rust usó 4676 KB en lugar de 14136 KB, y el tiempo aumentó de 0,046 s a 0,062 s.
+Go guarda los arcos en un arreglo plano. Una palabra de 32 bits contiene el destino y siete bits para el porcentaje de riesgo. Otra enlaza con el siguiente arco del mismo origen. Tras la BFS se reutiliza la cola para reconstruir la ruta. El tiempo y el espacio son O(n + m).
 
-Las implementaciones base aceptadas [1934_shortest_paths.cpp](1934_shortest_paths.cpp), [1934_shortest_paths.java](1934_shortest_paths.java), [1934_shortest_paths.py](1934_shortest_paths.py) también cubren el conjunto rápido sin duplicar fuentes. Según los [criterios de clasificación](../../RATING_CRITERIA.md), la instantánea guardada da a C++ los puestos compartidos 5/44 en tiempo y 1/44 en memoria, y a Java 1/30 en ambas métricas: ambos cumplen la regla habitual de los diez primeros. Python usa otra regla, la de una muestra pequeña del mismo compilador: entre seis envíos ajenos en Python 3.12 x64, la tercera referencia es #11105188 (0,531 s, 31096 KB). Sus límites son 0,61065 s y 35760,40 KB; nuestro resultado emparejado de 0,406 s y 33792 KB cumple ambos. Python no aplica la exención de memoria baja.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **Go** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
@@ -122,7 +126,4 @@ Todas las versiones reconstruyen sin recursión y almacenan la salida.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1934_shortest_paths_optimized.go](1934_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.046 s | 5368 KB | 11310370 |
-| [1934_shortest_paths_optimized.rs](1934_shortest_paths_optimized.rs) \* | Rust 1.75 x64 | shortest_paths | O(n+m) | AC | 0.062 s | 4676 KB | 11310369 |
-
-\* Accepted; el objetivo numérico de Rust es desconocido porque no hay envíos ajenos en Rust, tampoco con compiladores antiguos. La aprobación cualitativa existente está vinculada al fuente sencillo de Rust y cubre la posición del lenguaje; no asigna un puesto numérico ni aprueba el archivo optimizado. El asterisco de Rust optimizado indica que falta la comparación numérica, no un incumplimiento medido.
+| [1934_shortest_paths_optimized.go](1934_shortest_paths_optimized.go) | Go 1.14 x64 | shortest_paths | O(n+m) | AC | 0.046 s | 5396 KB | 11344227 |

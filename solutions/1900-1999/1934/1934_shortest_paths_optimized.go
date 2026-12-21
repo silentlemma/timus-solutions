@@ -55,6 +55,8 @@ func main() {
 	parent := make([]uint32, size+1)
 	best := make([]float64, size+1)
 	queue := make([]uint32, 0, size)
+	// Count vertices from one so a zero distance marks an unseen city.
+	// Zero is a valid cost, so store the first candidate before comparing costs.
 	distance[start] = 1
 	queue = append(queue, start)
 	for i := 0; i < len(queue); i++ {
