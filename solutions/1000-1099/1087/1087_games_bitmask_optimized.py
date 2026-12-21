@@ -11,8 +11,8 @@ for take in moves:
 remaining = (1 << (stones + 1)) - 2
 target = 1 << stones
 while remaining & target:
-    # The first unclassified positive position is losing. Every allowed
-    # move from that position marks a larger winning position in one shift.
+    # The first unclassified positive position is losing. Shift the move mask
+    # to mark larger winning piles from which one can reach this losing pile.
     lowest = remaining & -remaining
     if lowest == target:
         print(2)
