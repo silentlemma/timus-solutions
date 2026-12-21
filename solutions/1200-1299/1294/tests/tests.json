@@ -14,6 +14,6 @@
     { "name": "gen4", "generator": "4 3", "note": "inconsistent triangle equations despite matching distance products" },
     { "name": "gen5", "generator": "5 2", "note": "a short BC chord paired with a much longer BD diagonal" },
     { "name": "07", "note": "zero chord forced by degenerate triangles cannot form an orbit" },
-    { "name": "whitespace", "note": "four distances split across two lines" }
+    { "name": "whitespace", "note": "two right triangles sharing a diameter of 65, with input split across two lines" }
   ]
 }
