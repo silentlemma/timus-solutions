@@ -1,5 +1,5 @@
-"""A consistent random sequence: a seed, N, the largest step between
-neighbours (in hundredths) and the limit of |a_i| (in hundredths). The
+"""A consistent random sequence: a seed, N, the maximum step after the
+independently chosen first two terms (in hundredths) and the limit of |a_i| (in hundredths). The
 values a_i have two decimals and a_{i+1} + a_{i-1} is chosen even (in
 hundredths), so every c_i has two decimals too."""
 

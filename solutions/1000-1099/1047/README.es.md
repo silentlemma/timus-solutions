@@ -34,15 +34,15 @@ Entrada:
 
 ```
 1
-50.50
-25.50
-10.15
+11.25
+14.75
+1.65
 ```
 
 Salida:
 
 ```
-27.85
+11.35
 ```
 
 ### Ejemplo 2
@@ -98,27 +98,13 @@ Detalles a tener en cuenta:
 - una respuesta negativa entre −1 y 0 debe imprimirse como `-0.35`, no
   como `0.35` ni `-0.-35`.
 
-Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
-
 ## Soluciones optimizadas
 
 Go y Rust leen los valores de dos decimales como centésimas enteras con signo. Acumulan la suma ponderada al leer y dividen N·a₀ + aₙ₊₁ − 2Σ(N+1−i)cᵢ entre N+1. Redondean la magnitud a la centésima más cercana, alejándose de cero en los empates, y recuperan el signo. El cero redondeado se imprime sin signo negativo. Ambas versiones leen y formatean mediante búferes fijos de bytes, sin conversiones de cadenas.
 
-Accepted pareados: Go mantiene 0.015 s y baja de 1140 a 788 KB
-(30.9% menos memoria). Rust pasa de 0.031 s / 264 KB a 0.015 s / 176 KB
-(33.3% menos memoria). Un tick no prueba una aceleración estable aislada.
+Las dos versiones con búfer usan menos memoria que sus versiones sencillas y registran el mismo tiempo.
 
-La caché confirma las bases C++, Java y Python con los
-[criterios compartidos](../../RATING_CRITERIA.md), sin duplicados. C++
-inferior a 1 MiB compara solo tiempo; Java/Python requieren ambas métricas
-y no llevan asterisco. Go usa referencia pequeña del compilador exacto;
-el optimizado inferior a 1 MiB compara solo tiempo. Rust también compara
-solo tiempo mediante puesto ordinario.
-
-Las revisiones de los cinco archivos simples 1047_math solo corrigen
-el comentario de redondeo: entradas válidas pueden producir un valor
-exacto entre centésimas. Se conservan algoritmos
-simples y comentarios explicativos útiles.
+Todas las versiones redondean los empates alejándose de cero. El enunciado no fija una regla de desempate. Por ejemplo, 0,005 se convierte en 0,01 y −0,005 en −0,01.
 
 ## Notas por lenguaje
 
@@ -136,7 +122,7 @@ Estas notas describen las implementaciones sencillas.
 | [1047_math.cpp](1047_math.cpp) | G++ 13.2 x64 | math | O(N) | AC | 0.015 s | 136 KB | 11331160 |
 | [1047_math.go](1047_math.go) | Go 1.14 x64 | math | O(N) | AC | 0.015 s | 1104 KB | 11331021 |
 | [1047_math.java](1047_math.java) | Java 1.8 | math | O(N) | AC | 0.109 s | 1340 KB | 11331049 |
-| [1047_math.py](1047_math.py) | Python 3.12 x64 | math | O(N) | AC | 0.093 s | 1244 KB | 11331070 |
+| [1047_math.py](1047_math.py) | Python 3.12 x64 | math | O(N) | AC | 0.093 s | 1148 KB | 11343975 |
 | [1047_math.rs](1047_math.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 260 KB | 11331157 |
 
 ### Optimizadas

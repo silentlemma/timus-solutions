@@ -14,7 +14,9 @@ def main():
     weighted = sum((n - i) * ci for i, ci in enumerate(c))
     a1 = (n * first + last - 2 * weighted) / (n + 1)
     # Round the exact answer for two-decimal output; valid values need not be whole cents.
-    q = round(abs(a1) * CENTS)
+    scaled = abs(a1) * CENTS
+    # Match the integer implementations at half a cent, including negative ties.
+    q = (2 * scaled.numerator + scaled.denominator) // (2 * scaled.denominator)
     sign = "-" if a1 < 0 and q > 0 else ""
     print("%s%d.%02d" % (sign, q // CENTS, q % CENTS))
 

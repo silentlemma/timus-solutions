@@ -34,15 +34,15 @@ Input:
 
 ```
 1
-50.50
-25.50
-10.15
+11.25
+14.75
+1.65
 ```
 
 Output:
 
 ```
-27.85
+11.35
 ```
 
 ### Example 2
@@ -102,19 +102,9 @@ Pitfalls:
 
 Go and Rust parse the two-decimal inputs as signed integer cents. They accumulate the weighted coefficient sum while reading and divide N·a₀ + aₙ₊₁ − 2Σ(N+1−i)cᵢ by N+1. Round the magnitude to the nearest cent, with halfway values rounded away from zero, then apply the sign. A rounded zero is printed without a minus sign. Both versions read and format through fixed byte buffers without string conversion.
 
-Paired Accepted: Go retains 0.015 s and reduces memory from 1140 to
-788 KB (30.9%). Rust changes from 0.031 s / 264 KB to 0.015 s / 176 KB
-(33.3% less memory). A one-tick difference does not prove a stable speedup.
+Both buffered versions use less memory than their respective basic versions at the same recorded time.
 
-The cached audit confirms C++, Java and Python bases under the shared
-[rating criteria](../../RATING_CRITERIA.md), without duplicate files.
-C++ below 1 MiB compares time only; Java/Python require both metrics
-and are unstarred. Go uses the exact-compiler small-cohort reference;
-its optimized source below 1 MiB compares time alone. Rust compares
-only time using ordinary rank.
-
-All five simple 1047_math files now correct only the rounding comment:
-valid inputs can produce an exact answer between hundredths. The simple algorithms and meaningful explanatory comments are preserved.
+All versions round half a cent away from zero. The statement does not specify a tie rule. For example, 0.005 becomes 0.01 and −0.005 becomes −0.01.
 
 ## Language notes
 
@@ -122,8 +112,6 @@ These notes describe the simple implementations.
 
 - **C++**, **Go**, **Java**, **Rust**: 64-bit integers in hundredths.
 - **Python**: exact `Fraction`s parsed from the decimal strings.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
 
 ## Solutions
 
@@ -134,7 +122,7 @@ The source revisions discussed above have now received their own Accepted result
 | [1047_math.cpp](1047_math.cpp) | G++ 13.2 x64 | math | O(N) | AC | 0.015 s | 136 KB | 11331160 |
 | [1047_math.go](1047_math.go) | Go 1.14 x64 | math | O(N) | AC | 0.015 s | 1104 KB | 11331021 |
 | [1047_math.java](1047_math.java) | Java 1.8 | math | O(N) | AC | 0.109 s | 1340 KB | 11331049 |
-| [1047_math.py](1047_math.py) | Python 3.12 x64 | math | O(N) | AC | 0.093 s | 1244 KB | 11331070 |
+| [1047_math.py](1047_math.py) | Python 3.12 x64 | math | O(N) | AC | 0.093 s | 1148 KB | 11343975 |
 | [1047_math.rs](1047_math.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.015 s | 260 KB | 11331157 |
 
 ### Optimized
