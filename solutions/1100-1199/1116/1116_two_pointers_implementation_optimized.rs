@@ -4,22 +4,16 @@ use std::io;
 use std::io::Write;
 
 fn solve_entry() {
-    let input = TokenInput::new();
-    let mut tok = input.into_iter().map(|t| parse_integer::<i32>(t));
+    let mut input = TokenInput::new();
     let mut read = || {
-        let n = tok.next().unwrap() as usize;
+        let n = input.number() as usize;
         (0..n)
-            .map(|_| {
-                (
-                    tok.next().unwrap() as i16,
-                    tok.next().unwrap() as i16,
-                    tok.next().unwrap() as i16,
-                )
-            })
+            .map(|_| (input.number(), input.number(), input.number()))
             .collect::<Vec<_>>()
     };
     let (first, second) = (read(), read());
-    let mut out = Vec::new();
+    // Each masking interval can add at most one split.
+    let mut out = Vec::with_capacity(first.len() + second.len());
     let mut j = 0;
     for &(a, b, y) in &first {
         let mut cur = a;
@@ -41,37 +35,37 @@ fn solve_entry() {
             cur = end;
         }
     }
-    let mut writer = io::BufWriter::new(io::stdout().lock());
+    let mut writer = io::BufWriter::with_capacity(OUTPUT_BUFFER_BYTES, io::stdout().lock());
     write!(writer, "{}", out.len()).unwrap();
+    // Format each bounded triple into one reusable row fragment.
+    let mut row = [0u8; 21];
     for (a, b, y) in out {
-        write!(writer, " {} {} {}", a, b, y).unwrap();
+        let mut start = row.len();
+        for v in [y, b, a] {
+            let mut mag = v.unsigned_abs();
+            loop {
+                start -= 1;
+                row[start] = b'0' + (mag % 10) as u8;
+                mag /= 10;
+                if mag == 0 {
+                    break;
+                }
+            }
+            if v < 0 {
+                start -= 1;
+                row[start] = b'-';
+            }
+            start -= 1;
+            row[start] = b' ';
+        }
+        writer.write_all(&row[start..]).unwrap();
     }
     writeln!(writer).unwrap();
-}
-
-// Input bounds guarantee that each decimal token fits its destination integer.
-// Accumulate negative values directly so the minimum signed integer also fits.
-fn parse_integer<T>(word: impl AsRef<[u8]>) -> T
-where
-    T: From<u8> + std::ops::Add<Output = T> + std::ops::Sub<Output = T> + std::ops::Mul<Output = T>,
-{
-    let digits = word.as_ref();
-    let negative = digits[0] == b'-';
-    let start = usize::from(negative || digits[0] == b'+');
-    let mut value = T::from(0);
-    for &byte in &digits[start..] {
-        let digit = T::from(byte - b'0');
-        let scaled = value * T::from(10);
-        value = if negative {
-            scaled - digit
-        } else {
-            scaled + digit
-        };
-    }
-    value
+    writer.flush().unwrap();
 }
 
 const INPUT_BUFFER_BYTES: usize = 4096;
+const OUTPUT_BUFFER_BYTES: usize = 16384;
 
 #[cfg(windows)]
 #[link(name = "msvcrt")]
@@ -101,6 +95,7 @@ impl TokenInput {
         }
     }
 
+    #[inline]
     fn byte(&mut self) -> Option<u8> {
         if self.position == self.length {
             loop {
@@ -135,73 +130,29 @@ impl TokenInput {
     }
 }
 
-const INLINE_TOKEN_BYTES: usize = 32;
-
-struct InputWord {
-    inline: [u8; INLINE_TOKEN_BYTES],
-    length: usize,
-    spill: Vec<u8>,
-}
-
-impl InputWord {
+impl TokenInput {
+    // Input bounds guarantee that each decimal token fits its destination integer.
+    // Accumulate negative values directly so the minimum signed integer also fits.
     #[inline]
-    fn push(&mut self, byte: u8) {
-        if self.length < self.inline.len() {
-            self.inline[self.length] = byte;
+    fn number(&mut self) -> i16 {
+        let mut byte = self.byte().unwrap();
+        while byte <= b' ' {
+            byte = self.byte().unwrap();
+        }
+        let negative = byte == b'-';
+        if negative || byte == b'+' {
+            byte = self.byte().unwrap();
+        }
+        let mut value = 0i16;
+        while byte.is_ascii_digit() {
+            value = value * 10 - i16::from(byte - b'0');
+            byte = self.byte().unwrap_or(b' ');
+        }
+        if negative {
+            value
         } else {
-            if self.spill.is_empty() {
-                self.spill.extend_from_slice(&self.inline);
-            }
-            self.spill.push(byte);
+            -value
         }
-        self.length += 1;
-    }
-}
-
-impl AsRef<[u8]> for InputWord {
-    fn as_ref(&self) -> &[u8] {
-        if self.length <= self.inline.len() {
-            &self.inline[..self.length]
-        } else {
-            &self.spill
-        }
-    }
-}
-
-impl std::ops::Deref for InputWord {
-    type Target = str;
-    fn deref(&self) -> &str {
-        std::str::from_utf8(self.as_ref()).unwrap()
-    }
-}
-
-impl PartialEq<&str> for InputWord {
-    fn eq(&self, other: &&str) -> bool {
-        self.as_ref() == other.as_bytes()
-    }
-}
-
-impl Iterator for TokenInput {
-    type Item = InputWord;
-    #[inline]
-    fn next(&mut self) -> Option<InputWord> {
-        let mut first = self.byte()?;
-        while first.is_ascii_whitespace() {
-            first = self.byte()?;
-        }
-        let mut word = InputWord {
-            inline: [0; INLINE_TOKEN_BYTES],
-            length: 0,
-            spill: Vec::new(),
-        };
-        word.push(first);
-        while let Some(byte) = self.byte() {
-            if byte.is_ascii_whitespace() {
-                break;
-            }
-            word.push(byte);
-        }
-        Some(word)
     }
 }
 

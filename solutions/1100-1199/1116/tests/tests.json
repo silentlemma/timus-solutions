@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1116_two_pointers.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three intervals, two of them cut" },
+    { "name": "01", "example": true, "note": "one mask spans touching intervals and another leaves the last unit" },
     { "name": "02", "note": "the second function covers everything: nothing is left" },
     { "name": "03", "note": "the second function misses the first entirely" },
     { "name": "04", "note": "holes punched into one interval, at its right end too" },
