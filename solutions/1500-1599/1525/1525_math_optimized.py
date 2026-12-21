@@ -28,6 +28,8 @@ def main():
                 high[axis] = value
     total = 1
     for size, bottom, top in zip(sizes, low, high):
+        # Each new unit of unrestricted prefix span merges two positions at a wall.
+        # Once all starts coincide, the axis always contributes one position.
         total *= max(1, size - (top - bottom))
     print(total)
 

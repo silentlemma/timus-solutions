@@ -35,6 +35,8 @@ fn main() -> io::Result<()> {
             high[axis] = high[axis].max(position[axis]);
         }
     }
+    // Each new unit of unrestricted prefix span merges two positions at a wall.
+    // Once all starts coincide, the axis always contributes one position.
     let total: i64 = (0..AXES)
         .map(|axis| i64::from((sizes[axis] - (high[axis] - low[axis])).max(1)))
         .product();

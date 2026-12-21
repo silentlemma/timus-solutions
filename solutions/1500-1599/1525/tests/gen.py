@@ -1,7 +1,6 @@
-"""One test from a seed and a mode, with 100000 instructions unless small.
-Mode 1 takes the largest room and random moves, mode 2 a random room,
-mode 3 long runs of one move, which push every start to a wall, mode 4
-is small."""
+"""Modes 1 and 2 use 100000 random moves in a maximum or random room.
+Mode 3 concatenates twelve runs of random lengths, truncated at 100000
+moves. A run can reach a wall or stop short of it. Mode 4 is small."""
 
 import random
 import sys

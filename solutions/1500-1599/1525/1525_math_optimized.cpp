@@ -12,6 +12,8 @@ struct Axis {
         high = std::max(high, position);
     }
 
+    // Each new unit of unrestricted prefix span merges two positions at a wall.
+    // Once all starts coincide, the axis always contributes one position.
     int count() const { return std::max(1, size - (high - low)); }
 };
 

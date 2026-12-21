@@ -59,6 +59,9 @@ func main() {
 	}
 	total := int64(1)
 	for _, a := range axes {
+		// Each new unit of unrestricted prefix span merges two positions at a wall.
+		// Once all starts coincide, the axis always contributes one position.
+		// Skipping the multiplication implements the lower bound of one.
 		if count := a.size - (a.high - a.low); count > 1 {
 			total *= int64(count)
 		}
