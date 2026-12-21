@@ -5,7 +5,7 @@
     { "name": "01", "example": true, "note": "one number is already a multiple of N" },
     { "name": "02", "example": true, "note": "any number is a multiple when N = 1" },
     { "name": "03", "note": "all equal ones: all of them are needed" },
-    { "name": "04", "note": "equal numbers that are not multiples of N" },
+    { "name": "04", "note": "five copies of 7 followed by 1 all have remainder 1 modulo 6, so all six are needed" },
     { "name": "05", "note": "a hundred random numbers" },
     { "name": "06", "note": "a longer block of consecutive numbers" },
     { "name": "big1", "generator": "1 10000 15000", "note": "the largest N" },

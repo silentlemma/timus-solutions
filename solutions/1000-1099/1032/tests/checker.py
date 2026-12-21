@@ -10,10 +10,23 @@ def main():
     inp, _, output = sys.argv[1:4]
     data = [int(x) for x in open(inp).read().split()]
     n, given = data[0], Counter(data[1 : 1 + data[0]])
-    try:
-        out = [int(x) for x in open(output).read().split()]
-    except ValueError:
-        print("non-integer token")
+    with open(output, "rb") as stream:
+        lines = stream.read().rstrip().splitlines()
+    out = []
+    for line in lines:
+        token = line.strip()
+        digits = token.removeprefix(b"+")
+        if not digits.isdigit():
+            print("expected one positive decimal integer per line")
+            sys.exit(1)
+        # A valid count or value has at most five significant digits.
+        digits = digits.lstrip(b"0") or b"0"
+        if len(digits) > 5:
+            print("number exceeds the problem bounds")
+            sys.exit(1)
+        out.append(int(digits))
+    if len(out) > n + 1:
+        print("too many lines")
         sys.exit(1)
     if not out or out[0] < 1 or len(out) != 1 + out[0]:
         print("expected a positive count and that many numbers")
