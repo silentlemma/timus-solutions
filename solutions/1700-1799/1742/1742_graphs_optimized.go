@@ -35,6 +35,7 @@ func main() {
 	for i := 1; i <= size; i++ {
 		next := nextInt(input)
 		successor[i] = uint32(next)
+		// Zero forces a start. On a cycle, two or more means an outside edge.
 		if incoming[next] < 2 {
 			incoming[next]++
 		}
@@ -66,6 +67,7 @@ func main() {
 				isolatedCycles++
 			}
 		}
+		// Retrace active nodes to finish the walk without storing its path.
 		for node = start; state[node] == walking; node = successor[node] {
 			state[node] = done
 		}

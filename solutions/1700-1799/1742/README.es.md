@@ -18,7 +18,7 @@ Límite de tiempo: 1.0 segundo. Memoria: 64 MB.
 
 ## Entrada
 
-n (1 ≤ n ≤ 10⁵) y luego el número nombrado por cada programador.
+La primera línea contiene n (1 ≤ n ≤ 10⁵). La línea i de las n siguientes da el índice entre 1 y n indicado por el programador i.
 
 ## Salida
 
@@ -85,23 +85,17 @@ Las pruebas fijas y generadas actuales se contrastan con un oráculo independien
 
 ## Soluciones optimizadas
 
-Revisiones Accepted solo de formato: `1742_graphs.cpp` #11327489, `1742_graphs.py` #11327491, `1742_graphs.rs` #11327493. Cada fila usa esa revisión exacta y su propio par tiempo/memoria; no se atribuye una mejora de rendimiento al formato.
+Solo importan los grados de entrada cero, uno y al menos dos. El cero fuerza el inicio de un grupo. Un ciclo carece de entradas externas si y solo si todos sus vértices tienen grado de entrada uno. Volver a un vértice activo descubre un ciclo nuevo. Se siguen otra vez las mismas flechas para marcar el recorrido como terminado sin almacenar la ruta. Cada vértice se activa y termina una vez, y cada ciclo se cuenta una vez. Muchos recorridos pueden acabar en el mismo vértice, pero cada recorrido añade solo un número constante de comprobaciones finales. En total se tarda O(n).
 
-`1742_graphs_optimized.cpp`. Conserva el recorrido lineal del grafo funcional y grados de entrada saturados a 0/1/2. Estados de un byte distinguen vértices nuevos, en camino y terminados; vuelve a seguir flechas para cerrar el camino sin arreglo aparte. C++ lee enteros con búfer fread fijo de 4096 bytes, en lugar de entrada numérica formateada. Tiempo O(n), espacio del grafo O(n), sin nuevo algoritmo ni archivo duplicado.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Accepted exacto G++ 13.2 x64 #11326976: 0.015 s / 532 KB. Comparación guardada del 2026-11-20: tiempo 1/53, memoria 1/53; ambas metas de diez primeros cumplidas, sin asterisco. Bajo 1024 KB la admisión estricta usa solo tiempo. Ejecución optimizada anterior #11310429: 0.062 s / 576 KB. Son pares independientes; la memoria registrada nueva es menor. El C++ didáctico conservado tiene su propio Accepted actual #11327489: 0.093 s / 2324 KB, sin cambiar su algoritmo.
-
-Las versiones compactas limitan a dos el contador de aristas entrantes. Cero identifica un inicio y un ciclo está aislado si todos sus vértices tienen contador uno. Un byte por vértice indica si está sin visitar, en el recorrido actual o terminado. Tras contar el ciclo encontrado, se siguen otra vez las mismas flechas para marcar el recorrido como terminado. Cada vértice se visita un número constante de veces y no se necesita un vector separado con el recorrido.
-
-Rust optimizado / base didáctica conservada: Accepted #11310368 0.031 s / 2088 KB; Accepted #11327493 0.031 s / 5168 KB.
-
-Todas las bases necesitan O(n) espacio auxiliar para sucesores, grados de entrada, estados y camino actual. path.index y la porción del ciclo en Python recorren caminos/ciclos terminados disjuntos: O(n) total, no O(n²). Python de lectura completa y Rust sencillo también conservan I bytes físicos y valores analizados: máximo O(I+n). C++/Go/Rust compactos eliminan el camino: sucesores de 32 bits y dos arrays de un byte ocupan unos 6(n+1) bytes de datos, aparte de búferes y gastos del asignador/runtime. IDs hasta 100000 caben en uint32; saturar el grado a dos conserva cero, uno y varios. Un ciclo aislado tiene grado uno en cada vértice, pues el predecesor del ciclo ya aporta una arista. Rust compacto libera la cadena antes del recorrido, aunque el análisis cuenta en el máximo. No hay recursión.
+- **C++** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Go sencillo usa fmt.Fscan, arrays int nativos y un camino. El compacto usa bufio.Scanner/ScanWords, búfer y máximo explícitos de 4096 bytes, strconv.Atoi, sucesores uint32, grados/estados de bytes y segundo recorrido sin guardar el camino. Los tokens decimales legales tienen hasta seis dígitos. strconv.AppendInt monta ambas respuestas en un array fijo de 24 bytes y escribe una vez; con respuestas hasta 100000 bastan 14 bytes incluido separador/salto. Cambian análisis y almacenamiento, no fórmula ni tiempo O(n). Java sencillo usa DataInputStream sobre BufferedInputStream y arrays int; Python split completo y listas; C++ scanf en la base y fread en el compacto.
-
-Se aplican los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15%, solo tiempo bajo 1024 KB, y referencia escasa en lugar de puestos con 1–10 rivales del compilador exacto. Se excluyen tiempos ajenos inferiores a 0.015 s y se toma el mayor límite relativo o de un tick. En caché C++ tiene 52 rivales: base falla tiempo 35/53 y memoria 17/53; compacto de 532 KB pasa tiempo 1/53. Java tiene 26: base pasa tiempo 7/27 y memoria 2/27. Python tiene 12 rivales actuales de la familia, incluidos 11 CPython exactos: base pasa tiempo 3/13 y memoria 4/13. Estas bases Java/Python cubren sus lenguajes sin copias ni asteriscos. Go y Rust no tienen rivales actuales, pero al ampliar a la familia cada uno tiene un rival antiguo; todas sus versiones pasan métricas aplicables con 1/2. Son comparaciones numéricas, no aprobaciones cualitativas sin rivales. Los ocho fuentes y sus propios pares Accepted/tiempo/memoria se conservan.
+Todas las versiones básicas guardan el camino actual y los grados de entrada completos. Las optimizadas de C++, Go y Rust vuelven a seguir los sucesores sin guardar el camino. Usan un byte para el estado y otro para el grado de entrada limitado a dos. Go básico usa `fmt.Fscan` y sucesores de tipo `int`. Go optimizado emplea un lector de palabras con búfer y sucesores de 32 bits. Java y Python conservan el método básico. Todas las versiones usan O(n) de tiempo y espacio.
 
 ## Soluciones
 
@@ -119,6 +113,6 @@ Se aplican los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15%, 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1742_graphs_optimized.cpp](1742_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(n) | AC | 0.015 s | 532 KB | 11326976 |
-| [1742_graphs_optimized.go](1742_graphs_optimized.go) | Go 1.14 x64 | graphs | O(n) | AC | 0.046 s | 2084 KB | 11310371 |
+| [1742_graphs_optimized.cpp](1742_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(n) | AC | 0.015 s | 532 KB | 11344004 |
+| [1742_graphs_optimized.go](1742_graphs_optimized.go) | Go 1.14 x64 | graphs | O(n) | AC | 0.031 s | 2088 KB | 11344005 |
 | [1742_graphs_optimized.rs](1742_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(n) | AC | 0.031 s | 2088 KB | 11310368 |

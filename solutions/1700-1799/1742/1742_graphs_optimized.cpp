@@ -45,6 +45,7 @@ int main() {
     for (int city = 1; city <= size; ++city) {
         successor[city] = input.number();
         auto &count = incoming[successor[city]];
+        // Zero forces a start. On a cycle, two or more means an outside edge.
         if (count < 2)
             ++count;
     }

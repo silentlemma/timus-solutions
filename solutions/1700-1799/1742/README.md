@@ -18,7 +18,7 @@ Time limit: 1.0 second. Memory limit: 64 MB.
 
 ## Input
 
-n (1 ≤ n ≤ 10⁵), then the number named by each programmer.
+The first line contains n (1 ≤ n ≤ 10⁵). Line i of the next n lines gives the index from 1 to n named by programmer i.
 
 ## Output
 
@@ -83,23 +83,17 @@ The current stored and generated fixtures are checked against an independent ind
 
 ## Optimized solutions
 
-Formatting-only accepted revisions: `1742_graphs.cpp` #11327489, `1742_graphs.py` #11327491, `1742_graphs.rs` #11327493. Each table row uses that exact file revision and its own paired time/memory; no performance improvement is attributed to formatting.
+Only indegrees zero, one and at least two matter. Zero forces a group start. A cycle has no incoming edge from outside exactly when all its indegrees equal one. During a walk, revisiting a vertex marked active finds a new cycle. Following the same arrows again marks the walk finished without saving a path. Each vertex becomes active and finishes once, and each cycle is counted once. Many walks can stop at the same vertex, but each walk adds only a constant number of terminal checks. The total is O(n).
 
-`1742_graphs_optimized.cpp`. Keep the linear functional-graph traversal and saturated indegree counts 0/1/2. A byte state marks fresh, walking and finished vertices; follow a completed walk again to clear it without a path array. The C++ revision reads integers from a fixed 4096-byte fread buffer instead of formatted per-number input. O(n) time and O(n) graph storage; no new graph algorithm or duplicate source is introduced.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-Exact-source G++ 13.2 x64 Accepted #11326976: 0.015 s / 532 KB. Saved 2026-11-20 compiler comparison: time 1/53, memory 1/53; top-ten targets pass in both metrics, so no asterisk. Below 1024 KB, strict admission uses time only. Previous optimized run #11310429: 0.062 s / 576 KB. These are independent paired runs; the new recorded memory is lower. The retained teaching C++ source's own current Accepted #11327489 is 0.093 s / 2324 KB; its algorithm is unchanged.
-
-The compact versions store incoming counts only up to two. Zero identifies a start, and a cycle is isolated exactly when every member has count one. A byte per vertex records whether it is unseen, on the current walk, or finished. After counting any cycle found, follow the same arrows again to mark the walk as finished. Each vertex is visited only a constant number of times, and no separate array of vertices on the walk is needed.
-
-Rust optimized / retained teaching base: Accepted #11310368 0.031 s / 2088 KB; Accepted #11327493 0.031 s / 5168 KB.
-
-All simple versions use O(n) auxiliary space for successors, indegrees, visit states and the current walk. Python's path.index and cycle slice scan disjoint completed walks/cycles, so the total remains O(n), not O(n²). Whole-input Python and simple Rust also retain I physical input bytes and parsed values, giving O(I+n) peak storage. Compact C++/Go/Rust remove the path array: a 32-bit successor and two one-byte arrays use about 6(n+1) payload bytes, besides buffers and allocator/runtime overhead. IDs up to 100000 fit uint32; saturating indegree at two preserves exactly the distinctions zero, one and multiple. An isolated cycle has indegree one at every member because each member already has its predecessor on that cycle. Compact Rust drops its input string before traversal, but parsing still contributes to the peak. No version uses recursion.
+- **C++** — less time, less memory.
+- **Go** — less time, less memory.
+- **Rust** — same time, less memory.
 
 ## Language notes
 
-The simple Go source uses fmt.Fscan and native-int arrays plus a path. Its compact source uses bufio.Scanner with ScanWords, an explicit 4096-byte buffer/maximum, strconv.Atoi, uint32 successors, byte indegrees/states and a second walk instead of a path. Legal decimal tokens need at most six digits. It builds both answers in a fixed 24-byte output array with strconv.AppendInt and writes once; two answers at most 100000 need at most 14 bytes including separator/newline. This changes parsing and storage, not the graph formula or O(n) time. Simple Java uses DataInputStream over BufferedInputStream and int arrays; Python uses whole-input split and lists, while C++ uses scanf in the base and fread in the compact version.
-
-Apply the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in required metrics, time alone below 1024 KB, and the sparse reference instead of ranks for 1–10 exact-compiler rivals. Foreign times below 0.015 s are excluded; use the greater relative or one-tick allowance. In the cached cohorts C++ has 52 rivals: base time 35/53 and memory 17/53 fail, compact 532 KB passes time alone at 1/53. Java has 26 rivals: its base passes time 7/27 and memory 2/27. Python has 12 current-family rivals, including 11 exact CPython rivals: its base passes time 3/13 and memory 4/13. Those Java/Python bases cover their languages without duplicate files or asterisks. Go and Rust have no current-compiler rivals, but each has one older same-family rival after fallback: every retained version passes the applicable metrics at 1/2. These are numerical comparisons, not peerless qualitative approvals. All eight source files and their own Accepted ID/time/memory pairs remain unchanged.
+All basic implementations keep the current path and full indegrees. Optimized C++, Go and Rust follow the successors again instead of storing the path and use one byte per state and per indegree capped at two. Basic Go uses `fmt.Fscan` and `int` successors. Optimized Go uses a buffered word scanner and 32-bit successors. Java and Python retain the basic approach. All versions take O(n) time and space.
 
 ## Solutions
 
@@ -117,6 +111,6 @@ Apply the shared [criteria](../../RATING_CRITERIA.md): top 10 OR top 15% in requ
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1742_graphs_optimized.cpp](1742_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(n) | AC | 0.015 s | 532 KB | 11326976 |
-| [1742_graphs_optimized.go](1742_graphs_optimized.go) | Go 1.14 x64 | graphs | O(n) | AC | 0.046 s | 2084 KB | 11310371 |
+| [1742_graphs_optimized.cpp](1742_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(n) | AC | 0.015 s | 532 KB | 11344004 |
+| [1742_graphs_optimized.go](1742_graphs_optimized.go) | Go 1.14 x64 | graphs | O(n) | AC | 0.031 s | 2088 KB | 11344005 |
 | [1742_graphs_optimized.rs](1742_graphs_optimized.rs) | Rust 1.75 x64 | graphs | O(n) | AC | 0.031 s | 2088 KB | 11310368 |
