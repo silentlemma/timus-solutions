@@ -21,8 +21,7 @@ The graph is connected. Time limit: 1 second; memory limit: 64 MB.
 
 ## Input
 
-First `n m`, followed by `m` pairs of endpoints in `1..n`.
-The last line is `s f r`, pairwise distinct.
+The first line contains n and m. Each of the next m lines gives two endpoints in 1..n. The last line contains three distinct vertices s, f and r in that order.
 
 ## Output
 
@@ -99,28 +98,20 @@ Pitfalls:
 
 ## Optimized solutions
 
-`2034_bfs_dp_optimized.rs`. Keep two BFS distance arrays and the max–min DP restricted to edges that advance one shortest-path layer. Flat u32 forward-star edges replace nested adjacency vectors and the retained endpoint list; reuse one BFS order vector and direct output. Connected-graph distances fit u32, with MAX reserved for unreached. O(N+M) time and storage, preserving the simple graph/BFS derivation.
+C++ and Python first compute distances from r. During BFS from the start they propagate the best clearance only from layer d to d+1. Another parent can improve the score after discovery. All parents have been processed when the destination leaves the queue. Go and Rust perform both searches before a separate DP pass in BFS order over the same layer edges.
 
-Compared with `2034_bfs_dp.rs`: time 0.078 s → 0.062 s; memory 13112 KB → 3 448 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-`2034_bfs_dp_optimized.go`. Keep two BFS traversals and the bottleneck DP over edges that increase distance from s by one. In BFS order, best[v] is the largest minimum distance from r attainable along a shortest s-to-v path; propagate min(best[v],clearance[u]) and maximize at u. Store the graph directly in flat int32 first/to/next arrays as edges arrive, avoiding the original separate edge-pair list and nested native-int slices. Distances, queues and DP values use int32, safe for n,m<=100000; both BFS routines still allocate their own arrays. The graph is connected, so every required distance is defined. Time and storage O(n+m). Portable os.Stdin.Read/os.Stdout.Write and direct integer conversion use fixed 4096-byte input and output buffers. Partial writes are handled before reusing the output buffer. The original simple Accepted source is preserved.
-
-Compared with `2034_bfs_dp.go`: time 0.109 s → 0.031 s; memory 11080 KB → 5244 KB.
-
-After distances from the first origin are known, fuse the second BFS with the bottleneck DP on shortest-path layers. FIFO order ensures that every predecessor layer is complete when a vertex is popped, so its best score is final then. Stop at the destination when popped, not at its first discovery. Flat adjacency arrays and one reusable queue replace nested containers; compact distance and score arrays retain the same linear graph algorithm.
-
-- `2034_bfs_dp_optimized.cpp`: 0.031 s / 3228 KB; base `2034_bfs_dp.cpp`: 0.078 s / 6892 KB; relative change: time -60.3%, memory -53.2%.
-- `2034_bfs_dp_optimized.py`: 0.468 s / 4072 KB; base `2034_bfs_dp.py`: 0.515 s / 28236 KB; relative change: time -9.1%, memory -85.6%.
+- **C++** — less time, less memory.
+- **Python** — less time, less memory.
+- **Go** — less time, less memory.
+- **Rust** — less time, less memory.
 
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply to all families: ordinary top ten or top 15%, replaced by the prescribed reference/tick comparison for 1–10 exact-version rivals, and memory waived when our usage is below 1024 KB. Exclude foreign times below 0.015 s before counting/cohort selection; floor only our own faster times. There is no separate first-place or 30% improvement admission rule.
-
-Go has no eligible current-version rival, but the complete language table contains one Go 1.3 rival. Explicit same-language fallback gives optimized #11328337 (0.031 s / 5244 KB) ranks 1/2 in both metrics; it qualifies by ordinary ranking, not a separate improvement rule. The retained base #11293143 (0.109 s / 11080 KB) also passes at time 1/2, memory 2/2. Rust similarly falls back to one Rust 1.45 rival: optimized #11325553 (0.062 s / 3448 KB), time 2/2 and memory 1/2, qualifies; its base #11293149 (0.078 s / 13112 KB) is 2/2 in both. Neither fallback invents an exact-version reference. Both Python files instead use the mandatory seven-exact-CPython-3.12-rival comparison: the third #11208940 (0.468 s / 31196 KB) gives limits 0.53820 s and 35875.40 KB. Both 0.515 s / 28236 KB and 0.468 s / 4072 KB pass both metrics; ordinary family ranks are not an alternative. Java base #11309217 (0.171 s / 8272 KB) passes ordinary time 1/48 and memory 2/48. C++ optimized #11309340 (0.031 s / 3228 KB) passes both at 1/138; its base #11293137 (0.078 s / 6892 KB) has time 5/138 but memory 60/138 and remains an unmarked teaching source. Memory is required for every row here, since each uses at least 1024 KB. The preferred teaching files are the five 2034_bfs_dp files in the simple table; all distinct optimized implementations and paired observations remain.
+The optimized C++, Go, Python and Rust programs store adjacency links in flat arrays. Python uses packed integer arrays. This reduces object overhead without changing O(n+m) time and space. Java retains the basic version.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 

@@ -20,8 +20,7 @@ grafo conexo; 1 segundo, 64 MB.
 
 ## Entrada
 
-Primero `n m`, luego `m` parejas de extremos en `1..n`.
-La última línea es `s f r`, todos diferentes.
+La primera línea contiene n y m. Cada una de las m líneas siguientes da dos extremos de una arista entre 1 y n. La última contiene tres vértices distintos s, f y r en ese orden.
 
 ## Salida
 
@@ -92,28 +91,20 @@ Trampas:
 
 ## Soluciones optimizadas
 
-`2034_bfs_dp_optimized.rs`. Conserva dos BFS y DP max–min solo por aristas que avanzan una capa de camino mínimo. Aristas planas u32 sustituyen vectores anidados/extremos retenidos, reutiliza un orden BFS y salida directa. Distancias de grafo conectado caben u32,MAX para no alcanzado. O(N+M) tiempo/espacio; conserva explicación sencilla.
+C++ y Python calculan primero las distancias desde r. Durante la BFS desde el inicio propagan el mejor margen solo de la capa d a la d+1. Otro padre puede mejorarlo tras el descubrimiento. Al retirar el destino de la cola ya se han procesado todos sus padres. Go y Rust completan ambas búsquedas y luego calculan la DP por separado en orden BFS sobre las mismas aristas entre capas.
 
-Frente a `2034_bfs_dp.rs`: tiempo 0.078 s → 0.062 s; memoria 13112 KB → 3 448 KB.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-`2034_bfs_dp_optimized.go`. Conserva dos BFS y la DP de cuello de botella por aristas que aumentan en uno la distancia desde s. En orden BFS, best[v] maximiza la mínima distancia desde r entre caminos mínimos s-v; propaga min(best[v],clearance[u]) y maximiza en u. Construye al leer arreglos planos int32 first/to/next, sin lista separada de pares ni listas anidadas de int nativo. Distancias, colas y DP usan int32, seguro con n,m<=100000; ambas BFS aún asignan sus propios arreglos. El grafo conexo define todas las distancias necesarias. Tiempo y espacio O(n+m). os.Stdin.Read/os.Stdout.Write portables y conversión entera directa usan búferes fijos de entrada y salida de 4096 bytes. Se atienden escrituras parciales antes de reutilizar el búfer de salida. Se conserva la fuente sencilla original con Accepted.
-
-Frente a `2034_bfs_dp.go`: tiempo 0.109 s → 0.031 s; memoria 11080 KB → 5244 KB.
-
-Tras obtener distancias desde el primer origen, el segundo BFS se fusiona con la DP de cuello de botella por capas de caminos mínimos. FIFO garantiza que al extraer un vértice sus capas predecesoras estén completas y su valor sea definitivo. Se para al extraer el destino, no al descubrirlo. Adyacencia plana, cola reutilizada y distancias compactas conservan el mismo algoritmo lineal.
-
-- `2034_bfs_dp_optimized.cpp`: 0.031 s / 3228 KB; base `2034_bfs_dp.cpp`: 0.078 s / 6892 KB; cambio respecto a la base: tiempo -60.3%, memoria -53.2%.
-- `2034_bfs_dp_optimized.py`: 0.468 s / 4072 KB; base `2034_bfs_dp.py`: 0.515 s / 28236 KB; cambio respecto a la base: tiempo -9.1%, memoria -85.6%.
+- **C++** — menos tiempo, menos memoria.
+- **Python** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Rust** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Las cinco familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; nuestra memoria bajo 1024 KB queda exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay primer puesto separado ni admisión por mejora del 30%.
-
-Go no tiene rivales elegibles actuales, pero la tabla completa contiene uno Go 1.3. El recurso explícito al mismo lenguaje da a la versión optimizada #11328337 (0.031 s / 5244 KB) puestos 1/2 en ambas métricas; cumple por ranking ordinario, no por otra regla de mejora. La base #11293143 (0.109 s / 11080 KB) también cumple con tiempo 1/2 y memoria 2/2. Rust recurre de igual forma a un Rust 1.45: optimizado #11325553 (0.062 s / 3448 KB), tiempo 2/2 y memoria 1/2, cumple; la base #11293149 (0.078 s / 13112 KB) tiene 2/2 en ambas. Ningún recurso inventa referencia de versión exacta. Ambos Python usan la comparación obligatoria de siete rivales exactos CPython 3.12: el tercero #11208940 (0.468 s / 31196 KB) da límites de 0.53820 s y 35875.40 KB; tanto 0.515 s / 28236 KB como 0.468 s / 4072 KB cumplen ambas métricas, sin alternativa por puestos ordinarios. Java base #11309217 (0.171 s / 8272 KB) cumple por tiempo ordinario 1/48 y memoria 2/48. C++ optimizado #11309340 (0.031 s / 3228 KB) cumple ambas en 1/138; su base #11293137 (0.078 s / 6892 KB), tiempo 5/138 pero memoria 60/138, queda didáctica sin marcador de optimización. Todas las filas usan al menos 1024 KB, por lo que todas comparan memoria. Las bases didácticas preferidas son los cinco archivos 2034_bfs_dp de la tabla sencilla; se conservan todas las optimizadas distintas y observaciones emparejadas.
+Las versiones optimizadas de C++, Go, Python y Rust almacenan enlaces en arreglos planos. Python usa arreglos compactos de enteros. Disminuye la sobrecarga de objetos y se mantienen O(n+m) tiempo y espacio. Java conserva la versión básica.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 

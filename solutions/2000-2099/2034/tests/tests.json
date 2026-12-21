@@ -63,7 +63,7 @@
     { "name": "059", "note": "complete graph with every shortest route consisting of the endpoint edge" },
     { "name": "060", "note": "dense graph where only the destination of the direct route neighbors the origin" },
     { "name": "061", "note": "reversed edge listings with a direct destination bottleneck in a moderately dense graph" },
-    { "name": "062", "note": "nearly complete graph with the missing edge unrelated to the adjacent terminals" },
+    { "name": "062", "note": "nearly complete graph with only edge 2-7 missing, incident to destination 2" },
     { "name": "063", "note": "sparse graph with several pendant branches and the finish adjacent to the origin" },
     { "name": "064", "note": "two shortest routes merging at an origin-adjacent destination" },
     { "name": "065", "note": "origin adjacent to every other vertex despite two missing graph edges" },
