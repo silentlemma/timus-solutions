@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1053_number_theory.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "three pieces end with length 1" },
+    { "name": "01", "example": true, "note": "three pieces with a common prime length" },
     { "name": "02", "example": true, "note": "the common divisor 6 survives every cut" },
     { "name": "03", "note": "a single piece: its own length" },
     { "name": "04", "note": "two equal pieces of the largest length" },

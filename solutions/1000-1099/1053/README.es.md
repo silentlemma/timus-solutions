@@ -36,15 +36,15 @@ Entrada:
 
 ```
 3
-2
-3
-4
+14
+35
+49
 ```
 
 Salida:
 
 ```
-1
+7
 ```
 
 ### Ejemplo 2
@@ -77,7 +77,7 @@ nunca es la respuesta. `O(N log L)`.
 El gcd iterativo conserva estado constante. C++/Go leen en flujo con
 E/S acotada. Java/Rust simples guardan O(I) entrada; Python también guarda
 O(N) longitudes: O(I+N). El gcd recursivo de Rust simple añade O(log L)
-marcos; el optimizado es iterativo. I es longitud de entrada. El estado
+marcos. I es longitud de entrada. El estado
 matemático constante no implica espacio total constante en todas las bases.
 
 Es la forma por restas del algoritmo de Euclides, aplicada a muchos
@@ -93,15 +93,11 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Go y Rust actualizan un único máximo común divisor al leer cada longitud. Al llegar a uno, la respuesta ya no puede cambiar y terminan sin leer las longitudes restantes. La entrada usa un búfer y el resultado se imprime directamente, con espacio auxiliar constante. Go usa los descriptores estándar directamente y completa las escrituras parciales. Rust lee y escribe mediante la biblioteca de ejecución de C.
+Go actualiza el máximo común divisor al leer cada longitud. Al llegar a uno ya no puede cambiar. La lectura y escritura directas con búferes fijos evitan el formato genérico y usan espacio auxiliar constante.
 
-El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 68 KB frente a 244 KB.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-La auditoría actual en caché confirma las bases C++/Java/Python según los
-[criterios compartidos](../../RATING_CRITERIA.md), solo por tiempo bajo
-1 MiB. Java y Python no llevan asterisco. Se conservan las versiones
-optimizadas distintas junto a las simples; el ahorro medido de memoria
-no es una regla independiente de admisión.
+- **Go** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
@@ -109,8 +105,6 @@ Estas notas describen las implementaciones sencillas.
 
 - Todos los lenguajes pliegan las longitudes con el algoritmo de
   Euclides.
-
-`1053_number_theory_optimized.java`. Leer las longitudes directamente del búfer de bytes y detenerse cuando el máximo común divisor llega a uno. El envío aceptado 11324215 tardó 0.109 s y usó 356 KB. La versión sencilla tardó 0.093 s y usó 776 KB. El tiempo registrado es mayor que el de la versión sencilla.
 
 ## Soluciones
 
@@ -129,5 +123,3 @@ Estas notas describen las implementaciones sencillas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1053_number_theory_optimized.go](1053_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(N log L) | AC | 0.015 s | 296 KB | 11311219 |
-| [1053_number_theory_optimized.rs](1053_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(N log L) | AC | 0.031 s | 68 KB | 11311238 |
-| [1053_number_theory_optimized.java](1053_number_theory_optimized.java) | Java 1.8 | number_theory | O(N log L) | AC | 0.109 s | 356 KB | 11324215 |
