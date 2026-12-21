@@ -87,6 +87,8 @@ func chainLength(start, stop, step int) float64 {
 func main() {
 	size, gap := nextInt(), nextInt()
 	for i := 0; i < size; i++ {
+		// Each shifted coordinate is in [0, 20000] and fits in 15 bits.
+		// Putting x above y preserves lexicographic order in a single key.
 		x, y := nextInt()+origin, nextInt()+origin
 		vertices[i] = point(x<<fieldBits | y)
 	}
