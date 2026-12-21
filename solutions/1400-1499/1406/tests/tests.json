@@ -5,12 +5,12 @@
     {
       "name": "01",
       "example": true,
-      "note": "113: the tens digit grows"
+      "note": "transfer one unit to the tens position"
     },
     {
       "name": "02",
       "example": true,
-      "note": "0050: leading zeros stay"
+      "note": "the successor retains a leading zero"
     },
     {
       "name": "03",

@@ -1,4 +1,4 @@
-# 1406. El número siguiente
+# 1406. El siguiente número con la misma suma de cifras
 
 [Timus 1406](https://acm.timus.ru/problem.aspx?space=1&num=1406) · dificultad 344 · greedy
 
@@ -34,13 +34,13 @@ Las pruebas del repositorio comparan todo el texto de salida, ignorando solo el 
 Entrada:
 
 ```
-113
+248
 ```
 
 Salida:
 
 ```
-122
+257
 ```
 
 ### Ejemplo 2
@@ -48,13 +48,13 @@ Salida:
 Entrada:
 
 ```
-0050
+0030
 ```
 
 Salida:
 
 ```
-0104
+0102
 ```
 
 ## Solución
@@ -83,31 +83,22 @@ números aleatorios de hasta cinco cifras.
 
 ## Soluciones optimizadas
 
-La aprobación cualitativa anterior de `1406_greedy_optimized.go` se ha revalidado individualmente frente a `1406_greedy_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
-
 C++ y Go recorren de derecha a izquierda manteniendo la suma de cifras del sufijo. Incrementan la primera cifra menor que nueve con suma positiva a su derecha y distribuyen el resto desde el extremo derecho para minimizar el sufijo. Ambas versiones modifican las cifras de entrada en el mismo búfer, con espacio adicional constante. Go lee y guarda las cifras en matrices fijas de bytes, sin tokens de Scanner. Accede directamente a los descriptores estándar, reintenta llamadas interrumpidas y completa escrituras parciales.
 
-El conjunto rápido válido reutiliza las bases C++ y Python y usa Java y Rust optimizados. Las bases Java y Rust se conservan para enseñanza, sin afirmar que cumplan el umbral actual. Cumplen C++ tiempo 1/45, Python 3/24 y Java optimizada 7/24; Java sencilla incumple ambas métricas 13/24. Rust tiene un rival exacto y límite efectivo de tiempo 0.031 s: optimizado 0.015 s cumple, sencillo 0.062 s no. Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB. No se necesitan copias idénticas.
+Java lee las cifras con búfer. Rust lee por bloques, modifica el búfer de cifras y completa todas las escrituras antes de volver del punto de entrada de C.
 
-`1406_greedy_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Frente a `1406_greedy.java`: tiempo 0.125 s → 0.109 s; memoria 1576 KB → 548 KB.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1406_greedy_implementation_parsing_optimized.rs`. Se usan lecturas nativas acotadas y un búfer de salida pequeño en pila, evitando los flujos globales de Rust. La entrada C vuelve tras escribir todo. En Windows se usa modo binario para conservar CRLF y bytes de control; no cambian las decisiones matemáticas.
-
-Accepted #11329159 (Rust 1.75 x64): **0.015 s / 84 KB**. Comparación archivada: `1406_greedy.rs` (Rust 1.75 x64) — 0.062 s / 200 KB (#11286053).
+- **C++** — mismo tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
+- **Rust** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Las bases conservan O(K) cifras/entrada/salida y O(1) estado aritmético adicional. Python guarda lista de cifras y salida unida, Java arreglo char, Rust búfer de cifras y entrada completa. Las optimizadas también conservan O(K) búferes de entrada/salida (arreglos fijos bajo K≤2000); la edición in situ sólo necesita O(1) estado extra. Todas tardan O(K).
+Todas las versiones tardan O(K) y usan O(1) de estado aritmético aparte de los dígitos y los búferes de entrada y salida. En las versiones básicas, Python guarda una lista y la salida unida, Java usa un arreglo de caracteres y Rust conserva la entrada y los dígitos. C++ y Go optimizados reservan arreglos fijos para hasta 2000 cifras. Java optimizado amplía el búfer del número y después modifica un arreglo de caracteres. Rust optimizado lee bloques fijos en un vector de bytes que crece y añade el salto de línea. Con el formato indicado, los búferes dinámicos ocupan O(K).
 
 Las entradas generadas de 2000 cifras ahora tienen suficientes ceros iniciales para N≤10^1000. El generador sin sucesor usa anchura 1000: una entrada no nula de 2000 cifras con ceros iniciales siempre tiene sitio para otro número mayor con la misma suma. Un caso separado de 2000 cifras usa N=10^1000 y permite una respuesta superior al límite de entrada. La prueba histórica de 2000 números aleatorios sigue siendo histórica.
-
-Go no tiene rivales elegibles: su clasificación numérica es desconocida, no un fallo medido; el asterisco conserva ese significado. La revisión previa de lote asistida por modelo para `1406_greedy_optimized.go` estaba vinculada al enunciado anterior. Restaurar los límites numéricos cambia esa vinculación; hace falta revalidación antes de reutilizar la aprobación en el auditor.
 
 ## Soluciones
 
@@ -126,8 +117,6 @@ Go no tiene rivales elegibles: su clasificación numérica es desconocida, no un
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1406_greedy_optimized.cpp](1406_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(K) | AC | 0.015 s | 96 KB | 11310623 |
-| [1406_greedy_optimized.go](1406_greedy_optimized.go) \* | Go 1.14 x64 | greedy | O(K) | AC | 0.015 s | 328 KB | 11311213 |
+| [1406_greedy_optimized.go](1406_greedy_optimized.go) | Go 1.14 x64 | greedy | O(K) | AC | 0.015 s | 328 KB | 11311213 |
 | [1406_greedy_optimized.java](1406_greedy_optimized.java) | Java 1.8 | greedy | O(K) | AC | 0.109 s | 548 KB | 11324800 |
 | [1406_greedy_implementation_parsing_optimized.rs](1406_greedy_implementation_parsing_optimized.rs) | Rust 1.75 x64 | greedy, implementation, parsing | O(K) | AC | 0.015 s | 84 KB | 11329159 |
-
-\* Accepted; Go no tiene rivales elegibles y su clasificación numérica es desconocida.
