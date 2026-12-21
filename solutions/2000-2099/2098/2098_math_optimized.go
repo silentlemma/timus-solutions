@@ -112,7 +112,8 @@ func fastPrint(writer io.Writer, spaced, newline bool, values ...interface{}) (i
 
 var fastFormatBuffer = make([]byte, 0, 64)
 
-// Only the fixed integer, character, string and decimal formats used here are needed.
+// The helper supports integer, character, string and decimal formats.
+// This solution uses just two integers for the whole and fractional parts.
 func fastFormatted(writer io.Writer, format string, values ...interface{}) (int, error) {
 	buffer := fastFormatBuffer[:0]
 	argument := 0

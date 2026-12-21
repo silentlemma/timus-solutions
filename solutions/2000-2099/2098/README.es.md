@@ -77,25 +77,17 @@ I son bytes de entrada y T la línea/token más largo. Aritmética de cinco ente
 
 ## Soluciones optimizadas
 
-`2098_math_optimized.java` conserva aritmética 64 bits y formato, incluido String.format para fracción. Este programa llama solo nextLong directo cinco veces con búfer recargable 1024 bytes; helpers token/UTF-8/lookahead no usados no reservan entrada completa. Ocho fuentes Accepted, bases y comentarios sustanciales intactos.
-
-Frente a `2098_math.java`: tiempo 0.125 s → 0.093 s; memoria 1 716 KB → 904 KB.
-
 Rust compara 100b con el recargo entero p·k·(2c+d(k+1))/2. La diferencia absoluta ya representa el ahorro en centésimas y se imprime como parte entera y dos cifras decimales. Un empate elige Insurance. Los cálculos usan enteros de 64 bits y no necesitan formatear números en coma flotante. Los búferes fijos de bytes guardan la entrada y la respuesta completa. Rust lee y escribe mediante la biblioteca de ejecución de C.
 
-Se conservan bases Accepted SIN copias idénticas. C++ y Python califican; Go base pasa comparación escasa exacta, no una afirmación genérica de rango ordinario. Java sencillo NO califica:0.125 s/1716 KB, tiempo 27/32/memoria 22/32; Java rápido distinto 0.093 s/904 KB pasa solo tiempo 3/32. Rust sencillo tiene rango numérico desconocido; el optimizado revisado por separado cubre por aprobación cualitativa. Las bases requieren corrección, no admisión de velocidad.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`2098_math_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
-
-Accepted #11328655 (Go 1.14 x64): **0.015 s / 928 KB**. Comparación archivada: `2098_math.go` (Go 1.14 x64) — 0.031 s / 1080 KB (#11294672).
+- **Rust** — menos tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-[Criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% ordinario;1–10 rivales EXACTOS sustituyen por referencia 1/2/3, margen 15% y al menos un tic temporal. Excluir nuestro autor y rivales<0.015 s ANTES de elegir cohorte; elevar solo nuestros tiempos menores. Nuestra memoria<1024 KB: solo tiempo; si no, ambas. Sin primer puesto separado, mejora 30%, corteID ni límite de filas de memoria. C++tiempo 1/36 pasa. Go tiene 2 EXACTOS: SEGUNDO#9141456 a 0.015 s/1016 KB, límites 0.031 s/1168.40 KB; base 0.031 s/1080 KB pasa AMBAS, rápida 0.015 s/928 KB solo tiempo. CPython tiene 8 EXACTOS: TERCERO#11124201 a 0.078 s/752 KB, límite 0.093 s; nuestro 0.078 s/424 KB pasa solo tiempo pese a memoria 10/16 en grupo actual amplio. Java rápido tiempo 3/32 pasa:904 KB exime memoria 9/32. Rust sigue sin rivales ni ampliando versiones: rango DESCONOCIDO; aprobación algorítmica individual distinta de éxito/fallo medido. Conserva su marcador optimizado como desconocido, no fallo numérico. Métricas emparejadas ligadas a cada Accepted; un tic o menos memoria no prueba rapidez repetible.
+Go carga la entrada en un búfer de bytes y convierte los números directamente. Java usa un búfer de 1024 bytes y da formato a los decimales con String.format.
 
 ## Soluciones
 
@@ -113,8 +105,6 @@ Accepted #11328655 (Go 1.14 x64): **0.015 s / 928 KB**. Comparación archivada: 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2098_math_optimized.rs](2098_math_optimized.rs) \* | Rust 1.75 x64 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.015 s | 60 KB | 11311232 |
+| [2098_math_optimized.rs](2098_math_optimized.rs) | Rust 1.75 x64 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.015 s | 60 KB | 11311232 |
 | [2098_math_optimized.java](2098_math_optimized.java) | Java 1.8 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.093 s | 904 KB | 11324795 |
-| [2098_math_optimized.go](2098_math_optimized.go) | Go 1.14 x64 | math | O(I) input + O(1) arithmetic; O(I) space | AC | 0.015 s | 928 KB | 11328655 |
-
-\* Rust tiene rango numérico desconocido al no haber rivales. Aprobación algorítmica individual separada; conserva el marcador sin afirmar fallo medido.
+| [2098_math_optimized.go](2098_math_optimized.go) | Go 1.14 x64 | math | O(I) input + O(1) arithmetic; O(I) space | AC | 0.015 s | 968 KB | 11344112 |

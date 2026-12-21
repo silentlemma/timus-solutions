@@ -77,25 +77,17 @@ Let I be input bytes and T the longest input line/token span. The arithmetic use
 
 ## Optimized solutions
 
-`2098_math_optimized.java` keeps the 64-bit arithmetic and output formatting, including String.format for the fractional digits. This program calls only direct nextLong five times with a 1024-byte refill buffer; unused token/UTF-8/lookahead helpers do not allocate a full input here. All eight Accepted sources, simple versions and substantive comments are preserved.
-
-Compared with `2098_math.java`: time 0.125 s → 0.093 s; memory 1 716 KB → 904 KB.
-
 Rust compares 100b with the integer surcharge p·k·(2c+d(k+1))/2. Their absolute difference is already the saving in hundredths, so it is printed as an integer part and two fractional digits. A tie selects Insurance. All calculations use 64-bit integers and require no floating-point formatting. Fixed byte buffers hold the input and complete response. Rust reads and writes through the C runtime.
 
-Accepted teaching sources remain available WITHOUT identical copies. C++ and Python bases qualify under the current criteria; Go base qualifies by the sparse exact-compiler comparison, not a blanket ordinary-rank claim. Simple Java does NOT qualify:0.125 s/1716 KB has time 27/32 and memory 22/32. The distinct optimized Java 0.093 s/904 KB qualifies by time 3/32 only. Simple Rust has unknown numerical rank; the separately reviewed exact optimized Rust closes its language position qualitatively. Teaching versions need correctness, not speed admission.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`2098_math_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
-
-Accepted #11328655 (Go 1.14 x64): **0.015 s / 928 KB**. Archived comparison: `2098_math.go` (Go 1.14 x64) — 0.031 s / 1080 KB (#11294672).
+- **Rust** — less time, less memory.
+- **Java** — less time, less memory.
+- **Go** — less time, less memory.
 
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply to every family: top 10 OR top 15% for ordinary cohorts;1–10 EXACT-version foreign submissions instead use designated reference 1/2/3 with 15% allowance and minimum one judge tick. Exclude our author and foreign times<0.015 s BEFORE selecting cohorts; floor only our own smaller times. OUR memory<1024 KB means time only, otherwise both metrics. No separate first-place/30%-improvement rule or submission-ID/memory-row cutoff. C++ base time 1/36 passes. Go has 2 EXACT rivals: SECOND#9141456 at 0.015 s/1016 KB gives caps 0.031 s/1168.40 KB; base 0.031 s/1080 KB passes BOTH, optimized 0.015 s/928 KB time only. CPython has 8 EXACT rivals: THIRD#11124201 at 0.078 s/752 KB gives time cap 0.093 s; our 0.078 s/424 KB passes time only despite memory 10/16 in the broader current-family group. Java optimized time 3/32 passes with 904 KB; its memory 9/32 is NOT required. Rust has ZERO foreign rivals even after all-version fallback: numerical rank remains UNKNOWN; individual algorithm approval is separate from a measured pass/failure. Its existing optimized star is retained as an unknown marker, not a claim of measured failure. Saved paired measurements stay bound to their own Accepted; a tick difference or less memory is not repeatable speedup evidence.
+Go reads the input into a byte buffer and converts the numbers directly. Java uses a 1024-byte refill buffer and formats the fractional digits with String.format.
 
 ## Solutions
 
@@ -113,8 +105,6 @@ The shared [rating criteria](../../RATING_CRITERIA.md) apply to every family: to
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2098_math_optimized.rs](2098_math_optimized.rs) \* | Rust 1.75 x64 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.015 s | 60 KB | 11311232 |
+| [2098_math_optimized.rs](2098_math_optimized.rs) | Rust 1.75 x64 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.015 s | 60 KB | 11311232 |
 | [2098_math_optimized.java](2098_math_optimized.java) | Java 1.8 | math | O(I) input + O(1) arithmetic; O(1) space | AC | 0.093 s | 904 KB | 11324795 |
-| [2098_math_optimized.go](2098_math_optimized.go) | Go 1.14 x64 | math | O(I) input + O(1) arithmetic; O(I) space | AC | 0.015 s | 928 KB | 11328655 |
-
-\* Rust has unknown numerical rank because there are no foreign rivals. Individual algorithm approval is separate; the existing marker is retained without claiming a measured failure.
+| [2098_math_optimized.go](2098_math_optimized.go) | Go 1.14 x64 | math | O(I) input + O(1) arithmetic; O(I) space | AC | 0.015 s | 968 KB | 11344112 |
