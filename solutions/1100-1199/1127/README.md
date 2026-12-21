@@ -37,17 +37,18 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-4
-GYVABW
-AOCGYV
-CABVGO
-OVYWGA
+5
+ABCGOR
+BGACSV
+GCBAWY
+CAGBRO
+ORSVWY
 ```
 
 Output:
 
 ```
-3
+4
 ```
 
 ## Solution
@@ -69,8 +70,7 @@ retains I input bytes. Other bases process cubes one at a time with
 bounded input buffers. Hash-map updates have expected O(1) cost; the
 C++ ordered map costs O(log(R+1)) per update. With the fixed ten-colour
 alphabet this is bounded, as assumed by the O(24N) table entries.
-Optimized flat tables use O(C⁴) counters plus bounded rotation, colour
-and input state; Go/Rust process three canonical rings per cube.
+The optimized Java program uses O(C⁴) counters and a bounded input buffer. Optimized Rust alone processes three canonical rings per cube and retains the input, using O(C⁴ + I) space. Go counts all 24 orientations.
 
 Pitfalls:
 
@@ -88,36 +88,16 @@ on the face normals, on every test.
 
 ## Optimized solutions
 
-`1127_bruteforce_optimized.java`. Keep all 24 proper cube rotations and the maximum common ordered side ring. Generate rotations in fixed primitive arrays; assign each of the ten color symbols an ID 0..9 and pack four side IDs in base ten. One int[10000] replaces the HashMap of ring Strings, boxed counts and object-based rotation sets. Each cube has six distinct face colors, so its 24 rings are distinct and direct increments cannot count that cube twice for one ring. Time O(24*N+10000), including zeroing the counter table; storage is 10000 integer counters plus fixed rotation/color state and byte input, independent of N.
+Encode four colours as a base-ten index into 10,000 counters. Java counts the 24 ordered rings, which are distinct on a cube because its colours differ. Rust considers three opposite-face pairs and identifies rings up to rotation and reversal. Turning a cube upside down reverses the ring.
 
-Compared with `1127_bruteforce.java`: time 0.171 s → 0.093 s; memory 6664 KB → 576 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-Go and Rust count the three side rings obtained by choosing each pair of opposite faces as top and bottom. Since all six colours of a cube differ, a ring has a unique smallest colour. Rotate to it and choose the smaller direction to identify equivalent rings. Encode four colours in base C = 10 and count them in a flat array of 16-bit counters.
-
-The accepted Go 1.14 x64 run takes 0.046 s versus 0.031 s for the base and uses 896 KB versus 1344 KB.
-
-The exact-source cached audit confirms simple C++/Python/Rust by time
-only below 1 MiB; simple Go meets both small-cohort metrics. Simple
-Java fails the current target and is covered by optimized Java, which
-passes by time only at 576 KB. Optimized Go also passes by time only
-at 896 KB, despite being slower than its base; optimized Rust passes
-by time only at 220 KB. Keep the teaching versions unstarred and reuse
-qualifying bases without identical copies.
+- **Rust** — less time, less memory.
+- **Java** — less time, less memory.
 
 ## Language notes
 
-The 18 November 2026 notes describe a historical snapshot. Current
-comparisons discard rival times below 0.015 s before cohort selection,
-while our own smaller times are floored only for comparison. Paired
-Accepted measurements remain raw. Use the shared current policy.
-
-`1127_bruteforce_optimized.java`: time place 1/31, memory place 1/31 in this comparable sample. Historical snapshot of 18 November 2026.
-
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+Java precomputes the face permutations. Rust rotates the least colour to the first position and places its smaller neighbour second.
 
 ## Solutions
 
@@ -135,6 +115,5 @@ meaningful teaching versions without optimization-target stars.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1127_bruteforce_optimized.go](1127_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(N + C⁴) | AC | 0.046 s | 896 KB | 11311096 |
 | [1127_bruteforce_optimized.rs](1127_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(N + C⁴) | AC | 0.015 s | 220 KB | 11311098 |
 | [1127_bruteforce_optimized.java](1127_bruteforce_optimized.java) | Java 1.8 | bruteforce | O(24·N+10000) | AC | 0.093 s | 576 KB | 11325009 |

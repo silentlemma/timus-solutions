@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1127_bruteforce.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "four cubes, three of them fit" },
+    { "name": "01", "example": true, "note": "four rotated rings and a cube without any of their side colours" },
     { "name": "02", "note": "two equal cubes" },
     { "name": "03", "note": "two cubes with no common side ring" },
     { "name": "04", "note": "a cube and its mirror image: turned upside down it fits" },
