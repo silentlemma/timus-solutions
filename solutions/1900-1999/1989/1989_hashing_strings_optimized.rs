@@ -251,6 +251,8 @@ fn solve_entry() {
                 } else {
                     usize::from(even[center / 2]) >= half
                 }
+            // At the same center and version, a palindrome certifies all inner
+            // intervals, while a mismatched pair rules out every enclosing interval.
             } else if proof.version == version
                 && proof.center == center
                 && ((proof.palindrome && left >= proof.left && end <= proof.end)

@@ -86,6 +86,23 @@ def generate(seed, mode):
                     )
                 operations.append(f"palindrome? {first} {end}")
         return word, operations, literal_answers(word, operations)
+    if mode == "radii":
+        word = "abcba" * (MAXIMUM // 5)
+        # Different centers force more than 16n mirrored pairs before the change.
+        operations = [f"palindrome? 1 {MAXIMUM - 5 * i}" for i in range(35)]
+        operations.extend(
+            (
+                "palindrome? 1 99999",
+                "palindrome? 1 100000",
+                "change 2 z",
+                "palindrome? 1 100000",
+                "palindrome? 1 99995",
+                "palindrome? 6 100000",
+                "change 2 b",
+                "palindrome? 1 100000",
+            )
+        )
+        return word, operations, literal_answers(word, operations)
     assert mode in MAX_MODES
     size = count = MAXIMUM
     word = "ab" * (size // 2) if mode == "all_no" else "a" * size

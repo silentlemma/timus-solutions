@@ -15,7 +15,7 @@ numeradas desde 1. Límite de tiempo: 0.5 segundos; memoria: 64 MB.
 
 ## Entrada
 
-La palabra, luego `m` y después las `m` operaciones. `change i a` asigna
+La primera línea contiene la palabra y la segunda contiene m. Cada una de las m líneas siguientes contiene una operación. `change i a` asigna
 la letra latina minúscula `a` a la posición `i`, con `1≤i≤n`. `palindrome? l r` consulta
 el intervalo inclusivo `l..r`, con `1≤l≤r≤n`. Se permite asignar la
 letra que ya estaba presente.
@@ -98,50 +98,29 @@ La comparación real solo necesita `h=floor((r−l)/2)` caracteres:
 el carácter central de una longitud impar coincide consigo mismo. Para
 un solo carácter ambos rangos son vacíos y el resultado es verdadero.
 
-### Cuatro campos y árboles de Fenwick: Java
+### Filtrado con árboles de Fenwick y verificación exacta en Java
 
-Para cada primo `p=1000000007,1000000009,998244353,1000000033`,
-seleccione independientemente una base uniforme `B` de `2..p−2`.
-Precalcule potencias y mantenga dos árboles con pesos `s[i]Bⁱ` y
-`s[i]Bⁿ⁻¹⁻ⁱ` módulo `p`. La construcción lineal suma cada nodo a su
-padre. La diferencia entre la letra nueva y la anterior modifica dos
-pesos; cada actualización cuesta `O(log n)`.
+Sean B = 131 y p = 1000000007. Dos árboles de Fenwick almacenan el código ASCII de la posición i ponderado por Bⁱ y Bⁿ⁻¹⁻ⁱ módulo p. Se construyen en tiempo lineal sumando cada nodo a su padre. Cada cambio modifica ambos pesos en una posición. Para el intervalo semiabierto [l,r), se multiplica la suma directa por Bⁿ⁻ʳ y la inversa por Bˡ. En un palíndromo los residuos coinciden porque las letras reflejadas reciben los mismos exponentes. Una diferencia descarta el palíndromo. Si coinciden, Java comprueba los pares de caracteres, lo que evita falsos positivos.
 
-Para `[l,r)`, calcule las sumas `F,G` restando prefijos y compruebe
-`F·Bⁿ⁻ʳ ≡ G·Bˡ (mod p)` en todos los campos. El escalado alinea las
-potencias de las letras reflejadas. Un palíndromo siempre pasa. Si no lo
-es, la resta de los polinomios alineados, tras quitar la potencia común,
-es un polinomio no nulo de grado a lo sumo `n−1`: algún coeficiente es
-una diferencia no nula entre −25 y 25, también no nula en cada campo.
+Java y Python optimizado mantienen frecuencias y guardan un intervalo verificado como palíndromo. Cada cambio afecta como máximo a un par reflejado de ese intervalo, por lo que se actualiza exactamente el número de discrepancias. Esto resuelve consultas repetidas. Si el contador es cero, todo subintervalo con el mismo centro también es palíndromo. Una palabra uniforme no requiere recorrido. Sea V la suma de ⌊(r−l)/2⌋ para todos los intervalos enviados a verificación exacta tras coincidir las sumas. Contar la mitad completa aun si hay una discrepancia temprana cubre ambas copias de segmentos de Python y la comparación. Ambas versiones tardan O(n + m log n + V), hasta O(n + mn) en el peor caso. Java usa O(n+m) espacio contando las respuestas.
 
-Un polinomio no nulo sobre un campo tiene a lo sumo tantas raíces como
-su grado. Para una entrada fija independiente de las bases, la
-probabilidad de algún `Yes` falso entre como máximo `m` consultas es a
-lo sumo `m·∏((n−1)/(p−3)) < 1.1·10⁻¹¹`. Se eligen las bases con
-`java.util.Random`. Es un algoritmo Monte Carlo, no una certificación
-determinista; la cota supone elecciones uniformes independientes y
-excluye consultas adaptativas basadas en las bases secretas. Cuatro
-campos requieren `O(n+m log n)` tiempo y `O(n+m)` memoria con las
-respuestas acumuladas. Una desigualdad en cualquier campo permite
-rechazar de inmediato.
+## Soluciones optimizadas
+
+C++ y Rust mantienen valores polinómicos directos e inversos de bloques de 64 caracteres en un árbol de segmentos. Valores distintos descartan un palíndromo. La igualdad aún exige una comparación exacta o un resultado ya probado para datos sin cambios. Tras suficientes barridos sin cambios se usan radios de Manacher. Cambiar una letra invalida los radios estáticos y las pruebas ligadas a la versión anterior. Rust reutiliza una prueba para el mismo centro y la misma versión. Un palíndromo sigue siéndolo al quitar pares de extremos y una discrepancia persiste al ampliar el intervalo. En C++ un bit marca cada par de vecinos distintos. Otros dos niveles marcan las palabras no nulas del nivel inferior para saltar grupos vacíos al buscar el siguiente límite. C++ también actualiza el número de diferencias en un intervalo y vuelve a comprobar las posiciones guardadas con las letras actuales. El peor tiempo sigue siendo O(n + mn).
+
+La versión PyPy usa el mismo filtro de Fenwick y actualiza una copia inversa de los bytes para comparar exactamente las mitades mediante cortes. Analiza las órdenes directamente a partir de I bytes de entrada y agrupa las respuestas. Usa O(n+I) espacio contando los cortes temporales.
+
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **C++** — menos tiempo, menos memoria.
+- **Python 3.12 x64 → PyPy 3.10 x64** — menos tiempo, más memoria.
+- **Rust** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Se usan códigos ASCII. Java calcula productos menores que `p²<1.01·10¹⁸`
-en `long` y normaliza las diferencias negativas antes de multiplicar.
-Cada nodo es menor que `p`; sumar dos nodos cabe en `int`, y acumular
-hasta 17 nodos de un prefijo cabe en `long`. No hacen falta inversos
-modulares. Java usa entrada por búfer de bytes y Go es compatible con
-1.14.
+Los códigos de las letras son valores ASCII. En una consulta, Java normaliza la diferencia de prefijos módulo p antes de multiplicarla por la potencia de alineación. Al cambiar una letra, multiplica primero la diferencia con signo de los códigos por la potencia en long y después normaliza el resto. Ambos productos tienen valor absoluto inferior a p² < 1,01·10¹⁸. Cada nodo de Fenwick es menor que p, de modo que la suma de dos nodos cabe en int. Un prefijo acumula hasta 17 nodos en long. No se necesitan inversos modulares. Java usa un búfer de entrada de bytes. El código Go es compatible con 1.14.
 
-Las versiones exactas guardan `O(n)` letras y hasta `O(m)` respuestas.
-Go y Rust también retienen `I` bytes de entrada: memoria real
-`O(n+m+I)`. Python usa CPython 3.12; las mediciones de PyPy 3.10
-excedieron tiempo y memoria con consultas palíndromas largas. La
-comparación exacta conserva un peor caso cuadrático, así que el límite
-de 0,5 segundos es ajustado para ella. Los radios estáticos de Manacher no soportan por sí
-solos cambios puntuales; reconstruirlos tras cada cambio también puede
-ser cuadrático.
+Las versiones directas guardan O(n) datos de la palabra y hasta O(m) respuestas. Go y Rust básico conservan también I bytes de entrada, para O(n+m+I) espacio. Rust optimizado procesa órdenes en bloques de 4096 bytes y usa O(n+m) espacio. La versión directa de Python usa CPython 3.12. Repetir comparaciones largas puede costar tiempo cuadrático. Los radios estáticos de Manacher caducan tras una edición y reconstruirlos tras cada cambio también puede costar tiempo cuadrático.
 
 Trampa al generar pruebas: los casos del generador 26–29
 (`generated_exhaustive5` a `generated_exhaustive8`) solo usan tamaños
@@ -149,30 +128,6 @@ Trampa al generar pruebas: los casos del generador 26–29
 `m=N·2^N·(1+N(N+1)/2)` operaciones. Por tanto, `exhaustive4` viola `n≥5`,
 y `exhaustive9` produce 211968 operaciones, superando `m≤100000`.
 El generador rechaza tamaños fuera de `5..8` antes de construir la secuencia.
-
-## Soluciones optimizadas
-
-`1989_hashing_strings.cpp`. Añade filtro hash negativo seguro al chequeo exacto dinámico. Guarda hashes polinomiales uint64 directo/inverso por bloques de 64 y árbol: distintos certifican No. Iguales SIEMPRE pasan a comparación exacta o certificado exacto previo; colisiones solo añaden trabajo, nunca falso Yes. Tras cambio real reconstruye bloque y camino del árbol. Conserva atajos uniformes, certificados exactos calientes/cacheados y Manacher por época estática tras suficientes escaneos. O(N) espacio; cota conservadora O(N+MN) para M operaciones, sin prometer consultas exactas logarítmicas. hashing_strings difiere de comparación directa conservada. Usa 516 KB frente a 280 KB; tiempo Accepted propio 0.031 s frente a 0.281 s.
-
-Fuente exacto: G++ 13.2 x64 Accepted #11327841: 0.031 s / 516 KB. Puestos guardados del grupo de compilador del 2026-11-20, tiempo y luego memoria: 2/70; 2/70. Admisión estricta usa solo tiempo bajo 1024 KB: diez primeros o 15% superior, empates comparten puesto y corte se redondea arriba. Ambas cumplen meta propia C++ diez primeros/15% superior, sin asterisco. La variante anterior conservada tiene su par propio #11310441 (G++ 13.2 x64): 0.281 s / 280 KB; no mezclar métricas ni runtimes. Bases didácticas intactas.
-
-- `1989_hashing_strings.cpp`: 0.031 s / 516 KB; base didáctica conservada `1989_strings.cpp` (G++ 13.2 x64): 0.375 s / 1560 KB.
-
-C++ y Go guardan la cadena y su inversa y comparan exactamente las mitades reflejadas. Cuentan las parejas adyacentes distintas. Un cambio afecta como máximo a dos parejas y, si no queda ninguna, toda consulta se cumple de inmediato. PyPy guarda sumas polinómicas directas e inversas en árboles de Fenwick con dos módulos primos y bases aleatorias independientes. Un cambio actualiza cuatro sumas. Cada consulta resta prefijos y alinea los exponentes de los dos sentidos. La comparación es probabilística por posibles colisiones. PyPy conserva las órdenes como bytes y escribe respuestas en lotes limitados.
-
-El envío aceptado en Go 1.14 x64 tarda 0.281 s frente a 0.265 s de la base y usa 1 364 KB frente a 10216 KB.
-
-El envío aceptado en PyPy 3.10 x64 tarda 0.234 s frente a 0.500 s de la base y usa 11 204 KB frente a 9896 KB.
-
-Las implementaciones base aceptadas [1989_strings.java](1989_strings.java), [1989_strings.rs](1989_strings.rs) también cubren el conjunto rápido: en la instantánea de comparación guardada ya cumplen la regla de inclusión por estar en el 15% superior o en los diez primeros puestos, tanto en tiempo como en memoria. Se reutilizan los mismos fuentes sin copias idénticas. Un asterisco señala una versión que todavía no alcanza el objetivo de clasificación de su lenguaje.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1989_hashing_strings_optimized.rs`. Un árbol de segmentos mantiene hashes polinómicos directos e inversos de bloques de 64 caracteres. La desigualdad demuestra No; la igualdad exige comparar los bytes reflejados o un certificado exacto del intervalo y versión. Tras suficientes recorridos sin cambios se calculan radios de Manacher. Un cambio real invalida certificados y radios; asignar el mismo carácter los conserva. Las colisiones no alteran respuestas; el peor caso sigue siendo O(nm), sin prometer una cota logarítmica probabilística. Se leen tokens con un búfer nativo acotado; los cortos se guardan dentro del objeto y solo los largos reservan espacio extra. La conversión decimal conserva las cotas con signo sin guardar toda la entrada de comandos. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
-
-Accepted #11329033 (Rust 1.75 x64): **0.046 s / 1308 KB**. Comparación archivada: `1989_strings.rs` (Rust 1.75 x64) — 0.281 s / 5200 KB (#11292377).
 
 ## Soluciones
 
@@ -182,7 +137,7 @@ Accepted #11329033 (Rust 1.75 x64): **0.046 s / 1308 KB**. Comparación archivad
 |---|---|---|---|---|---|---|---|
 | [1989_strings.cpp](1989_strings.cpp) | G++ 13.2 x64 | strings | O(n+m+L) | AC | 0.375 s | 1560 KB | 11292373 |
 | [1989_strings.go](1989_strings.go) | Go 1.14 x64 | strings | O(n+m+L) | AC | 0.265 s | 10216 KB | 11292374 |
-| [1989_strings.java](1989_strings.java) | Java 1.8 | strings | O(n+m log n) | AC | 0.14 s | 10412 KB | 11328328 |
+| [1989_strings.java](1989_strings.java) | Java 1.8 | strings | O(n + m log n + V) | AC | 0.125 s | 6324 KB | 11344297 |
 | [1989_strings.py](1989_strings.py) | Python 3.12 x64 | strings | O(n+m+L) | AC | 0.500 s | 9896 KB | 11292375 |
 | [1989_strings.rs](1989_strings.rs) | Rust 1.75 x64 | strings | O(n+m+L) | AC | 0.281 s | 5200 KB | 11292377 |
 
@@ -190,10 +145,6 @@ Accepted #11329033 (Rust 1.75 x64): **0.046 s / 1308 KB**. Comparación archivad
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1989_strings_optimized.cpp](1989_strings_optimized.cpp) \* | G++ 13.2 x64 | strings | O(n+m+L) | AC | 0.281 s | 280 KB | 11310441 |
-| [1989_hashing_strings.cpp](1989_hashing_strings.cpp) | G++ 13.2 x64 | hashing, strings | O(N+MN) conservative worst case; O(N) storage | AC | 0.031 s | 516 KB | 11327841 |
-| [1989_strings_optimized.go](1989_strings_optimized.go) | Go 1.14 x64 | strings | O(n+m+L) | AC | 0.281 s | 1364 KB | 11310442 |
-| [1989_fenwick.py](1989_fenwick.py) | PyPy 3.10 x64 | fenwick | O(n + m log n) | AC | 0.234 s | 11204 KB | 11311248 |
-| [1989_hashing_strings_optimized.rs](1989_hashing_strings_optimized.rs) | Rust 1.75 x64 | hashing, strings | O(nm) worst-case time; O(n+m) space | AC | 0.046 s | 1308 KB | 11329033 |
-
-\* Accepted; aún no se alcanza el objetivo de [RATING_CRITERIA.md](../../RATING_CRITERIA.md). Esta versión puede optimizarse más.
+| [1989_hashing_strings_optimized.cpp](1989_hashing_strings_optimized.cpp) | G++ 13.2 x64 | hashing, strings | O(N+MN) conservative worst case; O(N) storage | AC | 0.031 s | 512 KB | 11344252 |
+| [1989_fenwick_optimized.py](1989_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(n + m log n + V) | AC | 0.250 s | 10368 KB | 11344300 |
+| [1989_hashing_strings_optimized.rs](1989_hashing_strings_optimized.rs) | Rust 1.75 x64 | hashing, strings | O(nm) worst-case time; O(n+m) space | AC | 0.062 s | 1312 KB | 11344254 |

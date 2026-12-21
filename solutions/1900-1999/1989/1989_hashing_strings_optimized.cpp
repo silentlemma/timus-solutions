@@ -147,6 +147,8 @@ static unsigned version;
 constexpr int WORD_BITS = 64;
 constexpr int BOUNDARY_WORDS = (MAX_LENGTH + WORD_BITS - 1) / WORD_BITS;
 constexpr int SUMMARY_WORDS = (BOUNDARY_WORDS + WORD_BITS - 1) / WORD_BITS;
+// Bit i marks a change between characters i-1 and i. Each higher level
+// marks nonempty words in the preceding level so a lookup can skip empty groups.
 static std::uint64_t boundaries[BOUNDARY_WORDS], summary[SUMMARY_WORDS], nonempty;
 
 void set_boundary(int index, bool different) {

@@ -41,6 +41,7 @@
     { "name": "generated_varied_yes", "generator": "2001 varied_yes", "note": "independently shifting query endpoints retain palindromes in a uniform word" },
     { "name": "generated_late_no", "generator": "2002 late_no", "note": "a lone mismatch beside the middle forces long comparisons before rejection" },
     { "name": "generated_nonuniform", "generator": "2003 nonuniform", "note": "repeated full-range queries accept a mirrored word containing varied letters" },
-    { "name": "generated_symmetric_ranges", "generator": "2004 symmetric_ranges", "note": "equally trimmed ranges remain palindromes inside a nonuniform mirrored word" }
+    { "name": "generated_symmetric_ranges", "generator": "2004 symmetric_ranges", "note": "equally trimmed ranges remain palindromes inside a nonuniform mirrored word" },
+    { "name": "generated_radii", "generator": "2005 radii", "note": "long palindromes at distinct centers trigger odd and even static radii before an edit invalidates them" }
   ]
 }

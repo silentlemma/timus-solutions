@@ -16,7 +16,7 @@ seconds; memory limit: 64 MB.
 
 ## Input
 
-The word, then `m`, then `m` operations. `change i a` assigns a lowercase Latin letter `a`
+The first line contains the word, the second contains m, and each of the next m lines contains one operation. `change i a` assigns a lowercase Latin letter `a`
 to position `i`, where `1≤i≤n`. `palindrome? l r` asks about positions
 `l` through `r`, where `1≤l≤r≤n`. An assignment may leave the letter
 unchanged.
@@ -99,51 +99,29 @@ characters: compare `s[l:l+h]` with `t[n−r:n−r+h]`. These cover every
 mirrored pair once; an odd middle character matches itself. For a
 singleton both ranges are empty and the result is true.
 
-### Four-field Fenwick hashes: Java
+### Fenwick filters with exact verification in Java
 
-Java uses two Fenwick trees per prime, independently for
-`p=1000000007,1000000009,998244353,1000000033`. Choose an independent
-uniform base `B` from `2..p−2` at startup. Precompute powers, and store
-the forward weight `s[i]Bⁱ` and backward weight `s[i]Bⁿ⁻¹⁻ⁱ`, modulo
-`p`. Construct the trees in linear time by adding each node to its
-Fenwick parent. A letter difference changes both weights at one
-position, so each replacement takes `O(log n)`.
+Let B = 131 and p = 1000000007. Two Fenwick trees store the ASCII code at index i weighted by Bⁱ and Bⁿ⁻¹⁻ⁱ modulo p. Build them in linear time by adding each node to its Fenwick parent. A replacement changes both weights at one index. For a half-open interval [l,r), multiply the forward range sum by Bⁿ⁻ʳ and the reverse sum by Bˡ. A palindrome gives equal residues because mirrored letters receive matching exponents. A difference proves a mismatch. After a match Java checks the actual mirrored pairs, so even coincident residues cannot cause a wrong answer.
 
-For `[l,r)`, obtain range sums `F,G` from prefix differences and check
-`F·Bⁿ⁻ʳ ≡ G·Bˡ (mod p)` in every field. The common scale aligns the
-first forward character with the last backward one. A genuine palindrome
-always passes. For a nonpalindrome, subtracting the two aligned
-polynomials and removing their common power gives a nonzero polynomial
-of degree at most `n−1`: at least one coefficient is a nonzero letter
-difference between −25 and 25, hence nonzero modulo every prime.
+Java and optimized Python track letter counts and cache a verified palindrome. An edit changes at most one mirrored pair in that interval, so its mismatch count can be maintained exactly. This answers a repeated query, and when the count is zero every contained interval with the same center is also a palindrome. A uniform word needs no scan. Let V be the sum of ⌊(r−l)/2⌋ over all intervals sent for exact verification after matching sums. Charging the full half-length even on an early mismatch covers both Python slice copies and the comparison. Both versions take O(n + m log n + V) time, up to O(n + mn) in the worst case. Java stores O(n+m) data including answers.
 
-A nonzero polynomial over a field has at most its degree many roots. For
-fixed inputs independent of the random choices, the probability that any
-of at most `m` queries is falsely accepted is bounded by
-`m·∏((n−1)/(p−3)) < 1.1·10⁻¹¹`. Independent bases are selected with
-`java.util.Random`; this is a Monte Carlo algorithm, not a deterministic
-equality certificate. The bound models uniform independent draws and
-excludes adaptive queries based on the secret bases. Four fields take
-`O(n+m log n)` total time and `O(n+m)` memory including buffered
-answers. An unequal hash safely rejects immediately.
+## Optimized solutions
+
+C++ and Rust maintain forward and reverse polynomial summaries of 64-character blocks in a segment tree. Unequal values rule out a palindrome. Equality still requires an exact mirrored comparison or a previously proved result for unchanged data. After enough scans without changes, Manacher radii answer further queries. A change of letter invalidates static radii and proofs tied to the old version. Rust reuses a proof only at the same center and version. A palindrome certifies all shorter centered intervals, and a mismatch persists in every longer one. In C++, a bit marks each pair of unequal neighbors. Two summary levels mark nonempty words below them, so the search for the next boundary can skip empty groups. C++ also maintains a mismatch count for a tracked interval and rechecks saved mismatching positions against current letters. Worst-case time remains O(n + mn).
+
+The PyPy implementation applies the same Fenwick filter. It updates a reversed byte array alongside the original to compare half-slices exactly, parses commands directly from I input bytes and batches the answers. Total storage is O(n+I) including temporary slices.
+
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — less time, less memory.
+- **Python 3.12 x64 → PyPy 3.10 x64** — less time, more memory.
+- **Rust** — less time, less memory.
 
 ## Language notes
 
-All letter arithmetic is on ASCII values. Java uses `long` for products
-below `p²<1.01·10¹⁸`, reduces signed differences before multiplication,
-and keeps each Fenwick node below `p`; two nodes sum below the signed
-`int` limit. A prefix accumulates at most 17 nodes in a `long`. No
-modular inverses are needed. Java has a byte-buffer reader; Go is
-compatible with 1.14.
+Letter codes are ASCII values. For queries Java normalizes each prefix difference modulo p before multiplying by the alignment power. For updates it first multiplies the signed letter difference by the power in long, then normalizes the remainder. Both products have magnitude below p² < 1.01·10¹⁸. Each Fenwick node is below p, so two node values sum safely in int. A prefix accumulates at most 17 nodes in long. No modular inverses are needed. Java uses buffered byte input. Go is compatible with 1.14.
 
-The exact variants store `O(n)` word buffers and up to `O(m)` answers.
-Go and Rust additionally retain `I` input bytes, making their actual
-storage `O(n+m+I)`. Python uses CPython 3.12; PyPy 3.10 was measured and
-exceeded both the time and memory limits on long true queries. Exact
-comparisons still have a quadratic worst case, so the 0.5-second limit
-is tight for them.
-Static Manacher radii alone do not survive point changes; rebuilding
-after every change also has a quadratic bound.
+The direct implementations store O(n) word data and up to O(m) answers. Go and basic Rust also retain I input bytes, for O(n+m+I) storage. Optimized Rust streams commands in 4096-byte blocks and uses O(n+m) space. The direct Python version uses CPython 3.12. Repeated long exact comparisons can take quadratic time. Static Manacher radii become stale after an edit, so rebuilding them on every change can also take quadratic time.
 
 Test-generation pitfall: the numbered generator cases 26–29
 (`generated_exhaustive5` through `generated_exhaustive8`) use only sizes
@@ -151,30 +129,6 @@ Test-generation pitfall: the numbered generator cases 26–29
 `m=N·2^N·(1+N(N+1)/2)` operations. Thus `exhaustive4` violates `n≥5`,
 and `exhaustive9` emits 211968 operations, exceeding `m≤100000`.
 The generator rejects sizes outside `5..8` before constructing a trace.
-
-## Optimized solutions
-
-`1989_hashing_strings.cpp`. Add a deterministic-safe negative hash filter to exact dynamic palindrome checking. Store forward/backward uint64 polynomial hashes in 64-character blocks and a tree; unequal hashes certify No. Equal hashes ALWAYS fall through to exact comparison or previously established exact certificates, so collisions only add work and never produce a false Yes. Rebuild the changed block and its tree path after a real assignment. Keep uniform-string and exact hot/cached-proof shortcuts, and static-epoch Manacher rebuilding after enough scans. O(N) storage; a conservative worst-case O(N+MN) time remains for M operations, rather than claiming logarithmic exact queries. This new hashing_strings variant is distinct from the retained direct-comparison implementation. It uses 516 KB versus that alternative’s 280 KB; its own Accepted time is 0.031 s versus 0.281 s.
-
-Exact-source G++ 13.2 x64 Accepted #11327841: 0.031 s / 516 KB. Saved 2026-11-20 compiler-cohort ranks, time then memory: 2/70; 2/70. Strict admission uses time only below 1024 KB: top ten or top 15%, ties share rank and percentage cutoff rounds up. Both metrics meet the separate C++ top-ten/top-15% target; no asterisk. The preserved previous variant has its own paired receipt #11310441 (G++ 13.2 x64): 0.281 s / 280 KB; do not mix measurements or runtimes. All teaching sources remain unchanged.
-
-- `1989_hashing_strings.cpp`: 0.031 s / 516 KB; retained teaching base `1989_strings.cpp` (G++ 13.2 x64): 0.375 s / 1560 KB.
-
-C++ and Go keep the word and its reverse and compare mirrored halves exactly. They count unequal adjacent pairs. A change affects at most two pairs, and zero pairs makes every query succeed immediately. PyPy stores forward and reverse polynomial sums in Fenwick trees over two prime fields with independently randomized bases. A change updates four sums. A query obtains the interval sums by subtracting prefixes and shifts the two orientations to matching exponents. The comparison is probabilistic because hashes can collide. PyPy retains the command input as bytes and writes answers in bounded batches.
-
-The accepted Go 1.14 x64 run takes 0.281 s versus 0.265 s for the base and uses 1 364 KB versus 10216 KB.
-
-The accepted PyPy 3.10 x64 run takes 0.234 s versus 0.500 s for the base and uses 11 204 KB versus 9896 KB.
-
-The accepted base implementations [1989_strings.java](1989_strings.java), [1989_strings.rs](1989_strings.rs) also cover the fast set: they already meet the top-15% or top-ten ranking admission rule for both time and memory in the saved comparison snapshot. Their source files are reused without identical copies. A star marks a version that still falls short of its language’s rating target.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1989_hashing_strings_optimized.rs`. Maintain forward/reverse polynomial hashes of 64-character blocks in a segment tree. Unequal hashes prove No; equality always falls back to exact mirrored bytes or an exact versioned interval certificate. After enough exact scans in an unchanged epoch, build Manacher radii. Real changes invalidate certificates/radii; no-op assignments retain them. Hash collisions cannot change an answer. Worst-case time remains O(nm), rather than a claimed probabilistic logarithmic guarantee. Read tokens through a bounded native byte buffer; short tokens stay inline and only long tokens allocate spill storage. Decimal conversion retains the signed bounds without keeping the full command input. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
-
-Accepted #11329033 (Rust 1.75 x64): **0.046 s / 1308 KB**. Archived comparison: `1989_strings.rs` (Rust 1.75 x64) — 0.281 s / 5200 KB (#11292377).
 
 ## Solutions
 
@@ -184,7 +138,7 @@ Accepted #11329033 (Rust 1.75 x64): **0.046 s / 1308 KB**. Archived comparison: 
 |---|---|---|---|---|---|---|---|
 | [1989_strings.cpp](1989_strings.cpp) | G++ 13.2 x64 | strings | O(n+m+L) | AC | 0.375 s | 1560 KB | 11292373 |
 | [1989_strings.go](1989_strings.go) | Go 1.14 x64 | strings | O(n+m+L) | AC | 0.265 s | 10216 KB | 11292374 |
-| [1989_strings.java](1989_strings.java) | Java 1.8 | strings | O(n+m log n) | AC | 0.14 s | 10412 KB | 11328328 |
+| [1989_strings.java](1989_strings.java) | Java 1.8 | strings | O(n + m log n + V) | AC | 0.125 s | 6324 KB | 11344297 |
 | [1989_strings.py](1989_strings.py) | Python 3.12 x64 | strings | O(n+m+L) | AC | 0.500 s | 9896 KB | 11292375 |
 | [1989_strings.rs](1989_strings.rs) | Rust 1.75 x64 | strings | O(n+m+L) | AC | 0.281 s | 5200 KB | 11292377 |
 
@@ -192,10 +146,6 @@ Accepted #11329033 (Rust 1.75 x64): **0.046 s / 1308 KB**. Archived comparison: 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1989_strings_optimized.cpp](1989_strings_optimized.cpp) \* | G++ 13.2 x64 | strings | O(n+m+L) | AC | 0.281 s | 280 KB | 11310441 |
-| [1989_hashing_strings.cpp](1989_hashing_strings.cpp) | G++ 13.2 x64 | hashing, strings | O(N+MN) conservative worst case; O(N) storage | AC | 0.031 s | 516 KB | 11327841 |
-| [1989_strings_optimized.go](1989_strings_optimized.go) | Go 1.14 x64 | strings | O(n+m+L) | AC | 0.281 s | 1364 KB | 11310442 |
-| [1989_fenwick.py](1989_fenwick.py) | PyPy 3.10 x64 | fenwick | O(n + m log n) | AC | 0.234 s | 11204 KB | 11311248 |
-| [1989_hashing_strings_optimized.rs](1989_hashing_strings_optimized.rs) | Rust 1.75 x64 | hashing, strings | O(nm) worst-case time; O(n+m) space | AC | 0.046 s | 1308 KB | 11329033 |
-
-\* Accepted; the rating target under [RATING_CRITERIA.md](../../RATING_CRITERIA.md) is not yet met. This version may be optimized further.
+| [1989_hashing_strings_optimized.cpp](1989_hashing_strings_optimized.cpp) | G++ 13.2 x64 | hashing, strings | O(N+MN) conservative worst case; O(N) storage | AC | 0.031 s | 512 KB | 11344252 |
+| [1989_fenwick_optimized.py](1989_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(n + m log n + V) | AC | 0.250 s | 10368 KB | 11344300 |
+| [1989_hashing_strings_optimized.rs](1989_hashing_strings_optimized.rs) | Rust 1.75 x64 | hashing, strings | O(nm) worst-case time; O(n+m) space | AC | 0.062 s | 1312 KB | 11344254 |
