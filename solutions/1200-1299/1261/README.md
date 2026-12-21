@@ -1,4 +1,4 @@
-# 1261. Tips
+# 1261. Payment and tip with powers of three
 
 [Timus 1261](https://acm.timus.ru/problem.aspx?space=1&num=1261) · difficulty 329 · number_theory
 
@@ -19,17 +19,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N.
+The only line contains one integer N (1 ≤ N ≤ 10⁷).
 
 ## Output
 
-The payment and the tip.
+Print the payment and the tip on one line, separated by a space. The statement allows 0 if no solution exists, but the construction below always gives a valid pair.
 
 ## Checking
 
-Many pairs work, so the checker accepts any: the payment minus the tip
-must be N, the tip positive, the payment within the limit, and both
-written in base 3 with digits 0 and 1 only.
+The checker reads two decimal integers and accepts any pair whose difference is N, with a positive tip and a payment within the limit. It converts each amount to base three to check that only digits 0 and 1 occur.
 
 ## Examples
 
@@ -73,25 +71,19 @@ Pitfalls:
 Every N from 1 to 3000 and the two largest were run through the
 checker.
 
-The O(log N) bound counts arithmetic operations on bounded machine words, including the fallback scan for a missing bill. Only a constant number of counters is kept: O(1) words, with no stored ternary-digit array. For N≤10⁷ there are at most 16 balanced-ternary positions; payment, tip and the loop powers fit 64 bits. In an unbounded-integer model those counters each need O(log N) bits; division, multiplication and decimal conversion cannot be counted as constant-time bit operations. Input storage is separate: both Rust files retain the complete input String, O(I) for I bytes; Python retains its input line during parsing. Native stream readers use bounded storage; fast Go uses fixed64-byte input,32-byte output and20-digit scratch, Java FastInput 1024 bytes. Reading consumed input adds linear byte work.
+The O(log N) bound counts arithmetic operations on bounded machine words, including the fallback scan for a missing bill. Only a constant number of counters is kept: O(1) words, with no stored ternary-digit array. For N≤10⁷ there are at most 16 balanced-ternary positions; payment, tip and the loop powers fit 64 bits. In an unbounded-integer model those counters each need O(log N) bits; division, multiplication and decimal conversion cannot be counted as constant-time bit operations. Input storage is separate: both Rust files retain the complete input String, O(I) for I bytes; Python retains its input line during parsing. Native stream readers use bounded storage; fast Go uses a 64-byte input buffer, a 32-byte output buffer and a 20-digit scratch array, Java FastInput 1024 bytes. Reading consumed input adds linear byte work.
 
 ## Optimized solutions
 
-Go scans the balanced ternary digits using only the remaining amount, current power, payment and tip. A digit one adds a bill to the payment. A digit two adds that bill to the tip and carries one to the next digit. Remember the lowest unused bill so that a zero tip can be made positive by adding the same unused bill to both sums. Fixed byte buffers handle input and decimal output without a general-purpose scanner or number formatter. Go accesses the standard input and output handles directly.
+Go converts successive remainders into balanced ternary. It tracks the remaining amount, current power, payment, tip and the smallest unused denomination. Remainder 1 adds a bill to the payment. Remainder 2 encodes −1, so the bill goes into the tip and 1 is carried to the next position. If the tip is still zero, add the smallest unused bill to both sums. Fixed byte buffers handle input and decimal output without a general-purpose scanner or number formatter. Go accesses the standard input and output handles directly.
 
-The source-bound saved audit and shared [rating criteria](../../RATING_CRITERIA.md) qualify base C++/Python by ordinary time and base Go 1068 KB by both ordinary metrics; fast Go 308 KB needs only time. Base Java 0.125 s / 1612 KB and base Rust 0.046 s / 232 KB miss their required comparisons but remain teaching sources. Fast Java 0.109 s / 472 KB passes ordinary time; fast Rust 0.015 s / 228 KB passes the sparse exact-compiler time reference. Below1024 KB only time is compared. Reuse qualifying base files without identical copies; there is no blanket claim that all four non-Go bases qualify.
+Java reads through a fixed byte buffer. Rust parses decimal digits directly. Both keep the mathematical method of the basic versions.
 
-`1261_number_theory_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-Compared with `1261_number_theory.java`: time 0.125 s → 0.109 s; memory 1612 KB → 472 KB.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1261_number_theory_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
-
-Accepted #11328531 (Rust 1.75 x64): **0.015 s / 228 KB**. Archived comparison: `1261_number_theory.rs` (Rust 1.75 x64) — 0.046 s / 232 KB (#11284140).
+- **Go** — same time, less memory.
+- **Java** — less time, less memory.
+- **Rust** — less time, less memory.
 
 ## Language notes
 

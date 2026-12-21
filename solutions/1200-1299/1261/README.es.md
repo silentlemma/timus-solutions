@@ -1,4 +1,4 @@
-# 1261. Propinas
+# 1261. Pago y propina con potencias de tres
 
 [Timus 1261](https://acm.timus.ru/problem.aspx?space=1&num=1261) · dificultad 329 · number_theory
 
@@ -20,17 +20,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N.
+La única línea contiene un entero N (1 ≤ N ≤ 10⁷).
 
 ## Salida
 
-El pago y la propina.
+Escribe el pago y la propina en una línea, separados por un espacio. El enunciado permite imprimir 0 si no hay solución, pero la construcción siguiente siempre da un par válido.
 
 ## Evaluación
 
-Valen muchas parejas, así que el evaluador acepta cualquiera: el pago
-menos la propina debe ser N, la propina positiva, el pago dentro del
-límite, y ambos escritos en base 3 solo con los dígitos 0 y 1.
+El verificador lee dos enteros decimales. Acepta cualquier par si el pago menos la propina es N, la propina es positiva y el pago no excede el límite. Convierte ambos importes a base tres para comprobar que solo aparecen los dígitos 0 y 1.
 
 ## Ejemplos
 
@@ -73,25 +71,19 @@ Detalles a tener en cuenta:
 
 Todos los N de 1 a 3000 y los dos mayores se pasaron por el evaluador.
 
-O(log N) cuenta operaciones aritméticas de palabra acotada, incluido buscar billete ausente. Solo contadores constantes: O(1) palabras, sin array de dígitos ternarios. N≤10⁷ tiene máximo16 posiciones equilibradas; pago, propina y potencias caben64 bits. Con enteros ilimitados cada contador necesita O(log N) bits; división, multiplicación y conversión decimal no cuestan tiempo constante por bits. Entrada separada: ambos Rust retienen String completo, O(I) para I bytes; Python su línea al convertir. Lectores nativos por flujo acotados; Go rápido entrada64/salida32/temporal20dígitos, Java FastInput 1024bytes. Consumir entrada añade trabajo lineal.
+O(log N) cuenta operaciones aritméticas de palabra acotada, incluido buscar billete ausente. Solo contadores constantes: O(1) palabras, sin array de dígitos ternarios. N≤10⁷ tiene máximo 16 posiciones equilibradas; pago, propina y potencias caben en 64 bits. Con enteros ilimitados cada contador necesita O(log N) bits; división, multiplicación y conversión decimal no cuestan tiempo constante por bits. Entrada separada: ambos Rust retienen String completo, O(I) para I bytes; Python su línea al convertir. Lectores nativos por flujo acotados; Go rápido 64 bytes de entrada, 32 de salida y 20 dígitos auxiliares, Java FastInput 1024 bytes. Consumir entrada añade trabajo lineal.
 
 ## Soluciones optimizadas
 
-Go recorre los dígitos ternarios equilibrados conservando solo el importe restante, la potencia actual, el pago y la propina. Un uno añade el billete al pago. Un dos lo añade a la propina y lleva uno a la siguiente cifra. Recuerda el menor billete sin usar para añadirlo a ambas sumas cuando la propina sea cero. La entrada y la salida decimal usan búferes fijos de bytes, sin un analizador ni un formateador numérico general. Go accede directamente a los descriptores de entrada y salida estándar.
+Go convierte los restos sucesivos en cifras del ternario equilibrado. Guarda el importe restante, la potencia actual, el pago, la propina y la menor denominación sin usar. Con resto 1, el billete se añade al pago. El resto 2 representa la cifra −1 con acarreo de una unidad a la posición siguiente, y el billete se añade a la propina. Si la propina sigue siendo cero, se suma a ambos importes el menor billete sin usar. La entrada y la salida decimal usan búferes fijos de bytes, sin un analizador ni un formateador numérico general. Go accede directamente a los descriptores de entrada y salida estándar.
 
-Caché ligada a fuente y [criterios comunes](../../RATING_CRITERIA.md): C++/Python base pasan tiempo ordinario; Go 1068 KB ambas métricas ordinarias, rápido308 KB solo tiempo. Java base0.125 s / 1612 KB y Rust base0.046 s / 232 KB fallan comparaciones exigidas pero quedan docentes. Java rápido0.109 s / 472 KB pasa tiempo ordinario; Rust rápido0.015 s / 228 KB referencia escasa exacta de tiempo. Bajo1024 KB solo tiempo. Reutilizar bases aptas sin copias idénticas; no afirmar que las otras cuatro bases no-Go todas califican.
+Java lee con un búfer de bytes de tamaño fijo. Rust interpreta directamente los dígitos decimales. Ambos conservan el algoritmo básico.
 
-`1261_number_theory_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Frente a `1261_number_theory.java`: tiempo 0.125 s → 0.109 s; memoria 1612 KB → 472 KB.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1261_number_theory_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
-
-Accepted #11328531 (Rust 1.75 x64): **0.015 s / 228 KB**. Comparación archivada: `1261_number_theory.rs` (Rust 1.75 x64) — 0.046 s / 232 KB (#11284140).
+- **Go** — mismo tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
+- **Rust** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
