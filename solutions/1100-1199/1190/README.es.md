@@ -52,10 +52,6 @@ Salida:
 YES
 ```
 
-## Actualización de envíos aceptados
-
-Archivos actualizados: [1190_greedy_parsing_optimized.go](1190_greedy_parsing_optimized.go). Las tablas de soluciones muestran los nuevos Accepted correspondientes exactamente al código fuente de estos archivos. Las mediciones y posiciones comparativas anteriores pertenecen a versiones previas y se conservan como datos históricos. La auditoría en caché confirma implementaciones que cumplen los criterios en todos los lenguajes disponibles. Se conservan las versiones didácticas por su claridad; si un mismo archivo cubre también la versión rápida, debe cumplir el criterio de rendimiento.
-
 ## Solución
 
 La entrada garantiza que las proporciones impresas ya están en orden no
@@ -101,38 +97,13 @@ comprobaron los casos generados.
 
 ## Soluciones optimizadas
 
-`1190_greedy_optimized.java`. Java conserva la prueba de suma mínima y máxima, pero cierra cada bloque desconocido al leer la siguiente proporción impresa. Esta da el límite inferior; la proporción impresa anterior da el superior, inicialmente 10000. El bloque final tiene mínimo uno. Toda suma entera entre los límites se alcanza con una asignación no creciente, por lo que low<=10000<=high es exacto. Omite nombres sin crear cadenas y conserva solo la posición/proporción impresa anterior y dos sumas long, sin arreglo de N proporciones. Tiempo O(N) con nombres acotados, espacio auxiliar O(1) con búfer fijo de 1024 bytes.
+C++ y Go cuentan las proporciones desconocidas consecutivas. Java obtiene esa cantidad a partir de la distancia entre índices publicados, con índice anterior inicial −1. El valor actual da el límite inferior del tramo y el anterior da el superior. El límite superior inicial es 10000 y el inferior final es 1, incluso si no se publica ninguna proporción. Go puede terminar cuando la suma mínima supera 10000. Con las longitudes de palabra permitidas, las tres versiones usan espacio auxiliar constante.
 
-Java 1.8 Accepted exacto #11327329: 0.109 s / 476 KB; cohorte guardada
-tiempo 5/28, memoria 1/28. Bajo 1024 KB solo tiempo: top-10 ya admite
-esta fuente. No existe objetivo separado de primer puesto ni
-asterisco de fallo. Optimizado anterior #11324799, 0.14 s / 1308 KB,
-se conserva como par histórico distinto, no sustituto del Accepted elegido.
-La base Java sigue intacta.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-- `1190_greedy_optimized.java`: 0.109 s / 476 KB; base didáctica conservada `1190_greedy.java`: 0.171 s / 6296 KB.
-
-C++ y Go procesan cada tramo de proporciones desconocidas al leer la siguiente proporción publicada. Esta da su límite inferior y la anterior da el superior. El tramo final tiene límite inferior uno. Solo se conservan su longitud, la proporción anterior y dos límites de la suma total, con espacio auxiliar constante.
-
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md) y
-caché ligada a fuentes. Python base 1372 KB cumple ambas; Rust
-base 448 KB cumple tiempo frente al único rival exacto. Java base
-0.171 s / 6296 KB falla; versión distinta por flujo 0.109 s / 476 KB
-cubre familia. C++ base falla tiempo, versión por flujo cumple.
-Go base cumple ambas y ambos optimizados bajo 1024 KB cumplen
-solo tiempo frente a un rival. Bases significativas sin estrellas,
-aptas sin copias. No hay primer puesto ni 30% de ganancia aparte.
-
-
-`1190_greedy_parsing_optimized.go`. Se especializa la conversión para tokens no negativos y se procesa la entrada en bloques de 32 KiB. Se conservan los totales inferior y superior de los tramos desconocidos; se responde NO cuando el mínimo acumulado supera 10000. Se completa la salida antes de terminar.
-
-Este código exacto tiene su propio Accepted y cumple los [criterios compartidos](../../RATING_CRITERIA.md). El tiempo y la memoria siguientes proceden de una misma ejecución; las mediciones repetidas pueden variar. Se conservan las versiones sencillas y optimizadas distintas existentes.
-
-Accepted exacto actual #11330225 (Go 1.14 x64):
-**0.031 s / 308 KB**, coincide con tabla y hash guardado. El anterior
-#11329530, 0.015 s / 392 KB, es una ejecución histórica, sin vínculo
-exacto establecido aquí. La tabla usa el par verificado #11330225;
-se conservan métricas anteriores como historia.
+- **C++** — menos tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
+- **Go** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
@@ -157,7 +128,6 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1190_greedy_optimized.cpp](1190_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N) | AC | 0.015 s | 108 KB | 11310618 |
-| [1190_greedy_optimized.go](1190_greedy_optimized.go) | Go 1.14 x64 | greedy | O(N) | AC | 0.031 s | 908 KB | 11310591 |
-| [1190_greedy_optimized.java](1190_greedy_optimized.java) | Java 1.8 | greedy | O(N) time; O(1) auxiliary space | AC | 0.109 s | 476 KB | 11327329 |
-| [1190_greedy_parsing_optimized.go](1190_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(n) time; O(1) state + bounded I/O | AC | 0.031 s | 308 KB | 11330225 |
+| [1190_greedy_optimized.cpp](1190_greedy_optimized.cpp) | G++ 13.2 x64 | greedy | O(N) | AC | 0.015 s | 112 KB | 11344137 |
+| [1190_greedy_optimized.java](1190_greedy_optimized.java) | Java 1.8 | greedy | O(N) time; O(1) auxiliary space | AC | 0.109 s | 500 KB | 11344167 |
+| [1190_greedy_parsing_optimized.go](1190_greedy_parsing_optimized.go) | Go 1.14 x64 | greedy, parsing | O(n) time; O(1) state + bounded I/O | AC | 0.031 s | 304 KB | 11344146 |

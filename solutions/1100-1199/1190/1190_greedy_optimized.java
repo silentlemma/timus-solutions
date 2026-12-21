@@ -129,8 +129,8 @@ public class Main {
             in.skipWord();
             if (in.nextInt() == 1) {
                 long value = in.nextLong();
-                // Each unknown block takes its lower bound from the next printed share
-                // and its upper bound from the previous printed share.
+                // The next and previous printed shares bound each unknown run.
+                // Use 10000 before the first printed share and 1 after the last.
                 low += (i - previous) * value;
                 high += (i - previous - 1) * ceiling + value;
                 previous = i;

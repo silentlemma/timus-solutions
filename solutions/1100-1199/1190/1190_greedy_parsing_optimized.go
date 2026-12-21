@@ -100,7 +100,7 @@ func skipToken() {
 	}
 }
 
-// Reuse one output buffer; io.Writer cannot retain it after Write returns.
+// Write directly to stdout, advancing past any bytes already written.
 func writeBytes(data []byte) {
 	for len(data) > 0 {
 		count, err := syscall.Write(syscall.Stdout, data)

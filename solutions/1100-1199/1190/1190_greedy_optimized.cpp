@@ -20,7 +20,8 @@ int main() {
         }
         int share;
         std::scanf("%d", &share);
-        // Each run of unknown shares lies between its two printed neighbours.
+        // The next and previous printed shares bound each unknown run.
+        // Use 10000 before the first printed share and 1 after the last.
         low += (unknown + 1) * share;
         high += unknown * ceiling + share;
         ceiling = share;
