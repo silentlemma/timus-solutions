@@ -1,16 +1,20 @@
 import sys
-from math import hypot, sqrt
+from math import isqrt
+
+THOUSANDTHS = 1000
 
 
-def segment_distance(px, py, ax, ay, bx, by):
+def scaled_square(px, py, ax, ay, bx, by):
     dx, dy = bx - ax, by - ay
     t = (px - ax) * dx + (py - ay) * dy
     length2 = dx * dx + dy * dy
+    scale = (4 * THOUSANDTHS) ** 2  # Each unit is half a thousandth of the diameter.
     if t <= 0:
-        return hypot(px - ax, py - ay)
+        return scale * ((px - ax) ** 2 + (py - ay) ** 2)
     if t >= length2:
-        return hypot(px - bx, py - by)
-    return abs((px - ax) * dy - (py - ay) * dx) / sqrt(length2)
+        return scale * ((px - bx) ** 2 + (py - by) ** 2)
+    cross = (px - ax) * dy - (py - ay) * dx
+    return scale * cross**2 // length2
 
 
 def main():
@@ -22,8 +26,10 @@ def main():
     if all((bx - ax) * (py - ay) - (by - ay) * (px - ax) >= 0 for (ax, ay), (bx, by) in edges):
         print("0.000")
         return
-    best = min(segment_distance(px, py, ax, ay, bx, by) for (ax, ay), (bx, by) in edges)
-    print("%.3f" % (2 * best))
+    best = min(scaled_square(px, py, ax, ay, bx, by) for (ax, ay), (bx, by) in edges)
+    # The low bit of the integer root decides whether to round up.
+    answer = (isqrt(best) + 1) // 2
+    print(f"{answer // THOUSANDTHS}.{answer % THOUSANDTHS:03d}")
 
 
 main()

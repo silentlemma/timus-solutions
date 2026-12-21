@@ -14,6 +14,7 @@
     { "name": "gen4", "generator": "4 6 2000 1", "note": "a small hull, a shot anywhere" },
     { "name": "07", "note": "a thin triangle spanning coordinate limits, nonzero diameter rounds to 0.001" },
     { "name": "08", "note": "a shot on an edge extension, with its nearest point inside the closing edge" },
-    { "name": "09", "note": "the maximum 100 vertices, with a shot near the end of a short slanted edge" }
+    { "name": "09", "note": "the maximum 100 vertices, with a shot near the end of a short slanted edge" },
+    { "name": "10", "note": "interior projection just below a half-thousandth where binary64 rounds up" }
   ]
 }
