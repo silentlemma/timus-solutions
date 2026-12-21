@@ -16,8 +16,7 @@ Time limit: 2 seconds. Memory limit: 64 MB.
 
 ## Input
 
-Integers N,M with 1<=N<=50 and 0<=M<=100, then M pairs of similar
-problem IDs. M=0 is allowed.
+The first line contains N and M (1 ≤ N ≤ 50, 0 ≤ M ≤ 100). Each of the next M lines gives the two problem numbers of a similar pair. Problems are numbered from 1 to 2N.
 
 ## Output
 
@@ -37,17 +36,18 @@ split exists.
 Input:
 
 ```
+3 4
+1 2
 2 3
-1 3
-2 1
-4 3
+3 4
+5 6
 ```
 
 Output:
 
 ```
-1 4
-2 3
+1 3 5
+2 4 6
 ```
 
 ## Solution
@@ -71,9 +71,7 @@ search stacks use O(N+M) words. Simple native reachability tables
 keep (C+1)(N+1) cells for reconstruction; simple Python keeps up to
 N+1 set entries for each of C+1 rows. Auxiliary storage is
 O(N+M+CN), at most O(N²+M), not just the current row. Input retained
-by Python/Rust adds I bytes. Optimized C++/Rust keep C+1 fixed-width
-reachability words instead; Rust reserves arrays to the stated
-100-vertex/200-directed-edge capacities. Bitmask Python keeps C+1
+by Python/Rust adds I bytes. Only optimized C++ uses C+1 fixed-width reachability words and reserves space for 100 vertices and 200 directed edges. Rust uses dynamic adjacency lists and the full Boolean table. Bitmask Python keeps C+1
 integers with at most 2N+1 bits each because it does not truncate
 sums above N: O(CN) DP bits plus O(N+M) graph words. No recursive
 search stack is used.
@@ -92,31 +90,17 @@ random inputs with up to 14 problems.
 
 ## Optimized solutions
 
-C++ and Rust store adjacency in flat arrays and colour each component with breadth-first search. Each row of the component subset-sum DP is one 64-bit word because a round has at most 50 problems. Shifting the preceding row by either colour-class size gives the next row. Keep those words to reconstruct the chosen class in each component by testing the preceding row. With at most 100 vertices and 200 directed edges, Rust stores labels and adjacency links in bytes. Rust enters through C main and transfers fixed byte buffers through the C runtime, finishing short writes.
+Store reachable sizes as bits. For a component with sides of sizes a and b, shift the previous row left by a and b and take the bitwise OR. Keep the rows so a reverse pass can choose a side whose predecessor bit is set.
 
-The accepted Rust 1.75 x64 run takes 0.031 s versus 0.015 s for the base and uses 64 KB versus 244 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-The exact-source cache confirms Java and both Python sources by
-ordinary time ranks below 1 MiB; teaching rows stay unstarred. Go
-passes both small-cohort metrics. Both C++ versions pass ordinary
-time ranks. Rust has no eligible rivals even after compiler fallback:
-its numerical result is unknown, not a measured failure. A saved
-qualitative review applies to the simple Rust source separately from
-ranking evidence. Shared [rating criteria](../../RATING_CRITERIA.md)
-govern current admission; qualifying bases need no identical copies.
+- **C++** — the recorded times tie only after applying the historical 0.015 s comparison floor. The optimized run uses less memory. The tables retain the original measurements.
+- **Python** — same time, less memory.
 
 ## Language notes
 
-These notes describe the simple implementations.
-
-- All languages colour by depth-first search with an explicit stack and
-  fill the same subset-sum table; Python keeps each row as a set.
-
-Store the reachable group sizes as bitsets. Each connected component updates the bitset with two shifts, one for each colour class. Accepted submission 11324223 took 0.078 s and used 712 KB. The simple version took 0.078 s and used 892 KB.
-
+Basic C++ uses a vector of neighbors per vertex and a table of reachable sizes. Optimized C++ stores adjacency lists in flat arrays and represents each row by a 64-bit word because the target is at most 50. Basic Python stores reachable sizes in sets. Optimized Python uses arbitrary-width integers as bit sets and sorts the chosen vertices before printing.
 ## Solutions
-
-The earlier qualitative approval of `1156_graphs.rs` has been individually revalidated against `1156_graphs.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -133,12 +117,4 @@ The earlier qualitative approval of `1156_graphs.rs` has been individually reval
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1156_graphs_optimized.cpp](1156_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(N + M), N ≤ 50 | AC | 0.015 s | 112 KB | 11310650 |
-| [1156_graphs_optimized.rs](1156_graphs_optimized.rs) \* | Rust 1.75 x64 | graphs | O(N + M), N ≤ 50 | AC | 0.031 s | 64 KB | 11311218 |
-| [1156_graphs_bitmask.py](1156_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O(N + M + N²) | AC | 0.078 s | 712 KB | 11324223 |
-
-\* The existing optimized Rust marker concerns an unknown numerical
-target, not a verified missed threshold. No eligible Rust rivals are
-available; 64 KB makes time the only applicable metric if a ranking
-becomes available. An unknown result or the saved simple-source
-algorithm review does not automatically add/remove a marker under
-the shared policy. Do not infer a first place or a measured failure.
+| [1156_graphs_bitmask_optimized.py](1156_graphs_bitmask_optimized.py) | Python 3.12 x64 | graphs, bitmask | O(N + M + N²) | AC | 0.078 s | 776 KB | 11344106 |

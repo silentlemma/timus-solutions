@@ -2,7 +2,7 @@
   "judging": "checker",
   "reference": "1156_graphs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "four problems, three similar pairs" },
+    { "name": "01", "example": true, "note": "a path of four vertices and an independent pair" },
     { "name": "02", "note": "two problems, no pairs" },
     { "name": "03", "note": "two problems that are similar" },
     { "name": "04", "note": "a problem similar to itself" },

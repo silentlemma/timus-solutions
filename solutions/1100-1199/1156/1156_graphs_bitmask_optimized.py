@@ -24,6 +24,8 @@ def partition(n, edges):
                 elif color[u] != opposite:
                     return None
         a, b = map(len, sides)
+        # Bit s marks a reachable first-round size. Shift for each possible
+        # side of this component and keep the new row for reconstruction.
         reach.append((reach[-1] << a) | (reach[-1] << b))
         components.append(sides)
 

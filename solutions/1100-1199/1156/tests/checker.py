@@ -3,6 +3,7 @@ no similar pair in the same round; IMPOSSIBLE only when no such split
 exists, which is decided here by colouring the conflict graph and a
 subset-sum over its components."""
 
+import re
 import sys
 
 
@@ -41,7 +42,8 @@ def main():
     tok = list(map(int, open(inp).read().split()))
     n, m = tok[0], tok[1]
     pairs = [(tok[2 + 2 * k], tok[3 + 2 * k]) for k in range(m)]
-    lines = [line.split() for line in open(output).read().split("\n") if line.strip()]
+    with open(output) as answer:
+        lines = [line.split() for line in answer]
     can = possible(n, pairs)
     if lines == [["IMPOSSIBLE"]]:
         if can:
@@ -51,7 +53,12 @@ def main():
         fail("expected IMPOSSIBLE")
     if len(lines) != 2 or any(len(line) != n for line in lines):
         fail("expected two lines of %d numbers" % n)
-    rounds = [set(map(int, line)) for line in lines]
+    if any(not re.fullmatch(r"[+-]?[0-9]+", word) for line in lines for word in line):
+        fail("expected decimal problem numbers")
+    try:
+        rounds = [set(map(int, line)) for line in lines]
+    except ValueError:
+        fail("expected integer problem numbers")
     if rounds[0] | rounds[1] != set(range(1, 2 * n + 1)) or rounds[0] & rounds[1]:
         fail("the rounds must split the problems 1 to %d" % (2 * n))
     for a, b in pairs:
@@ -61,3 +68,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    print("valid round assignment or verified impossibility")

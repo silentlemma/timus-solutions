@@ -16,8 +16,7 @@ Límite de tiempo: 2 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-Enteros N,M con 1<=N<=50 y 0<=M<=100, seguidos de M pares de
-problemas similares. M=0 está permitido.
+La primera línea contiene N y M (1 ≤ N ≤ 50, 0 ≤ M ≤ 100). Cada una de las M líneas siguientes contiene los números de dos problemas similares. Los problemas se numeran del 1 al 2N.
 
 ## Salida
 
@@ -37,17 +36,18 @@ imprime cuando no existe reparto.
 Entrada:
 
 ```
+3 4
+1 2
 2 3
-1 3
-2 1
-4 3
+3 4
+5 6
 ```
 
 Salida:
 
 ```
-1 4
-2 3
+1 3 5
+2 4 6
 ```
 
 ## Solución
@@ -71,8 +71,7 @@ y pilas explícitas usan O(N+M) palabras. Las bases nativas conservan
 (C+1)(N+1) celdas para reconstruir; Python simple hasta N+1 entradas
 por cada una de C+1 filas. Espacio auxiliar O(N+M+CN), como máximo
 O(N²+M), no solo la fila actual. Python/Rust añaden I bytes de
-entrada retenida. C++/Rust optimizados guardan C+1 palabras de bits;
-Rust reserva capacidad de 100 vértices/200 arcos. Python bitmask
+entrada retenida. Solo C++ optimizado guarda C+1 palabras de ancho fijo y reserva espacio para 100 vértices y 200 arcos. Rust utiliza listas de adyacencia dinámicas y la tabla booleana completa. Python bitmask
 guarda C+1 enteros de hasta 2N+1 bits al no truncar sumas mayores
 que N: O(CN) bits DP más O(N+M) palabras de grafo. Sin pila recursiva.
 
@@ -90,31 +89,16 @@ la posibilidad del reparto se comparó con probar todas las elecciones de
 
 ## Soluciones optimizadas
 
-La aprobación cualitativa anterior de `1156_graphs.rs` se ha revalidado individualmente frente a `1156_graphs.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+Cada bit marca un tamaño alcanzable. Para un componente con lados de tamaños a y b, se desplaza la fila anterior a la izquierda a y b posiciones y se combinan ambos resultados con OR. Al retroceder se elige un lado cuyo bit predecesor esté activo en la fila anterior.
 
-C++ y Rust guardan la adyacencia en vectores planos y colorean cada componente por búsqueda en anchura. Cada fila de la programación dinámica de tamaños cabe en una palabra de 64 bits porque una ronda tiene como máximo 50 problemas. Desplazar la fila anterior por el tamaño de cada clase de color da la siguiente. Se guardan esas palabras para reconstruir la clase elegida comprobando la fila anterior. Con hasta 100 vértices y 200 aristas dirigidas, Rust guarda índices y enlaces en bytes. Rust arranca mediante C main y usa búferes fijos a través de la biblioteca de C, completando las escrituras parciales.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 64 KB frente a 244 KB.
-
-La caché exacta confirma Java y ambos Python por puestos temporales
-ordinarios bajo 1 MiB, sin estrellas didácticas. Go cumple ambas
-métricas pequeñas y ambos C++ puestos temporales ordinarios. Rust
-carece de rivales elegibles incluso tras ampliar compiladores:
-resultado numérico desconocido, no fallo medido. La revisión
-cualitativa guardada de Rust simple es distinta del ranking. Rigen
-los [criterios compartidos](../../RATING_CRITERIA.md), reutilizando
-bases aptas sin copias idénticas.
+- **C++** — los tiempos solo empatan al aplicar el mínimo histórico de 0,015 s para la comparación. La versión optimizada consume menos memoria. Las tablas conservan las mediciones originales.
+- **Python** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Estas notas describen las implementaciones sencillas.
-
-- Todos los lenguajes colorean con una búsqueda en profundidad con pila
-  explícita y llenan la misma tabla de sumas de subconjuntos; Python
-  guarda cada fila como un conjunto.
-
-Guardar los tamaños alcanzables en conjuntos de bits. Cada componente actualiza el conjunto con un desplazamiento por clase de color. El envío aceptado 11324223 tardó 0.078 s y usó 712 KB. La versión sencilla tardó 0.078 s y usó 892 KB.
-
+C++ básico guarda un vector de vecinos por vértice y una tabla de tamaños alcanzables. C++ optimizado usa arreglos planos para las listas de adyacencia y una palabra de 64 bits por fila porque el objetivo no supera 50. Python básico guarda los tamaños alcanzables en conjuntos. Python optimizado utiliza enteros de precisión arbitraria como conjuntos de bits y ordena los vértices elegidos antes de imprimirlos.
 ## Soluciones
 
 ### Sencillas
@@ -132,11 +116,4 @@ Guardar los tamaños alcanzables en conjuntos de bits. Cada componente actualiza
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1156_graphs_optimized.cpp](1156_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(N + M), N ≤ 50 | AC | 0.015 s | 112 KB | 11310650 |
-| [1156_graphs_optimized.rs](1156_graphs_optimized.rs) \* | Rust 1.75 x64 | graphs | O(N + M), N ≤ 50 | AC | 0.031 s | 64 KB | 11311218 |
-| [1156_graphs_bitmask.py](1156_graphs_bitmask.py) | Python 3.12 x64 | graphs, bitmask | O(N + M + N²) | AC | 0.078 s | 712 KB | 11324223 |
-
-\* El marcador Rust optimizado existente corresponde a meta numérica
-desconocida, no fallo confirmado. Sin rivales elegibles; con 64 KB
-solo contaría tiempo si hubiera clasificación. La política no cambia
-marcadores automáticamente por desconocimiento o revisión guardada
-de la base. No implica primer puesto ni regresión medida.
+| [1156_graphs_bitmask_optimized.py](1156_graphs_bitmask_optimized.py) | Python 3.12 x64 | graphs, bitmask | O(N + M + N²) | AC | 0.078 s | 776 KB | 11344106 |
