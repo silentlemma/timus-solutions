@@ -118,19 +118,17 @@ asequible, pero aquí ya basta enumerar.
 
 ## Soluciones optimizadas
 
-`2015_sorting_binary_search.java`. Sustituye probar todos los amigos por apartamento por presupuestos ordenados y argmáximos de beneficio en sufijos. Para dos habitaciones busca el primer presupuesto>=ceil(rent/2) e inspecciona un amigo óptimo, comprobando aparte vivir solo y presupuesto propio. Conserva IDs y empates de menor amigo, primer apartamento y opción solo. Procesa apartamentos al leer, sin tabla. N amigos,M apartamentos y ordenación S(N) dan O(N+S(N)+M log(N+1)), usualmente O(N log N+M log(N+1)), espacio O(N), con cero amigos permitido. El algoritmo distinto se llama sorting_binary_search; conserva fuerza bruta didáctica.
+Se ordenan los amigos por presupuesto. Para cada sufijo se guardan el máximo beneficio y el índice original que lo alcanza. Si se puede pagar la mitad de un piso de dos habitaciones, se busca por bisección el primer amigo cuyo presupuesto duplicado cubra el alquiler. Los candidatos válidos forman exactamente ese sufijo. Se compara su mejor opción con las de vivir solo. Para n amigos y m pisos se usan O(n + S(n) + m log(n+2)) tiempo y O(n+1) palabras de trabajo. S(n) es el coste de ordenar n amigos. C++ y Rust tardan O(n log(n+2)) en este paso. Java 8 ordena claves long normalmente en O(n log(n+2)), con cota conservadora O(n²) en el peor caso. Los bits altos guardan el presupuesto y los bajos el índice original. Sin amigos todavía se tarda tiempo lineal en leer y comprobar los m pisos.
 
-Frente a `2015_bruteforce.java`: tiempo 0.109 s → 0.093 s; memoria 368 KB → 544 KB.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-C++ y Rust ordenan los amigos por presupuesto y precalculan el de mayor beneficio en cada sufijo. Para un piso de dos habitaciones, la búsqueda binaria encuentra al primero que puede pagar la mitad del alquiler. El resumen del sufijo da el mejor compañero elegible. C++ guarda índices de sufijo separados. Rust mantiene el orden de presupuestos y sobrescribe beneficio e identificador con la mejor opción del sufijo. Rust guarda los amigos en un vector fijo con identificadores de 16 bits y usa búferes fijos de bytes para entrada y salida decimal mediante la biblioteca de ejecución de C.
-
-Las bases [2015_bruteforce.go](2015_bruteforce.go) y [2015_bruteforce.py](2015_bruteforce.py) cubren sus conjuntos rápidos sin copias mediante las comparaciones obligatorias de versión exacta con muestra pequeña. Go #11292536 (0.015 s / 1136 KB) tiene un rival Go 1.14 x64 #10787649 (0.015 s / 1184 KB): límites 0.031 s y 1361.60 KB, ambas métricas exigidas y cumplidas. CPython 3.12 x64 #11292543 (0.078 s / 584 KB) tiene seis rivales exactos; el tercero #11122671 (0.078 s / 940 KB) fija límite temporal 0.093 s. Nuestra memoria bajo 1024 KB queda exenta, solo se exige tiempo. Java de fuerza bruta #11325564 (0.109 s / 368 KB) es una base correcta conservada, no representa el conjunto rápido: tiempo 18/75 incumple diez primeros y el límite del 15% superior, 12. El Java distinto con ordenación/búsqueda binaria #11325029 (0.093 s / 544 KB) cubre Java con tiempo 8/75 y memoria exenta. Ni Java ni Python sencillos se marcan como objetivos de optimización.
+- **C++** — los tiempos empatan al aplicar el mínimo de comparación de 0,015 s al registro histórico de 0,001 s. La versión optimizada usa menos memoria.
+- **Rust** — menos tiempo, menos memoria.
+- **Java** — menos tiempo, más memoria.
 
 ## Notas por lenguaje
 
-Todas las familias usan los [criterios compartidos](../../RATING_CRITERIA.md): normalmente diez primeros o 15% superior, sustituidos por referencia/tick prescritos con 1–10 rivales exactos; memoria propia bajo 1024 KB exenta. Se excluyen tiempos ajenos inferiores a 0.015 s antes de contar/seleccionar; solo se normalizan nuestros tiempos inferiores. No hay meta separada de primer puesto ni admisión por mejora del 30%. La discusión antigua usaba la instantánea del 18 de noviembre de 2026 sin corte por ID o fecha; se mantienen separadas las parejas históricas Accepted. Las filas didácticas revalidadas tienen sus propios IDs y medidas y no se llaman optimizaciones. La base C++ ya cumple con tiempo 1/67; se conserva la medición optimizada C++ 0.001 s, normalizada a 0.015 s solo para comparar.
-
-Rust tiene clasificación numérica desconocida porque faltan rivales elegibles en compiladores actuales y antiguos. La auditoría aplica aparte la aprobación cualitativa existente vinculada al Rust optimizado #11311237, C++ #11310956 y enunciado inglés intacto. Su procedencia es revisión asistida por modelo y adjudicación manual de excepciones, sin afirmar prueba manual individual ni puesto numérico. Se conserva el marcador Rust existente mientras faltan datos numéricos, junto con la base Rust separada para enseñanza.
+C++ y Java usan índices de sufijo. Rust escribe el beneficio y el identificador elegidos en cada entrada sin alterar su presupuesto, preservando la búsqueda binaria. Go y Python recorren directamente los amigos.
 
 ## Soluciones
 
@@ -148,8 +146,6 @@ Rust tiene clasificación numérica desconocida porque faltan rivales elegibles 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [2015_binary_search_sorting.cpp](2015_binary_search_sorting.cpp) | G++ 13.2 x64 | binary_search, sorting | O((n+m) log(n+2)) | AC | 0.001 s | 116 KB | 11310956 |
-| [2015_sorting_binary_search.rs](2015_sorting_binary_search.rs) \* | Rust 1.75 x64 | sorting, binary_search | O((n+m) log(n+2)) | AC | 0.015 s | 68 KB | 11311237 |
-| [2015_sorting_binary_search.java](2015_sorting_binary_search.java) | Java 1.8 | sorting, binary_search | O(N+S(N)+M log(N+1)) | AC | 0.093 s | 544 KB | 11325029 |
-
-\* Accepted; la clasificación numérica de este Rust optimizado es desconocida, no un fallo medido. La auditoría registra aparte una aprobación cualitativa vinculada a los fuentes, que no establece un puesto numérico. Se conserva el marcador existente mientras faltan datos numéricos comparables.
+| [2015_binary_search_sorting_optimized.cpp](2015_binary_search_sorting_optimized.cpp) | G++ 13.2 x64 | binary_search, sorting | O((n+m) log(n+2)) | AC | 0.001 s | 116 KB | 11310956 |
+| [2015_sorting_binary_search_optimized.rs](2015_sorting_binary_search_optimized.rs) | Rust 1.75 x64 | sorting, binary_search | O((n+m) log(n+2)) | AC | 0.015 s | 68 KB | 11311237 |
+| [2015_sorting_binary_search_optimized.java](2015_sorting_binary_search_optimized.java) | Java 1.8 | sorting, binary_search | O(n+S(n)+m log(n+2)) | AC | 0.093 s | 552 KB | 11344022 |

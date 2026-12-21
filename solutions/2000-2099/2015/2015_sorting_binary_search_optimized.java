@@ -173,6 +173,8 @@ public class Main {
         long[] order = new long[friends];
         int[] benefits = new int[friends];
         for (int i = 0; i < friends; i++) {
+            // Sorting the high budget bits orders friends by affordability.
+            // The low 32 bits keep the original index for benefits and output.
             order[i] = ((long)input.nextInt() << WORD_BITS) | i;
             benefits[i] = input.nextInt();
         }

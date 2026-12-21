@@ -76,19 +76,17 @@ Forget about apartments. Live in the dormitory.
 
 ## 优化解法
 
-`2015_sorting_binary_search.java`. 用朋友预算排序与后缀最大收益下标替代逐公寓枚举所有朋友。两居室二分首个预算至少 ceil(rent/2) 的位置，只检查该后缀最佳朋友；另查独住和本人预算。保留原朋友 ID、同收益最小 ID、先公寓及独住的原有平局优先级。公寓流式处理，不存表。N 朋友、M 公寓、排序 S(N) 时，时间 O(N+S(N)+M log(N+1))，通常 O(N log N+M log(N+1))，空间 O(N)，也支持零朋友。不同算法命名 sorting_binary_search，保留枚举教学版。
+按预算排序朋友。对每个后缀保存最大收益及其原始编号。若自己能承担两居室租金的一半，二分查找预算翻倍后达到租金的第一位朋友。所有合格朋友恰好构成该后缀。将其最优收益与独住方案比较。对 n 位朋友和 m 套住房，时间 O(n + S(n) + m log(n+2))，工作空间 O(n+1)。S(n) 为排序 n 位朋友的时间。C++ 和 Rust 的排序耗时 O(n log(n+2))。Java 8 对 long 键排序，通常耗时 O(n log(n+2))，保守最坏上界为 O(n²)。高位存储预算，低位保留原始下标。即使没有朋友，仍需线性时间读取并检查 m 套住房。
 
-与 `2015_bruteforce.java` 相比：时间 0.109 s → 0.093 s；内存 368 KB → 544 KB。
+与表中的基础版本相比，本次记录有以下差异。相差一个计时刻度不能证明稳定加速。
 
-C++ 和 Rust 按预算排序朋友，并预计算每个后缀中收益最高的朋友。对两居室，二分找到首个能负担一半租金的朋友，后缀摘要即可给出最佳合格室友。C++ 单独保存后缀编号。Rust 保持预算顺序，用后缀最佳选择覆盖收益和朋友编号字段。Rust 用固定数组保存朋友，编号为 16 位，并通过 C 运行库和固定字节缓冲区处理输入和十进制输出。
-
-基础 [2015_bruteforce.go](2015_bruteforce.go) 和 [2015_bruteforce.py](2015_bruteforce.py) 依强制精确版本小样本规则覆盖快速集合，无需复制。Go #11292536（0.015 秒／1136 KB）有一个 Go 1.14 x64 对手 #10787649（0.015 秒／1184 KB），上限 0.031 秒与 1361.60 KB，两项都需满足且通过。CPython 3.12 x64 #11292543（0.078 秒／584 KB）有六个精确解释器对手；第三个 #11122671（0.078 秒／940 KB）给出时间上限 0.093 秒。自身内存小于 1024 KB，只需时间。Java 枚举 #11325564（0.109 秒／368 KB）是保留的正确教学版，不代表快速集合：时间 18/75 不满足前十或前 15% 上限 12。独立排序／二分 Java #11325029（0.093 秒／544 KB）以时间 8/75、内存豁免覆盖 Java。简单 Java、Python 都不作为优化目标加星号。
+- **C++** — 比较时将历史成绩 0.001 秒按下限 0.015 秒计，两者用时相同。优化版占用的内存更少。
+- **Rust** — 耗时更短，内存更少。
+- **Java** — 耗时更短，内存更多。
 
 ## 各语言说明
 
-全部语言族使用统一[排名标准](../../RATING_CRITERIA.md)：通常前十或前 15%，精确版本有 1–10 个对手时改用规定参考／刻度容差，自身内存小于 1024 KB 豁免。在计数／选组前排除快于 0.015 秒的对手，仅将自身更快时间归一化。没有独立第一名目标或 30% 改进准入。旧讨论使用 2026 年 11 月 18 日快照，不设提交 ID 或日期门槛；历史 Accepted 配对测量独立保留。重新验证的教学行保留自己的 ID 与指标，不称为优化。C++ 基础时间 1/67 已达标；优化 C++ 的实测 0.001 秒保留，但比较时归一为 0.015 秒。
-
-Rust 数值排名未知，当前和历史编译器均无合格对手。审计另对优化 Rust #11311237 相对 C++ #11310956 与未变英文条件应用已有源码绑定的定性批准。原记录来自模型辅助评审与人工异常裁定，不声称独立逐项人工证明或数值名次。缺少数值数据时保留 Rust 现有标记。保留独立简单 Rust 供学习。
+C++ 和 Java 使用后缀下标。Rust 在每条记录内写入最优收益和编号，同时保留原预算，故二分查找仍有效。Go 和 Python 直接枚举朋友。
 
 ## 解答
 
@@ -106,8 +104,6 @@ Rust 数值排名未知，当前和历史编译器均无合格对手。审计另
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [2015_binary_search_sorting.cpp](2015_binary_search_sorting.cpp) | G++ 13.2 x64 | binary_search, sorting | O((n+m) log(n+2)) | AC | 0.001 s | 116 KB | 11310956 |
-| [2015_sorting_binary_search.rs](2015_sorting_binary_search.rs) \* | Rust 1.75 x64 | sorting, binary_search | O((n+m) log(n+2)) | AC | 0.015 s | 68 KB | 11311237 |
-| [2015_sorting_binary_search.java](2015_sorting_binary_search.java) | Java 1.8 | sorting, binary_search | O(N+S(N)+M log(N+1)) | AC | 0.093 s | 544 KB | 11325029 |
-
-\* 已接受；此优化 Rust 的数值排名未知，并非测得失败。审计另有源码绑定的算法定性批准，不代表数值名次。缺少可比数值证据时保留现有标记。
+| [2015_binary_search_sorting_optimized.cpp](2015_binary_search_sorting_optimized.cpp) | G++ 13.2 x64 | binary_search, sorting | O((n+m) log(n+2)) | AC | 0.001 s | 116 KB | 11310956 |
+| [2015_sorting_binary_search_optimized.rs](2015_sorting_binary_search_optimized.rs) | Rust 1.75 x64 | sorting, binary_search | O((n+m) log(n+2)) | AC | 0.015 s | 68 KB | 11311237 |
+| [2015_sorting_binary_search_optimized.java](2015_sorting_binary_search_optimized.java) | Java 1.8 | sorting, binary_search | O(n+S(n)+m log(n+2)) | AC | 0.093 s | 552 KB | 11344022 |
