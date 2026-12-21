@@ -39,31 +39,25 @@ en blanco del final. Los espacios iniciales forman parte de la respuesta.
 Entrada:
 
 ```
-7
-WINNT\SYSTEM32\CONFIG
-GAMES
-WINNT\DRIVERS
-HOME
-WIN\SOFT
-GAMES\DRIVERS
-WINNT\SYSTEM32\CERTSRV\CERTCO~1\X86
+5
+BIN\TMP
+DATA\LOG\JAN
+BIN\DOC
+BINARY
+DATA\CFG
 ```
 
 Salida:
 
 ```
-GAMES
- DRIVERS
-HOME
-WIN
- SOFT
-WINNT
- DRIVERS
- SYSTEM32
-  CERTSRV
-   CERTCO~1
-    X86
-  CONFIG
+BIN
+ DOC
+ TMP
+BINARY
+DATA
+ CFG
+ LOG
+  JAN
 ```
 
 ## Solución
@@ -74,6 +68,8 @@ recorrido en profundidad imprime cada carpeta con tantos espacios como su
 profundidad, visitando las subcarpetas en orden. Con un mapa ordenado en
 cada carpeta el orden sale solo. `O(L log N)` para la longitud total `L` de
 las rutas.
+
+Con mapas ordenados esta cota cubre el peor caso. Las versiones básicas de Go y Python usan tablas hash y ordenan los nombres hermanos, por lo que su cota es esperada. Las colisiones pueden exigir examinar N nombres por búsqueda, con un coste máximo de O(LN + P) incluidos los P bytes de salida. El límite de longitud de las rutas acota la profundidad, así que P = O(L).
 
 Sea D la profundidad máxima y P los bytes de salida. El árbol conserva
 O(L) caracteres y nodos; DFS añade O(D) marcos y ordenar claves de grupos
@@ -104,11 +100,10 @@ su subárbol.
 
 C++ y Python ordenan las rutas por sus secuencias de nombres de directorios. C++ sustituye el separador por un byte cero, anterior a cualquier carácter válido. Python ordena tuplas de cadenas de bytes. Las rutas con un prefijo de directorios común quedan juntas, así que solo se imprimen los componentes posteriores al prefijo compartido con la ruta anterior. P es el número de bytes de salida con sangría.
 
-La caché actual confirma las bases Go, Java y Rust con los
-[criterios compartidos](../../RATING_CRITERIA.md), sin duplicados. Java
-usa puestos de tiempo/memoria; Go/Rust, referencias pequeñas del compilador
-exacto en ambas métricas. C++/Python optimizados, bajo 1 MiB, cumplen
-solo por puesto de tiempo. Se conservan las bases sin asteriscos.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **C++** — mismo tiempo, menos memoria.
+- **Python** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
@@ -129,14 +124,14 @@ Estas notas describen las implementaciones sencillas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1067_trees_sorting.cpp](1067_trees_sorting.cpp) | G++ 13.2 x64 | trees, sorting | O(L log N) | AC | 0.015 s | 3472 KB | 11278872 |
-| [1067_trees_sorting.go](1067_trees_sorting.go) | Go 1.14 x64 | trees, sorting | O(L log N) | AC | 0.015 s | 8376 KB | 11278874 |
+| [1067_trees_sorting.go](1067_trees_sorting.go) | Go 1.14 x64 | trees, sorting | O(L log N) expected; O(LN + P) worst | AC | 0.015 s | 8376 KB | 11278874 |
 | [1067_trees_sorting.java](1067_trees_sorting.java) | Java 1.8 | trees, sorting | O(L log N) | AC | 0.093 s | 7380 KB | 11278879 |
-| [1067_trees_sorting.py](1067_trees_sorting.py) | Python 3.12 x64 | trees, sorting | O(L log N) | AC | 0.078 s | 6692 KB | 11278877 |
+| [1067_trees_sorting.py](1067_trees_sorting.py) | Python 3.12 x64 | trees, sorting | O(L log N) expected; O(LN + P) worst | AC | 0.078 s | 6692 KB | 11278877 |
 | [1067_trees_sorting.rs](1067_trees_sorting.rs) | Rust 1.75 x64 | trees, sorting | O(L log N) | AC | 0.031 s | 12116 KB | 11278881 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1067_sorting.cpp](1067_sorting.cpp) | G++ 13.2 x64 | sorting | O(L log N + P) | AC | 0.015 s | 484 KB | 11310423 |
-| [1067_sorting.py](1067_sorting.py) | Python 3.12 x64 | sorting | O(L log N + P) | AC | 0.078 s | 740 KB | 11310426 |
+| [1067_sorting_optimized.cpp](1067_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(L log N + P) | AC | 0.015 s | 484 KB | 11310423 |
+| [1067_sorting_optimized.py](1067_sorting_optimized.py) | Python 3.12 x64 | sorting | O(L log N + P) | AC | 0.078 s | 740 KB | 11310426 |

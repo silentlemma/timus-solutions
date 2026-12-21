@@ -2,7 +2,7 @@
   "judging": "exact",
   "reference": "1067_trees_sorting.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "four top folders, a deep chain under one of them" },
+    { "name": "01", "example": true, "note": "one root is a prefix of another and both share the first letters" },
     { "name": "02", "note": "a single folder" },
     { "name": "03", "note": "names with characters on both sides of the backslash in the code table" },
     { "name": "04", "note": "forty levels of one-letter names" },
