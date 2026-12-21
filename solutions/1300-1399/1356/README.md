@@ -15,7 +15,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-T, then T lines with N.
+The first line contains the number of cases T (0 ≤ T ≤ 20). Each of the next T lines contains one integer N.
 
 ## Output
 
@@ -72,7 +72,7 @@ Output:
 
 Miller–Rabin with fixed bases 2,3,5,7 is used for N ≤ 10⁹. The historical checks reported prime gaps below 300 and smallest Goldbach prime at most 919 over 200000 even numbers near 10⁹. This sample does not bound every query. Let g be the maximum number of candidates tested across all search branches of one query: O(Tg log N) modular operations, conservatively O(TN log N) worst case, treating bounded word multiplication/remainder as constant cost.
 
-Primality state and at most three terms use O(1) words. Simple C++/Go stream output with bounded I/O buffers; Java retains O(T log N) output characters. Python/Rust retain input and answers, O(I+T log N) bytes for I input bytes. Fast Go/Rust have fixed 64-byte input and 1024-byte output arrays, O(1) storage under T≤20,N≤10⁹; at most 660 output bytes fit. Full input processing adds O(I) work.
+Primality state and at most three terms use O(1) words. Simple C++/Go stream output with bounded I/O buffers; Java retains O(T log N) output characters. Python/Rust retain input and answers, O(I+T log N) bytes for I input bytes. Optimized Go uses fixed 64-byte input and 1024-byte output arrays, O(1) storage under T≤20,N≤10⁹; at most 660 output bytes are needed. Full input processing adds O(I) work.
 
 Pitfalls:
 
@@ -91,11 +91,11 @@ sum.
 
 ## Optimized solutions
 
-Go and Rust retain the primality test and minimum-term case distinction but change both searches: the base checks consecutive pair candidates and, when three terms are needed, searches down for the largest prime leaving at least four. Fast versions handle 4=2+2 separately, otherwise try only odd pair candidates starting at 3; when one and two terms fail for odd N, fix the first term at 3 and split even N−3≥4. Parity excludes any omitted pair containing 2 except N=4. The same bounded-domain Goldbach premise makes the remaining pair exist, so three terms are still minimal. Fixed byte buffers replace formatted temporary strings; Go completes short writes, Rust uses its C entry point and CRT/POSIX byte I/O.
+Go handles 4=2+2 directly. For larger even targets both primes must be odd, so it tests only odd candidates starting at 3. If an odd composite cannot use 2 plus a prime, start with 3 and split the even remainder N−3. This avoids a separate downward prime search. The bounded-domain existence argument and primality test remain the same.
 
-The accepted Rust 1.75 x64 run takes 0.031 s versus 0.015 s for the base and uses 60 KB versus 224 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-Reuse the qualifying C++/Java/Python bases without identical copies. Shared [criteria](../../RATING_CRITERIA.md) exclude memory only strictly below 1024 KB, require both at exactly 1024 KB, exclude rival times below 0.015 s and floor only our time. C++ time1/49 and Java10/26 pass top ten. Python uses four exact CPython rivals: the third reference gives a 0.50255 s time limit, passed by #11285276, 0.109 s / 664 KB; its stale star is removed. Go and Rust use same-language older-compiler fallback cohorts, with all listed versions passing. No separate first-place or improvement admission rule applies.
+- **Go** — less time, less memory.
 
 ## Language notes
 
@@ -121,4 +121,3 @@ These notes describe the simple implementations.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1356_number_theory_optimized.go](1356_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(T·g·log N) | AC | 0.015 s | 308 KB | 11311220 |
-| [1356_number_theory_optimized.rs](1356_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T·g·log N) | AC | 0.031 s | 60 KB | 11311225 |

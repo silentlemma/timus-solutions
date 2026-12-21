@@ -15,7 +15,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-T, luego T líneas con N.
+La primera línea contiene el número de casos T (0 ≤ T ≤ 20). Cada una de las T líneas siguientes contiene un entero N.
 
 ## Salida
 
@@ -71,7 +71,7 @@ Salida:
 
 Para N ≤ 10⁹ se usa Miller–Rabin con bases fijas 2,3,5,7. Las comprobaciones históricas informaron huecos menores que 300 y primo mínimo de Goldbach no mayor que 919 sobre 200000 pares cerca de 10⁹. La muestra no acota toda consulta. Sea g el máximo de candidatos probados en todas las ramas de una consulta: O(Tg log N) operaciones modulares, conservadoramente O(TN log N) en peor caso, contando multiplicación/resto de palabra acotada como constantes.
 
-Estado de primalidad y hasta tres términos: O(1) palabras. C++/Go sencillos transmiten salida con búferes acotados; Java retiene O(T log N) caracteres. Python/Rust guardan entrada y respuestas, O(I+T log N) bytes para I bytes de entrada. Go/Rust rápidos tienen arreglos fijos de entrada64 y salida1024 bytes, O(1) con T≤20,N≤10⁹; caben hasta660 bytes de salida. Leer todos los bytes añade O(I).
+Estado de primalidad y hasta tres términos: O(1) palabras. C++/Go sencillos transmiten salida con búferes acotados; Java retiene O(T log N) caracteres. Python/Rust guardan entrada y respuestas, O(I+T log N) bytes para I bytes de entrada. La versión rápida de Go usa arreglos fijos de entrada de 64 y de salida de 1024 bytes, O(1) con T≤20,N≤10⁹; caben hasta 660 bytes de salida. Leer todos los bytes añade O(I).
 
 Detalles a tener en cuenta:
 
@@ -90,11 +90,11 @@ verificador que acepta cualquier suma mínima.
 
 ## Soluciones optimizadas
 
-Go/Rust conservan primalidad y la distinción del mínimo de términos, pero cambian ambas búsquedas. La base prueba candidatos consecutivos para pares y, para tres términos, busca hacia abajo el mayor primo que deje al menos cuatro. Las rápidas tratan 4=2+2 aparte; después sólo candidatos impares desde3. Si N impar no admite uno o dos términos, fijan3 y dividen el par N−3≥4. La paridad excluye los pares omitidos con2 salvo N=4. La misma premisa de Goldbach en el rango acotado garantiza el par restante y mantiene tres términos mínimos. Búferes fijos sustituyen cadenas formateadas; Go completa escrituras cortas y Rust usa entrada C e I/O por bytes CRT/POSIX.
+Go trata 4=2+2 directamente. Para pares mayores ambos primos deben ser impares, así que solo prueba impares desde 3. Si un compuesto impar no admite 2 más un primo, fija 3 y descompone el resto par N−3. Así evita buscar otro primo en orden descendente. Se conservan el argumento de existencia para el intervalo dado y la prueba de primalidad.
 
-El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 60 KB frente a 224 KB.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Se reutilizan bases C++/Java/Python válidas sin copias idénticas. Los [criterios comunes](../../RATING_CRITERIA.md) excluyen memoria sólo estrictamente bajo1024KB, exigen ambas exactamente1024KB, excluyen rivales bajo0.015s y sólo nuestro tiempo usa suelo. C++ tiempo1/49 y Java10/26 cumplen top10. Python tiene cuatro rivales CPython exactos: la tercera referencia da límite0.50255s, cumplido por #11285276,0.109s/664KB; se quita su asterisco obsoleto. Go/Rust usan fallback a compiladores antiguos del mismo lenguaje; todas las versiones indicadas cumplen. Sin primer puesto separado ni admisión por mejora.
+- **Go** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
@@ -120,4 +120,3 @@ Estas notas describen las implementaciones sencillas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1356_number_theory_optimized.go](1356_number_theory_optimized.go) | Go 1.14 x64 | number_theory | O(T·g·log N) | AC | 0.015 s | 308 KB | 11311220 |
-| [1356_number_theory_optimized.rs](1356_number_theory_optimized.rs) | Rust 1.75 x64 | number_theory | O(T·g·log N) | AC | 0.031 s | 60 KB | 11311225 |
