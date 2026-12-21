@@ -2,7 +2,7 @@
 
 [Timus 1029](https://acm.timus.ru/problem.aspx?space=1&num=1029) · dificultad 356 · dp, dijkstra
 
-Problema original del III Campeonato Universitario por Equipos de Programación de los Urales, 1999.
+Problema original de Evgeny Frolov, III Campeonato Universitario por Equipos de Programación de los Urales, 1999.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -21,6 +21,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 ## Entrada
 
 `M` y `N`, y luego `M` líneas de `N` tarifas: la línea `i` es la planta `i`.
+En cada planta las oficinas se numeran del 1 al N. El importe en la posición j de la fila de la planta i corresponde a la oficina j de esa planta.
 
 ## Salida
 
@@ -116,18 +117,12 @@ Detalles a tener en cuenta:
 
 La revisión C++ conserva la DP por plantas y las direcciones predecesoras de un byte. Búferes fijos de 16 KB leen los costes e imprimen la ruta reconstruida; no cambian el barrido vertical, los dos horizontales ni el tiempo O(M·N).
 
-Accepted del fuente exacto (G++ 13.2 x64, #11326645: 0.015 s / 164 KB); base didáctica `1029_dp.cpp`: 0.046 s / 1160 KB. La medición optimizada anterior era 0.046 s / 240 KB. En la comparación guardada del 20 de noviembre de 2026, el puesto de tiempo es 1/101 y de memoria 1/101; por debajo de 1 MiB la regla evalúa solo el puesto de tiempo.
-
 Las versiones en C++ y Rust hacen las mismas tres pasadas por planta. La fila de costes se actualiza en el sitio y las tarifas de la planta actual se reutilizan en ambas pasadas horizontales. Cada oficina guarda en un byte la dirección de su predecesora. Desde la oficina más barata de la última planta se siguen las direcciones hacia atrás y se imprimen los números en orden inverso. El tiempo sigue siendo O(M·N).
 
-Las bases aceptadas [1029_dp.go](1029_dp.go), [1029_dp.java](1029_dp.java),
-[1029_dp.py](1029_dp.py) también cubren el conjunto rápido sin copias
-idénticas. Según los [criterios compartidos](../../RATING_CRITERIA.md),
-la auditoría actual en caché confirma Java y Python por puestos de tiempo
-y memoria. Go cumple por comparación de referencia de muestra pequeña
-del compilador exacto en ambas métricas, no por estar entre los diez
-primeros de una muestra de tres rivales. Estas filas válidas no llevan
-asterisco.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **C++** — menos tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 

@@ -2,7 +2,7 @@
 
 [Timus 1029](https://acm.timus.ru/problem.aspx?space=1&num=1029) · difficulty 356 · dp, dijkstra
 
-Original problem from the Third Ural Collegiate Team Programming Championship, 1999.
+Original problem by Evgeny Frolov, Third Ural Collegiate Team Programming Championship, 1999.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -20,6 +20,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 ## Input
 
 `M` and `N`, then `M` lines of `N` fees: line `i` is floor `i`.
+Rooms are numbered from 1 to N on every floor. The j-th fee on the line for floor i belongs to room j on that floor.
 
 ## Output
 
@@ -110,18 +111,12 @@ Pitfalls:
 
 The C++ revision keeps the floor DP and byte-sized predecessor directions. Fixed 16 KB buffers parse fees and print the reconstructed route; the vertical and two horizontal passes and O(M·N) time are unchanged.
 
-Exact-source Accepted (G++ 13.2 x64, #11326645: 0.015 s / 164 KB); teaching base `1029_dp.cpp`: 0.046 s / 1160 KB. The previous optimized measurement was 0.046 s / 240 KB. In the saved 20 November 2026 comparison, time place is 1/101, memory place 1/101; below 1 MiB the policy evaluates the time rank only.
-
 The C++ and Rust versions use the same three passes per floor. The row of costs is updated in place, and the fees for the current floor are reused during the two horizontal passes. Each office stores one byte for the predecessor direction. After choosing the cheapest top-floor office, follow the directions back and print the recorded room numbers in reverse. The running time remains O(M·N).
 
-The accepted base implementations [1029_dp.go](1029_dp.go),
-[1029_dp.java](1029_dp.java), [1029_dp.py](1029_dp.py) also cover the fast
-set, so no identical copies are needed. Under the shared
-[rating criteria](../../RATING_CRITERIA.md), the current cached audit
-verifies Java and Python by time and memory ranks. Go instead qualifies
-by the exact-compiler small-cohort reference comparison on both metrics,
-not by a top-ten place in its three-peer sample. These qualifying rows
-are unstarred.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — less time, less memory.
+- **Rust** — same time, less memory.
 
 ## Language notes
 

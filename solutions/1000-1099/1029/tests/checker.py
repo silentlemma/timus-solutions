@@ -2,6 +2,7 @@
 floor up through the same room or to a neighbouring room on the same floor,
 ends on the top floor, and costs exactly the minimum."""
 
+import re
 import sys
 
 
@@ -31,7 +32,11 @@ def main():
     fee = [data[2 + i * n : 2 + (i + 1) * n] for i in range(m)]
     best, _ = cost(fee, [int(x) for x in open(expected).read().split()])
     try:
-        rooms = [int(x) for x in open(output).read().split()]
+        with open(output) as answer:
+            tokens = answer.read().split()
+        if any(not re.fullmatch(r"[+]?[0-9]+", word) for word in tokens):
+            raise ValueError
+        rooms = list(map(int, tokens))
     except ValueError:
         print("non-integer token")
         sys.exit(1)
@@ -45,3 +50,4 @@ def main():
 
 
 main()
+print("minimum-cost walk")
