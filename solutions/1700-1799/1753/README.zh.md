@@ -1,4 +1,4 @@
-# 1753. 书架
+# 1753. 书的中点能越过挡边多远？
 
 [Timus 1753](https://acm.timus.ru/problem.aspx?space=1&num=1753) · 难度 335 · geometry
 
@@ -15,7 +15,7 @@
 
 ## 输入
 
-整数 h、H 和 L（1 ≤ h < H < L ≤ 1000）。
+一行包含三个整数 h、H 和 L（1 ≤ h < H < L ≤ 1000）。
 
 ## 输出
 
@@ -61,23 +61,17 @@ L 不起作用，因为书总能放在书架上。`O(1)`。
 
 ## 优化解法
 
-`1753_geometry_optimized.java`. Java 保留相同解析最优点。底端距离为 x、r=hypot(x,h) 时，位移为 x*(H/(2*r)-1)，导数为 H*h*h/(2*r^3)-1。H<=2*h 时最大值为零；否则 r=cbrt(H*h*h/2)、x=sqrt(r*r-h*h) 给出最大点。此处 x<H<L，故书架长度不限制答案，无需解析。原有 cbrt/sqrt 双精度计算不变。Double.toString 输出可精确还原该 double 的十进制表示，无需初始化 Formatter 或 Locale。时间与辅助空间 O(1)，包括固定 1024 字节输入缓冲区；保留浮点教学版。
-
-精确源码 Java 1.8 Accepted #11327331 为 0.109 s / 572 KB。2026-11-20 保存比较及当前缓存组均给出时间 10/37、内存 4/37。572 KB 时仅看时间，前十已达标，不设另一个第一名目标。旧优化 #11324797（0.125 s / 984 KB）是独立历史测量对，不是当前源码指标。教学 Java 保留 0.109 s / 1816 KB。
-
-- `1753_geometry_optimized.java`: 0.109 s / 572 KB; 保留教学基础版 `1753_geometry.java`: 0.109 s / 1816 KB.
-
 Go 和 Rust 用比值 q = cbrt(H/(2h)) 改写同一最优公式。H ≤ 2h 时位移为零。否则令 f = (q−1)(q+1)，计算 h·f·sqrt(f)。公共因子只算一次，也避免了两个较大长度平方相减。结果直接保留六位小数输出。两个版本都使用固定字节缓冲区，先舍入到百万分之一，再写出十进制数字。Go 直接访问标准句柄。Rust 通过 C main 启动，通过 C 运行库传输缓冲区。
 
-有界整数尺寸下，各版只做常数次算术、cbrt 和 sqrt，数学状态 O(1)；H≤999 使答案小于 H/2<500。紧凑 Go/Rust 用可补充的 64 字节输入、32 字节输出及 20 位数字暂存。舍入至百万分之一后小于 500000000，可用 u64；合法输出至多 11 字节。Rust 导出 C main，以存活的有界切片调用 CRT/POSIX read/write，几何算法不变。紧凑 Java 用 1024 字节 reader 和 Double.toString，简单 Java 保留 Scanner 与 Locale.US。Python 输入行及 Rust 全读 String 另保留 I 字节物理输入，输入峰值 O(I)，不声称无限输入下仍 O(1)。固定运行库缓冲与分配器开销另计。最优底端距离小于 H<L，故可忽略 L。保留全部教学源码。
+与表中的基础版本相比，本次记录有以下差异。相差一个计时刻度不能证明稳定加速。
+
+- **Go** — 时间相同，内存更少。
+- **Rust** — 时间相同，内存更少。
+- **Java** — 耗时更短，内存更少。
 
 ## 各语言说明
 
-采用统一[标准](../../RATING_CRITERIA.md)：所有语言前十或前 15%，低于 1024 KB 仅看时间；精确编译器有 1–10 对手时用参考比较代替名次。外部低于 0.015 s 的时间应排除，不是抬到阈值；取相对与一刻度限较大者。没有必须第一或改进 30% 的准入规则。
-
-当前缓存 C++ 有 31 对手，132 KB 基础版仅时间 1/32 达标。Java 有 36：基础时间 10/37 达标，内存 25/37 未达；独立紧凑 572 KB 仅时间 10/37 达标并覆盖 Java。基础版为清晰教学保留，不是优化目标。CPython 有两名精确对手，不是全部十名 Python/PyPy；第二 #10576365（0.093 s/468 KB）给出时间限 0.109 s，基础 0.078 s/400 KB 仅时间达标，无需复制。
-
-Go 当前无对手，但整个同语言回退有一名 Go 1.3：基础时间 1/2、内存 2/2 达标，紧凑 284 KB 仅时间 1/2 达标。Rust 回退后仍无对手，也无数值名次；紧凑 #11311226 相对精确 Accepted C++ #11325580 有明确私有定性批准，已按本条件逐项复核。这是算法与空间验证，不授予实测名次。保留简单 Rust。八份源码、Accepted 编号及指标配对不变。
+有界整数尺寸下，各版只做常数次算术、cbrt 和 sqrt，数学状态 O(1)；H≤999 使答案小于 H/2<500。紧凑 Go/Rust 用可补充的 64 字节输入、32 字节输出及 20 位数字暂存。舍入至百万分之一后小于 500000000，可用 u64；合法输出至多 11 字节。Rust 导出 C main，以存活的有界切片调用 CRT/POSIX read/write，几何算法不变。紧凑 Java 用 1024 字节 reader 和 Double.toString，简单 Java 保留 Scanner 与 Locale.US。Python 输入行及 Rust 全读 String 另保留 I 字节物理输入，输入峰值 O(I)，不声称无限输入下仍 O(1)。固定运行库缓冲与分配器开销另计。最优底端距离小于 H<L，故可忽略 L。保留全部教学源码。
 
 ## 解答
 
@@ -85,16 +79,16 @@ Go 当前无对手，但整个同语言回退有一名 Go 1.3：基础时间 1/2
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1753_geometry.cpp](1753_geometry.cpp) | G++ 13.2 x64 | geometry | O(1) | AC | 0.015 s | 132 KB | 11325580 |
-| [1753_geometry.go](1753_geometry.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.031 s | 1088 KB | 11289561 |
-| [1753_geometry.java](1753_geometry.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 1816 KB | 11289563 |
-| [1753_geometry.py](1753_geometry.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.078 s | 400 KB | 11289562 |
-| [1753_geometry.rs](1753_geometry.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.046 s | 236 KB | 11325633 |
+| [1753_geometry.cpp](1753_geometry.cpp) | G++ 13.2 x64 | geometry | O(1) | AC | 0.015 s | 132 KB | 11344247 |
+| [1753_geometry.go](1753_geometry.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.015 s | 1076 KB | 11344236 |
+| [1753_geometry.java](1753_geometry.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 1784 KB | 11344230 |
+| [1753_geometry.py](1753_geometry.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.078 s | 472 KB | 11344249 |
+| [1753_geometry.rs](1753_geometry.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.015 s | 228 KB | 11344243 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1753_geometry_optimized.go](1753_geometry_optimized.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.015 s | 284 KB | 11311227 |
-| [1753_geometry_optimized.rs](1753_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.015 s | 56 KB | 11311226 |
-| [1753_geometry_optimized.java](1753_geometry_optimized.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 572 KB | 11327331 |
+| [1753_geometry_optimized.go](1753_geometry_optimized.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.015 s | 280 KB | 11344125 |
+| [1753_geometry_optimized.rs](1753_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(1) | AC | 0.015 s | 48 KB | 11344127 |
+| [1753_geometry_optimized.java](1753_geometry_optimized.java) | Java 1.8 | geometry | O(1) | AC | 0.078 s | 612 KB | 11344234 |

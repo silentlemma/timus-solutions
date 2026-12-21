@@ -126,6 +126,7 @@ pub extern "C" fn main() -> i32 {
     let book = input.number();
     let shift = if book > 2 * rim {
         let ratio = (book as f64 / (2 * rim) as f64).cbrt();
+        // At r = h*q, H/(2*r) = q^2 and the foot distance is h*sqrt(q^2 - 1).
         let factor = (ratio - 1.0) * (ratio + 1.0);
         rim as f64 * factor * factor.sqrt()
     } else {

@@ -88,6 +88,7 @@ func main() {
 	shift := 0.0
 	if book > 2*rim {
 		ratio := math.Cbrt(float64(book) / float64(2*rim))
+		// At r = h*q, H/(2*r) = q^2 and the foot distance is h*sqrt(q^2 - 1).
 		factor := (ratio - 1) * (ratio + 1)
 		shift = float64(rim) * factor * math.Sqrt(factor)
 	}
