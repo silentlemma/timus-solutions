@@ -1,4 +1,4 @@
-# 1282. Árbol de juego
+# 1282. Juego óptimo desde la raíz hasta una hoja
 
 [Timus 1282](https://acm.timus.ru/problem.aspx?space=1&num=1282) · dificultad 338 · games
 
@@ -124,11 +124,14 @@ estrategias completas de ambos jugadores.
 
 ## Soluciones optimizadas
 
-`1282_games_optimized.java`. Conserva minimax ascendente: máximo a profundidad par, mínimo a impar. Aplana hijos en first/next y genera un orden primitivo desde la raíz. Guarda solo paridad de profundidad y resultados -1,0,+1 en bytes. Recorre al revés para evaluar hijos antes del padre, sin recursión aun en cadenas. El lector acepta +1 directamente. Tiempo y espacio O(N), sin listas anidadas ni orden con objetos ni entrada decodificada completa.
-
-Frente a `1282_games.java`: tiempo 0.140 s → 0.109 s; memoria 1656 KB → 680 KB.
-
 Go evalúa el árbol desde las hojas y guarda un resultado para cada jugador al turno. El resultado del hijo para el segundo jugador aporta al máximo del padre y el del primero a su mínimo. Un nodo queda listo al terminar su último hijo. Entonces su contador de hijos se reutiliza como enlace de la pila de nodos listos, evitando otra pila o listas de adyacencia.
+
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **Go** — mismo tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
+
+## Notas por lenguaje
 
 Java optimizado toma `O(I+N)` de tiempo y `O(N+B)` de espacio auxiliar
 para arrays primitivos de hijos/orden, paridad y resultados, más un
@@ -138,37 +141,6 @@ y reserva un array fijo de `W+1` registros, `W = 1000`, más 256 bytes
 de entrada: espacio `O(W+B)` incluso para árboles pequeños. Cada registro
 guarda padre, contador de hijos/enlace listo y ambos resultados; no
 necesita adyacencia ni pila recursiva.
-
-Los fuentes base [1282_games.cpp](1282_games.cpp), [1282_games.py](1282_games.py)
-y [1282_games.rs](1282_games.rs) ya cubren sus posiciones rápidas sin
-duplicarlos. En la auditoría guardada C++ cumple ranking ordinario; Python
-y Rust usan la referencia del grupo pequeño del mismo compilador. Los tres
-están por debajo de 1024 KB, por lo que solo se compara tiempo. Java base
-(`0.140 s / 1656 KB`) no cumple la comparación exigida; Java optimizado
-(`0.109 s / 680 KB`) cumple ranking ordinario por tiempo. Las versiones
-sencillas significativas de Java y Go se conservan sin asteriscos de meta
-de optimización.
-
-Go no tiene referencia numérica de ranking. Su fuente optimizado tiene una
-aprobación cualitativa anterior registrada por separado, asistida por modelo
-y con adjudicación manual de observaciones. No es un aprobado numérico ni
-una prueba individual independiente; esta corrección documental conserva
-sus hashes de fuentes y enunciado. Se retiene la marca Go existente sin
-interpretarla como un fallo numérico medido.
-
-## Notas por lenguaje
-
-Los [criterios compartidos](../../RATING_CRITERIA.md) rigen todos los lenguajes:
-diez primeros o 15% superior para las métricas necesarias, sustituidos por
-la referencia cuando hay 1–10 envíos rivales válidos en el mismo compilador.
-Con menos de 1024 KB solo se compara tiempo. Se excluyen rivales por debajo
-de `0.015 s`; solo nuestro tiempo se eleva a ese mínimo. No hay otro
-requisito de primer puesto o mejora del 30%, ni corte por fecha o ID.
-
-Comparación histórica del 18 de noviembre de 2026: `1282_games_optimized.java`
-ocupaba 8/25 por tiempo y 2/25 por memoria. Son puestos de una instantánea
-archivada, no una regla nueva que exija ambas métricas. Los ID Accepted,
-tiempos y memorias emparejados de las tablas se conservan.
 
 ## Soluciones
 
@@ -186,7 +158,5 @@ tiempos y memorias emparejados de las tablas se conservan.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1282_games_dp.go](1282_games_dp.go) \* | Go 1.14 x64 | games, dp | O(I+N) | AC | 0.031 s | 792 KB | 11310821 |
+| [1282_games_dp_optimized.go](1282_games_dp_optimized.go) | Go 1.14 x64 | games, dp | O(I+N) | AC | 0.031 s | 792 KB | 11310821 |
 | [1282_games_optimized.java](1282_games_optimized.java) | Java 1.8 | games | O(I+N) | AC | 0.109 s | 680 KB | 11325014 |
-
-\* Go tiene Accepted; no hay referencia numérica. Su revisión cualitativa vinculada por hashes se describe arriba; la marca conservada no afirma un fallo numérico.
