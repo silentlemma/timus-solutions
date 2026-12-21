@@ -17,7 +17,7 @@ Límite de tiempo: 2 segundos. Límite de memoria: 64 MB.
 
 ## Entrada
 
-`N` y luego los `N` números `P(1), ..., P(N)`.
+La primera línea contiene N. La segunda contiene los N enteros distintos P(1), …, P(N) entre 1 y N, separados por espacios.
 
 ## Salida
 
@@ -90,30 +90,16 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Go guarda la permutación en un vector fijo de índices de 16 bits. Sustituye cada entrada visitada por cero, que queda fuera de la permutación, evitando otro vector de marcas. Combina las longitudes de los ciclos con el mínimo común múltiplo, dividiendo por el máximo común divisor antes de multiplicar. Lee y escribe búferes fijos de bytes directamente mediante los descriptores estándar.
+Antes de multiplicar se divide el orden parcial por su máximo común divisor con la siguiente longitud de ciclo. El mínimo común múltiplo parcial divide el orden final, así que el producto respeta la cota dada.
 
-Mediciones Go pareadas: ambos programas registran 0.015 s; la memoria
-baja de 1100 KB a 288 KB, aproximadamente un 73.8%. Los datos establecen
-el ahorro de memoria, no una mejora temporal demostrada.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-La auditoría en caché valida la base C++ por ranking temporal ordinario
-y las bases Python/Rust por la comparación temporal pequeña del compilador
-exacto; las tres usan menos de 1024 KB. Las bases Java y Go no cumplen sus
-comparaciones actuales; sus fuentes optimizadas distintas cubren los
-lenguajes. Todas siguen los [criterios compartidos](../../RATING_CRITERIA.md).
-Se conservan las bases sin marcarlas como objetivos de optimización ni
-crear copias idénticas.
-
-`1024_math_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
-
-Frente a `1024_math.java`: tiempo 0.140 s → 0.093 s; memoria 2400 KB → 468 KB.
+- **Go** — mismo tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Estas notas describen las implementaciones sencillas.
-
-El mismo recorrido de ciclos en todos los lenguajes; C++ (`std::lcm`) y
-Python (`math.lcm`) tienen el mcm en la biblioteca estándar.
+Go básico guarda la permutación de enteros y marcas booleanas por separado. Go optimizado emplea sucesores de 16 bits y marca las posiciones visitadas con cero, fuera de 1..N. Java optimizado reemplaza Scanner por un búfer fijo de bytes y conserva el arreglo de marcas.
 
 ## Soluciones
 

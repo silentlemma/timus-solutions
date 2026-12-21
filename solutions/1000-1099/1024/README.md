@@ -16,7 +16,7 @@ Time limit: 2 seconds. Memory limit: 64 MB.
 
 ## Input
 
-`N`, then the `N` numbers `P(1), ..., P(N)`.
+The first line contains N. The second gives the N distinct integers P(1), …, P(N) from 1 through N, separated by spaces.
 
 ## Output
 
@@ -88,30 +88,16 @@ Pitfalls:
 
 ## Optimized solutions
 
-Go stores permutation entries in a fixed array of 16-bit indices. Each visited entry is replaced with zero, which lies outside the permutation, so a separate visited array is unnecessary. Combine the cycle lengths with lcm by dividing by the gcd before multiplying. Fixed byte buffers are read and written through the standard handles.
+Divide the current order by its gcd with the next cycle length before multiplying. The intermediate lcm divides the final order, so the product stays within the stated bound.
 
-Paired Go measurements: both programs record 0.015 s; memory falls from
-1100 KB to 288 KB, about 73.8% less. These measurements establish the
-memory tradeoff, rather than a demonstrated time improvement.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-The cached audit verifies the C++ base by ordinary time ranking and the
-Python/Rust bases by exact-compiler small-cohort time comparisons; all
-three use less than 1024 KB. The Java and Go bases miss their current
-comparisons, and their distinct optimized sources provide coverage. The
-shared [rating criteria](../../RATING_CRITERIA.md) apply to all families.
-All meaningful teaching files remain; they are not marked as optimization
-targets or copied under new names.
-
-`1024_math_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
-
-Compared with `1024_math.java`: time 0.140 s → 0.093 s; memory 2400 KB → 468 KB.
+- **Go** — same time, less memory.
+- **Java** — less time, less memory.
 
 ## Language notes
 
-These notes describe the simple implementations.
-
-The same cycle walk everywhere; C++ (`std::lcm`) and Python (`math.lcm`)
-have the lcm in the standard library.
+Basic Go stores an integer permutation and separate Boolean marks. Optimized Go uses 16-bit successors and marks visited entries with zero, outside 1..N. Optimized Java replaces Scanner with a fixed byte buffer and retains the visited array.
 
 ## Solutions
 
