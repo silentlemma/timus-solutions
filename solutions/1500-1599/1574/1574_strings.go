@@ -9,8 +9,8 @@ import (
 func main() {
 	var line string
 	fmt.Fscan(bufio.NewReader(os.Stdin), &line)
-	// the balance after each prefix; a shift that starts right after a prefix
-	// of the lowest balance never goes below zero, any other shift does
+	// With zero total balance, a shift stays nonnegative exactly when
+	// it starts after a prefix of minimum balance.
 	balance, lowest, count := 0, 0, 0
 	for i, c := range line {
 		if c == '(' {

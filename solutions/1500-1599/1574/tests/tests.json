@@ -64,15 +64,15 @@
     },
     {
       "name": "09",
-      "note": "retained previous example as a regression"
+      "note": "two early minima in a balanced string"
     },
     {
       "name": "10",
-      "note": "retained previous example as a regression"
+      "note": "rotations of three isolated pairs"
     },
     {
       "name": "11",
-      "note": "retained previous example as a regression"
+      "note": "only the original cut works in a single nested group"
     }
   ]
 }

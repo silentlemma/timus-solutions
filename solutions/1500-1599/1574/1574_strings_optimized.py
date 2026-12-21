@@ -21,6 +21,7 @@ def main():
             elif balance == lowest:
                 count += 1
     print(count if balance == 0 else 0)
+    # Flush the answer before skipping interpreter shutdown.
     sys.stdout.flush()
     os._exit(0)
 

@@ -1,4 +1,4 @@
-# 1574. 数学家与括号
+# 1574. 括号串的合法循环移位数
 
 [Timus 1574](https://acm.timus.ru/problem.aspx?space=1&num=1574) · 难度 353 · strings
 
@@ -80,31 +80,19 @@
 
 ## 优化解法
 
-`1574_strings_optimized.java`与简单Java同用在线平衡/最小值/次数算法。简单版保留BufferedReader读出的String，没有前缀数组；独立版按16384字节块读取且不保存括号串。新最小值重置次数，相等则增加，最终非零输出零。二者均O(n)，独立版输入缓冲固定。教学前缀数组版是Python和Rust。
-
-精确Java1.8 Accepted #11327330仍为0.109s/560KB。2026年11月20日旧比较时间5/22、内存2/22；低于1024KB只比时间，共同目标达标，无Java星号。较早#11325019为0.125s/480KB，属于独立历史指标对。以这些明确绑定数值替代旧中文里无对应证据且冲突的13/22名次。
-
-- `1574_strings_optimized.java`: 0.109 s / 560 KB; 保留教学基础版 `1574_strings.java`: 0.125 s / 1196 KB.
-
-`1574_strings_optimized.py`保留在线最小前缀计数，改读固定4096字节块。不存完整输入串或前缀数组，时间O(n)，缓冲O(B)、B=4096，另有有界计数器；直接退出前刷新。保留简单Python前缀数组版。简单Java保留整行并在线计数，优化Java如上流式读块。
-
-精确源代码 CPython 3.12 Accepted #11326664：0.093 s / 676 KB。2026-11-20 保存的当前语言族编译器组比较：时间排名 1/45，内存排名 9/45。低于 1024 KB，严格收录只看时间。
-
-- `1574_strings_optimized.py`: 0.093 s / 676 KB; 保留的教学基础版 `1574_strings.py` (Python 3.12 x64): 0.093 s / 5252 KB; 时间变化 +0.0%; 内存变化 -87.1%.
-
-`1574_strings_optimized.cpp`. 保留精确的在线最小前缀余额计数。使用 fread 每次读取 16 KiB，替代逐字符加锁 getchar。出现更小余额时计数置一，等于最小时递增。仍忽略非括号分隔符，最终余额非零则输出零。非空的全长前缀代表字符串开头的循环切口。时间 O(n)，辅助存储固定。
-
-精确源代码 Accepted #11326997：0.015 s / 92 KB。2026-11-20 保存的 G++ 13.2 样本：时间排名 1/58，内存排名 1/56。教学源代码保留。
-
-此前记录的 Python 测量：与 `1574_strings.py` 相比：时间 0.093 s → 0.14 s；内存 5252 KB → 1 412 KB。
-
 C++、Go 和 Rust 版本在读入时统计最小前缀平衡值的出现次数。遇到更小的平衡值时将计数重置为 1。统计长度从 1 到 n 的前缀。总平衡值为零时，完整前缀代替空前缀，两者对应同一个循环切分点。C++ 使用带缓冲的标准输入，Go 读取定长块，Rust 直接使用标准输入缓冲区。时间 O(n)，额外空间 O(1)。
+
+与表中的基础版本相比，本次记录有以下差异。相差一个计时刻度不能证明稳定加速。
+
+- **C++** — 耗时更短，内存更少。
+- **Go** — 时间相同，内存更少。
+- **Rust** — 耗时更短，内存更少。
+- **Java** — 时间相同，内存更少。
+- **Python** — 时间相同，内存更少。
 
 ## 各语言说明
 
-采用统一[排名标准](../../RATING_CRITERIA.md)：五个语言族均为前十或前 15%，内存低于 1024 KB 时仅比较时间。同一编译器有 1–10 个合格对手时，以第一/第二/第三参考及 15% 容差替代排名，时间至少允许一个显示刻度。对手低于 0.015 s 的运行在选择样本前排除；候选本身低于 0.015 s 则按 0.015 s 比较。并列共享名次。30% 改善或单独的语言第一名目标已不是准入路径。
-
-当前快速覆盖由未改优化C++/Java/Python及达标简单Rust提供。未改优化Go有绑定源码的定性批准，无合格数值名次。独立简单Java/Python作教学保留并移除旧优化目标星号，保留优化Go既有未定标记。每对表格指标均属自身精确Accepted，不创建相同副本。
+C++ 按 16 KiB 分块读取。Java 和 Python 优化版也分块处理，无需保存整行或前缀数组。Python 在立即退出前刷新输出。最终余额非零则无合法切点。
 
 ## 解答
 
@@ -112,20 +100,18 @@ C++、Go 和 Rust 版本在读入时统计最小前缀平衡值的出现次数�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1574_strings.cpp](1574_strings.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.031 s | 500 KB | 11287829 |
-| [1574_strings.go](1574_strings.go) | Go 1.14 x64 | strings | O(n) | AC | 0.031 s | 1768 KB | 11287832 |
-| [1574_strings.java](1574_strings.java) | Java 1.8 | strings | O(n) | AC | 0.125 s | 1196 KB | 11287835 |
-| [1574_strings.py](1574_strings.py) | Python 3.12 x64 | strings | O(n) | AC | 0.093 s | 5252 KB | 11287834 |
-| [1574_strings.rs](1574_strings.rs) | Rust 1.75 x64 | strings | O(n) | AC | 0.046 s | 2068 KB | 11287836 |
+| [1574_strings.cpp](1574_strings.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.046 s | 484 KB | 11344196 |
+| [1574_strings.go](1574_strings.go) | Go 1.14 x64 | strings | O(n) | AC | 0.031 s | 1768 KB | 11344198 |
+| [1574_strings.java](1574_strings.java) | Java 1.8 | strings | O(n) | AC | 0.109 s | 1180 KB | 11344202 |
+| [1574_strings.py](1574_strings.py) | Python 3.12 x64 | strings | O(n) | AC | 0.093 s | 5140 KB | 11344204 |
+| [1574_strings.rs](1574_strings.rs) | Rust 1.75 x64 | strings | O(n) | AC | 0.046 s | 2052 KB | 11344209 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [1574_strings_optimized.cpp](1574_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(n) | AC | 0.015 s | 92 KB | 11326997 |
-| [1574_strings_optimized.go](1574_strings_optimized.go) \* | Go 1.14 x64 | strings | O(n) | AC | 0.031 s | 824 KB | 11310380 |
+| [1574_strings_optimized.go](1574_strings_optimized.go) | Go 1.14 x64 | strings | O(n) | AC | 0.031 s | 824 KB | 11310380 |
 | [1574_strings_optimized.rs](1574_strings_optimized.rs) | Rust 1.75 x64 | strings | O(n) | AC | 0.015 s | 208 KB | 11310379 |
 | [1574_strings_optimized.java](1574_strings_optimized.java) | Java 1.8 | strings | O(N) time; O(1) auxiliary space | AC | 0.109 s | 560 KB | 11327330 |
-| [1574_strings_optimized.py](1574_strings_optimized.py) | Python 3.12 x64 | strings | O(N) time; O(B) buffer space | AC | 0.093 s | 676 KB | 11326664 |
-
-\* Accepted；优化Go无合格数值比较。精确源码定性批准提供算法覆盖，不建立数值名次，保留既有未定标记。
+| [1574_strings_optimized.py](1574_strings_optimized.py) | Python 3.12 x64 | strings | O(N) time; O(B) buffer space | AC | 0.093 s | 660 KB | 11344211 |

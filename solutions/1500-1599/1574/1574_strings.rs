@@ -4,8 +4,8 @@ fn main() {
     let mut text = String::new();
     io::stdin().read_to_string(&mut text).unwrap();
     let line = text.trim();
-    // the balance after each prefix; a shift that starts right after a prefix
-    // of the lowest balance never goes below zero, any other shift does
+    // With zero total balance, a shift stays nonnegative exactly when
+    // it starts after a prefix of minimum balance.
     let prefix: Vec<i64> = line
         .bytes()
         .scan(0i64, |b, c| {
