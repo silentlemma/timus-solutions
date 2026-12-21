@@ -71,6 +71,7 @@ int main() {
     std::vector<int> ordered(size);
     for (int i = 0; i < size; ++i) {
         int threshold = input.number();
+        // IDs up to 1000 fit in ten low bits, so sorting compares thresholds first.
         ordered[i] = (threshold << INDEX_BITS) | (i + 1);
     }
     std::sort(ordered.begin(), ordered.end());

@@ -1,4 +1,4 @@
-"""Arguments: seed mode. Modes 1..8 exercise large reliable-team outputs."""
+"""Arguments: seed mode. Modes 1..8 vary thresholds, order and the number of reliable teams."""
 
 import random
 import sys

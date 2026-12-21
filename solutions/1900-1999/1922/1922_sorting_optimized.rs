@@ -11,6 +11,7 @@ fn main() -> io::Result<()> {
     let mut ordered: Vec<u32> = (1..=size)
         .map(|index| {
             let threshold: u32 = tokens.next().unwrap().parse().unwrap();
+            // IDs up to 1000 fit in ten low bits, so sorting compares thresholds first.
             (threshold << INDEX_BITS) | index as u32
         })
         .collect();

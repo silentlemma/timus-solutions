@@ -26,6 +26,7 @@ func main() {
 	size := nextInt(input)
 	ordered := make([]int, size)
 	for i := range ordered {
+		// IDs up to 1000 fit in ten low bits, so sorting compares thresholds first.
 		ordered[i] = nextInt(input)<<indexBits | (i + 1)
 	}
 	sort.Ints(ordered)

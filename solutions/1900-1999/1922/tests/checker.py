@@ -19,24 +19,30 @@ def expected_teams(values):
 
 
 def check(values, output):
-    try:
-        tokens = list(map(int, output.split()))
-    except ValueError:
-        return False, "noninteger output"
     count = len(values)
-    if not tokens or not 0 <= tokens[0] <= count:
-        return False, "invalid team count"
-    position = 1
+    lines = output.splitlines()
+    if not lines or len(lines[0].split()) != 1:
+        return False, "expected the team count on its own line"
+
+    def parse(token):
+        digits = token[1:] if token.startswith("+") else token
+        if not digits.isascii() or not digits.isdecimal():
+            return -1
+        digits = digits.lstrip("0") or "0"
+        return int(digits) if len(digits) <= len(str(count)) else -1
+
+    total = parse(lines[0].strip())
+    if not 0 <= total <= count or len(lines) != total + 1:
+        return False, "expected one line per team"
     emitted = set()
-    for _ in range(tokens[0]):
-        if position >= len(tokens):
+    for line in lines[1:]:
+        fields = line.split()
+        if not fields:
             return False, "missing team size"
-        size = tokens[position]
-        position += 1
-        if not 1 <= size <= count or position + size > len(tokens):
+        size = parse(fields[0])
+        if not 1 <= size <= count or len(fields) != size + 1:
             return False, "invalid nonempty team size"
-        members = tokens[position : position + size]
-        position += size
+        members = [parse(token) for token in fields[1:]]
         if any(not 1 <= member <= count for member in members):
             return False, "member index outside input"
         team = frozenset(members)
@@ -49,8 +55,6 @@ def check(values, output):
         if any(index + 1 not in team and value <= size + 1 for index, value in enumerate(values)):
             return False, "one outsider can be added effectively"
         emitted.add(team)
-    if position != len(tokens):
-        return False, "extra output"
     return emitted == expected_teams(values), "the complete set of reliable teams is required"
 
 
