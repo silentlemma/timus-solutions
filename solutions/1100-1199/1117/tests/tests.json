@@ -2,8 +2,8 @@
   "judging": "tokens",
   "reference": "1117_math.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "from 1 to 5: two days" },
-    { "name": "02", "note": "from 2 to 4: one day, as in the statement" },
+    { "name": "01", "example": true, "note": "from 9 to 13: two days around node 12" },
+    { "name": "02", "note": "from 7 to 9: two days on either side of 8" },
     { "name": "03", "note": "the sender has the larger number" },
     { "name": "04", "note": "the same person" },
     { "name": "05", "note": "a leaf and its parent: no days" },

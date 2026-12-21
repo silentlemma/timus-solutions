@@ -12,7 +12,7 @@ public class Main {
             c = System.in.read();
         int result = 0;
         while (c >= '0' && c <= '9') {
-            result = result * 10 + c - '0';
+            result = result * 10 + (c - '0');
             c = System.in.read();
         }
         return result;

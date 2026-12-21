@@ -28,7 +28,7 @@ El número de días.
 
 ## Evaluación
 
-Comparar un token entero exacto, ignorando espacios de formato. El nuevo código Python exacto pasó 12 pruebas del repositorio con PyPy 3.10. Las otras variantes conservan sus propias pruebas de destino y Accepted exactos. La salida se compara según el verificador del problema.
+Se compara la respuesta entera como un único token. Se ignoran los espacios en blanco alrededor.
 
 ## Ejemplos
 
@@ -37,7 +37,7 @@ Comparar un token entero exacto, ignorando espacios de formato. El nuevo código
 Entrada:
 
 ```
-1 5
+9 13
 ```
 
 Salida:
@@ -78,42 +78,18 @@ bucle directo sobre cada paso.
 
 ## Soluciones optimizadas
 
-`1117_math_optimized.rs`. Mantiene fórmula de distancia mediante ceros finales y popcount. Lee dos extremos escalares y usa min/max en vez de vector de dos elementos y ordenación. Emite entero directamente sin formato. Igualdad da cero, correcciones de extremos y aritmética se mantienen. O(1) tiempo y espacio bajo los límites del enunciado.
+Para el prefijo hasta x, sea h=⌊x/2⌋. El doble de la suma de ceros finales hasta h es 2(h−popcount(h)). Si x es par se resta tz(x)−1 porque solo se incluye su intervalo izquierdo. El valor absoluto de la diferencia cubre ambos órdenes y los extremos iguales.
 
-Frente a `1117_math.rs`: tiempo 0.015 s → 0.015 s; memoria 224 KB → 60 KB.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Ambas versiones Java ya usan conteo de bits y ceros finales: la
-base usa Long; la optimizada Integer y entrada directa sin Scanner.
-Ambas Python ya calculan ceros finales por bit activo mínimo/bit_length;
-la base cuenta unos con bin(...).count("1") y la optimizada usa
-int.bit_count y diferencia de prefijos. No reemplazan universalmente
-un bucle manual bit a bit. Los prefijos están en 0..2147483586: el
-doble de la media cuenta, corrección, diferencia y valor absoluto Java
-caben en int con signo. Los pares Python siguientes pertenecen a
-CPython y PyPy respectivamente; ahorro de memoria y mayor tiempo
-son observaciones distintas.
-
-- `1117_math_optimized.java`: 0.093 s / 352 KB; base `1117_math.java`: 0.109 s / 1616 KB; cambio respecto a la base: tiempo -14.7%, memoria -78.2%.
-- `1117_math_optimized.py`: 0.109 s / 264 KB; base `1117_math.py`: 0.078 s / 436 KB; cambio respecto a la base: tiempo +39.7%, memoria -39.4%.
+- **Java** — menos tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Las notas del 18 de noviembre de 2026 son una instantánea histórica.
-Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
-nuestros tiempos menores solo se elevan para comparar. Se conservan
-pares Accepted originales y se usa la política común actual.
+Java calcula dos prefijos con operaciones de 32 bits. Rust toma el mínimo y el máximo de dos valores, corrige ambos extremos y usa E/S por bytes. Ambos usan espacio constante y un número acotado de operaciones de palabra.
 
-La caché del fuente tiene rivales elegibles y confirma Rust optimizado
-por puesto temporal ordinario, no por excepción de mejora. Sus 60 KB
-excluyen memoria. C++/Rust simples, Java optimizado y ambas Python
-también cumplen sus criterios; Go cumple ambas métricas pequeñas.
-Java simple se conserva, pero falla.
-
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
-puestos top diez/top 15% o referencia pequeña del compilador exacto
-cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
-aparte de primer puesto no da admisión. Se conservan bases significativas
-sin asteriscos de objetivos de optimización.
+Java optimizado lee bytes directamente de System.in y acumula los dígitos decimales. Ahorra la inicialización de Scanner y su análisis general de tokens a cambio de un lector limitado a las dos etiquetas decimales positivas.
 
 ## Soluciones
 
@@ -131,6 +107,5 @@ sin asteriscos de objetivos de optimización.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1117_math_optimized.java](1117_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 352 KB | 11309311 |
-| [1117_math_optimized.py](1117_math_optimized.py) | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 264 KB | 11309685 |
+| [1117_math_optimized.java](1117_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 348 KB | 11343984 |
 | [1117_math_optimized.rs](1117_math_optimized.rs) | Rust 1.75 x64 | math | O(1), fixed-width bit operations | AC | 0.015 s | 60 KB | 11325497 |

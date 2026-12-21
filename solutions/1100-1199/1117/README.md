@@ -28,7 +28,7 @@ The number of days.
 
 ## Checking
 
-Compare one exact integer token; formatting whitespace is ignored. The new exact Python source passed 12 repository fixtures under PyPy 3.10. Other retained native variants keep their own saved target-runtime checks and exact Accepted receipts. Compare output according to the problem checker, not by choosing one historical formatting.
+Compare the single integer answer as a token. Surrounding whitespace is ignored.
 
 ## Examples
 
@@ -37,7 +37,7 @@ Compare one exact integer token; formatting whitespace is ignored. The new exact
 Input:
 
 ```
-1 5
+9 13
 ```
 
 Output:
@@ -78,43 +78,18 @@ every step.
 
 ## Optimized solutions
 
-`1117_math_optimized.rs`. Keep the same trailing-zero/popcount formula for the tree distance. Read two endpoints into scalars and take min/max instead of allocating and sorting a two-element vector. Direct integer output replaces formatting machinery. Equality still gives zero; endpoint corrections and all fixed-width arithmetic are unchanged. The formula has O(1) time and storage under the statement bounds.
+For a prefix ending at x, set h=⌊x/2⌋. Twice the sum of trailing-zero counts through h gives 2(h−popcount(h)). If x is even, subtract tz(x)−1 because only the left gap of x belongs to the prefix. The absolute difference of the prefix values handles either order and equal endpoints.
 
-Compared with `1117_math.rs`: time 0.015 s → 0.015 s; memory 224 KB → 60 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-Both Java sources already use population-count and trailing-zero
-primitives: the base uses Long operations, the optimized version uses
-Integer operations plus direct input instead of Scanner. Both Python
-sources already use the low-set-bit/bit_length trailing-zero identity;
-the base counts ones via bin(...).count("1"), while the optimized source
-uses int.bit_count and a prefix-difference arrangement. There is no
-shared replacement of a handwritten per-bit walk. Prefix values lie
-between 0 and 2147483586, so optimized Java's doubled half-count,
-endpoint correction, difference and absolute value all fit signed int.
-The Python pairs below belong to CPython and PyPy respectively;
-measured memory savings and slower runtime are separate observations.
-
-- `1117_math_optimized.java`: 0.093 s / 352 KB; base `1117_math.java`: 0.109 s / 1616 KB; relative change: time -14.7%, memory -78.2%.
-- `1117_math_optimized.py`: 0.109 s / 264 KB; base `1117_math.py`: 0.078 s / 436 KB; relative change: time +39.7%, memory -39.4%.
+- **Java** — less time, less memory.
+- **Rust** — same time, less memory.
 
 ## Language notes
 
-The 18 November 2026 notes describe a historical snapshot. Current
-comparisons discard rival times below 0.015 s before cohort selection,
-while our own smaller times are floored only for comparison. Paired
-Accepted measurements remain raw. Use the shared current policy.
+Java evaluates two prefixes with 32-bit bit operations. Rust takes the minimum and maximum of two scalars, corrects both ends and uses direct byte I/O. Both use constant space and a bounded number of word operations.
 
-The source-bound cache has eligible rivals and confirms optimized
-Rust by ordinary time rank, not a separate improvement exception. Its
-60 KB excludes memory comparison. Simple C++/Rust, optimized Java and
-both Python versions also pass their applicable criteria; Go passes
-both small-cohort metrics. Simple Java is retained but does not pass.
-
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+Optimized Java reads bytes directly from System.in and accumulates decimal digits. This avoids Scanner setup and token parsing at the cost of a narrower reader written for the two positive decimal labels.
 
 ## Solutions
 
@@ -132,6 +107,5 @@ meaningful teaching versions without optimization-target stars.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1117_math_optimized.java](1117_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 352 KB | 11309311 |
-| [1117_math_optimized.py](1117_math_optimized.py) | PyPy 3.10 x64 | math | O(1) | AC | 0.109 s | 264 KB | 11309685 |
+| [1117_math_optimized.java](1117_math_optimized.java) | Java 1.8 | math | O(1) | AC | 0.093 s | 348 KB | 11343984 |
 | [1117_math_optimized.rs](1117_math_optimized.rs) | Rust 1.75 x64 | math | O(1), fixed-width bit operations | AC | 0.015 s | 60 KB | 11325497 |
