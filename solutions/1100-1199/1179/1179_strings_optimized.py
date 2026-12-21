@@ -12,6 +12,8 @@ def main():
     for value, char in enumerate(DIGITS):
         table[char] = value
     change = [0] * (WALL + 2)
+    # A run starts exactly for bases k with right < k <= left. Mark that interval.
+    # Carry the last value across blocks. A virtual separator precedes the first byte.
     left = WALL
     while data := sys.stdin.buffer.read(CHUNK):
         for right in data.translate(table):

@@ -12,6 +12,8 @@ public class Main {
             value[c] = c - 'A' + 10;
         int[] change = new int[WALL + 2];
         byte[] buffer = new byte[BUFFER_SIZE];
+        // A run starts exactly for bases k with right < k <= left. Mark that interval.
+        // Carry the last value across blocks. A virtual separator precedes the first byte.
         int left = WALL;
         for (int count = System.in.read(buffer); count != -1; count = System.in.read(buffer)) {
             for (int i = 0; i < count; i++) {

@@ -1,6 +1,6 @@
 {
   "judging": "tokens",
-  "reference": "1179_strings.cpp",
+  "reference": "1179_strings_optimized.cpp",
   "cases": [
     { "name": "01", "example": true, "note": "own base-12 example with C and Z as separators" },
     { "name": "02", "note": "an empty line, the smallest base wins with no numbers" },
