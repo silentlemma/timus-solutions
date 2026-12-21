@@ -38,19 +38,18 @@ diámetro en aristas, no la cantidad de celdas libres.
 Entrada:
 
 ```
-7 6
+7 5
 #######
-#.#.###
-#.#.###
-#.#.#.#
 #.....#
+###.###
+###.###
 #######
 ```
 
 Salida:
 
 ```
-8
+4
 ```
 
 ## Solución
@@ -97,13 +96,9 @@ celdas libres forman un árbol.
 
 La versión C++ con búsqueda en profundidad también encuentra el diámetro mediante dos recorridos. Como el árbol tiene un único camino entre cada par de celdas, la profundidad es la distancia al origen. Al descender se guarda en el byte de la celda la dirección hacia su padre. Al volver se restaura ese byte y se continúa en la siguiente dirección del padre. El tiempo sigue siendo O(n·m) y el espacio adicional fuera de la cuadrícula es O(1). El envío aceptado usó 772 KB en lugar de 6112 KB y tardó 0,015 s en lugar de 0,046 s.
 
-La caché exacta confirma Java por puestos ordinarios de tiempo/memoria;
-Go, PyPy y Rust por referencia pequeña para ambas métricas, no todos
-por puestos ordinarios. C++ BFS simple falla la meta y sigue didáctico;
-C++ DFS con 772 KB cumple solo tiempo. Rigen los
-[criterios compartidos](../../RATING_CRITERIA.md). Se quitan asteriscos
-de objetivos en bases independientemente de admisión, reutilizando
-las aptas sin copias idénticas.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **C++** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
@@ -111,11 +106,7 @@ Estas notas describen las implementaciones sencillas.
 
 - Todos los lenguajes hacen las mismas dos búsquedas sobre una cuadrícula
   plana con borde.
-- Python tarda alrededor de un cuarto de segundo en los laberintos más
-  grandes en nuestras ejecuciones, pero con CPython 3.12 en Timus supera
-  el límite de 0,5 s en la prueba 9 (0,515 s); el mismo archivo se acepta
-  con PyPy 3.10 en 0,218 s, así que la solución en Python solo pasa con
-  PyPy.
+- En las pruebas locales Python tardó cerca de un cuarto de segundo en los laberintos más grandes. Un envío a Timus con CPython 3.12 superó el límite de 0,5 s en la prueba 9 con 0,515 s. El mismo archivo fue aceptado con PyPy 3.10 en 0,218 s.
 
 ## Soluciones
 
@@ -133,4 +124,4 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1145_dfs.cpp](1145_dfs.cpp) | G++ 13.2 x64 | dfs | O(n·m) | AC | 0.015 s | 772 KB | 11310346 |
+| [1145_dfs_optimized.cpp](1145_dfs_optimized.cpp) | G++ 13.2 x64 | dfs | O(n·m) | AC | 0.015 s | 772 KB | 11310346 |

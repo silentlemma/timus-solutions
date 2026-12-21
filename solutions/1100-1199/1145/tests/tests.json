@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1145_bfs.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a small tree of corridors" },
+    { "name": "01", "example": true, "note": "three arms of equal length" },
     { "name": "02", "note": "free cells on the border of the maze" },
     { "name": "03", "note": "two free cells" },
     { "name": "04", "note": "a path through the middle row" },

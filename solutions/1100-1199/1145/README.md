@@ -38,19 +38,18 @@ answer is the diameter in edges, not the number of free cells.
 Input:
 
 ```
-7 6
+7 5
 #######
-#.#.###
-#.#.###
-#.#.#.#
 #.....#
+###.###
+###.###
 #######
 ```
 
 Output:
 
 ```
-8
+4
 ```
 
 ## Solution
@@ -96,23 +95,16 @@ form a tree.
 
 The C++ depth-first version still finds the diameter with two searches. A tree has one path between any two cells, so the current depth gives the distance from the starting cell. While descending, store the direction back to the parent in the current cell byte. On ascent, restore that byte and resume the next direction at the parent. This keeps the O(n·m) time bound and uses O(1) extra space beyond the grid. The Accepted run used 772 KB instead of 6112 KB and took 0.015 s instead of 0.046 s.
 
-The exact-source cache confirms reused Java by ordinary time/memory
-ranks; Go, PyPy and Rust by the applicable small-cohort reference for
-both metrics, not a blanket ordinary-rank rule. The simple C++ BFS
-misses its target and remains a teaching alternative; C++ DFS passes
-by time only at 772 KB. Shared [rating criteria](../../RATING_CRITERIA.md)
-apply. Remove target stars from simple rows independently of their
-admission, and reuse qualifying bases without identical copies.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — less time, less memory.
 
 ## Language notes
 
 These notes describe the simple implementations.
 
 - All languages run the same two searches over a padded flat grid.
-- Python takes about a quarter of a second on the largest mazes in our
-  runs, but under CPython 3.12 on Timus it exceeds the 0.5 s limit on
-  test 9 (0.515 s); the same file is accepted under PyPy 3.10 in
-  0.218 s, so the Python solution passes only under PyPy.
+- In local runs Python took about a quarter of a second on the largest mazes. One Timus submission under CPython 3.12 exceeded the 0.5 s limit on test 9 at 0.515 s. The same file was accepted under PyPy 3.10 in 0.218 s.
 
 ## Solutions
 
@@ -130,4 +122,4 @@ These notes describe the simple implementations.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1145_dfs.cpp](1145_dfs.cpp) | G++ 13.2 x64 | dfs | O(n·m) | AC | 0.015 s | 772 KB | 11310346 |
+| [1145_dfs_optimized.cpp](1145_dfs_optimized.cpp) | G++ 13.2 x64 | dfs | O(n·m) | AC | 0.015 s | 772 KB | 11310346 |

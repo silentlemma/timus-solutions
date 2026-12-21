@@ -60,7 +60,7 @@ def perfect(rng, n, m):
         free_cells += 2
         stack.append((nr, nc))
     # A one-vertex odd-cell lattice still needs a second free cell.
-    # The adjacent border cell is legal and cannot introduce a cycle.
+    # The adjacent cell is legal and cannot introduce a cycle.
     if free_cells == 1:
         grid[1][2] = "."
     return grid
