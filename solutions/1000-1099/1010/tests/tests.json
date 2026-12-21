@@ -15,6 +15,8 @@
     { "name": "big2", "generator": "2 100000 -3 3", "note": "maximal N, small values, many ties" },
     { "name": "10", "note": "a jump of exactly 2^31 beats one of 2^31 - 1; abs must not overflow" },
     { "name": "11", "note": "small unequal steps near the maximum value must retain integer precision" },
-    { "name": "12", "note": "a deep negative valley has a valid long chord but a steeper interior side" }
+    { "name": "12", "note": "a deep negative valley has a valid long chord but a steeper interior side" },
+    { "name": "13", "note": "a boundary step wins a tie with an internal step in the following block" },
+    { "name": "14", "note": "the last singleton forms the unique largest step at the join" }
   ]
 }

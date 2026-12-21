@@ -79,7 +79,7 @@ the line, not strictly below it, and the chord is not valid. So the steps
 with the largest `|difference|` are exactly the optimal pairs, and the first
 of them has the smallest `a`.
 
-`O(N)` time and `O(1)` memory (or `O(N)` if the values are stored).
+All versions take `O(N)` time. C++, Go and Java stream the input with `O(1)` extra space. Rust and the Python list version use `O(N)` space. The Python block reduction uses `O(√N)`.
 
 Pitfalls:
 
@@ -97,42 +97,20 @@ and best difference, so their optimized versions do not remove an array.
 C++ replaces `scanf` with a custom 16 KiB `fread` buffer. Simple Java
 already has a 64 KiB buffered `DataInputStream`; optimized Java reads
 `System.in` into an 8 KiB byte buffer, parses signed `int` values directly
-and widens before subtracting. Python makes the storage change: the base
-keeps input tokens, all values and all differences, whereas the optimized
-version reads one value per line and tracks only the previous value and
-first maximum. Its state is constant-sized, plus the current input line.
-All versions compute differences safely in 64-bit arithmetic or Python
-integers and keep the first maximum.
+and widens before subtracting.
 
-- `1010_math_optimized.cpp`: 0.015 s / 88 KB; base `1010_math.cpp`: 0.046 s / 136 KB; relative change: time -67.4%, memory -35.3%.
-- `1010_math_optimized.java`: 0.093 s / 388 KB; base `1010_math.java`: 0.109 s / 580 KB; relative change: time -14.7%, memory -33.1%.
-- `1010_math_optimized.py`: 0.078 s / 360 KB; base `1010_math.py`: 0.062 s / 14648 KB; relative change: time +25.8%, memory -97.5%.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — less time, less memory.
+- **Java** — less time, less memory.
 
 ## Language notes
 
-The notes below retain the historical comparison from 1–2 November 2026;
-those places do not establish the current admission rule. All families use
-the shared [rating criteria](../../RATING_CRITERIA.md): top ten or top 15%,
-replaced by the exact-compiler comparison for 1–10 rivals, with time only
-below 1024 KB. An empty sample provides no numerical rank or automatic
-coverage. The current cached audit verifies the Go base against one
-Go 1.14 rival and the Rust base using the same-language fallback with
-seven eligible older-compiler entries; the zero counts below belong to
-the historical snapshot.
+Go compares each value with the previous one as it reads. Rust stores the entire input string and a vector of values before comparing neighbours.
 
-- C++: preferred teaching base `1010_math.cpp`; covering source `1010_math_optimized.cpp`; time/memory places 1/1, other-author entries 73/73.
-
-- Go: preferred teaching base `1010_math.go`; covering source `1010_math.go`; no numerical place in the empty historical sample, other-author entries 0/0.
-
-- Java: preferred teaching base `1010_math.java`; covering source `1010_math_optimized.java`; time/memory places 3/1, other-author entries 9/9.
-
-- Python/PyPy: preferred teaching base `1010_math.py`; covering source `1010_math_optimized.py`; time/memory places 1/1, other-author entries 12/12.
-
-- Rust: preferred teaching base `1010_math.rs`; covering source `1010_math.rs`; no numerical place in the empty historical sample, other-author entries 0/0.
+Python illustrates a memory tradeoff with two basic algorithms. The list version keeps all N values and their absolute differences. The other version summarizes independent blocks of ⌊√N⌋ values by length, endpoints and the largest step with its first local index. To merge consecutive summaries, compare the left maximum, the joining step and the right maximum in that order. Shift the right index by the left length. Strict updates keep the first tie. A singleton has no internal step, so its score is −1. A merge takes constant time, giving O(N) total time and O(√N) working space. The block version used less memory but took longer on the judge.
 
 ## Solutions
-
-The simple table includes the preferred teaching sources and preserved Accepted alternatives. The language notes identify the preferred base for each family.
 
 ### Simple
 
@@ -142,6 +120,7 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 | [1010_math.go](1010_math.go) | Go 1.14 x64 | math | O(N) | AC | 0.031 s | 2668 KB | 11277751 |
 | [1010_math.java](1010_math.java) | Java 1.8 | math | O(N) | AC | 0.109 s | 580 KB | 11277761 |
 | [1010_math.py](1010_math.py) | Python 3.12 x64 | math | O(N) | AC | 0.062 s | 14648 KB | 11277757 |
+| [1010_sqrt_decomposition.py](1010_sqrt_decomposition.py) | Python 3.12 x64 | sqrt_decomposition | O(N) | AC | 0.093 s | 456 KB | 11344032 |
 | [1010_math.rs](1010_math.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.046 s | 3696 KB | 11277762 |
 
 ### Optimized
@@ -150,4 +129,3 @@ The simple table includes the preferred teaching sources and preserved Accepted 
 |---|---|---|---|---|---|---|---|
 | [1010_math_optimized.cpp](1010_math_optimized.cpp) | G++ 13.2 x64 | math | O(N) | AC | 0.015 s | 88 KB | 11309321 |
 | [1010_math_optimized.java](1010_math_optimized.java) | Java 1.8 | math | O(N) | AC | 0.093 s | 388 KB | 11309322 |
-| [1010_math_optimized.py](1010_math_optimized.py) | Python 3.12 x64 | math | O(N) | AC | 0.078 s | 360 KB | 11309320 |

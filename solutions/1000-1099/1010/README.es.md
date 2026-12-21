@@ -80,8 +80,7 @@ estrictamente por debajo, y la cuerda no es válida. Así, los pasos con la
 mayor `|diferencia|` son exactamente los pares óptimos, y el primero tiene el
 menor `a`.
 
-Tiempo `O(N)` y memoria `O(1)` (u `O(N)` si se guardan los
-valores).
+Todas las versiones tardan `O(N)`. C++, Go y Java leen los valores uno a uno con `O(1)` de espacio auxiliar. Rust y la versión de Python con listas usan `O(N)` de espacio. La versión de Python por bloques usa `O(√N)`.
 
 Detalles a tener en cuenta:
 
@@ -98,41 +97,20 @@ C++ y Java sencillos ya conservan solo el valor anterior y la mejor diferencia;
 sus versiones optimizadas no eliminan un arreglo. C++ cambia `scanf` por un
 búfer propio de `fread` de 16 KiB. Java sencillo ya tiene `DataInputStream`
 con búfer de 64 KiB; el optimizado lee `System.in` en 8 KiB, analiza valores
-`int` con signo y amplía el tipo antes de restar. Python sí cambia el espacio:
-la base guarda tokens, todos los valores y diferencias; el optimizado lee
-un valor por línea y conserva el anterior y el primer máximo. Su estado
-tiene tamaño constante, más la línea actual. Todos calculan diferencias
-seguras con 64 bits o enteros Python y conservan el primer máximo.
+`int` con signo y amplía el tipo antes de restar.
 
-- `1010_math_optimized.cpp`: 0.015 s / 88 KB; base `1010_math.cpp`: 0.046 s / 136 KB; cambio respecto a la base: tiempo -67.4%, memoria -35.3%.
-- `1010_math_optimized.java`: 0.093 s / 388 KB; base `1010_math.java`: 0.109 s / 580 KB; cambio respecto a la base: tiempo -14.7%, memoria -33.1%.
-- `1010_math_optimized.py`: 0.078 s / 360 KB; base `1010_math.py`: 0.062 s / 14648 KB; cambio respecto a la base: tiempo +25.8%, memoria -97.5%.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **C++** — menos tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Las notas conservan la comparación histórica del 1–2 de noviembre de 2026;
-esos puestos no definen la admisión vigente. Todas las familias usan los
-[criterios compartidos](../../RATING_CRITERIA.md): diez primeros o 15% superior,
-sustituidos por la comparación del compilador exacto con 1–10 rivales, y
-solo tiempo bajo 1024 KB. Una muestra vacía no prueba un puesto numérico ni
-cobertura automática. La auditoría actual en caché valida Go sencillo frente
-a un rival Go 1.14, y Rust sencillo mediante el respaldo de siete envíos
-elegibles de compiladores anteriores del mismo lenguaje. Los ceros de las
-notas siguientes pertenecen a la instantánea histórica.
+Go compara cada valor con el anterior al leerlo. Rust guarda la cadena de entrada completa y un vector de valores antes de comparar los vecinos.
 
-- C++: base didáctica preferida `1010_math.cpp`; versión que cubre `1010_math_optimized.cpp`; puestos tiempo/memoria 1/1, registros de otros autores 73/73.
-
-- Go: base didáctica preferida `1010_math.go`; versión que cubre `1010_math.go`; sin puesto numérico en la muestra histórica vacía, registros de otros autores 0/0.
-
-- Java: base didáctica preferida `1010_math.java`; versión que cubre `1010_math_optimized.java`; puestos tiempo/memoria 3/1, registros de otros autores 9/9.
-
-- Python/PyPy: base didáctica preferida `1010_math.py`; versión que cubre `1010_math_optimized.py`; puestos tiempo/memoria 1/1, registros de otros autores 12/12.
-
-- Rust: base didáctica preferida `1010_math.rs`; versión que cubre `1010_math.rs`; sin puesto numérico en la muestra histórica vacía, registros de otros autores 0/0.
+Los dos algoritmos básicos de Python ilustran el coste en memoria. El primero guarda los N valores y sus diferencias absolutas. El segundo resume bloques independientes de ⌊√N⌋ valores mediante la longitud, los extremos, la mayor diferencia y su primer índice local. Para unir dos resúmenes se comparan, en orden, el máximo izquierdo, el salto de unión y el máximo derecho. Al índice derecho se le suma la longitud izquierda. Solo una mejora estricta cambia la respuesta. Un bloque de un solo valor recibe −1 porque carece de pasos internos. Cada unión tarda tiempo constante. En total se usan O(N) de tiempo y O(√N) de espacio auxiliar. En el juez esta versión usó menos memoria, pero tardó más.
 
 ## Soluciones
-
-La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas Accepted conservadas. Las notas identifican la base preferida de cada familia.
 
 ### Sencillas
 
@@ -142,6 +120,7 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 | [1010_math.go](1010_math.go) | Go 1.14 x64 | math | O(N) | AC | 0.031 s | 2668 KB | 11277751 |
 | [1010_math.java](1010_math.java) | Java 1.8 | math | O(N) | AC | 0.109 s | 580 KB | 11277761 |
 | [1010_math.py](1010_math.py) | Python 3.12 x64 | math | O(N) | AC | 0.062 s | 14648 KB | 11277757 |
+| [1010_sqrt_decomposition.py](1010_sqrt_decomposition.py) | Python 3.12 x64 | sqrt_decomposition | O(N) | AC | 0.093 s | 456 KB | 11344032 |
 | [1010_math.rs](1010_math.rs) | Rust 1.75 x64 | math | O(N) | AC | 0.046 s | 3696 KB | 11277762 |
 
 ### Optimizadas
@@ -150,4 +129,3 @@ La tabla sencilla incluye las fuentes didácticas preferidas y las alternativas 
 |---|---|---|---|---|---|---|---|
 | [1010_math_optimized.cpp](1010_math_optimized.cpp) | G++ 13.2 x64 | math | O(N) | AC | 0.015 s | 88 KB | 11309321 |
 | [1010_math_optimized.java](1010_math_optimized.java) | Java 1.8 | math | O(N) | AC | 0.093 s | 388 KB | 11309322 |
-| [1010_math_optimized.py](1010_math_optimized.py) | Python 3.12 x64 | math | O(N) | AC | 0.078 s | 360 KB | 11309320 |
