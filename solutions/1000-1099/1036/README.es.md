@@ -35,13 +35,13 @@ La salida se compara token a token; los espacios en blanco extra no importan.
 Entrada:
 
 ```
-2 2
+3 8
 ```
 
 Salida:
 
 ```
-4
+225
 ```
 
 ### Ejemplo 2
@@ -93,28 +93,17 @@ comprobaron con ella.
 
 ## Soluciones optimizadas
 
-Las tres variantes complementan cada dígito a nueve y trabajan con la menor de las dos sumas complementarias. C++ y Rust conservan dos filas de programación dinámica con seis bloques en base 10⁹ por entrada. Una ventana deslizante suma el término nuevo y resta el que sale, así que cada entrada requiere una suma y como máximo una resta. Go usa la fórmula de inclusión y exclusión indicada arriba y reutiliza enteros grandes. Al final se eleva al cuadrado el recuento de una mitad. Los envíos aceptados usaron 116 KB en C++, 1204 KB en Go y 220 KB en Rust.
+Sustituir cada cifra d por 9−d empareja las sumas T y 9N−T de una mitad. Tras descartar totales impares o imposibles se toma la menor. C++ y Java mantienen dos filas y una ventana de diez entradas que suma la nueva y resta la saliente. Go aplica directamente la fórmula de inclusión y exclusión. Al final se eleva el resultado al cuadrado.
 
-El tiempo medido en Rust 1.75 x64 aumenta de 0.015 a 0.046 s.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Python simple también cubre su conjunto rápido: con 512 KB los
-[criterios compartidos](../../RATING_CRITERIA.md) comparan solo tiempo,
-y la auditoría actual en caché confirma que cumple. Java simple queda
-didáctico; su fuente optimizado distinto cubre el conjunto rápido y
-cumple tiempo y memoria. Python reutiliza un archivo sin duplicarlo.
-
-`1036_dp_optimized.java`. Java mantiene la DP exacta de suma de cifras con BigInteger. Rechaza un total impar o una suma de mitad imposible. Sustituir cada cifra d por 9-d establece una biyección entre sumas T y 9N-T, de modo que se usa el menor objetivo. Cada nueva celda suma diez celdas antiguas consecutivas; una suma deslizante BigInteger añade el término que entra y resta el que sale. Reutiliza dos arreglos y eleva al cuadrado el conteo final para las dos mitades independientes. Realiza O(N·(T+1)) sumas/restas de enteros grandes y usa O(T+1) posiciones para ellos, incluyendo el objetivo cero, con aritmética exacta.
-
-Frente a `1036_dp.java`: tiempo 0.140 s → 0.109 s; memoria 5728 KB → 1 524 KB.
+- **C++** — menos tiempo, menos memoria.
+- **Go** — mismo tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Estas notas describen las implementaciones sencillas.
-
-- **C++**, **Rust**: un pequeño tipo de enteros grandes en base `10^9` con
-  suma y multiplicación.
-- **Go**: `math/big`; **Java**: `BigInteger`; **Python**: enteros
-  integrados.
+C++ usa seis bloques en base 10⁹ por estado, suficientes incluso para diez veces 10⁵⁰ durante la actualización. Java usa BigInteger y Go reutiliza temporales big.Int. Python y Rust conservan los métodos básicos.
 
 ## Soluciones
 
@@ -132,7 +121,6 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.015 s | 116 KB | 11310337 |
-| [1036_combinatorics.go](1036_combinatorics.go) | Go 1.14 x64 | combinatorics | O(N²) big integer operations | AC | 0.015 s | 1204 KB | 11310374 |
-| [1036_dp_optimized.rs](1036_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.046 s | 220 KB | 11310376 |
+| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.015 s | 120 KB | 11344061 |
+| [1036_combinatorics_optimized.go](1036_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(N²) big integer operations | AC | 0.015 s | 1204 KB | 11310374 |
 | [1036_dp_optimized.java](1036_dp_optimized.java) | Java 1.8 | dp | O(N·(T+1)) big additions; T=min(S/2,9N-S/2) | AC | 0.109 s | 1524 KB | 11324788 |

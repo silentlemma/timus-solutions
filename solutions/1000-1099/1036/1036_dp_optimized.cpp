@@ -5,6 +5,8 @@
 
 constexpr int DIGITS = 10;
 constexpr int MAX_HALF_LENGTH = 50;
+// Even before removing the outgoing term, the window sums distinct buckets
+// of at most 10^49 prefixes. Six base-10^9 limbs hold 10^54 - 1, so add has no final carry.
 constexpr int LIMBS = 6;
 constexpr int MAX_REDUCED_SUM = MAX_HALF_LENGTH * (DIGITS - 1) / 2;
 constexpr std::uint32_t BASE = 1000000000;

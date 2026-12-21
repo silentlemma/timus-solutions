@@ -34,13 +34,13 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-2 2
+3 8
 ```
 
 Output:
 
 ```
-4
+225
 ```
 
 ### Example 2
@@ -92,28 +92,17 @@ with it.
 
 ## Optimized solutions
 
-All three variants use digit complementation to replace the target sum by the smaller of the two complementary sums. C++ and Rust keep two DP rows with six base-10⁹ limbs per entry. A sliding window adds the new term and subtracts the outgoing one, so each entry needs only one addition and at most one subtraction. Go uses the inclusion–exclusion formula above with reusable big integers. Each variant squares the count of one half. The Accepted runs used 116 KB in C++, 1204 KB in Go and 220 KB in Rust.
+Replacing each digit d by 9−d pairs half-sums T and 9N−T. Use the smaller target after rejecting odd or impossible totals. C++ and Java maintain two rows. A sliding sum over ten consecutive entries adds the new term and subtracts the departing one. Go evaluates the inclusion–exclusion formula directly. Square the result in all cases.
 
-Measured time for Rust 1.75 x64 increases from 0.015 to 0.046 s.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-The simple Python source also covers its fast set: at 512 KB the shared
-[rating criteria](../../RATING_CRITERIA.md) compare time only, and the
-current cached audit confirms it. Simple Java remains a teaching source;
-its separate optimized source supplies Java's fast set and qualifies on
-both time and memory. Retaining one file for Python avoids duplication.
-
-`1036_dp_optimized.java`. Java keeps exact BigInteger digit-sum DP. Reject an odd total or an unattainable half-sum. Replacing every digit d by 9-d bijects sum T with 9N-T, so use the smaller target. Each next DP cell is the sum of ten consecutive old cells; a sliding BigInteger sum adds the entering term and subtracts the leaving one. Reuse two arrays and square the final count for the two independent halves. There are O(N·(T+1)) big-integer additions/subtractions and O(T+1) big-integer slots, including the zero-target case; arithmetic remains exact.
-
-Compared with `1036_dp.java`: time 0.140 s → 0.109 s; memory 5728 KB → 1 524 KB.
+- **C++** — less time, less memory.
+- **Go** — same time, less memory.
+- **Java** — less time, less memory.
 
 ## Language notes
 
-These notes describe the simple implementations.
-
-- **C++**, **Rust**: a small big-integer type in base `10^9` with addition
-  and multiplication.
-- **Go**: `math/big`; **Java**: `BigInteger`; **Python**: built-in
-  integers.
+C++ uses six base-10⁹ limbs per DP entry, enough even for ten times 10⁵⁰ during a window update. Java uses BigInteger and Go reuses big.Int temporaries. Python and Rust keep their basic methods.
 
 ## Solutions
 
@@ -131,7 +120,6 @@ These notes describe the simple implementations.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.015 s | 116 KB | 11310337 |
-| [1036_combinatorics.go](1036_combinatorics.go) | Go 1.14 x64 | combinatorics | O(N²) big integer operations | AC | 0.015 s | 1204 KB | 11310374 |
-| [1036_dp_optimized.rs](1036_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.046 s | 220 KB | 11310376 |
+| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.015 s | 120 KB | 11344061 |
+| [1036_combinatorics_optimized.go](1036_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(N²) big integer operations | AC | 0.015 s | 1204 KB | 11310374 |
 | [1036_dp_optimized.java](1036_dp_optimized.java) | Java 1.8 | dp | O(N·(T+1)) big additions; T=min(S/2,9N-S/2) | AC | 0.109 s | 1524 KB | 11324788 |

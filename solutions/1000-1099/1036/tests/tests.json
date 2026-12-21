@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1036_dp.py",
   "cases": [
-    { "name": "01", "example": true, "note": "four tickets of four digits" },
+    { "name": "01", "example": true, "note": "each half sums to four in 15 ways, giving 225 tickets" },
     { "name": "02", "example": true, "note": "each half sums to 3: 10 ways, 100 tickets" },
     { "name": "03", "note": "the smallest input: only 00" },
     { "name": "04", "note": "only 99" },

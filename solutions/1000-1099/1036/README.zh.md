@@ -32,13 +32,13 @@
 输入：
 
 ```
-2 2
+3 8
 ```
 
 输出：
 
 ```
-4
+225
 ```
 
 ### 样例 2
@@ -81,25 +81,17 @@
 
 ## 优化解法
 
-三个版本都将每个数字补到 9，把目标和换成两个互补和中较小的一个。C++ 和 Rust 保留两行动态规划，每格用六个以 10⁹ 为基数的数位块表示。滑动窗口加入新项并移除旧项，每格只需一次加法和最多一次减法。Go 使用上面的容斥公式，并复用大整数。最后都将一半的方案数平方。通过评测的 C++、Go 和 Rust 版本分别使用了 116 KB、1204 KB 和 220 KB。
+把每位 d 替换为 9−d，可在半边和 T 与 9N−T 之间建立双射。排除奇数总和与不可达总和后取较小目标。C++ 和 Java 保留两行，长度为十的滑动窗口加上新项并减去移出项。Go 直接计算容斥公式。最后均将结果平方。
 
-Rust 1.75 x64 的实测时间从 0.015 秒增至 0.046 秒。
+与表中的基础版本相比，本次记录有以下差异。相差一个计时刻度不能证明稳定加速。
 
-简单 Python 也覆盖快速版本：512 KB 低于 1 MiB，统一
-[排名标准](../../RATING_CRITERIA.md) 只比较时间，当前缓存审计确认通过。
-简单 Java 保留为教学版；其独立优化版本覆盖快速集合，并通过时间及
-内存指标。Python 复用一个文件，无需重复副本。
-
-`1036_dp_optimized.java`. Java 保留使用 BigInteger 的精确数位和 DP。总和为奇数或半边目标不可达时直接返回零。将每位 d 替换为 9-d，给出和为 T 与 9N-T 的双射，因此取较小目标。每个新状态是十个相邻旧状态之和，用滑动 BigInteger 和加入进入项、减去离开项。复用两个数组，最后把一半的方案数平方，得到两个独立半边的组合数。进行 O(N·(T+1)) 次大整数加减，使用 O(T+1) 个大整数槽位，也涵盖零目标情况，算术保持精确。
-
-与 `1036_dp.java` 相比：时间 0.140 s → 0.109 s；内存 5728 KB → 1 524 KB。
+- **C++** — 耗时更短，内存更少。
+- **Go** — 时间相同，内存更少。
+- **Java** — 耗时更短，内存更少。
 
 ## 各语言说明
 
-以下说明针对基础实现。
-
-- **C++**、**Rust**：一个以 `10^9` 为基数、支持加法和乘法的小型高精度类型。
-- **Go**：`math/big`；**Java**：`BigInteger`；**Python**：内置整数。
+C++ 的每个状态用六个以 10⁹ 为基数的数位，足以容纳更新窗口时的 10×10⁵⁰。Java 使用 BigInteger，Go 复用 big.Int 临时变量。Python 和 Rust 保留基础方法。
 
 ## 解答
 
@@ -117,7 +109,6 @@ Rust 1.75 x64 的实测时间从 0.015 秒增至 0.046 秒。
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.015 s | 116 KB | 11310337 |
-| [1036_combinatorics.go](1036_combinatorics.go) | Go 1.14 x64 | combinatorics | O(N²) big integer operations | AC | 0.015 s | 1204 KB | 11310374 |
-| [1036_dp_optimized.rs](1036_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.046 s | 220 KB | 11310376 |
+| [1036_dp_optimized.cpp](1036_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N·(S+1)) big integer operations | AC | 0.015 s | 120 KB | 11344061 |
+| [1036_combinatorics_optimized.go](1036_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(N²) big integer operations | AC | 0.015 s | 1204 KB | 11310374 |
 | [1036_dp_optimized.java](1036_dp_optimized.java) | Java 1.8 | dp | O(N·(T+1)) big additions; T=min(S/2,9N-S/2) | AC | 0.109 s | 1524 KB | 11324788 |
