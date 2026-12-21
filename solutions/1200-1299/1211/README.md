@@ -24,6 +24,10 @@ The first line contains integer `1 ≤ T ≤ 16`. Each test has two lines: integ
 
 `YES` or `NO` for each test, one per line.
 
+## Checking
+
+Print one result per line. The tests compare T uppercase YES or NO tokens in order and ignore whitespace between them.
+
 ## Examples
 
 ### Example 1
@@ -82,29 +86,15 @@ The chain algorithm uses `O(N)` working space per test for accusations, states a
 
 C++ and Go process accusations as they arrive using union–find. When an accusation joins vertices already connected, it closes an undirected cycle. Every vertex in such a cycle has at most one outgoing accusation, so each must supply exactly one cycle edge and the cycle is directed. This also covers a self-accusation or two mutual accusations. Require exactly one confession and no cycle. The component array stores either a parent index or a negative size in each signed 16-bit entry.
 
-The cached exact-source audit applies the shared [rating criteria](../../RATING_CRITERIA.md). Java and Python simple sources already qualify and are reused without duplicate files. Both Go versions qualify through the same-language fallback because there are no exact-compiler rivals. C++ fast coverage is `1211_dsu.cpp`; Rust fast coverage is `1211_graphs_implementation_optimized.rs` (#11328956, 0.031 s / 580 KB). Simple Rust #11283644 at 0.031 s / 5212 KB fails its required memory comparison, and simple C++ misses time; both remain meaningful unstarred teaching sources. Below 1024 KB compare only time; qualifying Go/Java/Python above it require both metrics. There is no separate first-place target.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1211_graphs_implementation_optimized.rs`. Read tokens through a bounded native byte buffer; short tokens stay inline and only long tokens allocate spill storage. Decimal conversion retains the signed bounds without keeping the full command input. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
-
-Accepted #11328956 (Rust 1.75 x64): **0.031 s / 580 KB**. Archived comparison: `1211_graphs.rs` (Rust 1.75 x64) — 0.031 s / 5212 KB (#11283644).
-
-The Accepted #11328956 row and qualification above refer to the historical exact source. This review only names its existing 32-byte inline-token capacity as `INLINE_TOKEN_BYTES`; substituting 32 back reproduces the previous bytes exactly. All comments and the simple Rust version are preserved.
+- **C++** — less time, less memory.
+- **Go** — less time, less memory.
+- **Rust** — same time, less memory.
 
 ## Language notes
 
-These notes describe the simple implementations.
-
-- All languages walk the chains iteratively with the same three states.
-
-## Checking
-
-`tests/tests.json` uses `tokens`: compare exactly T YES/NO tokens in test order, ignoring whitespace and line breaks. Output is conventionally one result per line. The own example includes a single confessor, a self-cycle, merged paths to a confessor, a separate cycle and two confessors. Other fixtures exercise long chains, late cycles, maximum sizes and state reset between tests.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+The online component test saves the accusation list and traversal stack. Rust instead keeps the three-state chain walk and reads numbers through a buffered native reader. Short tokens stay inline to avoid individual allocations.
 
 ## Solutions
 
@@ -122,6 +112,6 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1211_dsu.cpp](1211_dsu.cpp) | G++ 13.2 x64 | dsu | O(N α(N)) per test | AC | 0.015 s | 136 KB | 11310412 |
-| [1211_dsu.go](1211_dsu.go) | Go 1.14 x64 | dsu | O(N α(N)) per test | AC | 0.046 s | 3228 KB | 11310413 |
+| [1211_dsu_optimized.cpp](1211_dsu_optimized.cpp) | G++ 13.2 x64 | dsu | O(N α(N)) per test | AC | 0.015 s | 140 KB | 11344001 |
+| [1211_dsu_optimized.go](1211_dsu_optimized.go) | Go 1.14 x64 | dsu | O(N α(N)) per test | AC | 0.062 s | 3232 KB | 11344002 |
 | [1211_graphs_implementation_optimized.rs](1211_graphs_implementation_optimized.rs) | Rust 1.75 x64 | graphs, implementation | O(N) per test | AC | 0.031 s | 592 KB | 11331113 |

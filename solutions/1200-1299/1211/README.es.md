@@ -24,6 +24,10 @@ La primera línea contiene el entero `1 ≤ T ≤ 16`. Cada prueba ocupa dos lí
 
 `YES` o `NO` para cada prueba, una por línea.
 
+## Evaluación
+
+Se imprime un resultado por línea. Las pruebas comparan T tokens YES o NO en mayúsculas y en orden, ignorando los espacios en blanco que los separan.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -80,34 +84,19 @@ archivos de 16 pruebas aleatorias de todos los tipos.
 
 El recorrido de cadenas usa `O(N)` espacio de trabajo por prueba para acusaciones, estados y camino actual. Para las T pruebas, tiempo `O(Σ N_i)`. Sean I los bytes de toda la entrada y H la línea más larga. Python sencillo retiene todos los tokens separados y Rust su String completo: espacio `O(I + max N_i + T)`. C++ y Go leen flujos con búferes acotados y `O(max N_i)` espacio del grafo. Java también conserva la línea actual y T palabras de salida: `O(max N_i + H + T)` más búferes de biblioteca. Rust optimizado guarda búfer/token acotados, acusaciones, estados, camino y T palabras: `O(max N_i + T + B)`, con B fijo. DSU procesa acusaciones al leerlas, en tiempo amortizado `O(N α(N))` por prueba; sus arrays estáticos reales de 25001 enteros con signo de 16 bits y búferes usan `O(M + B)` con M=25000, incluso en pruebas pequeñas. Índices hasta 25000 y tamaños negativos hasta −25000 caben en 16 bits con signo.
 
-Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
-
 ## Soluciones optimizadas
 
 C++ y Go procesan las acusaciones al leerlas mediante conjuntos disjuntos. Una acusación entre vértices ya conectados cierra un ciclo no dirigido. Cada vértice del ciclo puede emitir como máximo una acusación, así que cada uno aporta exactamente una arista y el ciclo resulta dirigido. Esto incluye la autoacusación y la acusación mutua. Se exige una sola confesión y ningún ciclo. Cada entrada con signo de 16 bits guarda un índice de padre o el tamaño negativo de la componente.
 
-La caché de fuentes exactos aplica los [criterios compartidos](../../RATING_CRITERIA.md). Java y Python sencillos ya cumplen y se reutilizan sin copias. Ambos Go cumplen mediante el grupo del mismo lenguaje, pues no tienen rivales de compilador exacto. La cobertura rápida C++ es `1211_dsu.cpp`; Rust, `1211_graphs_implementation_optimized.rs` (#11328956, 0.031 s / 580 KB). Rust sencillo #11283644 con 0.031 s / 5212 KB falla la memoria exigida y C++ sencillo falla tiempo; ambos quedan didácticos sin estrella. Bajo 1024 KB solo se compara tiempo; los Go/Java/Python que cumplen por encima exigen ambas métricas. No hay meta separada de primer puesto.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1211_graphs_implementation_optimized.rs`. Se leen tokens con un búfer nativo acotado; los cortos se guardan dentro del objeto y solo los largos reservan espacio extra. La conversión decimal conserva las cotas con signo sin guardar toda la entrada de comandos. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
-
-Accepted #11328956 (Rust 1.75 x64): **0.031 s / 580 KB**. Comparación archivada: `1211_graphs.rs` (Rust 1.75 x64) — 0.031 s / 5212 KB (#11283644).
-
-La fila Accepted #11328956 y su admisión anterior corresponden al fuente histórico exacto. Esta revisión solo nombra la capacidad existente de 32 bytes como `INLINE_TOKEN_BYTES`; sustituir 32 reproduce exactamente los bytes previos. Se conservan comentarios y Rust sencillo.
+- **C++** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Estas notas describen las implementaciones sencillas.
-
-- Todos los lenguajes recorren las cadenas de forma iterativa con los
-  mismos tres estados.
-
-## Evaluación
-
-`tests/tests.json` usa `tokens`: compara exactamente T tokens YES/NO en orden de prueba, ignorando espacios y saltos de línea. Habitualmente se imprime un resultado por línea. El ejemplo propio incluye una confesión individual, un ciclo propio, caminos fusionados a una confesión, un ciclo separado y dos confesiones. Los demás casos cubren cadenas largas, ciclos tardíos, máximos y reinicio de estados.
+La comprobación en línea evita la lista de acusaciones y la pila de recorrido. Rust conserva el recorrido de tres estados y usa un lector nativo con búfer. Los campos cortos se guardan en línea sin asignaciones individuales.
 
 ## Soluciones
 
@@ -125,6 +114,6 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1211_dsu.cpp](1211_dsu.cpp) | G++ 13.2 x64 | dsu | O(N α(N)) per test | AC | 0.015 s | 136 KB | 11310412 |
-| [1211_dsu.go](1211_dsu.go) | Go 1.14 x64 | dsu | O(N α(N)) per test | AC | 0.046 s | 3228 KB | 11310413 |
+| [1211_dsu_optimized.cpp](1211_dsu_optimized.cpp) | G++ 13.2 x64 | dsu | O(N α(N)) per test | AC | 0.015 s | 140 KB | 11344001 |
+| [1211_dsu_optimized.go](1211_dsu_optimized.go) | Go 1.14 x64 | dsu | O(N α(N)) per test | AC | 0.062 s | 3232 KB | 11344002 |
 | [1211_graphs_implementation_optimized.rs](1211_graphs_implementation_optimized.rs) | Rust 1.75 x64 | graphs, implementation | O(N) per test | AC | 0.031 s | 592 KB | 11331113 |

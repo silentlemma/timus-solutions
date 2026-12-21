@@ -49,6 +49,8 @@ func main() {
 				confessions++
 			} else if consistent {
 				a, b := root(sets, child), root(sets, named)
+				// Each child has at most one outgoing edge. Closing an undirected cycle
+				// forces every vertex on it to supply one edge, so the cycle is directed.
 				if a == b {
 					consistent = false
 					continue
