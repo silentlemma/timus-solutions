@@ -9,7 +9,7 @@ func main() {
 		fmt.Println(0)
 		return
 	}
-	// with r = N mod K, an s x s corner square is left over, s = min(r, K - r)
+	// For K <= N, leave an s x s hole with r = N mod K and s = min(r, K - r).
 	r := n % k
 	s := r
 	if k-r < s {
