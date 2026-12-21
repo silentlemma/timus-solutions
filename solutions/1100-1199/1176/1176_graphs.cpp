@@ -5,8 +5,8 @@
 int main() {
     int n, a;
     scanf("%d %d", &n, &a);
-    // the channels still to lay are the missing ones; every planet has as
-    // many of them going out as coming in, so they form one Euler circuit
+    // The guaranteed tour of missing channels balances in- and out-degrees
+    // and reaches every incident planet from A, giving one Euler circuit.
     std::vector<std::vector<int>> todo(n + 1);
     for (int i = 1; i <= n; i++) {
         for (int j = 1; j <= n; j++) {

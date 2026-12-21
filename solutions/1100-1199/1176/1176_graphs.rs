@@ -7,8 +7,8 @@ fn main() {
     let mut it = input.split_ascii_whitespace();
     let mut read = || it.next().unwrap().parse::<usize>().unwrap();
     let (n, a) = (read(), read());
-    // the channels still to lay are the missing ones; every planet has as
-    // many of them going out as coming in, so they form one Euler circuit
+    // The guaranteed tour of missing channels balances in- and out-degrees
+    // and reaches every incident planet from A, giving one Euler circuit.
     let mut todo = vec![Vec::new(); n + 1];
     for i in 1..=n {
         for j in 1..=n {

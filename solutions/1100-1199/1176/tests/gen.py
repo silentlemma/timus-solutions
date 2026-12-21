@@ -1,8 +1,9 @@
 """An empire whose missing channels form one Euler circuit through A: a
 seed, N, the number of missing channels wanted (at most) and the longest
 loop. Missing channels are laid as edge-disjoint directed loops, each one
-starting at a planet that earlier loops already reach, so every planet is
-balanced and all of them hang together with A."""
+starting at A or a planet reached by an earlier loop. Every planet is
+balanced. All planets incident to a missing channel are reachable from A;
+the remaining planets are isolated in the missing-channel graph."""
 
 import random
 import sys

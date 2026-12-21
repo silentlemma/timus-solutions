@@ -19,13 +19,13 @@ def main():
         for j in range(n):
             if i != j and data[2 + i * n + j] == "0":
                 missing.add((i + 1, j + 1))
-    try:
-        nums = [int(t) for t in open(output).read().split()]
-    except ValueError:
-        fail("not numbers")
-    if len(nums) % 2:
-        fail("an odd number of values")
-    walk = [(nums[k], nums[k + 1]) for k in range(0, len(nums), 2)]
+    walk = []
+    with open(output) as lines:
+        for line in lines:
+            fields = line.split()
+            if len(fields) != 2 or not all(t.isascii() and t.isdecimal() for t in fields):
+                fail("expected two planet numbers per channel line")
+            walk.append(tuple(map(int, fields)))
     if len(walk) != len(missing) or set(walk) != missing:
         fail("not exactly the missing channels, each once")
     at = a
@@ -39,3 +39,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    print("valid canal circuit")

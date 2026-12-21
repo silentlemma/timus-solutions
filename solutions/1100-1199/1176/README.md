@@ -33,7 +33,7 @@ The laid channels, one `from to` pair per line.
 ## Checking
 
 Any order is accepted if it is a walk from `A` back to `A` that uses
-every missing channel exactly once and nothing else.
+every missing channel exactly once and nothing else. Each line must contain the two endpoints of one channel. With no missing channels, the output is empty.
 
 ## Examples
 
@@ -103,14 +103,11 @@ random small empires and on generated ones with a thousand planets and
 
 The C++, Go and Rust variants build lists of incoming missing channels and run Hierholzer’s algorithm on the reversed graph. Popping the stack reverses the circuit of that graph, so successive popped planets already give the route in the required direction. Each channel can be printed immediately. Planet numbers in the lists and stack fit in 16 bits. Reading the matrix and constructing the route still take O(N² + M) time.
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md). The
-source-bound cache confirms the Java/Python bases, both Go/Rust
-sources and optimized C++. Simple C++ remains a teaching version
-despite missing time. Python at 18940 KB passes both time and
-memory under its exact-version small-cohort comparison, not an
-ordinary rank-only admission. Java and Go/Rust bases also require
-both metrics; versions below 1024 KB use time only. Retained simple
-rows are unstarred; qualifying bases are reused without copies.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — less time, less memory.
+- **Go** — less time, less memory.
+- **Rust** — same time, less memory.
 
 ## Language notes
 
@@ -126,11 +123,11 @@ These notes describe the simple implementations.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1176_graphs.cpp](1176_graphs.cpp) | G++ 13.2 x64 | graphs | O(N² + M) | AC | 0.531 s | 368 KB | 11283205 |
-| [1176_graphs.go](1176_graphs.go) | Go 1.14 x64 | graphs | O(N² + M) | AC | 0.062 s | 5968 KB | 11283209 |
-| [1176_graphs.java](1176_graphs.java) | Java 1.8 | graphs | O(N² + M) | AC | 0.156 s | 2608 KB | 11283233 |
-| [1176_graphs.py](1176_graphs.py) | Python 3.12 x64 | graphs | O(N² + M) | AC | 0.203 s | 18940 KB | 11283224 |
-| [1176_graphs.rs](1176_graphs.rs) | Rust 1.75 x64 | graphs | O(N² + M) | AC | 0.031 s | 3560 KB | 11283239 |
+| [1176_graphs.cpp](1176_graphs.cpp) | G++ 13.2 x64 | graphs | O(N² + M) | AC | 0.546 s | 356 KB | 11344097 |
+| [1176_graphs.go](1176_graphs.go) | Go 1.14 x64 | graphs | O(N² + M) | AC | 0.062 s | 5652 KB | 11344098 |
+| [1176_graphs.java](1176_graphs.java) | Java 1.8 | graphs | O(N² + M) | AC | 0.140 s | 2628 KB | 11344100 |
+| [1176_graphs.py](1176_graphs.py) | Python 3.12 x64 | graphs | O(N² + M) | AC | 0.218 s | 17800 KB | 11344101 |
+| [1176_graphs.rs](1176_graphs.rs) | Rust 1.75 x64 | graphs | O(N² + M) | AC | 0.031 s | 3488 KB | 11344103 |
 
 ### Optimized
 

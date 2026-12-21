@@ -22,8 +22,8 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         int n = read(), a = read();
-        // the channels still to lay are the missing ones; every planet has as
-        // many of them going out as coming in, so they form one Euler circuit
+        // The guaranteed tour of missing channels balances in- and out-degrees
+        // and reaches every incident planet from A, giving one Euler circuit.
         int[][] todo = new int[n + 1][];
         todo[0] = new int[0];
         int[] row = new int[n];

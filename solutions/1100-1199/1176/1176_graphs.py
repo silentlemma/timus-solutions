@@ -4,8 +4,8 @@ import sys
 def main():
     data = sys.stdin.buffer.read().split()
     n, a = int(data[0]), int(data[1])
-    # the channels still to lay are the missing ones; every planet has as
-    # many of them going out as coming in, so they form one Euler circuit
+    # The guaranteed tour of missing channels balances in- and out-degrees
+    # and reaches every incident planet from A, giving one Euler circuit.
     todo = [[]]
     for i in range(n):
         row = data[2 + i * n : 2 + (i + 1) * n]
