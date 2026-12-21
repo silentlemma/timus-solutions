@@ -92,29 +92,18 @@ En los ejemplos propios, los cuatro primeros puntos cumplen y=2x+3 y sus extremo
 
 ## Soluciones optimizadas
 
-`2067_geometry_optimized.py`. Mantiene condición geométrica: solo hay mejor pareja si todos los puntos distintos son colineales. Dos primeros, garantizados distintos, fijan dirección; procesa resto en flujo con productos cruzados enteros. Guarda IDs de extremos lexicográficos sin arrays de coordenadas ni ordenar. En recta son única pareja óptima; termina en primer testigo no colineal. O(n) tiempo y O(B) espacio para bloques de 4096 bytes y tokens acotados, conservando libertad de orden de pareja.
-
-Frente a `2067_geometry.py`: tiempo 0.421 s → 0.203 s; memoria 62 116 KB → 6 124 KB.
-
 C++ y Go fijan la recta con los dos primeros puntos y procesan los demás al leerlos. Un producto cruzado no nulo descarta de inmediato un par óptimo. En caso contrario guardan los índices de x mínimo y máximo, o de y mínimo y máximo si la recta es vertical. El tiempo es O(n) y el espacio adicional es O(1).
 
-Entre las bases listadas solo Java [2067_geometry.java](2067_geometry.java) cubre directamente la versión rápida: tiempo/memoria guardados 3/45 y 3/45. CPython sencillo queda didáctico: siete rivales EXACTOS CPython 3.12 eligen tercero #11152177 (0.359 s/57156 KB), límites 0.41285 s/65729.40 KB; sus 0.421 s fallan tiempo. PyPy transmitido cumple SU grupo de CINCO rivales exactos PyPy 3.10, tercero #10919719 (0.968 s/16652 KB), límites 1.11320 s/19149.80 KB; sus 0.203 s/6124 KB cumplen ambos. Rust simple queda didáctico: DOS rivales exactos Rust 1.75 eligen SEGUNDO #10820624 (0.25 s/5316 KB), límites 0.2875 s/6113.40 KB; simple 0.046 s/10484 KB falla memoria pese a tiempo 1/3. Rust parsing 0.031 s/60 KB cumple solo por tiempo frente a la misma referencia. Se reutilizan bases adecuadas sin copias; son comparaciones guardadas, no nuevas mediciones.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`2067_parsing_optimized.rs`. NativeOutput solo convierte índices positivos desde uno mediante formato sin signo. El número de parejas es texto fijo 1 o 0 con escritura nativa; no hay ni se necesita salida numérica firmada. Las coordenadas con signo corresponden a ENTRADA NativeNumbers: acumulación negativa conserva el mínimo firmado, signos opcionales y EOF, recorriendo cada serie dentro de un bloque comprobado de 4096 bytes y confirmando cursor al límite de token/bloque. Decisión geométrica y flujo perezoso de puntos no cambian. El búfer de salida 256 contiene una respuesta de como máximo 16 bytes: IDs<=200000 tienen hasta seis cifras. Distinguir entrada firmada y salida sin signo; conservar fuentes simples y parejas propias.
-
-Accepted #11329221 (Rust 1.75 x64): **0.031 s / 60 KB**. Comparación archivada: `2067_geometry.rs` (Rust 1.75 x64) — 0.046 s / 10484 KB (#11325667).
+- **C++** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Python 3.12 x64 → PyPy 3.10 x64** — menos tiempo, menos memoria.
+- **Rust** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-La comparación del 18 de noviembre de 2026 es histórica, sin corte ID/fecha. Se aplican los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior en todas las métricas requeridas y familias; bajo 1024 KB solo tiempo. Con 1–10 rivales del compilador exacto se sustituyen puestos por referencia min(3,count), margen 15% y al menos un tick mostrado para tiempo; se toma el mayor límite, no su suma. No hay primer puesto separado ni admisión por mejora 30%. Se conservan algoritmos didácticos y parejas vinculadas al código.
-
-Los envíos AJENOS inferiores a 0.015 s se EXCLUYEN ANTES de contar/elegir compiladores o comparar memoria; no se elevan a 0.015 s. Solo NUESTRO tiempo se limita inferiormente a 0.015 s. Se prefieren compiladores actuales; sin rivales se registra recurso a todas las versiones del mismo lenguaje. Aquí Go tiene CERO actuales y recurre a UN envío Go 1.3: ranking ordinario, no referencia exacta Go 1.14. Base 8768 KB cumple top 10 con tiempo 1/2 y memoria 2/2; optimizado 900 KB cumple solo tiempo 1/2. C++ transmitido 96 KB cumple tiempo 1/52, su base didáctica 0.296 s falla. Rust/Python deben usar las comparaciones exactas anteriores, no el top 10 ordinario de denominador pequeño.
-
-`2067_geometry_optimized.py`: puesto de tiempo 1/13 y de memoria 3/13 en esta muestra comparable.
+Python básico separa toda la entrada y ordena índices. Rust básico guarda la entrada y vectores de coordenadas. Las versiones rápidas comprueban la colinealidad y actualizan los extremos lexicográficos durante la lectura, incluso para rectas verticales. Python procesa bloques de B = 4096 bytes y conserva tokens parciales. Rust usa un iterador perezoso sobre un búfer fijo. Ambas tardan O(n) con espacio constante para tokens acotados. Python vacía la salida antes de terminar de inmediato.
 
 ## Soluciones
 

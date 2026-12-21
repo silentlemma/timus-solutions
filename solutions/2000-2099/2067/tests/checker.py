@@ -9,13 +9,17 @@ class Bad(Exception):
 
 
 def pairs(path):
-    words = open(path).read().split()
-    if not words or not all(w.isdigit() for w in words):
-        raise Bad("not a list of numbers")
-    count = int(words[0])
-    if len(words) != 1 + 2 * count:
+    with open(path) as answer:
+        header = answer.readline().split()
+        rows = [line.split() for line in answer]
+    if len(header) != 1 or any(len(row) != 2 for row in rows):
+        raise Bad("expected a count line and one line per pair")
+    if not all(word.isascii() and word.isdecimal() for row in [header, *rows] for word in row):
+        raise Bad("not a list of decimal numbers")
+    count = int(header[0])
+    if len(rows) != count:
         raise Bad("expected %d pairs" % count)
-    return {frozenset(map(int, words[1 + 2 * i : 3 + 2 * i])) for i in range(count)}, count
+    return {frozenset(map(int, row)) for row in rows}, count
 
 
 def check(source, expected, output):
@@ -30,9 +34,10 @@ def check(source, expected, output):
 def main():
     try:
         check(*sys.argv[1:4])
-    except Bad as e:
+    except (Bad, ValueError) as e:
         print(e)
         sys.exit(1)
 
 
 main()
+print("all best pairs match")

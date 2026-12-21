@@ -8,6 +8,7 @@ import sys
 
 MOST = 200000
 BIG = 10**8
+MAX_STEP = 300
 
 
 def line(rng, n, step_s, step_r):
@@ -29,7 +30,7 @@ def main():
     elif mode == 2:
         points = line(rng, rng.randint(2, 8), rng.randint(-5, 5) or 1, rng.randint(-5, 5))
     elif mode in (3, 4):
-        points = line(rng, MOST, rng.randint(1, 300), rng.randint(-300, 300))
+        points = line(rng, MOST, rng.randint(1, MAX_STEP), rng.randint(-MAX_STEP, MAX_STEP))
         if mode == 4:
             i = rng.randrange(MOST)
             points[i] = (points[i][0], points[i][1] + 1)
