@@ -66,6 +66,7 @@ func main() {
 		}
 		for key, distance := range directions {
 			if distance > 0 {
+				// Carry the rounding residual into the next addition to reduce lost precision.
 				term := math.Sqrt(float64(distance)) - correction
 				next := total + term
 				correction = (next - total) - term

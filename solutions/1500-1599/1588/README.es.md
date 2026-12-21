@@ -1,4 +1,4 @@
-# 1588. Jamaica
+# 1588. Longitud total de las carreteras que unen ciudades alineadas
 
 [Timus 1588](https://acm.timus.ru/problem.aspx?space=1&num=1588) · dificultad 327 · geometry
 
@@ -18,7 +18,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-n y luego las coordenadas de cada ciudad.
+La primera línea contiene el entero n (1 ≤ n ≤ 300). Cada una de las n líneas siguientes contiene dos enteros xᵢ e yᵢ separados por un espacio (0 ≤ xᵢ, yᵢ ≤ 10000). Todos los pares de coordenadas son distintos.
 
 ## Salida
 
@@ -74,17 +74,20 @@ Detalles a tener en cuenta:
 
 Cada ancla guarda como máximo n−1 direcciones, que se descartan/reutilizan: puntos/direcciones ocupan O(n), no O(n²). Python y ambos Rust conservan además O(I) entrada, total O(n+I); otros leen tokens acotados en flujo. Para V=10000 fijo, gcd está acotado; explicitar V añade O(n² log V). Go/Python/Rust sencillos y Go optimizado usan hash: esperado O(n²), peor caso conservador O(n³) por colisiones. C++ ordenado cuesta O(n² log n); Rust optimizado ordena direcciones en O(n² log n). Java ordena long por ancla: usual O(n² log n), cota peor conservadora O(n³) para quicksort Java 8. La [documentación Arrays Java 8](https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#sort-long:A-int-int-) describe dual-pivot quicksort, sin promesa universal de peor caso n log n. La tabla explicita estas condiciones.
 
+**Límite de redondeo.** Las siete versiones usan binary64. Incluso la suma compensada puede confundir un total apenas inferior al umbral de media milla con el propio umbral. Tomemos (0, 1) y las trece ciudades (d, 0) con d en D = {6, 200, 1, 9621, 9465, 9469, 9623, 9471, 9617, 9466, 9619, 9467, 9622}. La carretera horizontal y las trece oblicuas suman 9622 + Σ√(d² + 1) ≈ 105269,499999999999577 millas. El entero más cercano es 105269, pero el cálculo en coma flotante puede imprimir 105270. Las soluciones conservan esta limitación de precisión. El verificador sigue exigiendo el entero correcto.
+
 ## Soluciones optimizadas
 
 Se ordenan las ciudades lexicográficamente y cada carretera se cuenta solo desde su primera ciudad. Desde una ciudad, ambos sentidos de una dirección reducida comparten clave. Si el grupo contiene una ciudad anterior, se omite. En caso contrario la ciudad más lejana determina la longitud. Go reutiliza una tabla hash y Rust un vector que ordena. Ambas versiones usan suma compensada antes de redondear el total.
 
-La cobertura exacta reutiliza C++, Java, Python y Rust sencillos, más Go optimizado distinto. C++/Python/Rust y Go optimizado usan menos de 1024 KB y solo comparan tiempo; Java con 1344 KB cumple ambas métricas. Python pasa referencia dispersa del compilador exacto, sin afirmar vía de ranking completo. No hacen falta copias idénticas. Se quitan estrellas obsoletas Java/Python y se conservan archivos sencillos y optimizados distintos.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **Go** — menos tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
-
-Go cambia asignaciones/gestión hash por ancla y cuenta una vez cada carretera con suma compensada: #11310418 da 0.046 s / 1020 KB frente al sencillo #11287972 con 0.046 s / 6288 KB (5268 KB menos, tiempo observado igual). Rust cambia hash por vector reutilizable ordenado y suma compensada: #11310417 es 0.015 s / 236 KB frente a #11287980 con 0.031 s / 452 KB (216 KB menos y un tick mostrado menor). Son pares observados fuente/ejecución, no razones de velocidad garantizadas; se conservan bases.
+Go agrupa las direcciones con una tabla hash y cada consulta cuesta tiempo constante en promedio. Rust las ordena en O(n log n) por punto de origen. Ambos usan O(n) de espacio auxiliar.
 
 ## Soluciones
 
@@ -102,5 +105,5 @@ Go cambia asignaciones/gestión hash por ancla y cuenta una vez cada carretera c
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1588_geometry_optimized.go](1588_geometry_optimized.go) | Go 1.14 x64 | geometry | O(n²) expected; O(n³) worst | AC | 0.046 s | 1020 KB | 11310418 |
-| [1588_geometry_optimized.rs](1588_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n² log n) | AC | 0.015 s | 236 KB | 11310417 |
+| [1588_geometry_optimized.go](1588_geometry_optimized.go) | Go 1.14 x64 | geometry | O(n²) expected; O(n³) worst | AC | 0.031 s | 1016 KB | 11344295 |
+| [1588_geometry_optimized.rs](1588_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n² log n) | AC | 0.031 s | 232 KB | 11344296 |

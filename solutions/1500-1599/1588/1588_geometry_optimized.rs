@@ -50,6 +50,7 @@ fn main() -> io::Result<()> {
             }
             // A negative distance means an earlier city already counts this road.
             if first > 0 {
+                // Carry the rounding residual into the next addition to reduce lost precision.
                 let term = f64::from(last).sqrt() - correction;
                 let next = total + term;
                 correction = (next - total) - term;
