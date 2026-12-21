@@ -19,6 +19,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 ## Input
 
 The input is a valid date given as three integers: day d (1 ≤ d ≤ 31), month m (1 ≤ m ≤ 12) and year y (1600 ≤ y ≤ 2400).
+All three integers appear on the first line, separated by spaces.
 
 ## Output
 
@@ -104,19 +105,14 @@ dates, among them the ends of the range and several Februaries.
 
 C++ and Go compute the first weekday with the Gregorian leap-year formula and render calendar cells directly into fixed-size byte buffers. Each cell preserves the required spacing and brackets around the selected day. C++ writes one weekday row at a time. Go prepares the seven rows in one output buffer and parses the date from a fixed byte buffer. It uses standard handles directly and completes short writes.
 
-The source-bound cached audit qualifies the reused Python and Rust bases under the shared [rating criteria](../../RATING_CRITERIA.md). Java base #11283552 at 0.125 s / 1752 KB misses the numerical target: its fast coverage comes from the distinct `1201_implementation_optimized.java` at 0.109 s / 920 KB, not from reusing Scanner. Optimized C++, Go and Rust also qualify; simple Go qualifies through the same-language compiler fallback. Simple C++/Java remain unstarred teaching versions. Below 1024 KB compare time only; simple Go requires both metrics. Applicable small exact-compiler samples use reference comparison with the one-tick time allowance; an empty exact-version sample uses other compiler versions of the same language. All Accepted pairs and meaningful simple implementations are retained without duplicate files.
+Java replaces Scanner with a buffered reader while keeping the calendar layout. Rust parses decimal digits directly. Both preserve the distinction between ordinary dates and the bracketed date.
 
-`1201_implementation_optimized.java` retains the calendar calculation and cell rendering. It reads the three integer date fields with a fixed 1024-byte FastInput buffer instead of Scanner, avoiding general-purpose scanner setup; unused generic token-reader methods are not part of the calendar algorithm. Rendering is unchanged. The bounded date, at most twelve month lengths and seven rows of at most six cells give O(1) algorithmic time and storage; reading adds work linear in input bytes.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-Compared with `1201_implementation.java`: time 0.125 s → 0.109 s; memory 1752 KB → 920 KB.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1201_implementation_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
-
-Accepted #11328519 (Rust 1.75 x64): **0.015 s / 244 KB**. Archived comparison: `1201_implementation.rs` (Rust 1.75 x64) — 0.046 s / 252 KB (#11283556).
+- **C++** — less time, less memory.
+- **Go** — less time, less memory.
+- **Java** — less time, less memory.
+- **Rust** — less time, less memory.
 
 ## Language notes
 

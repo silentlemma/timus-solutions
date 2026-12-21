@@ -20,6 +20,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 ## Entrada
 
 La entrada es una fecha válida de tres enteros: día d (1 ≤ d ≤ 31), mes m (1 ≤ m ≤ 12) y año y (1600 ≤ y ≤ 2400).
+Los tres enteros aparecen en la primera línea separados por espacios.
 
 ## Salida
 
@@ -108,19 +109,14 @@ fechas, entre ellas los extremos del rango y varios febreros.
 
 C++ y Go calculan el primer día de la semana con la fórmula gregoriana de años bisiestos y generan las celdas directamente en búferes de bytes de tamaño fijo. Conservan los espacios y los corchetes del día elegido. C++ escribe una fila por vez. Go prepara las siete filas en un búfer y lee la fecha en un búfer fijo de bytes. Usa los descriptores estándar directamente y completa las escrituras parciales.
 
-La auditoría guardada ligada a fuentes califica las bases reutilizadas Python y Rust según los [criterios compartidos](../../RATING_CRITERIA.md). Java base #11283552 con 0.125 s / 1752 KB falla el umbral numérico: la cobertura rápida corresponde al archivo distinto `1201_implementation_optimized.java`, 0.109 s / 920 KB, no a reutilizar Scanner. También cumplen C++, Go y Rust optimizados; Go sencillo cumple mediante la alternativa de todas las versiones del mismo lenguaje sin rivales exactos. C++/Java sencillos quedan didácticos sin estrella. Bajo 1024 KB solo cuenta tiempo; Go sencillo requiere ambas métricas. Las muestras exactas pequeñas usan referencia y margen de un tic temporal; una muestra exacta vacía recurre a otras versiones del mismo lenguaje. Todos los pares Accepted y bases significativas se conservan sin copias idénticas.
+Java sustituye Scanner por un lector con búfer y conserva la disposición del calendario. Rust interpreta directamente las cifras decimales. Ambas versiones distinguen las fechas ordinarias de la fecha entre corchetes.
 
-`1201_implementation_optimized.java` conserva el cálculo del calendario y sus celdas. Lee los tres enteros de fecha con FastInput y un búfer fijo de 1024 bytes en lugar de Scanner, evitando su inicialización general; los métodos genéricos de tokens no usados no forman parte del algoritmo del calendario. La construcción de salida no cambia. Fecha acotada, hasta doce longitudes mensuales y siete filas de hasta seis celdas dan tiempo y espacio algorítmico O(1); la lectura añade trabajo lineal en bytes de entrada.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Frente a `1201_implementation.java`: tiempo 0.125 s → 0.109 s; memoria 1752 KB → 920 KB.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1201_implementation_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
-
-Accepted #11328519 (Rust 1.75 x64): **0.015 s / 244 KB**. Comparación archivada: `1201_implementation.rs` (Rust 1.75 x64) — 0.046 s / 252 KB (#11283556).
+- **C++** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
+- **Rust** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
