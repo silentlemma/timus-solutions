@@ -22,7 +22,7 @@ func main() {
 	last := byte('0')
 	for pos := 0; pos < n; pos++ {
 		rest := n - pos - 1
-		// strings with 0 here come first; a 1 is only possible after a 0
+		// Zero comes first. One is allowed at the start or after a zero.
 		if last == '1' || k <= count[rest] {
 			last = '0'
 		} else {

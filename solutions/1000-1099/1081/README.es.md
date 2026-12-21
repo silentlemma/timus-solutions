@@ -24,11 +24,7 @@ La cadena, o `-1`.
 
 ## Evaluación
 
-El repositorio compara tokens e ignora espacio adicional. La palabra
-binaria debe tener exactamente N caracteres con ceros iniciales, o ser
-el token -1 si el rango excede el total.
-
-Comparar la cadena binaria de N caracteres, o -1 si el rango no existe. El nuevo código Python exacto pasó 15 pruebas del repositorio con PyPy 3.10. Además 239 comprobaciones exhaustivas de cadenas cortas y rangos. Las otras variantes conservan sus propias pruebas de destino y Accepted exactos. La salida se compara según el verificador del problema.
+Se compara exactamente un token y se ignoran los espacios en blanco que lo rodean. Debe contener los N bits, incluidos los ceros iniciales, o ser `-1` si no existe ese rango.
 
 ## Ejemplos
 
@@ -37,13 +33,13 @@ Comparar la cadena binaria de N caracteres, o -1 si el rango no existe. El nuevo
 Entrada:
 
 ```
-3 1
+5 1
 ```
 
 Salida:
 
 ```
-000
+00000
 ```
 
 ## Solución
@@ -82,44 +78,19 @@ posición de la respuesta con un conteo memorizado.
 
 ## Soluciones optimizadas
 
-`1081_dp_optimized.py` cambia la lista de conteos por dos Fibonacci
-adyacentes e invierte la recurrencia al reconstruir con rango residual
-desde cero. Prueba el bloque con cero antes de restarlo al elegir uno;
-el siguiente conteo fuerza cero después de uno. Empaqueta los bits en
-un entero y formatea exactamente N posiciones con ceros iniciales.
-Entrada binaria y os._exit tras vaciar son cambios adicionales. Rechaza
-rango excesivo, pero memoria y control difieren de la tabla/lista base.
-O(N) pasos aritméticos de palabra acotada.
+Java y Python guardan dos conteos consecutivos y recuperan el anterior por resta. Con rangos desde cero, se elige uno al alcanzar el tamaño del bloque que empieza por cero. Tras restar ese tamaño, el rango restante impide elegir otro uno inmediatamente.
 
-Accepted exacto CPython 3.12 #11327009: 0.078 s / 660 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 3/31, memoria 21/31. Por debajo de 1024 KB, admisión estricta solo por tiempo.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-- `1081_dp_optimized.py`: 0.078 s / 660 KB; base didáctica conservada `1081_dp.py` (Python 3.12 x64): 0.093 s / 476 KB; cambio de tiempo -16.1%; cambio de memoria +38.7%.
-
-`1081_dp_optimized.rs`. Mantiene conteos Fibonacci y reconstrucción por rango sin unos adyacentes. Para n<=43 caben en u32: sustituye vector u64 creciente por 44 u32 fijos. Emite cada bit inmediatamente sin String y analiza dos enteros directamente. O(n) tiempo y conteos O(n), acotados aquí a 44 celdas. Rechaza k superior al total como antes.
-
-Frente a `1081_dp.rs`: tiempo 0.046 s → 0.031 s; memoria 216 KB → 64 KB.
-
-Se conserva la tabla clara de Fibonacci. Las variantes compactas retienen dos conteos vecinos y revierten la recurrencia al reconstruir. Si el rango residual desde cero alcanza el conteo con prefijo cero, lo restan y emiten uno; en otro caso cero. Tras un uno, el intervalo residual queda por debajo del siguiente conteo cero, forzando el siguiente bit sin caso especial. El total detecta rangos inválidos. Python acumula bits en un entero y lo formatea con N posiciones: conserva la respuesta de O(N) bits, sin tabla de conteos.
-
-- `1081_dp_optimized.java`: 0.078 s / 372 KB; base `1081_dp.java`: 0.125 s / 1640 KB; cambio respecto a la base: tiempo -37.6%, memoria -77.3%.
-
+- **Java** — menos tiempo, menos memoria.
+- **Python** — menos tiempo, más memoria.
+- **Rust** — mismo tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Las notas del 18 de noviembre de 2026 son una instantánea histórica.
-Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
-nuestros tiempos menores solo se elevan para comparar. Se conservan
-pares Accepted originales y se usa la política común actual.
+C++ y Go usan la tabla básica. Java llena un arreglo de caracteres. Python empaqueta los bits en un entero y completa la salida hasta N cifras. La versión compacta de Rust guarda 44 conteos de 32 bits sin signo y emite los bits en orden.
 
-`1081_dp_optimized.rs`: la caché actual sí tiene rivales elegibles y
-confirma admisión por puesto temporal ordinario bajo 1 MiB. La mejora
-de memoria medida no es un criterio alternativo de admisión.
-
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
-puestos top diez/top 15% o referencia pequeña del compilador exacto
-cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
-aparte de primer puesto no da admisión. Se conservan bases significativas
-sin asteriscos de objetivos de optimización.
+La versión optimizada de Python vacía explícitamente el búfer de salida antes de llamar a `os._exit(0)`. Así se omiten la limpieza normal del intérprete y los manejadores de salida. La diferencia de un solo intervalo del reloj no permite separar su efecto del empaquetado de bits y del recuento en sentido inverso.
 
 ## Soluciones
 
@@ -127,16 +98,16 @@ sin asteriscos de objetivos de optimización.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1081_dp.cpp](1081_dp.cpp) | G++ 13.2 x64 | dp | O(N) | AC | 0.015 s | 200 KB | 11279006 |
-| [1081_dp.go](1081_dp.go) | Go 1.14 x64 | dp | O(N) | AC | 0.015 s | 1084 KB | 11279009 |
-| [1081_dp.java](1081_dp.java) | Java 1.8 | dp | O(N) | AC | 0.125 s | 1640 KB | 11279012 |
-| [1081_dp.py](1081_dp.py) | Python 3.12 x64 | dp | O(N) | AC | 0.093 s | 476 KB | 11279010 |
-| [1081_dp.rs](1081_dp.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.046 s | 216 KB | 11279014 |
+| [1081_dp.cpp](1081_dp.cpp) | G++ 13.2 x64 | dp | O(N) | AC | 0.015 s | 184 KB | 11343994 |
+| [1081_dp.go](1081_dp.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 1080 KB | 11344034 |
+| [1081_dp.java](1081_dp.java) | Java 1.8 | dp | O(N) | AC | 0.093 s | 1608 KB | 11344036 |
+| [1081_dp.py](1081_dp.py) | Python 3.12 x64 | dp | O(N) | AC | 0.078 s | 372 KB | 11343995 |
+| [1081_dp.rs](1081_dp.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.015 s | 216 KB | 11344037 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1081_dp_optimized.java](1081_dp_optimized.java) | Java 1.8 | dp | O(N) | AC | 0.078 s | 372 KB | 11309292 |
-| [1081_dp_optimized.py](1081_dp_optimized.py) | Python 3.12 x64 | dp | O(N) | AC | 0.078 s | 660 KB | 11327009 |
-| [1081_dp_optimized.rs](1081_dp_optimized.rs) | Rust 1.75 x64 | dp | O(n) time; O(n) counts | AC | 0.031 s | 64 KB | 11325496 |
+| [1081_dp_optimized.py](1081_dp_optimized.py) | Python 3.12 x64 | dp | O(N) | AC | 0.062 s | 652 KB | 11343980 |
+| [1081_dp_optimized.rs](1081_dp_optimized.rs) | Rust 1.75 x64 | dp | O(n) time; O(n) counts | AC | 0.015 s | 60 KB | 11344038 |

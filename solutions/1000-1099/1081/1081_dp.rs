@@ -22,7 +22,7 @@ fn main() {
     let mut last = '0';
     for pos in 0..n {
         let rest = count[n - pos - 1];
-        // strings with 0 here come first; a 1 is only possible after a 0
+        // Zero comes first. One is allowed at the start or after a zero.
         if last == '1' || k <= rest {
             last = '0';
         } else {

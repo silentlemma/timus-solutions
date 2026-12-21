@@ -13,7 +13,7 @@ def main():
     out = []
     for pos in range(n):
         rest = n - pos - 1
-        # strings with 0 here come first; a 1 is only possible after a 0
+        # Zero comes first. One is allowed at the start or after a zero.
         if (out and out[-1] == "1") or k <= count[rest]:
             out.append("0")
         else:

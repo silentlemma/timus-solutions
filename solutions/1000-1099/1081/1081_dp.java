@@ -22,7 +22,7 @@ public class Main {
         char last = '0';
         for (int pos = 0; pos < n; pos++) {
             long rest = count.get(n - pos - 1);
-            // strings with 0 here come first; a 1 is only possible after a 0
+            // Zero comes first. One is allowed at the start or after a zero.
             if (last == '1' || k <= rest) {
                 last = '0';
             } else {

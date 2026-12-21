@@ -18,7 +18,7 @@ int main() {
     std::string out;
     for (int pos = 0; pos < n; pos++) {
         int rest = n - pos - 1;
-        // strings with 0 here come first; a 1 is only possible after a 0
+        // Zero comes first. One is allowed at the start or after a zero.
         if ((!out.empty() && out.back() == '1') || k <= count[rest]) {
             out += '0';
         } else {

@@ -17,12 +17,13 @@ def main():
         if rank >= zero:
             rank -= zero
             answer |= 1
-        # Exact reverse Fibonacci counts also force0 immediately after a1.
+        # Exact reverse Fibonacci counts also force a zero immediately after a one.
         total, zero = zero, total - zero
     stdout.write(str(format(answer, f"0{n}b")))
 
 
 main()
 
+# Flush explicitly because the fast exit skips normal Python stream cleanup.
 stdout.flush()
 os._exit(0)
