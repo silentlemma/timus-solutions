@@ -1,4 +1,4 @@
-# 1302. Delta-wave
+# 1302. Distance between numbered triangular cells
 
 [Timus 1302](https://acm.timus.ru/problem.aspx?space=1&num=1302) · difficulty 347 · math
 
@@ -19,7 +19,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-m and n.
+Two space-separated integers m and n, 1 ≤ m, n ≤ 10⁹.
 
 ## Output
 
@@ -57,10 +57,7 @@ p = n − (r − 1)² in its row (1 to 2r − 1):
 
 - left strip ⌊(p + 1) / 2⌋, right strip ⌊(2r − p + 1) / 2⌋.
 
-Crossing an edge crosses exactly one line, so it changes exactly one
-of the three numbers by 1. Hence every route is at least as long as the
-sum of the three differences, and on this grid that sum can always be
-reached, so
+Crossing one edge changes one strip index by one. Thus every path must cross at least the sum of the three absolute differences in edges. To attain this bound, join interior points of the two cells by a straight segment. Choose the points so the segment avoids every grid vertex. It stays in the convex board and crosses each separating grid line exactly once, with no other crossings. Each crossing is through an edge interior and gives a legal step. Hence
 
 answer = |Δrow| + |Δleft| + |Δright|.
 
@@ -90,25 +87,16 @@ Python version uses `isqrt(n-1)+1`; the simple native versions start
 from `sqrt(n-1)` and correct up/down using integer squares. None builds
 the infinite board or searches it.
 
-Optimized C++ replaces scanf with a getchar decimal parser, uses int
-and a fixed std::array<int,3> instead of long long output arrays, and
-computes ceil(sqrt(cell)) with one square comparison. Its paired receipts
-are #11284779 `0.015 s / 132 KB` and #11310791 `0.015 s / 80 KB`.
-Optimized Go replaces fmt input/output with syscall.Read/Write and fixed
-64-byte input/16-byte output buffers, retrying interruptions and short
-writes; its row arithmetic uses the same one-comparison ceil root.
-Base #11284783 is `0.015 s / 1068 KB`, fast #11311228 `0.015 s / 292 KB`.
+Optimized Go uses 64-bit coordinates. The optimized C++, Java and Rust programs use 32-bit coordinates. C++ and Go correct the row with one square comparison. Java reads through BufferedReader and StringTokenizer and computes the differences in local variables. Go and Rust use fixed byte buffers and manual decimal conversion.
 
-Optimized Rust replaces the base full-input String/value Vec and std::io
-formatting with a C-runtime entry, fixed 64-byte input/16-byte output
-buffers, manual decimal conversion and direct tuple coordinates. It
-uses i32 arithmetic instead of the base i64 arrays: base #11284793
-`0.015 s / 224 KB`, fast #11311243 `0.015 s / 56 KB`.
-`1302_math_optimized.java` replaces Scanner with BufferedReader and
-StringTokenizer. It computes the two rows and the three differences
-directly using int locals instead of allocating two long[] coordinate
-arrays. Row lookup uses sqrt(index-1) with an integer correction. Base
-#11284790 is `0.109 s / 1576 KB`, fast #11324218 `0.093 s / 504 KB`.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — same time, less memory.
+- **Go** — same time, less memory.
+- **Rust** — same time, less memory.
+- **Java** — less time, less memory.
+
+## Language notes
 
 For cell numbers up to 10⁹, required integer squares fit signed 32-bit
 arithmetic and are exactly representable in double. The native fast
@@ -117,26 +105,6 @@ Arithmetic time/state are O(1) at the specified fixed numeric limit;
 reading still takes time proportional to input bytes. Simple Rust
 retains input, whereas fast native buffers are bounded. All simple
 files and meaningful comments remain; no new algorithm is claimed.
-
-The saved source-bound audit admits simple Python #11284786
-`0.078 s / 504 KB` by the two-rival same-compiler time limit `0.14375 s`.
-Simple Java has time rank 8/16 but memory rank 12/16 and does not meet
-the required memory comparison. It remains a teaching implementation;
-optimized Java passes ordinary time rank 3/16 with memory below 1024 KB.
-The old blanket base-admission sentence is historical and superseded.
-Teaching rows carry no optimization-target stars. Both C++, both Go
-and both Rust versions also pass their saved required comparisons.
-The shared [criteria](../../RATING_CRITERIA.md) ignore memory below
-1024 KB; all source bytes and paired Accepted measurements are unchanged.
-
-## Language notes
-
-These notes describe the simple implementations.
-
-- Python uses `math.isqrt`; the other languages adjust a
-  floating-point root up or down until it is exact.
-
-Compute the three strip coordinates with bounded integer arithmetic and add their absolute differences directly. Accepted submission 11324218 took 0.093 s and used 504 KB. The simple version took 0.109 s and used 1576 KB.
 
 ## Solutions
 

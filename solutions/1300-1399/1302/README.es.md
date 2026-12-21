@@ -1,4 +1,4 @@
-# 1302. Onda delta
+# 1302. Distancia entre celdas triangulares numeradas
 
 [Timus 1302](https://acm.timus.ru/problem.aspx?space=1&num=1302) · dificultad 347 · math
 
@@ -19,7 +19,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-m y n.
+Dos enteros m y n separados por un espacio, 1 ≤ m, n ≤ 10⁹.
 
 ## Salida
 
@@ -57,10 +57,7 @@ p = n − (r − 1)² en su fila (de 1 a 2r − 1):
 
 - franja izquierda ⌊(p + 1) / 2⌋, franja derecha ⌊(2r − p + 1) / 2⌋.
 
-Cruzar una arista cruza exactamente una recta, así que cambia
-exactamente uno de los tres números en 1. Por tanto toda ruta es al
-menos tan larga como la suma de las tres diferencias, y en esta malla
-esa suma siempre se alcanza, así que
+Cruzar una arista cambia en una unidad un solo índice de franja. La suma de las tres diferencias absolutas es por tanto una cota inferior. Para alcanzarla, unimos dos puntos interiores de las casillas con un segmento que no pase por ningún vértice. Como el tablero es convexo, el segmento permanece dentro. Cruza una sola vez cada recta que separa ambas casillas y ninguna otra. Cada cruce se produce en el interior de una arista y da un paso válido. Por tanto,
 
 respuesta = |Δfila| + |Δizquierda| + |Δderecha|.
 
@@ -90,46 +87,22 @@ sencillo usa `isqrt(n-1)+1`; las bases nativas empiezan por sqrt(n-1)
 y corrigen arriba/abajo con cuadrados enteros. Ninguna construye ni
 busca en el tablero infinito.
 
-C++ rápido cambia scanf por análisis decimal getchar, usa int y
-std::array<int,3> en vez de arrays long long y halla ceil(sqrt(cell))
-con una comparación. Pares Accepted: #11284779 `0.015 s / 132 KB`,
-#11310791 `0.015 s / 80 KB`. Go rápido cambia fmt por syscall.Read/Write,
-búferes fijos de 64 bytes de entrada/16 de salida, reintentos y escrituras
-parciales; corrige la fila una vez. Base #11284783 `0.015 s / 1068 KB`,
-rápido #11311228 `0.015 s / 292 KB`.
+Go optimizado usa coordenadas de 64 bits. Las versiones optimizadas de C++, Java y Rust usan coordenadas de 32 bits. C++ y Go ajustan la fila con una comparación de cuadrados. Java usa BufferedReader y StringTokenizer y calcula las diferencias en variables locales. Go y Rust usan búferes fijos y conversión decimal manual.
 
-Rust rápido sustituye String/Vec de entrada y formato std::io por entrada
-del entorno C, búferes de 64/16 bytes, conversión decimal manual y coordenadas
-en tupla, con i32 frente a arrays i64. Base #11284793 `0.015 s / 224 KB`,
-rápido #11311243 `0.015 s / 56 KB`. `1302_math_optimized.java` cambia
-Scanner por BufferedReader/StringTokenizer, calcula filas y diferencias
-en int sin reservar dos long[], y usa sqrt(index-1) con corrección
-entera. Base #11284790 `0.109 s / 1576 KB`, rápido #11324218
-`0.093 s / 504 KB`.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **C++** — mismo tiempo, menos memoria.
+- **Go** — mismo tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
+
+## Notas por lenguaje
 
 Hasta 10⁹ los cuadrados necesarios caben en 32 bits con signo y son exactos
 en double. Las variantes nativas rápidas preservan fronteras de fila.
 Aritmética O(1) bajo límites fijos; lectura lineal en bytes. Rust sencillo
 retiene entrada; los búferes nativos rápidos son acotados. Se conservan
 bases y comentarios útiles; no se afirma otro algoritmo.
-
-La auditoría guardada ligada al fuente admite Python sencillo #11284786
-`0.078 s / 504 KB` bajo límite `0.14375 s` de dos rivales del compilador.
-Java sencillo tiene tiempo 8/16 y memoria 12/16: falla memoria requerida,
-pero sigue didáctico. Java rápido cumple tiempo 3/16 con menos de 1024 KB.
-La admisión general de bases anterior es histórica y obsoleta; las filas
-didácticas no llevan objetivos de optimización. Ambos C++, Go y Rust
-cumplen sus comparaciones guardadas. Los [criterios](../../RATING_CRITERIA.md)
-ignoran memoria bajo 1024 KB; bytes y pares Accepted quedan intactos.
-
-## Notas por lenguaje
-
-Estas notas describen las implementaciones sencillas.
-
-- Python usa `math.isqrt`; los demás lenguajes ajustan una raíz en coma
-  flotante hacia arriba o hacia abajo hasta que es exacta.
-
-Calcular las tres coordenadas de las franjas con enteros y sumar directamente sus diferencias absolutas. El envío aceptado 11324218 tardó 0.093 s y usó 504 KB. La versión sencilla tardó 0.109 s y usó 1576 KB.
 
 ## Soluciones
 
