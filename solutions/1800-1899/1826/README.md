@@ -8,16 +8,13 @@ Original problem by Dmitry Teryaev, from the XII USU Open Personal Contest, Marc
 
 ## Task
 
-A squad of n crosses a minefield with a single mine detector: two cross
-together, then one brings the detector back, and so on. Each soldier
-has a crossing time, and a pair moves at the speed of the slower one.
-Find the least total time for the whole squad to cross.
+Each of n people has a travel time. Initially everyone and a single pass are at A. Two people take the pass to B in the time of the slower one. Unless everyone is now at B, one person at B must bring it back, taking their own time. Find the minimum total time to move everyone to B.
 
 Time limit: 0.5 seconds. Memory limit: 64 MB.
 
 ## Input
 
-n (2 ≤ n ≤ 100), then n crossing times, positive integers up to 600.
+The first line contains n (2 ≤ n ≤ 100). Each of the next n lines gives one crossing time, a positive integer at most 600.
 
 ## Output
 
@@ -51,7 +48,7 @@ Output:
 ## Solution
 
 This is the bridge-and-torch puzzle. Sort the times a ≤ b ≤ … ≤ y ≤ z.
-While more than three soldiers wait, send the two slowest across in
+While more than three people wait, send the two slowest across in
 one of two ways and keep the cheaper:
 
 - the fastest escorts each of them: z + a + y + a = 2a + y + z;
@@ -59,11 +56,14 @@ one of two ways and keep the cheaper:
   returns: b + a + z + b = a + 2b + z.
 
 Either way the two fastest are back at the start and two fewer remain.
-Three soldiers take a + b + c (a escorts both), two take the slower
-time. An exchange argument shows that some optimal plan always moves
-the two slowest this way. The algorithm takes `O(n log n)` time, but the
-Python implementation takes `O(n^2)` because each `times[:-2]` copies the
-remaining list. Peak space is `O(n)` in all five implementations.
+Three people take a + b + c (a escorts both), two take the slower
+time.
+
+To prove optimality, first ignore the order of the n − 1 forward pairs. Anyone in d pairs must return d − 1 times. Thus the cost is the sum of x + 2y over pairs x ≤ y, minus the sum of all individual times. Minimizing over all lists of pairs covering everyone gives a lower bound, even if some lists cannot be scheduled.
+
+Keep one occurrence of each person other than a and b. Replace all their other occurrences by a or b, avoiding duplicates within a pair. This cannot increase cost, and some pair must now be (a,b) because n − 2 kept occurrences cannot fill n − 1 pairs. Replace b by a whenever b accompanies a slower person. Relative to a escorting everyone, each pair (x,y) of slower people requires one extra (a,b) and saves a + x − 2b. For k disjoint pairs, the largest possible smaller members are the second, fourth, …, 2k-th slowest, attained by pairing neighbours from the slow end. Their savings decrease, so take positive savings in order. The two schedules above realize this bound, with equal costs at a tie.
+
+Sorting and a linear scan take O(n log n) time with a worst-case O(n log n) sort. Both Java 8 programs use the primitive array sort, averaging O(n log n) and allowing O(n²) in the worst case. Python takes O(n²) because each slice copies the remaining list. All five basic programs use O(n) peak space.
 
 In the own example, sorted times are 1,2,4,7,9. Moving 7 and 9 together costs 1+2·2+9=14, versus 2·1+7+9=18 when escorting separately. The remaining three take 1+2+4=7: total 21.
 
@@ -76,29 +76,20 @@ Pitfalls:
 - Python list slicing copies elements: test 07 has n = 100 and copies
   98 + 96 + … + 2 = 2450 elements, so sorting does not dominate its runtime.
 
-The current validation checks the actual Python program against an exact state-graph Dijkstra oracle on all 325 nondecreasing groups of 2–7 times drawn from 1–4, plus 200 seeded random groups. States record which people crossed and where the detector is; forward moves choose any two people and return moves one. Large fixture answers are also checked by enumerating the possible number of paired slow groups; this algebraic check is not a full 100-person state search.
+The separate crossing test runs the Python program against an exact Dijkstra search on all 325 nondecreasing groups of 2 to 7 times from 1 to 4 and 200 random groups seeded with 1826. States track who reached B and which side holds the pass. It also checks all fixtures by enumerating the number of slow pairs using the cost formula above, without exploring the exponential state graph for large groups.
 
 ## Optimized solutions
 
-`1826_greedy_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+Go sorts a fixed array of 16-bit times in place with heap sort. With fastest times a,b and slowest remaining times y,z, each step costs z+min(2a+y,a+2b) and removes the two slowest. Only the active length changes. Compact storage keeps the same O(n log n) time bound.
 
-Compared with `1826_greedy.java`: time 0.109 s → 0.078 s; memory 1764 KB → 516 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-Go and Rust sort the crossing times in fixed-size arrays and remove the two slowest soldiers per step. With fastest times a, b and slowest remaining times y, z, add z + min(2a+y, a+2b). Finish with b for two soldiers or a+b+c for three. Both store input times in 16 bits. Go uses in-place heap sort; Rust accumulates the total in 32 bits. Both versions use fixed byte buffers for input and decimal output. Go accesses standard handles directly, and Rust uses the C runtime.
-
-The teaching C++ and Python files already provide qualifying coverage without duplicate copies. Teaching Java is retained for clarity but fails the memory target; compact Java covers that family. The historical compact Go/Rust alternatives remain alongside the simple versions. No retained simple source is marked as an optimization target.
+- **Go** — same time, less memory.
+- **Java** — less time, less memory.
 
 ## Language notes
 
-Use the common [rating criteria](../../RATING_CRITERIA.md): ordinary top ten OR top 15%, considering only time below 1024 KB. With 1–10 foreign submissions on the exact compiler, the prescribed first/second/third reference replaces ranks; allow the larger of 15% extra time and one displayed tick. Memory, if relevant, has only the 15% allowance. Foreign times below 0.015 s are excluded before choosing cohorts; our shorter times are floored. First place in every family and separate 30% improvement admission are obsolete.
-
-The saved C++ cohort has 41 eligible current rivals; teaching time is 1/42 and 176 KB means time alone. Java has 27 current rivals: teaching time 10/28 passes the top-ten time test, but memory 20/28 at 1764 KB fails. Compact Java time 1/28 at 516 KB passes time alone (its displayed memory rank is 5/28).
-
-Python has nine exact CPython 3.12 rivals. The third reference 10693329 has 0.078 s/540 KB, so the effective time limit is max(0.08970,0.093)=0.093 s. Teaching CPython at 0.078 s/400 KB qualifies; the small-cohort rule, not a claim of both metrics passing ordinary ranks, is the basis. Its O(n²) slicing is retained for simplicity at n≤100.
-
-Go has no current foreign entries and falls back to two Go 1.3 entries: teaching time 1/3, memory 2/3 at 1096 KB passes both; compact time 1/3 at 284 KB needs time alone. Rust falls back to one Rust 1.58 rival: both time ranks are 1/2 and memory is below 1024 KB. Small fallback cohorts do not trigger the exact-compiler reference override.
-
-Selected Go runs tie at 0.031 s while memory changes 1096→284 KB. Rust changes 0.015 s/236 KB→0.031 s/52 KB: smaller memory, slower displayed time. These pairs do not establish every alternative as faster. Java's direct integer path uses the 1024-byte buffer; unused string/decimal/lookahead helpers do not run. Ordinary bounded-format input has I=O(n); Python and teaching Rust additionally retain whole-input data, O(I), while compact Go/Rust use fixed 100-element arrays and fixed buffers. All Accepted bindings and table measurements are unchanged.
+Java keeps the greedy step and replaces Scanner with a buffered byte reader to reduce parsing overhead. The remaining languages use their basic programs.
 
 ## Solutions
 
@@ -108,7 +99,7 @@ Selected Go runs tie at 0.031 s while memory changes 1096→284 KB. Rust changes
 |---|---|---|---|---|---|---|---|
 | [1826_greedy.cpp](1826_greedy.cpp) | G++ 13.2 x64 | greedy | O(n log n) | AC | 0.015 s | 176 KB | 11325582 |
 | [1826_greedy.go](1826_greedy.go) | Go 1.14 x64 | greedy | O(n log n) | AC | 0.031 s | 1096 KB | 11290377 |
-| [1826_greedy.java](1826_greedy.java) | Java 1.8 | greedy | O(n log n) | AC | 0.109 s | 1764 KB | 11290382 |
+| [1826_greedy.java](1826_greedy.java) | Java 1.8 | greedy | O(n log n) avg, O(n²) worst | AC | 0.109 s | 1764 KB | 11290382 |
 | [1826_greedy.py](1826_greedy.py) | Python 3.12 x64 | greedy | O(n^2) | AC | 0.078 s | 400 KB | 11325595 |
 | [1826_greedy.rs](1826_greedy.rs) | Rust 1.75 x64 | greedy | O(n log n) | AC | 0.015 s | 236 KB | 11325608 |
 
@@ -117,5 +108,4 @@ Selected Go runs tie at 0.031 s while memory changes 1096→284 KB. Rust changes
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1826_greedy_optimized.go](1826_greedy_optimized.go) | Go 1.14 x64 | greedy | O(n log n) | AC | 0.031 s | 284 KB | 11311235 |
-| [1826_greedy_optimized.rs](1826_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(n log n) | AC | 0.031 s | 52 KB | 11311229 |
-| [1826_greedy_optimized.java](1826_greedy_optimized.java) | Java 1.8 | greedy | O(n log n) | AC | 0.078 s | 516 KB | 11324789 |
+| [1826_greedy_optimized.java](1826_greedy_optimized.java) | Java 1.8 | greedy | O(n log n) avg, O(n²) worst | AC | 0.078 s | 516 KB | 11324789 |
