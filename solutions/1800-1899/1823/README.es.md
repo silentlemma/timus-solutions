@@ -1,4 +1,4 @@
-# 1823. Gas ideal
+# 1823. La incógnita en la ecuación de estado de un gas
 
 [Timus 1823](https://acm.timus.ru/problem.aspx?space=1&num=1823) · dificultad 348 · math
 
@@ -72,7 +72,7 @@ los seis dígitos decimales separados por un punto literal. Java usa
 0.0000005 y todos los valores intermedios caben en enteros con signo de
 64 bits bajo los límites de entrada.
 
-Para I bytes, leer cuesta O(I); la aritmética acotada cuesta O(1). Ambas versiones Python y ambas Rust conservan O(I) de entrada. C++, Go y Java leen incrementalmente con estado O(1): sus mapas contienen a lo sumo tres magnitudes y los búferes tienen tamaño fijo. Las tres líneas canónicas tienen longitud acotada. El numerador escalado máximo es 8.314·10¹⁵; sumar medio denominador aún cabe en 64 bits con signo.
+Para I bytes, leer cuesta O(I); la aritmética acotada cuesta O(1). La versión Python y ambas versiones Rust conservan O(I) de entrada. C++, Go y Java leen incrementalmente con estado O(1): sus mapas contienen a lo sumo tres magnitudes y los búferes tienen tamaño fijo. Las tres líneas canónicas tienen longitud acotada. El numerador escalado máximo es 8.314·10¹⁵; sumar medio denominador aún cabe en 64 bits con signo.
 
 En el ejemplo propio, p = 2·8.314·3/4 = 12.471; se imprime 12.471000.
 
@@ -89,21 +89,15 @@ Trampas:
 
 Go y Rust reemplazan los mapas didácticos por cuatro posiciones p,V,n,T. La presencia se guarda aparte del valor: cero no significa ausente. En 1000pV = 8314nT, XOR 1 del índice elige el otro factor del mismo lado, XOR 2 el lado opuesto. Numerador y denominador nulos dan undefined; denominador nulo o V/T forzado a cero dan error. Lo demás se redondea a seis decimales con enteros y mitad hacia arriba. Go usa 64 bytes de entrada, 40 de salida y 20 para dígitos en lugar de fmt/mapa; una respuesta válida ocupa como máximo 19 bytes. Rust elimina HashMap, pero conserva todo el String de entrada. Pares elegidos: Go 0.015 s/1116 KB → 0.015 s/776 KB; Rust 0.031 s/424 KB → 0.031 s/208 KB. Los tiempos mostrados empatan; baja la memoria.
 
-Java cambia Scanner/HashMap por cuatro long con indicador −1, búferes de entrada/salida de 1024 bytes y emisión directa de dígitos. Conserva ecuación, ramas de cero y redondeo. Par seleccionado: 0.093 s/1736 KB → 0.078 s/504 KB. Un solo tick mostrado no prueba una aceleración reproducible.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-Python conserva diccionario, aritmética y ramas didácticas. Lee bytes crudos, decodifica ASCII y, después de retornar main, vacía stdout antes de os._exit(0). Ambas versiones retienen O(I) de entrada. La didáctica usa CPython 3.12, 0.078 s/572 KB; la alternativa PyPy 3.10, 0.125 s/284 KB. Cambian fuente e intérprete, así que no es una comparación controlada del mismo runtime. Bajo 1024 KB solo cuenta el tiempo: menor memoria no admite por sí sola la alternativa más lenta y su asterisco permanece.
-
-C++ y CPython didácticos ya cubren sus familias sin copias. Java didáctico se conserva por claridad, pero falla en memoria; Java compacto cubre la familia. La alternativa histórica PyPy se conserva con su objetivo temporal explícitamente incumplido.
+- **Go** — mismo tiempo, menos memoria.
+- **Rust** — mismo tiempo, menos memoria.
+- **Java** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros O 15% superior, solo tiempo por debajo de 1024 KB. Con 1–10 envíos ajenos del compilador exacto, se toma la referencia primera/segunda/tercera prescrita y el mayor límite entre 15% de margen y un tick mostrado. La memoria, si cuenta, solo tiene margen del 15%. Se excluyen tiempos ajenos inferiores a 0.015 s antes de elegir la muestra; los propios menores se elevan a 0.015 s. Exigir primer puesto a todas las familias y admitir por mejora separada del 30% son reglas obsoletas.
-
-En la comparación guardada, C++ tiene 27 rivales actuales elegibles y tiempo 1/28; sus 384 KB implican solo tiempo. Java tiene 17 rivales: el didáctico tiene tiempo 1/18 pero memoria 13/18 con 1736 KB y falla; el compacto tiene tiempo 1/18 y 504 KB, y pasa. Las versiones sencillas conservadas no se marcan como objetivos de optimización.
-
-CPython tiene cuatro rivales exactos. La tercera referencia prescrita 10973524 mide 0.093 s/516 KB; el límite es max(0.10695, 0.109) = 0.109 s. CPython didáctico, 0.078 s/572 KB, pasa solo por tiempo. PyPy tiene doce rivales exactos, por lo que se usa el ranking ordinario de la muestra actual de la familia Python: tiempo 11/17 falla tanto los diez primeros como el 15% (límite 3), pese a memoria 1/17. CPython didáctico cubre la familia.
-
-Go y Rust no tienen rivales actuales y recurren a versiones antiguas de su propia familia, con un rival elegible cada uno. Puestos ordinarios: Go tiempo/memoria 1/2, Rust tiempo 2/2. Son muestras de respaldo, no casos de referencia del compilador exacto. Ambas versiones Go pasan, incluida la memoria didáctica de 1116 KB. Ambas Rust usan menos de 1024 KB y pasan por tiempo. No se cambiaron bytes de soluciones ni métricas Accepted.
+Java usa cuatro variables long y marca la cantidad desconocida con −1. Escribe las cifras en un búfer acotado y redondea con enteros como las otras versiones rápidas.
 
 ## Soluciones
 
@@ -124,6 +118,3 @@ Go y Rust no tienen rivales actuales y recurren a versiones antiguas de su propi
 | [1823_math_optimized.go](1823_math_optimized.go) | Go 1.14 x64 | math | O(I) input; O(1) arithmetic; O(1) state | AC | 0.015 s | 776 KB | 11311181 |
 | [1823_math_optimized.rs](1823_math_optimized.rs) | Rust 1.75 x64 | math | O(I) input; O(1) arithmetic; O(I) space | AC | 0.031 s | 208 KB | 11310736 |
 | [1823_math_optimized.java](1823_math_optimized.java) | Java 1.8 | math | O(I) input; O(1) arithmetic; O(1) state | AC | 0.078 s | 504 KB | 11325039 |
-| [1823_math_optimized.py](1823_math_optimized.py) \* | PyPy 3.10 x64 | math | O(I) input; O(1) arithmetic; O(I) space | AC | 0.125 s | 284 KB | 11325491 |
-
-\* Alternativa PyPy aceptada con objetivo temporal incumplido; CPython didáctico, que sí cumple, cubre la familia.
