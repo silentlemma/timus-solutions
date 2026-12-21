@@ -55,6 +55,11 @@
     {
       "name": "08",
       "note": "two different optimal answers: 1 2 4 and 1 3 4"
+    },
+    {
+      "name": "max_distance",
+      "generator": "6 5",
+      "note": "100000 vertices force 9999 edges and a jump beyond position 65535"
     }
   ]
 }

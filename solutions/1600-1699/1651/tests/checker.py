@@ -1,5 +1,6 @@
 """Checker: accept any shortest walk whose edges occur in input order."""
 
+import re
 import sys
 
 
@@ -13,8 +14,12 @@ def main():
     data = [int(w) for w in open(source).read().split()]
     n = data[0]
     chain = data[1 : n + 1]
+    with open(output) as answer:
+        tokens = answer.read().split()
+    if any(not re.fullmatch(r"[+-]?[0-9]+", word) for word in tokens):
+        fail("non-integer token")
     try:
-        path = [int(w) for w in open(output).read().split()]
+        path = [int(w) for w in tokens]
     except ValueError:
         fail("non-integer token")
     if not path or path[0] != chain[0] or path[-1] != chain[-1]:
@@ -39,3 +44,4 @@ def main():
 
 
 main()
+print("shortest walk in input order")

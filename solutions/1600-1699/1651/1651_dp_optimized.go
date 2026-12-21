@@ -34,6 +34,8 @@ func main() {
 		jump = make([]uint32, len(chain))
 		var best [maxVertex + 1]uint16
 		var nextAt [maxVertex + 1]uint32
+		// Removing loops preserves edge order. A shortest suffix uses at most
+		// 9999 edges, so both distances and the sentinel 10000 fit in uint16.
 		for vertex := range best {
 			best[vertex] = maxVertex
 		}

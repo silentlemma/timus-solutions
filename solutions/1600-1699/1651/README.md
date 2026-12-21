@@ -1,4 +1,4 @@
-# 1651. Shortest Subchain
+# 1651. A shortest walk preserving edge order
 
 [Timus 1651](https://acm.timus.ru/problem.aspx?space=1&num=1651) · difficulty 346 · dp
 
@@ -16,12 +16,15 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-n (2 ≤ n ≤ 100000), then n vertex numbers from 1 to 10000; no two
-neighbouring numbers are equal.
+The directed graph has no loops or parallel edges. The first line contains n (2 ≤ n ≤ 100000). The following lines contain n vertex numbers from 1 to 10000, separated by spaces or line breaks. Consecutive numbers are distinct.
 
 ## Output
 
 The vertices of q separated by spaces; q may be a single vertex.
+
+## Checking
+
+The repository uses `judging: checker`, not exact output matching. Any shortest valid vertex list is accepted. The checker parses integer tokens, checks nonempty output and the two endpoints, computes the optimum by scanning input edges left to right, then greedily matches each proposed edge to the earliest unused matching input edge. This enforces strictly increasing edge-occurrence positions and is sufficient because the earliest match leaves the largest remaining suffix. It ignores the reference-output argument; alternative optimal lists need not match the fixture. Whitespace, leading zeros and an explicit plus sign are accepted by integer parsing; nonintegers, wrong endpoints, missing/out-of-order edges and nonminimum length fail. Test 08 has two optimal answers, `1 2 4` and `1 3 4`. An independent small-input oracle enumerates edge-occurrence subsets rather than either DP recurrence.
 
 ## Examples
 
@@ -74,23 +77,20 @@ The suffix implementation and the actual checker are independently checked again
 
 Let U=10000 be the label universe and V≤U the number of distinct input vertices. The array-based teaching versions initialize two U+1 tables and store chain, dp and reconstruction arrays of length n: O(n+U) time and O(n+U) auxiliary records, including reconstruction storage. Python instead uses a dictionary with at most V entries plus O(n) lists and retains split raw input of I bytes; expected time O(n+V+I), space O(n+V) records plus input/output bytes. Rust retains raw input String and a parsed vector. Parsing adds O(I) work in every language. Output has at most V vertices: deleting a repeated-vertex loop preserves the order of all remaining input edge occurrences, so a minimum walk is simple. Fixed U makes the usual shorthand O(n) valid, but it hides the lookup-table initialization and storage.
 
-## Checking
-
-The repository uses `judging: checker`, not exact output matching. Any shortest valid vertex list is accepted. The checker parses integer tokens, checks nonempty output and the two endpoints, computes the optimum by scanning input edges left to right, then greedily matches each proposed edge to the earliest unused matching input edge. This enforces strictly increasing edge-occurrence positions and is sufficient because the earliest match leaves the largest remaining suffix. It ignores the reference-output argument; alternative optimal lists need not match the fixture. Whitespace, leading zeros and an explicit plus sign are accepted by integer parsing; nonintegers, wrong endpoints, missing/out-of-order edges and nonminimum length fail. The original example is test 07; test 08 has two optimal answers, `1 2 4` and `1 3 4`. An independent small-input oracle enumerates edge-occurrence subsets rather than either DP recurrence.
-
 ## Optimized solutions
 
 Both compact versions retain the same suffix recurrence, replacing the full dp array with one suffix-distance scalar. Vertex labels and best distances use uint16; a simple optimum has at most V−1≤9999 edges, below sentinel 10000. Jump positions may reach n−1=99999 and therefore need 32 bits, not 16. C++ uses static chain[100000], jump[100000], best[10001], next_at[10001] and a 4096-byte input buffer. These arrays reserve 664102 bytes of element payload in total, before scalar/alignment/stdio storage, even for a small input or equal endpoints. The equal-endpoint branch skips filling jump/best, not their static reservation. Its time is O(n+U+I), explicit reserved storage O(MAX_LENGTH+U).
 
 Go allocates a uint16 chain of actual length n and a uint32 jump slice only when the endpoints differ. Its per-label best/nextAt arrays have 10001 elements (uint16/uint32), with Scanner input and an eight-byte digit buffer plus buffered output. A closed walk therefore avoids constructing the dynamic jump slice, unlike the C++ static reservation. Its storage is O(n+U) records and time O(n+U+I). Both keep the latest jump on equal distance, but the checker accepts any optimum. All simple versions remain available.
 
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
+
+- **C++** — less time, less memory.
+- **Go** — less time, less memory.
+
 ## Language notes
 
 Teaching C++/Java store 32-bit integer arrays; Go/Rust teaching position/distance arrays use platform-sized int/usize, and Rust additionally retains parsed input and builds output strings. Python keeps boxed integers, split byte tokens, dp/step lists, a vertex-to-pair dictionary and the output list. These costs explain why equal recurrence does not imply equal retained storage. Compact C++ and Go use distinct fixed/dynamic allocation as described above.
-
-The current cached audit uses the common [rating criteria](../../RATING_CRITERIA.md), not blanket top-ten/top-15%-both-metrics language. C++ compact uses less than 1024 KB and is judged by time only; Java base passes both top-ten metrics. Python base has six exact CPython rivals and passes against the third #10621143 (0.218 s / 19176 KB), with limits 0.25070 s / 22052.40 KB: its paired #11288523 at 0.156 s / 16708 KB needs no star and no identical optimized copy. Rust has one exact rival #10811211 (0.062 s / 5816 KB), limits 0.078 s / 6688.40 KB; #11328288 at 0.046 s / 3836 KB passes. Those are sparse-reference passes, not rank-based admissions. Teaching C++/Go need correctness, not optimized speed.
-
-No eligible Go rival exists even after compiler fallback, so its numerical rating remains unknown. The optimized Go has explicit source-bound qualitative algorithm approval against the Accepted C++ compact version. Its existing marker is retained to record numerical uncertainty, not a known failed comparison. The current contract is individually re-reviewed with unchanged candidate/reference hashes; earlier model-assisted provenance is preserved in the private decision record. All seven sources and paired Accepted/compiler/time/memory measurements remain unchanged.
 
 ## Solutions
 
@@ -109,6 +109,4 @@ No eligible Go rival exists even after compiler fallback, so its numerical ratin
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1651_dp_optimized.cpp](1651_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(I+n+U) time; O(MAX_LENGTH+U) reserved storage | AC | 0.015 s | 732 KB | 11310342 |
-| [1651_dp_optimized.go](1651_dp_optimized.go) \* | Go 1.14 x64 | dp | O(I+n+U) time; O(n+U) records plus retained input/output | AC | 0.015 s | 2072 KB | 11310392 |
-
-\* Accepted; no eligible Go rivals establish a numerical target. The existing marker records that uncertainty; source-bound qualitative approval is separate from a measured numerical pass or failure.
+| [1651_dp_optimized.go](1651_dp_optimized.go) | Go 1.14 x64 | dp | O(I+n+U) time; O(n+U) records plus retained input/output | AC | 0.046 s | 2080 KB | 11344171 |

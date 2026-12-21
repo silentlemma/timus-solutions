@@ -1,4 +1,4 @@
-# 1651. Subcadena más corta
+# 1651. Recorrido mínimo que conserva el orden de las aristas
 
 [Timus 1651](https://acm.timus.ru/problem.aspx?space=1&num=1651) · dificultad 346 · dp
 
@@ -17,12 +17,15 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-n (2 ≤ n ≤ 100000) y luego n números de vértice de 1 a 10000; dos números
-vecinos nunca coinciden.
+El grafo dirigido no tiene bucles ni aristas paralelas. La primera línea contiene n (2 ≤ n ≤ 100000). Las siguientes líneas contienen n números de vértice entre 1 y 10000, separados por espacios o saltos de línea. Dos números consecutivos siempre son distintos.
 
 ## Salida
 
 Los vértices de q separados por espacios; q puede ser un solo vértice.
+
+## Evaluación
+
+El repositorio usa `judging: checker`, no coincidencia exacta. Acepta cualquier lista mínima válida. Analiza enteros, exige salida no vacía y extremos correctos, calcula óptimo escaneando aristas de izquierda a derecha y empareja cada arista propuesta con la primera aparición restante de esa arista. Las posiciones crecen estrictamente; el primer encaje deja mayor sufijo y basta. Ignora el argumento de salida de referencia: otra solución óptima puede diferir de la muestra. Int admite blancos, ceros iniciales y signo más; rechaza no enteros, extremos erróneos, aristas ausentes/fuera de orden y longitud no mínima. La prueba 08 admite `1 2 4` y `1 3 4`. El oráculo pequeño independiente enumera subconjuntos de apariciones de aristas, sin reutilizar las recurrencias DP.
 
 ## Ejemplos
 
@@ -76,23 +79,20 @@ La implementación por sufijos y el checker real se contrastan con enumeración 
 
 Sean U=10000 el universo de etiquetas y V≤U los vértices distintos. Los didácticos con arreglos inicializan dos tablas U+1 y guardan chain, dp y reconstrucción de n: O(n+U) tiempo y registros auxiliares, incluida reconstrucción. Python usa diccionario de hasta V entradas más listas O(n), y retiene entrada dividida de I bytes: tiempo esperado O(n+V+I), espacio O(n+V) registros más bytes de entrada/salida. Rust retiene String bruto y vector analizado. El análisis añade O(I) en todos. Salida≤V vértices: borrar un ciclo entre visitas al mismo vértice conserva orden de apariciones de aristas, por lo que un mínimo es simple. Con U fijo vale abreviar O(n), pero oculta inicialización y espacio de tablas.
 
-## Evaluación
-
-El repositorio usa `judging: checker`, no coincidencia exacta. Acepta cualquier lista mínima válida. Analiza enteros, exige salida no vacía y extremos correctos, calcula óptimo escaneando aristas de izquierda a derecha y empareja cada arista propuesta con la primera aparición restante de esa arista. Las posiciones crecen estrictamente; el primer encaje deja mayor sufijo y basta. Ignora el argumento de salida de referencia: otra solución óptima puede diferir de la muestra. Int admite blancos, ceros iniciales y signo más; rechaza no enteros, extremos erróneos, aristas ausentes/fuera de orden y longitud no mínima. La muestra anterior queda en 07; 08 admite `1 2 4` y `1 3 4`. El oráculo pequeño independiente enumera subconjuntos de apariciones de aristas, sin reutilizar las recurrencias DP.
-
 ## Soluciones optimizadas
 
 Ambas compactas sustituyen dp completo por una distancia escalar de sufijo, con igual recurrencia. Etiquetas y best usan uint16: óptimo simple≤V−1≤9999 aristas, bajo centinela 10000. Saltos pueden alcanzar n−1=99999: necesitan 32 bits, no 16. C++ reserva estáticamente chain[100000], jump[100000], best[10001], next_at[10001] y entrada de 4096 bytes: 664102 bytes de elementos, antes de escalares/alineación/stdio, incluso para entrada pequeña o extremos iguales. En el caso cerrado omite llenar jump/best, no su reserva estática. Tiempo O(n+U+I), reserva O(MAX_LENGTH+U).
 
 Go crea chain uint16 de n real y slice jump uint32 solo si difieren extremos. Tablas best/nextAt tienen 10001 elementos uint16/uint32, entrada Scanner, ocho bytes de dígitos y salida con búfer. Un cerrado evita construir jump dinámico, a diferencia de C++ estático. Espacio O(n+U) registros, tiempo O(n+U+I). Ambos conservan salto más tardío en empate; checker acepta cualquier óptimo. Se conservan todas las bases.
 
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
+
+- **C++** — menos tiempo, menos memoria.
+- **Go** — menos tiempo, menos memoria.
+
 ## Notas por lenguaje
 
 C++/Java didácticos usan arreglos de 32 bits; Go/Rust didácticos índices/distancias int/usize de plataforma, y Rust retiene entrada analizada y cadenas de salida. Python guarda enteros objeto, tokens de bytes, listas dp/step, diccionario vértice→par y ruta. Igual recurrencia no implica igual memoria retenida. Las reservas fija/dinámica de C++/Go compactos se distinguen arriba.
-
-La caché usa los [criterios compartidos](../../RATING_CRITERIA.md), no admisión general de diez primeros/15% en ambas. C++ compacto bajo 1024 KB compara solo tiempo; Java base pasa ambas en diez primeros. Python tiene seis rivales CPython exactos; tercero #10621143 (0,218 s / 19176 KB), límites 0,25070 s / 22052,40 KB. El par #11288523 de 0,156 s / 16708 KB pasa sin estrella ni copia rápida idéntica. Rust tiene un rival exacto #10811211 (0,062 s / 5816 KB), límites 0,078 s / 6688,40 KB; #11328288 a 0,046 s / 3836 KB pasa. Son comparaciones por referencia pequeña, no admisión por puesto. C++/Go didácticos necesitan corrección, no velocidad optimizada.
-
-Go no tiene rivales elegibles ni tras ampliar compiladores: ranking numérico desconocido. El Go optimizado tiene aprobación cualitativa explícita ligada a fuente frente al C++ compacto Accepted. Su marca se conserva por incertidumbre numérica, no por fallo demostrado. Se revisó individualmente el contrato actual con hashes candidato/referencia intactos; se conserva procedencia anterior asistida por modelo en el registro privado. Las siete fuentes y pares Accepted/compilador/tiempo/memoria no cambian.
 
 ## Soluciones
 
@@ -111,6 +111,4 @@ Go no tiene rivales elegibles ni tras ampliar compiladores: ranking numérico de
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1651_dp_optimized.cpp](1651_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(I+n+U) time; O(MAX_LENGTH+U) reserved storage | AC | 0.015 s | 732 KB | 11310342 |
-| [1651_dp_optimized.go](1651_dp_optimized.go) \* | Go 1.14 x64 | dp | O(I+n+U) time; O(n+U) records plus retained input/output | AC | 0.015 s | 2072 KB | 11310392 |
-
-\* Accepted; no hay rivales Go elegibles para meta numérica. La marca existente indica incertidumbre; aprobación cualitativa ligada a fuente no equivale a paso ni fallo numérico medido.
+| [1651_dp_optimized.go](1651_dp_optimized.go) | Go 1.14 x64 | dp | O(I+n+U) time; O(n+U) records plus retained input/output | AC | 0.046 s | 2080 KB | 11344171 |
