@@ -16,6 +16,8 @@ distancia Manhattan. Para cada cruce con sucursales imprime `-1`; para
 cada cruce vacío imprime la unión bit a bit de los tipos de sus sucursales
 más cercanas, o `0` si no hay ninguna a distancia 5 o menos.
 
+Los tipos de sucursal usan los bits del 0 al 10, con códigos 1, 2, 4, …, 1024. Cada máscara de entrada es un entero de 0 a 2047.
+
 Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
@@ -38,22 +40,18 @@ importan.
 Entrada:
 
 ```
-5 5
-0 0 2 0 2
-0 0 0 0 0
-0 0 0 0 0
-0 0 0 5 0
-1 0 0 4 0
+3 3
+1 0 2
+0 0 0
+0 4 0
 ```
 
 Salida:
 
 ```
-2 2 -1 2 -1
-3 2 2 7 2
-1 7 7 5 7
-1 5 5 -1 5
--1 1 4 -1 4
+-1 3 -1
+1 4 2
+4 -1 4
 ```
 
 ## Solución
@@ -68,9 +66,7 @@ de comprobaciones.
 
 Las bases retienen H*W máscaras y 60 desplazamientos: O(HW) palabras
 con radio cinco fijo. C++/Java/Python/Rust acumulan P bytes de salida;
-Rust además una fila de cadenas. Go emite con búfer fijo. Python/Rust
-conservan I bytes de entrada, Python añade tokens: contar O(I+P) donde
-corresponda. BFS Python guarda HW etiquetas, HW bytes de distancia y
+Rust además una fila de cadenas. Go emite con búfer fijo. Rust conserva los I bytes de entrada. En Python básico el búfer completo es temporal durante la separación. El iterador conserva los tokens de bytes y la cuadrícula guarda los enteros convertidos. Cuando corresponda se añade O(I+P) al espacio máximo por entrada y salida. BFS Python guarda HW etiquetas, HW bytes de distancia y
 hasta HW índices de cola más texto de fila: aún O(HW), sin representación
 por anillos de offsets.
 
@@ -88,39 +84,19 @@ sucursales a la vez hasta la distancia 5, donde los tipos más cercanos de
 un cruce son la unión de los de sus vecinos una capa más cerca, en todas
 las pruebas y 40 mapas aleatorios.
 
-Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
-
 ## Soluciones optimizadas
 
-C++, Go y Rust guardan la cuadrícula en un vector plano de máscaras de 16 bits, rodeado por cinco celdas de ceros. Los desplazamientos lineales precalculados recorren cada anillo de Manhattan sin comprobar límites de coordenadas. El primer anillo con una unión no nula da la respuesta, que se escribe inmediatamente con salida almacenada en búfer. Go usa vectores fijos para la cuadrícula y los anillos, lee enteros desde un búfer reutilizable de bytes y escribe las cifras sin crear cadenas.
+C++ y Go usan un arreglo plano de máscaras de 16 bits con un borde de cinco celdas a cero. Los desplazamientos precalculados permiten explorar anillos de Manhattan sin comprobar los límites. Se detienen en el primero cuya unión no es cero.
 
-El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 240 KB frente a 628 KB.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-La caché del fuente confirma Java simple por ambos puestos ordinarios.
-Python simple falla la comparación aplicable de gran memoria; el BFS
-Python distinto de 1148 KB cubre el lenguaje por ambas métricas
-pequeñas. Otras variantes nativas que cumplen tienen su propia evidencia.
-No se duplica una base que cumple ni se atribuye el recibo BFS al
-barrido simple por radios.
-
-La revisión actual de 1121_bfs_optimized.py solo corrige el comentario
-BFS y nombra el límite intacto de espacios 32 y centinela no alcanzado
-255. Accepted #11328770 (0.125 s / 1148 KB) pertenece a los bytes
-anteriores.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1121_bfs_optimized.py`. Se sustituye el barrido de radios por BFS multifuente hasta distancia cinco. Las distancias usan bytes y las etiquetas enteros de 16 bits; se unen etiquetas en caminos de igual distancia. Las capas FIFO reúnen todas las contribuciones antes de expandir. Tiempo y espacio O(nm). El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
-
-Accepted #11328770 (Python 3.12 x64): **0.125 s / 1148 KB**. Comparación archivada: `1121_bruteforce.py` (Python 3.12 x64) — 0.406 s / 2512 KB (#11279280).
+- **C++** — menos tiempo, menos memoria.
+- **Go** — mismo tiempo, menos memoria.
+- **Python** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Estas notas describen las implementaciones sencillas.
-
-- Todos los lenguajes recorren los mismos anillos precalculados.
+Python hace una BFS multiorigen hasta distancia cinco y une las máscaras en empates. La cola FIFO completa cada capa antes de expandir la siguiente. Cada distancia ocupa un byte y cada máscara dos.
 
 ## Soluciones
 
@@ -139,6 +115,5 @@ Estas notas describen las implementaciones sencillas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1121_bruteforce_optimized.cpp](1121_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(H·W·60) | AC | 0.015 s | 160 KB | 11311133 |
-| [1121_bruteforce_optimized.go](1121_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(H·W·60) | AC | 0.031 s | 848 KB | 11311112 |
-| [1121_bruteforce_optimized.rs](1121_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(H·W·60) | AC | 0.031 s | 240 KB | 11311088 |
+| [1121_bruteforce_optimized.go](1121_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(H·W·60) | AC | 0.031 s | 848 KB | 11344195 |
 | [1121_bfs_optimized.py](1121_bfs_optimized.py) | Python 3.12 x64 | bfs | O(nm) time and space | AC | 0.109 s | 944 KB | 11331072 |

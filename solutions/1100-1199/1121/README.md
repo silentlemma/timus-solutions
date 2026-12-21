@@ -15,6 +15,8 @@ segments walked, that is the Manhattan distance. For every crossing with
 branches print `-1`; for every empty one print the bitwise union of the
 types of its nearest branches, or `0` if none is within distance 5.
 
+Branch types use bits 0 through 10, with codes 1, 2, 4, …, 1024. Each input mask is an integer from 0 to 2047.
+
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
@@ -36,22 +38,18 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-5 5
-0 0 2 0 2
-0 0 0 0 0
-0 0 0 0 0
-0 0 0 5 0
-1 0 0 4 0
+3 3
+1 0 2
+0 0 0
+0 4 0
 ```
 
 Output:
 
 ```
-2 2 -1 2 -1
-3 2 2 7 2
-1 7 7 5 7
-1 5 5 -1 5
--1 1 4 -1 4
+-1 3 -1
+1 4 2
+4 -1 4
 ```
 
 ## Solution
@@ -66,8 +64,7 @@ there. The offsets of each ring are listed once in advance.
 The simple versions retain H*W grid masks and 60 ring offsets: O(HW)
 words with fixed reach five. C++/Java/Python/Rust accumulate P output
 bytes; Rust also retains a row of strings. Go streams output through
-a fixed buffer. Python/Rust retain I full-input bytes, and Python
-keeps split tokens, so include O(I+P) where applicable. The Python BFS
+a fixed buffer. Rust retains all I input bytes. Basic Python uses the full buffer temporarily during splitting. Its iterator retains the resulting byte tokens while the grid stores the converted integers. Allow O(I+P) additional peak space for input and output where applicable. The Python BFS
 retains HW labels, HW distance bytes and up to HW queue indices, plus
 row text: still O(HW), not an offset-ring representation.
 
@@ -85,37 +82,17 @@ its neighbours one layer closer, on every test and 40 random maps.
 
 ## Optimized solutions
 
-C++, Go and Rust store the grid as one flat array of 16-bit masks with a five-cell zero border. Precomputed linear offsets visit each Manhattan ring without coordinate boundary checks. The first ring with a nonzero union supplies the answer, which is written immediately through buffered output. Go uses fixed grid and ring arrays, reads integers from a reusable byte buffer and writes digits without creating strings.
+C++ and Go use a flat array of 16-bit masks with a five-cell zero border. Precomputed offsets visit each Manhattan ring without bounds checks. Stop at the first ring whose union is nonzero.
 
-The accepted Rust 1.75 x64 run takes 0.031 s versus 0.015 s for the base and uses 240 KB versus 628 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-The source-bound cache confirms Java simple by both ordinary ranks.
-Python simple does not pass its applicable large-memory comparison;
-the distinct 1148-KB Python BFS version covers that language by both
-small-cohort metrics. Other retained native passing sources retain
-their own evidence. Do not duplicate a passing base or attribute the
-BFS receipt to the simple radius scan.
-
-The current 1121_bfs_optimized.py revision corrects only its BFS
-comment and names the unchanged whitespace cutoff 32 and unreached
-distance sentinel 255. Accepted #11328770 (0.125 s / 1148 KB) belongs
-to preceding bytes.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1121_bfs_optimized.py`. Replace the per-cell radius scan by multi-source BFS to distance five. Store distances in bytes and labels in unsigned shorts; union labels on equal-distance paths. FIFO layers ensure all equal-distance contributions are merged before expansion. Time and storage are O(nm). The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
-
-Accepted #11328770 (Python 3.12 x64): **0.125 s / 1148 KB**. Archived comparison: `1121_bruteforce.py` (Python 3.12 x64) — 0.406 s / 2512 KB (#11279280).
+- **C++** — less time, less memory.
+- **Go** — same time, less memory.
+- **Python** — less time, less memory.
 
 ## Language notes
 
-These notes describe the simple implementations.
-
-- All languages scan the same precomputed rings.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+Python runs multi-source BFS to depth five, merging masks for equal distances. FIFO order completes each distance layer before its successors expand. It stores byte distances and unsigned short masks.
 
 ## Solutions
 
@@ -134,6 +111,5 @@ The source revisions discussed above have now received their own Accepted result
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1121_bruteforce_optimized.cpp](1121_bruteforce_optimized.cpp) | G++ 13.2 x64 | bruteforce | O(H·W·60) | AC | 0.015 s | 160 KB | 11311133 |
-| [1121_bruteforce_optimized.go](1121_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(H·W·60) | AC | 0.031 s | 848 KB | 11311112 |
-| [1121_bruteforce_optimized.rs](1121_bruteforce_optimized.rs) | Rust 1.75 x64 | bruteforce | O(H·W·60) | AC | 0.031 s | 240 KB | 11311088 |
+| [1121_bruteforce_optimized.go](1121_bruteforce_optimized.go) | Go 1.14 x64 | bruteforce | O(H·W·60) | AC | 0.031 s | 848 KB | 11344195 |
 | [1121_bfs_optimized.py](1121_bfs_optimized.py) | Python 3.12 x64 | bfs | O(nm) time and space | AC | 0.109 s | 944 KB | 11331072 |

@@ -2,7 +2,7 @@
   "judging": "tokens",
   "reference": "1121_bruteforce.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "a 5 by 5 map with six branches at five crossings" },
+    { "name": "01", "example": true, "note": "a tie on the top row and a closer branch below" },
     { "name": "02", "note": "one empty crossing" },
     { "name": "03", "note": "one crossing with a branch of the highest type" },
     { "name": "04", "note": "two branches twelve apart: the middle sees neither" },

@@ -114,6 +114,8 @@ func main() {
 				writeByte('1')
 				continue
 			}
+			// The five-cell zero border keeps every ring offset in bounds
+			// without adding branch bits outside the original grid.
 			var mask uint16
 			for ring := 0; ring < reach; ring++ {
 				for _, offset := range rings[ring][:ringCounts[ring]] {
