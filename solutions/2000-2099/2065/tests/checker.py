@@ -13,10 +13,21 @@ class Bad(Exception):
 
 def check(source, expected, output):
     n, k = map(int, open(source).read().split())
-    got = open(output).read().split()
-    if len(got) != n or not all(t.lstrip("-").isdigit() for t in got):
+    lines = open(output, encoding="utf-8").read().splitlines()
+    if len(lines) != 1:
+        raise Bad("expected one answer line")
+    got = lines[0].split()
+    if len(got) != n:
         raise Bad("expected %d integers" % n)
-    a = [int(t) for t in got]
+    a = []
+    for token in got:
+        digits = token[1:] if token[0] in "+-" else token
+        if not digits.isascii() or not digits.isdecimal():
+            raise Bad("invalid integer")
+        digits = digits.lstrip("0") or "0"
+        if len(digits) > len(str(LIMIT)):
+            raise Bad("a value is too large")
+        a.append(-int(digits) if token[0] == "-" else int(digits))
     if any(abs(v) > LIMIT for v in a):
         raise Bad("a value is too large")
     if len(set(a)) < k:
@@ -40,3 +51,4 @@ def main():
 
 
 main()
+print("valid construction")
