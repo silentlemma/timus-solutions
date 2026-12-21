@@ -2,7 +2,7 @@
 
 [Timus 1223](https://acm.timus.ru/problem.aspx?space=1&num=1223) · difficulty 292 · dp
 
-Original problem: folklore, proposed by Alexander Klepinin, from the Seventh Ural State University Collegiate Programming Contest.
+Original problem from the Seventh Ural State University Collegiate Programming Contest, based on folklore, proposed by Alexander Klepinin with original text by Nikita Shamgunov.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -25,7 +25,7 @@ One query per line: the number of eggs and the number of floors.
 
 ## Output
 
-For each query, the fewest drops in the worst case.
+For each query print the minimum worst-case number of drops on a separate line.
 
 ## Checking
 
@@ -76,41 +76,22 @@ at most one egg each time. More than ten eggs cannot help. Thus keeping
 ten rows is proved, not an arbitrary cutoff.
 
 With `E=10`, `F=1000`, preprocessing costs `O(EF²)` time and `O(EF)`
-integer cells; each query is `O(1)`. All five new files have their own
-Accepted and are preferred for learning. The Python teaching source
-uses PyPy 3.10. All five former sources are retained byte for byte;
-there are no duplicate optimized copies.
-
-## Language notes
-
-Apply the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source cache. Both C++, both Java, inverse-DP CPython and both Rust sources qualify. Teaching PyPy #11308219 at 0.265 s / 2916 KB misses its applicable numerical comparison and remains a meaningful unstarred simple source. Every qualifying numerical row is below 1024 KB and needs time only; Python/Rust use applicable exact-compiler references. Go has no rivals in any version and no numerical rank. Its optimized source has a saved model-assisted comparison with manual batch-exception adjudication, not independent individual proof. Candidate/reference bytes remain unchanged, but the corrected Checking section changes its statement binding; actual review/renewal is required at the final audit. Keep the existing Go marker neutrally, without declaring numeric failure or success from empty data.
+integer cells; each query is `O(1)`.
 
 ## Optimized solutions
 
-`1223_dp_optimized.go`. Keep the inverse egg-drop DP, but solve each query directly instead of retaining best[11][1001] for every floor count. reach[k] is the number of floors distinguishable after the current drop count; update k downwards with reach[k]+=reach[k-1]+1 to use the previous row in place. Stop when reach[min(e,10)]>=f. Ten eggs suffice for f<=1000 because ten binary decisions distinguish 1024 outcomes. For query i with Kᵢ=min(eᵢ,10) and answer Dᵢ, total work is O(Σ Kᵢ·Dᵢ), not O(1) per query. DP storage is eleven int64 values, plus fixed I/O buffers. EOF or 0 0 ends processing without an extra answer. Portable os.Stdin.Read/os.Stdout.Write and direct integer conversion use fixed 4096-byte input and output buffers. Partial writes are handled before reusing the output buffer. The original simple Accepted source is preserved.
+The inverse DP asks how many floors d drops cover with e eggs. One trial covers the tested floor, the lower part with one fewer egg and the upper part with the same number. Thus R(d,e)=1+R(d−1,e−1)+R(d−1,e), with zero boundary values. The first d covering the query is optimal.
 
-Compared with `1223_dp.go`: time 0.031 s → 0.015 s; memory 1216 KB → 804 KB.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-The retained `dp` algorithm asks the inverse question. With `d`
-drops and `e` eggs, let `R(d,e)` be the number of floors resolvable.
-The first drop splits into the broken branch, its own floor and the
-surviving branch: `R(d,e)=R(d−1,e−1)+1+R(d−1,e)`, with zero boundaries.
-The split is both necessary and achievable by the same decision-tree
-argument. The first `d` with `R(d,e)≥f` is exactly `D(e,f)`.
+- **PyPy 3.10 x64 → Python 3.12 x64** — less time, less memory.
+- **Go** — less time, less memory.
 
-Build capacities for increasing `d` and fill each answer cell only as
-its capacity is first reached. Capacities can safely saturate at F:
-larger values are indistinguishable to every legal query, and the update
-is monotone. There are at most F passes because one egg covers d floors,
-and every table cell is written once. This gives `O(EF)` preprocessing,
-`O(EF)` storage and `O(1)` per query. Capped summands are at most F,
-so each addition is at most `2F+1=2001`, safe in the native integer types.
+## Language notes
 
-The retained inverse-DP files are distinct algorithmic alternatives, not excluded by a 30%-gain rule. C++, Java and Rust qualify under the shared policy; CPython supplies Python fast coverage while the simpler PyPy teaching source is retained. Historical paired Python values 0.265 s / 2916 KB versus 0.078 s / 812 KB correspond to 70.6% less recorded time and 72.2% less memory; Java inverse DP has 28.4% less recorded time and more memory than its minimax version. These differences and interpreter choices do not replace current admission evidence. No identical source copies are created.
+The basic tables contrast direct minimax with inverse preprocessing. Filling the first sufficient drop count for each pair of bounds costs O(EF) time and space, then O(1) per query. Fast Python uses CPython, whereas the direct version runs on PyPy. The compact Go variant instead updates egg counts in descending order for each query, taking O(ed) time and O(e) space for its capped egg count and answer.
 
 ## Solutions
-
-The earlier qualitative approval of `1223_dp_optimized.go` has been individually revalidated against `1223_bruteforce_dp.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -121,11 +102,6 @@ The earlier qualitative approval of `1223_dp_optimized.go` has been individually
 | [1223_bruteforce_dp.java](1223_bruteforce_dp.java) | Java 1.8 | bruteforce, dp | O(EF^2 + Q) | AC | 0.109 s | 584 KB | 11308235 |
 | [1223_bruteforce_dp.py](1223_bruteforce_dp.py) | PyPy 3.10 x64 | bruteforce, dp | O(EF^2 + Q) | AC | 0.265 s | 2916 KB | 11308219 |
 | [1223_bruteforce_dp.rs](1223_bruteforce_dp.rs) | Rust 1.75 x64 | bruteforce, dp | O(EF^2 + Q) | AC | 0.015 s | 344 KB | 11308239 |
-
-### Other retained algorithms
-
-| Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
-|---|---|---|---|---|---|---|---|
 | [1223_dp.cpp](1223_dp.cpp) | G++ 13.2 x64 | dp | O(EF + Q) | AC | 0.015 s | 172 KB | 11283700 |
 | [1223_dp.go](1223_dp.go) | Go 1.14 x64 | dp | O(EF + Q) | AC | 0.031 s | 1216 KB | 11283701 |
 | [1223_dp.java](1223_dp.java) | Java 1.8 | dp | O(EF + Q) | AC | 0.078 s | 668 KB | 11283703 |
@@ -135,7 +111,5 @@ The earlier qualitative approval of `1223_dp_optimized.go` has been individually
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1223_dp.py](1223_dp.py) | Python 3.12 x64 | dp | O(EF + Q) | AC | 0.078 s | 812 KB | 11283702 |
-| [1223_dp_optimized.go](1223_dp_optimized.go) \* | Go 1.14 x64 | dp | O(Σ Kᵢ·Dᵢ) | AC | 0.015 s | 804 KB | 11328268 |
-
-\* Go optimized retains its historical marker while numerical ranking is unknown. Its separate source/statement-bound qualitative review needs the binding update described above; no-rival data do not establish a missed target.
+| [1223_dp_optimized.py](1223_dp_optimized.py) | Python 3.12 x64 | dp | O(EF + Q) | AC | 0.078 s | 812 KB | 11283702 |
+| [1223_dp_optimized.go](1223_dp_optimized.go) | Go 1.14 x64 | dp | O(Σ Kᵢ·Dᵢ) | AC | 0.015 s | 804 KB | 11328268 |
