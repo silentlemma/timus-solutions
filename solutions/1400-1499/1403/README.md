@@ -1,4 +1,4 @@
-# 1403. Courier
+# 1403. Scheduling deliveries for maximum reward
 
 [Timus 1403](https://acm.timus.ru/problem.aspx?space=1&num=1403) · difficulty 349 · greedy
 
@@ -25,7 +25,7 @@ Print the number of delivered orders on the first line, then their IDs in delive
 
 ## Checking
 
-The semantic checker reads integer tokens: the count followed by exactly that many distinct IDs in 1..N. The j-th chosen order must have deadline at least j. Its total reward must equal the optimum, computed independently by the checker with reward-first latest-free-day scheduling. Alternate optimal schedules and token whitespace are accepted.
+The semantic checker reads integer tokens: the count followed by exactly that many distinct IDs in 1..N. The j-th chosen order must have deadline at least j. Its total reward must equal the optimum, computed independently by the checker with reward-first latest-free-day scheduling. The count must occupy its own line. The second line may list any optimal schedule with flexible spacing between IDs.
 
 ## Examples
 
@@ -34,18 +34,19 @@ The semantic checker reads integer tokens: the count followed by exactly that ma
 Input:
 
 ```
-4
-1 17
-5 15
-2 10
-2 11
+5
+2 40
+1 60
+2 35
+4 10
+1 55
 ```
 
 Output:
 
 ```
 3
-1 4 2
+2 1 4
 ```
 
 ## Solution
@@ -72,25 +73,18 @@ another way, placing the most rewarding orders on the latest free days.
 
 ## Optimized solutions
 
-Go visits orders by decreasing reward and places each on the latest free day at or before its deadline. If an optimal schedule used an earlier day for that order, any order displaced from the later day can take the earlier one. If it omitted the current order, the current order can replace the occupant without lowering the reward. A predecessor array with path compression finds the free day and redirects it to its predecessor once occupied.
+Go considers orders by nonincreasing reward. Maintain an optimal schedule that agrees with all previous greedy placements. If every day through the deadline is fixed, the current order cannot appear in this schedule. Otherwise take the latest free day through the deadline. If the order appears earlier, swap it with that day's occupant, who can also finish earlier. If it is absent, any occupant is still unprocessed and earns no more, so replacing it preserves optimality. An empty slot needs no displacement. This maintains agreement at every step. A predecessor array with path halving locates free days. Once a day is taken, its link points to the latest earlier free day. Removing idle days at output only advances deliveries.
 
-The fast set reuses the qualifying simple C++, Java and Python sources and uses separate optimized Go and Rust files. Simple Rust is retained for teaching: its 0.046 s exceeds the one-rival effective time limit of 0.031 s. Optimized Rust #11328547 at 0.015 s / 276 KB passes. No identical source copies are needed.
+Compared with the basic versions in the tables, the recorded runs show these differences. A single timing tick does not establish a repeatable speedup.
 
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1403_greedy_optimized.rs`. Retain the archived algorithm and its integer types. Convert decimal integer tokens directly instead of calling the general string parser; negative values are accumulated with their sign so the minimum signed value remains representable. Existing input storage and algorithmic bounds are unchanged.
-
-Accepted #11328547 (Rust 1.75 x64): **0.015 s / 276 KB**. Archived comparison: `1403_greedy.rs` (Rust 1.75 x64) — 0.046 s / 268 KB (#11286037).
+- **Go** — same time, less memory.
+- **Rust** — less time, more memory.
 
 ## Language notes
 
-All variants take O(N log N) time and O(N) auxiliary order, heap/schedule and output storage; read-all Python/Rust additionally retain I input bytes, giving O(N+I) total storage. C++ streams numeric output, Java uses StreamTokenizer and a StringBuilder, Python uses heapq and full token input, and both Rust variants retain input plus token/order vectors and joined output; optimized Rust changes decimal conversion, not scheduling.
+All versions take O(N log N) time for scheduling and O(N) space for orders, the heap or schedule and the output. C++ streams the result. Java uses StreamTokenizer and StringBuilder. For I input bytes, Python uses O(N+I) peak space during parsing. Once conversion finishes, only the parsed integers remain for scheduling with heapq. Both Rust versions keep the input, token and order vectors and joined output in O(N+I) space. The Rust optimization changes decimal conversion while preserving the scheduling algorithm.
 
-Optimized Go clamps deadlines to N and packs reward, deadline and 1-based ID into a 64-bit int: the latter two fields use 10 bits each (N≤1000). Two uint16 arrays hold predecessor links and assigned IDs. Integer sorting replaces order objects and the general heap; buffered scanning/output and reusable decimal storage avoid full joined output. Its paired Accepted is 0.031 s / 936 KB versus simple 0.031 s / 1348 KB: unchanged observed time, 30.56% less memory. This is a historical measurement, not a separate admission rule.
-
-Under the shared [criteria](../../RATING_CRITERIA.md), memory is ignored only strictly below 1024 KB. Cached C++ time 1/58, Java time 5/26 and memory 10/26, and Python time 2/19 pass. Go has one exact rival: optimized 936 KB is time-only and passes 0.046 s; simple 1348 KB fails the 1269.60 KB memory limit. Rust is time-only: optimized 0.015 s passes 0.031 s, simple 0.046 s fails. Exclude rival times below 0.015 s and floor only our times; there is no separate first-place or improvement exception.
+Go reserves ten bits each for a deadline capped at N and an ID, which fit because N ≤ 1000. Rust retains the heap-based selection and parses decimal input directly.
 
 ## Solutions
 
@@ -108,5 +102,5 @@ Under the shared [criteria](../../RATING_CRITERIA.md), memory is ignored only st
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1403_dsu_greedy.go](1403_dsu_greedy.go) | Go 1.14 x64 | dsu, greedy | O(N log N) | AC | 0.031 s | 936 KB | 11310421 |
+| [1403_dsu_greedy_optimized.go](1403_dsu_greedy_optimized.go) | Go 1.14 x64 | dsu, greedy | O(N log N) | AC | 0.031 s | 940 KB | 11344175 |
 | [1403_greedy_optimized.rs](1403_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.015 s | 276 KB | 11328547 |

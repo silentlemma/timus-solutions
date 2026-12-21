@@ -1,6 +1,7 @@
 """Checker: distinct orders, each delivered by its deadline when they go
 one per day in the given order, with the largest possible total reward."""
 
+import re
 import sys
 
 
@@ -37,8 +38,15 @@ def main():
     data = list(map(int, open(inp).read().split()))
     n = data[0]
     deadline, reward = data[1 : 1 + 2 * n : 2], data[2 : 2 + 2 * n : 2]
+    with open(output) as answer:
+        lines = [line.split() for line in answer]
+    if len(lines) != 2 or len(lines[0]) != 1:
+        fail("expected a count line and an order line")
+    words = lines[0] + lines[1]
+    if any(not re.fullmatch(r"[+-]?[0-9]+", word) for word in words):
+        fail("expected decimal integers")
     try:
-        got = [int(x) for x in open(output).read().split()]
+        got = list(map(int, words))
     except ValueError:
         fail("expected integers")
     if not got or len(got) != 1 + got[0]:
@@ -54,3 +62,4 @@ def main():
 
 
 main()
+print("optimal feasible schedule")

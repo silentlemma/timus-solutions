@@ -1,4 +1,4 @@
-# 1403. El mensajero
+# 1403. Planificar entregas para maximizar la recompensa
 
 [Timus 1403](https://acm.timus.ru/problem.aspx?space=1&num=1403) · dificultad 349 · greedy
 
@@ -26,7 +26,7 @@ Imprime el número de pedidos entregados en la primera línea y sus identificado
 
 ## Comprobación
 
-El verificador semántico lee tokens enteros: la cantidad y exactamente esa cantidad de identificadores distintos en 1..N. El pedido j debe tener plazo al menos j. Su recompensa total debe coincidir con el óptimo, que el verificador calcula independientemente asignando los pedidos por recompensa decreciente al último día libre. Se permiten otros planes óptimos y distintos separadores blancos.
+El verificador semántico lee tokens enteros: la cantidad y exactamente esa cantidad de identificadores distintos en 1..N. El pedido j debe tener plazo al menos j. Su recompensa total debe coincidir con el óptimo, que el verificador calcula independientemente asignando los pedidos por recompensa decreciente al último día libre. La cantidad debe ocupar la primera línea. En la segunda se admite cualquier plan óptimo y se pueden variar los espacios entre identificadores.
 
 ## Ejemplos
 
@@ -35,18 +35,19 @@ El verificador semántico lee tokens enteros: la cantidad y exactamente esa cant
 Entrada:
 
 ```
-4
-1 17
-5 15
-2 10
-2 11
+5
+2 40
+1 60
+2 35
+4 10
+1 55
 ```
 
 Salida:
 
 ```
 3
-1 4 2
+2 1 4
 ```
 
 ## Solución
@@ -74,25 +75,18 @@ pedidos más valiosos en los últimos días libres.
 
 ## Soluciones optimizadas
 
-Go visita los pedidos por recompensa decreciente y coloca cada uno en el último día libre hasta su fecha límite. Si un plan óptimo usaba un día anterior para ese pedido, el pedido desplazado puede ocupar ese día anterior. Si el plan no lo incluía, puede sustituir al ocupante sin reducir la recompensa. Un vector de predecesores con compresión de caminos encuentra el día libre y lo enlaza a su predecesor tras ocuparlo.
+Go procesa los pedidos por recompensa no creciente. Mantenemos un calendario óptimo que respeta todas las asignaciones voraces ya fijadas. Si hasta el plazo inclusive todos los días están fijados, el pedido actual no cabe. En otro caso elegimos el último día libre dentro del plazo. Si el pedido estaba antes, se intercambia con el ocupante de ese día, que también puede adelantarse. Si faltaba, cualquier ocupante aún está pendiente de procesar y su recompensa no es mayor. Reemplazarlo conserva la optimalidad. Un hueco vacío no exige desplazar a nadie. Así se mantiene la concordancia en cada paso. Un arreglo de predecesores con reducción del camino a la mitad localiza días libres. Cada día ocupado se enlaza al último libre anterior. Eliminar días ociosos al imprimir solo adelanta entregas.
 
-El conjunto rápido reutiliza las bases válidas C++, Java y Python y usa archivos optimizados separados para Go y Rust. Rust sencillo se conserva para enseñanza: sus 0.046 s superan el límite efectivo de 0.031 s del único rival. Rust optimizado #11328547, 0.015 s / 276 KB, cumple. No se duplican fuentes idénticos.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1403_greedy_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
-
-Accepted #11328547 (Rust 1.75 x64): **0.015 s / 276 KB**. Comparación archivada: `1403_greedy.rs` (Rust 1.75 x64) — 0.046 s / 268 KB (#11286037).
+- **Go** — mismo tiempo, menos memoria.
+- **Rust** — menos tiempo, más memoria.
 
 ## Notas por lenguaje
 
-Todas las variantes usan O(N log N) tiempo y O(N) espacio auxiliar para pedidos, montículo/plan y salida. Python/Rust con lectura completa conservan además I bytes de entrada, total O(N+I). C++ transmite números, Java usa StreamTokenizer y StringBuilder, Python heapq y todos los tokens; ambas versiones Rust conservan entrada, vectores de tokens/pedidos y salida unida. Rust optimizado cambia la conversión decimal, no la planificación.
+La planificación cuesta O(N log N) tiempo. Los pedidos, el montículo o el plan y la salida ocupan O(N) espacio. C++ escribe los resultados en flujo y Java usa StreamTokenizer y StringBuilder. Con I bytes de entrada, Python alcanza un máximo de O(N+I) al analizar los datos. Tras la conversión solo conserva los enteros para planificar con heapq. Ambas versiones de Rust mantienen la entrada, los vectores de tokens y pedidos y la salida concatenada en O(N+I) espacio. La optimización de Rust cambia la conversión decimal y conserva el algoritmo de planificación.
 
-Go optimizado limita los plazos a N y empaqueta recompensa, plazo e identificador desde 1 en un int de 64 bits; los dos últimos campos ocupan 10 bits cada uno con N≤1000. Dos arreglos uint16 guardan predecesores e identificadores asignados. La ordenación de enteros sustituye objetos de pedidos y el montículo general; E/S con búfer y almacenamiento decimal reutilizable evitan la salida completa unida. Accepted emparejados: 0.031 s / 936 KB frente a la base 0.031 s / 1348 KB; mismo tiempo observado, 30.56% menos memoria. Es una medida histórica, no otra regla de admisión.
-
-Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estrictamente bajo 1024 KB. Cumplen C++ tiempo 1/58, Java tiempo 5/26 y memoria 10/26, Python tiempo 2/19 en la caché. Go tiene un rival exacto: la versión optimizada de 936 KB sólo compara tiempo y cumple 0.046 s; la base de 1348 KB incumple memoria 1269.60 KB. Rust sólo compara tiempo: optimizado 0.015 s cumple 0.031 s, sencillo 0.046 s no. Se excluyen rivales menores de 0.015 s y sólo nuestros tiempos usan suelo; no hay excepción separada de primer puesto o mejora.
+Go reserva diez bits para el plazo limitado a N y otros diez para el identificador, pues N ≤ 1000. Rust mantiene la selección mediante montículo y lee directamente los números decimales.
 
 ## Soluciones
 
@@ -110,5 +104,5 @@ Los [criterios comunes](../../RATING_CRITERIA.md) ignoran memoria sólo estricta
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1403_dsu_greedy.go](1403_dsu_greedy.go) | Go 1.14 x64 | dsu, greedy | O(N log N) | AC | 0.031 s | 936 KB | 11310421 |
+| [1403_dsu_greedy_optimized.go](1403_dsu_greedy_optimized.go) | Go 1.14 x64 | dsu, greedy | O(N log N) | AC | 0.031 s | 940 KB | 11344175 |
 | [1403_greedy_optimized.rs](1403_greedy_optimized.rs) | Rust 1.75 x64 | greedy | O(N log N) | AC | 0.015 s | 276 KB | 11328547 |

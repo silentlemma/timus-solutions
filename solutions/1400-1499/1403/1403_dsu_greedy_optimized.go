@@ -21,6 +21,8 @@ func nextInt(input *bufio.Scanner) int {
 	return value
 }
 
+// Path halving leads to the latest free day at or before day.
+// Zero means that every eligible slot has already been filled.
 func latest(free []uint16, day uint16) uint16 {
 	for free[day] != day {
 		free[day] = free[free[day]]
@@ -41,6 +43,8 @@ func main() {
 		if deadline > size {
 			deadline = size
 		}
+		// Both the capped deadline and the ID fit in ten bits (n <= 1000).
+		// The high reward field dominates the two tie breakers on 64-bit Go.
 		orders[i] = ((reward<<idBits | deadline) << idBits) | (i + 1)
 	}
 	sort.Ints(orders)
