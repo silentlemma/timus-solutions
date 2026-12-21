@@ -51,8 +51,7 @@ C++/Go sencillos ya leen en flujo y conservan solo primer/punto anterior y acumu
 
 Detalles a tener en cuenta:
 
-- el polígono no tiene por qué ser convexo, así que el giro en un vértice
-  no dice nada; solo decide el área total (pruebas 04 y 05);
+- el giro en un vértice arbitrario de un polígono cóncavo puede dar una orientación errónea (pruebas 04 y 05). El área con signo evita tener que localizar un vértice estrictamente convexo.
 - cada término llega a 5·10⁹, más de 32 bits, así que se usan enteros
   de 64 bits o de precisión arbitraria.
 
@@ -60,15 +59,15 @@ Detalles a tener en cuenta:
 
 C++ optimizado mantiene el mismo estado en flujo que su base: sustituye scanf formateado por parser fread de 16384 bytes, no elimina un array de vértices. Rust optimizado sustituye cadena/enteros/puntos completos por lectura de bytes bloqueada y primer/punto anterior. Ambos usan productos y suma signed 64 y añaden una vez el cierre; estado geométrico y búferes acotados son constantes.
 
-La caché exacta y los [criterios compartidos](../../RATING_CRITERIA.md) admiten las bases Go y Java, no Python sencillo. Go 4120 KB compara ambas métricas ante el segundo de dos rivales exactos; Java 3584 KB pasa ambas clasificaciones ordinarias. Python base 0.218 s / 41236 KB falla memoria exigida y queda docente sin estrella; PyPy en flujo 0.187 s / 10140 KB pasa ambas ante el tercero de siete rivales exactos. C++ sencillo falla tiempo y lo cubre la versión rápida. Ambos Rust pasan al ampliar a todas las versiones del lenguaje: base 10468 KB exige ambas, rápido 196 KB solo tiempo. Se quitan estrellas antiguas de bases Java/Python sin declarar admitida numéricamente la Python fallida.
+Estas diferencias se observan al comparar los registros de las tablas con las versiones básicas. Un solo intervalo del reloj no demuestra una aceleración reproducible.
 
-`1246_geometry_optimized.py`. Conserva la orientación por la fórmula del cordón, sumando cada arista al llegar el siguiente vértice y cerrando del último al primero. Solo retiene primer vértice, anterior y doble área exacta con signo: positiva da ccw, en otro caso cw como la base. El lector de 65536 bytes arrastra tokens partidos y elimina la lista de enteros, secciones de coordenadas y copias rotadas. Para B bytes y N vértices, tiempo O(B+N); espacio de bloques acotados y estado aritmético constante bajo los límites. El programa independiente para el juez vacía stdout antes de os._exit(0), omitiendo la finalización normal del intérprete. Su propio Accepted acredita la mejora de memoria. El cambio de salida por sí solo no mejora la complejidad asintótica y su beneficio de ejecución no se garantiza en otras plataformas. La versión sencilla no cambia.
-
-Frente a `1246_geometry.py`: tiempo 0.218 s → 0.187 s; memoria 41236 KB → 10 140 KB.
+- **C++** — menos tiempo, menos memoria.
+- **Rust** — menos tiempo, menos memoria.
+- **Python 3.12 x64 → PyPy 3.10 x64** — menos tiempo, menos memoria.
 
 ## Notas por lenguaje
 
-Los puestos PyPy del 18 de noviembre de 2026, tiempo 2/22 y memoria 7/22, quedan como clasificación histórica agrupada, no fórmula actual de referencia escasa. Ahora se usa top 10/top 15% cuando procede, o referencia prescrita con margen 15%/un tick temporal ante 1–10 rivales exactos. Memoria bajo 1024 KB no se compara. Se excluyen rivales por debajo de 0.015 s; los pares brutos propios se conservan con suelo solo al comparar. No hay primer puesto separado para no-C++ ni excepción de mejora 30%. El fuente Python flush+os._exit sigue distinto y ligado a su Accepted, sin garantía de aceleración por salida.
+Python procesa las aristas con enteros exactos y conserva el primer vértice y el anterior para cerrar el polígono. El lector de bloques de 65536 bytes conserva los tokens partidos. Vacía la salida antes de omitir la finalización del intérprete.
 
 ## Soluciones
 
@@ -88,4 +87,4 @@ Los puestos PyPy del 18 de noviembre de 2026, tiempo 2/22 y memoria 7/22, quedan
 |---|---|---|---|---|---|---|---|
 | [1246_geometry_optimized.cpp](1246_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(n) | AC | 0.015 s | 76 KB | 11310921 |
 | [1246_geometry_optimized.rs](1246_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n) | AC | 0.031 s | 196 KB | 11310553 |
-| [1246_geometry_optimized.py](1246_geometry_optimized.py) | PyPy 3.10 x64 | geometry | O(B+N) | AC | 0.187 s | 10140 KB | 11325066 |
+| [1246_geometry_optimized.py](1246_geometry_optimized.py) | PyPy 3.10 x64 | geometry | O(I+N) | AC | 0.187 s | 10140 KB | 11325066 |
