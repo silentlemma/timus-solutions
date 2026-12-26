@@ -76,25 +76,11 @@ Pitfalls:
 
 ## Optimized solutions
 
-`1489_geometry_optimized.java`. Java keeps the same integer folding of the six net faces into three-dimensional coordinates. It parses signed coordinates directly into hundredths, padding zero or one fractional digit to two, without token strings, UTF-8 conversion or Long.parseLong. Dimensions and folded coordinates are scaled by 100; the squared distance is at most 3*10^10 and is exact in long. Only the final sqrt and division by 100 use double, then direct fixed-twelve-decimal output replaces general formatting. The extra output error is well below the 1e-6 tolerance. Input uses 1024 bytes and output 64 bytes; time and auxiliary space O(1). Teaching geometry and the original fold cases are preserved.
-
-Exact-source Java 1.8 Accepted #11327529: 0.109 s / 384 KB. The saved 2026-11-20 compiler-cohort comparison was time 4/22 and memory 1/22; these are historical snapshot ranks. The current shared policy uses only time below 1024 KB and the optimized Java source qualifies; there is no separate first-place language target or Java asterisk. The earlier optimized run #11324809 was 0.125 s / 1068 KB, a separate historical pair rather than this source's current measurement. The simple Java source remains available for teaching.
-
-- `1489_geometry_optimized.java`: 0.109 s / 384 KB; retained teaching base `1489_geometry.java`: 0.125 s / 1892 KB.
-
-The Go version reads the coordinates directly as integer hundredths and applies the same face formulas. Face selection and the squared distance stay exact. Only the square root uses floating point. The result is rounded to eight decimal places in a fixed buffer. syscall.Read and syscall.Write use standard handles, retry interrupted calls and complete partial writes.
+Java parses signed coordinates directly into integer hundredths, padding zero or one fractional digit, and applies the same six face-folding formulas. Face selection, scaled coordinates and squared distance are exact integer operations; the squared distance fits in long. Square root, division by the coordinate scale and multiplication by the output scale use double. Math.round then produces integer units for a direct twelve-decimal formatter. Go likewise keeps face selection and squared-distance arithmetic exact in integer hundredths, then uses floating point for square root, output scaling and rounding before its fixed eight-decimal formatter. Its direct standard-handle reads and writes retry interrupted calls and complete partial writes. Python retains the geometric algorithm and flushes both output streams before os._exit to avoid interpreter teardown after the full answer is written. All implementations use constant space on the fixed input domain. The retained optimized runs improve time, or tie time with less memory, over their corresponding basic versions; individual runs do not establish repeatable gains.
 
 ## Language notes
 
-The current source-bound audit confirms that the simple C++, Python and Rust implementations already cover their fast-language positions without duplicate files. Simple Java does not meet the current performance criterion; optimized Java supplies that coverage while the teaching version remains. Go has no eligible peer comparison, so neither a numerical rank nor ordinary rank-based qualification is claimed: the exact optimized Go source has a separate qualitative approval against the C++ reference in the private review ledger. Its unchanged fold cases and hundredths arithmetic match that reference, and its star denotes an unknown numerical comparison. Current admission and markers follow the shared [rating criteria](../../RATING_CRITERIA.md), including the time-only rule below 1024 KB.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1489_geometry_optimized.py`. The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
-
-Accepted #11328558 (Python 3.12 x64): **0.078 s / 896 KB**. Archived comparison: `1489_geometry.py` (Python 3.12 x64) — 0.093 s / 572 KB (#11287178).
+Basic C++ and Rust already provide qualifying coverage. Python has a distinct qualifying optimization and keeps its readable base. Basic Java remains for teaching; its optimized implementation supplies qualifying coverage. Go has no eligible numerical peers and uses an explicit algorithm approval for the exact optimized source against the Accepted C++ reference. Its numerical rank stays unknown and is not invented. The table keeps each source's time and memory together. Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md), including sparse cohorts, the time tick and memory exemption strictly below 1024 KB.
 
 ## Solutions
 
@@ -112,8 +98,6 @@ Accepted #11328558 (Python 3.12 x64): **0.078 s / 896 KB**. Archived comparison:
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1489_geometry_optimized.go](1489_geometry_optimized.go) \* | Go 1.14 x64 | geometry | O(1) | AC | 0.046 s | 284 KB | 11311209 |
+| [1489_geometry_optimized.go](1489_geometry_optimized.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.046 s | 284 KB | 11311209 |
 | [1489_geometry_optimized.java](1489_geometry_optimized.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 384 KB | 11327529 |
 | [1489_geometry_optimized.py](1489_geometry_optimized.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.078 s | 896 KB | 11328558 |
-
-\* Accepted; Go has no eligible numerical peer comparison. Its source-specific qualitative approval is described above; this marker does not assert a measured performance failure.

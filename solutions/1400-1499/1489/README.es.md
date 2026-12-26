@@ -78,25 +78,11 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-`1489_geometry_optimized.java`. Java mantiene el plegado entero de las seis caras de la red a coordenadas tridimensionales. Analiza coordenadas con signo directamente en centésimas, completando cero o una cifra fraccionaria hasta dos, sin cadenas, UTF-8 ni Long.parseLong. Dimensiones y coordenadas se escalan por 100; la distancia al cuadrado no supera 3*10^10 y es exacta en long. Solo la raíz final y división por 100 usan double; después emite doce decimales directamente, sin formato general. El error añadido queda muy por debajo de 1e-6. Entrada de 1024 bytes y salida de 64: tiempo y espacio auxiliar O(1). Conserva la geometría didáctica y los casos de plegado.
-
-Accepted del código Java exacto #11327529 (Java 1.8): 0.109 s / 384 KB. La comparación guardada del grupo de compiladores del 2026-11-20 dio tiempo 4/22 y memoria 1/22; son puestos de una instantánea histórica. La política común actual solo compara tiempo por debajo de 1024 KB y esta versión Java optimizada cumple; no hay otra meta lingüística de primer puesto ni asterisco Java. El envío optimizado anterior #11324809 dio 0.125 s / 1068 KB, un par histórico separado, no las mediciones actuales de este código. Se conserva Java sencillo para enseñanza.
-
-- `1489_geometry_optimized.java`: 0.109 s / 384 KB; base didáctica conservada `1489_geometry.java`: 0.125 s / 1892 KB.
-
-La versión Go lee las coordenadas directamente como centésimas enteras y aplica las mismas fórmulas de las caras. La elección de la cara y la distancia al cuadrado son exactas. Solo la raíz cuadrada usa coma flotante. Se redondea el resultado a ocho decimales en un búfer fijo. syscall.Read y syscall.Write usan los descriptores estándar, repiten llamadas interrumpidas y completan escrituras parciales.
+Java interpreta coordenadas con signo directamente como centésimas enteras, completa cero o una cifra fraccionaria y aplica las mismas seis fórmulas de plegado. La selección de cara, coordenadas escaladas y distancia cuadrada son enteras exactas; el cuadrado cabe en long. La raíz, división por escala de coordenadas y multiplicación por escala de salida usan double. Math.round produce unidades enteras para formatear directamente doce decimales. Go también mantiene exactas las caras y el cuadrado en centésimas, y usa coma flotante para raíz, escala de salida y redondeo antes de formatear ocho decimales. Sus lecturas y escrituras directas reintentan interrupciones y completan operaciones parciales. Python conserva la geometría y vacía ambos flujos antes de os._exit, evitando el cierre del intérprete tras escribir la respuesta completa. Todos usan espacio constante en el dominio fijo. Los envíos optimizados indicados mejoran tiempo, o empatan con menor memoria, frente a sus bases; una ejecución no demuestra ganancias reproducibles.
 
 ## Notas por lenguaje
 
-La auditoría actual del código exacto confirma que las versiones sencillas C++, Python y Rust ya cubren sus posiciones rápidas sin duplicar archivos. Java sencillo no cumple el umbral actual; Java optimizado aporta esa cobertura y se conserva la versión docente. Go no tiene comparación con rivales elegibles, así que no se afirma un puesto numérico ni admisión ordinaria por ranking: su código optimizado exacto tiene aprobación cualitativa separada frente a C++ en el registro privado. Sus casos de plegado y aritmética en centésimas no han cambiado y coinciden con la referencia; el asterisco indica comparación numérica desconocida. La admisión y las marcas siguen los [criterios comunes](../../RATING_CRITERIA.md), incluida la comparación solo de tiempo por debajo de 1024 KB.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1489_geometry_optimized.py`. El programa independiente vacía ambos flujos de salida antes de os._exit(0), evitando la limpieza del intérprete tras escribir la respuesta completa. Cambia el cierre del proceso, no el algoritmo matemático; se conserva la versión sencilla.
-
-Accepted #11328558 (Python 3.12 x64): **0.078 s / 896 KB**. Comparación archivada: `1489_geometry.py` (Python 3.12 x64) — 0.093 s / 572 KB (#11287178).
+C++ y Rust básicos ya aportan cobertura admisible. Python tiene una optimización admisible distinta y conserva su base legible. Java básico sigue como docente y su optimizado aporta la cobertura admisible. Go no tiene rivales numéricos elegibles y usa una aprobación explícita del algoritmo de su fuente optimizada exacta frente a la referencia C++ Accepted. El puesto numérico sigue desconocido y no se inventa. La tabla conserva juntos tiempo y memoria de cada fuente. Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md), incluidas muestras pequeñas, tick y excepción de memoria estrictamente por debajo de 1024 KB.
 
 ## Soluciones
 
@@ -114,8 +100,6 @@ Accepted #11328558 (Python 3.12 x64): **0.078 s / 896 KB**. Comparación archiva
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1489_geometry_optimized.go](1489_geometry_optimized.go) \* | Go 1.14 x64 | geometry | O(1) | AC | 0.046 s | 284 KB | 11311209 |
+| [1489_geometry_optimized.go](1489_geometry_optimized.go) | Go 1.14 x64 | geometry | O(1) | AC | 0.046 s | 284 KB | 11311209 |
 | [1489_geometry_optimized.java](1489_geometry_optimized.java) | Java 1.8 | geometry | O(1) | AC | 0.109 s | 384 KB | 11327529 |
 | [1489_geometry_optimized.py](1489_geometry_optimized.py) | Python 3.12 x64 | geometry | O(1) | AC | 0.078 s | 896 KB | 11328558 |
-
-\* Accepted; Go no tiene comparación numérica con rivales elegibles. Su aprobación cualitativa específica se explica arriba; la marca no afirma un fallo de rendimiento medido.
