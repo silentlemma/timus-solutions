@@ -1,4 +1,4 @@
-# 1292. Estaciones espaciales marcianas
+# 1292. Iteraciones de sumas de cubos de dígitos
 
 [Timus 1292](https://acm.timus.ru/problem.aspx?space=1&num=1292) · dificultad 380 · math
 
@@ -21,7 +21,8 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-T y luego T líneas con N, K y L, donde `L ≥ 1`. La nave está entre
+La primera línea contiene el entero T. Cada una de las siguientes T líneas
+contiene tres enteros N, K y L, donde `L ≥ 1`. La nave está entre
 las dos bases indicadas; L es su desplazamiento dentro de ese tramo.
 
 ## Salida
@@ -74,17 +75,17 @@ Detalles a tener en cuenta:
 - el tramo puede ser mucho mayor que K, por ejemplo F(99) = 1458
   (prueba 05).
 
-Cada respuesta fija/generada se comprueba por composición independiente
-de funciones (saltos binarios), sin parar en 153. Un barrido aparte
-de las 11111 claves válidas certifica la cota de catorce pasos.
+El ejecutor normal copia las salidas esperadas guardadas y obtiene las generadas del C++ básico, que itera directamente y se detiene en 153. El modo del generador que recorre todas las claves usa N=2 y comprueba una sola transformación por clave.
+
+Por separado durante la revisión, un verificador fuera del ejecutor compuso F por potencias de dos sin parada anticipada y contrastó las 78 927 consultas de los 13 casos actuales fijos o generados con el C++ nativo y las respuestas guardadas. Otro recorrido exhaustivo de las 11 111 claves permitidas estableció una profundidad máxima de 14 pasos. Estas verificaciones son evidencia de revisión, no operaciones adicionales del ejecutor ordinario.
 
 Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
 
 ## Soluciones optimizadas
 
-`1292_math_optimized.py`. Mantiene sumas de cubos de dígitos hasta N-1 pasos o punto fijo 153. Precalcula diez cubos y procesa consultas/salida en bloques de 4096 bytes, sin retenerlas completas. Para K<=33333 múltiplo de tres, la cota finita ya comprobada es catorce pasos: O(Q) total bajo esos límites fijos, O(B) buffer. Un valor intermedio sin cambio también termina. Cada transformación de suma de cubos usa aritmética entera exacta.
+Python optimizado. Mantiene sumas de cubos de dígitos hasta N-1 pasos o punto fijo 153. Precalcula diez cubos y procesa consultas/salida en bloques de 4096 bytes, sin retenerlas completas. Para K<=33333 múltiplo de tres, la cota finita ya comprobada es catorce pasos: O(Q) total bajo esos límites fijos, O(B) buffer. Un valor intermedio sin cambio también termina. Cada transformación de suma de cubos usa aritmética entera exacta.
 
-Frente a `1292_math.py`: tiempo 0.265 s → 0.125 s; memoria 7972 KB → 3 344 KB.
+Frente a Python básico: tiempo 0.265 s → 0.125 s; memoria 7972 KB → 3 344 KB.
 
 C++ y Go optimizados procesan cada consulta hasta el paso pedido o el punto fijo 153 y escriben con un búfer acotado. Go consulta los cubos de las cifras en una tabla de diez entradas. C++ suma dos resultados precalculados para bloques de tres cifras y mantiene el desplazamiento y la resta en enteros con signo de 64 bits. Go también usa desplazamientos de 64 bits con signo y búferes de bytes para entrada y salida, sin crear una cadena por número. El espacio auxiliar es constante.
 
@@ -98,35 +99,27 @@ La afirmación anterior de admisión universal de las bases queda obsoleta.
 
 ### Nuevas versiones aceptadas
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+Estas versiones usan los [criterios compartidos](../../../docs/RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1292_math_implementation_optimized.rs`. Se leen tokens con un búfer nativo acotado; los cortos se guardan dentro del objeto y solo los largos reservan espacio extra. La conversión decimal conserva las cotas con signo sin guardar toda la entrada de comandos. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
+Rust optimizado. Se leen tokens con un búfer nativo acotado; los cortos se guardan dentro del objeto y solo los largos reservan espacio extra. La conversión decimal conserva las cotas con signo sin guardar toda la entrada de comandos. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
 
-Accepted #11328962 (Rust 1.75 x64): **0.015 s / 144 KB**. Comparación archivada: `1292_math.rs` (Rust 1.75 x64) — 0.001 s / 2124 KB (#11284596).
+Accepted (Rust 1.75 x64): **0.015 s / 144 KB**. Comparación archivada: Rust básico (Rust 1.75 x64) — 0.001 s / 2124 KB.
 
 El Rust rápido actual solo extrae la capacidad interna 32 a
 `INLINE_TOKEN_BYTES` para cumplir el lint estricto; algoritmo y
-comentarios siguen intactos. #11328962 y sus medidas corresponden
-a los bytes anteriores.
+comentarios siguen intactos.
 
 ## Notas por lenguaje
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md), sin exigir
-primer puesto por lenguaje ni admisión separada por mejorar un 30%.
-El ranking ordinario exige diez primeros o 15% superior en las métricas
-necesarias. Con 1–10 rivales válidos del mismo compilador, la comparación
-de referencia sustituye al puesto. Por debajo de 1024 KB solo se exige
-tiempo. Se excluyen rivales más rápidos que `0.015 s`; solo nuestro
-tiempo se eleva a ese mínimo. Se conservan pares Accepted originales,
-incluido `0.001 s`. No hay corte por fecha ni ID.
+Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md). Por debajo de 1024 KB solo se compara tiempo; en otro caso ambas métricas. Las muestras pequeñas del mismo compilador usan su referencia y la tolerancia con tick. Las versiones didácticas separadas necesitan corrección; una base usada para cobertura admisible debe cumplir los criterios correspondientes.
 
 Los puestos PyPy del 18 de noviembre de 2026 (tiempo 1/19, memoria 5/19)
 son históricos. La auditoría congelada ligada al fuente admite PyPy
-optimizado #11325483 con referencia de nueve rivales del mismo compilador:
+optimizado  con referencia de nueve rivales del mismo compilador:
 `0.125 s / 3344 KB`, límites `0.19665 s / 7672.80 KB`. CPython base
-#11284592 tiene `0.265 s`, sobre su límite `0.21505 s`. Rust base
-#11284596 usa 2124 KB, sobre su límite 1904.40 KB; Rust optimizado
-#11328962 usa 144 KB y cumple por tiempo.
+ tiene `0.265 s`, sobre su límite `0.21505 s`. Rust base
+ usa 2124 KB, sobre su límite 1904.40 KB; Rust optimizado
+ usa 144 KB y cumple por tiempo.
 
 Sean `I` y `Z` los bytes de entrada/salida y `B` los búferes fijos.
 C++ y Go sencillos procesan flujos con espacio auxiliar `O(B)`. Java
@@ -156,6 +149,6 @@ el espacio spill de Rust añadirían `O(S)`.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1292_math_optimized.cpp](1292_math_optimized.cpp) | G++ 13.2 x64 | math | O(T · 14 · digits) | AC | 0.015 s | 84 KB | 11310876 |
-| [1292_math_optimized.go](1292_math_optimized.go) | Go 1.14 x64 | math | O(T · 14 · digits) | AC | 0.001 s | 800 KB | 11311114 |
+| [1292_math_optimized.go](1292_math_optimized.go) | Go 1.14 x64 | math | O(T · 14 · digits) | AC | 0.015 s | 808 KB | 11345743 |
 | [1292_math_optimized.py](1292_math_optimized.py) | PyPy 3.10 x64 | math | O(Q) under fixed K bounds; O(B) space | AC | 0.125 s | 3344 KB | 11325483 |
 | [1292_math_implementation_optimized.rs](1292_math_implementation_optimized.rs) | Rust 1.75 x64 | math, implementation | O(T * 14 * digits) | AC | 0.015 s | 144 KB | 11331118 |

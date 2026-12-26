@@ -1,4 +1,4 @@
-# 1292. Mars Space Stations
+# 1292. Iterating Digit-Cube Sums
 
 [Timus 1292](https://acm.timus.ru/problem.aspx?space=1&num=1292) · difficulty 380 · math
 
@@ -21,7 +21,8 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-T, then T lines with N, K and L, where `L ≥ 1`. The ship lies between
+The first line contains integer T. Each of the next T lines contains
+three integers N, K and L, where `L ≥ 1`. The ship lies between
 the two named bases; L is its offset within that gap.
 
 ## Output
@@ -73,15 +74,15 @@ Pitfalls:
 - the gap can be much larger than K, for example F(99) = 1458
   (test 05).
 
-All fixed/generated answers are checked by independent function
-composition (binary lifting), without stopping at 153. Exhaustive
-inspection of all 11111 valid keys separately certifies the fourteen-step bound.
+The normal repository runner copies stored expected outputs and obtains generated expectations from the basic C++ reference, which iterates directly and stops at 153. The all-key generator mode uses N=2, so that mode checks one transformation for each key.
+
+Separately during review, an offline verifier composed F by powers of two without fixed-point early termination and checked all 78,927 queries in the 13 current stored/generated cases against the native C++ reference and stored outputs. A separate exhaustive walk of all 11,111 allowed keys established the maximum convergence depth of 14 steps. These offline checks are review evidence, not extra operations performed by the ordinary test runner.
 
 ## Optimized solutions
 
-`1292_math_optimized.py`. Retain repeated digit-cube sums until N-1 steps or the fixed point 153. Precompute ten digit cubes and read queries/output in 4096-byte chunks instead of retaining all queries and answers. For promised multiples of three K<=33333, the already checked finite convergence bound is fourteen steps, so the total is O(Q) under these fixed bounds and O(B) buffer storage. An unchanged intermediate value also stops the loop. Every digit-cube transformation uses exact integer arithmetic.
+optimized Python. Retain repeated digit-cube sums until N-1 steps or the fixed point 153. Precompute ten digit cubes and read queries/output in 4096-byte chunks instead of retaining all queries and answers. For promised multiples of three K<=33333, the already checked finite convergence bound is fourteen steps, so the total is O(Q) under these fixed bounds and O(B) buffer storage. An unchanged intermediate value also stops the loop. Every digit-cube transformation uses exact integer arithmetic.
 
-Compared with `1292_math.py`: time 0.265 s → 0.125 s; memory 7972 KB → 3 344 KB.
+Compared with basic Python: time 0.265 s → 0.125 s; memory 7972 KB → 3 344 KB.
 
 Optimized C++ and Go evaluate each query until the requested step or the fixed point 153 and write answers through a bounded buffer. Go looks up each digit's cube in a ten-entry table. C++ combines two precomputed cube sums for three-digit blocks and keeps the ship offset and subtraction in signed 64-bit integers. Go also uses signed 64-bit offsets and direct byte buffers for input and output, without allocating a string per number. Auxiliary space is constant.
 
@@ -95,34 +96,26 @@ The earlier universal admission claim for all base files is superseded.
 
 ### Accepted source update
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+The entries below use the shared [rating criteria](../../../docs/RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1292_math_implementation_optimized.rs`. Read tokens through a bounded native byte buffer; short tokens stay inline and only long tokens allocate spill storage. Decimal conversion retains the signed bounds without keeping the full command input. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
+optimized Rust. Read tokens through a bounded native byte buffer; short tokens stay inline and only long tokens allocate spill storage. Decimal conversion retains the signed bounds without keeping the full command input. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
 
-Accepted #11328962 (Rust 1.75 x64): **0.015 s / 144 KB**. Archived comparison: `1292_math.rs` (Rust 1.75 x64) — 0.001 s / 2124 KB (#11284596).
+Accepted (Rust 1.75 x64): **0.015 s / 144 KB**. Archived comparison: basic Rust (Rust 1.75 x64) — 0.001 s / 2124 KB.
 
 The current Rust fast file only extracts the inline token capacity 32 into
 `INLINE_TOKEN_BYTES` to satisfy strict lint; its algorithm and comments
-are unchanged. #11328962 and its measurements describe the preceding
-exact bytes.
+are unchanged.
 
 ## Language notes
 
-Use the shared [rating criteria](../../RATING_CRITERIA.md), without a
-language-specific first-place rule or separate 30%-improvement admission.
-Ordinary comparisons require top ten or top 15% for the required metrics.
-With 1–10 eligible rivals on the same compiler, the sparse reference
-comparison replaces rank admission. Below 1024 KB only time is required.
-Foreign times below `0.015 s` are excluded; only our own time uses that
-floor. Raw Accepted pairs, including `0.001 s`, remain unchanged.
-There is no date or submission-ID cutoff.
+Current admission follows the shared [rating criteria](../../../docs/RATING_CRITERIA.md). Memory strictly below 1024 KB is exempt from comparison; otherwise both metrics apply. Small exact-compiler cohorts use their prescribed reference and tick-aware time allowance. Separate teaching versions need correctness, while a basic source used for qualifying coverage must meet the applicable criteria.
 
 The 18 November 2026 PyPy ranks (time 1/19, memory 5/19) are historical.
-The source-bound frozen audit admits optimized PyPy #11325483 by the
+The source-bound frozen audit admits optimized PyPy  by the
 nine-rival exact-compiler reference: `0.125 s / 3344 KB` versus limits
-`0.19665 s / 7672.80 KB`. Base CPython #11284592 has `0.265 s`, above
-its `0.21505 s` limit. Base Rust #11284596 uses 2124 KB, above its
-1904.40 KB limit; optimized Rust #11328962 uses 144 KB and passes time.
+`0.19665 s / 7672.80 KB`. Base CPython  has `0.265 s`, above
+its `0.21505 s` limit. Base Rust  uses 2124 KB, above its
+1904.40 KB limit; optimized Rust  uses 144 KB and passes time.
 
 Let `I` and `Z` be input/output bytes and `B` fixed buffers. Simple C++
 and Go stream queries and use `O(B)` auxiliary space. Java retains
@@ -154,6 +147,6 @@ The source revisions discussed above have now received their own Accepted result
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1292_math_optimized.cpp](1292_math_optimized.cpp) | G++ 13.2 x64 | math | O(T · 14 · digits) | AC | 0.015 s | 84 KB | 11310876 |
-| [1292_math_optimized.go](1292_math_optimized.go) | Go 1.14 x64 | math | O(T · 14 · digits) | AC | 0.001 s | 800 KB | 11311114 |
+| [1292_math_optimized.go](1292_math_optimized.go) | Go 1.14 x64 | math | O(T · 14 · digits) | AC | 0.015 s | 808 KB | 11345743 |
 | [1292_math_optimized.py](1292_math_optimized.py) | PyPy 3.10 x64 | math | O(Q) under fixed K bounds; O(B) space | AC | 0.125 s | 3344 KB | 11325483 |
 | [1292_math_implementation_optimized.rs](1292_math_implementation_optimized.rs) | Rust 1.75 x64 | math, implementation | O(T * 14 * digits) | AC | 0.015 s | 144 KB | 11331118 |

@@ -11,6 +11,7 @@ const (
 )
 
 var (
+	// Entry d is d cubed, as defined by F in the statement; no sequence search is used.
 	cubes         = [decimalBase]int{0, 1, 8, 27, 64, 125, 216, 343, 512, 729}
 	input         [inputSize]byte
 	inputPosition int
