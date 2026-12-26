@@ -130,6 +130,7 @@ func writeCoordinates(pixel int) {
 	writeByte('\n')
 }
 
+// Padded x-major indices fit a byte (at most 130) and scan in coordinate order.
 func describe(count int) {
 	var black [side * side]bool
 	start := len(black)

@@ -17,6 +17,7 @@ using Queue = std::array<std::uint8_t, MAX_PIXELS>;
 
 void print_coordinates(int pixel) { std::printf("%d %d\n", pixel / SIDE, pixel % SIDE); }
 
+// Padded x-major indices fit a byte (at most 130) and scan in coordinate order.
 void describe(int count) {
     Image black{};
     int start = SIDE * SIDE;

@@ -134,7 +134,7 @@ Detalles a tener en cuenta:
 C++, Go y Rust codifican cada píxel con un índice en un mapa plano de 12 × 12 con borde de ceros y usan una cola de índices de un byte. Al codificar, borran la marca al encolarlo para descubrirlo una sola vez. Al decodificar, marcan los píxeles y recorren el mapa en orden de coordenadas, sin ordenación adicional. S = 10 es el lado y P ≤ 100 el número de píxeles negros. Go lee la cabecera y los tokens de forma incremental con un búfer fijo de bytes y escribe las cifras decimales directamente. Accede directamente a los descriptores estándar, reintenta llamadas interrumpidas y completa las escrituras parciales.
 
 Las bases Accepted de Java y Python cumplen los
-[criterios compartidos](../../RATING_CRITERIA.md) según la auditoría en caché.
+[criterios compartidos](../../../docs/RATING_CRITERIA.md) según la auditoría en caché.
 Usan 536 KB y 624 KB respectivamente, ambos inferiores a 1024 KB, por lo
 que solo se compara el tiempo. Sus archivos cubren esos lenguajes sin copias
 idénticas. Las versiones sencillas conservadas no se marcan como objetivos
@@ -164,6 +164,6 @@ el orden correcto sin ordenar.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1008_bfs_optimized.cpp](1008_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 124 KB | 11311046 |
-| [1008_bfs_optimized.go](1008_bfs_optimized.go) | Go 1.14 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 320 KB | 11311215 |
+| [1008_bfs_optimized.cpp](1008_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 124 KB | 11345817 |
+| [1008_bfs_optimized.go](1008_bfs_optimized.go) | Go 1.14 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 288 KB | 11345820 |
 | [1008_bfs_optimized.rs](1008_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 192 KB | 11310787 |

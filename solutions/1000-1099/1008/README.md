@@ -133,7 +133,7 @@ Pitfalls:
 C++, Go and Rust encode each pixel as one index in a flat 12 × 12 bitmap with a zero border and use a queue of byte indices. Encoding clears a pixel when enqueuing it, so it is discovered once. Decoding marks pixels and scans the bitmap in coordinate order, avoiding a separate sort. S = 10 is the image side and P ≤ 100 is the number of black pixels. Go reads the header and subsequent tokens incrementally with a fixed byte buffer and writes decimal digits directly. It accesses standard handles directly, retrying interrupted calls and completing partial writes.
 
 The accepted Java and Python bases already meet the shared
-[rating criteria](../../RATING_CRITERIA.md) in the cached audit. Their memory
+[rating criteria](../../../docs/RATING_CRITERIA.md) in the cached audit. Their memory
 uses 536 KB and 624 KB respectively, both below 1024 KB, so only time is
 compared. Their existing files cover those language positions without
 identical copies. Retained simple versions are not marked as optimization
@@ -163,6 +163,6 @@ without sorting.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1008_bfs_optimized.cpp](1008_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 124 KB | 11311046 |
-| [1008_bfs_optimized.go](1008_bfs_optimized.go) | Go 1.14 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 320 KB | 11311215 |
+| [1008_bfs_optimized.cpp](1008_bfs_optimized.cpp) | G++ 13.2 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 124 KB | 11345817 |
+| [1008_bfs_optimized.go](1008_bfs_optimized.go) | Go 1.14 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 288 KB | 11345820 |
 | [1008_bfs_optimized.rs](1008_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(P + S²), S = 10 | AC | 0.015 s | 192 KB | 11310787 |
