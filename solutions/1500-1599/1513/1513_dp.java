@@ -11,7 +11,8 @@ public class Main {
         count[0] = count[1] = BigInteger.ONE;
         for (int i = 1; i <= n; i++) {
             // a valid line of i words is a valid line of i - 1 words plus a word,
-            // except those ending in exactly k + 1 lemons after a banana
+            // except a final run of exactly k + 1 lemons, following a banana
+            // or starting the sequence (the virtual count for length -1).
             BigInteger next = count[i].shiftLeft(1);
             if (i > k)
                 next = next.subtract(count[i - k - 1]);

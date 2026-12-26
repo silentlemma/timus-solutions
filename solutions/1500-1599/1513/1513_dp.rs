@@ -31,7 +31,8 @@ fn main() {
     let mut count: Vec<Vec<i64>> = vec![vec![1], vec![1]];
     for i in 1..=n {
         // a valid line of i words is a valid line of i - 1 words plus a word,
-        // except those ending in exactly k + 1 lemons after a banana
+        // except a final run of exactly k + 1 lemons, following a banana
+        // or starting the sequence (the virtual count for length -1).
         let next = if i > k {
             twice_minus(&count[i], &count[i - k - 1])
         } else {

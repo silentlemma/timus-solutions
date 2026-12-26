@@ -16,7 +16,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-N and K.
+The single line contains integers N and K.
 
 ## Output
 
@@ -67,17 +67,15 @@ Let D be the maximum stored count length in fixed-size limbs (D = O(N), since ev
 
 ## Optimized solutions
 
-The Go and Rust versions use the same recurrence with a circular history. Once a count has been subtracted, its slot can be reused. Only counts that will be needed before position N enter the history, so it has at most min(K + 2, N − K) slots. Go updates a big integer in place. Rust stores each limb in 32 bits and reuses two buffers for consecutive counts. The Accepted Go run used 5652 KB instead of 9884 KB and took 0.031 s instead of 0.062 s. Rust used 2564 KB instead of 15176 KB and took 0.031 s in both versions.
+The Go and Rust versions use the same recurrence with a circular history. Once a count has been subtracted, its slot can be reused. Only counts that will be needed at or before position N enter the history, so it has at most min(K + 2, N − K) slots. Go updates a big integer in place. Rust stores each limb in 32 bits and reuses two buffers for consecutive counts. The circular histories reduce retained big-integer storage. The current Go receipts tie on displayed time with lower memory; the Rust receipt also has a lower displayed time.
 
-In the earlier comparison snapshot, the base implementations [1513_dp.cpp](1513_dp.cpp), [1513_dp.java](1513_dp.java), [1513_dp.py](1513_dp.py) met the top-15% or top-ten admission rule on both metrics. Their measured results are kept in the Simple table.
+In the earlier comparison snapshot, the base implementations basic C++, basic Java, basic Python met the top-15% or top-ten admission rule on both metrics. Their measured results are kept in the Simple table.
 
-Keep the BigInteger counts still needed by the recurrence in a circular buffer. Accepted submission 11324211 took 0.109 s and used 7 080 KB. The simple version took 0.156 s and used 12788 KB.
+Keep the BigInteger counts still needed by the recurrence in a circular buffer. The current Java receipts show lower time and memory for the circular buffer; the tables contain the paired measurements.
 
 ## Language notes
 
-Go math/big, Java BigInteger and Python integers provide exact arithmetic. C++ and Rust implement little-endian base-10^9 limbs with a signed intermediate for doubling and borrowing. Optimized Rust stores u32 limbs instead of the base's i64 limbs and reuses two current-value buffers; Go mutates a big.Int while Java allocates immutable BigInteger results. The ring discards only counts whose last recurrence use has passed.
-
-Under the current shared rating criteria the single C++ and Python teaching sources also cover their fast positions; unchanged Python is 4/42 by time and 2/42 by memory and has no star. Separate simple Java is retained for clarity and is not treated as a speed target: optimized Java provides its qualifying coverage. Rust has no eligible rivals and its optimized source has a source-bound qualitative approval, not a numerical rank. Its existing unresolved numerical marker remains. All table measurements stay paired with their own Accepted snapshots.
+Basic C++ and Python also supply their qualifying implementations. Separate basic Java remains available for clarity, while its optimized source supplies qualifying coverage. Rust has no eligible rivals even after the compiler fallback; its optimized source is covered by an explicit source-bound algorithm review against the Accepted C++ reference. Its numerical rank remains unknown and is not invented. All measurements remain paired with their exact Accepted source. The shared [rating criteria](../../../docs/RATING_CRITERIA.md) apply to the retained fast coverage.
 
 ## Solutions
 
@@ -85,18 +83,16 @@ Under the current shared rating criteria the single C++ and Python teaching sour
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1513_dp.cpp](1513_dp.cpp) | G++ 13.2 x64 | dp | O(N^2) | AC | 0.046 s | 14844 KB | 11287323 |
-| [1513_dp.go](1513_dp.go) | Go 1.14 x64 | dp | O(N^2) | AC | 0.062 s | 9884 KB | 11287324 |
-| [1513_dp.java](1513_dp.java) | Java 1.8 | dp | O(N^2) | AC | 0.156 s | 12788 KB | 11287326 |
-| [1513_dp.py](1513_dp.py) | Python 3.12 x64 | dp | O(N^2) | AC | 0.093 s | 8152 KB | 11287325 |
-| [1513_dp.rs](1513_dp.rs) | Rust 1.75 x64 | dp | O(N^2) | AC | 0.031 s | 15176 KB | 11287327 |
+| [1513_dp.cpp](1513_dp.cpp) | G++ 13.2 x64 | dp | O(N^2) | AC | 0.031 s | 14820 KB | 11345744 |
+| [1513_dp.go](1513_dp.go) | Go 1.14 x64 | dp | O(N^2) | AC | 0.031 s | 9976 KB | 11345745 |
+| [1513_dp.java](1513_dp.java) | Java 1.8 | dp | O(N^2) | AC | 0.156 s | 12780 KB | 11345747 |
+| [1513_dp.py](1513_dp.py) | Python 3.12 x64 | dp | O(N^2) | AC | 0.093 s | 8128 KB | 11345749 |
+| [1513_dp.rs](1513_dp.rs) | Rust 1.75 x64 | dp | O(N^2) | AC | 0.046 s | 15176 KB | 11345752 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1513_dp_optimized.go](1513_dp_optimized.go) | Go 1.14 x64 | dp | O(N^2) | AC | 0.031 s | 5652 KB | 11310357 |
-| [1513_dp_optimized.rs](1513_dp_optimized.rs) \* | Rust 1.75 x64 | dp | O(N^2) | AC | 0.031 s | 2564 KB | 11310364 |
-| [1513_dp_optimized.java](1513_dp_optimized.java) | Java 1.8 | dp | O(N^2) | AC | 0.109 s | 7 080 KB | 11324211 |
-
-\* Accepted; the optimized Rust source retains an unresolved numerical rating marker. Its source-specific qualitative approval establishes algorithmic coverage without inventing a rank. Separate teaching sources are retained for correctness and clarity.
+| [1513_dp_optimized.rs](1513_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N^2) | AC | 0.031 s | 2564 KB | 11310364 |
+| [1513_dp_optimized.java](1513_dp_optimized.java) | Java 1.8 | dp | O(N^2) | AC | 0.109 s | 7080 KB | 11324211 |

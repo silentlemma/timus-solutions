@@ -13,7 +13,8 @@ func main() {
 	count := []*big.Int{big.NewInt(1), big.NewInt(1)}
 	for i := 1; i <= n; i++ {
 		// a valid line of i words is a valid line of i - 1 words plus a word,
-		// except those ending in exactly k + 1 lemons after a banana
+		// except a final run of exactly k + 1 lemons, following a banana
+		// or starting the sequence (the virtual count for length -1).
 		next := new(big.Int).Lsh(count[i], 1)
 		if i > k {
 			next.Sub(next, count[i-k-1])

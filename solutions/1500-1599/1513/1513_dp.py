@@ -8,7 +8,8 @@ def main():
     count = [1, 1]
     for i in range(1, n + 1):
         # a valid line of i words is a valid line of i - 1 words plus a word,
-        # except those ending in exactly k + 1 lemons after a banana
+        # except a final run of exactly k + 1 lemons, following a banana
+        # or starting the sequence (the virtual count for length -1).
         drop = count[i - k - 1] if i > k else 0
         count.append(2 * count[i] - drop)
     print(count[n + 1])

@@ -16,7 +16,7 @@ Límite de tiempo: 1 segundo. Límite de memoria: 64 MB.
 
 ## Entrada
 
-N y K.
+La única línea contiene los enteros N y K.
 
 ## Salida
 
@@ -68,17 +68,15 @@ Sea D la longitud máxima de un contador en miembros de tamaño fijo: D = O(N), 
 
 ## Soluciones optimizadas
 
-Las versiones en Go y Rust usan la misma recurrencia y guardan los valores anteriores en un búfer circular. Después de restar un valor, se puede reutilizar su posición. Solo se guardan los valores que se usarán antes de terminar la secuencia, con un máximo de min(K + 2, N − K) posiciones. Go actualiza el entero grande en el mismo objeto. Rust guarda los bloques en enteros de 32 bits y alterna dos búferes para valores consecutivos. El envío aceptado de Go usó 5652 KB en lugar de 9884 KB y tardó 0,031 s en lugar de 0,062 s. Rust usó 2564 KB en lugar de 15176 KB, con 0,031 s en ambas versiones.
+Las versiones en Go y Rust usan la misma recurrencia y guardan los valores anteriores en un búfer circular. Después de restar un valor, se puede reutilizar su posición. Solo se guardan los valores que se usarán antes de terminar la secuencia, con un máximo de min(K + 2, N − K) posiciones. Go actualiza el entero grande en el mismo objeto. Rust guarda los bloques en enteros de 32 bits y alterna dos búferes para valores consecutivos. El historial circular reduce el almacenamiento de enteros grandes. Los envíos actuales de Go empatan en tiempo mostrado y usan menos memoria; el de Rust también muestra menos tiempo.
 
-En la instantánea de comparación anterior, las implementaciones base [1513_dp.cpp](1513_dp.cpp), [1513_dp.java](1513_dp.java), [1513_dp.py](1513_dp.py) cumplían la regla de inclusión del 15% superior o de las diez primeras posiciones en ambas métricas. Sus mediciones se conservan en la tabla de versiones sencillas.
+En la instantánea de comparación anterior, las implementaciones base C++ básico, Java básico, Python básico cumplían la regla de inclusión del 15% superior o de las diez primeras posiciones en ambas métricas. Sus mediciones se conservan en la tabla de versiones sencillas.
 
-Guardar en un búfer circular únicamente los recuentos BigInteger que aún necesita la recurrencia. El envío aceptado 11324211 tardó 0.109 s y usó 7 080 KB. La versión sencilla tardó 0.156 s y usó 12788 KB.
+Guardar en un búfer circular únicamente los recuentos BigInteger que aún necesita la recurrencia. Los envíos actuales de Java muestran menos tiempo y memoria con el búfer circular; las tablas contienen las mediciones de cada envío.
 
 ## Notas por lenguaje
 
-Go math/big, Java BigInteger y los enteros Python dan aritmética exacta. C++ y Rust usan miembros base10^9 de menor a mayor peso, con intermedio firmado para duplicar y tomar prestado. Rust optimizado usa u32 en vez de i64 de la base y reutiliza dos búferes; Go modifica big.Int y Java crea resultados BigInteger inmutables. El anillo descarta solo cuentas después de su último uso.
-
-Según los criterios comunes actuales, los docentes únicos C++ y Python cubren también sus posiciones rápidas; Python sin cambios ocupa4/42en tiempo y2/42en memoria, sin asterisco. Java sencillo separado se conserva por claridad, sin exigirle meta rápida: la cubre Java optimizado. Rust no tiene rivales elegibles y su optimizado cuenta con aprobación cualitativa ligada a fuente, no puesto numérico; se mantiene su marca numérica pendiente. Cada medición permanece emparejada con su Accepted propio.
+C++ y Python básicos también aportan sus implementaciones admisibles. Java básico separado se conserva por claridad y Java optimizado proporciona la cobertura admisible. Rust no tiene rivales elegibles ni tras recurrir a compiladores anteriores; su fuente optimizada tiene una revisión explícita del algoritmo ligada a los archivos exactos frente a la referencia C++ Accepted. Su puesto numérico sigue desconocido y no se inventa. Las mediciones permanecen emparejadas con su fuente Accepted exacta. La cobertura rápida retenida cumple los [criterios comunes](../../../docs/RATING_CRITERIA.md).
 
 ## Soluciones
 
@@ -86,18 +84,16 @@ Según los criterios comunes actuales, los docentes únicos C++ y Python cubren 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1513_dp.cpp](1513_dp.cpp) | G++ 13.2 x64 | dp | O(N^2) | AC | 0.046 s | 14844 KB | 11287323 |
-| [1513_dp.go](1513_dp.go) | Go 1.14 x64 | dp | O(N^2) | AC | 0.062 s | 9884 KB | 11287324 |
-| [1513_dp.java](1513_dp.java) | Java 1.8 | dp | O(N^2) | AC | 0.156 s | 12788 KB | 11287326 |
-| [1513_dp.py](1513_dp.py) | Python 3.12 x64 | dp | O(N^2) | AC | 0.093 s | 8152 KB | 11287325 |
-| [1513_dp.rs](1513_dp.rs) | Rust 1.75 x64 | dp | O(N^2) | AC | 0.031 s | 15176 KB | 11287327 |
+| [1513_dp.cpp](1513_dp.cpp) | G++ 13.2 x64 | dp | O(N^2) | AC | 0.031 s | 14820 KB | 11345744 |
+| [1513_dp.go](1513_dp.go) | Go 1.14 x64 | dp | O(N^2) | AC | 0.031 s | 9976 KB | 11345745 |
+| [1513_dp.java](1513_dp.java) | Java 1.8 | dp | O(N^2) | AC | 0.156 s | 12780 KB | 11345747 |
+| [1513_dp.py](1513_dp.py) | Python 3.12 x64 | dp | O(N^2) | AC | 0.093 s | 8128 KB | 11345749 |
+| [1513_dp.rs](1513_dp.rs) | Rust 1.75 x64 | dp | O(N^2) | AC | 0.046 s | 15176 KB | 11345752 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1513_dp_optimized.go](1513_dp_optimized.go) | Go 1.14 x64 | dp | O(N^2) | AC | 0.031 s | 5652 KB | 11310357 |
-| [1513_dp_optimized.rs](1513_dp_optimized.rs) \* | Rust 1.75 x64 | dp | O(N^2) | AC | 0.031 s | 2564 KB | 11310364 |
-| [1513_dp_optimized.java](1513_dp_optimized.java) | Java 1.8 | dp | O(N^2) | AC | 0.109 s | 7 080 KB | 11324211 |
-
-\* Accepted; Rust optimizado conserva una marca numérica pendiente. Su aprobación cualitativa específica establece cobertura algorítmica sin inventar puesto. Los docentes separados se conservan por corrección y claridad.
+| [1513_dp_optimized.rs](1513_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N^2) | AC | 0.031 s | 2564 KB | 11310364 |
+| [1513_dp_optimized.java](1513_dp_optimized.java) | Java 1.8 | dp | O(N^2) | AC | 0.109 s | 7080 KB | 11324211 |
