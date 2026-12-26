@@ -20,6 +20,7 @@ fn main() -> io::Result<()> {
         let count = block.len();
         input.consume(count);
     }
+    // The nonnegative pending length makes dropped + letters cover dropped too.
     println!("{}", kept.max(dropped + letters));
     Ok(())
 }
