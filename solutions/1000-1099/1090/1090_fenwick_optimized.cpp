@@ -39,6 +39,7 @@ int main() {
         int jumps = 0;
         for (int seen = 0; seen < size; ++seen) {
             const int height = next_int();
+            // Distinct heights allow a strict prefix; tree counts are at most N <= 10000.
             jumps += seen;
             for (int prefix = height - 1; prefix; prefix &= prefix - 1)
                 jumps -= counts[prefix];

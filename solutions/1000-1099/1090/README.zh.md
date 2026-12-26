@@ -32,16 +32,16 @@
 输入：
 
 ```
-3 3
-1 2 3
-2 1 3
-3 2 1
+4 3
+1 3 2 4
+4 3 2 1
+4 3 2 1
 ```
 
 输出：
 
 ```
-3
+2
 ```
 
 ## 题解
@@ -68,32 +68,11 @@ K 行共 O(K N^2) 时间。当前行列表/切片占 O(N) 个工作字；这个
 
 ## 优化解法
 
-C++ 和 Go 版本保留树状数组算法，并用固定大小的缓冲区读取输入。树中的每个计数不超过 N，可用 16 位存储。PyPy 版本以树状数组替代有序列表，前缀查询和插入均需 O(log N)。这三个版本的时间复杂度均为 O(K·N log N)，额外空间均为 O(N)。
-
-当前缓存确认简单 Java 低于 1 MiB，仅按时间名次准入。简单 Rust
-未过精确编译器小样本参考所需两项；独立优化 Rust 低于 1 MiB，
-按时间参考合格。优化 C++ 用时间名次，Go 用小样本时间参考，
-PyPy 需要且通过两项普通名次。使用统一
-[排名标准](../../RATING_CRITERIA.md)，保留全部教学源码，
-复用合格文件而不复制。
-
-### 新的已通过版本
-
-以下版本使用统一的[排名标准](../../RATING_CRITERIA.md)，并具有精确源码的 Accepted 证据。此前的性能讨论记录历史提交及快照，不构成另一套现行准入规则。有意义的简单版本及此前不同的实现均保留。
-
-`1090_fenwick_implementation_optimized.rs`. 通过有界原生字节缓冲读取词元，短词元内联保存，仅长词元分配额外空间。十进制转换保留有符号边界，不保存完整命令输入。 C 入口直接调用求解函数，返回前刷新 Rust 输出；保留普通入口的原实现。
-
-Accepted #11328959 (Rust 1.75 x64): **0.015 s / 224 KB**. 历史对照: `1090_fenwick.rs` (Rust 1.75 x64) — 0.015 s / 2120 KB (#11279090).
-
-当前 1090_fenwick_implementation_optimized.rs 仅为原有 32 字节
-内联记号容量命名。Accepted #11328959（0.树状数组算法、
-基础源码和实质注释不变。
+C++ 和 Go 保留树状数组并使用固定大小的输入缓冲区。每个单元最多存 N，可用 16 位整数。Python 用树状数组的前缀查询和更新替代有序列表插入，将时间从 O(KN²) 降到 O(KN log N)，工作空间为 O(N)。优化 Rust 使用有界的原生输入缓冲区。至多 32 字节的词元保存在内联空间，更长的词元使用额外存储。转换保留有符号数的边界，C 入口直接调用求解器并在返回前刷新输出。普通入口的 Rust 版本保留为基础实现。所列优化提交相对于对应基础版本时间更少，或时间相同时内存更少；单次评测并不能证明可重复的收益。
 
 ## 各语言说明
 
-教学 Python 版本使用有序列表和二分查找，并在 PyPy 3.10 下通过评测。同一源文件在 CPython 3.12 下于测试 9 超时（0.515 秒）。优化 Python 版本使用树状数组，同样在 PyPy 3.10 下通过。表格记录每个已通过提交实际使用的解释器。
-
-上述源码修订均已取得各自的 Accepted。解答表列出与最终源码对应的提交编号及同次运行的时间和内存；较早的观察对应此前的修订。所有有教学价值的简单实现均保留。
+使用有序列表的 Python 展示直接计算逆序对的方法。基础 C++ 提供清晰的树状数组参考，基础 Java 已达标。独立的树状数组 Python 改善算法，优化 C++、Go 和 Rust 减少输入与存储开销。解法表列出与当前源码匹配的 Accepted 成对测量值。采用统一[标准](../../../docs/RATING_CRITERIA.md)，包括小样本规则、时间刻度和严格低于 1024 KB 的内存例外。
 
 ## 解答
 
@@ -111,7 +90,7 @@ Accepted #11328959 (Rust 1.75 x64): **0.015 s / 224 KB**. 历史对照: `1090_fe
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1090_fenwick_optimized.cpp](1090_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(K·N log N) | AC | 0.015 s | 104 KB | 11310324 |
-| [1090_fenwick_optimized.go](1090_fenwick_optimized.go) | Go 1.14 x64 | fenwick | O(K·N log N) | AC | 0.031 s | 816 KB | 11310344 |
-| [1090_fenwick.py](1090_fenwick.py) | PyPy 3.10 x64 | fenwick | O(K·N log N) | AC | 0.156 s | 9076 KB | 11310319 |
+| [1090_fenwick_optimized.cpp](1090_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(K·N log N) | AC | 0.015 s | 108 KB | 11345821 |
+| [1090_fenwick_optimized.go](1090_fenwick_optimized.go) | Go 1.14 x64 | fenwick | O(K·N log N) | AC | 0.031 s | 828 KB | 11345824 |
+| [1090_fenwick_optimized.py](1090_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(K·N log N) | AC | 0.156 s | 9076 KB | 11310319 |
 | [1090_fenwick_implementation_optimized.rs](1090_fenwick_implementation_optimized.rs) | Rust 1.75 x64 | fenwick, implementation | O(K·N log N) | AC | 0.015 s | 232 KB | 11331115 |

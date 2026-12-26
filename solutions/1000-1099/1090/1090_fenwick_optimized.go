@@ -49,6 +49,7 @@ func main() {
 		jumps := 0
 		for seen := 0; seen < size; seen++ {
 			height := nextInt()
+			// Distinct heights allow a strict prefix; tree counts are at most N <= 10000.
 			jumps += seen
 			for prefix := height - 1; prefix != 0; prefix &= prefix - 1 {
 				jumps -= int(counts[prefix])

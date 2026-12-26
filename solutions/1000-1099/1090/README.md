@@ -35,16 +35,16 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-3 3
-1 2 3
-2 1 3
-3 2 1
+4 3
+1 3 2 4
+4 3 2 1
+4 3 2 1
 ```
 
 Output:
 
 ```
-3
+2
 ```
 
 ## Solution
@@ -81,33 +81,11 @@ The answers were checked against inversion counts by merge sort, and for
 
 ## Optimized solutions
 
-The C++ and Go versions keep the Fenwick algorithm and parse input through a fixed-size buffer. Each tree cell stores at most N counts and fits in 16 bits. The PyPy version uses a Fenwick tree in place of the sorted list, so each prefix query and insertion takes O(log N). All three versions take O(K·N log N) time and O(N) extra space.
-
-The current cached audit confirms simple Java by time rank alone
-below 1 MiB. Simple Rust does not pass both exact-compiler small-cohort
-reference metrics; the separate optimized Rust source now qualifies by
-its time reference below 1 MiB. Optimized C++ uses time rank, Go its
-small-cohort time reference, and PyPy requires and passes both ordinary
-ranks. Apply the shared [rating criteria](../../RATING_CRITERIA.md),
-retain all teaching sources and reuse qualifying files without copies.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1090_fenwick_implementation_optimized.rs`. Read tokens through a bounded native byte buffer; short tokens stay inline and only long tokens allocate spill storage. Decimal conversion retains the signed bounds without keeping the full command input. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
-
-Accepted #11328959 (Rust 1.75 x64): **0.015 s / 224 KB**. Archived comparison: `1090_fenwick.rs` (Rust 1.75 x64) — 0.015 s / 2120 KB (#11279090).
-
-The current 1090_fenwick_implementation_optimized.rs revision only names
-the unchanged 32-byte inline token capacity. Accepted #11328959
-(0.015 s / 224 KB) belongs to the preceding revision.
+C++ and Go retain the Fenwick algorithm with fixed-size input buffers. Each tree cell stores at most N and fits in 16 bits. Python replaces sorted-list insertion with Fenwick prefix queries and updates, reducing the bound from O(KN²) to O(KN log N), with O(N) working space. The Rust alternative uses a bounded native input buffer. Tokens up to 32 bytes stay inline; longer tokens use spill storage. Conversion preserves signed bounds, and the C entry point calls the solver and flushes output before returning. The ordinary-entry Rust version remains available as the basic implementation. The recorded optimized runs improve time, or tie time with lower memory, over their corresponding basic versions; single runs do not establish repeatable gains.
 
 ## Language notes
 
-The teaching Python version uses a sorted list with binary search and was accepted under PyPy 3.10. The same source under CPython 3.12 exceeded the time limit on test 9 (0.515 s). The optimized Python version uses a Fenwick tree and was also accepted under PyPy 3.10. The table records the actual interpreter of each Accepted submission.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+The sorted-list Python implementation illustrates direct inversion counting. The basic C++ implementation provides a readable Fenwick reference, and basic Java already supplies its qualifying run. The separate Fenwick Python implementation improves the algorithm, while optimized C++, Go and Rust reduce input and storage overhead. The solution tables contain the current source-matched Accepted pairs. Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md), including sparse cohorts, the time tick and the memory exception strictly below 1024 KB.
 
 ## Solutions
 
@@ -125,7 +103,7 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1090_fenwick_optimized.cpp](1090_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(K·N log N) | AC | 0.015 s | 104 KB | 11310324 |
-| [1090_fenwick_optimized.go](1090_fenwick_optimized.go) | Go 1.14 x64 | fenwick | O(K·N log N) | AC | 0.031 s | 816 KB | 11310344 |
-| [1090_fenwick.py](1090_fenwick.py) | PyPy 3.10 x64 | fenwick | O(K·N log N) | AC | 0.156 s | 9076 KB | 11310319 |
+| [1090_fenwick_optimized.cpp](1090_fenwick_optimized.cpp) | G++ 13.2 x64 | fenwick | O(K·N log N) | AC | 0.015 s | 108 KB | 11345821 |
+| [1090_fenwick_optimized.go](1090_fenwick_optimized.go) | Go 1.14 x64 | fenwick | O(K·N log N) | AC | 0.031 s | 828 KB | 11345824 |
+| [1090_fenwick_optimized.py](1090_fenwick_optimized.py) | PyPy 3.10 x64 | fenwick | O(K·N log N) | AC | 0.156 s | 9076 KB | 11310319 |
 | [1090_fenwick_implementation_optimized.rs](1090_fenwick_implementation_optimized.rs) | Rust 1.75 x64 | fenwick, implementation | O(K·N log N) | AC | 0.015 s | 232 KB | 11331115 |
