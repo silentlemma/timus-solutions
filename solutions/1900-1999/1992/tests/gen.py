@@ -83,7 +83,7 @@ def exhaustive():
             if parts[0] == "clone":
                 entities += 1
                 mapping[len(local)] = entities
-        # Reveal every learned and redo element, so unobserved history errors cannot hide.
+        # Expose every expected learned and redo element through valid operations.
         for i, (learned, redo) in enumerate(local, 1):
             target = mapping[i]
             commands.append(f"check {target}")

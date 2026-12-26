@@ -24,7 +24,7 @@ seconds; memory limit: 64 MB.
 
 ## Input
 
-The first line contains `n m`, followed by `n` commands:
+The first line contains n m. Each of the next n lines contains exactly one command:
 
 - `learn c p`: learn program `p`, `1≤p≤m`, and clear the undo history of
   entity `c`.
@@ -133,29 +133,13 @@ streams output through a buffered writer, using a reusable digit array
 instead of allocating a string per numeric answer. In these formats
 `B≤7n`, so the total remains linear.
 
-## Language notes
-
-These notes describe the five simple implementations; distinct optimized storage and input/output choices are explained below.
-
-Python uses compact `array('i')` storage and reads one command at a
-time; tuples or copied lists for every history would consume too much
-memory. Go uses 32-bit arrays and a byte-token reader compatible with
-1.14. Java uses `int` arrays and buffered byte input. Rust uses `u32`
-node indices, converted when indexing vectors. Copying ordinary lists on
-every clone can require quadratic time and memory, especially when many
-entities copy a deep history.
-
 ## Optimized solutions
 
-The C++ and Rust variants keep immutable stack nodes and entity heads in one array. Nodes grow from the front and head pairs from the back. Each command creates at most one node or one entity, so the two regions fit in n + 2 pairs. Go keeps separate arrays and uses a fixed input buffer. All three process commands as they read them and buffer output. C++ used 3860 KB instead of 13608 KB, Go 5688 KB instead of 32780 KB, and Rust 3968 KB instead of 13340 KB. The time for each version is shown in the table.
+The C++ alternative stores immutable stack nodes and entity head pairs in one arena. Nodes grow from the front and heads from the back. A command allocates at most one node or one entity, so n + 2 pairs suffice for both regions. Input uses a fixed 64 KiB refill buffer and parses command words and numbers directly. A separate 64 KiB output buffer formats integers directly and flushes complete blocks. The arena preserves the O(n) bound while reducing allocated storage relative to the basic arrays. The recorded arena implementation improves both time and memory over the basic C++ version.
 
-Measured time for G++ 13.2 x64 increases from 0.156 to 0.187 s.
+## Language notes
 
-Measured time for Go 1.14 x64 increases from 0.062 to 0.078 s.
-
-Measured time for Rust 1.75 x64 increases from 0.078 to 0.125 s.
-
-The retained Java and Python sources also cover the fast set, without duplicate files. In the saved audit, Python 3.12 submission 11292390 (0.609 s, 14972 KB) has shared time rank 4/5 and memory rank 1/5, so both pass the ordinary top-ten rule. Both metrics are required because our memory is at least 1024 KB. The comparison contains four rivals on the currently offered PyPy 3.10 compiler and none on our exact CPython 3.12 version, so the exact-compiler small-cohort override does not apply. The stale simple-Python marker is removed.
+Python uses compact integer arrays and reads one command line at a time. Basic Go uses 32-bit arrays and retains input bytes. Java combines integer arrays, buffered byte input and streaming output. Basic Rust stores 32-bit indices and retains input bytes. These four basic sources already meet the shared acceptance criteria, so no additional optimized copies are needed. The slower Go and Rust alternatives remain in the private archive. The readable basic C++ source remains available alongside the memory-saving arena candidate. The tables retain each Accepted time and memory pair together. Every required language needs a qualifying implementation, and each distinct optimized row must meet the applicable [rating criteria](../../../docs/RATING_CRITERIA.md). Readable Accepted basic versions may remain below the performance target.
 
 ## Solutions
 
@@ -173,6 +157,4 @@ The retained Java and Python sources also cover the fast set, without duplicate 
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1992_trees_optimized.cpp](1992_trees_optimized.cpp) | G++ 13.2 x64 | trees | O(n) | AC | 0.187 s | 3860 KB | 11310373 |
-| [1992_trees_optimized.go](1992_trees_optimized.go) | Go 1.14 x64 | trees | O(n) | AC | 0.078 s | 5688 KB | 11310343 |
-| [1992_trees_optimized.rs](1992_trees_optimized.rs) | Rust 1.75 x64 | trees | O(n) | AC | 0.125 s | 3968 KB | 11310372 |
+| [1992_trees_optimized.cpp](1992_trees_optimized.cpp) | G++ 13.2 x64 | trees | O(n) | AC | 0.046 s | 3712 KB | 11345740 |

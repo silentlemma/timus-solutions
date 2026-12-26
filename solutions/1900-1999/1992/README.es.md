@@ -22,7 +22,7 @@ deshecho puede aprenderse otra vez. Tiempo: 2 segundos; memoria: 64 MB.
 
 ## Entrada
 
-La primera línea contiene `n m`, seguida de `n` órdenes:
+La primera línea contiene n m. Cada una de las siguientes n líneas contiene exactamente un comando:
 
 - `learn c p`: aprender `p`, `1≤p≤m`, y borrar los deshacer de `c`.
 - `rollback c`: deshacer el último programa aprendido.
@@ -124,28 +124,13 @@ salida, Go y Rust retienen además `I`; C++, Go, Python y Rust acumulan
 dígitos para no crear una cadena por respuesta numérica. Aquí `B≤7n`,
 por lo que la memoria total sigue siendo lineal.
 
-## Notas por lenguaje
-
-Estas notas describen las cinco implementaciones sencillas; los cambios propios de almacenamiento y E/S de las optimizadas se explican abajo.
-
-Python usa `array('i')` compacto y lee una orden por línea; tuplas por
-nodo o listas copiadas cuestan demasiada memoria. Go usa arreglos de 32
-bits y lector de bytes compatible con 1.14. Java usa `int` y entrada por
-búfer. Rust usa índices `u32`, convertidos al acceder a vectores. Copiar
-listas completas puede dar tiempo y memoria cuadráticos cuando muchas
-entidades copian una historia profunda.
-
 ## Soluciones optimizadas
 
-Las versiones en C++ y Rust guardan los nodos inmutables de las pilas y los pares de índices de sus cimas en un solo arreglo. Los nodos crecen desde el inicio y los pares desde el final. Cada comando crea como máximo un nodo o una entidad, así que bastan n + 2 pares. Go usa arreglos separados y un búfer de entrada de tamaño fijo. Las tres versiones procesan los comandos al leerlos y usan un búfer de salida. C++ usó 3860 KB en lugar de 13608 KB, Go 5688 KB en lugar de 32780 KB y Rust 3968 KB en lugar de 13340 KB. Los tiempos figuran en la tabla.
+La alternativa C++ guarda los nodos inmutables de las pilas y las parejas de cabezas de las entidades en una arena. Los nodos crecen desde el principio y las cabezas desde el final. Cada comando reserva como máximo un nodo o una entidad, por lo que bastan n + 2 parejas. La entrada interpreta palabras y números directamente mediante un búfer fijo de 64 KiB. Otro búfer de salida de 64 KiB formatea enteros directamente y escribe bloques completos. La arena conserva la cota O(n) y reduce el almacenamiento reservado frente a los arrays básicos. La implementación con arena indicada mejora tiempo y memoria frente al C++ básico.
 
-El tiempo medido en G++ 13.2 x64 aumenta de 0.156 a 0.187 s.
+## Notas por lenguaje
 
-El tiempo medido en Go 1.14 x64 aumenta de 0.062 a 0.078 s.
-
-El tiempo medido en Rust 1.75 x64 aumenta de 0.078 a 0.125 s.
-
-Los Java y Python conservados también cubren el conjunto rápido, sin duplicar archivos. En la auditoría guardada, el envío Python 3.12 11292390 (0.609 s, 14972 KB) tiene puesto compartido 4/5 en tiempo y 1/5 en memoria: ambos cumplen la regla habitual de los diez primeros. Se exigen ambas métricas porque nuestra memoria alcanza al menos 1024 KB. La comparación contiene cuatro rivales en el PyPy 3.10 actual y ninguno en nuestro CPython 3.12 exacto, por lo que no se aplica la excepción de muestra pequeña del compilador exacto. Se elimina el asterisco obsoleto de Python sencillo.
+Python usa arrays de enteros compactos y lee un comando por línea. Go básico usa arrays de 32 bits y conserva los bytes de entrada. Java combina arrays de enteros, entrada de bytes con búfer y salida incremental. Rust básico guarda índices de 32 bits y conserva la entrada. Estas cuatro fuentes básicas ya cumplen los criterios comunes, por lo que no necesitan copias optimizadas adicionales. Las alternativas Go y Rust más lentas quedan en el archivo privado. El C++ básico legible se conserva junto al candidato con arena que ahorra memoria. Las tablas conservan juntos tiempo y memoria de cada Accepted. Cada lenguaje requerido necesita una implementación admisible y cada fila optimizada distinta debe cumplir los [criterios aplicables](../../../docs/RATING_CRITERIA.md). Las bases legibles con Accepted pueden quedar por debajo de la meta de rendimiento.
 
 ## Soluciones
 
@@ -163,6 +148,4 @@ Los Java y Python conservados también cubren el conjunto rápido, sin duplicar 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1992_trees_optimized.cpp](1992_trees_optimized.cpp) | G++ 13.2 x64 | trees | O(n) | AC | 0.187 s | 3860 KB | 11310373 |
-| [1992_trees_optimized.go](1992_trees_optimized.go) | Go 1.14 x64 | trees | O(n) | AC | 0.078 s | 5688 KB | 11310343 |
-| [1992_trees_optimized.rs](1992_trees_optimized.rs) | Rust 1.75 x64 | trees | O(n) | AC | 0.125 s | 3968 KB | 11310372 |
+| [1992_trees_optimized.cpp](1992_trees_optimized.cpp) | G++ 13.2 x64 | trees | O(n) | AC | 0.046 s | 3712 KB | 11345740 |
