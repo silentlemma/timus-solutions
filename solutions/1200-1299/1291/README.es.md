@@ -22,11 +22,15 @@ N y, para cada engranaje, su número de dientes y la lista de engranajes
 con los que engrana, terminada en 0. La última línea tiene el engranaje
 motor y su velocidad.
 
+Los engranajes se numeran de 1 a N. El registro i describe el engranaje i. La última línea contiene el índice del engranaje impulsado y su velocidad entera.
+
 ## Salida
 
 N líneas con las velocidades como `p/q`, con el signo menos delante de
 p. Los valores absolutos del numerador y denominador reducidos son
 como máximo `10⁶`.
+
+La línea i de salida da la velocidad del engranaje i.
 
 ## Comprobación
 
@@ -102,10 +106,10 @@ hasta cuatro vértices y 200 bosques aleatorios con semilla fija.
 
 Go procesa los engranajes al leerlos con unión de conjuntos y paridad del sentido de giro. Una entrada negativa de 16 bits guarda el tamaño del componente raíz; las demás empaquetan el padre y un bit de sentido relativo. La compresión de caminos y unión por tamaño evitan listas de adyacencia. Dentro del componente impulsado las velocidades de los dientes tienen igual magnitud, así que cada velocidad angular es ±speed·teeth[driven]/teeth[gear], reducida con el máximo común divisor. Los otros componentes quedan inmóviles. Usa búferes fijos de bytes. El envío aceptado usa 800 KB frente a 1192 KB del BFS, un 32,9% menos; ambos tardan 0,015 s. Se conservan las versiones sencillas con búsqueda en anchura.
 
-Rigen los [criterios compartidos](../../RATING_CRITERIA.md): por debajo
+Rigen los [criterios compartidos](../../../docs/RATING_CRITERIA.md): por debajo
 de 1024 KB solo se exige tiempo. La auditoría guardada y ligada a
 fuentes exactos admite C++, Java y Python por ranking ordinario de
-tiempo. Python #11284582 (`0.078 s / 988 KB`) es sexto de 22 y cumple
+tiempo. Python  (`0.078 s / 988 KB`) es sexto de 22 y cumple
 los diez primeros; su asterisco era obsoleto. Rust cumple la comparación
 de tiempo con el único rival válido del mismo compilador. Ambos Go
 cumplen el ranking ordinario guardado: BFS exige tiempo y memoria,
@@ -141,4 +145,4 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1291_dsu.go](1291_dsu.go) | Go 1.14 x64 | dsu | O((N + L) α(N)) | AC | 0.015 s | 800 KB | 11310858 |
+| [1291_dsu_optimized.go](1291_dsu_optimized.go) | Go 1.14 x64 | dsu | O((N + L) α(N)) | AC | 0.015 s | 800 KB | 11310858 |

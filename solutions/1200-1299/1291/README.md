@@ -22,10 +22,14 @@ N, then for each gear its number of teeth and the list of gears it is
 meshed with, ended by 0. The last line holds the driven gear and its
 speed.
 
+Gears are numbered 1 through N. Input record i describes gear i. The final line contains the driven gear index and its integer speed.
+
 ## Output
 
 N lines with the speeds as `p/q`, the minus sign before p. The absolute
 values of the reduced numerator and denominator are at most `10⁶`.
+
+Output line i gives the speed of gear i.
 
 ## Checking
 
@@ -98,9 +102,9 @@ all forests of up to four labelled gears and 200 seeded random forests.
 
 Go processes mesh links as they arrive with a disjoint-set union structure carrying direction parity. A negative 16-bit entry stores a root component size; other entries pack the parent index and relative direction bit. Path compression and union by size avoid storing adjacency lists. In the driven component every gear has the same signed rim speed up to parity, so its angular speed is ±speed·teeth[driven]/teeth[gear], reduced by gcd. Other components stay still. Fixed byte buffers handle input and output. The Accepted run uses 800 KB versus 1192 KB for BFS, a 32.9% reduction; both take 0.015 s. The simple breadth-first versions remain.
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply: below
+The shared [rating criteria](../../../docs/RATING_CRITERIA.md) apply: below
 1024 KB only time is required. The saved source-bound audit admits
-C++, Java and Python by ordinary time ranking. Python #11284582
+C++, Java and Python by ordinary time ranking. Python
 (`0.078 s / 988 KB`) is sixth of 22 by time and meets the top-ten rule;
 its old star was stale. Rust passes the sparse exact-compiler time
 comparison with one eligible rival. Both Go versions pass the saved
@@ -137,4 +141,4 @@ These notes describe the simple implementations.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1291_dsu.go](1291_dsu.go) | Go 1.14 x64 | dsu | O((N + L) α(N)) | AC | 0.015 s | 800 KB | 11310858 |
+| [1291_dsu_optimized.go](1291_dsu_optimized.go) | Go 1.14 x64 | dsu | O((N + L) α(N)) | AC | 0.015 s | 800 KB | 11310858 |
