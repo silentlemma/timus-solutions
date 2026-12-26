@@ -63,13 +63,9 @@ Output:
 
 ## Solution
 
-Sort the students by knowledge and hand out problems from the weakest
-student up. Let cᵢ be the number of problems the i-th student (counting
-from 0) can solve. Every problem that a weaker student can solve, the
-i-th one can solve too, and the i weaker students have already taken i
-different problems among the i-th student's cᵢ. Whatever they took, the
-i-th student has exactly cᵢ − i choices, so the answer is the product of
-cᵢ − i. Once a factor is 0 the product stays 0.
+Sort students in nondecreasing knowledge order; equal-knowledge students may appear in any order. Let cᵢ be the number of problems student i (starting at 0) can solve. Every problem assigned to an earlier student is also solvable by student i, because earlier knowledge is no greater, including ties. The i earlier students have already taken i distinct problems among these cᵢ. Thus student i has cᵢ − i choices, and the answer is the product of these factors. Once a factor is zero, the product stays zero.
+
+Sort the problem difficulties too. A single cursor c advances while b[c] ≤ a[i]; its position is cᵢ. Because student knowledge is non-decreasing, c never moves backwards and advances at most n times in total. Thus the eligibility counts take linear time after sorting.
 
 Own example 1 has exactly one bijection:the knowledge 0 student must receive difficulty 0, then knowledge 5 receives difficulty 5. In example 2 all three labeled students solve all three individually different problems, even with repeated knowledge, so 3!=6 modulo 10.
 
@@ -77,23 +73,19 @@ If cᵢ−i first ceases to be positive, it reaches 0 before becoming negative:c
 
 Let I be input bytes. Seven sources have complete worst time O(I+n*log(n+1)). Java 8 uses primitive long[] Arrays.sort twice; its pinned dual-pivot recursion has no heap/depth fallback, so its table gives the CONSERVATIVE worst bound O(I+n²), not a claim that current tests attain it. Both scans after sorting are linear. Basic native arrays and their sort stack/scratch use O(n) space; Python retains complete token input and two sorted integer arrays with temporary slices/lists, O(I+n) peak under the fixed integer bounds. Rust also retains the complete String plus two vectors, O(I+n). Optimized Python map/islice removes the basic explicit slice lists but still retains full split-input tokens through the live iterator, O(I+n), not streaming O(n). C++/Go event buffers are counted below.
 
-Values≤10⁹ encode into events≤2000000001, fitting 32 bits; at most 2 n≤200000 events exist. A modulo-reduced accumulator has magnitude<p, and each choice factor has magnitude≤n, so intermediate magnitude<10¹⁴ fits signed 64-bit; unsigned event versions use uint64. Java StreamTokenizer represents each≤10⁹ input token exactly before long arithmetic. All eight source files/comments and five simple versions remain unchanged.
+Values≤10⁹ encode into events≤2000000001, fitting 32 bits; at most 2 n≤200000 events exist. A modulo-reduced accumulator has magnitude<p, and each choice factor has magnitude≤n, so intermediate magnitude<10¹⁴ fits signed 64-bit; event-based versions multiply in uint64 while storing events in uint32. Java StreamTokenizer represents each≤10⁹ input token exactly before long arithmetic. All eight implementations, including five readable basic versions, are retained.
 
 ## Optimized solutions
 
-C++ and Go optimized encode each problem as 2 b and each student as 2 a+1 in ONE array of 2 n uint32 events, instead of two n-element 64-bit arrays. Equal-valued problems sort before students, implementing the inclusive comparison b≤a. A problem increments free choices; a student multiplies ways by free, tests ways==0 and BREAKS BEFORE decrementing free, so no unsigned underflow occurs when there is no choice or p=1. Modulo-zero early stopping also works for composite p.
+C++ and Go optimized encode problems as 2b and students as 2a+1 in one array of 2n uint32 events. Equal-valued problems sort first, implementing b <= a. Each problem increases the free-choice count; a student multiplies by this count and stops on a zero result before decrementing, preventing unsigned underflow even for p=1. Modulo-zero stopping also works for composite p.
 
-C++ replaces scanf with its actual 16384-byte fread refill parser; Go replaces formatted Fscan with bufio.Scanner/ScanWords using a fixed 4096-byte buffer and direct decimal conversion, plus sort.Sort on its uint32 event type and a 16-byte output buffer. Their event payload is 8 n bytes rather than 16 n for basic arrays, plus the stated buffers/sort stack. Paired observations:C++#11328344 at 0.218 s/1740 KB →#11310444 at 0.031 s/924 KB; Go#11294962 at 0.203 s/5672 KB →#11310447 at 0.078 s/1740 KB. These are recorded runs, not a universal timing guarantee.
+C++ uses a 16384-byte fread buffer. Go uses Scanner/ScanWords with a fixed 4096-byte buffer, direct decimal conversion, sorting of uint32 events and a 16-byte output buffer. Event storage is 8n bytes instead of 16n for two arrays of 64-bit values, plus buffers and sorting state.
 
-Python optimized#11328662 remains the TWO-ARRAY algorithm, not an event encoding. It builds sorted arrays with islice over the shared map iterator and stops when the product is 0 modulo p. After main prints, the standalone guard explicitly flushes BOTH stdout and stderr before os._exit(0). This changes process teardown, not the mathematical complexity; its saved pair is basic#11328346 at 0.218 s/21620 KB →optimized 0.203 s/20168 KB. The simple source remains available. Java and Rust use their readable two-array basics; there is no separate optimized source or duplicate requirement for those families.
+Optimized Python keeps the two-array algorithm, builds sorted arrays using islice over a shared map iterator and stops once the product is zero modulo p. Its standalone guard flushes stdout and stderr before os._exit(0). This reduces teardown overhead without changing mathematical complexity. All readable basic versions remain. Java and Rust need no separate optimized copy.
 
 ## Language notes
 
-The shared [rating criteria](../../RATING_CRITERIA.md) apply ordinary top 10 OR top 15% to all families, ties sharing ranks and rounded-up percentages. EXACT-compiler 1–10 foreign rivals REPLACE ranks with reference 1/2/3,15% slack and at least one displayed tick. OUR memory<1024 KB waives memory; otherwise BOTH metrics apply. Exclude our author and foreign times below 0.015 s BEFORE cohort selection; floor only our faster times. No separate first-place,30%-gain or ID/date admission rule.
-
-C++ optimized 924 KB passes time 1/62; basic 1740 KB has time 48/62 and memory 24/62 and remains for teaching. Go has THREE exact 1.14 rivals:THIRD#10061216 at 1.812 s/9116 KB gives 2.08380 s/10483.40 KB; basic 0.203 s/5672 KB AND optimized 0.078 s/1740 KB pass BOTH. Java has NINE exact 1.8 rivals:THIRD#8715571 at 0.187 s/1900 KB gives 0.21505 s/2185.00 KB; basic 0.156 s/2112 KB passes BOTH, not admission by ordinary ranks.
-
-Python has TEN exactCPython 3.12 rivals within 17 current-family records. THIRD#11122468 at 0.187 s/24744 KB gives 0.21505 s/28455.60 KB, REPLACING ranks even though the simple row ranks 9/18 in both. Basic 0.218 s FAILS time despite memory 21620 KB passing; optimized 0.203 s/20168 KB passes BOTH. The former unqualified simple-Python coverage claim is removed. Rust has THREE exact 1.75 rivals:THIRD#11232399 at 0.046 s/7528 KB gives 0.062 s/8657.20 KB; basic 0.046 s/6260 KB passes BOTH. Go/Java/Rust basics already cover their fast sets without copies; C++/Python have distinct qualifying optimized files. All paired Accepted IDs, time/memory/compiler entries are preserved. No stars or manual reviews change.
+Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md). C++ uses ordinary ranks; the small exact-compiler cohorts for Go, Java, Python and Rust use the designated third rival and tick-aware time limit. Memory strictly below 1024 KB is exempt; otherwise both metrics apply. Current basic Go, Java, Python and Rust already qualify. Basic C++ remains for study, while optimized C++ supplies qualifying coverage. Optimized Python also qualifies and records lower time and memory than basic Python. Current exact-source paired measurements appear in the tables below.
 
 ## Solutions
 
@@ -101,11 +93,11 @@ Python has TEN exactCPython 3.12 rivals within 17 current-family records. THIRD#
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [2145_combinatorics_sorting.cpp](2145_combinatorics_sorting.cpp) | G++ 13.2 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.218 s | 1740 KB | 11328344 |
-| [2145_combinatorics_sorting.go](2145_combinatorics_sorting.go) | Go 1.14 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.203 s | 5672 KB | 11294962 |
-| [2145_combinatorics_sorting.java](2145_combinatorics_sorting.java) | Java 1.8 | combinatorics, sorting | O(I+n²) | AC | 0.156 s | 2112 KB | 11328345 |
-| [2145_combinatorics_sorting.py](2145_combinatorics_sorting.py) | Python 3.12 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.218 s | 21620 KB | 11328346 |
-| [2145_combinatorics_sorting.rs](2145_combinatorics_sorting.rs) | Rust 1.75 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.046 s | 6260 KB | 11328347 |
+| [2145_combinatorics_sorting.cpp](2145_combinatorics_sorting.cpp) | G++ 13.2 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.203 s | 1748 KB | 11345832 |
+| [2145_combinatorics_sorting.go](2145_combinatorics_sorting.go) | Go 1.14 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.218 s | 5708 KB | 11345837 |
+| [2145_combinatorics_sorting.java](2145_combinatorics_sorting.java) | Java 1.8 | combinatorics, sorting | O(I+n²) | AC | 0.203 s | 2116 KB | 11345844 |
+| [2145_combinatorics_sorting.py](2145_combinatorics_sorting.py) | Python 3.12 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.203 s | 21412 KB | 11345848 |
+| [2145_combinatorics_sorting.rs](2145_combinatorics_sorting.rs) | Rust 1.75 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.046 s | 6348 KB | 11345850 |
 
 ### Optimized
 
@@ -113,4 +105,4 @@ Python has TEN exactCPython 3.12 rivals within 17 current-family records. THIRD#
 |---|---|---|---|---|---|---|---|
 | [2145_combinatorics_sorting_optimized.cpp](2145_combinatorics_sorting_optimized.cpp) | G++ 13.2 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.031 s | 924 KB | 11310444 |
 | [2145_combinatorics_sorting_optimized.go](2145_combinatorics_sorting_optimized.go) | Go 1.14 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.078 s | 1740 KB | 11310447 |
-| [2145_combinatorics_sorting_optimized.py](2145_combinatorics_sorting_optimized.py) | Python 3.12 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.203 s | 20168 KB | 11328662 |
+| [2145_combinatorics_sorting_optimized.py](2145_combinatorics_sorting_optimized.py) | Python 3.12 x64 | combinatorics, sorting | O(I+n*log(n+1)) | AC | 0.171 s | 20788 KB | 11345852 |

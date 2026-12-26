@@ -25,7 +25,7 @@ public class Main {
         Arrays.sort(a);
         Arrays.sort(b);
         // The i-th weakest student can take any of the problems they can solve,
-        // except the i problems already taken by weaker students.
+        // except the i problems already taken by earlier students (ties included).
         long ways = 1 % p;
         int solvable = 0;
         for (int i = 0; i < n; i++) {

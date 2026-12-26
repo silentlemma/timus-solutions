@@ -24,7 +24,7 @@ func main() {
 	sort.Slice(a, func(i, j int) bool { return a[i] < a[j] })
 	sort.Slice(b, func(i, j int) bool { return b[i] < b[j] })
 	// The i-th weakest student can take any of the problems they can solve,
-	// except the i problems already taken by weaker students.
+	// except the i problems already taken by earlier students (ties included).
 	ways := 1 % p
 	solvable := 0
 	for i := 0; i < n; i++ {

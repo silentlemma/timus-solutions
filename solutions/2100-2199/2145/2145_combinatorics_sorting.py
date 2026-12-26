@@ -8,7 +8,7 @@ def main():
     b = sorted(map(int, data[n + 1 : 2 * n + 1]))
     p = int(data[2 * n + 1])
     # The i-th weakest student can take any of the problems they can solve,
-    # except the i problems already taken by weaker students.
+    # except the i problems already taken by earlier students (ties included).
     ways = 1 % p
     solvable = 0
     for i, knowledge in enumerate(a):

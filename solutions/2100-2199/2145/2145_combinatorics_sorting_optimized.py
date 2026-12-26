@@ -10,7 +10,7 @@ def main():
     b = sorted(islice(values, n))
     p = next(values)
     # The i-th weakest student can take any of the problems they can solve,
-    # except the i problems already taken by weaker students.
+    # except the i problems already taken by earlier students (ties included).
     ways = 1 % p
     solvable = 0
     for i, knowledge in enumerate(a):

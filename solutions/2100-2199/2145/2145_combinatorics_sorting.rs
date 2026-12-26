@@ -13,7 +13,7 @@ fn main() {
     a.sort_unstable();
     b.sort_unstable();
     // The i-th weakest student can take any of the problems they can solve,
-    // except the i problems already taken by weaker students.
+    // except the i problems already taken by earlier students (ties included).
     let mut ways = 1 % p;
     let mut solvable = 0;
     for (i, &knowledge) in a.iter().enumerate() {
