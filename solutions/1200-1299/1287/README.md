@@ -101,7 +101,7 @@ Its color/run arrays are sized for `W = 1400`, so actual workspace is
 `O(W+B)` even for small `N`, with fixed I/O storage `B`; it does not
 retain the whole board or introduce a new recurrence.
 
-Exact-source Accepted (G++ 13.2 x64, #11326650: 0.015 s / 116 KB); teaching base `1287_dp.cpp`: 0.093 s / 232 KB. The previous optimized measurement was 0.062 s / 124 KB. In the saved 20 November 2026 comparison, time place is 1/44, memory place 1/44; below 1 MiB the policy evaluates the time rank only.
+Exact-source Accepted (G++ 13.2 x64, : 0.015 s / 116 KB); teaching base basic C++: 0.093 s / 232 KB. The previous optimized measurement was 0.062 s / 124 KB. In the saved 20 November 2026 comparison, time place is 1/44, memory place 1/44; below 1 MiB the policy evaluates the time rank only.
 
 C++ updates eight vertical/diagonal columns at a time with SSE2. Color
 masks retain previous runs only for equal letters; horizontal runs are
@@ -111,36 +111,22 @@ the next column. Its maximum packed value is `2·1400+1 = 2801`, safely
 within `uint16`. Both use `O(N²)` time; Go has `O(N+B)` storage with a
 4096-byte scanner buffer, while C++ uses the fixed-capacity arrays above.
 
-The base [1287_dp.java](1287_dp.java), [1287_dp.py](1287_dp.py) and
-[1287_dp.rs](1287_dp.rs) already cover their fast positions, without
+The base basic Java, basic Python and
+basic Rust already cover their fast positions, without
 duplicating source files. Java (`0.171 s / 4624 KB`) and Python
 (`0.406 s / 25392 KB`) pass ordinary ranking on both required metrics.
 Rust (`0.046 s / 3160 KB`) instead passes the mandatory one-rival
 exact-compiler reference comparison on both metrics, replacing ordinary
 ranking. Optimized C++ (`0.015 s / 116 KB`) passes ordinary time ranking;
-optimized Go (`0.046 s / 916 KB`) passes the sparse-cohort time comparison.
+optimized Go (`0.031 s / 920 KB`) passes the sparse-cohort time comparison.
 Below 1024 KB only time is required by the shared
-[rating criteria](../../RATING_CRITERIA.md). Meaningful simple C++ and
+[rating criteria](../../../docs/RATING_CRITERIA.md). Meaningful simple C++ and
 Go remain available, and retained simple versions have no target stars.
 Every current source hash still matches its own Accepted receipt.
 
 ## Language notes
 
-These notes describe the simple implementations. The stored Python file
-keeps its historical `dp` filename/table tag, as required by the archive
-naming rule; its actual algorithm is binary search over byte strings.
-
-- C++, Go, Java and Rust keep three run arrays for each of two rows
-  and a scalar for the horizontal run. C++, Go and Java use `O(N)`
-  total memory; Rust retains the whole input and uses `O(N²)`.
-- Python would be too slow cell by cell. It builds the rows, the
-  columns and both diagonals as byte strings: the diagonals are the
-  columns of the rows shifted one step each, and `zip` does the
-  transposing. A binary search on k then asks whether k copies of a
-  letter occur in the text, with `bytes.find`. Dot separators and padding
-  prevent runs from crossing between lines or extending outside the field.
-  Building the text takes `O(N²)` time and memory; the binary searches
-  take `O(N² log(N+1))` time in the worst case, with `O(N²)` total memory.
+Basic Java, Python and Rust already provide qualifying coverage. The Java and Rust basic implementations use directional dynamic programming. Python builds byte strings for rows, transposed columns and both diagonal directions using shifted, period-padded rows. Period separators prevent a match crossing between geometric lines. It binary-searches each letter's run length and checks the repeated-byte pattern with bytes.find, giving O(N² log(N+1)) time. Basic C++, Go and Java stream rows using O(N) live storage. Rust retains the O(N²) input String with O(N) DP state. Python uses O(N²) total storage for its input and constructed directional search text. Its table therefore uses the binary_search approach. C++ and Go retain their dynamic-programming basic versions alongside distinct optimized implementations. Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md) to the current source-matched measurements in the tables.
 
 ## Solutions
 
@@ -151,7 +137,7 @@ naming rule; its actual algorithm is binary search over byte strings.
 | [1287_dp.cpp](1287_dp.cpp) | G++ 13.2 x64 | dp | O(N²) | AC | 0.093 s | 232 KB | 11284526 |
 | [1287_dp.go](1287_dp.go) | Go 1.14 x64 | dp | O(N²) | AC | 0.109 s | 6276 KB | 11284528 |
 | [1287_dp.java](1287_dp.java) | Java 1.8 | dp | O(N²) | AC | 0.171 s | 4624 KB | 11284535 |
-| [1287_dp.py](1287_dp.py) | Python 3.12 x64 | dp | O(N² log(N+1)) | AC | 0.406 s | 25392 KB | 11284533 |
+| [1287_binary_search.py](1287_binary_search.py) | Python 3.12 x64 | binary_search | O(N² log(N+1)) | AC | 0.406 s | 25392 KB | 11284533 |
 | [1287_dp.rs](1287_dp.rs) | Rust 1.75 x64 | dp | O(N²) | AC | 0.046 s | 3160 KB | 11284536 |
 
 ### Optimized
@@ -159,4 +145,4 @@ naming rule; its actual algorithm is binary search over byte strings.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1287_dp_optimized.cpp](1287_dp_optimized.cpp) | G++ 13.2 x64 | dp | O(N²) | AC | 0.015 s | 116 KB | 11326650 |
-| [1287_dp_optimized.go](1287_dp_optimized.go) | Go 1.14 x64 | dp | O(N²) | AC | 0.046 s | 916 KB | 11310411 |
+| [1287_dp_optimized.go](1287_dp_optimized.go) | Go 1.14 x64 | dp | O(N²) | AC | 0.031 s | 920 KB | 11345754 |

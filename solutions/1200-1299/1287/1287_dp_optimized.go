@@ -12,6 +12,7 @@ const (
 	base       = 10
 )
 
+// Packed state is twice the run length plus its colour bit.
 func extend(packed, color uint16) uint16 {
 	if packed&1 == color {
 		return packed + 2
@@ -40,7 +41,9 @@ func main() {
 			}
 			across = extend(across, color)
 			down[x] = extend(down[x], color)
+			// left[x+1] still belongs to the previous row.
 			left[x] = extend(left[x+1], color)
+			// Carry old right[x] to the next column as its upper-left predecessor.
 			right[x], previousRight = extend(previousRight, color), right[x]
 			for _, run := range [...]uint16{across, down[x], left[x], right[x]} {
 				if run > best[color] {
