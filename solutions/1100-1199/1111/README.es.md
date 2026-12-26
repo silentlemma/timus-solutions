@@ -27,6 +27,8 @@ Límite de tiempo: 0,5 segundos. Límite de memoria: 64 MB.
 `n`, luego `n` líneas `x1 y1 x2 y2` con dos vértices opuestos, y luego la
 línea `x y` de `P`.
 
+**Interpretación de las coordenadas de consulta.** El enunciado original no especifica explícitamente el tipo numérico de P. Este archivo adopta coordenadas enteras para P, de acuerdo con las implementaciones aceptadas y una [solicitud histórica de aclaración](https://acm.timus.ru/forum/thread.aspx?id=41688). No se indica una cota para su magnitud. Las coordenadas fraccionarias de consulta quedan fuera de esta interpretación expresamente aceptada.
+
 ## Salida
 
 Los números de los cuadrados (desde 1) en orden, separados por espacios.
@@ -43,16 +45,17 @@ importan.
 Entrada:
 
 ```
-2
-0 0 1 1
-0 3 1 4
+3
+-1 -1 1 1
+4 -1 6 1
+-6 -1 -4 1
 0 0
 ```
 
 Salida:
 
 ```
-1 2
+1 2 3
 ```
 
 ## Solución
@@ -104,47 +107,15 @@ coincidieron.
 
 ## Soluciones optimizadas
 
-La aprobación cualitativa anterior de `1111_geometry.go` se ha revalidado individualmente frente a `1111_geometry_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+Java optimizado. Conserva el orden racional exacto, restando antes el |P|² común a cada distancia cuadrada. Las magnitudes de los numeradores reducidos crecen como máximo linealmente con las coordenadas de consulta, con correcciones cuadráticas acotadas: usa proyecciones laterales y correcciones acotadas en vez de cuadrar BigInteger grandes por cuadrado. Un cuadrado degenerado es un punto; dentro, la distancia reducida es -|P|² y las coordenadas quedan acotadas. Las correcciones suman como máximo dos cuadrados de números inferiores a 8·10^8 y caben en long. Compara escalas exactamente y ordena índices primitivos por mezcla estable para respetar los ID empatados. Con L bits de consulta, la conversión decimal tiene cota conservadora O(L²); construcción y comparaciones con denominadores acotados cuestan O(nL log(n+1)), guardando O(nL) bits y O(n) índices. Bytes fijos sustituyen Scanner y el constructor de salida completa.
 
-`1111_geometry_optimized.java`. Conserva el orden racional exacto, restando antes el |P|² común a cada distancia cuadrada. Los numeradores reducidos son lineales en las coordenadas ilimitadas: usa proyecciones laterales y correcciones acotadas en vez de cuadrar BigInteger grandes por cuadrado. Un cuadrado degenerado es un punto; dentro, la distancia reducida es -|P|² y las coordenadas quedan acotadas. Las correcciones suman como máximo dos cuadrados de números inferiores a 8·10^8 y caben en long. Compara escalas exactamente y ordena índices primitivos por mezcla estable para respetar los ID empatados. Con L bits de consulta, la conversión decimal tiene cota conservadora O(L²); construcción y comparaciones con denominadores acotados cuestan O(nL log(n+1)), guardando O(nL) bits y O(n) índices. Bytes fijos sustituyen Scanner y el constructor de salida completa.
+C++ y Rust optimizados conservan fracciones exactas de distancias al cuadrado y ordenan por multiplicación cruzada, con el índice de entrada como desempate. Reutilizan los búferes de productos de comparación. Ambos analizan las coordenadas sin límite de longitud en grupos de nueve cifras, correspondientes a bloques de base 10⁹. Rust analiza tokens de bytes, guarda coordenadas e índices en arrays fijos y escribe con un búfer fijo mediante la biblioteca de ejecución de C.
 
-Frente a `1111_geometry.java`: tiempo 0.125 s → 0.109 s; memoria 3 916 KB → 664 KB.
-
-C++, Go y Rust conservan fracciones exactas de distancias al cuadrado y ordenan por multiplicación cruzada, con el índice de entrada como desempate. Reutilizan los búferes de los productos de comparación. C++ y Rust también leen las coordenadas de consulta sin límite de longitud en grupos de nueve cifras, equivalentes a sus bloques en base 10⁹. Go representa enteros de precisión arbitraria con signo mediante bloques de 30 bits, lee las coordenadas directamente de bytes y ordena índices por mezcla. Reutiliza los búferes aritméticos y de comparación. Rust analiza tokens de bytes, guarda coordenadas e índices en vectores fijos y escribe el resultado con un único búfer fijo. Rust lee y escribe mediante la biblioteca de ejecución de C.
-
-El envío aceptado en Go 1.14 x64 tarda 0.031 s frente a 0.015 s de la base y usa 800 KB frente a 1276 KB.
-
-La caché actual del fuente exacto confirma Python simple solo por
-tiempo bajo 1 MiB; Java simple falla las métricas aplicables. Java
-optimizado distinto cumple tiempo y cubre Java. C++/Rust simples y
-optimizados también cumplen. Ambas versiones Go aún fallan tiempo;
-se conserva el asterisco de Go optimizado. Las bases significativas
-quedan sin asteriscos de optimización; no se afirma que ambas bases
-Java/Python cubran el conjunto rápido.
+Se conservan las bases legibles. C++, Python y Rust básicos proporcionan cobertura admisible; Java usa su implementación optimizada separada. Go básico cubre su familia con una aprobación cualitativa ligada al fuente, pues no existen rivales ajenos elegibles; su puesto numérico sigue desconocido. El Go adicional archivado no aparece en las tablas actuales ni tiene una marca de objetivo vigente.
 
 ## Notas por lenguaje
 
-- C++/Rust simples usan enteros multiword con signo; Go usa math/big.Int,
-  Java BigInteger y Python enteros nativos sin límite de longitud decimal
-  de entrada. Comparten proyecciones y comparación exacta de fracciones,
-  con desempate por índice original.
-- Go simple usa sort.Slice con desempate explícito por índice,
-  por lo que no requiere ordenación estable.
-
-Las notas del 18 de noviembre de 2026 son una instantánea histórica.
-Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
-nuestros tiempos menores solo se elevan para comparar. Se conservan
-pares Accepted originales y se usa la política común actual.
-
-Instantánea histórica del 18 de noviembre de 2026: Java optimizado
-tiene puestos 6/23 en tiempo y 1/23 en memoria. Esta edición no actualiza
-esos puestos guardados.
-
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
-puestos top diez/top 15% o referencia pequeña del compilador exacto
-cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
-aparte de primer puesto no da admisión. Se conservan bases significativas
-sin asteriscos de objetivos de optimización.
+C++ y Rust básicos usan enteros multiword con signo, Go math/big.Int, Java BigInteger y Python enteros nativos con el límite de conversión decimal desactivado. Calculan exactamente distancias cuadradas por proyecciones, comparan fracciones multiplicando en cruz y desempatan por índice original. Go básico usa sort.Slice con desempate explícito. Tiene aprobación cualitativa ligada a la fuente frente al C++ optimizado Accepted porque no hay rivales Go ajenos elegibles; su puesto numérico sigue desconocido. La implementación Go adicional más lenta no tiene aprobación separada vigente y queda en el archivo privado. La diferencia de tiempo emparejada se distingue de un puesto numérico desconocido. Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md), incluidas muestras pequeñas, tick y excepción de memoria estrictamente por debajo de 1024 KB.
 
 ## Soluciones
 
@@ -163,8 +134,5 @@ sin asteriscos de objetivos de optimización.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1111_geometry_optimized.cpp](1111_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(n L² + n log n L) | AC | 0.015 s | 208 KB | 11310910 |
-| [1111_geometry_optimized.go](1111_geometry_optimized.go) \* | Go 1.14 x64 | geometry | O(n L² + n log n L) | AC | 0.031 s | 800 KB | 11311126 |
-| [1111_geometry_optimized.rs](1111_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n L² + n log n L) | AC | 0.015 s | 80 KB | 11311247 |
-| [1111_geometry_optimized.java](1111_geometry_optimized.java) | Java 1.8 | geometry | O(L²+n·L·log(n+1)) | AC | 0.109 s | 664 KB | 11325037 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
+| [1111_geometry_optimized.rs](1111_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n L² + n log n L) | AC | 0.015 s | 88 KB | 11345758 |
+| [1111_geometry_optimized.java](1111_geometry_optimized.java) | Java 1.8 | geometry | O(L²+n·L·log(n+1)) | AC | 0.109 s | 684 KB | 11345773 |

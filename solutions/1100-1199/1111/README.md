@@ -27,6 +27,8 @@ Time limit: 0.5 seconds. Memory limit: 64 MB.
 `n`, then `n` lines `x1 y1 x2 y2` with two opposite corners, then the
 line `x y` of `P`.
 
+**Query-coordinate interpretation.** The original statement does not explicitly specify the numeric type of P. This archive uses integer coordinates for P, consistent with the accepted implementations and a [historical correction request](https://acm.timus.ru/forum/thread.aspx?id=41688). No magnitude bound is stated for these coordinates. Fractional query coordinates are outside this explicitly accepted interpretation.
+
 ## Output
 
 The square numbers (1-based) in sorted order, separated by spaces.
@@ -42,16 +44,17 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-2
-0 0 1 1
-0 3 1 4
+3
+-1 -1 1 1
+4 -1 6 1
+-6 -1 -4 1
 0 0
 ```
 
 Output:
 
 ```
-1 2
+1 2 3
 ```
 
 ## Solution
@@ -100,48 +103,17 @@ sides as segments. Hundreds of random sets, many with ties, agreed.
 
 ## Optimized solutions
 
-`1111_geometry_optimized.java`. Keep exact rational ordering of distances, but subtract the common |P|² from every squared distance before comparing. The reduced numerators are linear in the unbounded query coordinates: use side projections and bounded corrections instead of squaring large BigInteger values for each square. A collapsed square is handled as a point; an interior point has reduced distance -|P|² and is then bounded by the square coordinates. Corrections use at most two squares below (8·10^8)², safely within long. Compare scaled numerators exactly, and use stable merge sort on primitive indices to retain input-ID order on ties. For L query bits, decimal parsing has a conservative O(L²) bound; the distance construction and bounded-denominator comparisons cost O(nL log(n+1)), with O(nL) stored bits plus O(n) indices. Fixed byte I/O replaces Scanner and the complete output builder.
+optimized Java. Keep exact rational ordering of distances, but subtract the common |P|² from every squared distance before comparing. The reduced numerator magnitudes grow at most linearly with query magnitude, with bounded quadratic corrections: use side projections and bounded corrections instead of squaring large BigInteger values for each square. A collapsed square is handled as a point; an interior point has reduced distance -|P|² and is then bounded by the square coordinates. Corrections use at most two squares below (8·10^8)², safely within long. Compare scaled numerators exactly, and use stable merge sort on primitive indices to retain input-ID order on ties. For L query bits, decimal parsing has a conservative O(L²) bound; the distance construction and bounded-denominator comparisons cost O(nL log(n+1)), with O(nL) stored bits plus O(n) indices. Fixed byte I/O replaces Scanner and the complete output builder.
 
-Compared with `1111_geometry.java`: time 0.125 s → 0.109 s; memory 3 916 KB → 664 KB.
+Optimized C++ and Rust preserve exact squared-distance fractions and sort by cross multiplication, breaking ties by input index. Comparison products reuse backing buffers. Both parse unrestricted query coordinates directly in groups of nine decimal digits, matching their base-10⁹ limbs. Rust parses byte tokens, stores square coordinates and indices in fixed arrays and writes through one fixed byte buffer using the C runtime.
 
-C++, Go and Rust preserve exact squared-distance fractions and sort by cross multiplication, breaking ties by input index. Comparison products reuse their backing buffers. C++ and Rust also parse the unrestricted query coordinates directly in groups of nine decimal digits, matching their base-10⁹ limbs. Go stores signed arbitrary-precision integers in 30-bit limbs, parses query coordinates directly from bytes and merges the sorted indices. Its arithmetic and comparison buffers are reused. Rust parses byte tokens, stores square coordinates and indices in fixed arrays and writes the result through one fixed byte buffer. Rust reads and writes through the C runtime.
-
-The accepted Go 1.14 x64 run takes 0.031 s versus 0.015 s for the base and uses 800 KB versus 1276 KB.
-
-The current exact-source cache confirms simple Python by time only
-below 1 MiB, but simple Java fails its applicable metrics. The distinct
-optimized Java source qualifies by time and covers Java. Simple C++/Rust
-and optimized C++/Rust also qualify. Both Go versions currently miss
-their time target; retain the optimized Go star. Keep meaningful simple
-versions without optimization-target stars and do not claim that both
-Java/Python bases cover the fast set.
+The readable basic implementations remain available. Basic C++, Python and Rust supply qualifying coverage; Java uses its separate optimized implementation. Basic Go supplies source-bound qualitative coverage because no eligible foreign rivals exist, so its numerical rank remains unknown. The archived additional Go implementation is absent from the current tables and has no current target marker.
 
 ## Language notes
 
-- Simple C++/Rust use signed multiword integers; Go uses math/big.Int,
-  Java BigInteger, and Python native integers with its decimal input
-  length cap disabled. All use the same projections and exact fraction
-  comparisons, then the original index.
-- Simple Go uses sort.Slice with an explicit index tie break rather
-  than requiring a stable sort.
-
-The 18 November 2026 notes describe a historical snapshot. Current
-comparisons discard rival times below 0.015 s before cohort selection,
-while our own smaller times are floored only for comparison. Paired
-Accepted measurements remain raw. Use the shared current policy.
-
-Historical 18 November 2026 snapshot: optimized Java time place 6/23,
-memory place 1/23. These saved places are not refreshed by this edit.
-
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
+Basic C++ and Rust use signed multiword integers, Go uses math/big.Int, Java uses BigInteger and Python uses native integers with its decimal conversion limit disabled. They compute exact projection-based squared distances, compare fractions by cross multiplication and break ties by original index. Basic Go uses sort.Slice with an explicit index tie break. It has a source-bound qualitative approval against the Accepted optimized C++ reference because no eligible foreign Go rivals exist; its numerical rank remains unknown. The slower additional Go implementation has no separate applied approval and is preserved in the private archive. This observed paired-time difference is distinct from an unknown numerical rank. Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md), including sparse cohorts, the time tick and memory exemption strictly below 1024 KB.
 
 ## Solutions
-
-The earlier qualitative approval of `1111_geometry.go` has been individually revalidated against `1111_geometry_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -158,8 +130,5 @@ The earlier qualitative approval of `1111_geometry.go` has been individually rev
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1111_geometry_optimized.cpp](1111_geometry_optimized.cpp) | G++ 13.2 x64 | geometry | O(n L² + n log n L) | AC | 0.015 s | 208 KB | 11310910 |
-| [1111_geometry_optimized.go](1111_geometry_optimized.go) \* | Go 1.14 x64 | geometry | O(n L² + n log n L) | AC | 0.031 s | 800 KB | 11311126 |
-| [1111_geometry_optimized.rs](1111_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n L² + n log n L) | AC | 0.015 s | 80 KB | 11311247 |
-| [1111_geometry_optimized.java](1111_geometry_optimized.java) | Java 1.8 | geometry | O(L²+n·L·log(n+1)) | AC | 0.109 s | 664 KB | 11325037 |
-
-\* Accepted; the rating target is not yet met. This version may be optimized further.
+| [1111_geometry_optimized.rs](1111_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n L² + n log n L) | AC | 0.015 s | 88 KB | 11345758 |
+| [1111_geometry_optimized.java](1111_geometry_optimized.java) | Java 1.8 | geometry | O(L²+n·L·log(n+1)) | AC | 0.109 s | 684 KB | 11345773 |

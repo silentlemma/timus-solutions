@@ -185,7 +185,7 @@ impl Integer {
         out
     }
 
-    // The factors are bounded by the denominator 8 * (dx^2 + dy^2).
+    // Every factor, including 2 and point denominator 4, is at most 6_397_440_256.
     fn scale_from(&mut self, source: &Self, factor: i64) {
         let mut carry = 0;
         let base = u64::from(Self::BASE);

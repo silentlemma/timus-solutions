@@ -201,8 +201,9 @@ public class Main {
             scales[index] = 1;
             return;
         }
-        // Subtract |P|^2, common to every distance. The resulting numerator is
-        // linear in the unbounded query coordinates instead of quadratic.
+        // Subtract |P|^2, common to every distance. The resulting numerator has
+        // at most linear growth in query magnitude; its quadratic corrections
+        // are bounded by the square dimensions.
         BigInteger base = BigInteger.valueOf(cx * cx + cy * cy + h)
                               .subtract(px.multiply(BigInteger.valueOf(CORNER_COORDINATES * cx)))
                               .subtract(py.multiply(BigInteger.valueOf(CORNER_COORDINATES * cy)))
