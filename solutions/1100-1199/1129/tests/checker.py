@@ -19,7 +19,9 @@ def main():
     tok = iter(map(int, open(inp).read().split()))
     n = next(tok)
     rows = [[next(tok) for _ in range(next(tok))] for _ in range(n)]
-    lines = open(output).read().split("\n")
+    lines = open(output).read().splitlines()
+    if len(lines) < n:
+        fail("missing room rows")
     if lines and lines[0].strip() == "Impossible":
         fail("a colouring always exists")
     green = Counter()
@@ -37,6 +39,8 @@ def main():
             doors[(min(u + 1, v), max(u + 1, v))] += 1
     for (a, b), count in doors.items():
         if a == b:
+            if count % 2 or green[(a, a)] != count // 2:
+                fail("self-doors in room %d need opposite colours" % a)
             continue
         if count % 2 or green[(a, b)] + green[(b, a)] != count // 2:
             fail("the doors between %d and %d are not green on one side each" % (a, b))

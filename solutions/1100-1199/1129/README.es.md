@@ -16,15 +16,17 @@ de caras verdes y naranjas difiera como mucho en uno. Imprime
 
 Límite de tiempo: 0,25 segundos. Límite de memoria: 64 MB.
 
+**Limitación de memoria aceptada.** El enunciado limita el número de habitaciones, pero no establece un límite explícito de puertas ni de multiplicidad de puertas paralelas. Varias implementaciones conservadas almacenan datos proporcionales al número de puertas o a la longitud de una fila, por lo que multiplicidades enormes pueden superar 64 MB. Por ejemplo, dos habitaciones unidas por cinco millones de puertas requieren 80 millones de bytes solo para diez millones de elementos de 64 bits, sin sobrecostes. El archivo conserva expresamente estas versiones con esta limitación, sin inventar una cota oficial de puertas ni garantizar memoria para todo el dominio ilimitado. La matriz de multiplicidades del C++ optimizado evita almacenar datos por puerta; las otras versiones no heredan esa propiedad.
+
+Algunas implementaciones también usan contadores o índices de puertas de 32 bits con signo. Las multiplicidades enormes que exceden esa representación, por ejemplo un grado superior a 2 147 483 647, no están admitidas y pueden causar fallos de conversión, estrechamiento o conteo antes de reservar memoria. También se acepta expresamente este límite de implementación, sin atribuirlo al enunciado original.
+
 ## Entrada
 
-`N` y luego `N` líneas: el número de puertas de una sala y luego los
-números de las salas a las que llevan, en orden creciente.
+La primera línea contiene el entero N (N ≤ 100). Las salas se numeran de 1 a N. Para cada k=1..N, la línea k+1 describe la sala k: un número entero de puertas seguido de esa cantidad de números de salas vecinas, en orden no decreciente.
 
 ## Salida
 
-`N` líneas: los colores de las puertas de cada sala en el orden de la
-entrada, `G` para verde e `Y` para naranja, o la palabra `Impossible`.
+Si no existe un coloreado válido, imprimir `Impossible`. En otro caso, imprimir N líneas por número de sala: la línea k da los colores de las puertas de la sala k en su orden de entrada, `G` para verde e `Y` para naranja. Una sala sin puertas conserva una línea vacía.
 
 ## Evaluación
 
@@ -42,22 +44,20 @@ marcas verdes por par en vez de emparejar puertas sueltas.
 Entrada:
 
 ```
-5
-3 2 3 4
-3 1 3 5
-4 1 2 4 5
-3 1 3 5
-3 2 3 4
+4
+3 2 2 4
+3 1 1 3
+2 2 4
+2 1 3
 ```
 
 Salida:
 
 ```
-G Y G
-Y G Y
-G Y Y G
-Y G G
 G Y Y
+Y G G
+Y G
+G Y
 ```
 
 ## Solución
@@ -103,64 +103,15 @@ Detalles a tener en cuenta:
 Las respuestas se comprobaron con el comprobador en todas las pruebas y en
 edificios aleatorios con muchas puertas repetidas entre las mismas salas.
 
-Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
-
 ## Soluciones optimizadas
 
-`1129_graphs_optimized.py`. Conserva la cancelación exacta de pares de puertas paralelas opuestas y orientación Euler tras conectar habitaciones impares a una ficticia. Los vecinos ordenados permiten contar rachas con itertools.groupby nativo. Python usa bitsets enteros, elimina la arista menor por XOR y expande colores según multiplicidades; pares hacia la misma habitación quedan equilibrados. No usa huellas de respuestas. N habitaciones, D menciones, B=ceil(N/w) miembros enteros: O(D+N²B) trabajo, O(N²+grado máximo de fila) espacio con entrada/salida por fila. N<=100 limita los bitsets a pocos miembros; conserva bases. Aquí w es el número de bits por miembro de un entero grande Python.
+C++ y Python cuentan multiplicidades, cancelan parejas de puertas paralelas con orientaciones opuestas y orientan el grafo residual mediante recorridos eulerianos tras añadir aristas ficticias para los grados impares. C++ recorre una matriz de adyacencia con cursores monótonos. Python agrupa vecinos ordenados con groupby y recorre bitsets enteros residuales; expandir colores conserva el orden y equilibra las puertas de una habitación a sí misma. Java ordena claves empaquetadas de pareja no ordenada y posición original, empareja menciones y usa arrays primitivos para parejas, recorrido y colores. Su cota es O(N+D+S(D)), con S(D) el coste de ordenar primitivas en Java 8, incluido el peor caso cuadrático conservador. El nuevo Rust conserva el recorrido explícito y sustituye las colas hash por una tabla densa N por N. Cada pareja tiene como máximo una mención pendiente, así que basta un índice de arista. Emparejar cuesta O(N²+D); recorrido y salida O(N+D). El envío Rust actual empata con la base en tiempo mostrado y usa menos memoria. Cada par de mediciones pertenece a su propio código exacto aceptado.
 
-Accepted exacto CPython 3.12 #11327005: 0.078 s / 752 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 1/83, memoria 1/83. Por debajo de 1024 KB, admisión estricta solo por tiempo.
-
-- `1129_graphs_optimized.py`: 0.078 s / 752 KB; base didáctica conservada `1129_graphs.py` (Python 3.12 x64): 0.078 s / 2560 KB; cambio de tiempo +0.0%; cambio de memoria -70.6%.
-
-`1129_graphs_optimized.java`. Conserva orientación por recorrido de Euler tras unir virtualmente salas impares a una ficticia. Aplana D menciones de lados con offsets, posiciones originales y parejas. Ordena claves long (par no ordenado de salas,posición): puertas paralelas emparejan mitades de extremos por posición y bucles se emparejan consecutivamente. N<=100 mantiene el par bajo10000, separado de los32 bits bajos de posición. Aristas reales reciben G/Y opuestos; virtuales solo equilibran y no se imprimen. Pila primitiva y colores byte reemplazan adyacencia con objetos, colas hash y salida completa. Espacio O(N+D). Si S(D) es el coste de ordenar, lo demás es O(N+D); Java8 suele costar O(D log D), con cota conservadora O(D²) para el peor caso, sin prometer logaritmo estricto.
-
-Frente a `1129_graphs.java`: tiempo 0.156 s → 0.109 s; memoria 3876 KB → 832 KB.
-
-C++ y Python cuentan las puertas de cada par de habitaciones. Las orientaciones opuestas de dos puertas paralelas se cancelan en ambas habitaciones, así que queda como máximo una arista real por par. Tras añadir las aristas auxiliares, todos los grados son pares. Se siguen aristas libres hasta cerrar cada recorrido y se orientan en el sentido recorrido. C++ recorre la matriz con cursores monótonos; Python recorre los bitsets enteros residuales indicados arriba. Ambos expanden multiplicidades originales en el orden de entrada.
-
-La caché de fuentes exactos anteriores confirma Go simple por ambas
-métricas de muestra pequeña. Rust simple no cumple: 1172 KB exige
-comparar memoria y esta falla; Rust optimizado con 884 KB cumple solo
-tiempo. Las bases C++/Java/Python tampoco cumplen las métricas
-exigidas; sus optimizadas cumplen solo tiempo bajo 1 MiB. Se conservan
-las didácticas sin asteriscos; rigen criterios comunes, sin meta
-aparte de primer puesto por lenguaje.
-
-Las cinco bases actuales y Rust optimizado corrigen comentarios
-explicativos del emparejamiento; Rust optimizado también nombra la
-capacidad intacta de token inline de 32 bytes. IDs y medidas de tablas
-pertenecen a los bytes anteriores.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1129_graphs_parsing_optimized.rs`. Conserva emparejamiento por orden
-de escaneo, corrección de paridad con sala ficticia y orientación
-euleriana, no partición voraz. Libera colas de espera antes del recorrido
-y guarda colores en bytes. Búfer nativo de 4096 bytes, tokens cortos
-inline y conversión entera directa sustituyen el String completo de
-entrada. Filas analizadas, extremos, adyacencias, estado euleriano,
-colores y salida completa aún usan O(N+D) espacio. Entrada bruta
-acotada no implica algoritmo de grafo en streaming; tiempo esperado O(N+D).
-
-Accepted #11329034 (Rust 1.75 x64): **0.015 s / 884 KB**. Comparación archivada: `1129_graphs.rs` (Rust 1.75 x64) — 0.015 s / 1172 KB (#11279366).
+El punto de entrada C llama directamente al solucionador y vacía explícitamente la salida Rust antes de volver.
 
 ## Notas por lenguaje
 
-Las notas del 18 de noviembre de 2026 son una instantánea histórica.
-Hoy se excluyen tiempos rivales bajo 0.015 s antes de elegir cohorte;
-nuestros tiempos menores solo se elevan para comparar. Se conservan
-pares Accepted originales y se usa la política común actual.
-
-`1129_graphs_optimized.java`: puesto de tiempo 1/23 y de memoria 1/23 en esta muestra comparable. Instantánea histórica del 18 de noviembre de 2026.
-
-La admisión actual usa los [criterios compartidos](../../RATING_CRITERIA.md):
-puestos top diez/top 15% o referencia pequeña del compilador exacto
-cuando corresponde; bajo 1 MiB solo tiempo. Mejorar 30% o una meta
-aparte de primer puesto no da admisión. Se conservan bases significativas
-sin asteriscos de objetivos de optimización.
+Se conservan todas las bases legibles. Go básico cubre su familia sin copia adicional. Las fuentes C++, Python y Java separadas reducen almacenamiento o costes de entrada y salida. Rust usa ahora almacenamiento denso de parejas, no solo otro lector genérico. Las cuatro traducciones contienen las mismas mediciones emparejadas ligadas al código en las tablas. Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md), incluidas muestras pequeñas del mismo compilador, tick y excepción de memoria estrictamente por debajo de 1024 KB. El checker exige una fila por habitación, también las vacías, y colores opuestos en las dos menciones de una puerta de la habitación a sí misma. Sus regresiones comprueban estas reglas con salidas válidas e inválidas.
 
 ## Soluciones
 
@@ -179,6 +130,6 @@ sin asteriscos de objetivos de optimización.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1129_graphs_optimized.cpp](1129_graphs_optimized.cpp) | G++ 13.2 x64 | graphs | O(N² + D) | AC | 0.015 s | 160 KB | 11310449 |
-| [1129_graphs_optimized.py](1129_graphs_optimized.py) | Python 3.12 x64 | graphs | O(D+N² ceil(N/w)) time; O(N²+max row degree) space | AC | 0.078 s | 752 KB | 11327005 |
+| [1129_graphs_optimized.py](1129_graphs_optimized.py) | Python 3.12 x64 | graphs | O(D+N² ceil(N/w)) time; O(N²+max row degree) space | AC | 0.078 s | 820 KB | 11345798 |
 | [1129_graphs_optimized.java](1129_graphs_optimized.java) | Java 1.8 | graphs | O(N+D+S(D)) | AC | 0.109 s | 832 KB | 11325013 |
-| [1129_graphs_parsing_optimized.rs](1129_graphs_parsing_optimized.rs) | Rust 1.75 x64 | graphs, parsing | O(N + D) expected | AC | 0.046 s | 892 KB | 11331117 |
+| [1129_graphs_matrix_optimized.rs](1129_graphs_matrix_optimized.rs) | Rust 1.75 x64 | graphs, matrix | O(N² + D) time; O(N² + D) space | AC | 0.015 s | 604 KB | 11345768 |

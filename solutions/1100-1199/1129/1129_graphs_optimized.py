@@ -57,5 +57,6 @@ def main():
 
 
 main()
+# Flush the complete output before skipping interpreter teardown.
 stdout.flush()
 os._exit(0)
