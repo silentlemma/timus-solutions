@@ -29,6 +29,7 @@ int main() {
             if (item == menu.end() || *item != name)
                 continue;
             const auto index = item - menu.begin();
+            // Count each safe product once per student using its last-seen ID.
             if (!safe[index] || seen[index] == student)
                 continue;
             seen[index] = student;

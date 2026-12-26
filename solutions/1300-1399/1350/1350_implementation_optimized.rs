@@ -58,6 +58,7 @@ fn main() -> io::Result<()> {
             let Ok(item) = menu.binary_search(&word) else {
                 continue;
             };
+            // Count each safe product once per student using its last-seen ID.
             if !safe[item] || seen[item] == student {
                 continue;
             }

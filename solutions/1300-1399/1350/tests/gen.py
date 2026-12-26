@@ -1,6 +1,6 @@
 """A canteen: a seed and a mode.
 
-Mode 1: 100 products, 100 students and random dangers.
+Mode 1: 100 products, 101 students and random dangers.
 Mode 2: a first student who fears almost everything.
 Mode 3: nothing in the meal at all.
 Mode 4: 40-character names and maximum nonempty-meal input size.

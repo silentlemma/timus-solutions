@@ -33,6 +33,7 @@ func main() {
 		for i := 0; i < count; i++ {
 			input.Scan()
 			item := menu[string(input.Bytes())]
+			// Use student+1 as the last-seen stamp; zero means unseen.
 			if item == 0 || excluded[item] || seen[item] == student+1 {
 				continue
 			}
