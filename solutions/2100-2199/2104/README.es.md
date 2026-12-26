@@ -17,6 +17,8 @@ doblado. Si el jugador al que toca no puede doblar y nadie ha ganado, es
 empate. ¿Quién gana con juego óptimo? Los límites son 2 segundos y
 64 MB.
 
+Cada jugador busca primero ganar. Si no puede forzar una victoria, prefiere empatar a perder.
+
 ## Entrada
 
 Primera línea: entero n,1 ≤ n ≤ 500000. Las dos líneas siguientes tienen exactamente n letras mayúsculas A/B cada una. Posiciones verticalmente correspondientes son caras opuestas de la MISMA casilla; la segunda fila no está invertida inicialmente.
@@ -98,27 +100,15 @@ es O(n log n).
 
 Primer ejemplo propio: elegir arriba produce BB/BA, abajo AB/BB. Bob puede elegir la cara uniforme BB en ambos y ganar. Segundo: longitud 5 impide primer pliegue, Draw. Tercero: Alice elige cara uniforme A y vence tras primer pliegue con longitud 3.
 
-Sea d el exponente de 2 en n, máximo número de pliegues legales; n≤500000 implica d≤18, máximo 19 estados con raíz. Con I bytes de entrada, bases y C++/Go/Rust por tramos toman O(I+n*(1+d)), por tanto O(I+n*log(n)); copias/escaneos suman O(n) por nivel. Longitudes copiadas en una ruta forman suma geométrica: espacio auxiliar base O(n), no O(n*log(n)); Python/Rust sencillo además retienen O(I) entrada completa. Tramos guardan caras O(n) y pila O(d). Java rápida construye dos prefijos, O(n) nodos con prueba uniforme O(1): O(I+n) tiempo y O(n) espacio. Cota de peor caso; cortes tempranos reducen visitas. Modo 4 generador:n=500000=15625*2^5 permite CINCO pliegues, no dos.
+Sea d el exponente de 2 en n, máximo número de pliegues legales; n≤500000 implica d≤18, máximo 19 estados con raíz. Con I bytes de entrada, bases y C++/Go por tramos toman O(I+n*(1+d)), por tanto O(I+n*log(n)); copias/escaneos suman O(n) por nivel. Longitudes copiadas en una ruta forman suma geométrica: espacio auxiliar base O(n), no O(n*log(n)); Python/Rust sencillo además retienen O(I) entrada completa. Tramos guardan caras O(n) y pila O(d). Java rápida construye dos prefijos, O(n) nodos con prueba uniforme O(1): O(I+n) tiempo y O(n) espacio. Cota de peor caso; cortes tempranos reducen visitas. Modo 4 generador:n=500000=15625*2^5 permite CINCO pliegues, no dos.
 
 ## Soluciones optimizadas
 
-`2104_games_optimized.java`. Conserva minimax de pliegues y Alice/Draw/Bob, representando cada cara por lado original, inicio, dirección±1 y longitud. Dos prefijos de colores prueban en O(1) si ambas caras nuevas son todas A o B, sin subcadenas, reversos ni recorridos. Cada rama divide longitud: O(n) nodos máximos y pila O(log n); prefijos O(n), espacio total O(n). Longitud impar sigue dando empate antes de plegar; un color vence solo después del pliegue, con la misma semántica y cortes tempranos.
-
-Frente a `2104_games.java`: tiempo 0.125 s → 0.125 s; memoria 14 904 KB → 5 032 KB.
-
-C++, Go y Rust representan cada cara mediante un tramo de la tira original y un indicador de inversión. Al doblar toman dos subtramos e invierten la orientación de uno. Las dos mitades expuestas contienen justo las celdas de la cara elegida, así que basta recorrer esa cara para comprobar si tiene un color uniforme. El minimax sigue usando O(n log n) tiempo y O(log n) de pila además de la entrada.
-
-El envío aceptado en Rust 1.75 x64 tarda 0.046 s frente a 0.015 s de la base y usa 1 152 KB frente a 2132 KB.
-
-Cobertura actual distingue didácticos de aprobados. Java usa 2104_games_optimized.java:tiempo 5/27 y memoria 1/27 cumplen top 10; base tiempo 5/27 pero memoria 24/27 falla, se quita estrella didáctica. Python tiene 4 rivales EXACTOS CPython 3.12:TERCERO#10587512 a 0.671 s/47528 KB da topes 0.77165 s/54657.20 KB; archivo único sencillo/rápido 0.265 s/3968 KB pasa AMBAS sin estrella ni copia. C++ rápido tiempo 1/46 y memoria 2/46 pasa; base tiempo 23/46 y memoria 12/46 falla. Go tiene 2 rivales EXACTOS:SEGUNDO#10537351 a 0.906 s/5832 KB da topes 1.04190 s/6706.80 KB; rápido 0.015 s/1896 KB pasa AMBAS, base 0.046 s/8076 KB falla memoria pese tiempo 1/3. Rust tiene CERO rivales incluso con todas las versiones: rango numérico DESCONOCIDO. Su base intacta se cubre por revisión individual frente al C++ rápido Accepted intacto; Rust rápido distinto conserva marcador previo de rango desconocido, no fallo medido.
+C++ representa las caras con vistas orientadas de cadenas y Go con slices orientados sobre una sola reserva de 2n bytes. Cada pliegue expone la mitad izquierda y la derecha reflejada de la cara elegida; la otra queda dentro y no afecta a estados posteriores. La orientación se guarda aparte para compartir la entrada sin copiar ramas. Una cara elegida uniforme gana de inmediato. Java conserva lado original, inicio, dirección y longitud, y comprueba uniformidad en O(1) con prefijos de A. Java cuesta O(I+n); las vistas que se recorren cuestan O(I+n(1+d)), con d el exponente de dos en n. Los envíos optimizados indicados mejoran tiempo, o empatan con menor memoria, frente a sus bases. Los comentarios explican las vistas de Go; cambiar esa fuente exige otro Accepted.
 
 ## Notas por lenguaje
 
-[Criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% ordinario, empates comparten puesto y porcentaje redondea arriba.1–10 rivales del compilador EXACTO SUSTITUYEN puestos por referencia 1/2/3,margen 15% y mínimo un tic. Nuestra memoria<1024 KB exime memoria; si no, ambas. Aquí todas las filas usan al menos 1024 KB, por tanto AMBAS. Excluir autor propio y tiempos externos bajo 0.015 s ANTES de cohorte; elevar solo nuestros inferiores al mínimo. Sin primer puesto separado, alternativa de mejora 30% ni corteID/fecha. Conservar pares Accepted y bases significativas. Input/Checking completos nuevos requieren renovar revisión individual Rust; rango numérico sigue desconocido.
-
-Java rápida llama nextInt y read directamente; sus helpers genéricos token/line/output no usados no guardan todas las filas. Prefijos O(n), rangos orientados y búfer 1024 bytes. C++ string_view, Go tramos de un array 2*n bytes y Rust de un vector 2*n conservan orientación sin copiar ramas. Go io.ReadFull/Rust read_exact consumen caracteres contiguos de fila; EOF tras último carácter válido. Comparación Java siguiente histórica conserva pares originales:
-
-`2104_games_optimized.java`: puesto de tiempo 5/27 y de memoria 1/27 en esta muestra comparable.
+Se conservan las cinco implementaciones básicas. Rust básico tiene una revisión individual del algoritmo frente a la referencia C++ Accepted porque no existen envíos Rust ajenos elegibles; no se afirma un puesto numérico. La variante adicional con slices más lenta queda en el archivo privado. Java usa nextInt y lectura directa; los auxiliares genéricos sin usar no cambian el algoritmo. Go lee cada fila continua con io.ReadFull; EOF inmediatamente después del último carácter es válido. Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md) y una revisión cualitativa ligada a la fuente cuando no hay cohorte numérica.
 
 ## Soluciones
 
@@ -137,8 +127,5 @@ Java rápida llama nextInt y read directamente; sus helpers genéricos token/lin
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [2104_games_optimized.cpp](2104_games_optimized.cpp) | G++ 13.2 x64 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.015 s | 1424 KB | 11310425 |
-| [2104_games_optimized.go](2104_games_optimized.go) | Go 1.14 x64 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.015 s | 1896 KB | 11310428 |
-| [2104_games_optimized.rs](2104_games_optimized.rs) \* | Rust 1.75 x64 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.046 s | 1152 KB | 11310427 |
+| [2104_games_optimized.go](2104_games_optimized.go) | Go 1.14 x64 | games | O(I+n*(1+d)) time; O(n) space | AC | 0.031 s | 1916 KB | 11345739 |
 | [2104_games_optimized.java](2104_games_optimized.java) | Java 1.8 | games | O(I+n) time; O(n) space | AC | 0.125 s | 5032 KB | 11325036 |
-
-\* Rust optimizado sin rivales elegibles tiene rango numérico desconocido. Marcador previo conservado; base Rust tiene aprobación cualitativa individual separada. No es un fallo medido de clasificación.

@@ -19,6 +19,7 @@ type face struct {
 	reversed bool
 }
 
+// Return the logical left half and the mirrored right half without copying.
 func (f face) halves() (face, face) {
 	half := len(f.cells) / 2
 	if f.reversed {
@@ -27,6 +28,8 @@ func (f face) halves() (face, face) {
 	return face{f.cells[:half], false}, face{f.cells[half:], true}
 }
 
+// Only the chosen side remains outside; the opposite side becomes internal.
+// The mirrored right half is below after a top fold and above after a bottom fold.
 func fold(f face, top, nextAlice bool) int {
 	if f.cells[0] == 'A' {
 		if bytes.IndexByte(f.cells, 'B') < 0 {
