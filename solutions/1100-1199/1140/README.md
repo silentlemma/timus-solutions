@@ -8,29 +8,21 @@ Original problem from the Central Russia regional quarterfinal, Rybinsk, October
 
 ## Task
 
-A bog is split into hexagonal cells, and three of the six directions
-between neighbouring cells are named `X`, `Y` and `Z`, with `Y` lying
-between `X` and `Z`. A student starts in the central cell and walks along
-up to 32000 straight segments, each given as a direction and a nonzero
-signed length; a negative length goes the opposite way. The student never
-gets more than 100 cells away from the centre. Describe a route back to
-the centre through the fewest cells, in the same format.
+A walk starts at the central cell of a hexagonal grid. Three adjacent-cell directions are named X, Y and Z, with Y between X and Z. The walk has at most 32000 straight segments, each specified by a direction and a nonzero signed integer length. A negative length reverses the direction. Every visited cell stays within 100 steps of the centre. Construct a shortest route from the final cell back to the centre.
 
 Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`n` (`1 ≤ n ≤ 32000`), then `n` lines with a direction letter and a signed length.
+The first line contains integer n (1 ≤ n ≤ 32000). Each of the next n lines contains a direction X, Y or Z and a nonzero signed integer length, separated by one space.
 
 ## Output
 
-The number of segments `m ≥ 0` of the way back, then the segments.
+Print the integer number of return segments m ≥ 0 on the first line. Print one segment per following line, as a direction and a nonzero signed integer length separated by one space.
 
 ## Checking
 
-Any shortest route is accepted. The checker verifies the format, that the
-route ends at the centre, and that its total length equals the hexagonal
-distance from the last cell.
+Any shortest route is accepted. The local semantic checker parses whitespace-separated tokens, checks the segment count, directions and nonzero lengths, verifies that the route reaches the centre and that its total length is the hexagonal distance. It tolerates alternative whitespace and does not enforce the required contest line layout. Submitted solutions still print the count and one segment per line as specified above.
 
 ## Examples
 
@@ -39,19 +31,20 @@ distance from the last cell.
 Input:
 
 ```
-4
+5
+X 4
 Z -2
-Y 3
-Z 3
-X -1
+Y -1
+X -2
+Z 1
 ```
 
 Output:
 
 ```
 2
-Y -2
-Z -2
+X -1
+Z 2
 ```
 
 ## Solution
@@ -60,21 +53,13 @@ On a hexagonal grid the middle direction is the sum of the other two: one
 step along `Y` lands on the same cell as one step along `X` followed by
 one along `Z`. So add up the lengths per direction and write the end of
 the walk as `a·X + b·Z` with `a = X + Y` and `b = Z + Y`. A way back that
-uses `m` steps along `Y` needs `a − m` along `X` and `b − m` along `Z`,
+has signed length `−m` along `Y` needs `a − m` along `X` and `b − m` along `Z`,
 backwards, and has `|a − m| + |m| + |b − m|` steps. A sum of distances
 from `m` to the points `a`, `0` and `b` is smallest at their median, so
 take `m` as the median of `a`, `0` and `b` and print the nonzero parts of
 `X −(a − m)`, `Y −m`, `Z −(b − m)`. `O(n)`.
 
-The geometric state is three totals and at most three candidate return
-segments: O(1) bounded numeric words in every version, with no recursion.
-Simple C++/Go/Java read incrementally and retain only bounded buffers
-and this state. Simple Python keeps the full input and split tokens,
-Rust the full input String: O(I) additional bytes. Optimized Go/Rust
-remove such full-input retention where present. Optimized Python
-uses a 4096-byte chunk plus split pieces and the unfinished token,
-O(4096+T) bytes for maximum token length T, rather than O(I). Reading
-I bytes adds O(I) time to the O(n) geometric updates.
+The median computation uses O(1) scalar state. Let I be the input bytes and B the input buffer size. C++, Java and both Go implementations stream records using O(B) auxiliary space for the bounded numeric tokens. Basic Python and the sole retained Rust version also retain O(I) input text or tokens. Optimized Python keeps one bounded input block and an unfinished token instead of the full input, using O(B) space under the stated numeric bounds. At most three return segments are emitted. Reading takes O(I) time; under ordinary bounded-width records this is O(n), as shown in the tables.
 
 Pitfalls:
 
@@ -93,52 +78,11 @@ breadth-first search over all cells within 100 of the centre.
 
 ## Optimized solutions
 
-Both native optimized versions keep the same median formula. Go
-replaces map[string]int with a three-element integer array, sort.Ints
-on three values with an explicit clamp, fmt.Fscan with Scanner/ScanWords
-and strconv.Atoi, and fmt-formatted lines with a small byte output
-buffer. Its base already accumulated only three totals. Rust replaces
-read_to_string and generic token parsing with stdin.lock().bytes()
-and a direct signed-number reader, plus a three-element array of i32
-totals. Its base already computed the median by min/max; clamp is the
-same constant-size operation, not a new geometric algorithm. Outputs
-still omit zero lengths and both readable bases remain.
-
-The accepted Rust 1.75 x64 run takes 0.031 s versus 0.015 s for the base and uses 188 KB versus 344 KB.
-
-The exact-source cache confirms reused C++/Java by time only below
-1 MiB. Simple Python at 0.125 s/776 KB fails its small-cohort time
-reference; the separate 0.062 s/828 KB revision covers Python. Simple
-Go passes both small-cohort metrics, optimized Go only time; both Rust
-sources pass ordinary time ranks below 1 MiB. Shared
-[rating criteria](../../RATING_CRITERIA.md) apply. Retain all teaching
-files unstarred, without duplicate optimized copies.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1140_geometry_implementation_optimized.py`. Replace full text read/
-split with os.read chunks, carrying only an unfinished token between
-chunks. It still accumulates three direction totals in a dictionary,
-then derives the two axes and sorts (a,0,b) for the median, as the
-base does. It does not accumulate the two axes directly. Byte keys
-and flushed os._exit after the complete output are implementation
-changes; the geometry and simple file remain.
-
-Accepted #11329035 (Python 3.12 x64): **0.062 s / 828 KB**. Archived comparison: `1140_geometry.py` (Python 3.12 x64) — 0.125 s / 776 KB (#11279441).
-
-The current optimized Python revision only names the unchanged ASCII
-space-byte threshold 32 used by chunk tokenization. The median
-formula, numeric values, simple source and substantive comments remain.
+The optimized Go implementation keeps the median construction. It stores the three directional totals in one three-element integer array, computes the median of a, 0 and b by clamping zero to the interval between a and b, and uses Scanner/ScanWords with direct conversion and a small byte output buffer. The optimized Python source reads os.read chunks while carrying only an unfinished token between them. It still accumulates the X, Y and Z totals in a dictionary, derives the two coordinates and sorts (a, 0, b) for the median. Byte keys and a flushed process exit reduce implementation overhead; the geometric algorithm is unchanged. Every output omits zero-length segments. The separate slower Rust streaming alternative remains in the private archive.
 
 ## Language notes
 
-These notes describe the simple implementations.
-
-- All languages add up the lengths and take the same median.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+The readable basic implementations qualify in all five language families. The separate optimized Go and Python implementations retain the same recorded time as their basic counterparts while using less memory. Both retained optimized rows are compared using paired measurements from their exact Accepted sources. Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md), including sparse cohorts, the time tick and memory exemption strictly below 1024 KB.
 
 ## Solutions
 
@@ -146,16 +90,15 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1140_geometry.cpp](1140_geometry.cpp) | G++ 13.2 x64 | geometry | O(n) | AC | 0.015 s | 188 KB | 11279439 |
-| [1140_geometry.go](1140_geometry.go) | Go 1.14 x64 | geometry | O(n) | AC | 0.031 s | 1348 KB | 11279440 |
-| [1140_geometry.java](1140_geometry.java) | Java 1.8 | geometry | O(n) | AC | 0.093 s | 828 KB | 11279442 |
-| [1140_geometry.py](1140_geometry.py) | Python 3.12 x64 | geometry | O(n) | AC | 0.125 s | 776 KB | 11279441 |
-| [1140_geometry.rs](1140_geometry.rs) | Rust 1.75 x64 | geometry | O(n) | AC | 0.015 s | 344 KB | 11279443 |
+| [1140_geometry.cpp](1140_geometry.cpp) | G++ 13.2 x64 | geometry | O(n) | AC | 0.015 s | 172 KB | 11345801 |
+| [1140_geometry.go](1140_geometry.go) | Go 1.14 x64 | geometry | O(n) | AC | 0.031 s | 1396 KB | 11345803 |
+| [1140_geometry.java](1140_geometry.java) | Java 1.8 | geometry | O(n) | AC | 0.109 s | 772 KB | 11345802 |
+| [1140_geometry.py](1140_geometry.py) | Python 3.12 x64 | geometry | O(n) | AC | 0.078 s | 920 KB | 11345804 |
+| [1140_geometry.rs](1140_geometry.rs) | Rust 1.75 x64 | geometry | O(n) | AC | 0.031 s | 348 KB | 11345805 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1140_geometry_optimized.go](1140_geometry_optimized.go) | Go 1.14 x64 | geometry | O(n) | AC | 0.031 s | 908 KB | 11311067 |
-| [1140_geometry_optimized.rs](1140_geometry_optimized.rs) | Rust 1.75 x64 | geometry | O(n) | AC | 0.031 s | 188 KB | 11311072 |
-| [1140_geometry_implementation_optimized.py](1140_geometry_implementation_optimized.py) | Python 3.12 x64 | geometry, implementation | O(n) | AC | 0.078 s | 796 KB | 11331074 |
+| [1140_geometry_implementation_optimized.py](1140_geometry_implementation_optimized.py) | Python 3.12 x64 | geometry, implementation | O(n) | AC | 0.078 s | 804 KB | 11345807 |

@@ -16,7 +16,7 @@ int main() {
         (d == 'X' ? sx : d == 'Y' ? sy : sz) += len;
     }
     // a step along Y is a step along X and one along Z, so the walk ends at
-    // a X + b Z; going back with m steps along Y costs |a - m| + |m| + |b - m|,
+    // a X + b Z; a return with signed Y length -m costs |a - m| + |m| + |b - m|,
     // which is smallest at the median of a, 0 and b
     long long a = sx + sy, b = sz + sy;
     long long m = std::max(std::min(a, b), std::min(std::max(a, b), 0LL));

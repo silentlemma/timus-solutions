@@ -24,7 +24,7 @@ public class Main {
             }
         }
         // a step along Y is a step along X and one along Z, so the walk ends
-        // at a X + b Z; going back with m steps along Y costs |a - m| + |m| +
+        // at a X + b Z; a return with signed Y length -m costs |a - m| + |m| +
         // |b - m|, which is smallest at the median of a, 0 and b
         long a = sx + sy, b = sz + sy;
         long m = Math.max(Math.min(a, b), Math.min(Math.max(a, b), 0));
