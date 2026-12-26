@@ -1,4 +1,4 @@
-# 1873. Crónicas de GOV
+# 1873. Recuento de participaciones en competiciones
 
 [Timus 1873](https://acm.timus.ru/problem.aspx?space=1&num=1873) · dificultad 365 · implementation
 
@@ -93,23 +93,15 @@ Trampas:
 
 Las trece filas agrupadas se expanden a 22 concursos contados. Contar cada aparición da 63 participaciones y la tabla de catorce respuestas; el jugador 11 no tiene apariciones contadas. Se incluye SWERC y se excluye la última ronda de calentamiento. Las pruebas enumeran todos los identificadores 0..13, de modo que los identificadores originales también aparecen inevitablemente dentro del dominio completo, no como ejemplos mostrados. Nuestros ejemplos propios son 2 (12 concursos) y 7 (uno).
 
-La consulta, la tabla y como mucho dos dígitos de salida requieren O(1) trabajo y almacenamiento. Contando I bytes de entrada, analizarla cuesta O(I), que se indica en las tablas. Python básico lee la línea completa, Rust básico toda la entrada y PyPy compacto todos los bytes: cada uno puede usar O(I) memoria de entrada. C++/Go usan estado de conversión acotado; Go compacto reutiliza 16 bytes y Java compacto 1024 bytes, espacio O(1) para este token acotado. Scanner puede retener un búfer de separadores/token del tamaño de la entrada; para Java básico una cota segura es O(I). No hay búsqueda fuera de línea ni valores desconocidos inferidos: los comentarios identifican la historia del enunciado como fuente de datos.
+La consulta, la tabla y la salida requieren O(1) tiempo y espacio. Analizar I bytes de entrada cuesta O(I). Python básico lee una línea completa, Rust toda la entrada y Scanner de Java puede conservar un búfer del tamaño del token, de modo que estas versiones pueden necesitar O(I) espacio de entrada. C++ y Go usan estado de análisis acotado. Go optimizado reutiliza 16 bytes y Java optimizado tiene un búfer de 1024 bytes. Las respuestas se obtienen contando los concursos del enunciado, sin búsqueda previa.
 
 ## Soluciones optimizadas
 
-Todos usan la misma tabla de catorce valores. Java compacto cambia Scanner por FastInput con 1024 bytes. Main solo llama nextInt→nextLong: omite blancos y acumula directamente el entero acotado. Los métodos UTF-8/cadenas/decimales/anticipación existen, pero esta tarea no los llama. La salida sigue usando System.out.println del valor elegido. Par histórico 0.109 s/1584 KB→0.093 s/460 KB.
-
-Go compacto lee con syscall.Read en 16 bytes, conserva el identificador entre lecturas parciales, reintenta EINTR y reutiliza el array para como mucho dos dígitos y un salto. writeAll termina escrituras parciales y maneja interrupciones. Par 0.031 s/1072 KB→0.015 s/288 KB. PyPy compacto abre descriptores estándar como flujos binarios sin búfer, lee toda la entrada y elige la respuesta precodificada, con O(I) bytes retenidos. Su Accepted 0.140 s/208 KB es menor pero más lento que CPython básico 0.078 s/388 KB; no prueba aceleración entre intérpretes.
-
-C++, Go, Python y Rust básicos ya cumplen sus criterios actuales: los mismos archivos cubren esas familias sin duplicados idénticos. Java básico se conserva para claridad; Java compacto distinto aporta la versión admisible. PyPy compacto opcional queda como alternativa histórica menor con fallo de tiempo conocido. Java didáctico no requiere optimización, se elimina su asterisco; Rust combina función básica y admisible, cumple su regla de compilador exacto y también pierde el marcador obsoleto.
+Todas las versiones usan la misma tabla de catorce respuestas. Java optimizado sustituye Scanner por un búfer de 1024 bytes y analiza el identificador directamente. Esta tarea solo llama a nextInt y nextLong; los demás auxiliares del analizador general no se usan. Go optimizado lee mediante syscall.Read en 16 bytes, conserva cifras entre lecturas parciales y reintenta después de EINTR. Reutiliza el búfer para la salida y completa escrituras parciales e interrumpidas. Los envíos indicados de Go y Java mejoran tiempo y memoria frente a sus versiones básicas. Una ejecución del juez no demuestra una aceleración reproducible.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): top 10 O top 15% para todas las familias, solo tiempo estrictamente por debajo de 1024 KB. Con 1–10 rivales exactos se usa la referencia primera/segunda/tercera indicada,15% y al menos un tick de tiempo mostrado. Se excluyen resultados ajenos inferiores a 0.015 s antes de elegir cohortes y se declara fallback antiguo. El antiguo primer puesto para no-C++ y 30% de mejora pertenecía a un perfil histórico, no actual; pares Accepted e IDs permanecen.
-
-En caché C++ tiene 34 rivales actuales, tiempo 1/35 a 112 KB pasa solo tiempo. Go tiene 0 actuales y uno Go 1.3: fallback ordinario base tiempo 2/2 memoria 1/2 a 1072 KB, compacto tiempo 1/2 a 288 KB, ambos pasan. Java tiene 27 actuales: base tiempo 15/28 y memoria 22/28 a 1584 KB falla; compacto tiempo 4/28 a 460 KB pasa. Su memoria 1/28 es descriptiva, no necesaria bajo 1024 KB.
-
-CPython tiene siete rivales exactos; tercero 11230519 a 0.078 s/380 KB da límite por tick 0.093 s, base 0.078 s/388 KB pasa solo tiempo. PyPy tiene 17 exactos: regla ordinaria, compacto tiempo 21/25 en la instantánea familiar actual combinada falla top 10 y 15%, memoria 1/25 no lo exime. Rust tiene dos exactos Rust 1.75, segundo 10823345 a 0.015 s/240 KB da 0.031 s; base 0.015 s/240 KB pasa solo tiempo, memoria 2/3 no lo invalida y no precisa copia aparte. Son cohortes guardadas, no una nueva consulta de un corte calendario preciso del 18 noviembre.
+C++, Go, Python y Rust básicos ya cubren sus familias. Java básico se conserva por claridad y Java optimizado aporta el resultado admisible. Go optimizado ofrece otra implementación más rápida. Compare las mediciones emparejadas de las tablas con los [criterios comunes](../../../docs/RATING_CRITERIA.md), incluido el tick de tiempo y la excepción de memoria estrictamente por debajo de 1024 KB. La alternativa PyPy más lenta se conserva en el archivo privado.
 
 ## Soluciones
 
@@ -128,7 +120,4 @@ CPython tiene siete rivales exactos; tercero 11230519 a 0.078 s/380 KB da límit
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1873_implementation_optimized.go](1873_implementation_optimized.go) | Go 1.14 x64 | implementation | O(I) | AC | 0.015 s | 288 KB | 11311200 |
-| [1873_implementation_optimized.py](1873_implementation_optimized.py) \* | PyPy 3.10 x64 | implementation | O(I) | AC | 0.14 s | 208 KB | 11311240 |
 | [1873_implementation_optimized.java](1873_implementation_optimized.java) | Java 1.8 | implementation | O(I) | AC | 0.093 s | 460 KB | 11324804 |
-
-\* PyPy compacto opcional es Accepted pero falla el objetivo numérico de tiempo. CPython básico ya cubre la familia; Java básico se conserva para enseñanza y Java compacto cumple.
