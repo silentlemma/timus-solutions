@@ -1,4 +1,8 @@
-"""Usage: gen.py SEED MODE; every_second,heavy,reset_blocks,finish_event,late,exact_sum,long_series,deep_resets,random_mixed,sparse_drop,mixed_weights."""
+"""Usage: gen.py SEED MODE.
+
+Modes: every_second, heavy, reset_blocks, finish_event, late, exact_sum,
+long_series, deep_resets, random_mixed, sparse_drop, mixed_weights.
+"""
 
 import random
 import sys

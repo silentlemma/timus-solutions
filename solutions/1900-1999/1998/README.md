@@ -35,23 +35,23 @@ Outputs are compared token by token.
 ## Examples
 
 ```
-5 1 4
-1
+6 3 5
 2
 3
 4
+2
+6
+1
 5
-4
+11
+15
 ```
 
 ```
-8
+9
 ```
 
-After seconds 1–3 the held weights are 1, 2, 3. At second 4 no lift
-occurs. Releasing 3 alone does not exceed 4, so weight 2 must also be
-released; the released total is 5. Weight 1 stays held, and seconds 5–8
-restore the remaining four objects. Completion is at 8.
+Seconds 1-4 lift weights 2, 3, 4 and 2. At second 5 no object is lifted. Releasing weight 2 does not exceed the threshold 5; releasing the next weight 4 raises the released sum to 6. The first two objects remain held. Seconds 6-9 lift the remaining four objects, completing at 9. Interruptions at 11 and 15 have no effect.
 
 ## Solution
 
@@ -66,8 +66,8 @@ Let `P[h]` be the weight of the first `h` objects, with `P[0]=0`. Define
 height `h`.
 
 If `P[h]≤k`, all held objects fall, so `retreat[h]=0`. Otherwise the
-stopping position is the largest `q<h` with `P[h]−P[q]>k`. It leaves the
-fewest objects released while already exceeding the threshold. For
+stopping position is the largest `q<h` with `P[h]−P[q]>k`. Then `h−q` is the minimum number of released objects whose combined
+weight exceeds `k`. For
 `q>0`, the next larger prefix would have released weight at most `k`.
 Equivalently, the answer is the predecessor of the first prefix sum at
 least `P[h]−k`, clipped to zero.
@@ -120,37 +120,37 @@ height, not on the number of interruptions already processed.
 
 ## Optimized solutions
 
-`1998_two_pointers_optimized.java`. Keep the monotone two-pointer retreat table and the strict comparison with limit. Build prefix weights as the input arrives and consume interruption times one at a time; an early completion still ignores subsequent events. With at most 100000 weights of at most 10000, every prefix and prefix difference is at most 10^9, so int arrays suffice for prefixes and retreat indices. Times and limit remain long, and ordinary=event-time-1 is unchanged. A 4 KB byte parser replaces the generic reader; time O(N+M), storage O(N). The simple versions remain.
+optimized Java. Keep the monotone two-pointer retreat table and the strict comparison with limit. Build prefix weights as the input arrives and consume interruption times one at a time; an early completion still ignores subsequent events. With at most 100000 weights of at most 10000, every prefix and prefix difference is at most 10^9, so int arrays suffice for prefixes and retreat indices. Times and limit remain long, and ordinary=event-time-1 is unchanged. A 4 KB byte parser replaces the generic reader; time O(N+M), storage O(N). The simple versions remain.
 
-Compared with `1998_two_pointers.java`: time 0.125 s → 0.093 s; memory 3104 KB → 1152 KB.
+Compared with basic Java: time 0.125 s → 0.093 s; memory 3104 KB → 1152 KB.
 
 The optimized C++ version keeps the two-pointer algorithm. While reading the weights, it maintains the weight of the current suffix and discards its first item whenever the remaining suffix still exceeds the threshold. The weights fit in 16 bits. Interruption times are processed as they arrive, and reading stops once the final lift is possible. The running time is O(n+m) and extra space is O(n). The Accepted run used 672 KB instead of 2740 KB, with the same 0.015 s runtime.
 
-Python’s retained base #11292425 (0.156 s, 27000 KB) covers its fast set without a copy. Its four exact CPython 3.12 rivals select the third result #11168559 (0.453 s, 25680 KB), giving time and memory limits 0.52095 s and 29532.00 KB. Go uses optimized #11328615 (0.046 s, 8976 KB): against the single exact Go 1.14 rival #10858961, the limits are 0.062 s and 10253.40 KB. Rust uses optimized #11328961 (0.031 s, 2644 KB): its single exact Rust 1.75 rival #10853134 gives limits 0.078 s and 3174.00 KB. Both metrics are required for these three sources. Simple Go #11292424 (0.125 s) fails the time limit; simple Rust #11292427 (6272 KB) fails the memory limit. They remain correct teaching versions. C++ and Java use their distinct optimized sources above; all meaningful simple files remain.
+Python’s retained base (0.156 s, 27000 KB) covers its fast set without a copy. Its four exact CPython 3.12 rivals select the third result (0.453 s, 25680 KB), giving time and memory limits 0.52095 s and 29532.00 KB. Go uses optimized (0.046 s, 8976 KB): against the single exact Go 1.14 rival, the limits are 0.062 s and 10253.40 KB. Rust uses optimized (0.031 s, 2644 KB): its single exact Rust 1.75 rival gives limits 0.078 s and 3174.00 KB. Both metrics are required for these three sources. Simple Go (0.125 s) fails the time limit; simple Rust (6272 KB) fails the memory limit. They remain correct teaching versions. C++ and Java use their distinct optimized sources above; all meaningful simple files remain.
 
 ### Accepted source update
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+The entries below use the shared [rating criteria](../../../docs/RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1998_two_pointers_optimized.go`. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
+optimized Go. Keep the archived algorithm and its boundary rules. Replace fmt scanning and printing with decimal/token conversion and a reused output buffer. Input is read into a byte buffer, trading full-input storage for less general-purpose I/O overhead.
 
-Accepted #11328615 (Go 1.14 x64): **0.046 s / 8976 KB**. Archived comparison: `1998_two_pointers.go` (Go 1.14 x64) — 0.125 s / 6872 KB (#11292424).
+Accepted (Go 1.14 x64): **0.046 s / 8976 KB**. Archived comparison: basic Go (Go 1.14 x64) — 0.125 s / 6872 KB.
 
 ### Accepted source update
 
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
+The entries below use the shared [rating criteria](../../../docs/RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
 
-`1998_two_pointers_implementation_optimized.rs`. Store retreat-history indices in 32 bits within the operation bound instead of machine-sized integers. The sequence of simulation updates is unchanged. Read tokens through a bounded native byte buffer; short tokens stay inline and only long tokens allocate spill storage. Decimal conversion retains the signed bounds without keeping the full command input. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
+optimized Rust. Store retreat-history indices in 32 bits within the operation bound instead of machine-sized integers. The sequence of simulation updates is unchanged. Read tokens through a bounded native byte buffer; short tokens stay inline and only long tokens allocate spill storage. Decimal conversion retains the signed bounds without keeping the full command input. The C entry calls the solver directly and flushes Rust output before returning; the archived ordinary-entry implementation remains available.
 
-Accepted #11328961 (Rust 1.75 x64): **0.031 s / 2644 KB**. Archived comparison: `1998_two_pointers.rs` (Rust 1.75 x64) — 0.031 s / 6272 KB (#11292427).
+Accepted (Rust 1.75 x64): **0.031 s / 2644 KB**. Archived comparison: basic Rust (Rust 1.75 x64) — 0.031 s / 6272 KB.
 
 ## Language notes
 
 Integer widths follow the bounds above, rather than a uniform porting rule. The optimized C++ suffix accumulator replaces a prefix-sum array, with weights stored in 16 bits. Optimized Java keeps 32-bit prefixes and retreat indices and reads events as they arrive. Optimized Rust stores retreat indices in u32 but retains i64 weight/event arrays and sums; its bounded token reader does not make those arrays disappear. The ordinary Rust file also retains the input String. Python reads and splits the whole input; optimized Go retains the entire input byte buffer as well as its weight, event, prefix and retreat arrays. Basic Go streams tokens through fmt but still stores the arrays. All versions use the same strict release condition and jump between interruptions.
 
-Earlier discussions cited snapshots of 18 and 20 November 2026; their measurements remain historical observations. Exact-source Java Accepted #11326586 is 0.093 s / 1152 KB, with saved Java 1.8 ranks 1/40 in time and 2/40 in memory on 20 November 2026. Those ranks also pass the ordinary shared ranking rule.
+Earlier discussions cited snapshots of 18 and 20 November 2026; their measurements remain historical observations. Exact-source Java Accepted is 0.093 s / 1152 KB, with saved Java 1.8 ranks 1/40 in time and 2/40 in memory on 20 November 2026. Those ranks also pass the ordinary shared ranking rule.
 
-Current admission follows the shared [rating criteria](../../RATING_CRITERIA.md) for all five families. Memory below 1024 KB is waived; otherwise both metrics are required. Exact-compiler cohorts of 1–10 rivals use the prescribed reference and tick-aware time allowance instead of rank. There is no separate first-place requirement or 30% improvement rule. Separate simple versions need correctness; a base covering the fast set must also pass the applicable rating criteria.
+Current admission follows the shared [rating criteria](../../../docs/RATING_CRITERIA.md). Memory strictly below 1024 KB is exempt from comparison; otherwise both metrics apply. Small exact-compiler cohorts use their prescribed reference and tick-aware time allowance. Separate teaching versions need correctness, while a basic source used for qualifying coverage must meet the applicable criteria.
 
 ## Solutions
 

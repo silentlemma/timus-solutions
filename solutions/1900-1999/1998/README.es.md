@@ -35,23 +35,23 @@ Las salidas se comparan token a token.
 ## Ejemplos
 
 ```
-5 1 4
-1
+6 3 5
 2
 3
 4
+2
+6
+1
 5
-4
+11
+15
 ```
 
 ```
-8
+9
 ```
 
-En los segundos 1–3 se mantienen pesos 1, 2, 3. En el segundo 4 no hay
-elevación. Soltar solo 3 no supera 4, por lo que también cae 2, sumando
-5. Queda el peso 1; los segundos 5–8 elevan los cuatro objetos
-restantes. La respuesta es 8.
+En los segundos 1-4 se levantan pesos 2, 3, 4 y 2. En el segundo 5 no se levanta nada. Soltar el peso 2 no supera el umbral 5; soltar después el peso 4 eleva el total soltado a 6. Quedan levantados los dos primeros objetos. Los segundos 6-9 levantan los cuatro restantes y completan en 9. Las interrupciones en 11 y 15 no afectan.
 
 ## Solución
 
@@ -65,8 +65,8 @@ Sea `P[h]` la suma de los primeros `h` pesos, con `P[0]=0`. Definimos
 `retreat[h]` como la longitud que queda tras una interrupción desde `h`.
 
 Si `P[h]≤k`, caen todos y queda cero. En otro caso buscamos el mayor
-`q<h` con `P[h]−P[q]>k`: corresponde al menor número soltado que ya
-supera el límite. Para `q>0`, conservar el siguiente prefijo daría un
+`q<h` con `P[h]−P[q]>k`: `h−q` es el menor número de objetos soltados cuyo peso total
+supera `k`. Para `q>0`, conservar el siguiente prefijo daría un
 peso soltado como máximo `k`. Equivale al predecesor de la primera suma
 prefija al menos `P[h]−k`, limitado inferiormente a cero.
 
@@ -114,37 +114,37 @@ retroceso depende solo de la longitud del prefijo.
 
 ## Soluciones optimizadas
 
-`1998_two_pointers_optimized.java`. Conserva la tabla monótona de retroceso por dos punteros y la comparación estricta con limit. Construye prefijos al leer y consume las interrupciones una a una; si termina antes, sigue ignorando eventos posteriores. Hay como máximo 100000 pesos de hasta 10000, por lo que cada prefijo y diferencia no supera 10^9: bastan arreglos int para prefijos e índices. Los tiempos y limit siguen siendo long y ordinary=event-time-1 no cambia. Un analizador de bytes de 4 KB reemplaza al lector genérico; tiempo O(N+M), espacio O(N). Se conservan las versiones simples.
+Java optimizado. Conserva la tabla monótona de retroceso por dos punteros y la comparación estricta con limit. Construye prefijos al leer y consume las interrupciones una a una; si termina antes, sigue ignorando eventos posteriores. Hay como máximo 100000 pesos de hasta 10000, por lo que cada prefijo y diferencia no supera 10^9: bastan arreglos int para prefijos e índices. Los tiempos y limit siguen siendo long y ordinary=event-time-1 no cambia. Un analizador de bytes de 4 KB reemplaza al lector genérico; tiempo O(N+M), espacio O(N). Se conservan las versiones simples.
 
-Frente a `1998_two_pointers.java`: tiempo 0.125 s → 0.093 s; memoria 3104 KB → 1152 KB.
+Frente a Java básico: tiempo 0.125 s → 0.093 s; memoria 3104 KB → 1152 KB.
 
 La versión optimizada de C++ conserva el algoritmo de dos punteros. Al leer los pesos, mantiene el total del sufijo actual y retira su primer objeto mientras el resto aún supere estrictamente el límite. Cada peso ocupa 16 bits. Las interrupciones se procesan a medida que se leen y la lectura se detiene en cuanto se puede terminar. El tiempo es O(n+m) y el espacio adicional es O(n). El envío aceptado usó 672 KB en lugar de 2740 KB, con el mismo tiempo de 0,015 s.
 
-La base Python conservada #11292425 (0.156 s, 27000 KB) cubre su conjunto rápido sin copia. Sus cuatro rivales del CPython 3.12 exacto seleccionan el tercer resultado #11168559 (0.453 s, 25680 KB), con límites de 0.52095 s y 29532.00 KB. Go usa el optimizado #11328615 (0.046 s, 8976 KB): frente al único rival del Go 1.14 exacto #10858961, los límites son 0.062 s y 10253.40 KB. Rust usa el optimizado #11328961 (0.031 s, 2644 KB): el único rival del Rust 1.75 exacto #10853134 da límites de 0.078 s y 3174.00 KB. Se comparan ambas métricas en estos tres casos. Go sencillo #11292424 (0.125 s) no cumple el tiempo; Rust sencillo #11292427 (6272 KB) no cumple la memoria, y ambos se conservan como versiones didácticas correctas. C++ y Java usan sus fuentes optimizados distintos de arriba; se conservan todas las versiones sencillas significativas.
+La base Python conservada (0.156 s, 27000 KB) cubre su conjunto rápido sin copia. Sus cuatro rivales del CPython 3.12 exacto seleccionan el tercer resultado (0.453 s, 25680 KB), con límites de 0.52095 s y 29532.00 KB. Go usa el optimizado (0.046 s, 8976 KB): frente al único rival del Go 1.14 exacto , los límites son 0.062 s y 10253.40 KB. Rust usa el optimizado (0.031 s, 2644 KB): el único rival del Rust 1.75 exacto da límites de 0.078 s y 3174.00 KB. Se comparan ambas métricas en estos tres casos. Go sencillo (0.125 s) no cumple el tiempo; Rust sencillo (6272 KB) no cumple la memoria, y ambos se conservan como versiones didácticas correctas. C++ y Java usan sus fuentes optimizados distintos de arriba; se conservan todas las versiones sencillas significativas.
 
 ### Nuevas versiones aceptadas
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+Estas versiones usan los [criterios compartidos](../../../docs/RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1998_two_pointers_optimized.go`. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
+Go optimizado. Se conservan el algoritmo y sus casos límite. Se sustituye fmt por conversión de números y palabras y un búfer de salida reutilizable. La entrada completa se guarda en bytes: se intercambia ese espacio por un menor coste de la E/S general.
 
-Accepted #11328615 (Go 1.14 x64): **0.046 s / 8976 KB**. Comparación archivada: `1998_two_pointers.go` (Go 1.14 x64) — 0.125 s / 6872 KB (#11292424).
+Accepted (Go 1.14 x64): **0.046 s / 8976 KB**. Comparación archivada: Go básico (Go 1.14 x64) — 0.125 s / 6872 KB.
 
 ### Nuevas versiones aceptadas
 
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
+Estas versiones usan los [criterios compartidos](../../../docs/RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
 
-`1998_two_pointers_implementation_optimized.rs`. Los índices del historial de retirada usan 32 bits según la cota de operaciones, en lugar del tamaño de máquina. La simulación no cambia. Se leen tokens con un búfer nativo acotado; los cortos se guardan dentro del objeto y solo los largos reservan espacio extra. La conversión decimal conserva las cotas con signo sin guardar toda la entrada de comandos. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
+Rust optimizado. Los índices del historial de retirada usan 32 bits según la cota de operaciones, en lugar del tamaño de máquina. La simulación no cambia. Se leen tokens con un búfer nativo acotado; los cortos se guardan dentro del objeto y solo los largos reservan espacio extra. La conversión decimal conserva las cotas con signo sin guardar toda la entrada de comandos. La entrada de C llama directamente al solucionador y vacía la salida de Rust antes de volver; se conserva la implementación de entrada habitual.
 
-Accepted #11328961 (Rust 1.75 x64): **0.031 s / 2644 KB**. Comparación archivada: `1998_two_pointers.rs` (Rust 1.75 x64) — 0.031 s / 6272 KB (#11292427).
+Accepted (Rust 1.75 x64): **0.031 s / 2644 KB**. Comparación archivada: Rust básico (Rust 1.75 x64) — 0.031 s / 6272 KB.
 
 ## Notas por lenguaje
 
 Los anchos de enteros siguen las cotas anteriores, sin una regla uniforme para todos los puertos. C++ optimizado reemplaza el arreglo de prefijos por una suma de sufijo y guarda pesos de 16 bits. Java optimizado mantiene prefijos e índices de retorno de 32 bits y lee eventos al llegar. Rust optimizado guarda índices de retorno u32, pero conserva arreglos de pesos/eventos y sumas i64; su lector acotado no elimina esos arreglos. Rust ordinario también conserva toda la entrada String. Python lee y divide toda la entrada; Go optimizado retiene el búfer completo de bytes junto a sus arreglos de pesos, eventos, prefijos y retornos. Go sencillo lee tokens mediante fmt, pero también guarda los arreglos. Todos usan la misma condición estricta de liberación y saltos entre interrupciones.
 
-Las discusiones anteriores citaron instantáneas del 18 y 20 de noviembre de 2026; sus mediciones siguen siendo observaciones históricas. El Accepted exacto Java #11326586 es 0.093 s / 1152 KB, con puestos Java 1.8 guardados el 20 de noviembre de 2026 de tiempo 1/40 y memoria 2/40; también cumplen la clasificación ordinaria compartida.
+Las discusiones anteriores citaron instantáneas del 18 y 20 de noviembre de 2026; sus mediciones siguen siendo observaciones históricas. El Accepted exacto Java es 0.093 s / 1152 KB, con puestos Java 1.8 guardados el 20 de noviembre de 2026 de tiempo 1/40 y memoria 2/40; también cumplen la clasificación ordinaria compartida.
 
-La admisión actual sigue los [criterios compartidos](../../RATING_CRITERIA.md) para las cinco familias. La memoria propia menor de 1024 KB se exime; en otro caso se exigen ambas métricas. Con 1–10 rivales del compilador exacto se usa la referencia prescrita y el límite temporal que contempla ticks, en vez del puesto. No hay exigencia separada de primer puesto ni regla de mejora del 30%. Las versiones sencillas separadas necesitan corrección; una base que cubre el conjunto rápido también debe cumplir los criterios de clasificación aplicables.
+Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md). Por debajo de 1024 KB solo se compara tiempo; en otro caso ambas métricas. Las muestras pequeñas del mismo compilador usan su referencia y la tolerancia con tick. Las versiones didácticas separadas necesitan corrección; una base usada para cobertura admisible debe cumplir los criterios correspondientes.
 
 ## Soluciones
 
