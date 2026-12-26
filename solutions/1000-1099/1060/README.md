@@ -35,10 +35,10 @@ The output is compared token by token; extra whitespace does not matter.
 Input:
 
 ```
-bwbw
+bwww
 wwww
-bbwb
-bwwb
+wwww
+wwww
 ```
 
 Output:
@@ -52,22 +52,22 @@ Impossible
 Input:
 
 ```
+bbww
 bwwb
-bbwb
-bwwb
-bwww
+wwbb
+wwwb
 ```
 
 Output:
 
 ```
-4
+2
 ```
 
 ## Solution
 
 Write the board as 16 bits; a move at a cell XORs the board with a fixed
-mask of up to five bits. XOR is commutative and a mask applied twice
+16-bit mask with at most five set bits. XOR is commutative and a mask applied twice
 cancels, so the order of the moves does not matter and no cell needs more
 than one move: a solution is just a set of cells.
 
@@ -96,7 +96,7 @@ Pitfalls:
 
 Go tries the 16 possible press masks for the first row for each of the two target colours. Every mismatch remaining in a row forces the press directly below it, so the other rows follow uniquely. Count the pressed bits and accept a choice only when no mismatch remains below the final row. Each board row occupies one byte. Python splits the 16 cells into two halves and enumerates the XOR effect of every press subset in each half, retaining the minimum press count per effect. For each uniform target and left-half effect, one lookup finds the required right-half effect. This takes O(2^(C/2)) time and space for C = 16 cells. Go uses small fixed byte buffers and standard handles directly, retrying interrupted calls and completing partial writes.
 
-Under the shared [rating criteria](../../RATING_CRITERIA.md), the cached
+Under the shared [rating criteria](../../../docs/RATING_CRITERIA.md), the cached
 audit confirms simple C++ and Rust by time alone below 1 MiB. Simple
 Java does not qualify on both required metrics; it remains an unstarred
 teaching source, and distinct optimized Java at 524 KB qualifies on time
@@ -104,9 +104,9 @@ alone. Optimized Go and Python are also below 1 MiB and use their
 exact-compiler small-cohort time references. Simple versions are kept
 for clarity rather than marked as further optimization targets.
 
-`1060_bruteforce_bitmask_optimized.java`. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
+optimized Java. Java retains the algorithm and its data structures described for the simple version. A fixed byte buffer and FastInput replace Scanner and its regular-expression and locale machinery. Integer tokens are parsed directly; strings still use UTF-8 decoding when requested, and decimal tokens retain explicit numeric conversion. Lookahead keeps a token only when needed. The output algorithm is unchanged. This removes general-purpose parsing overhead; the table describes algorithmic work, with input scanning linear in the number of bytes and a bounded input buffer.
 
-Compared with `1060_bruteforce_bitmask.java`: time 0.109 s → 0.109 s; memory 1580 KB → 524 KB.
+Compared with basic Java: time 0.109 s → 0.109 s; memory 1580 KB → 524 KB.
 
 ## Language notes
 
@@ -117,6 +117,8 @@ These notes describe the simple implementations.
   list (each new cell adds its mask to every board so far), which avoids
   a Python loop over 16 bits of every set.
 
+For Python, doubling constructs all subset effects in O(2^C + C) time and O(2^C) space, where C = 16. The additional C term covers construction of the move masks.
+
 ## Solutions
 
 ### Simple
@@ -126,13 +128,13 @@ These notes describe the simple implementations.
 | [1060_bruteforce_bitmask.cpp](1060_bruteforce_bitmask.cpp) | G++ 13.2 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.015 s | 124 KB | 11278793 |
 | [1060_bruteforce_bitmask.go](1060_bruteforce_bitmask.go) | Go 1.14 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.031 s | 1068 KB | 11278795 |
 | [1060_bruteforce_bitmask.java](1060_bruteforce_bitmask.java) | Java 1.8 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.109 s | 1580 KB | 11278797 |
-| [1060_bruteforce_bitmask.py](1060_bruteforce_bitmask.py) | Python 3.12 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.109 s | 4840 KB | 11278796 |
+| [1060_bruteforce_bitmask.py](1060_bruteforce_bitmask.py) | Python 3.12 x64 | bruteforce, bitmask | O(2^C + C), C = 16; O(2^C) space | AC | 0.109 s | 4840 KB | 11278796 |
 | [1060_bruteforce_bitmask.rs](1060_bruteforce_bitmask.rs) | Rust 1.75 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.015 s | 232 KB | 11278798 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1060_bitmask.go](1060_bitmask.go) | Go 1.14 x64 | bitmask | O(H·2^W), H = W = 4 | AC | 0.015 s | 284 KB | 11311214 |
-| [1060_bitmask_meet_in_middle.py](1060_bitmask_meet_in_middle.py) | Python 3.12 x64 | bitmask, meet_in_middle | O(2^(C/2)), C = 16 | AC | 0.078 s | 624 KB | 11310331 |
+| [1060_bitmask_optimized.go](1060_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O(H·2^W), H = W = 4 | AC | 0.015 s | 284 KB | 11311214 |
+| [1060_bitmask_meet_in_middle_optimized.py](1060_bitmask_meet_in_middle_optimized.py) | Python 3.12 x64 | bitmask, meet_in_middle | O(2^(C/2)), C = 16 | AC | 0.078 s | 624 KB | 11310331 |
 | [1060_bruteforce_bitmask_optimized.java](1060_bruteforce_bitmask_optimized.java) | Java 1.8 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.109 s | 524 KB | 11324805 |

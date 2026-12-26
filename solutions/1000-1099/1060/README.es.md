@@ -36,10 +36,10 @@ La salida se compara token a token; los espacios en blanco extra no importan.
 Entrada:
 
 ```
-bwbw
+bwww
 wwww
-bbwb
-bwwb
+wwww
+wwww
 ```
 
 Salida:
@@ -53,22 +53,22 @@ Impossible
 Entrada:
 
 ```
+bbww
 bwwb
-bbwb
-bwwb
-bwww
+wwbb
+wwwb
 ```
 
 Salida:
 
 ```
-4
+2
 ```
 
 ## Solución
 
 Se escribe el tablero como 16 bits; un movimiento en una casilla hace XOR
-del tablero con una máscara fija de hasta cinco bits. El XOR es
+del tablero con una máscara fija de 16 bits con un máximo de cinco bits activados. El XOR es
 conmutativo y una máscara aplicada dos veces se anula, así que el orden de
 los movimientos no importa y ninguna casilla necesita más de un
 movimiento: una solución es solo un conjunto de casillas.
@@ -97,7 +97,7 @@ Detalles a tener en cuenta:
 
 Go prueba las 16 máscaras de pulsación de la primera fila para cada color objetivo. Cada discrepancia restante obliga a pulsar la celda justo debajo, determinando las demás filas. Cuenta los bits pulsados y acepta solo si no quedan discrepancias tras la última fila. Cada fila del tablero ocupa un byte. Python divide las 16 celdas en dos mitades y enumera el efecto XOR de los subconjuntos de pulsaciones, guardando el mínimo número por efecto. Para cada objetivo uniforme y efecto izquierdo, una consulta encuentra el efecto derecho necesario. Usa O(2^(C/2)) tiempo y espacio con C = 16 celdas. Go usa pequeños búferes fijos y los descriptores estándar directamente; reintenta llamadas interrumpidas y completa escrituras parciales.
 
-Según los [criterios compartidos](../../RATING_CRITERIA.md), la caché
+Según los [criterios compartidos](../../../docs/RATING_CRITERIA.md), la caché
 confirma C++ y Rust simples solo por tiempo bajo 1 MiB. Java simple no
 cumple ambas métricas, pero se conserva didáctico sin asterisco; Java
 optimizado distinto, de 524 KB, cumple solo por tiempo. Go y Python
@@ -105,9 +105,9 @@ optimizados también son inferiores a 1 MiB y usan referencias pequeñas
 de tiempo del compilador exacto. Las bases se conservan por claridad,
 sin marcarlas como objetivos adicionales de optimización.
 
-`1060_bruteforce_bitmask_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
+Java optimizado. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
 
-Frente a `1060_bruteforce_bitmask.java`: tiempo 0.109 s → 0.109 s; memoria 1580 KB → 524 KB.
+Frente a Java básico: tiempo 0.109 s → 0.109 s; memoria 1580 KB → 524 KB.
 
 ## Notas por lenguaje
 
@@ -120,6 +120,8 @@ Estas notas describen las implementaciones sencillas.
   todos los tableros anteriores), lo que evita un bucle de Python sobre los
   16 bits de cada conjunto.
 
+Python construye todos los efectos de subconjuntos por duplicación en O(2^C + C) tiempo y O(2^C) espacio, con C = 16. El término C incluye la construcción de las máscaras de movimientos.
+
 ## Soluciones
 
 ### Sencillas
@@ -129,13 +131,13 @@ Estas notas describen las implementaciones sencillas.
 | [1060_bruteforce_bitmask.cpp](1060_bruteforce_bitmask.cpp) | G++ 13.2 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.015 s | 124 KB | 11278793 |
 | [1060_bruteforce_bitmask.go](1060_bruteforce_bitmask.go) | Go 1.14 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.031 s | 1068 KB | 11278795 |
 | [1060_bruteforce_bitmask.java](1060_bruteforce_bitmask.java) | Java 1.8 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.109 s | 1580 KB | 11278797 |
-| [1060_bruteforce_bitmask.py](1060_bruteforce_bitmask.py) | Python 3.12 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.109 s | 4840 KB | 11278796 |
+| [1060_bruteforce_bitmask.py](1060_bruteforce_bitmask.py) | Python 3.12 x64 | bruteforce, bitmask | O(2^C + C), C = 16; O(2^C) space | AC | 0.109 s | 4840 KB | 11278796 |
 | [1060_bruteforce_bitmask.rs](1060_bruteforce_bitmask.rs) | Rust 1.75 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.015 s | 232 KB | 11278798 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1060_bitmask.go](1060_bitmask.go) | Go 1.14 x64 | bitmask | O(H·2^W), H = W = 4 | AC | 0.015 s | 284 KB | 11311214 |
-| [1060_bitmask_meet_in_middle.py](1060_bitmask_meet_in_middle.py) | Python 3.12 x64 | bitmask, meet_in_middle | O(2^(C/2)), C = 16 | AC | 0.078 s | 624 KB | 11310331 |
+| [1060_bitmask_optimized.go](1060_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O(H·2^W), H = W = 4 | AC | 0.015 s | 284 KB | 11311214 |
+| [1060_bitmask_meet_in_middle_optimized.py](1060_bitmask_meet_in_middle_optimized.py) | Python 3.12 x64 | bitmask, meet_in_middle | O(2^(C/2)), C = 16 | AC | 0.078 s | 624 KB | 11310331 |
 | [1060_bruteforce_bitmask_optimized.java](1060_bruteforce_bitmask_optimized.java) | Java 1.8 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.109 s | 524 KB | 11324805 |

@@ -32,10 +32,10 @@
 输入：
 
 ```
-bwbw
+bwww
 wwww
-bbwb
-bwwb
+wwww
+wwww
 ```
 
 输出：
@@ -49,21 +49,21 @@ Impossible
 输入：
 
 ```
+bbww
 bwwb
-bbwb
-bwwb
-bwww
+wwbb
+wwwb
 ```
 
 输出：
 
 ```
-4
+2
 ```
 
 ## 题解
 
-把棋盘写成 16 位；在一个格子上操作就是把棋盘与一个固定的、最多五位的掩码异或。异或满足交换律，同一掩码用两次
+把棋盘写成 16 位；在一个格子上操作就是把棋盘与一个固定的、最多五个位为 1 的 16 位掩码异或。异或满足交换律，同一掩码用两次
 会抵消，所以操作顺序无关紧要，任何格子都不需要操作两次：一个解就是一个格子集合。
 
 共有 `2^16 = 65536` 个集合。对每个集合，把其中各格的掩码异或到棋盘上，记录结果为全 0 或全 1 的最小集合。
@@ -86,15 +86,15 @@ bwww
 
 Go 对两种目标颜色分别枚举首行的 16 种按压掩码。某行剩余的每个不同色格都强制按压正下方的格子，因此其余行被唯一确定。统计按压位数，只有最后一行之后不再需要按压时才接受该方案。棋盘每行仅占一个字节。Python 把 16 格分成两半，枚举各半按压子集的 XOR 效果，并为每种效果保留最少按压次数。对于每个单色目标和左半效果，查表即可找到所需右半效果。C = 16 时，时间和空间均为 O(2^(C/2))。Go 使用小型固定字节缓冲区并直接访问标准句柄，重试中断调用并完成部分写入。
 
-统一[排名标准](../../RATING_CRITERIA.md)下，缓存审计确认简单 C++、
+统一[排名标准](../../../docs/RATING_CRITERIA.md)下，缓存审计确认简单 C++、
 Rust 低于 1 MiB，只按时间通过。简单 Java 未通过所需两项，但作为
 教学版保留且不加星号；独立优化 Java 为 524 KB，仅按时间通过。
 优化 Go、Python 也低于 1 MiB，使用精确编译器小样本时间参考。
 简单版保留为清晰实现，不标为后续优化目标。
 
-`1060_bruteforce_bitmask_optimized.java`. Java 保留简单版本所述的算法和数据结构。固定字节缓冲区与 FastInput 替代 Scanner 及其正则表达式、区域设置处理。整数记号直接解析；需要字符串时仍进行 UTF-8 解码，十进制记号仍显式转换为数值。仅在需要前瞻时保存一个记号，输出算法不变。这样减少通用解析开销；表中列出算法工作量，输入扫描与字节数成正比，并使用有界输入缓冲区。
+优化 Java. Java 保留简单版本所述的算法和数据结构。固定字节缓冲区与 FastInput 替代 Scanner 及其正则表达式、区域设置处理。整数记号直接解析；需要字符串时仍进行 UTF-8 解码，十进制记号仍显式转换为数值。仅在需要前瞻时保存一个记号，输出算法不变。这样减少通用解析开销；表中列出算法工作量，输入扫描与字节数成正比，并使用有界输入缓冲区。
 
-与 `1060_bruteforce_bitmask.java` 相比：时间 0.109 s → 0.109 s；内存 1580 KB → 524 KB。
+与 基础 Java 相比：时间 0.109 s → 0.109 s；内存 1580 KB → 524 KB。
 
 ## 各语言说明
 
@@ -103,6 +103,8 @@ Rust 低于 1 MiB，只按时间通过。简单 Java 未通过所需两项，但
 - **C++**、**Go**、**Java**、**Rust**：遍历全部 65536 个集合。
 - **Python**：逐个格子构造所有集合对应的棋盘，每次把列表加倍（新格子把自己的掩码异或到已有的每个棋盘上），
   从而避免对每个集合的 16 位做 Python 循环。
+
+Python 通过倍增在 O(2^C + C) 时间和 O(2^C) 空间内构造所有子集效果，其中 C = 16。额外的 C 项计入各步掩码的构造。
 
 ## 解答
 
@@ -113,13 +115,13 @@ Rust 低于 1 MiB，只按时间通过。简单 Java 未通过所需两项，但
 | [1060_bruteforce_bitmask.cpp](1060_bruteforce_bitmask.cpp) | G++ 13.2 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.015 s | 124 KB | 11278793 |
 | [1060_bruteforce_bitmask.go](1060_bruteforce_bitmask.go) | Go 1.14 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.031 s | 1068 KB | 11278795 |
 | [1060_bruteforce_bitmask.java](1060_bruteforce_bitmask.java) | Java 1.8 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.109 s | 1580 KB | 11278797 |
-| [1060_bruteforce_bitmask.py](1060_bruteforce_bitmask.py) | Python 3.12 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.109 s | 4840 KB | 11278796 |
+| [1060_bruteforce_bitmask.py](1060_bruteforce_bitmask.py) | Python 3.12 x64 | bruteforce, bitmask | O(2^C + C), C = 16; O(2^C) space | AC | 0.109 s | 4840 KB | 11278796 |
 | [1060_bruteforce_bitmask.rs](1060_bruteforce_bitmask.rs) | Rust 1.75 x64 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.015 s | 232 KB | 11278798 |
 
 ### 优化版本
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1060_bitmask.go](1060_bitmask.go) | Go 1.14 x64 | bitmask | O(H·2^W), H = W = 4 | AC | 0.015 s | 284 KB | 11311214 |
-| [1060_bitmask_meet_in_middle.py](1060_bitmask_meet_in_middle.py) | Python 3.12 x64 | bitmask, meet_in_middle | O(2^(C/2)), C = 16 | AC | 0.078 s | 624 KB | 11310331 |
+| [1060_bitmask_optimized.go](1060_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O(H·2^W), H = W = 4 | AC | 0.015 s | 284 KB | 11311214 |
+| [1060_bitmask_meet_in_middle_optimized.py](1060_bitmask_meet_in_middle_optimized.py) | Python 3.12 x64 | bitmask, meet_in_middle | O(2^(C/2)), C = 16 | AC | 0.078 s | 624 KB | 11310331 |
 | [1060_bruteforce_bitmask_optimized.java](1060_bruteforce_bitmask_optimized.java) | Java 1.8 | bruteforce, bitmask | O(2^16 · 16) | AC | 0.109 s | 524 KB | 11324805 |
