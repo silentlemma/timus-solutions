@@ -15,7 +15,10 @@ class Bad(Exception):
 def check(source, expected, output):
     n = int(open(source).read().split()[0])
     want = int(open(expected).read().split()[0])
-    words = [int(w) for w in open(output).read().split()]
+    try:
+        words = [int(w) for w in open(output).read().split()]
+    except ValueError as error:
+        raise Bad("expected integer output") from error
     if not words or words[0] != want:
         raise Bad("expected %d flags" % want)
     pos, flags = 1, []

@@ -26,7 +26,7 @@ Colors are numbered 1 through n. Print maximum k on the first line; each of the 
 
 ## Checking
 
-The manifest uses `judging: checker`. The checker takes the required k from the first token of the supplied expected output; it does not derive optimality or run an independent Accepted program. It then parses integer tokens, requires exactly k nonempty flags with distinct colors in 1..n, rejects extra output, checks that no color occurs on more than two flags and every pair intersects. It does not require the reference’s particular flags or line layout. A wrong expected count can therefore admit a valid but suboptimal design; separate local checks compute maximum k independently. The displayed example is our own; the former one remains test 09.
+The manifest uses a semantic checker. It takes the required flag count from the first token of the expected output, then checks integer output, exactly that many nonempty flags, distinct colours within each flag, colour bounds, at most two uses per colour and intersection of every pair. Extra tokens are rejected. The particular flags and line layout may differ from the reference. Optimality is not derived by this checker, so expected counts must be verified independently. The displayed example is original to this archive.
 
 ## Examples
 
@@ -78,9 +78,7 @@ Go and Rust generate each flag directly from the indices of the other flags. For
 
 ## Language notes
 
-The common [rating criteria](../../RATING_CRITERIA.md) govern coverage. Simple C++ passes time-only rank 1/32; Java uses both metrics and passes ordinary top ten (time 9/18, memory 7/18). CPython has nine exact-version rivals: third #10590607 (0.078 s /824 KB), effective time limit 0.093 s; our 0.078 s /464 KB passes time alone, not the ordinary ranking alternative. Their simple files suffice without duplicate optimized copies. Both Java/Python teaching-row asterisks are removed because these exact versions qualify.
-
-Rust has no eligible current-version rival but two older same-family rivals after compiler fallback; both base 0.046 s /264 KB and alternative 0.031 s /180 KB pass ordinary time rank 3/3. Go has no eligible rival even after fallback, so numeric status is unknown. A source-bound qualitative approval for its exact optimized version against Accepted C++ is recorded privately and revalidated for the current description. Retain its existing asterisk with the unknown-rating explanation below; do not invent a numerical rank or measured failure. Simple Go remains for correctness/clarity. All Accepted IDs and paired time/memory measurements are preserved.
+The basic C++, Java and Python sources already provide qualifying coverage. Rust has no current-compiler peers but has eligible older Rust peers after fallback. Go has no eligible peers even after the same-language fallback; its optimized source has an explicit source-bound algorithm review against the Accepted C++ reference. Its numerical rank remains unknown and no rank is invented. Basic Go remains available for readability. Go streams formatted flags through fixed buffers; Rust retains the complete encoded answer in a fixed output array. Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md), including sparse cohorts, the time tick and the memory exception strictly below 1024 KB.
 
 ## Solutions
 
@@ -98,7 +96,5 @@ Rust has no eligible current-version rival but two older same-family rivals afte
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1692_constructive_optimized.go](1692_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(n) | AC | 0.031 s | 780 KB | 11311145 |
+| [1692_constructive_optimized.go](1692_constructive_optimized.go) | Go 1.14 x64 | constructive | O(n) | AC | 0.031 s | 780 KB | 11311145 |
 | [1692_constructive_optimized.rs](1692_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.031 s | 180 KB | 11311155 |
-
-\* Accepted. Go has no eligible rival: numerical rating is unknown. A qualitative source-bound approval is recorded privately; retaining this marker does not assert a measured failure.

@@ -27,7 +27,7 @@ Los colores se numeran de 1 a n. Primera línea: máximo k; cada una de las k si
 
 ## Evaluación
 
-El manifiesto usa `judging: checker`. Toma k del primer token de la salida esperada; no deriva optimalidad ni ejecuta un Accepted independiente. Después analiza enteros, exige exactamente k banderas no vacías con colores distintos en 1..n, rechaza extras, comprueba uso de cada color en≤2 banderas e intersección de cada par. No exige las banderas de referencia ni distribución en líneas. Un k esperado erróneo puede admitir un diseño válido subóptimo; pruebas locales aparte calculan máximo k independientemente. Ejemplo propio; anterior conservado 09.
+El manifiesto usa un checker semántico. Toma la cantidad requerida del primer entero esperado y comprueba salida entera, exactamente esa cantidad de banderas no vacías, colores distintos en cada bandera, rangos, como máximo dos usos de cada color e intersección de cada pareja. Rechaza tokens extra. Las banderas concretas y las líneas pueden diferir de la referencia. El checker no deduce optimalidad, por lo que las cantidades esperadas se verifican aparte. El ejemplo mostrado es propio de este archivo.
 
 ## Ejemplos
 
@@ -80,9 +80,7 @@ Go y Rust generan cada bandera directamente con los índices de las demás. Para
 
 ## Notas por lenguaje
 
-Cobertura según [criterios comunes](../../RATING_CRITERIA.md). C++ sencillo cumple solo tiempo 1/32; Java ambas métricas y top diez ordinario (tiempo 9/18, memoria 7/18). CPython tiene nueve rivales exactos: tercero #10590607 (0.078 s /824 KB), límite temporal efectivo 0.093 s; nuestros 0.078 s /464 KB cumplen solo tiempo, sin alternativa de puesto ordinario. Basta el sencillo sin copias idénticas optimizadas. Se retiran asteriscos Java/Python porque versiones exactas cumplen.
-
-Rust no tiene rival actual elegible, pero dos antiguos del mismo lenguaje: base 0.046 s /264 KB y alternativa 0.031 s /180 KB cumplen puesto temporal ordinario 3/3. Go no tiene rival ni tras ampliar versiones: numérico desconocido. Aprobación cualitativa privada de Go optimizado exacto frente a C++ Accepted, revalidada con la descripción actual. Conserva asterisco con explicación de desconocido; no inventa puesto ni fallo medido. Go sencillo queda por claridad/corrección. Accepted y pares tiempo/memoria intactos.
+C++, Java y Python básicos ya aportan cobertura admisible. Rust no tiene rivales del compilador actual, pero sí rivales elegibles tras recurrir a versiones Rust anteriores. Go carece de rivales incluso después de ese recurso dentro de su familia; su fuente optimizada tiene una revisión explícita del algoritmo ligada a los archivos exactos frente a la referencia C++ Accepted. Su puesto numérico sigue desconocido y no se inventa. Go básico se conserva por claridad. Go formatea las banderas de manera incremental con búferes fijos; Rust guarda la respuesta codificada completa en un array de salida fijo. Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md), incluidas muestras pequeñas, tick y excepción de memoria estrictamente por debajo de 1024 KB.
 
 ## Soluciones
 
@@ -100,7 +98,5 @@ Rust no tiene rival actual elegible, pero dos antiguos del mismo lenguaje: base 
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1692_constructive_optimized.go](1692_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(n) | AC | 0.031 s | 780 KB | 11311145 |
+| [1692_constructive_optimized.go](1692_constructive_optimized.go) | Go 1.14 x64 | constructive | O(n) | AC | 0.031 s | 780 KB | 11311145 |
 | [1692_constructive_optimized.rs](1692_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(n) | AC | 0.031 s | 180 KB | 11311155 |
-
-\* Accepted. Go no tiene rival elegible: clasificación numérica desconocida. Aprobación cualitativa privada ligada al código; conservar marca no afirma fallo medido.
