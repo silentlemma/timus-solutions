@@ -95,11 +95,11 @@ Go y Rust restringen cada oferta a las tapas buscadas y descartan una oferta si 
 
 La comparación normal guardada admite C++ (tiempo/memoria 2/76) y
 Java (1/13 ambas) por top-10. Python usa otro criterio: Accepted exacto
-PyPy 3.10 #11284978 `0.296 s / 11124 KB`, tres rivales de esa versión.
+PyPy 3.10 `0.296 s / 11124 KB`, tres rivales de esa versión.
 La tercera referencia seleccionada fija `1.32940 s / 21238.20 KB` y
 cumple ambas. El criterio de grupo pequeño sustituye el de puestos;
 1/4 es descriptivo, no fundamento de admisión. Se reutilizan bases
-útiles sin copias; véanse los [criterios](../../RATING_CRITERIA.md).
+útiles sin copias; véanse los [criterios](../../../docs/RATING_CRITERIA.md).
 
 ## Notas por lenguaje
 
@@ -144,5 +144,5 @@ candidato precio+DP a 21000; sumar en u16 es seguro.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1326_bitmask_optimized.go](1326_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.062 s | 3140 KB | 11310415 |
-| [1326_bitmask_optimized.rs](1326_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.078 s | 2188 KB | 11310414 |
+| [1326_bitmask_optimized.go](1326_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.062 s | 3132 KB | 11345873 |
+| [1326_bitmask_optimized.rs](1326_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.046 s | 2196 KB | 11345874 |

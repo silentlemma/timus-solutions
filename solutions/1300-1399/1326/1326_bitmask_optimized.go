@@ -48,6 +48,7 @@ func main() {
 		offers[i].mask &= wanted
 	}
 
+	// Keep the earliest tied copy; an equal-price strict superset still dominates.
 	useful := make([]offer, 0, len(offers))
 	for i, current := range offers {
 		if current.mask == 0 {
@@ -84,6 +85,7 @@ func main() {
 		}
 		order = append(order, info)
 	}
+	// Rare caps use low bits, which select the transition list in more DP states.
 	sort.Slice(order, func(i, j int) bool { return order[i].offers < order[j].offers })
 	full := uint(1)<<uint(len(order)) - 1
 	choices := make([][]offer, len(order))

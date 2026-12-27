@@ -35,6 +35,7 @@ fn main() -> io::Result<()> {
     for offer in &mut offers {
         offer.mask &= wanted;
     }
+    // Keep the earliest tied copy; an equal-price strict superset still dominates.
     let useful: Vec<_> = offers
         .iter()
         .enumerate()
@@ -49,6 +50,7 @@ fn main() -> io::Result<()> {
         .collect();
 
     let mut order: Vec<_> = (0..caps).filter(|&cap| wanted & (1 << cap) != 0).collect();
+    // Rare caps use low bits, which select the transition list in more DP states.
     order.sort_unstable_by_key(|&cap| useful.iter().filter(|o| o.mask & (1 << cap) != 0).count());
     let full = (1usize << order.len()) - 1;
     let mut choices = vec![Vec::new(); order.len()];

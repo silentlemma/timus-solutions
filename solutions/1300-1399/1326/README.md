@@ -1,4 +1,4 @@
-# 1326. Bottle Taps
+# 1326. Bottle Caps
 
 [Timus 1326](https://acm.timus.ru/problem.aspx?space=1&num=1326) · difficulty 391 · bitmask
 
@@ -95,11 +95,11 @@ Go and Rust intersect every offer with the wanted caps and discard an offer if a
 
 The saved ordinary comparison admits C++ (time/memory 2/76) and Java
 (1/13 for both) through top ten. Python is different: exact PyPy 3.10
-Accepted #11284978 `0.296 s / 11124 KB` has three exact-version rivals.
+Accepted `0.296 s / 11124 KB` has three exact-version rivals.
 The selected third reference sets limits `1.32940 s / 21238.20 KB`,
 and both metrics pass. This small-cohort rule replaces rank tests;
 rank 1/4 is descriptive, not its admission basis. Reuse meaningful
-bases without identical copies; see [criteria](../../RATING_CRITERIA.md).
+bases without identical copies; see [criteria](../../../docs/RATING_CRITERIA.md).
 
 ## Language notes
 
@@ -149,5 +149,5 @@ candidate price+DP is at most 21000, so optimized 16-bit sums are safe.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1326_bitmask_optimized.go](1326_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.062 s | 3140 KB | 11310415 |
-| [1326_bitmask_optimized.rs](1326_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.078 s | 2188 KB | 11310414 |
+| [1326_bitmask_optimized.go](1326_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.062 s | 3132 KB | 11345873 |
+| [1326_bitmask_optimized.rs](1326_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.046 s | 2196 KB | 11345874 |

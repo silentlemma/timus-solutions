@@ -79,10 +79,10 @@ cheapest[s] = 对所有包含 s 最低位瓶盖的报价 o，取 price(o) + chea
 Go 和 Rust 先把每个报价限制在所需瓶盖内。如果另一报价以相同或更低的价格覆盖其全部瓶盖，就丢弃该报价。完全相同的报价只保留一个。报价较少的瓶盖分配到低位，因为最低缺失位决定转移列表。逐个购买所需瓶盖的费用不超过 20 000，因此动态规划表可以用 16 位整数存储费用。
 
 保存的通常比较中，C++（时间/内存 2/76）和 Java（两项 1/13）满足前十。
-Python 不同：精确 Accepted PyPy 3.10 #11284978 `0.296 s / 11124 KB` 有三个
+Python 不同：精确 Accepted PyPy 3.10 `0.296 s / 11124 KB` 有三个
 同版本对手，选定第三个参考的上限为 `1.32940 s / 21238.20 KB`，两项均满足。
 小群体规则替代名次测试；1/4 仅是描述，不是准入依据。复用有意义基础版，不
-复制文件，参见[标准](../../RATING_CRITERIA.md)。
+复制文件，参见[标准](../../../docs/RATING_CRITERIA.md)。
 
 ## 各语言说明
 
@@ -122,5 +122,5 @@ DP 保存 `2^K` 价格、最多 KL 项转移及原始报价/位映射。简单�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1326_bitmask_optimized.go](1326_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.062 s | 3140 KB | 11310415 |
-| [1326_bitmask_optimized.rs](1326_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.078 s | 2188 KB | 11310414 |
+| [1326_bitmask_optimized.go](1326_bitmask_optimized.go) | Go 1.14 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.062 s | 3132 KB | 11345873 |
+| [1326_bitmask_optimized.rs](1326_bitmask_optimized.rs) | Rust 1.75 x64 | bitmask | O((N + M)^2 + 2^K·(N + M)) | AC | 0.046 s | 2196 KB | 11345874 |
