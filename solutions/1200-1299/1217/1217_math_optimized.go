@@ -19,6 +19,7 @@ func equalSums(size int) int64 {
 	if size == 0 {
 		return 1
 	}
+	// Complement one group to make the total 9k; inclusion-exclusion removes digits above nine.
 	target, variables := (digits-1)*size, 2*size
 	var result int64
 	for excluded := 0; excluded <= target/digits; excluded++ {

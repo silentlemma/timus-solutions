@@ -23,6 +23,10 @@ One even positive integer `2 ≤ N ≤ 20`; leading zeros count as digits.
 
 The number of such tickets.
 
+## Checking
+
+`tests/tests.json` uses `exact`: compare the complete integer output text after stripping trailing whitespace from the whole output. Internal spaces, line breaks, leading zeros and extra text remain significant. The own six-digit example is certified by a two-difference DP tracking the original half-sum and odd/even-sum conditions directly. Fixtures cover every legal even N from 2 to 20.
+
 ## Examples
 
 ### Example 1
@@ -73,7 +77,7 @@ The simple implementations keep only current/next digit-sum vectors and a consta
 
 Go, Java and Rust count a pair of k-digit groups of equal sum without building a table. Complement every digit in the second group to nine. The new 2k digits must then sum to 9k. Count unrestricted nonnegative solutions by stars and bars, and use inclusion–exclusion to remove digits of at least ten. For j chosen invalid digits, subtract ten from each and use target 9k − 10j. Multiply the counts for the two independent groups. Go reuses its input buffer to write the decimal answer from right to left. Standard-handle syscall.Read and syscall.Write retry interrupted calls and complete partial writes.
 
-The cached exact-source audit qualifies all eight sources under the shared [rating criteria](../../RATING_CRITERIA.md). Simple C++ #11283672 at 0.001 s / 192 KB and Python #11283674 at 0.078 s / 436 KB already provide fast coverage and are reused without copies. Below 1024 KB compare only time; the obsolete simple-Python star is removed. Simple Go at 1072 KB and Java at 1592 KB require both metrics and pass. Go and Rust use the same-language fallback in this cache. Raw C++ 0.001 s remains recorded even though the policy floors comparison time to 0.015 s. There is no separate first-place or gain-based admission.
+The cached exact-source audit qualifies all eight sources under the shared [rating criteria](../../../docs/RATING_CRITERIA.md). Simple C++ at 0.001 s / 192 KB and Python at 0.078 s / 436 KB already provide fast coverage and are reused without copies. Below 1024 KB compare only time; the obsolete simple-Python star is removed. Simple Go at 1072 KB and Java at 1592 KB require both metrics and pass. Go and Rust use the same-language fallback in this cache. Raw C++ 0.001 s remains recorded even though the policy floors comparison time to 0.015 s. There is no separate first-place or gain-based admission.
 
 ## Language notes
 
@@ -81,10 +85,6 @@ These notes describe the simple implementations.
 
 - All languages build the digit-sum tables the same way; Python uses
   arbitrary-precision integers, the others use 64-bit integers.
-
-## Checking
-
-`tests/tests.json` uses `exact`: compare the complete integer output text after stripping trailing whitespace from the whole output. Internal spaces, line breaks, leading zeros and extra text remain significant. The own six-digit example is certified by a two-difference DP tracking the original half-sum and odd/even-sum conditions directly. Fixtures cover every legal even N from 2 to 20.
 
 ## Solutions
 
@@ -102,6 +102,6 @@ These notes describe the simple implementations.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1217_math.go](1217_math.go) | Go 1.14 x64 | math | O(N²) | AC | 0.015 s | 276 KB | 11311207 |
-| [1217_math.java](1217_math.java) | Java 1.8 | math | O(N²) | AC | 0.093 s | 292 KB | 11310353 |
-| [1217_math.rs](1217_math.rs) | Rust 1.75 x64 | math | O(N²) | AC | 0.015 s | 196 KB | 11310720 |
+| [1217_math_optimized.go](1217_math_optimized.go) | Go 1.14 x64 | math | O(N²) | AC | 0.015 s | 292 KB | 11345890 |
+| [1217_math_optimized.java](1217_math_optimized.java) | Java 1.8 | math | O(N²) | AC | 0.093 s | 292 KB | 11310353 |
+| [1217_math_optimized.rs](1217_math_optimized.rs) | Rust 1.75 x64 | math | O(N²) | AC | 0.015 s | 196 KB | 11310720 |

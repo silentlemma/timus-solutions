@@ -24,6 +24,10 @@ Un entero positivo par `2 ≤ N ≤ 20`; los ceros iniciales cuentan como dígit
 
 El número de esos billetes.
 
+## Evaluación
+
+`tests/tests.json` usa `exact`: compara todo el texto del entero tras quitar espacios en blanco finales del conjunto de la salida. Espacios internos, saltos de línea, ceros iniciales y texto extra siguen siendo significativos. El ejemplo propio de seis dígitos se certifica con DP de dos diferencias que sigue directamente las condiciones originales. Los casos cubren todos los N pares válidos de 2 a 20.
+
 ## Ejemplos
 
 ### Ejemplo 1
@@ -75,7 +79,7 @@ Las bases solo guardan vectores actual/siguiente de sumas y un número constante
 
 Go, Java y Rust cuentan los pares de grupos de k dígitos con la misma suma sin construir una tabla. Complementan a nueve cada dígito del segundo grupo. Los 2k dígitos nuevos deben sumar 9k. Cuentan las soluciones no negativas con estrellas y barras y excluyen por inclusión y exclusión las posiciones con valor al menos diez. Para j posiciones elegidas, restan diez a cada una y usan la suma 9k − 10j. Multiplican los recuentos independientes. Go reutiliza el búfer de entrada para escribir las cifras decimales de la respuesta de derecha a izquierda. syscall.Read y syscall.Write usan los descriptores estándar, repiten llamadas interrumpidas y completan escrituras parciales.
 
-La caché de fuentes exactos confirma las ocho versiones según los [criterios compartidos](../../RATING_CRITERIA.md). C++ sencillo #11283672 con 0.001 s / 192 KB y Python #11283674 con 0.078 s / 436 KB ya cubren el conjunto rápido sin copias. Bajo 1024 KB solo cuenta tiempo; se quita la estrella obsoleta de Python sencillo. Go sencillo con 1072 KB y Java con 1592 KB exigen ambas métricas y cumplen. Go/Rust usan el grupo del mismo lenguaje en esta caché. C++ conserva su 0.001 s real aunque el mínimo para comparar sea 0.015 s. No hay admisión separada por primer puesto o mejora.
+La caché de fuentes exactos confirma las ocho versiones según los [criterios compartidos](../../../docs/RATING_CRITERIA.md). C++ sencillo con 0.001 s / 192 KB y Python con 0.078 s / 436 KB ya cubren el conjunto rápido sin copias. Bajo 1024 KB solo cuenta tiempo; se quita la estrella obsoleta de Python sencillo. Go sencillo con 1072 KB y Java con 1592 KB exigen ambas métricas y cumplen. Go/Rust usan el grupo del mismo lenguaje en esta caché. C++ conserva su 0.001 s real aunque el mínimo para comparar sea 0.015 s. No hay admisión separada por primer puesto o mejora.
 
 ## Notas por lenguaje
 
@@ -83,10 +87,6 @@ Estas notas describen las implementaciones sencillas.
 
 - Todos los lenguajes construyen las tablas de sumas de cifras igual; Python
   usa enteros de precisión arbitraria, los demás de 64 bits.
-
-## Evaluación
-
-`tests/tests.json` usa `exact`: compara todo el texto del entero tras quitar espacios en blanco finales del conjunto de la salida. Espacios internos, saltos de línea, ceros iniciales y texto extra siguen siendo significativos. El ejemplo propio de seis dígitos se certifica con DP de dos diferencias que sigue directamente las condiciones originales. Los casos cubren todos los N pares válidos de 2 a 20.
 
 ## Soluciones
 
@@ -104,6 +104,6 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1217_math.go](1217_math.go) | Go 1.14 x64 | math | O(N²) | AC | 0.015 s | 276 KB | 11311207 |
-| [1217_math.java](1217_math.java) | Java 1.8 | math | O(N²) | AC | 0.093 s | 292 KB | 11310353 |
-| [1217_math.rs](1217_math.rs) | Rust 1.75 x64 | math | O(N²) | AC | 0.015 s | 196 KB | 11310720 |
+| [1217_math_optimized.go](1217_math_optimized.go) | Go 1.14 x64 | math | O(N²) | AC | 0.015 s | 292 KB | 11345890 |
+| [1217_math_optimized.java](1217_math_optimized.java) | Java 1.8 | math | O(N²) | AC | 0.093 s | 292 KB | 11310353 |
+| [1217_math_optimized.rs](1217_math_optimized.rs) | Rust 1.75 x64 | math | O(N²) | AC | 0.015 s | 196 KB | 11310720 |
