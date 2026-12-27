@@ -86,32 +86,9 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-La aprobación cualitativa anterior de `1289_math_optimized.go` se ha revalidado individualmente frente a `1289_math.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+Go y Rust optimizados escriben las repeticiones en bloques fijos de 1024 bytes en vez de construir toda la cadena de respuesta como las versiones legibles. Tratan por separado las semilongitudes cero y uno; los demás casos emiten las series de la misma expresión cerrada. Ambos requieren O(N+1) trabajo de salida y O(1) espacio auxiliar de salida. Go retiene además el token Scanner y Rust su línea de entrada, por lo que el espacio total incluye ese texto. El par Rust registra menos memoria con igual tiempo de comparación tras aplicar el mínimo de la política; no demuestra una aceleración temporal general. Go tiene admisión cualitativa ligada al código sin puesto numérico. Se conservan las bases legibles.
 
-Go y Rust optimizados emiten las mismas secuencias en flujo: para
-`h=N/2`, `h=0` da 1 y `h=1` da 10; en otro caso son `h−1` unos,
-un cero, `h−2` ochos y 90. Tiempo `O(N+1)`, proporcional a la salida.
-Cada bloque repetido tiene hasta 1024 bytes: espacio de salida `O(B)`
-independiente de `N`, incluidos búferes fijos de E/S. Rust guarda además
-la línea de entrada de longitud `L`, total `O(B+L)`; el formato normal
-solo contiene un entero acotado. No almacenan toda la respuesta.
-
-Los fuentes base [1289_math.cpp](1289_math.cpp), [1289_math.java](1289_math.java)
-y [1289_math.py](1289_math.py) ya cubren posiciones rápidas sin duplicados.
-La auditoría guardada admite Java (`0.093 s / 1272 KB`) por ranking
-ordinario en ambas métricas; C++ (`0.001 s / 396 KB`), Python
-(`0.078 s / 648 KB`) y ambos Rust por ranking ordinario de tiempo.
-Por debajo de 1024 KB solo se exige tiempo. Se conservan las medidas
-crudas de 0.001 segundos: los [criterios compartidos](../../RATING_CRITERIA.md)
-elevan solo nuestro tiempo a 0.015 segundos para comparar, excluyendo
-los registros rivales más rápidos.
-
-Go no tiene referencia numérica. Su fuente optimizado intacto tiene una
-revisión cualitativa previa asistida por modelo; añadir Comprobación cambia
-su vínculo con el enunciado y requiere seguimiento explícito. Se conserva
-la marca Go, distinguiendo ranking desconocido de fallo. Las versiones
-sencillas significativas se conservan sin asteriscos de meta. Ningún
-fuente ni par de mediciones Accepted cambia.
+Las clasificaciones completas guardadas no contienen envíos ajenos elegibles para las familias sin rivales indicadas, incluidas versiones antiguas del compilador. Sus puestos numéricos son desconocidos. Las revisiones cualitativas existentes, ligadas al código exacto, comparan los candidatos optimizados sin cambios con sus referencias C++ Accepted y aprueban los algoritmos bajo el contrato actual. Es admisión cualitativa, no un puesto inventado ni una exención de un fallo numérico conocido. Las tablas conservan los envíos actuales de código exacto y se mantienen las bases legibles.
 
 ## Notas por lenguaje
 
@@ -137,7 +114,5 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1289_math_optimized.go](1289_math_optimized.go) \* | Go 1.14 x64 | math | O(N+1) | AC | 0.015 s | 904 KB | 11311103 |
+| [1289_math_optimized.go](1289_math_optimized.go) | Go 1.14 x64 | math | O(N+1) | AC | 0.015 s | 904 KB | 11311103 |
 | [1289_math_optimized.rs](1289_math_optimized.rs) | Rust 1.75 x64 | math | O(N+1) | AC | 0.015 s | 180 KB | 11310566 |
-
-\* Go tiene Accepted, sin referencia numérica de ranking. La revisión cualitativa previa requiere la comprobación de su vínculo con el enunciado indicada arriba; la marca no afirma un fallo medido.

@@ -86,31 +86,9 @@ Pitfalls:
 
 ## Optimized solutions
 
-Optimized Go and Rust stream the same decimal runs: for `h=N/2`,
-`h=0` gives 1 and `h=1` gives 10; otherwise write `h−1` ones, a zero,
-`h−2` eights and 90. Time remains `O(N+1)`, which matches output size.
-Each repeated-digit block is at most 1024 bytes, so output workspace
-is `O(B)` independent of `N`, including fixed buffered I/O. Rust also
-retains its input line: `O(B+L)` including line length `L`; canonical
-input contains just one bounded integer. No complete answer is stored.
+Optimized Go and Rust stream repeated digit runs in fixed 1024-byte blocks instead of constructing the entire answer string as the readable versions do. Half-length zero and one are handled separately; other cases emit the runs of the same closed-form expression. Both take O(N+1) output work and O(1) output workspace. Go additionally retains the Scanner token; Rust retains its input line, so total storage includes that input text. The Rust pair has lower measured memory at equal comparison time after applying the policy floor; this is not evidence of a general timing speedup. Go has source-bound qualitative admission rather than a numerical rank. Readable basics remain available.
 
-The base [1289_math.cpp](1289_math.cpp), [1289_math.java](1289_math.java)
-and [1289_math.py](1289_math.py) already cover their fast positions
-without duplicate files. The saved audit admits Java (`0.093 s / 1272 KB`)
-by ordinary ranking on both metrics, and C++ (`0.001 s / 396 KB`),
-Python (`0.078 s / 648 KB`) and both Rust versions by ordinary time
-ranking. Below 1024 KB only time is required. Raw 0.001-second receipts
-remain recorded as measured; our comparison uses the shared 0.015-second
-floor, while faster rival rows are excluded by the
-[rating criteria](../../RATING_CRITERIA.md).
-
-Go has no numerical reference. Its unchanged optimized source has a
-previously recorded model-assisted qualitative review; adding Checking
-changes that review’s statement binding, which needs explicit follow-up.
-The existing Go marker is retained, with unknown numerical ranking
-distinguished from failure. Meaningful simple sources remain without
-optimization-target stars. Every source and paired Accepted receipt is
-otherwise unchanged.
+Complete cached leaderboards contain no eligible foreign submissions for the indicated peerless language families, including older compiler versions. Their numerical ranks are unknown. Existing source-bound qualitative reviews compare the unchanged optimized candidates with their Accepted C++ references and approve their algorithms under the current documented contract. This is qualitative admission, not an invented rank or a waiver of a known numerical failure. Current source-matched receipts remain in the tables; all readable basic versions are preserved.
 
 ## Language notes
 
@@ -121,8 +99,6 @@ These notes describe the simple implementations.
   build the digits directly.
 
 ## Solutions
-
-The earlier qualitative approval of `1289_math_optimized.go` has been individually revalidated against `1289_math.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -138,7 +114,5 @@ The earlier qualitative approval of `1289_math_optimized.go` has been individual
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1289_math_optimized.go](1289_math_optimized.go) \* | Go 1.14 x64 | math | O(N+1) | AC | 0.015 s | 904 KB | 11311103 |
+| [1289_math_optimized.go](1289_math_optimized.go) | Go 1.14 x64 | math | O(N+1) | AC | 0.015 s | 904 KB | 11311103 |
 | [1289_math_optimized.rs](1289_math_optimized.rs) | Rust 1.75 x64 | math | O(N+1) | AC | 0.015 s | 180 KB | 11310566 |
-
-\* Go has Accepted but no numerical ranking reference. Its earlier qualitative review needs the statement-binding follow-up above; the retained marker does not assert a measured failure.
