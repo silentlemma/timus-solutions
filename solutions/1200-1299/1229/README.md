@@ -26,6 +26,8 @@ Print N rows of M integer labels in `1..N*M/2` for a second layer, each label oc
 
 ## Checking
 
+Output integers use ASCII decimal digits with an optional sign. The checker rejects underscores and non-ASCII digits before conversion; `python tests/test_checker.py` exercises these cases and accepts the stored valid answer.
+
 `tests/tests.json` uses `checker`, not comparison with one stored arrangement. The checker parses exactly N*M integer tokens, checks the label range `1..N*M/2`, two edge-adjacent cells per label and absence of first-layer pairs. It ignores whitespace layout, so row formatting is not enforced locally; solutions still print N rows. `-1` fails because a layer always exists. The former 2×2 test with labels 7 and 3 was outside the input domain and now uses the valid labels 2 and 1.
 
 ## Examples
@@ -73,13 +75,13 @@ Pitfalls:
 
 The current test suite covers horizontal, vertical, staggered and cross-block first layers. Output geometry is checked independently as well as by the repository checker; stored expected arrangements are only examples of valid answers.
 
-All simple implementations store both N×M grids, O(NM) integer entries; C++/Go add bounded I/O buffers. Python also retains the split input tokens and builds the joined output; Rust retains the whole input and formatted rows; Java accumulates the whole output in a StringBuilder. Counting I input bytes and R output characters gives O(NM+I+R) storage for Python/Rust and O(NM+R+B) for Java with I/O buffer B. Labels are bounded by 5000, so their width is bounded and these simplify to O(NM) for the stated domain. Time is O(NM), including bounded-width input/output, and writing the answer alone requires Ω(NM).
+All simple implementations store both N×M grids, O(NM) entries. Basic Python keeps references to input strings in the first grid and compares those labels textually; the second grid contains integers. The other basic implementations store integer labels. C++/Go add bounded I/O buffers. Python also retains the split input tokens and builds the joined output; Rust retains the whole input and formatted rows; Java accumulates the whole output in a StringBuilder. Counting I input bytes and R output characters gives O(NM+I+R) storage for Python/Rust and O(NM+R+B) for Java with I/O buffer B. Labels are bounded by 5000, so their width is bounded and these simplify to O(NM) for the stated domain. Time is O(NM), including bounded-width input/output, and writing the answer alone requires Ω(NM).
 
 ## Optimized solutions
 
 Go and Rust consume two rows at a time, retain one orientation flag per aligned 2×2 block and generate the two output rows directly. If either input row contains a horizontal brick inside the block, both output bricks stand; otherwise both lie flat. This is an O(M+B) streaming design with I/O buffer space B, but the actual implementations reserve a fixed 50-flag array even for smaller M. Go also reserves fixed 1024-byte input/output arrays and four decimal digits; Rust uses locked buffered standard input and BufWriter. Neither fast version stores a whole grid or whole output.
 
-The source-bound cached audit qualifies all seven versions under the shared [rating criteria](../../RATING_CRITERIA.md). Simple C++ 296 KB and Java 960 KB require time only and satisfy the ordinary ranking rule. Simple Python 1384 KB requires both metrics and uses the third reference among three exact-compiler peers. Both Go versions use their sole exact-compiler reference: simple Go 1304 KB requires both metrics, fast Go 800 KB only time. Both Rust versions require time only against their sole exact-compiler reference; raw 0.001 s is preserved, with comparison time floored to 0.015 s. Thus the C++/Java/Python bases already cover their fast sets without duplicate files. No blanket requirement to pass both rankings, separate first-place rule or 30% gain applies.
+The source-bound cached audit qualifies all seven versions under the shared [rating criteria](../../../docs/RATING_CRITERIA.md). Simple C++ 296 KB and Java 960 KB require time only and satisfy the ordinary ranking rule. Simple Python 1384 KB requires both metrics and uses the third reference among three exact-compiler peers. Both Go versions use their sole exact-compiler reference: simple Go 1304 KB requires both metrics, fast Go 800 KB only time. Both Rust versions require time only against their sole exact-compiler reference; raw 0.001 s is preserved, with comparison time floored to 0.015 s. Thus the C++/Java/Python bases already cover their fast sets without duplicate files. Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md). Memory strictly below 1024 KB is exempt; otherwise both metrics apply. Exact-compiler small cohorts use their designated reference and tick-aware time limit. A qualifying basic implementation closes its language family without a duplicate.
 
 ## Language notes
 

@@ -27,6 +27,8 @@ Imprima N filas de M etiquetas enteras en `1..N*M/2`, cada una en exactamente do
 
 ## Evaluación
 
+Los enteros de salida usan dígitos decimales ASCII con signo opcional. El comprobador rechaza guiones bajos y dígitos no ASCII antes de convertirlos; `python tests/test_checker.py` cubre estos casos y acepta la respuesta válida guardada.
+
 `tests/tests.json` usa `checker`, no comparación con una única disposición guardada. Analiza exactamente N*M tokens enteros y comprueba rango `1..N*M/2`, dos casillas adyacentes por lado por etiqueta y ausencia de pares de la primera capa. Ignora el diseño de blancos, por lo que no exige filas localmente; las soluciones sí imprimen N filas. Rechaza `-1` porque siempre existe una capa. El antiguo caso 2×2 con etiquetas 7 y 3 era inválido y ahora usa 2 y 1.
 
 ## Ejemplos
@@ -76,13 +78,13 @@ Detalles a tener en cuenta:
 
 El conjunto actual cubre capas horizontales, verticales, escalonadas y con ladrillos que cruzan bloques. La geometría se comprueba independientemente y con el verificador del repositorio; las respuestas guardadas son solo ejemplos de disposiciones válidas.
 
-Todas las versiones sencillas guardan ambas matrices N×M, O(NM) entradas enteras; C++/Go añaden búferes acotados. Python retiene además los tokens de entrada y construye la salida unida; Rust conserva la entrada completa y filas formateadas; Java acumula toda la salida en StringBuilder. Con I bytes de entrada y R caracteres de salida: O(NM+I+R) para Python/Rust y O(NM+R+B) para Java, con búfer B. Las etiquetas no superan 5000 y su anchura está acotada: O(NM) en el dominio dado. Tiempo O(NM), incluida E/S de anchura acotada; solo escribir exige Ω(NM).
+Todas las versiones sencillas guardan ambas matrices N×M, O(NM) entradas. Python básico conserva referencias a cadenas de entrada en la primera matriz y compara esas etiquetas como texto; la segunda contiene enteros. Las demás bases guardan etiquetas enteras. C++/Go añaden búferes acotados. Python retiene además los tokens de entrada y construye la salida unida; Rust conserva la entrada completa y filas formateadas; Java acumula toda la salida en StringBuilder. Con I bytes de entrada y R caracteres de salida: O(NM+I+R) para Python/Rust y O(NM+R+B) para Java, con búfer B. Las etiquetas no superan 5000 y su anchura está acotada: O(NM) en el dominio dado. Tiempo O(NM), incluida E/S de anchura acotada; solo escribir exige Ω(NM).
 
 ## Soluciones optimizadas
 
 Go y Rust consumen dos filas, guardan una bandera por bloque alineado 2×2 y generan directamente dos filas de salida. Si alguna fila contiene un ladrillo horizontal dentro del bloque, ambos nuevos van verticales; en otro caso horizontales. Diseño en flujo O(M+B) con búferes B, aunque realmente se reserva un array fijo de 50 banderas incluso con M menor. Go reserva además entrada/salida de 1024 bytes cada una y cuatro dígitos; Rust usa stdin bloqueado y con búfer y BufWriter. Ninguna versión rápida guarda una matriz completa ni toda la salida.
 
-La auditoría en caché ligada a los fuentes confirma las siete versiones según los [criterios compartidos](../../RATING_CRITERIA.md). C++ sencillo 296 KB y Java 960 KB solo exigen tiempo y pasan la regla ordinaria de puestos. Python sencillo 1384 KB exige ambas métricas y la tercera referencia entre tres rivales del compilador exacto. Ambos Go usan su único rival del compilador: sencillo 1304 KB exige ambas, rápido 800 KB solo tiempo. Ambos Rust exigen solo tiempo frente al único rival exacto; se conserva 0.001 s bruto y se aplica suelo 0.015 s al comparar. Las bases C++/Java/Python ya cubren el conjunto rápido sin duplicados. No se exige universalmente ambas clasificaciones ni primer puesto separado o mejora del 30%.
+La auditoría en caché ligada a los fuentes confirma las siete versiones según los [criterios compartidos](../../../docs/RATING_CRITERIA.md). C++ sencillo 296 KB y Java 960 KB solo exigen tiempo y pasan la regla ordinaria de puestos. Python sencillo 1384 KB exige ambas métricas y la tercera referencia entre tres rivales del compilador exacto. Ambos Go usan su único rival del compilador: sencillo 1304 KB exige ambas, rápido 800 KB solo tiempo. Ambos Rust exigen solo tiempo frente al único rival exacto; se conserva 0.001 s bruto y se aplica suelo 0.015 s al comparar. Las bases C++/Java/Python ya cubren el conjunto rápido sin duplicados. Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md). La memoria estrictamente inferior a 1024 KB queda exenta; en otro caso se comparan ambas métricas. Las muestras pequeñas del mismo compilador usan la referencia designada y el límite temporal con tick. Una base admisible cubre su familia sin duplicados.
 
 ## Notas por lenguaje
 

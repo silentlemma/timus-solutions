@@ -2,6 +2,7 @@
 neighbouring cells, and no brick covers the same two cells as a brick of
 the first layer. A second layer always exists, so -1 is rejected."""
 
+import re
 import sys
 from collections import defaultdict
 
@@ -25,6 +26,8 @@ def main():
     n, m = int(data[0]), int(data[1])
     first = [list(map(int, data[2 + i * m : 2 + (i + 1) * m])) for i in range(n)]
     tokens = open(output).read().split()
+    if any(re.fullmatch(r"[+-]?[0-9]+", token) is None for token in tokens):
+        fail("expected ASCII decimal integers")
     if len(tokens) != n * m:
         fail("expected %d numbers, got %d" % (n * m, len(tokens)))
     try:

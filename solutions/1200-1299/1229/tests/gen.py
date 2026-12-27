@@ -2,11 +2,11 @@
 SEED N M FLIPS: a first layer starting with flat bricks and random flips.
 vertical SEED N M: a first layer consisting entirely of standing bricks.
 
-In the numeric mode the bricks start all
-lying flat; every flip picks a random 2 x 2 square covered by two parallel
-bricks and turns them by a right angle, so the bricks soon cross the
-borders of the aligned 2 x 2 blocks in every way. The brick numbers are
-shuffled."""
+In the numeric mode all bricks initially lie flat. FLIPS counts random
+attempts: each attempt selects a 2 x 2 square and rotates its bricks only
+when it contains two complete parallel bricks. Other selections leave the
+layer unchanged. Successful rotations can cross the aligned block borders.
+The brick numbers are shuffled."""
 
 import random
 import sys
