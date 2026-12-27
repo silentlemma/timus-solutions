@@ -1,4 +1,4 @@
-# 1252. 用相隔 K 的交换给石头排序
+# 1252. 石头排序
 
 [Timus 1252](https://acm.timus.ru/problem.aspx?space=1&num=1252) · 难度 397 · number_theory
 
@@ -70,9 +70,11 @@ N，所以 K = g − 1；如果这一行已经是这个顺序，则 g = 0，任�
 
 三份快速本地版利用不同且有界权重，以零初始化权重→原位置表替换排序。跟踪最小/最大权重，仅扫该区间并跳过零；秩给出升/降目标位置。C++/Rust两GCD均为1后即停：1与任何新值的GCD仍为1，两方向均无d>1，因此K=0已确定。Java扫描完整区间。C++用fread解析，Java 4096字节解析，Rust锁定字节输入。保守时间O(I+W+N log N)，空间O(W+B)，B为有界输入缓冲。
 
-精确源码缓存对复用Go 4012 KB基础版要求两项并用适用精确编译器稀疏参照，并非普通前十/前15%准入。Python 13612 KB通过普通两项排名。基础Java 1596 KB、Rust 3652 KB也需两项，快速Java 972 KB、C++ 604 KB、Rust 712 KB低于1024 KB只看时间。基础C++未过必需指标，保留教学。统一[标准](../../RATING_CRITERIA.md)无额外第一或改进30%例外。
+精确源码审计确认基础 Go、Java、Python、Rust 在各自适用组中均通过两项指标；Go 使用同编译器小样本参考。基础 C++ 虽未达到必需指标，仍作为教学 Accepted 保留。三个本地优化版本均达标，严格低于 1024 KB 时免比较内存。遵循统一[排名标准](../../../docs/RATING_CRITERIA.md)，当前配对测量只以表格为准。
 
-只为`1252_sorting.cpp`（历史#11310440，0.015 s/604 KB）及`1252_sorting.rs`（历史#11310439，0.015 s/712 KB）添加提前终止解释。基础版及未变快速Java保留。
+提前终止说明属于优化 C++ 和 Rust：两个 GCD 均为一后，继续处理位移不会改变最终零答案。可读的基础扫描实现保持不变。
+
+基础 Java 对原生 long 数组调用 [Java 8 Arrays.sort](https://cr.openjdk.org/~dlsmith/jsr335/jsr335-final/api/api/java/util/Arrays.html#sort-long:A-)。其双枢轴快速排序通常耗时 O(N log N)，保守最坏上界为 O(N²)。因此通用排序估计不是 Java 无条件最坏保证；打包不同键仍保留任意输入排列。无需修改 Accepted 教学源码。
 
 ## 各语言说明
 
@@ -90,7 +92,7 @@ N，所以 K = g − 1；如果这一行已经是这个顺序，则 g = 0，任�
 |---|---|---|---|---|---|---|---|
 | [1252_number_theory.cpp](1252_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(N log N) | AC | 0.093 s | 1212 KB | 11284003 |
 | [1252_number_theory.go](1252_number_theory.go) | Go 1.14 x64 | number_theory | O(N log N) | AC | 0.125 s | 4012 KB | 11284006 |
-| [1252_number_theory.java](1252_number_theory.java) | Java 1.8 | number_theory | O(N log N) | AC | 0.093 s | 1596 KB | 11284010 |
+| [1252_number_theory.java](1252_number_theory.java) | Java 1.8 | number_theory | O(N log N) typical; O(N²) worst case | AC | 0.093 s | 1596 KB | 11284010 |
 | [1252_number_theory.py](1252_number_theory.py) | Python 3.12 x64 | number_theory | O(N log N) | AC | 0.14 s | 13612 KB | 11284007 |
 | [1252_number_theory.rs](1252_number_theory.rs) | Rust 1.75 x64 | number_theory | O(N log N) | AC | 0.031 s | 3652 KB | 11284011 |
 
@@ -98,6 +100,6 @@ N，所以 K = g − 1；如果这一行已经是这个顺序，则 g = 0，任�
 
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
-| [1252_sorting.cpp](1252_sorting.cpp) | G++ 13.2 x64 | sorting | O(W + N log N) | AC | 0.015 s | 608 KB | 11331145 |
-| [1252_sorting.java](1252_sorting.java) | Java 1.8 | sorting | O(W + N log N) | AC | 0.078 s | 972 KB | 11310354 |
-| [1252_sorting.rs](1252_sorting.rs) | Rust 1.75 x64 | sorting | O(W + N log N) | AC | 0.015 s | 712 KB | 11331120 |
+| [1252_sorting_optimized.cpp](1252_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(W + N log N) | AC | 0.015 s | 608 KB | 11331145 |
+| [1252_sorting_optimized.java](1252_sorting_optimized.java) | Java 1.8 | sorting | O(W + N log N) | AC | 0.078 s | 972 KB | 11310354 |
+| [1252_sorting_optimized.rs](1252_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(W + N log N) | AC | 0.015 s | 712 KB | 11331120 |

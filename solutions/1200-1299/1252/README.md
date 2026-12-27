@@ -1,4 +1,4 @@
-# 1252. Sorting stones by swaps K apart
+# 1252. Sorting Stones
 
 [Timus 1252](https://acm.timus.ru/problem.aspx?space=1&num=1252) · difficulty 397 · number_theory
 
@@ -80,9 +80,11 @@ Simple C++/Go retain weights and sorted original-position indices; Java retains 
 
 All three native fast versions replace sorting with a zero-initialized weight→original-position table, possible because weights are distinct and bounded. Track minimum/maximum occupied weight and scan only that interval, skipping zero entries; rank gives both increasing and decreasing target positions. C++ and Rust stop once both gcds reach 1: a gcd that is 1 remains 1 after further values, so neither direction can permit d>1 and K=0 is final. Java continues the entire interval. C++ uses a custom fread parser, Java a4096-byte parser, Rust locked byte input. Conservative time O(I+W+N log N), space O(W+B) with bounded input B.
 
-The source-bound saved audit qualifies the reused Go 4012 KB base against its applicable sparse exact-compiler reference, requiring both metrics; it is not admitted by an ordinary top-ten/top 15% assertion. Python 13612 KB qualifies both ordinary rankings. Java base1596 KB and Rust base3652 KB qualify both; fast Java 972 KB, C++ 604 KB and Rust 712 KB require only time below 1024 KB. Simple C++ remains teaching despite missing required metrics. The shared [rating criteria](../../RATING_CRITERIA.md) apply without separate first-place or 30%-gain exceptions.
+The source-matched audit confirms both metrics for the basic Go, Java, Python and Rust implementations under their applicable cohorts; basic Go uses the sparse exact-compiler reference. Basic C++ remains a teaching Accepted even though it misses the required metrics. The three native optimized implementations qualify, with memory waived strictly below 1024 KB. Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md); the tables contain the current paired measurements.
 
-Only explanatory early-exit comments were added to `1252_sorting.cpp` (historical#11310440,0.015 s/604 KB) and `1252_sorting.rs` (historical#11310439,0.015 s/712 KB). Simple versions and unchanged fast Java remain available.
+The early-exit explanations belong to optimized C++ and Rust: once both gcds reach one, processing further displacements cannot change the final zero answer. The readable basic scans are retained unchanged.
+
+Basic Java uses [Java 8 Arrays.sort](https://cr.openjdk.org/~dlsmith/jsr335/jsr335-final/api/api/java/util/Arrays.html#sort-long:A-) on a primitive long array. Its dual-pivot quicksort has O(N log N) typical work and a conservative O(N²) worst-case bound. Thus the general sorting estimate is not an unconditional Java worst-case guarantee; packing distinct keys preserves arbitrary input order. The bound does not require changing the Accepted teaching source.
 
 ## Language notes
 
@@ -101,7 +103,7 @@ The source revisions discussed above have now received their own Accepted result
 |---|---|---|---|---|---|---|---|
 | [1252_number_theory.cpp](1252_number_theory.cpp) | G++ 13.2 x64 | number_theory | O(N log N) | AC | 0.093 s | 1212 KB | 11284003 |
 | [1252_number_theory.go](1252_number_theory.go) | Go 1.14 x64 | number_theory | O(N log N) | AC | 0.125 s | 4012 KB | 11284006 |
-| [1252_number_theory.java](1252_number_theory.java) | Java 1.8 | number_theory | O(N log N) | AC | 0.093 s | 1596 KB | 11284010 |
+| [1252_number_theory.java](1252_number_theory.java) | Java 1.8 | number_theory | O(N log N) typical; O(N²) worst case | AC | 0.093 s | 1596 KB | 11284010 |
 | [1252_number_theory.py](1252_number_theory.py) | Python 3.12 x64 | number_theory | O(N log N) | AC | 0.14 s | 13612 KB | 11284007 |
 | [1252_number_theory.rs](1252_number_theory.rs) | Rust 1.75 x64 | number_theory | O(N log N) | AC | 0.031 s | 3652 KB | 11284011 |
 
@@ -109,6 +111,6 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1252_sorting.cpp](1252_sorting.cpp) | G++ 13.2 x64 | sorting | O(W + N log N) | AC | 0.015 s | 608 KB | 11331145 |
-| [1252_sorting.java](1252_sorting.java) | Java 1.8 | sorting | O(W + N log N) | AC | 0.078 s | 972 KB | 11310354 |
-| [1252_sorting.rs](1252_sorting.rs) | Rust 1.75 x64 | sorting | O(W + N log N) | AC | 0.015 s | 712 KB | 11331120 |
+| [1252_sorting_optimized.cpp](1252_sorting_optimized.cpp) | G++ 13.2 x64 | sorting | O(W + N log N) | AC | 0.015 s | 608 KB | 11331145 |
+| [1252_sorting_optimized.java](1252_sorting_optimized.java) | Java 1.8 | sorting | O(W + N log N) | AC | 0.078 s | 972 KB | 11310354 |
+| [1252_sorting_optimized.rs](1252_sorting_optimized.rs) | Rust 1.75 x64 | sorting | O(W + N log N) | AC | 0.015 s | 712 KB | 11331120 |
