@@ -1,7 +1,12 @@
 import sys
 
 END_OF_INPUT = -1
-TOKENS_PER_QUESTION = 3
+INPUT_BUFFER_BYTES = 4096
+SPACE = ord(" ")
+ZERO = ord("0")
+NINE = ord("9")
+MINUS = ord("-")
+ODD_INITIAL = ord("o")
 
 
 def find(parent, parity, x):
@@ -41,19 +46,39 @@ def solve(questions):
     return len(questions)
 
 
+def values():
+    # Numeric fields become integers; valid even/odd words become 0/1.
+    # Parse across fixed blocks without storing an input line or a token.
+    value, negative, active = 0, False, False
+    while True:
+        block = sys.stdin.buffer.read(INPUT_BUFFER_BYTES)
+        if not block:
+            break
+        for byte in block:
+            if byte <= SPACE:
+                if active:
+                    yield -value if negative else value
+                    value, negative, active = 0, False, False
+            else:
+                active = True
+                if ZERO <= byte <= NINE:
+                    value = value * 10 + byte - ZERO
+                elif byte == MINUS:
+                    negative = True
+                elif byte == ODD_INITIAL:
+                    value = 1
+    if active:
+        yield -value if negative else value
+
+
 def main():
-    tokens = sys.stdin.read().split()
-    pos, out = 0, []
-    while int(tokens[pos]) != END_OF_INPUT:
-        q = int(tokens[pos + 1])
-        pos += 2
-        questions = []
-        for _ in range(q):
-            left, right, word = int(tokens[pos]), int(tokens[pos + 1]), tokens[pos + 2]
-            questions.append((left, right, 1 if word == "odd" else 0))
-            pos += TOKENS_PER_QUESTION
-        out.append(str(solve(questions)))
-    sys.stdout.write("\n".join(out) + "\n")
+    tokens = values()
+    for size in tokens:
+        if size == END_OF_INPUT:
+            break
+        count = next(tokens)
+        questions = [(next(tokens), next(tokens), next(tokens)) for _ in range(count)]
+        print(solve(questions))
 
 
 main()

@@ -95,16 +95,9 @@ conjunto, la ecuación debe coincidir con las paridades ya conocidas; si no, se
 unen los conjuntos con la paridad correcta en la arista nueva. La primera
 ecuación que no coincide da `X`.
 
-Las posiciones llegan hasta `10^9`, pero aparecen como mucho `2q`; tablas
-hash les asignan IDs consecutivos. Con compresión de caminos y unión por
-rango, las versiones hash tardan `O(q · α(q))` esperado por prueba; Python
-didáctico omite rangos y tarda `O(q log q)` esperado. Se suponen operaciones
-hash de tiempo constante esperado, sin garantizar el peor caso de colisiones;
-las tablas indican esta condición. DSU, mapas y afirmaciones almacenadas
-usan espacio auxiliar `O(q)` por prueba. Las versiones Python y Rust que
-guardan toda la entrada y la salida acumulada añaden espacio `O(I + O)`;
-el lector de Java puede conservar una línea completa. `I` y `O` son las
-longitudes totales de entrada y salida.
+Las posiciones llegan hasta `10^9`, pero aparecen como mucho `2q`; tablas hash les asignan IDs consecutivos. Con compresión de caminos y unión por rango, las versiones hash tardan `O(q · α(q))` esperado por prueba; Python didáctico omite rangos y tarda `O(q log q)` esperado. Se suponen operaciones hash de tiempo constante esperado, sin garantía para el peor caso de colisiones. DSU, mapas y preguntas almacenadas usan `O(q)` espacio auxiliar por prueba. Python básico y Rust analizan números y palabras de paridad con bloques fijos de 4096 bytes; imprimen por caso o mediante un búfer de salida acotado. No conservan la entrada ni la salida agregadas. Los lectores de líneas de Java y Python optimizado retienen además la línea actual. El tiempo total incluye los bytes de entrada y salida procesados.
+
+El manifiesto contiene quince casos, incluidos dieciséis tests consecutivos con el máximo de preguntas para comprobar recargas y reinicio del estado. El generador de flujo admite un mayor número de tests para regresiones de memoria separadas; el repositorio no almacena esos datos grandes.
 
 Detalles a tener en cuenta:
 
@@ -113,44 +106,15 @@ Detalles a tener en cuenta:
   prueba;
 - una prueba puede no tener ninguna afirmación.
 
-Las revisiones de los fuentes descritas arriba ya obtuvieron sus propios Accepted. Las tablas de soluciones indican los envíos finales que corresponden a cada fuente y sus mediciones conjuntas de tiempo y memoria; las observaciones anteriores describen revisiones previas. Se conservan todas las implementaciones sencillas con valor didáctico.
-
 ## Soluciones optimizadas
 
-`1003_dsu_hashing_optimized.py`. Frente al Python didáctico, combina las
-listas separadas de padres y paridades en valores `2 * parent + parity`,
-añade rangos en un bytearray y sustituye las rutas almacenadas por
-compresión iterativa por abuelo con paridad. Consume tokens de cada línea
-bajo demanda sin conservar todos los casos ni las líneas de salida. La
-base no tiene rangos ni almacenamiento de enteros cortos empaquetados. No
-cambian la primera contradicción ni el consumo posterior. Trabajo esperado
-DSU/hash `O(q · α(q))`, estado `O(q)`, más entrada y la línea actual.
+C++ optimizado lee un caso, ordena y elimina duplicados de todas las posiciones de prefijo y localiza sus índices por búsqueda binaria. Un enlace de 16 bits guarda `2 * parent + edge parity`; como máximo `2q` nodos caben en esa representación. La unión por rango limita la profundidad de la compresión recursiva. Ordenar y buscar índices requiere O(q log q) tiempo y O(q) espacio.
 
-Accepted exacto CPython 3.12 #11326679: 0.062 s / 1040 KB. Comparación guardada 2026-11-20 con compiladores actuales de la familia: tiempo 3/35, memoria 1/35. Desde 1024 KB se exigen ambos criterios estrictos; pasan ambos.
+Python optimizado asigna índices bajo demanda mediante una tabla hash. Combina padre y paridad de arista en enteros ordinarios de una lista, con rangos separados en un bytearray. La división iterativa del camino conecta un nodo con su abuelo, combina paridades y avanza al padre original. Python básico guarda las preguntas del caso y una ruta explícita durante la compresión; la versión optimizada evita ambas listas, consume tokens de líneas de forma perezosa y lee todas las afirmaciones después de la primera contradicción. El trabajo esperado de DSU y hash es O(q alpha(q)) por caso, con O(q) estado más la línea actual y el procesamiento de entrada y salida.
 
-- `1003_dsu_hashing_optimized.py`: 0.062 s / 1040 KB; base didáctica conservada `1003_dsu_hashing.py` (Python 3.12 x64): 0.093 s / 4388 KB; cambio de tiempo -33.3%; cambio de memoria -76.3%.
+Las bases legibles de C++, Go, Java y Rust ya proporcionan cobertura admisible. Python básico conserva valor didáctico pero incumple su umbral de tiempo; su fuente optimizada separada aporta cobertura. Se aplican los [criterios compartidos](../../../docs/RATING_CRITERIA.md) a cada compilador y fuente exactos. Solo las tablas contienen identificadores Accepted actuales y mediciones emparejadas.
 
-Ambas codifican juntos padre y paridad. C++ usa entradas de 16 bits; el Python actual usa enteros normales en lista, no un arreglo de almacenamiento de 16 bits. La paridad ocupa el bit inferior. C++ primero ordena y elimina las posiciones repetidas, luego busca sus índices por búsqueda binaria. Python asigna índices según se necesitan con una tabla hash y reconecta cada nodo visitado con su abuelo usando la paridad combinada. Las ecuaciones se comprueban en orden de entrada.
-
-La auditoría en caché confirma las bases C++ y Java por clasificación, y Go
-por la comparación de muestra pequeña del compilador exacto. La base Rust
-sigue siendo un Accepted didáctico válido, pero supera el límite de memoria
-de esa comparación (1268 KB frente a 1265 KB); cumple
-`1003_dsu_hashing_optimized.rs`. Python queda cubierto por su versión optimizada.
-Se aplican los [criterios compartidos](../../RATING_CRITERIA.md), sin duplicar
-fuentes ni crear metas independientes por lenguaje.
-
-Se añadieron comentarios explicativos al C++ de enlaces empaquetados y al
-Python optimizado después de Accepted #11310464 y #11326679. El código
-ejecutable no cambia; la tabla conserva las mediciones históricas pareadas.
-
-### Nuevas versiones aceptadas
-
-Estas versiones usan los [criterios compartidos](../../RATING_CRITERIA.md) y Accepted del código exacto. Las discusiones anteriores describen ejecuciones y comparaciones históricas, no otra regla vigente. Se conservan las versiones sencillas y las implementaciones anteriores distintas.
-
-`1003_dsu_hashing_optimized.rs`. Se mantienen el algoritmo y los tipos enteros. Los tokens decimales se convierten directamente; los negativos se acumulan con su signo para representar también el mínimo entero con signo. No cambian el almacenamiento de entrada ni la complejidad del algoritmo.
-
-Accepted #11328483 (Rust 1.75 x64): **0.015 s / 1260 KB**. Comparación archivada: `1003_dsu_hashing.rs` (Rust 1.75 x64) — 0.001 s / 1268 KB (#11277432).
+El envío C++ optimizado seleccionado empata el tiempo registrado de su base y usa menos memoria. Python optimizado mejora ambas mediciones. Estas observaciones emparejadas incluyen ruido del juez y no aíslan el efecto de un único cambio de implementación.
 
 ## Notas por lenguaje
 
@@ -163,7 +127,7 @@ Estas notas describen las implementaciones sencillas.
   paridades de sus nodos.
 - **Java**: arreglos de tamaño `2q` por prueba, `HashMap<Integer, Integer>`
   para los identificadores, `find` iterativo.
-- **Rust**: `HashMap<i64, usize>` con `entry().or_insert_with()` para crear
+- **Rust**: `HashMap<i64, usize>` con `entry.or_insert_with` para crear
   nodos; `find` iterativo.
 
 ## Soluciones
@@ -175,13 +139,12 @@ Estas notas describen las implementaciones sencillas.
 | [1003_dsu_hashing.cpp](1003_dsu_hashing.cpp) | G++ 13.2 x64 | dsu, hashing | O(q·α(q)) expected per test | AC | 0.015 s | 632 KB | 11277428 |
 | [1003_dsu_hashing.go](1003_dsu_hashing.go) | Go 1.14 x64 | dsu, hashing | O(q·α(q)) expected per test | AC | 0.046 s | 3420 KB | 11277429 |
 | [1003_dsu_hashing.java](1003_dsu_hashing.java) | Java 1.8 | dsu, hashing | O(q·α(q)) expected per test | AC | 0.109 s | 4788 KB | 11277431 |
-| [1003_dsu_hashing.py](1003_dsu_hashing.py) | Python 3.12 x64 | dsu, hashing | O(q log q) expected per test | AC | 0.093 s | 4388 KB | 11277430 |
-| [1003_dsu_hashing.rs](1003_dsu_hashing.rs) | Rust 1.75 x64 | dsu, hashing | O(q·α(q)) expected per test | AC | 0.001 s | 1268 KB | 11277432 |
+| [1003_dsu_hashing.py](1003_dsu_hashing.py) | Python 3.12 x64 | dsu, hashing | O(q log q) expected per test | AC | 0.109 s | 1980 KB | 11345913 |
+| [1003_dsu_hashing.rs](1003_dsu_hashing.rs) | Rust 1.75 x64 | dsu, hashing | O(q·α(q)) expected per test | AC | 0.015 s | 496 KB | 11345914 |
 
 ### Optimizadas
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1003_dsu_sorting.cpp](1003_dsu_sorting.cpp) | G++ 13.2 x64 | dsu, sorting | O(q log q) per test | AC | 0.015 s | 184 KB | 11331144 |
-| [1003_dsu_hashing_optimized.py](1003_dsu_hashing_optimized.py) | Python 3.12 x64 | dsu, hashing | O(q·α(q)) expected per test | AC | 0.078 s | 1292 KB | 11331212 |
-| [1003_dsu_hashing_optimized.rs](1003_dsu_hashing_optimized.rs) | Rust 1.75 x64 | dsu, hashing | O(q·α(q)) expected per test | AC | 0.015 s | 1260 KB | 11328483 |
+| [1003_dsu_sorting_optimized.cpp](1003_dsu_sorting_optimized.cpp) | G++ 13.2 x64 | dsu, sorting | O(q log q) per test | AC | 0.015 s | 184 KB | 11331144 |
+| [1003_dsu_hashing_optimized.py](1003_dsu_hashing_optimized.py) | Python 3.12 x64 | dsu, hashing | O(q·α(q)) expected per test | AC | 0.078 s | 1072 KB | 11345896 |

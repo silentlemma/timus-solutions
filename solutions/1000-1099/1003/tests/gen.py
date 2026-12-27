@@ -3,6 +3,7 @@
 SEED TESTS QUESTIONS LENGTH: legacy random queries, then possible lies.
 cycle SEED QUESTIONS LENGTH: a random sparse prefix path, then a false closure.
 consistent SEED TESTS QUESTIONS LENGTH: random queries, all true.
+many TESTS QUESTIONS: repeated feasible tests written incrementally.
 
 Any parities of the prefixes (with prefix(0) = 0) describe some sequence, so
 they are drawn lazily only for the positions that are asked about."""
@@ -11,6 +12,17 @@ import random
 import sys
 
 END_OF_INPUT = -1
+
+if sys.argv[1] == "many":
+    tests, questions = map(int, sys.argv[2:4])
+    assert tests >= 1 and 0 <= questions <= 5000
+    output = sys.stdout.buffer
+    block = b"100 100 even\n" * questions
+    for _ in range(tests):
+        output.write(("100\n%d\n" % questions).encode())
+        output.write(block)
+    output.write(b"-1\n")
+    sys.exit(0)
 
 if sys.argv[1] == "cycle":
     seed, questions, length = (int(x) for x in sys.argv[2:5])
