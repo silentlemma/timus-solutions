@@ -1,5 +1,6 @@
 import os
 from array import array
+from itertools import islice
 import sys
 
 INPUT_BUFFER_BYTES = 4096
@@ -32,23 +33,36 @@ def main():
     length = [next(values) for _ in range(KINDS)]
     price = [next(values) for _ in range(KINDS)]
     n, a, b = next(values), next(values), next(values)
-    x = array("Q", [0, 0])
-    x.extend(next(values) for _ in range(n - 1))
     a, b = min(a, b), max(a, b)
+    # Coordinates are at most 10^9. Costs do not decrease, and the final
+    # query cost is at most 10^9, so both arrays fit unsigned 32-bit entries.
+    x = array("I", [0, 0])
+    x.extend(islice(values, n - 1))
+    cost = array("I", [0]) * (b + 1)
+    short, medium, long = length
+    cheap, middle, expensive = price
+    first, second, third = a, a, a
     # cost[i]: the cheapest way from a to i; it never decreases along the
-    # line, so for every kind of ticket the farthest start in reach is best
-    cost = array("Q", [0]) * (n + 1)
-    start = [a] * KINDS
-    kinds = list(zip(range(KINDS), length, price))
+    # line, so for every kind of ticket the farthest start in reach is best.
+    # There are exactly three ticket kinds; unroll their fixed transition list.
     for i in range(a + 1, b + 1):
-        best = None
-        for k, reach, fare in kinds:
-            j = start[k]
-            while x[i] - x[j] > reach:
-                j += 1
-            start[k] = j
-            if j < i and (best is None or cost[j] + fare < best):
-                best = cost[j] + fare
+        position = x[i]
+        while position - x[first] > short:
+            first += 1
+        while position - x[second] > medium:
+            second += 1
+        while position - x[third] > long:
+            third += 1
+        # Every adjacent gap fits the longest ticket, so this predecessor exists.
+        best = cost[third] + expensive
+        if second < i:
+            candidate = cost[second] + middle
+            if candidate < best:
+                best = candidate
+        if first < i:
+            candidate = cost[first] + cheap
+            if candidate < best:
+                best = candidate
         cost[i] = best
     print(cost[b])
 

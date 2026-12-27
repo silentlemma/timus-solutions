@@ -2,7 +2,7 @@
 
 [Timus 1031](https://acm.timus.ru/problem.aspx?space=1&num=1031) · difficulty 392 · dp, two_pointers
 
-Original problem from the Third Ural Collegiate Team Programming Championship, 1999.
+Original problem by Pavel Zaletsky, from the Third Ural Collegiate Team Programming Championship, 1999.
 
 **English** · [Русский](README.ru.md) · [中文](README.zh.md) · [Español](README.es.md)
 
@@ -20,7 +20,7 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Input
 
-`L1 L2 L3 C1 C2 C3`, then `N`, then two distinct station numbers in
+The first line contains six integers: `L1 L2 L3 C1 C2 C3`. Next come the integer `N` and two distinct integer station numbers in
 `1..N` (in either order). The next `N - 1` lines contain distinct positive
 integer distances from station 1 to stations 2..`N`, in increasing order.
 
@@ -31,6 +31,9 @@ The smallest total price.
 ## Checking
 
 The output is compared token by token; extra whitespace does not matter.
+
+
+The independent helper `tests/check_fixture_06.py` constructs the complete undirected legal-ticket graph for stored test 06 and runs heap Dijkstra. It checks every edge inequality of the distance-label lower bound and an equal-cost concrete route, confirming the expected cost 1430 without either station-DP recurrence. Run it with `python tests/check_fixture_06.py`; its JSON includes the fixture hashes and certificate. The stored `tests/06.certificate.json` is checked for exact reproducibility; regenerate it after a deliberate fixture change with `python tests/check_fixture_06.py --write`.
 
 ## Examples
 
@@ -93,6 +96,8 @@ farthest starts only move forward, so keep one pointer per band and advance
 it while the distance exceeds `Lk`. Each step tries three candidates:
 `O(N)` in total.
 
+Although the tariff bands are disjoint, the recurrence may try fare `Ck` for every distance at most `Lk`. Every legal transition is included with its true fare; the extra transitions only overcharge. If an extra candidate uses a fare above its actual band, that cheaper band also contains its start. The earliest predecessor in the cheaper window has no greater prefix cost, by monotonicity of `cost`, so its cheaper-fare candidate dominates the overcharged one. Taking the minimum therefore gives exactly the original disjoint-band recurrence.
+
 Both DP approaches store `O(N)` positions and costs; the three pointers
 add only constant state. Whole-input Python and Rust bases also retain
 `O(I)` input storage, where `I` is the input length. Optimized Python uses
@@ -110,24 +115,11 @@ Pitfalls:
 
 ## Optimized solutions
 
-Go and Rust keep one moving pointer per fare, to the earliest station still within its range. The minimum cost of reaching a station is nondecreasing, so that pointer gives the cheapest predecessor for the fare. Both versions read positions in order and keep only the interval between the two endpoints. The bound on the answer allows positions and costs to use 32-bit integers. Go uses fixed arrays for at most 10000 stations and direct byte input and output.
+Go and Rust keep one pointer per fare at the earliest station still within range. Since minimum cost is nondecreasing along the line, this predecessor is cheapest for that fare. They retain only the query interval. Rust allocates O(K) positions and costs for K = b - a + 1; Go reserves fixed arrays for at most 10000 stations. Their input and output buffers are bounded.
 
-The base three-pointer C++ and Java programs also cover their fast set
-without duplicate files. The shared [rating criteria](../../RATING_CRITERIA.md)
-compare time alone for their sub-1-MiB measurements. Simple Python remains
-a teaching version: its 1684 KB exceeds the cached small-cohort memory
-limit, while optimized Python at 896 KB qualifies by time alone. The
-separate optimized Python source therefore supplies Python's fast set.
+Optimized Python keeps all N positions and costs through station b in unsigned 32-bit arrays. Coordinates are at most 10^9, and every stored prefix cost is at most the final answer, also at most 10^9. Candidate sums are ordinary Python integers, so testing an expensive transition cannot overflow the packed arrays. The exactly three fare transitions are unrolled; every adjacent gap fits the longest fare, ensuring a predecessor for that transition. The token reader uses 4096-byte blocks with an unfinished token carried between blocks. Time is O(N + I) and algorithmic storage is O(N), plus the input block and token workspace, where I is input size. Both output streams are flushed before the standalone process exits.
 
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1031_dp_two_pointers_optimized.py`. Store positions and costs in unsigned 64-bit arrays instead of Python integer lists. The same ticket DP and moving pointers are retained; The 64-bit elements provide arithmetic headroom; valid coordinates remain at most `10^9`. The standalone program flushes both output streams before os._exit(0), avoiding interpreter teardown after the complete answer has been written. This changes process shutdown, not the mathematical algorithm; the simple version remains available.
-
-Accepted #11328768 (Python 3.12 x64): **0.078 s / 896 KB**. Archived comparison: `1031_dp_two_pointers.py` (Python 3.12 x64) — 0.078 s / 1684 KB (#11278428).
-
-`1031_dp_two_pointers_optimized.py`: the current revision names the unchanged ASCII-space threshold.
+Readable three-pointer C++ and Java already cover their families without duplicate fast files. Basic Python remains useful for teaching but exceeds its applicable memory threshold; the separate optimized source supplies qualifying Python coverage. The tables are the sole current source of receipt IDs and paired measurements. Apply the shared [rating criteria](../../../docs/RATING_CRITERIA.md) to each exact source and compiler.
 
 ## Language notes
 
@@ -157,4 +149,4 @@ The source revisions discussed above have now received their own Accepted result
 |---|---|---|---|---|---|---|---|
 | [1031_dp_two_pointers_optimized.go](1031_dp_two_pointers_optimized.go) | Go 1.14 x64 | dp, two_pointers | O(N) | AC | 0.031 s | 884 KB | 11311110 |
 | [1031_dp_two_pointers_optimized.rs](1031_dp_two_pointers_optimized.rs) | Rust 1.75 x64 | dp, two_pointers | O(N) | AC | 0.031 s | 276 KB | 11310607 |
-| [1031_dp_two_pointers_optimized.py](1031_dp_two_pointers_optimized.py) | Python 3.12 x64 | dp, two_pointers | O(N) | AC | 0.093 s | 928 KB | 11331076 |
+| [1031_dp_two_pointers_optimized.py](1031_dp_two_pointers_optimized.py) | Python 3.12 x64 | dp, two_pointers | O(N) | AC | 0.078 s | 1048 KB | 11345894 |
