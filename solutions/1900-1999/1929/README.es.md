@@ -1,6 +1,6 @@
 # 1929. Un trío distinguido y equipos restantes factibles
 
-[Timus 1929](https://acm.timus.ru/problem.aspx?space=1&num=1929) · difficulty 385 · combinatorics
+[Timus 1929](https://acm.timus.ru/problem.aspx?space=1&num=1929) · dificultad 385 · combinatorics
 
 Problema de Olga Soboleva, preparado por Kirill Devyatkin; concurso regional por equipos de programación de los Urales 2012.
 
@@ -73,13 +73,13 @@ Solo importa si 1 es especial. Sin campos posteriores relevantes se puede dejar 
 
 ## Soluciones optimizadas
 
-`1929_combinatorics_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
+Java optimizado. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
 
-Frente a `1929_combinatorics.java`: tiempo 0.125 s → 0.093 s; memoria 2 368 KB → 492 KB.
+Frente a Java básico: tiempo 0.125 s → 0.093 s; memoria 2 368 KB → 492 KB.
 
 Go y Rust leen los identificadores especiales hasta encontrar a la persona uno o terminar la lista. Conservan solo esa bandera y suman directamente los casos factibles con cero, uno o dos compañeros especiales. La terna debe contener alguien especial y dejar uno por cada equipo restante. No se guarda un conjunto de identificadores ni una lista de ternas. Go usa búferes fijos y los descriptores estándar directamente, reintenta llamadas interrumpidas y completa las escrituras parciales.
 
-Bases legibles C++/Python cubren también rápido sin copias: C++ solo tiempo, Python comparación pequeña del intérprete exacto también solo tiempo. Java sencillo falla métricas y queda didáctico; Java optimizado DISTINTO aporta cobertura rápida. Bases Java/Python no son objetivos de optimización y no llevan asteriscos. El asterisco Rust optimizado queda por clasificación numérica DESCONOCIDA, con aprobación cualitativa aparte.
+Bases legibles C++/Python cubren también rápido sin copias: C++ solo tiempo, Python comparación pequeña del intérprete exacto también solo tiempo. Java sencillo falla métricas y queda didáctico; Java optimizado DISTINTO aporta cobertura rápida. Bases Java/Python no son objetivos de optimización y no llevan asteriscos. Rust optimizado tiene clasificación numérica desconocida y una aprobación cualitativa separada ligada al código exacto.
 
 ## Notas por lenguaje
 
@@ -87,13 +87,15 @@ Tres clases disjuntas cuentan ternas sin orden, no roles ni particiones restante
 
 Con L bytes tiempo peor O(L), aritméticaO(1). C++ base incremental, Go revisado guarda tokenB y bufio fijo, no mIDs; Scanner Java cota conservadora O(L). Python tokens/valoresO(L+m), Rust básicoString completoO(L). Go rápido 64 bytesentrada/8 salida/6 dígitos:497503+salto necesita 7 bytes. Java rápido 1024 bytes/nextLong-nextInt activo sin token, auxiliarescached/string/locale retenidos no llamados. Rust rápido lockstdin/bytes, termina análisis al 1;take_while consume separador. RápidasO(1)estado y parada anticipada segura sin campos posteriores. Rust básico busca temprano DESPUÉS de almacenar toda entrada, no es lectura incremental.
 
-Go simple ahora escanea cadenas y strconv.Atoi decimal. fmt.Fscan entero infería octal: mismosn 9/m 3/IDs 9,1,4 concerosiniciales daban 0 en vez 15. SoloI/O cambiado, combinatoria legible conservada. #11291659 y métricas Accepted HISTÓRICO; bytes nuevos esperan nuevoAC. Otros siete fuentes, pares compilador/ID/tiempo/memoria y marcadorRust rápido intactos.
+La versión legible de Go analiza cadenas numéricas con strconv.Atoi para conservar la interpretación decimal de los ceros iniciales. La lectura entera anterior con fmt.Fscan podía inferir octal: el ejemplo propio de 9 personas, 3 especiales e identificadores 9, 1, 4 daba 0 en vez de 15 al añadir ceros iniciales. Se conserva el algoritmo combinatorio de tres casos. La tabla contiene el Accepted ligado al código actual; la implementación corregida ya se ha reenviado.
 
-[Política común](../../RATING_CRITERIA.md): top diez/top 15% todas;1..10 rivales EXACTOS cambian puestos por referencia y paso. Ajenos ESTRICTAMENTE bajo 0.015 s EXCLUIDOS ANTES de grupos; solo propio menor se fija en 0.015. Empates comparten rango; memoria propia estrictamente bajo 1024 KB solo tiempo. Sin primera posición aparte, exención 30%ni rango vacío automático. Discusión 18 noviembre histórica; abajo grupos completos guardados.
+[Política común](../../../docs/RATING_CRITERIA.md): top diez/top 15% todas;1..10 rivales EXACTOS cambian puestos por referencia y paso. Ajenos ESTRICTAMENTE bajo 0.015 s EXCLUIDOS ANTES de grupos; solo propio menor se fija en 0.015. Empates comparten rango; memoria propia estrictamente bajo 1024 KB solo tiempo. Discusión 18 noviembre histórica; abajo grupos completos guardados. Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md). La memoria estrictamente inferior a 1024 KB queda exenta; en otro caso se comparan ambas métricas. Las muestras pequeñas del mismo compilador usan la referencia designada y el límite temporal con tick. Una base admisible cubre su familia sin duplicados.
 
-C++ 18 actuales tras 35 exclusiones, base 1/19 solo tiempo 392 KB cubre ambosroles. Java 24, base 15/25 y memoria 17/25 fallan, optimizado 2/25 pasa solo tiempo 492 KB. Python 14 actuales(5 CPython 3.12/9 PyPy): CINCOEXACTOS CPython eligen TERCERO #10685751,0.093 s/408 KB, límite 0.109 s; propia 0.078 s/492 KBpasa SOLOtiempo. Descriptivos 1/15 y 4/15 no sustituyen referencia. Go CEROactuales 1.14 recurre explícitamente a ÚNICOANTIGUOGo 1.3:base 2/2 ambas métricas pasa top diez ordinario, rápido 1/2 solo tiempo 284 KB; no es grupo exacto pequeño. Rust CEROajenos todasversiones, numéricamente desconocido; rápido intacto aprobado cualitativamente. Versiones didácticas y parejas medidas conservadas, sin rangos inventados.
+C++ 18 actuales tras 35 exclusiones, base 1/19 solo tiempo 392 KB cubre ambosroles. Java 24, base 15/25 y memoria 17/25 fallan, optimizado 2/25 pasa solo tiempo 492 KB. Python 14 actuales(5 CPython 3.12/9 PyPy): CINCOEXACTOS CPython eligen TERCERO ,0.093 s/408 KB, límite 0.109 s; propia 0.078 s/492 KBpasa SOLOtiempo. Descriptivos 1/15 y 4/15 no sustituyen referencia. Go CEROactuales 1.14 recurre explícitamente a ÚNICOANTIGUOGo 1.3:base 2/2 ambas métricas pasa top diez ordinario, rápido 1/2 solo tiempo 284 KB; no es grupo exacto pequeño. Rust CEROajenos todasversiones, numéricamente desconocido; rápido intacto aprobado cualitativamente. Versiones didácticas y parejas medidas conservadas, sin rangos inventados.
 
 Ejemplo propio 9/3 IDs 9,1,4 tiene 15 equipos:1 elige dos de seis ordinarios, dejando dos especiales para otros dos equipos. Oráculo enumera parejas reales y en pequeño particiona recursivamente TODAS las personas restantes en ternas. El caso máximo contiene cadaID 1..999 una vez y 497503 equipos factibles. Nuevo 32 prueba cerosdecimales/ID 1último. Tokens textuales con espacios flexibles, otras grafías numéricas/extra no coinciden.
+
+Accepted; sin envíos ajenos Rust en ninguna versión antigua o actual. Meta numérica DESCONOCIDA, no fallo confirmado. Revisión cualitativa ligada a fuentes aprueba Rust incremental intacto frente a C++ Accepted, sin asignar rango numérico.
 
 ## Soluciones
 
@@ -112,7 +114,5 @@ Ejemplo propio 9/3 IDs 9,1,4 tiene 15 equipos:1 elige dos de seis ordinarios, de
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1929_combinatorics_optimized.go](1929_combinatorics_optimized.go) | Go 1.14 x64 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.015 s | 284 KB | 11311216 |
-| [1929_combinatorics_optimized.rs](1929_combinatorics_optimized.rs) \* | Rust 1.75 x64 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.015 s | 216 KB | 11310802 |
+| [1929_combinatorics_optimized.rs](1929_combinatorics_optimized.rs) | Rust 1.75 x64 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.015 s | 216 KB | 11310802 |
 | [1929_combinatorics_optimized.java](1929_combinatorics_optimized.java) | Java 1.8 | combinatorics | O(L) input time, O(1) counting; O(1) space | AC | 0.093 s | 492 KB | 11324810 |
-
-\* Accepted; sin envíos ajenos Rust en ninguna versión antigua o actual. Meta numérica DESCONOCIDA, no fallo confirmado. Revisión cualitativa ligada a fuentes aprueba Rust incremental intacto frente a C++ Accepted, sin asignar rango numérico.
