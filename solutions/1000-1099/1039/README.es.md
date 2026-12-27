@@ -9,7 +9,7 @@ Problema original de Marat Bakirov, del V Campeonato por Equipos de Programació
 ## Tarea
 
 `N` empleados (`1 ≤ N ≤ 6000`) forman un árbol: todos salvo la raíz tienen
-un jefe directo. Cada empleado tiene una valoración de −128 a 127. Elige un
+un jefe directo. Cada empleado tiene una valoración entera de −128 a 127. Elige un
 conjunto de empleados en el que nadie esté invitado junto con su jefe
 directo, con la mayor valoración total. El conjunto puede estar vacío.
 
@@ -36,27 +36,25 @@ La salida se compara token a token; los espacios en blanco extra no importan.
 Entrada:
 
 ```
-7
-1
-1
-1
-1
-1
-1
-1
+6
+2
+2
+2
+2
+2
+2
 1 3
 2 3
-6 4
-7 4
-4 5
-3 5
+3 6
+4 6
+5 4
 0 0
 ```
 
 Salida:
 
 ```
-5
+8
 ```
 
 ### Ejemplo 2
@@ -86,6 +84,8 @@ Salida:
 La DP clásica sobre un árbol. Para cada empleado `v` se calculan dos
 valores sobre el subárbol de `v`:
 
+En ambas sumas, `c` recorre solo los hijos directos de `v`, no todos sus descendientes.
+
 - `take[v]`: el mejor total si `v` está invitado: `rating[v]` más
   `skip[c]` para cada subordinado `c`;
 - `skip[v]`: el mejor total si `v` no está invitado: la suma de
@@ -113,20 +113,7 @@ Detalles a tener en cuenta:
 
 ## Soluciones optimizadas
 
-Go y Rust calculan la programación dinámica del árbol desde las hojas. Cada empleado guarda su jefe, el número de subordinados directos pendientes y dos puntuaciones según asista o no a la fiesta. Al procesarlo, sus puntuaciones se acumulan directamente en el jefe, que entra en la cola al terminar el último subordinado. Los identificadores de jefes, los contadores y las entradas de la cola caben en 16 bits.
-
-El envío aceptado en Rust 1.75 x64 tarda 0.031 s frente a 0.015 s de la base y usa 276 KB frente a 528 KB.
-
-Mediciones pareadas de Go: base didáctica 0.031 s / 1588 KB y fuente
-optimizado 0.031 s / 1060 KB. Igual tiempo registrado y 33.2% menos memoria.
-Ambas superan 1024 KB, por lo que se comparan ambas métricas; la auditoría
-actual en caché confirma la referencia pequeña del compilador exacto.
-
-Las bases aceptadas C++, Java y Python cubren el conjunto rápido sin
-copias idénticas. Los [criterios compartidos](../../RATING_CRITERIA.md)
-comparan solo tiempo para C++/Java inferiores a 1 MiB y ambas métricas
-para Python de 3120 KB. La auditoría actual en caché confirma las tres;
-las filas válidas no llevan asterisco.
+Go optimizado evalúa la misma DP desde las hojas. Cada empleado guarda su padre, el número de hijos pendientes y dos puntuaciones. El padre entra en la cola cuando aporta el último hijo. Los identificadores, contadores y elementos de cola caben en 16 bits dentro del límite dado. Evita listas de hijos separadas y conserva O(N) tiempo y espacio algorítmico. Los demás lenguajes reutilizan sus bases legibles que ya cumplen los criterios, sin copias.
 
 ## Notas por lenguaje
 
@@ -155,4 +142,3 @@ Estas notas describen las implementaciones sencillas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1039_dp_optimized.go](1039_dp_optimized.go) | Go 1.14 x64 | dp | O(N) | AC | 0.031 s | 1060 KB | 11311108 |
-| [1039_dp_optimized.rs](1039_dp_optimized.rs) | Rust 1.75 x64 | dp | O(N) | AC | 0.031 s | 276 KB | 11310577 |
