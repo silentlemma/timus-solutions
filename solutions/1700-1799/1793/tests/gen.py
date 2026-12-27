@@ -1,7 +1,9 @@
-"""One test from a seed and a mode: mode 1 any tray up to 1000 with
-plates up to half its width, mode 2 the same with values up to 12, mode
-3 plates that, with high borders, fit exactly along the diagonal 3-4-5,
-with the tray then made one larger, one smaller or left as it is."""
+"""One test from a seed and a mode: modes 1 and 2 use tray sizes up to
+1000 and 12 respectively. Their upper-radius limit is half the shorter
+tray side rounded down, with a minimum of 2 for narrow trays. Mode 3
+constructs diagonal 3-4-5 boundary cases, then changes a tray dimension
+by minus one, zero or plus one.
+"""
 
 import random
 import sys
