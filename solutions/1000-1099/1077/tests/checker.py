@@ -2,6 +2,7 @@
 that can each own a road; every tour must be a cycle of K > 2 different
 cities joined by roads, and must have a road used by no other tour."""
 
+import re
 import sys
 from collections import Counter
 
@@ -33,20 +34,23 @@ def main():
             parent[ra] = rb
             parts -= 1
     want = m - n + parts
+    output_text = open(output).read()
+    if any(re.fullmatch(r"[+-]?[0-9]+", token) is None for token in output_text.split()):
+        fail("expected ASCII decimal integers")
     try:
-        got = list(map(int, open(output).read().split()))
+        lines = [list(map(int, line.split())) for line in output_text.rstrip().split("\n")]
     except ValueError:
         fail("non-integer token")
-    if not got or got[0] != want:
-        fail("expected %d tours" % want)
-    pos = 1
+    if not lines or lines[0] != [want]:
+        fail("expected %d tours on the first line" % want)
+    if len(lines) != want + 1:
+        fail("expected exactly one following line per tour")
     tours = []
-    for t in range(want):
-        if pos >= len(got):
+    for t, record in enumerate(lines[1:]):
+        if not record:
             fail("tour %d is missing" % (t + 1))
-        k = got[pos]
-        cities = got[pos + 1 : pos + 1 + k]
-        pos += 1 + k
+        k = record[0]
+        cities = record[1:]
         if k <= 2 or len(cities) != k or len(set(cities)) != k:
             fail("tour %d is not a cycle of more than two different cities" % (t + 1))
         edges = []
@@ -56,8 +60,6 @@ def main():
                 fail("tour %d uses %d-%d, which is not a road" % (t + 1, a, b))
             edges.append(e)
         tours.append(edges)
-    if pos != len(got):
-        fail("extra output")
     used = Counter(e for edges in tours for e in edges)
     for t, edges in enumerate(tours):
         if all(used[e] > 1 for e in edges):

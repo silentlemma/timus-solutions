@@ -27,6 +27,8 @@ recorrido en orden.
 
 ## Evaluación
 
+Los enteros de salida usan dígitos decimales ASCII con signo opcional. El comprobador rechaza guiones bajos y dígitos no ASCII antes de convertirlos; `python tests/test_checker.py` cubre estos casos y acepta la respuesta válida guardada. Se comprueban las líneas tras normalizar los saltos de línea. Se rechazan una primera línea vacía y un separador de registros en lugar de un salto de línea. Se ignora el espacio en blanco final.
+
 Se acepta cualquier conjunto válido de recorridos. El comprobador
 verifica que `T` es el mayor posible, que cada recorrido es un ciclo de
 más de dos ciudades distintas unidas por carreteras y que cada recorrido
@@ -39,23 +41,22 @@ tiene una carretera que no usa ningún otro.
 Entrada:
 
 ```
-5 7
+6 7
 1 2
-1 3
-1 4
-2 4
 2 3
+3 1
 3 4
-5 4
+4 5
+5 6
+6 3
 ```
 
 Salida:
 
 ```
-3
-3 2 1 4
-3 2 1 3
-3 3 1 4
+2
+3 1 2 3
+4 3 4 5 6
 ```
 
 ## Solución
@@ -89,24 +90,15 @@ Detalles a tener en cuenta:
 - el grafo puede ser no conexo o tener ciudades aisladas, así que el
   bosque crece desde cada ciudad aún no alcanzada;
 - un árbol o un grafo sin carreteras dan `T = 0` y ninguna línea más;
-- con las 19 900 carreteras entre 200 ciudades hay 19 701 recorridos, así
-  que la salida se arma en un solo búfer.
+- con las 19 900 carreteras entre 200 ciudades hay 19 701 rutas;
+  la salida grande exige contar las respuestas retenidas o los búferes en flujo.
 
 El comprobador calcula `M − N + C` con conjuntos disjuntos y comprueba
 cada recorrido de forma independiente de las soluciones.
 
 ## Soluciones optimizadas
 
-Go y Rust guardan las carreteras en una matriz de bytes y marcan las aristas del bosque durante la búsqueda en anchura. Cada carretera restante cierra un ciclo fundamental con su camino en el árbol. Dos vectores reutilizables recogen los caminos hasta el antepasado común y cada ciclo se escribe inmediatamente con salida almacenada en búfer. Los recorridos de la matriz cuestan O(N²), más el tamaño de la salida.
-
-El envío aceptado en Go 1.14 x64 tarda 0.031 s frente a 0.015 s de la base y usa 984 KB frente a 2400 KB.
-
-La caché confirma todas las bases con los
-[criterios compartidos](../../RATING_CRITERIA.md): C++/Rust bajo 1 MiB
-solo comparan tiempo, Go/Java pasan ambos puestos ordinarios y Python
-ambas métricas de referencia pequeña del compilador exacto. Los fuentes
-Go/Rust optimizados bajo 1 MiB cumplen por tiempo. Se reutilizan las
-bases sin copias iguales y se conservan las filas didácticas sin asterisco.
+Rust optimizado guarda las carreteras en una matriz de bytes y marca las aristas del bosque durante BFS. Cada arista restante forma un ciclo fundamental con su camino en el bosque. Dos arreglos reutilizables guardan los caminos al ancestro común y la salida con búfer escribe cada ciclo inmediatamente. El coste es O(N²) más la salida y el espacio algorítmico O(N²+N). La base legible de Go ya cumple y queda como única versión Go. También se reutilizan las demás bases admisibles sin copias.
 
 ## Notas por lenguaje
 
@@ -133,5 +125,4 @@ Estas notas describen las implementaciones sencillas.
 
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
-| [1077_bfs_optimized.go](1077_bfs_optimized.go) | Go 1.14 x64 | bfs | O(N² + output) | AC | 0.031 s | 984 KB | 11310535 |
 | [1077_bfs_optimized.rs](1077_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(N² + output) | AC | 0.015 s | 228 KB | 11310559 |

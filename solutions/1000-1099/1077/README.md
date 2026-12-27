@@ -25,6 +25,8 @@ Time limit: 1 second. Memory limit: 64 MB.
 
 ## Checking
 
+Output integers use ASCII decimal digits with an optional sign. The checker rejects underscores and non-ASCII digits before conversion; `python tests/test_checker.py` exercises these cases and accepts the stored valid answer. Line breaks are checked after newline normalization. A leading blank line or a record separator in place of a newline is rejected. Trailing whitespace is ignored.
+
 Any valid set of tours is accepted. The checker verifies that `T` is the
 largest possible, that every tour is a cycle of more than two different
 cities joined by roads, and that every tour has a road used by no other
@@ -37,23 +39,22 @@ tour.
 Input:
 
 ```
-5 7
+6 7
 1 2
-1 3
-1 4
-2 4
 2 3
+3 1
 3 4
-5 4
+4 5
+5 6
+6 3
 ```
 
 Output:
 
 ```
-3
-3 2 1 4
-3 2 1 3
-3 3 1 4
+2
+3 1 2 3
+4 3 4 5 6
 ```
 
 ## Solution
@@ -84,24 +85,15 @@ Pitfalls:
 - the graph may be disconnected or have isolated cities, so the forest is
   grown from every city not yet reached;
 - a tree or an empty graph gives `T = 0` and no further lines;
-- with all 19 900 roads among 200 cities there are 19 701 tours, so the
-  output is built in one buffer.
+- with all 19 900 roads among 200 cities there are 19 701 tours; their
+  large output requires accounting for retained answers or streaming buffers.
 
 The checker computes `M − N + C` with a disjoint-set union and checks
 every tour independently of the solutions.
 
 ## Optimized solutions
 
-Go and Rust store roads in a byte matrix, marking forest edges during breadth-first search. Each remaining road closes one fundamental cycle with its tree path. Two reusable arrays collect the endpoints' paths to their common ancestor, and each cycle is written immediately through buffered output. Matrix scans take O(N²) time, plus the output size.
-
-The accepted Go 1.14 x64 run takes 0.031 s versus 0.015 s for the base and uses 984 KB versus 2400 KB.
-
-The cached audit confirms all retained bases under the shared
-[rating criteria](../../RATING_CRITERIA.md): C++/Rust below 1 MiB compare
-time only, Go/Java pass both ordinary ranks, and Python passes both
-exact-compiler small-cohort reference metrics. The distinct optimized
-Go/Rust sources below 1 MiB qualify by time. Reuse qualifying bases
-without duplicate files and keep teaching rows unstarred.
+Optimized Rust stores the roads in a byte matrix and marks forest edges during breadth-first search. Every remaining road forms a fundamental cycle with its tree path. Two reusable arrays hold the paths to the common ancestor, and a buffered writer emits each cycle immediately. Matrix scans cost O(N²), plus the output size, and algorithmic storage is O(N²+N). The readable Go implementation already qualifies and remains the only Go variant. Other qualifying basics also remain without copies.
 
 ## Language notes
 
@@ -128,5 +120,4 @@ These notes describe the simple implementations.
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1077_bfs_optimized.go](1077_bfs_optimized.go) | Go 1.14 x64 | bfs | O(N² + output) | AC | 0.031 s | 984 KB | 11310535 |
 | [1077_bfs_optimized.rs](1077_bfs_optimized.rs) | Rust 1.75 x64 | bfs | O(N² + output) | AC | 0.015 s | 228 KB | 11310559 |
