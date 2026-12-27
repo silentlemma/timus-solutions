@@ -13,7 +13,8 @@ bool refill() {
 }
 
 bool read_integer(int &answer) {
-    // The extra byte is a sentinel; only a token boundary needs a refill test.
+    // The extra byte is a sentinel. A digit run that reaches the block end
+    // needs a refill check even when the same token continues in the next block.
     while (*input_position <= ' ') {
         if (input_position == input_end) {
             if (!refill())
@@ -74,6 +75,8 @@ int main() {
         unused = next > 0 ? next : 0;
         deficit[i] = unused;
     }
+    // Deficit is unused cumulative capacity, not physical stock. Its excess
+    // over the inclusive suffix minimum is the inventory needed at this boundary.
     int minimum = unused;
     long long storage = 0;
     for (int i = months - 1; i >= 0; i--) {
