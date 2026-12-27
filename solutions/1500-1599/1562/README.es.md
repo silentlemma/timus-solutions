@@ -23,11 +23,11 @@ a, b y n en una línea; a y b pueden ser fraccionarios.
 
 ## Salida
 
-n líneas, los pesos en gramos con seis cifras tras el punto.
+n líneas, una masa en gramos por línea, con precisión de un microgramo. Las implementaciones imprimen seis cifras fraccionarias, que bastan; ese número exacto de cifras no es un requisito de salida.
 
 ## Evaluación
 
-Las pruebas del repositorio comparan tokens numéricos con |resultado-referencia| <= 0.000001·max(1,|referencia|), rechazan valores no finitos y comparan exactamente los tokens no numéricos.
+El comprobador específico compara cada masa en gramos con una referencia Decimal independiente de 60 cifras de trabajo. Para la pieza i desde cero, la integral da `pi*a²*b*(3*n²-3*(2*i+1-n)²-1)/(12*n³)`. El coeficiente positivo evita restar volúmenes acumulados ya redondeados. Admite error absoluto de como máximo 0.000001 g, con solo 1e-40 g adicional por aritmética de referencia; la masa nunca multiplica la tolerancia. Se exigen n líneas con una masa decimal finita por línea. Se ignoran los espacios alrededor de cada masa y el espacio en blanco final. Se admite la notación científica ordinaria; los guiones bajos y otras sintaxis no decimales se rechazan antes de convertir a Decimal. `python tests/test_checker.py` comprueba la frontera del microgramo y rechaza un error de 0.2 g en una pieza grande que la antigua comparación relativa aceptaba.
 
 ## Ejemplos
 
@@ -36,20 +36,17 @@ Las pruebas del repositorio comparan tokens numéricos con |resultado-referencia
 Entrada:
 
 ```
-15 20.5 8
+12.5 31.25 5
 ```
 
 Salida:
 
 ```
-103.773800
-273.585474
-386.793256
-443.397147
-443.397147
-386.793256
-273.585474
-103.773800
+265.890003
+634.045392
+756.763855
+634.045392
+265.890003
 ```
 
 ## Solución
@@ -63,6 +60,8 @@ V(z) = π·a²/4·(z − 4z³/(3b²)),
 da el trozo entre los cortes z₁ y z₂ como V(z₂) − V(z₁), con los cortes
 en −b/2 + b·i/n. La piña entera pesa π·a²·b/6, la suma de todos los
 trozos. `O(n)`.
+
+La función de volumen V es una integral orientada normalizada por V(0) = 0. Por debajo del centro V(z) es negativa: volume en los comentarios se usa en este sentido firmado de primitiva. Una pieza física tiene extremos ordenados z₁ < z₂ y masa positiva V(z₂) − V(z₁). Tomar el valor absoluto de cada integral de extremo sería incorrecto.
 
 Detalles a tener en cuenta:
 
@@ -79,17 +78,15 @@ La fórmula requiere O(n) trabajo aritmético y O(1) estado numérico. La salida
 
 La versión Go normaliza la coordenada vertical al intervalo [−1, 1]. Para una rodaja de centro m y semiancho h, la media del cuadrado de la coordenada es m² + h²/3. Para obtener el peso, se resta esa media de uno y se multiplica por el grosor y por el área del disco central. Se redondea a microgramos enteros y se formatea con seis cifras decimales en un búfer fijo. syscall.Read y syscall.Write usan los descriptores estándar, repiten llamadas interrumpidas y completan escrituras parciales.
 
-Compromiso medido de Go: sencillo#11287682 registra0.031s/1100KB; fórmula normalizada#11311208,0.031s/288KB. El tiempo registrado es igual y la memoria baja812KB. La fórmula del punto medio evita restar primitivas cercanas y el formato manual de microgramos evita formato general por línea; ambos mantienen O(n)trabajo. Estas ejecuciones no demuestran aceleración. Con memoria optimizada inferior a1024KB el criterio actual compara solo tiempo.
+Compromiso medido de Go: sencillo registra0.031s/1100KB; fórmula normalizada,0.031s/288KB. El tiempo registrado es igual y la memoria baja812KB. La fórmula del punto medio evita restar primitivas cercanas y el formato manual de microgramos evita formato general por línea; ambos mantienen O(n)trabajo. Estas ejecuciones no demuestran aceleración. Con memoria optimizada inferior a1024KB el criterio actual compara solo tiempo.
 
-`1562_geometry_optimized.java` sustituye Scanner por FastInput de búfer fijo para dos dimensiones decimales y el número positivo de rodajas. Conserva la primitiva, String.format por rodaja y StringBuilder completo. Sus0.140s/1116KB frente a0.109s/2072KB muestran menos memoria y más tiempo, no aceleración computacional probada. Los ayudantes genéricos de enteros con signo no pertenecen al algoritmo geométrico.
-
-Frente a `1562_geometry.java`: tiempo 0.109 s → 0.14 s; memoria 2072 KB → 1 116 KB.
+Java optimizado sustituye Scanner por FastInput con búfer fijo para las dimensiones decimales y el número de piezas. Conserva la primitiva, String.format por pieza y el StringBuilder de toda la respuesta. El par actual ligado al código es más rápido y usa menos memoria que Java didáctico. Las mediciones del programa completo no aíslan el efecto del análisis; tiempos distintos de los mismos bytes también muestran variación del juez. Las tablas indican los envíos y mediciones actuales.
 
 ## Notas por lenguaje
 
-Rigen los [criterios comunes](../../RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Ni mejorar 30% ni un objetivo independiente de primer puesto admiten una versión ahora.
+Rigen los [criterios comunes](../../../docs/RATING_CRITERIA.md): diez primeros o 15% superior para las cinco familias; con menos de 1024 KB solo tiempo. Si hay 1–10 rivales elegibles en el compilador exacto, se sustituyen puestos por la primera/segunda/tercera referencia robusta y 15% de tolerancia, con al menos un tick mostrado en tiempo. Se excluyen rivales menores de 0.015 s antes de seleccionar la muestra; el tiempo propio menor de 0.015 s se eleva a 0.015 s. Los empates comparten puesto. Se aplican los [criterios comunes](../../../docs/RATING_CRITERIA.md). La memoria estrictamente inferior a 1024 KB queda exenta; en otro caso se comparan ambas métricas. Las muestras pequeñas del mismo compilador usan la referencia designada y el límite temporal con tick. Una base admisible cubre su familia sin duplicados.
 
-La cobertura actual reutiliza C++, Go, Python y Rust sencillos sin cambios; Java usa el optimizado distinto. El sencillo Java por sí solo no cumple el objetivo actual y se conserva para enseñar. Las filas docentes separadas no son objetivos adicionales de optimización y se quitan sus antiguas estrellas Java/Python/Rust. No se crean copias idénticas. Cada par de métricas sigue ligado a su propio Accepted exacto.
+La cobertura admisible reutiliza las bases legibles C++, Go, Python y Rust. Java queda cubierto por su implementación optimizada distinta. Java básico se conserva para enseñanza aunque sus propias mediciones no alcancen el objetivo numérico. Los roles y las pruebas pertenecen a cada fuente: la admisión optimizada no se transfiere a Java básico. Las filas actuales no tienen marcadores obsoletos de objetivo.
 
 ## Soluciones
 
@@ -108,4 +105,4 @@ La cobertura actual reutiliza C++, Go, Python y Rust sencillos sin cambios; Java
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1562_geometry_optimized.go](1562_geometry_optimized.go) | Go 1.14 x64 | geometry | O(n) | AC | 0.031 s | 288 KB | 11311208 |
-| [1562_geometry_optimized.java](1562_geometry_optimized.java) | Java 1.8 | geometry | O(n) | AC | 0.14 s | 1116 KB | 11324813 |
+| [1562_geometry_optimized.java](1562_geometry_optimized.java) | Java 1.8 | geometry | O(n) | AC | 0.093 s | 1108 KB | 11345886 |
