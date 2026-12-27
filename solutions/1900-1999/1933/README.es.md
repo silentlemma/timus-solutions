@@ -1,8 +1,8 @@
 # 1933. Una matriz de emparejamientos con participantes impares
 
-[Timus 1933](https://acm.timus.ru/problem.aspx?space=1&num=1933) · difficulty 408 · constructive
+[Timus 1933](https://acm.timus.ru/problem.aspx?space=1&num=1933) · dificultad 408 · constructive
 
-Original problem from Open Ural FU Championship 2012 | by Alexander Ipatov (prepared by Oleg Dolgorukov).
+Problema original de Alexander Ipatov, preparado por Oleg Dolgorukov para el Campeonato Abierto de Programación por Equipos de la Universidad Federal de los Urales de 2012.
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh.md) · **Español**
 
@@ -29,7 +29,9 @@ exactamente una vez. Sirve cualquier calendario con todas las propiedades.
 
 ## Evaluación
 
-checker.py lee R² enteros y verifica diagonal, rangos, simetría, n parejas
+Los enteros de salida usan dígitos decimales ASCII con signo opcional. El comprobador rechaza guiones bajos y dígitos no ASCII antes de convertirlos; `python tests/test_checker.py` cubre estos casos y acepta la respuesta válida guardada.
+
+checker.py exige R líneas de R enteros cada una. Las pruebas rechazan filas unidas o de anchura desigual aunque la secuencia de números sea correcta. El comprobador verifica diagonal, rangos, simetría, n parejas
 disjuntas por ronda, una única persona responsable por ronda y responsables
 distintos. Acepta otros calendarios válidos, incluidos cambios de etiquetas
 de rondas y permutaciones de participantes.
@@ -78,21 +80,17 @@ su validez; comprobar propiedades en vez de igualdad textual.
 
 ## Soluciones optimizadas
 
-C++/Go/Rust emiten la construcción modular sin matriz. Fila i empieza en i (0 pasaR), incrementa con vuelta tras CADAcolumna, incluso diagonal 0. Trabajo de salida Theta(n^2). C++ reutiliza buffer FIJO 804 bytes;Go misma capacidad 804/bufio y tokenScannerB;Rust BufWriter acotado pero conserva TODOString de entradaL. Con n canónico 1..3 dígitos/n<=100 estadoO(1), texto general C++O(1),GoO(B),RustO(L). Parejas históricas:C++ 0.015 s/492 KB→0.015 s/104 KB;Go 0.031 s/1836 KB→0.031 s/912 KB;Rust 0.031 s/640 KB→0.031 s/232 KB. Tiempos mostrados iguales, memoria menor: no prueba aceleración. BaseGo histórica antes de corrección de entrada abajo.
+C++, Go y Rust emiten incrementalmente el mismo calendario modular sin guardar la matriz. La fila i empieza en i, sustituyendo cero por R. El turno avanza con vuelta tras cada columna, incluida la diagonal cero, para conservar la fórmula de las etiquetas posteriores. El trabajo de salida sigue siendo Θ(n²). C++ reutiliza un búfer fijo de 804 bytes por fila; Go usa la misma capacidad de fila y salida acotada con búfer; Rust escribe cada campo mediante un escritor con búfer. Los pares de la tabla muestran ahorro de memoria, no una aceleración temporal demostrada por separado.
 
-Los MISMOS archivos simples Java/Python cubren rápido sin copias. Java 32 actuales:tiempo 10/33 y memoria 8/33 pasan TOP 10 AMBAS;top 15%corte 5 solo fallaría. Python seisEXACTOSCPython 3.12 entre 11 actuales(cincoPyPy),TERCERO #11044619,0.093 s/2680 KB,límite 0.109 s. Propia 0.093 s/700 KBpasa SOLOtiempo por memoria estrictamente bajo 1024 KB,no por puestos ordinarios 2/12 y 1/12. Bases Java/Python no se marcan como objetivos de optimización. RápidasGo/Rustconservan estrellas numéricas DESCONOCIDAS y aprobaciones cualitativas aparte,no fallo numérico.
+Las bases admisibles Java y Python cubren sus lenguajes sin copias optimizadas. Las clasificaciones completas Go y Rust no contienen envíos ajenos elegibles ni entre compiladores antiguos. Sus puestos numéricos son desconocidos; las revisiones cualitativas ligadas al código exacto aprueban los algoritmos optimizados frente a la referencia C++ Accepted. No se inventa un puesto. Se aplican los [criterios compartidos](../../../docs/RATING_CRITERIA.md) y los pares de la tabla.
 
 ## Notas por lenguaje
 
-Todas bases guardan matrizR=2 n+1;Java/Rustademás String completo de salida. Python une una fila pero conserva matriz y entrada completa. Etiquetas<=201 hasta 3 dígitos,matriz/salidaO(n^2). Lbytes/Btokenmáximo:baseC++O(n^2),Go revisadoO(n^2+B),Java conservadorO(L+n^2),Python/RustO(L+n^2). TiempoO(L+n^2). Rápidasreducen almacenamiento,no elementos necesarios. R<=201,i+j+R-1<=600 seguros.
+Las bases guardan la matriz R×R, R = 2n+1; Java y Rust acumulan también la salida. Python lee y convierte primero toda la entrada, luego conserva la matriz y formatea una fila cada vez; no retiene una referencia a los bytes originales. Sean L los bytes de entrada y B el token numérico más largo. El espacio total básico es O(n²) en C++, O(n²+B) en Go y conservadoramente O(L+n²) en Java, Python y Rust; el tiempo con lectura es O(L+n²). C++ rápido usa almacenamiento acotado O(1), Go O(B) y Rust O(L), pues Rust conserva toda la entrada. Para R ≤ 201 cada número tiene hasta tres dígitos y una fila ocupa como máximo 3R+(R−1)+1 = 4R ≤ 804 bytes con espacios y salto de línea. Ambos búferes de fila bastan sin terminador NUL.
 
-Fila<=3 Rdígitos+(R-1)espacios+salto=4 R<=804 bytes. C++to_chars tiene capacidad para campo/salto final,sin NUL para fwrite;Goappendincluyendo salto cabe en 804 bytes. Cota conservadora,diagonal una cifra. Buffer fijo no elimina StringL deRustread_to_string;ScannerGo guardaB y usaAtoidecimal.
+Go legible lee el token numérico como texto y lo convierte en decimal con strconv.Atoi. Corrige la antigua interpretación octal de ceros iniciales por fmt.Fscan. La tabla ya contiene el Accepted del código actual y se conserva la construcción didáctica de matriz completa.
 
-Go simple ahora lee cadena y strconv.Atoi decimal. fmt.Fscan entero infería octal:9 como 0009 dejaba 0 y emitía 1 x 1 en vez 19 x 19. Soloentrada cambiada,matriz sencilla conservada. #11291741 ymétricas Accepted HISTÓRICO;bytes nuevos necesitan nuevoAC. Otros siete fuentes,pares compilador/ID/tiempo/memoria y ambas marcas rápidasDESCONOCIDASintactos.
-
-[Criterio común](../../RATING_CRITERIA.md):topdiez/top 15%todas;1..10 EXACTOSsustituyen puestos por referencia y paso;ajenos estrictamente bajo 0.015 sEXCLUIDOS,solo propio menor acotado;memoria estrictamente bajo 1024 KBsolo tiempo. Sin primera posición aparte/30%exención/rango vacío automático. C++ 31 actuales tras 2 exclusiones,ambos 1/32 solo tiempo pasan. Java/Pythonexactoarriba. Go/RustCEROajenos todasversiones,numéricamente desconocido y cualitativamente aprobado;no cambiar automáticamente estrellas rápidas. Didácticos y alternativas distintas conservados.
-
-Ejemplo propion 2 usa rotación con participante ficticio para descanso,matriz diferente de fórmula de fuentes. Dominio finiton 1..100 aún íntegro,incluido límite 1 necesario,sin copia extra de ejemplo. Checkerlee enteros(ceros/pluspermitidos,decimalesrechazados),ignora archivo referencia. Verificación independiente:filas conR-1 etiquetas válidas distintas,ausenciasformanpermutación y simetría;implica un líder y nparesporronda. Rotación de ficticio genera alternativas sin i+jmodR.
+El ejemplo propio n = 2 usa rotación circular y un participante ficticio para indicar el descanso; su matriz válida difiere de la fórmula modular. Las pruebas cubren todos los n de 1 a 100. El checker valida tokens enteros y la estructura, sin exigir igualdad con el archivo de referencia. La validación independiente exige simetría, R−1 etiquetas legales distintas por fila y una permutación de etiquetas ausentes; esto implica un líder y n pares disjuntos por ronda.
 
 ## Soluciones
 
@@ -111,7 +109,5 @@ Ejemplo propion 2 usa rotación con participante ficticio para descanso,matriz d
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1933_constructive_optimized.cpp](1933_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(L+n^2) time; O(1) space | AC | 0.015 s | 104 KB | 11310472 |
-| [1933_constructive_optimized.go](1933_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(L+n^2) time; O(B) space | AC | 0.031 s | 912 KB | 11310477 |
-| [1933_constructive_optimized.rs](1933_constructive_optimized.rs) \* | Rust 1.75 x64 | constructive | O(L+n^2) time; O(L) space | AC | 0.031 s | 232 KB | 11310484 |
-
-\* Accepted; tablas completasGo/Rustsin rivales ajenos en todasversiones. Puestos numéricos DESCONOCIDOS. Revisiones cualitativas ligadas a fuentes aprueban algoritmos rápidos intactos frente alC++Accepted,sin inventar rango ni fallo.
+| [1933_constructive_optimized.go](1933_constructive_optimized.go) | Go 1.14 x64 | constructive | O(L+n^2) time; O(B) space | AC | 0.031 s | 912 KB | 11310477 |
+| [1933_constructive_optimized.rs](1933_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(L+n^2) time; O(L) space | AC | 0.031 s | 232 KB | 11310484 |

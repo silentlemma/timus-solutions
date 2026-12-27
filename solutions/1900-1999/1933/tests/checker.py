@@ -1,19 +1,21 @@
 """Validate any complete near-perfect round-robin schedule with distinct leaders."""
 
 from pathlib import Path
+import re
 import sys
 
 
 def check(cannons, output):
     size = 2 * cannons + 1
-    tokens = output.split()
-    if len(tokens) != size * size:
-        return False, "wrong number of matrix entries"
+    rows = [line.split() for line in output.rstrip().split("\n")]
+    if len(rows) != size or any(len(row) != size for row in rows):
+        return False, "expected a square matrix with one row per line"
+    if any(re.fullmatch(r"[+-]?[0-9]+", token) is None for row in rows for token in row):
+        return False, "expected ASCII decimal integers"
     try:
-        values = list(map(int, tokens))
+        matrix = [list(map(int, row)) for row in rows]
     except ValueError:
         return False, "noninteger matrix entry"
-    matrix = [values[start : start + size] for start in range(0, len(values), size)]
     for person in range(size):
         if matrix[person][person] != 0:
             return False, "nonzero diagonal"

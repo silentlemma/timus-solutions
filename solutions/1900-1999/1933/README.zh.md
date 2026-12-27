@@ -1,8 +1,8 @@
 # 1933. 奇数人数的循环配对矩阵
 
-[Timus 1933](https://acm.timus.ru/problem.aspx?space=1&num=1933) · difficulty 408 · constructive
+[Timus 1933](https://acm.timus.ru/problem.aspx?space=1&num=1933) · 难度 408 · constructive
 
-Original problem from Open Ural FU Championship 2012 | by Alexander Ipatov (prepared by Oleg Dolgorukov).
+原题由 Alexander Ipatov 创作，Oleg Dolgorukov 为 2012 年乌拉尔联邦大学程序设计团体公开赛准备了这道题。
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [Español](README.es.md)
 
@@ -26,7 +26,9 @@ R行，每行R个0..R整数。对角线为零，非对角项(i,j)表示成员i�
 
 ## 评测方式
 
-checker.py读取R²个整数，检查对角线、范围、对称性、每轮n对无重复
+输出整数使用十进制 ASCII 数字，可带符号。校验器在转换前拒绝下划线及非 ASCII 数字；`python tests/test_checker.py` 覆盖这些情况，并接受保存的正确答案。
+
+checker.py 要求 R 行，每行 R 个整数。即使数值顺序正确，测试也会拒绝合并的行和列数不一致的行。校验器检查对角线、范围、对称性、每轮n对无重复
 参与者的搭档、每轮恰好一名负责人以及所有负责人不同。不同的合法
 安排，包括轮号重排与成员重排，都被接受。
 
@@ -66,21 +68,17 @@ L_i=((2 i+R−1) mod R)+1。R为奇数，因此模R乘以2可逆，所有
 
 ## 优化解法
 
-C++/Go/Rust逐项输出同一模构造，不存矩阵。第i行从i开始（0用R），每列包括对角0之后均递增回绕；输出仍Theta(n^2)。C++重复使用固定804字节行缓冲；Go同样804容量及bufio，另有Scanner词元B；Rust向有限BufWriter写出却仍保存全部输入String L。规范1..3位n及n<=100下辅助空间O(1)，一般文本则C++O(1)、GoO(B)、RustO(L)。历史成对测量：C++ 0.015秒/492 KB→0.015秒/104 KB；Go 0.031秒/1836 KB→0.031秒/912 KB；Rust 0.031秒/640 KB→0.031秒/232 KB。显示时间相同、内存减少，不证明加速。Go基础配对是下述输入修订前历史记录。
+C++、Go、Rust 增量输出相同的模构造赛程，不保存矩阵。第 i 行从 i 开始，零改为 R；每一列后都递增并回绕轮次，包括输出零的对角列，确保后续标签仍符合公式。必要输出工作仍为 Θ(n²)。C++ 复用固定 804 字节行缓冲区；Go 使用相同行容量及有界输出缓冲；Rust 将各字段写入缓冲输出。表中配对测量显示内存改善，不单独证明时间加速。
 
-相同Java/Python基础文件兼任快速，无需复制。Java 32当前对手，时间10/33和内存8/33两项过前十，单靠前15%截止5会失败。Python 11当前含六个精确CPython 3.12及五PyPy；第三#11044619为0.093秒/2680 KB，时间限0.109秒，自身0.093/700仅比时间通过（严格低于1024 KB），不以普通语言族2/12和1/12为依据。简单Java/Python不标为优化目标；优化Go/Rust保留数值未知星号，另有绑定源码的定性批准，不是数值失败。
+达标的 Java、Python 基础版本直接覆盖相应语言，无需重复优化文件。完整缓存的 Go、Rust 排名在所有编译器版本中均无合格的他人提交，数值名次未知。现有与精确源码绑定的定性审查，已将优化算法与 Accepted C++ 参考比较并批准；这不虚构数值排名。遵循统一[排名标准](../../../docs/RATING_CRITERIA.md)及表中配对测量。
 
 ## 各语言说明
 
-全部基础版存R=2 n+1的完整矩阵，Java/Rust另建完整输出String；Python逐行join仍保留矩阵及整个输入。标签<=201最多三位，矩阵/输出O(n^2)。L输入字节、B最长数字词元：基础C++O(n^2)、修订GoO(n^2+B)、Java保守O(L+n^2)、Python/RustO(L+n^2)。时间O(L+n^2)。快速减少保存状态，不减少必需输出项。R<=201、i+j+R-1<=600，整数安全。
+基础版本保存 R×R 矩阵，R = 2n+1；Java、Rust 还累积完整输出。Python 先完整读入并转换输入，再保留矩阵、逐行格式化，不再保留原始输入字节的引用。设 L 为输入字节数、B 为最长数值词元长度。基础总空间：C++ 为 O(n²)，Go 为 O(n²+B)，Java、Python、Rust 保守为 O(L+n²)；含读入的时间为 O(L+n²)。快速 C++ 使用有界 O(1) 存储，Go 为 O(B)，Rust 为 O(L)，因为 Rust 仍读取完整输入。R ≤ 201 时每个数字最多三位，一行连同空格及换行最多 3R+(R−1)+1 = 4R ≤ 804 字节，因此两个行缓冲区都足够且无需 NUL 结尾。
 
-一行至多3 R数字字节、R-1空格、1换行，共4 R<=804。C++to_chars字段及末尾换行有空间，fwrite不需NUL；Goappend含换行不超804底层容量。对角仅一位，估计有余量。固定输出缓冲不消除Rust read_to_string的L输入；Go Scanner保存B词元并Atoi十进制转换。
+可读 Go 将数值词元作为文本读取，再由 strconv.Atoi 按十进制转换，修正原 fmt.Fscan 对前导零的八进制解释。表中已有当前精确源码的 Accepted，完整矩阵的教学构造保留。
 
-简单Go改读字符串及strconv.Atoi十进制。整数fmt.Fscan按前导零猜八进制，合法9写0009会留下0，输出1 x 1而非19 x 19。只改输入，保留简单完整矩阵。#11291741及指标是历史Accepted，新字节待新Accepted。其余七份源码、编译器/ID/时间/内存对及两个优化未知标记不变。
-
-[统一标准](../../RATING_CRITERIA.md)：所有语言前十或前15%，1..10精确对手改用参考与计时步长；其他作者严格低于0.015秒先排除，仅自身更低时间置下限；内存严格低于1024 KB只比时间。无另设第一/30%豁免/空组自动名次。C++排除2条后31当前对手，两版1/32仅比时间通过。Java/精确Python依据见上。Go/Rust所有版本零其他作者，数值未知及单独定性批准，勿自动改优化星号。教学版和独立快速版保留。
-
-自制n 2样例用虚拟成员表示轮空并旋转，矩阵不同于源码模公式。有限n 1..100仍完全覆盖，包括必要下界1，不另复制样例。检查器读取整数（前导零/加号允许，小数拒绝），忽略传入参考文件。独立验证每行R-1个不同有效标签、缺失标签为排列、矩阵对称，足以证明每轮一位负责人及n对。另以虚拟成员旋转构造替代，不用i+jmodR。
+自编 n = 2 样例通过旋转圆圈和虚拟参赛者表示轮空，合法矩阵不同于模公式。测试覆盖 n 从 1 到 100。检查器验证整数词元及赛程结构，而非与参考文件相等。独立验证要求对称性、每行 R−1 个不同合法标签以及缺失标签构成排列，从而每轮恰有一名主持人和 n 对互不相交的选手。
 
 ## 解答
 
@@ -99,7 +97,5 @@ C++/Go/Rust逐项输出同一模构造，不存矩阵。第i行从i开始（0用
 | 代码 | 语言 | 方法 | 复杂度 | 评测结果 | 时间 | 内存 | 提交 |
 |---|---|---|---|---|---|---|---|
 | [1933_constructive_optimized.cpp](1933_constructive_optimized.cpp) | G++ 13.2 x64 | constructive | O(L+n^2) time; O(1) space | AC | 0.015 s | 104 KB | 11310472 |
-| [1933_constructive_optimized.go](1933_constructive_optimized.go) \* | Go 1.14 x64 | constructive | O(L+n^2) time; O(B) space | AC | 0.031 s | 912 KB | 11310477 |
-| [1933_constructive_optimized.rs](1933_constructive_optimized.rs) \* | Rust 1.75 x64 | constructive | O(L+n^2) time; O(L) space | AC | 0.031 s | 232 KB | 11310484 |
-
-\* Accepted；完整Go/Rust榜在全部版本无其他作者记录，数值名次未知。另有绑定源码的定性审查批准未改快速算法与Accepted C++对照，不虚构名次或失败。
+| [1933_constructive_optimized.go](1933_constructive_optimized.go) | Go 1.14 x64 | constructive | O(L+n^2) time; O(B) space | AC | 0.031 s | 912 KB | 11310477 |
+| [1933_constructive_optimized.rs](1933_constructive_optimized.rs) | Rust 1.75 x64 | constructive | O(L+n^2) time; O(L) space | AC | 0.031 s | 232 KB | 11310484 |
