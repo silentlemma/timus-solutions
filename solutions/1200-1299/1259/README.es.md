@@ -89,19 +89,11 @@ La fórmula se comparó para cada N de 3 a 299 con sumar los pasos
 unitarios para cada ángulo candidato y ver cuándo la suma vuelve a cero
 por primera vez.
 
-Factorizar solo guarda n, rest, phi y divisor: O(1) palabras auxiliares, sin lista de factores ni criba. Con N≤100000 operandos y cuadrados caben en tipos nativos; O(√N) cuenta aritmética acotada por palabra. Rust base retiene además I bytes de entrada, O(I) total; Python su línea al convertir. Go rápido tiene arrays fijos entrada/salida de16 bytes; Rust entrada64, salida32, dígitos20; Java FastInput búfer1024. Son búferes acotados, no O(N); leer bytes consumidos añade trabajo lineal.
+La factorización conserva solo el valor inicial, resto, totiente y divisor: O(1) palabras algorítmicas, sin criba ni lista de factores. Para N ≤ 100000 caben los operandos y cuadrados en enteros nativos, así que O(√N) cuenta operaciones de palabra acotada. Rust básico retiene además I bytes mediante read_to_string y Python su línea de entrada: almacenamiento total de entrada O(I). Go optimizado usa arreglos fijos de entrada y salida de 16 bytes; Java optimizado un búfer de entrada de 1024 bytes. Leer los datos añade O(I) trabajo por bytes. No hay una versión Rust optimizada separada en el conjunto público.
 
 ## Soluciones optimizadas
 
-Ambas versiones calculan la mitad de la función de Euler eliminando factores primos del resto y actualizando la función una vez por factor distinto. Go elimina primero el dos y prueba divisores impares. Rust elimina el dos y el tres y prueba solo residuos uno o cinco módulo seis. Se detienen cuando el cuadrado del divisor supera al resto. Ambas versiones leen y escriben el único entero mediante pequeños búferes fijos de bytes, sin `Scanner` ni formateo de cadenas. Go accede directamente a los descriptores estándar, reintenta llamadas interrumpidas y completa las escrituras parciales. Rust lee y escribe mediante la biblioteca de ejecución de C.
-
-El envío aceptado en Rust 1.75 x64 tarda 0.046 s frente a 0.015 s de la base y usa 48 KB frente a 224 KB.
-
-Caché ligada a fuente y [criterios comunes](../../RATING_CRITERIA.md): C++ base pasa tiempo ordinario; bases Python/Rust tiempo escaso del compilador exacto. Go base1076 KB pasa ambas métricas ordinarias; rápido268 KB solo tiempo. Java sencillo0.125 s / 1580 KB falla y queda docente; rápido0.078 s / 424 KB pasa tiempo. Rust rápido0.046 s / 48 KB falla referencia escasa de tiempo pese a menor memoria; conserva su asterisco. Bajo1024 KB no se compara memoria. Filas docentes sin asterisco de optimización y sin fuentes rápidas idénticas.
-
-`1259_math_optimized.java`. Java conserva el algoritmo y las estructuras descritas para la versión sencilla. Un búfer fijo de bytes y FastInput sustituyen Scanner y su maquinaria de expresiones regulares y configuración regional. Los enteros se analizan directamente; las cadenas siguen decodificándose como UTF-8 cuando se solicitan y los decimales mantienen conversión numérica explícita. La anticipación guarda un token solo cuando hace falta. El algoritmo de salida no cambia. Se elimina el coste del análisis general; la tabla describe el trabajo algorítmico, con lectura lineal en bytes y un búfer acotado.
-
-Frente a `1259_math.java`: tiempo 0.125 s → 0.078 s; memoria 1580 KB → 424 KB.
+Go optimizado calcula la misma función de Euler, elimina primero el factor dos y prueba después solo divisores impares, hasta que el cuadrado supere el resto. Pequeños búferes fijos evitan el formateo general; la E/S de descriptores estándar reintenta interrupciones y completa escrituras parciales. Java optimizado conserva la división por tentativa y sustituye Scanner por un lector entero con búfer fijo. Ambos conservan O(√N) operaciones de palabra acotada y O(1) estado algorítmico. Las bases C++, Python y Rust ya cumplen y se reutilizan. Se conservan las bases legibles Go y Java para comparar; Java necesita su versión optimizada admisible para la cobertura de rendimiento.
 
 ## Notas por lenguaje
 
@@ -109,6 +101,7 @@ Estas notas describen las implementaciones sencillas.
 
 - Todos los lenguajes calculan la función de Euler por división de
   prueba.
+
 
 ## Soluciones
 
@@ -127,7 +120,4 @@ Estas notas describen las implementaciones sencillas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1259_math_optimized.go](1259_math_optimized.go) | Go 1.14 x64 | math | O(√N) | AC | 0.015 s | 268 KB | 11311211 |
-| [1259_math_optimized.rs](1259_math_optimized.rs) \* | Rust 1.75 x64 | math | O(√N) | AC | 0.046 s | 48 KB | 11311236 |
 | [1259_math_optimized.java](1259_math_optimized.java) | Java 1.8 | math | O(√N) | AC | 0.078 s | 424 KB | 11324812 |
-
-\* Accepted; aún no se alcanza la meta de clasificación. Esta versión admite más optimización.
