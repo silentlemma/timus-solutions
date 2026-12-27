@@ -1,6 +1,5 @@
 """N: a seed and a mode. Mode 1 draws up to 2003 random digits, mode 2
-only the digits 4, 8 and 9, the ones whose Roman form is not a run of
-equal letters."""
+the subtractive digits 4 and 9 together with the four-symbol digit 8."""
 
 import random
 import sys

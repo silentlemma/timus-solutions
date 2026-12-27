@@ -42,6 +42,8 @@ Salida:
 
 ## Solución
 
+La definición recursiva impresa usa ramas estrictas < y > y omite la igualdad. Según la convención canónica adoptada aquí, los símbolos adyacentes iguales se suman; el ejemplo original MCMXXXIX exige sumar las X iguales. Esta omisión es distinta de la falta de unicidad ilustrada por VIV más abajo.
+
 Como las cifras siguen más allá de M (5000, 10 000, …), cada posición
 decimal de N se escribe por separado, igual que las unidades, decenas
 o centenas en los números romanos de siempre: los dígitos decimales del
@@ -54,8 +56,8 @@ Detalles a tener en cuenta:
 - N tiene hasta 2004 dígitos, así que hay que leerlo como cadena;
 - las reglas tal como están impresas permiten escribir algunos números
   de forma más larga: VIV es 5 + 4 = 9 y las cumple todas. La forma de
-  siempre es la más corta de las válidas, y el ejemplo coincide con
-  ella (prueba 05);
+  siempre es la más corta de las válidas. El ejemplo corresponde a la prueba 01;
+  la prueba 05 comprueba IX canónico para 9;
 - los ceros no cuestan nada, así que 10²⁰⁰³ es una sola letra
   (prueba 03).
 
@@ -65,11 +67,9 @@ D cifras decimales, I bytes consumidos. O(D) sumas más lectura, sin construir c
 
 ## Soluciones optimizadas
 
-La aprobación cualitativa anterior de `1262_strings_optimized.go` se ha revalidado individualmente frente a `1262_strings_optimized.cpp` con las restricciones y la regla de comprobación actuales. Ambos hashes de fuentes Accepted siguen iguales y candidato y referencia superaron las pruebas actuales del repositorio. El registro privado guarda el vínculo actualizado al enunciado. Esta evidencia corresponde a ese fuente; no asigna un puesto numérico ni aprueba todas las implementaciones distintas.
+C++ y Go suman las longitudes romanas de los dígitos mediante una tabla fija de diez entradas. C++ lee caracteres en flujo; Go procesa bloques de 64 bytes y formatea la respuesta en ocho bytes, reintentando interrupciones y completando escrituras parciales. No conservan la cadena romana ni el número completo. El trabajo es O(D) y el espacio auxiliar acotado O(1). Go se admite por su revisión cualitativa ligada al código; las demás familias tienen evidencia numérica. Se conservan ambas versiones Go, pero la aprobación cualitativa corresponde específicamente a la versión optimizada en flujo.
 
-C++ y Go suman los símbolos romanos de cada cifra decimal con una tabla fija de diez entradas. C++ consume las cifras directamente del flujo de entrada. Go procesa bloques de bytes de tamaño fijo sin guardar el número y formatea la respuesta directamente en un pequeño búfer de bytes. Go usa los descriptores estándar directamente, reintenta llamadas interrumpidas y completa escrituras parciales. No se construye la representación romana como cadena.
-
-Caché ligada a fuente: Java/Python base pasan tiempo ordinario, Rust referencia escasa exacta de tiempo. Todos bajo 1024 KB, sin requisito de memoria. C++ sencillo falla tiempo, rápido por flujo pasa. Go no tiene referencia numérica; ninguna versión prueba fallo numérico ni puesto. Revisión anterior de lote asistida por modelo aprobó algoritmoGo rápido, evidencia cualitativa, no puesto. Conservar ambosGo, marcador heredado y parejas Accepted; muestras vacías no prueban pase/fallo.
+Las clasificaciones completas guardadas no contienen envíos ajenos elegibles para las familias sin rivales indicadas, incluidas versiones antiguas del compilador. Sus puestos numéricos son desconocidos. Las revisiones cualitativas existentes, ligadas al código exacto, comparan los candidatos optimizados sin cambios con sus referencias C++ Accepted y aprueban los algoritmos bajo el contrato actual. Es admisión cualitativa, no un puesto inventado ni una exención de un fallo numérico conocido. Las tablas conservan los envíos actuales de código exacto y se mantienen las bases legibles.
 
 ## Notas por lenguaje
 
@@ -95,6 +95,4 @@ Estas notas describen las implementaciones sencillas.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1262_strings_optimized.cpp](1262_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(log N) | AC | 0.015 s | 84 KB | 11310628 |
-| [1262_strings_optimized.go](1262_strings_optimized.go) \* | Go 1.14 x64 | strings | O(log N) | AC | 0.015 s | 272 KB | 11311217 |
-
-\* Marcador heredado: ranking numéricoGo desconocido en caché. Existe revisión cualitativa anterior separada; marcador no demuestra fallo de umbral numérico.
+| [1262_strings_optimized.go](1262_strings_optimized.go) | Go 1.14 x64 | strings | O(log N) | AC | 0.015 s | 272 KB | 11311217 |

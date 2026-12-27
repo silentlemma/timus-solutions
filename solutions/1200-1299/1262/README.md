@@ -42,6 +42,8 @@ Output:
 
 ## Solution
 
+The printed recursive evaluation uses strict < and > branches and omits the equality case. Under the canonical convention used here, equal adjacent symbols are added; the original MCMXXXIX example requires addition of the equal X symbols. This omission is separate from the VIV nonuniqueness discussed below.
+
 Since the digits go on past M (5000, 10 000, …), every decimal place of
 N is written on its own, exactly like the units, tens or hundreds in
 usual Roman numerals: the decimal digits 0 to 9 take 0, 1, 2, 3, 2, 1,
@@ -54,7 +56,7 @@ Pitfalls:
 - N has up to 2004 digits, so it must be read as a string;
 - the rules as printed also let some numbers be written longer: VIV is
   5 + 4 = 9 and passes all of them. The usual form is the shortest valid
-  one, and the sample agrees with it (test 05);
+  one. The displayed example is test 01; test 05 checks canonical IX for 9;
 - zeros cost nothing, so 10²⁰⁰³ is a single letter (test 03).
 
 The repetition correction is substantive: VV is forbidden, not an allowed pair of fives. VIV still illustrates a separate uniqueness ambiguity: it has value 9 and satisfies the printed constraints, whereas canonical IX has length 2. This archive follows the canonical per-place interpretation supported by its exact-source Accepted programs; it does not claim the printed rules alone prove uniqueness.
@@ -63,9 +65,9 @@ Let D be decimal digit count and I consumed input bytes. All programs do O(D) di
 
 ## Optimized solutions
 
-C++ and Go sum the Roman-symbol count for each decimal digit using a fixed ten-entry table. C++ consumes digits directly from the input stream. Go consumes fixed-size byte blocks without storing the number and formats the answer directly into a small byte buffer. Go reads and writes through the standard handles directly, retrying interrupted calls and finishing short writes. No Roman numeral string is constructed.
+C++ and Go sum the Roman-symbol count for each decimal digit using a fixed ten-entry table. C++ streams characters. Go processes fixed 64-byte blocks and formats the result into an eight-byte output buffer, retrying interrupted calls and completing partial writes. No Roman string or whole input number is retained. The bound is O(D) digit work and O(1) bounded auxiliary space. Go is admitted by its source-bound qualitative review; the other required families have numerical evidence. Both Go versions remain, but the qualitative approval applies specifically to the streaming optimized implementation.
 
-The source-bound saved audit admits base Java/Python by ordinary time ranking and Rust by its sparse exact-compiler time reference; all use less than 1024 KB, so memory is not required. Simple C++ misses time; streamed fast C++ qualifies. Go has no numerical ranking reference: neither its simple nor fast result proves a numerical failure or a rank. A separate earlier model-assisted batch review approved the fast Go algorithm; it is qualitative evidence, not a table position. Changes to Task/Input/Checking alter that review’s statement hash and must be revalidated before final closure. Preserve both Go sources, the inherited marker and all paired Accepted metrics; do not infer a pass or failure from empty peer data.
+Complete cached leaderboards contain no eligible foreign submissions for the indicated peerless language families, including older compiler versions. Their numerical ranks are unknown. Existing source-bound qualitative reviews compare the unchanged optimized candidates with their Accepted C++ references and approve their algorithms under the current documented contract. This is qualitative admission, not an invented rank or a waiver of a known numerical failure. Current source-matched receipts remain in the tables; all readable basic versions are preserved.
 
 ## Language notes
 
@@ -74,8 +76,6 @@ These notes describe the simple implementations.
 - All languages sum a table over the characters of the input.
 
 ## Solutions
-
-The earlier qualitative approval of `1262_strings_optimized.go` has been individually revalidated against `1262_strings_optimized.cpp` under the current documented constraints and checking rule. Both Accepted source hashes are unchanged, and the current repository suites passed for the candidate and reference. The renewed statement binding is recorded in the private review ledger. This is qualitative evidence for that source, not a numerical rank or approval of every distinct implementation.
 
 ### Simple
 
@@ -92,6 +92,4 @@ The earlier qualitative approval of `1262_strings_optimized.go` has been individ
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1262_strings_optimized.cpp](1262_strings_optimized.cpp) | G++ 13.2 x64 | strings | O(log N) | AC | 0.015 s | 84 KB | 11310628 |
-| [1262_strings_optimized.go](1262_strings_optimized.go) \* | Go 1.14 x64 | strings | O(log N) | AC | 0.015 s | 272 KB | 11311217 |
-
-\* Inherited marker: the Go numerical rating is unknown in the saved audit. A separate earlier qualitative review exists; this marker is not evidence of a numerical threshold failure.
+| [1262_strings_optimized.go](1262_strings_optimized.go) | Go 1.14 x64 | strings | O(log N) | AC | 0.015 s | 272 KB | 11311217 |
