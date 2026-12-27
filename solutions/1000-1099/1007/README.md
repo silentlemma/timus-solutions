@@ -33,7 +33,7 @@ The sent words in the input order, one per line.
 
 ## Checking
 
-The output is compared token by token; extra whitespace does not matter.
+The local checker compares words line by line in input order. It ignores spaces around a word and trailing whitespace. Joining two words on one line fails the check.
 
 ## Examples
 
@@ -112,7 +112,7 @@ time and uses `O(N)` working storage plus fixed-size scanner/I/O buffers.
 
 Pitfalls:
 
-- words are separated by arbitrary whitespace, so read tokens, not lines;
+- Words are newline-separated; token scanning also handles extra spaces and blank lines.
 - in a deletion the missing character may be the last one: try the position
   after the end too;
 - a brute force that rebuilds and re-weighs every candidate word is
@@ -127,13 +127,11 @@ exact-compiler comparison; Python and Rust bases qualify by the ordinary
 ranking rules. They already cover their language positions without duplicate
 files. C++ and Java use their distinct optimized versions; their readable
 teaching sources remain. All use the shared
-[rating criteria](../../RATING_CRITERIA.md), with no separate language target.
+[rating criteria](../../../docs/RATING_CRITERIA.md), with no separate language target.
 
-`1007_math_optimized.java`. Keep the same checksum repair. Reuse one received-word byte array and fixed 4096-byte input/output buffers; insertions and deletions are applied while emitting the repaired word, without substrings, concatenation or per-word UTF-8 copies. Work remains linear in total received length, with O(n) word storage plus fixed buffers. The simple implementations remain.
+optimized Java. Keep the same checksum repair. Reuse one received-word byte array and fixed 4096-byte input/output buffers; insertions and deletions are applied while emitting the repaired word, without substrings, concatenation or per-word UTF-8 copies. Work remains linear in total received length, with O(n) word storage plus fixed buffers. The simple implementations remain.
 
-Exact-source Accepted #11326588: 0.078 s / 352 KB. In the saved Java 1.8 sample of 2026-11-20: time rank 1/57, memory rank 1/57.
-
-Compared with `1007_math.java`: time 0.109 s → 0.078 s; memory 13200 KB → 352 KB.
+The optimized Java source has its own Accepted and qualifies by time with memory strictly below 1024 KB. Its current paired measurements improve on the retained teaching Java implementation. The tables contain the current receipts; older ranking snapshots do not replace them.
 
 ## Language notes
 
@@ -159,6 +157,6 @@ the work per word is two `O(N)` passes, fast enough for CPython.
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
 | [1007_math_optimized.cpp](1007_math_optimized.cpp) | G++ 13.2 x64 | math | O(total length) | AC | 0.015 s | 404 KB | 11310404 |
-| [1007_math_optimized.go](1007_math_optimized.go) | Go 1.14 x64 | math | O(total length) | AC | 0.001 s | 916 KB | 11310405 |
-| [1007_math_optimized.rs](1007_math_optimized.rs) | Rust 1.75 x64 | math | O(total length) | AC | 0.015 s | 192 KB | 11310406 |
-| [1007_math_optimized.java](1007_math_optimized.java) | Java 1.8 | math | O(total length) | AC | 0.078 s | 352 KB | 11326588 |
+| [1007_math_optimized.go](1007_math_optimized.go) | Go 1.14 x64 | math | O(total length) | AC | 0.001 s | 916 KB | 11345876 |
+| [1007_math_optimized.rs](1007_math_optimized.rs) | Rust 1.75 x64 | math | O(total length) | AC | 0.015 s | 216 KB | 11345877 |
+| [1007_math_optimized.java](1007_math_optimized.java) | Java 1.8 | math | O(total length) | AC | 0.093 s | 380 KB | 11345875 |

@@ -33,7 +33,7 @@ Las palabras enviadas en el orden de la entrada, una por línea.
 
 ## Evaluación
 
-La salida se compara token a token; los espacios en blanco extra no importan.
+La comprobación local compara las palabras línea por línea en el orden de entrada. Ignora los espacios alrededor de cada palabra y el espacio en blanco final. Rechaza dos palabras en una misma línea.
 
 ## Ejemplos
 
@@ -112,8 +112,7 @@ auxiliar `O(S + N)`. Go sencillo procesa una palabra cada vez, usando
 
 Detalles a tener en cuenta:
 
-- las palabras están separadas por espacios en blanco arbitrarios: lee tokens,
-  no líneas;
+- Las palabras se separan por saltos de línea; leer tokens también admite espacios y líneas vacías adicionales.
 - en un borrado puede faltar el último carácter: hay que probar también la
   posición tras el final;
 - una fuerza bruta que reconstruye y vuelve a pesar cada palabra candidata es
@@ -127,14 +126,12 @@ La auditoría en caché confirma la base Go mediante la comparación con un
 rival del compilador exacto; las bases Python y Rust cumplen por las reglas
 ordinarias de clasificación. Cubren sus lenguajes sin copias idénticas. C++
 y Java usan sus versiones optimizadas distintas y conservan las didácticas.
-Se aplican los [criterios compartidos](../../RATING_CRITERIA.md), sin metas
+Se aplican los [criterios compartidos](../../../docs/RATING_CRITERIA.md), sin metas
 independientes por lenguaje.
 
-`1007_math_optimized.java`. Conserva la misma reparación mediante suma de comprobación. Reutiliza un arreglo de bytes para la palabra y búferes fijos de entrada y salida de 4096 bytes; aplica inserciones y borrados al emitir la palabra corregida, sin subcadenas, concatenaciones ni copias UTF-8 por palabra. El tiempo sigue siendo lineal en la longitud total y el espacio O(n) para la palabra más los búferes fijos. Se conservan las versiones simples.
+Java optimizado. Conserva la misma reparación mediante suma de comprobación. Reutiliza un arreglo de bytes para la palabra y búferes fijos de entrada y salida de 4096 bytes; aplica inserciones y borrados al emitir la palabra corregida, sin subcadenas, concatenaciones ni copias UTF-8 por palabra. El tiempo sigue siendo lineal en la longitud total y el espacio O(n) para la palabra más los búferes fijos. Se conservan las versiones simples.
 
-Accepted del fuente exacto #11326588: 0.078 s / 352 KB. En la muestra Java 1.8 guardada el 2026-11-20: puesto de tiempo 1/57, de memoria 1/57.
-
-Frente a `1007_math.java`: tiempo 0.109 s → 0.078 s; memoria 13200 KB → 352 KB.
+Java optimizado tiene su propio Accepted y cumple por tiempo con memoria estrictamente inferior a 1024 KB. Sus pares actuales mejoran la versión didáctica Java conservada. Las tablas contienen los envíos actuales; las clasificaciones históricas no los sustituyen.
 
 ## Notas por lenguaje
 
@@ -161,6 +158,6 @@ CPython.
 | Solución | Lenguaje | Enfoque | Complejidad | Veredicto | Tiempo | Memoria | Envío |
 |---|---|---|---|---|---|---|---|
 | [1007_math_optimized.cpp](1007_math_optimized.cpp) | G++ 13.2 x64 | math | O(total length) | AC | 0.015 s | 404 KB | 11310404 |
-| [1007_math_optimized.go](1007_math_optimized.go) | Go 1.14 x64 | math | O(total length) | AC | 0.001 s | 916 KB | 11310405 |
-| [1007_math_optimized.rs](1007_math_optimized.rs) | Rust 1.75 x64 | math | O(total length) | AC | 0.015 s | 192 KB | 11310406 |
-| [1007_math_optimized.java](1007_math_optimized.java) | Java 1.8 | math | O(total length) | AC | 0.078 s | 352 KB | 11326588 |
+| [1007_math_optimized.go](1007_math_optimized.go) | Go 1.14 x64 | math | O(total length) | AC | 0.001 s | 916 KB | 11345876 |
+| [1007_math_optimized.rs](1007_math_optimized.rs) | Rust 1.75 x64 | math | O(total length) | AC | 0.015 s | 216 KB | 11345877 |
+| [1007_math_optimized.java](1007_math_optimized.java) | Java 1.8 | math | O(total length) | AC | 0.093 s | 380 KB | 11345875 |

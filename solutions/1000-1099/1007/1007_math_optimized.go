@@ -23,6 +23,7 @@ func restore(word []byte, size int) []byte {
 			word[residue-1] = '0'
 		}
 	case len(word) < size:
+		// Moving insertion sites left shifts each suffix one to the next weight.
 		for i := len(word); i >= 0; i-- {
 			if residue == 0 || residue+i+1 == modulus {
 				digit := byte('0')
@@ -42,6 +43,7 @@ func restore(word []byte, size int) []byte {
 			}
 		}
 	default:
+		// The residue subtracts suffix ones; the last position N+1 has residue zero.
 		positionResidue := 0
 		for i := len(word) - 1; i >= 0; i-- {
 			digit := int(word[i] - '0')

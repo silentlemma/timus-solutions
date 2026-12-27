@@ -1,6 +1,7 @@
 """Deterministic input modes:
 
 SEED N COUNT: random code words, each changed at most once (original mode).
+eof: a valid final word deliberately not followed by a newline.
 prefix N COUNT: even N; alternate sparse and dense words with an opposite
 leading bit inserted, forcing a repair at the first position on every word.
 """
@@ -43,6 +44,9 @@ def distort(rng, word):
 
 
 def main():
+    if sys.argv[1:] == ["eof"]:
+        sys.stdout.write("4\n0000")
+        return
     if sys.argv[1] == "prefix":
         n, count = map(int, sys.argv[2:4])
         assert 4 <= n <= 1000 and n % 2 == 0

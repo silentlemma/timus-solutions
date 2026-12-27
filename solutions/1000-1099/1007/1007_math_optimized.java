@@ -7,8 +7,11 @@ public class Main {
         if (position == available) {
             available = System.in.read(input);
             position = 0;
-            if (available < 0)
+            if (available < 0) {
+                // Keep the buffer empty so later EOF probes cannot replay stale data.
+                available = 0;
                 return -1;
+            }
         }
         return input[position++] & BYTE_MASK;
     }

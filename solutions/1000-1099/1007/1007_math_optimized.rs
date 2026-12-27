@@ -40,6 +40,7 @@ fn restore(word: &mut Vec<u8>, size: usize) {
             word[residue - 1] = b'0';
         }
     } else if word.len() < size {
+        // Moving insertion sites left shifts each suffix one to the next weight.
         for i in (0..=word.len()).rev() {
             if residue == 0 || residue + i + 1 == modulus {
                 word.insert(i, if residue == 0 { b'0' } else { b'1' });
@@ -53,6 +54,7 @@ fn restore(word: &mut Vec<u8>, size: usize) {
             }
         }
     } else {
+        // The residue subtracts suffix ones; the last position N+1 has residue zero.
         let mut position_residue = 0;
         for i in (0..word.len()).rev() {
             let one = word[i] == b'1';
