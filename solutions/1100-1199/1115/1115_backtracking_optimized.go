@@ -43,12 +43,127 @@ var (
 	limited            bool
 )
 
+const minDivisor = 2
+
+var divisor, itemDivisor, capacity, remainingItems int
+var contribution [maxShipLength + 1]int
+var suffixResidue, minimumItems, suffixItems []int
+
+// Scaled remainders are subadditive. When totals tie, no split can afford a carry.
+var score []int
+
+func prepareTightScores() {
+	largest := 0
+	for _, t := range rows {
+		if t > largest {
+			largest = t
+		}
+	}
+	score = make([]int, largest+1)
+	var seen [maxShipLength + 1]bool
+	for _, d := range ships {
+		if seen[d] {
+			continue
+		}
+		seen[d] = true
+		for k := 1; k < d; k++ {
+			used, required := 0, 0
+			for _, x := range ships {
+				used += k * x % d
+			}
+			for _, t := range rows {
+				required += k * t % d
+			}
+			if used != 0 && used == required {
+				for x := range score {
+					score[x] += k * x % d
+				}
+			}
+		}
+	}
+}
+
+// Each unfinished row needs at least its remainder in nondivisible ship length.
+func prepareResidueBound() {
+	bestLengthSlack, bestItemSlack := n*maxShipLength+1, n+1
+	remainingItems = 0
+	minimumItems = make([]int, maxShipLength+1)
+	for d := minDivisor; d <= maxShipLength; d++ {
+		nondivisibleLength, pool := 0, 0
+		var residues [maxShipLength + 1]bool
+		for _, length := range ships {
+			if length%d != 0 {
+				nondivisibleLength += length
+				pool++
+				residues[length%d] = true
+			}
+		}
+		if pool == 0 {
+			continue
+		}
+		lengthSlack := nondivisibleLength
+		for _, target := range rows {
+			lengthSlack -= target % d
+		}
+		if lengthSlack < bestLengthSlack {
+			bestLengthSlack, divisor = lengthSlack, d
+		}
+		// Unlimited reuse of present nonzero residues relaxes every real row.
+		// Unit-edge BFS bounds the number of nondivisible ships it needs.
+		unreachable := maxShipLength + 1
+		var minimum, queue [maxShipLength + 1]int
+		for i := 0; i < d; i++ {
+			minimum[i] = unreachable
+		}
+		minimum[0] = 0
+		tail := 1
+		for head := 0; head < tail; head++ {
+			for step := 1; step < d; step++ {
+				if residues[step] {
+					next := (queue[head] + step) % d
+					if minimum[next] == unreachable {
+						minimum[next] = minimum[queue[head]] + 1
+						queue[tail] = next
+						tail++
+					}
+				}
+			}
+		}
+		itemSlack := pool
+		for _, target := range rows {
+			itemSlack -= minimum[target%d]
+		}
+		// Count and length choose their moduli independently.
+		if itemSlack < bestItemSlack || (itemSlack == bestItemSlack && pool > remainingItems) {
+			bestItemSlack, itemDivisor, remainingItems = itemSlack, d, pool
+			copy(minimumItems, minimum[:d])
+		}
+	}
+	for length := range contribution {
+		contribution[length] = 0
+		if length%divisor != 0 {
+			contribution[length] = length
+		}
+	}
+	capacity = 0
+	for _, length := range ships {
+		capacity += contribution[length]
+	}
+	suffixResidue, suffixItems = make([]int, m+1), make([]int, m+1)
+}
+
 func pick(pos int, free []int, reach []sums, k, need int) bool {
 	if limited {
 		calls++
 		if calls > searchLimit {
 			return false
 		}
+	}
+	if minimumItems[need%itemDivisor]+suffixItems[pos+1] > remainingItems {
+		return false
+	}
+	if need%divisor+suffixResidue[pos+1] > capacity {
+		return false
 	}
 	if need == 0 {
 		return fill(pos + 1)
@@ -64,11 +179,22 @@ func pick(pos int, free []int, reach []sums, k, need int) bool {
 			continue
 		}
 		last = length
+		if score != nil && score[length]+score[need-length] != score[need] {
+			continue
+		}
 		owner[free[j]] = order[pos]
+		capacity -= contribution[length]
+		if length%itemDivisor != 0 {
+			remainingItems--
+		}
 		if pick(pos, free, reach, j+1, need-length) {
 			return true
 		}
 		owner[free[j]] = -1
+		capacity += contribution[length]
+		if length%itemDivisor != 0 {
+			remainingItems++
+		}
 		if limited && calls > searchLimit {
 			return false
 		}
@@ -161,9 +287,19 @@ func main() {
 	for i := range owner {
 		owner[i] = -1
 	}
+	prepareResidueBound()
 	state := 1
 	// restart costly searches in a reproducible order; the final search is complete
 	for attempt := 0; attempt <= attempts; attempt++ {
+		if attempt == 1 {
+			prepareTightScores()
+		}
+		for q := m - 1; q >= 0; q-- {
+			suffixResidue[q] = suffixResidue[q+1] + rows[order[q]]%divisor
+		}
+		for q := m - 1; q >= 0; q-- {
+			suffixItems[q] = suffixItems[q+1] + minimumItems[rows[order[q]]%itemDivisor]
+		}
 		calls = 0
 		limited = attempt < attempts
 		if fill(0) {

@@ -2,17 +2,83 @@
   "judging": "checker",
   "reference": "1115_backtracking.cpp",
   "cases": [
-    { "name": "01", "example": true, "note": "five ships in two rows" },
-    { "name": "02", "note": "one ship per row" },
-    { "name": "03", "note": "two equal rows, the first filling tried is the wrong one" },
-    { "name": "04", "note": "equal ships in equal rows" },
-    { "name": "05", "note": "every ship has a different length" },
-    { "name": "06", "note": "three long ships and many short ones" },
-    { "name": "big1", "generator": "1 99 9 100 0", "note": "99 random ships in 9 rows" },
-    { "name": "big2", "generator": "2 99 9 12 1", "note": "99 ships of nearly equal length" },
-    { "name": "big3", "generator": "3 99 9 100 2", "note": "99 mostly equal ships" },
-    { "name": "big4", "generator": "4 99 2 100 1", "note": "99 ships in two rows" },
-    { "name": "big5", "generator": "5 60 7 30 1", "note": "60 ships of nearly equal length in 7 rows" },
-    { "name": "07", "note": "seven tight rows force millions of backtracking calls" }
+    {
+      "name": "01",
+      "example": true,
+      "note": "own six-ship example in three rows; multiple feasible partitions"
+    },
+    {
+      "name": "02",
+      "note": "one ship per row"
+    },
+    {
+      "name": "03",
+      "note": "equal row targets with repeated ship lengths and suffix feasibility pruning"
+    },
+    {
+      "name": "04",
+      "note": "equal ships in equal rows"
+    },
+    {
+      "name": "05",
+      "note": "every ship has a different length"
+    },
+    {
+      "name": "06",
+      "note": "three long ships and many short ones"
+    },
+    {
+      "name": "big1",
+      "generator": "1 99 9 100 0",
+      "note": "99 random ships in 9 rows"
+    },
+    {
+      "name": "big2",
+      "generator": "2 99 9 12 1",
+      "note": "99 ships of nearly equal length"
+    },
+    {
+      "name": "big3",
+      "generator": "3 99 9 100 2",
+      "note": "99 mostly equal ships"
+    },
+    {
+      "name": "big4",
+      "generator": "4 99 2 100 1",
+      "note": "99 ships in two rows"
+    },
+    {
+      "name": "big5",
+      "generator": "5 60 7 30 1",
+      "note": "60 ships of nearly equal length in 7 rows"
+    },
+    {
+      "name": "07",
+      "note": "seven tight rows exercise backtracking and deterministic restart ordering"
+    },
+    {
+      "name": "08",
+      "note": "feasible 92-ship modular-capacity trap: nine targets 263 need exactly 32 units of nonmultiples of 33 per row"
+    },
+    {
+      "name": "09",
+      "note": "feasible 98-ship residue-count trap: nine targets 303 require exactly one length-1 and one length-7 ship per row"
+    },
+    {
+      "name": "10",
+      "note": "feasible 99-ship single-residue trap: nine targets 229 require two length-5 ships per row modulo 3; exact residue count rejects spending five in one row"
+    },
+    {
+      "name": "11",
+      "note": "93 ships and nine targets of 306: all lengths are even, so the common modulus 2 gives no information; nonvacuous modulus 10 has a tight minimum-special-item budget. A concrete feasible partition is stored."
+    },
+    {
+      "name": "12",
+      "note": "The 93-ship modular trap with one extra length-1 ship and one target raised to 307. Modulus 2 is now nonvacuous but weak; an independently chosen minimum-item modulus retains the tight special-ship count. Stored feasible partition."
+    },
+    {
+      "name": "13",
+      "note": "99 ships, nine targets of 257. Tight scaled remainders for 1/65 and 3/97 rule out greedy prefixes that waste large ships. The stored partition witnesses feasibility."
+    }
   ]
 }

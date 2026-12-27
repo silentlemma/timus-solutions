@@ -50,6 +50,9 @@ public class Main {
     static final int RNG_MULTIPLIER = 97, MAX_SHIP_LENGTH = 100;
     static int n, m, calls;
     static boolean limited;
+    static final int MIN_DIVISOR = 2;
+    static int divisor, itemDivisor, capacity, remainingItems;
+    static int[] contribution, suffixResidue, minimumItems, suffixItems;
     static int[] ships, rows, order, owner;
     static int[][] freeWorkspace;
     static long[][] workspace;
@@ -57,9 +60,104 @@ public class Main {
     static boolean has(long[] reach, int words, int index, int value) {
         return (reach[index * words + value / BITS] >>> (value % BITS) & 1) != 0;
     }
+    // Scaled remainders are subadditive. When totals tie, no split can afford a carry.
+    static int[] score;
+
+    static void prepareTightScores() {
+        int largest = 0;
+        for (int t : rows)
+            largest = Math.max(largest, t);
+        score = new int[largest + 1];
+        boolean[] seen = new boolean[MAX_SHIP_LENGTH + 1];
+        for (int d : ships) {
+            if (seen[d])
+                continue;
+            seen[d] = true;
+            for (int k = 1; k < d; ++k) {
+                int used = 0, required = 0;
+                for (int x : ships)
+                    used += k * x % d;
+                for (int t : rows)
+                    required += k * t % d;
+                if (used != 0 && used == required) {
+                    for (int x = 0; x < score.length; ++x)
+                        score[x] += k * x % d;
+                }
+            }
+        }
+    }
+
+    // Each unfinished row needs at least its remainder in nondivisible ship length.
+    static void prepareResidueBound() {
+        int bestLengthSlack = n * MAX_SHIP_LENGTH + 1;
+        int bestItemSlack = n + 1;
+        remainingItems = 0;
+        for (int d = MIN_DIVISOR; d <= MAX_SHIP_LENGTH; d++) {
+            int nondivisibleLength = 0, pool = 0;
+            boolean[] residues = new boolean[d];
+            for (int length : ships)
+                if (length % d != 0) {
+                    nondivisibleLength += length;
+                    pool++;
+                    residues[length % d] = true;
+                }
+            if (pool == 0)
+                continue;
+            int lengthSlack = nondivisibleLength;
+            for (int target : rows)
+                lengthSlack -= target % d;
+            if (lengthSlack < bestLengthSlack) {
+                bestLengthSlack = lengthSlack;
+                divisor = d;
+            }
+            // Unlimited reuse of present nonzero residues relaxes every real row.
+            // Unit-edge BFS bounds the number of nondivisible ships it needs.
+            int unreachable = MAX_SHIP_LENGTH + 1;
+            int[] minimum = new int[d], queue = new int[d];
+            for (int i = 0; i < d; i++)
+                minimum[i] = unreachable;
+            minimum[0] = 0;
+            int tail = 1;
+            for (int head = 0; head < tail; head++)
+                for (int step = 1; step < d; step++)
+                    if (residues[step]) {
+                        int next = (queue[head] + step) % d;
+                        if (minimum[next] == unreachable) {
+                            minimum[next] = minimum[queue[head]] + 1;
+                            queue[tail++] = next;
+                        }
+                    }
+            int itemSlack = pool;
+            for (int target : rows)
+                itemSlack -= minimum[target % d];
+            // Count and length choose their moduli independently.
+            if (itemSlack < bestItemSlack ||
+                (itemSlack == bestItemSlack && pool > remainingItems)) {
+                bestItemSlack = itemSlack;
+                itemDivisor = d;
+                minimumItems = minimum;
+                remainingItems = pool;
+            }
+        }
+        contribution = new int[MAX_SHIP_LENGTH + 1];
+        for (int length = 0; length <= MAX_SHIP_LENGTH; length++)
+            contribution[length] = length % divisor != 0 ? length : 0;
+        capacity = 0;
+        for (int length : ships)
+            capacity += contribution[length];
+        suffixResidue = new int[m + 1];
+        suffixItems = new int[m + 1];
+    }
+
     static boolean pick(int pos, int[] free, int count, long[] reach, int words, int k, int need) {
         if (limited && ++calls > SEARCH_LIMIT)
             return false;
+        if (minimumItems[need % itemDivisor] + suffixItems[pos + 1] > remainingItems) {
+            return false;
+        }
+        if (need % divisor + suffixResidue[pos + 1] > capacity) {
+            return false;
+        }
         if (need == 0)
             return fill(pos + 1);
         if (!has(reach, words, k, need))
@@ -70,10 +168,19 @@ public class Main {
             if (length == last || length > need || !has(reach, words, j + 1, need - length))
                 continue;
             last = length;
+            if (score != null && score[length] + score[need - length] != score[need]) {
+                continue;
+            }
             owner[free[j]] = order[pos];
+            capacity -= contribution[length];
+            if (length % itemDivisor != 0)
+                remainingItems--;
             if (pick(pos, free, count, reach, words, j + 1, need - length))
                 return true;
             owner[free[j]] = -1;
+            capacity += contribution[length];
+            if (length % itemDivisor != 0)
+                remainingItems++;
             if (limited && calls > SEARCH_LIMIT)
                 return false;
         }
@@ -98,10 +205,13 @@ public class Main {
         int total = 0;
         for (int q = pos; q < m; q++)
             total += rows[order[q]];
+        // Keep the full current target for reconstruction; later rows can use complements.
         int target = rows[order[pos]];
         for (int q = pos + 1; q < m; q++)
             target = Math.max(target, Math.min(rows[order[q]], total - rows[order[q]]));
         int words = target / BITS + 1, needed = (count + 1) * words;
+        // Each depth owns its storage: recursion must not overwrite a parent suffix table.
+        // Clear reused cells; positive lengths let us discard sums above the target.
         long[] reach = workspace[pos];
         if (reach == null || reach.length < needed)
             workspace[pos] = reach = new long[needed];
@@ -161,8 +271,16 @@ public class Main {
             }
             order[at] = i;
         }
+        prepareResidueBound();
         int state = 1;
         for (int attempt = 0; attempt <= ATTEMPTS; attempt++) {
+            if (attempt == 1) {
+                prepareTightScores();
+            }
+            for (int q = m - 1; q >= 0; q--)
+                suffixResidue[q] = suffixResidue[q + 1] + rows[order[q]] % divisor;
+            for (int q = m - 1; q >= 0; q--)
+                suffixItems[q] = suffixItems[q + 1] + minimumItems[rows[order[q]] % itemDivisor];
             calls = 0;
             limited = attempt < ATTEMPTS;
             if (fill(0))

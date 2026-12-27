@@ -2,6 +2,7 @@ use std::io::{self, Read};
 
 const RNG_MULTIPLIER: usize = 97;
 const MAX_SHIP_LENGTH: usize = 100;
+const MIN_DIVISOR: usize = 2;
 // no row is longer than all the ships together: 99 * 100
 const MAX_SUM: usize = 10000;
 const SEARCH_LIMIT: usize = 256;
@@ -30,13 +31,112 @@ fn shift_or(s: &Sums, by: usize) -> Sums {
     out
 }
 
+// Scaled remainders are subadditive. When totals tie, no split can afford a carry.
+fn tight_scores(ships: &[usize], rows: &[usize]) -> Vec<usize> {
+    let mut score = vec![0; rows.iter().max().unwrap() + 1];
+    let mut seen = [false; MAX_SHIP_LENGTH + 1];
+    for &d in ships {
+        if seen[d] {
+            continue;
+        }
+        seen[d] = true;
+        for k in 1..d {
+            let used: usize = ships.iter().map(|x| k * x % d).sum();
+            let required: usize = rows.iter().map(|t| k * t % d).sum();
+            if used != 0 && used == required {
+                for (x, value) in score.iter_mut().enumerate() {
+                    *value += k * x % d;
+                }
+            }
+        }
+    }
+    score
+}
+
+// Each unfinished row needs at least its remainder in nondivisible ship length.
+fn residue_bound(ships: &[usize], rows: &[usize]) -> (usize, Vec<usize>, usize) {
+    let mut divisor = MIN_DIVISOR;
+    let mut best_slack = i32::MAX;
+    for d in MIN_DIVISOR..=MAX_SHIP_LENGTH {
+        let available: usize = ships.iter().copied().filter(|length| length % d != 0).sum();
+        // A common divisor cannot prune any feasible branch.
+        if available == 0 {
+            continue;
+        }
+        let required: usize = rows.iter().map(|target| target % d).sum();
+        let slack = available as i32 - required as i32;
+        if slack < best_slack {
+            best_slack = slack;
+            divisor = d;
+        }
+    }
+    let contribution: Vec<usize> = (0..=MAX_SHIP_LENGTH)
+        .map(|length| if length % divisor != 0 { length } else { 0 })
+        .collect();
+    let capacity = ships.iter().map(|&length| contribution[length]).sum();
+    (divisor, contribution, capacity)
+}
+
+// Unlimited reuse of present nonzero residues relaxes every real row.
+// Unit-edge BFS bounds the number of nondivisible ships it needs.
+fn item_bound(ships: &[usize], rows: &[usize]) -> (usize, Vec<usize>, usize) {
+    let unreachable = MAX_SHIP_LENGTH + 1;
+    let mut best_slack = ships.len() + 1;
+    let mut best = (MIN_DIVISOR, Vec::new(), 0);
+    for d in MIN_DIVISOR..=MAX_SHIP_LENGTH {
+        let mut residues = vec![false; d];
+        let mut remaining = 0;
+        for &length in ships {
+            if length % d != 0 {
+                residues[length % d] = true;
+                remaining += 1;
+            }
+        }
+        if remaining == 0 {
+            continue;
+        }
+        let mut minimum = vec![unreachable; d];
+        minimum[0] = 0;
+        let mut queue = vec![0];
+        let mut head = 0;
+        while head < queue.len() {
+            for step in 1..d {
+                if residues[step] {
+                    let next = (queue[head] + step) % d;
+                    if minimum[next] == unreachable {
+                        minimum[next] = minimum[queue[head]] + 1;
+                        queue.push(next);
+                    }
+                }
+            }
+            head += 1;
+        }
+        let required: usize = rows.iter().map(|target| minimum[target % d]).sum();
+        let slack = remaining - required;
+        if slack < best_slack || (slack == best_slack && remaining > best.2) {
+            best_slack = slack;
+            best = (d, minimum, remaining);
+        }
+    }
+    best
+}
+
 struct Fleet {
+    score: Vec<usize>,
     ships: Vec<usize>,
     rows: Vec<usize>,
     order: Vec<usize>,
     owner: Vec<Option<usize>>,
     calls: usize,
     limited: bool,
+    divisor: usize,
+    item_divisor: usize,
+    contribution: Vec<usize>,
+    capacity: usize,
+    suffix_residue: Vec<usize>,
+    minimum_items: Vec<usize>,
+    remaining_items: usize,
+    suffix_items: Vec<usize>,
 }
 
 impl Fleet {
@@ -76,6 +176,14 @@ impl Fleet {
                 return false;
             }
         }
+        if self.minimum_items[need % self.item_divisor] + self.suffix_items[pos + 1]
+            > self.remaining_items
+        {
+            return false;
+        }
+        if need % self.divisor + self.suffix_residue[pos + 1] > self.capacity {
+            return false;
+        }
         if need == 0 {
             return self.fill(pos + 1);
         }
@@ -90,11 +198,24 @@ impl Fleet {
                 continue;
             }
             last = Some(length);
+            if !self.score.is_empty()
+                && self.score[length] + self.score[need - length] != self.score[need]
+            {
+                continue;
+            }
             self.owner[free[j]] = Some(self.order[pos]);
+            self.capacity -= self.contribution[length];
+            if length % self.item_divisor != 0 {
+                self.remaining_items -= 1;
+            }
             if self.pick(pos, free, reach, j + 1, need - length) {
                 return true;
             }
             self.owner[free[j]] = None;
+            self.capacity += self.contribution[length];
+            if length % self.item_divisor != 0 {
+                self.remaining_items += 1;
+            }
             if self.limited && self.calls > SEARCH_LIMIT {
                 return false;
             }
@@ -116,17 +237,39 @@ fn main() {
     // try the shortest rows first as a heuristic
     let mut order: Vec<usize> = (0..m).collect();
     order.sort_by_key(|&r| (rows[r], r));
+    let (divisor, contribution, capacity) = residue_bound(&ships, &rows);
+    let (item_divisor, minimum_items, remaining_items) = item_bound(&ships, &rows);
     let mut fleet = Fleet {
+        score: Vec::new(),
         ships,
         rows,
         order,
         owner: vec![None; n],
         calls: 0,
         limited: true,
+        divisor,
+        item_divisor,
+        contribution,
+        capacity,
+        suffix_residue: vec![0; m + 1],
+        minimum_items,
+        remaining_items,
+        suffix_items: vec![0; m + 1],
     };
     let mut state = 1;
     // restart costly searches in a reproducible order; the final search is complete
     for attempt in 0..=ATTEMPTS {
+        if attempt == 1 {
+            fleet.score = tight_scores(&fleet.ships, &fleet.rows);
+        }
+        for q in (0..m).rev() {
+            fleet.suffix_residue[q] =
+                fleet.suffix_residue[q + 1] + fleet.rows[fleet.order[q]] % fleet.divisor;
+        }
+        for q in (0..m).rev() {
+            fleet.suffix_items[q] = fleet.suffix_items[q + 1]
+                + fleet.minimum_items[fleet.rows[fleet.order[q]] % fleet.item_divisor];
+        }
         fleet.calls = 0;
         fleet.limited = attempt < ATTEMPTS;
         if fleet.fill(0) {

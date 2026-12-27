@@ -27,6 +27,8 @@ their lengths.
 
 ## Checking
 
+Output integers use ASCII decimal digits with an optional sign. The checker rejects underscores and non-ASCII digits before conversion; `python tests/test_checker.py` exercises these cases and accepts the stored valid answer. Line breaks are checked after newline normalization. A leading blank line or a record separator in place of a newline is rejected. Trailing whitespace is ignored.
+
 Any valid split is accepted. The checker verifies that every row adds up
 to its length and that the items used are exactly the given ones.
 
@@ -37,125 +39,70 @@ to its length and that the items used are exactly the given ones.
 Input:
 
 ```
-5 2
-4
-10
+6 3
 2
-5
 3
+4
+5
+6
+7
+7
+9
 11
-13
 ```
 
 Output:
 
 ```
-3
-5 4 2
 2
-10 3
+2 5
+2
+3 6
+2
+4 7
 ```
 
 ## Solution
 
-This is exact multi-way partitioning, a hard problem in general, so the
-solutions search with pruning. Initially, rows are filled shortest first
-and items are tried in decreasing length. This is only a heuristic:
-shorter rows need not have fewer fillings. The last row takes every item
-that remains. Equal lengths are tried only once at each place, since
-equal items are interchangeable.
+This is exact multi-way partitioning, so the complete search uses necessary pruning conditions. Initially it fills shorter rows first and tries longer items first. This order is a heuristic: for lengths [1,1,2,5], target 2 has two fillings while target 5 has only one. The readable implementations try interchangeable equal lengths once per position. The final row takes every remaining item.
 
-Before filling a row, the bitset `reach[k]` records the sums that the
-still-free items from position `k` on can make, built from the end with
-`reach[k] = reach[k+1] | reach[k+1] << len`. If any unfinished row's target
-is unreachable, the branch fails immediately. An item is taken only if
-the rest of the current row is reachable from the items after it.
+Before filling a row, suffix bitsets record reachable sums: `reach[k] = reach[k+1] | (reach[k+1] << length)`. Every unfinished row must be reachable individually, and a selected item must leave a reachable remainder from the suffix after it.
 
-A fixed search order can still spend too long on incompatible row
-fillings. Each of the first 128 attempts allows 256 calls to the subset
-search, then unwinds all assignments and permutes the rows and the order
-of distinct item lengths. Equal lengths remain together. The permutations
-use the same fixed integer generator in every language, so outputs stay
-identical. If these attempts fail, a final unrestricted search examines
-all remaining possibilities; reaching a budget never means that no split
-exists. Output rows retain their original input indices.
+The two budget checks below apply to the eight implementations other than optimized Python. All nine share the scaled-remainder test described after the restart policy.
 
-With total item length `S` and bitset word width `W`, a conservative
-worst-case time bound is `O(M^N * N^2 * ceil(S/W))`, and auxiliary memory
-is `O(M * N * ceil(S/W))` words. Restarts do not remove the exponential
-worst case; measured speed is not a guarantee for every valid input.
+Individual feasibility is not enough. For any divisor d, a row of remaining length r must receive at least `r % d` units from items whose lengths are not divisible by d: all other items contribute zero modulo d. Sum this lower bound for the unfinished part of the current row and every future row. Reject the branch if it exceeds the total length of such still-free items. Except in optimized Python, contributions are precomputed by item length; assignment subtracts a contribution and rollback restores it. Except in optimized Python, suffix sums of future row residues are rebuilt after each restart changes row order, so each recursive check is O(1). The bound is necessary for every d and cannot remove a valid partition. The length modulus is selected independently from the count modulus below. Candidates with no nondivisible ships are skipped: a common divisor supplies no pruning on a feasible input. Among the remaining candidates from 2 through 100, choose the smallest initial length slack, breaking ties by the smaller modulus.
 
-Pitfalls:
+The count modulus is chosen independently. For each eligible modulus d, create states 0 through d-1 and a unit edge `u -> (u+r)%d` for every nonzero residue r present among the original ship lengths. Allow unlimited reuse. BFS from zero gives `minimum_items[r]`, a lower bound on the number of nondivisible ships needed for residue r. This remains a relaxation when a type is exhausted: every real completion still gives a walk in the original graph. Choose the modulus with the smallest initial count slack: the nondivisible ship count minus the sum of these minima for all rows. Ties prefer a larger nondivisible pool, then a smaller modulus. At a partial row, its minimum plus the minima for future rows cannot exceed the remaining pool. Assignment and rollback update this count using the count modulus, independently of the length budget. In the versions with suffix arrays, each suffix uses its own modulus and is rebuilt after row-order permutations; recursive checks remain O(1). The two selected moduli may coincide.
 
-- trying equal items in every order makes the search explode on fleets
-  with many equal lengths;
-- without the subset-sum checks, unreachable current or future rows
-  remain in the search;
-- test **07** exposes millions of calls with a fixed shortest-first
-  order; short rows do not necessarily have the fewest fillings (items
-  `[1,1,2,5]`, targets `[2,2,5]` give two fillings for 2 but only one for 5);
-- interrupted attempts must undo every assignment, and the final search
-  must have no call budget;
-- the rows must be printed in input order, though they are filled in a
-  different one.
+Regression 09 has 98 ships and nine targets of 303. Modulo 5, the only nonzero types are nine ones and nine sevens. Each target has residue 3 and needs at least two such ships; with only eighteen available, every row must use exactly one of each. The length budget alone has slack, while the count budget immediately rejects branches that spend extra ones or sevens. A stored concrete partition proves feasibility.
 
-The Python solution was checked on all 7 stored tests, all 5 declared
-generator cases, 1,500 small random cases against an independent exact
-oracle, and 406 large or boundary cases.
+Regression 08 has nine targets of 263 and 288 units in items not divisible by 33. Each row needs at least 32 of those units; every row must therefore use exactly 32. The aggregate bound exposes branches that overuse this shared resource even though every row is individually subset-feasible. The fixture includes a concrete valid partition and is checked structurally.
+
+Regression 10 contains 99 ships and nine targets of 229: nine lengths 51, eighteen lengths 5 and twelve of each multiple of six from 6 through 36. Modulo 3 the only nonzero residue is 2. Obtaining residue 1 needs at least two such ships, not one, so all eighteen length-5 ships are tightly reserved. A branch spending five in one row is rejected because the other eight rows need sixteen. A stored feasible partition proves that the input is valid. The count rule actually selects modulus 6 here. Residues 3 and 5 need at least three ships to produce 1, so the 27 nonmultiples of six are also tightly reserved.
+
+Regression 11 has 93 even-length ships and nine targets of 306. Selecting the common modulus 2 by length slack alone makes both original bounds vacuous. Regression 12 adds one length-1 ship and raises the first target to 307: modulus 2 is now eligible but its count bound is still weak. Independent count selection finds the tight modulo-10 pool: the first row needs three nondivisible ships and each other row needs two, exhausting the nineteen available. Both fixtures contain explicit valid partitions and exercise the complete implementations. On the 93-ship input the length and count rules choose 10 and 5 respectively. On the 94-ship input they choose 2 and 10.
+
+The main search starts with 128 bounded attempts. These attempts each allow 256 subset-search calls. Failed attempts unwind assignments and capacities before deterministic permutations of rows and item-length order. A final unrestricted search preserves completeness: reaching a budget never means no partition exists. Output rows retain their input indices. All nine current implementations are tested on thirteen stored cases and five declared generator cases.
+
+After the first failed bounded search (the preliminary trial in optimized Python), the next attempt also checks scaled remainders. For each distinct ship length d and each 1 ≤ k < d, define f(x) = (k·x) mod d. Splitting a total into two parts can only increase the sum of f, by zero or d. If the fleet and the row targets have the same positive sum of f, every split in a valid partition must preserve that sum. Add all such functions into a single score table. When taking length x from a remainder t, require score(t) = score(x) + score(t−x). Increases cannot cancel. With largest target L and D=100, this one-time step costs O(D²(N+M+L)) time and O(L+D) extra space.
+
+Regression 13 has nine rows of 257 and 99 ships. The 18 ships of length 65 and nine of length 97 must be shared evenly. For (k,d) = (1,65), two 97s already contribute 64, above the row residue of 62. Each row therefore needs exactly one 97. For (3,97), the residue of 257 is 92 and each 65 contributes 1. Three 65s cannot fit alongside a 97, so each row gets two 65s and 30 units in small ships. Both sums are tight, and the fixture includes a valid partition.
+
+Let B be the bit capacity used by an implementation and W its storage-word width. A conservative search bound is O(M^N*N²*ceil(B/W)) time and O(M*N*ceil(B/W)) words plus search state. The basic C++, Go, Java and Rust bitsets reserve B=10000; Python uses dynamic integers, and optimized implementations can use smaller query-dependent capacities. For D=100, scanning all candidate moduli and running their BFS adds O(D*(N+M)+D³) initialization work and O(D+M) state in the queue-based versions. Only the current candidate and best distance tables are retained. The worst case remains exponential. Whole-input Python and Rust readers additionally retain O(I) input storage; parser/output buffers are separate from the search bound.
 
 ## Optimized solutions
 
-`1115_backtracking_optimized.java`. Keep complete subset backtracking, equal-length symmetry pruning and 128 bounded deterministic restarts followed by an unrestricted complete search; the worst case is still exponential. At each depth reuse a flat long suffix-bitset workspace and free-index array. A later row of target t can test min(t,total-t), since every subset has a complementary subset; the current row still retains its full target for reconstruction. Cap positive subset sums at the largest actual query, clear reused cells and keep workspaces separate by recursion depth. Primitive stable insertion sorting replaces boxed ordering, and 1024-byte raw input/output replaces Scanner/StringBuilder. A conservative bound is O(M^N*N^2*ceil(S/64)) time and O(M*N*ceil(S/64)) words plus search state for largest row target S. Exact current solver checks covered 30935 small instances and 10000 stable sorts; the final unrestricted search preserves completeness.
+Optimized Python keeps one owner per ship and pairs each target with its original index. A preliminary trial allows 256 subset-search calls before allocating the score table. On failure it restores the owners and starts the 128 bounded attempts with scaled remainders. Using just this table for aggregate pruning avoids the length and count budgets and the BFS, but may visit more branches on some inputs. Full integer suffix bitsets check all unfinished targets and every chosen remainder. After each failed main trial the rows rotate and the ship order changes deterministically using a 16-bit mask for modular wraparound. Equal lengths stay adjacent. The last search has no call limit and retains completeness.
 
-Exact-source Java 1.8 Accepted #11327476: 0.093 s / 420 KB. Saved
-2026-11-20 ranks are time 2/25 and memory 1/25; the applicable
-criterion is time only below 1024 KB. It passes, with no separate
-first-place target and no asterisk in its row. Prior #11325125
-(0.14 s / 2928 KB) is a different historical pair, not this source
-measurement.
+Optimized C++ stores only the 64-bit words needed for the current queries. A future target t can use the complementary subset sum total-t; the current row retains its full target for reconstruction. Optimized Java similarly uses flat long suffix tables, reuses separate storage and free-index arrays at each recursion depth, and clears reused cells. Its primitive insertion ordering and 1024-byte raw input/output avoid boxed sorting and Scanner overhead.
 
-- `1115_backtracking_optimized.java`: 0.093 s / 420 KB; retained teaching base `1115_backtracking.java`: 0.125 s / 4464 KB.
+Optimized Go keeps all suffix bitsets in one contiguous allocation and sizes each suffix to the largest remaining row target. Positive lengths let it discard sums above the queries. Specialized insertion ordering, bounded token input and numeric output avoid reflection and temporary string lists. All variants retain the same necessary residue bound, deterministic bounded restarts and complete final search.
 
-The C++ version allocates only the 64-bit words needed by the current suffix-sum table. For a future row of target T, the unused ships of total length U have a subset of length T exactly when they have one of length U − T. The feasibility test uses the smaller value. The current row still keeps its full target for reconstructing the chosen ships. The unbounded final search preserves completeness.
-
-The current cached accepted revisions confirm simple Python/Rust
-by exact-compiler small-cohort time comparisons below 1 MiB. Simple
-Go/Java do not qualify; distinct optimized Go/Java cover them. C++
-base and optimized both pass ordinary time rank. These are measured
-policy outcomes, not blanket admission of all teaching sources.
-Meaningful simple versions remain without optimization-target stars.
-
-### Accepted source update
-
-The entries below use the shared [rating criteria](../../RATING_CRITERIA.md) and exact-source Accepted evidence. Earlier performance discussions describe historical runs and snapshots, not a separate current admission rule. Meaningful simple versions and earlier distinct implementations remain available.
-
-`1115_implementation_parsing_optimized.go`. Use specialized insertion ordering for the bounded ship/row arrays instead of reflective sorting. Preserve all search heuristics, bounded suffix bitsets, reproducible restarts and the final unlimited complete search. Write assignments without temporary string lists. Specialize token conversion and numeric output to the types actually used, removing unused generic branches while retaining the algorithm and comments.
-
-The 18 November 2026 notes describe a historical snapshot. Current
-comparisons discard rival times below 0.015 s before cohort selection,
-while our own smaller times are floored only for comparison. Paired
-Accepted measurements remain raw. Use the shared current policy.
+The selected optimized C++ receipt ties its readable base in normalized time and uses less memory. The selected optimized Go receipt records lower time and memory than its readable base. The selected optimized Java receipt records lower time and memory than its readable base. The selected optimized Python receipt records lower time and memory than its readable base. These are paired source-matched observations, subject to judge noise; they do not isolate the effect of an individual implementation change.
 
 ## Language notes
 
-The added sources are compared using the 18 November 2026 snapshot of other authors on current judge compilers. There is no submission-ID or date cutoff. Ties share a place, and times below 0.015 s are compared as 0.015 s. Teaching algorithms are retained. Revalidated basic-source rows use their own new exact-source Accepted metrics and IDs; those checks do not count as optimizations.
-
-Current admission uses the shared [rating criteria](../../RATING_CRITERIA.md):
-ordinary top-ten/top-15% comparisons or the exact-compiler small-cohort
-reference when applicable, with time only below 1 MiB. A 30% gain and a
-separate first-place language target are not admission criteria. Keep
-meaningful teaching versions without optimization-target stars.
-
-Four revisions relocate the existing total-length comment to
-MAX_SUM/maxSum, away from the RNG multiplier. Their table receipts
-describe preceding bytes: C++ #11325586, simple Go #11325575, Rust
-#11325611 and optimized Go #11329250. No queue has been started.
-
-Optimized Go also names the unchanged 4-byte-per-item initial reserve
-and 24-byte integer scratch capacity. Values and output are unchanged;
-this revision shares the same pending fresh-source requirement.
-
-The source revisions discussed above have now received their own Accepted results. The solution tables list the final source-matched submission IDs and paired time/memory measurements; earlier observations describe previous revisions. All meaningful simple implementations remain available.
+Readable versions remain available in all five families. Python uses integer bitsets; the basic native implementations retain explicit fixed-capacity suffix bitsets. C++ and Java optimized queries may use complementary sums; Go uses the largest remaining target. Compare the source-matched pairs in the tables using the shared [rating criteria](../../../docs/RATING_CRITERIA.md). Receipt identifiers and current time/memory measurements appear only there.
 
 ## Solutions
 
@@ -163,16 +110,17 @@ The source revisions discussed above have now received their own Accepted result
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1115_backtracking.cpp](1115_backtracking.cpp) | G++ 13.2 x64 | backtracking | O(M^N * N^2 * ceil(S/W)) worst case | AC | 0.015 s | 424 KB | 11331146 |
-| [1115_backtracking.go](1115_backtracking.go) | Go 1.14 x64 | backtracking | O(M^N * N^2 * ceil(S/W)) worst case | AC | 0.015 s | 1884 KB | 11331025 |
-| [1115_backtracking.java](1115_backtracking.java) | Java 1.8 | backtracking | O(M^N * N^2 * ceil(S/W)) worst case | AC | 0.125 s | 4464 KB | 11325558 |
-| [1115_backtracking.py](1115_backtracking.py) | Python 3.12 x64 | backtracking | O(M^N * N^2 * ceil(S/W)) worst case | AC | 0.078 s | 844 KB | 11325596 |
-| [1115_backtracking.rs](1115_backtracking.rs) | Rust 1.75 x64 | backtracking | O(M^N * N^2 * ceil(S/W)) worst case | AC | 0.031 s | 740 KB | 11331122 |
+| [1115_backtracking.cpp](1115_backtracking.cpp) | G++ 13.2 x64 | backtracking | O(M^N * N^2 * ceil(B/W)) worst case | AC | 0.015 s | 432 KB | 11346099 |
+| [1115_backtracking.go](1115_backtracking.go) | Go 1.14 x64 | backtracking | O(M^N * N^2 * ceil(B/W)) worst case | AC | 0.031 s | 1840 KB | 11346101 |
+| [1115_backtracking.java](1115_backtracking.java) | Java 1.8 | backtracking | O(M^N * N^2 * ceil(B/W)) worst case | AC | 0.156 s | 4624 KB | 11346102 |
+| [1115_backtracking.py](1115_backtracking.py) | Python 3.12 x64 | backtracking | O(M^N * N^2 * ceil(B/W)) worst case | AC | 0.109 s | 1136 KB | 11346105 |
+| [1115_backtracking.rs](1115_backtracking.rs) | Rust 1.75 x64 | backtracking | O(M^N * N^2 * ceil(B/W)) worst case | AC | 0.015 s | 792 KB | 11346098 |
 
 ### Optimized
 
 | Solution | Language | Approach | Complexity | Verdict | Time | Memory | Submission |
 |---|---|---|---|---|---|---|---|
-| [1115_backtracking_optimized.cpp](1115_backtracking_optimized.cpp) | G++ 13.2 x64 | backtracking | O(M^N * N^2 * ceil(S/W)) worst case | AC | 0.015 s | 232 KB | 11310422 |
-| [1115_backtracking_optimized.java](1115_backtracking_optimized.java) | Java 1.8 | backtracking | O(M^N*N^2*ceil(S/64)) worst case; exponential | AC | 0.093 s | 420 KB | 11327476 |
-| [1115_implementation_parsing_optimized.go](1115_implementation_parsing_optimized.go) | Go 1.14 x64 | implementation, parsing | O(M^N * N^2 * ceil(S/W)) worst case | AC | 0.015 s | 928 KB | 11331026 |
+| [1115_backtracking_optimized.cpp](1115_backtracking_optimized.cpp) | G++ 13.2 x64 | backtracking | O(M^N * N^2 * ceil(B/W)) worst case | AC | 0.015 s | 248 KB | 11346100 |
+| [1115_backtracking_optimized.java](1115_backtracking_optimized.java) | Java 1.8 | backtracking | O(M^N*N^2*ceil(B/64)) worst case; exponential | AC | 0.109 s | 532 KB | 11346111 |
+| [1115_backtracking_optimized.go](1115_backtracking_optimized.go) | Go 1.14 x64 | backtracking | O(M^N * N^2 * ceil(B/W)) worst case | AC | 0.015 s | 896 KB | 11346097 |
+| [1115_backtracking_optimized.py](1115_backtracking_optimized.py) | Python 3.12 x64 | backtracking | O(M^N * N^2 * ceil(B/W)) worst case | AC | 0.093 s | 916 KB | 11346109 |
